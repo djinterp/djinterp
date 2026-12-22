@@ -8,7 +8,7 @@
 * texts are incomplete; raw blocks, read whole where a resolver gives their
 * command a `block_end`, and given to it; the value's stand-in; sequences
 * and pipelines run, a pipeline ended by its first stage in trouble, its
-* later stages not run;
+* later stages not run; a script run a statement at a time;
 * `and` and `or` short-circuiting by truth, `not`, and the comparisons by
 * number, by text and by structure; blocks run by the commands given them,
 * on each item or once.
@@ -129,6 +129,14 @@ d_tests_interp_values();
  */
 bool
 d_tests_interp_run_sequences();
+
+/**
+ * @brief Tests running a script a statement at a time (evaluate_each).
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_run_each();
 
 /**
  * @brief Tests running pipelines.

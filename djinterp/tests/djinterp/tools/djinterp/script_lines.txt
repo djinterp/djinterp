@@ -1,0 +1,6 @@
+# A script of the command language, run as djinterp SCRIPT and as its
+# standard input: a statement a line, the trouble of the second said at
+# its place, line 5, and the last one's status the run's, 1.
+'a' < 'b'
+nosuch
+'b' < 'a'

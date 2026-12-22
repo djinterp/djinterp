@@ -1768,6 +1768,79 @@ evaluate(
                 _input);
 }
 
+/*
+evaluate_each
+  The root's sequence taken apart here rather than by the walk, so that each
+statement's outcome is seen as it comes: each child folded on its own, with
+the input, as the sequence's frame would give it, and the sequence's own
+rule kept - trouble in one does not stop the next. What the last came to is
+what the sequence folds to, so a script comes to the same as with evaluate.
+A text of no token is no statement here, where the reader refuses it as a
+line (an operand missing at its end): a file of comments, or a blank line at
+a prompt, runs nothing and is done.
+*/
+DOutcome
+evaluate_each(
+    const DScript&      _script,
+    const DCommands&    _commands,
+    const DStatementFn& _each,
+    const DValue&       _input
+)
+{
+    // no token, blanks and comments alone: no statement, nothing, done
+    if (_script.tokens().empty())
+    {
+        return DOutcome{ DValue(), STATUS_YES, std::string(), 0u, 0u };
+    }
+
+    // a script with errors: as evaluate says
+    if (!_script.ok())
+    {
+        return evaluate(_script,
+                        _commands,
+                        _input);
+    }
+
+    const struct dj_parse_expr_node* const root =
+        d_parse_expr_term_node(_script.term(),
+                               _script.root());
+
+    // one statement: the root
+    if ( (root == nullptr) ||
+         (root->op != (re_std::uint32_t)op_seq) )
+    {
+        const DOutcome only = fold(_script,
+                                   _commands,
+                                   _script.root(),
+                                   _input);
+
+        (void)_each(only);
+
+        return only;
+    }
+
+    DOutcome last{ DValue(), STATUS_YES, std::string(), 0u, 0u };
+
+    // each statement, while the caller goes on
+    for (re_std::uint32_t i = 0u; i < root->count; ++i)
+    {
+        last = fold(_script,
+                    _commands,
+                    d_parse_expr_term_child(_script.term(),
+                                            _script.root(),
+                                            i),
+                    _input);
+
+        // the caller stops
+        if (!_each(last))
+        {
+            break;
+        }
+    }
+
+    return last;
+}
+
 NS_END  // interp
 NS_END  // djinterp
 

@@ -1,0 +1,7 @@
+1 <
+2
+# a comment, and a blank line: nothing runs
+
+'a' < 'b' and
+nosuch
+2 < 1

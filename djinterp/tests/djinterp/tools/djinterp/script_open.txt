@@ -1,0 +1,2 @@
+# The input ends inside a script: what it lacks said at its place.
+'a' < 'b' and

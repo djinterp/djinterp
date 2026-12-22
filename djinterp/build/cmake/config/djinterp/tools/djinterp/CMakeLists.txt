@@ -1,23 +1,27 @@
 #*******************************************************************************
 # djinterp [tools]                                              CMakeLists.txt
 #
-# The djinterp program's leaf: its 0.8 preview, on the command-line kit, the
+# The djinterp program's leaf: its preview, on the command-line kit, the
 # runs that test it (docs/djinterp/modules/interp/cpp/DESIGN.html, 6.4), and
 # its man page.
-#   The program is its two sources under src/djinterp/tools/djinterp/, the
+#   The program is its C sources under src/djinterp/tools/djinterp/, the
 # djin records (modules/interp/c/djin.c) and the djins it is built with -
 # desc's, with its word form and the session the form reads through, and
 # awk's where dawk's interpreter can be built - linked to the kit as
 # DjinterpCli.cmake makes it: the argument parser, the kit, filesys and the
-# option core the run's settings are kept in. Each test runs the program as
-# a user would, through d_cli_add_test, with a home of its own, so that no
-# user's settings file is read or written: the `set` runs write theirs and
-# the runs after them read it.
+# option core the run's settings are kept in. Where a C++ compiler is found,
+# it has scripts too: the interpreter's C++11 units (modules/interp/cpp)
+# and the program's face on them (djinterp_script.cpp), so that a run with
+# no command runs one. Each test runs the program as a user would, through
+# d_cli_add_test, with a home of its own, so that no user's settings file
+# is read or written: the `set` runs write theirs and the runs after them
+# read it.
 #   djinterp(1) is the program's own description and its prose
 # (res/djinterp/tools/djinterp/djinterp.prose.txt), by djman, which the
 # leaf builds as djinterp_djman: the target djinterp_man writes it, and a
 # run checks the prose against the description.
-#   Configure it on its own, or add it from a project that has C enabled:
+#   Configure it on its own, or add it from a project that has C enabled,
+# and C++ for scripts:
 #
 #     cmake -S build/cmake/config/djinterp/tools/djinterp -B build/djinterp
 #     cmake --build build/djinterp && ctest --test-dir build/djinterp
@@ -260,6 +264,48 @@ else()
                    "opens pipes with")
 endif()
 
+# scripts (D_CFG_DJINTERP_SCRIPTS): a run with no command runs one - -c
+# LINE, a FILE, or standard input, at the prompt where it is a terminal -
+# with the interpreter (modules/interp/cpp), a C++11 preview, and the
+# program's face on it (tools/djinterp/djinterp_script.cpp); and the regular
+# expressions =~ matches with (c/util/dregex.c), where awk's units have not
+# brought them. Built where a C++ compiler is found, unless
+# DJINTERP_PROGRAM_SCRIPTS is off; elsewhere the 0.8 program, whose run
+# needs a command
+option(DJINTERP_PROGRAM_SCRIPTS
+       "Build the djinterp program with the interpreter, where a C++ compiler is found"
+       ON)
+include(CheckLanguage)
+check_language(CXX)
+
+set(_djinterp_script_sources "")
+
+if( (DJINTERP_PROGRAM_SCRIPTS) AND
+    (CMAKE_CXX_COMPILER) )
+    enable_language(CXX)
+    set(_interp "${_djinterp_sources}/modules/interp/cpp")
+    set(_djinterp_script_sources
+        "${_djinterp_sources}/tools/djinterp/djinterp_script.cpp"
+        "${_interp}/language.cpp"
+        "${_interp}/evaluate.cpp"
+        "${_interp}/djins.cpp")
+
+    if(NOT DJINTERP_PROGRAM_HAS_POPEN)
+        list(APPEND _djinterp_script_sources
+             "${_djinterp_sources}/c/util/dregex.c")
+    endif()
+
+    target_sources(djinterp PRIVATE ${_djinterp_script_sources})
+    target_compile_definitions(djinterp PRIVATE D_CFG_DJINTERP_SCRIPTS=1)
+    set_target_properties(djinterp PROPERTIES
+        CXX_STANDARD          11
+        CXX_STANDARD_REQUIRED ON
+        CXX_EXTENSIONS        OFF)
+elseif(DJINTERP_PROGRAM_SCRIPTS)
+    message(STATUS "djinterp: no scripts - no C++ compiler, which the "
+                   "interpreter is built with; a run needs a command")
+endif()
+
 
 #-------------------------------------------------------------------------------
 # the runs
@@ -306,9 +352,14 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     get_target_property(_program_sources djinterp SOURCES)
     list(FILTER _program_sources EXCLUDE REGEX "tools/djinterp/djinterp_")
 
-    # awk's djin and dawk's interpreter are the program's alone
+    # awk's djin and dawk's interpreter, and the interpreter of scripts, are
+    # the program's alone
     if(_djinterp_awk_sources)
         list(REMOVE_ITEM _program_sources ${_djinterp_awk_sources})
+    endif()
+
+    if(_djinterp_script_sources)
+        list(REMOVE_ITEM _program_sources ${_djinterp_script_sources})
     endif()
     include("${DJINTERP_ROOT}/build/cmake/djinterp/test_sources.cmake")
     set(_program_units "")
@@ -466,6 +517,90 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
             COMMAND awk run "{ print ( }"
             STATUS 2
             MATCHES "^awk run: ")
+    endif()
+
+    # scripts, where the program has the interpreter: a line, its yes and
+    # its no; one that does not read and one naming no command, said at
+    # their places; a file, the trouble of its second statement said at its
+    # line and the third run; standard input, named and not; the prompt,
+    # joining a line that does not end its script to the next, a comment
+    # and a blank line running nothing, and a place counted from the line a
+    # script of two lines began on; an input that ends inside a script,
+    # what it lacks said; what chooses a script refused with
+    # a command, and with each other; a file not there. With awk's djin, a
+    # raw block, over a file and over standard input, named `-`, and
+    # trouble said and the next statement run
+    if(_djinterp_script_sources)
+        set(_tests "${DJINTERP_ROOT}/tests/djinterp/tools/djinterp")
+
+        djinterp_program_test(djinterp_script_line plain
+            COMMAND -c "'a' < 'b'"
+            STATUS 0
+            MATCHES "^true\r?\n$")
+        djinterp_program_test(djinterp_script_line_no plain
+            COMMAND -c "'b' < 'a'"
+            STATUS 1
+            MATCHES "^false\r?\n$")
+        djinterp_program_test(djinterp_script_unread plain
+            COMMAND -c "1 <"
+            STATUS 2
+            MATCHES "^-c:1:4: error: an operand is missing before the end of the input\r?\n$")
+        djinterp_program_test(djinterp_script_unknown plain
+            COMMAND -c "nosuch x"
+            STATUS 2
+            MATCHES "^-c:1:1: error: no command is named 'nosuch'\r?\n$")
+        djinterp_program_test(djinterp_script_file plain
+            COMMAND "${_tests}/script_lines.txt"
+            STATUS 1
+            MATCHES "^true\r?\nfalse\r?\n[^\n]*script_lines[.]txt:5:1: error: no command is named 'nosuch'\r?\n$")
+        djinterp_program_test(djinterp_script_input plain
+            COMMAND -
+            STATUS 1
+            INPUT_FILE "${_tests}/script_lines.txt"
+            MATCHES "^true\r?\nfalse\r?\n-:5:1: error: no command is named 'nosuch'\r?\n$")
+        djinterp_program_test(djinterp_script_stdin plain
+            COMMAND --quiet
+            STATUS 1
+            INPUT_FILE "${_tests}/script_lines.txt"
+            MATCHES "^true\r?\nfalse\r?\n-:5:1: error: no command is named 'nosuch'\r?\n$")
+        djinterp_program_test(djinterp_script_prompt plain
+            COMMAND -i
+            STATUS 1
+            INPUT_FILE "${_tests}/script_prompt.txt"
+            MATCHES "^true\r?\nfalse\r?\ndjinterp>      [.][.][.]> djinterp> djinterp> djinterp>      [.][.][.]> -:6:1: error: no command is named 'nosuch'\r?\ndjinterp> djinterp> \r?\n$")
+        djinterp_program_test(djinterp_script_prompt_open plain
+            COMMAND -i
+            STATUS 2
+            INPUT_FILE "${_tests}/script_open.txt"
+            MATCHES "^djinterp> djinterp>      [.][.][.]> \r?\n-:2:14: error: an operand is missing before the end of the input\r?\n$")
+        djinterp_program_test(djinterp_script_with_command plain
+            COMMAND -c "'a' < 'b'" list
+            STATUS 2
+            MATCHES "list: -c is for a run with no command")
+        djinterp_program_test(djinterp_script_excludes plain
+            COMMAND -i "${_tests}/script_lines.txt"
+            STATUS 2
+            MATCHES "--interactive excludes SCRIPT")
+        djinterp_program_test(djinterp_script_missing plain
+            COMMAND "${_tests}/script_none.txt"
+            STATUS 2
+            MATCHES "error: cannot read '[^']*script_none[.]txt'")
+
+        if(DJINTERP_PROGRAM_HAS_POPEN)
+            djinterp_program_test(djinterp_script_awk plain
+                COMMAND -c "awk run { print $2 } ${_records}"
+                STATUS 0
+                MATCHES "^b\r?\nd\r?\n$")
+            djinterp_program_test(djinterp_script_awk_stdin plain
+                COMMAND -c "awk run { print $1 } -"
+                STATUS 0
+                INPUT_FILE "${_records}"
+                MATCHES "^a\r?\nc\r?\n$")
+            djinterp_program_test(djinterp_script_awk_trouble plain
+                COMMAND "${_tests}/script_awk.txt"
+                STATUS 0
+                MATCHES "^true\r?\n[^\n]*script_awk[.]txt:4:1: error: awk run: the program exited with 3\r?\n$")
+        endif()
     endif()
     djinterp_program_test(djinterp_describe_parse plain
         COMMAND describe parse STATUS 0
@@ -969,11 +1104,12 @@ endif()
 # tests, a run checks the prose against the description, so that it names
 # no command, option or setting the program does not have. djman checks
 # the prose as it writes the page too, and the prose is a build's with
-# awk's djin, naming `djinterp awk run`: the page is made only where the
-# program has it
-if(NOT DJINTERP_PROGRAM_HAS_POPEN)
-    message(STATUS "djinterp: no man page; it describes awk's djin, which "
-                   "this build has not")
+# awk's djin and scripts, naming `djinterp awk run`, -c and -i: the page is
+# made only where the program has both
+if( (NOT DJINTERP_PROGRAM_HAS_POPEN) OR
+    (NOT _djinterp_script_sources) )
+    message(STATUS "djinterp: no man page; it describes awk's djin and "
+                   "scripts, which this build has not both of")
 
     return()
 endif()

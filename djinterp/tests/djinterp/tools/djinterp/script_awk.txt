@@ -1,0 +1,5 @@
+# A script of awk's run, where the program has awk's djin: its first
+# statement's trouble said at its place, line 4, and the next one run.
+
+awk run 'BEGIN { exit 3 }'
+'a' < 'b'

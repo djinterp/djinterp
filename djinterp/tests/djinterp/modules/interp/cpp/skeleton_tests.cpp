@@ -56,6 +56,7 @@ using djinterp::interp::DRawBlocks;
 using djinterp::interp::DScript;
 using djinterp::interp::DValue;
 using djinterp::interp::evaluate;
+using djinterp::interp::evaluate_each;
 using djinterp::interp::parse_argv;
 using djinterp::interp::parse_line;
 
@@ -104,7 +105,8 @@ reads_as(
         if ( (!read.ok()) &&
              (!read.errors().empty()) )
         {
-            D_TEST_NOTE("'%s' read with an error: %s", _cases[i].text,
+            D_TEST_NOTE("'%s' read with an error: %s",
+                        _cases[i].text,
                         read.errors().front().message.c_str());
         }
 
@@ -555,12 +557,53 @@ runs_as(
     // it came to something else: said
     if (!held)
     {
-        D_TEST_NOTE("'%s' came to %s, status %d, seen '%s' (%s)", _text,
-                    out.result.show().c_str(), out.status, seen.c_str(),
+        D_TEST_NOTE("'%s' came to %s, status %d, seen '%s' (%s)",
+                    _text,
+                    out.result.show().c_str(),
+                    out.status,
+                    seen.c_str(),
                     out.message.c_str());
     }
 
     return D_TEST_EXPECT(held);
+}
+
+/**
+ * @brief Evaluates a text a statement at a time and says what each came to.
+ *
+ * @param[in]  _text   the text, read with no resolver.
+ * @param[in]  _stop   how many outcomes to take before saying stop; 0 for
+ *                     none.
+ * @param[out] _given  receives each outcome given, its value shown and its
+ *                     status after a colon, joined by commas.
+ * @return what evaluate_each came to.
+ */
+static
+DOutcome
+each_of(
+    const char*  _text,
+    std::size_t  _stop,
+    std::string* _given
+)
+{
+    const DCommands table_of = table();
+    std::size_t     taken    = 0u;
+
+    *_given = "";
+    seen    = "";
+
+    return evaluate_each(parse_line(_text),
+                         table_of,
+                         [&](const DOutcome& _outcome) -> bool
+                         {
+                             *_given += (_given->empty()) ? "" : ",";
+                             *_given += _outcome.result.show() + ":" +
+                                        std::to_string(_outcome.status);
+                             ++taken;
+
+                             return ( (_stop == 0u) ||
+                                      (taken < _stop) );
+                         });
 }
 
 
@@ -695,7 +738,8 @@ d_tests_interp_read_refused()
         if ( (!refused) ||
              (read.errors().front().offset != each.offset) )
         {
-            D_TEST_NOTE("'%s': %s at %u", each.text,
+            D_TEST_NOTE("'%s': %s at %u",
+                        each.text,
                         (refused) ? read.errors().front().message.c_str()
                                   : "read without an error",
                         (refused) ? (unsigned)read.errors().front().offset
@@ -862,7 +906,8 @@ d_tests_interp_read_incomplete()
         // not as it should be: said
         if (read.incomplete() != each.incomplete)
         {
-            D_TEST_NOTE("'%s': incomplete() is %s (%s)", each.text,
+            D_TEST_NOTE("'%s': incomplete() is %s (%s)",
+                        each.text,
                         (read.incomplete()) ? "true" : "false",
                         (read.errors().empty())
                         ? "no error"
@@ -1233,6 +1278,96 @@ d_tests_interp_run_sequences()
                       DValue::of_text("B"),
                       0,
                       "")) &&
+             (held) );
+
+    return held;
+}
+
+/*
+d_tests_interp_run_each
+  A script a statement at a time: each outcome as it comes.
+  Tests the following:
+  - each statement of the root's sequence is given in turn, a newline's too
+  - the last is what evaluate comes to for the same script
+  - one statement is given once, a pipeline whole
+  - trouble in one is given, and the next runs
+  - the caller's stop ends it there, the statements after not run
+  - a script of no statement gives nothing and comes to nothing, status 0
+  - a script that does not read gives nothing and is trouble
+*/
+bool
+d_tests_interp_run_each()
+{
+    const DCommands table_of = table();
+    bool            held     = true;
+    std::string     given;
+
+    const DOutcome two  = each_of("echo a ; echo b\necho c",
+                                  0u,
+                                  &given);
+    const DOutcome same = evaluate(parse_line("echo a ; echo b\necho c"),
+                                   table_of);
+
+    held = ( (djinterp::test::check_text("each: three statements",
+                                         given,
+                                         "\"a\":0,\"b\":0,\"c\":0"))  &&
+             (D_TEST_EXPECT( (two.result == same.result) &&
+                             (two.status == same.status) ))           &&
+             (held) );
+
+    (void)each_of("echo hi | upper",
+                  0u,
+                  &given);
+    held = ( (djinterp::test::check_text("each: a pipeline, once",
+                                         given,
+                                         "\"HI\":0")) &&
+             (held) );
+
+    const DOutcome after = each_of("fail ; seen x",
+                                   0u,
+                                   &given);
+
+    held = ( (djinterp::test::check_text("each: trouble, then the next",
+                                         given,
+                                         "nothing:2,nothing:0"))  &&
+             (djinterp::test::check_text("each: the next ran",
+                                         seen,
+                                         "x"))                    &&
+             (D_TEST_EXPECT(after.status == 0))                   &&
+             (held) );
+
+    const DOutcome stopped = each_of("seen a ; seen b ; seen c",
+                                     2u,
+                                     &given);
+
+    held = ( (djinterp::test::check_text("each: stopped after two",
+                                         given,
+                                         "nothing:0,nothing:0"))  &&
+             (djinterp::test::check_text("each: c not run",
+                                         seen,
+                                         "a,b"))                  &&
+             (D_TEST_EXPECT(stopped.status == 0))                 &&
+             (held) );
+
+    const DOutcome none = each_of("  # a comment alone\n",
+                                  0u,
+                                  &given);
+
+    held = ( (djinterp::test::check_text("each: no statement",
+                                         given,
+                                         ""))              &&
+             (D_TEST_EXPECT( (none.status == 0) &&
+                             (none.result == DValue()) ))  &&
+             (held) );
+
+    const DOutcome refused = each_of("echo (",
+                                     0u,
+                                     &given);
+
+    held = ( (djinterp::test::check_text("each: a script that does not read",
+                                         given,
+                                         ""))      &&
+             (D_TEST_EXPECT(refused.status == 2))  &&
              (held) );
 
     return held;
@@ -1749,6 +1884,9 @@ static const struct dj_test_case_spec d_tests_interp_skeleton[] =
     { "interp_run_sequences",
       "a ; b: both run, b's outcome; a newline as ;",
       d_tests_interp_run_sequences, 0 },
+    { "interp_run_each",
+      "a script a statement at a time: each outcome as it comes",
+      d_tests_interp_run_each, 0 },
     { "interp_run_pipelines",
       "a | b: each stage the value of the one before",
       d_tests_interp_run_pipelines, 0 },

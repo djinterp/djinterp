@@ -4,11 +4,13 @@
 versioned part of djinterp, with commands, settings, or both: desc, the
 natural language, and awk, its programs run by dawk, among them.
 `djinterp` lists the djins it was built with, describes each one, runs
-their commands, and reads and writes their settings.
+their commands, reads and writes their settings, and runs scripts of
+the language, whose commands are theirs.
 
     $ djinterp list
     $ djinterp describe awk
     $ djinterp awk run '{ print $1 }' notes.txt
+    $ djinterp -c 'awk run { print $1 } notes.txt'
 
 Every command takes the standard options: `-h`, `--version`, `-q`, `-v`
 and `--color`. They are described once, in djinterp-cli(7); here only
@@ -26,6 +28,35 @@ options and operands, given its words:
 
 A djin with settings and no commands is listed as "settings only", and
 is set and read as any other.
+
+## Scripts
+
+With no command, `djinterp` runs a script of the djinterp language, in
+which each djin's commands are commands, as on its own command line:
+the line `-c` gives; else the file SCRIPT names, or standard input's
+text where it is `-`{.lit}; else standard input. A raw block is its
+command's own dialect, an awk program to awk's run:
+
+    $ djinterp -c 'awk run { print $2 } notes.txt'
+    $ djinterp report.txt
+    $ djinterp - < report.txt
+
+What each statement comes to is written as it comes: a command's output
+as the command wrote it, and a truth or any other value as the language
+shows it, on a line of its own. A script that does not read runs
+nothing; a statement in trouble is said at its place, by the script's
+name, line and column, and the next one runs. The status is the last
+statement's: 0 for yes, 1 for no, 2 for trouble.
+
+    $ djinterp -c "'b' < 'a'"
+    false
+
+Where standard input is a terminal, or `-i` is given, it is read at a
+prompt, a script at a time, each run as it ends; a line that leaves a
+block, a group or a quote open is followed by the next. Nothing in a
+script reads standard input but a command whose operand names it, as
+`-`{.lit}. `-c`, `-i` and SCRIPT are for a run with no command, and
+each of them excludes the others.
 
 ## Settings
 

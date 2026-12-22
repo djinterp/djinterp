@@ -37,6 +37,13 @@
 * no other program's lines are taken for this one's. Results go through the
 * kit's watched output (d_cli_program_watched), so that an output that refuses
 * them is said with the system's reason.
+*   Where it is built with the interpreter (D_CFG_DJINTERP_SCRIPTS), the root
+* has -c LINE, -i and a SCRIPT operand, and the run with no command reads a
+* script and runs it with the djins' commands (djinterp_script.h): -c's line,
+* SCRIPT's file or, as `-`, standard input's text, else standard input at
+* the prompt where it is a terminal or -i asks, or its text, whole. Each of
+* the three excludes the others, and the root's final callback refuses each
+* given with a command.
 *
 *
 * requires:  C99 <--> C23
@@ -46,6 +53,7 @@
 *                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
+#include "./djinterp_script.h"  // scripts
 // std
 #include <errno.h>    // ENOENT, ENOTDIR, ENOMEM, errno
 #include <stdbool.h>  // bool
@@ -59,7 +67,9 @@
 #include "../../../../inc/djinterp/c/desc/desc_machines.h"  // JSON
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // desc's djin
 #include "../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
+#include "../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_is_terminal_stream
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create_parents
+#include "../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_read_all
 #include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_dirname
 #include "../../../../inc/djinterp/c/log/log.h"  // the log's djin
 #include "../../../../inc/djinterp/modules/interp/c/awk_djin.h"  // awk's record
@@ -96,6 +106,16 @@
 // awk's frame alone, its settings and no command.
 #ifndef D_CFG_DJINTERP_AWK
     #define D_CFG_DJINTERP_AWK 0
+#endif
+
+// D_CFG_DJINTERP_SCRIPTS
+//   knob: 1 where the program is built with the interpreter, as its leaf
+// builds it where a C++ compiler is found: a run with no command runs a
+// script of the command language - -c LINE, a FILE, or standard input, at
+// the prompt where that is a terminal or -i asks (djinterp_script.h); 0,
+// the default, the 0.8 program, whose run needs a command.
+#ifndef D_CFG_DJINTERP_SCRIPTS
+    #define D_CFG_DJINTERP_SCRIPTS 0
 #endif
 
 // D_INTERNAL_DJINTERP_ROOM
@@ -2716,7 +2736,307 @@ d_internal_djinterp_routes(
 
 
 //==============================================================================
-// 6.  THE PROGRAM
+// 6.  SCRIPTS
+//==============================================================================
+
+#if D_CFG_DJINTERP_SCRIPTS
+
+// dj_internal_djinterp_script
+//   struct: the root's options a script is chosen by, kept for the run with
+// no command, which reads them: -c, -i, and the SCRIPT operand.
+struct dj_internal_djinterp_script
+{
+    struct dj_arg_option* line;
+    struct dj_arg_option* prompt;
+    struct dj_arg_option* file;
+};
+
+// dj_internal_djinterp_scripting
+//   variable: the root's script options, the context of the run with no
+// command and of the root's final check.
+static struct dj_internal_djinterp_script dj_internal_djinterp_scripting;
+
+/**
+ * @brief Refuses a run that gives a command and what chooses a script: -c,
+ *        -i and SCRIPT are for a run with no command. The root's final
+ *        callback.
+ *
+ * @param[in] _root     the root, parsed.
+ * @param[in] _context  the script's options (dj_internal_djinterp_script).
+ * @return D_ARG_OK; or D_ARG_ERROR_EXCLUDES, the parse failing with
+ *         `list: -c is for a run with no command`, the kit naming the
+ *         command, where both were given.
+ */
+static
+int
+d_internal_djinterp_script_alone(
+    struct dj_arg_command* _root,
+    void*                  _context
+)
+{
+    const struct dj_internal_djinterp_script* const script = _context;
+    const char*                                     given  = NULL;
+
+    // which of them was given, if one was
+    if (d_arg_option_is_given(script->line))
+    {
+        given = "-c";
+    }
+    else if (d_arg_option_is_given(script->prompt))
+    {
+        given = "-i";
+    }
+    else if (d_arg_option_is_given(script->file))
+    {
+        given = "SCRIPT";
+    }
+
+    // none, or no command with it
+    if ( (given == NULL) ||
+         (d_arg_command_parsed_subcommand_count(_root) == 0u) )
+    {
+        return D_ARG_OK;
+    }
+
+    return d_arg_command_fail(_root,
+                              D_ARG_ERROR_EXCLUDES,
+                              "%s is for a run with no command",
+                              given);
+}
+
+/**
+ * @brief Runs a script's file.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _path     the file's path.
+ * @return the script's status; D_CLI_EXIT_TROUBLE, said, for a file that
+ *         cannot be read.
+ */
+static
+int
+d_internal_djinterp_script_file(
+    struct dj_cli_program* _program,
+    const char*            _path
+)
+{
+    size_t     size   = 0u;
+    char*      text   = d_file_read_all(_path,
+                                        &size);
+    int        status = D_CLI_EXIT_TROUBLE;
+
+    // not read: said
+    if (text == NULL)
+    {
+        return d_cli_file_error(_program,
+                                "read",
+                                _path,
+                                errno);
+    }
+
+    status = d_djinterp_script_run(_program,
+                                   &dj_internal_djinterp_set,
+                                   _path,
+                                   text,
+                                   size);
+    D_CFG_FILE_FREE(text);
+
+    return status;
+}
+
+/**
+ * @brief Runs standard input's text, the whole of it, as a script.
+ *
+ * @param[in,out] _program  the program.
+ * @return the script's status; D_CLI_EXIT_TROUBLE, said, for an input that
+ *         cannot be read.
+ */
+static
+int
+d_internal_djinterp_script_input(
+    struct dj_cli_program* _program
+)
+{
+    size_t size   = 0u;
+    char*  text   = d_file_read_all_stream(stdin,
+                                           &size);
+    int    status = D_CLI_EXIT_TROUBLE;
+
+    // not read: said
+    if (text == NULL)
+    {
+        return d_cli_file_error(_program,
+                                "read",
+                                "-",
+                                errno);
+    }
+
+    status = d_djinterp_script_run(_program,
+                                   &dj_internal_djinterp_set,
+                                   "-",
+                                   text,
+                                   size);
+    D_CFG_FILE_FREE(text);
+
+    return status;
+}
+
+/**
+ * @brief The run with no command: -c's line; SCRIPT's file, or standard
+ *        input's text where it is `-`; else standard input at the prompt,
+ *        where it is a terminal or -i asks, or its text, whole.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _command  the root.
+ * @param[in]     _context  the script's options (dj_internal_djinterp_script).
+ * @return the script's status, or the prompt's last.
+ */
+static
+int
+d_internal_djinterp_work_script(
+    struct dj_cli_program* _program,
+    struct dj_arg_command* _command,
+    void*                  _context
+)
+{
+    const struct dj_internal_djinterp_script* const script = _context;
+    size_t                                          lines  = 0u;
+    size_t                                          files  = 0u;
+    const struct dj_pack_text* const                line   =
+        d_arg_option_values(script->line,
+                            &lines);
+    const struct dj_pack_text* const                file   =
+        d_arg_option_values(script->file,
+                            &files);
+
+    (void)_command;
+
+    // -c: its line, the last where it was given more than once
+    if ( (line != NULL) &&
+         (lines > 0u) )
+    {
+        return d_djinterp_script_run(_program,
+                                     &dj_internal_djinterp_set,
+                                     "-c",
+                                     line[lines - 1u].data,
+                                     line[lines - 1u].length);
+    }
+
+    // SCRIPT: standard input's text where it is -, else its file
+    if ( (file != NULL) &&
+         (files > 0u) )
+    {
+        return ( (file[0].length == 1u) &&
+                 (file[0].data[0] == '-') )
+            ? d_internal_djinterp_script_input(_program)
+            : d_internal_djinterp_script_file(_program,
+                                              file[0].data);
+    }
+
+    // the prompt: -i, or a terminal
+    if ( (d_arg_option_is_given(script->prompt)) ||
+         (d_file_is_terminal_stream(stdin) == 1) )
+    {
+        return d_djinterp_script_prompt(_program,
+                                        &dj_internal_djinterp_set,
+                                        stdin,
+                                        stderr);
+    }
+
+    return d_internal_djinterp_script_input(_program);
+}
+
+/**
+ * @brief Gives the root what chooses a script - -c LINE, -i and the SCRIPT
+ *        operand, each excluding the others and refused with a command -
+ *        and the run with no command, which runs it.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in,out] _parser   its parser, whose root they are added to.
+ * @return `true` if each was added.
+ */
+static
+bool
+d_internal_djinterp_scripts(
+    struct dj_cli_program* _program,
+    struct dj_arg_parser*  _parser
+)
+{
+    struct dj_internal_djinterp_script* const script =
+        &dj_internal_djinterp_scripting;
+    struct dj_arg_command* const              root   = &_parser->command;
+
+    script->line   = d_arg_command_add_option(root,
+                                              "-c,--command",
+                                              "run LINE, a script of the "
+                                              "language");
+    script->prompt = d_arg_command_add_flag(root,
+                                            "-i,--interactive",
+                                            "read scripts from standard "
+                                            "input at the prompt, even where "
+                                            "it is no terminal");
+    script->file   = d_arg_command_add_option(root,
+                                              "SCRIPT",
+                                              "a file of the language to "
+                                              "run; - to run standard "
+                                              "input's text");
+
+    // each added
+    if ( (script->line == NULL)    ||
+         (script->prompt == NULL)  ||
+         (script->file == NULL) )
+    {
+        return false;
+    }
+
+    (void)d_arg_option_set_type_name(script->line,
+                                     "LINE");
+    d_arg_option_set_expected_range(script->file,
+                                    0,
+                                    1);
+    (void)d_arg_option_excludes(script->line,
+                                script->file);
+    (void)d_arg_option_excludes(script->prompt,
+                                script->line);
+    (void)d_arg_option_excludes(script->prompt,
+                                script->file);
+    d_arg_command_set_final_callback(root,
+                                     d_internal_djinterp_script_alone,
+                                     script,
+                                     NULL);
+
+    return (d_cli_program_set_main(_program,
+                                   d_internal_djinterp_work_script,
+                                   script,
+                                   NULL) == D_ARG_OK);
+}
+
+#else
+
+/**
+ * @brief Without the interpreter, nothing: the run needs a command.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in,out] _parser   its parser.
+ * @return `true`.
+ */
+static
+bool
+d_internal_djinterp_scripts(
+    struct dj_cli_program* _program,
+    struct dj_arg_parser*  _parser
+)
+{
+    (void)_program;
+    (void)_parser;
+
+    return true;
+}
+
+#endif  // D_CFG_DJINTERP_SCRIPTS
+
+
+//==============================================================================
+// 7.  THE PROGRAM
 //==============================================================================
 
 /**
@@ -3059,5 +3379,7 @@ d_djinterp_program_make(
     return ( (d_internal_djinterp_core())              &&
              (d_internal_djinterp_djins())             &&
              (d_internal_djinterp_commands(_program))  &&
-             (d_internal_djinterp_routes(_program)) );
+             (d_internal_djinterp_routes(_program))    &&
+             (d_internal_djinterp_scripts(_program,
+                                          _parser)) );
 }

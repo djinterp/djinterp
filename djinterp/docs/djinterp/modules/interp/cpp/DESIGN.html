@@ -1489,12 +1489,27 @@ leaf has 8 runs of it.</td>
 (<code>res/djinterp/tools/djinterp/djinterp.prose.txt</code>), by djman,
 which the program's leaf builds; its target <code>djinterp_man</code>
 writes the page, and a run checks the prose against the description,
-where the program has awk's djin, which the prose names.</td>
+where the program has awk's djin and scripts, which the prose
+names.</td>
 </tr>
 <tr class="even">
+<td>Tue 12-22</td>
+<td>The 0.9 interpreter in the program, where a C++ compiler is found
+(<code>D_CFG_DJINTERP_SCRIPTS</code>): with no command, a script of the
+language, its commands the djins': <code>djinterp -c LINE</code>,
+<code>djinterp FILE</code>, and standard input, read whole, or at a
+prompt where it is a terminal or <code>-i</code> asks, a line that does
+not end its script followed by the next (<code>incomplete()</code>).
+Each statement's result is written as it comes, and trouble said at its
+place; the status is the last statement's. Through
+<code>evaluate_each</code>, which folds a script a statement at a time,
+and the program's own C face on the interpreter,
+<code>djinterp_script.h</code>. Its leaf has 15 runs of it.</td>
+</tr>
+<tr class="odd">
 <td>After 12-22</td>
-<td>The 0.9 interpreter in the program: <code>-c</code>,
-<code>FILE</code> and standard input. The language was frozen
+<td>In the prompt and in scripts, the program's own commands, with
+<code>set</code> binding for the session (6.4). The language was frozen
 12-11.</td>
 </tr>
 </tbody>

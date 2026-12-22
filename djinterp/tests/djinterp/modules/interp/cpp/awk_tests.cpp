@@ -8,7 +8,10 @@
 * space for FS and OFS, a newline for RS and ORS. A call is made through
 * djins.hpp's run, as a script makes it; the scripts run with the set's
 * djins and one command of their own, `lines`, which comes to the text
-* "x y\nz w\n", so that a pipeline gives awk a value.
+* "x y\nz w\n", so that a pipeline gives awk a value. A file a case writes,
+* -f's program and the record standard input is reopened from, is claimed
+* by a name of its own (d_file_temp_create), since the suite's build at each
+* level runs at once with the others under ctest -j.
 *
 *
 * requires:  C++11 <--> C++23
@@ -22,14 +25,17 @@
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstddef>  // std::size_t
 #include <cstdio>   // stdin
 #include <cstring>  // std::strlen
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_close_fd
 #include "../../../../../inc/djinterp/c/filesys/file_io.h"  // d_file_write_all
 #include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_reopen_stream
 #include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_remove
+#include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_file_temp_create
 #include "../../../../../inc/djinterp/c/option/option_env.h"  // d_option_env_put
 #include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // the registry
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
@@ -57,15 +63,38 @@ using djinterp::interp::run;
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// AWK_PROGRAM_FILE
-//   constant: the file -f's case writes its program to, in the run's
-// folder.
-static const char* const AWK_PROGRAM_FILE = "awk_tests_program.awk";
+/**
+ * @brief Claims a file in the run's folder by a name no other run has, from
+ *        a template, and writes a text to it: the suite's builds at each
+ *        level run at once under ctest -j, each its own files.
+ *
+ * @param[in,out] _name    a template ending in six X's; receives the name.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  how many bytes it has.
+ * @return whether the file was made and written.
+ */
+static
+bool
+write_unique(
+    char*       _name,
+    const char* _text,
+    std::size_t _length
+)
+{
+    const int descriptor = d_file_temp_create(_name);
 
-// AWK_STDIN_FILE
-//   constant: the file the script's case reads standard input from, so that
-// a run that read it would show it.
-static const char* const AWK_STDIN_FILE = "awk_tests_stdin.txt";
+    // no name claimed
+    if (descriptor < 0)
+    {
+        return false;
+    }
+
+    (void)d_file_close_fd(descriptor);
+
+    return (d_file_write_all(_name,
+                             _text,
+                             _length) == 0);
+}
 
 /**
  * @brief Gives the suite's set: awk, registered once.
@@ -396,10 +425,11 @@ bool
 d_tests_interp_awk_file()
 {
     static const char program[] = "{ print $2 }\n";
+    char              file[]    = "awk_tests_program_XXXXXX";
     bool              held      =
-        D_TEST_EXPECT(d_file_write_all(AWK_PROGRAM_FILE,
-                                       program,
-                                       sizeof(program) - 1u) == 0);
+        D_TEST_EXPECT(write_unique(file,
+                                   program,
+                                   sizeof(program) - 1u));
 
     // no file written: nothing more to check
     if (!held)
@@ -408,7 +438,7 @@ d_tests_interp_awk_file()
     }
 
     held = ( (came_to("-f FILE",
-                      awk({ "run", "-f", AWK_PROGRAM_FILE },
+                      awk({ "run", "-f", file },
                           DValue::of_text("a b\n")),
                       DValue::of_text("b\n"),
                       0,
@@ -422,7 +452,7 @@ d_tests_interp_awk_file()
                       "awk run: the program's file could not be read")) &&
              (held) );
 
-    (void)d_file_remove(AWK_PROGRAM_FILE);
+    (void)d_file_remove(file);
 
     return held;
 }
@@ -529,9 +559,10 @@ d_tests_interp_awk_script()
                       "")) &&
              (held) );
     static const char record[] = "zzz\n";
-    const bool        written  = (d_file_write_all(AWK_STDIN_FILE,
-                                                   record,
-                                                   sizeof(record) - 1u) == 0);
+    char              file[]   = "awk_tests_stdin_XXXXXX";
+    const bool        written  = write_unique(file,
+                                              record,
+                                              sizeof(record) - 1u);
 
     held = ( (D_TEST_EXPECT(written)) &&
              (held) );
@@ -539,7 +570,7 @@ d_tests_interp_awk_script()
     // standard input, read from a file of one record
     if (written)
     {
-        held = ( (D_TEST_EXPECT(d_file_reopen_stream(AWK_STDIN_FILE,
+        held = ( (D_TEST_EXPECT(d_file_reopen_stream(file,
                                                      "r",
                                                      stdin) != nullptr)) &&
                  (held) );
@@ -557,7 +588,7 @@ d_tests_interp_awk_script()
     (void)d_file_reopen_stream("/dev/null",
                                "r",
                                stdin);
-    (void)d_file_remove(AWK_STDIN_FILE);
+    (void)d_file_remove(file);
 
     return held;
 }

@@ -19,17 +19,23 @@
 *                                          read as FILE's next run; another
 *                                          program's, at --unchecked, as
 *                                          given
+*     djinterp DJIN COMMAND [ARGUMENT]...  a djin's command
+*     djinterp -c LINE | SCRIPT | [-i]     with no command, a script of the
+*                                          language, the djins' commands
+*                                          its commands (djinterp_script.h)
+*                                          where it is built with them
 *
-*   The djins are the program's own, registered before its first parse;
-* the 0.8 preview has none yet, so `list` names the settings the registry
-* holds - the kit's `cli` among them - as "settings only".
+*   The djins are the program's own, registered before its first parse:
+* desc's, and awk's where it is built with dawk's interpreter. `list` names
+* each, then the settings the registry holds that no djin names - the kit's
+* `cli` among them - as "settings only".
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_DJINTERP_COMMANDS_H
@@ -48,8 +54,10 @@ D_EXTERN_C_BEGIN
 // d_djinterp_program_make
 /**
  * @brief Makes the program over a parser d_arg_parser_init made: the kit's
- *        program, its djins' set over the program's registry, and its four
- *        commands.
+ *        program, its djins' set over the program's registry, its four
+ *        commands, a command group for each djin with commands, and, where
+ *        it is built with the interpreter, the run with no command, which
+ *        runs a script.
  *
  * @param[out]    _program  the program.
  * @param[in,out] _parser   its parser.

@@ -56,7 +56,9 @@
 *   Add each command to a `commands` table, a name and a function, with
 * add_blocks for one that takes blocks; read a script (language.hpp); then
 * evaluate it with the table and an input - nothing, or the text standard
-* input gave the program.
+* input gave the program. A program that shows what each statement came to,
+* as a shell shows each command's output, evaluates it with evaluate_each,
+* which gives each outcome of the root's sequence in turn.
 *
 * OPTIONS
 * -------
@@ -100,6 +102,9 @@ TABLE OF CONTENTS
     ----------
     1.  Evaluating
          1.  evaluate
+    2.  A statement at a time
+         1.  DStatementFn
+         2.  evaluate_each
 */
 
 #ifndef DJINTERP_INTERP_EVALUATE_HPP
@@ -631,6 +636,40 @@ evaluate(
     const DScript&   _script,
     const DCommands& _commands,
     const DValue&    _input = DValue()
+);
+
+// 4.2    A statement at a time
+//------------------------------------------------------------------------------
+// 4.2.1
+// DStatementFn
+//   type: what is given each statement's outcome, in turn; whether to go on.
+typedef std::function<bool(const DOutcome& _outcome)> DStatementFn;
+
+// 4.2.2
+// evaluate_each
+/**
+ * @brief Folds a script a statement at a time: each child of its root's
+ *        sequence in turn, or its root where it is one statement, each given
+ *        the input, as a sequence gives it; and gives each one's outcome to
+ *        `_each` as it comes.
+ *
+ * @param[in] _script    the script.
+ * @param[in] _commands  the commands it may run.
+ * @param[in] _each      given each statement's outcome; returns whether to go
+ *                       on to the next.
+ * @param[in] _input     the value each statement runs on.
+ * @return the last outcome given, which is what evaluate gives for the same
+ *         script where `_each` goes on; a script that was not read without
+ *         errors is trouble, as evaluate says, and given to nothing; a text
+ *         of no token - blanks and comments alone, which the reader refuses
+ *         - is no statement, and comes to nothing, status 0.
+ */
+DOutcome
+evaluate_each(
+    const DScript&      _script,
+    const DCommands&    _commands,
+    const DStatementFn& _each,
+    const DValue&       _input = DValue()
 );
 
 NS_END  // interp
