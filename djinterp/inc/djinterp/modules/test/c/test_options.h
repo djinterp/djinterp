@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/modules/test/c/test_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -178,6 +178,9 @@ TABLE OF CONTENTS
 #include "./test_cvar.h"                            // registry and its keys
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -1089,6 +1092,8 @@ enum dj_test_config_key
 d_test_options_key_from_string(
     const char* _key
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_TEST_OPTIONS_H

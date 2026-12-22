@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/test/c/test_cvar.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -115,6 +115,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
                                                    // uint32_t
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -562,6 +565,8 @@ d_test_registry_is_required_row(
                                 NULL,                                         \
                                 struct dj_test_registry_row,                  \
                                 var_name)
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_TEST_CVAR_H

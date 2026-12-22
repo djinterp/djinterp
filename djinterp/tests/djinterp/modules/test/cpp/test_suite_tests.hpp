@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_suite_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -32,6 +32,7 @@ TABLE OF CONTENTS
     2.  Rows
     3.  Text
     4.  The check sink
+    5.  C linkage
 3.  SPEC
     ----
     1.  The provider
@@ -192,6 +193,12 @@ bool tests_suite_sink_counts();
 
 bool tests_suite_sink_once();
 
+// 2.5    C linkage
+//------------------------------------------------------------------------------
+bool tests_suite_linkage_options();
+
+bool tests_suite_linkage_cvar();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -252,6 +259,16 @@ suite_spec()
                                 "run_test counts checks as a C suite does"),
                     D_TEST_CASE(tests_suite_sink_once,
                                 "each test runs once; the report counts checks")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "linkage",
+                "DTest's C headers called from C++",
+                {
+                    D_TEST_CASE(tests_suite_linkage_options,
+                                "test_options.h's functions link from C++"),
+                    D_TEST_CASE(tests_suite_linkage_cvar,
+                                "test_cvar.h's functions link from C++")
                 }
             }
         }
