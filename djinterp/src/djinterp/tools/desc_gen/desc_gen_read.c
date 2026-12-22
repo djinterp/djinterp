@@ -1835,6 +1835,8 @@ d_internal_desc_gen_variant_new(
                                              2u);
     d_desc_gen_array_init(&variant->spellings,
                           sizeof(const char*));
+    d_desc_gen_array_init(&variant->ize,
+                          sizeof(const char*));
     d_desc_gen_array_init(&variant->flags,
                           sizeof(const char*));
     d_desc_gen_array_init(&variant->number_flags,
@@ -1844,10 +1846,103 @@ d_internal_desc_gen_variant_new(
 }
 
 /**
+ * @brief Whether a variant's line has the count of words its key takes:
+ *        variant-flags TAG FLAG ...; spell TAG WORD WORD, and "ise" after
+ *        them for an -ise (DS115 C); flag TAG LEMMA FLAG.
+ *
+ * @param[in] _key    the line's key, not "variant".
+ * @param[in] _texts  the line's words' texts, the key's first.
+ * @return 1 when it has, else 0.
+ */
+static
+int
+d_internal_desc_gen_variant_counted(
+    const char*                     _key,
+    const struct dj_desc_gen_array* _texts
+)
+{
+    // its number flags: one or more
+    if (strcmp(_key,
+               "variant-flags") == 0)
+    {
+        return (_texts->count >= 3u);
+    }
+
+    // a spelling marked as an -ise
+    if ( (_texts->count == 5u) &&
+         (strcmp(_key,
+                 "spell") == 0) )
+    {
+        return (strcmp(d_desc_gen_str(_texts,
+                                      4u),
+                       "ise") == 0);
+    }
+
+    return (_texts->count == 4u);
+}
+
+/**
+ * @brief Keeps a variant's spelling or flag: its two words, in pairs; and,
+ *        for a spelling marked "ise", the pair the other way among the words
+ *        -ize writes as the language does (DS115 C).
+ *
+ * @param[in,out] _gen      the run.
+ * @param[in]     _key      the line's key: spell or flag.
+ * @param[in]     _texts    the line's words' texts, the key's first.
+ * @param[in,out] _variant  the variant.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_variant_pair(
+    struct dj_desc_gen*             _gen,
+    const char*                     _key,
+    const struct dj_desc_gen_array* _texts,
+    struct dj_desc_gen_variant*     _variant
+)
+{
+    int held = 0;
+
+    // an -ise, which -ize writes as the language does: the pair the other
+    // way (DS115 C)
+    if (_texts->count == 5u)
+    {
+        held = d_desc_gen_push_str(_gen,
+                                   &_variant->ize,
+                                   d_desc_gen_str(_texts,
+                                                  3u));
+        held = (held == 0) ? d_desc_gen_push_str(_gen,
+                                                 &_variant->ize,
+                                                 d_desc_gen_str(_texts,
+                                                                2u))
+                           : -1;
+    }
+
+    // a spelling, or a flag: two words
+    held = (held == 0) ? d_desc_gen_push_str(_gen,
+                                             (_key[0] == 's')
+                                                 ? &_variant->spellings
+                                                 : &_variant->flags,
+                                             d_desc_gen_str(_texts,
+                                                            2u))
+                       : -1;
+
+    return (held == 0) ? d_desc_gen_push_str(_gen,
+                                             (_key[0] == 's')
+                                                 ? &_variant->spellings
+                                                 : &_variant->flags,
+                                             d_desc_gen_str(_texts,
+                                                            3u))
+                       : -1;
+}
+
+/**
  * @brief Reads a variant's line (L34 B): "variant" TAG NAME, which comes
- *        first; "spell" TAG WORD WORD, a word the variant spells otherwise;
- *        "flag" TAG LEMMA FLAG, a flag its lexicon adds to the lemma's entry;
- *        or "variant-flags" TAG FLAG ..., its number flags.
+ *        first; "spell" TAG WORD WORD, a word the variant spells otherwise,
+ *        and "ise" after them where it is an -ise that a style asking for
+ *        -ize writes as the language does (DS115 C); "flag" TAG LEMMA FLAG,
+ *        a flag its lexicon adds to the lemma's entry; or "variant-flags"
+ *        TAG FLAG ..., its number flags.
  *
  * @param[in,out] _gen    the run.
  * @param[in]     _texts  the line's words' texts, the key's first.
@@ -1899,11 +1994,9 @@ d_internal_desc_gen_variant(
     }
 
     // none, or the wrong count of words: said
-    if ( (variant == NULL)                          ||
-         ( (strcmp(key,
-                   "variant-flags") == 0)  ?
-           (_texts->count < 3u)            :
-           (_texts->count != 4u) ) )
+    if ( (variant == NULL) ||
+         (!d_internal_desc_gen_variant_counted(key,
+                                               _texts)) )
     {
         return d_desc_gen_fail(_gen,
                                "%s: %s takes a variant's tag, declared "
@@ -1913,7 +2006,11 @@ d_internal_desc_gen_variant(
                                (strcmp(key,
                                        "variant-flags") == 0)
                                    ? "its flags"
-                                   : "two words");
+                                   : (strcmp(key,
+                                             "spell") == 0)
+                                       ? "two words, and ise after them "
+                                         "for an -ise"
+                                       : "two words");
     }
 
     // its number flags
@@ -1936,20 +2033,10 @@ d_internal_desc_gen_variant(
         return held;
     }
 
-    // a spelling, or a flag: two words
-    held = d_desc_gen_push_str(_gen,
-                               (key[0] == 's') ? &variant->spellings
-                                               : &variant->flags,
-                               d_desc_gen_str(_texts,
-                                              2u));
-
-    return (held == 0) ? d_desc_gen_push_str(_gen,
-                                             (key[0] == 's')
-                                                 ? &variant->spellings
-                                                 : &variant->flags,
-                                             d_desc_gen_str(_texts,
-                                                            3u))
-                       : -1;
+    return d_internal_desc_gen_variant_pair(_gen,
+                                            key,
+                                            _texts,
+                                            variant);
 }
 
 /**

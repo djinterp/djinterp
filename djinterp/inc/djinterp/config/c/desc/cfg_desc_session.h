@@ -95,6 +95,7 @@ TABLE OF CONTENTS
          10. D_CFG_DESC_STYLE_GROUP
          11. D_CFG_DESC_STYLE_ECHO
          12. D_CFG_DESC_STYLE_SUMS
+         13. D_CFG_DESC_STYLE_SPELLING
     5.  The ties' defaults
          1.  D_CFG_DESC_TIES
          2.  D_CFG_DESC_TIE_RULES
@@ -538,6 +539,16 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_SUMS 0
 #endif  // D_CFG_DESC_STYLE_SUMS
 
+// 1.4.13
+// D_CFG_DESC_STYLE_SPELLING
+//   configuration: which spelling is written where a language has two
+// (desc_style.h's D_DESC_SPELLING_*, DS115 C): 0 its own (British English's
+// "-ise"), 1 "-ize" where it writes "-ise" (Oxford's). 0 by default; a
+// session's style may change it at run time.
+#ifndef D_CFG_DESC_STYLE_SPELLING
+    #define D_CFG_DESC_STYLE_SPELLING 0
+#endif  // D_CFG_DESC_STYLE_SPELLING
+
 // 1.5    The ties' defaults
 //------------------------------------------------------------------------------
 //   A tie is two readings or more that mean different things at the best
@@ -811,6 +822,10 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_STYLE_SUMS != 0) &&                                          \
       (D_CFG_DESC_STYLE_SUMS != 1) )
     #error "D_CFG_DESC_STYLE_SUMS must be 0 or 1"
+#endif
+#if ( (D_CFG_DESC_STYLE_SPELLING != 0) &&                                      \
+      (D_CFG_DESC_STYLE_SPELLING != 1) )
+    #error "D_CFG_DESC_STYLE_SPELLING must be 0 or 1"
 #endif
 
 // 2.3    The ties' defaults

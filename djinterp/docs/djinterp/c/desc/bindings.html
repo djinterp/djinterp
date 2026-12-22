@@ -1732,7 +1732,11 @@ form, DS28 A);</li>
 <code>dj_desc_en_gb</code>, English's variant, made from
 <code>language.def</code>'s <code>variant</code>, <code>spell</code> and
 <code>flag</code> lines; each reads the other's spelling and writes its
-own, and a pack checked for English is checked for it);</li>
+own, and a pack checked for English is checked for it); and Oxford's
+"-ize" where a style asks for it (DS115 C: a style's
+<code>spelling</code>, <code>D_DESC_SPELLING_IZE</code>, its default the
+knob <code>D_CFG_DESC_STYLE_SPELLING</code>), British English's "-ise"
+spellings marked <code>ise</code> in <code>language.def</code>;</li>
 <li>a second language, French (DS120, built 2026-12-21:
 <code>dj_desc_fr</code>, its data in <code>res/desc/fr/</code>, its
 number words in <code>desc_fr.c</code>). Its meanings are English's,

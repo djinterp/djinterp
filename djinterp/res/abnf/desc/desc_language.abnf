@@ -81,11 +81,14 @@ lang-orthography = ( %s"fuse" / %s"elision" ) fsp gen-quoted fsp gen-quoted
 ; a variant, which shares the language's grammar and all else but its
 ; spelling (L34 B): variant en-GB British English, its tag the language's
 ; and a subtag, declared before its other lines; spell en-GB color colour, a
-; word it spells otherwise, the language's spelling first; flag en-GB cancel
+; word it spells otherwise, the language's spelling first, and "ise" after an
+; -ise that a style asking for -ize writes as the language does (DS115 C:
+; spell en-GB initialize initialise ise); flag en-GB cancel
 ; double, a flag its lexicon adds to the lemma's entry; variant-flags en-GB
 ; hyphens and, its number flags where they are not the language's
 lang-variant = %s"variant" fsp lang-tag 1*( fsp gen-token )
              / %s"spell" fsp lang-tag fsp lang-sword fsp lang-sword
+               [ fsp %s"ise" ]
              / %s"flag" fsp lang-tag fsp lang-sword fsp lang-flag
              / %s"variant-flags" fsp lang-tag 1*( fsp lang-flag )
 lang-sword   = 1*( LCALPHA / %x80-D7FF / %xE000-10FFFF )

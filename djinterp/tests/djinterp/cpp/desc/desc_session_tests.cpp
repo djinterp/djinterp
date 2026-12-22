@@ -572,14 +572,17 @@ d_tests_desc_face_lexicons(
         DStyle style;
 
         (void)style.tone(DTone::terse).serial(false).echo(true)
-                   .values(DNumbers::words).group(1u);
+                   .values(DNumbers::words).group(1u)
+                   .spelling(DSpelling::ize);
 
         D_TEST_CHECK(_suite,
                      ( (style.core().tone == D_DESC_TONE_TERSE)       &&
                        (style.core().serial == D_DESC_SERIAL_OFF)     &&
                        (style.core().echo == 1u)                      &&
                        (style.core().values == D_DESC_NUMBERS_WORDS)  &&
-                       (style.core().group == 1u) ));
+                       (style.core().group == 1u)                     &&
+                       (style.core().spelling ==
+                        D_DESC_SPELLING_IZE) ));
     }
 
     (void)d_test_suite_test(_suite,

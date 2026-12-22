@@ -2760,7 +2760,8 @@ const struct dj_desc_language dj_desc_en =
     D_DESC_EN_HYPHENS,
     dj_internal_desc_en_forms,
     { NULL, NULL, NULL, dj_internal_desc_en_ordinals, NULL, "", " ",
-      dj_internal_desc_en_readings },
+      dj_internal_desc_en_readings,
+      NULL },
     dj_internal_desc_en_messages,
     dj_internal_desc_en_number_words,
     dj_internal_desc_en_lexicon,
@@ -3708,6 +3709,14 @@ static const char* const dj_internal_desc_en_gb_lexicon[] =
     NULL
 };
 
+// the words British English writes as English does where a style asks for
+// -ize (DS115 C): its spelling, then English's
+static const char* const dj_internal_desc_en_gb_ize[] =
+{
+    "initialise", "initialize", "initialises", "initializes", "initialised",
+    "initialized", "initialising", "initializing", NULL,
+};
+
 const struct dj_desc_language dj_desc_en_gb =
 {
     D_DESC_OBJECT_INIT(&dj_desc_en_gb_meta),
@@ -3733,7 +3742,8 @@ const struct dj_desc_language dj_desc_en_gb =
     D_DESC_EN_HYPHENS | D_DESC_EN_AND,
     dj_internal_desc_en_forms,
     { NULL, NULL, NULL, dj_internal_desc_en_ordinals, NULL, "", " ",
-      dj_internal_desc_en_gb_readings },
+      dj_internal_desc_en_gb_readings,
+      dj_internal_desc_en_gb_ize },
     dj_internal_desc_en_messages,
     dj_internal_desc_en_number_words,
     dj_internal_desc_en_gb_lexicon,

@@ -171,6 +171,11 @@ struct dj_desc_orthography
     // "don't", "do not", NULL, "it's", "it is", "it has", NULL, NULL. One
     // read more than one way is read every way, and the grammar chooses
     const char* const* readings;
+    // the words written otherwise where a style asks for -ize
+    // (D_DESC_SPELLING_IZE, DS115 C), in pairs, NULL-ended: British
+    // English's "initialise", "initialize", as Oxford's spelling has it; NULL
+    // where it writes every word one way
+    const char* const* ize;
 };
 
 // 1.5    Messages

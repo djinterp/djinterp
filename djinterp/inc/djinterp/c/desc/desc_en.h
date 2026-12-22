@@ -21,7 +21,9 @@
 *   d_desc_new(&dj_desc_en) makes an English session, d_desc_new(&dj_desc_en_gb)
 * a British one (L34 B): the same grammar and words, but those British English
 * spells otherwise ("colour", "centre", "initialise", "cancelled") and its
-* numbers' "and"; each reads the other's spelling. d_desc_en_cardinal
+* numbers' "and"; each reads the other's spelling. A style asking for -ize
+* (desc_style.h's D_DESC_SPELLING_IZE, DS115 C) has the British one write
+* Oxford's "initialize". d_desc_en_cardinal
 * and d_desc_en_ordinal write a number in words; d_desc_en_article gives a
 * word's article. The language's hooks (section 3) are its data's to name; a
 * caller uses the functions above.
@@ -117,8 +119,9 @@ extern const struct dj_desc_meta dj_desc_en_meta;
 // "initialise", "cancelled") and its numbers' "and" ("one hundred and
 // five"), as language.def's variant lines say; its entries keep English's
 // senses, so that a sentence means alike in both. Each reads the other's
-// spelling. Its grammar is English's, so a pack checked for English is
-// checked for it.
+// spelling. Its "-ise" is written "-ize" where a style asks for it (DS115
+// C). Its grammar is English's, so a pack checked for English is checked
+// for it.
 extern const struct dj_desc_language dj_desc_en_gb;
 
 // dj_desc_en_gb_meta

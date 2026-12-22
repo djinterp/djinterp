@@ -5,8 +5,8 @@
 *
 *   A DStyle is desc_style.h's dj_desc_style and nothing more: the tone,
 * how counts and values are written, the serial comma, digit grouping,
-* whether replies echo the conversation, how a sum is said, and the
-* constructions it prefers. Its
+* whether replies echo the conversation, how a sum is said, which spelling
+* is written where a language has two, and the constructions it prefers. Its
 * setters return the style, so a style is made in one expression. Preferred
 * constructions are handles (DConstruction), typed by their language and
 * made from its grammar, so a preference names a construction there is.
@@ -43,8 +43,9 @@ TABLE OF CONTENTS
     1.  DTone
     2.  DNumbers
     3.  DSums
-    4.  DConstruction
-    5.  DPreferences
+    4.  DSpelling
+    5.  DConstruction
+    6.  DPreferences
 2.  STYLES
     ------
     1.  DStyle
@@ -113,7 +114,22 @@ struct DSums
     };
 };
 
-// 1.4    DConstruction
+// 1.4    DSpelling
+//------------------------------------------------------------------------------
+// DSpelling
+//   struct: which spelling is written where a language has two (DS115 C),
+// D_DESC_SPELLING_* by name: own, the language's (British English's "-ise");
+// ize, "-ize" where it writes "-ise", as Oxford's spelling has it.
+struct DSpelling
+{
+    enum value
+    {
+        own = D_DESC_SPELLING_OWN,
+        ize = D_DESC_SPELLING_IZE
+    };
+};
+
+// 1.5    DConstruction
 //------------------------------------------------------------------------------
 // DConstruction
 //   struct: a construction of a language's grammar, as a handle: its name
@@ -127,7 +143,7 @@ struct DConstruction
     const char* category;  // "CL"
 };
 
-// 1.5    DPreferences
+// 1.6    DPreferences
 //------------------------------------------------------------------------------
 // DPreferences
 //   class: constructions a style prefers where they can say a meaning, all
@@ -361,6 +377,23 @@ public:
     ) D_NOEXCEPT
     {
         m_style.sums = static_cast<uint8_t>(_how);
+
+        return *this;
+    }
+
+    /**
+     * @brief Sets which spelling is written where the language has two
+     *        (DS115 C): its own, or -ize where it writes -ise.
+     *
+     * @param[in] _which  which, DSpelling.
+     * @return *this.
+     */
+    DStyle&
+    spelling(
+        DSpelling::value _which
+    ) D_NOEXCEPT
+    {
+        m_style.spelling = static_cast<uint8_t>(_which);
 
         return *this;
     }

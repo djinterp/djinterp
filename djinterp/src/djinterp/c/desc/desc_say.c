@@ -70,6 +70,7 @@ d_desc_style_init(
     _style->group        = (uint8_t)D_CFG_DESC_STYLE_GROUP;
     _style->echo         = (uint8_t)D_CFG_DESC_STYLE_ECHO;
     _style->sums         = (uint8_t)D_CFG_DESC_STYLE_SUMS;
+    _style->spelling     = (uint8_t)D_CFG_DESC_STYLE_SPELLING;
     _style->number_flags = ~0u;
 
     return;
@@ -3392,12 +3393,73 @@ d_internal_desc_meet_contract(
 }
 
 /**
+ * @brief Each word the language writes otherwise where the style asks for
+ *        -ize, so written (DS115 C): British English's "initialise" as
+ *        "initialize". Its page is laid (d_internal_desc_meet_words).
+ *
+ * @param[in]     _w     the writer.
+ * @param[in,out] _page  the words as they meet.
+ */
+static void
+d_internal_desc_meet_respell(
+    const struct dj_internal_desc_writer* _w,
+    struct dj_internal_desc_page*         _page
+)
+{
+    const char* const* const ize =
+        _w->session->language->orthography.ize;
+    const char* const*       pair = NULL;
+
+    // the language's own spelling, or none other to write
+    if ( (_w->style == NULL)                           ||
+         (_w->style->spelling != D_DESC_SPELLING_IZE)  ||
+         (ize == NULL) )
+    {
+        return;
+    }
+
+    // each word, for one written otherwise
+    for (size_t i = 0; i < _w->count; ++i)
+    {
+        // a mark, or no word
+        if ( (!d_internal_desc_wordlike(_w->said[i].kind)) ||
+             (_page->size[i] == 0u) )
+        {
+            continue;
+        }
+
+        // its pair: the -ise first, the -ize after
+        for (pair = ize;
+             ( (pair[0] != NULL)                           &&
+               ( (strlen(pair[0]) != _page->size[i])  ||
+                 (memcmp(pair[0],
+                         _page->text[i],
+                         _page->size[i]) != 0) ) );
+             pair += 2)
+        {
+        }
+
+        // found: written the other way
+        if (pair[0] != NULL)
+        {
+            _page->text[i] = pair[1];
+            _page->size[i] = strlen(pair[1]);
+        }
+    }
+
+    return;
+}
+
+/**
  * @brief The language's orthography done, on the words said: the article
  *        chosen by the word after it, an enclitic glued onto the word before
  *        ("estne"), a hyphen glued both ways (d_internal_desc_meet_words); a
- *        word that elides before a vowel elided and glued on ("j'ai",
- *        d_internal_desc_meet_elide); two words a contraction stands for
- *        contracted ("au", d_internal_desc_meet_contract).
+ *        word written otherwise where the style asks for -ize ("initialize",
+ *        d_internal_desc_meet_respell), its first letters, which its article
+ *        goes by, the same; a word that elides before a vowel elided and
+ *        glued on ("j'ai", d_internal_desc_meet_elide); two words a
+ *        contraction stands for contracted ("au",
+ *        d_internal_desc_meet_contract).
  *
  * @param[in,out] _w     the writer.
  * @param[out]    _page  the words as they meet.
@@ -3411,6 +3473,8 @@ d_internal_desc_meet(
 {
     d_internal_desc_meet_words(_w,
                                _page);
+    d_internal_desc_meet_respell(_w,
+                                 _page);
     d_internal_desc_meet_elide(_w,
                                _page);
     d_internal_desc_meet_contract(_w,

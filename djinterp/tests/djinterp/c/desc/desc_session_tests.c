@@ -740,6 +740,93 @@ d_tests_desc_british(
 }
 
 /*
+d_tests_desc_british_ize
+  British English written with Oxford's -ize where a style asks for it
+  (DS115 C).
+  Tests the following:
+  - a style's spelling is the knob's, its own by default
+  - asked for -ize, British English writes "initialize", its other words as
+    its own; English writes as it does
+  - either way, each reads both
+*/
+static void
+d_tests_desc_british_ize(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const said_so[] =
+    {
+        // read, by British English with -ize, then by English, written so
+        "initialise the stack",   "Initialize the stack.",
+                                  "Initialize the stack.",
+        "initialize the stack",   "Initialize the stack.",
+                                  "Initialize the stack.",
+        "the colour is red",      "The colour is red.",
+                                  "The color is red.",
+        NULL
+    };
+    struct dj_desc* const        gb    = d_desc_new(&dj_desc_en_gb);
+    struct dj_desc* const        us    = d_desc_new(&dj_desc_en);
+    struct dj_desc_style         style;
+    struct dj_desc_report        report = { 0 };
+    char                         said[256] = { 0 };
+    int                          own   = 1;
+
+    d_desc_style_init(&style);
+
+    (void)d_test_suite_test(_suite,
+                            "a style's spelling is the knob's, its own by "
+                            "default");
+    D_TEST_CHECK(_suite,
+                 ( (style.spelling == (uint8_t)D_CFG_DESC_STYLE_SPELLING)  &&
+                   (D_DESC_SPELLING_OWN == 0u)                             &&
+                   (dj_desc_en.orthography.ize == NULL)                    &&
+                   (dj_desc_en_gb.orthography.ize != NULL) ));
+
+    style.spelling = (uint8_t)D_DESC_SPELLING_IZE;
+    (void)d_test_suite_test(_suite,
+                            "asked for -ize, British English writes "
+                            "\"initialize\", its other words as its own; "
+                            "English writes as it does");
+
+    // each sentence: read by each, written with -ize
+    for (size_t i = 0;
+         ( (gb != NULL)  &&
+           (us != NULL)  &&
+           (said_so[i] != NULL) );
+         i += 3u)
+    {
+        for (int k = 0; k < 2; ++k)
+        {
+            struct dj_desc* const session = (k == 0) ? gb : us;
+            const char* const     want    = said_so[i + 1u + (size_t)k];
+
+            own = own                                  &&
+                  (d_desc_read(session,
+                               said_so[i],
+                               strlen(said_so[i]),
+                               &report) == D_DESC_OK)  &&
+                  (report.count != 0u)                 &&
+                  (d_desc_say(session,
+                              report.readings[0].meaning,
+                              &style,
+                              said,
+                              sizeof(said)) > 0u)      &&
+                  (strcmp(said,
+                          want) == 0);
+        }
+    }
+
+    D_TEST_CHECK(_suite,
+                 own);
+
+    d_desc_free(us);
+    d_desc_free(gb);
+
+    return;
+}
+
+/*
 d_tests_desc_french
   French, desc's second language (DS120).
   Tests the following:
@@ -2509,6 +2596,7 @@ d_tests_desc(
     d_tests_desc_place(_suite);
     d_tests_desc_root(_suite);
     d_tests_desc_british(_suite);
+    d_tests_desc_british_ize(_suite);
     d_tests_desc_french(_suite);
 
     (void)d_test_suite_block(_suite,

@@ -6,8 +6,9 @@
 * how lists are joined (the serial comma), and how numbers are written: all in
 * digits, all in words, in words up to a size, or as a function of the
 * caller's decides, number by number; a number that starts a sentence in
-* words; and how a sum is said: whether it leans on which operator binds
-* first.
+* words; how a sum is said: whether it leans on which operator binds first;
+* and which spelling is written where a language has two: British English's
+* "-ise", or Oxford's "-ize" (DS115 C).
 *
 *   What a reader saw is evidence: whether a list it read had a serial comma,
 * the largest number written in words and the smallest in digits, the
@@ -27,7 +28,7 @@
 * -------
 *   Every member of dj_desc_style; a djin of desc's would read them as
 * settings (desc.tone, desc.numbers, desc.words_upto, desc.values,
-* desc.values_upto, desc.serial).
+* desc.values_upto, desc.serial, desc.spelling).
 *
 * CONFIGURATION
 * -------------
@@ -54,7 +55,8 @@ TABLE OF CONTENTS
     5.  Tallies
     6.  Evidence
     7.  Sums
-    8.  The style
+    8.  Spellings
+    9.  The style
 2.  OPERATIONS
     ----------
     1.  Defaults
@@ -210,7 +212,22 @@ struct dj_desc_evidence
 // sum of 2 and 3 times 4".
 #define D_DESC_SUMS_WRITTEN   1u
 
-// 1.8    The style
+// 1.8    Spellings
+//------------------------------------------------------------------------------
+//   which of a language's spellings is written where it has two (DS115 C);
+// a session reads both whatever its style writes.
+
+// D_DESC_SPELLING_OWN
+//   constant: the language's own: British English's "-ise" ("initialise"),
+// English's "-ize".
+#define D_DESC_SPELLING_OWN    0u
+
+// D_DESC_SPELLING_IZE
+//   constant: "-ize" where the language writes "-ise", as Oxford's spelling
+// has it ("initialize"): the pairs its orthography's ize gives.
+#define D_DESC_SPELLING_IZE    1u
+
+// 1.9    The style
 //------------------------------------------------------------------------------
 // dj_desc_style
 //   struct: a style.
@@ -232,6 +249,7 @@ struct dj_desc_style
                                                   // reply echoes the
                                                   // conversation
     uint8_t                        sums;          // D_DESC_SUMS_*
+    uint8_t                        spelling;      // D_DESC_SPELLING_*
     unsigned                       number_flags;  // the language's; ~0u: its
                                                   // defaults
     int64_t                        words_upto;    // NUMBERS_UPTO's bound,

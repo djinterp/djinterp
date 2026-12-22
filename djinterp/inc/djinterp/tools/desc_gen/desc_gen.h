@@ -295,13 +295,16 @@ struct dj_desc_gen_lists
 //   struct: a variant of a language, which shares its grammar and all else
 // but its spelling (L34 B): its tag and name; the words it spells otherwise,
 // in pairs, the language's spelling and then its own; the flags its lexicon
-// adds to an entry, in pairs, the lemma and the flag; and its number flags,
-// where it has its own.
+// adds to an entry, in pairs, the lemma and the flag; its number flags,
+// where it has its own; and the words it writes as the language does where
+// a style asks for -ize (DS115 C), in pairs, its spelling and then the
+// language's: its spellings marked "ise".
 struct dj_desc_gen_variant
 {
     const char*              tag;
     const char*              name;
     struct dj_desc_gen_array spellings;
+    struct dj_desc_gen_array ize;
     struct dj_desc_gen_array flags;
     struct dj_desc_gen_array number_flags;
     int                      own_flags;

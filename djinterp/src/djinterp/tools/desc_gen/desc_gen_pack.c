@@ -2430,6 +2430,57 @@ d_internal_desc_gen_variant_names(
 }
 
 /**
+ * @brief The words a variant writes as its language does where a style asks
+ *        for -ize (DS115 C), as a table, where it has some; and the table's
+ *        name, or "NULL".
+ *
+ * @param[in,out] _pack     the writing.
+ * @param[in]     _variant  the variant.
+ * @param[in]     _p        its tables' prefix.
+ * @param[out]    _name     the table's name, or "NULL".
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_ize(
+    struct dj_internal_desc_gen_pack* _pack,
+    const struct dj_desc_gen_variant* _variant,
+    const char*                       _p,
+    struct dj_desc_gen_text*          _name
+)
+{
+    struct dj_desc_gen_text head = { NULL, 0u, 0u, 0u };
+
+    // none: NULL in its place
+    if (_variant->ize.count == 0u)
+    {
+        return d_desc_gen_put(_pack->gen,
+                              _name,
+                              "NULL",
+                              4u);
+    }
+
+    return ( (d_desc_gen_format(_pack->gen,
+                                _name,
+                                "%s_ize",
+                                _p) == 0)                      &&
+             (d_desc_gen_format(_pack->gen,
+                                &head,
+                                "\n// the words %s writes as %s does where "
+                                "a style asks for\n// -ize (DS115 C): its "
+                                "spelling, then %s's\nstatic const char* "
+                                "const %s[] =",
+                                _variant->name,
+                                _pack->lang->name,
+                                _pack->lang->name,
+                                _name->data) == 0) )
+               ? d_internal_desc_gen_table(_pack,
+                                           head.data,
+                                           &_variant->ize)
+               : -1;
+}
+
+/**
  * @brief A variant itself (L34 B): the language's in all but its tag, name,
  *        number flags, readings, messages where it has its own, and lexicon.
  *
@@ -2459,8 +2510,15 @@ d_internal_desc_gen_variant_language(
                                                     NULL) &&
                                                    (lang->number_words->count
                                                     > 0u) );
+    struct dj_desc_gen_text              ize   = { NULL, 0u, 0u, 0u };
+    const int                            held  = d_internal_desc_gen_ize(
+                                                     _pack,
+                                                     _variant,
+                                                     _p,
+                                                     &ize);
 
-    return d_desc_gen_line(gen,
+    return (held != 0) ? -1
+        : d_desc_gen_line(gen,
                            _pack->out,
                            "\nconst struct dj_desc_language dj_desc_%s =\n{"
                            "\n    D_DESC_OBJECT_INIT(&dj_desc_%s_meta),\n"
@@ -2471,7 +2529,7 @@ d_internal_desc_gen_variant_language(
                            "    &%s_layout,\n    &%s_morphology,\n    %s,\n"
                            "    %s,\n    %s,\n    %s,\n    %s,\n    %s,\n"
                            "    %s_forms,\n    %s\n      "
-                           "%s_readings },\n    %s_messages,\n"
+                           "%s_readings,\n      %s },\n    %s_messages,\n"
                            "    %s%s,\n    %s_lexicon,\n"
                            "    %s_grammar,\n    NULL\n};",
                            _id,
@@ -2508,6 +2566,7 @@ d_internal_desc_gen_variant_language(
                                                         _pack->p,
                                                         lang),
                            _p,
+                           (_variant->ize.count > 0u) ? ize.data : "NULL",
                            d_internal_desc_gen_variant_respelt(_variant,
                                                                lang)
                                ? _p
@@ -2696,7 +2755,8 @@ d_internal_desc_gen_pack_language(
                                  "    &%s_morphology,\n    %s,\n    %s,\n"
                                  "    %s,\n    %s,\n    %s,\n    %s,\n"
                                  "    %s_forms,\n    %s\n      "
-                                 "%s_readings },\n    %s_messages,",
+                                 "%s_readings,\n      NULL },\n"
+                                 "    %s_messages,",
                                  d_desc_gen_c_string(gen,
                                                      prof[5]),
                                  d_desc_gen_c_string(gen,

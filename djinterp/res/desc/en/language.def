@@ -130,17 +130,20 @@ hook number-write d_internal_desc_en_number_write
 # five"), and the flags its lexicon adds. Each spells as it does, and reads
 # the other's spelling too: an English session reads "colour" as "color",
 # and a British one "color" as "colour". The words spelled otherwise are
-# core.lex's; "-ise" is British's, as most British writing has it
+# core.lex's; "-ise" is British's, as most British writing has it, and "ise"
+# after a spelling marks one that a style asking for Oxford's "-ize" writes
+# as English does (DS115 C: D_CFG_DESC_STYLE_SPELLING, or a style's
+# spelling, D_DESC_SPELLING_IZE)
 variant en-GB British English
 variant-flags en-GB hyphens and
 spell en-GB color colour
 spell en-GB colors colours
 spell en-GB center centre
 spell en-GB centers centres
-spell en-GB initialize initialise
-spell en-GB initializes initialises
-spell en-GB initialized initialised
-spell en-GB initializing initialising
+spell en-GB initialize initialise ise
+spell en-GB initializes initialises ise
+spell en-GB initialized initialised ise
+spell en-GB initializing initialising ise
 spell en-GB canceled cancelled
 spell en-GB canceling cancelling
 flag en-GB cancel double
