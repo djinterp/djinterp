@@ -81,9 +81,13 @@ namespace re_std
 //==============================================================================
 // available on every tier. C++14+ constexpr.
 
-// get<I>(array&)
-//   function: returns a reference to the Index-th element of _a.
-// static_assert: Index < Size.
+/**
+ * @brief Returns the Index-th element of _a.
+ *
+ * @param[in,out] _a  the array.
+ * @pre    Index < Size, checked at compile time.
+ * @return a reference to the Index-th element.
+ */
 template<std::size_t Index,
          typename Type,
          std::size_t Size>
@@ -100,9 +104,13 @@ get(
     return array<Type, Size>::storage_type::ptr(_a.m_elems)[Index];
 }
 
-// get<I>(const array&)
-//   function: returns a const reference to the Index-th element.
-// static_assert: Index < Size.
+/**
+ * @brief Returns the Index-th element of a const _a.
+ *
+ * @param[in] _a  the array.
+ * @pre    Index < Size, checked at compile time.
+ * @return a const reference to the Index-th element.
+ */
 template<std::size_t Index,
          typename Type,
          std::size_t Size>
@@ -129,9 +137,14 @@ get(
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-// get<I>(array&&)
-//   function: returns an rvalue reference to the Index-th element
-// of _a — caller may move it out.
+/**
+ * @brief Returns the Index-th element of an rvalue _a, for the caller to move
+ *        from.
+ *
+ * @param[in] _a  the array.
+ * @pre    Index < Size, checked at compile time.
+ * @return an rvalue reference to the Index-th element.
+ */
 template<std::size_t Index,
          typename Type,
          std::size_t Size>
@@ -148,9 +161,14 @@ get(
         array<Type, Size>::storage_type::ptr(_a.m_elems)[Index]);
 }
 
-// get<I>(const array&&)
-//   function: returns a const rvalue reference to the Index-th
-// element. Standardised by LWG 2485; back-ported to C++11.
+/**
+ * @brief Returns the Index-th element of a const rvalue _a (LWG 2485, back to
+ *        C++11).
+ *
+ * @param[in] _a  the array.
+ * @pre    Index < Size, checked at compile time.
+ * @return a const rvalue reference to the Index-th element.
+ */
 template<std::size_t Index,
          typename Type,
          std::size_t Size>

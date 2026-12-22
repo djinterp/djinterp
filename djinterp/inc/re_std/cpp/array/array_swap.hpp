@@ -66,10 +66,13 @@ namespace re_std
 // 1.  swap (array specialization)
 //==============================================================================
 
-// swap
-//   function: exchanges the contents of two array<Type, Size>
-// objects. Delegates to the array::swap member function (element-wise
-// swap).
+/**
+ * @brief Exchanges the elements of two arrays of one type and size, by the
+ *        member swap.
+ *
+ * @param[in,out] _lhs  the first array.
+ * @param[in,out] _rhs  the second array.
+ */
 template<typename Type,
          std::size_t Size>
 RE_STD_CONSTEXPR_CPP20

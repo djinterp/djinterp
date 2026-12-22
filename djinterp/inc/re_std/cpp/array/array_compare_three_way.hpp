@@ -93,11 +93,14 @@ namespace internal
 // 1.  OPERATOR<=>
 //==============================================================================
 
-// operator<=>
-//   function: lexicographic three-way comparison. Returns the
-// first non-equal element's <=> result; returns strong_ordering::
-// equal (cast to the common result type) when all elements compare
-// equal or Size is 0.
+/**
+ * @brief Compares two arrays lexicographically by <=> (C++20).
+ *
+ * @param[in] _lhs  the left array.
+ * @param[in] _rhs  the right array.
+ * @return the first unequal pair's <=> result; equal, cast to the common result
+ *         type, when every pair is equal or Size is 0.
+ */
 template<typename Type,
          std::size_t Size>
 constexpr

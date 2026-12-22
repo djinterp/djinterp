@@ -161,6 +161,13 @@ namespace internal
         //   type: Type[Size], the C array an array of Size > 0 holds.
         typedef Type type[Size];
 
+        /**
+         * @brief Returns a pointer to the first element of the C array an array
+         *        of Size > 0 holds.
+         *
+         * @param[in,out] _data  the C array.
+         * @return a pointer to _data[0].
+         */
         static RE_STD_CONSTEXPR_CPP14
         Type* ptr(
             type& _data
@@ -169,6 +176,13 @@ namespace internal
             return _data;
         }
 
+        /**
+         * @brief Returns a const pointer to the first element of the C array an
+         *        array of Size > 0 holds.
+         *
+         * @param[in] _data  the C array.
+         * @return a const pointer to _data[0].
+         */
         static RE_STD_CONSTEXPR
         Type const* ptr(
             type const& _data
@@ -193,6 +207,11 @@ namespace internal
             Type m_placeholder;
         };
 
+        /**
+         * @brief Returns null: a zero-size array holds no element to point to.
+         *
+         * @return a null pointer, as [array.zero] allows.
+         */
         static RE_STD_CONSTEXPR_CPP14
         Type* ptr(
             type&
@@ -201,6 +220,11 @@ namespace internal
             return static_cast<Type*>(RE_STD_NULLPTR);
         }
 
+        /**
+         * @brief Returns null: a zero-size array holds no element to point to.
+         *
+         * @return a null const pointer, as [array.zero] allows.
+         */
         static RE_STD_CONSTEXPR
         Type const* ptr(
             type const&
@@ -290,13 +314,17 @@ struct array
     // ELEMENT ACCESS
     // =================================================================
 
-    // at (mutable)
-    //   function: bounds-checked element access.
-    // throws: std::out_of_range when RE_STD_HAS_EXCEPTIONS,
-    // std::exception when only RE_STD_HAS_EXCEPTIONS, otherwise
-    // returns garbage (UB — matches libstdc++ -fno-exceptions).
-    // Constexpr from C++17 (non-const overloads were ill-formed
-    // constexpr on C++11–C++14 per the implicit-const rule).
+    /**
+     * @brief Returns a reference to the element at _pos, checking the bound.
+     *
+     * @note    Constexpr from C++17: before it, a non-const member could not be
+     *          constexpr.
+     * @warning With exceptions off, an out-of-range _pos aborts the program.
+     *
+     * @param[in] _pos  the index.
+     * @return a reference to the element at _pos; throws std::out_of_range when
+     *         _pos >= Size.
+     */
     RE_STD_CONSTEXPR_CPP17
     reference at(
         size_type _pos
@@ -310,9 +338,17 @@ struct array
         return storage_type::ptr(m_elems)[_pos];
     }
 
-    // at (const)
-    //   function: bounds-checked element access.
-    // Constexpr from C++14 (LWG 2185).
+    /**
+     * @brief Returns a const reference to the element at _pos, checking the
+     *        bound.
+     *
+     * @note    Constexpr from C++14 (LWG 2185).
+     * @warning With exceptions off, an out-of-range _pos aborts the program.
+     *
+     * @param[in] _pos  the index.
+     * @return a const reference to the element at _pos; throws
+     *         std::out_of_range when _pos >= Size.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reference at(
         size_type _pos
@@ -326,8 +362,13 @@ struct array
         return storage_type::ptr(m_elems)[_pos];
     }
 
-    // operator[] (mutable)
-    //   function: unchecked element access.
+    /**
+     * @brief Returns a reference to the element at _pos, unchecked.
+     *
+     * @param[in] _pos  the index.
+     * @pre    _pos < Size.
+     * @return a reference to the element at _pos.
+     */
     RE_STD_CONSTEXPR_CPP17
     reference operator[](
         size_type _pos
@@ -336,7 +377,13 @@ struct array
         return storage_type::ptr(m_elems)[_pos];
     }
 
-    // operator[] (const)
+    /**
+     * @brief Returns a const reference to the element at _pos, unchecked.
+     *
+     * @param[in] _pos  the index.
+     * @pre    _pos < Size.
+     * @return a const reference to the element at _pos.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reference operator[](
         size_type _pos
@@ -345,48 +392,71 @@ struct array
         return storage_type::ptr(m_elems)[_pos];
     }
 
-    // front (mutable)
-    //   function: returns a reference to the first element.
-    // note: calling on a zero-size array is undefined.
+    /**
+     * @brief Returns a reference to the first element.
+     *
+     * @pre Size > 0: on a zero-size array the call is undefined.
+     * @return a reference to the first element.
+     */
     RE_STD_CONSTEXPR_CPP17
     reference front() RE_STD_NOEXCEPT
     {
         return storage_type::ptr(m_elems)[0];
     }
 
-    // front (const)
+    /**
+     * @brief Returns a const reference to the first element.
+     *
+     * @pre Size > 0.
+     * @return a const reference to the first element.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reference front() const RE_STD_NOEXCEPT
     {
         return storage_type::ptr(m_elems)[0];
     }
 
-    // back (mutable)
-    //   function: returns a reference to the last element.
-    // note: calling on a zero-size array is undefined.
+    /**
+     * @brief Returns a reference to the last element.
+     *
+     * @pre Size > 0: on a zero-size array the call is undefined.
+     * @return a reference to the last element.
+     */
     RE_STD_CONSTEXPR_CPP17
     reference back() RE_STD_NOEXCEPT
     {
         return storage_type::ptr(m_elems)[Size - 1];
     }
 
-    // back (const)
+    /**
+     * @brief Returns a const reference to the last element.
+     *
+     * @pre Size > 0.
+     * @return a const reference to the last element.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reference back() const RE_STD_NOEXCEPT
     {
         return storage_type::ptr(m_elems)[Size - 1];
     }
 
-    // data (mutable)
-    //   function: returns a pointer to the underlying storage.
-    // For zero-size arrays may return RE_STD_NULLPTR ([array.zero]/p2).
+    /**
+     * @brief Returns a pointer to the elements.
+     *
+     * @return a pointer to the first element; null for a zero-size array
+     *         ([array.zero]/2).
+     */
     RE_STD_CONSTEXPR_CPP17
     pointer data() RE_STD_NOEXCEPT
     {
         return storage_type::ptr(m_elems);
     }
 
-    // data (const)
+    /**
+     * @brief Returns a const pointer to the elements.
+     *
+     * @return a const pointer to the first element; null for a zero-size array.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_pointer data() const RE_STD_NOEXCEPT
     {
@@ -397,72 +467,136 @@ struct array
     // ITERATORS
     // =================================================================
 
+    /**
+     * @brief Returns an iterator to the first element.
+     *
+     * @return an iterator to the first element; equal to end() when empty.
+     */
     RE_STD_CONSTEXPR_CPP17
     iterator begin() RE_STD_NOEXCEPT
     {
         return iterator(storage_type::ptr(m_elems));
     }
 
+    /**
+     * @brief Returns a const iterator to the first element.
+     *
+     * @return a const iterator to the first element; equal to end() when empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_iterator begin() const RE_STD_NOEXCEPT
     {
         return const_iterator(storage_type::ptr(m_elems));
     }
 
+    /**
+     * @brief Returns an iterator one past the last element.
+     *
+     * @return an iterator one past the last element.
+     */
     RE_STD_CONSTEXPR_CPP17
     iterator end() RE_STD_NOEXCEPT
     {
         return iterator(storage_type::ptr(m_elems) + Size);
     }
 
+    /**
+     * @brief Returns a const iterator one past the last element.
+     *
+     * @return a const iterator one past the last element.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_iterator end() const RE_STD_NOEXCEPT
     {
         return const_iterator(storage_type::ptr(m_elems) + Size);
     }
 
+    /**
+     * @brief Returns a const iterator to the first element.
+     *
+     * @return a const iterator to the first element; equal to cend() when
+     *         empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_iterator cbegin() const RE_STD_NOEXCEPT
     {
         return const_iterator(storage_type::ptr(m_elems));
     }
 
+    /**
+     * @brief Returns a const iterator one past the last element.
+     *
+     * @return a const iterator one past the last element.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_iterator cend() const RE_STD_NOEXCEPT
     {
         return const_iterator(storage_type::ptr(m_elems) + Size);
     }
 
+    /**
+     * @brief Returns a reverse iterator to the last element.
+     *
+     * @return a reverse iterator to the last element; equal to rend() when
+     *         empty.
+     */
     RE_STD_CONSTEXPR_CPP17
     reverse_iterator rbegin() RE_STD_NOEXCEPT
     {
         return reverse_iterator(end());
     }
 
+    /**
+     * @brief Returns a const reverse iterator to the last element.
+     *
+     * @return a const reverse iterator to the last element; equal to rend()
+     *         when empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reverse_iterator rbegin() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
+    /**
+     * @brief Returns a reverse iterator one before the first element.
+     *
+     * @return a reverse iterator one before the first element.
+     */
     RE_STD_CONSTEXPR_CPP17
     reverse_iterator rend() RE_STD_NOEXCEPT
     {
         return reverse_iterator(begin());
     }
 
+    /**
+     * @brief Returns a const reverse iterator one before the first element.
+     *
+     * @return a const reverse iterator one before the first element.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reverse_iterator rend() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(begin());
     }
 
+    /**
+     * @brief Returns a const reverse iterator to the last element.
+     *
+     * @return a const reverse iterator to the last element; equal to crend()
+     *         when empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reverse_iterator crbegin() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
+    /**
+     * @brief Returns a const reverse iterator one before the first element.
+     *
+     * @return a const reverse iterator one before the first element.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reverse_iterator crend() const RE_STD_NOEXCEPT
     {
@@ -473,25 +607,34 @@ struct array
     // CAPACITY
     // =================================================================
 
-    // empty
-    //   function: true if size() == 0.
+    /**
+     * @brief Tests whether the array holds no element.
+     *
+     * @return true when Size is 0.
+     */
     RE_STD_CONSTEXPR
     bool empty() const RE_STD_NOEXCEPT
     {
         return Size == 0;
     }
 
-    // size
-    //   function: returns Size.
+    /**
+     * @brief Returns the number of elements.
+     *
+     * @return Size.
+     */
     RE_STD_CONSTEXPR
     size_type size() const RE_STD_NOEXCEPT
     {
         return Size;
     }
 
-    // max_size
-    //   function: returns Size. Identical to size() for a
-    // fixed-extent container.
+    /**
+     * @brief Returns the most elements the array can hold: for a fixed extent,
+     *        its size.
+     *
+     * @return Size.
+     */
     RE_STD_CONSTEXPR
     size_type max_size() const RE_STD_NOEXCEPT
     {
@@ -502,8 +645,11 @@ struct array
     // OPERATIONS
     // =================================================================
 
-    // fill
-    //   function: assigns _value to every element.
+    /**
+     * @brief Assigns _value to every element.
+     *
+     * @param[in] _value  the value to copy.
+     */
     RE_STD_CONSTEXPR_CPP20
     void fill(
         const_reference _value
@@ -517,11 +663,15 @@ struct array
         return;
     }
 
-    // swap
-    //   function: element-wise swap with _other. Conditional noexcept
-    // when is_nothrow_swappable_v<Type> is satisfied — gated out
-    // pre-C++17 because the trait is C++17+; non-throwing path on
-    // earlier tiers depends on Type's own swap behaviour.
+    /**
+     * @brief Exchanges each element with the one at the same index in _other.
+     *
+     * @note    noexcept when the elements swap without throwing, from C++17,
+     *          where the trait exists; before it, whether a swap throws is the
+     *          elements' own.
+     *
+     * @param[in,out] _other  the array to exchange with.
+     */
     RE_STD_CONSTEXPR_CPP20
     void swap(
         array& _other
@@ -540,18 +690,25 @@ struct array
 
 private:
 
-    // m_throw_out_of_range
-    //   function: helper used by at(). Throws std::out_of_range when
-    // exceptions are available, otherwise aborts. Placed in a
-    // non-constexpr context so at()'s constexpr path is only
-    // exercised when _pos is in range — the standard's "throwing
-    // call is not part of a constant expression" trick.
+    /**
+     * @brief Reports an out-of-range index for at.
+     *
+     * @note    Kept out of constant evaluation, so at() stays constexpr on
+     *          every in-range path: a call that throws is not part of a
+     *          constant expression.
+     * @warning With exceptions off it aborts the program.
+     */
     static
     void m_throw_out_of_range();
 };
 
-// out-of-line definition for the at() helper.
-// note: split out so the class body stays constexpr-compatible.
+/**
+ * @brief Reports an out-of-range index for at: throws std::out_of_range, or
+ *        aborts with exceptions off.
+ *
+ * @note    Defined outside the class, so the class body stays
+ *          constexpr-friendly.
+ */
 template<typename Type,
          std::size_t Size>
 void
@@ -587,6 +744,9 @@ array<Type, Size>::m_throw_out_of_range()
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
+/**
+ * @brief Deduces array<Type, N> from N initializers that are all Type (C++17).
+ */
 template<typename Type,
          typename... Rest>
 array(

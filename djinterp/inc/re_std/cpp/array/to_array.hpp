@@ -91,9 +91,13 @@ namespace re_std
 namespace internal
 {
 
-    // to_array_lvalue
-    //   function: index-sequence-expansion helper for the lvalue
-    // to_array overload. Copy-initialises each element.
+    /**
+     * @brief Copies the elements of a C array into an array, one per index of
+     *        the pack.
+     *
+     * @param[in,out] _src  the C array.
+     * @return an array whose elements are copies of the source's.
+     */
     template<typename Type,
              std::size_t N,
              std::size_t... Is>
@@ -109,9 +113,13 @@ namespace internal
         };
     }
 
-    // to_array_rvalue
-    //   function: index-sequence-expansion helper for the rvalue
-    // to_array overload. Move-initialises each element.
+    /**
+     * @brief Moves the elements of a C array into an array, one per index of
+     *        the pack.
+     *
+     * @param[in,out] _src  the C array rvalue.
+     * @return an array whose elements are moved from the source's.
+     */
     template<typename Type,
              std::size_t N,
              std::size_t... Is>
@@ -134,9 +142,13 @@ namespace internal
 // 1.  TO_ARRAY (lvalue)
 //==============================================================================
 
-// to_array (lvalue)
-//   function: creates an array<remove_cv_t<Type>, N> from a
-// C-style array, copying each element.
+/**
+ * @brief Makes an array<remove_cv_t<Type>, N> from a C array, copying each
+ *        element.
+ *
+ * @param[in,out] _src  the C array; its elements may not be arrays.
+ * @return the new array.
+ */
 template<typename Type,
          std::size_t N>
 RE_STD_CONSTEXPR
@@ -158,9 +170,13 @@ to_array(
 // 2.  TO_ARRAY (rvalue)
 //==============================================================================
 
-// to_array (rvalue)
-//   function: creates an array<remove_cv_t<Type>, N> from a
-// C-style array rvalue, moving each element.
+/**
+ * @brief Makes an array<remove_cv_t<Type>, N> from a C array rvalue, moving
+ *        each element.
+ *
+ * @param[in,out] _src  the C array rvalue; its elements may not be arrays.
+ * @return the new array.
+ */
 template<typename Type,
          std::size_t N>
 RE_STD_CONSTEXPR

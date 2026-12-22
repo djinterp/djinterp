@@ -81,9 +81,14 @@ namespace re_std
 // 1.  OPERATOR== / OPERATOR!=
 //==============================================================================
 
-// operator==
-//   function: true if every pair of corresponding elements compares
-// equal. Zero-size arrays always compare equal.
+/**
+ * @brief Tests whether two arrays hold equal elements at every index.
+ *
+ * @param[in] _lhs  the left array.
+ * @param[in] _rhs  the right array.
+ * @return true when every pair of corresponding elements compares equal; always
+ *         true for zero-size arrays.
+ */
 template<typename Type,
          std::size_t Size>
 RE_STD_CONSTEXPR_CPP14
@@ -104,10 +109,16 @@ operator==(
     return true;
 }
 
-// operator!=
-//   function: defined as !(_lhs == _rhs). On C++20 the standard
-// synthesises this from op<=>; re_std keeps it explicit so user
-// code compiled at C++11–C++17 can still rely on it.
+/**
+ * @brief Tests whether two arrays differ at some index: !(_lhs == _rhs).
+ *
+ * @note    C++20 would synthesize it from <=>; re_std keeps it so code at C++11
+ *          to C++17 has it.
+ *
+ * @param[in] _lhs  the left array.
+ * @param[in] _rhs  the right array.
+ * @return true when some pair of corresponding elements compares unequal.
+ */
 template<typename Type,
          std::size_t Size>
 RE_STD_CONSTEXPR_CPP14
@@ -125,10 +136,14 @@ operator!=(
 // 2.  OPERATOR< / OPERATOR<= / OPERATOR> / OPERATOR>=
 //==============================================================================
 
-// operator<
-//   function: lexicographic less-than. Element-wise comparison
-// using operator<; returns the result of the first mismatched pair.
-// note: zero-size arrays compare equal, so op< returns false.
+/**
+ * @brief Compares two arrays lexicographically by operator<.
+ *
+ * @param[in] _lhs  the left array.
+ * @param[in] _rhs  the right array.
+ * @return true when the first unequal pair has _lhs's element less; false for
+ *         zero-size arrays.
+ */
 template<typename Type,
          std::size_t Size>
 RE_STD_CONSTEXPR_CPP14
@@ -154,8 +169,13 @@ operator<(
     return false;
 }
 
-// operator<=
-//   function: defined as !(_rhs < _lhs).
+/**
+ * @brief Compares two arrays lexicographically: !(_rhs < _lhs).
+ *
+ * @param[in] _lhs  the left array.
+ * @param[in] _rhs  the right array.
+ * @return true when _lhs is not greater than _rhs.
+ */
 template<typename Type,
          std::size_t Size>
 RE_STD_CONSTEXPR_CPP14
@@ -168,8 +188,13 @@ operator<=(
     return !(_rhs < _lhs);
 }
 
-// operator>
-//   function: defined as _rhs < _lhs.
+/**
+ * @brief Compares two arrays lexicographically: _rhs < _lhs.
+ *
+ * @param[in] _lhs  the left array.
+ * @param[in] _rhs  the right array.
+ * @return true when _lhs is greater than _rhs.
+ */
 template<typename Type,
          std::size_t Size>
 RE_STD_CONSTEXPR_CPP14
@@ -182,8 +207,13 @@ operator>(
     return _rhs < _lhs;
 }
 
-// operator>=
-//   function: defined as !(_lhs < _rhs).
+/**
+ * @brief Compares two arrays lexicographically: !(_lhs < _rhs).
+ *
+ * @param[in] _lhs  the left array.
+ * @param[in] _rhs  the right array.
+ * @return true when _lhs is not less than _rhs.
+ */
 template<typename Type,
          std::size_t Size>
 RE_STD_CONSTEXPR_CPP14
