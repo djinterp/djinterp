@@ -47,12 +47,10 @@
 *
 * CONFIGURATION
 * -------------
-*   D_CFG_DESC_OPTIONS (cfg_desc.h): whether the djin is built;
-* D_CFG_DESC_SCOPES: how many types it can declare; each variable's knob; and
-* D_CFG_DESC_TIE_TEXT and D_CFG_DESC_TREE_TEXT, the room it keeps for its
-* texts, and D_CFG_DESC_FRAME_PHRASES, desc.frame_phrases' default and most;
-* D_CFG_DESC_CLARIFY and D_CFG_DESC_CLARIFY_LIST, desc.clarify's and
-* desc.clarify_list's defaults (cfg_desc_session.h).
+*   D_CFG_DESC_OPTIONS (cfg_desc.h): whether the djin is built, and
+* D_CFG_DESC_SCOPES, how many types it can declare. The rest are the
+* D_CFG_DESC_* family in cfg_desc_session.h: each variable's default, the
+* room kept for the tie's and the tree's texts, and desc.frame_phrases' most.
 *
 *
 * requires:  C99   <--> C23, or
@@ -60,7 +58,7 @@
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*

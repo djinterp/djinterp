@@ -69,8 +69,9 @@ TABLE OF CONTENTS
 #include <stdbool.h>  // bool
 #include <stddef.h>   // NULL, size_t
 // djinterp
-#include "./desc_of.h"                           // the layout row, the knobs
-#include "../../../modules/test/c/test_suite.h"  // DTest's C types
+#include "./desc_of.h"                                   // layout row, knobs
+#include "../../../modules/test/c/test_suite.h"          // DTest's C types
+#include "../../../modules/test/c/test_suite_options.h"  // DTest's options
 
 
 D_EXTERN_C_BEGIN
