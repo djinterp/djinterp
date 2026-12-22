@@ -7,7 +7,7 @@
 * proof that f is handed the whole context (a function that reads the
 * environment), a focus-type change, the three comonad laws (extend(extract) ==
 * id, extract . extend(f) == f, and co-Kleisli associativity), forwarding, and
-* the result types - over std::pair, DKvPair (field-level, key-only equality),
+* the result types - over std::pair, DKvPair (checked at the field level),
 * and the custom Identity comonad.
 *
 *
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests_extend.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // djinterp
@@ -95,8 +95,8 @@ bool tests_extend_pair_type_change()
 tests_extend_kv_recompute
   Tests the following:
   - extend over kv keeps the key (environment) and recomputes the value
-    (focus): kv(3,10) with focus*2 has key 3, value 20 (field-level, since
-    kv equality is key-only).
+    (focus): kv(3,10) with focus*2 has key 3, value 20 (checked at the field
+    level).
 */
 static
 bool tests_extend_kv_recompute()
@@ -162,7 +162,7 @@ bool tests_extend_ident()
 tests_extend_left_identity
   Tests the following:
   - the comonad LEFT IDENTITY: extend(w, extract) == w, over pair, ident, and kv
-    (kv checked at the field level under its key-only equality).
+    (kv checked at the field level).
 */
 static
 bool tests_extend_left_identity()

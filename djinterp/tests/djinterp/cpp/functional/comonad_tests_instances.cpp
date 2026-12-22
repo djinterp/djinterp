@@ -7,16 +7,16 @@
 * the generic wrappers), the instance markers (is_specialized / value_type =
 * focus), the Env positions (the environment is the FIRST component / the key;
 * the focus is the SECOND / the value), the direct-extend result type, and -
-* for DKvPair - the interaction of the Env comonad with DKvPair's key-only
-* equality (extend preserves the key / environment, so == survives a recomputed
-* value).
+* for DKvPair - the interaction of the Env comonad with DKvPair's two
+* relations (extend preserves the key / environment, so key_eq survives a
+* recomputed value and ==, which compares the value too, does not).
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/comonad_tests_instances.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // djinterp
@@ -191,23 +191,24 @@ bool tests_kv_env_focus_positions()
 }
 
 /*
-tests_kv_extend_key_only_equality
+tests_kv_extend_keeps_key
   Tests the following:
-  - the Env comonad meets DKvPair's key-only equality: extend preserves the key
-    (the environment), so the result compares EQUAL to the original even though
-    the value (focus) was recomputed (verified at the field level).
+  - the Env comonad meets DKvPair's two relations: extend preserves the key
+    (the environment), so the result is key_eq to the original, and, the value
+    (focus) recomputed, not == to it (verified at the field level).
 */
 static
-bool tests_kv_extend_key_only_equality()
+bool tests_kv_extend_keeps_key()
 {
     const ::djinterp::DKvPair<int, int> base(5, 1);
 
     const ::djinterp::DKvPair<int, int> mapped =
         ::djinterp::extend(base, DCoFocusX2());
 
-    return ( (mapped == base)     &&   // key-only equality: key unchanged
+    return ( mapped.key_eq(base)  &&   // key unchanged
+             (mapped != base)     &&   // value changed: not equal
              (base.value == 1)    &&
-             (mapped.value == 2)  &&   // value really did change
+             (mapped.value == 2)  &&
              (mapped.key == 5) );
 }
 
@@ -269,9 +270,9 @@ dt::DBlockSpec comonad_instances_block()
         &tests_kv_env_focus_positions });
 
     block.tests.push_back(dt::DTestSpec{
-        "kv: extend + key-only equality",
-        "recomputed value still equal (key preserved)",
-        &tests_kv_extend_key_only_equality });
+        "kv: extend keeps the key",
+        "recomputed value: key_eq holds, == does not",
+        &tests_kv_extend_keeps_key });
 
     return block;
 }

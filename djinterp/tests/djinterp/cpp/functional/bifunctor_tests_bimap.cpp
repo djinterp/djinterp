@@ -8,14 +8,14 @@
 * side, the identity edge case, argument forwarding (lvalue / rvalue), and the
 * result types - over std::pair, DKvPair, and the custom two<A,B> fixture.
 *
-*   DKvPair equality is key-only, so kv checks read the key / value fields.
+*   DKvPair's == compares key and value; kv checks read the key / value fields.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_bimap.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // djinterp
@@ -130,8 +130,8 @@ bool tests_bimap_pair_result_type()
 /*
 tests_bimap_kv_both
   Tests the following:
-  - both key and value are mapped (checked at the field level, since DKvPair
-    equality is key-only): bimap(kv(3,4), *2, +1) has key 6, value 5.
+  - both key and value are mapped (checked at the field level): bimap(kv(3,4),
+    *2, +1) has key 6, value 5.
 */
 static
 bool tests_bimap_kv_both()

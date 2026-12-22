@@ -6,16 +6,15 @@
 * directly on its trait (in isolation from the generic wrapper), the instance
 * markers (is_specialized / first_type / second_type), the result-type
 * construction (std::pair via make_pair; DKvPair rebuilt over the mapped types),
-* and - for DKvPair - the key-only equality subtlety the header calls out:
-* mapping the value preserves == (keys unchanged), while mapping the key breaks
-* it.
+* and - for DKvPair - its two relations: mapping the value keeps key_eq and
+* breaks ==, which compares key and value, while mapping the key breaks both.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_instances.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // djinterp
@@ -147,43 +146,45 @@ bool tests_kv_markers()
 }
 
 /*
-tests_kv_key_only_eq_value_map
+tests_kv_value_map_keeps_key
   Tests the following:
-  - DKvPair equality is key-only: mapping the VALUE (map_second) leaves the key
-    unchanged, so the result compares EQUAL to the original even though the
-    value differs (verified at the field level).
+  - mapping the VALUE (map_second) leaves the key unchanged, so the result is
+    key_eq to the original and, its value differing, not ==, which compares
+    key and value (verified at the field level).
 */
 static
-bool tests_kv_key_only_eq_value_map()
+bool tests_kv_value_map_keeps_key()
 {
     const ::djinterp::DKvPair<int, int> base(5, 1);
 
     const ::djinterp::DKvPair<int, int> mapped =
         ::djinterp::map_second(base, [](int _v) -> int { return _v + 999; });
 
-    return ( (mapped == base)        &&   // key-only equality: keys unchanged
+    return ( mapped.key_eq(base)     &&   // key unchanged
+             (mapped != base)        &&   // value changed: not equal
              (base.value == 1)       &&
-             (mapped.value == 1000)  &&   // value really did change
+             (mapped.value == 1000)  &&
              (mapped.key == 5) );
 }
 
 /*
-tests_kv_key_only_eq_key_map
+tests_kv_key_map_changes_key
   Tests the following:
-  - conversely, mapping the KEY (map_first) changes the key, so the result
-    compares UNEQUAL to the original under DKvPair's key-only equality.
+  - conversely, mapping the KEY (map_first) changes the key, so the result is
+    neither key_eq nor == to the original.
 */
 static
-bool tests_kv_key_only_eq_key_map()
+bool tests_kv_key_map_changes_key()
 {
     const ::djinterp::DKvPair<int, int> base(5, 1);
 
     const ::djinterp::DKvPair<int, int> mapped =
         ::djinterp::map_first(base, DIncInt());
 
-    return ( (mapped != base)   &&   // key changed -> not equal
-             (mapped.key == 6)  &&
-             (mapped.value == 1) );   // value untouched
+    return ( !mapped.key_eq(base)  &&   // key changed
+             (mapped != base)      &&
+             (mapped.key == 6)     &&
+             (mapped.value == 1) );     // value untouched
 }
 
 ///////////////////////////////////////////////////////////////////////////////
@@ -196,7 +197,7 @@ dt::DBlockSpec bifunctor_instances_block()
 
     block.name       = "III. instances (std::pair, kv_pair)";
     block.descriptor =
-        "direct trait bimap, markers, result types, kv key-only equality";
+        "direct trait bimap, markers, result types, kv's two relations";
 
     block.tests.push_back(dt::DTestSpec{
         "pair: direct bimap",
@@ -229,14 +230,14 @@ dt::DBlockSpec bifunctor_instances_block()
         &tests_kv_markers });
 
     block.tests.push_back(dt::DTestSpec{
-        "kv_pair: value-map preserves ==",
-        "key-only equality - mapped value still equal",
-        &tests_kv_key_only_eq_value_map });
+        "kv_pair: value-map keeps the key",
+        "mapped value: key_eq holds, == does not",
+        &tests_kv_value_map_keeps_key });
 
     block.tests.push_back(dt::DTestSpec{
-        "kv_pair: key-map breaks ==",
-        "key-only equality - mapped key not equal",
-        &tests_kv_key_only_eq_key_map });
+        "kv_pair: key-map changes the key",
+        "mapped key: neither key_eq nor ==",
+        &tests_kv_key_map_changes_key });
 
     return block;
 }

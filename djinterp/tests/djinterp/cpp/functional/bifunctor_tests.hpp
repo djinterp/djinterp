@@ -24,10 +24,10 @@
 * declared unconditionally, so a direct probe of it would be a hard error for a
 * non-bifunctor.
 *
-*   A NOTE ON DKvPair: its operator== / operator< compare the KEY ONLY.  So a
-* result whose value was mapped but whose key was not still compares equal to
-* the original; tests that must verify a mapped VALUE compare the m_value field
-* directly rather than relying on ==.
+*   A NOTE ON DKvPair: its operator== compares the key and the value, key_eq
+* and operator< the key alone.  So a result whose value was mapped but whose
+* key was not is key_eq to the original and not equal to it; tests that must
+* verify a mapped VALUE compare the value field directly as well.
 *
 *   Every predicate lives flat in djinterp::testing and returns true iff all of
 * its checks pass.  Each section .cpp keeps its predicates file-local (internal
@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_BIFUNCTOR_TESTS_

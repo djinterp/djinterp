@@ -12,19 +12,19 @@
 *   WHAT IS UNDER TEST.  DKvPair<K, V> is a small aggregate-like value type with
 * two public members (key, value), named by the key/value contract, the nested typedefs key_type / value_type,
 * four constructors (default, const-ref key+value, rvalue key+value), the three
-* comparison operators, and the free make_kv factory.  It satisfies the
+* comparison operators, key_eq, and the free make_kv factory.  It satisfies the
 * key/value structural contract meta/kv.hpp detects (a key and a value),
 * which section III checks.
 *
-*   THE ONE SEMANTIC THAT MATTERS.  Comparison is KEY-ONLY.  operator==,
-* operator!= and operator< all consult key alone and ignore value entirely.
-* So two pairs with the same key but different values compare EQUAL, and a
-* sorted option_set orders purely by key.  This is the property most worth
-* pinning, and the fixtures below are built to make "same key, different value"
-* and "different key, same value" both expressible.
+*   THE SEMANTICS THAT MATTER.  operator== and operator!= consult the key and
+* the value; key_eq consults the key alone, as C's d_option_key_eq does beside
+* d_option_eq; operator< orders by key alone. So two pairs with the same key but
+* different values are key-equal, not equal, and a sorted option_set orders
+* purely by key. The fixtures below make "same key, different value" and
+* "different key, same value" both expressible.
 *
-*   CONSTEXPR.  The value/rvalue constructors and all three operators are
-* constexpr, so a DKvPair can live in a constant expression; make_kv is
+*   CONSTEXPR.  The value/rvalue constructors, the three operators and key_eq
+* are constexpr, so a DKvPair can live in a constant expression; make_kv is
 * D_CONSTEXPR (constexpr under the normal build).  The tests assert several of
 * these facts at compile time with static_assert in addition to at runtime.
 *
@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_KV_PAIR_TESTS_
@@ -168,10 +168,11 @@ bool tests_construction_make_kv_deduces_decayed_types();
 bool tests_construction_is_constexpr_constructible();
 
 // II.  COMPARISON   (kv_pair_tests_comparison.cpp)
-bool tests_comparison_equality_is_key_only();
-bool tests_comparison_inequality_is_key_only();
+bool tests_comparison_equality_is_key_and_value();
+bool tests_comparison_inequality_is_its_negation();
+bool tests_comparison_key_eq_is_key_only();
 bool tests_comparison_ordering_is_by_key();
-bool tests_comparison_value_is_ignored_entirely();
+bool tests_comparison_value_moves_equality_not_order();
 bool tests_comparison_operators_are_constexpr();
 bool tests_comparison_with_string_keys();
 
@@ -191,14 +192,14 @@ dt::DModuleSpec kv_pair_spec()
         "kv_pair",
         "The minimal key-value pair kv_pair<K, V>: two public members, the "
         "key_type / value_type typedefs, four constructors (default, const-ref, "
-        "rvalue), three comparison operators, and the make_kv factory. The one "
-        "semantic that matters is that comparison is KEY-ONLY - operator==, != "
-        "and < all consult the key and ignore the value, so equal-keyed pairs "
-        "compare equal and a sorted option_set orders by key alone. The "
-        "constructors and operators are constexpr. This suite pins construction "
-        "and member layout, make_kv's decayed-type deduction, the move behaviour "
-        "of the rvalue constructor, and - centrally - the key-only comparison "
-        "across value and key variation.",
+        "rvalue), three comparison operators, key_eq, and the make_kv "
+        "factory. operator== and != consult the key and the value; key_eq "
+        "the key alone, as C's d_option_key_eq does; operator< orders by key, "
+        "so a sorted option_set orders by key alone. The constructors, "
+        "operators and key_eq are constexpr. This suite pins construction "
+        "and member layout, make_kv's decayed-type deduction, the move "
+        "behaviour of the rvalue constructor, and the comparisons across "
+        "value and key variation.",
         {
             dt::DBlockSpec{
                 "construction",
@@ -236,35 +237,39 @@ dt::DModuleSpec kv_pair_spec()
             },
             dt::DBlockSpec{
                 "comparison",
-                "The key-only comparison semantics: equality, inequality and "
-                "ordering all consult the key alone, the value is ignored "
-                "entirely, the operators are constexpr, and the behaviour holds "
-                "for non-trivial key types.",
+                "The comparisons: equality and inequality consult the key and "
+                "the value, key_eq and the ordering the key alone; all are "
+                "constexpr, and they hold for non-trivial key types.",
                 {
-                    { "tests_comparison_equality_is_key_only",
-                      "Two pairs with the same key compare equal even when their "
-                      "values differ; pairs with different keys do not.",
-                      &tests_comparison_equality_is_key_only },
-                    { "tests_comparison_inequality_is_key_only",
-                      "operator!= is the negation of the key-only equality: true "
-                      "iff the keys differ, regardless of the values.",
-                      &tests_comparison_inequality_is_key_only },
+                    { "tests_comparison_equality_is_key_and_value",
+                      "Two pairs compare equal only when both their keys and "
+                      "their values are equal.",
+                      &tests_comparison_equality_is_key_and_value },
+                    { "tests_comparison_inequality_is_its_negation",
+                      "operator!= is the negation of ==: true when the keys or "
+                      "the values differ.",
+                      &tests_comparison_inequality_is_its_negation },
+                    { "tests_comparison_key_eq_is_key_only",
+                      "key_eq is true when the keys are equal, whatever the "
+                      "values.",
+                      &tests_comparison_key_eq_is_key_only },
                     { "tests_comparison_ordering_is_by_key",
                       "operator< orders by key: a smaller key is less regardless "
                       "of values, and equal keys are not less than one another.",
                       &tests_comparison_ordering_is_by_key },
-                    { "tests_comparison_value_is_ignored_entirely",
+                    { "tests_comparison_value_moves_equality_not_order",
                       "Holding the key fixed and varying only the value changes "
-                      "no comparison result - ==, != and < are all invariant in "
-                      "the value.",
-                      &tests_comparison_value_is_ignored_entirely },
+                      "== and != and leaves key_eq and < as they are.",
+                      &tests_comparison_value_moves_equality_not_order },
                     { "tests_comparison_operators_are_constexpr",
-                      "==, != and < are usable in constant expressions.",
+                      "==, !=, key_eq and < are usable in constant "
+                      "expressions.",
                       &tests_comparison_operators_are_constexpr },
                     { "tests_comparison_with_string_keys",
-                      "The key-only comparison works for a non-trivial key type "
-                      "(std::string): equal string keys compare equal despite "
-                      "differing values, and ordering follows the string key.",
+                      "The comparisons work for a non-trivial key type "
+                      "(std::string): equal string keys are key-equal but not "
+                      "equal with differing values, and ordering follows the "
+                      "string key.",
                       &tests_comparison_with_string_keys },
                 }
             },

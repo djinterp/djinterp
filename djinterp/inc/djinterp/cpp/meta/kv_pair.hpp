@@ -4,8 +4,10 @@
 * A minimal key-value pair that meets the .key/.value contract.
 *   DKvPair holds a key and a value under the names the key/value contract
 * reads, .key and .value, so meta/kv.hpp's is_kv_pair recognises it and the
-* option readers take it as an entry. Equality and ordering compare the key
-* alone, which is what a sorted DOptionSet needs; make_kv deduces both types.
+* option readers take it as an entry. Equality compares the key and the value;
+* key_eq compares the key alone, as C's d_option_eq and d_option_key_eq differ,
+* and the ordering is by key, which is what a sorted DOptionSet needs; make_kv
+* deduces both types.
 *
 * HOW TO USE
 * ----------
@@ -25,7 +27,7 @@
 * path:      /inc/djinterp/cpp/meta/kv_pair.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -101,24 +103,40 @@ struct DKvPair
           value(static_cast<Value&&>(_v))
     {}
 
-    // equality (compares key only)
+    // operator==
+    //   function: whether both pairs hold the same key and the same value.
     constexpr
     bool operator==(
+        const DKvPair& _other
+    ) const
+    {
+        return ( (key == _other.key) &&
+                 (value == _other.value) );
+    }
+
+    // operator!=
+    //   function: whether the pairs differ in their key or their value.
+    constexpr
+    bool operator!=(
+        const DKvPair& _other
+    ) const
+    {
+        return !(*this == _other);
+    }
+
+    // key_eq
+    //   function: whether both pairs hold the same key, whatever their values,
+    // as d_option_key_eq is to d_option_eq in C.
+    constexpr
+    bool key_eq(
         const DKvPair& _other
     ) const
     {
         return (key == _other.key);
     }
 
-    constexpr
-    bool operator!=(
-        const DKvPair& _other
-    ) const
-    {
-        return (key != _other.key);
-    }
-
-    // ordering (by key, for sorted option_sets)
+    // ordering (by key, for sorted option_sets): two pairs with one key are
+    // equivalent under it, and equal only when their values are too
     constexpr
     bool operator<(
         const DKvPair& _other

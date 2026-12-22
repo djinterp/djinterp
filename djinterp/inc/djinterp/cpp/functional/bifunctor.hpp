@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/functional/bifunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -359,9 +359,10 @@ struct bifunctor_traits<std::pair<A, B>, void>
 };
 
 // bifunctor_traits<DKvPair<Key, Value>>
-//   instance: maps the key and the value. Note DKvPair's equality / ordering
-// compare keys only, so mapping the value preserves identity while mapping the
-// key may change it - expected, and the caller's concern.
+//   instance: maps the key and the value. DKvPair's == compares key and
+// value, and key_eq and its ordering the key alone, so mapping the value keeps
+// a pair's key_eq and its place in an order while mapping the key may change
+// both - expected, and the caller's concern.
 template<typename Key,
          typename Value>
 struct bifunctor_traits<DKvPair<Key, Value>, void>

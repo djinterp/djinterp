@@ -26,10 +26,12 @@
 * declared unconditionally, so a direct probe of it would be a hard error for a
 * non-comonad.
 *
-*   A NOTE ON DKvPair: its operator== / operator< compare the KEY ONLY.  Since
-* the Env comonad's environment IS the key, extend (which preserves the key /
-* environment) leaves == intact even as it recomputes the value / focus; tests
-* that must verify a recomputed value compare the value field directly.
+*   A NOTE ON DKvPair: its operator== compares the key and the value, key_eq
+* and operator< the key alone.  Since the Env comonad's environment IS the
+* key, extend (which preserves the key / environment) leaves key_eq intact as
+* it recomputes the value / focus, and == with it only where the value comes
+* out the same; tests that must verify a recomputed value compare the value
+* field directly.
 *
 *   Every predicate lives flat in djinterp::testing and returns true iff all of
 * its checks pass.  Each section .cpp keeps its predicates file-local (internal
@@ -47,7 +49,7 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_COMONAD_TESTS_
