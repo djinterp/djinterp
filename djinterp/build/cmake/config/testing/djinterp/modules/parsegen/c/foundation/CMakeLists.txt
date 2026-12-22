@@ -36,7 +36,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-#                                                            revised: 2026.12.02
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -203,6 +203,10 @@ add_library(djinterp_foundation_testing STATIC
     "${_src}/c/memory/arena.c"
     "${_src}/c/memory/mem_common.c"
     "${_src}/c/memory/mem_source.c"
+    # text's UTF-8 codec, which parse's decoder is, and the sinks it writes
+    # through
+    "${_src}/c/text/unicode/utf.c"
+    "${_src}/c/util/sink_common.c"
     # re_std's one C source: what the fixed-width integer header declares
     "${DJINTERP_FOUNDATION_ROOT}/src/re_std/c/cstdint/dstdint.c")
 

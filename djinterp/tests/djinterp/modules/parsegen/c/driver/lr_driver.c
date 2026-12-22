@@ -86,7 +86,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/driver/lr_driver.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
@@ -168,21 +168,22 @@ struct lr_driver_spec_run
     struct dj_parse_diag_sink  sink;
 };
 
-// KIND_NAMES
+// dj_internal_kind_names
 //   constant: each kind's name, by its constant.
-static const char* const KIND_NAMES[4] = { "ielr", "lalr", "slr", "lr0" };
+static const char* const dj_internal_kind_names[4] =
+    { "ielr", "lalr", "slr", "lr0" };
 
-// SEVERITY_NAMES
+// dj_internal_severity_names
 //   constant: each severity's name, by its value.
-static const char* const SEVERITY_NAMES[4] =
+static const char* const dj_internal_severity_names[4] =
 {
     "note", "warning", "error", "fatal"
 };
 
-// sink_items, sink_text
+// dj_internal_sink_items, dj_internal_sink_text
 //   variable: the sink's storage; one spec is run at a time.
-static struct dj_parse_diagnostic sink_items[LR_DRIVER_DIAG_ITEMS];
-static char                       sink_text[LR_DRIVER_DIAG_TEXT];
+static struct dj_parse_diagnostic dj_internal_sink_items[LR_DRIVER_DIAG_ITEMS];
+static char                       dj_internal_sink_text[LR_DRIVER_DIAG_TEXT];
 
 /**
  * @brief Appends formatted text to an output; on running out of memory, marks
@@ -419,8 +420,11 @@ void lr_driver_diagnostics(
             continue;
         }
 
-        lr_driver_put(_out, "%s %u:%u ", SEVERITY_NAMES[diag->severity],
-                      (unsigned)diag->domain, (unsigned)diag->code);
+        lr_driver_put(_out,
+                      "%s %u:%u ",
+                      dj_internal_severity_names[diag->severity],
+                      (unsigned)diag->domain,
+                      (unsigned)diag->code);
 
         if (diag->span.line > 0u)
         {
@@ -1024,7 +1028,7 @@ void lr_driver_kind_text(
     }
 
     lr_driver_put(_out, "kind %s states %u conflicts %u own %u tables %u\n",
-                  KIND_NAMES[_kind->kind], (unsigned)t->state_count,
+                  dj_internal_kind_names[_kind->kind], (unsigned)t->state_count,
                   (unsigned)t->conflict_count, (unsigned)own,
                   (unsigned)(t->conflict_count - own));
 
@@ -1078,7 +1082,7 @@ void lr_driver_build(
     if (!_kind->tables)
     {
         lr_driver_put(&_kind->text, "kind %s refused\n",
-                      KIND_NAMES[_kind->kind]);
+                      dj_internal_kind_names[_kind->kind]);
         lr_driver_diagnostics(&_kind->text, &_run->sink,
                               (int)D_PARSE_SEVERITY_NOTE);
     }
@@ -1233,8 +1237,11 @@ int lr_driver_spec(
     int                          result = 1;
 
     memset(&run, 0, sizeof(run));
-    d_parse_diag_sink_init(&run.sink, sink_items, LR_DRIVER_DIAG_ITEMS,
-                           sink_text, LR_DRIVER_DIAG_TEXT);
+    d_parse_diag_sink_init(&run.sink,
+                           dj_internal_sink_items,
+                           LR_DRIVER_DIAG_ITEMS,
+                           dj_internal_sink_text,
+                           LR_DRIVER_DIAG_TEXT);
 
     if ( (d_parsegen_grammar_init_heap(&run.spec, 0u, 0u) != 0)     ||
          (d_parsegen_grammar_init_heap(&run.lowered, 0u, 0u) != 0)  ||
@@ -1362,7 +1369,7 @@ int lr_driver_kind_named(
 {
     for (uint32_t k = 0u; k < 4u; k++)
     {
-        if (strcmp(_name, KIND_NAMES[k]) == 0)
+        if (strcmp(_name, dj_internal_kind_names[k]) == 0)
         {
             *_kind = k;
 
@@ -1425,7 +1432,7 @@ int lr_driver_add_kind(
     {
         for (uint32_t k = 0u; k < 4u; k++)
         {
-            if (!lr_driver_add_kind(_options, KIND_NAMES[ALL[k]]))
+            if (!lr_driver_add_kind(_options, dj_internal_kind_names[ALL[k]]))
             {
                 return 0;
             }

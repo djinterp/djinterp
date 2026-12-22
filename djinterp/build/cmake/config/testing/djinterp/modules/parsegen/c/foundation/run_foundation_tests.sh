@@ -40,7 +40,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parsegen/c/foundation/run_foundation_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -91,6 +91,8 @@ C_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/*.c
             "${ROOT}/src/djinterp/c/memory/arena.c"
             "${ROOT}/src/djinterp/c/memory/mem_common.c"
             "${ROOT}/src/djinterp/c/memory/mem_source.c"
+            "${ROOT}/src/djinterp/c/text/unicode/utf.c"
+            "${ROOT}/src/djinterp/c/util/sink_common.c"
             "${ROOT}/src/re_std/c/cstdint/dstdint.c" )
 
 CXX_SUITES=( "${ROOT}/tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp"

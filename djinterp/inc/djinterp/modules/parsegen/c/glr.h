@@ -72,10 +72,10 @@
 *
 * OPTIONS
 * -------
-*   dj_parsegen_parse_options: the reduce hook and its context, the size of a
-* value (at least 8 with a hook), and caps on stack nodes, forest nodes and
-* empty values, 0 for the default. A NULL options parses with no hook and the
-* default caps.
+*   dj_parsegen_parse_options, in glr_options.h, which this header includes:
+* the reduce hook and its context, the size of a value, and caps on stack
+* nodes, forest nodes and empty values, 0 for the default. A NULL options
+* parses with no hook and the default caps.
 *
 * CONFIGURATION
 * -------------
@@ -90,7 +90,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/glr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -104,14 +104,6 @@ TABLE OF CONTENTS
          2.  D_PARSEGEN_NO_POSITION
          3.  dj_parsegen_edge
          4.  dj_parsegen_lattice
-    2.  The reduce hook
-         1.  dj_parsegen_reduce_fn
-    3.  dj_parsegen_parse_options
-         1.  dj_parsegen_parse_options
-         2.  Default caps
-              1.  D_PARSEGEN_PARSE_DEFAULT_NODES
-              2.  D_PARSEGEN_PARSE_DEFAULT_FOREST
-              3.  D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
 2.  THE FOREST
     ----------
     1.  Nodes and families
@@ -147,6 +139,7 @@ TABLE OF CONTENTS
 #include "../../parse/c/diagnostic.h"  // the channel a parse reports through
 #include "./lr.h"                      // the tables a parse runs
 #include "./termset.h"                 // the expected set
+#include "./glr_options.h"             // dj_parsegen_parse_options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
@@ -203,67 +196,6 @@ struct dj_parsegen_lattice
     uint32_t                       edge_count;
     uint32_t                       positions;
 };
-
-// 1.2    The reduce hook
-//------------------------------------------------------------------------------
-// 1.2.1
-// dj_parsegen_reduce_fn
-//   type: called at each reduction: the production, its handle,
-// its children's values in order, and the span; writes the new node's value
-// and a cost. Returns 1 to accept the reduction, 0 to reject it. An empty
-// derivation's span is D_PARSEGEN_NO_POSITION at both ends.
-typedef int (*dj_parsegen_reduce_fn)(void*              _ctx,
-                                     uint32_t           _production,
-                                     uint32_t           _handle,
-                                     const void* const* _children,
-                                     uint32_t           _count,
-                                     uint32_t           _start,
-                                     uint32_t           _end,
-                                     void*              _value,
-                                     uint64_t*          _cost);
-
-// 1.3    dj_parsegen_parse_options
-//------------------------------------------------------------------------------
-// 1.3.1
-// dj_parsegen_parse_options
-//   struct: what a parse may be given; a zeroed struct parses with no hook
-// and the default caps. `value_size` is 0 with no hook, at least 8 with one.
-// Each cap is a parameter; the arena's own max_bytes caps bytes.
-struct dj_parsegen_parse_options
-{
-    uint32_t              value_size;
-    uint32_t              max_stack_nodes;
-    uint32_t              max_forest_nodes;
-    uint32_t              max_empty_values;
-    dj_parsegen_reduce_fn reduce;
-    void*                 reduce_ctx;
-};
-
-// 1.3.2
-// Default caps
-//   constant: the caps a zero selects, each overridable before this header is
-// included.
-
-// 1.3.2.1
-// D_PARSEGEN_PARSE_DEFAULT_NODES
-//   constant: the most stack nodes a parse may make.
-#ifndef D_PARSEGEN_PARSE_DEFAULT_NODES
-#   define D_PARSEGEN_PARSE_DEFAULT_NODES       4000000u
-#endif  // D_PARSEGEN_PARSE_DEFAULT_NODES
-
-// 1.3.2.2
-// D_PARSEGEN_PARSE_DEFAULT_FOREST
-//   constant: the most forest nodes and families a parse may make, together.
-#ifndef D_PARSEGEN_PARSE_DEFAULT_FOREST
-#   define D_PARSEGEN_PARSE_DEFAULT_FOREST      8000000u
-#endif  // D_PARSEGEN_PARSE_DEFAULT_FOREST
-
-// 1.3.2.3
-// D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
-//   constant: the most values one symbol's empty derivation may take.
-#ifndef D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
-#   define D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES 64u
-#endif  // D_PARSEGEN_PARSE_DEFAULT_EMPTY_VALUES
 
 
 //==============================================================================

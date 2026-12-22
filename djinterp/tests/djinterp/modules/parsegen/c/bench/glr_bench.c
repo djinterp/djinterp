@@ -29,7 +29,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/bench/glr_bench.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
 #include <stdio.h>   // printf
@@ -59,9 +59,9 @@ struct dj_bench_case
     uint32_t    largest;
 };
 
-// CASES
+// dj_internal_cases
 //   constant: the grammars measured.
-static const struct dj_bench_case CASES[] =
+static const struct dj_bench_case dj_internal_cases[] =
 {
     { "expression",
       "e = e \"+\" t / t\nt = t \"*\" f / f\n"
@@ -229,9 +229,9 @@ int main(void)
 
     printf("djinterp parsegen: the generalized parser, measured\n");
 
-    for (size_t at = 0u; at < (sizeof(CASES) / sizeof(CASES[0])); at++)
+    for (size_t at = 0u; at < (D_ARRAY_COUNT(dj_internal_cases)); at++)
     {
-        failed += bench_case(&CASES[at]) ? 0 : 1;
+        failed += bench_case(&dj_internal_cases[at]) ? 0 : 1;
     }
 
     return (failed == 0) ? 0 : 1;
