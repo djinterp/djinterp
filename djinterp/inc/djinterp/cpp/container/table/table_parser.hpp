@@ -45,7 +45,8 @@
 * OPTIONS
 * -------
 *   DParseGridOptions chooses the delimiter, the separator fill, the cell-count
-* strictness, trimming, and whether blank lines are skipped.
+* strictness, trimming, and whether blank lines are skipped; it is in a header
+* of its own, table_parser_options.hpp, which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -57,23 +58,21 @@
 * path:      /inc/djinterp/cpp/container/table/table_parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  parse_grid_options
-    ------------------
-2.  grid_line
+1.  grid_line
     ---------
-3.  SCANNING
+2.  SCANNING
     --------
-4.  BOUNDARIES
+3.  BOUNDARIES
     ----------
-5.  parse_table
+4.  parse_table
     -----------
-6.  round_trip
+5.  round_trip
     ----------
 */
 
@@ -102,44 +101,14 @@ TABLE OF CONTENTS
 #include "./table_model.hpp"                     // table_model_value, render,
                                                  // render_options
 #include "./table_options.hpp"                   // the strictness vocabulary
+#include "./table_parser_options.hpp"            // DParseGridOptions
 
 
 NS_DJINTERP
 
 
 //==============================================================================
-// 1.  parse_grid_options
-//==============================================================================
-
-// DParseGridOptions
-//   struct: the text dialect's knobs - the runtime face of the policy
-// surface. The option pack fixes these at compile time (table_options.hpp);
-// this carries the same grades for text whose strictness is only known when it
-// is read.
-struct DParseGridOptions
-{
-    char             m_delimiter;       // the cell delimiter
-    char             m_separator_fill;  // the fill that marks a separator line
-    DTableStrictness m_cell_count;      // how strictly a row must cover the
-                                        // columns
-    DTrimPolicy      m_trim;            // whether cell text is trimmed
-    bool             m_skip_blank;      // ignore blank lines between rows
-
-    //   Every field is READ from the resolved config: the characters so render
-    // and parse cannot drift apart, and the grades so the runtime dialect
-    // starts where the compile-time defaults do. One knob, one home.
-    DParseGridOptions()
-        : m_delimiter(D_INTERNAL_TABLE_DELIMITER),
-          m_separator_fill(D_INTERNAL_TABLE_SEPARATOR_FILL),
-          m_cell_count(default_cell_count),
-          m_trim(default_trim),
-          m_skip_blank(true)
-    {}
-};
-
-
-//==============================================================================
-// 2.  grid_line
+// 1.  grid_line
 //==============================================================================
 
 // DGridLine
@@ -170,7 +139,7 @@ struct DGridLine
 
 
 //==============================================================================
-// 3.  SCANNING
+// 2.  SCANNING
 //==============================================================================
 
 NS_INTERNAL
@@ -350,7 +319,7 @@ scan_grid(
 
 
 //==============================================================================
-// 4.  BOUNDARIES
+// 3.  BOUNDARIES
 //==============================================================================
 
 // column_boundaries
@@ -426,7 +395,7 @@ grid_width(
 
 
 //==============================================================================
-// 5.  parse_table
+// 4.  parse_table
 //==============================================================================
 
 NS_INTERNAL
@@ -680,7 +649,7 @@ parse_table_text(
 
 
 //==============================================================================
-// 6.  round_trip
+// 5.  round_trip
 //==============================================================================
 //   The prism laws, as things a caller (or a test) can actually check. They are
 // the reason the two front ends are one DSL rather than two that happen to

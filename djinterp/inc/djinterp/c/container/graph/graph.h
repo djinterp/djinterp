@@ -61,7 +61,8 @@
 *   A graph's dj_graph_options choose its kind and its payloads: the flags
 * (D_GRAPH_FLAG_UNDIRECTED, _PARALLEL, _LOOPS and _ACYCLIC), each payload's
 * size, the hooks that drop and copy payloads, and the context passed to the
-* hooks.
+* hooks. They, the flags and d_graph_options_init are in a header of their own,
+* graph_options.h, which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -73,7 +74,7 @@
 * path:      /inc/djinterp/c/container/graph/graph.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -85,16 +86,10 @@ TABLE OF CONTENTS
          1.  dj_graph
          2.  dj_graph_vertex_id
          3.  dj_graph_edge_id
-    2.  Kinds
-         1.  dj_graph_flag
-         2.  D_GRAPH_FLAG_MASK
-    3.  Hooks
-         1.  dj_graph_drop_fn
-         2.  dj_graph_vertex_pred_fn
-         3.  dj_graph_edge_pred_fn
-    4.  Options
-         1.  dj_graph_options
-    5.  Limits
+    2.  Hooks
+         1.  dj_graph_vertex_pred_fn
+         2.  dj_graph_edge_pred_fn
+    3.  Limits
          1.  D_GRAPH_VERTEX_LIMIT
          2.  D_GRAPH_EDGE_LIMIT
 2.  HANDLES
@@ -108,15 +103,13 @@ TABLE OF CONTENTS
          6.  d_graph_edge_equal
 3.  CREATION AND DESTRUCTION
     ------------------------
-    1.  Options
-         1.  d_graph_options_init
-    2.  Creation
+    1.  Creation
          1.  d_graph_new
          2.  d_graph_new_copy
-    3.  Capacity and clearing
+    2.  Capacity and clearing
          1.  d_graph_reserve
          2.  d_graph_clear
-    4.  Destruction
+    3.  Destruction
          1.  d_graph_free
 4.  PROPERTIES
     ----------
@@ -200,6 +193,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"      // framework root
 #include "../container_codes.h"  // dj_container_status_t
+#include "./graph_options.h"     // dj_graph_options, dj_graph_flag
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -239,41 +233,9 @@ struct dj_graph_edge_id
     uint32_t generation;  // the occupant's generation; 0 for no edge
 };
 
-// 1.2    Kinds
+// 1.2    Hooks
 //------------------------------------------------------------------------------
 // 1.2.1
-// dj_graph_flag
-//   enum: the choices a graph is made with, OR-ed together in its options'
-// flags. With none, the graph is directed and simple: no two edges join the
-// same vertices in the same direction, and no edge joins a vertex to itself.
-enum dj_graph_flag
-{
-    D_GRAPH_FLAG_DIRECTED   = 0x0u,  // the default: each edge has a direction
-    D_GRAPH_FLAG_UNDIRECTED = 0x1u,  // edges join their endpoints both ways
-    D_GRAPH_FLAG_PARALLEL   = 0x2u,  // two edges may join the same vertices
-    D_GRAPH_FLAG_LOOPS      = 0x4u,  // an edge may join a vertex to itself
-    D_GRAPH_FLAG_ACYCLIC    = 0x8u   // no edge may close a cycle: a directed
-                                     // graph stays a DAG, an undirected one a
-                                     // forest
-};
-
-// 1.2.2
-// D_GRAPH_FLAG_MASK
-//   constant: every flag dj_graph_flag defines; a graph is refused a flag
-// outside it.
-#define D_GRAPH_FLAG_MASK 0xFu
-
-// 1.3    Hooks
-//------------------------------------------------------------------------------
-// 1.3.1
-// dj_graph_drop_fn
-//   type: releases what a payload owns as its vertex or edge leaves the graph:
-// removed, cleared, overwritten or freed. The payload's own bytes are the
-// graph's; the hook frees only what they point to.
-typedef void (*dj_graph_drop_fn)(void* _payload,
-                                 void* _context);
-
-// 1.3.2
 // dj_graph_vertex_pred_fn
 //   type: a test of a vertex, by its handle and its payload (NULL where
 // vertices carry none), for d_graph_find_vertex.
@@ -282,7 +244,7 @@ typedef bool (*dj_graph_vertex_pred_fn)(const struct dj_graph*    _graph,
                                         const void*               _payload,
                                         void*                     _context);
 
-// 1.3.3
+// 1.2.2
 // dj_graph_edge_pred_fn
 //   type: a test of an edge, by its handle and its payload (NULL where edges
 // carry none), for d_graph_find_out_edge.
@@ -291,34 +253,15 @@ typedef bool (*dj_graph_edge_pred_fn)(const struct dj_graph*  _graph,
                                       const void*             _payload,
                                       void*                   _context);
 
-// 1.4    Options
+// 1.3    Limits
 //------------------------------------------------------------------------------
-// 1.4.1
-// dj_graph_options
-//   struct: what a graph is made with. d_graph_options_init gives every field
-// its default; a caller changes the ones it needs.
-struct dj_graph_options
-{
-    unsigned int     flags;        // dj_graph_flag values, OR-ed together
-    size_t           vertex_size;  // each vertex's payload, in bytes; 0: none
-    size_t           edge_size;    // each edge's payload, in bytes; 0: none
-    dj_graph_drop_fn vertex_drop;  // drops a vertex's payload; NULL: nothing
-    dj_graph_drop_fn edge_drop;    // drops an edge's payload; NULL: nothing
-    fn_copy          vertex_copy;  // copies a vertex's payload; NULL: its
-                                   // bytes
-    fn_copy          edge_copy;    // copies an edge's payload; NULL: its bytes
-    void*            context;      // passed to every hook
-};
-
-// 1.5    Limits
-//------------------------------------------------------------------------------
-// 1.5.1
+// 1.3.1
 // D_GRAPH_VERTEX_LIMIT
 //   constant: the most vertices a graph holds at once, and the most slots it
 // ever makes for them: an index is 32 bits, one value of which means none.
 #define D_GRAPH_VERTEX_LIMIT 0xFFFFFFFEu
 
-// 1.5.2
+// 1.3.2
 // D_GRAPH_EDGE_LIMIT
 //   constant: the most edges a graph holds, as D_GRAPH_VERTEX_LIMIT.
 #define D_GRAPH_EDGE_LIMIT 0xFFFFFFFEu
@@ -438,23 +381,9 @@ d_graph_edge_equal(
 // 3.  CREATION AND DESTRUCTION
 //==============================================================================
 
-// 3.1    Options
+// 3.1    Creation
 //------------------------------------------------------------------------------
 // 3.1.1
-/**
- * @brief Gives every field of a dj_graph_options its default: directed and
- *        simple, no payloads, no hooks, no context.
- *
- * @param[out] _options  the options to fill; NULL does nothing.
- */
-void
-d_graph_options_init(
-    struct dj_graph_options* _options
-);
-
-// 3.2    Creation
-//------------------------------------------------------------------------------
-// 3.2.1
 /**
  * @brief Makes an empty graph of the kind its options choose.
  *
@@ -478,7 +407,7 @@ d_graph_new(
     struct dj_graph**              _out
 );
 
-// 3.2.2
+// 3.1.2
 /**
  * @brief Makes a copy of a graph: its kind, its hooks, and every vertex and
  *        edge under the same handle.
@@ -500,9 +429,9 @@ d_graph_new_copy(
     struct dj_graph**      _out
 );
 
-// 3.3    Capacity and clearing
+// 3.2    Capacity and clearing
 //------------------------------------------------------------------------------
-// 3.3.1
+// 3.2.1
 /**
  * @brief Makes room for a number of vertices and of edges, so that adding up
  *        to those counts allocates nothing.
@@ -522,7 +451,7 @@ d_graph_reserve(
     size_t           _edges
 );
 
-// 3.3.2
+// 3.2.2
 /**
  * @brief Removes every vertex and edge, dropping their payloads, and keeps
  *        the graph's room.
@@ -537,9 +466,9 @@ d_graph_clear(
     struct dj_graph* _graph
 );
 
-// 3.4    Destruction
+// 3.3    Destruction
 //------------------------------------------------------------------------------
-// 3.4.1
+// 3.3.1
 /**
  * @brief Frees a graph, dropping every payload.
  *

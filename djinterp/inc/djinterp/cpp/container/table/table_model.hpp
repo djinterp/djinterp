@@ -48,7 +48,8 @@
 * OPTIONS
 * -------
 *   DRenderOptions chooses the delimiter, padding, separator fill, whether a
-* separator is written, and the least column width.
+* separator is written, and the least column width; it is in a header of its
+* own, table_model_options.hpp, which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -60,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -99,6 +100,7 @@ TABLE OF CONTENTS
 #include "./table_shape.hpp"    // table_shape, realization_of
 #include "./table_layout.hpp"   // layout, runtime_layout, region_value
 #include "./table_options.hpp"  // the policy vocabulary (+ surface)
+#include "./table_model_options.hpp"  // DRenderOptions
 #include "table_metadata.hpp"   // table_metadata: headers + metadata
 // config
 #include "../../../config/cpp/container/table/cfg_table.h"  // the dialect +
@@ -507,30 +509,6 @@ private:
 //       W + 3  =  sum(w[c0..c0+n-1]) + 3n     =>    W = sum(w) + 3(n-1)
 //
 // which is merged_width below.  That identity is what keeps the grid square.
-
-// DRenderOptions
-//   struct: the knobs of the text surface. Defaults match the sketch's dialect:
-// a pipe delimiter, a space of padding either side, a dashed separator under
-// the header block.
-struct DRenderOptions
-{
-    char        m_delimiter;       // the cell delimiter
-    char        m_pad;             // the padding character
-    char        m_separator_fill;  // the header/body separator's fill
-    bool        m_emit_separator;  // write a separator when headers are present
-    std::size_t m_min_width;       // the least width any column may render at
-
-    //   The characters come from cfg_table.h, not from a literal here: render
-    // and parse must agree on them or the round trip cannot close, so they are
-    // configured ONCE and read by both.
-    DRenderOptions()
-        : m_delimiter(D_INTERNAL_TABLE_DELIMITER),
-          m_pad(D_INTERNAL_TABLE_PAD),
-          m_separator_fill(D_INTERNAL_TABLE_SEPARATOR_FILL),
-          m_emit_separator(true),
-          m_min_width(1)
-    {}
-};
 
 NS_INTERNAL
 
