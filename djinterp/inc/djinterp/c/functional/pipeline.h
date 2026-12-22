@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/functional/pipeline.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -66,6 +66,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // size_t, bool, fn_transformer
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -294,6 +297,8 @@ d_functional_pipeline_free(
 // D_FUNCTIONAL_PIPE
 //   macro: applies an operation in a pipeline (alias for readability).
 #define D_FUNCTIONAL_PIPE(pipe, op) op(pipe)
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_PIPELINE_H

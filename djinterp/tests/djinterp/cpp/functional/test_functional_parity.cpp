@@ -5,8 +5,8 @@
 * requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/functional/test_functional_parity.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 /*
 test_functional_parity.cpp
@@ -42,20 +42,16 @@ is the layer every other row is specified over.
 #include "../../../../inc/djinterp/cpp/functional/monoid.hpp"
 #include "../../../../inc/djinterp/cpp/functional/reduce.hpp"
 #include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
-
-
-extern "C"
-{
-    #include "../../../../inc/djinterp/c/functional/monoid.h"
-    #include "../../../../inc/djinterp/c/functional/reducer.h"
-    #include "../../../../inc/djinterp/c/functional/transducer.h"
-    #include "../../../../inc/djinterp/c/functional/producer.h"
-}
+#include "../../../../inc/djinterp/c/functional/monoid.h"  // dj_monoid
+#include "../../../../inc/djinterp/c/functional/reducer.h"  // d_fold_left
+#include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage
+#include "../../../../inc/djinterp/c/functional/producer.h"  // nothing named here
 
 #include <vector>
 #include <cstdio>
 #include <cstring>
 #include <cmath>
+
 
 namespace
 {

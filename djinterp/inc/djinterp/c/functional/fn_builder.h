@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/functional/fn_builder.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -65,6 +65,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // fn_transformer, fn_predicate
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -250,6 +253,8 @@ void
 d_fn_builder_free(
     struct dj_fn_builder* _builder
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_FN_BUILDER_H

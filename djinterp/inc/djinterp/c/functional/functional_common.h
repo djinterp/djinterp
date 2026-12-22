@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/functional/functional_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -127,6 +127,9 @@ TABLE OF CONTENTS
 #include <string.h>  // memcpy, memmove (the source's)
 // djinterp
 #include "../djinterp.h"  // framework root
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -949,6 +952,8 @@ d_functional_find_if(
     fn_predicate _test,
     void*        _context
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_COMMON_H

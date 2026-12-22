@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/functional/predicate.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -65,6 +65,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // fn_predicate, bool
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -342,6 +345,8 @@ d_predicate_not_eval(
     const struct dj_predicate_not* _combo,
     const void*                    _element
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_PREDICATE_H

@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/c/functional/semigroup.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -89,6 +89,9 @@ TABLE OF CONTENTS
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // size_t, bool
 #include "./reducer.h"            // bool, dj_reducer, D_STATIC_ASSERT
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -267,6 +270,8 @@ D_STATIC_ASSERT(offsetof(struct dj_semigroup,
                          value_size) ==
                     (sizeof(fn_mappend) + sizeof(void*)),
                 "dj_semigroup layout drift");
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_SEMIGROUP_H

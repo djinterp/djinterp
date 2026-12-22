@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/c/functional/foldable.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -110,6 +110,8 @@ TABLE OF CONTENTS
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its floor
 
+
+D_EXTERN_C_BEGIN
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -467,6 +469,8 @@ D_STATIC_ASSERT(offsetof(struct dj_array_carrier,
                 "dj_array_carrier layout drift");
 
 #endif  // RE_STD_HAS_INT64
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_FOLDABLE_H

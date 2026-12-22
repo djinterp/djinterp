@@ -14,19 +14,15 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // std
 #include <cstddef>
 // djinterp
 #include "./compose_tests.hpp"
+#include "../../../../inc/djinterp/c/functional/compose.h"  // the C kernel
 
-
-extern "C"
-{
-    #include "../../../../inc/djinterp/c/functional/compose.h"  // the C kernel
-}
 
 NS_DJINTERP
 NS_TESTING

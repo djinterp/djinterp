@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // std
@@ -26,12 +26,8 @@
 #include <type_traits>
 // djinterp
 #include "./functional_common_tests.hpp"
+#include "../../../../inc/djinterp/c/functional/functional_common.h"  // C core
 
-
-extern "C"
-{
-    #include "../../../../inc/djinterp/c/functional/functional_common.h"  // the C kernel
-}
 
 NS_DJINTERP
 NS_TESTING

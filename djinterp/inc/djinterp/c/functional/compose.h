@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/functional/compose.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -65,6 +65,8 @@ TABLE OF CONTENTS
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // bool, d_functional_map, d_functional_filter
 
+
+D_EXTERN_C_BEGIN
 
 // convenience composition marcos
 
@@ -312,6 +314,8 @@ void
 d_functional_partial_consumer_free(
     struct dj_partial_consumer* _partial
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_COMPOSE_H

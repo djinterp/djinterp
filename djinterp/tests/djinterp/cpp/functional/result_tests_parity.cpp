@@ -13,19 +13,15 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // std
 #include <cstddef>
 // djinterp
 #include "./result_tests.hpp"
+#include "../../../../inc/djinterp/c/functional/result.h"  // the C kernel
 
-
-extern "C"
-{
-    #include "../../../../inc/djinterp/c/functional/result.h"  // the C kernel
-}
 
 // the C kernel's cell for a result of int, its error an int
 D_RESULT_DECLARE(dj_parity_result_int, int, int);

@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/c/functional/reducer.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -93,6 +93,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"          // framework root
 #include "./functional_common.h"  // bool, fn_consumer_const, fn_predicate
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -605,6 +608,8 @@ D_STATIC_ASSERT(offsetof(struct dj_fold_binding,
                 "dj_fold_binding layout drift");
 D_STATIC_ASSERT(sizeof(struct dj_reducing_state) >= sizeof(void*),
                 "dj_reducing_state layout drift");
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_REDUCER_H

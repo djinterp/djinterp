@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/functional/functional.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -184,6 +184,9 @@ TABLE OF CONTENTS
 #include "./compose.h"            // D_FUNCTIONAL_THEN, D_FUNCTIONAL_AND_THEN
 #include "./fn_builder.h"         // D_FN_BUILDER_INITIAL_CAPACITY
 #include "./pipeline.h"           // d_functional_pipeline_begin
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -2594,6 +2597,8 @@ d_functional_last_index_of(
                   _context)                                                    \
         : false;                                                               \
     }
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_FUNCTIONAL_H
