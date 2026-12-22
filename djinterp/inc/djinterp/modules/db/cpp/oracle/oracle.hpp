@@ -55,9 +55,11 @@
 *         D_OCI_SQLT_STR_V);  // DOciSqlt::sqlt_str's value
 *     static_assert(!oracle::is_oci_connection<int>::value, "");
 *
-*   A preview: DOracleConnection and its configuration are declared, and no
-* source defines the connection's operations yet, so a program uses the type
-* mapping, the traits and the C++20 concepts.
+*   Out of the stable set: a preview. DOracleConnection and its configuration
+* are declared, and no source defines the connection's operations yet, so a
+* program that calls one compiles and does not link; a program uses the type
+* mapping, the traits and the C++20 concepts. The connection's interface may
+* change before its operations have code.
 *
 * OPTIONS
 * -------
@@ -76,7 +78,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_ORACLE_HPP

@@ -55,9 +55,11 @@
 *         db2::DDb2Type::bigint);
 *     static_assert(!db2::is_db2_connection<int>::value, "");
 *
-*   A preview: DDb2Connection and its configuration are declared, and no source
-* defines the connection's operations yet, so a program uses the type mapping,
-* the traits and the C++20 concepts.
+*   Out of the stable set: a preview. DDb2Connection and its configuration are
+* declared, and no source defines the connection's operations yet, so a program
+* that calls one compiles and does not link; a program uses the type mapping,
+* the traits and the C++20 concepts. The connection's interface may change
+* before its operations have code.
 *
 * OPTIONS
 * -------
@@ -77,7 +79,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_DB2_HPP

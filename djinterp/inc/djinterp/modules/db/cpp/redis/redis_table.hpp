@@ -40,8 +40,10 @@
 *     using namespace djinterp::db;
 *     redis::DRedisTable<> people(connection, "people");
 *
-*   A preview: the class compiles over DRedisConnection, a preview whose
-* operations no source defines yet, so a program cannot run it.
+*   Out of the stable set: a preview. The class compiles over DRedisConnection,
+* a preview whose operations no source defines yet, so a program that calls it
+* compiles and does not link. Its interface may change before the connection's
+* operations have code.
 *
 * OPTIONS
 * -------
@@ -57,7 +59,7 @@
 * path:      /inc/djinterp/modules/db/cpp/redis/redis_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_REDIS_TABLE_HPP
