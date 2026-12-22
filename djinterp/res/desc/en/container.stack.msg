@@ -26,3 +26,7 @@ not-stack    = That is not for the stack, so I did none of it.
 too-few-then = By then the stack would hold too few for that, so I did none of it.
 name-alone   = I name the stack only when that is all you say, so I did none of it.
 at-most-do   = I do at most %s things at a time, so I did none of it.
+push-at-most = I push at most 64 at a time.
+nothing-undo = There is nothing to undo.
+undo-alone   = I undo only when that is all you say, so I did none of it.
+range-whole  = I push the numbers from one whole number to another.

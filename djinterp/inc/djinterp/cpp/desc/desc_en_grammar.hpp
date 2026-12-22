@@ -195,6 +195,12 @@ namespace en {
     static const DConstruction<lang::english> imp = { "imp", "IMP" };
     // IMP imp.obj : {verb.base} {OBJ} {many ARG} => (clause $1 (obj $2) $3...)
     static const DConstruction<lang::english> imp_obj = { "imp.obj", "IMP" };
+    // IMP imp.range rank=-1 : {verb.base} {number} to {number} {many ARG} => ...
+    static const DConstruction<lang::english> imp_range = { "imp.range", "IMP" };
+    // IMP imp.times : {verb.base} {OBJ} {number} {=time@3} {many ARG} => (cla...
+    static const DConstruction<lang::english> imp_times = { "imp.times", "IMP" };
+    // IMP imp.times.intr rank=-1 : {verb.base} {number} {=time@2} {many ARG} ...
+    static const DConstruction<lang::english> imp_times_intr = { "imp.times.intr", "IMP" };
     // IMP imp.part read : {verb.base} {PART} {OBJ} {many ARG} => (clause $1 (...
     static const DConstruction<lang::english> imp_part = { "imp.part", "IMP" };
     // IMP imp.be : be {COMP} => (clause be (comp $1))
@@ -699,6 +705,8 @@ namespace en {
     static const DConstruction<lang::english> arg_pronoun = { "arg.pronoun", "ARG" };
     // ARG arg.adv : {adv} => (adv $1)
     static const DConstruction<lang::english> arg_adv = { "arg.adv", "ARG" };
+    // ARG arg.times say : {number} {=time@1} => (times (num $1))
+    static const DConstruction<lang::english> arg_times = { "arg.times", "ARG" };
     // ARG arg.p.across cost=1 : across => (across)
     static const DConstruction<lang::english> arg_p_across = { "arg.p.across", "ARG" };
     // ARG arg.p.along cost=1 : along => (along)
@@ -831,6 +839,8 @@ namespace en {
     static const DConstruction<lang::english> i_np = { "i.np", "ITEM" };
     // ITEM i.number : {number} => $1
     static const DConstruction<lang::english> i_number = { "i.number", "ITEM" };
+    // ITEM i.range say : {number} to {number} => (range $1 $2)
+    static const DConstruction<lang::english> i_range = { "i.range", "ITEM" };
     // ITEM i.text : {text} => $1
     static const DConstruction<lang::english> i_text = { "i.text", "ITEM" };
     // CITEM ci : {ITEM} => $1

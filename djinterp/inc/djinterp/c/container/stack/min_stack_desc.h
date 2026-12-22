@@ -3,7 +3,9 @@
 *
 *   min_stack in words: a desc receiver for a min_stack of numbers. It takes
 * commands (push 3, 8 and 13; pop; pop two numbers; clear the stack; describe
-* the stack), answers questions (what is on top? how many numbers are on the
+* the stack; push 1 to 5; push 5 three times; pop twice; undo, which puts the
+* stack back as the last command that changed it found it, DS118 A), answers
+* questions (what is on top? how many numbers are on the
 * stack? is the stack empty? is 4 on the stack? is the top at least 5?), and
 * describes the stack ("The stack holds three numbers: 13, 8 and 3; 13 is on
 * top."). Every reply is a term
@@ -12,7 +14,7 @@
 * serial comma, or as the question was asked.
 *
 *   It brings its own words - stack, number, top, push, pop, clear, describe,
-* hold, call, name, empty - as a lexicon the session uses, its own
+* hold, call, name, empty, undo - as a lexicon the session uses, its own
 * constructions, and its own sentences, in the session's language, all of them
 * data (res/desc/<tag>/container.stack.lex, .gram and .msg, made C by
 * desc_gen): another language's words mean what these do, so the

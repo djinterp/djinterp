@@ -202,7 +202,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
                                   "it." },
     { "push the file and pop",    "A stack of numbers takes numbers only. I "
                                   "did none of it." },
-    { "push 7 and pop twice",     "I do that once, now; say it without "
+    { "push 7 and clear the stack twice",
+                                  "I do that once, now; say it without "
                                   "'twice'. I did none of it." },
     { "push 1; push 2; push 3; push 4; push 5; push 6; push 7; push 8; push 9",
                                   "I do at most 8 things at a time, so I did "
@@ -231,10 +232,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
     { "the stack is always empty",
                                   "Tell me what to do with the stack, or ask "
                                   "me about it." },
-    { "pop twice",                "I do that once, now; say it without "
-                                  "'twice'." },
-    { "push 5 twice",             "I do that once, now; say it without "
-                                  "'twice'." },
+    // a push or a pop told how many times is done (DS118 A): its
+    // exchanges'; a clear is done once
     { "clear the stack twice",    "I do that once, now; say it without "
                                   "'twice'." },
     { "describe the stack carefully",
@@ -566,6 +565,40 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_pop_ways[] =
     { "take the top away",        "I popped 3; 2 is on top." },
     { "take the top out",         "I popped 2; 1 is on top." },
     { "take out the top",         "I popped 1; the stack is empty." },
+    { NULL, NULL }
+};
+
+// ranges, repeats and undo (DS118 A): numbers from one to another, either
+// way, at most 64; a push or a pop told how many times, "once" and "twice"
+// too; and undo, which puts the stack back as the last command that changed
+// it found it, undo again doing that again, alone and never in a sequence
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_repeats[] =
+{
+    { "undo",                     "There is nothing to undo." },
+    { "push 1 to 5",              "I pushed 1 to 5; 5 is on top." },
+    { "pop 3 times",              "I popped 5, 4, and 3; 2 is on top." },
+    { "undo",                     "I undid that; 5 is on top." },
+    { "undo it",                  "I undid that; 2 is on top." },
+    { "undo that",                "I undid that; 5 is on top." },
+    { "pop twice",                "I popped 5 and 4; 3 is on top." },
+    { "push 9 to 7",              "I pushed 9 to 7; 7 is on top." },
+    { "push 5 three times",       "I pushed 5 three times; 5 is on top." },
+    { "push 6 once",              "I pushed 6; 6 is on top." },
+    { "pop 2 numbers twice",      "I popped 6, 5, 5, and 5; 7 is on top." },
+    { "clear the stack",          "I cleared the stack; it is empty." },
+    { "undo the last command",    "I undid that; 7 is on top." },
+    { "what does the stack hold?",
+                                  "The stack holds six numbers: 7, 8, 9, "
+                                  "3, 2, and 1; 7 is on top." },
+    { "push 1 to 100",            "I push at most 64 at a time." },
+    { "push 1.5 to 3",            "I push the numbers from one whole "
+                                  "number to another." },
+    { "push 4 and undo",          "Undo. I undo only when that is all you "
+                                  "say, so I did none of it." },
+    { "clear the stack twice",    "I do that once, now; say it without "
+                                  "'twice'." },
+    { "undo 5",                   "Tell me what to do with the stack, or ask "
+                                  "me about it." },
     { NULL, NULL }
 };
 
@@ -1494,6 +1527,14 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_pop_ways,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "ranges, repeats and undo, each done or refused "
+                            "(DS118 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_repeats,
                           0);
 
     (void)d_test_suite_test(_suite,

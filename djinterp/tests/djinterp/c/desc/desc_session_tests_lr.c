@@ -447,10 +447,11 @@ d_tests_desc_lr_core(
     // and a particle before its object; and 10 where a phrase may go with
     // the verb of a clause about a thing said with no "that", with -ing or
     // done to it (DS113 A); and 16 where "both" or "either", a second "and",
-    // "as well" or a count with a bound may begin (DS114 A)
+    // "as well" or a count with a bound may begin (DS114 A); and 1 where a
+    // command's range or its times begin (DS118 A)
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 91u) ));
+                   (declared == 92u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 

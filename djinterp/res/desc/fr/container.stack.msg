@@ -27,3 +27,7 @@ not-stack    = Ce n'est pas pour la pile, donc je n'en ai rien fait.
 too-few-then = La pile en contiendrait alors trop peu, donc je n'en ai rien fait.
 name-alone   = Je ne nomme la pile que si c'est tout ce que vous dites, donc je n'en ai rien fait.
 at-most-do   = Je fais au plus %s choses à la fois, donc je n'en ai rien fait.
+push-at-most = J'empile au plus 64 nombres à la fois.
+nothing-undo = Il n'y a rien à annuler.
+undo-alone   = Je n'annule que si c'est tout ce que vous dites, donc je n'en ai rien fait.
+range-whole  = J'empile les nombres d'un nombre entier à un autre.

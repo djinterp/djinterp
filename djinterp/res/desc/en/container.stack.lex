@@ -44,3 +44,6 @@ verb print sense=show frame="obj? into>into onto>onto to>to+ in>into on>onto" re
 verb display sense=show frame="obj? as? to>to+" refuses="until since for"
 verb reset sense=clear double past=reset frame="obj? to>to" refuses="until since for"
 verb drop sense=pop frame="obj? down>down from>from off>off" refuses="until since for"
+# undo, said alone too (DS118 A): what the last sentence did, undone; core's
+# undo needs its object
+verb undo past=undid participle=undone frame=obj? refuses="until since for"

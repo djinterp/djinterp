@@ -716,6 +716,18 @@ pay me 5
 x push me 5
 I gave you the file
 you told me the answer
+## numbers from one to another, and how many times (DS118 A): a command's,
+## ranked first where a phrase reads too; written in any clause; "once" and
+## "twice" adverbs
+push 1 to 5
+push 9 to 7
+push 1 to 5 onto the stack
+push 5 three times
+pop 3 times => pop three times
+pop one time
+pop twice
+undo that
+undo the last command
 ## one a thing is for, said first (DS117 A): "for>for+" lets it, (for X),
 ## written first where it is a pronoun, after its "for" else
 get me a number

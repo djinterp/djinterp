@@ -47,7 +47,11 @@
 #define D_INTERNAL_MIN_STACK_SAY_TOO_FEW_THEN        20u
 #define D_INTERNAL_MIN_STACK_SAY_NAME_ALONE          21u
 #define D_INTERNAL_MIN_STACK_SAY_AT_MOST_DO          22u
-#define D_INTERNAL_MIN_STACK_SAYS                    23u
+#define D_INTERNAL_MIN_STACK_SAY_PUSH_AT_MOST        23u
+#define D_INTERNAL_MIN_STACK_SAY_NOTHING_UNDO        24u
+#define D_INTERNAL_MIN_STACK_SAY_UNDO_ALONE          25u
+#define D_INTERNAL_MIN_STACK_SAY_RANGE_WHOLE         26u
+#define D_INTERNAL_MIN_STACK_SAYS                    27u
 
 // dj_internal_min_stack_tongue
 //   struct: the module's pack in one language, found by its language's tag:

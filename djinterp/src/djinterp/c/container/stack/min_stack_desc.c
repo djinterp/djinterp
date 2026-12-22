@@ -64,6 +64,12 @@ struct dj_min_stack_desc
     size_t                    then;      // how many a dry run would leave:
                                          // what a command in a sequence is
                                          // checked against
+    struct dj_desc_number*    before;    // what it held before the last
+                                         // command that changed it, bottom
+                                         // first, which undo puts back
+                                         // (DS118 A); NULL for none
+    size_t                    befores;   // how many
+    int                       undoable;  // 1 once a command changed it
     char                      name[D_INTERNAL_MIN_STACK_NAME];
                                          // its name, "" for none
     struct dj_desc_entry      named;     // its name as a lexicon's entry
@@ -134,6 +140,177 @@ d_internal_min_stack_put(
                                                _value,
                                                &pushed))
                ? -1 : 0;
+}
+
+/**
+ * @brief The stack's values, bottom first, as copies (DS118 A): each taken
+ *        off, then put back.
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[out]    _values  the copies, malloc'd, the caller's to free; `NULL`
+ *                         for none.
+ * @param[out]    _count   how many.
+ * @return 0, or -1 for no memory, the stack as it was.
+ */
+static int
+d_internal_min_stack_values(
+    struct dj_min_stack_desc* _s,
+    struct dj_desc_number**   _values,
+    size_t*                   _count
+)
+{
+    const size_t           n      = _s->count;
+    void**                 taken  = NULL;
+    struct dj_desc_number* copies = NULL;
+    size_t                 k      = 0u;
+
+    *_values = NULL;
+    *_count  = 0u;
+
+    // an empty stack: none
+    if (n == 0u)
+    {
+        return 0;
+    }
+
+    taken  = (void**)malloc(sizeof(*taken) * n);
+    copies = (struct dj_desc_number*)malloc(sizeof(*copies) * n);
+
+    // each value taken off, top first, where there is room for them all
+    while ( (taken != NULL)   &&
+            (copies != NULL)  &&
+            (k < n) )
+    {
+        taken[k] = d_internal_min_stack_take(_s->stack);
+
+        // fewer than it counts: no more
+        if (taken[k] == NULL)
+        {
+            break;
+        }
+
+        ++k;
+    }
+
+    // each put back, bottom first, its copy kept
+    for (size_t i = k; i > 0u; --i)
+    {
+        copies[k - i] = *(const struct dj_desc_number*)taken[i - 1u];
+
+        // one the stack would not take back is freed
+        if (d_internal_min_stack_put(_s->stack,
+                                     taken[i - 1u]) != 0)
+        {
+            free(taken[i - 1u]);
+        }
+    }
+
+    free(taken);
+
+    // no memory for them all
+    if ( (copies == NULL) ||
+         (k != n) )
+    {
+        free(copies);
+
+        return -1;
+    }
+
+    *_values = copies;
+    *_count  = n;
+
+    return 0;
+}
+
+/**
+ * @brief The stack holding these values in place of its own (DS118 A): each
+ *        it holds freed, then a copy of each pushed, bottom first.
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[in]     _values  the values, bottom first.
+ * @param[in]     _count   how many.
+ * @return 0, or -1 for no memory, the stack holding what it could.
+ */
+static int
+d_internal_min_stack_put_back(
+    struct dj_min_stack_desc*    _s,
+    const struct dj_desc_number* _values,
+    size_t                       _count
+)
+{
+    // each value it holds, freed
+    for (void* value = d_internal_min_stack_take(_s->stack);
+         value != NULL;
+         value = d_internal_min_stack_take(_s->stack))
+    {
+        free(value);
+    }
+
+    _s->count = 0u;
+
+    // each value, a copy, bottom first
+    for (size_t i = 0; i < _count; ++i)
+    {
+        struct dj_desc_number* copy =
+            (struct dj_desc_number*)malloc(sizeof(*copy));
+
+        // no memory, or a copy the stack would not take
+        if (copy == NULL)
+        {
+            return -1;
+        }
+
+        *copy = _values[i];
+
+        if (d_internal_min_stack_put(_s->stack,
+                                     copy) != 0)
+        {
+            free(copy);
+
+            return -1;
+        }
+
+        ++_s->count;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether two runs of the stack's values are the same: as many, each
+ *        the same number (DS118 A).
+ *
+ * @param[in] _a  the first, bottom first.
+ * @param[in] _n  how many.
+ * @param[in] _b  the second.
+ * @param[in] _m  how many.
+ * @return 1 when they are, else 0.
+ */
+static int
+d_internal_min_stack_same(
+    const struct dj_desc_number* _a,
+    size_t                       _n,
+    const struct dj_desc_number* _b,
+    size_t                       _m
+)
+{
+    // as many
+    if (_n != _m)
+    {
+        return 0;
+    }
+
+    // each the same
+    for (size_t i = 0; i < _n; ++i)
+    {
+        if ( (_a[i].digits != _b[i].digits) ||
+             (_a[i].exponent != _b[i].exponent) )
+        {
+            return 0;
+        }
+    }
+
+    return 1;
 }
 
 /**
@@ -443,6 +620,7 @@ d_min_stack_desc_free(
 
     d_min_stack_free(_stack->stack);
     d_desc_lexicon_free(_stack->words);
+    free(_stack->before);
     free(_stack);
 
     return;
@@ -1424,8 +1602,8 @@ d_internal_min_stack_as_said(
 
 /**
  * @brief Where a push goes: nowhere said, or onto, on, to or into the stack
- *        or its top ("on top", "on top of the stack": DS98 A); an adverb is
- *        passed by.
+ *        or its top ("on top", "on top of the stack": DS98 A); an adverb, and
+ *        how many times (DS118 A), are passed by.
  *
  * @param[in] _session  the session.
  * @param[in] _clause   the push's clause.
@@ -1445,10 +1623,13 @@ d_internal_min_stack_onto_it(
     {
         const struct dj_desc_term* role = _clause->items[i];
 
-        // an adverb is passed over
-        if (d_desc_term_is(session,
-                           role,
-                           "adv"))
+        // an adverb, and how many times (DS118 A), are passed over
+        if ( d_desc_term_is(session,
+                            role,
+                            "adv")    ||
+             d_desc_term_is(session,
+                            role,
+                            "times") )
         {
             continue;
         }
@@ -1483,22 +1664,24 @@ d_internal_min_stack_onto_it(
 }
 
 /**
- * @brief (clause VERB (subj (pronoun I)) (obj WHAT) (tense past)): what the
- *        stack did.
+ * @brief What the stack did, as d_internal_min_stack_did says it, and how
+ *        many times, as it was told (DS118 A): "I pushed 5 three times".
  *
  * @param[in,out] _session  the session.
- * @param[in]     _verb     the verb's name.
- * @param[in]     _what     the object.
+ * @param[in]     _verb     the verb's symbol text.
+ * @param[in]     _what     its object.
+ * @param[in]     _again    (times (num 3)), (adv twice), or `NULL`.
  * @return the clause.
  */
 static const struct dj_desc_term*
-d_internal_min_stack_did(
+d_internal_min_stack_did_as(
     struct dj_desc*            _session,
     const char*                _verb,
-    const struct dj_desc_term* _what
+    const struct dj_desc_term* _what,
+    const struct dj_desc_term* _again
 )
 {
-    // (clause VERB (subj (pronoun I)) (obj WHAT) (tense past))
+    // (clause VERB (subj (pronoun I)) (obj WHAT) (tense past) AGAIN)
     const struct dj_desc_term* items[6] = { 0 };
 
     items[0] = d_desc_term_symbol(_session,
@@ -1514,10 +1697,33 @@ d_internal_min_stack_did(
                                          NULL);
     items[4] = d_internal_min_stack_read(_session,
                                          "(tense past)");
+    items[5] = _again;
 
     return d_desc_term_list(_session,
                             items,
-                            5);
+                            (_again != NULL) ? 6u : 5u);
+}
+
+/**
+ * @brief (clause VERB (subj (pronoun I)) (obj WHAT) (tense past)): what the
+ *        stack did.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _verb     the verb's name.
+ * @param[in]     _what     the object.
+ * @return the clause.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_did(
+    struct dj_desc*            _session,
+    const char*                _verb,
+    const struct dj_desc_term* _what
+)
+{
+    return d_internal_min_stack_did_as(_session,
+                                       _verb,
+                                       _what,
+                                       NULL);
 }
 
 /**
@@ -1675,14 +1881,346 @@ d_internal_min_stack_push_each(
 }
 
 /**
- * @brief push: a number, a sum's exact value, or numbers joined ((and 3 8
- *        13)), onto the stack, each its own copy
- *        (d_internal_min_stack_push_each); said as "I pushed 3, 8 and 13; 13
- *        is on top."
+ * @brief How many times a command is told to be done (DS118 A): (times (num
+ *        3)), or "once" and "twice", (adv once), (adv twice).
+ *
+ * @param[in]  _session  the session.
+ * @param[in]  _clause   the command's clause.
+ * @param[out] _times    how many, 1 where it says none.
+ * @param[out] _part     the part that says it, or `NULL`.
+ * @return 1 for a whole number of times, at least one; 0 for none said; -1
+ *         for a part that says another.
+ */
+static int
+d_internal_min_stack_times(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _clause,
+    size_t*                     _times,
+    const struct dj_desc_term** _part
+)
+{
+    const struct dj_desc_term* times = NULL;
+    const struct dj_desc_term* count = NULL;
+
+    // its (times (num N)) part
+    for (size_t i = 2;
+         ( (_clause != NULL) &&
+           (i < _clause->count) );
+         ++i)
+    {
+        if (d_desc_term_is(_session,
+                           _clause->items[i],
+                           "times"))
+        {
+            times = _clause->items[i];
+            count = d_desc_term_item(d_desc_term_item(times,
+                                                      1),
+                                     1);
+        }
+    }
+
+    *_times = 1u;
+    *_part  = times;
+
+    // (times (num N)): N, a whole number from 1 to 64
+    if (times != NULL)
+    {
+        const int whole = ( (count != NULL)                      &&
+                            (count->kind == D_DESC_TERM_NUMBER)  &&
+                            (count->number.exponent == 0)        &&
+                            (count->number.digits >= 1)          &&
+                            (count->number.digits <= 64) );
+
+        *_times = whole ? (size_t)count->number.digits : 1u;
+
+        return whole ? 1 : -1;
+    }
+
+    // "once", "twice"
+    for (size_t i = 2;
+         ( (_clause != NULL) &&
+           (i < _clause->count) );
+         ++i)
+    {
+        const struct dj_desc_term* part = _clause->items[i];
+        const int                  once = d_internal_min_stack_symbol(
+                                              _session,
+                                              d_desc_term_item(part,
+                                                               1),
+                                              "once");
+
+        if ( d_desc_term_is(_session,
+                            part,
+                            "adv")               &&
+             ( once                      ||
+               d_internal_min_stack_symbol(_session,
+                                           d_desc_term_item(part,
+                                                            1),
+                                           "twice") ) )
+        {
+            *_times = once ? 1u : 2u;
+            *_part  = part;
+
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a push's object is numbers from one to another, (range 1
+ *        5) (DS118 A), and which.
+ *
+ * @param[in]  _session  the session.
+ * @param[in]  _what     the object.
+ * @param[out] _from     the first.
+ * @param[out] _to       the last.
+ * @return 1 for a range of whole numbers; 0 for no range; -1 for a range of
+ *         another kind.
+ */
+static int
+d_internal_min_stack_range(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _what,
+    int64_t*                   _from,
+    int64_t*                   _to
+)
+{
+    const struct dj_desc_term* from = d_desc_term_item(_what,
+                                                       1);
+    const struct dj_desc_term* to   = d_desc_term_item(_what,
+                                                       2);
+
+    // no range
+    if (!d_desc_term_is(_session,
+                        _what,
+                        "range"))
+    {
+        return 0;
+    }
+
+    // its ends, each a whole number
+    if ( (from == NULL)                      ||
+         (to == NULL)                        ||
+         (from->kind != D_DESC_TERM_NUMBER)  ||
+         (to->kind != D_DESC_TERM_NUMBER)    ||
+         (from->number.exponent != 0)        ||
+         (to->number.exponent != 0) )
+    {
+        return -1;
+    }
+
+    *_from = from->number.digits;
+    *_to   = to->number.digits;
+
+    return 1;
+}
+
+// dj_internal_min_stack_push
+//   struct: a push as it was told (DS118 A): its object, how many values one
+// push of it has, whether they are a range and its ends, and how many times.
+struct dj_internal_min_stack_push
+{
+    const struct dj_desc_term* what;   // its object
+    const struct dj_desc_term* again;  // its times, or NULL
+    size_t                     first;  // 1 for numbers joined
+    size_t                     count;  // values in one push of it
+    size_t                     times;  // how many times
+    int                        range;  // 1 for (range FROM TO)
+    int64_t                    from;   // its first
+    int64_t                    to;     // its last
+};
+
+/**
+ * @brief A push checked as it was told (DS118 A): what it says, its object, a
+ *        range's ends, how many times, at most 64 values in all, each exact,
+ *        and onto the stack.
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[in]     _clause  the command's clause.
+ * @param[out]    _p       the push.
+ * @param[out]    _reply   why it is refused.
+ * @return D_DESC_OK, D_DESC_REFUSED, or D_DESC_NO_MEMORY.
+ */
+static int
+d_internal_min_stack_push_told(
+    struct dj_min_stack_desc*          _s,
+    const struct dj_desc_term*         _clause,
+    struct dj_internal_min_stack_push* _p,
+    struct dj_desc_reply*              _reply
+)
+{
+    static const char* const     parts[] = { "obj", "onto", "on", "to", "into",
+                                             "adv", "times", NULL };
+    static const char* const     once[] = { "obj", "onto", "on", "to", "into",
+                                            "adv", NULL };
+    static const char* const     passed[] = { "now", "also", "too", "once",
+                                              "twice", NULL };
+    struct dj_desc*              session = _s->session;
+    const int                    told = d_internal_min_stack_times(
+                                            session,
+                                            _clause,
+                                            &_p->times,
+                                            &_p->again);
+
+    // a push that says more than it does is refused; times that are not a
+    // whole number among them
+    if (d_internal_min_stack_as_said_with(_s,
+                                          _clause,
+                                          (told < 0) ? once : parts,
+                                          passed,
+                                          _reply) != 0)
+    {
+        return D_DESC_REFUSED;
+    }
+
+    _p->what  = d_internal_min_stack_role(session,
+                                          _clause,
+                                          "obj");
+    _p->range = (_p->what == NULL) ? 0
+        : d_internal_min_stack_range(session,
+                                     _p->what,
+                                     &_p->from,
+                                     &_p->to);
+
+    // nothing to push, or a range of numbers not whole
+    if ( (_p->what == NULL) ||
+         (_p->range < 0) )
+    {
+        return d_internal_min_stack_no(
+            _s,
+            _reply,
+            _clause,
+            NULL,
+            (_p->what == NULL) ? D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT
+                               : D_INTERNAL_MIN_STACK_SAY_RANGE_WHOLE);
+    }
+
+    // a number, numbers joined, (and 3 8 13), or a range: how many
+    _p->first = d_desc_term_is(session,
+                               _p->what,
+                               "and") ? 1u : 0u;
+    _p->count = (_p->range > 0)
+        ? (size_t)( (_p->to >= _p->from) ? (_p->to - _p->from)
+                                          : (_p->from - _p->to) ) + 1u
+        : (_p->first ? _p->what->count - 1u : 1u);
+
+    // more than 64 in all
+    if ( (_p->count > 64u) ||
+         (_p->count * _p->times > 64u) )
+    {
+        return d_internal_min_stack_no(_s,
+                                       _reply,
+                                       _clause,
+                                       NULL,
+                                       D_INTERNAL_MIN_STACK_SAY_PUSH_AT_MOST);
+    }
+
+    // a sum is pushed as its value, which it must have exactly
+    // (desc_calc.h); a range's ends are whole numbers
+    const int status = (_p->range > 0) ? D_DESC_OK
+        : d_internal_min_stack_exact(_s,
+                                     _p->what,
+                                     _p->first,
+                                     _p->count,
+                                     _reply);
+
+    // a push to somewhere other than the stack is refused
+    if ( (status == D_DESC_OK) &&
+         (!d_internal_min_stack_onto_it(_s,
+                                        _clause,
+                                        3)) )
+    {
+        return d_internal_min_stack_no(_s,
+                                       _reply,
+                                       _clause,
+                                       NULL,
+                                       D_INTERNAL_MIN_STACK_SAY_ONTO_ONLY);
+    }
+
+    return status;
+}
+
+/**
+ * @brief A push done as it was told (DS118 A): its values, each its own
+ *        copy, as many times as it says; a range's from its first to its
+ *        last.
+ *
+ * @param[in,out] _s  the stack in words.
+ * @param[in]     _p  the push, checked.
+ * @return D_DESC_OK, or D_DESC_NO_MEMORY.
+ */
+static int
+d_internal_min_stack_push_done(
+    struct dj_min_stack_desc*                _s,
+    const struct dj_internal_min_stack_push* _p
+)
+{
+    int status = D_DESC_OK;
+
+    // each time
+    for (size_t t = 0;
+         ( (status == D_DESC_OK) &&
+           (t < _p->times) );
+         ++t)
+    {
+        // its values, or its range's
+        if (_p->range == 0)
+        {
+            status = d_internal_min_stack_push_each(_s,
+                                                    _p->what,
+                                                    _p->first,
+                                                    _p->count);
+
+            continue;
+        }
+
+        // each number of the range, a copy
+        for (size_t k = 0;
+             ( (status == D_DESC_OK) &&
+               (k < _p->count) );
+             ++k)
+        {
+            struct dj_desc_number* copy =
+                (struct dj_desc_number*)calloc(1u,
+                                               sizeof(*copy));
+
+            // no memory, or a copy the stack would not take
+            if (copy == NULL)
+            {
+                return D_DESC_NO_MEMORY;
+            }
+
+            copy->digits = (_p->to >= _p->from) ? _p->from + (int64_t)k
+                                                : _p->from - (int64_t)k;
+
+            if (d_internal_min_stack_put(_s->stack,
+                                         copy) != 0)
+            {
+                free(copy);
+
+                return D_DESC_NO_MEMORY;
+            }
+
+            ++_s->count;
+        }
+    }
+
+    return status;
+}
+
+/**
+ * @brief push: a number, a sum's exact value, numbers joined ((and 3 8 13)),
+ *        or numbers from one to another ((range 1 5), DS118 A), onto the
+ *        stack, each its own copy, as many times as it says ("three times",
+ *        "twice"): d_internal_min_stack_push_told and _done; said as "I
+ *        pushed 3, 8 and 13; 13 is on top.", "I pushed 1 to 5; 5 is on
+ *        top.", "I pushed 5 three times; 5 is on top."
  *
  * @note Every number is checked before any is pushed
  *       (d_internal_min_stack_exact): one that is not exactly a number refuses
- *       them all.
+ *       them all; so do more than 64 in all.
  *
  * @param[in,out] _s       the stack in words.
  * @param[in]     _clause  the command's clause.
@@ -1699,85 +2237,42 @@ d_internal_min_stack_push(
     struct dj_desc_reply*      _reply
 )
 {
-    static const char* const     parts[] = { "obj", "onto", "on", "to", "into",
-                                             "adv", NULL };
-    struct dj_desc*              session = _s->session;
-    const struct dj_desc_term*   what = NULL;
-    size_t                       first = 0u;
-    size_t                       count = 0u;
-    int                          status = 0;
+    struct dj_desc*                   session = _s->session;
+    struct dj_internal_min_stack_push p;  // filled before it is read
+    int                               status = 0;
 
-    // a push that says more than it does is refused
-    if (d_internal_min_stack_as_said(_s,
-                                     _clause,
-                                     parts,
-                                     _reply) != 0)
-    {
-        return D_DESC_REFUSED;
-    }
+    memset(&p,
+           0,
+           sizeof(p));
+    status = d_internal_min_stack_push_told(_s,
+                                            _clause,
+                                            &p,
+                                            _reply);
 
-    what = d_internal_min_stack_role(session,
-                                     _clause,
-                                     "obj");
-
-    // nothing to push
-    if (what == NULL)
-    {
-        return d_internal_min_stack_no(_s,
-                                       _reply,
-                                       _clause,
-                                       NULL,
-                                       D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT);
-    }
-
-    // a number, or numbers joined: (and 3 8 13); a sum is pushed as its
-    // value, which it must have exactly (desc_calc.h)
-    first  = d_desc_term_is(session,
-                            what,
-                            "and") ? 1u : 0u;
-    count  = first ? what->count - 1u : 1u;
-    status = d_internal_min_stack_exact(_s,
-                                        what,
-                                        first,
-                                        count,
-                                        _reply);
-
+    // refused: as it was
     if (status != D_DESC_OK)
     {
         return status;
-    }
-
-    // a push to somewhere other than the stack is refused
-    if (!d_internal_min_stack_onto_it(_s,
-                                      _clause,
-                                      3))
-    {
-        return d_internal_min_stack_no(_s,
-                                       _reply,
-                                       _clause,
-                                       NULL,
-                                       D_INTERNAL_MIN_STACK_SAY_ONTO_ONLY);
     }
 
     // asked only: the count it would come to
     if (_dry)
     {
-        _s->then = _s->count + count;
+        _s->then = _s->count + p.count * p.times;
 
         return D_DESC_OK;
     }
 
-    status = d_internal_min_stack_push_each(_s,
-                                            what,
-                                            first,
-                                            count);
+    status = d_internal_min_stack_push_done(_s,
+                                            &p);
 
+    // no memory
     if (status != D_DESC_OK)
     {
         return status;
     }
 
-    // "I pushed 3, 8 and 13; 13 is on top."
+    // "I pushed 3, 8 and 13; 13 is on top.", as many times as it was told
     d_internal_min_stack_say(_reply,
                              d_internal_min_stack_make(
                                  session,
@@ -1785,9 +2280,11 @@ d_internal_min_stack_push(
                                  d_internal_min_stack_make(
                                      session,
                                      "and",
-                                     d_internal_min_stack_did(session,
-                                                              "push",
-                                                              what),
+                                     d_internal_min_stack_did_as(
+                                         session,
+                                         "push",
+                                         p.what,
+                                         (p.times > 1u) ? p.again : NULL),
                                      d_internal_min_stack_top(_s),
                                      NULL),
                                  NULL,
@@ -2768,6 +3265,144 @@ d_internal_min_stack_shown(
 }
 
 /**
+ * @brief Whether what undo is told to undo is what it undoes (DS118 A): it,
+ *        that or this; or the last command, change, thing or one.
+ *
+ * @param[in] _session  the session.
+ * @param[in] _what     undo's object.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_min_stack_undone(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _what
+)
+{
+    static const char* const pronouns[] = { "it", "that", "this", NULL };
+    static const char* const nouns[]    = { "command", "change", "thing",
+                                            "one", NULL };
+    const struct dj_desc_term* word = d_desc_term_item(_what,
+                                                       1);
+
+    // it, that, this
+    if (d_desc_term_is(_session,
+                       _what,
+                       "pronoun"))
+    {
+        return (word != NULL)                      &&
+               (word->kind == D_DESC_TERM_SYMBOL)  &&
+               d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                              word->symbol),
+                                           pronouns);
+    }
+
+    // the last command, change, thing or one
+    return d_desc_term_is(_session,
+                          _what,
+                          "np")                &&
+           (word != NULL)                      &&
+           (word->kind == D_DESC_TERM_SYMBOL)  &&
+           d_internal_min_stack_one_of(d_desc_symbol_text(_session,
+                                                          word->symbol),
+                                       nouns)  &&
+           d_desc_term_equal(d_desc_term_part(_session,
+                                              _what,
+                                              "adj"),
+                             d_internal_min_stack_read(_session,
+                                                       "(adj last)"));
+}
+
+/**
+ * @brief undo: the stack put back as the last command that changed it found
+ *        it (DS118 A), said as "I undid that; 5 is on top."; "undo", "undo
+ *        it", "undo that", "undo the last command". Undo is such a command
+ *        too, so undo again does again what it undid
+ *        (d_internal_min_stack_accept).
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[in]     _clause  the command's clause.
+ * @param[in]     _dry     0 to do it, else to check it; a check sets how many
+ *                         the stack would then hold.
+ * @param[out]    _reply   what is said back, or why it is refused.
+ * @return D_DESC_OK, D_DESC_REFUSED, or D_DESC_NO_MEMORY.
+ */
+static int
+d_internal_min_stack_undo(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
+)
+{
+    static const char* const   parts[] = { "obj", "adv", NULL };
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* what = d_internal_min_stack_role(session,
+                                                                _clause,
+                                                                "obj");
+
+    // an undo that says more than it does is refused
+    if (d_internal_min_stack_as_said(_s,
+                                     _clause,
+                                     parts,
+                                     _reply) != 0)
+    {
+        return D_DESC_REFUSED;
+    }
+
+    // what it undoes, or nothing done yet
+    if ( ( (what != NULL) &&
+           (!d_internal_min_stack_undone(session,
+                                         what)) ) ||
+         (!_s->undoable) )
+    {
+        return d_internal_min_stack_no(
+            _s,
+            _reply,
+            _clause,
+            NULL,
+            _s->undoable ? D_INTERNAL_MIN_STACK_SAY_TELL_ME
+                         : D_INTERNAL_MIN_STACK_SAY_NOTHING_UNDO);
+    }
+
+    // asked only: the count it would come to
+    if (_dry)
+    {
+        _s->then = _s->befores;
+
+        return D_DESC_OK;
+    }
+
+    // no memory
+    if (d_internal_min_stack_put_back(_s,
+                                      _s->before,
+                                      _s->befores) != 0)
+    {
+        return D_DESC_NO_MEMORY;
+    }
+
+    // "I undid that; 5 is on top."
+    d_internal_min_stack_say(_reply,
+                             d_internal_min_stack_make(
+                                 session,
+                                 "statement",
+                                 d_internal_min_stack_make(
+                                     session,
+                                     "and",
+                                     d_internal_min_stack_did(
+                                         session,
+                                         "undo",
+                                         d_internal_min_stack_read(
+                                             session,
+                                             "(pronoun that)")),
+                                     d_internal_min_stack_top(_s),
+                                     NULL),
+                                 NULL,
+                                 NULL));
+
+    return D_DESC_OK;
+}
+
+/**
  * @brief A command's clause by its verb: push, pop, count, peek, or clear,
  *        describe and show, here.
  *
@@ -2828,6 +3463,17 @@ d_internal_min_stack_command(
                                     "peek"))
     {
         return d_internal_min_stack_peek(_s,
+                                         _clause,
+                                         _dry,
+                                         _reply);
+    }
+
+    // undo what the last command did (DS118 A)
+    if (d_internal_min_stack_symbol(session,
+                                    verb,
+                                    "undo"))
+    {
+        return d_internal_min_stack_undo(_s,
                                          _clause,
                                          _dry,
                                          _reply);
@@ -2902,24 +3548,34 @@ d_internal_min_stack_order(
                0,
                sizeof(trial));
 
-        // naming the stack makes a word, which the rest can't be read with
+        const int named = d_internal_min_stack_symbol(
+                              session,
+                              d_desc_term_item(part,
+                                               1),
+                              "call");
+
+        // naming the stack makes a word, which the rest can't be read with;
+        // undo undoes a whole sentence, so it is said alone (DS118 A)
         if ( d_desc_term_is(session,
                             part,
-                            "clause") &&
-             d_internal_min_stack_symbol(session,
-                                         d_desc_term_item(part,
-                                                          1),
-                                         "call") )
+                            "clause")                                    &&
+             ( named ||
+               d_internal_min_stack_symbol(session,
+                                           d_desc_term_item(part,
+                                                            1),
+                                           "undo") ) )
         {
-            return d_internal_min_stack_no(_s,
-                                           _reply,
-                                           part,
-                                           d_internal_min_stack_make(session,
-                                                                     "command",
-                                                                     part,
-                                                                     NULL,
-                                                                     NULL),
-                                           D_INTERNAL_MIN_STACK_SAY_NAME_ALONE);
+            return d_internal_min_stack_no(
+                _s,
+                _reply,
+                part,
+                d_internal_min_stack_make(session,
+                                          "command",
+                                          part,
+                                          NULL,
+                                          NULL),
+                named ? D_INTERNAL_MIN_STACK_SAY_NAME_ALONE
+                      : D_INTERNAL_MIN_STACK_SAY_UNDO_ALONE);
         }
 
         // a word no lexicon had: say which, so a near one can be suggested
@@ -5168,6 +5824,91 @@ d_internal_min_stack_plain_said(
 }
 
 /**
+ * @brief A pop told how many times, said as how many it pops (DS118 A): "pop
+ *        3 times", "pop twice", "pop it twice", (obj (np number (num 3))); and
+ *        "pop 2 numbers twice" four. A pop of something else told so is left
+ *        as it was, for pop to refuse.
+ *
+ * @param[in,out] _s      the stack in words, for its session.
+ * @param[in,out] _items  the clause's items, to be written over.
+ * @param[in,out] _count  how many.
+ * @return 1 when it changed, else 0.
+ */
+static int
+d_internal_min_stack_plain_times(
+    struct dj_min_stack_desc*   _s,
+    const struct dj_desc_term** _items,
+    size_t*                     _count
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* again = NULL;
+    const struct dj_desc_term* clause = d_desc_term_list(session,
+                                                         _items,
+                                                         *_count);
+    const struct dj_desc_term* what = d_internal_min_stack_role(session,
+                                                                clause,
+                                                                "obj");
+    const struct dj_desc_term* num = d_desc_term_item(
+        d_desc_term_part(session,
+                         what,
+                         "num"),
+        1);
+    size_t                     times = 1u;
+    size_t                     at = 0u;
+    char                       text[64] = { 0 };
+
+    // told no times, or no whole number of them; or a pop of a count not
+    // whole, or of what is neither it nor the top
+    if ( (d_internal_min_stack_times(session,
+                                     clause,
+                                     &times,
+                                     &again) != 1)                    ||
+         ( (what != NULL)                                        &&
+           ( (num != NULL) ? ( (num->kind != D_DESC_TERM_NUMBER)  ||
+                               (num->number.exponent != 0)        ||
+                               (num->number.digits < 1)           ||
+                               (num->number.digits > 64) )
+                           : ( (!d_internal_min_stack_is_top(_s,
+                                                             what)) &&
+                               (!d_desc_term_equal(
+                                    what,
+                                    d_internal_min_stack_read(
+                                        session,
+                                        "(pronoun it)"))) ) ) ) )
+    {
+        return 0;
+    }
+
+    (void)snprintf(text,
+                   sizeof(text),
+                   "(obj (np number (num %lu)))",
+                   (unsigned long)(times * ( (num != NULL)
+                                                 ? (size_t)num->number.digits
+                                                 : 1u )));
+
+    // the count in place of the times, its object dropped
+    for (size_t i = 2u; i < *_count; ++i)
+    {
+        if ( (_items[i] == again) ||
+             d_desc_term_is(session,
+                            _items[i],
+                            "obj") )
+        {
+            continue;
+        }
+
+        _items[2u + at++] = _items[i];
+    }
+
+    _items[2u + at] = d_internal_min_stack_read(session,
+                                                text);
+    *_count         = 3u + at;
+
+    return (_items[2u + at] != NULL);
+}
+
+/**
  * @brief A clause in its plain form (DS97 A): a pop's "off" alone dropped,
  *        and its "out" (DS112 A), "take the top off" a pop of the top; and
  *        "there is" a number asked as where the number is, "is there a 5 on
@@ -5252,6 +5993,17 @@ d_internal_min_stack_plain_clause(
                                     "pop"))
     {
         *_count = kept;
+    }
+
+    // a pop told how many times: how many it pops (DS118 A)
+    if ( d_internal_min_stack_symbol(session,
+                                     verb,
+                                     "pop")  &&
+         d_internal_min_stack_plain_times(_s,
+                                          _items,
+                                          _count) )
+    {
+        changed = 1;
     }
 
     return changed;
@@ -5657,14 +6409,22 @@ d_internal_min_stack_called(
                                  : NULL;
 }
 
-/*
-d_internal_min_stack_accept
-  A sequence of commands first; then a meaning that is no clause is another
-receiver's. Naming the stack comes before the check for unknown words, as its
-name is one; then a command or a question.
-*/
+/**
+ * @brief What the stack hears, as its receiver takes it
+ *        (d_internal_min_stack_accept): a sequence of commands first; then a
+ *        meaning that is no clause is another receiver's. Naming the stack
+ *        comes before the check for unknown words, as its name is one; then a
+ *        command or a question.
+ *
+ * @param[in,out] _context  the stack in words.
+ * @param[in,out] _session  the session.
+ * @param[in]     _meaning  the meaning read.
+ * @param[in]     _dry      as the receiver's.
+ * @param[out]    _reply    what is said back, or why it is refused.
+ * @return as the receiver's.
+ */
 static int
-d_internal_min_stack_accept(
+d_internal_min_stack_heard(
     void*                      _context,
     struct dj_desc*            _session,
     const struct dj_desc_term* _meaning,
@@ -5763,4 +6523,78 @@ d_internal_min_stack_accept(
                                    _meaning,
                                    NULL,
                                    D_INTERNAL_MIN_STACK_SAY_TELL_ME);
+}
+
+/*
+d_internal_min_stack_accept
+  As the stack hears it (d_internal_min_stack_heard); a command done, not
+checked, that changed what the stack holds keeps what it held before, which
+undo puts back (DS118 A): an undo too, so that undo again does again what it
+undid.
+*/
+static int
+d_internal_min_stack_accept(
+    void*                      _context,
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _meaning,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
+)
+{
+    struct dj_min_stack_desc* s   = (struct dj_min_stack_desc*)_context;
+    struct dj_desc_number*    was = NULL;
+    struct dj_desc_number*    now = NULL;
+    size_t                    had = 0u;
+    size_t                    has = 0u;
+
+    // a check, what is no command, or another session's: as it is heard
+    if ( (s == NULL)               ||
+         (_session != s->session)  ||
+         (_dry != 0)               ||
+         (!d_desc_term_is(_session,
+                          _meaning,
+                          "command")) )
+    {
+        return d_internal_min_stack_heard(_context,
+                                          _session,
+                                          _meaning,
+                                          _dry,
+                                          _reply);
+    }
+
+    // what it holds, kept first
+    if (d_internal_min_stack_values(s,
+                                    &was,
+                                    &had) != 0)
+    {
+        return D_DESC_NO_MEMORY;
+    }
+
+    const int heard = d_internal_min_stack_heard(_context,
+                                                 _session,
+                                                 _meaning,
+                                                 _dry,
+                                                 _reply);
+
+    // done, and what it holds changed: what it held is what undo puts back
+    if ( (heard == D_DESC_OK)                      &&
+         (d_internal_min_stack_values(s,
+                                      &now,
+                                      &has) == 0)  &&
+         (!d_internal_min_stack_same(was,
+                                     had,
+                                     now,
+                                     has)) )
+    {
+        free(s->before);
+        s->before   = was;
+        s->befores  = had;
+        s->undoable = 1;
+        was         = NULL;
+    }
+
+    free(now);
+    free(was);
+
+    return heard;
 }

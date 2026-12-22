@@ -1768,7 +1768,8 @@ d_internal_desc_say_lemma(
 
 /**
  * @brief Whether a number slot is a count: a noun of its construction agrees
- *        with it ("{number} {noun@1}": three numbers).
+ *        with it ("{number} {noun@1}": three numbers), or a lemma does
+ *        ("{number} {=time@1}": three times, DS118 A).
  *
  * @param[in,out] _w  the writer.
  * @param[in]     _x  the construction.
@@ -1784,11 +1785,13 @@ d_internal_desc_counts(
 {
     const struct dj_desc_grammar*   g = &_w->session->grammar;
 
-    // the construction's elements, for a counted noun
+    // the construction's elements, for a counted noun, or a lemma that
+    // agrees with it ("{number} {=time@1}": three times, DS118 A)
     for (size_t i = _x->lo; i < _x->hi; ++i)
     {
-        if ( (g->elems[i].type == D_DESC_ELEM_SLOT)  &&
-             (g->elems[i].take == D_DESC_TAKE_NOUN)  &&
+        if ( ( ( (g->elems[i].type == D_DESC_ELEM_SLOT) &&
+                 (g->elems[i].take == D_DESC_TAKE_NOUN) )    ||
+               (g->elems[i].type == D_DESC_ELEM_LEMMA) )         &&
              (g->elems[i].agree == (unsigned)_e->slot + 1u) )
         {
             return 1;
