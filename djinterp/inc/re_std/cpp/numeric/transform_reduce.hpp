@@ -53,7 +53,18 @@
 namespace re_std
 {
 
-// two-range, custom ops.
+/**
+ * @brief Folds into _init, with _reduce, the results of _transform on [_first1,
+ *        _last1) and the range at _first2, pair by pair.
+ *
+ * @param[in] _first1     the first range's first element.
+ * @param[in] _last1      one past its last.
+ * @param[in] _first2     the second range's first element.
+ * @param[in] _init       the starting value.
+ * @param[in] _reduce     the folding operation.
+ * @param[in] _transform  the pairing operation.
+ * @return the result.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename T,
@@ -79,7 +90,16 @@ transform_reduce(
     return _init;
 }
 
-// two-range, default ops (+ and *).
+/**
+ * @brief Adds to _init the products of [_first1, _last1) with the range at
+ *        _first2, pair by pair.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _init    the starting value.
+ * @return the sum.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename T>
@@ -100,7 +120,17 @@ transform_reduce(
     return _init;
 }
 
-// single-range, custom ops.
+/**
+ * @brief Folds into _init, with _reduce, the results of _transform on each
+ *        element of [_first, _last).
+ *
+ * @param[in] _first      the first element.
+ * @param[in] _last       one past the last element.
+ * @param[in] _init       the starting value.
+ * @param[in] _reduce     the folding operation.
+ * @param[in] _transform  the operation on each element.
+ * @return the result.
+ */
 template<typename InputIt,
          typename T,
          typename BinReduceOp,

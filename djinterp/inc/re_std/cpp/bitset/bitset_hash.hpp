@@ -72,6 +72,13 @@ namespace re_std
 template<std::size_t N>
 struct hash< bitset<N> >
 {
+    /**
+     * @brief Hashes a bitset: N mixed, boost's way, with the position of each
+     *        set bit.
+     *
+     * @param[in] _b  the bitset.
+     * @return the hash.
+     */
     std::size_t operator()(
         const bitset<N>& _b
     ) const

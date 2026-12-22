@@ -234,54 +234,135 @@ namespace re_std
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_toward_zero;
 
+        /**
+         * @brief Returns a value-initialized Type: min() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type min() RE_STD_NOEXCEPT
         {
             return Type();
         }
 
+        /**
+         * @brief Returns a value-initialized Type: max() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type max() RE_STD_NOEXCEPT
         {
             return Type();
         }
 
+        /**
+         * @brief Returns a value-initialized Type: lowest() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type lowest() RE_STD_NOEXCEPT
         {
             return Type();
         }
 
+        /**
+         * @brief Returns a value-initialized Type: epsilon() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type epsilon() RE_STD_NOEXCEPT
         {
             return Type();
         }
 
+        /**
+         * @brief Returns a value-initialized Type: round_error() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type round_error() RE_STD_NOEXCEPT
         {
             return Type();
         }
 
+        /**
+         * @brief Returns a value-initialized Type: infinity() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type infinity() RE_STD_NOEXCEPT
         {
             return Type();
         }
 
+        /**
+         * @brief Returns a value-initialized Type: quiet_NaN() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type quiet_NaN() RE_STD_NOEXCEPT
         {
             return Type();
         }
 
+        /**
+         * @brief Returns a value-initialized Type: signaling_NaN() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type signaling_NaN() RE_STD_NOEXCEPT
         {
             return Type();
         }
 
+        /**
+         * @brief Returns a value-initialized Type: denorm_min() for a type
+         *        numeric_limits does not know.
+         *
+         * @note    The primary template, for a type with no specialization:
+         *          is_specialized is false and every function returns Type().
+         *
+         * @return Type().
+         */
         static RE_STD_CONSTEXPR
         Type denorm_min() RE_STD_NOEXCEPT
         {
@@ -340,6 +421,12 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_toward_zero;
 
+        /**
+         * @brief Returns the integer type's largest value: its digits value
+         *        bits all set.
+         *
+         * @return the maximum.
+         */
         static RE_STD_CONSTEXPR
         Type max() RE_STD_NOEXCEPT
         {
@@ -349,6 +436,11 @@ namespace internal
                 ( static_cast<int>(sizeof(limits_widest_uint)) * RE_STD_CHAR_BIT - digits ) );
         }
 
+        /**
+         * @brief Returns the integer type's smallest value.
+         *
+         * @return -max() - 1 for a signed type, 0 for an unsigned one.
+         */
         static RE_STD_CONSTEXPR
         Type min() RE_STD_NOEXCEPT
         {
@@ -356,42 +448,77 @@ namespace internal
                              : static_cast<Type>(0);
         }
 
+        /**
+         * @brief Returns the integer type's lowest value, the same as min().
+         *
+         * @return min().
+         */
         static RE_STD_CONSTEXPR
         Type lowest() RE_STD_NOEXCEPT
         {
             return min();
         }
 
+        /**
+         * @brief Returns 0: an integer type has no epsilon.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         Type epsilon() RE_STD_NOEXCEPT
         {
             return static_cast<Type>(0);
         }
 
+        /**
+         * @brief Returns 0: an integer type has no rounding error.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         Type round_error() RE_STD_NOEXCEPT
         {
             return static_cast<Type>(0);
         }
 
+        /**
+         * @brief Returns 0: an integer type has no infinity.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         Type infinity() RE_STD_NOEXCEPT
         {
             return static_cast<Type>(0);
         }
 
+        /**
+         * @brief Returns 0: an integer type has no quiet NaN.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         Type quiet_NaN() RE_STD_NOEXCEPT
         {
             return static_cast<Type>(0);
         }
 
+        /**
+         * @brief Returns 0: an integer type has no signaling NaN.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         Type signaling_NaN() RE_STD_NOEXCEPT
         {
             return static_cast<Type>(0);
         }
 
+        /**
+         * @brief Returns 0: an integer type has no denormal.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         Type denorm_min() RE_STD_NOEXCEPT
         {
@@ -430,54 +557,99 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_toward_zero;
 
+        /**
+         * @brief Returns bool's smallest value.
+         *
+         * @return false.
+         */
         static RE_STD_CONSTEXPR
         bool min() RE_STD_NOEXCEPT
         {
             return false;
         }
 
+        /**
+         * @brief Returns bool's largest value.
+         *
+         * @return true.
+         */
         static RE_STD_CONSTEXPR
         bool max() RE_STD_NOEXCEPT
         {
             return true;
         }
 
+        /**
+         * @brief Returns bool's lowest value.
+         *
+         * @return false.
+         */
         static RE_STD_CONSTEXPR
         bool lowest() RE_STD_NOEXCEPT
         {
             return false;
         }
 
+        /**
+         * @brief Returns bool's epsilon: it has none.
+         *
+         * @return false.
+         */
         static RE_STD_CONSTEXPR
         bool epsilon() RE_STD_NOEXCEPT
         {
             return false;
         }
 
+        /**
+         * @brief Returns bool's round_error: it has none.
+         *
+         * @return false.
+         */
         static RE_STD_CONSTEXPR
         bool round_error() RE_STD_NOEXCEPT
         {
             return false;
         }
 
+        /**
+         * @brief Returns bool's infinity: it has none.
+         *
+         * @return false.
+         */
         static RE_STD_CONSTEXPR
         bool infinity() RE_STD_NOEXCEPT
         {
             return false;
         }
 
+        /**
+         * @brief Returns bool's quiet_NaN: it has none.
+         *
+         * @return false.
+         */
         static RE_STD_CONSTEXPR
         bool quiet_NaN() RE_STD_NOEXCEPT
         {
             return false;
         }
 
+        /**
+         * @brief Returns bool's signaling_NaN: it has none.
+         *
+         * @return false.
+         */
         static RE_STD_CONSTEXPR
         bool signaling_NaN() RE_STD_NOEXCEPT
         {
             return false;
         }
 
+        /**
+         * @brief Returns bool's denorm_min: it has none.
+         *
+         * @return false.
+         */
         static RE_STD_CONSTEXPR
         bool denorm_min() RE_STD_NOEXCEPT
         {
@@ -613,72 +785,144 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_to_nearest;
 
+        /**
+         * @brief Returns float's smallest positive normal value.
+         *
+         * @return RE_STD_FLT_MIN.
+         */
         static RE_STD_CONSTEXPR
         float min() RE_STD_NOEXCEPT
         {
             return RE_STD_FLT_MIN;
         }
 
+        /**
+         * @brief Returns float's largest finite value.
+         *
+         * @return RE_STD_FLT_MAX.
+         */
         static RE_STD_CONSTEXPR
         float max() RE_STD_NOEXCEPT
         {
             return RE_STD_FLT_MAX;
         }
 
+        /**
+         * @brief Returns float's lowest finite value.
+         *
+         * @return -RE_STD_FLT_MAX.
+         */
         static RE_STD_CONSTEXPR
         float lowest() RE_STD_NOEXCEPT
         {
             return -RE_STD_FLT_MAX;
         }
 
+        /**
+         * @brief Returns the gap between 1 and the next float.
+         *
+         * @return RE_STD_FLT_EPSILON.
+         */
         static RE_STD_CONSTEXPR
         float epsilon() RE_STD_NOEXCEPT
         {
             return RE_STD_FLT_EPSILON;
         }
 
+        /**
+         * @brief Returns float's largest rounding error, rounding to nearest.
+         *
+         * @return 0.5.
+         */
         static RE_STD_CONSTEXPR
         float round_error() RE_STD_NOEXCEPT
         {
             return static_cast<float>(0.5);
         }
 
+        /**
+         * @brief Returns float's smallest positive denormal value.
+         *
+         * @return RE_STD_FLT_DENORM_MIN.
+         */
         static RE_STD_CONSTEXPR
         float denorm_min() RE_STD_NOEXCEPT
         {
             return RE_STD_FLT_DENORM_MIN;
         }
 #if RE_STD_LIMITS_BUILTINS
+        /**
+         * @brief Returns float's positive infinity, by the compiler's builtin.
+         *
+         * @return the infinity.
+         */
         static RE_STD_CONSTEXPR
         float infinity() RE_STD_NOEXCEPT
         {
             return __builtin_huge_valf();
         }
 
+        /**
+         * @brief Returns a quiet NaN of float, by the compiler's builtin.
+         *
+         * @return the NaN.
+         */
         static RE_STD_CONSTEXPR
         float quiet_NaN() RE_STD_NOEXCEPT
         {
             return __builtin_nanf("");
         }
 
+        /**
+         * @brief Returns a signaling NaN of float, by the compiler's builtin.
+         *
+         * @return the NaN.
+         */
         static RE_STD_CONSTEXPR
         float signaling_NaN() RE_STD_NOEXCEPT
         {
             return __builtin_nansf("");
         }
 #else
+        /**
+         * @brief Stands in for float's infinity where the compiler has no
+         *        builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return max(), the nearest value.
+         */
         static RE_STD_CONSTEXPR
         float infinity() RE_STD_NOEXCEPT
         {
             return RE_STD_FLT_MAX;
         }
 
+        /**
+         * @brief Stands in for a quiet NaN of float where the compiler has no
+         *        builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         float quiet_NaN() RE_STD_NOEXCEPT
         {
             return static_cast<float>(0);
         }
 
+        /**
+         * @brief Stands in for a signaling NaN of float where the compiler has
+         *        no builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         float signaling_NaN() RE_STD_NOEXCEPT
         {
@@ -719,72 +963,144 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_to_nearest;
 
+        /**
+         * @brief Returns double's smallest positive normal value.
+         *
+         * @return RE_STD_DBL_MIN.
+         */
         static RE_STD_CONSTEXPR
         double min() RE_STD_NOEXCEPT
         {
             return RE_STD_DBL_MIN;
         }
 
+        /**
+         * @brief Returns double's largest finite value.
+         *
+         * @return RE_STD_DBL_MAX.
+         */
         static RE_STD_CONSTEXPR
         double max() RE_STD_NOEXCEPT
         {
             return RE_STD_DBL_MAX;
         }
 
+        /**
+         * @brief Returns double's lowest finite value.
+         *
+         * @return -RE_STD_DBL_MAX.
+         */
         static RE_STD_CONSTEXPR
         double lowest() RE_STD_NOEXCEPT
         {
             return -RE_STD_DBL_MAX;
         }
 
+        /**
+         * @brief Returns the gap between 1 and the next double.
+         *
+         * @return RE_STD_DBL_EPSILON.
+         */
         static RE_STD_CONSTEXPR
         double epsilon() RE_STD_NOEXCEPT
         {
             return RE_STD_DBL_EPSILON;
         }
 
+        /**
+         * @brief Returns double's largest rounding error, rounding to nearest.
+         *
+         * @return 0.5.
+         */
         static RE_STD_CONSTEXPR
         double round_error() RE_STD_NOEXCEPT
         {
             return static_cast<double>(0.5);
         }
 
+        /**
+         * @brief Returns double's smallest positive denormal value.
+         *
+         * @return RE_STD_DBL_DENORM_MIN.
+         */
         static RE_STD_CONSTEXPR
         double denorm_min() RE_STD_NOEXCEPT
         {
             return RE_STD_DBL_DENORM_MIN;
         }
 #if RE_STD_LIMITS_BUILTINS
+        /**
+         * @brief Returns double's positive infinity, by the compiler's builtin.
+         *
+         * @return the infinity.
+         */
         static RE_STD_CONSTEXPR
         double infinity() RE_STD_NOEXCEPT
         {
             return __builtin_huge_val();
         }
 
+        /**
+         * @brief Returns a quiet NaN of double, by the compiler's builtin.
+         *
+         * @return the NaN.
+         */
         static RE_STD_CONSTEXPR
         double quiet_NaN() RE_STD_NOEXCEPT
         {
             return __builtin_nan("");
         }
 
+        /**
+         * @brief Returns a signaling NaN of double, by the compiler's builtin.
+         *
+         * @return the NaN.
+         */
         static RE_STD_CONSTEXPR
         double signaling_NaN() RE_STD_NOEXCEPT
         {
             return __builtin_nans("");
         }
 #else
+        /**
+         * @brief Stands in for double's infinity where the compiler has no
+         *        builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return max(), the nearest value.
+         */
         static RE_STD_CONSTEXPR
         double infinity() RE_STD_NOEXCEPT
         {
             return RE_STD_DBL_MAX;
         }
 
+        /**
+         * @brief Stands in for a quiet NaN of double where the compiler has no
+         *        builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         double quiet_NaN() RE_STD_NOEXCEPT
         {
             return static_cast<double>(0);
         }
 
+        /**
+         * @brief Stands in for a signaling NaN of double where the compiler has
+         *        no builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         double signaling_NaN() RE_STD_NOEXCEPT
         {
@@ -825,72 +1141,147 @@ namespace internal
         static RE_STD_CONSTEXPR const bool tinyness_before = false;
         static RE_STD_CONSTEXPR const float_round_style round_style = round_to_nearest;
 
+        /**
+         * @brief Returns long double's smallest positive normal value.
+         *
+         * @return RE_STD_LDBL_MIN.
+         */
         static RE_STD_CONSTEXPR
         long double min() RE_STD_NOEXCEPT
         {
             return RE_STD_LDBL_MIN;
         }
 
+        /**
+         * @brief Returns long double's largest finite value.
+         *
+         * @return RE_STD_LDBL_MAX.
+         */
         static RE_STD_CONSTEXPR
         long double max() RE_STD_NOEXCEPT
         {
             return RE_STD_LDBL_MAX;
         }
 
+        /**
+         * @brief Returns long double's lowest finite value.
+         *
+         * @return -RE_STD_LDBL_MAX.
+         */
         static RE_STD_CONSTEXPR
         long double lowest() RE_STD_NOEXCEPT
         {
             return -RE_STD_LDBL_MAX;
         }
 
+        /**
+         * @brief Returns the gap between 1 and the next long double.
+         *
+         * @return RE_STD_LDBL_EPSILON.
+         */
         static RE_STD_CONSTEXPR
         long double epsilon() RE_STD_NOEXCEPT
         {
             return RE_STD_LDBL_EPSILON;
         }
 
+        /**
+         * @brief Returns long double's largest rounding error, rounding to
+         *        nearest.
+         *
+         * @return 0.5.
+         */
         static RE_STD_CONSTEXPR
         long double round_error() RE_STD_NOEXCEPT
         {
             return static_cast<long double>(0.5);
         }
 
+        /**
+         * @brief Returns long double's smallest positive denormal value.
+         *
+         * @return RE_STD_LDBL_DENORM_MIN.
+         */
         static RE_STD_CONSTEXPR
         long double denorm_min() RE_STD_NOEXCEPT
         {
             return RE_STD_LDBL_DENORM_MIN;
         }
 #if RE_STD_LIMITS_BUILTINS
+        /**
+         * @brief Returns long double's positive infinity, by the compiler's
+         *        builtin.
+         *
+         * @return the infinity.
+         */
         static RE_STD_CONSTEXPR
         long double infinity() RE_STD_NOEXCEPT
         {
             return __builtin_huge_vall();
         }
 
+        /**
+         * @brief Returns a quiet NaN of long double, by the compiler's builtin.
+         *
+         * @return the NaN.
+         */
         static RE_STD_CONSTEXPR
         long double quiet_NaN() RE_STD_NOEXCEPT
         {
             return __builtin_nanl("");
         }
 
+        /**
+         * @brief Returns a signaling NaN of long double, by the compiler's
+         *        builtin.
+         *
+         * @return the NaN.
+         */
         static RE_STD_CONSTEXPR
         long double signaling_NaN() RE_STD_NOEXCEPT
         {
             return __builtin_nansl("");
         }
 #else
+        /**
+         * @brief Stands in for long double's infinity where the compiler has no
+         *        builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return max(), the nearest value.
+         */
         static RE_STD_CONSTEXPR
         long double infinity() RE_STD_NOEXCEPT
         {
             return RE_STD_LDBL_MAX;
         }
 
+        /**
+         * @brief Stands in for a quiet NaN of long double where the compiler
+         *        has no builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         long double quiet_NaN() RE_STD_NOEXCEPT
         {
             return static_cast<long double>(0);
         }
 
+        /**
+         * @brief Stands in for a signaling NaN of long double where the
+         *        compiler has no builtin.
+         *
+         * @note    A best effort where the compiler has no builtins;
+         *          has_infinity and has_quiet_NaN say what the type really has.
+         *
+         * @return 0.
+         */
         static RE_STD_CONSTEXPR
         long double signaling_NaN() RE_STD_NOEXCEPT
         {

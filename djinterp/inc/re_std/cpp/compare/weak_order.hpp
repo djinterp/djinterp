@@ -73,10 +73,22 @@ namespace _weak_order_cpo
     template<>
     struct priority<0> {};
 
+    /**
+     * @brief Declared deleted: a poison pill, so the unqualified weak_order(t,
+     *        u) in the CPO finds only what argument-dependent lookup finds, not
+     *        the CPO itself.
+     */
     void
     weak_order() = delete;
 
-    // (b) ADL path
+    /**
+     * @brief The CPO's first way: a weak_order(t, u) found by
+     *        argument-dependent lookup, converted to weak_ordering.
+     *
+     * @param[in] _t  the left value, forwarded.
+     * @param[in] _u  the right value, forwarded.
+     * @return the result, as weak_ordering.
+     */
     template<typename T,
              typename U>
     constexpr
@@ -94,7 +106,14 @@ namespace _weak_order_cpo
                    static_cast<T&&>(_t), static_cast<U&&>(_u)));
     }
 
-    // (c) Built-in <=> path
+    /**
+     * @brief The CPO's second way: the built-in <=>, converted to
+     *        weak_ordering.
+     *
+     * @param[in] _t  the left value, forwarded.
+     * @param[in] _u  the right value, forwarded.
+     * @return the result, as weak_ordering.
+     */
     template<typename T,
              typename U>
     constexpr
@@ -121,6 +140,14 @@ namespace _weak_order_cpo_obj
     //   struct: the type of the weak_order customization point object.
     struct weak_order_fn
     {
+        /**
+         * @brief Orders _t and _u as weak_ordering: by a weak_order(t, u) found
+         *        by argument-dependent lookup, else by <=>.
+         *
+         * @param[in] _t  the left value, forwarded.
+         * @param[in] _u  the right value, forwarded.
+         * @return the ordering.
+         */
         template<typename T,
                  typename U>
         constexpr

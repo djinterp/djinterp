@@ -74,6 +74,13 @@ namespace re_std
 // three ordering categories, typically).
 struct compare_three_way
 {
+    /**
+     * @brief Compares _t and _u with <=>.
+     *
+     * @param[in] _t  the left value, forwarded.
+     * @param[in] _u  the right value, forwarded.
+     * @return _t <=> _u, in whatever category it gives.
+     */
     template<typename T,
              typename U>
     constexpr

@@ -50,7 +50,16 @@
 namespace re_std
 {
 
-// default-op (operator+).
+/**
+ * @brief Writes the running sums with +, each without its own element, starting
+ *        from _init, to _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _init     the first value written.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename T>
@@ -75,7 +84,17 @@ exclusive_scan(
     return _d_first;
 }
 
-// custom-op overload.
+/**
+ * @brief Writes the running results of _op, each without its own element,
+ *        starting from _init, to _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _init     the first value written.
+ * @param[in] _op       the operation.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename T,

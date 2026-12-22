@@ -60,9 +60,13 @@ namespace re_std
 namespace internal
 {
 
-    // abs-as-unsigned: for signed T, return the unsigned magnitude
-    // even if _v is the type's minimum (where -_v would overflow as
-    // a signed expression). For unsigned T it's identity.
+    /**
+     * @brief Returns the magnitude of _v as an unsigned value, the type's
+     *        minimum included, where -_v would overflow.
+     *
+     * @param[in] _v  the value.
+     * @return |_v|, unsigned; _v itself for an unsigned T.
+     */
     template<typename T>
     constexpr
     typename std::make_unsigned<T>::type
@@ -76,8 +80,14 @@ namespace internal
             : static_cast<typename std::make_unsigned<T>::type>(_v);
     }
 
-    // the Euclidean kernel. Operates entirely in unsigned space so
-    // we can't accidentally produce a negative intermediate.
+    /**
+     * @brief Runs Euclid's algorithm on two unsigned values, so no step can go
+     *        negative.
+     *
+     * @param[in] _a  the first value.
+     * @param[in] _b  the second value.
+     * @return their greatest common divisor.
+     */
     template<typename U>
     RE_STD_CONSTEXPR_CPP14
     U
@@ -97,6 +107,14 @@ namespace internal
     }
 
 }  // internal
+/**
+ * @brief Returns the greatest common divisor of |_a| and |_b|.
+ *
+ * @param[in] _a  the first value.
+ * @param[in] _b  the second value.
+ * @pre    M and N are integral and not bool, checked at compile time.
+ * @return the divisor in the common type; 0 when both are 0.
+ */
 template<typename M,
          typename N>
 RE_STD_CONSTEXPR_CPP14

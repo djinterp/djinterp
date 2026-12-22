@@ -89,9 +89,10 @@ namespace internal
 class literal_zero_helper
 {
 public:
-    // ctor: takes a pointer to literal_zero_helper. The only way to
-    // produce such a pointer from a non-pointer-typed expression in
-    // C++ is via the literal 0 → null-pointer-literal conversion.
+    /**
+     * @brief Takes a null pointer to the helper, which only a literal 0 can
+     *        become: so v < 0 compiles and v < 1 does not.
+     */
     RE_STD_CONSTEXPR
     literal_zero_helper(
         literal_zero_helper*

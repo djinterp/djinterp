@@ -52,7 +52,16 @@
 namespace re_std
 {
 
-// default-op (operator+) overload.
+/**
+ * @brief Folds [_first, _last) from the left with +, starting from _init.
+ *
+ * @note    From C++11 the running value is moved into each step, as C++20 asks.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _init   the starting value.
+ * @return the sum.
+ */
 template<typename InputIt,
          typename T>
 RE_STD_CONSTEXPR_CPP14
@@ -77,7 +86,17 @@ accumulate(
     return _init;
 }
 
-// custom-op overload.
+/**
+ * @brief Folds [_first, _last) from the left with _op, starting from _init.
+ *
+ * @note    From C++11 the running value is moved into each step, as C++20 asks.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _init   the starting value.
+ * @param[in] _op     the operation, called as _op(acc, element).
+ * @return the result.
+ */
 template<typename InputIt,
          typename T,
          typename BinOp>

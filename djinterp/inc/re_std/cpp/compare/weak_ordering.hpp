@@ -131,8 +131,12 @@ private:
     //   +1: greater
     value_type m_value;
 
-    // private ctor — instances are produced only via the three
-    // static const members.
+    /**
+     * @brief Makes an ordering from its encoded value; private, as the three
+     *        constants are the only instances.
+     *
+     * @param[in] _v  -1, 0 or 1.
+     */
     explicit RE_STD_CONSTEXPR
     weak_ordering(
         value_type _v
@@ -154,6 +158,11 @@ public:
     // partial_ordering, mapping less / equivalent / greater to
     // their same-named counterparts. Never yields unordered.
 
+    /**
+     * @brief Converts to partial_ordering: less, equivalent or greater.
+     *
+     * @return the partial ordering.
+     */
     RE_STD_CONSTEXPR
     operator partial_ordering() const RE_STD_NOEXCEPT
     {
@@ -166,6 +175,12 @@ public:
     // comparison vs literal 0
     // ---------------------------------------------------------------
 
+    /**
+     * @brief Compares an ordering with the literal 0: _v == 0.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is equivalent.
+     */
     friend RE_STD_CONSTEXPR
     bool operator==(
         weak_ordering _v,
@@ -175,6 +190,12 @@ public:
         return (_v.m_value == 0);
     }
 
+    /**
+     * @brief Compares an ordering with the literal 0: _v != 0.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is not equivalent: less, greater.
+     */
     friend RE_STD_CONSTEXPR
     bool operator!=(
         weak_ordering _v,
@@ -184,6 +205,12 @@ public:
         return (_v.m_value != 0);
     }
 
+    /**
+     * @brief Compares an ordering with the literal 0: _v < 0.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is less.
+     */
     friend RE_STD_CONSTEXPR
     bool operator<(
         weak_ordering _v,
@@ -193,6 +220,12 @@ public:
         return (_v.m_value < 0);
     }
 
+    /**
+     * @brief Compares an ordering with the literal 0: _v <= 0.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is less or equivalent.
+     */
     friend RE_STD_CONSTEXPR
     bool operator<=(
         weak_ordering _v,
@@ -202,6 +235,12 @@ public:
         return (_v.m_value <= 0);
     }
 
+    /**
+     * @brief Compares an ordering with the literal 0: _v > 0.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is greater.
+     */
     friend RE_STD_CONSTEXPR
     bool operator>(
         weak_ordering _v,
@@ -211,6 +250,12 @@ public:
         return (_v.m_value > 0);
     }
 
+    /**
+     * @brief Compares an ordering with the literal 0: _v >= 0.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is greater or equivalent.
+     */
     friend RE_STD_CONSTEXPR
     bool operator>=(
         weak_ordering _v,
@@ -222,6 +267,12 @@ public:
 
     // reversed-direction overloads.
 
+    /**
+     * @brief Compares the literal 0 with an ordering: 0 == _v.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is equivalent.
+     */
     friend RE_STD_CONSTEXPR
     bool operator==(
         internal::literal_zero_helper,
@@ -231,6 +282,12 @@ public:
         return (0 == _v.m_value);
     }
 
+    /**
+     * @brief Compares the literal 0 with an ordering: 0 != _v.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is not equivalent: less, greater.
+     */
     friend RE_STD_CONSTEXPR
     bool operator!=(
         internal::literal_zero_helper,
@@ -240,6 +297,12 @@ public:
         return (0 != _v.m_value);
     }
 
+    /**
+     * @brief Compares the literal 0 with an ordering: 0 < _v.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is greater.
+     */
     friend RE_STD_CONSTEXPR
     bool operator<(
         internal::literal_zero_helper,
@@ -249,6 +312,12 @@ public:
         return (0 < _v.m_value);
     }
 
+    /**
+     * @brief Compares the literal 0 with an ordering: 0 <= _v.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is greater or equivalent.
+     */
     friend RE_STD_CONSTEXPR
     bool operator<=(
         internal::literal_zero_helper,
@@ -258,6 +327,12 @@ public:
         return (0 <= _v.m_value);
     }
 
+    /**
+     * @brief Compares the literal 0 with an ordering: 0 > _v.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is less.
+     */
     friend RE_STD_CONSTEXPR
     bool operator>(
         internal::literal_zero_helper,
@@ -267,6 +342,12 @@ public:
         return (0 > _v.m_value);
     }
 
+    /**
+     * @brief Compares the literal 0 with an ordering: 0 >= _v.
+     *
+     * @param[in] _v  the ordering.
+     * @return true when _v is less or equivalent.
+     */
     friend RE_STD_CONSTEXPR
     bool operator>=(
         internal::literal_zero_helper,

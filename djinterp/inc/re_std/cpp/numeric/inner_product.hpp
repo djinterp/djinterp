@@ -49,7 +49,18 @@
 namespace re_std
 {
 
-// default-op overload (operator+ / operator*).
+/**
+ * @brief Adds to _init the products of [_first1, _last1) with the range at
+ *        _first2, pair by pair, with + and *.
+ *
+ * @note    From C++11 the running value is moved into each step, as C++20 asks.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _init    the starting value.
+ * @return the sum.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename T>
@@ -74,7 +85,20 @@ inner_product(
     return _init;
 }
 
-// custom-op overload.
+/**
+ * @brief Folds into _init, with _op1, the results of _op2 on [_first1, _last1)
+ *        and the range at _first2, pair by pair.
+ *
+ * @note    From C++11 the running value is moved into each step, as C++20 asks.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _init    the starting value.
+ * @param[in] _op1     the folding operation, in place of +.
+ * @param[in] _op2     the pairing operation, in place of *.
+ * @return the result.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename T,

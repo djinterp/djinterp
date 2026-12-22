@@ -232,14 +232,16 @@ namespace internal
 // saturate_cast
 // =============================================================================
 
-// saturate_cast
-//   function: convert value to To, clamping to To's range rather than
-// wrapping or truncating.
-//
-//   The comparisons are written so that no operand is ever converted into a
-// type that cannot hold it: each side is compared in a space where both
-// values are representable, which is why the signed/unsigned cases are split
-// rather than folded into one expression.
+/**
+ * @brief Converts _value to To, clamped to To's range instead of wrapped or
+ *        cut.
+ *
+ * @note    Each comparison is made in a type that holds both sides, which is
+ *          why the signed and unsigned cases are kept apart.
+ *
+ * @param[in] _value  the value.
+ * @return _value, or the nearest limit of To.
+ */
 template<typename To,
          typename From>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
@@ -281,11 +283,16 @@ saturate_cast(
 // add_sat / sub_sat
 // =============================================================================
 
-// add_sat
-//   function: a + b, clamped to Int's range.
-//
-//   Signed overflow is detected BEFORE the addition happens - testing the sum
-// afterwards would already be undefined behaviour.
+/**
+ * @brief Returns _a + _b, clamped to Int's range.
+ *
+ * @note    Signed overflow is tested before the addition: testing the sum after
+ *          would already be undefined.
+ *
+ * @param[in] _a  the first value.
+ * @param[in] _b  the second value.
+ * @return the sum, or the limit it passed.
+ */
 template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
@@ -308,8 +315,13 @@ add_sat(
                 : static_cast<Int>(_a + _b) );
 }
 
-// sub_sat
-//   function: a - b, clamped to Int's range.
+/**
+ * @brief Returns _a - _b, clamped to Int's range.
+ *
+ * @param[in] _a  the first value.
+ * @param[in] _b  the value to subtract.
+ * @return the difference, or the limit it passed.
+ */
 template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
@@ -337,9 +349,15 @@ sub_sat(
 namespace internal
 {
 
-    // mul_sat_unsigned
-    //   function: unsigned multiply with a division-based overflow check.
-    // b == 0 is handled first so the division is never by zero.
+    /**
+     * @brief Multiplies two unsigned values, clamped to _limit, by a division
+     *        test; _b == 0 is taken first, so the test never divides by zero.
+     *
+     * @param[in] _a      the first value.
+     * @param[in] _b      the second value.
+     * @param[in] _limit  the largest result allowed.
+     * @return the product, or _limit.
+     */
     template<typename Uint>
     RE_STD_CONSTEXPR
     Uint
@@ -358,14 +376,17 @@ namespace internal
 
 }  // internal
 
-// mul_sat
-//   function: a * b, clamped to Int's range.
-//
-//   The signed path works in unsigned MAGNITUDE space, because the magnitude
-// of the most negative value is not representable as a positive signed value -
-// so negating first would be the very overflow being guarded against.  The
-// sign of the result selects which limit applies, and the magnitude bound is
-// asymmetric: |min| is one larger than max.
+/**
+ * @brief Returns _a * _b, clamped to Int's range.
+ *
+ * @note    The signed case works on magnitudes as unsigned values, as the most
+ *          negative value's has no positive signed form; the sign picks the
+ *          limit, and |min| is one more than max.
+ *
+ * @param[in] _a  the first value.
+ * @param[in] _b  the second value.
+ * @return the product, or the limit it passed.
+ */
 template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type
@@ -419,10 +440,16 @@ mul_sat(
 
 // div_sat
 //   function: a / b, clamped to Int's range.
-//
-//   Exactly one division can overflow: min / -1, whose true value is |min| =
-// max + 1.  It saturates to max.  Division by zero is undefined here as it is
-// in std - saturation covers overflow, not undefined operands.
+/**
+ * @brief Returns _a / _b, clamped to Int's range: only min / -1 can overflow,
+ *        and it gives max.
+ *
+ * @param[in] _a  the dividend.
+ * @param[in] _b  the divisor.
+ * @pre    _b is not 0: saturation covers overflow, not an undefined operand, as
+ *         in std.
+ * @return the quotient, or max.
+ */
 template<typename Int>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename internal::sat_enable<Int, Int>::type

@@ -54,7 +54,15 @@
 namespace re_std
 {
 
-// default-op (operator+).
+/**
+ * @brief Writes the running sums with +, each with its own element, to
+ *        _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt>
 RE_STD_CONSTEXPR_CPP14
@@ -84,7 +92,16 @@ inclusive_scan(
     return _d_first;
 }
 
-// custom-op without explicit init.
+/**
+ * @brief Writes the running results of _op, each with its own element, to
+ *        _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _op       the operation.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename BinOp>
@@ -117,9 +134,17 @@ inclusive_scan(
     return _d_first;
 }
 
-// custom-op with explicit init.
-//   d[0] = op(init, src[0])
-//   d[i] = op(d[i-1], src[i])
+/**
+ * @brief Writes the running results of _op from _init, each with its own
+ *        element, to _d_first: d[0] = op(init, s[0]), d[i] = op(d[i-1], s[i]).
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _op       the operation.
+ * @param[in] _init     the value before the first element.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename BinOp,

@@ -57,7 +57,18 @@
 namespace re_std
 {
 
-// most-general overload: explicit init + custom op.
+/**
+ * @brief Folds [_first, _last) with _op, starting from _init, in order.
+ *
+ * @note    std lets reduce regroup and reorder; this one folds left to right,
+ *          which any associative, commutative _op allows.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _init   the starting value.
+ * @param[in] _op     the operation.
+ * @return the result.
+ */
 template<typename InputIt,
          typename T,
          typename BinOp>
@@ -79,7 +90,14 @@ reduce(
     return _init;
 }
 
-// default-op overload: explicit init, op = operator+.
+/**
+ * @brief Folds [_first, _last) with +, starting from _init.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _init   the starting value.
+ * @return the sum.
+ */
 template<typename InputIt,
          typename T>
 RE_STD_CONSTEXPR_CPP14
@@ -98,8 +116,14 @@ reduce(
     return _init;
 }
 
-// default-init / default-op overload.
-//   The standard says: T = iterator_traits<It>::value_type, init = T().
+/**
+ * @brief Folds [_first, _last) with +, starting from a value-initialized
+ *        element type, as the standard says.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return the sum.
+ */
 template<typename InputIt>
 RE_STD_CONSTEXPR_CPP14
 typename iterator_traits<InputIt>::value_type

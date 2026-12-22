@@ -50,7 +50,15 @@
 namespace re_std
 {
 
-// default-op overload (operator-).
+/**
+ * @brief Writes the first element, then each element minus the one before it,
+ *        to _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt>
 RE_STD_CONSTEXPR_CPP14
@@ -87,7 +95,16 @@ adjacent_difference(
     return _d_first;
 }
 
-// custom-op overload.
+/**
+ * @brief Writes the first element, then _op(element, previous) for each later
+ *        one, to _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _op       the operation.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename BinOp>

@@ -51,7 +51,14 @@
 namespace re_std
 {
 
-// default-op overload (operator+).
+/**
+ * @brief Writes the running sums of [_first, _last) with + to _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt>
 RE_STD_CONSTEXPR_CPP14
@@ -83,7 +90,15 @@ partial_sum(
     return _d_first;
 }
 
-// custom-op overload.
+/**
+ * @brief Writes the running results of _op over [_first, _last) to _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _op       the operation.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename BinOp>

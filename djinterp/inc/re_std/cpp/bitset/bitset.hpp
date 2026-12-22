@@ -148,10 +148,12 @@ private:
 
     word_type m_w[m_words];
 
-    // m_trim
-    //   function: clears the bits above position N-1 in the top word.
-    // Every mutator ends with this - count(), any() and operator==
-    // read whole words, so a stray high bit corrupts all three.
+    /**
+     * @brief Clears the bits above N - 1 in the top word.
+     *
+     * @note    Every mutator ends with it: count(), any() and operator== read
+     *          whole words, so a stray high bit would spoil all three.
+     */
     RE_STD_CONSTEXPR_CPP14
     void m_trim()
     {
@@ -166,6 +168,14 @@ private:
         return;
     }
 
+    /**
+     * @brief Counts the set bits of _v, recursively, so it can be constexpr at
+     *        C++11.
+     *
+     * @param[in] _v    the word.
+     * @param[in] _acc  the count so far.
+     * @return _acc plus the bits set in _v.
+     */
     static RE_STD_CONSTEXPR
     int m_popcount(
         word_type _v,
@@ -194,6 +204,12 @@ public:
         std::size_t m_pos;
 
     public:
+        /**
+         * @brief Makes a reference to bit _p of _b.
+         *
+         * @param[in,out] _b  the bitset.
+         * @param[in]     _p  the position.
+         */
         RE_STD_CONSTEXPR_CPP14
         reference(
             bitset&     _b,
@@ -203,6 +219,12 @@ public:
               m_pos(_p)
         {}
 
+        /**
+         * @brief Sets the bit to _v.
+         *
+         * @param[in] _v  the value.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         reference& operator=(
             bool _v
@@ -214,6 +236,12 @@ public:
             return *this;
         }
 
+        /**
+         * @brief Sets the bit to the value of the bit _o refers to.
+         *
+         * @param[in] _o  the other reference.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         reference& operator=(
             const reference& _o
@@ -225,18 +253,33 @@ public:
             return *this;
         }
 
+        /**
+         * @brief Reads the bit.
+         *
+         * @return its value.
+         */
         RE_STD_CONSTEXPR
         operator bool() const
         {
             return m_owner->test_unchecked_(m_pos);
         }
 
+        /**
+         * @brief Reads the bit, inverted.
+         *
+         * @return its opposite.
+         */
         RE_STD_CONSTEXPR
         bool operator~() const
         {
             return !m_owner->test_unchecked_(m_pos);
         }
 
+        /**
+         * @brief Inverts the bit.
+         *
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         reference& flip()
         {
@@ -246,9 +289,15 @@ public:
         }
     };
 
-    // test_unchecked_
-    //   function: public only because `reference` needs it; performs no
-    // bounds check, unlike test().
+    /**
+     * @brief Reads bit _pos without the bounds check test() makes.
+     *
+     * @note    Public only because reference needs it.
+     *
+     * @param[in] _pos  the position.
+     * @pre    _pos < N.
+     * @return the bit's value.
+     */
     RE_STD_CONSTEXPR
     bool test_unchecked_(
         std::size_t _pos
@@ -262,14 +311,20 @@ public:
     // construction
     // -----------------------------------------------------------------
 
+    /**
+     * @brief Makes a bitset with every bit clear.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset()
         : m_w()
     {}
 
-    // bitset(unsigned long long)
-    //   function: low-order bits of _v. Bits above N are discarded, and
-    // bits above 64 are zero when N exceeds a word.
+    /**
+     * @brief Makes a bitset from the low bits of _v; bits past N are dropped,
+     *        and bits past 64 are clear.
+     *
+     * @param[in] _v  the value.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset(
         unsigned long long _v
@@ -280,11 +335,15 @@ public:
         m_trim();
     }
 
-    // bitset(const char*)
-    //   function: parses '0'/'1', leftmost character is the HIGHEST index,
-    // matching std's string constructor. Throws invalid_argument on any
-    // other character. The std::string overload is absent - see the
-    // header note.
+    /**
+     * @brief Makes a bitset from a string of '0' and '1', its first character
+     *        the highest bit, as std's string constructor reads it.
+     *
+     * @note    There is no std::string overload; the header says why.
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @param[in] _s  the string, null-terminated.
+     */
     RE_STD_CONSTEXPR_CPP14 explicit
     bitset(
         const char* _s
@@ -317,12 +376,24 @@ public:
     // observers
     // -----------------------------------------------------------------
 
+    /**
+     * @brief Returns the number of bits.
+     *
+     * @return N.
+     */
     RE_STD_CONSTEXPR
     std::size_t size() const
     {
         return N;
     }
 
+    /**
+     * @brief Reads bit _pos, unchecked.
+     *
+     * @param[in] _pos  the position.
+     * @pre    _pos < N.
+     * @return the bit's value.
+     */
     RE_STD_CONSTEXPR
     bool operator[](
         std::size_t _pos
@@ -331,6 +402,13 @@ public:
         return test_unchecked_(_pos);
     }
 
+    /**
+     * @brief Returns a reference to bit _pos, unchecked.
+     *
+     * @param[in] _pos  the position.
+     * @pre    _pos < N.
+     * @return the reference.
+     */
     RE_STD_CONSTEXPR_CPP14
     reference operator[](
         std::size_t _pos
@@ -340,9 +418,14 @@ public:
                          _pos);
     }
 
-    // test
-    //   function: bounds-checked read. Throws out_of_range, which is what
-    // separates it from operator[].
+    /**
+     * @brief Reads bit _pos, checked: what sets it apart from operator[].
+     *
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @param[in] _pos  the position.
+     * @return the bit's value; throws out_of_range when _pos >= N.
+     */
     RE_STD_CONSTEXPR
     bool test(
         std::size_t _pos
@@ -355,6 +438,11 @@ public:
             : test_unchecked_(_pos);
     }
 
+    /**
+     * @brief Counts the bits set.
+     *
+     * @return the count.
+     */
     RE_STD_CONSTEXPR_CPP14
     std::size_t count() const
     {
@@ -367,6 +455,11 @@ public:
         return n;
     }
 
+    /**
+     * @brief Tests whether any bit is set.
+     *
+     * @return true when one is.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool any() const
     {
@@ -381,12 +474,22 @@ public:
         return false;
     }
 
+    /**
+     * @brief Tests whether no bit is set.
+     *
+     * @return !any().
+     */
     RE_STD_CONSTEXPR_CPP14
     bool none() const
     {
         return !any();
     }
 
+    /**
+     * @brief Tests whether every bit is set.
+     *
+     * @return true when count() is N.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool all() const
     {
@@ -397,6 +500,11 @@ public:
     // mutators
     // -----------------------------------------------------------------
 
+    /**
+     * @brief Sets every bit.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& set()
     {
@@ -409,6 +517,15 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Sets bit _pos to _v.
+     *
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @param[in] _pos  the position.
+     * @param[in] _v    the value; true by default.
+     * @return *this; throws out_of_range when _pos >= N.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& set(
         std::size_t _pos,
@@ -435,6 +552,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Clears every bit.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& reset()
     {
@@ -446,6 +568,14 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Clears bit _pos.
+     *
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @param[in] _pos  the position.
+     * @return *this; throws out_of_range when _pos >= N.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& reset(
         std::size_t _pos
@@ -455,6 +585,11 @@ public:
                    false);
     }
 
+    /**
+     * @brief Inverts every bit.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& flip()
     {
@@ -467,6 +602,14 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Inverts bit _pos.
+     *
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @param[in] _pos  the position.
+     * @return *this; throws out_of_range when _pos >= N.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& flip(
         std::size_t _pos
@@ -480,9 +623,15 @@ public:
     // conversion
     // -----------------------------------------------------------------
 
-    // to_ullong
-    //   function: throws overflow_error if any bit at or above 64 is set,
-    // per [bitset.members]. to_string is absent - see the header note.
+    /**
+     * @brief Returns the bits as an unsigned long long.
+     *
+     * @note    There is no to_string; the header says why.
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @return the value; throws overflow_error when a bit at 64 or above is set
+     *         ([bitset.members]).
+     */
     RE_STD_CONSTEXPR_CPP14
     unsigned long long to_ullong() const
     {
@@ -498,6 +647,13 @@ public:
         return m_w[0];
     }
 
+    /**
+     * @brief Returns the bits as an unsigned long.
+     *
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @return the value; throws overflow_error when it does not fit.
+     */
     RE_STD_CONSTEXPR_CPP14
     unsigned long to_ulong() const
     {
@@ -516,6 +672,12 @@ public:
     // bitwise
     // -----------------------------------------------------------------
 
+    /**
+     * @brief Combines each bit with _o's by AND.
+     *
+     * @param[in] _o  the other bitset.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& operator&=(
         const bitset& _o
@@ -529,6 +691,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Combines each bit with _o's by OR.
+     *
+     * @param[in] _o  the other bitset.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& operator|=(
         const bitset& _o
@@ -542,6 +710,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Combines each bit with _o's by XOR.
+     *
+     * @param[in] _o  the other bitset.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& operator^=(
         const bitset& _o
@@ -555,6 +729,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns a copy with every bit inverted.
+     *
+     * @return the copy.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset operator~() const
     {
@@ -564,10 +743,16 @@ public:
         return r;
     }
 
-    // operator<<=
-    //   function: shifts toward higher indices. Implemented bit-wise
-    // rather than word-wise: correctness first, and a bitset is rarely
-    // the hot path.
+    /**
+     * @brief Shifts the bits toward higher positions by _s, filling with clear
+     *        bits.
+     *
+     * @note    Bit by bit, not word by word: correctness first, as a bitset is
+     *          seldom the hot path.
+     *
+     * @param[in] _s  the distance; N or more clears every bit.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& operator<<=(
         std::size_t _s
@@ -587,6 +772,13 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Shifts the bits toward lower positions by _s, filling with clear
+     *        bits.
+     *
+     * @param[in] _s  the distance; N or more clears every bit.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset& operator>>=(
         std::size_t _s
@@ -606,6 +798,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns a copy shifted toward higher positions by _s.
+     *
+     * @param[in] _s  the distance.
+     * @return the copy.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset operator<<(
         std::size_t _s
@@ -615,6 +813,12 @@ public:
         bitset r(*this); r <<= _s; return r;
     }
 
+    /**
+     * @brief Returns a copy shifted toward lower positions by _s.
+     *
+     * @param[in] _s  the distance.
+     * @return the copy.
+     */
     RE_STD_CONSTEXPR_CPP14
     bitset operator>>(
         std::size_t _s
@@ -628,6 +832,12 @@ public:
     // comparison
     // -----------------------------------------------------------------
 
+    /**
+     * @brief Tests two bitsets for equality, word by word.
+     *
+     * @param[in] _o  the other bitset.
+     * @return true when every bit matches.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool operator==(
         const bitset& _o
@@ -644,6 +854,12 @@ public:
         return true;
     }
 
+    /**
+     * @brief Tests two bitsets for inequality.
+     *
+     * @param[in] _o  the other bitset.
+     * @return !(*this == _o).
+     */
     RE_STD_CONSTEXPR_CPP14
     bool operator!=(
         const bitset& _o
@@ -658,6 +874,13 @@ public:
 // 2.  FREE BITWISE OPERATORS
 //==============================================================================
 
+/**
+ * @brief Returns the bits of _a and _b combined by AND.
+ *
+ * @param[in] _a  the first bitset.
+ * @param[in] _b  the second bitset.
+ * @return the result.
+ */
 template<std::size_t N>
 RE_STD_CONSTEXPR_CPP14
 bitset<N>
@@ -670,6 +893,13 @@ operator&(
     bitset<N> _r(_a); _r &= _b; return _r;
 }
 
+/**
+ * @brief Returns the bits of _a and _b combined by OR.
+ *
+ * @param[in] _a  the first bitset.
+ * @param[in] _b  the second bitset.
+ * @return the result.
+ */
 template<std::size_t N>
 RE_STD_CONSTEXPR_CPP14
 bitset<N>
@@ -682,6 +912,13 @@ operator|(
     bitset<N> _r(_a); _r |= _b; return _r;
 }
 
+/**
+ * @brief Returns the bits of _a and _b combined by XOR.
+ *
+ * @param[in] _a  the first bitset.
+ * @param[in] _b  the second bitset.
+ * @return the result.
+ */
 template<std::size_t N>
 RE_STD_CONSTEXPR_CPP14
 bitset<N>

@@ -102,13 +102,22 @@ namespace _strong_order_cpo
     struct priority<0>
     {};
 
-    // poison-pill — forces ADL lookup for strong_order. Without
-    // this, an unqualified strong_order(t, u) inside the CPO body
-    // would find the CPO itself recursively.
+    /**
+     * @brief Declared deleted: a poison pill, so the unqualified
+     *        strong_order(t, u) in the CPO finds only what argument-dependent
+     *        lookup finds, not the CPO itself.
+     */
     void
     strong_order() = delete;
 
-    // (b) ADL path: prefer user-provided strong_order(t, u).
+    /**
+     * @brief The CPO's first way: a strong_order(t, u) found by
+     *        argument-dependent lookup, converted to strong_ordering.
+     *
+     * @param[in] _t  the left value, forwarded.
+     * @param[in] _u  the right value, forwarded.
+     * @return the result, as strong_ordering.
+     */
     template<typename T,
              typename U>
     constexpr
@@ -126,7 +135,14 @@ namespace _strong_order_cpo
                    static_cast<T&&>(_t), static_cast<U&&>(_u)));
     }
 
-    // (c) Built-in <=> path.
+    /**
+     * @brief The CPO's second way: the built-in <=>, converted to
+     *        strong_ordering.
+     *
+     * @param[in] _t  the left value, forwarded.
+     * @param[in] _u  the right value, forwarded.
+     * @return the result, as strong_ordering.
+     */
     template<typename T,
              typename U>
     constexpr
@@ -158,6 +174,14 @@ namespace _strong_order_cpo_obj
     //   struct: the type of the strong_order customization point object.
     struct strong_order_fn
     {
+        /**
+         * @brief Orders _t and _u as strong_ordering: by a strong_order(t, u)
+         *        found by argument-dependent lookup, else by <=>.
+         *
+         * @param[in] _t  the left value, forwarded.
+         * @param[in] _u  the right value, forwarded.
+         * @return the ordering.
+         */
         template<typename T,
                  typename U>
         constexpr

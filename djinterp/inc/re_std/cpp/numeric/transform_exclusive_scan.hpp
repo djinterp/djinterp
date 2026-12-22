@@ -44,6 +44,18 @@
 namespace re_std
 {
 
+/**
+ * @brief Writes the running results of _bin_op over _unary_op of each element,
+ *        each without its own, starting from _init, to _d_first.
+ *
+ * @param[in] _first     the first element.
+ * @param[in] _last      one past the last element.
+ * @param[in] _d_first   the start of the output.
+ * @param[in] _init      the first value written.
+ * @param[in] _bin_op    the folding operation.
+ * @param[in] _unary_op  the operation on each element.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename T,

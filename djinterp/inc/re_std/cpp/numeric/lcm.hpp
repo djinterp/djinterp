@@ -51,6 +51,19 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns the least common multiple of |_a| and |_b|.
+ *
+ * @note    It divides by the divisor before it multiplies, to keep the product
+ *          small.
+ * @warning std leaves a result that does not fit the common type undefined;
+ *          here the product wraps as an unsigned value and converts back.
+ *
+ * @param[in] _a  the first value.
+ * @param[in] _b  the second value.
+ * @pre    M and N are integral and not bool, checked at compile time.
+ * @return the multiple in the common type; 0 when either is 0.
+ */
 template<typename M,
          typename N>
 RE_STD_CONSTEXPR_CPP14

@@ -80,11 +80,15 @@ namespace re_std
 namespace internal
 {
 
-    // abs_fp
-    //   function: |value| for floating-point types, without <cmath>.  Kept
-    // internal because it deliberately does NOT handle -0.0 specially (the
-    // caller only compares the result, never returns it) and is not the
-    // general-purpose abs.
+    /**
+     * @brief Returns the magnitude of a floating-point value, without <cmath>.
+     *
+     * @note    Not a general abs: it does not treat -0.0 apart, as its caller
+     *          only compares the result.
+     *
+     * @param[in] _value  the value.
+     * @return |_value|.
+     */
     template<typename Float>
     RE_STD_CONSTEXPR
     Float
@@ -97,9 +101,14 @@ namespace internal
 
 }  // internal
 
-// midpoint (floating-point)
-//   function: half way between a and b, computed without overflow at the top
-// of the range or underflow at the bottom.
+/**
+ * @brief Returns the floating-point value half way between _a and _b, without
+ *        overflow at the top of the range or underflow at the bottom.
+ *
+ * @param[in] _a  the first value.
+ * @param[in] _b  the second value.
+ * @return the midpoint.
+ */
 template<typename Float>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename enable_if<is_floating_point<Float>::value, Float>::type

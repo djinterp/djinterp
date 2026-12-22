@@ -116,11 +116,21 @@ public:
     //   type: Traits::off_type.
     typedef typename Traits::off_type off_type;
 
+    /**
+     * @brief Destroys the buffer.
+     */
     virtual
     ~basic_streambuf()
     {}
 
     // ---- buffer management -------------------------------------------
+    /**
+     * @brief Offers the buffer storage, through the virtual setbuf.
+     *
+     * @param[in] _s  the storage.
+     * @param[in] _n  its size.
+     * @return what setbuf returns: this, by default.
+     */
     basic_streambuf* pubsetbuf(
         char_type* _s,
         streamsize _n
@@ -130,6 +140,14 @@ public:
                       _n);
     }
 
+    /**
+     * @brief Moves the position by an offset, through the virtual seekoff.
+     *
+     * @param[in] _off    the offset.
+     * @param[in] _way    where it counts from.
+     * @param[in] _which  the areas to move.
+     * @return the new position, or pos_type(-1) on failure.
+     */
     pos_type pubseekoff(
         off_type           _off,
         ios_base::seekdir  _way,
@@ -141,6 +159,13 @@ public:
                        _which);
     }
 
+    /**
+     * @brief Moves to an absolute position, through the virtual seekpos.
+     *
+     * @param[in] _sp     the position.
+     * @param[in] _which  the areas to move.
+     * @return the new position, or pos_type(-1) on failure.
+     */
     pos_type pubseekpos(
         pos_type           _sp,
         ios_base::openmode _which = ios_base::in | ios_base::out
@@ -150,13 +175,22 @@ public:
                        _which);
     }
 
+    /**
+     * @brief Syncs the buffer with its device, through the virtual sync.
+     *
+     * @return 0, or -1 on failure.
+     */
     int pubsync()
     {
         return sync();
     }
 
-    // ---- get area ----------------------------------------------------
-    //   characters immediately available without calling a virtual.
+    /**
+     * @brief Counts the characters readable at once: those left in the get
+     *        area, else what showmanyc promises.
+     *
+     * @return the count; -1 when none will ever come.
+     */
     streamsize in_avail()
     {
         if (gptr() < egptr())
@@ -167,8 +201,12 @@ public:
         return showmanyc();
     }
 
-    //   advance, then peek. Note the ORDER - snextc consumes the current
-    // character first, which is what makes it "next" rather than "get".
+    /**
+     * @brief Consumes the current character, then returns the next without
+     *        consuming it.
+     *
+     * @return the next character, or eof.
+     */
     int_type snextc()
     {
         if (traits_type::eq_int_type(sbumpc(), traits_type::eof()))
@@ -179,7 +217,12 @@ public:
         return sgetc();
     }
 
-    //   read and consume. Fast path is a pointer bump.
+    /**
+     * @brief Reads and consumes one character; within the get area it is a
+     *        pointer bump.
+     *
+     * @return the character, or eof.
+     */
     int_type sbumpc()
     {
         if (gptr() < egptr())
@@ -193,7 +236,12 @@ public:
         return uflow();
     }
 
-    //   peek without consuming. Fast path is a dereference.
+    /**
+     * @brief Reads one character without consuming it; within the get area it
+     *        is a dereference.
+     *
+     * @return the character, or eof.
+     */
     int_type sgetc()
     {
         if (gptr() < egptr())
@@ -204,6 +252,13 @@ public:
         return underflow();
     }
 
+    /**
+     * @brief Reads up to _n characters into _s, through the virtual xsgetn.
+     *
+     * @param[in] _s  the destination.
+     * @param[in] _n  the most to read.
+     * @return the number read.
+     */
     streamsize sgetn(
         char_type* _s,
         streamsize _n
@@ -213,10 +268,16 @@ public:
                       _n);
     }
 
-    // ---- putback -----------------------------------------------------
-    //   fails rather than silently discarding when the character does not
-    // match what was actually there - the putback area is only guaranteed to
-    // hold what was read from it.
+    /**
+     * @brief Puts _c back into the get area, if it is the character read last;
+     *        else asks pbackfail.
+     *
+     * @note    It fails rather than drop a character that differs: the putback
+     *          area holds only what was read from it.
+     *
+     * @param[in] _c  the character to put back.
+     * @return _c, or what pbackfail returns: eof by default.
+     */
     int_type sputbackc(
         char_type _c
     )
@@ -231,6 +292,11 @@ public:
         return pbackfail(traits_type::to_int_type(_c));
     }
 
+    /**
+     * @brief Steps back one character in the get area, else asks pbackfail.
+     *
+     * @return the character stepped back to, or what pbackfail returns.
+     */
     int_type sungetc()
     {
         if (gptr() > eback())
@@ -243,7 +309,12 @@ public:
         return pbackfail();
     }
 
-    // ---- put area ----------------------------------------------------
+    /**
+     * @brief Writes one character: into the put area, else through overflow.
+     *
+     * @param[in] _c  the character.
+     * @return _c, or eof on failure.
+     */
     int_type sputc(
         char_type _c
     )
@@ -259,6 +330,13 @@ public:
         return overflow(traits_type::to_int_type(_c));
     }
 
+    /**
+     * @brief Writes _n characters from _s, through the virtual xsputn.
+     *
+     * @param[in] _s  the characters.
+     * @param[in] _n  how many.
+     * @return the number written.
+     */
     streamsize sputn(
         const char_type* _s,
         streamsize       _n
@@ -269,6 +347,9 @@ public:
     }
 
 protected:
+    /**
+     * @brief Makes a buffer with empty get and put areas.
+     */
     basic_streambuf()
         : m_gbeg(0),
           m_gnext(0),
@@ -278,22 +359,41 @@ protected:
           m_pend(0)
     {}
 
-    // ---- get area access ---------------------------------------------
+    /**
+     * @brief Returns the start of the get area.
+     *
+     * @return the pointer.
+     */
     char_type* eback() const
     {
         return m_gbeg;
     }
 
+    /**
+     * @brief Returns the next character's place in the get area.
+     *
+     * @return the pointer.
+     */
     char_type* gptr() const
     {
         return m_gnext;
     }
 
+    /**
+     * @brief Returns the end of the get area.
+     *
+     * @return the pointer.
+     */
     char_type* egptr() const
     {
         return m_gend;
     }
 
+    /**
+     * @brief Moves the get pointer by _n.
+     *
+     * @param[in] _n  the distance, negative to go back.
+     */
     void gbump(
         int _n
     )
@@ -303,6 +403,13 @@ protected:
         return;
     }
 
+    /**
+     * @brief Sets the get area's three pointers.
+     *
+     * @param[in] _gbeg   its start.
+     * @param[in] _gnext  the next character's place.
+     * @param[in] _gend   its end.
+     */
     void setg(
         char_type* _gbeg,
         char_type* _gnext,
@@ -316,22 +423,41 @@ protected:
         return;
     }
 
-    // ---- put area access ---------------------------------------------
+    /**
+     * @brief Returns the start of the put area.
+     *
+     * @return the pointer.
+     */
     char_type* pbase() const
     {
         return m_pbeg;
     }
 
+    /**
+     * @brief Returns the next character's place in the put area.
+     *
+     * @return the pointer.
+     */
     char_type* pptr() const
     {
         return m_pnext;
     }
 
+    /**
+     * @brief Returns the end of the put area.
+     *
+     * @return the pointer.
+     */
     char_type* epptr() const
     {
         return m_pend;
     }
 
+    /**
+     * @brief Moves the put pointer by _n.
+     *
+     * @param[in] _n  the distance.
+     */
     void pbump(
         int _n
     )
@@ -341,6 +467,13 @@ protected:
         return;
     }
 
+    /**
+     * @brief Sets the put area: its start, which is also the next place, and
+     *        its end.
+     *
+     * @param[in] _pbeg  its start.
+     * @param[in] _pend  its end.
+     */
     void setp(
         char_type* _pbeg,
         char_type* _pend
@@ -357,6 +490,12 @@ protected:
     //   A default-constructed basic_streambuf is a valid, permanently empty
     // buffer. See the header note.
 
+    /**
+     * @brief Takes offered storage; by default it does nothing, for a derived
+     *        buffer to override.
+     *
+     * @return this.
+     */
     virtual
     basic_streambuf* setbuf(
         char_type*,
@@ -366,6 +505,12 @@ protected:
         return this;
     }
 
+    /**
+     * @brief Moves the position by an offset; by default it cannot, for a
+     *        derived buffer to override.
+     *
+     * @return pos_type(-1).
+     */
     virtual
     pos_type seekoff(
         off_type,
@@ -376,6 +521,12 @@ protected:
         return pos_type(off_type(-1));
     }
 
+    /**
+     * @brief Moves to an absolute position; by default it cannot, for a derived
+     *        buffer to override.
+     *
+     * @return pos_type(-1).
+     */
     virtual
     pos_type seekpos(
         pos_type,
@@ -385,23 +536,40 @@ protected:
         return pos_type(off_type(-1));
     }
 
+    /**
+     * @brief Syncs with the device; by default there is nothing to do.
+     *
+     * @return 0.
+     */
     virtual
     int sync()
     {
         return 0;
     }
 
-    //   "How many can I promise without blocking." 0 means "unknown, maybe
-    // none"; -1 means "definitely none ever again".
+    /**
+     * @brief Says how many characters can be read without blocking; by default
+     *        it does not know.
+     *
+     * @return 0, unknown and maybe none; a derived buffer returns -1 for none
+     *         ever again.
+     */
     virtual
     streamsize showmanyc()
     {
         return 0;
     }
 
-    //   default loops over sbumpc. A derived class with a contiguous buffer
-    // should override this to memcpy - that is the single biggest win
-    // available to an implementor.
+    /**
+     * @brief Reads up to _n characters into _s, one sbumpc at a time.
+     *
+     * @note    A derived buffer with contiguous storage should copy in one step
+     *          instead: the largest win open to it.
+     *
+     * @param[in] _s  the destination.
+     * @param[in] _n  the most to read.
+     * @return the number read.
+     */
     virtual
     streamsize xsgetn(
         char_type* _s,
@@ -424,15 +592,24 @@ protected:
         return count;
     }
 
-    //   peek: make a character available WITHOUT consuming it.
+    /**
+     * @brief Makes a character available without consuming it; by default there
+     *        is none.
+     *
+     * @return eof.
+     */
     virtual
     int_type underflow()
     {
         return traits_type::eof();
     }
 
-    //   read: make one available AND consume it. Defined in terms of
-    // underflow so a derived class need only override that one.
+    /**
+     * @brief Makes a character available and consumes it, through underflow, so
+     *        a derived buffer need override only that.
+     *
+     * @return the character, or eof.
+     */
     virtual
     int_type uflow()
     {
@@ -447,6 +624,12 @@ protected:
         return c;
     }
 
+    /**
+     * @brief Puts a character back where the get area cannot; by default it
+     *        cannot.
+     *
+     * @return eof.
+     */
     virtual
     int_type pbackfail(
         int_type = Traits::eof()
@@ -455,6 +638,14 @@ protected:
         return traits_type::eof();
     }
 
+    /**
+     * @brief Writes _n characters from _s, one sputc at a time, stopping at the
+     *        first failure.
+     *
+     * @param[in] _s  the characters.
+     * @param[in] _n  how many.
+     * @return the number written.
+     */
     virtual
     streamsize xsputn(
         const char_type* _s,
@@ -476,6 +667,12 @@ protected:
         return count;
     }
 
+    /**
+     * @brief Writes a character where the put area is full; by default it
+     *        cannot.
+     *
+     * @return eof.
+     */
     virtual
     int_type overflow(
         int_type = Traits::eof()
@@ -485,12 +682,19 @@ protected:
     }
 
 private:
-    //   non-copyable, per std: a buffer's pointers describe storage it does
-    // not own, so copying one produces two objects aliasing the same area.
+    /**
+     * @brief Declared and not defined: a buffer's pointers describe storage it
+     *        does not own, so a copy would alias it.
+     */
     basic_streambuf(
         const basic_streambuf&
     );
 
+    /**
+     * @brief Declared and not defined: basic_streambuf does not copy-assign.
+     *
+     * @return never returns; not defined.
+     */
     basic_streambuf& operator=(
         const basic_streambuf&
     );

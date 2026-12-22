@@ -61,12 +61,14 @@
 namespace re_std
 {
 
-// integral overload. The trick:
-//   - compute the unsigned magnitude of (b - a), divide by 2
-//   - add that back to a (with sign correction if b < a)
-//
-// Because we work in the unsigned-of-common-type and only re-cast at
-// the end, no intermediate overflow is possible.
+/**
+ * @brief Returns the integer half way from _a to _b, rounded toward _a, by
+ *        halving their distance as an unsigned value.
+ *
+ * @param[in] _a  the first value.
+ * @param[in] _b  the second value.
+ * @return the midpoint.
+ */
 template<typename T>
 constexpr
 typename std::enable_if
@@ -89,7 +91,14 @@ midpoint(
               static_cast<unsigned_type>(_b - _a) / 2));
 }
 
-// pointer overload — pointers into the same array.
+/**
+ * @brief Returns the pointer half way from _a to _b, rounded toward _a.
+ *
+ * @param[in] _a  the first pointer.
+ * @param[in] _b  the second pointer.
+ * @pre    _a and _b point into, or one past, the same array.
+ * @return _a + (_b - _a) / 2.
+ */
 template<typename T>
 constexpr
 T*

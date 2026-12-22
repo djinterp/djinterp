@@ -41,6 +41,13 @@
 namespace re_std
 {
 
+/**
+ * @brief Fills [_first, _last) with _value, then _value + 1, and so on, by ++.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the first value.
+ */
 template<typename ForwardIt,
          typename T>
 RE_STD_CONSTEXPR_CPP14
