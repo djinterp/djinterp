@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/util/color/color_convert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -65,18 +65,11 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_UTIL_COLOR_CONVERT_H
 #define DJINTERP_C_UTIL_COLOR_CONVERT_H 1
 
-// the floor, for now: its C++ face is empty below C++11, rather than an
-// error (README rule 5). The owner's ruling: compile at every level first;
-// port to C++98 only where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
-#if ( (!D_ENV_LANG_USING_CPP) ||                                         \
-      (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
-
 // std
 #include <math.h>  // fabs
 // djinterp
 #include "../../djinterp.h"  // framework root
-#include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, d_color_max3
+#include "./color_common.h"  // D_COLOR_FN, d_color_max3
 #include "./color_rgb.h"     // dj_color_rgb, d_color_rgb_make
 #include "./color_cmyk.h"    // dj_color_cmyk, d_color_cmyk_make
 #include "./color_hsv.h"     // dj_color_hsv, d_color_hsv_make
@@ -85,7 +78,8 @@ TABLE OF CONTENTS
 #include "./color_ycbcr.h"   // dj_color_ycbcr, d_color_ycbcr_make
 
 
-D_COLOR_NS_OPEN
+//   C linkage for everything below, so that C and C++ see one set of names.
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -611,9 +605,7 @@ d_color_convert_lab_to_rgb(
     return d_color_convert_xyz_to_rgb(d_color_convert_lab_to_xyz(_lab));
 }
 
-D_COLOR_NS_CLOSE
-
-#endif  // floor, for now
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_UTIL_COLOR_CONVERT_H

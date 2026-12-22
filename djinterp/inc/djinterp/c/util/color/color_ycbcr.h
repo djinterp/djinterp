@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/util/color/color_ycbcr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -41,19 +41,13 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_UTIL_COLOR_YCBCR_H
 #define DJINTERP_C_UTIL_COLOR_YCBCR_H 1
 
-// the floor, for now: its C++ face is empty below C++11, rather than an
-// error (README rule 5). The owner's ruling: compile at every level first;
-// port to C++98 only where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
-#if ( (!D_ENV_LANG_USING_CPP) ||                                         \
-      (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
-
 // djinterp
 #include "../../djinterp.h"  // framework root
-#include "./color_common.h"  // D_COLOR_NS_OPEN, D_COLOR_FN, D_COLOR_LITERAL
+#include "./color_common.h"  // D_COLOR_FN
 
 
-D_COLOR_NS_OPEN
+//   C linkage for everything below, so that C and C++ see one set of names.
+D_EXTERN_C_BEGIN
 
 // dj_color_ycbcr
 //   POD: YCbCr color; Y in [0, 1], Cb and Cr in [-0.5, 0.5].
@@ -80,10 +74,9 @@ d_color_ycbcr_make(
     float _cr
 )
 {
-    return D_COLOR_LITERAL(dj_color_ycbcr,
-                           _y,
-                           _cb,
-                           _cr);
+    struct dj_color_ycbcr color = { _y, _cb, _cr };
+
+    return color;
 }
 
 /**
@@ -127,9 +120,7 @@ d_color_ycbcr_clamp(
                                                   0.5f));
 }
 
-D_COLOR_NS_CLOSE
-
-#endif  // floor, for now
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_UTIL_COLOR_YCBCR_H

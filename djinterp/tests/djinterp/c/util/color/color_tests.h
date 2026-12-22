@@ -3,14 +3,15 @@
 *
 * The color module's C suite in DTest's C face (modules/test/c/test_suite.h):
 * color.h's CIEDE2000 difference, d_color_delta_e and d_color_rgb_delta_e,
-* checked against the published reference pairs.
+* checked against the published reference pairs; and the API's C linkage, seen
+* from a C++ unit (color_tests_linkage.cpp).
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/util/color/color_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -23,6 +24,7 @@ TABLE OF CONTENTS
 2.  TESTS
     -----
     1.  Perceptual difference
+    2.  Linkage
 3.  SPEC
     ----
     1.  The provider
@@ -130,6 +132,54 @@ d_tests_color_delta_e_rotation(void);
 bool
 d_tests_color_rgb_delta_e(void);
 
+// 2.2    Linkage
+//------------------------------------------------------------------------------
+/**
+ * @brief The linkage block's C++ half, defined in color_tests_linkage.cpp:
+ *        compares a C unit's d_color_rgb_make with the one a C++ unit names.
+ *
+ * @param[in] _c_make  the address a C unit takes.
+ * @return true if the C++ unit's address is the same.
+ */
+bool
+d_tests_color_cpp_same_rgb_make(
+    struct dj_color_rgb (*_c_make)(float,
+                                   float,
+                                   float)
+);
+
+/**
+ * @brief The linkage block's C++ half, defined in color_tests_linkage.cpp:
+ *        makes an RGB color and converts it to HSL, from a C++ unit.
+ *
+ * @param[in] _r  red in [0, 1].
+ * @param[in] _g  green in [0, 1].
+ * @param[in] _b  blue in [0, 1].
+ * @return the color in HSL.
+ */
+struct dj_color_hsl
+d_tests_color_cpp_rgb_to_hsl(
+    float _r,
+    float _g,
+    float _b
+);
+
+/**
+ * @brief Tests that a C++ unit names the C units' d_color_rgb_make.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_linkage_same_function(void);
+
+/**
+ * @brief Tests that the colors a C++ unit makes are the C library's.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_linkage_same_value(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -163,6 +213,18 @@ static const struct dj_test_case_spec dj_internal_tests_color_delta_e_rows[] =
       d_tests_color_rgb_delta_e }
 };
 
+// dj_internal_tests_color_linkage_rows
+//   constant: the linkage block's rows.
+static const struct dj_test_case_spec dj_internal_tests_color_linkage_rows[] =
+{
+    { "d_tests_color_linkage_same_function",
+      "a C++ unit's d_color_rgb_make is the C units' one, at the same address",
+      d_tests_color_linkage_same_function },
+    { "d_tests_color_linkage_same_value",
+      "a make and a conversion called from C++ give what they give from C",
+      d_tests_color_linkage_same_value }
+};
+
 // dj_internal_tests_color_blocks
 //   constant: the suite's blocks.
 static const struct dj_test_block_spec dj_internal_tests_color_blocks[] =
@@ -171,7 +233,12 @@ static const struct dj_test_block_spec dj_internal_tests_color_blocks[] =
       "color.h's CIEDE2000 difference",
       dj_internal_tests_color_delta_e_rows,
       sizeof(dj_internal_tests_color_delta_e_rows) /
-          sizeof(dj_internal_tests_color_delta_e_rows[0]) }
+          sizeof(dj_internal_tests_color_delta_e_rows[0]) },
+    { "linkage",
+      "the API's C linkage, from a C++ unit",
+      dj_internal_tests_color_linkage_rows,
+      sizeof(dj_internal_tests_color_linkage_rows) /
+          sizeof(dj_internal_tests_color_linkage_rows[0]) }
 };
 
 // dj_internal_tests_color_module
@@ -179,7 +246,7 @@ static const struct dj_test_block_spec dj_internal_tests_color_blocks[] =
 static const struct dj_test_module_spec dj_internal_tests_color_module =
 {
     "color",
-    "c/util/color: the CIEDE2000 color difference",
+    "c/util/color: the CIEDE2000 color difference; the API's C linkage",
     dj_internal_tests_color_blocks,
     sizeof(dj_internal_tests_color_blocks) /
     sizeof(dj_internal_tests_color_blocks[0])

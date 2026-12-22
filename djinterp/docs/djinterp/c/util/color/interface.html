@@ -242,9 +242,12 @@ operations across models</td>
 <p><code>color.hpp</code> defines nothing of its own, so it can be
 included beside any header it gathers, before or after it. A unit that
 needs one model can include that model's header alone.</p>
-<p><strong>Levels.</strong> The C face needs C99. The C++ face needs
-C++14 (C++11 for <code>color_common.hpp</code>); below that its headers
-are empty rather than an error.</p>
+<p><strong>Levels.</strong> The C face needs C99, and a C++ unit
+reads the same C headers from C++98: their structs and functions are at
+global scope with C linkage, so a C++ unit and a C unit name the same
+functions. The C++ face, the <code>djinterp</code> models and the facade,
+needs C++14 (C++11 for <code>color_common.hpp</code>); below that its
+headers are empty rather than an error.</p>
 <p><strong>Linking.</strong> The C kernel's bodies are in the headers. A
 normal build links <code>src/djinterp/c/util/color/*.c</code>, which
 emit one out-of-line definition of each. Defined before inclusion,

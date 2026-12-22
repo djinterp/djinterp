@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/c/util/color/color.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -55,13 +55,6 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_UTIL_COLOR_H
 #define DJINTERP_C_UTIL_COLOR_H 1
 
-// the floor, for now: its C++ face is empty below C++11, rather than an
-// error (README rule 5). The owner's ruling: compile at every level first;
-// port to C++98 only where something needs it.
-#include "../../../env/env.h"  // D_ENV_LANG_*
-#if ( (!D_ENV_LANG_USING_CPP) ||                                         \
-      (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
-
 // std
 #include <math.h>  // sqrtf, atan2f, sinf, cosf, expf
 // djinterp
@@ -76,7 +69,8 @@ TABLE OF CONTENTS
 #include "./color_convert.h"  // d_color_convert_*
 
 
-D_COLOR_NS_OPEN
+//   C linkage for everything below, so that C and C++ see one set of names.
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -379,9 +373,7 @@ d_color_rgb_delta_e(
                            d_color_convert_rgb_to_lab(_rgb2));
 }
 
-D_COLOR_NS_CLOSE
-
-#endif  // floor, for now
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_UTIL_COLOR_H

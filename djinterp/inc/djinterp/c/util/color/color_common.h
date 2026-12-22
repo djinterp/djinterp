@@ -6,17 +6,17 @@
 *   Defines the language-portable qualifier macros that let every color-math
 * kernel be written exactly once, plus the scalar helper routines
 * (min/max/clamp/modulo) used across all color models.
-*   This header is pure POD/C-style code. When compiled as C++ it is pulled into
-* the `djinterp` namespace and its kernels become `constexpr`; when compiled as
-* C it provides the same routines with `static inline` linkage at global scope.
-* The matching .hpp sibling (color_common.hpp) adds the C++-only ergonomic
-* aliases and traits.
+*   This header is pure POD/C-style code. Compiled as C or as C++ it is the
+* same API at global scope, with C linkage, from C99 and C++98: a C++ unit and
+* a C unit name the same functions and the same structs. In C++14 and later
+* its kernels are also `constexpr`. The matching .hpp sibling (color_common.hpp)
+* adds the C++-only ergonomic aliases and traits, in the `djinterp` namespace.
 *
 * HOW TO USE
 * ----------
 *   Not included directly: every color header includes it. A kernel is written
-* once with D_COLOR_FN, or D_COLOR_FN_RT where it calls <math.h>, between
-* D_COLOR_NS_OPEN and D_COLOR_NS_CLOSE, and builds a value with D_COLOR_LITERAL.
+* once with D_COLOR_FN, or D_COLOR_FN_RT where it calls <math.h>, between the
+* root's D_EXTERN_C_BEGIN and D_EXTERN_C_END.
 *
 * OPTIONS
 * -------
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/c/util/color/color_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -56,8 +56,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.h"  // framework root
 #ifdef __cplusplus
-    #include "../../djinterp_cpp.h"  // NS_DJINTERP, NS_END,
-                                     // D_CONSTEXPR_CPP14_INLINE
+    #include "../../djinterp_cpp.h"  // D_CONSTEXPR_CPP14_INLINE
 #endif  // __cplusplus
 
 
@@ -76,22 +75,9 @@ TABLE OF CONTENTS
 // one external definition of each function, so calls that are not inlined
 // and taken addresses resolve. D_COLOR_HEADER_ONLY makes them static inline
 // instead, and the .c files are not needed.
-
-// D_COLOR_NS_OPEN
-//   macro: opens the djinterp namespace in C++; nothing in C.
-#ifdef __cplusplus
-    #define D_COLOR_NS_OPEN  NS_DJINTERP
-#else
-    #define D_COLOR_NS_OPEN
-#endif  // __cplusplus
-
-// D_COLOR_NS_CLOSE
-//   macro: closes what D_COLOR_NS_OPEN opened.
-#ifdef __cplusplus
-    #define D_COLOR_NS_CLOSE  NS_END
-#else
-    #define D_COLOR_NS_CLOSE
-#endif  // __cplusplus
+//   Every color header holds its API between the root's D_EXTERN_C_BEGIN and
+// D_EXTERN_C_END: in C++ the structs and functions stay at global scope with C
+// linkage, so a C++ unit calls the functions a C unit calls, and from C++98.
 
 // D_COLOR_FN
 //   macro: a kernel valid in a constant expression: the root's
@@ -131,7 +117,8 @@ TABLE OF CONTENTS
     D_ENV_PP_VARIADIC_QUIET_END
 #endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 
-D_COLOR_NS_OPEN
+//   C linkage for everything below, so that C and C++ see one set of names.
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -307,7 +294,7 @@ d_color_fabsf(
     return (_x < 0.0f) ? -_x : _x;
 }
 
-D_COLOR_NS_CLOSE
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_UTIL_COLOR_COMMON_H
