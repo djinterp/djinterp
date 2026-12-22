@@ -86,6 +86,14 @@ namespace internal
 // 2.  EQUALITY  (all tiers)
 //==============================================================================
 
+/**
+ * @brief Tests whether _lhs is equal to _rhs; either may convert to the view
+ *        type.
+ *
+ * @param[in] _lhs  the left view.
+ * @param[in] _rhs  the right view, or what converts to one.
+ * @return true when both have one size and compare equal.
+ */
 template<typename CharT,
          typename Traits>
 RE_STD_CONSTEXPR_CPP14
@@ -106,6 +114,13 @@ operator==(
 // 3.  THREE-WAY  (C++20+)
 //==============================================================================
 
+/**
+ * @brief Orders two views lexicographically (C++20).
+ *
+ * @param[in] _lhs  the left view.
+ * @param[in] _rhs  the right view, or what converts to one.
+ * @return std::strong_ordering from _lhs.compare(_rhs) <=> 0.
+ */
 template<typename CharT,
          typename Traits>
 constexpr
@@ -126,6 +141,14 @@ operator<=>(
 // 3.  LEGACY RELATIONAL  (C++11 — C++17)
 //==============================================================================
 
+/**
+ * @brief Tests whether _lhs is not equal to _rhs; either may convert to the
+ *        view type.
+ *
+ * @param[in] _lhs  the left view.
+ * @param[in] _rhs  the right view, or what converts to one.
+ * @return true when _lhs.compare(_rhs) != 0.
+ */
 template<typename CharT,
          typename Traits>
 RE_STD_CONSTEXPR_CPP14
@@ -139,6 +162,14 @@ operator!=(
     return !(_lhs == _rhs);
 }
 
+/**
+ * @brief Tests whether _lhs is less than _rhs; either may convert to the view
+ *        type.
+ *
+ * @param[in] _lhs  the left view.
+ * @param[in] _rhs  the right view, or what converts to one.
+ * @return true when _lhs.compare(_rhs) < 0.
+ */
 template<typename CharT,
          typename Traits>
 RE_STD_CONSTEXPR_CPP14
@@ -152,6 +183,14 @@ operator<(
     return _lhs.compare(_rhs) < 0;
 }
 
+/**
+ * @brief Tests whether _lhs is greater than _rhs; either may convert to the
+ *        view type.
+ *
+ * @param[in] _lhs  the left view.
+ * @param[in] _rhs  the right view, or what converts to one.
+ * @return true when _lhs.compare(_rhs) > 0.
+ */
 template<typename CharT,
          typename Traits>
 RE_STD_CONSTEXPR_CPP14
@@ -165,6 +204,14 @@ operator>(
     return _lhs.compare(_rhs) > 0;
 }
 
+/**
+ * @brief Tests whether _lhs is less than or equal to _rhs; either may convert
+ *        to the view type.
+ *
+ * @param[in] _lhs  the left view.
+ * @param[in] _rhs  the right view, or what converts to one.
+ * @return true when _lhs.compare(_rhs) <= 0.
+ */
 template<typename CharT,
          typename Traits>
 RE_STD_CONSTEXPR_CPP14
@@ -178,6 +225,14 @@ operator<=(
     return _lhs.compare(_rhs) <= 0;
 }
 
+/**
+ * @brief Tests whether _lhs is greater than or equal to _rhs; either may
+ *        convert to the view type.
+ *
+ * @param[in] _lhs  the left view.
+ * @param[in] _rhs  the right view, or what converts to one.
+ * @return true when _lhs.compare(_rhs) >= 0.
+ */
 template<typename CharT,
          typename Traits>
 RE_STD_CONSTEXPR_CPP14

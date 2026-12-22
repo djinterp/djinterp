@@ -109,8 +109,12 @@ namespace internal
         //   type: IntT, a type that holds every character and eof.
         typedef IntT int_type;
 
-        // assign
-        //   function: write _c into _r.
+        /**
+         * @brief Assigns the character _c to _r.
+         *
+         * @param[out] _r  the character to assign.
+         * @param[in]  _c  the value.
+         */
         static RE_STD_CONSTEXPR_CPP14
         void assign(
             char_type&       _r,
@@ -122,8 +126,13 @@ namespace internal
             return;
         }
 
-        // eq
-        //   function: true if _a and _b compare equal.
+        /**
+         * @brief Tests whether two characters are equal.
+         *
+         * @param[in] _a  the first character.
+         * @param[in] _b  the second character.
+         * @return true when _a == _b.
+         */
         static RE_STD_CONSTEXPR
         bool eq(
             const char_type& _a,
@@ -133,8 +142,13 @@ namespace internal
             return _a == _b;
         }
 
-        // lt
-        //   function: true if _a orders before _b.
+        /**
+         * @brief Tests whether _a orders before _b.
+         *
+         * @param[in] _a  the first character.
+         * @param[in] _b  the second character.
+         * @return true when _a < _b.
+         */
         static RE_STD_CONSTEXPR
         bool lt(
             const char_type& _a,
@@ -144,9 +158,16 @@ namespace internal
             return _a < _b;
         }
 
-        // compare
-        //   function: lexicographically compare two ranges of _count
-        // characters. Returns <0, 0, >0.
+        /**
+         * @brief Compares the _count characters from _s1 and from _s2
+         *        lexicographically.
+         *
+         * @param[in] _s1     the first characters.
+         * @param[in] _s2     the second characters.
+         * @param[in] _count  how many characters.
+         * @return negative, zero or positive as _s1's characters order before,
+         *         equal or after _s2's.
+         */
         static RE_STD_CONSTEXPR_CPP14
         int compare(
             const char_type* _s1,
@@ -170,8 +191,12 @@ namespace internal
             return 0;
         }
 
-        // length
-        //   function: number of characters before the null terminator.
+        /**
+         * @brief Counts the characters before the null terminator.
+         *
+         * @param[in] _s  the string, null-terminated.
+         * @return the number of characters before the first null.
+         */
         static RE_STD_CONSTEXPR_CPP14
         std::size_t length(
             const char_type* _s
@@ -186,9 +211,14 @@ namespace internal
             return n;
         }
 
-        // find
-        //   function: pointer to the first occurrence of _c in the
-        // first _count characters of _s, or null.
+        /**
+         * @brief Finds _c among the first _count characters from _s.
+         *
+         * @param[in] _s      the characters.
+         * @param[in] _count  how many characters.
+         * @param[in] _c      the character.
+         * @return a pointer to the first _c found, or null.
+         */
         static RE_STD_CONSTEXPR_CPP14
         const char_type* find(
             const char_type* _s,
@@ -207,9 +237,15 @@ namespace internal
             return 0;
         }
 
-        // move
-        //   function: copy _count characters from _src to _dst, correct
-        // for overlapping ranges.
+        /**
+         * @brief Copies _count characters from _src to _dst, the ranges allowed
+         *        to overlap.
+         *
+         * @param[out] _dst    where to write.
+         * @param[in]  _src    what to copy.
+         * @param[in]  _count  how many characters.
+         * @return _dst.
+         */
         static RE_STD_CONSTEXPR_CPP14
         char_type* move(
             char_type*       _dst,
@@ -242,9 +278,15 @@ namespace internal
             return _dst;
         }
 
-        // copy
-        //   function: copy _count characters from _src to _dst. Ranges
-        // must not overlap.
+        /**
+         * @brief Copies _count characters from _src to _dst.
+         *
+         * @param[out] _dst    where to write.
+         * @param[in]  _src    what to copy.
+         * @param[in]  _count  how many characters.
+         * @pre    The two ranges do not overlap.
+         * @return _dst.
+         */
         static RE_STD_CONSTEXPR_CPP14
         char_type* copy(
             char_type*       _dst,
@@ -261,8 +303,14 @@ namespace internal
             return _dst;
         }
 
-        // assign (range)
-        //   function: write _count copies of _c into _s.
+        /**
+         * @brief Writes _count copies of the character _c from _s.
+         *
+         * @param[out] _s      where to write.
+         * @param[in]  _count  how many characters.
+         * @param[in]  _c      the character.
+         * @return _s.
+         */
         static RE_STD_CONSTEXPR_CPP14
         char_type* assign(
             char_type*  _s,
@@ -279,8 +327,12 @@ namespace internal
             return _s;
         }
 
-        // to_char_type
-        //   function: narrow an int_type back to its char_type.
+        /**
+         * @brief Narrows an int_type back to its char_type.
+         *
+         * @param[in] _i  the value.
+         * @return the character _i holds.
+         */
         static RE_STD_CONSTEXPR
         char_type to_char_type(
             const int_type& _i
@@ -289,8 +341,12 @@ namespace internal
             return static_cast<char_type>(_i);
         }
 
-        // to_int_type
-        //   function: widen a char_type to its int_type.
+        /**
+         * @brief Widens a char_type to its int_type.
+         *
+         * @param[in] _c  the character.
+         * @return the int_type that holds _c.
+         */
         static RE_STD_CONSTEXPR
         int_type to_int_type(
             const char_type& _c
@@ -299,9 +355,14 @@ namespace internal
             return static_cast<int_type>(_c);
         }
 
-        // eq_int_type
-        //   function: true if two int_type values are equal (eof
-        // compares equal only to eof).
+        /**
+         * @brief Tests whether two int_type values are equal; eof equals only
+         *        eof.
+         *
+         * @param[in] _a  the first value.
+         * @param[in] _b  the second value.
+         * @return true when _a and _b are equal.
+         */
         static RE_STD_CONSTEXPR
         bool eq_int_type(
             const int_type& _a,
@@ -339,16 +400,23 @@ struct char_traits
     //   type: long, a type that holds every character and eof.
     typedef long int_type;
 
-    // eof
-    //   function: the end-of-file sentinel for the generic primary.
+    /**
+     * @brief Returns the end-of-file value of the generic traits.
+     *
+     * @return the int_type that is no character.
+     */
     static RE_STD_CONSTEXPR
     int_type eof() RE_STD_NOEXCEPT
     {
         return static_cast<int_type>(-1);
     }
 
-    // not_eof
-    //   function: _i if it is not eof, else a value that is not eof.
+    /**
+     * @brief Returns _i, or a value that is not eof where _i is eof.
+     *
+     * @param[in] _i  the value.
+     * @return _i when it is not eof, else a value that is not eof.
+     */
     static RE_STD_CONSTEXPR
     int_type not_eof(
         const int_type& _i
@@ -374,9 +442,14 @@ template<>
 struct char_traits<char>
     : internal::char_traits_base<char, int>
 {
-    // lt
-    //   function: ordered comparison as unsigned char, per the
-    // standard's requirement for char_traits<char>.
+    /**
+     * @brief Tests whether _a orders before _b, compared as unsigned char, as
+     *        char_traits<char> requires.
+     *
+     * @param[in] _a  the first character.
+     * @param[in] _b  the second character.
+     * @return true when (unsigned char)_a < (unsigned char)_b.
+     */
     static RE_STD_CONSTEXPR
     bool lt(
         const char& _a,
@@ -386,8 +459,16 @@ struct char_traits<char>
         return static_cast<unsigned char>(_a) < static_cast<unsigned char>(_b);
     }
 
-    // compare
-    //   function: re-expressed in terms of the unsigned-char lt above.
+    /**
+     * @brief Compares the _count characters from _s1 and from _s2 as unsigned
+     *        char, by lt above.
+     *
+     * @param[in] _s1     the first characters.
+     * @param[in] _s2     the second characters.
+     * @param[in] _count  how many characters.
+     * @return negative, zero or positive as _s1's characters order before,
+     *         equal or after _s2's.
+     */
     static RE_STD_CONSTEXPR_CPP14
     int compare(
         const char* _s1,
@@ -411,9 +492,13 @@ struct char_traits<char>
         return 0;
     }
 
-    // to_int_type
-    //   function: widen through unsigned char so the high bit does not
-    // sign-extend (matches the standard).
+    /**
+     * @brief Widens a char through unsigned char, so the high bit does not
+     *        extend the sign.
+     *
+     * @param[in] _c  the character.
+     * @return _c as an int in 0 to UCHAR_MAX.
+     */
     static RE_STD_CONSTEXPR
     int to_int_type(
         const char& _c
@@ -422,12 +507,23 @@ struct char_traits<char>
         return static_cast<int>(static_cast<unsigned char>(_c));
     }
 
+    /**
+     * @brief Returns the end-of-file value for char.
+     *
+     * @return the int_type value that is no char.
+     */
     static RE_STD_CONSTEXPR
     int eof() RE_STD_NOEXCEPT
     {
         return static_cast<int>(-1);
     }
 
+    /**
+     * @brief Returns _i, or a value that is not eof where _i is eof.
+     *
+     * @param[in] _i  the value.
+     * @return _i when it is not eof, else a value that is not eof.
+     */
     static RE_STD_CONSTEXPR
     int not_eof(
         const int& _i
@@ -461,12 +557,23 @@ template<>
 struct char_traits<wchar_t>
     : internal::char_traits_base<wchar_t, wint_t>
 {
+    /**
+     * @brief Returns the end-of-file value for wchar_t.
+     *
+     * @return the int_type value that is no wchar_t.
+     */
     static RE_STD_CONSTEXPR
     wint_t eof() RE_STD_NOEXCEPT
     {
         return static_cast<wint_t>(WEOF);
     }
 
+    /**
+     * @brief Returns _i, or a value that is not eof where _i is eof.
+     *
+     * @param[in] _i  the value.
+     * @return _i when it is not eof, else a value that is not eof.
+     */
     static RE_STD_CONSTEXPR
     wint_t not_eof(
         const wint_t& _i
@@ -503,12 +610,23 @@ template<>
 struct char_traits<char16_t>
     : internal::char_traits_base<char16_t, uint_least16_t>
 {
+    /**
+     * @brief Returns the end-of-file value for char16_t.
+     *
+     * @return the int_type value that is no char16_t.
+     */
     static RE_STD_CONSTEXPR
     uint_least16_t eof() RE_STD_NOEXCEPT
     {
         return static_cast<uint_least16_t>(-1);
     }
 
+    /**
+     * @brief Returns _i, or a value that is not eof where _i is eof.
+     *
+     * @param[in] _i  the value.
+     * @return _i when it is not eof, else a value that is not eof.
+     */
     static RE_STD_CONSTEXPR
     uint_least16_t not_eof(
         const uint_least16_t& _i
@@ -527,12 +645,23 @@ template<>
 struct char_traits<char32_t>
     : internal::char_traits_base<char32_t, uint_least32_t>
 {
+    /**
+     * @brief Returns the end-of-file value for char32_t.
+     *
+     * @return the int_type value that is no char32_t.
+     */
     static RE_STD_CONSTEXPR
     uint_least32_t eof() RE_STD_NOEXCEPT
     {
         return static_cast<uint_least32_t>(-1);
     }
 
+    /**
+     * @brief Returns _i, or a value that is not eof where _i is eof.
+     *
+     * @param[in] _i  the value.
+     * @return _i when it is not eof, else a value that is not eof.
+     */
     static RE_STD_CONSTEXPR
     uint_least32_t not_eof(
         const uint_least32_t& _i
@@ -560,12 +689,23 @@ template<>
 struct char_traits<char8_t>
     : internal::char_traits_base<char8_t, unsigned int>
 {
+    /**
+     * @brief Returns the end-of-file value for char8_t.
+     *
+     * @return the int_type value that is no char8_t.
+     */
     static RE_STD_CONSTEXPR
     unsigned int eof() RE_STD_NOEXCEPT
     {
         return static_cast<unsigned int>(-1);
     }
 
+    /**
+     * @brief Returns _i, or a value that is not eof where _i is eof.
+     *
+     * @param[in] _i  the value.
+     * @return _i when it is not eof, else a value that is not eof.
+     */
     static RE_STD_CONSTEXPR
     unsigned int not_eof(
         const unsigned int& _i

@@ -76,8 +76,13 @@ inline namespace string_view_literals
     #pragma GCC diagnostic ignored "-Wliteral-suffix"
 #endif
 
-// operator"" sv(const char*, size_t)
-//   function: a string_view over the char literal.
+/**
+ * @brief Makes a string_view over a char string literal.
+ *
+ * @param[in] _s    the literal's characters.
+ * @param[in] _len  its length, the null left out.
+ * @return the view.
+ */
 inline RE_STD_CONSTEXPR
 string_view
 operator"" sv(
@@ -89,8 +94,13 @@ operator"" sv(
                        _len);
 }
 
-// operator"" sv(const wchar_t*, size_t)
-//   function: a wstring_view over the wide literal.
+/**
+ * @brief Makes a wstring_view over a wchar_t string literal.
+ *
+ * @param[in] _s    the literal's characters.
+ * @param[in] _len  its length, the null left out.
+ * @return the view.
+ */
 inline RE_STD_CONSTEXPR
 wstring_view
 operator"" sv(
@@ -102,8 +112,13 @@ operator"" sv(
                         _len);
 }
 
-// operator"" sv(const char16_t*, size_t)
-//   function: a u16string_view over the char16_t literal.
+/**
+ * @brief Makes a u16string_view over a char16_t string literal.
+ *
+ * @param[in] _s    the literal's characters.
+ * @param[in] _len  its length, the null left out.
+ * @return the view.
+ */
 inline RE_STD_CONSTEXPR
 u16string_view
 operator"" sv(
@@ -115,8 +130,13 @@ operator"" sv(
                           _len);
 }
 
-// operator"" sv(const char32_t*, size_t)
-//   function: a u32string_view over the char32_t literal.
+/**
+ * @brief Makes a u32string_view over a char32_t string literal.
+ *
+ * @param[in] _s    the literal's characters.
+ * @param[in] _len  its length, the null left out.
+ * @return the view.
+ */
 inline RE_STD_CONSTEXPR
 u32string_view
 operator"" sv(
@@ -129,8 +149,15 @@ operator"" sv(
 }
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-// operator"" sv(const char8_t*, size_t)
-//   function: a u8string_view over the char8_t literal (C++20).
+/**
+ * @brief Makes a u8string_view over a char8_t string literal.
+ *
+ * @note    C++20.
+ *
+ * @param[in] _s    the literal's characters.
+ * @param[in] _len  its length, the null left out.
+ * @return the view.
+ */
 inline constexpr
 u8string_view
 operator"" sv(

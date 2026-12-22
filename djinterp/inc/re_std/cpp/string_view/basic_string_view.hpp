@@ -113,10 +113,13 @@ namespace re_std
 namespace internal
 {
 
-    // sv_throw_out_of_range
-    //   function: raise the out-of-bounds error for at / substr / copy.
-    // Throws std::out_of_range when <stdexcept> is available; otherwise
-    // aborts (the no-exception fallback).
+    /**
+     * @brief Reports a position past the view's end, for at, substr and copy.
+     *
+     * @warning With exceptions off it aborts the program.
+     *
+     * @param[in] _msg  the message: the member that failed.
+     */
     inline
     void
     sv_throw_out_of_range(
@@ -240,8 +243,9 @@ public:
     // construction
     // -------------------------------------------------------------------------
 
-    // basic_string_view()
-    //   function: an empty view (null data, zero length).
+    /**
+     * @brief Makes an empty view: null data, no character.
+     */
     RE_STD_CONSTEXPR
     basic_string_view() RE_STD_NOEXCEPT
         : m_data(0),
@@ -252,14 +256,24 @@ public:
     //   function: copy — defaulted, trivial. Below C++11 the implicit copy
     // constructor is the same one, undeclared.
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    /**
+     * @brief Makes a view of what _other views.
+     *
+     * @param[in] _other  the view to copy.
+     */
     RE_STD_CONSTEXPR
     basic_string_view(
         const basic_string_view& _other
     ) RE_STD_NOEXCEPT = default;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // basic_string_view(const CharT*, size_type)
-    //   function: view the _count characters beginning at _s.
+    /**
+     * @brief Makes a view of the _count characters from _s.
+     *
+     * @param[in] _s      the first character.
+     * @param[in] _count  how many characters.
+     * @pre    [_s, _s + _count) is a valid range.
+     */
     RE_STD_CONSTEXPR
     basic_string_view(
         const CharT* _s,
@@ -269,9 +283,13 @@ public:
           m_size(_count)
     {}
 
-    // basic_string_view(const CharT*)
-    //   function: view a null-terminated string; length via
-    // traits_type::length.
+    /**
+     * @brief Makes a view of a null-terminated string, its length from
+     *        traits_type::length.
+     *
+     * @param[in] _s  the string, null-terminated.
+     * @pre    _s is not null.
+     */
     RE_STD_CONSTEXPR_CPP14
     basic_string_view(
         const CharT* _s
@@ -281,19 +299,25 @@ public:
     {}
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    // basic_string_view(nullptr_t) = delete
-    //   function: back-port of the C++23 deletion — forbids
-    // constructing a view from a null pointer literal. C++11 and up: C++98
-    // has no null pointer type to overload on.
+    /**
+     * @brief Deleted: a view may not be made from a null pointer literal
+     *        (C++23, back to C++11).
+     *
+     * @note    C++98 has no null pointer type to overload on.
+     */
     basic_string_view(
         decltype(nullptr)
     ) = delete;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // basic_string_view(const std::basic_string<CharT, Traits, Alloc>&)
-    //   function: view a std::basic_string's characters, as
-    // std::basic_string_view takes one. The view is valid while the string
-    // is alive and unchanged.
+    /**
+     * @brief Makes a view of a std::basic_string's characters, as
+     *        std::basic_string_view does.
+     *
+     * @warning The view is valid only while the string lives and is unchanged.
+     *
+     * @param[in] _s  the string.
+     */
     template<typename Alloc>
     basic_string_view(
         const std::basic_string<CharT, Traits, Alloc>& _s
@@ -302,9 +326,14 @@ public:
           m_size(_s.size())
     {}
 
-    // basic_string_view(const std::basic_string<CharT, std's traits, Alloc>&)
-    //   function: the same, for a string with std::char_traits<CharT>
-    // when the view has re_std's char_traits<CharT>: a std::string.
+    /**
+     * @brief Makes a view of a std::basic_string with std's char_traits, where
+     *        the view has re_std's: a std::string.
+     *
+     * @warning The view is valid only while the string lives and is unchanged.
+     *
+     * @param[in] _s  the string.
+     */
     template<typename Alloc>
     basic_string_view(
         const std::basic_string<CharT,
@@ -318,9 +347,15 @@ public:
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // operator=
-    //   function: copy assignment — defaulted, trivial. Below C++11 the
-    // implicit copy assignment is the same one, undeclared.
+    /**
+     * @brief Makes this view view what _other views: defaulted and trivial.
+     *
+     * @note    Below C++11 the implicit copy assignment is the same,
+     *          undeclared.
+     *
+     * @param[in] _other  the view to copy.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     basic_string_view& operator=(
         const basic_string_view& _other
@@ -331,48 +366,92 @@ public:
     // iterators
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Returns a const iterator to the first character.
+     *
+     * @return a const iterator to the first character; equal to end() when
+     *         empty.
+     */
     RE_STD_CONSTEXPR
     const_iterator begin() const RE_STD_NOEXCEPT
     {
         return m_data;
     }
 
+    /**
+     * @brief Returns a const iterator one past the last character.
+     *
+     * @return a const iterator one past the last character.
+     */
     RE_STD_CONSTEXPR
     const_iterator end() const RE_STD_NOEXCEPT
     {
         return m_data + m_size;
     }
 
+    /**
+     * @brief Returns a const iterator to the first character.
+     *
+     * @return a const iterator to the first character; equal to cend() when
+     *         empty.
+     */
     RE_STD_CONSTEXPR
     const_iterator cbegin() const RE_STD_NOEXCEPT
     {
         return m_data;
     }
 
+    /**
+     * @brief Returns a const iterator one past the last character.
+     *
+     * @return a const iterator one past the last character.
+     */
     RE_STD_CONSTEXPR
     const_iterator cend() const RE_STD_NOEXCEPT
     {
         return m_data + m_size;
     }
 
+    /**
+     * @brief Returns a const reverse iterator to the last character.
+     *
+     * @return a const reverse iterator to the last character; equal to rend()
+     *         when empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reverse_iterator rbegin() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
+    /**
+     * @brief Returns a const reverse iterator one before the first character.
+     *
+     * @return a const reverse iterator one before the first character.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reverse_iterator rend() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(begin());
     }
 
+    /**
+     * @brief Returns a const reverse iterator to the last character.
+     *
+     * @return a const reverse iterator to the last character; equal to crend()
+     *         when empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reverse_iterator crbegin() const RE_STD_NOEXCEPT
     {
         return const_reverse_iterator(end());
     }
 
+    /**
+     * @brief Returns a const reverse iterator one before the first character.
+     *
+     * @return a const reverse iterator one before the first character.
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reverse_iterator crend() const RE_STD_NOEXCEPT
     {
@@ -383,24 +462,44 @@ public:
     // capacity
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Returns the number of characters.
+     *
+     * @return the number of characters viewed.
+     */
     RE_STD_CONSTEXPR
     size_type size() const RE_STD_NOEXCEPT
     {
         return m_size;
     }
 
+    /**
+     * @brief Returns the number of characters, as size does.
+     *
+     * @return size().
+     */
     RE_STD_CONSTEXPR
     size_type length() const RE_STD_NOEXCEPT
     {
         return m_size;
     }
 
+    /**
+     * @brief Tests whether the view holds no character.
+     *
+     * @return true when size() is 0.
+     */
     RE_STD_CONSTEXPR
     bool empty() const RE_STD_NOEXCEPT
     {
         return m_size == 0;
     }
 
+    /**
+     * @brief Returns the most characters a view can hold.
+     *
+     * @return the largest size a view of CharT can have.
+     */
     RE_STD_CONSTEXPR
     size_type max_size() const RE_STD_NOEXCEPT
     {
@@ -411,6 +510,13 @@ public:
     // element access
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Returns the character at _pos, unchecked.
+     *
+     * @param[in] _pos  the index.
+     * @pre    _pos < size().
+     * @return a const reference to the character at _pos.
+     */
     RE_STD_CONSTEXPR
     const_reference operator[](
         size_type _pos
@@ -419,6 +525,15 @@ public:
         return m_data[_pos];
     }
 
+    /**
+     * @brief Returns the character at _pos, checking the bound.
+     *
+     * @warning With exceptions off, an out-of-range _pos aborts the program.
+     *
+     * @param[in] _pos  the index.
+     * @return a const reference to the character at _pos; throws
+     *         std::out_of_range when _pos >= size().
+     */
     RE_STD_CONSTEXPR_CPP14
     const_reference at(
         size_type _pos
@@ -432,18 +547,37 @@ public:
         return m_data[_pos];
     }
 
+    /**
+     * @brief Returns the first character.
+     *
+     * @pre The view is not empty.
+     * @return a const reference to the first character.
+     */
     RE_STD_CONSTEXPR
     const_reference front() const
     {
         return m_data[0];
     }
 
+    /**
+     * @brief Returns the last character.
+     *
+     * @pre The view is not empty.
+     * @return a const reference to the last character.
+     */
     RE_STD_CONSTEXPR
     const_reference back() const
     {
         return m_data[m_size - 1];
     }
 
+    /**
+     * @brief Returns a pointer to the first character.
+     *
+     * @note    The characters need not be null-terminated.
+     *
+     * @return the pointer the view starts at; null for a view made empty.
+     */
     RE_STD_CONSTEXPR
     const_pointer data() const RE_STD_NOEXCEPT
     {
@@ -454,6 +588,12 @@ public:
     // modifiers
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Moves the start of the view forward by _n characters.
+     *
+     * @param[in] _n  how many characters to drop.
+     * @pre    _n <= size().
+     */
     RE_STD_CONSTEXPR_CPP14
     void remove_prefix(
         size_type _n
@@ -465,6 +605,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the end of the view back by _n characters.
+     *
+     * @param[in] _n  how many characters to drop.
+     * @pre    _n <= size().
+     */
     RE_STD_CONSTEXPR_CPP14
     void remove_suffix(
         size_type _n
@@ -475,6 +621,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges what this view and _other view.
+     *
+     * @param[in,out] _other  the view to exchange with.
+     */
     RE_STD_CONSTEXPR_CPP14
     void swap(
         basic_string_view& _other
@@ -494,9 +645,18 @@ public:
     // operations
     // -------------------------------------------------------------------------
 
-    // copy
-    //   function: copy at most _count characters starting at _pos into
-    // the caller's buffer _dst. Returns the number copied.
+    /**
+     * @brief Copies at most _count characters from _pos into _dst.
+     *
+     * @note    No null terminator is written.
+     * @warning With exceptions off, a _pos past the end aborts the program.
+     *
+     * @param[out] _dst    the buffer, room for the characters copied.
+     * @param[in]  _count  the most characters to copy.
+     * @param[in]  _pos    the first character's index.
+     * @return the number of characters copied, the smaller of _count and size()
+     *         - _pos; throws std::out_of_range when _pos > size().
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type copy(
         CharT*    _dst,
@@ -522,8 +682,15 @@ public:
         return rlen;
     }
 
-    // substr
-    //   function: a view of at most _count characters starting at _pos.
+    /**
+     * @brief Returns the view of at most _count characters from _pos.
+     *
+     * @warning With exceptions off, a _pos past the end aborts the program.
+     *
+     * @param[in] _pos    the first character's index.
+     * @param[in] _count  the most characters, npos for all to the end.
+     * @return the subview; throws std::out_of_range when _pos > size().
+     */
     RE_STD_CONSTEXPR_CPP14
     basic_string_view substr(
         size_type _pos = 0,
@@ -545,8 +712,13 @@ public:
                                  rlen);
     }
 
-    // compare
-    //   function: lexicographic three-way comparison against _other.
+    /**
+     * @brief Compares this view with _other lexicographically.
+     *
+     * @param[in] _other  the view to compare with.
+     * @return negative when this view orders first, zero when equal, positive
+     *         when it orders after; by traits_type::compare, then by length.
+     */
     RE_STD_CONSTEXPR_CPP14
     int compare(
         basic_string_view _other
@@ -574,6 +746,15 @@ public:
         return 0;
     }
 
+    /**
+     * @brief Compares substr(_pos1, _count1) with _other.
+     *
+     * @param[in] _pos1    the first character's index here.
+     * @param[in] _count1  the most characters here.
+     * @param[in] _other   the view to compare with.
+     * @return as compare(_other) gives for the subview; throws
+     *         std::out_of_range when _pos1 > size().
+     */
     RE_STD_CONSTEXPR_CPP14
     int compare(
         size_type         _pos1,
@@ -585,6 +766,18 @@ public:
                       _count1).compare(_other);
     }
 
+    /**
+     * @brief Compares substr(_pos1, _count1) with _other.substr(_pos2,
+     *        _count2).
+     *
+     * @param[in] _pos1    the first character's index here.
+     * @param[in] _count1  the most characters here.
+     * @param[in] _other   the view to compare with.
+     * @param[in] _pos2    the first character's index in _other.
+     * @param[in] _count2  the most characters of _other.
+     * @return as compare gives for the two subviews; throws std::out_of_range
+     *         when either position is past its end.
+     */
     RE_STD_CONSTEXPR_CPP14
     int compare(
         size_type         _pos1,
@@ -599,6 +792,12 @@ public:
                                                      _count2));
     }
 
+    /**
+     * @brief Compares this view with the null-terminated string _s.
+     *
+     * @param[in] _s  the string, null-terminated.
+     * @return as compare(basic_string_view(_s)) gives.
+     */
     RE_STD_CONSTEXPR_CPP14
     int compare(
         const CharT* _s
@@ -607,6 +806,16 @@ public:
         return compare(basic_string_view(_s));
     }
 
+    /**
+     * @brief Compares substr(_pos1, _count1) with the null-terminated string
+     *        _s.
+     *
+     * @param[in] _pos1    the first character's index here.
+     * @param[in] _count1  the most characters here.
+     * @param[in] _s       the string, null-terminated.
+     * @return as compare gives for the subview and _s; throws std::out_of_range
+     *         when _pos1 > size().
+     */
     RE_STD_CONSTEXPR_CPP14
     int compare(
         size_type    _pos1,
@@ -618,6 +827,17 @@ public:
                       _count1).compare(basic_string_view(_s));
     }
 
+    /**
+     * @brief Compares substr(_pos1, _count1) with the _count2 characters from
+     *        _s.
+     *
+     * @param[in] _pos1    the first character's index here.
+     * @param[in] _count1  the most characters here.
+     * @param[in] _s       the characters.
+     * @param[in] _count2  how many characters of _s.
+     * @return as compare gives for the subview and the characters; throws
+     *         std::out_of_range when _pos1 > size().
+     */
     RE_STD_CONSTEXPR_CPP14
     int compare(
         size_type    _pos1,
@@ -631,7 +851,14 @@ public:
                                                          _count2));
     }
 
-    // starts_with  (back-port of std C++20)
+    /**
+     * @brief Tests whether the view begins with _x.
+     *
+     * @note    A back-port of std's C++20.
+     *
+     * @param[in] _x  the view to look for.
+     * @return true when the view begins with _x; always for an empty _x.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool starts_with(
         basic_string_view _x
@@ -641,6 +868,12 @@ public:
                && traits_type::compare(m_data, _x.m_data, _x.m_size) == 0;
     }
 
+    /**
+     * @brief Tests whether the view begins with the character _c.
+     *
+     * @param[in] _c  the character.
+     * @return true when the view is not empty and begins with _c.
+     */
     RE_STD_CONSTEXPR
     bool starts_with(
         CharT _c
@@ -650,6 +883,12 @@ public:
                                               _c);
     }
 
+    /**
+     * @brief Tests whether the view begins with the null-terminated string _s.
+     *
+     * @param[in] _s  the string, null-terminated.
+     * @return true when the view begins with _s.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool starts_with(
         const CharT* _s
@@ -658,7 +897,14 @@ public:
         return starts_with(basic_string_view(_s));
     }
 
-    // ends_with  (back-port of std C++20)
+    /**
+     * @brief Tests whether the view ends with _x.
+     *
+     * @note    A back-port of std's C++20.
+     *
+     * @param[in] _x  the view to look for.
+     * @return true when the view ends with _x; always for an empty _x.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool ends_with(
         basic_string_view _x
@@ -669,6 +915,12 @@ public:
                       m_data + (m_size - _x.m_size), _x.m_data, _x.m_size) == 0;
     }
 
+    /**
+     * @brief Tests whether the view ends with the character _c.
+     *
+     * @param[in] _c  the character.
+     * @return true when the view is not empty and ends with _c.
+     */
     RE_STD_CONSTEXPR
     bool ends_with(
         CharT _c
@@ -678,6 +930,12 @@ public:
                                               _c);
     }
 
+    /**
+     * @brief Tests whether the view ends with the null-terminated string _s.
+     *
+     * @param[in] _s  the string, null-terminated.
+     * @return true when the view ends with _s.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool ends_with(
         const CharT* _s
@@ -686,7 +944,14 @@ public:
         return ends_with(basic_string_view(_s));
     }
 
-    // contains  (back-port of std C++23)
+    /**
+     * @brief Tests whether the view contains _x.
+     *
+     * @note    A back-port of std's C++23.
+     *
+     * @param[in] _x  the view to look for.
+     * @return true when find(_x) != npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool contains(
         basic_string_view _x
@@ -695,6 +960,12 @@ public:
         return find(_x) != npos;
     }
 
+    /**
+     * @brief Tests whether the view contains the character _c.
+     *
+     * @param[in] _c  the character.
+     * @return true when find(_c) != npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool contains(
         CharT _c
@@ -703,6 +974,12 @@ public:
         return find(_c) != npos;
     }
 
+    /**
+     * @brief Tests whether the view contains the null-terminated string _s.
+     *
+     * @param[in] _s  the string, null-terminated.
+     * @return true when find(_s) != npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool contains(
         const CharT* _s
@@ -715,6 +992,13 @@ public:
     // search — find
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Finds the first place, from _pos, where _x occurs.
+     *
+     * @param[in] _x    the characters to look for.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find(
         basic_string_view _x,
@@ -743,6 +1027,13 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the first place, from _pos, where the character _c occurs.
+     *
+     * @param[in] _c    the character.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find(
         CharT     _c,
@@ -760,6 +1051,15 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the first place, from _pos, where the string occurs, among
+     *        the _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _pos    where the search starts.
+     * @param[in] _count  how many characters of _s.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find(
         const CharT* _s,
@@ -772,6 +1072,14 @@ public:
                     _pos);
     }
 
+    /**
+     * @brief Finds the first place, from _pos, where the string occurs, in the
+     *        null-terminated string _s.
+     *
+     * @param[in] _s    the string, null-terminated.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find(
         const CharT* _s,
@@ -786,6 +1094,13 @@ public:
     // search — rfind
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Finds the last place, at or before _pos, where _x starts.
+     *
+     * @param[in] _x    the characters to look for.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type rfind(
         basic_string_view _x,
@@ -816,6 +1131,14 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the last place, at or before _pos, where the character _c
+     *        occurs.
+     *
+     * @param[in] _c    the character.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type rfind(
         CharT     _c,
@@ -844,6 +1167,15 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the last place, at or before _pos, where the string starts,
+     *        among the _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _pos    where the search starts, going back; npos for the end.
+     * @param[in] _count  how many characters of _s.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type rfind(
         const CharT* _s,
@@ -856,6 +1188,14 @@ public:
                      _pos);
     }
 
+    /**
+     * @brief Finds the last place, at or before _pos, where the string starts,
+     *        in the null-terminated string _s.
+     *
+     * @param[in] _s    the string, null-terminated.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type rfind(
         const CharT* _s,
@@ -870,6 +1210,13 @@ public:
     // search — find_first_of
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Finds the first character, from _pos, that is one of _x's.
+     *
+     * @param[in] _x    the characters to look for.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_first_of(
         basic_string_view _x,
@@ -887,6 +1234,13 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the first character, from _pos, that is _c.
+     *
+     * @param[in] _c    the character.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_first_of(
         CharT     _c,
@@ -897,6 +1251,15 @@ public:
                     _pos);
     }
 
+    /**
+     * @brief Finds the first character, from _pos, that is one of the
+     *        characters, among the _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _pos    where the search starts.
+     * @param[in] _count  how many characters of _s.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_first_of(
         const CharT* _s,
@@ -909,6 +1272,14 @@ public:
                              _pos);
     }
 
+    /**
+     * @brief Finds the first character, from _pos, that is one of the
+     *        characters, in the null-terminated string _s.
+     *
+     * @param[in] _s    the string, null-terminated.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_first_of(
         const CharT* _s,
@@ -923,6 +1294,13 @@ public:
     // search — find_last_of
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Finds the last character, at or before _pos, that is one of _x's.
+     *
+     * @param[in] _x    the characters to look for.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_last_of(
         basic_string_view _x,
@@ -951,6 +1329,13 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the last character, at or before _pos, that is _c.
+     *
+     * @param[in] _c    the character.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_last_of(
         CharT     _c,
@@ -961,6 +1346,15 @@ public:
                      _pos);
     }
 
+    /**
+     * @brief Finds the last character, at or before _pos, that is one of the
+     *        characters, among the _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _pos    where the search starts, going back; npos for the end.
+     * @param[in] _count  how many characters of _s.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_last_of(
         const CharT* _s,
@@ -973,6 +1367,14 @@ public:
                             _pos);
     }
 
+    /**
+     * @brief Finds the last character, at or before _pos, that is one of the
+     *        characters, in the null-terminated string _s.
+     *
+     * @param[in] _s    the string, null-terminated.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_last_of(
         const CharT* _s,
@@ -987,6 +1389,13 @@ public:
     // search — find_first_not_of
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Finds the first character, from _pos, that is not one of _x's.
+     *
+     * @param[in] _x    the characters to look for.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_first_not_of(
         basic_string_view _x,
@@ -1004,6 +1413,13 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the first character, from _pos, that is not _c.
+     *
+     * @param[in] _c    the character.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_first_not_of(
         CharT     _c,
@@ -1021,6 +1437,15 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the first character, from _pos, that is not one of the
+     *        characters, among the _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _pos    where the search starts.
+     * @param[in] _count  how many characters of _s.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_first_not_of(
         const CharT* _s,
@@ -1033,6 +1458,14 @@ public:
                                  _pos);
     }
 
+    /**
+     * @brief Finds the first character, from _pos, that is not one of the
+     *        characters, in the null-terminated string _s.
+     *
+     * @param[in] _s    the string, null-terminated.
+     * @param[in] _pos  where the search starts.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_first_not_of(
         const CharT* _s,
@@ -1047,6 +1480,14 @@ public:
     // search — find_last_not_of
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Finds the last character, at or before _pos, that is not one of
+     *        _x's.
+     *
+     * @param[in] _x    the characters to look for.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_last_not_of(
         basic_string_view _x,
@@ -1075,6 +1516,13 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the last character, at or before _pos, that is not _c.
+     *
+     * @param[in] _c    the character.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_last_not_of(
         CharT     _c,
@@ -1103,6 +1551,15 @@ public:
         return npos;
     }
 
+    /**
+     * @brief Finds the last character, at or before _pos, that is not one of
+     *        the characters, among the _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _pos    where the search starts, going back; npos for the end.
+     * @param[in] _count  how many characters of _s.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_last_not_of(
         const CharT* _s,
@@ -1115,6 +1572,14 @@ public:
                                 _pos);
     }
 
+    /**
+     * @brief Finds the last character, at or before _pos, that is not one of
+     *        the characters, in the null-terminated string _s.
+     *
+     * @param[in] _s    the string, null-terminated.
+     * @param[in] _pos  where the search starts, going back; npos for the end.
+     * @return the index found, or npos.
+     */
     RE_STD_CONSTEXPR_CPP14
     size_type find_last_not_of(
         const CharT* _s,

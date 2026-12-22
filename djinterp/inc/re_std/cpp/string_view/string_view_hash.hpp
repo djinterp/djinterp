@@ -76,11 +76,16 @@ namespace re_std
 namespace internal
 {
 
-    // sv_hash_bytes
-    //   function: polynomial roll over the character units of _v,
-    // widening each through its unsigned counterpart so the high bit
-    // never sign-extends. Self-contained so <string_view> has no run-
-    // time hash dependency beyond the re_std::hash primary template.
+    /**
+     * @brief Hashes the character units of _v: a polynomial roll, each widened
+     *        through its unsigned type so the high bit never extends the sign.
+     *
+     * @note    Self-contained, so <string_view> needs no run-time hash beyond
+     *          re_std::hash's primary template.
+     *
+     * @param[in] _v  the view.
+     * @return the hash.
+     */
     template<typename CharT,
              typename Traits>
     inline
@@ -111,6 +116,12 @@ namespace internal
 template<>
 struct hash<string_view>
 {
+    /**
+     * @brief Hashes a string_view by its characters.
+     *
+     * @param[in] _v  the view.
+     * @return the hash of _v's characters.
+     */
     std::size_t operator()(
         string_view _v
     ) const RE_STD_NOEXCEPT
@@ -124,6 +135,12 @@ struct hash<string_view>
 template<>
 struct hash<wstring_view>
 {
+    /**
+     * @brief Hashes a wstring_view by its characters.
+     *
+     * @param[in] _v  the view.
+     * @return the hash of _v's characters.
+     */
     std::size_t operator()(
         wstring_view _v
     ) const RE_STD_NOEXCEPT
@@ -138,6 +155,12 @@ struct hash<wstring_view>
 template<>
 struct hash<u16string_view>
 {
+    /**
+     * @brief Hashes a u16string_view by its characters.
+     *
+     * @param[in] _v  the view.
+     * @return the hash of _v's characters.
+     */
     std::size_t operator()(
         u16string_view _v
     ) const RE_STD_NOEXCEPT
@@ -151,6 +174,12 @@ struct hash<u16string_view>
 template<>
 struct hash<u32string_view>
 {
+    /**
+     * @brief Hashes a u32string_view by its characters.
+     *
+     * @param[in] _v  the view.
+     * @return the hash of _v's characters.
+     */
     std::size_t operator()(
         u32string_view _v
     ) const RE_STD_NOEXCEPT
@@ -166,6 +195,12 @@ struct hash<u32string_view>
 template<>
 struct hash<u8string_view>
 {
+    /**
+     * @brief Hashes a u8string_view by its characters.
+     *
+     * @param[in] _v  the view.
+     * @return the hash of _v's characters.
+     */
     std::size_t operator()(
         u8string_view _v
     ) const noexcept
