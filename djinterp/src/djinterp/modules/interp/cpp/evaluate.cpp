@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/interp/cpp/evaluate.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // corresponding header
 
@@ -1203,10 +1203,10 @@ trouble(
  *         throws.
  *
  * A command node: its words from its leaves, the verb first, and its blocks
- * from its `block` nodes, in the order written; the command the verb names,
- * run with them and the input. Trouble the command comes to is said at the
- * command's span, but where it carries a span of its own: a block's, which a
- * command that takes blocks passes on.
+ * from its `block` nodes and its raw blocks' leaves, in the order written;
+ * the command the verb names, run with them and the input. Trouble the
+ * command comes to is said at the command's span, but where it carries a
+ * span of its own: a block's, which a command that takes blocks passes on.
  */
 static
 DOutcome
@@ -1233,10 +1233,16 @@ run_command(
             d_parse_expr_term_node(term,
                                    child);
 
-        // a block: kept apart from the words
-        if ( (part != nullptr)                        &&
-             (part->kind == D_PARSE_EXPR_NODE_APPLY)  &&
-             (part->op == (re_std::uint32_t)op_block) )
+        const bool block = ( (part != nullptr)                        &&
+                             (part->kind == D_PARSE_EXPR_NODE_APPLY)  &&
+                             (part->op == (re_std::uint32_t)op_block) );
+        const bool raw   = ( (part != nullptr)                       &&
+                             (part->kind == D_PARSE_EXPR_NODE_LEAF)  &&
+                             (part->op == (re_std::uint32_t)token_raw) );
+
+        // a block, of the language or raw: kept apart from the words
+        if ( (block) ||
+             (raw) )
         {
             blocks.push_back(DBlock(*_walk.code,
                                     *_walk.table,
@@ -1622,7 +1628,7 @@ DBlock::DBlock(
 
 /*
 DBlock::empty
-  A `block` node of no child.
+  A `block` node of no child; a raw block of no text.
 */
 bool DBlock::empty() const
 {
@@ -1630,8 +1636,29 @@ bool DBlock::empty() const
         d_parse_expr_term_node(m_script.term(),
                                m_node);
 
+    // a raw block: its text
+    if (raw())
+    {
+        return m_script.word(m_node).empty();
+    }
+
     return ( (node == nullptr) ||
              (node->count == 0u) );
+}
+
+/*
+DBlock::raw
+  A leaf of the raw token's class.
+*/
+bool DBlock::raw() const
+{
+    const struct dj_parse_expr_node* const node =
+        d_parse_expr_term_node(m_script.term(),
+                               m_node);
+
+    return ( (node != nullptr)                       &&
+             (node->kind == D_PARSE_EXPR_NODE_LEAF)  &&
+             (node->op == (re_std::uint32_t)token_raw) );
 }
 
 /*
@@ -1683,12 +1710,21 @@ re_std::uint32_t DBlock::offset() const
 /*
 DBlock::run
   The block's one child, its sequence, folded with the item as its seed;
-nothing, status 0, for braces holding nothing.
+nothing, status 0, for braces holding nothing; trouble at the block's span
+for a raw block.
 */
 DOutcome DBlock::run(
     const DValue& _item
 ) const
 {
+    // a raw block: its command's to read, not the interpreter's to run
+    if (raw())
+    {
+        return trouble("a raw block is its command's to read",
+                       d_parse_expr_term_node(m_script.term(),
+                                              m_node));
+    }
+
     // braces holding nothing: nothing, done
     if (empty())
     {

@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/evaluate.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -462,18 +462,20 @@ typedef std::function<DOutcome(const std::vector<std::string>& _argv,
 // DBlock
 //   class: a block a command was given: the sequence between its braces,
 // which the command runs on an item as the script runs, with the script's
-// commands, and where it stood among the command's words. It holds the
+// commands, and where it stood among the command's words; or a raw block,
+// whose text is the command's to read. It holds the
 // commands by address: it is good while the command it was given to runs.
 class DBlock
 {
 public:
     /**
-     * @brief Makes the block of a script's `block` node.
+     * @brief Makes the block of a script's `block` node, or of its raw
+     *        block's leaf.
      *
      * @param[in] _script    the script; copied, which shares its term.
      * @param[in] _commands  the commands its sequence may run, held by
      *                       address.
-     * @param[in] _node      the `block` node.
+     * @param[in] _node      the `block` node, or the raw block's leaf.
      * @param[in] _argument  how many of the command's words came before it,
      *                       the verb not counted.
      */
@@ -487,9 +489,17 @@ public:
     /**
      * @brief Says whether the braces hold nothing.
      *
-     * @return whether they do.
+     * @return whether they do; for a raw block, whether its text is empty.
      */
     bool empty() const;
+
+    /**
+     * @brief Says whether the block is raw: text in its command's dialect,
+     *        which the interpreter does not run.
+     *
+     * @return whether it is.
+     */
+    bool raw() const;
 
     /**
      * @brief Says how many of the command's words came before the block, the
@@ -518,7 +528,8 @@ public:
      *
      * @param[in] _item  the value the sequence is given as its input.
      * @return what the sequence came to, as evaluate's; nothing, status 0, for
-     *         braces holding nothing.
+     *         braces holding nothing; trouble, at the block's span, for a raw
+     *         block.
      */
     DOutcome run(
         const DValue& _item

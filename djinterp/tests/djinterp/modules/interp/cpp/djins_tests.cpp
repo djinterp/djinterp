@@ -10,10 +10,11 @@
 * whether it was given an input, and takes no operand; `warn` writes "done"
 * and, to standard error, "careful"; `quiet` does nothing; `fail` writes why
 * to standard error and comes to trouble; `bad` comes to status 7; `later`
-* has nothing to run yet. Three take blocks of the language: `each` runs
-* its one block on each of its words, a list of what each came to; `info`
-* writes each block's place and text; and `raw`, which takes a raw block, is
-* given none. A second djin, `empty`, has no command. The scripts run with
+* has nothing to run yet. Three take blocks: `each` runs its one block of
+* the language on each of its words, a list of what each came to; `info`
+* writes each block's place and text; and `raw`, which takes a raw block
+* that ends at its first `}`, writes the same with an `r` after the place.
+* A second djin, `empty`, has no command. The scripts run with
 * the set's djins and one command of their own, `upper`, which upper-cases
 * its input, so that a block given to a djin's command runs the script's
 * commands.
@@ -23,7 +24,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/djins_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./djins_tests.hpp"  // corresponding header
 
@@ -43,17 +44,21 @@
 #include "../../../../../inc/djinterp/modules/interp/cpp/djins.hpp"  // run, add_djins
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // the fold
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // the reader
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the kit's parser
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t
 
 
+using djinterp::interp::DBlockEndFn;
 using djinterp::interp::DCommands;
 using djinterp::interp::DOutcome;
+using djinterp::interp::DRawBlocks;
 using djinterp::interp::DValue;
 using djinterp::interp::add_djins;
 using djinterp::interp::evaluate;
 using djinterp::interp::parse_line;
+using djinterp::interp::raw_blocks;
 using djinterp::interp::run;
 
 
@@ -408,8 +413,8 @@ probe_each_run(
 }
 
 /**
- * @brief Runs `info`: each block's place among the words and its text, as
- *        `PLACE[TEXT]`.
+ * @brief Runs `info`, and `raw`: each block's place among the words and its
+ *        text, as `PLACE[TEXT]`, an `r` after the place of a raw block.
  *
  * @param[in,out] _call  the call.
  * @return 0.
@@ -425,7 +430,11 @@ probe_info_run(
     // each block
     for (std::size_t i = 0u; i < _call->block_count; ++i)
     {
-        text += std::to_string(_call->blocks[i].argument) + "[" +
+        const bool raw =
+            (_call->blocks[i].kind == (re_std::uint32_t)D_DJIN_BLOCK_RAW);
+
+        text += std::to_string(_call->blocks[i].argument) +
+                ( (raw) ? "r" : "" ) + "[" +
                 std::string(_call->blocks[i].text,
                             _call->blocks[i].length) + "]";
     }
@@ -437,15 +446,15 @@ probe_info_run(
 }
 
 /**
- * @brief Finds where a raw block ends: at its first byte, for `raw`, which is
- *        never given one here.
+ * @brief Finds where a raw block of `raw`'s ends: at its first `}`.
  *
- * @param[in]  _text    the bytes after the opening brace; unused.
- * @param[in]  _length  how many; unused.
- * @param[in]  _at      where they start; unused.
- * @param[in]  _diag    the diagnostic sink; unused.
- * @param[out] _end     0.
- * @return `true`.
+ * @param[in]     _text    the bytes after the opening brace.
+ * @param[in]     _length  how many.
+ * @param[in]     _at      where they start; unused.
+ * @param[in,out] _diag    the sink, for a text that runs out; may be null.
+ * @param[out]    _end     the first `}`'s offset among the bytes.
+ * @return `true` where there is one; `false`, said as incomplete, where the
+ *         text ran out first.
  */
 static
 bool
@@ -457,13 +466,49 @@ probe_raw_end(
     std::size_t*                _end
 )
 {
-    (void)_text;
-    (void)_length;
-    (void)_at;
-    (void)_diag;
-    *_end = 0u;
+    const struct dj_parse_span nowhere = D_PARSE_SPAN_UNKNOWN;
 
-    return true;
+    (void)_at;
+
+    // each byte, to the first `}`
+    for (std::size_t i = 0u; i < _length; ++i)
+    {
+        // the closing brace
+        if (_text[i] == '}')
+        {
+            *_end = i;
+
+            return true;
+        }
+    }
+
+    (void)d_parse_diag_emit_flagged(_diag,
+                                    D_PARSE_SEVERITY_ERROR,
+                                    D_PARSE_DIAG_DOMAIN_USER,
+                                    1u,
+                                    D_PARSE_DIAG_FLAG_INCOMPLETE,
+                                    nowhere,
+                                    "probe raw: the block ran out");
+
+    return false;
+}
+
+/**
+ * @brief Gives `raw`'s `block_end` for any words: a resolver that makes every
+ *        `{` after a verb a raw block.
+ *
+ * @param[in] _words  the words; unused.
+ * @return probe_raw_end.
+ */
+static
+DBlockEndFn
+every_block_raw(
+    const std::vector<std::string>& _words
+)
+{
+    (void)_words;
+
+    return probe_raw_end;
 }
 
 // PROBE_COMMANDS
@@ -515,9 +560,9 @@ static const struct dj_djin_command PROBE_COMMANDS[] =
                          D_DJIN_BLOCK_LANGUAGE,
                          nullptr),
     D_DJIN_COMMAND_BLOCK("raw",
-                         "take a raw block",
-                         nullptr,
-                         probe_quiet_run,
+                         "write each raw block's place and text",
+                         probe_words_define,
+                         probe_info_run,
                          D_DJIN_BLOCK_RAW,
                          probe_raw_end)
 };
@@ -1087,6 +1132,76 @@ d_tests_interp_djins_blocks()
     return held;
 }
 
+/*
+d_tests_interp_djins_raw
+  Raw blocks given to a djin's command.
+  Tests the following:
+  - the set's resolver gives a command's `block_end` for its two words
+    where it takes a raw block, and nothing for a djin or a command the set
+    has not, or one that takes none
+  - read with it, a raw block reaches its command with its text, its place
+    among the command's operands and its kind, in a pipeline too
+  - a raw block the text ends inside is incomplete, as `block_end` says
+  - a raw block given to a command that takes blocks of the language is
+    trouble
+*/
+bool
+d_tests_interp_djins_raw()
+{
+    const DCommands  table_of = table();
+    const DRawBlocks raw      = (probe_set() != nullptr)
+                                ? raw_blocks(*probe_set())
+                                : DRawBlocks();
+    bool             held     = D_TEST_EXPECT(static_cast<bool>(raw));
+
+    // no resolver: nothing more to check
+    if (!held)
+    {
+        return false;
+    }
+
+    held = ( (D_TEST_EXPECT( ( (raw({ "probe", "raw" }) == probe_raw_end)  &&
+                               (raw({ "probe", "say" }) == nullptr)        &&
+                               (raw({ "probe", "nosuch" }) == nullptr)     &&
+                               (raw({ "nope", "raw" }) == nullptr)         &&
+                               (raw({ "probe" }) == nullptr) ) )) &&
+             (held) );
+
+    const DOutcome given = evaluate(parse_line("probe raw a { x \"y\" } b",
+                                               raw),
+                                    table_of);
+    const DOutcome piped = evaluate(parse_line("probe raw { x } | upper",
+                                               raw),
+                                    table_of);
+    const DOutcome wrong = evaluate(parse_line("probe info { x }",
+                                               every_block_raw),
+                                    table_of);
+
+    held = ( (came_to("probe raw a { x \"y\" } b",
+                      given,
+                      DValue::of_text("1r[ x \"y\" ]"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (came_to("probe raw { x } | upper",
+                      piped,
+                      DValue::of_text("0R[ X ]"),
+                      0,
+                      "")) &&
+             (held) );
+    held = ( (came_to("probe info { x }, raw",
+                      wrong,
+                      DValue(),
+                      2,
+                      "probe info takes no raw block")) &&
+             (held) );
+    held = ( (D_TEST_EXPECT(parse_line("probe raw { x",
+                                       raw).incomplete())) &&
+             (held) );
+
+    return held;
+}
+
 
 //==============================================================================
 // THE SUITE
@@ -1110,7 +1225,10 @@ static const struct dj_test_case_spec d_tests_interp_djins[] =
       d_tests_interp_djins_script, 0 },
     { "interp_djins_blocks",
       "blocks given to a djin's command, run through run_block",
-      d_tests_interp_djins_blocks, 0 }
+      d_tests_interp_djins_blocks, 0 },
+    { "interp_djins_raw",
+      "raw blocks given to a djin's command, read by the set's resolver",
+      d_tests_interp_djins_raw, 0 }
 };
 
 // d_tests_interp_djins_blocks_spec

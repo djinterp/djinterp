@@ -19,17 +19,24 @@
 * done and yes, 1 done and no, 2 trouble. What it wrote to standard error is
 * its message. A command given blocks of the language runs each through
 * `run_block` on an item, the block's sequence folded with the item its
-* input; one that takes no block, given one, is trouble, and so is one that
-* takes a raw block, given a block of the language. A block's place among
-* the command's operands counts the words after the command's name: in
-* `awk run -F, { ... }`, 1.
+* input; one that takes no block, given one, is trouble. A block's place
+* among the command's operands counts the words after the command's name:
+* in `awk run -F, { ... }`, 1.
+*   A raw block, text in a djin's own dialect, is read whole by the reader
+* where its resolver says the command takes one; raw_blocks makes that
+* resolver from a set of djins, from each command's `block` and
+* `block_end`. The call gives the command its text, as the kind
+* D_DJIN_BLOCK_RAW, and the command reads it as its dialect does. A raw
+* block given to a command that takes blocks of the language is trouble,
+* and so is a block of the language given to one that takes a raw block.
 *
 * HOW TO USE
 * ----------
 *   Register the djins in a set (djin.h, d_djin_register); give the set to
-* add_djins with a commands table; read a script (language.hpp); evaluate it
-* with the table (evaluate.hpp). Or run one command with run, given the
-* djin's record, its command's and the words.
+* add_djins with a commands table; read a script with the set's raw_blocks
+* (language.hpp's parse_line); evaluate it with the table (evaluate.hpp).
+* Or run one command with run, given the djin's record, its command's and
+* the words.
 *
 * OPTIONS
 * -------
@@ -46,7 +53,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/djins.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -58,6 +65,7 @@ TABLE OF CONTENTS
          1.  run
     2.  The script's face
          1.  add_djins
+         2.  raw_blocks
 */
 
 #ifndef DJINTERP_INTERP_DJINS_HPP
@@ -77,6 +85,7 @@ TABLE OF CONTENTS
 #include "../c/djin.h"                // dj_djin, dj_djin_command,
                                       // dj_djin_set
 #include "./evaluate.hpp"             // DBlock, DCommands, DOutcome, DValue
+#include "./language.hpp"             // DBlockEndFn, DRawBlocks
 
 
 NS_DJINTERP
@@ -143,6 +152,24 @@ add_djins(
     DCommands&                _commands,
     const struct dj_djin_set& _set,
     struct dj_cli_program*    _program = nullptr
+);
+
+// 1.2.2
+// raw_blocks
+/**
+ * @brief Makes the reader's resolver of raw blocks over a set of djins: the
+ *        words `DJIN COMMAND` of a command that takes a raw block give its
+ *        `block_end`.
+ *
+ * @param[in] _set  the djins, held by address: it must outlive the
+ *                  resolver's use.
+ * @return the resolver, for parse_line; it gives `nullptr` for words that
+ *         name no djin of the set, no command of the djin, or a command that
+ *         takes no raw block.
+ */
+DRawBlocks
+raw_blocks(
+    const struct dj_djin_set& _set
 );
 
 NS_END  // interp

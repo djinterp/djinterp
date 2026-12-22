@@ -1449,9 +1449,21 @@ operands counts the words after the command's name. Its suite has 5
 tests.</td>
 </tr>
 <tr class="even">
-<td>After 12-21</td>
-<td>A djin's raw block in its own dialect, and awk run by dawk; the man
-page. The language was frozen 12-11.</td>
+<td>Tue 12-22</td>
+<td>A djin's raw block in its own dialect. <code>parse_line</code> takes
+a resolver (<code>DRawBlocks</code>): where the words since a command
+began name one that takes a raw block, the <code>{</code> after them is
+lexed with its text to the brace the command's <code>block_end</code>
+finds, one RAW token, a leaf among the command's words.
+<code>raw_blocks(set)</code> makes the resolver from a set of djins. A
+raw block the text ends inside is incomplete where
+<code>block_end</code> says so. The call gives the command its text as
+<code>D_DJIN_BLOCK_RAW</code>; the interpreter does not run it. The
+skeleton's suite has 15 tests, the djins' 6.</td>
+</tr>
+<tr class="odd">
+<td>After 12-22</td>
+<td>awk run by dawk; the man page. The language was frozen 12-11.</td>
 </tr>
 </tbody>
 </table>

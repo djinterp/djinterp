@@ -16,13 +16,16 @@
 * a list of what each came to; `where` keeps the items its block comes to yes
 * for; `once` runs its block once, on its input; and `blocks` says how many
 * words, blocks and empty blocks it was given.
+*   The raw blocks' cases read with a resolver of their own, raw_of: its
+* dialect's block ends at the first `}` outside double quotes, and refuses
+* a `@`; `past` finds an end past the text, as no `block_end` should.
 *
 *
 * requires:  C++11 <--> C++23
 * path:      /tests/djinterp/modules/interp/cpp/skeleton_tests.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./skeleton_tests.hpp"  // corresponding header
 
@@ -37,6 +40,7 @@
 #include <vector>     // std::vector
 // djinterp
 #include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // the fold
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // the reader
 #include "../../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // check_text
@@ -45,8 +49,10 @@
 
 
 using djinterp::interp::DBlock;
+using djinterp::interp::DBlockEndFn;
 using djinterp::interp::DCommands;
 using djinterp::interp::DOutcome;
+using djinterp::interp::DRawBlocks;
 using djinterp::interp::DScript;
 using djinterp::interp::DValue;
 using djinterp::interp::evaluate;
@@ -71,6 +77,8 @@ struct DReadCase
  *
  * @param[in] _cases  the cases: a text, and the term it reads as.
  * @param[in] _count  how many cases.
+ * @param[in] _raw    the reader's resolver of raw blocks; empty, the
+ *                    default, for none.
  * @return `true` if every case held.
  *
  * The term is checked as text, named by the case's text; an error is said with
@@ -79,8 +87,9 @@ struct DReadCase
 static
 bool
 reads_as(
-    const DReadCase* _cases,
-    std::size_t      _count
+    const DReadCase*  _cases,
+    std::size_t       _count,
+    const DRawBlocks& _raw = DRawBlocks()
 )
 {
     bool held = true;
@@ -88,7 +97,8 @@ reads_as(
     // each case
     for (std::size_t i = 0u; i < _count; ++i)
     {
-        const DScript read = parse_line(_cases[i].text);
+        const DScript read = parse_line(_cases[i].text,
+                                        _raw);
 
         // an error: said with its message
         if ( (!read.ok()) &&
@@ -107,6 +117,163 @@ reads_as(
     }
 
     return held;
+}
+
+/**
+ * @brief Finds where a raw block of the suite's dialect ends: at the first
+ *        `}` outside double quotes, in which `\` escapes the next byte.
+ *
+ * @param[in]     _text    the bytes after the opening brace.
+ * @param[in]     _length  how many.
+ * @param[in]     _at      where they start, for the sink's spans; may be
+ *                         null.
+ * @param[in,out] _diag    the sink, for why not; may be null.
+ * @param[out]    _end     the closing brace's offset among the bytes.
+ * @return `true` where the block closed; `false` where the text ran out
+ *         inside it, said as incomplete, or where a `@` stands outside
+ *         quotes, which the dialect refuses.
+ */
+static
+bool
+quoted_end(
+    const char*                 _text,
+    std::size_t                 _length,
+    const struct dj_parse_span* _at,
+    struct dj_parse_diag_sink*  _diag,
+    std::size_t*                _end
+)
+{
+    const re_std::uint32_t from   = (_at != nullptr) ? _at->offset : 0u;
+    bool                   quoted = false;
+
+    // each byte, to the brace that closes the block
+    for (std::size_t i = 0u; i < _length; ++i)
+    {
+        const char             c    = _text[i];
+        const struct dj_parse_span here =
+        {
+            0u,
+            from + (re_std::uint32_t)i,
+            1u,
+            0u,
+            0u
+        };
+
+        // an escape in quotes: the next byte taken with it
+        if ( (quoted) &&
+             (c == '\\') )
+        {
+            ++i;
+
+            continue;
+        }
+
+        // a quote: in, or out
+        if (c == '"')
+        {
+            quoted = !quoted;
+
+            continue;
+        }
+
+        // the closing brace
+        if ( (!quoted) &&
+             (c == '}') )
+        {
+            *_end = i;
+
+            return true;
+        }
+
+        // a byte the dialect refuses: an error the end did not leave open
+        if ( (!quoted) &&
+             (c == '@') )
+        {
+            (void)d_parse_diag_emit_flagged(_diag,
+                                            D_PARSE_SEVERITY_ERROR,
+                                            D_PARSE_DIAG_DOMAIN_USER,
+                                            1u,
+                                            0u,
+                                            here,
+                                            "the dialect refuses '@'");
+
+            return false;
+        }
+    }
+
+    const struct dj_parse_span end =
+    {
+        0u,
+        from + (re_std::uint32_t)_length,
+        0u,
+        0u,
+        0u
+    };
+
+    (void)d_parse_diag_emit_flagged(_diag,
+                                    D_PARSE_SEVERITY_ERROR,
+                                    D_PARSE_DIAG_DOMAIN_USER,
+                                    2u,
+                                    D_PARSE_DIAG_FLAG_INCOMPLETE,
+                                    end,
+                                    "the raw block's text ran out");
+
+    return false;
+}
+
+/**
+ * @brief Finds a raw block's end past its text, as no `block_end` should.
+ *
+ * @param[in]  _text    the bytes; unused.
+ * @param[in]  _length  how many.
+ * @param[in]  _at      where they start; unused.
+ * @param[in]  _diag    the sink; unused.
+ * @param[out] _end     an offset past the bytes.
+ * @return `true`.
+ */
+static
+bool
+past_end(
+    const char*                 _text,
+    std::size_t                 _length,
+    const struct dj_parse_span* _at,
+    struct dj_parse_diag_sink*  _diag,
+    std::size_t*                _end
+)
+{
+    (void)_text;
+    (void)_at;
+    (void)_diag;
+    *_end = _length + 5u;
+
+    return true;
+}
+
+/**
+ * @brief The suite's resolver of raw blocks: `awkish`, `runraw` and `plain`
+ *        take a raw block of the suite's dialect, and `past` one whose end
+ *        is found past its text.
+ *
+ * @param[in] _words  the words since the command began, its verb first.
+ * @return the verb's `block_end`; `nullptr` for any other verb.
+ */
+static
+DBlockEndFn
+raw_of(
+    const std::vector<std::string>& _words
+)
+{
+    const std::string& verb = _words.front();
+
+    // the verbs of the dialect
+    if ( (verb == "awkish")  ||
+         (verb == "runraw")  ||
+         (verb == "plain") )
+    {
+        return quoted_end;
+    }
+
+    return (verb == "past") ? past_end : nullptr;
 }
 
 // seen
@@ -705,6 +872,158 @@ d_tests_interp_read_incomplete()
         held = ( (D_TEST_EXPECT(read.incomplete() == each.incomplete)) &&
                  (held) );
     }
+
+    return held;
+}
+
+/*
+d_tests_interp_raw_blocks
+  Raw blocks: text in a command's dialect, its end found by the command.
+  Tests the following:
+  - where the resolver gives the words since a command began a
+    `block_end`, the `{` after them opens a raw block, one leaf among the
+    command's words, in the order written, its text as written
+  - a brace, a `;` or a `)` inside the dialect's text closes nothing
+  - a raw block inside a block of the language, after a pipe or a group's
+    bracket, and two of them; a word before the verb that takes one, or no
+    resolver, leaves a block of the language
+  - a raw block the text ends inside is incomplete where its `block_end`
+    says so; an error it says otherwise is not, and neither is an end
+    found past the text
+  - a command given raw blocks has them with their text, place and kind;
+    a raw block does not run, and one given to a command that takes no
+    block is trouble
+*/
+bool
+d_tests_interp_raw_blocks()
+{
+    static const DReadCase cases[] =
+    {
+        { "awkish { print \"}\" }", "cmd(awkish, { print \"}\" })" },
+        { "awkish -F, { a } b",     "cmd(awkish, -F,, { a }, b)" },
+        { "awkish {}",              "cmd(awkish, {})" },
+        { "x | awkish { a; b }",    "pipe(cmd(x), cmd(awkish, { a; b }))" },
+        { "each { awkish { a } }",  "cmd(each, block(cmd(awkish, { a })))" },
+        { "awkish { a }\ny",        "seq(cmd(awkish, { a }), cmd(y))" },
+        { "x { a } ; awkish { b ) }",
+          "seq(cmd(x, block(cmd(a))), cmd(awkish, { b ) }))" },
+        { "(awkish { a })",         "cmd(awkish, { a })" },
+        { "x awkish { a }",         "cmd(x, awkish, block(cmd(a)))" },
+        { "x { y } awkish { z }",
+          "cmd(x, block(cmd(y)), awkish, block(cmd(z)))" },
+        { "awkish { a } { b }",     "cmd(awkish, { a }, { b })" },
+        { "each { a } | awkish {\n  p\n}",
+          "pipe(cmd(each, block(cmd(a))), cmd(awkish, {\n  p\n}))" }
+    };
+    static const struct
+    {
+        const char* text;
+        bool        incomplete;
+        const char* message;
+    } refused[] =
+    {
+        { "awkish { print",  true,  "the raw block's text ran out" },
+        { "awkish { \"}",    true,  "the raw block's text ran out" },
+        { "awkish {",        true,  "the raw block's text ran out" },
+        { "awkish { @ }",    false, "the dialect refuses '@'" },
+        { "past { a }",      false, "a raw block's end past the text" }
+    };
+    const DRawBlocks raw = raw_of;
+    DCommands        commands;
+    bool             held  = reads_as(cases,
+                                      sizeof(cases) / sizeof(cases[0]),
+                                      raw);
+    const DScript    plain = parse_line("awkish { print \"}\" }");
+
+    held = ( (djinterp::test::check_text(
+                  "with no resolver",
+                  plain.sexpr(),
+                  "cmd(awkish, block(cmd(print, })))")) &&
+             (held) );
+
+    // each refused text, incomplete or not, with its message
+    for (const auto& each : refused)
+    {
+        const DScript read = parse_line(each.text,
+                                        raw);
+        const bool    as   = ( (!read.ok())                            &&
+                               (read.incomplete() == each.incomplete)  &&
+                               (!read.errors().empty())                &&
+                               (read.errors().front().message ==
+                                each.message) );
+
+        // not as it should be: said
+        if (!as)
+        {
+            D_TEST_NOTE("'%s': incomplete() is %s (%s)",
+                        each.text,
+                        (read.incomplete()) ? "true" : "false",
+                        (read.errors().empty())
+                        ? "no error"
+                        : read.errors().front().message.c_str());
+        }
+
+        held = ( (D_TEST_EXPECT(as)) &&
+                 (held) );
+    }
+
+    commands.add_blocks("awkish",
+                        [](const std::vector<std::string>&,
+                           const std::vector<DBlock>& _blocks,
+                           const DValue&)
+                        {
+                            std::string out;
+
+                            // each block: its kind, place and text
+                            for (const DBlock& block : _blocks)
+                            {
+                                out += ( (block.raw()) ? "r" : "l" ) +
+                                       std::to_string(block.argument()) +
+                                       ( (block.empty()) ? "e" : "" ) + "[" +
+                                       block.text() + "]";
+                            }
+
+                            return DOutcome{ DValue::of_text(out), 0, "", 0u,
+                                             0u };
+                        });
+    commands.add_blocks("runraw",
+                        [](const std::vector<std::string>&,
+                           const std::vector<DBlock>& _blocks,
+                           const DValue&)
+                        {
+                            return _blocks.front().run(DValue());
+                        });
+    commands.add("plain",
+                 [](const std::vector<std::string>&,
+                    const DValue&)
+                 {
+                     return DOutcome{ DValue(), 0, "", 0u, 0u };
+                 });
+
+    const DOutcome given = evaluate(parse_line("awkish -F, { a } b {}",
+                                               raw),
+                                    commands);
+    const DOutcome ran   = evaluate(parse_line("runraw { x }",
+                                               raw),
+                                    commands);
+    const DOutcome none  = evaluate(parse_line("plain { x }",
+                                               raw),
+                                    commands);
+
+    held = ( (djinterp::test::check_text("awkish -F, { a } b {}",
+                                         given.result.as_text(),
+                                         "r1[ a ]r2e[]")) &&
+             (held) );
+    held = ( (D_TEST_EXPECT( ( (ran.status == 2)                         &&
+                               (ran.message ==
+                                "a raw block is its command's to read")  &&
+                               (ran.offset == 7u)                        &&
+                               (ran.length == 5u) ) )) &&
+             (held) );
+    held = ( (D_TEST_EXPECT(
+                  ( (none.status == 2) &&
+                    (none.message == "'plain' takes no block") ) )) &&
+             (held) );
 
     return held;
 }
@@ -1418,6 +1737,9 @@ static const struct dj_test_case_spec d_tests_interp_skeleton[] =
     { "interp_read_incomplete",
       "a text that ended before what it opened was closed",
       d_tests_interp_read_incomplete, 0 },
+    { "interp_raw_blocks",
+      "raw blocks: text in a command's dialect, its end the command's",
+      d_tests_interp_raw_blocks, 0 },
     { "interp_read_argv",
       "a command line a token a word, as its line reads",
       d_tests_interp_read_argv, 0 },

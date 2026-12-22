@@ -13,7 +13,7 @@
 # alone, and the kit's test leaf's libraries of them in the tree. The
 # skeleton's sources, each suite and its runner are built at each C++
 # level from its floor, C++11: the skeleton's suite, each run held to its
-# 14 tests, and the djins' suite, to its 5, every one passed. It stands
+# 15 tests, and the djins' suite, to its 6, every one passed. It stands
 # alone, or below another project that enables C and C++.
 #   The suite runs on DTest's C face, compiled into the core with the stream
 # it writes its report through and the timer, from the lists DTest keeps
@@ -31,7 +31,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/interp/cpp/skeleton/CMakeLists.txt
 # link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -225,14 +225,14 @@ foreach(_level IN LISTS DJINTERP_INTERP_SKELETON_CXX_LEVELS)
         ${_level}
         skeleton_tests_runner.cpp
         skeleton_tests.cpp
-        14
+        15
         djinterp_interp_skeleton_core)
     djinterp_interp_skeleton_suite(
         djinterp_interp_djins_tests_cxx${_level}
         ${_level}
         djins_tests_runner.cpp
         djins_tests.cpp
-        5
+        6
         djinterp_interp_skeleton_kit
         "${_interp}/djins.cpp")
 endforeach()

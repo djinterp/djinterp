@@ -27,8 +27,9 @@
 *     primary    WORD argument*                  - a verb and its arguments
 *              | NUMBER | STRING                 - a literal
 *              | '(' sequence ')'
-*     argument   WORD | NUMBER | STRING | block
+*     argument   WORD | NUMBER | STRING | block | raw
 *     block      '{' sequence? '}'
+*     raw        '{' TEXT '}'                    - in the command's dialect
 *
 * A command takes the words and blocks after its verb until an operator, a
 * keyword, a bracket or the end; each word keeps its text as written, for
@@ -41,14 +42,25 @@
 * braces hold none (the grammar's note 9); a brace anywhere but after a
 * verb is refused. A separator may end a sequence, inside a block too, and
 * blank lines are passed over.
+*   A raw block is a block in a dialect of its own: awk's, say. Its text is
+* the command's to read, and so is its end: where the words since a
+* command began name one that takes a raw block, as the caller's resolver
+* says (DRawBlocks), the `{` after them opens one, and the command's
+* `block_end` finds the brace that closes it, so that a brace in one of the
+* dialect's strings closes nothing. The text between is one RAW token, a
+* leaf among the command's words; the reader counts no brace inside it.
 *   A text may end before what it opened is closed: a quote, a bracket, a
 * block, or an operator still waiting for its operand. Such a script is
 * incomplete(), so that a prompt reads another line and tries the two
-* together; a script with any other error is not.
+* together; a script with any other error is not. A raw block the text
+* ends inside is incomplete where its `block_end` says so
+* (D_PARSE_DIAG_FLAG_INCOMPLETE), or says nothing.
 *
 * HOW TO USE
 * ----------
-*   Read a text with parse_line, or a command line with parse_argv; check
+*   Read a text with parse_line, given a resolver where a command may take a
+* raw block (djins.hpp's raw_blocks makes one from a set of djins), or a
+* command line with parse_argv; check
 * the script's ok(), and its errors() where it is not; then evaluate it
 * (evaluate.hpp). sexpr() writes the term as an s-expression, for tests and
 * for -v. A prompt that reads an incomplete() script reads one more line,
@@ -70,7 +82,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/language.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -81,6 +93,8 @@ TABLE OF CONTENTS
     1.  Vocabulary
          1.  DTokenClass
          2.  DOpId
+         3.  DBlockEndFn
+         4.  DRawBlocks
 2.  RECORDS
     -------
     1.  Records
@@ -104,9 +118,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <memory>  // std::shared_ptr
-#include <string>  // std::string
-#include <vector>  // std::vector
+#include <cstddef>     // std::size_t
+#include <functional>  // std::function
+#include <memory>      // std::shared_ptr
+#include <string>      // std::string
+#include <vector>      // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 // re_std
@@ -114,7 +130,9 @@ TABLE OF CONTENTS
 
 
 // forward declarations
+struct dj_parse_diag_sink;
 struct dj_parse_expr_term;
+struct dj_parse_span;
 
 NS_DJINTERP
 NS_INTERP
@@ -151,7 +169,8 @@ enum DTokenClass
     token_ge       = 17,  // >=
     token_match    = 18,  // =~
     token_number   = 19,  // a word that is wholly a number
-    token_string   = 20   // a word that is wholly one quoted part
+    token_string   = 20,  // a word that is wholly one quoted part
+    token_raw      = 21   // a raw block: the text between its braces
 };
 
 // 1.1.2
@@ -175,6 +194,30 @@ enum DOpId
     op_match = 14,  // =~
     op_block = 15   // { }, a command's block: its sequence, or nothing
 };
+
+// 1.1.3
+// DBlockEndFn
+//   type: where a raw block ends, as a djin command's `block_end` finds it
+// (djin.h): given the bytes after the opening brace, how many, where they
+// start for the sink's spans (or null), and parse's diagnostic sink (or
+// null), `true` with the closing brace's offset among the bytes; or
+// `false`, saying why to the sink, with D_PARSE_DIAG_FLAG_INCOMPLETE where
+// the text ends inside the block.
+typedef bool (*DBlockEndFn)(const char*                 _text,
+                            std::size_t                 _length,
+                            const struct dj_parse_span* _at,
+                            struct dj_parse_diag_sink*  _diag,
+                            std::size_t*                _end);
+
+// 1.1.4
+// DRawBlocks
+//   type: the reader's resolver of raw blocks: given the words since a
+// command began, its verb first, the function that finds where the raw
+// block a `{` after them opens ends; `nullptr` where that command takes no
+// raw block, so that the `{` opens a block of the language. An empty one
+// makes no raw block.
+typedef std::function<DBlockEndFn(const std::vector<std::string>& _words)>
+    DRawBlocks;
 
 
 //==============================================================================
@@ -311,6 +354,8 @@ private:
      * @param[in,out] _tokens  the tidied tokens, moved in.
      * @param[in,out] _text    the text, moved in.
      * @param[in,out] _errors  the reader's errors, moved in.
+     * @param[in]     _open    whether each of the reader's errors is one the
+     *                         text's end left open.
      * @return the script: the term the C parser makes, and its errors after the
      *         reader's, kept with the tokens and the text.
      */
@@ -319,7 +364,8 @@ private:
     parse_tokens(
         std::vector<DToken>&&      _tokens,
         std::string&&              _text,
-        std::vector<DDiagnostic>&& _errors
+        std::vector<DDiagnostic>&& _errors,
+        bool                       _open
     );
 
     std::shared_ptr<DHeld> m_held;
@@ -339,11 +385,14 @@ private:
  *        section I, then parsed.
  *
  * @param[in] _text  the text.
+ * @param[in] _raw   says which commands take a raw block, and where one
+ *                   ends; empty, the default, for none.
  * @return the script, with any errors; one with errors has no root.
  */
 DScript
 parse_line(
-    const std::string& _text
+    const std::string& _text,
+    const DRawBlocks&  _raw = DRawBlocks()
 );
 
 // 3.1.2
@@ -380,6 +429,8 @@ is_number(
  * @param[in] _tokens  the tokens, taken; the end not among them.
  * @param[in] _text    the text they were lexed from, taken.
  * @param[in] _errors  the reader's errors, taken.
+ * @param[in] _open    whether each of the reader's errors is one the text's
+ *                     end left open, which leaves the script incomplete.
  * @return the script, with the reader's errors and the parser's; one with
  *         errors has no root.
  */
@@ -387,7 +438,8 @@ DScript
 parse_tokens(
     std::vector<DToken>&&      _tokens,
     std::string&&              _text,
-    std::vector<DDiagnostic>&& _errors
+    std::vector<DDiagnostic>&& _errors,
+    bool                       _open
 );
 
 NS_END  // interp

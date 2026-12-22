@@ -9,13 +9,17 @@
 * numbers, strings and blocks after its verb, a block's sequence read by a
 * sub-parse; a number and a string are atoms where a command could stand;
 * core v2 does the rest.
+*   A raw block is the lexer's: where the words since a command began name
+* one the caller's resolver gives a `block_end`, the `{` after them is lexed
+* with its text, to the brace `block_end` finds, as one RAW token, which
+* the command takes as it takes a word.
 *
 *
 * requires:  C++11 <--> C++26
 * path:      /src/djinterp/modules/interp/cpp/language.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // corresponding header
 
@@ -213,15 +217,18 @@ sexpr_of(
         return;
     }
 
-    // a STRING literal in quotes; a command's words as written
+    // a STRING literal in quotes; a raw block in its braces; a command's
+    // words as written
     if (node->kind != D_PARSE_EXPR_NODE_APPLY)
     {
         const bool quoted = ( (!_in_command) &&
                               (node->op == (re_std::uint32_t)token_string) );
+        const bool raw    = (node->op == (re_std::uint32_t)token_raw);
 
         _out += (node->kind != D_PARSE_EXPR_NODE_LEAF) ? std::string("_")
               : (quoted) ? ("\"" + _script.word(_node) + "\"")
-                         : _script.word(_node);
+              : (raw) ? ("{" + _script.word(_node) + "}")
+                      : _script.word(_node);
 
         return;
     }
@@ -510,25 +517,202 @@ lex_word(
 }
 
 /**
+ * @brief Keeps the words since a command began, as the tokens come.
+ *
+ * @param[in]     _token  the token just lexed.
+ * @param[in,out] _words  the words since the command began, its verb first.
+ * @param[in,out] _outer  the words of each command a `(` or a block's `{`
+ *                        interrupted, the innermost last.
+ *
+ * A word, a number or a string is added. A `(` or a block's `{` keeps the
+ * words and starts afresh; the block's `}` takes them back, and a `)` drops
+ * them, since nothing follows a group as its argument. A raw block leaves
+ * them, and anything else ends the command.
+ */
+static
+void
+follow(
+    const DToken&                          _token,
+    std::vector<std::string>&              _words,
+    std::vector<std::vector<std::string>>& _outer
+)
+{
+    // a word of the command
+    if ( (_token.cls == token_word)    ||
+         (_token.cls == token_number)  ||
+         (_token.cls == token_string) )
+    {
+        _words.push_back(_token.text);
+    }
+    else if ( (_token.cls == token_lbrace) ||
+              (_token.cls == token_lparen) )
+    {
+        _outer.push_back(_words);
+        _words.clear();
+    }
+    else if ( (_token.cls == token_rbrace) &&
+              (!_outer.empty()) )
+    {
+        _words = _outer.back();
+        _outer.pop_back();
+    }
+    else if ( (_token.cls == token_rparen) &&
+              (!_outer.empty()) )
+    {
+        _outer.pop_back();
+        _words.clear();
+    }
+    else if (_token.cls != token_raw)
+    {
+        _words.clear();
+    }
+
+    return;
+}
+
+/**
+ * @brief Lexes a raw block, its `{` at the place given: the text to the
+ *        brace its command's `block_end` finds.
+ *
+ * @param[in]     _text    the text.
+ * @param[in]     _at      the place of the `{`.
+ * @param[in]     _end_of  the command's `block_end`.
+ * @param[in,out] _token   in,out: the token, its class and text made a raw
+ *                         block's, and its length its braces' span.
+ * @param[in,out] _errors  in,out: the errors, the block's added where its
+ *                         end was not found.
+ * @param[in,out] _open    in,out: cleared where an error added is not one
+ *                         the text's end left open.
+ * @return the place after the closing brace; the text's end where the end
+ *         was not found.
+ *
+ * `block_end` is given the bytes after the `{`, their span, and a sink of
+ * its own for why not. Its errors are the reader's, each open where it says
+ * D_PARSE_DIAG_FLAG_INCOMPLETE; one that says nothing has met the text's
+ * end, an unclosed raw block. An end past the bytes is an error, not open.
+ */
+static
+std::size_t
+lex_raw(
+    const std::string&        _text,
+    std::size_t               _at,
+    DBlockEndFn               _end_of,
+    DToken&                   _token,
+    std::vector<DDiagnostic>& _errors,
+    bool*                     _open
+)
+{
+    const std::size_t          from   = _at + 1u;
+    const std::size_t          length = _text.size() - from;
+    const struct dj_parse_span span   =
+    {
+        0u,
+        (re_std::uint32_t)from,
+        (re_std::uint32_t)length,
+        0u,
+        0u
+    };
+    // filled before they are read
+    struct dj_parse_diagnostic items[8];
+    char                       words[1024];
+    struct dj_parse_diag_sink  sink;
+    std::size_t                end    = 0u;
+    const std::size_t          before = _errors.size();
+
+    d_parse_diag_sink_init(&sink,
+                           items,
+                           8u,
+                           words,
+                           (re_std::uint32_t)sizeof(words));
+
+    const bool found = _end_of(_text.data() + from,
+                               length,
+                               &span,
+                               &sink,
+                               &end);
+
+    // its end, within the text
+    if ( (found) &&
+         (end < length) )
+    {
+        _token.cls    = token_raw;
+        _token.text   = _text.substr(from,
+                                     end);
+        _token.length = (re_std::uint32_t)(end + 2u);
+        d_parse_diag_sink_release(&sink);
+
+        return from + end + 1u;
+    }
+
+    // why not, as block_end said it
+    for (re_std::uint32_t i = 0u; i < sink.count; ++i)
+    {
+        const struct dj_parse_diagnostic* const each = d_parse_diag_at(&sink,
+                                                                       i);
+
+        // an error
+        if ( (each != nullptr) &&
+             ((int)each->severity >= (int)D_PARSE_SEVERITY_ERROR) )
+        {
+            _errors.push_back(DDiagnostic{ d_parse_diag_message(&sink,
+                                                                each),
+                                           each->span.offset,
+                                           each->span.length });
+            *_open = ( (*_open) &&
+                       ((each->flags & D_PARSE_DIAG_FLAG_INCOMPLETE) != 0u) );
+        }
+    }
+
+    // an end past the text: not open
+    if (found)
+    {
+        _errors.push_back(DDiagnostic{ "a raw block's end past the text",
+                                       (re_std::uint32_t)_at, 1u });
+        *_open = false;
+    }
+    else if (_errors.size() == before)
+    {
+        _errors.push_back(DDiagnostic{ "unclosed raw block",
+                                       (re_std::uint32_t)_at, 1u });
+    }
+
+    d_parse_diag_sink_release(&sink);
+
+    return _text.size();
+}
+
+/**
  * @brief Lexes every token of a text.
  *
  * @param[in]     _text    the text.
- * @param[in,out] _errors  in,out: the errors, an unclosed quote's added.
+ * @param[in]     _raw     says which commands take a raw block; may be
+ *                         empty.
+ * @param[in,out] _errors  in,out: the errors, an unclosed quote's added, and
+ *                         a raw block's.
+ * @param[in,out] _open    in,out: cleared where an error added is not one the
+ *                         text's end left open.
  * @return the tokens: each blank passed over, a comment from a `#` where a
  *         token could begin to the line's end, a newline its own token, each
- *         metacharacter its own, and words.
+ *         metacharacter its own, raw blocks, and words.
+ *
+ * A `{` after the words of a command the resolver gives a `block_end` opens
+ * a raw block, lexed whole by lex_raw.
  */
 static
 std::vector<DToken>
 lex_line(
     const std::string&        _text,
-    std::vector<DDiagnostic>& _errors
+    const DRawBlocks&         _raw,
+    std::vector<DDiagnostic>& _errors,
+    bool*                     _open
 )
 {
-    std::vector<DToken> out;
-    std::size_t         at    = 0u;
-    bool                space = false;
-    bool                line  = false;
+    std::vector<DToken>                   out;
+    std::vector<std::string>              words;
+    std::vector<std::vector<std::string>> outer;
+    std::size_t                           at    = 0u;
+    bool                                  space = false;
+    bool                                  line  = false;
 
     // each token
     while (at < _text.size())
@@ -559,13 +743,33 @@ lex_line(
             continue;
         }
 
-        DToken one{ token_word, std::string(), (re_std::uint32_t)at, 0u, space,
-                    line };
-        bool quoted = false;
-        bool string = false;
+        DToken            one{ token_word, std::string(),
+                               (re_std::uint32_t)at, 0u, space, line };
+        bool              quoted = false;
+        bool              string = false;
+        const DBlockEndFn end_of = ( (c == '{')  &&
+                                     (_raw)      &&
+                                     (!words.empty()) )
+                                   ? _raw(words)
+                                   : nullptr;
 
-        // a newline: a token of its own
-        if (c == '\n')
+        // a raw block: its text to the brace its command finds
+        if (end_of != nullptr)
+        {
+            at = lex_raw(_text,
+                         at,
+                         end_of,
+                         one,
+                         _errors,
+                         _open);
+
+            // its end not found: the reader's error, and no more tokens
+            if (one.cls != token_raw)
+            {
+                break;
+            }
+        }
+        else if (c == '\n')
         {
             one.cls  = token_newline;
             one.text = "\n";
@@ -593,6 +797,9 @@ lex_line(
 
         one.length = (re_std::uint32_t)(at - one.offset);
         out.push_back(one);
+        follow(one,
+               words,
+               outer);
         space = false;
         line  = (one.cls == token_newline);
     }
@@ -776,7 +983,8 @@ take_block(
  * @return 1 if the node was made; -1 if the term refused a node.
  *
  * The verb's leaf, then a leaf for each argument after it while the next
- * token is a word, a number or a string, and a `block` node for each block;
+ * token is a word, a number, a string or a raw block, and a `block` node for
+ * each block of the language;
  * one `cmd` node over them, spanning them. A leaf's value is its token's
  * place, so the script can give its word.
  */
@@ -813,6 +1021,7 @@ take_command(
             ( (next.cls == (re_std::uint32_t)token_word)    ||
               (next.cls == (re_std::uint32_t)token_number)  ||
               (next.cls == (re_std::uint32_t)token_string)  ||
+              (next.cls == (re_std::uint32_t)token_raw)     ||
               (next.cls == (re_std::uint32_t)token_lbrace) ) )
     {
         (void)d_parse_expr_take(_parser,
@@ -1179,16 +1388,18 @@ open_brace(
 parse_tokens
   The tidied tokens go to the C parser, each as its token record, the space and
 the line before it as flags; the term it makes, and its errors, are kept with
-the tokens and the text. The reader's errors are quotes left open at the end,
-and a brace left open at the end is said before the parse: either leaves the
-script incomplete, with no parse; the parse's errors leave it so where each is
-one its end left open.
+the tokens and the text. The reader's errors are quotes left open at the end
+and raw blocks whose end was not found, and a brace left open at the end is
+said before the parse: each leaves the script with no parse, and incomplete
+where every one of the reader's is open, as the caller says, or the brace is
+the error; the parse's errors leave it so where each is one its end left open.
 */
 DScript
 parse_tokens(
     std::vector<DToken>&&      _tokens,
     std::string&&              _text,
-    std::vector<DDiagnostic>&& _errors
+    std::vector<DDiagnostic>&& _errors,
+    bool                       _open
 )
 {
     DScript                                     out;
@@ -1198,7 +1409,8 @@ parse_tokens(
     held.tokens     = tidy(std::move(_tokens));
     held.text       = std::move(_text);
     held.errors     = std::move(_errors);
-    held.incomplete = !held.errors.empty();
+    held.incomplete = ( (!held.errors.empty()) &&
+                        (_open) );
 
     // no signature: the language could not be made
     if (s == nullptr)
@@ -1285,20 +1497,26 @@ parse_tokens(
 
 /*
 parse_line
-  The text lexed, then parsed: parse_tokens with the reader's errors.
+  The text lexed, raw blocks by the resolver, then parsed: parse_tokens with
+the reader's errors, and whether each is one the text's end left open.
 */
 DScript
 parse_line(
-    const std::string& _text
+    const std::string& _text,
+    const DRawBlocks&  _raw
 )
 {
     std::vector<DDiagnostic> errors;
+    bool                     open   = true;
     std::vector<DToken>      tokens = lex_line(_text,
-                                               errors);
+                                               _raw,
+                                               errors,
+                                               &open);
 
     return parse_tokens(std::move(tokens),
                         std::string(_text),
-                        std::move(errors));
+                        std::move(errors),
+                        open);
 }
 
 /*
@@ -1328,7 +1546,8 @@ parse_argv(
 
     return parse_tokens(std::move(tokens),
                         std::move(text),
-                        std::vector<DDiagnostic>());
+                        std::vector<DDiagnostic>(),
+                        true);
 }
 
 NS_END  // interp

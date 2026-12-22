@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/interp/cpp/djins.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/djins.hpp"  // corresponding header
 
@@ -242,8 +242,8 @@ struct DCall
  *
  * Each vector is reserved before it is filled, so that no word, text or
  * handle moves once a pointer to it is taken. A block's record holds its
- * text, its place among the command's arguments, and a handle of the block
- * and the call's state.
+ * kind, raw or of the language, its text, its place among the command's
+ * arguments, and a handle of the block and the call's state.
  */
 static
 void
@@ -289,7 +289,8 @@ prepare(
         _call.handles.push_back(DBlockHandle{ &_blocks[i], &_call.state });
         _call.records.push_back(dj_djin_block{
             (re_std::uint32_t)sizeof(struct dj_djin_block),
-            (re_std::uint32_t)D_DJIN_BLOCK_LANGUAGE,
+            (_blocks[i].raw()) ? (re_std::uint32_t)D_DJIN_BLOCK_RAW
+                               : (re_std::uint32_t)D_DJIN_BLOCK_LANGUAGE,
             _call.texts.back().data(),
             _call.texts.back().size(),
             place,
@@ -471,7 +472,7 @@ outcome_of(
  * @param[in,out] _program  the program; or `nullptr`.
  * @return what the command came to, as run's.
  *
- * A command with nothing to run, or given blocks of the language it does not
+ * A command with nothing to run, or given a block of a kind it does not
  * take, is trouble before anything is made. Otherwise the call's storage is
  * prepared, its words parsed and the command run, and what it came to said.
  */
@@ -495,11 +496,22 @@ run_call(
         return trouble(name + " has nothing to run yet");
     }
 
-    // blocks it does not take
-    if ( (!_blocks.empty()) &&
-         (_command.block != (re_std::uint32_t)D_DJIN_BLOCK_LANGUAGE) )
+    // each block, of a kind it takes
+    for (const DBlock& block : _blocks)
     {
-        return trouble(name + " takes no block of the language");
+        // a raw block, to a command that takes none
+        if ( (block.raw()) &&
+             (_command.block != (re_std::uint32_t)D_DJIN_BLOCK_RAW) )
+        {
+            return trouble(name + " takes no raw block");
+        }
+
+        // a block of the language, to a command that takes none
+        if ( (!block.raw()) &&
+             (_command.block != (re_std::uint32_t)D_DJIN_BLOCK_LANGUAGE) )
+        {
+            return trouble(name + " takes no block of the language");
+        }
     }
 
     DCall call;
@@ -647,6 +659,50 @@ add_djins(
     }
 
     return;
+}
+
+/*
+raw_blocks
+  A resolver over the set, held by address: words that name a djin of it and
+one of its commands, the first two, give that command's block_end where it
+takes a raw block, and nothing otherwise.
+*/
+DRawBlocks
+raw_blocks(
+    const struct dj_djin_set& _set
+)
+{
+    const struct dj_djin_set* const set = &_set;
+
+    return [set](const std::vector<std::string>& _words) -> DBlockEndFn
+    {
+        // no djin's name and command's
+        if (_words.size() < 2u)
+        {
+            return nullptr;
+        }
+
+        const struct dj_djin* const djin = d_djin_set_find(set,
+                                                           _words[0].data(),
+                                                           _words[0].size());
+
+        // no djin of the name
+        if (djin == nullptr)
+        {
+            return nullptr;
+        }
+
+        const struct dj_djin_command* const command =
+            d_djin_command_find(djin,
+                                _words[1].data(),
+                                _words[1].size());
+
+        return ( (command != nullptr)                                    &&
+                 (command->block == (re_std::uint32_t)D_DJIN_BLOCK_RAW)  &&
+                 (command->block_end != nullptr) )
+               ? command->block_end
+               : nullptr;
+    };
 }
 
 NS_END  // interp

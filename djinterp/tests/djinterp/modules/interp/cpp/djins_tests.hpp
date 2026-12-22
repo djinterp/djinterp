@@ -8,7 +8,8 @@
 * standard error; the djins of a set as a script's commands, by their two
 * words; and blocks of the language given to a command, their text and
 * place, run through the call's `run_block`, trouble inside one passed on at
-* its own span.
+* its own span; and raw blocks, read by the set's resolver and given to the
+* command as its dialect's text.
 *
 * HOW TO USE
 * ----------
@@ -30,7 +31,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/djins_tests.hpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_INTERP_DJINS_TESTS_HPP
@@ -87,6 +88,15 @@ d_tests_interp_djins_script();
  */
 bool
 d_tests_interp_djins_blocks();
+
+/**
+ * @brief Tests raw blocks given to a djin's command: read by the set's
+ *        resolver, and given to the command with their text and kind.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_djins_raw();
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
