@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/desc/probe/forms.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
 #include <stddef.h>  // NULL, size_t
@@ -41,7 +41,7 @@
 
 // D_PROBE_FLAGS
 //   constant: how many entry flags dj_internal_flag names, from bit 0.
-#define D_PROBE_FLAGS      12u
+#define D_PROBE_FLAGS      15u
 
 // dj_internal_category
 //   constant: each category's name, by its D_DESC_CATEGORY_* number.
@@ -57,7 +57,8 @@ static const char* const dj_internal_category[D_PROBE_CATEGORIES] =
 static const char* const dj_internal_flag[D_PROBE_FLAGS] =
 {
     "an",   "a",    "invariant", "plural-only", "mass", "the", "double",
-    "function", "spelled", "aspirate", "ungraded", "more", "state"
+    "function", "spelled", "aspirate", "ungraded", "more", "state",
+    "familiar", "unaccusative"
 };
 
 

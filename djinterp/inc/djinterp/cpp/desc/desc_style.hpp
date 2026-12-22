@@ -7,7 +7,8 @@
 * how counts and values are written, the serial comma, digit grouping,
 * whether replies echo the conversation, how a sum is said, which spelling
 * is written where a language has two, how a group's reply names its
-* receiver, the folds it leaves out, and the constructions it prefers. Its
+* receiver, how a command addresses and a question asks, the folds it
+* leaves out, and the constructions it prefers. Its
 * setters return the style, so a style is made in one expression. Preferred
 * constructions are handles (DConstruction), typed by their language and
 * made from its grammar, so a preference names a construction there is.
@@ -19,6 +20,8 @@
 * DSessionView::say or run; with echo(true), run's replies follow how the
 * conversation is written (DSessionView::heard). DPreferences<lang::english>
 * p(en::stack::cl_named); style.prefer(p) says "named" where "called" would do.
+* DStyle().address(DAddress::familiar).asking(DAsking::inverted) writes
+* French's "Empile 5." and "La pile est-elle vide ?".
 *
 * OPTIONS
 * -------
@@ -46,8 +49,10 @@ TABLE OF CONTENTS
     3.  DSums
     4.  DSpelling
     5.  DNamed
-    6.  DConstruction
-    7.  DPreferences
+    6.  DAddress
+    7.  DAsking
+    8.  DConstruction
+    9.  DPreferences
 2.  STYLES
     ------
     1.  DStyle
@@ -147,7 +152,39 @@ struct DNamed
     };
 };
 
-// 1.6    DConstruction
+// 1.6    DAddress
+//------------------------------------------------------------------------------
+// DAddress
+//   struct: how a command addresses the one told (DS123 B), D_DESC_ADDRESS_*
+// by name: formal, French's vous ("Empilez 5."); familiar, its tu ("Empile
+// 5."); infinitive, as instructions are written ("Empiler 5."). A language
+// with one way writes it for each.
+struct DAddress
+{
+    enum value
+    {
+        formal     = D_DESC_ADDRESS_FORMAL,
+        familiar   = D_DESC_ADDRESS_FAMILIAR,
+        infinitive = D_DESC_ADDRESS_INFINITIVE
+    };
+};
+
+// 1.7    DAsking
+//------------------------------------------------------------------------------
+// DAsking
+//   struct: how a question asks (DS123 B), D_DESC_ASKING_* by name: marked,
+// French's "Est-ce que la pile est vide ?"; inverted, its "La pile
+// est-elle vide ?". A language with one way writes it for each.
+struct DAsking
+{
+    enum value
+    {
+        marked   = D_DESC_ASKING_MARKED,
+        inverted = D_DESC_ASKING_INVERTED
+    };
+};
+
+// 1.8    DConstruction
 //------------------------------------------------------------------------------
 // DConstruction
 //   struct: a construction of a language's grammar, as a handle: its name
@@ -161,7 +198,7 @@ struct DConstruction
     const char* category;  // "CL"
 };
 
-// 1.7    DPreferences
+// 1.9    DPreferences
 //------------------------------------------------------------------------------
 // DPreferences
 //   class: constructions a style prefers where they can say a meaning, all
@@ -429,6 +466,39 @@ public:
     ) D_NOEXCEPT
     {
         m_style.named = static_cast<uint8_t>(_how);
+
+        return *this;
+    }
+
+    /**
+     * @brief Sets how a command addresses the one told (DS123 B): formally,
+     *        familiarly, or in the infinitive.
+     *
+     * @param[in] _how  how, DAddress.
+     * @return *this.
+     */
+    DStyle&
+    address(
+        DAddress::value _how
+    ) D_NOEXCEPT
+    {
+        m_style.address = static_cast<uint8_t>(_how);
+
+        return *this;
+    }
+
+    /**
+     * @brief Sets how a question asks (DS123 B): marked, or inverted.
+     *
+     * @param[in] _how  how, DAsking.
+     * @return *this.
+     */
+    DStyle&
+    asking(
+        DAsking::value _how
+    ) D_NOEXCEPT
+    {
+        m_style.asking = static_cast<uint8_t>(_how);
 
         return *this;
     }

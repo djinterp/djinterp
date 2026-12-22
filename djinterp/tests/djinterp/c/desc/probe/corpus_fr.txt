@@ -37,7 +37,8 @@ ajouter 5 => ajoutez 5
 n'ajoutez pas 5
 ne l'ajoutez pas
 ajoutez-le
-montrez-moi la pile => montrez la pile à moi
+montrez-moi la pile
+montrez-les-moi
 si la pile est vide, ajoutez 5
 ajoutez 5 si la pile est vide => si la pile est vide, ajoutez 5
 ajoutez 5, s'il vous plaît => ajoutez 5
@@ -76,7 +77,7 @@ je n'empilais pas 5 => je n'ai pas empilé 5
 nous avons empilé 5
 vous avez dépilé 5
 ils ont vidé la pile
-elle est vide => il est vide
+elle est vide => cela est vide
 elles sont vides => ils sont vides
 le nombre a été empilé
 le nombre est empilé
@@ -171,3 +172,10 @@ vous ne pouvez pas dépiler
 nous empilerons 5
 vous empileriez 5
 empilons 5 => empilez 5
+
+## French's gaps (DS128 A): two clauses joined by "ou" with no comma, an
+## ordinal before a noun, an aspirate h's noun, a farewell
+la pile est vide ou elle contient 5 => la pile est vide, ou elle contient 5
+empilez le deuxième nombre => empilez le second nombre
+le haut de la pile est 5 => le sommet de la pile est 5
+au revoir

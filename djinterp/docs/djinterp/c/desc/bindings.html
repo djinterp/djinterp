@@ -866,10 +866,13 @@ words. Mark every op <code>function</code>.</li>
 <h3 id="62-gram-one-construction-a-line">6.2 <code>.gram</code>: one
 construction a line</h3>
 <pre><code>line     = CAT SP NAME [SP TONE] [SP USE] [SP &quot;rank=&quot; N] [SP &quot;cost=&quot; N]
+           [SP &quot;address=&quot; ADDRESS] [SP &quot;asking=&quot; ASKING] [SP &quot;unbound&quot;]
            SP? &quot;:&quot; pattern &quot;=&gt;&quot; meaning
 CAT      = an upper-case category: S, Q, CL, IMP, NP, ...
 TONE     = terse | plain | elegant
 USE      = read | say                     ; read only, or written only
+ADDRESS  = formal | familiar | infinitive ; written where the style addresses so
+ASKING   = marked | inverted              ; written where the style asks so
 pattern  = *( WORD | MARK | slot | &quot;[&quot; words &quot;]&quot; | &quot;{&quot; a &quot;|&quot; b [&quot;|&quot; ...] &quot;}&quot; )
 slot     = &quot;{&quot; TAKE *(&quot;.&quot; MODE) [&quot;@&quot; N] &quot;}&quot;
          | &quot;{list &quot; SPEC SP CONJ &quot;}&quot; | &quot;{list1 &quot; SPEC SP CONJ &quot;}&quot;
@@ -879,6 +882,7 @@ slot     = &quot;{&quot; TAKE *(&quot;.&quot; MODE) [&quot;@&quot; N] &quot;}&qu
 TAKE     = noun | name | adj | verb | number | text | word | unit
          | pronoun | adv | prep | modal | wh | CAT
 MODE     = new | base | silent | framed       ; framed: a verb with frames
+         | state | unaccusative               ; a verb so flagged
          | FEATURE                            ; sg, pl, past, part, ger,
                                               ; pres, nom, acc, 3, ...
 meaning  = an s-expression; $N is slot N&#39;s term, $N... splices a list&#39;s items
@@ -919,14 +923,22 @@ when its lexicon entry is flagged <code>state</code>, a verb that says a
 state rather than a doing. French's say lines write a state's past in the
 imparfait with it, "la pile contenait 5", before the passé composé a
 doing's past takes, "j'ai empilé 5" (DS121 B).</li>
+<li><code>{verb.unaccusative.part@1}</code> reads and writes a verb only
+when its entry is flagged <code>unaccusative</code>, a verb of moving or
+becoming that French builds its past with être, its participle agreeing:
+"5 est allé sur la pile", "la pile est tombée" (DS128 A).</li>
+<li><code>{SUBJ.sg}</code> and <code>{SUBJ.pl}</code> write a part of
+that number only, so a line can agree with it: "la pile est-elle", "les
+nombres sont-ils" (DS123 B).</li>
 <li><code>{number.ordinal}</code> reads a number said as an ordinal
 only, "first", "2nd"; a plain <code>{number}</code> reads none, so that
 "first stack" is no count. English's answers read "first stack" as the
 first stack, and "first" and "2nd" alone as the places they are (DS92 to
 DS95).</li>
 <li>The writer prefers, in this order: the style's preference, then the
-construction whose meaning has the most fixed atoms, then echo, then
-tone, then file order.</li>
+construction whose meaning has the most fixed atoms, a line written only
+for the style's address or asking first of those as fixed, then echo,
+then tone, then file order.</li>
 <li><code>expect np.of shift on {prep} # why</code> declares a conflict
 of the grammar's LR tables (DS3 A; <code>desc_lr.h</code>): where the next
 word does not say which construction goes on, here <code>np.of</code>
@@ -1093,6 +1105,26 @@ stack has no numbers&quot; and &quot;the stack holds nothing&quot; are
 &quot;the stack is empty&quot;; &quot;there are three numbers on the
 stack&quot;, &quot;the stack has&quot; or &quot;contains three
 numbers&quot; are &quot;the stack holds three numbers&quot;.</td>
+</tr>
+<tr class="odd">
+<td>G15</td>
+<td>A line marked <code>address=</code> or <code>asking=</code> is
+written only where the style addresses or asks so (DS123 B): a style's
+<code>address</code>, <code>D_DESC_ADDRESS_FORMAL</code>,
+<code>_FAMILIAR</code> or <code>_INFINITIVE</code>, its default the knob
+<code>D_CFG_DESC_STYLE_ADDRESS</code>; its <code>asking</code>,
+<code>D_DESC_ASKING_MARKED</code> or <code>_INVERTED</code>, its default
+<code>D_CFG_DESC_STYLE_ASKING</code>. Every line is read, so a reader
+takes each way. A line marked so is written ahead of an unmarked one as
+fixed, and an unmarked line is written where no marked one says it, so a
+language with one way, English, writes it for every style. Where the
+style is familiar, a pronoun is written as its lexicon's entry of the same
+sense flagged <code>familiar</code> (French's <code>tu</code> for
+<code>vous</code>). A line marked <code>unbound</code> is written only
+where no noun is written before it in the sentence, for a pronoun with
+nothing to stand for: French's &quot;cela est vide&quot; for
+&quot;it is empty&quot; said alone, its &quot;elle est vide&quot; after
+&quot;la pile&quot;.</td>
 </tr>
 </tbody>
 </table>
@@ -1814,7 +1846,21 @@ names a part in the session's language with <code>d_desc_word_of</code>
 words glued ("l'élément", "j'ai") or spaced ("cet élément", "mon
 idée"), contractions ("du", "des", "au"), a narrow no-break space before
 ";", ":", "?" and "!", a decimal comma, and a participle agreeing with
-its subject ("la pile a été vidée").</li>
+its subject ("la pile a été vidée"). How a command addresses and a
+question asks is the style's (DS123 B, built 2026-12-22): its
+<code>address</code>, formal ("Empilez 5."), familiar ("Empile 5.",
+"Montre-les-moi.") or the infinitive ("Empiler 5.", "Ne pas le
+dépiler."), and its <code>asking</code>, marked ("Est-ce que la pile est
+vide ?") or inverted ("La pile est-elle vide ?", "Voulez-vous dire la
+première pile ou la seconde pile ?"), by the knobs
+<code>D_CFG_DESC_STYLE_ADDRESS</code> and
+<code>D_CFG_DESC_STYLE_ASKING</code> and the options
+<code>desc.address</code> and <code>desc.asking</code>; every way is
+read. French's gaps of DS128 A are built: "ou" between clauses, "le
+deuxième" and "le haut", "au revoir", "vouloir dire", answers to which
+is meant ("la deuxième", "les deux", "aucune", "laissez tomber"), the
+past of a verb of moving or becoming with être, and a participle agreeing
+with the pronoun before it ("je les ai laissés").</li>
 <li>one meaning for each fact (DS137 C, built 2026-12-22): a grammar's
 <code>fold</code> lines fold a variant into its fact as it is read, by
 the knob <code>D_CFG_DESC_FOLD</code> and <code>d_desc_set_fold</code>,

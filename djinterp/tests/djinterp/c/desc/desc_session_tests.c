@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -1199,6 +1199,179 @@ d_tests_desc_french_writes(
                                           "into",
                                           D_DESC_CATEGORY_PREP),
                            "into") == 0) ));
+
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_ways
+  How French writes a command and a question, as a style asks (DS123 B), and
+  French's gaps built (DS128 A).
+  Tests the following:
+  - each meaning written formally, familiarly and in the infinitive, asked
+    marked; formally and familiarly, asked inverted: "empilez 5", "empile
+    5", "empiler 5"; "ne pas le dépiler"; "montrez-les-moi", "me les
+    montrer"; "la pile est-elle vide ?", "les nombres sont-ils grands ?",
+    "voulez-vous dire", "veux-tu dire"
+  - "it" with no noun before it written cela, "cela est vide", "cela
+    est-il vide ?"; an unaccusative verb's past with être, its participle
+    agreeing: "5 est allé sur la pile", "la pile est tombée"
+  - English written the same whatever the address and asking
+*/
+static void
+d_tests_desc_french_ways(
+    struct dj_test_suite* _suite
+)
+{
+    // each meaning, then as written: formal and marked, familiar, the
+    // infinitive; formal and inverted, familiar and inverted
+    static const char* const ways[] =
+    {
+        "(command (clause push (obj 5)))",
+            "Empilez 5.",
+            "Empile 5.",
+            "Empiler 5.",
+            "Empilez 5.",
+            "Empile 5.",
+        "(command (not (clause pop (obj (pronoun it)))))",
+            "Ne le dépilez pas.",
+            "Ne le dépile pas.",
+            "Ne pas le dépiler.",
+            "Ne le dépilez pas.",
+            "Ne le dépile pas.",
+        "(command (clause show (obj (pronoun they)) (to (pronoun I))))",
+            "Montrez-les-moi.",
+            "Montre-les-moi.",
+            "Me les montrer.",
+            "Montrez-les-moi.",
+            "Montre-les-moi.",
+        "(command (clause show (obj (np number (det the) (plural))) (to "
+        "(pronoun I))))",
+            "Montrez-moi les nombres.",
+            "Montre-moi les nombres.",
+            "Me montrer les nombres.",
+            "Montrez-moi les nombres.",
+            "Montre-moi les nombres.",
+        "(question (clause be (subj (np stack (det the))) (comp (adj "
+        "empty))))",
+            "Est-ce que la pile est vide ?",
+            "Est-ce que la pile est vide ?",
+            "Est-ce que la pile est vide ?",
+            "La pile est-elle vide ?",
+            "La pile est-elle vide ?",
+        "(question (clause be (subj (np number (det the) (plural))) (comp "
+        "(adj big))))",
+            "Est-ce que les nombres sont grands ?",
+            "Est-ce que les nombres sont grands ?",
+            "Est-ce que les nombres sont grands ?",
+            "Les nombres sont-ils grands ?",
+            "Les nombres sont-ils grands ?",
+        "(question (clause be (subj (pronoun it)) (comp (adj empty))))",
+            "Est-ce que cela est vide ?",
+            "Est-ce que cela est vide ?",
+            "Est-ce que cela est vide ?",
+            "Cela est-il vide ?",
+            "Cela est-il vide ?",
+        "(question (clause mean (subj (pronoun you)) (obj (or (np stack (det "
+        "the) (adj first)) (np stack (det the) (adj second))))))",
+            "Est-ce que vous voulez dire la première pile ou la seconde "
+            "pile ?",
+            "Est-ce que tu veux dire la première pile ou la seconde pile ?",
+            "Est-ce que vous voulez dire la première pile ou la seconde "
+            "pile ?",
+            "Voulez-vous dire la première pile ou la seconde pile ?",
+            "Veux-tu dire la première pile ou la seconde pile ?",
+        "(statement (clause go (subj 5) (tense past) (onto (np stack (det "
+        "the)))))",
+            "5 est allé sur la pile.",
+            "5 est allé sur la pile.",
+            "5 est allé sur la pile.",
+            "5 est allé sur la pile.",
+            "5 est allé sur la pile.",
+        "(statement (clause fall (subj (np stack (det the))) (tense past)))",
+            "La pile est tombée.",
+            "La pile est tombée.",
+            "La pile est tombée.",
+            "La pile est tombée.",
+            "La pile est tombée.",
+        "(statement (clause be (subj (pronoun it)) (comp (adj empty))))",
+            "Cela est vide.",
+            "Cela est vide.",
+            "Cela est vide.",
+            "Cela est vide.",
+            "Cela est vide.",
+        NULL
+    };
+    static const unsigned styles[5][2] =
+    {
+        { D_DESC_ADDRESS_FORMAL,     D_DESC_ASKING_MARKED   },
+        { D_DESC_ADDRESS_FAMILIAR,   D_DESC_ASKING_MARKED   },
+        { D_DESC_ADDRESS_INFINITIVE, D_DESC_ASKING_MARKED   },
+        { D_DESC_ADDRESS_FORMAL,     D_DESC_ASKING_INVERTED },
+        { D_DESC_ADDRESS_FAMILIAR,   D_DESC_ASKING_INVERTED }
+    };
+    struct dj_desc_style  style = { 0 };
+    char                  said[256] = { 0 };
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "French written as a style addresses and asks "
+                            "(DS123 B); its gaps built (DS128 A)");
+    D_TEST_CHECK(_suite,
+                 ( (fr != NULL) &&
+                   (en != NULL) ));
+
+    // each meaning, written in each way
+    for (size_t i = 0;
+         ( (fr != NULL) &&
+           (ways[i] != NULL) );
+         i += 6u)
+    {
+        const struct dj_desc_term* term = d_desc_term_read(fr,
+                                                           ways[i],
+                                                           strlen(ways[i]));
+
+        // in each way
+        for (size_t k = 0; k < 5u; ++k)
+        {
+            d_desc_style_init(&style);
+            style.address = (uint8_t)styles[k][0];
+            style.asking  = (uint8_t)styles[k][1];
+            said[0]       = '\0';
+            (void)d_desc_say(fr,
+                             term,
+                             &style,
+                             said,
+                             sizeof(said));
+            D_TEST_CHECK_TEXT(_suite,
+                              ways[i],
+                              d_test_text_cstr(said),
+                              d_test_text_cstr(ways[i + 1u + k]));
+        }
+    }
+
+    // English the same whatever the address and asking
+    const struct dj_desc_term* push = d_desc_term_read(
+                                          en,
+                                          "(command (clause push (obj 5)))",
+                                          31u);
+    d_desc_style_init(&style);
+    style.address = (uint8_t)D_DESC_ADDRESS_FAMILIAR;
+    style.asking  = (uint8_t)D_DESC_ASKING_INVERTED;
+    said[0]       = '\0';
+    (void)d_desc_say(en,
+                     push,
+                     &style,
+                     said,
+                     sizeof(said));
+    D_TEST_CHECK_TEXT(_suite,
+                      "push 5",
+                      d_test_text_cstr(said),
+                      d_test_text_cstr("Push 5."));
 
     d_desc_free(en);
     d_desc_free(fr);
@@ -2750,6 +2923,7 @@ d_tests_desc(
     d_tests_desc_british_ize(_suite);
     d_tests_desc_french(_suite);
     d_tests_desc_french_writes(_suite);
+    d_tests_desc_french_ways(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

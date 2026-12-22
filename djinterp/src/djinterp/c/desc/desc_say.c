@@ -40,8 +40,9 @@
 d_desc_style_init
   Zeroed, then each default its knob's (cfg_desc_session.h, section 1.4): tone,
 serial comma, counts and values in words or digits and their bounds, number
-words at a sentence's start, capitals, marks, grouping, echo, sums, spelling
-and naming; the language's own number flags. `NULL` is left alone.
+words at a sentence's start, capitals, marks, grouping, echo, sums, spelling,
+naming, address and asking; the language's own number flags. `NULL` is left
+alone.
 */
 void
 d_desc_style_init(
@@ -72,6 +73,8 @@ d_desc_style_init(
     _style->sums         = (uint8_t)D_CFG_DESC_STYLE_SUMS;
     _style->spelling     = (uint8_t)D_CFG_DESC_STYLE_SPELLING;
     _style->named        = (uint8_t)D_CFG_DESC_STYLE_NAMED;
+    _style->address      = (uint8_t)D_CFG_DESC_STYLE_ADDRESS;
+    _style->asking       = (uint8_t)D_CFG_DESC_STYLE_ASKING;
     _style->number_flags = ~0u;
 
     return;
@@ -931,6 +934,60 @@ d_internal_desc_take_category_of(
 );
 
 /**
+ * @brief A word as a style says it: the entry the session finds for it
+ *        (d_desc_internal_find_word); where the style addresses its hearer
+ *        familiarly (DS123 B), a pronoun's familiar word for its sense, where
+ *        a lexicon flags one ("tu" for you, where "vous" is found).
+ *
+ * @param[in]  _w         the writer: its session and style.
+ * @param[in]  _lemma     the word, as a symbol holds it.
+ * @param[in]  _category  its category.
+ * @param[out] _lexicon   the lexicon it is in.
+ * @return its entry, or NULL for none.
+ */
+static const struct dj_desc_entry*
+d_internal_desc_styled_word(
+    const struct dj_internal_desc_writer* _w,
+    const char*                           _lemma,
+    unsigned                              _category,
+    const struct dj_desc_lexicon**        _lexicon
+)
+{
+    const struct dj_desc_entry* entry = NULL;
+
+    // a pronoun said familiarly: the familiar word of its sense, if any
+    for (size_t l = 0;
+         ( (_w->style->address == D_DESC_ADDRESS_FAMILIAR)  &&
+           (_category == D_DESC_CATEGORY_PRONOUN)           &&
+           (l < _w->session->layer_count) );
+         ++l)
+    {
+        for (size_t i = 0;
+             (entry = d_desc_lexicon_entry(_w->session->layers[l],
+                                           i)) != NULL;
+             ++i)
+        {
+            // of the category, flagged familiar, of the word's sense
+            if ( (entry->category == _category)                 &&
+                 ((entry->flags & D_DESC_FLAG_FAMILIAR) != 0u)  &&
+                 (strcmp((entry->sense != NULL) ? entry->sense
+                                                : entry->lemma,
+                         _lemma) == 0) )
+            {
+                *_lexicon = _w->session->layers[l];
+
+                return entry;
+            }
+        }
+    }
+
+    return d_desc_internal_find_word(_w->session,
+                                     _lemma,
+                                     _category,
+                                     _lexicon);
+}
+
+/**
  * @brief A pronoun's features, by its sense: its entry's person and number, and
  *        a third person's gender, where the pronoun has none, the antecedent's
  *        ("la pile ... elle").
@@ -949,11 +1006,11 @@ d_internal_desc_pronoun_features(
     const struct dj_desc_lexicon*    lexicon  = NULL;
 
     const struct dj_desc_entry* entry =
-        d_desc_internal_find_word(_w->session,
-                                  d_desc_symbol_text(_w->session,
-                                                     _symbol->symbol),
-                                  D_DESC_CATEGORY_PRONOUN,
-                                  &lexicon);
+        d_internal_desc_styled_word(_w,
+                                    d_desc_symbol_text(_w->session,
+                                                       _symbol->symbol),
+                                    D_DESC_CATEGORY_PRONOUN,
+                                    &lexicon);
     dj_desc_features features = (entry != NULL) ? entry->features : 0u;
 
     // a third-person pronoun with no gender takes its antecedent's
@@ -1495,6 +1552,30 @@ d_internal_desc_word_form(
                                      NUMBER));
     }
 
+    // and a name that stands for a thing, as its noun ("todo ; elle est
+    // vide", todo a stack: DS139 C, DS128 A)
+    const struct dj_desc_lexicon* layer = NULL;
+    const struct dj_desc_entry*   noun  =
+        ( (_category == D_DESC_CATEGORY_NAME) &&
+          (_entry->sense != NULL) ) ? d_desc_internal_find_word(
+                                          _w->session,
+                                          _entry->sense,
+                                          D_DESC_CATEGORY_NOUN,
+                                          &layer)
+                                    : NULL;
+
+    // a name's noun: its gender, the singular's
+    if (noun != NULL)
+    {
+        _w->antecedent = d_desc_internal_form_features(language,
+                                                       noun,
+                                                       0u) &
+                         (D_DESC_DIM(language,
+                                     GENDER) |
+                          D_DESC_DIM(language,
+                                     NUMBER));
+    }
+
     return form;
 }
 
@@ -1572,7 +1653,10 @@ d_internal_desc_word_text(
  *
  * @note A silent slot is bound and agreed with, and not written. A .framed
  *       slot says a verb with frames only, as it reads one; a .state slot a
- *       verb flagged state only (DS121 B).
+ *       verb flagged state only (DS121 B), an .unaccusative slot one flagged
+ *       unaccusative only (DS128 A). A pronoun is the word flagged familiar
+ *       for its sense where the style addresses its hearer familiarly
+ *       (DS123 B).
  *
  * @param[in,out] _w      the writer.
  * @param[in]     _x      the construction.
@@ -1626,15 +1710,20 @@ d_internal_desc_say_word(
     made.lemma    = d_desc_symbol_text(_w->session,
                                        _term->symbol);
     made.category = (uint16_t)category;
-    const struct dj_desc_entry* entry = d_desc_internal_find_word(_w->session,
-                                                                  made.lemma,
-                                                                  category,
-                                                                  &lexicon);
+    const struct dj_desc_entry* entry = d_internal_desc_styled_word(
+                                            _w,
+                                            made.lemma,
+                                            category,
+                                            &lexicon);
 
-    // a .state slot says a verb flagged state only, as it reads one
-    if ( (_e->mode & D_DESC_MODE_STATE) &&
-         ( (entry == NULL) ||
-           ((entry->flags & D_DESC_FLAG_STATE) == 0u) ) )
+    // a .state or .unaccusative slot says a verb so flagged only, as it
+    // reads one
+    if ( ( (_e->mode & D_DESC_MODE_STATE) &&
+           ( (entry == NULL) ||
+             ((entry->flags & D_DESC_FLAG_STATE) == 0u) ) )         ||
+         ( (_e->mode & D_DESC_MODE_UNACCUSATIVE) &&
+           ( (entry == NULL) ||
+             ((entry->flags & D_DESC_FLAG_UNACCUSATIVE) == 0u) ) ) )
     {
         return 0;
     }
@@ -2447,6 +2536,19 @@ d_internal_desc_say_item(
         return 0;
     }
 
+    // a category said .sg or .pl: a part of that number only (DS123 B: "la
+    // pile est-elle", "les nombres sont-ils")
+    if ( (_e->take & D_DESC_TAKE_CATEGORY)                        &&
+         ( ( (_e->mode & D_DESC_MODE_SINGULAR) &&
+             (d_desc_internal_plural(_w->session,
+                                     _term) == 1u) )               ||
+           ( (_e->mode & D_DESC_MODE_PLURAL) &&
+             (d_desc_internal_plural(_w->session,
+                                     _term) == 0u) ) ) )
+    {
+        return 0;
+    }
+
     // a category: a construction of it
     if (_e->take & D_DESC_TAKE_CATEGORY)
     {
@@ -2848,11 +2950,35 @@ d_internal_desc_say_pattern(
 }
 
 /**
+ * @brief Whether a line is a way of saying the style does not ask for: its
+ *        address= or asking= another than the style's (DS123 B), or unbound
+ *        where a noun was written before it in the sentence (DS128 A).
+ *
+ * @param[in] _w  the writer: its style and antecedent.
+ * @param[in] _x  the construction.
+ * @return 1 when it is not to be written, else 0.
+ */
+static int
+d_internal_desc_say_not_asked(
+    const struct dj_internal_desc_writer* _w,
+    const struct dj_desc_construction*    _x
+)
+{
+    return ( ( (_x->address != 0u) &&
+               (_x->address != (unsigned)_w->style->address + 1u) )  ||
+             ( (_x->asking != 0u) &&
+               (_x->asking != (unsigned)_w->style->asking + 1u) )    ||
+             ( (_x->unbound != 0u) &&
+               (_w->antecedent != 0u) ) );
+}
+
+/**
  * @brief Lower is tried first: preferred by the style; then, the more of its
- *        meaning fixed the sooner, echoed, then of the style's tone, then of no
- *        tone, then of another. Echo chooses between ways of saying the same
- *        thing; that the reader used "sur {COORD}" for "sur la pile" says
- *        nothing against "au sommet".
+ *        meaning fixed the sooner, a way of saying the style asks for
+ *        (address= or asking=, DS123 B), echoed, then of the style's tone,
+ *        then of no tone, then of another. Echo chooses between ways of
+ *        saying the same thing; that the reader used "sur {COORD}" for "sur
+ *        la pile" says nothing against "au sommet".
  *
  * @param[in,out] _w  the writer.
  * @param[in]     _x  the construction.
@@ -2881,6 +3007,13 @@ d_internal_desc_rank(
                 return 0;
             }
         }
+    }
+
+    // then a way of saying the style asks for
+    if ( (_x->address != 0u) ||
+         (_x->asking != 0u) )
+    {
+        return unfixed;
     }
 
     (void)d_internal_desc_echoed(_w->style,
@@ -2935,11 +3068,14 @@ d_internal_desc_say_order(
     {
         x = &g->constructions[i];
 
-        // another category's, a reader's, or another head's
+        // another category's, a reader's, another head's, or a way of
+        // saying the style does not ask for
         if ( (x->category != _category)   ||
              (x->use == D_DESC_USE_READ)  ||
              ((x->head != 0u) &&
-              (x->head != _head)) )
+              (x->head != _head))         ||
+             (d_internal_desc_say_not_asked(_w,
+                                            x)) )
         {
             continue;
         }

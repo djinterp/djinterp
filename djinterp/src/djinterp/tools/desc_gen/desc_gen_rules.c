@@ -44,20 +44,22 @@ struct dj_internal_desc_gen_flag
 //   constant: the flags (D_DESC_FLAG_*), as gen_desc.py's FLAGS.
 static const struct dj_internal_desc_gen_flag dj_internal_desc_gen_flags[] =
 {
-    { "an",          0x0001L },
-    { "a",           0x0002L },
-    { "invariant",   0x0004L },
-    { "plural-only", 0x0008L },
-    { "mass",        0x0010L },
-    { "the",         0x0020L },
-    { "double",      0x0040L },
-    { "function",    0x0080L },
-    { "spelled",     0x0100L },
-    { "aspirate",    0x0200L },
-    { "ungraded",    0x0400L },
-    { "more",        0x0800L },
-    { "state",       0x1000L },
-    { NULL,          0L      }
+    { "an",           0x0001L },
+    { "a",            0x0002L },
+    { "invariant",    0x0004L },
+    { "plural-only",  0x0008L },
+    { "mass",         0x0010L },
+    { "the",          0x0020L },
+    { "double",       0x0040L },
+    { "function",     0x0080L },
+    { "spelled",      0x0100L },
+    { "aspirate",     0x0200L },
+    { "ungraded",     0x0400L },
+    { "more",         0x0800L },
+    { "state",        0x1000L },
+    { "familiar",     0x2000L },
+    { "unaccusative", 0x4000L },
+    { NULL,           0L },
 };
 
 // dj_internal_desc_gen_reading

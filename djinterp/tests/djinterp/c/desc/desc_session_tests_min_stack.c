@@ -930,6 +930,46 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_place[] =
     { NULL, NULL }
 };
 
+// two stacks in French, the session asking which is meant, answered by
+// place, by "les deux" and by "aucune" (DS128 A)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_fr[] =
+{
+    { "@1 empilez 3 et 4",        "J'ai empilé 3 et 4 ; 4 est au sommet." },
+    { "@2 empilez 5",             "J'ai empilé 5 ; 5 est au sommet." },
+    { "quelle est la taille de la pile ?",
+                                  "Est-ce que vous voulez dire la première "
+                                  "pile ou la seconde pile ?" },
+    { "la deuxième",              "La seconde pile contient un nombre." },
+    { "est-ce que la pile est vide ?",
+                                  "Est-ce que vous voulez dire la première "
+                                  "pile ou la seconde pile ?" },
+    { "la première",              "Non, la première pile n'est pas vide." },
+    { "appelez la pile todo",     "Est-ce que vous voulez dire la première "
+                                  "pile ou la seconde pile ?" },
+    { "la première",              "J'ai appelé la première pile todo." },
+    { "appelez la pile corvées",  "Est-ce que vous voulez dire todo ou la "
+                                  "seconde pile ?" },
+    { "la seconde",               "J'ai appelé la seconde pile corvées." },
+    { "quelle est la taille de todo ?",
+                                  "Todo contient deux nombres." },
+    { "dépilez",                  "Est-ce que vous voulez dire todo ou "
+                                  "corvées ?" },
+    { "aucune",                   "Je l'ai laissé." },
+    { "est-ce que la pile est vide ?",
+                                  "Est-ce que vous voulez dire todo ou "
+                                  "corvées ?" },
+    { "toutes les deux",          "Non, todo n'est pas vide.\n"
+                                  "Non, corvées n'est pas vide." },
+    { "videz-les",                "Est-ce que vous voulez dire todo et "
+                                  "corvées ?" },
+    { "non",                      "Je les ai laissés." },
+    { "videz-les",                "Est-ce que vous voulez dire todo et "
+                                  "corvées ?" },
+    { "les deux",                 "J'ai vidé todo ; elle est vide.\n"
+                                  "J'ai vidé corvées ; elle est vide." },
+    { NULL, NULL }
+};
+
 // a style that leaves out the fold of "there are N numbers on the stack":
 // that said as its variant, the rest as their facts (DS137 C, DS138 C)
 static const struct dj_tests_desc_exchange dj_internal_tests_desc_unfolded[] =
@@ -1064,6 +1104,7 @@ d_tests_desc_converse(
  *        that stack alone.
  *
  * @param[in,out] _suite      the suite the checks are counted in.
+ * @param[in]     _language   the session's language.
  * @param[in]     _exchanges  each line said and its reply, until one said is
  *                            NULL.
  * @param[in]     _clarify    D_DESC_CLARIFY_*.
@@ -1074,6 +1115,7 @@ d_tests_desc_converse(
 static void
 d_tests_desc_converse_two(
     struct dj_test_suite*                _suite,
+    const struct dj_desc_language*       _language,
     const struct dj_tests_desc_exchange* _exchanges,
     unsigned                             _clarify,
     unsigned                             _list,
@@ -1083,7 +1125,7 @@ d_tests_desc_converse_two(
     struct dj_tests_desc_heard     heard = { 0 };
     const struct dj_desc_receiver* group[2] = { NULL, NULL };
 
-    struct dj_desc*           session = d_desc_new(&dj_desc_en);
+    struct dj_desc*           session = d_desc_new(_language);
     struct dj_min_stack_desc* first   = d_min_stack_desc_new(session);
     struct dj_min_stack_desc* second  = d_min_stack_desc_new(session);
     D_TEST_CHECK(_suite,
@@ -1842,6 +1884,7 @@ d_tests_desc_min_stack(
                             "two stacks offered each sentence together, the "
                             "session not asking: refused, named (DS92 A)");
     d_tests_desc_converse_two(_suite,
+                              &dj_desc_en,
                               dj_internal_tests_desc_two_off,
                               D_DESC_CLARIFY_OFF,
                               0u,
@@ -1851,6 +1894,7 @@ d_tests_desc_min_stack(
                             "two stacks, the session asking which is meant "
                             "(DS92 A, DS94 A, DS95 A)");
     d_tests_desc_converse_two(_suite,
+                              &dj_desc_en,
                               dj_internal_tests_desc_two_ask,
                               D_DESC_CLARIFY_ASK,
                               0u,
@@ -1860,6 +1904,7 @@ d_tests_desc_min_stack(
                             "two stacks, a question about fewer than the "
                             "list's bound answered for each (DS93 A)");
     d_tests_desc_converse_two(_suite,
+                              &dj_desc_en,
                               dj_internal_tests_desc_two_list,
                               D_DESC_CLARIFY_ASK,
                               3u,
@@ -1869,6 +1914,7 @@ d_tests_desc_min_stack(
                             "two stacks with no names, called and answered "
                             "by their place (DS92 A)");
     d_tests_desc_converse_two(_suite,
+                              &dj_desc_en,
                               dj_internal_tests_desc_unnamed,
                               D_DESC_CLARIFY_ASK,
                               0u,
@@ -1880,10 +1926,22 @@ d_tests_desc_min_stack(
     d_desc_style_init(&placed);
     placed.named = D_DESC_NAMED_PLACE;
     d_tests_desc_converse_two(_suite,
+                              &dj_desc_en,
                               dj_internal_tests_desc_two_place,
                               D_DESC_CLARIFY_ASK,
                               3u,
                               &placed);
+
+    (void)d_test_suite_test(_suite,
+                            "two stacks in French, asked which is meant and "
+                            "answered by place, by \"les deux\" and by "
+                            "\"aucune\" (DS128 A)");
+    d_tests_desc_converse_two(_suite,
+                              &dj_desc_fr,
+                              dj_internal_tests_desc_two_fr,
+                              D_DESC_CLARIFY_ASK,
+                              0u,
+                              NULL);
     d_tests_desc_clarify_set(_suite);
 
     (void)d_test_suite_test(_suite,

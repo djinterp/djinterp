@@ -97,6 +97,8 @@ TABLE OF CONTENTS
          12. D_CFG_DESC_STYLE_SUMS
          13. D_CFG_DESC_STYLE_SPELLING
          14. D_CFG_DESC_STYLE_NAMED
+         15. D_CFG_DESC_STYLE_ADDRESS
+         16. D_CFG_DESC_STYLE_ASKING
     5.  The ties' defaults
          1.  D_CFG_DESC_TIES
          2.  D_CFG_DESC_TIE_RULES
@@ -563,6 +565,30 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_NAMED 0
 #endif  // D_CFG_DESC_STYLE_NAMED
 
+// 1.4.15
+// D_CFG_DESC_STYLE_ADDRESS
+//   configuration: how a command addresses its hearer, where a language has
+// several ways (desc_style.h's D_DESC_ADDRESS_*, DS123 B): 0 formally, as
+// French's vous ("empilez 5"); 1 familiarly, as its tu ("empile 5"), "you"
+// said as the familiar word; 2 in the infinitive, as instructions are
+// ("empiler 5"). 0 by default; a session's style may change it at run time.
+// A language that has one way writes it whatever this says.
+#ifndef D_CFG_DESC_STYLE_ADDRESS
+    #define D_CFG_DESC_STYLE_ADDRESS 0
+#endif  // D_CFG_DESC_STYLE_ADDRESS
+
+// 1.4.16
+// D_CFG_DESC_STYLE_ASKING
+//   configuration: how a question is asked, where a language has several
+// ways (desc_style.h's D_DESC_ASKING_*, DS123 B): 0 marked, as French's
+// "est-ce que" ("est-ce que la pile est vide ?"); 1 inverted, its subject
+// after its verb ("la pile est-elle vide ?"), where the language has an
+// inverted line for the question, and marked where not. 0 by default; a
+// session's style may change it at run time.
+#ifndef D_CFG_DESC_STYLE_ASKING
+    #define D_CFG_DESC_STYLE_ASKING 0
+#endif  // D_CFG_DESC_STYLE_ASKING
+
 // 1.5    The ties' defaults
 //------------------------------------------------------------------------------
 //   A tie is two readings or more that mean different things at the best
@@ -860,6 +886,14 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_STYLE_NAMED != 0) &&                                         \
       (D_CFG_DESC_STYLE_NAMED != 1) )
     #error "D_CFG_DESC_STYLE_NAMED must be 0 or 1"
+#endif
+#if ( (D_CFG_DESC_STYLE_ADDRESS < 0) ||                                        \
+      (D_CFG_DESC_STYLE_ADDRESS > 2) )
+    #error "D_CFG_DESC_STYLE_ADDRESS must be 0, 1 or 2"
+#endif
+#if ( (D_CFG_DESC_STYLE_ASKING != 0) &&                                        \
+      (D_CFG_DESC_STYLE_ASKING != 1) )
+    #error "D_CFG_DESC_STYLE_ASKING must be 0 or 1"
 #endif
 
 // 2.3    The ties' defaults

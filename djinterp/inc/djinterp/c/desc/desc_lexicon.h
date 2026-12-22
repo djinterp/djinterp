@@ -353,6 +353,18 @@ struct dj_desc_layout
 // where a doing takes the passé composé (a .state slot; DS121 B).
 #define D_DESC_FLAG_STATE         0x1000u
 
+// D_DESC_FLAG_FAMILIAR
+//   constant: familiar: the word a style that addresses its hearer
+// familiarly writes for its sense, where the lexicon has another for it:
+// French's "tu" for you, where "vous" is the formal word (DS123 B).
+#define D_DESC_FLAG_FAMILIAR      0x2000u
+
+// D_DESC_FLAG_UNACCUSATIVE
+//   constant: unaccusative: a verb whose compound past a language makes with
+// "be": French's aller, venir, partir and their kin, "5 est allé sur la
+// pile" (an .unaccusative slot; DS128 A).
+#define D_DESC_FLAG_UNACCUSATIVE  0x4000u
+
 // 1.5    The entry
 //------------------------------------------------------------------------------
 // dj_desc_entry

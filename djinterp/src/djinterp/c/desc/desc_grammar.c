@@ -595,11 +595,30 @@ d_internal_desc_spec_head(
     return 0;
 }
 
+// dj_internal_desc_slot_modes
+//   constant: the modes a slot's spec names, each by its word after a ".".
+static const struct
+{
+    uint16_t    mode;  // D_DESC_MODE_*
+    const char* name;  // its word: "new"
+}
+dj_internal_desc_slot_modes[] =
+{
+    { D_DESC_MODE_NEW,          "new"          },
+    { D_DESC_MODE_BASE,         "base"         },
+    { D_DESC_MODE_SILENT,       "silent"       },
+    { D_DESC_MODE_FRAMED,       "framed"       },
+    { D_DESC_MODE_STATE,        "state"        },
+    { D_DESC_MODE_ORDINAL,      "ordinal"      },
+    { D_DESC_MODE_UNACCUSATIVE, "unaccusative" },
+    { 0u,                       NULL           }
+};
+
 /**
- * @brief One of a slot's modes, .new, .base, .silent, .framed, .state or
- *        .ordinal, or a feature it wants by the language's names (pl, acc,
- *        imp, 3.sg); English's three features are the modes they were as
- *        well.
+ * @brief One of a slot's modes (dj_internal_desc_slot_modes): .new, .base,
+ *        .silent, .framed, .state, .ordinal or .unaccusative; or a feature
+ *        it wants by the language's names (pl, acc, imp, 3.sg); English's
+ *        three features are the modes they were as well.
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _text  the spec, for why.
@@ -621,53 +640,27 @@ d_internal_desc_spec_mode(
 {
     dj_desc_features features = 0u;
 
-    // a mode: new, base, silent, framed, state or ordinal; else features
-    if ( (_n == 3u) &&
-         (memcmp(_mode,
-                 "new",
-                 3) == 0) )
+    // a mode by its name: new, base, silent, framed, state, ordinal or
+    // unaccusative
+    for (size_t i = 0; dj_internal_desc_slot_modes[i].name != NULL; ++i)
     {
-        _e->mode |= D_DESC_MODE_NEW;
+        // this mode's word
+        if ( (strlen(dj_internal_desc_slot_modes[i].name) == _n) &&
+             (memcmp(_mode,
+                     dj_internal_desc_slot_modes[i].name,
+                     _n) == 0) )
+        {
+            _e->mode |= dj_internal_desc_slot_modes[i].mode;
+
+            return 0;
+        }
     }
-    else if ( (_n == 4u) &&
-              (memcmp(_mode,
-                      "base",
-                      4) == 0) )
-    {
-        _e->mode |= D_DESC_MODE_BASE;
-    }
-    else if ( (_n == 6u) &&
-              (memcmp(_mode,
-                      "silent",
-                      6) == 0) )
-    {
-        _e->mode |= D_DESC_MODE_SILENT;
-    }
-    else if ( (_n == 6u) &&
-              (memcmp(_mode,
-                      "framed",
-                      6) == 0) )
-    {
-        _e->mode |= D_DESC_MODE_FRAMED;
-    }
-    else if ( (_n == 5u) &&
-              (memcmp(_mode,
-                      "state",
-                      5) == 0) )
-    {
-        _e->mode |= D_DESC_MODE_STATE;
-    }
-    else if ( (_n == 7u) &&
-              (memcmp(_mode,
-                      "ordinal",
-                      7) == 0) )
-    {
-        _e->mode |= D_DESC_MODE_ORDINAL;
-    }
-    else if (d_desc_features_read(_c->session->language,
-                                  _mode,
-                                  _n,
-                                  &features) == 0)
+
+    // else features
+    if (d_desc_features_read(_c->session->language,
+                             _mode,
+                             _n,
+                             &features) == 0)
     {
         _e->want  = d_desc_features_merge(_c->session->language,
                                           features,
@@ -1518,9 +1511,80 @@ d_internal_desc_spelled(
 //   constant: the letters a construction's name begins with.
 #define D_INTERNAL_DESC_SMALL      "abcdefghijklmnopqrstuvwxyz"
 
+// dj_internal_desc_ways
+//   constant: the ways of saying a line may be (DS123 B, DS128 A), each by
+// its attribute: which field it sets, to what (a D_DESC_ADDRESS_* or
+// D_DESC_ASKING_* + 1, or 1).
+static const struct
+{
+    const char* text;   // the attribute: "address=familiar"
+    uint8_t     field;  // 0 address, 1 asking, 2 unbound
+    uint8_t     value;  // what the field is set to
+}
+dj_internal_desc_ways[] =
+{
+    { "address=formal",     0u, D_DESC_ADDRESS_FORMAL + 1u     },
+    { "address=familiar",   0u, D_DESC_ADDRESS_FAMILIAR + 1u   },
+    { "address=infinitive", 0u, D_DESC_ADDRESS_INFINITIVE + 1u },
+    { "asking=marked",      1u, D_DESC_ASKING_MARKED + 1u      },
+    { "asking=inverted",    1u, D_DESC_ASKING_INVERTED + 1u    },
+    { "unbound",            2u, 1u                             },
+    { NULL,                 0u, 0u                             }
+};
+
+/**
+ * @brief An attribute of a way of saying: address=formal, familiar or
+ *        infinitive, and asking=marked or inverted (DS123 B), a line written
+ *        only where the style asks for that way; unbound (DS128 A), a line
+ *        written only where no noun was written before it in the sentence.
+ *
+ * @param[in,out] _c     the compiling.
+ * @param[in,out] _x     the construction.
+ * @param[in]     _text  the attribute.
+ * @param[in]     _size  its size in bytes.
+ * @return 0, or -1 with why for one not known.
+ */
+static int
+d_internal_desc_attribute_way(
+    struct dj_internal_desc_compile* _c,
+    struct dj_desc_construction*     _x,
+    const char*                      _text,
+    size_t                           _size
+)
+{
+    // each way, by its attribute
+    for (size_t i = 0; dj_internal_desc_ways[i].text != NULL; ++i)
+    {
+        // this one: its field set
+        if ( (strlen(dj_internal_desc_ways[i].text) == _size) &&
+             (memcmp(_text,
+                     dj_internal_desc_ways[i].text,
+                     _size) == 0) )
+        {
+            uint8_t* field = (dj_internal_desc_ways[i].field == 0u)
+                                 ? &_x->address
+                                 : (dj_internal_desc_ways[i].field == 1u)
+                                       ? &_x->asking
+                                       : &_x->unbound;
+
+            *field = dj_internal_desc_ways[i].value;
+
+            return 0;
+        }
+    }
+
+    d_internal_desc_refuse(_c,
+                           "not an attribute",
+                           _text,
+                           _size);
+
+    return -1;
+}
+
 /**
  * @brief An attribute after the name: a tone (terse, plain, elegant), read or
- *        say, rank=N, cost=N.
+ *        say, rank=N, cost=N; else a way of saying
+ *        (d_internal_desc_attribute_way).
  *
  * @param[in,out] _c     the compiling.
  * @param[in,out] _x     the construction.
@@ -1592,12 +1656,10 @@ d_internal_desc_attribute(
     }
     else
     {
-        d_internal_desc_refuse(_c,
-                               "not an attribute",
-                               _text,
-                               _size);
-
-        return -1;
+        return d_internal_desc_attribute_way(_c,
+                                             _x,
+                                             _text,
+                                             _size);
     }
 
     return 0;
@@ -1870,8 +1932,9 @@ d_internal_desc_meaning(
 }
 
 /**
- * @brief A construction's line, CAT name [tone] [read|say] [rank=N] [cost=N] :
- *        pattern => meaning, compiled at the grammar's end.
+ * @brief A construction's line, CAT name [tone] [read|say] [rank=N] [cost=N]
+ *        [address=W] [asking=W] [unbound] : pattern => meaning, compiled at
+ *        the grammar's end.
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _line  the line.
@@ -2403,12 +2466,13 @@ static const struct
 }
 dj_internal_desc_terminal_modes[] =
 {
-    { D_DESC_MODE_NEW,     ".new"     },
-    { D_DESC_MODE_BASE,    ".base"    },
-    { D_DESC_MODE_FRAMED,  ".framed"  },
-    { D_DESC_MODE_STATE,   ".state"   },
-    { D_DESC_MODE_ORDINAL, ".ordinal" },
-    { 0u,                  NULL       }
+    { D_DESC_MODE_NEW,          ".new"          },
+    { D_DESC_MODE_BASE,         ".base"         },
+    { D_DESC_MODE_FRAMED,       ".framed"       },
+    { D_DESC_MODE_STATE,        ".state"        },
+    { D_DESC_MODE_ORDINAL,      ".ordinal"      },
+    { D_DESC_MODE_UNACCUSATIVE, ".unaccusative" },
+    { 0u,                       NULL            }
 };
 
 /*

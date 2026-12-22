@@ -1441,7 +1441,8 @@ struct dj_internal_desc_field
 static const char* const dj_internal_desc_flag_names[] =
 {
     "an", "a", "invariant", "plural-only", "mass", "the", "double",
-    "function", "spelled", "aspirate", "ungraded", "more", "state", NULL
+    "function", "spelled", "aspirate", "ungraded", "more", "state",
+    "familiar", "unaccusative", NULL
 };
 
 /**

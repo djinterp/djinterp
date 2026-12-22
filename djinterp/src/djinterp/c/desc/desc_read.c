@@ -2264,7 +2264,8 @@ d_internal_desc_lexeme_term(
 /**
  * @brief Whether a slot's modes take a word: a .framed slot takes a verb with
  *        frames only (desc_frames.c), a .state slot one flagged state only
- *        (DS121 B); any other slot any word.
+ *        (DS121 B), an .unaccusative slot one flagged unaccusative only
+ *        (DS128 A); any other slot any word.
  *
  * @param[in,out] _r      the reading.
  * @param[in]     _e      the slot.
@@ -2282,7 +2283,9 @@ d_internal_desc_mode_takes(
                (d_desc_internal_frames_has(_r->session,
                                            _entry->lemma)) )  &&
              ( ((_e->mode & D_DESC_MODE_STATE) == 0u) ||
-               ((_entry->flags & D_DESC_FLAG_STATE) != 0u) ) );
+               ((_entry->flags & D_DESC_FLAG_STATE) != 0u) )  &&
+             ( ((_e->mode & D_DESC_MODE_UNACCUSATIVE) == 0u) ||
+               ((_entry->flags & D_DESC_FLAG_UNACCUSATIVE) != 0u) ) );
 }
 
 /**

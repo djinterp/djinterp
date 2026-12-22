@@ -12,9 +12,11 @@
 # Its clauses agree as French's do: a verb with its subject ({=être@1}), a
 # determiner and an adjective with their noun ({DET@3}, {many POSTS@3}), a
 # complement's adjective with the subject ({COMP@1}). A command is written
-# with vous's imperative ("empilez 5"), and read with tu's, nous's or the
-# infinitive too ("empile 5", "empiler 5"); a question is written with
-# "est-ce que", and read with inversion or with its mark alone too (DS123).
+# with vous's imperative ("empilez 5"), or tu's or the infinitive where a
+# style's address asks ("empile 5", "empiler 5"), and read with any of
+# them or nous's; a question is written with "est-ce que", or inverted
+# where a style's asking asks and a line here inverts it ("la pile
+# est-elle vide ?"), and read with either or its mark alone (DS123 B).
 # The past is the passé composé (avoir and the participle) for a doing and
 # the imparfait for being (était) and for a verb the lexicon flags state,
 # "la pile contenait 5" (DS121 B); the future and the conditional are the
@@ -28,6 +30,7 @@ S st.join           : {join CL ;}                => (statement (and $1...))
 S st.and read       : {CL} , et {CL}             => (statement (and $1 $2))
 S st.but            : {CL} , mais {CL}           => (statement (but $1 $2))
 S st.or             : {CL} , ou {CL}             => (statement (or $1 $2))
+S st.or.bare read   : {CL} ou {CL}               => (statement (or $1 $2))
 
 # statements whose clause is said under another, as English's are; a clause
 # that follows said first is read too. A conjunction that takes the
@@ -66,6 +69,26 @@ S greeting          : bonjour                    => (greeting)
 S greeting.salut read : salut                    => (greeting)
 S ack               : {de|d'} accord             => (ack)
 S ack.ok read       : {ok|okay}                  => (ack)
+S farewell          : à le revoir                => (farewell)
+S farewell.adieu read : adieu                    => (farewell)
+
+# an answer to a question the session asked which is meant (DS92 A, DS128
+# A), as English's: a thing said alone ("todo", "la deuxième pile"), its
+# place alone ("la première", "la seconde"), an ordinal alone ("2e",
+# "deuxième"), both or all, neither, never mind, yes or no
+S answer            : {ITEM}                     => (answer $1)
+S answer.place read : {=le} {adj}                => (answer (np one (det the) (adj $1)))
+S answer.nth read   : {number.ordinal}           => (answer $1)
+S answer.nth.kind read cost=4 : {number.ordinal} {noun.new.sg} => (answer $1)
+S answer.both       : les deux                   => (answer (all))
+S answer.both.all read : {tous|toutes} les deux  => (answer (all))
+S answer.all read   : {tous|toutes}              => (answer (all))
+S answer.neither    : aucune                     => (answer (none))
+S answer.none read  : aucun                      => (answer (none))
+S answer.neither.ni read : ni {l'|la|le} {une|un} ni {l'|la|le} autre => (answer (none))
+S answer.never read : laissez tomber             => (answer (none))
+S answer.yes        : oui                        => (answer (yes))
+S answer.no         : non                        => (answer (no))
 
 # ---- commands: one, or more joined
 IMPS imps           : {IMP}                      => $1
@@ -74,20 +97,26 @@ IMPS imps.join read : {join IMP ;}               => (and $1...)
 IMPS imps.then read : {IMP} [{,|;|et}] puis {IMP} => (and $1 $2)
 IMPS imps.next read : {IMP} [{,|;|et}] ensuite {IMP} => (and $1 $2)
 
-# the imperative's verb: vous's, written; tu's, nous's and the infinitive,
-# read
+# the imperative's verb: vous's; tu's where a style addresses its hearer
+# familiarly, the infinitive where it addresses as instructions do (DS123
+# B); nous's read
 IMPV impv           : {verb.imp.2.pl}            => $1
-IMPV impv.tu read   : {verb.imp.2.sg}            => $1
+IMPV impv.tu address=familiar : {verb.imp.2.sg}  => $1
 IMPV impv.nous read : {verb.imp.1.pl}            => $1
-IMPV impv.inf read  : {verb.inf}                 => $1
+IMPV impv.inf address=infinitive : {verb.inf}    => $1
 
-# a command: its verb, what it takes, and the phrases after; an object
-# pronoun after a hyphen ("empilez-le"), a person given to ("montrez-moi la
-# pile": to me)
+# a command: a person given to after a hyphen, first, so that it is written
+# so ("montrez-moi la pile": to me; DS128 A); its verb, what it takes, and
+# the phrases after; an object pronoun after a hyphen ("empilez-le"). The
+# infinitive's pronoun comes before it ("le dépiler", "me montrer la pile")
+IMP imp.to.me       : {IMPV} - {PP} {OBJ} {many ARG}            => (clause $1 (obj $3) $2 $4...)
+IMP imp.to.me.inf say address=infinitive : {pronoun.acc} {verb.inf} {OBJ} {many ARG} => (clause $2 (obj $3) (to (pronoun $1)) $4...)
 IMP imp.obj         : {IMPV} {OBJ} {many ARG}    => (clause $1 (obj $2) $3...)
 IMP imp             : {IMPV} {many ARG}          => (clause $1 $2...)
+IMP imp.clitic.to.me : {IMPV} - {pronoun.acc} - {PP} {many ARG} => (clause $1 (obj (pronoun $2)) $3 $4...)
+IMP imp.clitic.to.me.inf say address=infinitive : {pronoun.acc} {pronoun.acc} {verb.inf} {many ARG} => (clause $3 (obj (pronoun $2)) (to (pronoun $1)) $4...)
 IMP imp.clitic      : {IMPV} - {pronoun.acc} {many ARG}         => (clause $1 (obj (pronoun $2)) $3...)
-IMP imp.to.me       : {IMPV} - {PP} {OBJ} {many ARG}            => (clause $1 (obj $3) $2 $4...)
+IMP imp.clitic.inf say address=infinitive : {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
 IMP imp.be          : {=être.imp.2.pl} {COMP}    => (clause be (comp $1))
 IMP imp.that        : {IMPV} {que|qu'} {CL}      => (clause $1 (that $2))
 IMP imp.to          : {IMPV} {de|d'} {IMP}       => (clause $1 (to $2))
@@ -97,6 +126,11 @@ IMP imp.to          : {IMPV} {de|d'} {IMP}       => (clause $1 (to $2))
 IMPN impn.obj       : {ne|n'} {IMPV} pas {OBJ} {many ARG}       => (clause $1 (obj $2) $3...)
 IMPN impn           : {ne|n'} {IMPV} pas {many ARG}             => (clause $1 $2...)
 IMPN impn.clitic    : {ne|n'} {pronoun.acc} {IMPV} pas {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
+# the infinitive's: "ne pas" before it, a pronoun between ("ne pas le
+# dépiler"; DS123 B)
+IMPN impn.obj.inf say address=infinitive : {ne|n'} pas {verb.inf} {OBJ} {many ARG} => (clause $1 (obj $2) $3...)
+IMPN impn.inf say address=infinitive : {ne|n'} pas {verb.inf} {many ARG} => (clause $1 $2...)
+IMPN impn.clitic.inf say address=infinitive : {ne|n'} pas {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
 IMPN impn.never read : {ne|n'} {IMPV} jamais {OBJ} {many ARG}   => (clause $1 (obj $2) $3...)
 
 # a question asking for a thing, first, so that one is written so: what is
@@ -117,20 +151,39 @@ Q q.how.big read    : quelle est la taille {de|d'} {COORD}                   => 
 Q q.what.hold       : {que|qu'} {verb.pres.ind@2} {SUBJ}                    => (question (clause $1 (subj $2) (obj (wh what))))
 
 # ---- questions: asked with "est-ce que", written; with the mark alone, or
-# the subject after its verb ("la pile est-elle vide ?"), read
+# the subject after its verb ("la pile est-elle vide ?"), read, and that
+# written where a style's asking is inverted (DS123 B): its pronoun after
+# the verb agrees with the subject, a noun's said again ("la pile
+# est-elle"), a pronoun's itself ("est-elle", "voulez-vous dire")
 Q q.esk             : est - ce {que|qu'} {CL}    => (question $1)
 Q q.mark read       : {CL}                       => (question $1)
-Q q.inv.be read     : {=être.pres.ind@1} - {pronoun.nom} {COMP@1}           => (question (clause be (subj (pronoun $1)) (comp $2)))
+Q q.inv.mean say asking=inverted : {=vouloir.pres.ind@1} - {pronoun.nom} dire {OBJ} {many ARG} => (question (clause mean (subj (pronoun $1)) (obj $2) $3...))
+Q q.inv.np.be.say say asking=inverted : {SUBJ.sg} {=être.pres.ind@1} - {=il@1} {COMP@1} => (question (clause be (subj $1) (comp $2)))
+Q q.inv.np.be.pl say asking=inverted : {SUBJ.pl} {=être.pres.ind@1} - {=ils@1} {COMP@1} => (question (clause be (subj $1) (comp $2)))
+Q q.inv.np.where.say say asking=inverted : {SUBJ.sg} {=être.pres.ind@1} - {=il@1} {ARG} => (question (clause be (subj $1) $2))
+Q q.inv.np.where.pl say asking=inverted : {SUBJ.pl} {=être.pres.ind@1} - {=ils@1} {ARG} => (question (clause be (subj $1) $2))
+Q q.inv.np.have.say say asking=inverted : {SUBJ.sg} {=avoir.pres.ind@1} - t - {=il@1} {OBJ} {many ARG} => (question (clause have (subj $1) (obj $2) $3...))
+Q q.inv.np.have.pl say asking=inverted : {SUBJ.pl} {=avoir.pres.ind@1} - {=ils@1} {OBJ} {many ARG} => (question (clause have (subj $1) (obj $2) $3...))
+Q q.inv.it say asking=inverted unbound : cela {=être.pres.ind.3.sg} - il {COMP} => (question (clause be (subj (pronoun it)) (comp $1)))
+Q q.inv.be asking=inverted : {=être.pres.ind@1} - {pronoun.nom} {COMP@1}    => (question (clause be (subj (pronoun $1)) (comp $2)))
 Q q.inv.np.be read  : {SUBJ} {=être.pres.ind@1} - {pronoun.nom} {COMP@1}    => (question (clause be (subj $1) (comp $3)))
 Q q.inv.np.where read : {SUBJ} {=être.pres.ind@1} - {pronoun.nom} {ARG}     => (question (clause be (subj $1) $3))
 Q q.inv.np.verb read : {SUBJ} {verb.pres.ind@1} - {pronoun.nom} {OBJ} {many ARG}     => (question (clause $2 (subj $1) (obj $4) $5...))
 Q q.inv.np.verb.t read : {SUBJ} {verb.pres.ind@1} - t - {pronoun.nom} {OBJ} {many ARG} => (question (clause $2 (subj $1) (obj $4) $5...))
 Q q.inv.np.have.t read : {SUBJ} {=avoir.pres.ind@1} - t - {pronoun.nom} {OBJ} {many ARG} => (question (clause have (subj $1) (obj $3) $4...))
-Q q.inv.modal read  : {MOD@2} - {pronoun.nom} {verb.inf} {OBJ} {many ARG}   => (question (clause $3 (subj (pronoun $2)) (obj $4) $1 $5...))
+Q q.inv.modal asking=inverted : {MOD@2} - {pronoun.nom} {verb.inf} {OBJ} {many ARG} => (question (clause $3 (subj (pronoun $2)) (obj $4) $1 $5...))
 Q q.inv.modal.intr read : {MOD@2} - {pronoun.nom} {verb.inf} {many ARG}     => (question (clause $3 (subj (pronoun $2)) $1 $4...))
-Q q.inv.exist read  : y a - t - il {SUBJ} {many ARG}                          => (question (clause exist (subj $1) $2...))
+Q q.inv.exist asking=inverted : y a - t - il {SUBJ} {many ARG}               => (question (clause exist (subj $1) $2...))
 
 # ---- clauses: be, what a thing is and where; there is
+# "it" with no noun before it in the sentence to stand for (DS128 A): cela,
+# "cela est vide", as "c'est" is read; with one, "il" or "elle", as it is.
+# French's cela and ça, which it reads as "that", say "it" as well, so that
+# is one meaning (DS137 C): "cela est vide" reads back as it was written
+fold that.it : (pronoun that) => (pronoun it)
+CL cl.be.it say unbound : cela {=être.pres.ind.3.sg} {COMP}               => (clause be (subj (pronoun it)) (comp $1))
+CL cl.be.it.not say unbound : cela {ne|n'} {=être.pres.ind.3.sg} pas {COMP} => (clause be (subj (pronoun it)) (comp $1) (not))
+CL cl.be.it.where say unbound : cela {=être.pres.ind.3.sg} {ARG}          => (clause be (subj (pronoun it)) $1)
 CL cl.be            : {SUBJ} {=être.pres.ind@1} {COMP@1}                    => (clause be (subj $1) (comp $2))
 CL cl.be.not        : {SUBJ} {ne|n'} {=être.pres.ind@1} pas {COMP@1}        => (clause be (subj $1) (comp $2) (not))
 CL cl.be.past       : {SUBJ} {=être.past.ind@1} {COMP@1}                    => (clause be (subj $1) (comp $2) (tense past))
@@ -148,6 +201,10 @@ CL cl.exist.past    : il y {=avoir.past.ind.3.sg} {SUBJ} {many ARG}         => (
 # ---- clauses: a verb, now; an object pronoun before it; not; then
 # (passé composé, and the imparfait read); later (the future); would (the
 # conditional); with a modal
+# what one means: vouloir dire, written so ("je veux dire todo et chores",
+# "est-ce que vous voulez dire la première pile ?"); signifier is read
+# (DS128 A)
+CL cl.mean say      : {SUBJ} {=vouloir.pres.ind@1} dire {OBJ} {many ARG}    => (clause mean (subj $1) (obj $2) $3...)
 CL cl.verb          : {SUBJ} {verb.pres.ind@1} {OBJ} {many ARG}             => (clause $2 (subj $1) (obj $3) $4...)
 CL cl.verb.intr     : {SUBJ} {verb.pres.ind@1} {many ARG}                   => (clause $2 (subj $1) $3...)
 CL cl.verb.clitic   : {SUBJ} {pronoun.acc} {verb.pres.ind@1} {many ARG}     => (clause $3 (subj $1) (obj (pronoun $2)) $4...)
@@ -163,7 +220,15 @@ CL cl.state.past.clitic say : {SUBJ} {pronoun.acc} {verb.state.past.ind@1} {many
 CL cl.state.past.not say : {SUBJ} {ne|n'} {verb.state.past.ind@1} pas {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) $4... (not))
 CL cl.state.past.not.intr say : {SUBJ} {ne|n'} {verb.state.past.ind@1} pas {many ARG} => (clause $2 (subj $1) (tense past) $3... (not))
 CL cl.past          : {SUBJ} {=avoir.pres.ind@1} {verb.part} {OBJ} {many ARG}       => (clause $2 (subj $1) (obj $3) (tense past) $4...)
+# a verb the lexicon flags unaccusative makes its compound past with être,
+# its participle agreeing with the subject ("5 est allé sur la pile", "la
+# pile est tombée"; DS128 A), written so; read as a passive still
+CL cl.past.unacc say : {SUBJ} {=être.pres.ind@1} {verb.unaccusative.part@1} {many ARG} => (clause $2 (subj $1) (tense past) $3...)
+CL cl.past.unacc.not say : {SUBJ} {ne|n'} {=être.pres.ind@1} pas {verb.unaccusative.part@1} {many ARG} => (clause $2 (subj $1) (tense past) $3... (not))
 CL cl.past.intr     : {SUBJ} {=avoir.pres.ind@1} {verb.part} {many ARG}             => (clause $2 (subj $1) (tense past) $3...)
+# its participle agrees with an object pronoun before it, written so ("je
+# les ai laissés"; DS128 A), and read either way
+CL cl.past.clitic.agree say : {SUBJ} {pronoun.acc} {=avoir.pres.ind@1} {verb.part@2} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4...)
 CL cl.past.clitic   : {SUBJ} {pronoun.acc} {=avoir.pres.ind@1} {verb.part} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (tense past) $4...)
 CL cl.past.not      : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {verb.part} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (tense past) $4... (not))
 CL cl.past.not.intr : {SUBJ} {ne|n'} {=avoir.pres.ind@1} pas {verb.part} {many ARG} => (clause $2 (subj $1) (tense past) $3... (not))
@@ -332,6 +397,7 @@ PRE  pre.new        : {=nouveau}  => (adj new)
 PRE  pre.next       : {=prochain} => (adj next)
 PRE  pre.old        : {=vieux}    => (adj old)
 PRE  pre.second     : {=second}   => (adj second)
+PRE  pre.second.deux read : {=deuxième} => (adj second)
 PRE  pre.single     : {=seul}     => (adj single)
 PRE  pre.third      : {=troisième} => (adj third)
 
@@ -383,9 +449,9 @@ expect none shift on {prep} # the noun's phrase, or the clause's
 expect npbare shift on {prep} # the same
 expect ds.ge {many PRE} on {=bon} {=dernier} {=grand} {=haut} {=long}
     {=mauvais} {=même} {=nouveau} {=petit} {=premier} {=prochain} {=second}
-    {=seul} {=troisième} {=vieux} # a bound, or a comparison's item
+    {=seul} {=troisième} {=vieux} {=deuxième} # a bound, or an item
 expect ds.le {many PRE} on {=bon} {=dernier} {=grand} {=haut} {=long}
     {=mauvais} {=même} {=nouveau} {=petit} {=premier} {=prochain} {=second}
-    {=seul} {=troisième} {=vieux} # the same
+    {=seul} {=troisième} {=vieux} {=deuxième} # the same
 expect rels.verb.intr shift on à # its verb's end, or "au moins" before an object
 expect {many ARG} shift on à # "au sommet" after the verb, or "au moins" before its object

@@ -36,7 +36,7 @@
 ; path:      /res/abnf/desc/desc_gram.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.09
+;                                                            revised: 2026.12.22
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
@@ -46,7 +46,10 @@ gram-file    = *( gram-blank / gram-comment / gram-open / gram-adjunct
 gram-blank   = *WSP eol
 gram-comment = *WSP "#" *char eol
 
-; CATEGORY name [tone] [read|say] [rank=N] [cost=N] : pattern => meaning
+; CATEGORY name [tone] [read|say] [rank=N] [cost=N] [address=W] [asking=W]
+; [unbound] : pattern => meaning; address= and asking= say a way of saying
+; that a style asks for (DS123 B), unbound a line written only where no noun
+; came before it in the sentence (DS128 A)
 gram-line    = gram-header gram-colon gram-sp gram-pattern gram-sp "=>"
                gram-sp m-term gram-end
 
@@ -56,6 +59,8 @@ gram-end     = ( gram-note / *WSP ) eol
 gram-note    = 1*WSP "#" *char
 gram-header  = gram-cat gram-sp gram-name [ gram-sp gram-tone ]
                [ gram-sp gram-use ] [ gram-sp gram-rank ] [ gram-sp gram-cost ]
+               [ gram-sp gram-address ] [ gram-sp gram-asking ]
+               [ gram-sp gram-unbound ]
 
 ; the header's ":" has a space before it and white space after it
 gram-colon   = *WSP SP ":" / gram-fold ":"
@@ -71,6 +76,9 @@ gram-tone    = %s"terse" / %s"plain" / %s"elegant"
 gram-use     = %s"read" / %s"say"
 gram-rank    = %s"rank=" [ "-" ] 1*5DIGIT
 gram-cost    = %s"cost=" 1*3DIGIT
+gram-address = %s"address=" ( %s"formal" / %s"familiar" / %s"infinitive" )
+gram-asking  = %s"asking=" ( %s"marked" / %s"inverted" )
+gram-unbound = %s"unbound"
 
 ; ---- open lines --------------------------------------------------------------
 

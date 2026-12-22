@@ -863,6 +863,11 @@ d_desc_internal_category_find(
 // without it takes none, so that "first stack" is no count (DS92 to DS95).
 #define D_DESC_MODE_ORDINAL     0x200u
 
+// D_DESC_MODE_UNACCUSATIVE
+//   constant: a verb flagged unaccusative only: French's passé composé with
+// être, "5 est allé sur la pile" (DS128 A).
+#define D_DESC_MODE_UNACCUSATIVE 0x400u
+
 // dj_desc_elem
 //   struct: one element of a pattern. A slot's number is 0-based; an OPT's or
 // ALT's words are elements lo to hi, an ALT's alternatives split at LIT
@@ -915,6 +920,16 @@ struct dj_desc_construction
     int16_t                      rank;      // rank=N: within its tier, the
                                             // lower is written sooner
     uint8_t                      cost;      // added to a reading's penalty
+    uint8_t                      address;   // address=: 0 for none, else
+                                            // D_DESC_ADDRESS_* + 1: written
+                                            // only where the style asks
+                                            // for it (DS123 B)
+    uint8_t                      asking;    // asking=: the same, by
+                                            // D_DESC_ASKING_*
+    uint8_t                      unbound;   // 1: written only where no
+                                            // noun was written before it
+                                            // in the sentence, a pronoun's
+                                            // antecedent (DS128 A)
     uint8_t                      clause;    // where its meaning says a
                                             // clause: 0 nowhere, 1 the
                                             // meaning, 2 + i its item i;

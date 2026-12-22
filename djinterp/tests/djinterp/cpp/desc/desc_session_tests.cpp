@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -573,7 +573,8 @@ d_tests_desc_face_lexicons(
 
         (void)style.tone(DTone::terse).serial(false).echo(true)
                    .values(DNumbers::words).group(1u)
-                   .spelling(DSpelling::ize);
+                   .spelling(DSpelling::ize).address(DAddress::infinitive)
+                   .asking(DAsking::inverted);
 
         D_TEST_CHECK(_suite,
                      ( (style.core().tone == D_DESC_TONE_TERSE)       &&
@@ -582,7 +583,11 @@ d_tests_desc_face_lexicons(
                        (style.core().values == D_DESC_NUMBERS_WORDS)  &&
                        (style.core().group == 1u)                     &&
                        (style.core().spelling ==
-                        D_DESC_SPELLING_IZE) ));
+                        D_DESC_SPELLING_IZE)                          &&
+                       (style.core().address ==
+                        D_DESC_ADDRESS_INFINITIVE)                    &&
+                       (style.core().asking ==
+                        D_DESC_ASKING_INVERTED) ));
     }
 
     (void)d_test_suite_test(_suite,
@@ -611,6 +616,8 @@ d_tests_desc_face_french
   Tests the following:
   - DFrench is French's C language, a DLanguage; a session reads French
   - what it reads it writes back in French, its meaning English's
+  - a style addresses with tu and asks inverted: "Empile 5.", "La pile
+    est-elle vide ?" (DS123 B)
   - French numbers as strings, in either gender
 */
 static void
@@ -648,6 +655,31 @@ d_tests_desc_face_french(
                "est-ce que la pile est vide ?",
                session.say(report.reading()),
                "Est-ce que la pile est vide ?");
+
+    (void)d_test_suite_test(_suite,
+                            "a style addresses with tu and asks inverted "
+                            "(DS123 B)");
+    {
+        DStyle familiar;
+
+        // the question first: a reading lasts until the session reads again
+        (void)familiar.address(DAddress::familiar)
+                      .asking(DAsking::inverted);
+        check_text(_suite,
+                   "est-ce que la pile est vide ?",
+                   session.say(report.reading(),
+                               familiar),
+                   "La pile est-elle vide ?");
+
+        DReport push = session.read("empilez 5");
+        D_TEST_CHECK(_suite,
+                     push.ok());
+        check_text(_suite,
+                   "empilez 5",
+                   session.say(push.reading(),
+                               familiar),
+                   "Empile 5.");
+    }
 
     (void)d_test_suite_test(_suite,
                             "French numbers as strings, in either gender");

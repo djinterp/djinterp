@@ -8,7 +8,9 @@
 * caller's decides, number by number; a number that starts a sentence in
 * words; how a sum is said: whether it leans on which operator binds first;
 * and which spelling is written where a language has two: British English's
-* "-ise", or Oxford's "-ize" (DS115 C).
+* "-ise", or Oxford's "-ize" (DS115 C); and, where a language has several
+* ways, how a command addresses its hearer and how a question is asked
+* (DS123 B): French's vous, tu or infinitive, and "est-ce que" or inversion.
 *
 *   What a reader saw is evidence: whether a list it read had a serial comma,
 * the largest number written in words and the smallest in digits, the
@@ -28,7 +30,7 @@
 * -------
 *   Every member of dj_desc_style; a djin of desc's would read them as
 * settings (desc.tone, desc.numbers, desc.words_upto, desc.values,
-* desc.values_upto, desc.serial, desc.spelling).
+* desc.values_upto, desc.serial, desc.spelling, desc.address, desc.asking).
 *
 * CONFIGURATION
 * -------------
@@ -57,7 +59,8 @@ TABLE OF CONTENTS
     7.  Sums
     8.  Spellings
     9.  Naming a receiver
-    10. The style
+    10. Addressing and asking
+    11. The style
 2.  OPERATIONS
     ----------
     1.  Defaults
@@ -242,7 +245,42 @@ struct dj_desc_evidence
 //   constant: by its place always, "The first stack is empty.".
 #define D_DESC_NAMED_PLACE     1u
 
-// 1.10   The style
+// 1.10   Addressing and asking
+//------------------------------------------------------------------------------
+//   where a language has several ways (DS123 B), how a command addresses its
+// hearer and how a question is asked: a grammar's line says which it is
+// (address=..., asking=...), and is written only where the style asks for
+// it, before the line of no such word; a language with one way writes it
+// whatever the style says. A session reads every way whatever its style
+// writes.
+
+// D_DESC_ADDRESS_FORMAL
+//   constant: formally: French's vous, "empilez 5"; the lines of no
+// address=.
+#define D_DESC_ADDRESS_FORMAL      0u
+
+// D_DESC_ADDRESS_FAMILIAR
+//   constant: familiarly: French's tu, "empile 5", "you" said as the word
+// the lexicon flags familiar, "tu".
+#define D_DESC_ADDRESS_FAMILIAR    1u
+
+// D_DESC_ADDRESS_INFINITIVE
+//   constant: in the infinitive, as instructions are: "empiler 5", "ne pas
+// dépiler".
+#define D_DESC_ADDRESS_INFINITIVE  2u
+
+// D_DESC_ASKING_MARKED
+//   constant: a question marked as such: French's "est-ce que", "est-ce que
+// la pile est vide ?"; the lines of no asking=.
+#define D_DESC_ASKING_MARKED       0u
+
+// D_DESC_ASKING_INVERTED
+//   constant: its subject after its verb, "la pile est-elle vide ?",
+// "voulez-vous dire ... ?", where the grammar has such a line for the
+// question, and marked where not.
+#define D_DESC_ASKING_INVERTED     1u
+
+// 1.11   The style
 //------------------------------------------------------------------------------
 // dj_desc_style
 //   struct: a style.
@@ -266,6 +304,8 @@ struct dj_desc_style
     uint8_t                        sums;          // D_DESC_SUMS_*
     uint8_t                        spelling;      // D_DESC_SPELLING_*
     uint8_t                        named;         // D_DESC_NAMED_*
+    uint8_t                        address;       // D_DESC_ADDRESS_*
+    uint8_t                        asking;        // D_DESC_ASKING_*
     unsigned                       number_flags;  // the language's; ~0u: its
                                                   // defaults
     int64_t                        words_upto;    // NUMBERS_UPTO's bound,
