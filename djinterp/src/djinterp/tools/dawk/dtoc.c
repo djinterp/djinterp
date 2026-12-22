@@ -45,9 +45,12 @@
 #define D_INTERNAL_TOC_RULE_MIN 20
 
 // D_INTERNAL_TOC_TITLE
-//   constant (internal): the table's title, and the rule under it.
-#define D_INTERNAL_TOC_TITLE     "TABLE OF CONTENTS"
-#define D_INTERNAL_TOC_TITLE_UL  "================="
+//   constant (internal): the table's title.
+#define D_INTERNAL_TOC_TITLE "TABLE OF CONTENTS"
+
+// D_INTERNAL_TOC_TITLE_UL
+//   constant (internal): the rule under the table's title, as long as it.
+#define D_INTERNAL_TOC_TITLE_UL "================="
 
 // dj_internal_toc_line
 //   struct: one line of a text, its end left out, where it starts in the text
@@ -206,7 +209,10 @@ d_internal_toc_repeat(
     bool ok = true;
 
     // one byte at a time: the runs are short
-    for (size_t at = 0u; ( (ok) && (at < _count) ); ++at)
+    for (size_t at = 0u;
+         ( (ok) &&
+           (at < _count) );
+         ++at)
     {
         ok = d_internal_toc_append(_buffer,
                                    &_c,
@@ -885,7 +891,10 @@ d_internal_toc_body(
     bool ok = true;
 
     // each line, as a section's, a subsection's or a marker's
-    for (size_t at = _from; ( (ok) && (at < _lines->count) ); ++at)
+    for (size_t at = _from;
+         ( (ok) &&
+           (at < _lines->count) );
+         ++at)
     {
         struct dj_internal_toc_entry entry = {0};
 
@@ -1050,6 +1059,11 @@ d_internal_toc_underline(
  * @param[in,out] _table    the table; receives its first unread line.
  * @param[out]    _entries  receives the entries, in order.
  * @return true when read; false when memory runs out.
+ *
+ * Long as one table line meets each test of its form in turn: an empty line
+ * or an underline, its ordinal with its `.` and a blank, its depth against the
+ * lines indented less, then its name; the tests share the line's cursor and
+ * the depths still open.
  */
 static
 bool
@@ -1285,6 +1299,10 @@ d_internal_toc_agrees(
  * @param[in,out] _findings  receives a finding for each heading out of turn.
  * @param[out]    _twice     receives whether a number is used twice.
  * @return true when checked; false when memory runs out.
+ *
+ * Long as each heading meets three tests in the one pass that keeps each
+ * depth's last number: its turn after the last at its depth, a number used
+ * twice, and a parent its number names.
  */
 static
 bool
@@ -1301,7 +1319,10 @@ d_internal_toc_numbering(
     *_twice = false;
 
     // each heading against the one before it at its depth
-    for (size_t at = 0u; ( (ok) && (at < _body->count) ); ++at)
+    for (size_t at = 0u;
+         ( (ok) &&
+           (at < _body->count) );
+         ++at)
     {
         const struct dj_internal_toc_entry* const entry = &_body->items[at];
         const unsigned                            depth = entry->depth - 1u;
@@ -1413,7 +1434,10 @@ d_internal_toc_match(
     bool ok = true;
 
     // each heading, to the table's line of its number
-    for (size_t b = 0u; ( (ok) && (b < _body->count) ); ++b)
+    for (size_t b = 0u;
+         ( (ok) &&
+           (b < _body->count) );
+         ++b)
     {
         struct dj_internal_toc_entry* const heading = &_body->items[b];
 
@@ -1457,7 +1481,10 @@ d_internal_toc_match(
     }
 
     // a table line no heading claimed
-    for (size_t t = 0u; ( (ok) && (t < _table->count) ); ++t)
+    for (size_t t = 0u;
+         ( (ok) &&
+           (t < _table->count) );
+         ++t)
     {
         if (!_table->items[t].matched)
         {
@@ -1597,6 +1624,11 @@ d_internal_toc_write_entry(
  * @param[in,out] _out    receives the table, its opening line to its closing
  *                        one, each line ended.
  * @return true when written; false when memory runs out.
+ *
+ * Long as it writes the whole table: the rows gathered from both lists and
+ * put in order, the opening lines, each row, and the close. The opening and
+ * the close are each one chain of appends, laid an argument a line as the
+ * guide lays a call.
  */
 static
 bool
@@ -1668,7 +1700,10 @@ d_internal_toc_write(
 
     // each row: a heading's table line keeps its name; a section's underline
     // is as long as the heading's own name
-    for (size_t at = 0u; ( (ok) && (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (ok) &&
+           (at < count) );
+         ++at)
     {
         const struct dj_internal_toc_entry* const row   = rows[at].entry;
         const bool                                body  = rows[at].body;
@@ -2078,7 +2113,10 @@ d_internal_toc_unnamed(
     *_count = 0u;
 
     // each heading with no name
-    for (size_t at = 0u; ( (ok) && (at < _body->count) ); ++at)
+    for (size_t at = 0u;
+         ( (ok) &&
+           (at < _body->count) );
+         ++at)
     {
         if (!_body->items[at].name)
         {
@@ -2505,7 +2543,7 @@ d_internal_toc_slurp(
     }
 
     struct dj_internal_toc_buffer text  = {0};
-    char                          chunk[4096];
+    char                          chunk[4096];  // filled before it is read
     bool                          ok    = true;
 
     // the file, a chunk at a time
@@ -2766,7 +2804,10 @@ d_internal_toc_directory(
               d_internal_toc_by_name);
     }
 
-    for (size_t at = 0u; ( (_walk->ok) && (at < count) ); ++at)
+    for (size_t at = 0u;
+         ( (_walk->ok) &&
+           (at < count) );
+         ++at)
     {
         const size_t length = strlen(_directory) + strlen(names[at]) + 2u;
         char* const  path   = malloc(length);
@@ -2841,7 +2882,10 @@ d_toc_paths(
     walk.ok     = true;
 
     // each path, a directory walked and a file read
-    for (size_t at = 0u; ( (walk.ok) && (at < _count) ); ++at)
+    for (size_t at = 0u;
+         ( (walk.ok) &&
+           (at < _count) );
+         ++at)
     {
         if (d_fs_kind_of(_paths[at]) == D_FS_KIND_DIRECTORY)
         {

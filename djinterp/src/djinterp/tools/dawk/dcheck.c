@@ -1864,6 +1864,10 @@ d_internal_toc_command(
  * @param[in] _argc  how many arguments there are.
  * @param[in] _argv  the arguments.
  * @return the result to exit with; -1 when the command line is the checker's.
+ *
+ * Long as a table of the commands: each is one test and one call, under the
+ * comment that names it, and the usage for a command given the wrong
+ * arguments follows them.
  */
 static
 int
