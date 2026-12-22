@@ -168,9 +168,10 @@ typedef void(*any_type_id)();
 namespace internal
 {
 
-    // any_type_tag_fn
-    //   function: empty function template whose address is
-    // unique per Type instantiation. Never called.
+    /**
+     * @brief Does nothing and is never called: its address, one per Type, is
+     *        Type's identity.
+     */
     template<typename Type>
     void
     any_type_tag_fn()
@@ -245,9 +246,7 @@ namespace internal
     //   trait: maps a type to its SBO storage category.
     // Defaults to cat_heap for types not handled by the SBO.
 
-    // -----------------------------------------------------------------
-    // C++11+ path: SFINAE partial specializations
-    // -----------------------------------------------------------------
+    // ---- C++11+ path: SFINAE partial specializations -----------------
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
@@ -353,9 +352,7 @@ namespace internal
         static const int value = DAnyCategory::cat_cpointer;
     };
 
-    // -----------------------------------------------------------------
-    // C++98/03 path: explicit specializations
-    // -----------------------------------------------------------------
+    // ---- C++98/03 path: explicit specializations ---------------------
 
 #else  // C++98/03
 
@@ -590,14 +587,23 @@ namespace internal
         void*              m_pointer;
         const void*        m_cpointer;
 
-        // default: zero-initialized unsigned
+        /**
+         * @brief Makes the storage holding unsigned zero.
+         */
         RE_STD_CONSTEXPR
         any_sbo() RE_STD_NOEXCEPT
             : m_unsigned(0)
         {}
 
-        // per-category constructors (the DAnyCategory::Value tag
-        // parameter disambiguates overloads)
+        /**
+         * @brief Makes the storage holding a bool, in m_bool.
+         *
+         * @note    The unnamed category argument only tells the overloads
+         *          apart; each initializes one member, as a constexpr union
+         *          needs.
+         *
+         * @param[in] _v  the value.
+         */
         RE_STD_CONSTEXPR explicit
         any_sbo(
             bool _v,
@@ -606,6 +612,12 @@ namespace internal
             : m_bool(_v)
         {}
 
+        /**
+         * @brief Makes the storage holding a signed integral, widened to long
+         *        long, in m_signed.
+         *
+         * @param[in] _v  the value.
+         */
         RE_STD_CONSTEXPR explicit
         any_sbo(
             long long _v,
@@ -614,6 +626,12 @@ namespace internal
             : m_signed(_v)
         {}
 
+        /**
+         * @brief Makes the storage holding an unsigned integral, widened to
+         *        unsigned long long, in m_unsigned.
+         *
+         * @param[in] _v  the value.
+         */
         RE_STD_CONSTEXPR explicit
         any_sbo(
             unsigned long long _v,
@@ -622,6 +640,12 @@ namespace internal
             : m_unsigned(_v)
         {}
 
+        /**
+         * @brief Makes the storage holding a floating-point value, as a double,
+         *        in m_floating.
+         *
+         * @param[in] _v  the value.
+         */
         RE_STD_CONSTEXPR explicit
         any_sbo(
             double _v,
@@ -630,6 +654,11 @@ namespace internal
             : m_floating(_v)
         {}
 
+        /**
+         * @brief Makes the storage holding a pointer, as void*, in m_pointer.
+         *
+         * @param[in] _v  the value.
+         */
         RE_STD_CONSTEXPR explicit
         any_sbo(
             void* _v,
@@ -638,6 +667,12 @@ namespace internal
             : m_pointer(_v)
         {}
 
+        /**
+         * @brief Makes the storage holding a pointer to const, as const void*,
+         *        in m_cpointer.
+         *
+         * @param[in] _v  the value.
+         */
         RE_STD_CONSTEXPR explicit
         any_sbo(
             const void* _v,
@@ -666,8 +701,12 @@ namespace internal
         void* (*m_clone)(const void*);
     };
 
-    // heap_destroy
-    //   function: typed destroy operation for heap storage.
+    /**
+     * @brief Destroys the Type at _p and frees it: the heap operation table's
+     *        destroy.
+     *
+     * @param[in] _p  the stored value.
+     */
     template<typename Type>
     static
     void
@@ -680,8 +719,13 @@ namespace internal
         return;
     }
 
-    // heap_clone
-    //   function: typed clone operation for heap storage.
+    /**
+     * @brief Copies the Type at _p into a new heap object: the heap operation
+     *        table's clone.
+     *
+     * @param[in] _p  the stored value.
+     * @return the copy; throws what new and Type's copy constructor throw.
+     */
     template<typename Type>
     static
     void*
@@ -692,10 +736,14 @@ namespace internal
         return new Type(*static_cast<const Type*>(_p));
     }
 
-    // any_heap_ops_for
-    //   function: returns the operations table for Type.
-    // Uses a local static for safe lazy initialization
-    // (thread-safe in C++11 per [stmt.dcl]/4).
+    /**
+     * @brief Returns the heap operation table for Type.
+     *
+     * @note    A local static, made on first use; from C++11 that is
+     *          thread-safe ([stmt.dcl]/4).
+     *
+     * @return the table, which lives as long as the program.
+     */
     template<typename Type>
     const any_heap_ops*
     any_heap_ops_for()
@@ -723,9 +771,7 @@ namespace internal
 // heap types (class types, containers, aggregates).
 class any
 {
-    // -----------------------------------------------------------------
-    //  safe-bool idiom (C++98/03)
-    // -----------------------------------------------------------------
+    // ---- safe-bool idiom (C++98/03) ----------------------------------
 
 #if (!RE_STD_LANG_IS_CPP11_OR_HIGHER)
 private:
@@ -735,9 +781,10 @@ private:
     // boolean contexts.
     typedef void (any::*safe_bool_type)() const;
 
-    // m_safe_bool_fn
-    //   function: dummy member function whose address is the
-    // "true" value for the safe-bool idiom.
+    /**
+     * @brief Does nothing: its address is the true value of the safe-bool idiom
+     *        (C++98/03).
+     */
     void m_safe_bool_fn() const
     {
         return;
@@ -745,10 +792,9 @@ private:
 #endif
 
 public:
-    // -----------------------------------------------------------------
-    //  function: empty
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an empty any.
+     */
     RE_STD_CONSTEXPR any() RE_STD_NOEXCEPT
         : m_category(DAnyCategory::cat_empty),
           m_type_id(RE_STD_NULLPTR),
@@ -765,10 +811,11 @@ public:
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // -----------------------------------------------------------------
-    //  function: bool
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding a bool, in the small buffer.
+     *
+     * @param[in] _v  the value.
+     */
     RE_STD_CONSTEXPR any(
         bool _v
     ) RE_STD_NOEXCEPT
@@ -781,10 +828,12 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: signed integrals (not bool)
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding a signed integral other than bool, in the
+     *        small buffer as a long long.
+     *
+     * @param[in] _v  the value.
+     */
     template<typename Type,
              typename enable_if<
                  ( is_integral<Type>::value  &&
@@ -803,10 +852,12 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: unsigned integrals (not bool)
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding an unsigned integral other than bool, in the
+     *        small buffer as an unsigned long long.
+     *
+     * @param[in] _v  the value.
+     */
     template<typename Type,
              typename enable_if<
                  ( is_integral<Type>::value  &&
@@ -826,10 +877,15 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: floating point
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding a floating-point value, in the small buffer
+     *        as a double.
+     *
+     * @warning Held as a double: a long double wider than double loses
+     *          precision.
+     *
+     * @param[in] _v  the value.
+     */
     template<typename Type,
              typename enable_if<
                  is_floating_point<Type>::value,
@@ -848,11 +904,13 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: enum
-    // -----------------------------------------------------------------
-
 #if RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+    /**
+     * @brief Makes an any holding an enum, in the small buffer as its
+     *        underlying value.
+     *
+     * @param[in] _v  the value.
+     */
     template<typename Type,
              typename enable_if<
                  is_enum<Type>::value,
@@ -876,10 +934,12 @@ public:
     {}
 #endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
 
-    // -----------------------------------------------------------------
-    //  function: non-const pointer (not function pointer)
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding a pointer to non-const, in the small buffer;
+     *        a function pointer goes to the heap constructor.
+     *
+     * @param[in] _v  the pointer.
+     */
     template<typename Type,
              typename enable_if<
                  ( is_pointer<Type>::value  &&
@@ -903,10 +963,12 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: const pointer (not function pointer)
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding a pointer to const, in the small buffer; a
+     *        function pointer goes to the heap constructor.
+     *
+     * @param[in] _v  the pointer.
+     */
     template<typename Type,
              typename enable_if<
                  ( is_pointer<Type>::value  &&
@@ -930,14 +992,16 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: heap (everything else)
-    //  note: a function pointer is a pointer the pointer constructors
-    // above refuse, so it is taken here; without that it would convert to
-    // bool.
-    // -----------------------------------------------------------------
-
 #if RE_STD_HAS_HEADER_NEW
+    /**
+     * @brief Makes an any holding a copy of _v on the heap: every type the
+     *        small buffer does not take.
+     *
+     * @note    A function pointer is a pointer the pointer constructors refuse,
+     *          so it is taken here; without that it would convert to bool.
+     *
+     * @param[in] _v  the value to copy.
+     */
     template<typename Type,
              typename enable_if<
                  ( !is_integral<Type>::value        &&
@@ -966,10 +1030,11 @@ public:
 
 #else  // C++98/03
 
-    // -----------------------------------------------------------------
-    //  function: bool
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding a bool, in the small buffer (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         bool _v
     )
@@ -982,10 +1047,14 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: signed integrals
-    // -----------------------------------------------------------------
+    // ---- signed integrals --------------------------------------------
 
+    /**
+     * @brief Makes an any holding a signed char, in the small buffer as a long
+     *        long (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         signed char _v
     )
@@ -998,6 +1067,12 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding a short, in the small buffer as a long long
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         short _v
     )
@@ -1010,6 +1085,12 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding a int, in the small buffer as a long long
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         int _v
     )
@@ -1022,6 +1103,12 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding a long, in the small buffer as a long long
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         long _v
     )
@@ -1034,6 +1121,12 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding a long long, in the small buffer as a long
+     *        long (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         long long _v
     )
@@ -1046,10 +1139,14 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: unsigned integrals
-    // -----------------------------------------------------------------
+    // ---- unsigned integrals ------------------------------------------
 
+    /**
+     * @brief Makes an any holding an unsigned char, in the small buffer
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         unsigned char _v
     )
@@ -1063,6 +1160,12 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding an unsigned short, in the small buffer
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         unsigned short _v
     )
@@ -1076,6 +1179,12 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding an unsigned int, in the small buffer
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         unsigned int _v
     )
@@ -1089,6 +1198,12 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding an unsigned long, in the small buffer
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         unsigned long _v
     )
@@ -1102,6 +1217,12 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding an unsigned long long, in the small buffer
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         unsigned long long _v
     )
@@ -1114,12 +1235,16 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: char / wchar_t (platform-dependent signedness)
-    //  note: char may be signed or unsigned; the category_of
-    // specialization handles this. Type identity is preserved.
-    // -----------------------------------------------------------------
+    // ---- char and wchar_t (platform-dependent signedness) ------------
 
+    /**
+     * @brief Makes an any holding a char, in the small buffer (C++98/03).
+     *
+     * @note    char may be signed or unsigned; any_category_of picks the
+     *          category, and the type's identity is kept.
+     *
+     * @param[in] _v  the value.
+     */
     any(
         char _v
     )
@@ -1135,6 +1260,14 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding a wchar_t, in the small buffer (C++98/03).
+     *
+     * @note    wchar_t may be signed or unsigned; any_category_of picks the
+     *          category, and the type's identity is kept.
+     *
+     * @param[in] _v  the value.
+     */
     any(
         wchar_t _v
     )
@@ -1150,10 +1283,14 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: floating point
-    // -----------------------------------------------------------------
+    // ---- floating point ----------------------------------------------
 
+    /**
+     * @brief Makes an any holding a float, in the small buffer as a double
+     *        (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         float _v
     )
@@ -1167,6 +1304,11 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding a double, in the small buffer (C++98/03).
+     *
+     * @param[in] _v  the value.
+     */
     any(
         double _v
     )
@@ -1179,6 +1321,15 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Makes an any holding a long double, in the small buffer as a
+     *        double (C++98/03).
+     *
+     * @warning Held as a double: a long double wider than double loses
+     *          precision.
+     *
+     * @param[in] _v  the value.
+     */
     any(
         long double _v
     )
@@ -1192,14 +1343,17 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: enum
-    //  note: the second, defaulted parameter admits enums only, which
-    // would otherwise reach the heap constructor below, an exact match,
-    // ahead of the integral ones.
-    // -----------------------------------------------------------------
-
 #if RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+    /**
+     * @brief Makes an any holding an enum, in the small buffer as its
+     *        underlying value (C++98/03).
+     *
+     * @note    The second, defaulted parameter admits enums only; without it an
+     *          enum would reach the heap constructor, an exact match, ahead of
+     *          the integral ones.
+     *
+     * @param[in] _v  the value.
+     */
     template<typename Type>
     any(
         Type _v,
@@ -1220,14 +1374,17 @@ public:
     {}
 #endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
 
-    // -----------------------------------------------------------------
-    //  function: non-const pointer (not function pointer)
-    //  note: template deduction on Type* restricts to pointer
-    // types. A function pointer can't become a void*, so the second,
-    // defaulted parameter takes it out of overload resolution, and it
-    // reaches the heap constructor below, as at C++11.
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding a pointer to non-const, in the small buffer
+     *        (C++98/03).
+     *
+     * @note    Deduction on Type* takes pointers only. A function pointer
+     *          cannot become a void*, so the defaulted parameter takes it out
+     *          of overload resolution and it reaches the heap constructor, as
+     *          at C++11.
+     *
+     * @param[in] _v  the pointer.
+     */
     template<typename Type>
     any(
         Type* _v,
@@ -1243,10 +1400,12 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: const pointer (not function pointer)
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Makes an any holding a pointer to const, in the small buffer
+     *        (C++98/03); a function pointer goes to the heap constructor.
+     *
+     * @param[in] _v  the pointer.
+     */
     template<typename Type>
     any(
         const Type* _v,
@@ -1262,20 +1421,17 @@ public:
 #endif
     {}
 
-    // -----------------------------------------------------------------
-    //  function: heap (const reference - C++98 only)
-    //  note: the template parameter is unconstrained in C++98, but for
-    // enums, which the enum constructor above keeps in the small buffer.
-    // Overload resolution prefers the explicit non-template
-    // constructors above for SBO types; only non-SBO types
-    // (class types, containers, etc.) reach this overload.
-    // The pointer constructors above (taking Type* and
-    // const Type*) are more specialized than this template
-    // and will always be preferred for pointer arguments, except
-    // function pointers, which they refuse and this one takes.
-    // -----------------------------------------------------------------
-
 #if RE_STD_HAS_HEADER_NEW
+    /**
+     * @brief Makes an any holding a copy of _v on the heap (C++98/03).
+     *
+     * @note    Unconstrained but for enums: overload resolution prefers the
+     *          exact non-template constructors for the small buffer's types,
+     *          and the pointer constructors are more specialized, so only class
+     *          types, containers and function pointers reach it.
+     *
+     * @param[in] _v  the value to copy.
+     */
     template<typename Type>
     any(
         const Type& _v
@@ -1297,12 +1453,14 @@ public:
     // COPY / MOVE / DESTRUCTOR (shared across all tiers)
     // =================================================================
 
-    // -----------------------------------------------------------------
-    //  copy constructor
-    //  note: constexpr from C++20, with the destructor; the heap path
-    // runs only for a heap-stored value, which no constant expression has.
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Copies _other: its value copied, a heap value through its clone.
+     *
+     * @note    constexpr from C++20, with the destructor; the heap path runs
+     *          only for a heap value, which no constant expression has.
+     *
+     * @param[in] _other  the any to copy.
+     */
     RE_STD_CONSTEXPR_CPP20
     any(
         const any& _other
@@ -1325,12 +1483,15 @@ public:
 #endif
     }
 
-    // -----------------------------------------------------------------
-    //  move constructor (C++11+)
-    // -----------------------------------------------------------------
-
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
+    /**
+     * @brief Moves from _other: its value, a heap value's pointer taken over
+     *        (C++11 and later).
+     *
+     * @param[in] _other  the any to move from.
+     * @post   _other is empty.
+     */
     RE_STD_CONSTEXPR_CPP20
     any(
         any&& _other
@@ -1353,10 +1514,13 @@ public:
 
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-    // -----------------------------------------------------------------
-    //  copy assignment
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Copy-assigns: resets, then copies _other's value, a heap value
+     *        through its clone.
+     *
+     * @param[in] _other  the any to copy.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP20
     any& operator=(
         const any& _other
@@ -1385,12 +1549,16 @@ public:
         return *this;
     }
 
-    // -----------------------------------------------------------------
-    //  move assignment (C++11+)
-    // -----------------------------------------------------------------
-
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
+    /**
+     * @brief Move-assigns: resets, then takes _other's value, a heap value's
+     *        pointer taken over (C++11 and later).
+     *
+     * @param[in] _other  the any to move from.
+     * @post   _other is empty, unless it is *this.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP20
     any& operator=(
         any&& _other
@@ -1420,11 +1588,11 @@ public:
 
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-    // -----------------------------------------------------------------
-    //  destructor
-    //  note: constexpr from C++20, which makes any a literal type.
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Destroys the value held, by reset().
+     *
+     * @note    constexpr from C++20, which makes any a literal type.
+     */
     RE_STD_CONSTEXPR_CPP20
     ~any()
     {
@@ -1439,47 +1607,71 @@ public:
     // constexpr - and C++11 requires the class of a constexpr member function
     // to be one; C++14 dropped that rule.
 
-    // has_value
+    /**
+     * @brief Tests whether the any holds a value.
+     *
+     * @return true when the category is not cat_empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool has_value() const RE_STD_NOEXCEPT
     {
         return (m_category != DAnyCategory::cat_empty);
     }
 
-    // operator bool
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    /**
+     * @brief Tests whether the any holds a value; explicit, so it converts only
+     *        in a boolean context (C++11 and later).
+     *
+     * @return has_value().
+     */
     RE_STD_CONSTEXPR_CPP14 explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return has_value();
     }
 #else
-    // safe-bool idiom (C++98/03)
-    //   returns a pointer-to-member that is non-null when the
-    // any contains a value. Prevents implicit conversion to int
-    // while allowing use in boolean contexts (if, while, &&, etc.).
+    /**
+     * @brief Tests whether the any holds a value, by the safe-bool idiom
+     *        (C++98/03): no implicit conversion to int, but usable in if, while
+     *        and &&.
+     *
+     * @return a non-null pointer to member when the any holds a value, else
+     *         null.
+     */
     operator safe_bool_type() const
     {
         return has_value() ? &any::m_safe_bool_fn : RE_STD_NULLPTR;
     }
 #endif
 
-    // category
+    /**
+     * @brief Returns where and as what the value is held.
+     *
+     * @return the DAnyCategory, cat_empty when empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     DAnyCategory::Value category() const RE_STD_NOEXCEPT
     {
         return m_category;
     }
 
-    // type
+    /**
+     * @brief Returns the identity of the type held.
+     *
+     * @return the type's any_type_id, or null when empty.
+     */
     RE_STD_CONSTEXPR_CPP14
     any_type_id type() const RE_STD_NOEXCEPT
     {
         return m_type_id;
     }
 
-    // holds
-    //   returns true if the stored value was originally of type Type.
+    /**
+     * @brief Tests whether the value held was made from a Type.
+     *
+     * @return true when type() is any_type_id_of<Type>::value.
+     */
     template<typename Type>
     RE_STD_CONSTEXPR_CPP14
     bool holds() const RE_STD_NOEXCEPT
@@ -1487,7 +1679,11 @@ public:
         return (m_type_id == any_type_id_of<Type>::value);
     }
 
-    // is_sbo
+    /**
+     * @brief Tests whether the value is held in the small buffer.
+     *
+     * @return true when the any holds a value not on the heap.
+     */
     RE_STD_CONSTEXPR_CPP14
     bool is_sbo() const RE_STD_NOEXCEPT
     {
@@ -1512,10 +1708,14 @@ public:
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // -----------------------------------------------------------------
-    //  SBO - bool
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Returns the bool held in the small buffer, as a Type.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a value of Type's category.
+     * @return the bool.
+     */
     template<typename Type,
              typename enable_if<
                  is_same<Type, bool>::value,
@@ -1527,10 +1727,14 @@ public:
         return m_sbo.m_bool;
     }
 
-    // -----------------------------------------------------------------
-    //  SBO - signed integral
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Returns a signed integral held in the small buffer, as a Type.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a value of Type's category.
+     * @return the long long, cast to Type.
+     */
     template<typename Type,
              typename enable_if<
                  ( is_integral<Type>::value  &&
@@ -1544,10 +1748,14 @@ public:
         return static_cast<Type>(m_sbo.m_signed);
     }
 
-    // -----------------------------------------------------------------
-    //  SBO - unsigned integral
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Returns an unsigned integral held in the small buffer, as a Type.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a value of Type's category.
+     * @return the unsigned long long, cast to Type.
+     */
     template<typename Type,
              typename enable_if<
                  ( is_integral<Type>::value  &&
@@ -1561,10 +1769,15 @@ public:
         return static_cast<Type>(m_sbo.m_unsigned);
     }
 
-    // -----------------------------------------------------------------
-    //  SBO - floating point
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Returns a floating-point value held in the small buffer, as a
+     *        Type.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a value of Type's category.
+     * @return the double, cast to Type.
+     */
     template<typename Type,
              typename enable_if<
                  is_floating_point<Type>::value,
@@ -1576,11 +1789,15 @@ public:
         return static_cast<Type>(m_sbo.m_floating);
     }
 
-    // -----------------------------------------------------------------
-    //  SBO - enum
-    // -----------------------------------------------------------------
-
 #if RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
+    /**
+     * @brief Returns an enum held in the small buffer, as a Type.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a value of Type's category.
+     * @return the underlying value, cast to Type.
+     */
     template<typename Type,
              typename enable_if<
                  is_enum<Type>::value,
@@ -1595,10 +1812,15 @@ public:
     }
 #endif  // RE_STD_HAS_IS_ENUM && RE_STD_HAS_UNDERLYING_TYPE
 
-    // -----------------------------------------------------------------
-    //  SBO - non-const pointer
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Returns a pointer to non-const held in the small buffer, as a
+     *        Type.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a value of Type's category.
+     * @return the void*, cast to Type.
+     */
     template<typename Type,
              typename enable_if<
                  ( is_pointer<Type>::value  &&
@@ -1616,10 +1838,14 @@ public:
         return static_cast<Type>(m_sbo.m_pointer);
     }
 
-    // -----------------------------------------------------------------
-    //  SBO - const pointer
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Returns a pointer to const held in the small buffer, as a Type.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a value of Type's category.
+     * @return the const void*, cast to Type.
+     */
     template<typename Type,
              typename enable_if<
                  ( is_pointer<Type>::value  &&
@@ -1637,12 +1863,18 @@ public:
         return static_cast<Type>(m_sbo.m_cpointer);
     }
 
-    // -----------------------------------------------------------------
-    //  heap (const and mutable)
-    // -----------------------------------------------------------------
+    // ---- heap (const and mutable) ------------------------------------
 
 #if RE_STD_HAS_HEADER_NEW
 
+    /**
+     * @brief Returns the Type held on the heap.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a Type on the heap.
+     * @return a const reference to it.
+     */
     template<typename Type,
              typename enable_if<
                  ( !is_integral<Type>::value        &&
@@ -1655,6 +1887,14 @@ public:
         return *static_cast<const Type*>(m_heap);
     }
 
+    /**
+     * @brief Returns the Type held on the heap, to change.
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a Type on the heap.
+     * @return a reference to it.
+     */
     template<typename Type,
              typename enable_if<
                  ( !is_integral<Type>::value        &&
@@ -1675,10 +1915,15 @@ public:
 
 #else  // C++98/03
 
-    // get (by value)
-    //   returns the stored value cast to Type. Dispatches to
-    // the appropriate SBO member or heap pointer based on the
-    // type's storage category.
+    /**
+     * @brief Returns the value held, as a Type, by tag dispatch on Type's
+     *        category (C++98/03).
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a value of Type's category.
+     * @return the value, by copy.
+     */
     template<typename Type>
     Type get() const
     {
@@ -1686,8 +1931,15 @@ public:
                                   internal::any_category_of<Type>::value>());
     }
 
-    // get (mutable reference - heap only)
 #if RE_STD_HAS_HEADER_NEW
+    /**
+     * @brief Returns the Type held on the heap, to change (C++98/03).
+     *
+     * @note    get does not check; any_cast is the checked way.
+     *
+     * @pre The any holds a Type on the heap.
+     * @return a reference to it.
+     */
     template<typename Type>
     Type& get_mut()
     {
@@ -1696,11 +1948,14 @@ public:
 #endif  // RE_STD_HAS_HEADER_NEW
 
 private:
-    // -----------------------------------------------------------------
-    //  m_get_impl: tag-dispatched overloads
-    // -----------------------------------------------------------------
+    // ---- m_get_impl: tag-dispatched overloads ------------------------
 
-    // bool
+    /**
+     * @brief Returns a bool held in the small buffer, as a Type: get's case for
+     *        that category.
+     *
+     * @return the bool, cast to Type.
+     */
     template<typename Type>
     Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_bool>
@@ -1709,7 +1964,12 @@ private:
         return static_cast<Type>(m_sbo.m_bool);
     }
 
-    // signed integral
+    /**
+     * @brief Returns a signed integral held in the small buffer, as a Type:
+     *        get's case for that category.
+     *
+     * @return the long long, cast to Type.
+     */
     template<typename Type>
     Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_signed>
@@ -1718,7 +1978,12 @@ private:
         return static_cast<Type>(m_sbo.m_signed);
     }
 
-    // unsigned integral
+    /**
+     * @brief Returns an unsigned integral held in the small buffer, as a Type:
+     *        get's case for that category.
+     *
+     * @return the unsigned long long, cast to Type.
+     */
     template<typename Type>
     Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_unsigned>
@@ -1727,7 +1992,12 @@ private:
         return static_cast<Type>(m_sbo.m_unsigned);
     }
 
-    // floating point
+    /**
+     * @brief Returns a floating-point value held in the small buffer, as a
+     *        Type: get's case for that category.
+     *
+     * @return the double, cast to Type.
+     */
     template<typename Type>
     Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_floating>
@@ -1736,7 +2006,12 @@ private:
         return static_cast<Type>(m_sbo.m_floating);
     }
 
-    // non-const pointer
+    /**
+     * @brief Returns a pointer to non-const held in the small buffer, as a
+     *        Type: get's case for that category.
+     *
+     * @return the void*, cast to Type.
+     */
     template<typename Type>
     Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_pointer>
@@ -1745,7 +2020,12 @@ private:
         return static_cast<Type>(m_sbo.m_pointer);
     }
 
-    // const pointer
+    /**
+     * @brief Returns a pointer to const held in the small buffer, as a Type:
+     *        get's case for that category.
+     *
+     * @return the const void*, cast to Type.
+     */
     template<typename Type>
     Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_cpointer>
@@ -1754,8 +2034,12 @@ private:
         return static_cast<Type>(m_sbo.m_cpointer);
     }
 
-    // heap
 #if RE_STD_HAS_HEADER_NEW
+    /**
+     * @brief Returns the Type held on the heap: get's heap case.
+     *
+     * @return a copy of it.
+     */
     template<typename Type>
     Type m_get_impl(
         internal::get_tag<DAnyCategory::cat_heap>
@@ -1778,12 +2062,26 @@ public:
 
 #if RE_STD_HAS_HEADER_NEW
 
+    /**
+     * @brief Returns the Type held on the heap, for any_cast's pointer and
+     *        reference forms.
+     *
+     * @pre The any holds a Type on the heap.
+     * @return a reference to it.
+     */
     template<typename Type>
     Type& get_ref()
     {
         return *static_cast<Type*>(m_heap);
     }
 
+    /**
+     * @brief Returns the Type held on the heap of a const any, for any_cast's
+     *        pointer and reference forms.
+     *
+     * @pre The any holds a Type on the heap.
+     * @return a const reference to it.
+     */
     template<typename Type>
     const Type& get_ref() const
     {
@@ -1796,12 +2094,14 @@ public:
     // MODIFIERS
     // =================================================================
 
-    // -----------------------------------------------------------------
-    //  function: SBO path (C++11+ only - requires variadics)
-    // -----------------------------------------------------------------
-
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
+    /**
+     * @brief Replaces the value with a Type built from _args, for a Type the
+     *        small buffer holds (C++11 and later).
+     *
+     * @param[in] _args  Type's constructor's arguments, forwarded.
+     */
     template<typename Type,
              typename... Args,
              typename enable_if<
@@ -1817,12 +2117,16 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  function: heap path
-    // -----------------------------------------------------------------
-
 #if RE_STD_HAS_HEADER_NEW
 
+    /**
+     * @brief Replaces the value with a Type built on the heap from _args.
+     *
+     * @warning A construction that throws leaves the any empty: reset() runs
+     *          first.
+     *
+     * @param[in] _args  Type's constructor's arguments, forwarded.
+     */
     template<typename Type,
              typename... Args,
              typename enable_if<
@@ -1843,10 +2147,16 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  function: heap path (initializer_list)
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Replaces the value with a Type built on the heap from an
+     *        initializer list and _args.
+     *
+     * @warning A construction that throws leaves the any empty: reset() runs
+     *          first.
+     *
+     * @param[in] _il    the initializer list.
+     * @param[in] _args  the rest of Type's constructor's arguments, forwarded.
+     */
     template<typename Type,
              typename U,
              typename... Args,
@@ -1873,11 +2183,12 @@ public:
 #endif  // RE_STD_HAS_HEADER_NEW
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-    // -----------------------------------------------------------------
-    //  reset
-    //    destroys the stored value and sets to empty.
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Destroys the value held, a heap value through its destroy, and
+     *        leaves the any empty.
+     *
+     * @post has_value() is false.
+     */
     RE_STD_CONSTEXPR_CPP20
     void reset() RE_STD_NOEXCEPT
     {
@@ -1898,10 +2209,14 @@ public:
         return;
     }
 
-    // -----------------------------------------------------------------
-    //  swap
-    // -----------------------------------------------------------------
-
+    /**
+     * @brief Exchanges the values of this any and _other, by copies.
+     *
+     * @warning noexcept, yet a heap value's copy allocates: an allocation that
+     *          fails ends the program.
+     *
+     * @param[in,out] _other  the any to exchange with.
+     */
     RE_STD_CONSTEXPR_CPP20
     void swap(
         any& _other
