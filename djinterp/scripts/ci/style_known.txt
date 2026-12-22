@@ -679,17 +679,6 @@ tests/djinterp/modules/math/cpp/test_calc.cpp	B	1
 tests/djinterp/modules/math/cpp/test_constants_values.cpp	B	1
 tests/djinterp/modules/math/cpp/test_functional.cpp	B	1
 tests/djinterp/modules/math/cpp/test_interval_traits.cpp	B	1
-tests/djinterp/modules/parse/cpp/parse_tests_error.cpp	B	1
-tests/djinterp/modules/parse/cpp/parse_tests_integration.cpp	B	1
-tests/djinterp/modules/parse/cpp/parse_tests_parseable.cpp	B	1
-tests/djinterp/modules/parse/cpp/parse_tests_result.cpp	B	1
-tests/djinterp/modules/parse/cpp/parse_tests_state.cpp	B	1
-tests/djinterp/modules/parse/cpp/parse_tests_status.cpp	B	1
-tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp	B	1
-tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_captures.cpp	B	1
-tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_generate.cpp	B	1
-tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_notation.cpp	B	1
-tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_rebase.cpp	B	1
 tests/parse/corpus_group.c	B	1
 tests/parse/corpus_items.c	B	1
 tests/parse/corpus_lex.c	B	1
