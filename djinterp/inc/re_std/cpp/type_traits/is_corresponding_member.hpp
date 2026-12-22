@@ -104,6 +104,15 @@ namespace re_std
 // common initial sequence of StructA and StructB.
 #if RE_STD_HAS_IS_CORRESPONDING_MEMBER
 
+    /**
+     * @brief Tests whether _m1 and _m2 name corresponding members of the common
+     *        initial sequence of StructA and StructB (C++20), by the compiler's
+     *        builtin.
+     *
+     * @param[in] _m1  the member of StructA.
+     * @param[in] _m2  the member of StructB.
+     * @return true when they correspond.
+     */
     template<typename StructA,
              typename StructB,
              typename MemberA,
@@ -121,10 +130,15 @@ namespace re_std
 
 #else
 
-    // is_corresponding_member (degraded)
-    //   function: conservative stand-in used when the builtin is absent.
-    // Always false.  Parameters are left unnamed so the degraded arm stays
-    // -Wunused-parameter clean.
+    /**
+     * @brief Stands in where the compiler has no builtin: always false, the
+     *        cautious answer.
+     *
+     * @note    The parameters are unnamed, so this form raises no
+     *          unused-parameter warning.
+     *
+     * @return false.
+     */
     template<typename StructA,
              typename StructB,
              typename MemberA,

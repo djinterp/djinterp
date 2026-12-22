@@ -148,11 +148,22 @@ public:
     static const seekdir end = 2;
 
     // ---- format state ------------------------------------------------
+    /**
+     * @brief Returns the format flags.
+     *
+     * @return the flags.
+     */
     fmtflags flags() const
     {
         return m_flags;
     }
 
+    /**
+     * @brief Replaces the format flags with _value.
+     *
+     * @param[in] _value  the new flags.
+     * @return the flags before.
+     */
     fmtflags flags(
         fmtflags _value
     )
@@ -163,7 +174,15 @@ public:
         return old;
     }
 
-    //   OR-only. Use the two-argument form to switch within a group.
+    /**
+     * @brief Sets the bits of _value in the format flags, leaving the others.
+     *
+     * @note    It only ORs; use setf(_value, _mask) to switch within a group
+     *          such as dec, oct and hex.
+     *
+     * @param[in] _value  the bits to set.
+     * @return the flags before.
+     */
     fmtflags setf(
         fmtflags _value
     )
@@ -174,8 +193,17 @@ public:
         return old;
     }
 
-    //   clears `mask` first, THEN sets the bits of `value` within it. This is
-    // the form that makes dec/oct/hex mutually exclusive.
+    /**
+     * @brief Clears the bits of _mask in the format flags, then sets those of
+     *        _value within it.
+     *
+     * @note    The form that makes dec, oct and hex exclusive: setf(hex,
+     *          basefield).
+     *
+     * @param[in] _value  the bits to set.
+     * @param[in] _mask   the group to clear first.
+     * @return the flags before.
+     */
     fmtflags setf(
         fmtflags _value,
         fmtflags _mask
@@ -188,6 +216,11 @@ public:
         return old;
     }
 
+    /**
+     * @brief Clears the bits of _mask in the format flags.
+     *
+     * @param[in] _mask  the bits to clear.
+     */
     void unsetf(
         fmtflags _mask
     )
@@ -197,11 +230,22 @@ public:
         return;
     }
 
+    /**
+     * @brief Returns the precision for floating-point output.
+     *
+     * @return the precision.
+     */
     streamsize precision() const
     {
         return m_precision;
     }
 
+    /**
+     * @brief Replaces the precision for floating-point output.
+     *
+     * @param[in] _value  the new precision.
+     * @return the precision before.
+     */
     streamsize precision(
         streamsize _value
     )
@@ -212,11 +256,22 @@ public:
         return old;
     }
 
+    /**
+     * @brief Returns the field width for the next output.
+     *
+     * @return the width.
+     */
     streamsize width() const
     {
         return m_width;
     }
 
+    /**
+     * @brief Replaces the field width for the next output.
+     *
+     * @param[in] _value  the new width.
+     * @return the width before.
+     */
     streamsize width(
         streamsize _value
     )
@@ -236,23 +291,39 @@ public:
     // in streambuf, istream or ostream needs it to exist.
 
 protected:
-    //   protected per std: ios_base is a base class, never instantiated
-    // directly. The defaults are std's: skipws | dec, precision 6, width 0.
+    /**
+     * @brief Makes the base's state with std's defaults: skipws | dec,
+     *        precision 6, width 0.
+     *
+     * @note    Protected, as in std: ios_base is a base class, never made on
+     *          its own.
+     */
     ios_base()
         : m_flags(skipws | dec),
           m_precision(6),
           m_width(0)
     {}
 
+    /**
+     * @brief Destroys the base's state.
+     */
     ~ios_base()
     {}
 
 private:
-    //   non-copyable, per std - a stream's state belongs to the stream.
+    /**
+     * @brief Declared and not defined: a stream's state belongs to that stream,
+     *        so ios_base does not copy.
+     */
     ios_base(
         const ios_base&
     );
 
+    /**
+     * @brief Declared and not defined: ios_base does not copy-assign.
+     *
+     * @return never returns; not defined.
+     */
     ios_base& operator=(
         const ios_base&
     );

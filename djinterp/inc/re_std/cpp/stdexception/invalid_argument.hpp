@@ -60,6 +60,16 @@ namespace re_std
     class invalid_argument : public logic_error
     {
     public:
+        /**
+         * @brief Makes a invalid_argument reporting an argument a function does
+         *        not accept, with message _what.
+         *
+         * @note    The freestanding form, used where exceptions are off and
+         *          <stdexcept> is not included. The message is copied, cut to
+         *          255 characters.
+         *
+         * @param[in] _what  the message, or null for an empty one.
+         */
         explicit
         invalid_argument(
             const char* _what
@@ -67,6 +77,9 @@ namespace re_std
             : logic_error(_what)
         {}
 
+        /**
+         * @brief Destroys the invalid_argument.
+         */
         virtual
         ~invalid_argument() RE_STD_NOEXCEPT
         {}

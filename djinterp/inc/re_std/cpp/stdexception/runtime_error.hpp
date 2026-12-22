@@ -61,6 +61,16 @@ namespace re_std
     class runtime_error : public exception
     {
     public:
+        /**
+         * @brief Makes a runtime_error, the base of errors found only as the
+         *        program runs, with message _what.
+         *
+         * @note    The freestanding form, used where exceptions are off and
+         *          <stdexcept> is not included. The message is copied, cut to
+         *          255 characters.
+         *
+         * @param[in] _what  the message, or null for an empty one.
+         */
         explicit
         runtime_error(
             const char* _what
@@ -68,10 +78,18 @@ namespace re_std
             : m_msg(_what)
         {}
 
+        /**
+         * @brief Destroys the runtime_error.
+         */
         virtual
         ~runtime_error() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Returns the message.
+         *
+         * @return the message given at construction, as copied.
+         */
         virtual
         const char* what() const RE_STD_NOEXCEPT
         {

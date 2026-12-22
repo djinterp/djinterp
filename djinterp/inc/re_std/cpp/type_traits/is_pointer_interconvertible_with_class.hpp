@@ -106,6 +106,14 @@ namespace re_std
 // with the subobject named by mp.
 #if RE_STD_HAS_IS_POINTER_INTERCONVERTIBLE_WITH_CLASS
 
+    /**
+     * @brief Tests whether an object of class Struct is
+     *        pointer-interconvertible with its member _mp (C++20), by the
+     *        compiler's builtin.
+     *
+     * @param[in] _mp  the member.
+     * @return true when it is.
+     */
     template<typename Struct,
              typename Member>
     RE_STD_NODISCARD RE_STD_CONSTEXPR
@@ -119,10 +127,15 @@ namespace re_std
 
 #else
 
-    // is_pointer_interconvertible_with_class (degraded)
-    //   function: conservative stand-in used when the builtin is absent.
-    // Always false.  The parameter is left unnamed so the degraded arm stays
-    // -Wunused-parameter clean.
+    /**
+     * @brief Stands in where the compiler has no builtin: always false, the
+     *        cautious answer.
+     *
+     * @note    The parameter is unnamed, so this form raises no
+     *          unused-parameter warning.
+     *
+     * @return false.
+     */
     template<typename Struct,
              typename Member>
     RE_STD_NODISCARD RE_STD_CONSTEXPR

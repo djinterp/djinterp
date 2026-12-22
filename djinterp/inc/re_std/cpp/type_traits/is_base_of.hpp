@@ -131,11 +131,39 @@ namespace internal
         // resolution tells whether Derived derives from Base.
         struct host_
         {
+            /**
+             * @brief Converts the host to const Base*: the overload
+             *        is_base_of's probe takes when Derived does not derive from
+             *        Base.
+             *
+             * @note    Declared, never defined: it appears only in unevaluated
+             *          operands.
+             *
+             * @return a pointer, by type only.
+             */
             operator const Base*() const;
 
+            /**
+             * @brief Converts the host to const Derived*: non-const, so it wins
+             *        for a non-const host when Derived derives from Base.
+             *
+             * @note    Declared, never defined: it appears only in unevaluated
+             *          operands.
+             *
+             * @return a pointer, by type only.
+             */
             operator const Derived*();
         };
 
+        /**
+         * @brief Chosen when the host converts to const Derived* better:
+         *        Derived derives from Base, or is Base.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return yes_type_, by type only.
+         */
         template<typename T>
         static
         yes_type_& probe_(
@@ -143,6 +171,14 @@ namespace internal
             T
         );
 
+        /**
+         * @brief Chosen when only the conversion to const Base* works.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return no_type_, by type only.
+         */
         static
         no_type_& probe_(
             const Base*,

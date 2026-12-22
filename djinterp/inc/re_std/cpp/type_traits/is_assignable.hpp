@@ -106,7 +106,15 @@ namespace re_std
     namespace internal
     {
 
-        // declval shim
+        /**
+         * @brief Names a value of type T, as declval does, for is_assignable's
+         *        test (C++98/03 form).
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return an rvalue reference to T, by type only.
+         */
         template<typename T>
         typename add_rvalue_reference<T>::type
         is_assign_declval() RE_STD_NOEXCEPT;
@@ -118,6 +126,14 @@ namespace re_std
         struct is_assign_probe
         {
         private:
+            /**
+             * @brief Chosen when declval<T>() = declval<F>() is well-formed.
+             *
+             * @note    Declared, never defined: it appears only in unevaluated
+             *          operands.
+             *
+             * @return true_type, by type only.
+             */
             template<typename T,
                      typename F,
                      typename = decltype(
@@ -127,6 +143,14 @@ namespace re_std
                 int
             );
 
+            /**
+             * @brief Chosen otherwise: the ellipsis loses to any match.
+             *
+             * @note    Declared, never defined: it appears only in unevaluated
+             *          operands.
+             *
+             * @return false_type, by type only.
+             */
             template<typename,
                      typename>
             static

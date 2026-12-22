@@ -60,6 +60,16 @@ namespace re_std
     class overflow_error : public runtime_error
     {
     public:
+        /**
+         * @brief Makes a overflow_error reporting an arithmetic overflow, with
+         *        message _what.
+         *
+         * @note    The freestanding form, used where exceptions are off and
+         *          <stdexcept> is not included. The message is copied, cut to
+         *          255 characters.
+         *
+         * @param[in] _what  the message, or null for an empty one.
+         */
         explicit
         overflow_error(
             const char* _what
@@ -67,6 +77,9 @@ namespace re_std
             : runtime_error(_what)
         {}
 
+        /**
+         * @brief Destroys the overflow_error.
+         */
         virtual
         ~overflow_error() RE_STD_NOEXCEPT
         {}

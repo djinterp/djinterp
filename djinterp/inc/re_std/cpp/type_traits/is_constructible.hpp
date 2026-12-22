@@ -117,7 +117,15 @@ namespace re_std
     namespace internal
     {
 
-        // declval shim for is_constructible (private to this header).
+        /**
+         * @brief Names a value of type T, as declval does, for
+         *        is_constructible's test.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return an rvalue reference to T, by type only.
+         */
         template<typename T>
         typename add_rvalue_reference<T>::type
         is_ctor_declval() RE_STD_NOEXCEPT;
@@ -129,6 +137,14 @@ namespace re_std
         struct is_ctor_probe
         {
         private:
+            /**
+             * @brief Chosen when T(declval<Args>()...) is well-formed.
+             *
+             * @note    Declared, never defined: it appears only in unevaluated
+             *          operands.
+             *
+             * @return true_type, by type only.
+             */
             template<typename T,
                      typename... A,
                      typename = decltype(T(is_ctor_declval<A>()...))>
@@ -137,6 +153,14 @@ namespace re_std
                 int
             );
 
+            /**
+             * @brief Chosen otherwise: the ellipsis loses to any match.
+             *
+             * @note    Declared, never defined: it appears only in unevaluated
+             *          operands.
+             *
+             * @return false_type, by type only.
+             */
             template<typename,
                      typename...>
             static

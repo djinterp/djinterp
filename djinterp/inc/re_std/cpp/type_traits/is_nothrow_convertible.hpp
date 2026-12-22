@@ -72,13 +72,14 @@ namespace re_std
     namespace internal
     {
 
-        // implicit_takes
-        //   function: declaration-only noexcept function used as a probe.
-        //             The body is never defined and the function is never
-        //             called; it appears only inside an unevaluated noexcept
-        //             operand. Because the function itself is noexcept, the
-        //             call expression's noexceptness equals the noexceptness
-        //             of the implicit conversion of the argument to To.
+        /**
+         * @brief Takes a To by value, noexcept: a call to it is as noexcept as
+         *        the argument's implicit conversion to To.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands. is_nothrow_convertible asks
+         *          noexcept(implicit_takes<To>(declval<From>())).
+         */
         template<typename To>
         void
         implicit_takes(

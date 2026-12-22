@@ -59,6 +59,16 @@ namespace re_std
     class range_error : public runtime_error
     {
     public:
+        /**
+         * @brief Makes a range_error reporting a result outside the range it
+         *        can be represented in, with message _what.
+         *
+         * @note    The freestanding form, used where exceptions are off and
+         *          <stdexcept> is not included. The message is copied, cut to
+         *          255 characters.
+         *
+         * @param[in] _what  the message, or null for an empty one.
+         */
         explicit
         range_error(
             const char* _what
@@ -66,6 +76,9 @@ namespace re_std
             : runtime_error(_what)
         {}
 
+        /**
+         * @brief Destroys the range_error.
+         */
         virtual
         ~range_error() RE_STD_NOEXCEPT
         {}

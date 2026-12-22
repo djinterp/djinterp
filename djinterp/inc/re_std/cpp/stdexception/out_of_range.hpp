@@ -59,6 +59,16 @@ namespace re_std
     class out_of_range : public logic_error
     {
     public:
+        /**
+         * @brief Makes a out_of_range reporting an index or position past the
+         *        end, with message _what.
+         *
+         * @note    The freestanding form, used where exceptions are off and
+         *          <stdexcept> is not included. The message is copied, cut to
+         *          255 characters.
+         *
+         * @param[in] _what  the message, or null for an empty one.
+         */
         explicit
         out_of_range(
             const char* _what
@@ -66,6 +76,9 @@ namespace re_std
             : logic_error(_what)
         {}
 
+        /**
+         * @brief Destroys the out_of_range.
+         */
         virtual
         ~out_of_range() RE_STD_NOEXCEPT
         {}

@@ -114,7 +114,14 @@ namespace re_std
     namespace internal
     {
 
-        // declval-style lvalue maker (private to this header).
+        /**
+         * @brief Names an lvalue of type T, for is_destructible's test.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return an lvalue reference to T, by type only.
+         */
         template<typename T>
         T&
         is_destruct_lref() RE_STD_NOEXCEPT;
@@ -125,6 +132,14 @@ namespace re_std
         struct is_destruct_probe
         {
         private:
+            /**
+             * @brief Chosen when declval<T&>().~T() is well-formed.
+             *
+             * @note    Declared, never defined: it appears only in unevaluated
+             *          operands.
+             *
+             * @return true_type, by type only.
+             */
             template<typename T>
             static
             auto test(
@@ -132,6 +147,14 @@ namespace re_std
             ) ->
 decltype(is_destruct_lref<T>().~T(), true_type{});
 
+            /**
+             * @brief Chosen otherwise: the ellipsis loses to any match.
+             *
+             * @note    Declared, never defined: it appears only in unevaluated
+             *          operands.
+             *
+             * @return false_type, by type only.
+             */
             template<typename>
             static
             false_type test(

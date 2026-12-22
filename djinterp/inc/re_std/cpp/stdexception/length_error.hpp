@@ -59,6 +59,16 @@ namespace re_std
     class length_error : public logic_error
     {
     public:
+        /**
+         * @brief Makes a length_error reporting a length past an object's
+         *        maximum, with message _what.
+         *
+         * @note    The freestanding form, used where exceptions are off and
+         *          <stdexcept> is not included. The message is copied, cut to
+         *          255 characters.
+         *
+         * @param[in] _what  the message, or null for an empty one.
+         */
         explicit
         length_error(
             const char* _what
@@ -66,6 +76,9 @@ namespace re_std
             : logic_error(_what)
         {}
 
+        /**
+         * @brief Destroys the length_error.
+         */
         virtual
         ~length_error() RE_STD_NOEXCEPT
         {}

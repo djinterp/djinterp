@@ -175,8 +175,18 @@ namespace re_std
         struct invoker
         {
 
-            // form 1: (t1.*f)(args...)
-            //   pmf, t1 is an object reference (or derived).
+            /**
+             * @brief INVOKE's form 1, (t1.*f)(args...): a pointer to member
+             *        function on an object of its class or a derived one.
+             *
+             * @note    Declared, never defined: it names INVOKE's type and its
+             *          noexcept in decltype and noexcept only.
+             *
+             * @param[in] _f     the pointer to member function.
+             * @param[in] _t1    the object, forwarded.
+             * @param[in] _args  the arguments, forwarded.
+             * @return (_t1.*_f)(_args...).
+             */
             template<typename Pmf,
                      typename T1,
                      typename... Args>
@@ -195,12 +205,18 @@ namespace re_std
                      decltype(( static_cast<T1&&>(_t1) .* _f )
                               ( static_cast<Args&&>(_args)... ) ) >::type;
 
-            // form 1b: (t1.get().*f)(args...)
-            //   pmf, t1 is a reference_wrapper. Constrained ONLY on
-            //   is_reference_wrapper - the wrapped type does not have to
-            //   relate to the pmf's class, because a reference_wrapper of
-            //   an unrelated type simply makes .get().*f ill-formed and
-            //   SFINAEs this overload away on its own.
+            /**
+             * @brief INVOKE's form 1b, (t1.get().*f)(args...): a pointer to
+             *        member function through a reference_wrapper.
+             *
+             * @note    Declared, never defined: it names INVOKE's type and its
+             *          noexcept in decltype and noexcept only.
+             *
+             * @param[in] _f     the pointer to member function.
+             * @param[in] _t1    the object, forwarded.
+             * @param[in] _args  the arguments, forwarded.
+             * @return (_t1.get().*_f)(_args...).
+             */
             template<typename Pmf,
                      typename T1,
                      typename... Args>
@@ -218,8 +234,18 @@ namespace re_std
                      decltype(( _t1.get() .* _f )
                               ( static_cast<Args&&>(_args)... ) ) >::type;
 
-            // form 2: ((*t1).*f)(args...)
-            //   pmf, t1 is pointer-like (smart pointer, raw pointer).
+            /**
+             * @brief INVOKE's form 2, ((*t1).*f)(args...): a pointer to member
+             *        function through a pointer or a smart pointer.
+             *
+             * @note    Declared, never defined: it names INVOKE's type and its
+             *          noexcept in decltype and noexcept only.
+             *
+             * @param[in] _f     the pointer to member function.
+             * @param[in] _t1    the object, forwarded.
+             * @param[in] _args  the arguments, forwarded.
+             * @return ((*_t1).*_f)(_args...).
+             */
             template<typename Pmf,
                      typename T1,
                      typename... Args>
@@ -240,8 +266,17 @@ namespace re_std
                      decltype(( ( *static_cast<T1&&>(_t1) ) .* _f )
                               ( static_cast<Args&&>(_args)... ) ) >::type;
 
-            // form 3: t1.*f
-            //   pmd, t1 is an object reference (or derived).
+            /**
+             * @brief INVOKE's form 3, t1.*f: a pointer to data member on an
+             *        object of its class or a derived one.
+             *
+             * @note    Declared, never defined: it names INVOKE's type and its
+             *          noexcept in decltype and noexcept only.
+             *
+             * @param[in] _f   the pointer to data member.
+             * @param[in] _t1  the object, forwarded.
+             * @return _t1.*_f.
+             */
             template<typename Pmd,
                      typename T1>
             static
@@ -256,8 +291,17 @@ namespace re_std
                               typename decay<T1>::type >::value ),
                      decltype( static_cast<T1&&>(_t1) .* _f ) >::type;
 
-            // form 3b: t1.get().*f
-            //   pmd, t1 is a reference_wrapper.
+            /**
+             * @brief INVOKE's form 3b, t1.get().*f: a pointer to data member
+             *        through a reference_wrapper.
+             *
+             * @note    Declared, never defined: it names INVOKE's type and its
+             *          noexcept in decltype and noexcept only.
+             *
+             * @param[in] _f   the pointer to data member.
+             * @param[in] _t1  the object, forwarded.
+             * @return _t1.get().*_f.
+             */
             template<typename Pmd,
                      typename T1>
             static
@@ -271,8 +315,17 @@ namespace re_std
                               typename decay<T1>::type >::value ),
                      decltype( _t1.get() .* _f ) >::type;
 
-            // form 4: (*t1).*f
-            //   pmd, t1 is pointer-like.
+            /**
+             * @brief INVOKE's form 4, (*t1).*f: a pointer to data member
+             *        through a pointer or a smart pointer.
+             *
+             * @note    Declared, never defined: it names INVOKE's type and its
+             *          noexcept in decltype and noexcept only.
+             *
+             * @param[in] _f   the pointer to data member.
+             * @param[in] _t1  the object, forwarded.
+             * @return (*_t1).*_f.
+             */
             template<typename Pmd,
                      typename T1>
             static
@@ -290,9 +343,17 @@ namespace re_std
                      decltype( ( *static_cast<T1&&>(_t1) ) .* _f )
                      >::type;
 
-            // form 5: f(args...)
-            //   plain call - function pointer, function reference,
-            //   functor, lambda. F is forwarded to preserve cv/ref.
+            /**
+             * @brief INVOKE's form 5, f(args...): a plain call of a function, a
+             *        function pointer or reference, or a function object.
+             *
+             * @note    Declared, never defined: it names INVOKE's type and its
+             *          noexcept in decltype and noexcept only.
+             *
+             * @param[in] _f     the callable, forwarded.
+             * @param[in] _args  the arguments, forwarded.
+             * @return _f(_args...), _f forwarded to keep its value category.
+             */
             template<typename F,
                      typename... Args>
             static

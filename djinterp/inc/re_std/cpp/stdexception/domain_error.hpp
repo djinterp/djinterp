@@ -59,6 +59,16 @@ namespace re_std
     class domain_error : public logic_error
     {
     public:
+        /**
+         * @brief Makes a domain_error reporting an argument outside a
+         *        function's domain, with message _what.
+         *
+         * @note    The freestanding form, used where exceptions are off and
+         *          <stdexcept> is not included. The message is copied, cut to
+         *          255 characters.
+         *
+         * @param[in] _what  the message, or null for an empty one.
+         */
         explicit
         domain_error(
             const char* _what
@@ -66,6 +76,9 @@ namespace re_std
             : logic_error(_what)
         {}
 
+        /**
+         * @brief Destroys the domain_error.
+         */
         virtual
         ~domain_error() RE_STD_NOEXCEPT
         {}

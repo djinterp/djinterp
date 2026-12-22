@@ -95,7 +95,15 @@ namespace re_std
     namespace internal
     {
 
-        // declval-style lvalue maker (private to this header).
+        /**
+         * @brief Names an lvalue of type T, for is_nothrow_destructible's
+         *        noexcept test.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return an lvalue reference to T, by type only.
+         */
         template<typename T>
         T&
         is_nothrow_destruct_lref() RE_STD_NOEXCEPT;

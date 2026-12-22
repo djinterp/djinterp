@@ -103,11 +103,19 @@ class fpos
     StateT    m_state;
 
 public:
+    /**
+     * @brief Makes the position at offset 0, its state value-initialized.
+     */
     fpos()
         : m_offset(0),
           m_state()
     {}
 
+    /**
+     * @brief Makes the position at offset _off, its state value-initialized.
+     *
+     * @param[in] _off  the offset.
+     */
     fpos(
         streamoff _off
     )
@@ -115,16 +123,31 @@ public:
           m_state()
     {}
 
+    /**
+     * @brief Converts the position to its offset.
+     *
+     * @return the offset.
+     */
     operator streamoff() const
     {
         return m_offset;
     }
 
+    /**
+     * @brief Returns the conversion state kept with the position.
+     *
+     * @return the state.
+     */
     StateT state() const
     {
         return m_state;
     }
 
+    /**
+     * @brief Replaces the conversion state kept with the position.
+     *
+     * @param[in] _value  the new state.
+     */
     void state(
         StateT _value
     )
@@ -134,6 +157,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the position forward by _off.
+     *
+     * @param[in] _off  the distance; negative moves back.
+     * @return *this.
+     */
     fpos& operator+=(
         streamoff _off
     )
@@ -143,6 +172,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Moves the position back by _off.
+     *
+     * @param[in] _off  the distance; negative moves forward.
+     * @return *this.
+     */
     fpos& operator-=(
         streamoff _off
     )
@@ -152,15 +187,17 @@ public:
         return *this;
     }
 
-    //   THE OFFSET PARAMETER IS A TEMPLATE, and it has to be.  fpos converts
-    // implicitly to streamoff, so a non-template `operator+(streamoff)` loses
-    // to the BUILT-IN `operator+(long long, int)` for an expression as
-    // ordinary as `pos + 50`: the member needs an integral conversion on the
-    // argument while the built-in needs one on the object, so neither is
-    // better and the call is AMBIGUOUS.  Taking the offset as a deduced
-    // integral makes both arguments exact matches, and the member wins
-    // outright.  Constrained to integral types so it cannot swallow anything
-    // else.
+    /**
+     * @brief Returns the position _off ahead of this one.
+     *
+     * @note    The offset is a deduced integral, and has to be: fpos converts
+     *          to streamoff, so with a streamoff parameter pos + 50 would tie
+     *          with the built-in long long + int and be ambiguous. Exact
+     *          matches on both sides let the member win.
+     *
+     * @param[in] _off  the distance, of any integral type.
+     * @return the new position.
+     */
     template<typename Int>
     typename enable_if<is_integral<Int>::value, fpos>::type operator+(
         Int _off
@@ -172,6 +209,12 @@ public:
         return tmp;
     }
 
+    /**
+     * @brief Returns the position _off before this one.
+     *
+     * @param[in] _off  the distance, of any integral type.
+     * @return the new position.
+     */
     template<typename Int>
     typename enable_if<is_integral<Int>::value, fpos>::type operator-(
         Int _off
@@ -183,8 +226,15 @@ public:
         return tmp;
     }
 
-    //   position minus position is a DISTANCE, not a position.  There is
-    // deliberately no operator+ between two fpos values.
+    /**
+     * @brief Returns the distance from _other to this position.
+     *
+     * @note    A position minus a position is a distance; two positions do not
+     *          add.
+     *
+     * @param[in] _other  the earlier position.
+     * @return the difference of the offsets.
+     */
     streamoff operator-(
         const fpos& _other
     ) const
@@ -193,6 +243,13 @@ public:
     }
 };
 
+/**
+ * @brief Tests two positions for equality, by offset.
+ *
+ * @param[in] _a  the first position.
+ * @param[in] _b  the second position.
+ * @return true when the offsets are equal.
+ */
 template<typename StateT>
 bool
 operator==(
@@ -203,6 +260,13 @@ operator==(
     return static_cast<streamoff>(_a) == static_cast<streamoff>(_b);
 }
 
+/**
+ * @brief Tests two positions for inequality, by offset.
+ *
+ * @param[in] _a  the first position.
+ * @param[in] _b  the second position.
+ * @return !(_a == _b).
+ */
 template<typename StateT>
 bool
 operator!=(

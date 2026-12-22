@@ -65,6 +65,12 @@ namespace internal
     class fixed_message
     {
     public:
+        /**
+         * @brief Copies _msg into the holder's 256-character buffer, cut short
+         *        to fit, without allocating.
+         *
+         * @param[in] _msg  the message, or null for an empty one.
+         */
         explicit
         fixed_message(
             const char* _msg
@@ -82,6 +88,11 @@ namespace internal
             m_buf[i] = '\0';
         }
 
+        /**
+         * @brief Returns the message held.
+         *
+         * @return the null-terminated message.
+         */
         const char* c_str() const RE_STD_NOEXCEPT
         {
             return m_buf;
@@ -98,6 +109,16 @@ namespace internal
     class logic_error : public exception
     {
     public:
+        /**
+         * @brief Makes a logic_error, the base of errors a program could have
+         *        prevented, with message _what.
+         *
+         * @note    The freestanding form, used where exceptions are off and
+         *          <stdexcept> is not included. The message is copied, cut to
+         *          255 characters.
+         *
+         * @param[in] _what  the message, or null for an empty one.
+         */
         explicit
         logic_error(
             const char* _what
@@ -105,10 +126,18 @@ namespace internal
             : m_msg(_what)
         {}
 
+        /**
+         * @brief Destroys the logic_error.
+         */
         virtual
         ~logic_error() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Returns the message.
+         *
+         * @return the message given at construction, as copied.
+         */
         virtual
         const char* what() const RE_STD_NOEXCEPT
         {

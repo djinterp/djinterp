@@ -97,6 +97,15 @@ namespace re_std
     namespace internal
     {
 
+        /**
+         * @brief Names a value of type T, as declval does, for
+         *        is_nothrow_assignable's noexcept test.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return an rvalue reference to T, by type only.
+         */
         template<typename T>
         typename add_rvalue_reference<T>::type
         is_nothrow_assign_declval() RE_STD_NOEXCEPT;

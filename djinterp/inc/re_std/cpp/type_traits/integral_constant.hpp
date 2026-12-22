@@ -83,12 +83,22 @@ struct integral_constant
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     static RE_STD_CONSTEXPR Type value = Value;
 
+    /**
+     * @brief Converts to the constant's value.
+     *
+     * @return value.
+     */
     RE_STD_CONSTEXPR
     operator value_type() const RE_STD_NOEXCEPT
     {
         return value;
     }
 
+    /**
+     * @brief Returns the constant's value (C++14's call form, back-ported).
+     *
+     * @return value.
+     */
     RE_STD_CONSTEXPR
     value_type operator()() const RE_STD_NOEXCEPT
     {
@@ -97,6 +107,11 @@ struct integral_constant
 #else
     static const Type value;
 
+    /**
+     * @brief Converts to the constant's value (C++98/03).
+     *
+     * @return value.
+     */
     operator value_type() const
     {
         return value;
