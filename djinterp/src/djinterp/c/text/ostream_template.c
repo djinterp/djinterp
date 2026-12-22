@@ -31,9 +31,7 @@
 #include <errno.h>   // EINVAL, EILSEQ
 #include <float.h>   // DBL_MAX, DBL_MIN
 #include <limits.h>  // LONG_MAX, LONG_MIN
-
 #include <stddef.h>  // size_t, NULL
-
 #include <string.h>  // memcmp, memcpy, strchr, strcspn, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_*
