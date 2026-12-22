@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>restd module implementation workflow</title>
+  <title>re_std module implementation workflow</title>
   <style>
     html {
       color: #1a1a1a;
@@ -231,10 +231,12 @@
 <body>
 <h1 id="re_std-module-implementation-workflow">re_std module
 implementation workflow</h1>
+<blockquote>
+<p><strong>Last updated:</strong> 2026-12-21, against the tree at
+a314e6617.</p>
+</blockquote>
 <p>This document describes the end-to-end process for shipping a re_std
-module. It supersedes step 7 of <code>RE_STD_AGENT_README.html</code>
-("Update documentation"), which referenced now-deprecated tables. The
-workflow has three phases, in strict order:</p>
+module. The workflow has three phases, in strict order:</p>
 <ol type="1">
 <li><strong>Header files</strong> — the actual implementation.</li>
 <li><strong>Coverage JSON</strong> — one file per std header, the
@@ -245,40 +247,47 @@ workbook's data source.</li>
 <p>Each phase is verified before moving to the next.</p>
 <hr />
 <h2 id="phase-1--header-files">Phase 1 — Header files</h2>
-<p>Implement the module per <code>RE_STD_AGENT_README.html</code> §
-<em>How to Implement a New Module</em>, steps 1–6 (granular per-symbol
-<code>.hpp</code>s, umbrella header, tiered <code>#if</code> guards).
-Then <strong>compile-test</strong> before considering the phase
-done:</p>
-<ul>
-<li>Build a small smoke fixture under
-<code>/home/claude/&lt;module&gt;/test_stubs/</code> that supplies any
-missing re_std dependencies with <code>std::</code> aliases.</li>
-<li>Compile the umbrella under every supported standard tier with
-<code>g++ -Wall -Wextra</code> and confirm zero warnings.</li>
-<li>Run an end-to-end exercise (<code>./smoke</code>) that prints
-<code>ok</code> from every tier.</li>
-</ul>
+<p>Implement the module per <a
+href="RE_STD_AGENT_README.html">RE_STD_AGENT_README.html</a>: one header
+a facility, the umbrella, and the levels each reaches. Then measure it
+before considering the phase done. From the tree's root:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># every header alone, the umbrellas&#39; reach, and every probe</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/re_std/measure_re_std.py</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co"># the same probes on the compiler&#39;s own library: a probe that fails here is</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># wrong itself</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/re_std/measure_re_std.py <span class="at">--only</span> probes <span class="at">--against-std</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="co"># the tree&#39;s own gates</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/ci/check_style.py <span class="at">--warnings</span> inc/re_std/cpp/<span class="op">&lt;</span>module<span class="op">&gt;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/ci/ladder.py <span class="at">--groups</span> re_std</span></code></pre></div>
+<p>A module is done when each facility has a line in
+<code>scripts/re_std/measure_probes.txt</code> that uses it, and that
+line passes at every level from the floor its row claims. Compiling the
+umbrella is not enough: on 2026-12-21 every header compiled, and 76 of
+344 probes failed.</p>
 <p>Common pitfalls:</p>
 <ul>
-<li>Trailing return types that reference <code>m_storage</code> parse
-before private members are visible. Use
-<code>std::declval&lt;T&amp;&gt;()</code> etc. in the trailing return;
-bodies can use the real member.</li>
-<li><code>bad_*_access</code> exception classes need three inheritance
-fallbacks (<code>std::bad_cast</code> → <code>std::exception</code> →
-standalone) gated on <code>D_ENV_CPP98_HAS_TYPEINFO</code> and
-<code>D_ENV_CPP98_HAS_EXCEPTION</code>. Pattern is in
-<code>any/bad_any_cast.hpp</code> and
+<li>Trailing return types that reference a private member parse before
+it is visible. Use <code>re_std::declval&lt;Type&amp;&gt;()</code>
+there; bodies can use the member.</li>
+<li>The <code>bad_*_access</code> exception classes need three bases,
+<code>std::bad_cast</code>, <code>std::exception</code> and none, chosen
+by <code>RE_STD_HAS_RTTI</code> and <code>RE_STD_HAS_EXCEPTIONS</code>.
+The pattern is in <code>any/bad_any_cast.hpp</code> and
 <code>expected/bad_expected_access.hpp</code>.</li>
-<li>C++11+ modules should gate every header on
-<code>#if D_ENV_LANG_IS_CPP11_OR_HIGHER</code> (whole-file include
-guards), not just the symbols that use C++11 features. Otherwise tag
-types and exception bases compile on C++98 but fail later because of
-ref-qualifiers / <code>constexpr</code> ctors.</li>
+<li>Gate a facility, not a file, and only on what it needs. A whole-file
+<code>#if RE_STD_LANG_IS_CPP11_OR_HIGHER</code> is right when every line
+needs C++11; <code>&lt;cstdlib&gt;</code> and
+<code>uninitialized_copy</code> have one and do not need it, and so are
+absent at C++98 for no reason.</li>
+<li><code>scripts/ci/ladder.py</code> and <code>check_style.py</code>
+read <code>*.hpp</code> alone. An extensionless umbrella is checked by
+<code>measure_re_std.py</code> and nothing else.</li>
 </ul>
-<p>Output: <code>inc/re_std/cpp/&lt;module&gt;/*.hpp</code> + the
-umbrella.</p>
+<p>Output: <code>inc/re_std/cpp/&lt;module&gt;/*.hpp</code>, the
+umbrella, and the probes.</p>
 <hr />
 <h2 id="phase-2--coverage-json">Phase 2 — Coverage JSON</h2>
 <p>Each std header has exactly one JSON file:
@@ -292,33 +301,33 @@ the directory and it becomes a sheet. The schema below is what
 <code>build_coverage_workbook.py</code> consumes (see <em>Tooling
 architecture</em> at the end of this doc).</p>
 <h3 id="schema">Schema</h3>
-<div class="sourceCode" id="cb1"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;header&quot;</span><span class="fu">:</span>       <span class="st">&quot;&lt;expected&gt;&quot;</span><span class="fu">,</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;subtitle&quot;</span><span class="fu">:</span>     <span class="st">&quot;Long per-header description shown in the title bar.&quot;</span><span class="fu">,</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;legend_blurb&quot;</span><span class="fu">:</span> <span class="st">&quot;Short blurb shown in the Legend sheet&#39;s listing.&quot;</span><span class="fu">,</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;symbols&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span>               <span class="st">&quot;expected&lt;T,E&gt;&quot;</span><span class="fu">,</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;group&quot;</span><span class="fu">:</span>              <span class="st">&quot;Wrapper class&quot;</span><span class="fu">,</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;primary_in&quot;</span><span class="fu">:</span>             <span class="st">&quot;C++23&quot;</span><span class="fu">,</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;secondary_min&quot;</span><span class="fu">:</span>          <span class="st">&quot;C++11&quot;</span><span class="fu">,</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;constexpr_in_primary&quot;</span><span class="fu">:</span>   <span class="st">&quot;C++23&quot;</span><span class="fu">,</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;constexpr_in_secondary&quot;</span><span class="fu">:</span> <span class="st">&quot;C++20&quot;</span><span class="fu">,</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;intrinsic_required&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;intrinsic_names&quot;</span><span class="fu">:</span>    <span class="st">&quot;&quot;</span><span class="fu">,</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;detection_macro&quot;</span><span class="fu">:</span>    <span class="st">&quot;&quot;</span><span class="fu">,</span></span>
-<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;t_alias_in&quot;</span><span class="fu">:</span>         <span class="kw">null</span><span class="fu">,</span></span>
-<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;v_var_in&quot;</span><span class="fu">:</span>           <span class="kw">null</span><span class="fu">,</span></span>
-<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;deprecated_in&quot;</span><span class="fu">:</span>      <span class="kw">null</span><span class="fu">,</span></span>
-<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;notes&quot;</span><span class="fu">:</span>              <span class="st">&quot;Implementation notes, especially where re_std differs from std.&quot;</span><span class="fu">,</span></span>
-<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;depends_on&quot;</span><span class="fu">:</span>         <span class="ot">[]</span><span class="fu">,</span></span>
-<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;failure_reason&quot;</span><span class="fu">:</span>     <span class="kw">null</span><span class="fu">,</span></span>
-<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;reexport&quot;</span><span class="fu">:</span>           <span class="kw">false</span></span>
-<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a>    <span class="er">...</span></span>
-<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
-<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;header&quot;</span><span class="fu">:</span>       <span class="st">&quot;&lt;expected&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;subtitle&quot;</span><span class="fu">:</span>     <span class="st">&quot;Long per-header description shown in the title bar.&quot;</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;legend_blurb&quot;</span><span class="fu">:</span> <span class="st">&quot;Short blurb shown in the Legend sheet&#39;s listing.&quot;</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;symbols&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;name&quot;</span><span class="fu">:</span>               <span class="st">&quot;expected&lt;T,E&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;group&quot;</span><span class="fu">:</span>              <span class="st">&quot;Wrapper class&quot;</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;primary_in&quot;</span><span class="fu">:</span>             <span class="st">&quot;C++23&quot;</span><span class="fu">,</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;secondary_min&quot;</span><span class="fu">:</span>          <span class="st">&quot;C++11&quot;</span><span class="fu">,</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;constexpr_in_primary&quot;</span><span class="fu">:</span>   <span class="st">&quot;C++23&quot;</span><span class="fu">,</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;constexpr_in_secondary&quot;</span><span class="fu">:</span> <span class="st">&quot;C++20&quot;</span><span class="fu">,</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;intrinsic_required&quot;</span><span class="fu">:</span> <span class="kw">false</span><span class="fu">,</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;intrinsic_names&quot;</span><span class="fu">:</span>    <span class="st">&quot;&quot;</span><span class="fu">,</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;detection_macro&quot;</span><span class="fu">:</span>    <span class="st">&quot;&quot;</span><span class="fu">,</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;t_alias_in&quot;</span><span class="fu">:</span>         <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;v_var_in&quot;</span><span class="fu">:</span>           <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;deprecated_in&quot;</span><span class="fu">:</span>      <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;notes&quot;</span><span class="fu">:</span>              <span class="st">&quot;Implementation notes, especially where re_std differs from std.&quot;</span><span class="fu">,</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;depends_on&quot;</span><span class="fu">:</span>         <span class="ot">[]</span><span class="fu">,</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;failure_reason&quot;</span><span class="fu">:</span>     <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;reexport&quot;</span><span class="fu">:</span>           <span class="kw">false</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a>    <span class="er">...</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb2-26"><a href="#cb2-26" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <h3 id="field-semantics">Field semantics</h3>
 <table>
 <thead>
@@ -335,8 +344,9 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb1-1"><a href="
 </tr>
 <tr class="even">
 <td><code>secondary_min</code></td>
-<td>Earliest tier re_std ships at. <code>null</code> means not
-implemented. <strong><code>&lt; std_in</code> is the back-port
+<td>Earliest tier re_std <strong>works</strong> at, as its probe shows,
+not the earliest it is declared at. <code>null</code> means not
+implemented. <strong><code>&lt; primary_in</code> is the back-port
 win</strong> — those tiers are <em>covered by re_std before std has
 them</em>, painted <strong>green</strong> (re_std coverage) on the data
 sheet. Tiers where only std has the symbol (re_std hasn't reached them,
@@ -367,7 +377,7 @@ portably reimplemented — re_std contributes only the in-namespace alias
 <strong>Re-exports</strong> sheet. Distinct from
 <code>intrinsic_required</code> (re_std <em>owns</em> the symbol, its
 body just uses a builtin) and from a back-port
-(<code>secondary_min &lt; std_in</code>, where re_std <em>does</em>
+(<code>secondary_min &lt; primary_in</code>, where re_std <em>does</em>
 provide its own implementation). See the README directive "Marking
 re-exports".</td>
 </tr>
@@ -406,8 +416,8 @@ Coverage Failures sheet.</td>
 </tbody>
 </table>
 <h3 id="validation">Validation</h3>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-c</span> <span class="st">&quot;import json; json.load(open(&#39;docs/re_std/cpp/data/&lt;header&gt;.json&#39;))&quot;</span></span></code></pre></div>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-c</span> <span class="st">&quot;import json; json.load(open(&#39;docs/re_std/cpp/data/&lt;header&gt;.json&#39;))&quot;</span></span></code></pre></div>
 <p>If JSON parses, move to phase 3.</p>
 <hr />
 <h2 id="phase-3--workbook-build--roadmap-update">Phase 3 — Workbook
@@ -420,23 +430,23 @@ build + roadmap update</h2>
 <li><strong>Add a priority-0 SHIPPED entry</strong> right after the most
 recent priority-0 entry, e.g.:</li>
 </ol>
-<div class="sourceCode" id="cb3"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;priority&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
-<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;header&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;expected&gt;&quot;</span><span class="fu">,</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;summary&quot;</span><span class="fu">:</span> <span class="st">&quot;SHIPPED YYYY-MM-DD. ...one-paragraph summary including any deferred language-feature-ceiling symbols and design limitations...&quot;</span><span class="fu">,</span></span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;blockers&quot;</span><span class="fu">:</span> <span class="st">&quot;—&quot;</span><span class="fu">,</span></span>
-<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;est_min_cpp&quot;</span><span class="fu">:</span> <span class="st">&quot;C++11 / C++17 / C++20&quot;</span></span>
-<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;priority&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;header&quot;</span><span class="fu">:</span> <span class="st">&quot;&lt;expected&gt;&quot;</span><span class="fu">,</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;summary&quot;</span><span class="fu">:</span> <span class="st">&quot;SHIPPED YYYY-MM-DD. ...one-paragraph summary including any deferred language-feature-ceiling symbols and design limitations...&quot;</span><span class="fu">,</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;blockers&quot;</span><span class="fu">:</span> <span class="st">&quot;—&quot;</span><span class="fu">,</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;est_min_cpp&quot;</span><span class="fu">:</span> <span class="st">&quot;C++11 / C++17 / C++20&quot;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <ol start="3" type="1">
 <li><strong>If the module's local conventions land in the meta
 entry</strong> (e.g. another <code>D_CONSTEXPR_CPP14</code> user), add
 the header to the meta entry's list (priority 9999).</li>
 </ol>
 <h3 id="3b-regenerate">3b. Regenerate</h3>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/re_std/re_std.py build            <span class="co"># C++</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/re_std/re_std.py build <span class="at">--lang</span> c   <span class="co"># C</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/re_std/re_std.py build            <span class="co"># C++</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/re_std/re_std.py build <span class="at">--lang</span> c   <span class="co"># C</span></span></code></pre></div>
 <p><code>re_std.py</code> is re_std's thin specialization: it injects
 re_std's config (see <em>Tooling architecture</em> below) and calls the
 generic <code>build_coverage_workbook.py</code>. The builder reads every
@@ -445,14 +455,27 @@ anything starting with <code>_</code>) — one header JSON per data sheet
 — and produces sheets in this order:</p>
 <pre><code>Legend → To Do → &lt;header sheets, alphabetical&gt; → Pending Dependencies → Coverage Failures → Re-exports</code></pre>
 <p>…writing to <code>docs/re_std/cpp/re_std_cpp_coverage.xlsx</code>.
-The first two and last sheets are <strong>synthesized</strong> with no
-backing data file: Legend, To Do (which also reads
+<strong>The tree keeps its workbooks one folder up</strong>, in
+<code>docs/re_std/</code>, so name the output until one of the two
+moves:</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> scripts/re_std/re_std.py build <span class="dt">\</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>        <span class="at">--output</span> docs/re_std/re_std_cpp_coverage.xlsx</span></code></pre></div>
+<p>The first two and last sheets are <strong>synthesized</strong> with
+no backing data file: Legend, To Do (which also reads
 <code>_roadmap.json</code>), Pending Dependencies, Coverage Failures,
 and Re-exports aggregate across all header JSONs and are toggled by the
 <code>sheets</code> booleans in the config. The Re-exports sheet is
 emitted only when at least one symbol is flagged
 <code>reexport: true</code>.</p>
-<h3 id="3c-verify">3c. Verify</h3>
+<h3 id="3c-rewrite-the-pages">3c. Rewrite the pages</h3>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/re_std/measure_re_std.py <span class="at">--json</span> /tmp/re_std.json</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/re_std/write_pages.py /tmp/re_std.json</span></code></pre></div>
+<p>This writes <code>re_std_modules.html</code> and
+<code>re_std_compatibility.html</code> from the catalogue and the
+measurement. Do not edit those two by hand.</p>
+<h3 id="3d-verify">3d. Verify</h3>
 <p>Open the xlsx and spot-check:</p>
 <ul>
 <li>The new module's data sheet has the right colour pattern:
@@ -479,19 +502,20 @@ std entity (<code>reexport: true</code>), those symbols appear on the
 </ul>
 <hr />
 <h2 id="tooling-architecture">Tooling architecture</h2>
-<p>The workbook is built by two files in
+<p>The workbook is built by two files, the engine in
+<code>scripts/workbook/</code> and re_std's part in
 <code>scripts/re_std/</code>:</p>
 <ul>
 <li><strong><code>build_coverage_workbook.py</code></strong> — the
-generic, project-agnostic engine. It knows nothing re_std-specific: it
-speaks of a "primary" baseline tier and an optional "secondary"
-back-port tier and is driven entirely by a config object. Its canonical
-symbol fields are <code>primary_in</code> / <code>secondary_min</code> /
-<code>constexpr_in_primary</code> / <code>constexpr_in_secondary</code>,
-but it transparently accepts the re_std field names
-(<code>primary_in</code> / <code>secondary_min</code> /
-<code>constexpr_in_primary</code> / <code>constexpr_in_secondary</code>)
-as aliases, so the data files load unchanged.</li>
+generic, project-agnostic engine, in <code>scripts/workbook/</code>. It
+knows nothing re_std-specific: it speaks of a "primary" baseline tier
+and an optional "secondary" back-port tier and is driven entirely by a
+config object. Its canonical symbol fields are <code>primary_in</code> /
+<code>secondary_min</code> / <code>constexpr_in_primary</code> /
+<code>constexpr_in_secondary</code>, but it accepts the first ones
+(<code>std_in</code> / <code>restd_min</code> /
+<code>constexpr_in_std</code> / <code>constexpr_in_restd</code>) as
+aliases.</li>
 <li><strong><code>re_std.py</code></strong> — re_std's thin
 specialization. It holds re_std's config as the
 <code>RE_STD_CONFIG</code> dict (primary = <code>std</code>, secondary =
@@ -553,12 +577,13 @@ checklist (per module)</h2>
 <li><label><input type="checkbox" />Granular per-symbol
 <code>.hpp</code> files under
 <code>inc/re_std/cpp/&lt;module&gt;/</code></label></li>
-<li><label><input type="checkbox" />Umbrella header at
-<code>inc/re_std/cpp/&lt;module&gt;</code></label></li>
-<li><label><input type="checkbox" />Compile-tested under every supported
-<code>-std=</code> tier with <code>-Wall -Wextra</code></label></li>
-<li><label><input type="checkbox" />Smoke test prints <code>ok</code> at
-every tier</label></li>
+<li><label><input type="checkbox" />Umbrella header in
+<code>inc/re_std/cpp/&lt;module&gt;/</code>, reaching every
+header</label></li>
+<li><label><input type="checkbox" /><code>measure_re_std.py</code>:
+every header compiles alone, no include leaves re_std</label></li>
+<li><label><input type="checkbox" />A probe for every facility, passing
+from the floor its row claims</label></li>
 <li><label><input
 type="checkbox" /><code>docs/re_std/cpp/data/&lt;header&gt;.json</code>
 exists with the full symbol roster</label></li>
@@ -574,6 +599,8 @@ priority-0 SHIPPED entry added; any prior planned entry
 removed</label></li>
 <li><label><input type="checkbox" /><code>re_std.py build</code> re-run;
 xlsx regenerated and visually checked</label></li>
+<li><label><input type="checkbox" /><code>write_pages.py</code> re-run:
+the modules and compatibility pages are generated</label></li>
 </ul>
 <hr />
 <h2 id="field-names-use-the-canonical-generic-spelling">Field names: use
@@ -617,7 +644,7 @@ already: the JSON keys moved, the builder still looked for
 be broken that way.</p>
 <p><code>re_std.py</code>'s scaffolder still emits the old names.
 Convert its output before committing, or fix
-<code>RESTD_STUB_FIELDS</code> in that file.</p>
+<code>RE_STD_STUB_FIELDS</code> in that file.</p>
 <h2 id="a-new-field-dep_status">A new field:
 <code>dep_status</code></h2>
 <p><code>depends_on</code> alone was doing three jobs, which made 38
@@ -654,8 +681,8 @@ it — clear the field</td>
 the data.</strong> Two symbols were marked ready because their
 dependency appeared in a JSON — but the dependency was itself a
 catalogued-yet-unimplemented symbol. A data claim is not a file.</p>
-<p>The uploaded <code>build_coverage_workbook.py</code> ignores
-<code>dep_status</code>; the field is harmless without the patch that
-adds the Status column to Pending Dependencies.</p>
+<p><code>build_coverage_workbook.py</code> ignores
+<code>dep_status</code>: the Status column it was meant for in Pending
+Dependencies was never added.</p>
 </body>
 </html>

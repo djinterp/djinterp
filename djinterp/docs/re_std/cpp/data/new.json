@@ -1,6 +1,6 @@
 {
   "header": "<new>",
-  "subtitle": "std::<new> — the foundational header for dynamic memory and exception types. re_std's role is strategic re-export plus targeted back-ports: operator new / operator delete and their array variants are runtime-provided and cannot be reimplemented portably, so re_std ships namespace-consistent aliases for the std types (bad_alloc, nothrow_t, new_handler, etc.) plus back-ports of the C++17 additions (launder, align_val_t, hardware_*_interference_size) to earlier tiers. Two additional back-ports: bad_array_new_length (added to std in C++11) reaches C++98 as a class deriving from std::bad_alloc; get_new_handler (added in C++11) reaches C++98 via a wrapper that shadows the value passed to set_new_handler. The C++20 destroying_delete_t tag reaches C++11+ as a struct + named instance. Placement new itself is a language operator (not a function), so user code that needs it should #include <new> directly — re_std does not and cannot reimplement it.",
+  "subtitle": "Measured 2026-12-21: 11 of 11 rows work (10 from C++98, 1 from C++11). std::<new> — the foundational header for dynamic memory and exception types. re_std's role is strategic re-export plus targeted back-ports: operator new / operator delete and their array variants are runtime-provided and cannot be reimplemented portably, so re_std ships namespace-consistent aliases for the std types (bad_alloc, nothrow_t, new_handler, etc.) plus back-ports of the C++17 additions (launder, align_val_t, hardware_*_interference_size) to earlier tiers. Two additional back-ports: bad_array_new_length (added to std in C++11) reaches C++98 as a class deriving from std::bad_alloc; get_new_handler (added in C++11) reaches C++98 via a wrapper that shadows the value passed to set_new_handler. The C++20 destroying_delete_t tag reaches C++11+ as a struct + named instance. Placement new itself is a language operator (not a function), so user code that needs it should #include <new> directly — re_std does not and cannot reimplement it.",
   "legend_blurb": "Per-symbol coverage of the C++ <new> header. Mostly re-export plus C++17/C++20 back-ports. hardware_*_interference_size is constexpr from C++11 (ahead of std's C++17). launder uses __builtin_launder when available; identity-function fallback otherwise (documented best-effort).",
   "symbols": [
     {
@@ -120,11 +120,11 @@
       "constexpr_in_secondary": "C++17",
       "intrinsic_required": true,
       "intrinsic_names": "__builtin_launder (GCC 7+, Clang 3.6+)",
-      "detection_macro": "D_RE_STD_HAS_LAUNDER_INTRINSIC",
+      "detection_macro": "RE_STD_HAS_LAUNDER_INTRINSIC",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Pre-C++17: forwards to __builtin_launder when D_RE_STD_HAS_LAUNDER_INTRINSIC == 1 (the safe path). When the intrinsic is unavailable, falls back to identity function — correct for the common case (read after placement-new of same dynamic type), incorrect for the more aggressive replacement patterns that only matter under heavy optimisation. Detection: __has_builtin(__builtin_launder) || (GCC >= 7). Override by predefining D_RE_STD_HAS_LAUNDER_INTRINSIC. RE_STD AHEAD OF STD: 19-year back-port to C++98 (best-effort without intrinsic).",
+      "notes": "Pre-C++17: forwards to __builtin_launder when RE_STD_HAS_LAUNDER_INTRINSIC == 1 (the safe path). When the intrinsic is unavailable, falls back to identity function — correct for the common case (read after placement-new of same dynamic type), incorrect for the more aggressive replacement patterns that only matter under heavy optimisation. Detection: __has_builtin(__builtin_launder) || (GCC >= 7). Override by predefining RE_STD_HAS_LAUNDER_INTRINSIC. RE_STD AHEAD OF STD: 19-year back-port to C++98 (best-effort without intrinsic).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -138,11 +138,11 @@
       "constexpr_in_secondary": "C++11",
       "intrinsic_required": false,
       "intrinsic_names": "__GCC_DESTRUCTIVE_SIZE (GCC 12+)",
-      "detection_macro": "D_RE_STD_HARDWARE_DESTRUCTIVE_SIZE",
+      "detection_macro": "RE_STD_HARDWARE_DESTRUCTIVE_SIZE",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Minimum offset between two objects to avoid false sharing. Platform heuristic: __GCC_DESTRUCTIVE_SIZE if defined; else __APPLE__ && __aarch64__ -> 128 (Apple Silicon performance cores); else 64. User-overridable via D_RE_STD_HARDWARE_DESTRUCTIVE_SIZE before #include. RE_STD AHEAD OF STD: 19-year back-port; constexpr from C++11 (std waited for C++17). On C++98 ships as static const std::size_t — same compile-time-constant behaviour for integral types.",
+      "notes": "Minimum offset between two objects to avoid false sharing. Platform heuristic: __GCC_DESTRUCTIVE_SIZE if defined; else __APPLE__ && __aarch64__ -> 128 (Apple Silicon performance cores); else 64. User-overridable via RE_STD_HARDWARE_DESTRUCTIVE_SIZE before #include. RE_STD AHEAD OF STD: 19-year back-port; constexpr from C++11 (std waited for C++17). On C++98 ships as static const std::size_t — same compile-time-constant behaviour for integral types.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -156,11 +156,11 @@
       "constexpr_in_secondary": "C++11",
       "intrinsic_required": false,
       "intrinsic_names": "__GCC_CONSTRUCTIVE_SIZE (GCC 12+)",
-      "detection_macro": "D_RE_STD_HARDWARE_CONSTRUCTIVE_SIZE",
+      "detection_macro": "RE_STD_HARDWARE_CONSTRUCTIVE_SIZE",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Maximum offset between two objects to promote true sharing. Default 64. User-overridable via D_RE_STD_HARDWARE_CONSTRUCTIVE_SIZE. Same constexpr / C++98-static-const tiering as the destructive variant.",
+      "notes": "Maximum offset between two objects to promote true sharing. Default 64. User-overridable via RE_STD_HARDWARE_CONSTRUCTIVE_SIZE. Same constexpr / C++98-static-const tiering as the destructive variant.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false

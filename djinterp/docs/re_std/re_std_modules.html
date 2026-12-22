@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>restd modules</title>
+  <title>re_std modules</title>
   <style>
     html {
       color: #1a1a1a;
@@ -12,7 +12,7 @@
     }
     body {
       margin: 0 auto;
-      max-width: 36em;
+      max-width: 60em;
       padding-left: 50px;
       padding-right: 50px;
       padding-top: 50px;
@@ -162,506 +162,815 @@
       vertical-align: middle;
     }
     .display.math{display: block; text-align: center; margin: 0.5rem auto;}
-    /* CSS for syntax highlighting */
-    pre > code.sourceCode { white-space: pre; position: relative; }
-    pre > code.sourceCode > span { line-height: 1.25; }
-    pre > code.sourceCode > span:empty { height: 1.2em; }
-    .sourceCode { overflow: visible; }
-    code.sourceCode > span { color: inherit; text-decoration: inherit; }
-    div.sourceCode { margin: 1em 0; }
-    pre.sourceCode { margin: 0; }
-    @media screen {
-    div.sourceCode { overflow: auto; }
-    }
-    @media print {
-    pre > code.sourceCode { white-space: pre-wrap; }
-    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
-    }
-    pre.numberSource code
-      { counter-reset: source-line 0; }
-    pre.numberSource code > span
-      { position: relative; left: -4em; counter-increment: source-line; }
-    pre.numberSource code > span > a:first-child::before
-      { content: counter(source-line);
-        position: relative; left: -1em; text-align: right; vertical-align: baseline;
-        border: none; display: inline-block;
-        -webkit-touch-callout: none; -webkit-user-select: none;
-        -khtml-user-select: none; -moz-user-select: none;
-        -ms-user-select: none; user-select: none;
-        padding: 0 4px; width: 4em;
-        color: #aaaaaa;
-      }
-    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
-    div.sourceCode
-      {   }
-    @media screen {
-    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
-    }
-    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
-    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
-    code span.at { color: #7d9029; } /* Attribute */
-    code span.bn { color: #40a070; } /* BaseN */
-    code span.bu { color: #008000; } /* BuiltIn */
-    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
-    code span.ch { color: #4070a0; } /* Char */
-    code span.cn { color: #880000; } /* Constant */
-    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
-    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
-    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
-    code span.dt { color: #902000; } /* DataType */
-    code span.dv { color: #40a070; } /* DecVal */
-    code span.er { color: #ff0000; font-weight: bold; } /* Error */
-    code span.ex { } /* Extension */
-    code span.fl { color: #40a070; } /* Float */
-    code span.fu { color: #06287e; } /* Function */
-    code span.im { color: #008000; font-weight: bold; } /* Import */
-    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
-    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
-    code span.op { color: #666666; } /* Operator */
-    code span.ot { color: #007020; } /* Other */
-    code span.pp { color: #bc7a00; } /* Preprocessor */
-    code span.sc { color: #4070a0; } /* SpecialChar */
-    code span.ss { color: #bb6688; } /* SpecialString */
-    code span.st { color: #4070a0; } /* String */
-    code span.va { color: #19177c; } /* Variable */
-    code span.vs { color: #4070a0; } /* VerbatimString */
-    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
   </style>
 </head>
 <body>
 <h1 id="re_std-modules">re_std modules</h1>
-<p>37 modules catalogued, 816 symbols. 26 of 125 roadmap headers are
-shipped.</p>
-<p><strong>Coverage counts below are "symbols with an implementation",
-not the workbook percentage.</strong> The workbook floors at C++98 while
-<code>core/djinterp.hpp</code> hard-errors below C++11, so a
-fully-implemented C++11 module still renders as 0%. That is the open
-tier-floor question, not a gap. See <code>MODULE_WORKFLOW.html</code>.</p>
+<blockquote>
+<p><strong>Generated</strong> by
+<code>scripts/re_std/write_pages.py</code> on 2026-12-21, from the
+catalogue and a measurement of a314e6617. Do not edit it by hand.</p>
+</blockquote>
+<p>694 headers in 40 modules, and 27 umbrellas without an extension. 797
+of 847 catalogued rows work, 300 of them at C++98.</p>
+<p>A row is a facility, or a family of them. It <strong>works</strong>
+when it can be used from its floor up, if not in every way: 84 of the
+rows that work have a note, for a fault or a difference from std, and <a
+href="#where-a-facility-differs-from-std">the last section</a> gives it.
+The columns by level count the rows that start there. <em>Umbrella</em>
+is the file that brings in the whole module, and <em>reaches</em> is how
+many of the module's other headers it brings in at C++98, C++11 and
+C++20.</p>
 <table>
 <thead>
 <tr class="header">
-<th>header</th>
-<th>implemented</th>
-<th>notes</th>
+<th>Header</th>
+<th>Works</th>
+<th>Noted</th>
+<th style="text-align: right;">98</th>
+<th style="text-align: right;">11</th>
+<th style="text-align: right;">14</th>
+<th style="text-align: right;">17</th>
+<th style="text-align: right;">20</th>
+<th>Umbrella, under <code>cpp/</code></th>
+<th>Reaches</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
 <td><code>&lt;algorithm&gt;</code></td>
-<td>89/93</td>
-<td>Per-symbol coverage of the C++ <algorithm> header. Phase 10
-(2026-05-13) shipped 89 algorithms: …</td>
+<td>87 of 93</td>
+<td>19</td>
+<td style="text-align: right;">84</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td>none</td>
+<td></td>
 </tr>
 <tr class="even">
 <td><code>&lt;any&gt;</code></td>
-<td>5/5</td>
-<td>Per-symbol coverage of the C++ <any> header (C++17).…</td>
+<td>5 of 5</td>
+<td>1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td>none</td>
+<td></td>
 </tr>
 <tr class="odd">
 <td><code>&lt;array&gt;</code></td>
-<td>14/14</td>
-<td>std::array&lt;T,N&gt; — C++11's fixed-size aggregate sequence
-container. re_std back-ports the class i…</td>
+<td>14 of 14</td>
+<td></td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td><code>array/array_umbrella</code></td>
+<td>does not compile</td>
 </tr>
 <tr class="even">
 <td><code>&lt;bit&gt;</code></td>
-<td>14/14</td>
-<td>Per-symbol coverage of the C++ <bit> header. SHIPPED 2026-08-25. All
-14 catalogued symbols acros…</td>
+<td>14 of 14</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>bit/bit</code></td>
+<td>does not compile</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;bitset&gt;</code></td>
-<td>14/17</td>
-<td>Per-symbol coverage of the C++ <bitset> header. SHIPPED 2026-08-25.
-14 of 17 catalogued symbols …</td>
-</tr>
-<tr class="even">
-<td><code>&lt;cfloat&gt;</code> <strong>(new)</strong></td>
-<td>11/11</td>
-<td>Per-symbol coverage of the C++ <cfloat> header. SHIPPED 2026-08-25.
-Macro-only, like <climits>, …</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;chrono&gt;</code> <strong>(new)</strong></td>
-<td>27/37</td>
-<td>Per-symbol coverage of the C++ <chrono> header. CORE SHIPPED
-2026-08-25: 28 of 38 catalogued sym…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;climits&gt;</code> <strong>(new)</strong></td>
-<td>6/6</td>
-<td>Per-symbol coverage of the C++ <climits> header. SHIPPED 2026-08-25.
-A macro-only module: every …</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;compare&gt;</code></td>
-<td>17/17</td>
-<td>Per-symbol coverage of the C++ <compare> header (C++20). Phases
-C1-C5 (2026-05-17) shipped all 1…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;cstddef&gt;</code> <strong>(new)</strong></td>
-<td>11/11</td>
-<td>Per-symbol coverage of the C++ <cstddef> header. SHIPPED 2026-08-25.
-All 11 catalogued symbols a…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;cstdint&gt;</code> <strong>(new)</strong></td>
-<td>10/10</td>
-<td>Per-symbol coverage of the C++ <cstdint> header. SHIPPED 2026-08-25;
-REACHES C++98 since the face's…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;cstdlib&gt;</code> <strong>(new)</strong></td>
-<td>13/13</td>
-<td>Per-symbol coverage of the C++ <cstdlib> header. SHIPPED 2026-08-25.
-All 40-odd symbols across 8…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;exception&gt;</code></td>
-<td>13/13</td>
-<td>std::<exception> — the foundational exception-handling header.
-re_std's role mirrors <new>: the …</td>
-</tr>
-<tr class="even">
-<td><code>&lt;expected&gt;</code></td>
-<td>14/14</td>
-<td>std::expected&lt;T,E&gt; — C++23's discriminated-union 'value or
-error' wrapper. re_std back-ports to …</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;functional&gt;</code></td>
-<td>36/44</td>
-<td>Per-symbol coverage of the C++ <functional> header. 34 of 44 symbols
-shipped: the 33-symbol firs…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;initializer_list&gt;</code></td>
-<td>3/3</td>
-<td>std::&lt;initializer_list&gt; — the C++11 header holding the
-compiler-magic initializer_list<E> type p…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;iterator&gt;</code></td>
-<td>36/44</td>
-<td>Per-symbol coverage of the C++ <iterator> header. Tags,
-iterator_traits, stepping (advance/dista…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;limits&gt;</code></td>
-<td>3/3</td>
-<td>Arithmetic-type properties: numeric_limits<T> for every fundamental
-type, plus the rounding and …</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;memory&gt;</code></td>
-<td>47/51</td>
-<td>Per-symbol coverage of the C++ <memory> header. Smart pointers
-(unique_ptr, shared_ptr, weak_ptr…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;new&gt;</code></td>
-<td>11/11</td>
-<td>std::<new> — the foundational header for dynamic memory and
-exception types. re_std's role is st…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;numbers&gt;</code></td>
-<td>13/13</td>
-<td>Per-symbol coverage of the C++ <numbers> header. SHIPPED 2026-08-25.
-All 13 constants, each as a…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;numeric&gt;</code></td>
-<td>15/19</td>
-<td>Per-symbol coverage of the C++ <numeric> header. Serial folds
-(accumulate, inner_product), seque…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;optional&gt;</code></td>
-<td>6/16</td>
-<td>Per-symbol coverage of the C++ <optional> header (C++17).…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;ranges&gt;</code></td>
-<td>65/78</td>
-<td>Per-symbol coverage of the C++ <ranges> header (C++20+). Phases
-R1-R29 (2026-05-13) shipped 65 o…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;ratio&gt;</code></td>
-<td>12/12</td>
-<td>Per-symbol coverage of the C++ <ratio> header (C++11+). SHIPPED
-2026-08-25. All 12 catalogued sy…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;source_location&gt;</code></td>
-<td>2/2</td>
-<td>std::source_location — C++20's value type capturing a source
-position (file, function, line, col…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;span&gt;</code></td>
-<td>7/7</td>
-<td>std::span&lt;ElementType, Extent&gt; — C++20's non-owning view over
-a contiguous sequence, back-ported…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;stdexcept&gt;</code></td>
-<td>9/9</td>
-<td>std::<stdexcept> — the standard exception-class hierarchy: the two
-bases logic_error and runtime…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;string_view&gt;</code></td>
-<td>13/16</td>
-<td>std::basic_string_view&lt;CharT,Traits&gt; — C++17's non-owning
-read-only character view. re_std back-…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;system_error&gt;</code></td>
-<td>13/13</td>
-<td>std::&lt;system_error&gt; — the C++11 diagnostic-code facility: the
-error_category abstract base, the …</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;tuple&gt;</code></td>
-<td>21/22</td>
-<td>Per-symbol coverage of the C++ <tuple> header (C++11).…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;type_traits&gt;</code></td>
-<td>113/113</td>
-<td>Per-symbol coverage of the C++ &lt;type_traits&gt; header.…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;typeindex&gt;</code></td>
-<td>3/3</td>
-<td>std::type_index — C++11's copyable, assignable wrapper around a
-std::type_info reference, so a t…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;typeinfo&gt;</code></td>
-<td>3/3</td>
-<td>std::<typeinfo> — the RTTI support header (type_info, bad_cast,
-bad_typeid). re_std's role is pu…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;utility&gt;</code></td>
-<td>42/43</td>
-<td>Per-symbol coverage of the C++ <utility> header. Foundational
-symbols (swap, move, forward, decl…</td>
-</tr>
-<tr class="even">
-<td><code>&lt;variant&gt;</code></td>
-<td>13/15</td>
-<td>std::variant&lt;Ts...&gt; — C++17's type-safe discriminated union.
-re_std back-ports to C++11 (runtime…</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;version&gt;</code></td>
-<td>1/1</td>
-<td>std::<version> — the C++20 header that aggregates every
-_<em>cpp_lib</em>* library feature-test macro a…</td>
-</tr>
-</tbody>
-</table>
-<hr />
-<h2 id="shipped-this-cycle">Shipped this cycle</h2>
-<table>
-<thead>
-<tr class="header">
-<th>module</th>
-<th>what landed</th>
-</tr>
-</thead>
-<tbody>
-<tr class="odd">
-<td><code>&lt;cstddef&gt;</code></td>
-<td>11 symbols. Two halves: the implementation-fixed typedefs are
-identity-preserving re-exports; <code>byte</code> and its thirteen
-operations are re_std's own, back-ported C++17 → C++11.
-<code>byte{0x2A}</code> does <strong>not</strong> back-port (P0138R2 is
-a language change) — cast instead.</td>
-</tr>
-<tr class="even">
-<td><code>&lt;cstdint&gt;</code></td>
-<td>32 typedefs, all re-exports. Exact-width and pointer families gated
-per pair on their own limit macro, the standard's own test for
-existence.</td>
-</tr>
-<tr class="odd">
-<td><code>&lt;climits&gt;</code></td>
-<td>Macro-only. Fills the C++11 <code>LLONG_*</code> set from
-<code>__LONG_LONG_MAX__</code> where the platform header predates
-it.</td>
+<td>14 of 17</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>bitset/bitset</code></td>
+<td>does not compile</td>
 </tr>
 <tr class="even">
 <td><code>&lt;cfloat&gt;</code></td>
-<td>Macro-only. Fills the C11-via-C++17 <code>*_DECIMAL_DIG</code> /
-<code>*_TRUE_MIN</code> / <code>*_HAS_SUBNORM</code> families from
-compiler builtins; absent (not invented) on MSVC.</td>
+<td>11 of 11</td>
+<td></td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>cfloat/cfloat</code></td>
+<td>does not compile</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;chrono&gt;</code></td>
+<td>27 of 37</td>
+<td>2</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">2</td>
+<td><code>chrono/chrono</code></td>
+<td>does not compile</td>
+</tr>
+<tr class="even">
+<td><code>&lt;climits&gt;</code></td>
+<td>6 of 6</td>
+<td></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>climits/climits</code></td>
+<td>does not compile</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;compare&gt;</code></td>
+<td>11 of 17</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">3</td>
+<td><code>compare/compare</code></td>
+<td>0 / 12 / 12 of 12</td>
+</tr>
+<tr class="even">
+<td><code>&lt;concepts&gt;</code></td>
+<td>31 of 31</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">31</td>
+<td>none</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>&lt;cstddef&gt;</code></td>
+<td>11 of 11</td>
+<td>1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>cstddef/cstddef</code></td>
+<td>does not compile</td>
+</tr>
+<tr class="even">
+<td><code>&lt;cstdint&gt;</code></td>
+<td>10 of 10</td>
+<td></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>cstdint/cstdint</code></td>
+<td>does not compile</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;cstdlib&gt;</code></td>
-<td>~40 symbols, all re-exports — each is a contract with the C runtime.
-<code>aligned_alloc</code> and the <code>quick_exit</code> pair are
-omitted where unavailable rather than redirected.</td>
+<td>13 of 13</td>
+<td>11</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"></td>
+<td><code>cstdlib/cstdlib</code></td>
+<td>does not compile</td>
 </tr>
 <tr class="even">
-<td><code>&lt;chrono&gt;</code></td>
-<td>Core: 28 of 38 groups. <code>duration</code>,
-<code>time_point</code>, three clocks, both casts,
-<code>floor</code>/<code>ceil</code>/<code>round</code>/<code>abs</code>,
-<code>is_clock</code>, literals. Calendar and time zones deferred to
-priority 39.</td>
+<td><code>&lt;exception&gt;</code></td>
+<td>13 of 13</td>
+<td></td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td>none</td>
+<td></td>
 </tr>
 <tr class="odd">
-<td><code>&lt;ratio&gt;</code></td>
-<td><strong>Repaired.</strong> All 12 files had the core include mangled
-into a comment; nothing compiled.</td>
+<td><code>&lt;expected&gt;</code></td>
+<td>14 of 14</td>
+<td>1</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"></td>
+<td><code>expected/expected_umbrella</code></td>
+<td>7 / 7 / 7 of 7</td>
 </tr>
-</tbody>
-</table>
-<h2
-id="known-false-greens--re-verified-2026-08-25-all-still-false">Known
-false-greens — re-verified 2026-08-25, all still false</h2>
-<p>Ten symbols are catalogued with a <code>secondary_min</code> but have
-<strong>no implementation</strong>. Verified against the filesystem, not
-the data:</p>
-<ul>
-<li><code>&lt;type_traits&gt;</code> — <code>is_trivial</code>,
-<code>is_trivially_copyable</code>, <code>is_standard_layout</code>,
-<code>is_abstract</code>, <code>is_aggregate</code>,
-<code>has_virtual_destructor</code>,
-<code>has_unique_object_representations</code>,
-<code>is_scoped_enum</code>. <strong>No file exists for any of the
-eight.</strong></li>
-<li><code>&lt;compare&gt;</code> — <code>three_way_comparable</code>,
-<code>three_way_comparable_with</code>. The <code>compare/compare</code>
-umbrella includes two files that do not exist, so
-<strong><code>#include "re_std/cpp/compare/compare"</code> fails to
-compile.</strong></li>
-</ul>
-<p>These are not merely a cataloguing problem.
-<code>optional/optional_base.hpp</code> uses
-<code>re_std::is_trivially_copyable</code>, so
-<strong><code>&lt;optional&gt;</code> does not compile</strong>, and
-<code>&lt;ranges&gt;</code> fails through it.
-<code>bit/bit_cast.hpp</code> calls <code>__is_trivially_copyable</code>
-directly to work around the same gap — delete that local detection when
-the trait ships.</p>
-<h2 id="umbrella-compile-audit--2026-08-25">Umbrella compile audit —
-2026-08-25</h2>
-<p>21 of 27 module umbrellas compile. Six do not:</p>
-<table>
-<thead>
-<tr class="header">
-<th>module</th>
-<th>cause</th>
+<tr class="even">
+<td><code>&lt;functional&gt;</code></td>
+<td>44 of 44</td>
+<td>9</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;">22</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>functional/functional.hpp</code></td>
+<td>0 / 35 / 35 of 47</td>
 </tr>
-</thead>
-<tbody>
 <tr class="odd">
-<td><code>&lt;compare&gt;</code></td>
-<td>umbrella includes two non-existent files (false-green above)</td>
+<td><code>&lt;initializer_list&gt;</code></td>
+<td>3 of 3</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>initializer_list/initializer_list</code></td>
+<td>3 / 3 / 3 of 3</td>
+</tr>
+<tr class="even">
+<td><code>&lt;iterator&gt;</code></td>
+<td>39 of 44</td>
+<td></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td>none</td>
+<td></td>
+</tr>
+<tr class="odd">
+<td><code>&lt;limits&gt;</code></td>
+<td>3 of 3</td>
+<td>1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>limits/limits</code></td>
+<td>3 / 3 / 3 of 3</td>
+</tr>
+<tr class="even">
+<td><code>&lt;memory&gt;</code></td>
+<td>47 of 51</td>
+<td>1</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">42</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>memory/memory.hpp</code></td>
+<td>0 / 44 / 44 of 47</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;new&gt;</code></td>
+<td>11 of 11</td>
+<td></td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>new/new_umbrella</code></td>
+<td>8 / 8 / 8 of 8</td>
+</tr>
+<tr class="even">
+<td><code>&lt;numbers&gt;</code></td>
+<td>13 of 13</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>numbers/numbers</code></td>
+<td>does not compile</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;numeric&gt;</code></td>
+<td>18 of 19</td>
+<td>3</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>numeric/numeric.hpp</code></td>
+<td>14 / 14 / 14 of 16</td>
 </tr>
 <tr class="even">
 <td><code>&lt;optional&gt;</code></td>
-<td>uses the missing <code>is_trivially_copyable</code></td>
+<td>16 of 16</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">15</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td><code>optional/optional</code></td>
+<td>5 / 7 / 7 of 15</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;ranges&gt;</code></td>
-<td>fails through <code>&lt;optional&gt;</code> — not an independent
-defect</td>
+<td>71 of 78</td>
+<td>10</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">67</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td><code>ranges/ranges</code></td>
+<td>does not compile</td>
 </tr>
 <tr class="even">
-<td><code>&lt;expected&gt;</code></td>
-<td><code>unexpected.hpp:170</code> uses <code>std::swap</code> without
-including <code>&lt;utility&gt;</code></td>
+<td><code>&lt;ratio&gt;</code></td>
+<td>12 of 12</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>ratio/ratio</code></td>
+<td>does not compile</td>
 </tr>
 <tr class="odd">
+<td><code>&lt;source_location&gt;</code></td>
+<td>2 of 2</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>source_location/source_location</code></td>
+<td>1 / 1 / 1 of 1</td>
+</tr>
+<tr class="even">
+<td><code>&lt;span&gt;</code></td>
+<td>7 of 7</td>
+<td>1</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"></td>
+<td><code>span/span</code></td>
+<td>4 / 4 / 4 of 6</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;stdexcept&gt;</code></td>
+<td>9 of 9</td>
+<td></td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td>none</td>
+<td></td>
+</tr>
+<tr class="even">
 <td><code>&lt;string_view&gt;</code></td>
-<td>mis-ordered namespace macros, below</td>
+<td>13 of 16</td>
+<td>3</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">3</td>
+<td><code>string_view/string_view</code></td>
+<td>does not compile</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;system_error&gt;</code></td>
+<td>13 of 13</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">13</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>system_error/system_error</code></td>
+<td>12 / 12 / 12 of 12</td>
 </tr>
 <tr class="even">
 <td><code>&lt;tuple&gt;</code></td>
-<td>mis-ordered namespace macros, below</td>
+<td>19 of 22</td>
+<td>1</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">19</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>tuple/tuple</code></td>
+<td>does not compile</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;type_traits&gt;</code></td>
+<td>113 of 113</td>
+<td>17</td>
+<td style="text-align: right;">64</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>type_traits/type_traits.hpp</code></td>
+<td>0 / 119 / 119 of 119</td>
+</tr>
+<tr class="even">
+<td><code>&lt;typeindex&gt;</code></td>
+<td>3 of 3</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td><code>typeindex/typeindex</code></td>
+<td>1 / 1 / 1 of 2</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;typeinfo&gt;</code></td>
+<td>3 of 3</td>
+<td></td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>typeinfo/typeinfo</code></td>
+<td>does not compile</td>
+</tr>
+<tr class="even">
+<td><code>&lt;utility&gt;</code></td>
+<td>42 of 43</td>
+<td>2</td>
+<td style="text-align: right;">11</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>utility/utility.hpp</code></td>
+<td>14 / 14 / 14 of 20</td>
+</tr>
+<tr class="odd">
+<td><code>&lt;variant&gt;</code></td>
+<td>14 of 15</td>
+<td>1</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">14</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>variant/variant_umbrella</code></td>
+<td>12 / 12 / 12 of 15</td>
+</tr>
+<tr class="even">
+<td><code>&lt;version&gt;</code></td>
+<td>1 of 1</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td><code>version/version</code></td>
+<td>does not compile</td>
 </tr>
 </tbody>
 </table>
-<h3 id="mis-ordered-namespace-macros--four-files">Mis-ordered namespace
-macros — four files</h3>
-<p><code>NS_</code> opens and <code>NS_END</code> closes are
-<strong>count-balanced but wrongly sequenced</strong>, so a plain
-open/close tally reports them clean. A running-depth check does not:</p>
+<p>In the tree and not catalogued: <code>ios/</code> (2),
+<code>streambuf/</code> (1).</p>
+<h2 id="headers-no-umbrella-brings-in">Headers no umbrella brings
+in</h2>
+<p>Include these by their own names.</p>
 <table>
 <thead>
 <tr class="header">
-<th>file</th>
-<th>defect</th>
+<th>Module</th>
+<th>Headers</th>
 </tr>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>algorithm/sort.hpp</code></td>
-<td>stray <code>NS_END</code> at line 337</td>
+<td><code>algorithm/</code></td>
+<td>all 86: the module has no umbrella</td>
 </tr>
 <tr class="even">
-<td><code>algorithm/stable_sort.hpp</code></td>
-<td>stray <code>NS_END</code> at line 354</td>
+<td><code>any/</code></td>
+<td>all 5: the module has no umbrella</td>
 </tr>
 <tr class="odd">
-<td><code>string_view/char_traits.hpp</code></td>
-<td>stray <code>NS_END</code> at line 392</td>
+<td><code>concepts/</code></td>
+<td>all 33: the module has no umbrella</td>
 </tr>
 <tr class="even">
-<td><code>tuple/tuple.hpp</code></td>
-<td>stray <code>NS_END</code> at line 118</td>
+<td><code>exception/</code></td>
+<td>all 9: the module has no umbrella</td>
+</tr>
+<tr class="odd">
+<td><code>functional/</code></td>
+<td><code>bind.hpp</code>, <code>bind_back.hpp</code>,
+<code>bind_front.hpp</code>,
+<code>boyer_moore_horspool_searcher.hpp</code>,
+<code>boyer_moore_searcher.hpp</code>,
+<code>copyable_function.hpp</code>, <code>default_searcher.hpp</code>,
+<code>func_storage.hpp</code>, <code>function_ref.hpp</code>,
+<code>move_only_function.hpp</code>, <code>placeholders.hpp</code>,
+<code>searcher_detail.hpp</code></td>
+</tr>
+<tr class="even">
+<td><code>ios/</code></td>
+<td>all 2: the module has no umbrella</td>
+</tr>
+<tr class="odd">
+<td><code>iterator/</code></td>
+<td>all 34: the module has no umbrella</td>
+</tr>
+<tr class="even">
+<td><code>memory/</code></td>
+<td><code>shared_ptr_hash.hpp</code>,
+<code>smart_pointer_hash.hpp</code>,
+<code>unique_ptr_hash.hpp</code></td>
+</tr>
+<tr class="odd">
+<td><code>numeric/</code></td>
+<td><code>midpoint_floating.hpp</code>,
+<code>saturation_arith.hpp</code></td>
+</tr>
+<tr class="even">
+<td><code>optional/</code></td>
+<td><code>optional_equal.hpp</code>, <code>optional_greater.hpp</code>,
+<code>optional_greater_equal.hpp</code>, <code>optional_hash.hpp</code>,
+<code>optional_less.hpp</code>, <code>optional_less_equal.hpp</code>,
+<code>optional_not_equal.hpp</code>,
+<code>optional_three_way.hpp</code></td>
+</tr>
+<tr class="odd">
+<td><code>span/</code></td>
+<td><code>span_range_opt_in.hpp</code>,
+<code>span_range_traits.hpp</code></td>
+</tr>
+<tr class="even">
+<td><code>stdexception/</code></td>
+<td>all 9: the module has no umbrella</td>
+</tr>
+<tr class="odd">
+<td><code>streambuf/</code></td>
+<td>all 1: the module has no umbrella</td>
+</tr>
+<tr class="even">
+<td><code>typeindex/</code></td>
+<td><code>type_index_hash.hpp</code></td>
+</tr>
+<tr class="odd">
+<td><code>utility/</code></td>
+<td><code>cmp.hpp</code>, <code>in_place_index.hpp</code>,
+<code>make_integer_sequence.hpp</code>,
+<code>move_if_noexcept.hpp</code>,
+<code>pair_compare_three_way.hpp</code>,
+<code>piecewise_construct.hpp</code></td>
+</tr>
+<tr class="even">
+<td><code>variant/</code></td>
+<td><code>variant_hash.hpp</code>, <code>variant_three_way.hpp</code>,
+<code>variant_visit.hpp</code></td>
 </tr>
 </tbody>
 </table>
-<p><code>char_traits.hpp</code> is the clearest case and shows the full
-consequence: <code>NS_INTERNAL</code> opens at line 65 with <strong>no
-enclosing <code>NS_RESTD</code></strong>, so
-<code>char_traits_base</code> lands in <code>::internal</code>; the
-stray <code>NS_END</code> at 392 emits a <code>}</code> at global scope;
-and the <code>NS_RESTD</code> at line 431 is <strong>never
-closed</strong>, leaving <code>re_std</code> open so every later include
-nests into <code>re_std::re_std</code>. The
-<code>char_traits&lt;char&gt;</code> and <code>&lt;wchar_t&gt;</code>
-specialisations therefore sit at global scope, which is exactly what the
-compiler reports.</p>
-<p>The two <code>algorithm</code> files are the dangerous ones:
-<code>&lt;algorithm&gt;</code>'s umbrella compiles anyway, because a
-sibling header happens to leave a namespace open at the point they are
-included. They are correct only by include order.</p>
-<p><strong>Audit command</strong> (order-aware, catches what a tally
-misses):</p>
-<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-</span> <span class="op">&lt;&lt;&#39;PY&#39;</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="st">import glob, re, os</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="st">OPEN  = re.compile(r&#39;^\s*(NS_RESTD|NS_INTERNAL|NS_RANGES|NS_CONCEPTS|NS_DJINTERP|D_NAMESPACE)\b&#39;)</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="st">CLOSE = re.compile(r&#39;^\s*NS_END\b&#39;)</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="st">for f in sorted(glob.glob(&#39;re_std/**/*&#39;, recursive=True)):</span></span>
-<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="st">    if not os.path.isfile(f): continue</span></span>
-<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="st">    depth = 0</span></span>
-<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="st">    for n, line in enumerate(open(f, errors=&#39;ignore&#39;), 1):</span></span>
-<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="st">        if OPEN.match(line):  depth += 1</span></span>
-<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="st">        elif CLOSE.match(line):</span></span>
-<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="st">            depth -= 1</span></span>
-<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="st">            if depth &lt; 0: print(f&#39;{f}:{n} stray NS_END&#39;); break</span></span>
-<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="st">    else:</span></span>
-<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="st">        if depth: print(f&#39;{f} ends with depth {depth:+d}&#39;)</span></span>
-<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="op">PY</span></span></code></pre></div>
-<h2 id="caveat-on-this-audit">Caveat on this audit</h2>
-<p>All compilation was done against a <strong>stand-in</strong>
-<code>core/djinterp.hpp</code>, since the corpus ships without the real
-one. The stub supplies the macro vocabulary the headers reference,
-derived from <code>RE_STD_AGENT_README.html</code>. The four namespace
-defects above are confirmed by static analysis and do not depend on the
-stub; the <code>&lt;expected&gt;</code> and
-<code>&lt;optional&gt;</code> failures are ordinary missing-declaration
-errors that do not either. Re-run against the real core header before
-acting.</p>
+<h2 id="where-a-facility-differs-from-std">Where a facility differs from
+std</h2>
+<p>From the rows' notes. A row that does not work is marked <strong>does
+not work</strong>.</p>
+<h3 id="algorithm"><code>&lt;algorithm&gt;</code></h3>
+<ul>
+<li><code>swap_ranges</code>, <code>reverse</code>, <code>rotate</code>,
+<code>shuffle</code>, <code>sort</code>, <code>stable_sort</code>,
+<code>partial_sort</code>, <code>partial_sort_copy</code>,
+<code>nth_element</code>, <code>partition</code>,
+<code>stable_partition</code>, <code>push_heap</code>,
+<code>pop_heap</code>, <code>make_heap</code>, <code>sort_heap</code>,
+<code>inplace_merge</code>, <code>next_permutation</code>,
+<code>prev_permutation</code>: does not compile for an iterator from
+namespace std, a std::vector's or a std::list's: its unqualified call of
+iter_swap finds std::iter_swap as well. Pointers and re_std's own
+iterators work.</li>
+<li><code>min</code>, <code>max</code> (<strong>does not work</strong>):
+not in the tree: there is no min.hpp or max.hpp. std's own is what a
+caller finds.</li>
+<li><code>equal</code> (<strong>does not work</strong>): not in the
+tree: there is no equal.hpp.</li>
+<li><code>lexicographical_compare_three_way</code>: works with a
+comparator that gives re_std's categories. The form without one refuses,
+since compare_three_way gives std's.</li>
+</ul>
+<h3 id="any"><code>&lt;any&gt;</code></h3>
+<ul>
+<li><code>any_cast</code>: works at C++98. any_cast&lt;T&gt;(&amp;a) and
+any_cast&lt;T&amp;&gt;(a) are refused, by a static assertion, for every
+type kept converted in the small buffer (integers, floating point,
+pointers, enums): there is no T object to point at. std::any_cast allows
+both.</li>
+</ul>
+<h3 id="chrono"><code>&lt;chrono&gt;</code></h3>
+<ul>
+<li><code>operator""h / min / s / ms / us / ns</code>: Clang accepts
+these suffixes from C++14; GCC from C++11.</li>
+<li><code>operator""d / y</code>: Clang accepts these suffixes from
+C++20; GCC from C++11.</li>
+</ul>
+<h3 id="compare"><code>&lt;compare&gt;</code></h3>
+<ul>
+<li><code>strong_order</code>, <code>weak_order</code>,
+<code>partial_order</code> (<strong>does not work</strong>): declared,
+and refuses every type: the call finds no overload even for two
+ints.</li>
+<li><code>compare_strong_order_fallback</code>,
+<code>compare_weak_order_fallback</code>,
+<code>compare_partial_order_fallback</code> (<strong>does not
+work</strong>): not in the tree.</li>
+</ul>
+<h3 id="cstddef"><code>&lt;cstddef&gt;</code></h3>
+<ul>
+<li><code>operator&lt;&lt;= &gt;&gt;= |= &amp;= ^= (byte)</code>:
+present from C++11, constexpr from C++14.</li>
+</ul>
+<h3 id="cstdlib"><code>&lt;cstdlib&gt;</code></h3>
+<ul>
+<li><code>atof / atoi / atol / atoll</code>,
+<code>strtod / strtof / strtold</code>,
+<code>strtol / strtoll / strtoul / strtoull</code>,
+<code>rand / srand (+ RAND_MAX)</code>,
+<code>malloc / calloc / realloc / free</code>,
+<code>abort / exit / _Exit / atexit (+ EXIT_SUCCESS / EXIT_FAILURE)</code>,
+<code>getenv / system</code>, <code>qsort / bsearch</code>,
+<code>abs / labs / llabs</code>,
+<code>div / ldiv / lldiv (+ div_t / ldiv_t / lldiv_t)</code>,
+<code>mblen / mbtowc / wctomb / mbstowcs / wcstombs (+ MB_CUR_MAX)</code>:
+absent at C++98: the August ungating described in the README of
+2026-08-25 is not in the tree.</li>
+</ul>
+<h3 id="expected"><code>&lt;expected&gt;</code></h3>
+<ul>
+<li><code>expected&lt;T,E&gt;</code>: not a literal type at any level,
+so not usable in a constant expression.</li>
+</ul>
+<h3 id="functional"><code>&lt;functional&gt;</code></h3>
+<ul>
+<li><code>function</code>: works at C++98, to ten parameters, without a
+conversion to bool: test empty() there.</li>
+<li><code>move_only_function</code>, <code>copyable_function</code>,
+<code>function_ref</code>, <code>bind</code>,
+<code>placeholders::_1 ... _N</code>, <code>default_searcher</code>,
+<code>boyer_moore_searcher</code>,
+<code>boyer_moore_horspool_searcher</code>: works from C++11. Its
+umbrella, functional.hpp, does not include it.</li>
+</ul>
+<h3 id="limits"><code>&lt;limits&gt;</code></h3>
+<ul>
+<li><code>numeric_limits</code>: at C++98 without ISO strictness,
+numeric_limits&lt;long long&gt; is the unspecialized template, which
+answers 0 to everything, though the type exists.</li>
+</ul>
+<h3 id="memory"><code>&lt;memory&gt;</code></h3>
+<ul>
+<li><code>unique_ptr</code>: it is two pointers wide: a stateless
+deleter takes a pointer's room.</li>
+</ul>
+<h3 id="numeric"><code>&lt;numeric&gt;</code></h3>
+<ul>
+<li><code>midpoint (floating-point)</code>,
+<code>add_sat / sub_sat / mul_sat / div_sat</code>,
+<code>saturate_cast</code>: works from C++11. Its umbrella, numeric.hpp,
+does not include it.</li>
+</ul>
+<h3 id="ranges"><code>&lt;ranges&gt;</code></h3>
+<ul>
+<li><code>enable_view</code>, <code>enable_borrowed_range</code>: absent
+at C++98. A class template with ::value, in re_std:: itself, where std
+has a variable template in std::ranges.</li>
+<li><code>range_common_reference_t</code> (<strong>does not
+work</strong>): declared from C++11, and gives a type that is not std's:
+for an int array it is neither int&amp; nor int.</li>
+<li><code>transform_view / views::transform</code>: over a filter_view
+it does not compile: it asks for a size the filter does not have, so
+filter then transform, the commonest pipeline, is refused. iota then
+transform and filter then take work.</li>
+<li><code>join_view / views::join</code>: over an array of arrays it
+does not compile; over a vector of vectors it works.</li>
+<li><code>common_view / views::common</code>,
+<code>enumerate_view / views::enumerate</code>,
+<code>zip_view / views::zip</code>,
+<code>zip_transform_view / views::zip_transform</code>,
+<code>adjacent_view / views::adjacent</code>,
+<code>adjacent_transform_view / views::adjacent_transform</code>: the
+view class works from C++11, as re_std::ranges:: where the other views
+are re_std::; there is no views:: adaptor, and the ranges umbrella does
+not include it.</li>
+<li><code>elements_view / views::elements (incl. keys / values)</code>
+(<strong>does not work</strong>): the view class is there and does not
+instantiate over a pair unless pair_get.hpp was included before it;
+there is no views:: adaptor.</li>
+</ul>
+<h3 id="span"><code>&lt;span&gt;</code></h3>
+<ul>
+<li><code>span&lt;T,Extent&gt;</code>: no constructor takes a
+std::vector or a std::array; a C array and re_std::array work.</li>
+</ul>
+<h3 id="string_view"><code>&lt;string_view&gt;</code></h3>
+<ul>
+<li><code>basic_string_view&lt;CharT,Traits&gt;</code>: it converts from
+std::string, and std::string has no constructor that takes it.</li>
+<li><code>string_view / wstring_view / u16string_view / u32string_view</code>,
+<code>hash&lt;string_view&gt; / wstring_view / u16string_view / u32string_view</code>:
+the char and wchar_t forms work at C++98; the char16_t and char32_t ones
+start at C++11, with their types.</li>
+</ul>
+<h3 id="tuple"><code>&lt;tuple&gt;</code></h3>
+<ul>
+<li><code>tuple</code>: structured bindings do not take it: they ask
+std::tuple_size, which is not specialized for it. The same holds for
+re_std::array.</li>
+<li><code>get&lt;T&gt;(tuple)</code> (<strong>does not work</strong>):
+declared, and does not instantiate: its search for the type ends in an
+incomplete type.</li>
+<li><code>operator&lt;=&gt;</code> (<strong>does not work</strong>):
+refuses to instantiate: it folds the std:: categories the built-in
+&lt;=&gt; gives with re_std's fold, which ranks re_std's own and answers
+void. At C++20 it takes &lt;, &lt;=, &gt; and &gt;= with it, which work
+below.</li>
+</ul>
+<h3 id="type_traits"><code>&lt;type_traits&gt;</code></h3>
+<ul>
+<li><code>add_pointer</code>, <code>add_rvalue_reference</code>,
+<code>decay</code>: a hard error for a function type with a const
+qualifier, void() const, which std leaves unchanged.</li>
+<li><code>add_lvalue_reference</code>: a hard error for a function type
+with a const qualifier, void() const, which std leaves unchanged. at
+C++98 GCC refuses it for a type that is already a reference.</li>
+<li><code>make_signed</code>: an enumeration is refused; std gives the
+signed type of its size.</li>
+<li><code>make_unsigned</code>: an enumeration is refused; std gives the
+unsigned type of its size.</li>
+<li><code>is_member_object_pointer</code>: at C++98 a pointer to a const
+member function answers true.</li>
+<li><code>is_member_function_pointer</code>: at C++98 a pointer to a
+const member function answers false.</li>
+<li><code>is_final</code>,
+<code>has_unique_object_representations</code>,
+<code>underlying_type</code>: works at C++98, through its builtin.</li>
+<li><code>is_aggregate</code>: works at C++98, by the aggregate rules of
+the level being compiled: a class with a base is no aggregate below
+C++17.</li>
+<li><code>is_trivially_destructible</code>: with GCC, int[] and a type
+whose destructor is deleted answer true, where std says false; with
+Clang it is right.</li>
+<li><code>is_nothrow_destructible</code>: with GCC a reference type is a
+hard error, where std says true; with Clang it is right.</li>
+<li><code>is_swappable</code>: answers true for types that cannot be
+swapped (const int, a function, a type whose move is deleted), because
+re_std::swap is not constrained.</li>
+<li><code>is_swappable_with</code>: as is_swappable.</li>
+<li><code>is_nothrow_swappable</code>: answers false for an array of
+int, where std says true.</li>
+</ul>
+<h3 id="utility"><code>&lt;utility&gt;</code></h3>
+<ul>
+<li><code>pair</code>: the copy constructor is deleted from C++11 on,
+because the move constructor is declared and the copy is not:
+pair&lt;int, int&gt; b(a) does not compile, and neither does a vector of
+pairs that grows.</li>
+<li><code>piecewise_construct</code>: pair has no constructor that takes
+it.</li>
+<li><code>operator&lt;=&gt; (pair)</code> (<strong>does not
+work</strong>): refuses to instantiate: it folds the std:: categories
+the built-in &lt;=&gt; gives with re_std's fold, which ranks re_std's
+own and answers void.</li>
+</ul>
+<h3 id="variant"><code>&lt;variant&gt;</code></h3>
+<ul>
+<li><code>variant&lt;Ts...&gt;</code>: not a literal type at any level,
+so not usable in a constant expression; std's is, from C++17.</li>
+<li><code>operator&lt;=&gt; (variant)</code> (<strong>does not
+work</strong>): declared at C++20, and refuses to instantiate: it folds
+the std:: categories the built-in &lt;=&gt; gives with re_std's fold,
+which ranks re_std's own and answers void.</li>
+</ul>
 </body>
 </html>

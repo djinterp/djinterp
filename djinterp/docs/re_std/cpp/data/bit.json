@@ -1,6 +1,6 @@
 {
   "header": "<bit>",
-  "subtitle": "Per-symbol coverage of the C++ <bit> header. SHIPPED 2026-08-25. All 14 catalogued symbols across 16 granular headers plus the umbrella. Back-ported to C++11 and constexpr from C++11 -- ahead of std, which is constexpr from C++20. The constraint is the subtle part: the counting, rotating and power-of-two functions take only the UNSIGNED INTEGER TYPES, a set that excludes bool and every character type, so it is spelled out explicitly rather than derived from is_unsigned. Verified against libstdc++ <bit> at C++20 and self-verified at C++11/14/17.",
+  "subtitle": "Measured 2026-12-21: 14 of 14 rows work (14 from C++11). Per-symbol coverage of the C++ <bit> header. SHIPPED 2026-08-25. All 14 catalogued symbols across 16 granular headers plus the umbrella. Back-ported to C++11 and constexpr from C++11 -- ahead of std, which is constexpr from C++20. The constraint is the subtle part: the counting, rotating and power-of-two functions take only the UNSIGNED INTEGER TYPES, a set that excludes bool and every character type, so it is spelled out explicitly rather than derived from is_unsigned. Verified against libstdc++ <bit> at C++20 and self-verified at C++11/14/17.",
   "legend_blurb": "<bit> provides bit-level inspection and manipulation of unsigned integers, plus bit_cast for defined object-representation reinterpretation.",
   "symbols": [
     {
@@ -16,7 +16,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Three enumerators, not two: native equals neither little nor big on a mixed-endian platform, which is the only portable way to detect that case. Uses __BYTE_ORDER__ where available; MSVC targets are all little-endian; otherwise native gets a distinct value rather than guessing. D_RE_STD_HAS_ENDIAN_DETECTION reports which path was taken.",
+      "notes": "Three enumerators, not two: native equals neither little nor big on a mixed-endian platform, which is the only portable way to detect that case. Uses __BYTE_ORDER__ where available; MSVC targets are all little-endian; otherwise native gets a distinct value rather than guessing. RE_STD_HAS_ENDIAN_DETECTION reports which path was taken.",
       "depends_on": [],
       "dep_status": null,
       "failure_reason": "Ships at C++11, below the workbook C++98 floor. Floor question, not a coverage gap -- the module is currently gated on C++11 and has no C++98 path yet. That is tracked work, not an unreachable tier -- RE_STD_AGENT_README states re_std compiles on C++98 through C++26, and its known-issues table logs blanket C++11 gating (any.hpp) as planned work. See the OPEN tier-floor item.",
@@ -28,14 +28,14 @@
       "primary_in": "C++20",
       "secondary_min": "C++11",
       "constexpr_in_primary": "C++20",
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++11",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Constexpr ONLY where __builtin_bit_cast exists -- the memcpy fallback cannot be made constexpr from library code, so this is the one re_std symbol whose constexpr-ness varies by platform. D_RE_STD_HAS_BUILTIN_BIT_CAST reports it. STOPGAP: the trivially-copyable constraint calls __is_trivially_copyable directly because re_std::is_trivially_copyable is catalogued but not implemented; switch to the trait and delete the local detection when it ships.",
+      "notes": "Constexpr ONLY where __builtin_bit_cast exists -- the memcpy fallback cannot be made constexpr from library code, so this is the one re_std symbol whose constexpr-ness varies by platform. RE_STD_HAS_BUILTIN_BIT_CAST reports it. STOPGAP: the trivially-copyable constraint calls __is_trivially_copyable directly because re_std::is_trivially_copyable is catalogued but not implemented; switch to the trait and delete the local detection when it ships.",
       "depends_on": [],
       "dep_status": null,
       "failure_reason": "Ships at C++11, below the workbook C++98 floor. Floor question, not a coverage gap -- the module is currently gated on C++11 and has no C++98 path yet. That is tracked work, not an unreachable tier -- RE_STD_AGENT_README states re_std compiles on C++98 through C++26, and its known-issues table logs blanket C++11 gating (any.hpp) as planned work. See the OPEN tier-floor item.",

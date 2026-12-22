@@ -1,6 +1,6 @@
 {
   "header": "<utility>",
-  "subtitle": "Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept.",
+  "subtitle": "Measured 2026-12-21: 42 of 43 rows work (11 from C++98, 28 from C++11, 3 from C++14). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept.",
   "legend_blurb": "Per-symbol coverage of the C++ <utility> header. Foundational symbols shipped 2026-04-30; tail shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept (blocked on is_copy_constructible).",
   "symbols": [
     {
@@ -25,7 +25,7 @@
       "name": "swap (array overload)",
       "group": "Generic algorithms",
       "primary_in": "C++11",
-      "secondary_min": "C++11",
+      "secondary_min": "C++98",
       "constexpr_in_primary": "C++20",
       "constexpr_in_secondary": "C++14",
       "intrinsic_required": false,
@@ -34,9 +34,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Element-wise swap on T[N]. Unqualified noexcept pending is_nothrow_swappable (C++17).",
+      "notes": "Element-wise swap on T[N]. Unqualified noexcept pending is_nothrow_swappable (C++17). Measured 2026-12-21: works at C++98.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": null,
       "reexport": false
     },
     {
@@ -106,7 +106,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Member-init-list ctors are constexpr on C++11+. Move ctor noexcept-conditional on is_nothrow_move_constructible (variadic-gated).",
+      "notes": "Member-init-list ctors are constexpr on C++11+. Move ctor noexcept-conditional on is_nothrow_move_constructible (variadic-gated). Measured 2026-12-21: the copy constructor is deleted from C++11 on, because the move constructor is declared and the copy is not: pair<int, int> b(a) does not compile, and neither does a vector of pairs that grows.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -225,7 +225,7 @@
       "primary_in": "C++98",
       "secondary_min": "C++98",
       "constexpr_in_primary": null,
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++14",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
@@ -288,7 +288,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Tag constant. Pending re_std::tuple. BACKFILLED 2026-08-25. TAG ONLY -- pair has no piecewise ctor yet.",
+      "notes": "Tag constant. Pending re_std::tuple. BACKFILLED 2026-08-25. TAG ONLY -- pair has no piecewise ctor yet. Measured 2026-12-21: pair has no constructor that takes it.",
       "depends_on": [],
       "dep_status": "shipped",
       "failure_reason": "Ships at C++11, which is below the workbook C++98 floor. This is the floor question, not a coverage gap: the module is currently gated on C++11 and has no C++98 path yet. That is tracked work, not an unreachable tier -- RE_STD_AGENT_README states re_std compiles on C++98 through C++26, and its known-issues table logs blanket C++11 gating (any.hpp) as planned work. See the OPEN tier-floor item.",
@@ -361,7 +361,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Type-based access shipped 2026-05-17 in utility/pair_get.hpp. Eight overloads (4 categories \u00d7 2 element positions) SFINAE-restricted via enable_if on is_same<_T,_T1>/is_same<_T,_T2> AND NOT is_same<_T1,_T2> (uniqueness requirement). Returns the matching element by reference of the appropriate category.",
+      "notes": "Type-based access shipped 2026-05-17 in utility/pair_get.hpp. Eight overloads (4 categories × 2 element positions) SFINAE-restricted via enable_if on is_same<_T,_T1>/is_same<_T,_T2> AND NOT is_same<_T1,_T2> (uniqueness requirement). Returns the matching element by reference of the appropriate category.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
@@ -370,7 +370,7 @@
       "name": "operator<=> (pair)",
       "group": "Pair comparisons",
       "primary_in": "C++20",
-      "secondary_min": "C++20",
+      "secondary_min": null,
       "constexpr_in_primary": "C++20",
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -379,7 +379,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Shipped 2026-05-17 in utility/pair_compare_three_way.hpp. Two-step lexicographic three-way comparison written inline (pair has fixed arity 2 \u2014 no recursive helper needed). Result type is common_comparison_category_t over the two per-element <=> result types. Each per-element <=> result is static_cast'd to the common type before comparison-vs-0 and return.",
+      "notes": "Shipped 2026-05-17 in utility/pair_compare_three_way.hpp. Two-step lexicographic three-way comparison written inline (pair has fixed arity 2 — no recursive helper needed). Result type is common_comparison_category_t over the two per-element <=> result types. Each per-element <=> result is static_cast'd to the common type before comparison-vs-0 and return. Measured 2026-12-21: refuses to instantiate: it folds the std:: categories the built-in <=> gives with re_std's fold, which ranks re_std's own and answers void.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
@@ -397,7 +397,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Replace value, return old. Uses move + perfect-forwarding. constexpr on C++14+ via D_CONSTEXPR_CPP14. Header gated on rvalue refs (C++11+); a copy-based C++98 form would compile but defeat the purpose, so not provided.",
+      "notes": "Replace value, return old. Uses move + perfect-forwarding. constexpr on C++14+ via RE_STD_CONSTEXPR_CPP14. Header gated on rvalue refs (C++11+); a copy-based C++98 form would compile but defeat the purpose, so not provided.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
@@ -451,7 +451,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Tag template variable. Gated on D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES (C++14+).",
+      "notes": "Tag template variable. Gated on RE_STD_LANG_HAS_VARIABLE_TEMPLATES (C++14+).",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
@@ -487,7 +487,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Tag template variable. Gated on D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES (C++14+).",
+      "notes": "Tag template variable. Gated on RE_STD_LANG_HAS_VARIABLE_TEMPLATES (C++14+).",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
@@ -537,7 +537,7 @@
       "constexpr_in_secondary": "C++11",
       "intrinsic_required": false,
       "intrinsic_names": "__make_integer_seq (Clang/MSVC) / __integer_pack (GCC/Intel)",
-      "detection_macro": "D_RE_STD_HAS_MAKE_INTEGER_SEQ",
+      "detection_macro": "RE_STD_HAS_MAKE_INTEGER_SEQ",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
@@ -588,7 +588,7 @@
       "primary_in": "C++11",
       "secondary_min": "C++11",
       "constexpr_in_primary": "C++11",
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++11",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
@@ -632,7 +632,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "static_cast<underlying_type_t<E>>(e). Gated on D_RE_STD_HAS_UNDERLYING_TYPE (the __underlying_type intrinsic) - inherits the same gating as the underlying_type trait itself.",
+      "notes": "static_cast<underlying_type_t<E>>(e). Gated on RE_STD_HAS_UNDERLYING_TYPE (the __underlying_type intrinsic) - inherits the same gating as the underlying_type trait itself.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false

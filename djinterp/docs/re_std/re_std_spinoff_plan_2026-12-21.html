@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>re_std spin-off plan</title>
+<style>
+
+  :root {
+    --bg: #fbfaf7;
+    --paper: #ffffff;
+    --ink: #1d1d1b;
+    --ink-2: #4a4a46;
+    --ink-3: #75756f;
+    --rule: #e3e0d8;
+    --rule-2: #cfcbc0;
+    --accent: #1f5f8b;
+    --accent-soft: #e8f0f6;
+    --rec: #2f6f3e;
+    --rec-soft: #eaf3ec;
+    --warn: #8a4b0f;
+    --warn-soft: #fbf0e3;
+    --code-bg: #f2f0ea;
+    --chosen: #fff7d6;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614;
+      --paper: #1e1e1b;
+      --ink: #ecebe6;
+      --ink-2: #c4c2ba;
+      --ink-3: #96948c;
+      --rule: #34332f;
+      --rule-2: #4a4843;
+      --accent: #7fb3d9;
+      --accent-soft: #1f2a33;
+      --rec: #8fcf9e;
+      --rec-soft: #1d2b21;
+      --warn: #f0b878;
+      --warn-soft: #2f2418;
+      --code-bg: #2a2925;
+      --chosen: #3a3420;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 15.5px/1.55 var(--sans);
+    background: var(--bg);
+  }
+  .page { max-width: 1040px; margin: 0 auto; padding: 40px 28px 80px; }
+  header.top { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 28px; }
+  .eyebrow { font: 600 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 10px; letter-spacing: -.01em; }
+  h2 { scroll-margin-top: 76px; font-size: 21px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-2); }
+  h3 { font-size: 18px; margin: 0; line-height: 1.3; }
+  h4 { font-size: 13px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+  p { margin: 8px 0; }
+  .meta { color: var(--ink-2); font-size: 14px; }
+  .meta span + span::before { content: "·"; margin: 0 8px; color: var(--ink-3); }
+  code, kbd { font: 13px/1.4 var(--mono); background: var(--code-bg); padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+  a { color: var(--accent); }
+  ul { margin: 6px 0 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+
+  .standing {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 8px;
+  }
+  .standing .cell { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+  .standing .num { font-size: 26px; font-weight: 700; line-height: 1.1; }
+  .standing .lbl { font-size: 13px; color: var(--ink-2); }
+
+  .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .callout.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 600; border-bottom: 1px solid var(--rule-2); }
+  table.index td:first-child { font-weight: 700; white-space: nowrap; }
+  table.index td.ruling { white-space: nowrap; font-weight: 600; }
+  table.index td.ruling.none { color: var(--ink-3); font-weight: 400; }
+  table.index td.ruling.agree { color: var(--rec); }
+  table.index td.ruling.other { color: var(--warn); }
+  table.index a { text-decoration: none; }
+  table.index a:hover { text-decoration: underline; }
+
+  .decision {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 22px 24px 18px; margin: 22px 0; scroll-margin-top: 76px;
+  }
+  .decision header { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  .decision .badge {
+    font: 700 13px/1 var(--sans); background: var(--ink); color: var(--paper);
+    border-radius: 6px; padding: 6px 8px; flex: none;
+  }
+  .decision .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13.5px; color: var(--ink-2); }
+  .decision .facts b { color: var(--ink); font-weight: 600; }
+
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { position: absolute; left: -9999px; }
+  .options { width: 100%; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .options .opt {
+    display: grid; grid-template-columns: 34px minmax(170px, 1.05fr) 1.4fr 1.4fr; gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .options .opt:first-child { border-top: 0; }
+  .options .opt.head { background: var(--code-bg); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 600; }
+  .options .opt > div, .options .opt > span { display: block; padding: 9px 10px; font-size: 14px; }
+  .options .opt > * + * { border-left: 1px solid var(--rule); }
+  .options .opt.rec { background: var(--rec-soft); }
+  .options .opt.picked { box-shadow: inset 4px 0 0 var(--accent); background: var(--chosen); }
+  .options .opt.rec.picked { background: var(--rec-soft); box-shadow: inset 4px 0 0 var(--rec); }
+  .options .opt .pick { display: flex; justify-content: center; padding-top: 11px; }
+  .options .opt .name { font-weight: 600; }
+  .options .opt .name .tag { display: inline-block; margin-top: 4px; font: 700 10.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--rec); border: 1px solid var(--rec); border-radius: 4px; padding: 3px 5px; }
+  .options .opt ul { padding-left: 16px; margin: 0; }
+  .options label { cursor: pointer; }
+  input[type=radio] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+
+  .recommend { margin-top: 14px; border-left: 4px solid var(--rec); background: var(--rec-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  .recommend b.lead { color: var(--rec); }
+  .note-row { margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; }
+  .note-row label { font-size: 13px; color: var(--ink-3); padding-top: 6px; white-space: nowrap; }
+  textarea.note {
+    flex: 1; min-height: 34px; height: 34px; resize: vertical; font: 13.5px/1.4 var(--sans); padding: 6px 8px;
+    border: 1px solid var(--rule-2); border-radius: 6px; background: var(--paper); color: var(--ink);
+  }
+  textarea.note:focus { height: 70px; outline: 2px solid var(--accent-soft); }
+
+  .sub { border-top: 1px dashed var(--rule-2); margin-top: 18px; padding-top: 12px; }
+  .sub:first-of-type { border-top: 0; margin-top: 8px; padding-top: 0; }
+  .sub h4 { margin-top: 4px; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 15px; }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule);
+    padding: 10px 0; margin: 0 0 8px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .toolbar .count { font-size: 13.5px; color: var(--ink-2); margin-right: auto; }
+  button {
+    font: 600 13.5px/1 var(--sans); padding: 9px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  button:hover { filter: brightness(0.97); }
+  #export { width: 100%; min-height: 220px; font: 13px/1.45 var(--mono); padding: 12px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .status { font-size: 13px; color: var(--rec); min-height: 18px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) {
+    .page { padding: 24px 14px 60px; }
+    .options .opt { grid-template-columns: 30px 1fr; }
+    .options .opt > *:nth-child(3), .options .opt > *:nth-child(4) { grid-column: 2; border-left: 0; padding-top: 0; }
+    .options .opt > *:nth-child(3)::before { content: "For: "; font-weight: 600; color: var(--rec); }
+    .options .opt > *:nth-child(4)::before { content: "Against: "; font-weight: 600; color: var(--warn); }
+    .options .opt.head { display: none; }
+    .two { grid-template-columns: 1fr; }
+    #toolbar { position: static; }
+    .decision, h2 { scroll-margin-top: 12px; }
+  }
+  @media print {
+    .toolbar, .note-row, #exportSection button, .status { display: none !important; }
+    body { background: #fff; color: #000; }
+    .decision { break-inside: avoid-page; border-color: #bbb; }
+    a { color: #000; }
+  }
+
+  /* the additions: what each point affects, and the earlier rulings */
+  :root {
+    --k-e: #1f5f8b;
+    --k-a: #2f6f3e;
+    --k-s: #8a4b0f;
+    --k-m: #5b4b8a;
+    --k-t: #6a6964;
+    --k-r: #8a2f5b;
+    --ruled: #5b4b8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --k-e: #7fb3d9;
+      --k-a: #8fcf9e;
+      --k-s: #f0b878;
+      --k-m: #bba9ee;
+      --k-t: #b3b1a9;
+      --k-r: #e89ab8;
+      --ruled: #bba9ee;
+    }
+  }
+  .options .opt .pts .pt { display: block; margin: 0 0 6px; }
+  .options .opt .pts .pt:last-child { margin-bottom: 0; }
+  .k {
+    display: inline-block; font: 700 9.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase;
+    border: 1px solid currentColor; border-radius: 3px; padding: 2px 4px 2px; margin-right: 6px;
+    vertical-align: 1.5px; white-space: nowrap;
+  }
+  .k-e { color: var(--k-e); }
+  .k-a { color: var(--k-a); }
+  .k-s { color: var(--k-s); }
+  .k-m { color: var(--k-m); }
+  .k-t { color: var(--k-t); }
+  .k-r { color: var(--k-r); }
+  .legend .k { margin: 0 2px 0 8px; }
+  .meta.legend span + span::before { content: none; margin: 0; }
+  .options .opt .name .tag.ruled { color: var(--ruled); border-color: var(--ruled); }
+  table.index tr.grp td {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3);
+    font-weight: 600; background: var(--code-bg); padding: 6px 10px; white-space: normal;
+  }
+  dl.gloss { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0 2px; font-size: 14px; }
+  dl.gloss dt { font-weight: 600; }
+  dl.gloss dd { margin: 0; color: var(--ink-2); }
+  .decision .callout.new { margin: 12px 0 0; padding: 9px 14px; font-size: 14.5px; }
+  @media (max-width: 760px) {
+    dl.gloss { grid-template-columns: 1fr; gap: 0; }
+    dl.gloss dd { margin-bottom: 6px; }
+    table.index { font-size: 13.5px; }
+    table.index th:nth-child(3), table.index td:nth-child(3) { display: none; }
+    table.index tr.grp td { display: table-cell; }
+    .options .opt > .pts::before { display: block; margin-bottom: 3px; }
+  }
+  @media print {
+    .k { border-color: #555; color: #333; }
+  }
+
+  .options .opt .name .tag.ran { color: var(--ink-3); border-color: var(--ink-3); }
+
+
+  /* this page's additions: the theme the viewer sets, the timeline, the checks */
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --bg: #161614; --paper: #1e1e1b; --ink: #ecebe6; --ink-2: #c4c2ba; --ink-3: #96948c;
+    --rule: #34332f; --rule-2: #4a4843; --accent: #7fb3d9; --accent-soft: #1f2a33;
+    --rec: #8fcf9e; --rec-soft: #1d2b21; --warn: #f0b878; --warn-soft: #2f2418;
+    --code-bg: #2a2925; --chosen: #3a3420;
+    --k-e: #7fb3d9; --k-a: #8fcf9e; --k-s: #f0b878; --k-m: #bba9ee; --k-t: #b3b1a9; --k-r: #e89ab8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme=light] {
+      --bg: #fbfaf7; --paper: #ffffff; --ink: #1d1d1b; --ink-2: #4a4a46; --ink-3: #75756f;
+      --rule: #e3e0d8; --rule-2: #cfcbc0; --accent: #1f5f8b; --accent-soft: #e8f0f6;
+      --rec: #2f6f3e; --rec-soft: #eaf3ec; --warn: #8a4b0f; --warn-soft: #fbf0e3;
+      --code-bg: #f2f0ea; --chosen: #fff7d6;
+      --k-e: #1f5f8b; --k-a: #2f6f3e; --k-s: #8a4b0f; --k-m: #5b4b8a; --k-t: #6a6964; --k-r: #8a2f5b;
+    }
+  }
+  * { min-width: 0; }
+  body { overflow-x: clip; }
+  .lede { font-size: 17px; line-height: 1.55; max-width: 70ch; }
+  .lede b { font-weight: 650; }
+  .scroll { overflow-x: auto; }
+  .nw { white-space: nowrap; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; margin: 14px 0 0; }
+  nav.toc a { text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  .options .opt { cursor: pointer; }
+  .options .opt .pts { display: block; padding: 9px 10px; font-size: 14px; }
+  .tl { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px 12px; margin: 16px 0 10px; }
+  .tl-row { display: grid; grid-template-columns: minmax(180px, 30%) 1fr; align-items: center; min-height: 34px; border-top: 1px solid var(--rule); }
+  .tl-row.tl-head { border-top: 0; min-height: 52px; align-items: end; }
+  .tl-lbl { font-size: 13.5px; line-height: 1.3; padding: 5px 12px 5px 0; color: var(--ink-2); }
+  .tl-lbl b { color: var(--ink); font-weight: 600; margin-right: 3px; }
+  .tl-track { position: relative; height: 100%; min-height: 34px; }
+  .tl-head .tl-track { min-height: 52px; }
+  .ml { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--rule-2); }
+  .mk { position: absolute; transform: translateX(-50%); font-size: 12px; line-height: 1.2; white-space: nowrap; color: var(--ink-2); }
+  .mk.r1 { top: 2px; } .mk.r2 { top: 18px; }
+  .mk .date { display: none; }
+  .mo { position: absolute; bottom: 2px; font: 600 12px/1 var(--sans); color: var(--ink-3); padding-left: 4px; border-left: 2px solid var(--ink-3); }
+  .bar { position: absolute; top: 9px; height: 16px; border-radius: 4px; }
+  .bar.lib { background: var(--accent); }
+  .bar.port { background: var(--rec); }
+  .bar.pre { background: var(--warn); }
+  .bar.slack { opacity: .35; }
+  .bar.open { border-top-right-radius: 0; border-bottom-right-radius: 0; -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+  .tl-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); }
+  .sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .sw.lib { background: var(--accent); } .sw.port { background: var(--rec); } .sw.pre { background: var(--warn); } .sw.slack { opacity: .35; }
+  table.checks td:nth-child(3), table.checks td:nth-child(4) { white-space: normal; }
+  table.phases td:first-child { font-weight: 700; white-space: nowrap; }
+  table.week td:first-child { white-space: nowrap; font-weight: 600; }
+  pre.src { background: var(--code-bg); border-radius: 8px; padding: 12px 14px; font: 12.5px/1.45 var(--mono); overflow-x: auto; }
+  details.srcs > summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+  .standing { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+  @media (max-width: 600px) { .answer { grid-template-columns: 1fr; } }
+  .answer .cell { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+  .answer .cell h4 { margin: 0 0 6px; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 15px; }
+  .answer .cell.yes { border-top: 4px solid var(--rec); }
+  .answer .cell.maybe { border-top: 4px solid var(--warn); }
+  .answer .cell.no { border-top: 4px solid var(--ink-3); }
+  @media (max-width: 760px) {
+    .tl-row { grid-template-columns: 1fr; }
+    .tl-row.tl-head .tl-lbl { display: none; }
+    .tl-lbl { padding: 6px 0 0; }
+    .tl-track { min-height: 30px; }
+    .mk .long { display: none; } .mk .date { display: inline; }
+  }
+  @media (max-width: 600px) {
+    table { font-size: 13px; }
+    .stack thead { display: none; }
+    .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--rule); }
+    .stack td { display: block; border: 0; padding: 3px 0; }
+    .stack td::before { content: attr(data-l) ": "; font-weight: 600; color: var(--ink-3); }
+    .stack td:empty { display: none; }
+  }
+
+  .wk { position: absolute; bottom: 2px; font: 12px/1 var(--sans); color: var(--ink-3); padding-left: 3px; border-left: 1px solid var(--rule-2); }
+  .wkname { position: absolute; bottom: 2px; right: 100%; padding-right: 8px; font: 12px/1 var(--sans); color: var(--ink-3); }
+  @media (max-width: 760px) { .wk:nth-child(even) { visibility: hidden; } .wkname { display: none; } }
+  table.areas th:nth-child(n+2), table.areas td:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* the ratings */
+  :root { --r0:#dcebdf; --r1:#e6f0dc; --r2:#f4f0cf; --r3:#fae3c0; --r4:#f6cdb8; --r5:#e9b9bd; --rt:#1d1d1b; }
+  table.rate { font-size: 13.5px; }
+  table.rate td { padding: 6px 8px; }
+  table.rate td.f { font-weight: 600; min-width: 150px; }
+  table.rate td.r { text-align: center; width: 46px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--rt); border-left: 1px solid var(--bg); }
+  .r0 { background: var(--r0); } .r1 { background: var(--r1); } .r2 { background: var(--r2); }
+  .r3 { background: var(--r3); } .r4 { background: var(--r4); } .r5 { background: var(--r5); }
+  td.r.na { background: none; color: var(--ink-3); font-weight: 400; }
+  table.rate td.ev { white-space: nowrap; color: var(--ink-2); }
+  .scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+  .scale div { border-radius: 6px; padding: 8px 10px; font-size: 13px; color: var(--rt); }
+  .scale b { display: block; font-size: 15px; }
+  .hold { display: grid; grid-template-columns: minmax(200px, 34%) 1fr 48px; gap: 6px 10px; align-items: center; font-size: 14px; margin: 14px 0; }
+  .hold .b { height: 14px; background: var(--accent); border-radius: 3px; }
+  .hold .n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.def td:nth-child(1) { font-weight: 600; }
+  table.def td:nth-child(4) code { white-space: nowrap; }
+  @media (max-width: 600px) {
+    table.rate td.r { width: auto; text-align: left; border-left: 0; padding: 3px 6px; border-radius: 4px; justify-self: start; }
+    table.rate td.r.na { display: none; }
+    .hold { grid-template-columns: 1fr 40px; } .hold .b { grid-column: 1; }
+    .hold .t { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <div class="eyebrow">re_std &middot; spin-off</div>
+  <h1>re_std in a repository of its own: the plan</h1>
+  <div class="meta"><span>Monday 2026-12-21</span><span>main at 6c7d19086</span><span>6 decisions open</span></div>
+  <nav class="toc" aria-label="Sections"><a href="#ties">What still ties it</a><a href="#rehearsal">The rehearsal</a><a href="#phases">The phases</a><a href="#risks">Risks</a><a href="#index">Decisions</a><a href="#exportSection">Your rulings</a></nav>
+</header>
+
+<p class="lede"><b>The headers are ready to leave: not one of the 723 needs djinterp. What holds re_std back
+is around them.</b> Two C files read djinterp's environment header, three test suites run on DTest, and
+the licence does not suit a header library meant for others. I cut the repository as a rehearsal: 103
+commits of history, 5.5 MB, and a program built against the installed package without djinterp. I suggest
+readying it now, inside djinterp, and cutting it after v0.9.0.</p>
+
+<div class="standing">
+  <div class="cell"><div class="num">0</div><div class="lbl">includes from re_std's headers to djinterp</div></div>
+  <div class="cell"><div class="num">1,089</div><div class="lbl">includes the other way, in 1,030 files; 988 are the integers</div></div>
+  <div class="cell"><div class="num">33</div><div class="lbl">re_std headers that djinterp uses, of 694</div></div>
+  <div class="cell"><div class="num">4</div><div class="lbl">sibling repositories that use it through djinterp</div></div>
+</div>
+<div class="callout"><b>What I need from you.</b>
+<ul>
+<li>Rulings on RS1 to RS6, at the foot of this page. Only RS4 is needed for phase 0.</li>
+<li>Where the repository goes, <code>djinterp/re_std</code> or elsewhere, and whether it starts private.</li>
+<li>Your ruling on LIB2, if you have made it: the backport library is to stand on re_std, so it would take this package too.</li>
+</ul></div>
+
+<h2 id="ties">What still ties it to djinterp</h2>
+<div class="scroll"><table class="def stack"><thead><tr><th>Where</th><th>What it takes from djinterp</th><th>What to do</th></tr></thead><tbody><tr><td data-l="Where"><code>inc/re_std</code>, 723 files</td><td data-l="What it takes from djinterp">Nothing. No include leaves it and no <code>D_</code> macro is used</td><td data-l="What to do">697 banner titles and 283 comment lines that name djinterp. The comments can stay where they explain a choice</td></tr><tr><td data-l="Where"><code>src/re_std/c/cstdint/dstdint.c</code></td><td data-l="What it takes from djinterp"><code>env/env.h</code>, for one check that re_std's pointer width is djinterp's</td><td data-l="What to do">The check moves to djinterp, whose claim it tests</td></tr><tr><td data-l="Where"><code>tests/re_std/c/cstdint/t_dstdint.c</code></td><td data-l="What it takes from djinterp"><code>env/env.h</code>, for three macros; DTest, in its suite form</td><td data-l="What to do"><code>config.h</code> answers two of them; <code>__STDC_VERSION__</code> the third</td></tr><tr><td data-l="Where"><code>tests/re_std/cpp</code>, 23 files</td><td data-l="What it takes from djinterp">DTest, and <code>djinterp.hpp</code> for its namespace macros</td><td data-l="What to do">RS4</td></tr><tr><td data-l="Where"><code>scripts/workbook</code></td><td data-l="What it takes from djinterp">The workbook engine, which djinterp's functional workbook uses too</td><td data-l="What to do">A copy goes along; djinterp keeps its own</td></tr><tr><td data-l="Where"><code>scripts/ci/check_stdint_includes.py</code></td><td data-l="What it takes from djinterp">Holds djinterp to re_std's integers</td><td data-l="What to do">Stays: the rule is djinterp's</td></tr><tr><td data-l="Where">Six CMake leaves</td><td data-l="What it takes from djinterp"><code>djinterp_add_test_executable</code></td><td data-l="What to do">Rewritten as plain targets</td></tr></tbody></table></div>
+
+
+<h2 id="rehearsal">The rehearsal</h2>
+<p>On a scratch clone; nothing of yours was changed.</p>
+<ul>
+<li><b>History.</b> 1,853 commits became 103. <code>any.hpp</code> alone keeps 24, through its moves.</li>
+<li><b>Package.</b> A 20-line CMakeLists built an interface target, installed 727 files, and a separate program found it with <code>find_package(re_std 0.1)</code>, compiled and ran.</li>
+<li><b>What failed.</b> The <code>dstdint</code> harness, for want of <code>env/env.h</code>, and each of the three C++ suites, for want of DTest. Those are phase 0.</li>
+</ul>
+<details class="srcs"><summary>The command</summary><pre class="src">git clone --no-local --single-branch --branch main djinterp re_std &amp;&amp; cd re_std
+git filter-repo \
+    --path djinterp/inc/re_std       --path djinterp/inc/djinterp/re_std \
+    --path djinterp/inc/djinterp/restd \
+    --path djinterp/src/re_std       --path djinterp/src/djinterp/c/re_std \
+    --path djinterp/tests/re_std     --path djinterp/tests/djinterp/c/re_std \
+    --path djinterp/docs/re_std      --path djinterp/docs/restd \
+    --path djinterp/scripts/re_std   --path djinterp/scripts/restd \
+    --path djinterp/scripts/workbook --path djinterp/scripts/ci/check_dstdint.sh \
+    --path LICENSE \
+    --path-rename djinterp/:</pre></details>
+
+<h2 id="phases">The phases</h2>
+<p>Each ends at something a check can show. Phase 0 is worth doing whether or not re_std ever leaves.</p>
+<div class="scroll"><table class="phases stack"><thead><tr><th>Phase</th><th>What</th><th>In it</th><th>Done when</th></tr></thead><tbody><tr><td data-l="Phase">0</td><td data-l="What">Ready it, inside djinterp</td><td data-l="In it">The three patches and the other faults. <code>dstdint.c</code> and <code>t_dstdint.c</code> stop including <code>env/env.h</code>. The suites move onto the new test header (RS4). <code>check_style.py</code> and the ladder learn to read files without an extension.</td><td data-l="Done when"><code>measure_re_std.py</code> finds no broken header; nothing under <code>src/re_std</code> or <code>tests/re_std</code> includes djinterp</td></tr><tr><td data-l="Phase">1</td><td data-l="What">Cut the repository</td><td data-l="In it"><code>git filter-repo</code> over the paths of the rehearsal, on a fresh clone. Then one commit: the licence (RS5), <code>RE_STD_VERSION</code> (RS6), a root CMakeLists with an interface target, install and package files, and the banners' first word from <code>djinterp</code> to <code>re_std</code> in 697 files.</td><td data-l="Done when">It builds, installs and is consumed on a machine without djinterp</td></tr><tr><td data-l="Phase">2</td><td data-l="What">Give it its gates</td><td data-l="In it">CI of its own: the header sweep, the probes and the suites, from ISO strict C++98 to C++26, with GCC and Clang; MSVC from C++14; <code>check_dstdint.sh</code>. The style guide as a page of what re_std does differently, and a copy of <code>check_style.py</code> with its table.</td><td data-l="Done when">Green on every rung; tag v0.1.0</td></tr><tr><td data-l="Phase">3</td><td data-l="What">djinterp takes the release</td><td data-l="In it">The sync script and its check (RS2). djinterp drops <code>src/re_std</code>, <code>tests/re_std</code>, <code>docs/re_std</code>, <code>scripts/re_std</code> and their CMake leaves, and keeps <code>inc/re_std</code> and <code>config/cfg_re_std.h</code>.</td><td data-l="Done when">djinterp's ladder and suites, unchanged and green; the copy equals the tag</td></tr><tr><td data-l="Phase">4</td><td data-l="What">The siblings</td><td data-l="In it">Nothing, under RS2 A: they find re_std in djinterp's <code>inc</code> as today. Each can take the package when it likes.</td><td data-l="Done when">genterp, gameterp, rezylanya and vizterp build</td></tr></tbody></table></div>
+
+
+<h2 id="risks">What could go wrong</h2>
+<ul>
+<li><b>Two copies that part.</b> Someone fixes <code>djinterp/inc/re_std</code> in place. The check against the tag must be in CI on the day the copy arrives, not after.</li>
+<li><b>Work in flight.</b> Every open branch that touches re_std has to land first or be cut again. Pick a day and say so to the lanes.</li>
+<li><b>The style rules drift.</b> re_std's headers follow djinterp's guide, which changed again this week. With a copy of the checker, someone decides which changes to take.</li>
+<li><b>The integers.</b> 988 includes stand on two headers. <code>dstdint.h</code>'s own matrix moves with it, and djinterp keeps running its ladder over the copy.</li>
+<li><b>The faults travel.</b> A first release whose <code>pair</code> cannot be copied is a poor introduction. That is why they are in phase 0.</li>
+</ul>
+
+<h2 id="index">The decisions at a glance</h2>
+<div class="scroll"><table class="index"><thead><tr><th>#</th><th>Decision</th><th>Decide by</th><th>I recommend</th><th>Your ruling</th></tr></thead><tbody><tr><td><a href="#rs1">RS1</a></td><td>When</td><td>Wed 12-30</td><td>A. After v0.9.0 ships</td><td class="ruling none" id="r-RS1">-</td></tr><tr><td><a href="#rs2">RS2</a></td><td>How djinterp takes re_std</td><td>Before phase 3</td><td>A. A pinned copy at inc/re_std</td><td class="ruling none" id="r-RS2">-</td></tr><tr><td><a href="#rs3">RS3</a></td><td>The layout of the new repository</td><td>Before phase 1</td><td>A. Today's folders</td><td class="ruling none" id="r-RS3">-</td></tr><tr><td><a href="#rs4">RS4</a></td><td>What the tests run on</td><td>Before phase 0 ends</td><td>A. A small test header of re_std's own, in C++98</td><td class="ruling none" id="r-RS4">-</td></tr><tr><td><a href="#rs5">RS5</a></td><td>The licence</td><td>Before the repository is public</td><td>A. A permissive licence</td><td class="ruling none" id="r-RS5">-</td></tr><tr><td><a href="#rs6">RS6</a></td><td>Versions, and what is promised</td><td>Before phase 1</td><td>A. Its own versions, from 0.1.0</td><td class="ruling none" id="r-RS6">-</td></tr></tbody></table></div>
+<p class="meta legend" style="margin-top:16px">Each advantage and disadvantage is tagged by what it affects:
+<span><span class="k k-a">Correctness</span>what is right, and what is caught</span>
+<span><span class="k k-e">Ease</span>how easy it is to use and to follow</span>
+<span><span class="k k-m">Work</span>what it costs</span>
+<span><span class="k k-r">Reach</span>which programs and levels it serves</span>
+<span><span class="k k-s">Schedule</span>when it lands, and what waits</span>
+<span><span class="k k-t">Size</span>how much there is</span></p>
+<div class="toolbar" id="toolbar">
+  <span class="count" id="count">0 of 6 rulings chosen</span>
+  <button type="button" class="primary" id="agreeAll">Agree with every recommendation</button>
+  <button type="button" id="clearAll">Start over</button>
+  <button type="button" id="jump">Copy rulings &darr;</button>
+</div>
+
+<section class="decision" id="rs1">
+  <header><span class="badge">RS1</span><h3>When</h3></header>
+  <div class="facts"><span><b>Decide by</b> Wed 12-30</span><span><b>Affects</b> Every lane that includes re_std; the release of 12-30</span><span><b>From</b> Your message of today, item 3</span></div>
+  <p>Features froze on 12-18, rc.1 is tomorrow and v0.9.0 is 12-30. Splitting a folder that 1,030 files include changes the release's build, though it changes no line of its code. The work before the split (phase 0) can be done in djinterp at any time.</p>
+  <fieldset><legend>RS1</legend><div class="options"><div class="opt head"><span></span><span>Option</span><span>Advantages</span><span>Disadvantages</span></div><label class="opt rec" for="RS1-A"><span class="pick"><input type="radio" name="RS1" id="RS1-A" value="A"></span><span class="name">A. After v0.9.0 ships: phase 0 now, the split in January<br><span class="tag">Recommended</span></span><span class="pts"><span class="pt"><span class="k k-s">Schedule</span>The release is untouched.</span><span class="pt"><span class="k k-a">Correctness</span>The faults are fixed where the tests and the ladder already run.</span></span><span class="pts"><span class="pt"><span class="k k-s">Schedule</span>A few weeks more in one tree.</span></span></label><label class="opt" for="RS1-B"><span class="pick"><input type="radio" name="RS1" id="RS1-B" value="B"></span><span class="name">B. Now, before rc.1</span><span class="pts"><span class="pt"><span class="k k-s">Schedule</span>Done sooner.</span></span><span class="pts"><span class="pt"><span class="k k-a">Correctness</span>A build change in the last week, for no gain to the release.</span></span></label><label class="opt" for="RS1-C"><span class="pick"><input type="radio" name="RS1" id="RS1-C" value="C"></span><span class="name">C. After 1.0</span><span class="pts"><span class="pt"><span class="k k-m">Work</span>Nothing to do yet.</span></span><span class="pts"><span class="pt"><span class="k k-e">Ease</span>re_std's names are promised as part of djinterp 1.0, then move.</span></span></label></div></fieldset>
+  <div class="recommend"><b class="lead">Recommendation: A.</b> Nothing in the split helps v0.9.0, and everything in phase 0 helps the split.</div>
+  <div class="note-row"><label for="note-RS1">Your note</label><textarea class="note" id="note-RS1" data-d="RS1"></textarea></div>
+</section>
+<section class="decision" id="rs2">
+  <header><span class="badge">RS2</span><h3>How djinterp takes re_std</h3></header>
+  <div class="facts"><span><b>Decide by</b> Before phase 3</span><span><b>Affects</b> 1,089 includes in 1,030 files, and four sibling repositories</span><span><b>From</b> Measured today</span></div>
+  <p>Every include in djinterp is a path relative to its file and ends in <code>inc/re_std/...</code>. genterp, gameterp, rezylanya and vizterp reach re_std through djinterp's <code>inc</code>, and write <code>&lt;re_std/...&gt;</code>. Whatever stands at <code>djinterp/inc/re_std</code> must therefore still be the headers themselves.</p>
+  <fieldset><legend>RS2</legend><div class="options"><div class="opt head"><span></span><span>Option</span><span>Advantages</span><span>Disadvantages</span></div><label class="opt rec" for="RS2-A"><span class="pick"><input type="radio" name="RS2" id="RS2-A" value="A"></span><span class="name">A. A pinned copy at inc/re_std: a script takes the headers of one tagged release, and CI fails if the copy differs from that tag<br><span class="tag">Recommended</span></span><span class="pts"><span class="pt"><span class="k k-m">Work</span>No include changes, in djinterp or the siblings.</span><span class="pt"><span class="k k-e">Ease</span>A clone builds at once, offline.</span></span><span class="pts"><span class="pt"><span class="k k-a">Correctness</span>A fix made in the copy is lost; the check is what stops it.</span><span class="pt"><span class="k k-t">Size</span>The headers are in two repositories.</span></span></label><label class="opt" for="RS2-B"><span class="pick"><input type="radio" name="RS2" id="RS2-B" value="B"></span><span class="name">B. A git submodule</span><span class="pts"><span class="pt"><span class="k k-a">Correctness</span>One source, one commit named.</span></span><span class="pts"><span class="pt"><span class="k k-e">Ease</span>A clone without --recurse does not build.</span><span class="pt"><span class="k k-m">Work</span>A submodule brings the whole repository, so inc/re_std becomes inc/re_std/inc/re_std and all 1,089 includes change.</span></span></label><label class="opt" for="RS2-C"><span class="pick"><input type="radio" name="RS2" id="RS2-C" value="C"></span><span class="name">C. A package: find_package or FetchContent, and &lt;re_std/...&gt; everywhere</span><span class="pts"><span class="pt"><span class="k k-r">Reach</span>How any other user takes it. Rehearsed: it installs and a consumer builds.</span></span><span class="pts"><span class="pt"><span class="k k-m">Work</span>All 1,089 includes rewritten, against the guide's rule that includes are relative.</span><span class="pt"><span class="k k-s">Schedule</span>A configure step that may need the network.</span></span></label></div></fieldset>
+  <div class="recommend"><b class="lead">Recommendation: A.</b> It changes nothing for the lanes. C stays open to everyone else from the first release, since the package exists either way.</div>
+  <div class="note-row"><label for="note-RS2">Your note</label><textarea class="note" id="note-RS2" data-d="RS2"></textarea></div>
+</section>
+<section class="decision" id="rs3">
+  <header><span class="badge">RS3</span><h3>The layout of the new repository</h3></header>
+  <div class="facts"><span><b>Decide by</b> Before phase 1</span><span><b>Affects</b> Paths in every banner, script and page</span><span><b>From</b> The rehearsal</span></div>
+  <p>Extraction can keep the folders re_std has today or rename them. Its history follows through all five places it has lived, back to <code>inc/djinterp/restd</code>: 103 commits, 5.5 MB.</p>
+  <fieldset><legend>RS3</legend><div class="options"><div class="opt head"><span></span><span>Option</span><span>Advantages</span><span>Disadvantages</span></div><label class="opt rec" for="RS3-A"><span class="pick"><input type="radio" name="RS3" id="RS3-A" value="A"></span><span class="name">A. Today's folders: inc/re_std, src, tests, docs, scripts, at the root<br><span class="tag">Recommended</span></span><span class="pts"><span class="pt"><span class="k k-m">Work</span>Every relative include, banner path and script works as it is.</span><span class="pt"><span class="k k-a">Correctness</span>The sync of RS2 A is a copy, path for path.</span></span><span class="pts"><span class="pt"><span class="k k-e">Ease</span>inc rather than the more usual include.</span></span></label><label class="opt" for="RS3-B"><span class="pick"><input type="radio" name="RS3" id="RS3-B" value="B"></span><span class="name">B. include/re_std, and docs/ and tests/ without the re_std level</span><span class="pts"><span class="pt"><span class="k k-e">Ease</span>What a newcomer expects.</span></span><span class="pts"><span class="pt"><span class="k k-m">Work</span>697 banner paths and every test and source include rewritten, and the sync script translates.</span></span></label></div></fieldset>
+  <div class="recommend"><b class="lead">Recommendation: A.</b> The gain of B is a convention; its cost is a rewrite the day the history is cut.</div>
+  <div class="note-row"><label for="note-RS3">Your note</label><textarea class="note" id="note-RS3" data-d="RS3"></textarea></div>
+</section>
+<section class="decision" id="rs4">
+  <header><span class="badge">RS4</span><h3>What the tests run on</h3></header>
+  <div class="facts"><span><b>Decide by</b> Before phase 0 ends</span><span><b>Affects</b> 24 test files, 221 tests</span><span><b>From</b> Measured today</span></div>
+  <p>Three C++ suites (<code>any</code>, <code>function</code>, the move family) and the <code>dstdint</code> harness's suite form run on DTest, which is djinterp's and includes re_std. The harness also runs alone. Between them the C++ suites use two of its checks, its specification types and its runner.</p>
+  <fieldset><legend>RS4</legend><div class="options"><div class="opt head"><span></span><span>Option</span><span>Advantages</span><span>Disadvantages</span></div><label class="opt rec" for="RS4-A"><span class="pick"><input type="radio" name="RS4" id="RS4-A" value="A"></span><span class="name">A. A small test header of re_std's own, in C++98: the checks these suites use, a table and an exit code<br><span class="tag">Recommended</span></span><span class="pts"><span class="pt"><span class="k k-a">Correctness</span>re_std is tested at its floor, C++98, where few frameworks go.</span><span class="pt"><span class="k k-e">Ease</span>No circle: nothing in the new repository knows djinterp.</span></span><span class="pts"><span class="pt"><span class="k k-m">Work</span>One header to write, and the suites moved onto it.</span></span></label><label class="opt" for="RS4-B"><span class="pick"><input type="radio" name="RS4" id="RS4-B" value="B"></span><span class="name">B. DTest, fetched for tests only</span><span class="pts"><span class="pt"><span class="k k-m">Work</span>The suites stay as they are.</span></span><span class="pts"><span class="pt"><span class="k k-a">Correctness</span>A circle: each repository needs the other to be tested, and in C++ DTest starts at C++11.</span></span></label><label class="opt" for="RS4-C"><span class="pick"><input type="radio" name="RS4" id="RS4-C" value="C"></span><span class="name">C. A framework from outside, doctest or Catch2</span><span class="pts"><span class="pt"><span class="k k-e">Ease</span>Known to others.</span></span><span class="pts"><span class="pt"><span class="k k-r">Reach</span>C++11 and up: the C++98 half of the library goes untested.</span></span></label></div></fieldset>
+  <div class="recommend"><b class="lead">Recommendation: A.</b> The library whose point is C++98 needs tests that run there. The probes of measure_re_std.py move with it and already need nothing.</div>
+  <div class="note-row"><label for="note-RS4">Your note</label><textarea class="note" id="note-RS4" data-d="RS4"></textarea></div>
+</section>
+<section class="decision" id="rs5">
+  <header><span class="badge">RS5</span><h3>The licence</h3></header>
+  <div class="facts"><span><b>Decide by</b> Before the repository is public</span><span><b>Affects</b> Anyone who includes a header</span><span><b>From</b> LICENSE in the tree: the GNU GPL, version 2</span></div>
+  <p>A header-only library is compiled into every program that includes it. Under the GPL as it stands, distributing such a program brings the GPL's terms to that program. The GNU C++ library is under the GPL too, version 3, with an exception written for this. re_std's history has one author, under two names, so the licence is yours to choose; some banners say "re_std team", which is worth settling first. I am not a lawyer, and this is worth one's time if others will depend on it.</p>
+  <fieldset><legend>RS5</legend><div class="options"><div class="opt head"><span></span><span>Option</span><span>Advantages</span><span>Disadvantages</span></div><label class="opt rec" for="RS5-A"><span class="pick"><input type="radio" name="RS5" id="RS5-A" value="A"></span><span class="name">A. A permissive licence: Boost 1.0, MIT, or Apache 2.0 with the LLVM exception<br><span class="tag">Recommended</span></span><span class="pts"><span class="pt"><span class="k k-r">Reach</span>Any program may use it.</span><span class="pt"><span class="k k-e">Ease</span>Boost 1.0 asks nothing of a binary, which suits headers.</span></span><span class="pts"><span class="pt"><span class="k k-r">Reach</span>Closed programs may use it and give nothing back.</span></span></label><label class="opt" for="RS5-B"><span class="pick"><input type="radio" name="RS5" id="RS5-B" value="B"></span><span class="name">B. GPL 2 with an exception for including the headers, as the GNU library does</span><span class="pts"><span class="pt"><span class="k k-r">Reach</span>Any program may use it, and changes to re_std itself stay under the GPL.</span></span><span class="pts"><span class="pt"><span class="k k-e">Ease</span>An exception to word with care, and for users to read.</span></span></label><label class="opt" for="RS5-C"><span class="pick"><input type="radio" name="RS5" id="RS5-C" value="C"></span><span class="name">C. GPL 2, as now</span><span class="pts"><span class="pt"><span class="k k-m">Work</span>Nothing to decide.</span></span><span class="pts"><span class="pt"><span class="k k-r">Reach</span>Of use to GPL programs alone.</span></span></label></div></fieldset>
+  <div class="recommend"><b class="lead">Recommendation: A.</b> If re_std is to be a library for others, which is what a repository of its own suggests. If it is for your own programs, C costs nothing.</div>
+  <div class="note-row"><label for="note-RS5">Your note</label><textarea class="note" id="note-RS5" data-d="RS5"></textarea></div>
+</section>
+<section class="decision" id="rs6">
+  <header><span class="badge">RS6</span><h3>Versions, and what is promised</h3></header>
+  <div class="facts"><span><b>Decide by</b> Before phase 1</span><span><b>Affects</b> djinterp 1.0's promise, which names the re_std modules it includes</span><span><b>From</b> The 1.0 roadmap's tiers</span></div>
+  <p>djinterp includes 33 re_std headers, and 988 of its 1,089 includes are the integers. The rest of the library has 12 known faults and a namespace to settle. <code>config.h</code> has no version macro today.</p>
+  <fieldset><legend>RS6</legend><div class="options"><div class="opt head"><span></span><span>Option</span><span>Advantages</span><span>Disadvantages</span></div><label class="opt rec" for="RS6-A"><span class="pick"><input type="radio" name="RS6" id="RS6-A" value="A"></span><span class="name">A. Its own versions, from 0.1.0: the modules djinterp includes are stable, the others a preview, and each page says which; RE_STD_VERSION in config.h<br><span class="tag">Recommended</span></span><span class="pts"><span class="pt"><span class="k k-a">Correctness</span>What is promised is what is used and tested.</span><span class="pt"><span class="k k-e">Ease</span>re_std releases when it is ready, not when djinterp is.</span></span><span class="pts"><span class="pt"><span class="k k-m">Work</span>Two release notes.</span></span></label><label class="opt" for="RS6-B"><span class="pick"><input type="radio" name="RS6" id="RS6-B" value="B"></span><span class="name">B. djinterp's versions</span><span class="pts"><span class="pt"><span class="k k-m">Work</span>One number.</span></span><span class="pts"><span class="pt"><span class="k k-a">Correctness</span>A re_std fix waits for a djinterp release.</span></span></label><label class="opt" for="RS6-C"><span class="pick"><input type="radio" name="RS6" id="RS6-C" value="C"></span><span class="name">C. 1.0 from the start, all of it stable</span><span class="pts"><span class="pt"><span class="k k-r">Reach</span>Confidence.</span></span><span class="pts"><span class="pt"><span class="k k-a">Correctness</span>Promises pair, &lt;ranges&gt;'s names and &lt;compare&gt; as they are.</span></span></label></div></fieldset>
+  <div class="recommend"><b class="lead">Recommendation: A.</b> The integers have earned a promise. &lt;ranges&gt; has not yet settled where its names live.</div>
+  <div class="note-row"><label for="note-RS6">Your note</label><textarea class="note" id="note-RS6" data-d="RS6"></textarea></div>
+</section>
+
+<h2 id="exportSection">Your rulings</h2>
+<p>Built from your choices and notes above. Copy it into your reply.</p>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin:8px 0">
+  <button type="button" class="primary" id="copyBtn">Copy rulings</button>
+  <button type="button" id="jsonBtn">Show as JSON</button>
+</div>
+<div class="status" id="status" role="status"></div>
+<textarea id="export" readonly aria-label="Your rulings"></textarea>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>The tree at main, 6c7d19086, whose re_std is that of a314e6617: every include read, and the headers, suites and probes built.</li>
+<li><a href="re_std_audit_2026-12-21.html">The audit</a> of today, for the faults and the floors.</li>
+<li>The backport library's page of 11-30 (LIB2), and the 1.0 roadmap of 11-02 (its tiers).</li>
+</ul>
+</div>
+<script type="application/json" id="meta">{"ids": ["RS1", "RS2", "RS3", "RS4", "RS5", "RS6"], "rec": {"RS1": "A", "RS2": "A", "RS3": "A", "RS4": "A", "RS5": "A", "RS6": "A"}, "titles": {"RS1": "When", "RS2": "How djinterp takes re_std", "RS3": "The layout of the new repository", "RS4": "What the tests run on", "RS5": "The licence", "RS6": "Versions, and what is promised"}, "names": {"RS1": {"A": "After v0.9.0 ships: phase 0 now, the split in January", "B": "Now, before rc.1", "C": "After 1.0"}, "RS2": {"A": "A pinned copy at inc/re_std: a script takes the headers of one tagged release, and CI fails if the copy differs from that tag", "B": "A git submodule", "C": "A package: find_package or FetchContent, and <re_std/...> everywhere"}, "RS3": {"A": "Today's folders: inc/re_std, src, tests, docs, scripts, at the root", "B": "include/re_std, and docs/ and tests/ without the re_std level"}, "RS4": {"A": "A small test header of re_std's own, in C++98: the checks these suites use, a table and an exit code", "B": "DTest, fetched for tests only", "C": "A framework from outside, doctest or Catch2"}, "RS5": {"A": "A permissive licence: Boost 1.0, MIT, or Apache 2.0 with the LLVM exception", "B": "GPL 2 with an exception for including the headers, as the GNU library does", "C": "GPL 2, as now"}, "RS6": {"A": "Its own versions, from 0.1.0: the modules djinterp includes are stable, the others a preview, and each page says which; RE_STD_VERSION in config.h", "B": "djinterp's versions", "C": "1.0 from the start, all of it stable"}}}</script>
+<script>
+{
+  const META = JSON.parse(document.getElementById('meta').textContent);
+  const KEY = 're-std-spinoff-2026-12-21';
+  let state = { pick: {}, note: {} };
+  try { const s = localStorage.getItem(KEY); if (s) state = Object.assign(state, JSON.parse(s)); } catch (e) {}
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} };
+  let asJson = false;
+
+  const render = () => {
+    let n = 0;
+    for (const id of META.ids) {
+      const p = state.pick[id];
+      for (const r of document.querySelectorAll('input[name="' + id + '"]')) {
+        r.checked = (r.value === p);
+        r.closest('.opt').classList.toggle('picked', r.value === p);
+      }
+      const cell = document.getElementById('r-' + id);
+      if (p) {
+        n++;
+        cell.textContent = p + (p === META.rec[id] ? ', as recommended' : '');
+        cell.className = 'ruling ' + (p === META.rec[id] ? 'agree' : 'other');
+      } else { cell.textContent = '-'; cell.className = 'ruling none'; }
+      const t = document.getElementById('note-' + id);
+      if (t && t.value !== (state.note[id] || '')) t.value = state.note[id] || '';
+    }
+    document.getElementById('count').textContent = n + ' of ' + META.ids.length + ' rulings chosen';
+    document.getElementById('export').value = asJson ? exportJson() : exportText();
+  };
+
+  const exportText = () => {
+    const lines = ['Rulings on the re_std spin-off plan of 2026-12-21', ''];
+    for (const id of META.ids) {
+      const p = state.pick[id], note = (state.note[id] || '').trim();
+      if (!p && !note) continue;
+      let line = id + ' ' + META.titles[id] + ': ';
+      line += p ? p + (p === META.rec[id] ? ' (as recommended)' : ' (recommended: ' + META.rec[id] + ')') : 'no ruling';
+      lines.push(line);
+      if (note) lines.push('  Note: ' + note);
+    }
+    if (lines.length === 2) lines.push('No rulings chosen yet.');
+    return lines.join('\n');
+  };
+  const exportJson = () => JSON.stringify({ page: 're_std spin-off plan', date: '2026-12-21',
+    rulings: META.ids.filter(id => state.pick[id] || state.note[id]).map(id => ({
+      id: id, title: META.titles[id], ruling: state.pick[id] || null,
+      option: state.pick[id] ? META.names[id][state.pick[id]] : null,
+      recommended: META.rec[id], note: state.note[id] || '' })) }, null, 2);
+
+  for (const r of document.querySelectorAll('.options input[type=radio]')) {
+    r.addEventListener('change', () => { state.pick[r.name] = r.value; save(); render(); });
+  }
+  for (const t of document.querySelectorAll('textarea.note')) {
+    t.addEventListener('input', () => { state.note[t.dataset.d] = t.value; save(); render(); });
+  }
+  document.getElementById('agreeAll').addEventListener('click', () => {
+    for (const id of META.ids) state.pick[id] = META.rec[id]; save(); render();
+  });
+  document.getElementById('clearAll').addEventListener('click', () => {
+    state = { pick: {}, note: {} }; save(); render();
+  });
+  document.getElementById('jump').addEventListener('click', () => {
+    document.getElementById('exportSection').scrollIntoView({ behavior: 'smooth' });
+  });
+  document.getElementById('jsonBtn').addEventListener('click', (ev) => {
+    asJson = !asJson; ev.target.textContent = asJson ? 'Show as text' : 'Show as JSON'; render();
+  });
+  document.getElementById('copyBtn').addEventListener('click', () => {
+    const box = document.getElementById('export'), st = document.getElementById('status');
+    const done = () => { st.textContent = 'Copied.'; setTimeout(() => { st.textContent = ''; }, 2500); };
+    const fallback = () => { box.select(); try { document.execCommand('copy') ? done() : (st.textContent = 'Select the text below and copy it.'); } catch (e) { st.textContent = 'Select the text below and copy it.'; } };
+    try { navigator.clipboard.writeText(box.value).then(done, fallback); } catch (e) { fallback(); }
+  });
+  render();
+}
+</script>
+</body>
+</html>

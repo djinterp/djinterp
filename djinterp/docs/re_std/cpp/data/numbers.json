@@ -1,6 +1,6 @@
 {
   "header": "<numbers>",
-  "subtitle": "Per-symbol coverage of the C++ <numbers> header. SHIPPED 2026-08-25. All 13 constants, each as a variable template over the floating-point type plus a double shorthand, in the nested namespace re_std::numbers. FLOOR IS C++14, NOT C++11: the interface IS a variable template, and there is no back-port that preserves the spelling -- a struct of static members would be different API. Non-floating-point instantiation is rejected via internal::numbers_check, since the standard leaves the primary template undefined and pi_v<int> must be ill-formed rather than silently 3.",
+  "subtitle": "Measured 2026-12-21: 13 of 13 rows work (13 from C++14). Per-symbol coverage of the C++ <numbers> header. SHIPPED 2026-08-25. All 13 constants, each as a variable template over the floating-point type plus a double shorthand, in the nested namespace re_std::numbers. FLOOR IS C++14, NOT C++11: the interface IS a variable template, and there is no back-port that preserves the spelling -- a struct of static members would be different API. Non-floating-point instantiation is rejected via internal::numbers_check, since the standard leaves the primary template undefined and pi_v<int> must be ill-formed rather than silently 3.",
   "legend_blurb": "<numbers> supplies the thirteen mathematical constants as variable templates, so pi_v<float> and pi_v<long double> each carry full precision for their own type.",
   "symbols": [
     {

@@ -1,6 +1,6 @@
 {
   "header": "<bitset>",
-  "subtitle": "Per-symbol coverage of the C++ <bitset> header. SHIPPED 2026-08-25. 14 of 17 catalogued symbols across 3 headers. Back-ported to C++11; most const observers are constexpr from C++11 and the mutators from C++14, where std did not reach constexpr until C++23. THREE SYMBOLS ARE DELIBERATELY ABSENT: the basic_string constructor, to_string, and the stream operators, all of which need headers that have not shipped. They are absent rather than approximated. The const char* constructor is provided and covers the common case. Verified against libstdc++ std::bitset at C++14/17/20.",
+  "subtitle": "Measured 2026-12-21: 14 of 17 rows work (14 from C++11). Per-symbol coverage of the C++ <bitset> header. SHIPPED 2026-08-25. 14 of 17 catalogued symbols across 3 headers. Back-ported to C++11; most const observers are constexpr from C++11 and the mutators from C++14, where std did not reach constexpr until C++23. THREE SYMBOLS ARE DELIBERATELY ABSENT: the basic_string constructor, to_string, and the stream operators, all of which need headers that have not shipped. They are absent rather than approximated. The const char* constructor is provided and covers the common case. Verified against libstdc++ std::bitset at C++14/17/20.",
   "legend_blurb": "<bitset> is a fixed-size sequence of bits with the full bitwise operator surface. Its correctness rests on one invariant: the unused high bits of the last storage word are always zero.",
   "symbols": [
     {

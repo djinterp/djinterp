@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>re_std audit</title>
+<style>
+
+  :root {
+    --bg: #fbfaf7;
+    --paper: #ffffff;
+    --ink: #1d1d1b;
+    --ink-2: #4a4a46;
+    --ink-3: #75756f;
+    --rule: #e3e0d8;
+    --rule-2: #cfcbc0;
+    --accent: #1f5f8b;
+    --accent-soft: #e8f0f6;
+    --rec: #2f6f3e;
+    --rec-soft: #eaf3ec;
+    --warn: #8a4b0f;
+    --warn-soft: #fbf0e3;
+    --code-bg: #f2f0ea;
+    --chosen: #fff7d6;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161614;
+      --paper: #1e1e1b;
+      --ink: #ecebe6;
+      --ink-2: #c4c2ba;
+      --ink-3: #96948c;
+      --rule: #34332f;
+      --rule-2: #4a4843;
+      --accent: #7fb3d9;
+      --accent-soft: #1f2a33;
+      --rec: #8fcf9e;
+      --rec-soft: #1d2b21;
+      --warn: #f0b878;
+      --warn-soft: #2f2418;
+      --code-bg: #2a2925;
+      --chosen: #3a3420;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    color: var(--ink);
+    font: 15.5px/1.55 var(--sans);
+    background: var(--bg);
+  }
+  .page { max-width: 1040px; margin: 0 auto; padding: 40px 28px 80px; }
+  header.top { border-bottom: 2px solid var(--ink); padding-bottom: 18px; margin-bottom: 28px; }
+  .eyebrow { font: 600 12px/1.2 var(--sans); letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); }
+  h1 { font-size: 30px; line-height: 1.15; margin: 8px 0 10px; letter-spacing: -.01em; }
+  h2 { scroll-margin-top: 76px; font-size: 21px; margin: 44px 0 12px; padding-bottom: 6px; border-bottom: 1px solid var(--rule-2); }
+  h3 { font-size: 18px; margin: 0; line-height: 1.3; }
+  h4 { font-size: 13px; margin: 18px 0 6px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-3); }
+  p { margin: 8px 0; }
+  .meta { color: var(--ink-2); font-size: 14px; }
+  .meta span + span::before { content: "·"; margin: 0 8px; color: var(--ink-3); }
+  code, kbd { font: 13px/1.4 var(--mono); background: var(--code-bg); padding: 1px 5px; border-radius: 4px; word-break: break-word; }
+  a { color: var(--accent); }
+  ul { margin: 6px 0 6px 0; padding-left: 22px; }
+  li { margin: 3px 0; }
+
+  .standing {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 8px;
+  }
+  .standing .cell { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+  .standing .num { font-size: 26px; font-weight: 700; line-height: 1.1; }
+  .standing .lbl { font-size: 13px; color: var(--ink-2); }
+
+  .callout { background: var(--accent-soft); border-left: 4px solid var(--accent); padding: 12px 16px; border-radius: 0 8px 8px 0; margin: 14px 0; }
+  .callout.warn { background: var(--warn-soft); border-left-color: var(--warn); }
+
+  table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--rule); }
+  th { font-size: 12.5px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 600; border-bottom: 1px solid var(--rule-2); }
+  table.index td:first-child { font-weight: 700; white-space: nowrap; }
+  table.index td.ruling { white-space: nowrap; font-weight: 600; }
+  table.index td.ruling.none { color: var(--ink-3); font-weight: 400; }
+  table.index td.ruling.agree { color: var(--rec); }
+  table.index td.ruling.other { color: var(--warn); }
+  table.index a { text-decoration: none; }
+  table.index a:hover { text-decoration: underline; }
+
+  .decision {
+    background: var(--paper); border: 1px solid var(--rule); border-radius: 10px;
+    padding: 22px 24px 18px; margin: 22px 0; scroll-margin-top: 76px;
+  }
+  .decision header { display: flex; gap: 14px; align-items: baseline; flex-wrap: wrap; }
+  .decision .badge {
+    font: 700 13px/1 var(--sans); background: var(--ink); color: var(--paper);
+    border-radius: 6px; padding: 6px 8px; flex: none;
+  }
+  .decision .facts { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 8px 0 4px; font-size: 13.5px; color: var(--ink-2); }
+  .decision .facts b { color: var(--ink); font-weight: 600; }
+
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { position: absolute; left: -9999px; }
+  .options { width: 100%; border: 1px solid var(--rule); border-radius: 8px; overflow: hidden; }
+  .options .opt {
+    display: grid; grid-template-columns: 34px minmax(170px, 1.05fr) 1.4fr 1.4fr; gap: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .options .opt:first-child { border-top: 0; }
+  .options .opt.head { background: var(--code-bg); font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3); font-weight: 600; }
+  .options .opt > div, .options .opt > span { display: block; padding: 9px 10px; font-size: 14px; }
+  .options .opt > * + * { border-left: 1px solid var(--rule); }
+  .options .opt.rec { background: var(--rec-soft); }
+  .options .opt.picked { box-shadow: inset 4px 0 0 var(--accent); background: var(--chosen); }
+  .options .opt.rec.picked { background: var(--rec-soft); box-shadow: inset 4px 0 0 var(--rec); }
+  .options .opt .pick { display: flex; justify-content: center; padding-top: 11px; }
+  .options .opt .name { font-weight: 600; }
+  .options .opt .name .tag { display: inline-block; margin-top: 4px; font: 700 10.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase; color: var(--rec); border: 1px solid var(--rec); border-radius: 4px; padding: 3px 5px; }
+  .options .opt ul { padding-left: 16px; margin: 0; }
+  .options label { cursor: pointer; }
+  input[type=radio] { width: 16px; height: 16px; accent-color: var(--accent); cursor: pointer; margin: 0; }
+
+  .recommend { margin-top: 14px; border-left: 4px solid var(--rec); background: var(--rec-soft); padding: 10px 14px; border-radius: 0 8px 8px 0; }
+  .recommend b.lead { color: var(--rec); }
+  .note-row { margin-top: 12px; display: flex; gap: 10px; align-items: flex-start; }
+  .note-row label { font-size: 13px; color: var(--ink-3); padding-top: 6px; white-space: nowrap; }
+  textarea.note {
+    flex: 1; min-height: 34px; height: 34px; resize: vertical; font: 13.5px/1.4 var(--sans); padding: 6px 8px;
+    border: 1px solid var(--rule-2); border-radius: 6px; background: var(--paper); color: var(--ink);
+  }
+  textarea.note:focus { height: 70px; outline: 2px solid var(--accent-soft); }
+
+  .sub { border-top: 1px dashed var(--rule-2); margin-top: 18px; padding-top: 12px; }
+  .sub:first-of-type { border-top: 0; margin-top: 8px; padding-top: 0; }
+  .sub h4 { margin-top: 4px; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 15px; }
+
+  .toolbar {
+    position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--rule);
+    padding: 10px 0; margin: 0 0 8px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+  }
+  .toolbar .count { font-size: 13.5px; color: var(--ink-2); margin-right: auto; }
+  button {
+    font: 600 13.5px/1 var(--sans); padding: 9px 12px; border-radius: 6px; cursor: pointer;
+    border: 1px solid var(--rule-2); background: var(--paper); color: var(--ink);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); }
+  button:hover { filter: brightness(0.97); }
+  #export { width: 100%; min-height: 220px; font: 13px/1.45 var(--mono); padding: 12px; border: 1px solid var(--rule-2); border-radius: 8px; background: var(--paper); color: var(--ink); }
+  .status { font-size: 13px; color: var(--rec); min-height: 18px; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 760px) {
+    .page { padding: 24px 14px 60px; }
+    .options .opt { grid-template-columns: 30px 1fr; }
+    .options .opt > *:nth-child(3), .options .opt > *:nth-child(4) { grid-column: 2; border-left: 0; padding-top: 0; }
+    .options .opt > *:nth-child(3)::before { content: "For: "; font-weight: 600; color: var(--rec); }
+    .options .opt > *:nth-child(4)::before { content: "Against: "; font-weight: 600; color: var(--warn); }
+    .options .opt.head { display: none; }
+    .two { grid-template-columns: 1fr; }
+    #toolbar { position: static; }
+    .decision, h2 { scroll-margin-top: 12px; }
+  }
+  @media print {
+    .toolbar, .note-row, #exportSection button, .status { display: none !important; }
+    body { background: #fff; color: #000; }
+    .decision { break-inside: avoid-page; border-color: #bbb; }
+    a { color: #000; }
+  }
+
+  /* the additions: what each point affects, and the earlier rulings */
+  :root {
+    --k-e: #1f5f8b;
+    --k-a: #2f6f3e;
+    --k-s: #8a4b0f;
+    --k-m: #5b4b8a;
+    --k-t: #6a6964;
+    --k-r: #8a2f5b;
+    --ruled: #5b4b8a;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --k-e: #7fb3d9;
+      --k-a: #8fcf9e;
+      --k-s: #f0b878;
+      --k-m: #bba9ee;
+      --k-t: #b3b1a9;
+      --k-r: #e89ab8;
+      --ruled: #bba9ee;
+    }
+  }
+  .options .opt .pts .pt { display: block; margin: 0 0 6px; }
+  .options .opt .pts .pt:last-child { margin-bottom: 0; }
+  .k {
+    display: inline-block; font: 700 9.5px/1 var(--sans); letter-spacing: .06em; text-transform: uppercase;
+    border: 1px solid currentColor; border-radius: 3px; padding: 2px 4px 2px; margin-right: 6px;
+    vertical-align: 1.5px; white-space: nowrap;
+  }
+  .k-e { color: var(--k-e); }
+  .k-a { color: var(--k-a); }
+  .k-s { color: var(--k-s); }
+  .k-m { color: var(--k-m); }
+  .k-t { color: var(--k-t); }
+  .k-r { color: var(--k-r); }
+  .legend .k { margin: 0 2px 0 8px; }
+  .meta.legend span + span::before { content: none; margin: 0; }
+  .options .opt .name .tag.ruled { color: var(--ruled); border-color: var(--ruled); }
+  table.index tr.grp td {
+    font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink-3);
+    font-weight: 600; background: var(--code-bg); padding: 6px 10px; white-space: normal;
+  }
+  dl.gloss { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 8px 0 2px; font-size: 14px; }
+  dl.gloss dt { font-weight: 600; }
+  dl.gloss dd { margin: 0; color: var(--ink-2); }
+  .decision .callout.new { margin: 12px 0 0; padding: 9px 14px; font-size: 14.5px; }
+  @media (max-width: 760px) {
+    dl.gloss { grid-template-columns: 1fr; gap: 0; }
+    dl.gloss dd { margin-bottom: 6px; }
+    table.index { font-size: 13.5px; }
+    table.index th:nth-child(3), table.index td:nth-child(3) { display: none; }
+    table.index tr.grp td { display: table-cell; }
+    .options .opt > .pts::before { display: block; margin-bottom: 3px; }
+  }
+  @media print {
+    .k { border-color: #555; color: #333; }
+  }
+
+  .options .opt .name .tag.ran { color: var(--ink-3); border-color: var(--ink-3); }
+
+
+  /* this page's additions: the theme the viewer sets, the timeline, the checks */
+  :root[data-theme=light] { color-scheme: light; }
+  :root[data-theme=dark] {
+    color-scheme: dark;
+    --bg: #161614; --paper: #1e1e1b; --ink: #ecebe6; --ink-2: #c4c2ba; --ink-3: #96948c;
+    --rule: #34332f; --rule-2: #4a4843; --accent: #7fb3d9; --accent-soft: #1f2a33;
+    --rec: #8fcf9e; --rec-soft: #1d2b21; --warn: #f0b878; --warn-soft: #2f2418;
+    --code-bg: #2a2925; --chosen: #3a3420;
+    --k-e: #7fb3d9; --k-a: #8fcf9e; --k-s: #f0b878; --k-m: #bba9ee; --k-t: #b3b1a9; --k-r: #e89ab8;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root[data-theme=light] {
+      --bg: #fbfaf7; --paper: #ffffff; --ink: #1d1d1b; --ink-2: #4a4a46; --ink-3: #75756f;
+      --rule: #e3e0d8; --rule-2: #cfcbc0; --accent: #1f5f8b; --accent-soft: #e8f0f6;
+      --rec: #2f6f3e; --rec-soft: #eaf3ec; --warn: #8a4b0f; --warn-soft: #fbf0e3;
+      --code-bg: #f2f0ea; --chosen: #fff7d6;
+      --k-e: #1f5f8b; --k-a: #2f6f3e; --k-s: #8a4b0f; --k-m: #5b4b8a; --k-t: #6a6964; --k-r: #8a2f5b;
+    }
+  }
+  * { min-width: 0; }
+  body { overflow-x: clip; }
+  .lede { font-size: 17px; line-height: 1.55; max-width: 70ch; }
+  .lede b { font-weight: 650; }
+  .scroll { overflow-x: auto; }
+  .nw { white-space: nowrap; }
+  nav.toc { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 14px; margin: 14px 0 0; }
+  nav.toc a { text-decoration: none; }
+  nav.toc a:hover { text-decoration: underline; }
+  .options .opt { cursor: pointer; }
+  .options .opt .pts { display: block; padding: 9px 10px; font-size: 14px; }
+  .tl { background: var(--paper); border: 1px solid var(--rule); border-radius: 10px; padding: 14px 16px 12px; margin: 16px 0 10px; }
+  .tl-row { display: grid; grid-template-columns: minmax(180px, 30%) 1fr; align-items: center; min-height: 34px; border-top: 1px solid var(--rule); }
+  .tl-row.tl-head { border-top: 0; min-height: 52px; align-items: end; }
+  .tl-lbl { font-size: 13.5px; line-height: 1.3; padding: 5px 12px 5px 0; color: var(--ink-2); }
+  .tl-lbl b { color: var(--ink); font-weight: 600; margin-right: 3px; }
+  .tl-track { position: relative; height: 100%; min-height: 34px; }
+  .tl-head .tl-track { min-height: 52px; }
+  .ml { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1px dashed var(--rule-2); }
+  .mk { position: absolute; transform: translateX(-50%); font-size: 12px; line-height: 1.2; white-space: nowrap; color: var(--ink-2); }
+  .mk.r1 { top: 2px; } .mk.r2 { top: 18px; }
+  .mk .date { display: none; }
+  .mo { position: absolute; bottom: 2px; font: 600 12px/1 var(--sans); color: var(--ink-3); padding-left: 4px; border-left: 2px solid var(--ink-3); }
+  .bar { position: absolute; top: 9px; height: 16px; border-radius: 4px; }
+  .bar.lib { background: var(--accent); }
+  .bar.port { background: var(--rec); }
+  .bar.pre { background: var(--warn); }
+  .bar.slack { opacity: .35; }
+  .bar.open { border-top-right-radius: 0; border-bottom-right-radius: 0; -webkit-mask-image: linear-gradient(90deg, #000 70%, transparent); mask-image: linear-gradient(90deg, #000 70%, transparent); }
+  .tl-key { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--ink-2); margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule); }
+  .sw { display: inline-block; width: 14px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .sw.lib { background: var(--accent); } .sw.port { background: var(--rec); } .sw.pre { background: var(--warn); } .sw.slack { opacity: .35; }
+  table.checks td:nth-child(3), table.checks td:nth-child(4) { white-space: normal; }
+  table.phases td:first-child { font-weight: 700; white-space: nowrap; }
+  table.week td:first-child { white-space: nowrap; font-weight: 600; }
+  pre.src { background: var(--code-bg); border-radius: 8px; padding: 12px 14px; font: 12.5px/1.45 var(--mono); overflow-x: auto; }
+  details.srcs > summary { cursor: pointer; color: var(--accent); font-size: 14px; }
+  .standing { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .answer { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+  @media (max-width: 600px) { .answer { grid-template-columns: 1fr; } }
+  .answer .cell { background: var(--paper); border: 1px solid var(--rule); border-radius: 8px; padding: 12px 14px; }
+  .answer .cell h4 { margin: 0 0 6px; color: var(--ink); text-transform: none; letter-spacing: 0; font-size: 15px; }
+  .answer .cell.yes { border-top: 4px solid var(--rec); }
+  .answer .cell.maybe { border-top: 4px solid var(--warn); }
+  .answer .cell.no { border-top: 4px solid var(--ink-3); }
+  @media (max-width: 760px) {
+    .tl-row { grid-template-columns: 1fr; }
+    .tl-row.tl-head .tl-lbl { display: none; }
+    .tl-lbl { padding: 6px 0 0; }
+    .tl-track { min-height: 30px; }
+    .mk .long { display: none; } .mk .date { display: inline; }
+  }
+  @media (max-width: 600px) {
+    table { font-size: 13px; }
+    .stack thead { display: none; }
+    .stack tr { display: grid; padding-block: 10px; border-bottom: 1px solid var(--rule); }
+    .stack td { display: block; border: 0; padding: 3px 0; }
+    .stack td::before { content: attr(data-l) ": "; font-weight: 600; color: var(--ink-3); }
+    .stack td:empty { display: none; }
+  }
+
+  .wk { position: absolute; bottom: 2px; font: 12px/1 var(--sans); color: var(--ink-3); padding-left: 3px; border-left: 1px solid var(--rule-2); }
+  .wkname { position: absolute; bottom: 2px; right: 100%; padding-right: 8px; font: 12px/1 var(--sans); color: var(--ink-3); }
+  @media (max-width: 760px) { .wk:nth-child(even) { visibility: hidden; } .wkname { display: none; } }
+  table.areas th:nth-child(n+2), table.areas td:nth-child(n+2) { text-align: right; font-variant-numeric: tabular-nums; }
+
+  /* the ratings */
+  :root { --r0:#dcebdf; --r1:#e6f0dc; --r2:#f4f0cf; --r3:#fae3c0; --r4:#f6cdb8; --r5:#e9b9bd; --rt:#1d1d1b; }
+  table.rate { font-size: 13.5px; }
+  table.rate td { padding: 6px 8px; }
+  table.rate td.f { font-weight: 600; min-width: 150px; }
+  table.rate td.r { text-align: center; width: 46px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--rt); border-left: 1px solid var(--bg); }
+  .r0 { background: var(--r0); } .r1 { background: var(--r1); } .r2 { background: var(--r2); }
+  .r3 { background: var(--r3); } .r4 { background: var(--r4); } .r5 { background: var(--r5); }
+  td.r.na { background: none; color: var(--ink-3); font-weight: 400; }
+  table.rate td.ev { white-space: nowrap; color: var(--ink-2); }
+  .scale { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 12px 0; }
+  .scale div { border-radius: 6px; padding: 8px 10px; font-size: 13px; color: var(--rt); }
+  .scale b { display: block; font-size: 15px; }
+  .hold { display: grid; grid-template-columns: minmax(200px, 34%) 1fr 48px; gap: 6px 10px; align-items: center; font-size: 14px; margin: 14px 0; }
+  .hold .b { height: 14px; background: var(--accent); border-radius: 3px; }
+  .hold .n { text-align: right; font-variant-numeric: tabular-nums; }
+  table.def td:nth-child(1) { font-weight: 600; }
+  table.def td:nth-child(4) code { white-space: nowrap; }
+  @media (max-width: 600px) {
+    table.rate td.r { width: auto; text-align: left; border-left: 0; padding: 3px 6px; border-radius: 4px; justify-self: start; }
+    table.rate td.r.na { display: none; }
+    .hold { grid-template-columns: 1fr 40px; } .hold .b { grid-column: 1; }
+    .hold .t { grid-column: 1 / -1; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+<header class="top">
+  <div class="eyebrow">re_std &middot; audit</div>
+  <h1>re_std: what works, what is missing, and how hard the rest is</h1>
+  <div class="meta"><span>Monday 2026-12-21</span><span>main at 6c7d1908, the same re_std as a314e6617</span><span>GCC 13.3, Clang 18.1</span></div>
+  <nav class="toc" aria-label="Sections"><a href="#defects">Wrong today</a><a href="#floors">What holds C++11</a><a href="#language">Language features</a><a href="#clang">C</a><a href="#headers">Missing headers</a><a href="#order">Order</a><a href="#documents">Documents</a><a href="#how">How measured</a></nav>
+</header>
+
+<p class="lede"><b>Every header compiles, at every level, and re_std already stands apart from
+djinterp. Using it is another matter: 76 of 344 probes fail, and three of the faults stop
+ordinary code.</b> A <code>pair</code> cannot be copied, <code>sort</code> refuses a
+<code>std::vector</code>, and sixteen umbrellas do not compile. All three are small, and this drop
+has patches for them, tested and not applied. The catalogue had <code>pair</code> and <code>sort</code> as
+shipped.</p>
+
+<div class="standing">
+  <div class="cell"><div class="num">694 of 694</div><div class="lbl">headers compile alone at C++98 to C++23, both compilers; 11 of 27 files without an extension do</div></div>
+  <div class="cell"><div class="num">268 of 344</div><div class="lbl">probes work at C++23 with GCC, 270 with Clang; 284 with the three patches</div></div>
+  <div class="cell"><div class="num">247</div><div class="lbl">headers reach C++98; 382 start at C++11, 49 at C++20</div></div>
+  <div class="cell"><div class="num">102</div><div class="lbl">of the catalogue's 816 rows named the wrong floor, 43 of them too high</div></div>
+</div>
+<div class="callout"><b>The share of failures is not re_std's.</b> Probes were added where one had
+already failed, to find how far a fault reaches. Read the list, not the ratio.</div>
+
+<h2 id="defects">Wrong today</h2>
+<p>In the order I would fix them. The first three have patches, in this drop's
+<code>patches/</code> folder; from the repository's root, <code>git apply patches/*.patch</code> puts them on.</p>
+<div class="scroll"><table class="def stack"><thead><tr><th>What</th><th>What happens</th><th>Fix</th><th>Patch</th></tr></thead><tbody><tr><td data-l="What"><code>pair</code> cannot be copied</td><td data-l="What happens">From C++11 up, <code>pair&lt;int, int&gt; b(a)</code> does not compile, and neither does a vector of pairs that grows. The move constructor is declared and the copy is not, which deletes it.</td><td data-l="Fix">One default</td><td data-l="Patch"><code>2_pair_copy.patch</code></td></tr><tr><td data-l="What">Eighteen algorithms refuse std's iterators</td><td data-l="What happens"><code>sort</code>, <code>reverse</code>, <code>partition</code>, the heap operations and others do not compile on a <code>std::vector</code>: they call <code>iter_swap</code> unqualified and find std's as well. Pointers work.</td><td data-l="Fix">36 calls qualified</td><td data-l="Patch"><code>3_iter_swap.patch</code></td></tr><tr><td data-l="What">Sixteen umbrellas do not compile</td><td data-l="What happens"><code>bit/bit</code>, <code>chrono/chrono</code>, <code>tuple/tuple</code>, <code>ranges/ranges</code> and twelve more name <code>../config.hpp</code>, which has been two folders up since 10-30. No CI check reads a file without an extension.</td><td data-l="Fix">One line each</td><td data-l="Patch"><code>1_umbrella_config.patch</code></td></tr><tr><td data-l="What"><code>min</code>, <code>max</code> and <code>equal</code> are not there</td><td data-l="What happens">Catalogued as shipped, with no header in the tree.</td><td data-l="Fix">Three small headers</td><td data-l="Patch">-</td></tr><tr><td data-l="What"><code>strong_order</code>, <code>weak_order</code>, <code>partial_order</code> refuse every type</td><td data-l="What happens">Two ints included. The fallback to the built-in <code>&lt;=&gt;</code> is missing, and so are <code>is_eq</code>, <code>is_lt</code> and the rest.</td><td data-l="Fix">One header</td><td data-l="Patch">-</td></tr><tr><td data-l="What"><code>&lt;=&gt;</code> on <code>tuple</code>, <code>pair</code> and <code>variant</code></td><td data-l="What happens">Refuses to instantiate: std's categories go through re_std's fold, which answers void. On <code>tuple</code> it takes <code>&lt;</code> with it at C++20, where code that compiled at C++17 stops.</td><td data-l="Fix">Three lines</td><td data-l="Patch">-</td></tr><tr><td data-l="What"><code>get&lt;T&gt;</code> on a <code>tuple</code></td><td data-l="What happens">Does not instantiate at any level.</td><td data-l="Fix">One header</td><td data-l="Patch">-</td></tr><tr><td data-l="What">Filter then transform</td><td data-l="What happens"><code>views::filter</code> followed by <code>views::transform</code> does not compile, over any range: <code>transform_view</code> asks the filter for a size.</td><td data-l="Fix">One constraint</td><td data-l="Patch">-</td></tr><tr><td data-l="What"><code>is_swappable</code> and its family</td><td data-l="What happens">True for <code>const int</code>, a function and a type whose move is deleted; <code>is_nothrow_swappable</code> is false for an array.</td><td data-l="Fix">Constrain <code>swap</code></td><td data-l="Patch">-</td></tr><tr><td data-l="What">Four <code>&lt;type_traits&gt;</code> corners</td><td data-l="What happens"><code>is_nothrow_destructible&lt;T&amp;&gt;</code> is a hard error and <code>is_trivially_destructible</code> is wrong for <code>int[]</code> with GCC; a function type with <code>const</code> stops <code>add_pointer</code> and <code>decay</code>; <code>make_unsigned</code> refuses an enumeration.</td><td data-l="Fix">Small, each</td><td data-l="Patch">-</td></tr><tr><td data-l="What"><code>numeric_limits&lt;long long&gt;</code> at C++98</td><td data-l="What happens">Answers 0 to everything, with no error, in a build that is not ISO strict and has the type.</td><td data-l="Fix">One gate</td><td data-l="Patch">-</td></tr><tr><td data-l="What">std's containers and <code>span</code>, <code>any_cast</code>, <code>string_view</code></td><td data-l="What happens">No <code>span</code> from a <code>std::vector</code>. <code>any_cast&lt;int&gt;(&amp;a)</code> is refused by design. No way from <code>string_view</code> to <code>std::string</code> but by its data and size.</td><td data-l="Fix">One constructor; the others are choices</td><td data-l="Patch">-</td></tr></tbody></table></div>
+
+<p>djinterp uses no re_std <code>pair</code>, no re_std algorithm and none of the sixteen umbrellas, so
+v0.9.0 does not depend on the first three. The existing suites pass, 221 tests in four programs: they cover <code>any</code>,
+<code>function</code>, the move family and the integers.</p>
+
+<h2 id="floors">What holds 382 headers at C++11</h2>
+<p>I lifted the C++11 gate from every header that is empty at C++98 and read what stopped each.
+The largest group waits for another header, not for the
+language.</p>
+<div class="hold"><div class="t">Only the gate, or a small edit</div><div class="b" style="width:59.6%"></div><div class="n">65</div><div class="t">Nothing below it: the content has a finer gate of its own</div><div class="b" style="width:68.8%"></div><div class="n">75</div><div class="t">What the header includes</div><div class="b" style="width:100.0%"></div><div class="n">109</div><div class="t">Rvalue references or move</div><div class="b" style="width:45.9%"></div><div class="n">50</div><div class="t">Variadic templates</div><div class="b" style="width:35.8%"></div><div class="n">39</div><div class="t">decltype</div><div class="b" style="width:17.4%"></div><div class="n">19</div><div class="t">Aliases, noexcept, auto, nullptr</div><div class="b" style="width:14.7%"></div><div class="n">16</div><div class="t">A type std has from C++11</div><div class="b" style="width:8.3%"></div><div class="n">9</div></div>
+<p>The first group is the cheap win. With those 65 gates off, 15 more probes pass at C++98: all of
+<code>&lt;cstdlib&gt;</code> but process control, <code>&lt;bitset&gt;</code>, <code>&lt;bit&gt;</code>
+but <code>bit_cast</code>, <code>byte</code>, the three orderings and the
+<code>uninitialized_</code> family. 43 need nothing else; 15 need a bracket around
+<code>long long</code> for ISO strict, 4 a struct for a scoped enum, and 3 a little more.</p>
+
+<h2 id="language">Language features, rated</h2>
+<p>How hard each is to emulate below the level that brought it, by the level the code is compiled at.
+A dot means the level has the feature. re_std takes std's surface alone, so most of these belong to
+the backport library (LIB2); re_std meets them as what its headers have to do without.</p>
+<div class="scale"><div class="r0"><b>0 &middot; done</b>In re_std today</div><div class="r1"><b>1 &middot; simple</b>Exact, or as good as</div><div class="r2"><b>2 &middot; known</b>A standard technique, one difference</div><div class="r3"><b>3 &middot; costly</b>Works, and the code reads differently</div><div class="r4"><b>4 &middot; partial</b>Some of it</div><div class="r5"><b>5 &middot; no</b>Refuse it by name</div></div>
+<p class="meta"><b>Seen:</b> <i>Tree</i>, re_std does it. <i>Probe</i>, compiled and run today at C++98 to
+C++23 in <code>emulation_probes.cpp</code>. <i>11-30</i>, on the backport library's page. <i>Known</i>, my
+judgement of a documented technique, not compiled here.</p>
+<h4>From C++11, at C++98</h4>
+<div class="scroll"><table class="rate stack"><thead><tr><th>Feature</th><th>98</th><th>How</th><th>What is lost</th><th>Seen</th></tr></thead><tbody><tr><td data-l="Feature" class="f">Static assertion</td><td data-l="98" class="r r0">0</td><td data-l="How"><code>RE_STD_STATIC_ASSERT</code></td><td data-l="What is lost">The message</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">nullptr</td><td data-l="98" class="r r1">1</td><td data-l="How">A class that converts to any pointer</td><td data-l="What is lost">Its own type in deduction</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f"><code>= delete</code>, <code>= default</code></td><td data-l="98" class="r r0">0</td><td data-l="How"><code>RE_STD_DELETED_FN</code>: declared, never defined</td><td data-l="What is lost">The error comes at link time inside the class</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">Explicit conversion to bool</td><td data-l="98" class="r r1">1</td><td data-l="How">Conversion to a pointer to member</td><td data-l="What is lost">Nothing that matters</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">Alias templates</td><td data-l="98" class="r r1">1</td><td data-l="How">A struct with <code>::type</code></td><td data-l="What is lost"><code>typename</code> and <code>::type</code> at each use</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">Scoped enumerations</td><td data-l="98" class="r r2">2</td><td data-l="How">A struct holding the enum</td><td data-l="What is lost">It still converts to int; no fixed underlying type</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">alignof, alignas, thread_local</td><td data-l="98" class="r r2">2</td><td data-l="How">Compiler spellings</td><td data-l="What is lost"><code>__thread</code> takes constant initializers alone</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">override, final</td><td data-l="98" class="r r2">2</td><td data-l="How"><code>override</code> dropped; <code>final</code> by a private virtual base</td><td data-l="What is lost">A class that is final grows</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Expression SFINAE</td><td data-l="98" class="r r1">1</td><td data-l="How">GCC and Clang do it at C++98 already</td><td data-l="What is lost">MSVC before 2017</td><td data-l="Seen" class="ev">11-30</td></tr><tr><td data-l="Feature" class="f">auto</td><td data-l="98" class="r r2">2</td><td data-l="How"><code>__typeof__</code> and a macro</td><td data-l="What is lost">The expression is written twice; GCC and Clang alone</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">decltype</td><td data-l="98" class="r r2">2</td><td data-l="How"><code>__typeof__</code></td><td data-l="What is lost">A reference result; GCC and Clang alone</td><td data-l="Seen" class="ev">11-30</td></tr><tr><td data-l="Feature" class="f">Range-for</td><td data-l="98" class="r r2">2</td><td data-l="How">A macro of two loops</td><td data-l="What is lost">Rvalue ranges</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">noexcept</td><td data-l="98" class="r r2">2</td><td data-l="How">The specifier dropped; the operator from compiler builtins</td><td data-l="What is lost"><code>noexcept(expression)</code> in general</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Delegating and inheriting constructors</td><td data-l="98" class="r r2">2</td><td data-l="How">A shared function; constructors written out</td><td data-l="What is lost">Brevity</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">constexpr functions</td><td data-l="98" class="r r3">3</td><td data-l="How">Recursive templates over integers; else an ordinary function</td><td data-l="What is lost">Anything but integral constants</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">Variadic templates</td><td data-l="98" class="r r3">3</td><td data-l="How">Fixed arities, generated; <code>function</code> has ten</td><td data-l="What is lost">Arities above the limit; compile time</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">Lambdas</td><td data-l="98" class="r r3">3</td><td data-l="How">A local class through a non-template interface</td><td data-l="What is lost">Written before the call, captures named, one virtual call</td><td data-l="Seen" class="ev">11-30</td></tr><tr><td data-l="Feature" class="f">Braced lists, <code>initializer_list</code></td><td data-l="98" class="r r3">3</td><td data-l="How">A builder: <code>int_list(1)(2)(3)</code></td><td data-l="What is lost">The braces</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">Rvalue references and move</td><td data-l="98" class="r r4">4</td><td data-l="How">A proxy type the moved object passes through</td><td data-l="What is lost">Perfect forwarding; move-only types in std's containers</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">User-defined literals</td><td data-l="98" class="r r4">4</td><td data-l="How">A function or a macro</td><td data-l="What is lost">The syntax</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Uniform initialization, raw strings, <code>char16_t</code></td><td data-l="98" class="r r5">5</td><td data-l="How">-</td><td data-l="What is lost">No form</td><td data-l="Seen" class="ev">Known</td></tr></tbody></table></div>
+
+<h4>From C++14 and C++17</h4>
+<div class="scroll"><table class="rate stack"><thead><tr><th>Feature</th><th>98</th><th>11</th><th>14</th><th>17</th><th>How</th><th>What is lost</th><th>Seen</th></tr></thead><tbody><tr><td data-l="Feature" class="f">Variable templates (14)</td><td data-l="98" class="r r1">1</td><td data-l="11" class="r r1">1</td><td data-l="14" class="r na">&middot;</td><td data-l="17" class="r na">&middot;</td><td data-l="How"><code>trait&lt;T&gt;::value</code></td><td data-l="What is lost"><code>_v</code> names</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">Inline variables (17)</td><td data-l="98" class="r r1">1</td><td data-l="11" class="r r1">1</td><td data-l="14" class="r r1">1</td><td data-l="17" class="r na">&middot;</td><td data-l="How">A static member of a template</td><td data-l="What is lost">A name of its own</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">Class template deduction (17)</td><td data-l="98" class="r r1">1</td><td data-l="11" class="r r1">1</td><td data-l="14" class="r r1">1</td><td data-l="17" class="r na">&middot;</td><td data-l="How"><code>make_</code> functions</td><td data-l="What is lost">The bare name</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">if constexpr (17)</td><td data-l="98" class="r r2">2</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r na">&middot;</td><td data-l="How">An overload for each branch</td><td data-l="What is lost">One body</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">Return type deduction (14)</td><td data-l="98" class="r r2">2</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r na">&middot;</td><td data-l="17" class="r na">&middot;</td><td data-l="How"><code>decltype</code> or <code>__typeof__</code></td><td data-l="What is lost">The expression twice</td><td data-l="Seen" class="ev">11-30</td></tr><tr><td data-l="Feature" class="f">Generic lambdas, init captures (14)</td><td data-l="98" class="r r3">3</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r na">&middot;</td><td data-l="17" class="r na">&middot;</td><td data-l="How">A class with a template call operator</td><td data-l="What is lost">Written before the call</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Fold expressions (17)</td><td data-l="98" class="r r3">3</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r na">&middot;</td><td data-l="How">An array of expansions; by arity below C++11</td><td data-l="What is lost">Short circuit</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Structured bindings (17)</td><td data-l="98" class="r r2">2</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r na">&middot;</td><td data-l="How"><code>tie</code>, or <code>.first</code></td><td data-l="What is lost">Names declared where they are bound</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">Relaxed constexpr (14)</td><td data-l="98" class="r r3">3</td><td data-l="11" class="r r3">3</td><td data-l="14" class="r na">&middot;</td><td data-l="17" class="r na">&middot;</td><td data-l="How">Recursion</td><td data-l="What is lost">Loops and locals</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">constexpr lambdas (17)</td><td data-l="98" class="r r4">4</td><td data-l="11" class="r r3">3</td><td data-l="14" class="r r3">3</td><td data-l="17" class="r na">&middot;</td><td data-l="How">A literal class</td><td data-l="What is lost">As lambdas</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Guaranteed copy elision (17)</td><td data-l="98" class="r r5">5</td><td data-l="11" class="r r5">5</td><td data-l="14" class="r r5">5</td><td data-l="17" class="r na">&middot;</td><td data-l="How">-</td><td data-l="What is lost">A type that cannot move cannot be returned</td><td data-l="Seen" class="ev">Known</td></tr></tbody></table></div>
+
+<h4>From C++20 on</h4>
+<div class="scroll"><table class="rate stack"><thead><tr><th>Feature</th><th>98</th><th>11</th><th>14</th><th>17</th><th>How</th><th>What is lost</th><th>Seen</th></tr></thead><tbody><tr><td data-l="Feature" class="f">Three-way comparison (20)</td><td data-l="98" class="r r2">2</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r r2">2</td><td data-l="How">A function that gives the category; re_std's three are there from C++11</td><td data-l="What is lost"><code>a &lt;=&gt; b</code> itself; the defaulted operator</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">Designated initializers (20)</td><td data-l="98" class="r r2">2</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r r2">2</td><td data-l="How">Setters that chain</td><td data-l="What is lost">The braces, and the names at the call</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f"><code>[[no_unique_address]]</code> (20)</td><td data-l="98" class="r r2">2</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r r2">2</td><td data-l="How">An empty base, in a compressed pair</td><td data-l="What is lost">Two members of one empty type</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Deducing this (23)</td><td data-l="98" class="r r2">2</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r r2">2</td><td data-l="How">A base that takes the derived class</td><td data-l="What is lost">Recursive lambdas</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Pack indexing (26)</td><td data-l="98" class="r r3">3</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r r2">2</td><td data-l="How"><code>tuple_element</code> over the pack</td><td data-l="What is lost">Compile time</td><td data-l="Seen" class="ev">Tree</td></tr><tr><td data-l="Feature" class="f">Concepts, requires (20)</td><td data-l="98" class="r r3">3</td><td data-l="11" class="r r3">3</td><td data-l="14" class="r r3">3</td><td data-l="17" class="r r3">3</td><td data-l="How">A trait, enable_if, and tags for order</td><td data-l="What is lost">Order by deduction; short errors; one name at every level</td><td data-l="Seen" class="ev">11-30</td></tr><tr><td data-l="Feature" class="f">consteval, constinit (20)</td><td data-l="98" class="r r3">3</td><td data-l="11" class="r r3">3</td><td data-l="14" class="r r3">3</td><td data-l="17" class="r r3">3</td><td data-l="How">A template argument; an attribute on Clang</td><td data-l="What is lost">Non-integral values below C++20</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Coroutines (20)</td><td data-l="98" class="r r4">4</td><td data-l="11" class="r r4">4</td><td data-l="14" class="r r4">4</td><td data-l="17" class="r r4">4</td><td data-l="How">A saved state and a function that resumes</td><td data-l="What is lost"><code>co_await</code>; every local that lives across a stop is a member</td><td data-l="Seen" class="ev">Probe</td></tr><tr><td data-l="Feature" class="f">Class types as template arguments (20)</td><td data-l="98" class="r r4">4</td><td data-l="11" class="r r4">4</td><td data-l="14" class="r r4">4</td><td data-l="17" class="r r4">4</td><td data-l="How">A type with static members</td><td data-l="What is lost">The literal at the call</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Contracts (26)</td><td data-l="98" class="r r2">2</td><td data-l="11" class="r r2">2</td><td data-l="14" class="r r2">2</td><td data-l="17" class="r r2">2</td><td data-l="How">Assertion macros</td><td data-l="What is lost">Checks on the declaration, seen by callers</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Modules (20), reflection (26), <code>char8_t</code> as a type (20)</td><td data-l="98" class="r r5">5</td><td data-l="11" class="r r5">5</td><td data-l="14" class="r r5">5</td><td data-l="17" class="r r5">5</td><td data-l="How">-</td><td data-l="What is lost">No form</td><td data-l="Seen" class="ev">Known</td></tr></tbody></table></div>
+
+<p><b>What this says about re_std.</b> Two of these would pay for themselves in it. An empty base for the
+deleter: <code>unique_ptr</code> is two pointers wide, where std's is one. And fixed arities, as
+<code>function</code> already has them: 39 headers wait on variadic templates, <code>tuple</code> and
+<code>variant</code> among what they hold up.</p>
+
+<h2 id="clang">C</h2>
+<p>re_std's C side is one header, <code>dstdint.h</code>, whole and tested. Its roadmap names 34 further
+pieces, and one decision to make before any of them: how a back-ported function is spelled.</p>
+<div class="scroll"><table class="rate stack"><thead><tr><th>Feature</th><th>C99</th><th>C11</th><th>How</th><th>Seen</th></tr></thead><tbody><tr><td data-l="Feature" class="f"><code>bool</code>, <code>nullptr</code>, <code>static_assert</code> as keywords (C23)</td><td data-l="C99" class="r r1">1</td><td data-l="C11" class="r r1">1</td><td data-l="How">Macros, and a negative array size</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Checked arithmetic, <code>ckd_add</code> (C23)</td><td data-l="C99" class="r r2">2</td><td data-l="C11" class="r r2">2</td><td data-l="How"><code>__builtin_add_overflow</code>, or by range</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f"><code>typeof</code>, <code>auto</code> (C23)</td><td data-l="C99" class="r r2">2</td><td data-l="C11" class="r r2">2</td><td data-l="How"><code>__typeof__</code>, <code>__auto_type</code>: GCC and Clang alone</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f"><code>_Generic</code> (C11)</td><td data-l="C99" class="r r2">2</td><td data-l="C11" class="r na">&middot;</td><td data-l="How"><code>__builtin_types_compatible_p</code>: GCC and Clang alone</td><td data-l="Seen" class="ev">11-30</td></tr><tr><td data-l="Feature" class="f">Concepts, declared by the type</td><td data-l="C99" class="r r3">3</td><td data-l="C11" class="r r3">3</td><td data-l="How">A table of functions and a constant the compiler looks for</td><td data-l="Seen" class="ev">11-30</td></tr><tr><td data-l="Feature" class="f">constexpr objects (C23)</td><td data-l="C99" class="r r3">3</td><td data-l="C11" class="r r3">3</td><td data-l="How">An enumeration constant</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">defer (C2y), destructors</td><td data-l="C99" class="r r3">3</td><td data-l="C11" class="r r3">3</td><td data-l="How"><code>__attribute__((cleanup))</code>: GCC and Clang alone</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Closures, await</td><td data-l="C99" class="r r3">3</td><td data-l="C11" class="r r3">3</td><td data-l="How">A function and a context; a switch on a saved point</td><td data-l="Seen" class="ev">11-30</td></tr><tr><td data-l="Feature" class="f">Atomics and threads (C11)</td><td data-l="C99" class="r r3">3</td><td data-l="C11" class="r r2">2</td><td data-l="How">Compiler builtins and pthreads or Win32</td><td data-l="Seen" class="ev">Known</td></tr><tr><td data-l="Feature" class="f">Templates, overloading</td><td data-l="C99" class="r r5">5</td><td data-l="C11" class="r r5">5</td><td data-l="How">Macro families</td><td data-l="Seen" class="ev">Known</td></tr></tbody></table></div>
+
+<p>In the library, the worst portability is where the roadmap already puts it:
+<code>&lt;stdio.h&gt;</code>, <code>&lt;string.h&gt;</code>, <code>&lt;time.h&gt;</code>,
+<code>&lt;threads.h&gt;</code> and <code>&lt;stdatomic.h&gt;</code>. djinterp wraps most of these under
+<code>d_</code> names, and re_std may not include it, so each is written again or moved.</p>
+
+<h2 id="headers">Missing headers, rated</h2>
+<p>By the same scale. The floor is the lowest level worth writing for.</p>
+<div class="scroll"><table class="rate stack"><thead><tr><th>Rated</th><th>Headers</th><th>Floor</th><th>What it needs first</th></tr></thead><tbody><tr><td data-l="Rated" class="r r1">1</td><td data-l="Headers">C headers to re-export: <code>&lt;cassert&gt;</code>, <code>&lt;cctype&gt;</code>, <code>&lt;cerrno&gt;</code>, <code>&lt;cfenv&gt;</code>, <code>&lt;cinttypes&gt;</code>, <code>&lt;clocale&gt;</code>, <code>&lt;cmath&gt;</code>, <code>&lt;csetjmp&gt;</code>, <code>&lt;csignal&gt;</code>, <code>&lt;cstdarg&gt;</code>, <code>&lt;cstdio&gt;</code>, <code>&lt;cstring&gt;</code>, <code>&lt;ctime&gt;</code>, <code>&lt;cuchar&gt;</code>, <code>&lt;cwchar&gt;</code>, <code>&lt;cwctype&gt;</code></td><td data-l="Floor">C++98</td><td data-l="What it needs first">Nothing. <code>&lt;cmath&gt;</code> closes the gap in <code>abs</code>.</td></tr><tr><td data-l="Rated" class="r r1">1</td><td data-l="Headers"><code>&lt;coroutine&gt;</code>, <code>&lt;stdfloat&gt;</code></td><td data-l="Floor">C++20, C++23</td><td data-l="What it needs first">Re-exports of what the compiler owns</td></tr><tr><td data-l="Rated" class="r r1">1</td><td data-l="Headers"><code>&lt;stack&gt;</code>, <code>&lt;queue&gt;</code></td><td data-l="Floor">C++98</td><td data-l="What it needs first"><code>&lt;vector&gt;</code>, <code>&lt;deque&gt;</code></td></tr><tr><td data-l="Rated" class="r r2">2</td><td data-l="Headers"><code>&lt;list&gt;</code>, <code>&lt;forward_list&gt;</code>, <code>&lt;inplace_vector&gt;</code></td><td data-l="Floor">C++98</td><td data-l="What it needs first">The iterators, and <code>pair</code> fixed</td></tr><tr><td data-l="Rated" class="r r2">2</td><td data-l="Headers"><code>&lt;flat_map&gt;</code>, <code>&lt;flat_set&gt;</code></td><td data-l="Floor">C++98 but for move</td><td data-l="What it needs first"><code>&lt;vector&gt;</code></td></tr><tr><td data-l="Rated" class="r r2">2</td><td data-l="Headers"><code>&lt;memory_resource&gt;</code>, <code>&lt;scoped_allocator&gt;</code></td><td data-l="Floor">C++11</td><td data-l="What it needs first"><code>allocator_traits</code>, there</td></tr><tr><td data-l="Rated" class="r r2">2</td><td data-l="Headers"><code>&lt;semaphore&gt;</code>, <code>&lt;latch&gt;</code>, <code>&lt;barrier&gt;</code>, <code>&lt;stop_token&gt;</code>, <code>&lt;debugging&gt;</code></td><td data-l="Floor">C++11</td><td data-l="What it needs first"><code>&lt;atomic&gt;</code>, <code>&lt;mutex&gt;</code>, <code>&lt;condition_variable&gt;</code></td></tr><tr><td data-l="Rated" class="r r3">3</td><td data-l="Headers"><code>&lt;vector&gt;</code>, <code>&lt;deque&gt;</code>, <code>&lt;string&gt;</code></td><td data-l="Floor">C++98</td><td data-l="What it needs first">Allocators and the uninitialized family at C++98. <code>vector&lt;bool&gt;</code> and the small string are most of the work</td></tr><tr><td data-l="Rated" class="r r3">3</td><td data-l="Headers"><code>&lt;unordered_map&gt;</code>, <code>&lt;unordered_set&gt;</code>, <code>&lt;mdspan&gt;</code>, <code>&lt;valarray&gt;</code></td><td data-l="Floor">C++98 or C++11</td><td data-l="What it needs first"><code>hash</code> for std types</td></tr><tr><td data-l="Rated" class="r r3">3</td><td data-l="Headers"><code>&lt;complex&gt;</code>, <code>&lt;random&gt;</code></td><td data-l="Floor">C++98, C++11</td><td data-l="What it needs first"><code>&lt;cmath&gt;</code>. The engines are exact; the distributions differ between libraries anyway</td></tr><tr><td data-l="Rated" class="r r3">3</td><td data-l="Headers"><code>&lt;atomic&gt;</code>, <code>&lt;mutex&gt;</code>, <code>&lt;shared_mutex&gt;</code>, <code>&lt;condition_variable&gt;</code>, <code>&lt;thread&gt;</code>, <code>&lt;future&gt;</code></td><td data-l="Floor">C++11</td><td data-l="What it needs first">A platform layer. djinterp has one in c/sync, which re_std may not include</td></tr><tr><td data-l="Rated" class="r r3">3</td><td data-l="Headers"><code>&lt;generator&gt;</code>, the rest of <code>&lt;chrono&gt;</code> but for zones, <code>&lt;text_encoding&gt;</code></td><td data-l="Floor">C++20; C++11</td><td data-l="What it needs first">-</td></tr><tr><td data-l="Rated" class="r r4">4</td><td data-l="Headers"><code>&lt;map&gt;</code>, <code>&lt;set&gt;</code>, <code>&lt;hive&gt;</code></td><td data-l="Floor">C++98</td><td data-l="What it needs first">A balanced tree, whose erase and node handles are the hard part</td></tr><tr><td data-l="Rated" class="r r4">4</td><td data-l="Headers"><code>&lt;charconv&gt;</code>, <code>&lt;format&gt;</code>, <code>&lt;print&gt;</code></td><td data-l="Floor">C++11</td><td data-l="What it needs first">Integers are a 2; the shortest form of a double is the 4</td></tr><tr><td data-l="Rated" class="r r4">4</td><td data-l="Headers"><code>&lt;iosfwd&gt;</code>, <code>&lt;ios&gt;</code>, <code>&lt;streambuf&gt;</code>, <code>&lt;istream&gt;</code>, <code>&lt;ostream&gt;</code>, <code>&lt;sstream&gt;</code>, <code>&lt;fstream&gt;</code>, <code>&lt;iostream&gt;</code>, <code>&lt;iomanip&gt;</code>, <code>&lt;spanstream&gt;</code>, <code>&lt;syncstream&gt;</code></td><td data-l="Floor">C++98</td><td data-l="What it needs first"><code>&lt;locale&gt;</code>, or a stand-in for it. <code>streambuf/</code> is begun and does not instantiate</td></tr><tr><td data-l="Rated" class="r r4">4</td><td data-l="Headers"><code>&lt;filesystem&gt;</code>, <code>&lt;regex&gt;</code>, <code>&lt;stacktrace&gt;</code>, <code>&lt;execution&gt;</code>, <code>&lt;linalg&gt;</code>, <code>&lt;simd&gt;</code>, <code>&lt;hazard_pointer&gt;</code>, <code>&lt;rcu&gt;</code></td><td data-l="Floor">C++11 up</td><td data-l="What it needs first">A platform or an algorithm each. <code>&lt;simd&gt;</code> is not on the roadmap</td></tr><tr><td data-l="Rated" class="r r5">5</td><td data-l="Headers"><code>&lt;locale&gt;</code>, time zones, <code>&lt;contracts&gt;</code>, <code>&lt;meta&gt;</code></td><td data-l="Floor">-</td><td data-l="What it needs first">Data no header can carry, or the compiler. <code>&lt;contracts&gt;</code> and <code>&lt;meta&gt;</code> are not on the roadmap</td></tr></tbody></table></div>
+
+<p>Not worth writing: <code>&lt;codecvt&gt;</code> and <code>&lt;strstream&gt;</code>, which the standard has
+dropped, and the C headers C++20 removed.</p>
+<p>In the modules that exist, what is still missing is small beside this: the <code>views::</code>
+adaptors for seven views, <code>ranges::to</code> and the constrained algorithms, the stream iterators,
+<code>optional</code>'s <code>transform</code> and <code>and_then</code>, <code>bitset</code>'s strings, and
+<code>std::tuple_size</code> for structured bindings.</p>
+
+<h2 id="order">The order I suggest</h2>
+<ol>
+<li><b>The three patches,</b> then the nine other faults. New modules stand on <code>pair</code> and the algorithms.</li>
+<li><b>Umbrellas.</b> Eight modules have none, and 50 headers are missed by the ones that exist.</li>
+<li><b>The 65 gates.</b> The largest gain at C++98 for the least work.</li>
+<li><b>One namespace for <code>&lt;ranges&gt;</code>.</b> It is split between <code>re_std::</code> and <code>re_std::ranges::</code>, and moving a name is dearer the later it is done.</li>
+<li><b>New modules (your item 4):</b> the C headers first, since they are cheap and <code>&lt;cmath&gt;</code> unblocks others; then <code>&lt;vector&gt;</code>, <code>&lt;string&gt;</code> and <code>&lt;list&gt;</code>; then <code>&lt;atomic&gt;</code> and <code>&lt;mutex&gt;</code> if re_std is to have a platform layer.</li>
+</ol>
+
+<h2 id="documents">What the documents got wrong</h2>
+<p>The five pages described the re_std of August, when it was part of djinterp. The copies you uploaded
+are October's; the tree's HTML ones differ from them only in links. All are corrected in this drop.</p>
+<div class="scroll"><table class="def stack"><thead><tr><th>Document</th><th>Said</th><th>True</th></tr></thead><tbody><tr><td data-l="Document">Agent guide</td><td data-l="Said">40 <code>D_</code> and <code>NS_</code> macros to write code with, and <code>djinterp.hpp</code> to include first</td><td data-l="True">None of the 40 is in re_std, which has its own configuration and spells them <code>RE_STD_</code></td></tr><tr><td data-l="Document">Agent guide, compatibility</td><td data-l="Said">C++98 is unreachable, and its columns historical</td><td data-l="True">247 headers reach it, and ISO strict C++98 is a level CI builds</td></tr><tr><td data-l="Document">README</td><td data-l="Said">A log of the batch of 08-25, with <code>&lt;cstdlib&gt;</code> ungated, <code>&lt;=&gt;</code> repaired and <code>&lt;optional&gt;</code> wired in</td><td data-l="True">Those three never reached the tree. Kept as a dated record, marked</td></tr><tr><td data-l="Document">Modules</td><td data-l="Said">37 modules, <code>&lt;functional&gt;</code> 36 of 44, <code>&lt;compare&gt;</code> whole</td><td data-l="True">40 folders. <code>&lt;functional&gt;</code> is whole; <code>&lt;compare&gt;</code> lacks six rows; <code>&lt;concepts&gt;</code> was not listed</td></tr><tr><td data-l="Document">Compatibility</td><td data-l="Said">Four modules, by hand, of May</td><td data-l="True">Every row, generated from the catalogue</td></tr><tr><td data-l="Document">Workflow</td><td data-l="Said">Test against a stand-in header; the workbook at a path it is not at</td><td data-l="True">Measure the tree; the path, corrected</td></tr><tr><td data-l="Document">Catalogue</td><td data-l="Said">816 rows, 61 dead macro names</td><td data-l="True">847 rows, 102 floors and 65 constexpr entries corrected</td></tr><tr><td data-l="Document">A hundred header banners</td><td data-l="Said">HOW TO USE: "every facility of the module at once"</td><td data-l="True">Copied from the umbrella. Not changed here: it is 100 headers' text</td></tr></tbody></table></div>
+
+
+<h2 id="how">How it was measured</h2>
+<ul>
+<li><code>scripts/re_std/measure_re_std.py</code> compiles all 723 files alone at seven levels with both compilers, reads what each umbrella brings in, and compiles and runs 344 probes at six levels. The two reference pages are generated from it and the catalogue.</li>
+<li>The probes were run on libstdc++ first, to tell a wrong probe from a wrong facility. The ones it fails are for names it does not have or that re_std places elsewhere.</li>
+<li>87 of the 113 type traits were compared with std's: over 39 types, or over all pairs of 11 types for those that take two.</li>
+<li><b>Not measured:</b> MSVC, libc++, 32-bit targets, and run-time cost. At C++26 the headers were compiled with Clang, and all pass; the probes were not run there.</li>
+</ul>
+</div>
+</body>
+</html>

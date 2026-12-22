@@ -1,13 +1,13 @@
 {
   "header": "<any>",
-  "subtitle": "Per-symbol coverage of the C++ <any> header (C++17).",
+  "subtitle": "Measured 2026-12-21: 5 of 5 rows work (4 from C++98, 1 from C++11). Per-symbol coverage of the C++ <any> header (C++17).",
   "legend_blurb": "Per-symbol coverage of the C++ <any> header (C++17).",
   "symbols": [
     {
       "name": "any",
       "group": "Class",
       "primary_in": "C++17",
-      "secondary_min": "C++11",
+      "secondary_min": "C++98",
       "constexpr_in_primary": "C++17",
       "constexpr_in_secondary": "C++14",
       "intrinsic_required": false,
@@ -16,16 +16,16 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Type-erased value container. SBO path is constexpr on C++14+ for trivial fundamentals; heap path is runtime only.",
+      "notes": "Type-erased value container. SBO path is constexpr on C++14+ for trivial fundamentals; heap path is runtime only. Measured 2026-12-21: works at C++98.",
       "depends_on": [],
-      "failure_reason": "Requires variadic templates + rvalue refs for the forwarding ctors and SFINAE-dispatched storage category. C++98/03 path is planned but not yet shipped (see RE_STD_AGENT_README known issues).",
+      "failure_reason": null,
       "reexport": false
     },
     {
       "name": "any_cast",
       "group": "Free functions",
       "primary_in": "C++17",
-      "secondary_min": "C++11",
+      "secondary_min": "C++98",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -34,9 +34,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Three overloads (T, T&, T*); the pointer form is noexcept.",
+      "notes": "Three overloads (T, T&, T*); the pointer form is noexcept. Measured 2026-12-21: works at C++98. any_cast<T>(&a) and any_cast<T&>(a) are refused, by a static assertion, for every type kept converted in the small buffer (integers, floating point, pointers, enums): there is no T object to point at. std::any_cast allows both.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": null,
       "reexport": false
     },
     {
@@ -61,7 +61,7 @@
       "name": "swap (any)",
       "group": "Free functions",
       "primary_in": "C++17",
-      "secondary_min": "C++11",
+      "secondary_min": "C++98",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -70,9 +70,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "ADL-friendly swap overload.",
+      "notes": "ADL-friendly swap overload. Measured 2026-12-21: works at C++98.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": null,
       "reexport": false
     },
     {
@@ -88,7 +88,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Inherits std::bad_cast. Gated on D_ENV_CPP98_HAS_TYPEINFO.",
+      "notes": "Inherits std::bad_cast. Gated on RE_STD_HAS_RTTI.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
