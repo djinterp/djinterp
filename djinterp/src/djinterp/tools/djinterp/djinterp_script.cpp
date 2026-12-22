@@ -35,7 +35,7 @@
 #include "../../../../inc/djinterp/modules/interp/c/djin.h"  // dj_djin_set
 #include "../../../../inc/djinterp/modules/interp/cpp/djins.hpp"  // add_djins
 #include "../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // evaluate_each
-#include "../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // parse_line
+#include "../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // parse_script
 #include "../../../../inc/djinterp/tools/cli/c/cli_program.h"  // reports, output
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
@@ -54,7 +54,7 @@ using djinterp::interp::STATUS_TROUBLE;
 using djinterp::interp::STATUS_YES;
 using djinterp::interp::add_djins;
 using djinterp::interp::evaluate_each;
-using djinterp::interp::parse_line;
+using djinterp::interp::parse_script;
 using djinterp::interp::raw_blocks;
 
 
@@ -469,8 +469,8 @@ prompt_loop(
         pending += (pending.empty()) ? "" : "\n";
         pending += line;
 
-        const DScript script = parse_line(pending,
-                                          _run.raw);
+        const DScript script = parse_script(pending,
+                                            _run.raw);
 
         // an incomplete script: its next line
         if ( (script.incomplete()) &&
@@ -521,8 +521,8 @@ prompt_loop(
     if (!pending.empty())
     {
         return run_script(_run,
-                          parse_line(pending,
-                                     _run.raw),
+                          parse_script(pending,
+                                       _run.raw),
                           pending,
                           first);
     }
@@ -571,8 +571,8 @@ d_djinterp_script_run(
                                                _length);
 
         return run_script(run,
-                          parse_line(text,
-                                     run.raw),
+                          parse_script(text,
+                                       run.raw),
                           text,
                           1L);
     }

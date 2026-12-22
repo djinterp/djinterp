@@ -57,7 +57,7 @@ using djinterp::interp::DRawBlocks;
 using djinterp::interp::DValue;
 using djinterp::interp::add_djins;
 using djinterp::interp::evaluate;
-using djinterp::interp::parse_line;
+using djinterp::interp::parse_script;
 using djinterp::interp::raw_blocks;
 using djinterp::interp::run;
 
@@ -727,7 +727,7 @@ runs_as(
     const DCommands table_of = table();
 
     return came_to(_text,
-                   evaluate(parse_line(_text),
+                   evaluate(parse_script(_text),
                             table_of),
                    _value,
                    _status,
@@ -1055,7 +1055,7 @@ d_tests_interp_djins_script()
                       "no command is named 'empty'")) &&
              (held) );
 
-    const DOutcome failed = evaluate(parse_line("probe sum 1 ; probe fail"),
+    const DOutcome failed = evaluate(parse_script("probe sum 1 ; probe fail"),
                                      table_of);
 
     held = ( (D_TEST_EXPECT( ( (failed.status == 2)                       &&
@@ -1120,7 +1120,7 @@ d_tests_interp_djins_blocks()
              (held) );
 
     const DOutcome inside =
-        evaluate(parse_line("probe each a b { probe fail }"),
+        evaluate(parse_script("probe each a b { probe fail }"),
                  table_of);
 
     held = ( (D_TEST_EXPECT( ( (inside.status == 2)                       &&
@@ -1167,14 +1167,14 @@ d_tests_interp_djins_raw()
                                (raw({ "probe" }) == nullptr) ) )) &&
              (held) );
 
-    const DOutcome given = evaluate(parse_line("probe raw a { x \"y\" } b",
-                                               raw),
+    const DOutcome given = evaluate(parse_script("probe raw a { x \"y\" } b",
+                                                 raw),
                                     table_of);
-    const DOutcome piped = evaluate(parse_line("probe raw { x } | upper",
-                                               raw),
+    const DOutcome piped = evaluate(parse_script("probe raw { x } | upper",
+                                                 raw),
                                     table_of);
-    const DOutcome wrong = evaluate(parse_line("probe info { x }",
-                                               every_block_raw),
+    const DOutcome wrong = evaluate(parse_script("probe info { x }",
+                                                 every_block_raw),
                                     table_of);
 
     held = ( (came_to("probe raw a { x \"y\" } b",
@@ -1195,8 +1195,8 @@ d_tests_interp_djins_raw()
                       2,
                       "probe info takes no raw block")) &&
              (held) );
-    held = ( (D_TEST_EXPECT(parse_line("probe raw { x",
-                                       raw).incomplete())) &&
+    held = ( (D_TEST_EXPECT(parse_script("probe raw { x",
+                                         raw).incomplete())) &&
              (held) );
 
     return held;

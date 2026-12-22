@@ -43,6 +43,7 @@
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
 #include "../../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // the fold
 #include "../../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // the reader
+#include "../../../../../inc/djinterp/modules/interp/cpp/spine.hpp"  // the spine, beside it
 #include "../../../../../inc/djinterp/modules/test/cpp/test_text.hpp"  // check_text
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t, re_std::uint32_t
@@ -57,8 +58,8 @@ using djinterp::interp::DScript;
 using djinterp::interp::DValue;
 using djinterp::interp::evaluate;
 using djinterp::interp::evaluate_each;
-using djinterp::interp::parse_argv;
-using djinterp::interp::parse_line;
+using djinterp::interp::parse_script;
+using djinterp::interp::parse_script_argv;
 
 
 //==============================================================================
@@ -98,8 +99,8 @@ reads_as(
     // each case
     for (std::size_t i = 0u; i < _count; ++i)
     {
-        const DScript read = parse_line(_cases[i].text,
-                                        _raw);
+        const DScript read = parse_script(_cases[i].text,
+                                          _raw);
 
         // an error: said with its message
         if ( (!read.ok()) &&
@@ -547,7 +548,7 @@ runs_as(
 
     seen = "";
 
-    const DOutcome out  = evaluate(parse_line(_text),
+    const DOutcome out  = evaluate(parse_script(_text),
                                    table_of,
                                    _input);
     const bool     held = ( (out.result == _value)   &&
@@ -592,7 +593,7 @@ each_of(
     *_given = "";
     seen    = "";
 
-    return evaluate_each(parse_line(_text),
+    return evaluate_each(parse_script(_text),
                          table_of,
                          [&](const DOutcome& _outcome) -> bool
                          {
@@ -728,7 +729,7 @@ d_tests_interp_read_refused()
     // each line the reader refuses
     for (const auto& each : cases)
     {
-        const DScript read    = parse_line(each.text);
+        const DScript read    = parse_script(each.text);
         const bool    refused = ( (!read.ok())              &&
                                   (!read.errors().empty())  &&
                                   (read.term() == nullptr)  &&
@@ -796,9 +797,9 @@ d_tests_interp_read_logic()
         { "a ==\n b",               "==(cmd(a), cmd(b))" },
         { "not\n a",                "not(cmd(a))" }
     };
-    const DScript          words   = djinterp::interp::parse_argv(
+    const DScript          words   = djinterp::interp::parse_script_argv(
         { "size", ">", "100", "and", "not", "x", "==", "-2" });
-    const DScript          line    = parse_line("size > 100 and not x == -2");
+    const DScript          line    = parse_script("size > 100 and not x == -2");
     bool                   held    = reads_as(cases,
                                               sizeof(cases) / sizeof(cases[0]));
 
@@ -849,7 +850,7 @@ d_tests_interp_read_blocks()
         { "x { a } | y",          "pipe(cmd(x, block(cmd(a))), cmd(y))" },
         { "x { a }\ny",           "seq(cmd(x, block(cmd(a))), cmd(y))" }
     };
-    const DScript argv = parse_argv({ "x", "{", "a", ">", "1", "}" });
+    const DScript argv = parse_script_argv({ "x", "{", "a", ">", "1", "}" });
     bool          held = reads_as(cases,
                                   sizeof(cases) / sizeof(cases[0]));
 
@@ -901,7 +902,7 @@ d_tests_interp_read_incomplete()
     // each text, incomplete or not
     for (const auto& each : cases)
     {
-        const DScript read = parse_line(each.text);
+        const DScript read = parse_script(each.text);
 
         // not as it should be: said
         if (read.incomplete() != each.incomplete)
@@ -978,7 +979,7 @@ d_tests_interp_raw_blocks()
     bool             held  = reads_as(cases,
                                       sizeof(cases) / sizeof(cases[0]),
                                       raw);
-    const DScript    plain = parse_line("awkish { print \"}\" }");
+    const DScript    plain = parse_script("awkish { print \"}\" }");
 
     held = ( (djinterp::test::check_text(
                   "with no resolver",
@@ -989,8 +990,8 @@ d_tests_interp_raw_blocks()
     // each refused text, incomplete or not, with its message
     for (const auto& each : refused)
     {
-        const DScript read = parse_line(each.text,
-                                        raw);
+        const DScript read = parse_script(each.text,
+                                          raw);
         const bool    as   = ( (!read.ok())                            &&
                                (read.incomplete() == each.incomplete)  &&
                                (!read.errors().empty())                &&
@@ -1045,14 +1046,14 @@ d_tests_interp_raw_blocks()
                      return DOutcome{ DValue(), 0, "", 0u, 0u };
                  });
 
-    const DOutcome given = evaluate(parse_line("awkish -F, { a } b {}",
-                                               raw),
+    const DOutcome given = evaluate(parse_script("awkish -F, { a } b {}",
+                                                 raw),
                                     commands);
-    const DOutcome ran   = evaluate(parse_line("runraw { x }",
-                                               raw),
+    const DOutcome ran   = evaluate(parse_script("runraw { x }",
+                                                 raw),
                                     commands);
-    const DOutcome none  = evaluate(parse_line("plain { x }",
-                                               raw),
+    const DOutcome none  = evaluate(parse_script("plain { x }",
+                                                 raw),
                                     commands);
 
     held = ( (djinterp::test::check_text("awkish -F, { a } b {}",
@@ -1091,12 +1092,12 @@ d_tests_interp_read_argv
 bool
 d_tests_interp_read_argv()
 {
-    const DScript words = djinterp::interp::parse_argv(
+    const DScript words = djinterp::interp::parse_script_argv(
         { "ls", "-l", "|", "grep", "x", ";", "echo", "done" });
-    const DScript line  = parse_line("ls -l | grep x ; echo done");
-    const DScript whole = djinterp::interp::parse_argv(
+    const DScript line  = parse_script("ls -l | grep x ; echo done");
+    const DScript whole = djinterp::interp::parse_script_argv(
         { "echo", "a;b", "|x", "a b", "(" });
-    const DScript split = djinterp::interp::parse_argv(
+    const DScript split = djinterp::interp::parse_script_argv(
         { "echo", "a;b", "|x", "a b" });
     bool          held  = true;
 
@@ -1121,6 +1122,46 @@ d_tests_interp_read_argv()
              (held) );
     held = ( (D_TEST_EXPECT( (!whole.ok()) &&
                              (!whole.errors().empty()) )) &&
+             (held) );
+
+    return held;
+}
+
+/*
+d_tests_interp_read_beside_spine
+  The reader beside the spine, both headers in one unit, as this one has
+them: the reader's parse_script and parse_script_argv are named apart from
+the spine's parse_line and parse_argv (the audit of 2026-12-21), so that the
+unit compiles and each call is the one meant.
+  Tests the following:
+  - a line read by each: the reader's script of two stages, and the spine's
+    pipeline of two, its verbs the line's
+  - a command line read by each, as its line reads
+*/
+bool
+d_tests_interp_read_beside_spine()
+{
+    const std::vector<std::string> words = { "echo", "a", "|", "upper" };
+    const DScript                  line  = parse_script("echo a | upper");
+    const DScript                  argv  = parse_script_argv(words);
+    const djinterp::DResult<djinterp::interp::DCommandPipeline,
+                            djinterp::interp::DCliStatus>
+        spine_line = djinterp::interp::parse_line("echo a | upper");
+    const djinterp::DResult<djinterp::interp::DCommandPipeline,
+                            djinterp::interp::DCliStatus>
+        spine_argv = djinterp::interp::parse_argv(words);
+    bool held = ( (D_TEST_EXPECT(line.ok())) &&
+                  (D_TEST_EXPECT(argv.ok())) );
+
+    held = ( (djinterp::test::check_text("the reader's line and its words",
+                                         argv.sexpr(),
+                                         line.sexpr()))                  &&
+             (D_TEST_EXPECT( (spine_line.is_ok())                    &&
+                             (spine_line.value().size() == 2u)       &&
+                             (spine_line.value()[0].verb == "echo")  &&
+                             (spine_line.value()[1].verb == "upper") ))  &&
+             (D_TEST_EXPECT( (spine_argv.is_ok()) &&
+                             (spine_argv.value().size() == 2u) ))        &&
              (held) );
 
     return held;
@@ -1305,7 +1346,7 @@ d_tests_interp_run_each()
     const DOutcome two  = each_of("echo a ; echo b\necho c",
                                   0u,
                                   &given);
-    const DOutcome same = evaluate(parse_line("echo a ; echo b\necho c"),
+    const DOutcome same = evaluate(parse_script("echo a ; echo b\necho c"),
                                    table_of);
 
     held = ( (djinterp::test::check_text("each: three statements",
@@ -1455,7 +1496,7 @@ d_tests_interp_run_trouble()
                       "a,b,c")) &&
              (held) );
 
-    DOutcome out = evaluate(parse_line("echo x | fail | seen z"),
+    DOutcome out = evaluate(parse_script("echo x | fail | seen z"),
                             table_of);
 
     held = ( (D_TEST_EXPECT( (out.status == 2)   &&
@@ -1466,7 +1507,7 @@ d_tests_interp_run_trouble()
                                          out.message,
                                          "fail: failed")) &&
              (held) );
-    out  = evaluate(parse_line("echo | nosuch a"),
+    out  = evaluate(parse_script("echo | nosuch a"),
                     table_of);
     held = ( (D_TEST_EXPECT( (out.status == 2)   &&
                              (out.offset == 7u)  &&
@@ -1476,7 +1517,7 @@ d_tests_interp_run_trouble()
                                          out.message,
                                          "no command is named 'nosuch'")) &&
              (held) );
-    out  = evaluate(parse_line("throws now"),
+    out  = evaluate(parse_script("throws now"),
                     table_of);
     held = ( (D_TEST_EXPECT(out.status == 2)) &&
              (held) );
@@ -1484,7 +1525,7 @@ d_tests_interp_run_trouble()
                                          out.message,
                                          "throws: boom")) &&
              (held) );
-    out  = evaluate(parse_line("a |"),
+    out  = evaluate(parse_script("a |"),
                     table_of);
     held = ( (D_TEST_EXPECT( (out.status == 2)       &&
                              (!out.message.empty())  &&
@@ -1710,11 +1751,11 @@ d_tests_interp_run_compare()
 
     // trouble: at the comparison, with why
     const DCommands table_of = table();
-    const DOutcome  order    = evaluate(parse_line("echo x ; 'x' < 3"),
+    const DOutcome  order    = evaluate(parse_script("echo x ; 'x' < 3"),
                                         table_of);
-    const DOutcome  lists    = evaluate(parse_line("pair < reals"),
+    const DOutcome  lists    = evaluate(parse_script("pair < reals"),
                                         table_of);
-    const DOutcome  pattern  = evaluate(parse_line("echo x =~ '('"),
+    const DOutcome  pattern  = evaluate(parse_script("echo x =~ '('"),
                                         table_of);
 
     held = ( (D_TEST_EXPECT( (order.status == 2)                 &&
@@ -1820,11 +1861,11 @@ d_tests_interp_run_blocks()
                       "")) &&
              (held) );
 
-    const DOutcome inside  = evaluate(parse_line("words a b | each { fail }"),
+    const DOutcome inside  = evaluate(parse_script("words a b | each { fail }"),
                                       table_of);
-    const DOutcome refused = evaluate(parse_line("echo x { a }"),
+    const DOutcome refused = evaluate(parse_script("echo x { a }"),
                                       table_of);
-    const DOutcome no_verb = evaluate(parse_line("nosuch { a }"),
+    const DOutcome no_verb = evaluate(parse_script("nosuch { a }"),
                                       table_of);
 
     held = ( (D_TEST_EXPECT( (inside.status == 2)                &&
@@ -1878,6 +1919,9 @@ static const struct dj_test_case_spec d_tests_interp_skeleton[] =
     { "interp_read_argv",
       "a command line a token a word, as its line reads",
       d_tests_interp_read_argv, 0 },
+    { "interp_read_beside_spine",
+      "the reader and the spine in one unit, each read its own way",
+      d_tests_interp_read_beside_spine, 0 },
     { "interp_values",
       "the value's stand-in: each tag, shown and compared",
       d_tests_interp_values, 0 },

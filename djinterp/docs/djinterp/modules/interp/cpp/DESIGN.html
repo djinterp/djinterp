@@ -1450,7 +1450,7 @@ tests.</td>
 </tr>
 <tr class="even">
 <td>Tue 12-22</td>
-<td>A djin's raw block in its own dialect. <code>parse_line</code> takes
+<td>A djin's raw block in its own dialect. <code>parse_script</code> takes
 a resolver (<code>DRawBlocks</code>): where the words since a command
 began name one that takes a raw block, the <code>{</code> after them is
 lexed with its text to the brace the command's <code>block_end</code>
@@ -1507,6 +1507,16 @@ and the program's own C face on the interpreter,
 <code>djinterp_script.h</code>. Its leaf has 15 runs of it.</td>
 </tr>
 <tr class="odd">
+<td>Tue 12-22</td>
+<td>The reader's two functions named apart from the spine's, so that a
+unit may include both headers (the audit of 12-21, fault 2; ruled 12-22,
+an exception to the interfaces' freeze): <code>parse_line</code> and
+<code>parse_argv</code> in <code>language.hpp</code> are
+<code>parse_script</code> and <code>parse_script_argv</code>; the
+spine's keep their names. The skeleton's suite reads a line and a
+command line with each, in one unit.</td>
+</tr>
+<tr class="even">
 <td>After 12-22</td>
 <td>In the prompt and in scripts, the program's own commands, with
 <code>set</code> binding for the session (6.4). The language was frozen

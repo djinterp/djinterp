@@ -58,9 +58,9 @@
 *
 * HOW TO USE
 * ----------
-*   Read a text with parse_line, given a resolver where a command may take a
+*   Read a text with parse_script, given a resolver where a command may take a
 * raw block (djins.hpp's raw_blocks makes one from a set of djins), or a
-* command line with parse_argv; check
+* command line with parse_script_argv; check
 * the script's ok(), and its errors() where it is not; then evaluate it
 * (evaluate.hpp). sexpr() writes the term as an s-expression, for tests and
 * for -v. A prompt that reads an incomplete() script reads one more line,
@@ -104,8 +104,8 @@ TABLE OF CONTENTS
 3.  READING
     -------
     1.  Reading
-         1.  parse_line
-         2.  parse_argv
+         1.  parse_script
+         2.  parse_script_argv
          3.  is_number
 */
 
@@ -379,7 +379,7 @@ private:
 // 3.1    Reading
 //------------------------------------------------------------------------------
 // 3.1.1
-// parse_line
+// parse_script
 /**
  * @brief Reads a text, a line or a script of lines: lexed by the grammar's
  *        section I, then parsed.
@@ -390,13 +390,13 @@ private:
  * @return the script, with any errors; one with errors has no root.
  */
 DScript
-parse_line(
+parse_script(
     const std::string& _text,
     const DRawBlocks&  _raw = DRawBlocks()
 );
 
 // 3.1.2
-// parse_argv
+// parse_script_argv
 /**
  * @brief Reads a command line the shell has split, each word a token.
  *
@@ -404,7 +404,7 @@ parse_line(
  * @return the script, with any errors; one with errors has no root.
  */
 DScript
-parse_argv(
+parse_script_argv(
     const std::vector<std::string>& _words
 );
 
@@ -423,8 +423,8 @@ is_number(
 );
 
 /**
- * @brief Reads tokens already lexed into a script: what parse_line and
- *        parse_argv end with.
+ * @brief Reads tokens already lexed into a script: what parse_script and
+ *        parse_script_argv end with.
  *
  * @param[in] _tokens  the tokens, taken; the end not among them.
  * @param[in] _text    the text they were lexed from, taken.

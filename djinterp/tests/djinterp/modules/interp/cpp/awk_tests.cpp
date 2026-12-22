@@ -54,7 +54,7 @@ using djinterp::interp::DScript;
 using djinterp::interp::DValue;
 using djinterp::interp::add_djins;
 using djinterp::interp::evaluate;
-using djinterp::interp::parse_line;
+using djinterp::interp::parse_script;
 using djinterp::interp::raw_blocks;
 using djinterp::interp::run;
 
@@ -486,14 +486,14 @@ d_tests_interp_awk_read()
         return false;
     }
 
-    const DScript braces  = parse_line("awk run { print \"}\" ; x = /}/ }",
-                                       raw);
-    const DScript open    = parse_line("awk run { print $1",
-                                       raw);
-    const DScript quoted  = parse_line("awk run { print \"a",
-                                       raw);
-    const DScript newline = parse_line("awk run { print \"a\nb\" }",
-                                       raw);
+    const DScript braces  = parse_script("awk run { print \"}\" ; x = /}/ }",
+                                         raw);
+    const DScript open    = parse_script("awk run { print $1",
+                                         raw);
+    const DScript quoted  = parse_script("awk run { print \"a",
+                                         raw);
+    const DScript newline = parse_script("awk run { print \"a\nb\" }",
+                                         raw);
 
     held = ( (D_TEST_EXPECT(braces.ok())) &&
              (held) );
@@ -534,25 +534,26 @@ d_tests_interp_awk_script()
     bool held = D_TEST_EXPECT(static_cast<bool>(raw));
 
     held = ( (came_to("lines | awk run { print $2 }",
-                      evaluate(parse_line("lines | awk run { print $2 }",
-                                          raw),
+                      evaluate(parse_script("lines | awk run { print $2 }",
+                                            raw),
                                table_of),
                       DValue::of_text("y\nw\n"),
                       0,
                       "")) &&
              (held) );
     held = ( (came_to("lines | awk run { print \"}\" $1 }",
-                      evaluate(parse_line("lines | awk run { print \"}\" $1 }",
-                                          raw),
+                      evaluate(parse_script("lines | "
+                                            "awk run { print \"}\" $1 }",
+                                            raw),
                                table_of),
                       DValue::of_text("}x\n}z\n"),
                       0,
                       "")) &&
              (held) );
     held = ( (came_to("lines | awk run { print $1 } | awk run { print NR }",
-                      evaluate(parse_line("lines | awk run { print $1 } | "
-                                          "awk run { print NR }",
-                                          raw),
+                      evaluate(parse_script("lines | awk run { print $1 } | "
+                                            "awk run { print NR }",
+                                            raw),
                                table_of),
                       DValue::of_text("1\n2\n"),
                       0,
@@ -577,8 +578,8 @@ d_tests_interp_awk_script()
     }
 
     held = ( (came_to("awk run { print NR }, no value",
-                      evaluate(parse_line("awk run { print NR }",
-                                          raw),
+                      evaluate(parse_script("awk run { print NR }",
+                                            raw),
                                table_of),
                       DValue(),
                       0,

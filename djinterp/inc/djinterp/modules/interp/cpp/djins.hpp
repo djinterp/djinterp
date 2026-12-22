@@ -34,7 +34,7 @@
 * ----------
 *   Register the djins in a set (djin.h, d_djin_register); give the set to
 * add_djins with a commands table; read a script with the set's raw_blocks
-* (language.hpp's parse_line); evaluate it with the table (evaluate.hpp).
+* (language.hpp's parse_script); evaluate it with the table (evaluate.hpp).
 * Or run one command with run, given the djin's record, its command's and
 * the words.
 *
@@ -163,7 +163,7 @@ add_djins(
  *
  * @param[in] _set  the djins, held by address: it must outlive the
  *                  resolver's use.
- * @return the resolver, for parse_line; it gives `nullptr` for words that
+ * @return the resolver, for parse_script; it gives `nullptr` for words that
  *         name no djin of the set, no command of the djin, or a command that
  *         takes no raw block.
  */

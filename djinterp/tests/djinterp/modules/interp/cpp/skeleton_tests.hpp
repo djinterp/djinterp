@@ -5,13 +5,13 @@
 * evaluate.hpp): a line and a command line read into their terms - words,
 * quotes, comments, separators, brackets, the keywords, the comparisons,
 * literals and blocks, by precedence - and what each refuses, and which
-* texts are incomplete; raw blocks, read whole where a resolver gives their
-* command a `block_end`, and given to it; the value's stand-in; sequences
-* and pipelines run, a pipeline ended by its first stage in trouble, its
-* later stages not run; a script run a statement at a time;
-* `and` and `or` short-circuiting by truth, `not`, and the comparisons by
-* number, by text and by structure; blocks run by the commands given them,
-* on each item or once.
+* texts are incomplete; the reader beside the spine, both in one unit; raw
+* blocks, read whole where a resolver gives their command a `block_end`,
+* and given to it; the value's stand-in; sequences and pipelines run, a
+* pipeline ended by its first stage in trouble, its later stages not run; a
+* script run a statement at a time; `and` and `or` short-circuiting by
+* truth, `not`, and the comparisons by number, by text and by structure;
+* blocks run by the commands given them, on each item or once.
 *
 * HOW TO USE
 * ----------
@@ -113,6 +113,14 @@ d_tests_interp_raw_blocks();
  */
 bool
 d_tests_interp_read_argv();
+
+/**
+ * @brief Tests the reader beside the spine, both in one unit.
+ *
+ * @return whether every check held.
+ */
+bool
+d_tests_interp_read_beside_spine();
 
 /**
  * @brief Tests the values: their tags, equality, text, records and copies.

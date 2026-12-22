@@ -286,7 +286,7 @@ foreach(_level IN LISTS DJINTERP_INTERP_SKELETON_CXX_LEVELS)
         ${_level}
         skeleton_tests_runner.cpp
         skeleton_tests.cpp
-        16
+        17
         djinterp_interp_skeleton_core)
     djinterp_interp_skeleton_suite(
         djinterp_interp_djins_tests_cxx${_level}

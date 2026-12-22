@@ -1496,12 +1496,12 @@ parse_tokens(
 }
 
 /*
-parse_line
+parse_script
   The text lexed, raw blocks by the resolver, then parsed: parse_tokens with
 the reader's errors, and whether each is one the text's end left open.
 */
 DScript
-parse_line(
+parse_script(
     const std::string& _text,
     const DRawBlocks&  _raw
 )
@@ -1520,12 +1520,12 @@ parse_line(
 }
 
 /*
-parse_argv
+parse_script_argv
   Each word one token, its class from operator_of; the text the words joined by
 a space.
 */
 DScript
-parse_argv(
+parse_script_argv(
     const std::vector<std::string>& _words
 )
 {
