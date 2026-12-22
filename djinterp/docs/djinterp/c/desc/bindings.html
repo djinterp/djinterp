@@ -883,6 +883,7 @@ TAKE     = noun | name | adj | verb | number | text | word | unit
          | pronoun | adv | prep | modal | wh | CAT
 MODE     = new | base | silent | framed       ; framed: a verb with frames
          | state | unaccusative               ; a verb so flagged
+         | passive                            ; a verb not unaccusative
          | FEATURE                            ; sg, pl, past, part, ger,
                                               ; pres, nom, acc, 3, ...
 meaning  = an s-expression; $N is slot N&#39;s term, $N... splices a list&#39;s items
@@ -926,7 +927,11 @@ doing's past takes, "j'ai empilé 5" (DS121 B).</li>
 <li><code>{verb.unaccusative.part@1}</code> reads and writes a verb only
 when its entry is flagged <code>unaccusative</code>, a verb of moving or
 becoming that French builds its past with être, its participle agreeing:
-"5 est allé sur la pile", "la pile est tombée" (DS128 A).</li>
+"5 est allé sur la pile", "la pile est tombée" (DS128 A), read and
+written so (DS141 A). <code>{verb.passive.part@1}</code> reads and writes a
+verb only when its entry is not flagged <code>unaccusative</code>, one with a
+passive: French's passive, "la pile est vidée", is every other verb's, so
+"5 est allé" reads one way (DS141 A).</li>
 <li><code>{SUBJ.sg}</code> and <code>{SUBJ.pl}</code> write a part of
 that number only, so a line can agree with it: "la pile est-elle", "les
 nombres sont-ils" (DS123 B).</li>

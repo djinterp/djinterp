@@ -611,12 +611,14 @@ dj_internal_desc_slot_modes[] =
     { D_DESC_MODE_STATE,        "state"        },
     { D_DESC_MODE_ORDINAL,      "ordinal"      },
     { D_DESC_MODE_UNACCUSATIVE, "unaccusative" },
+    { D_DESC_MODE_PASSIVE,      "passive"      },
     { 0u,                       NULL           }
 };
 
 /**
  * @brief One of a slot's modes (dj_internal_desc_slot_modes): .new, .base,
- *        .silent, .framed, .state, .ordinal or .unaccusative; or a feature
+ *        .silent, .framed, .state, .ordinal, .unaccusative or .passive; or a
+ *        feature
  *        it wants by the language's names (pl, acc, imp, 3.sg); English's
  *        three features are the modes they were as well.
  *
@@ -640,8 +642,8 @@ d_internal_desc_spec_mode(
 {
     dj_desc_features features = 0u;
 
-    // a mode by its name: new, base, silent, framed, state, ordinal or
-    // unaccusative
+    // a mode by its name: new, base, silent, framed, state, ordinal,
+    // unaccusative or passive
     for (size_t i = 0; dj_internal_desc_slot_modes[i].name != NULL; ++i)
     {
         // this mode's word
@@ -2472,6 +2474,7 @@ dj_internal_desc_terminal_modes[] =
     { D_DESC_MODE_STATE,        ".state"        },
     { D_DESC_MODE_ORDINAL,      ".ordinal"      },
     { D_DESC_MODE_UNACCUSATIVE, ".unaccusative" },
+    { D_DESC_MODE_PASSIVE,      ".passive"      },
     { 0u,                       NULL            }
 };
 

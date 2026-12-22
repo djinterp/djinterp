@@ -179,3 +179,12 @@ la pile est vide ou elle contient 5 => la pile est vide, ou elle contient 5
 empilez le deuxième nombre => empilez le second nombre
 le haut de la pile est 5 => le sommet de la pile est 5
 au revoir
+
+## a verb of moving or becoming in the past, with être, read and written
+## (DS141 A); the passive every other verb's
+5 est allé sur la pile
+la pile est tombée
+la pile n'est pas tombée
+ils sont venus
+la pile est vidée
+5 est empilé

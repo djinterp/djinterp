@@ -1716,14 +1716,17 @@ d_internal_desc_say_word(
                                             category,
                                             &lexicon);
 
-    // a .state or .unaccusative slot says a verb so flagged only, as it
-    // reads one
+    // a .state or .unaccusative slot says a verb so flagged only, and a
+    // .passive slot one not flagged unaccusative, as each reads one
     if ( ( (_e->mode & D_DESC_MODE_STATE) &&
            ( (entry == NULL) ||
              ((entry->flags & D_DESC_FLAG_STATE) == 0u) ) )         ||
          ( (_e->mode & D_DESC_MODE_UNACCUSATIVE) &&
            ( (entry == NULL) ||
-             ((entry->flags & D_DESC_FLAG_UNACCUSATIVE) == 0u) ) ) )
+             ((entry->flags & D_DESC_FLAG_UNACCUSATIVE) == 0u) ) )  ||
+         ( (_e->mode & D_DESC_MODE_PASSIVE)  &&
+           (entry != NULL)                   &&
+           ((entry->flags & D_DESC_FLAG_UNACCUSATIVE) != 0u) ) )
     {
         return 0;
     }

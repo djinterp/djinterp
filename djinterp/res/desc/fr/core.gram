@@ -222,9 +222,10 @@ CL cl.state.past.not.intr say : {SUBJ} {ne|n'} {verb.state.past.ind@1} pas {many
 CL cl.past          : {SUBJ} {=avoir.pres.ind@1} {verb.part} {OBJ} {many ARG}       => (clause $2 (subj $1) (obj $3) (tense past) $4...)
 # a verb the lexicon flags unaccusative makes its compound past with être,
 # its participle agreeing with the subject ("5 est allé sur la pile", "la
-# pile est tombée"; DS128 A), written so; read as a passive still
-CL cl.past.unacc say : {SUBJ} {=être.pres.ind@1} {verb.unaccusative.part@1} {many ARG} => (clause $2 (subj $1) (tense past) $3...)
-CL cl.past.unacc.not say : {SUBJ} {ne|n'} {=être.pres.ind@1} pas {verb.unaccusative.part@1} {many ARG} => (clause $2 (subj $1) (tense past) $3... (not))
+# pile est tombée"; DS128 A), read and written so; the passive below is
+# every other verb's (DS141 A)
+CL cl.past.unacc    : {SUBJ} {=être.pres.ind@1} {verb.unaccusative.part@1} {many ARG} => (clause $2 (subj $1) (tense past) $3...)
+CL cl.past.unacc.not : {SUBJ} {ne|n'} {=être.pres.ind@1} pas {verb.unaccusative.part@1} {many ARG} => (clause $2 (subj $1) (tense past) $3... (not))
 CL cl.past.intr     : {SUBJ} {=avoir.pres.ind@1} {verb.part} {many ARG}             => (clause $2 (subj $1) (tense past) $3...)
 # its participle agrees with an object pronoun before it, written so ("je
 # les ai laissés"; DS128 A), and read either way
@@ -246,8 +247,9 @@ CL cl.modal.intr    : {SUBJ} {MOD@1} {verb.inf} {many ARG}                  => (
 CL cl.modal.not     : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $2 $5... (not))
 CL cl.modal.not.intr : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {many ARG}    => (clause $3 (subj $1) $2 $4... (not))
 CL cl.want          : {SUBJ} {=vouloir.pres.ind@1} {verb.inf} {OBJ} {many ARG} => (clause want (subj $1) (to (clause $2 (obj $3) $4...)))
-# done to it: être and the participle, which agrees with the subject
-CL cl.pass          : {SUBJ} {=être.pres.ind@1} {verb.part@1} {many ARG}    => (clause $2 (obj $1) (voice passive) $3...)
+# done to it: être and the participle, which agrees with the subject, of a
+# verb not flagged unaccusative, whose être is its past (DS141 A)
+CL cl.pass          : {SUBJ} {=être.pres.ind@1} {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) $3...)
 CL cl.pass.past     : {SUBJ} {=avoir.pres.ind@1} été {verb.part@1} {many ARG} => (clause $2 (obj $1) (tense past) (voice passive) $3...)
 
 # the one given to, after a command's hyphen ("montrez-moi"): a phrase, as

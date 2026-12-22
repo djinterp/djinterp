@@ -868,6 +868,12 @@ d_desc_internal_category_find(
 // être, "5 est allé sur la pile" (DS128 A).
 #define D_DESC_MODE_UNACCUSATIVE 0x400u
 
+// D_DESC_MODE_PASSIVE
+//   constant: a verb not flagged unaccusative only, one with a passive:
+// French's "la pile est vidée", which leaves "5 est allé sur la pile" to
+// the past (DS141 A).
+#define D_DESC_MODE_PASSIVE      0x800u
+
 // dj_desc_elem
 //   struct: one element of a pattern. A slot's number is 0-based; an OPT's or
 // ALT's words are elements lo to hi, an ALT's alternatives split at LIT
