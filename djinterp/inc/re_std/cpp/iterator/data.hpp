@@ -49,6 +49,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns a pointer to a container's storage.
+ *
+ * @param[in,out] _c  the container.
+ * @return _c.data().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -59,6 +65,12 @@ data(
     return _c.data();
 }
 
+/**
+ * @brief Returns a pointer to a const container's storage.
+ *
+ * @param[in] _c  the container.
+ * @return _c.data().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -69,6 +81,12 @@ data(
     return _c.data();
 }
 
+/**
+ * @brief Returns a pointer to an array's first element.
+ *
+ * @param[in,out] _arr  the array.
+ * @return _arr.
+ */
 template<typename T,
          std::size_t N>
 RE_STD_CONSTEXPR
@@ -80,6 +98,12 @@ data(
     return _arr;
 }
 
+/**
+ * @brief Returns a pointer to an initializer list's elements.
+ *
+ * @param[in] _il  the list.
+ * @return _il.begin().
+ */
 template<typename E>
 RE_STD_CONSTEXPR
 const E*

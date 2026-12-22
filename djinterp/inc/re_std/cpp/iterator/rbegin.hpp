@@ -49,6 +49,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns the reverse start of a container, by its member rbegin().
+ *
+ * @param[in,out] _c  the container.
+ * @return _c.rbegin().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -59,6 +65,13 @@ rbegin(
     return _c.rbegin();
 }
 
+/**
+ * @brief Returns the reverse start of a const container, by its member
+ *        rbegin().
+ *
+ * @param[in] _c  the container.
+ * @return _c.rbegin().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -69,6 +82,12 @@ rbegin(
     return _c.rbegin();
 }
 
+/**
+ * @brief Returns the reverse start of an array.
+ *
+ * @param[in,out] _arr  the array.
+ * @return reverse_iterator<T*>(_arr + N).
+ */
 template<typename T,
          std::size_t N>
 RE_STD_CONSTEXPR
@@ -80,6 +99,12 @@ rbegin(
     return reverse_iterator<T*>(_arr + N);
 }
 
+/**
+ * @brief Returns the reverse start of an initializer list.
+ *
+ * @param[in] _il  the list.
+ * @return reverse_iterator<const E*>(_il.end()).
+ */
 template<typename E>
 RE_STD_CONSTEXPR
 reverse_iterator<const E*>

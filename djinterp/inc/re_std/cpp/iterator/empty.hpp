@@ -47,6 +47,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Tests whether a container is empty.
+ *
+ * @param[in] _c  the container.
+ * @return _c.empty().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -57,7 +63,12 @@ empty(
     return _c.empty();
 }
 
-// raw arrays are never empty (zero-extent is ill-formed).
+/**
+ * @brief Tests whether an array is empty: never, as an array of zero elements
+ *        is ill-formed.
+ *
+ * @return false.
+ */
 template<typename T,
          std::size_t N>
 RE_STD_CONSTEXPR
@@ -69,6 +80,12 @@ empty(
     return false;
 }
 
+/**
+ * @brief Tests whether an initializer list is empty.
+ *
+ * @param[in] _il  the list.
+ * @return _il.size() == 0.
+ */
 template<typename E>
 RE_STD_CONSTEXPR
 bool

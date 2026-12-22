@@ -91,9 +91,11 @@ namespace internal
 
 namespace _iter_move_fn
 {
-    // poison pill — ensures the unqualified call iter_move(it)
-    // below is found via ADL on I (rather than via ordinary lookup
-    // picking up some unrelated function).
+    /**
+     * @brief Declared deleted: a poison pill, so the unqualified iter_move(it)
+     *        below finds only what argument-dependent lookup finds on I, not an
+     *        unrelated function.
+     */
     void
     iter_move() = delete;
 

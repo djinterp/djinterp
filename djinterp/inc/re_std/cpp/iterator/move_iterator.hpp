@@ -155,11 +155,19 @@ protected:
 public:
     // ---- constructors ----
 
+    /**
+     * @brief Makes a move_iterator over a value-initialized iterator.
+     */
     RE_STD_CONSTEXPR
     move_iterator()
         : current()
     {}
 
+    /**
+     * @brief Makes a move_iterator over _x.
+     *
+     * @param[in] _x  the iterator.
+     */
     RE_STD_CONSTEXPR explicit
     move_iterator(
         iterator_type _x
@@ -167,6 +175,11 @@ public:
         : current(_x)
     {}
 
+    /**
+     * @brief Converts a move_iterator over a convertible iterator.
+     *
+     * @param[in] _o  the other move_iterator.
+     */
     template<typename U>
     RE_STD_CONSTEXPR
     move_iterator(
@@ -175,6 +188,12 @@ public:
         : current(_o.base())
     {}
 
+    /**
+     * @brief Assigns from a move_iterator over a convertible iterator.
+     *
+     * @param[in] _o  the other move_iterator.
+     * @return *this.
+     */
     template<typename U>
     RE_STD_CONSTEXPR_CPP14
     move_iterator& operator=(
@@ -188,12 +207,23 @@ public:
 
     // ---- access ----
 
+    /**
+     * @brief Returns the wrapped iterator.
+     *
+     * @return it.
+     */
     RE_STD_CONSTEXPR
     iterator_type base() const
     {
         return current;
     }
 
+    /**
+     * @brief Dereferences as an rvalue: T&& for a reference, the value itself
+     *        for a prvalue.
+     *
+     * @return static_cast<reference>(*base()).
+     */
     RE_STD_CONSTEXPR
     reference operator*() const
     {
@@ -203,17 +233,26 @@ public:
         return static_cast<reference>(*current);
     }
 
-    // operator-> returns the underlying iterator. The standard
-    // describes this as "deprecated in C++20" and removed in C++23,
-    // because *m + arrow doesn't compose meaningfully on a move
-    // iterator (you'd be calling -> on an xvalue). We keep it for
-    // C++11..C++20 compatibility.
+    /**
+     * @brief Returns the wrapped iterator, for member access.
+     *
+     * @note    Deprecated in C++20 and gone in C++23, as -> on a moved-from
+     *          element means little; kept for C++11 to C++20.
+     *
+     * @return base().
+     */
     RE_STD_CONSTEXPR
     pointer operator->() const
     {
         return current;
     }
 
+    /**
+     * @brief Returns the element _n ahead, as an rvalue.
+     *
+     * @param[in] _n  the distance.
+     * @return static_cast<reference>(base()[_n]).
+     */
     RE_STD_CONSTEXPR
     reference operator[](
         difference_type _n
@@ -224,6 +263,11 @@ public:
 
     // ---- arithmetic ----
 
+    /**
+     * @brief Steps forward.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     move_iterator& operator++()
     {
@@ -232,6 +276,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps forward (postfix).
+     *
+     * @return the iterator before.
+     */
     RE_STD_CONSTEXPR_CPP14
     move_iterator operator++(
         int
@@ -243,6 +292,11 @@ public:
         return r;
     }
 
+    /**
+     * @brief Steps back.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     move_iterator& operator--()
     {
@@ -251,6 +305,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps back (postfix).
+     *
+     * @return the iterator before.
+     */
     RE_STD_CONSTEXPR_CPP14
     move_iterator operator--(
         int
@@ -262,6 +321,12 @@ public:
         return r;
     }
 
+    /**
+     * @brief Returns the move_iterator _n ahead.
+     *
+     * @param[in] _n  the distance.
+     * @return the new iterator.
+     */
     RE_STD_CONSTEXPR
     move_iterator operator+(
         difference_type _n
@@ -270,6 +335,12 @@ public:
         return move_iterator(current + _n);
     }
 
+    /**
+     * @brief Moves forward by _n.
+     *
+     * @param[in] _n  the distance.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     move_iterator& operator+=(
         difference_type _n
@@ -280,6 +351,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns the move_iterator _n back.
+     *
+     * @param[in] _n  the distance.
+     * @return the new iterator.
+     */
     RE_STD_CONSTEXPR
     move_iterator operator-(
         difference_type _n
@@ -288,6 +365,12 @@ public:
         return move_iterator(current - _n);
     }
 
+    /**
+     * @brief Moves back by _n.
+     *
+     * @param[in] _n  the distance.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     move_iterator& operator-=(
         difference_type _n
@@ -304,6 +387,13 @@ public:
 // move_iterator's relational ops do NOT flip ordering (unlike
 // reverse_iterator). They forward to the base iterators directly.
 
+/**
+ * @brief Compares the wrapped iterators of two move_iterators with ==.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() == _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -316,6 +406,13 @@ operator==(
     return _x.base() == _y.base();
 }
 
+/**
+ * @brief Compares the wrapped iterators of two move_iterators with !=.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() != _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -328,6 +425,13 @@ operator!=(
     return _x.base() != _y.base();
 }
 
+/**
+ * @brief Compares the wrapped iterators of two move_iterators with <.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() < _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -340,6 +444,13 @@ operator<(
     return _x.base() < _y.base();
 }
 
+/**
+ * @brief Compares the wrapped iterators of two move_iterators with >.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() > _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -352,6 +463,13 @@ operator>(
     return _x.base() > _y.base();
 }
 
+/**
+ * @brief Compares the wrapped iterators of two move_iterators with <=.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() <= _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -364,6 +482,13 @@ operator<=(
     return _x.base() <= _y.base();
 }
 
+/**
+ * @brief Compares the wrapped iterators of two move_iterators with >=.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() >= _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -378,6 +503,13 @@ operator>=(
 
 // ---- non-member arithmetic ----
 
+/**
+ * @brief Returns the move_iterator _n ahead of _r, the distance on the left.
+ *
+ * @param[in] _n  the distance.
+ * @param[in] _r  the iterator.
+ * @return move_iterator(_r.base() + _n).
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 move_iterator<Iter>
@@ -389,6 +521,13 @@ operator+(
     return move_iterator<Iter>(_r.base() + _n);
 }
 
+/**
+ * @brief Measures the distance between two move_iterators.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() - _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -403,6 +542,12 @@ operator-(
 
 // ---- make_move_iterator ----
 
+/**
+ * @brief Makes a move_iterator over _it.
+ *
+ * @param[in] _it  the iterator.
+ * @return move_iterator<Iter>(_it).
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 move_iterator<Iter>

@@ -92,6 +92,13 @@ protected:
     typename Container::iterator iter;
 
 public:
+    /**
+     * @brief Makes an iterator that inserts into _c before _i, and then after
+     *        what it inserted.
+     *
+     * @param[in,out] _c  the container.
+     * @param[in]     _i  where the first insertion goes.
+     */
     insert_iterator(
         Container&                   _c,
         typename Container::iterator _i
@@ -100,6 +107,13 @@ public:
           iter(_i)
     {}
 
+    /**
+     * @brief Inserts a copy of _value at the position, then steps past it, as
+     *        std says.
+     *
+     * @param[in] _value  the value.
+     * @return *this.
+     */
     insert_iterator& operator=(
         const typename Container::value_type& _value
     )
@@ -114,6 +128,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Inserts _value, moved, at the position, then steps past it.
+     *
+     * @param[in] _value  the value.
+     * @return *this.
+     */
     insert_iterator& operator=(
         typename Container::value_type&& _value
     )
@@ -125,16 +145,31 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns the iterator itself, so *it = v assigns through operator=.
+     *
+     * @return *this.
+     */
     insert_iterator& operator*()
     {
         return *this;
     }
 
+    /**
+     * @brief Does nothing: operator= moves the position.
+     *
+     * @return *this.
+     */
     insert_iterator& operator++()
     {
         return *this;
     }
 
+    /**
+     * @brief Does nothing (postfix).
+     *
+     * @return *this.
+     */
     insert_iterator& operator++(
         int
     )
@@ -145,6 +180,13 @@ public:
 
 // ---- inserter factory ----
 
+/**
+ * @brief Makes an insert_iterator for _c at _i.
+ *
+ * @param[in,out] _c  the container.
+ * @param[in]     _i  where the first insertion goes.
+ * @return insert_iterator<Container>(_c, _i).
+ */
 template<typename Container>
 insert_iterator<Container>
 inserter(

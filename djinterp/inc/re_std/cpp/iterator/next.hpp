@@ -45,6 +45,14 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns the iterator _n ahead of _it.
+ *
+ * @param[in] _it  the iterator.
+ * @param[in] _n   the distance; 1 by default.
+ * @pre    _n is not negative unless It is bidirectional.
+ * @return the iterator, advanced.
+ */
 template<typename It>
 RE_STD_CONSTEXPR_CPP14
 It

@@ -53,6 +53,13 @@ namespace re_std
 namespace internal
 {
 
+    /**
+     * @brief Measures a random-access range in one step.
+     *
+     * @param[in] _first  the first element.
+     * @param[in] _last   one past the last.
+     * @return _last - _first.
+     */
     template<typename It>
     RE_STD_CONSTEXPR
     typename iterator_traits<It>::difference_type
@@ -65,6 +72,14 @@ namespace internal
         return _last - _first;
     }
 
+    /**
+     * @brief Measures a range by stepping from _first to _last.
+     *
+     * @param[in] _first  the first element.
+     * @param[in] _last   one past the last.
+     * @pre    _last is reachable from _first.
+     * @return the number of steps.
+     */
     template<typename It>
     RE_STD_CONSTEXPR_CPP14
     typename iterator_traits<It>::difference_type
@@ -84,6 +99,16 @@ namespace internal
     }
 
 }  // internal
+/**
+ * @brief Measures the range [_first, _last), in one step for random-access
+ *        iterators.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last.
+ * @pre    _last is reachable from _first, or, for random access, _first from
+ *         _last.
+ * @return the number of steps; negative when _first is after _last.
+ */
 template<typename It>
 RE_STD_CONSTEXPR
 typename iterator_traits<It>::difference_type

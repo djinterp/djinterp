@@ -59,7 +59,12 @@
 namespace re_std
 {
 
-// 1. container with member begin(), non-const.
+/**
+ * @brief Returns the start of a container, by its member begin().
+ *
+ * @param[in,out] _c  the container.
+ * @return _c.begin().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -70,7 +75,12 @@ begin(
     return _c.begin();
 }
 
-// 1b. container with member begin(), const.
+/**
+ * @brief Returns the start of a const container, by its member begin().
+ *
+ * @param[in] _c  the container.
+ * @return _c.begin().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -81,7 +91,12 @@ begin(
     return _c.begin();
 }
 
-// 2. raw array.
+/**
+ * @brief Returns the start of an array.
+ *
+ * @param[in,out] _arr  the array.
+ * @return a pointer to its first element.
+ */
 template<typename T,
          std::size_t N>
 RE_STD_CONSTEXPR

@@ -90,6 +90,11 @@ protected:
     Container* container;
 
 public:
+    /**
+     * @brief Makes an iterator that prepends to _c with push_front.
+     *
+     * @param[in,out] _c  the container.
+     */
     explicit
     front_insert_iterator(
         Container& _c
@@ -97,6 +102,12 @@ public:
         : container(&_c)
     {}
 
+    /**
+     * @brief Prepends a copy of _value: container->push_front(_value).
+     *
+     * @param[in] _value  the value.
+     * @return *this.
+     */
     front_insert_iterator& operator=(
         const typename Container::value_type& _value
     )
@@ -106,6 +117,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Prepends _value, moved.
+     *
+     * @param[in] _value  the value.
+     * @return *this.
+     */
     front_insert_iterator& operator=(
         typename Container::value_type&& _value
     )
@@ -115,16 +132,31 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns the iterator itself, so *it = v assigns through operator=.
+     *
+     * @return *this.
+     */
     front_insert_iterator& operator*()
     {
         return *this;
     }
 
+    /**
+     * @brief Does nothing: every assignment prepends.
+     *
+     * @return *this.
+     */
     front_insert_iterator& operator++()
     {
         return *this;
     }
 
+    /**
+     * @brief Does nothing (postfix).
+     *
+     * @return *this.
+     */
     front_insert_iterator operator++(
         int
     )
@@ -135,6 +167,12 @@ public:
 
 // ---- front_inserter factory ----
 
+/**
+ * @brief Makes a front_insert_iterator for _c.
+ *
+ * @param[in,out] _c  the container.
+ * @return front_insert_iterator<Container>(_c).
+ */
 template<typename Container>
 front_insert_iterator<Container>
 front_inserter(

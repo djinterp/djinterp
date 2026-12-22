@@ -111,12 +111,23 @@ public:
     //   type: Iter's iterator category.
     typedef typename traits::iterator_category iterator_category;
 
+    /**
+     * @brief Makes a counted_iterator with a value-initialized iterator and a
+     *        count of 0.
+     */
     RE_STD_CONSTEXPR
     counted_iterator()
         : m_current(),
           m_length(0)
     {}
 
+    /**
+     * @brief Makes a counted_iterator over _it with _n steps left.
+     *
+     * @param[in] _it  the iterator.
+     * @param[in] _n   the steps left.
+     * @pre    _n is not negative.
+     */
     RE_STD_CONSTEXPR
     counted_iterator(
         Iter            _it,
@@ -126,44 +137,75 @@ public:
           m_length(_n)
     {}
 
+    /**
+     * @brief Returns the wrapped iterator.
+     *
+     * @return it.
+     */
     RE_STD_CONSTEXPR
     const Iter& base() const
     {
         return m_current;
     }
 
-    //   steps REMAINING, not steps taken.
+    /**
+     * @brief Returns the steps left, not the steps taken.
+     *
+     * @return the count.
+     */
     RE_STD_CONSTEXPR
     difference_type count() const RE_STD_NOEXCEPT
     {
         return m_length;
     }
 
-    //   the non-const overload is RE_STD_CONSTEXPR_CPP14, not RE_STD_CONSTEXPR, and
-    // that is not a stylistic choice: in C++11 `constexpr` on a member
-    // function IMPLIES const, so marking both overloads RE_STD_CONSTEXPR makes
-    // them the same signature and the class fails to compile - at C++11 only.
-    // C++14 dropped the implication (N3598), which is why the pair is legal
-    // from there.  Caught by the tier matrix; it compiles cleanly at every
-    // other tier.
+    /**
+     * @brief Dereferences the wrapped iterator.
+     *
+     * @note    RE_STD_CONSTEXPR_CPP14, not RE_STD_CONSTEXPR: at C++11 constexpr
+     *          on a member function implies const, so the two overloads would
+     *          be one signature and the class would not compile. C++14 dropped
+     *          that (N3598).
+     *
+     * @pre count() > 0.
+     * @return *base().
+     */
     RE_STD_CONSTEXPR_CPP14
     reference operator*()
     {
         return *m_current;
     }
 
+    /**
+     * @brief Dereferences the wrapped iterator, through a const
+     *        counted_iterator.
+     *
+     * @pre count() > 0.
+     * @return *base().
+     */
     RE_STD_CONSTEXPR
     reference operator*() const
     {
         return *m_current;
     }
 
+    /**
+     * @brief Returns the wrapped iterator, for member access.
+     *
+     * @return it.
+     */
     RE_STD_CONSTEXPR
     pointer operator->() const
     {
         return m_current;
     }
 
+    /**
+     * @brief Steps forward, one step fewer left.
+     *
+     * @pre count() > 0.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     counted_iterator& operator++()
     {
@@ -173,6 +215,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps forward (postfix).
+     *
+     * @pre count() > 0.
+     * @return the iterator before.
+     */
     RE_STD_CONSTEXPR_CPP14
     counted_iterator operator++(
         int
@@ -184,6 +232,11 @@ public:
         return tmp;
     }
 
+    /**
+     * @brief Steps back, one step more left.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     counted_iterator& operator--()
     {
@@ -193,6 +246,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps back (postfix).
+     *
+     * @return the iterator before.
+     */
     RE_STD_CONSTEXPR_CPP14
     counted_iterator operator--(
         int
@@ -204,6 +262,13 @@ public:
         return tmp;
     }
 
+    /**
+     * @brief Moves forward by _n, _n steps fewer left.
+     *
+     * @param[in] _n  the distance.
+     * @pre    _n <= count().
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     counted_iterator& operator+=(
         difference_type _n
@@ -215,6 +280,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Moves back by _n, _n steps more left.
+     *
+     * @param[in] _n  the distance.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     counted_iterator& operator-=(
         difference_type _n
@@ -226,6 +297,13 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns the counted_iterator _n ahead.
+     *
+     * @param[in] _n  the distance.
+     * @pre    _n <= count().
+     * @return the new iterator.
+     */
     RE_STD_CONSTEXPR
     counted_iterator operator+(
         difference_type _n
@@ -235,6 +313,12 @@ public:
                                 m_length - _n);
     }
 
+    /**
+     * @brief Returns the counted_iterator _n back.
+     *
+     * @param[in] _n  the distance.
+     * @return the new iterator.
+     */
     RE_STD_CONSTEXPR
     counted_iterator operator-(
         difference_type _n
@@ -244,6 +328,13 @@ public:
                                 m_length + _n);
     }
 
+    /**
+     * @brief Returns the element _n ahead.
+     *
+     * @param[in] _n  the distance.
+     * @pre    _n < count().
+     * @return base()[_n].
+     */
     RE_STD_CONSTEXPR
     reference operator[](
         difference_type _n
@@ -253,9 +344,14 @@ public:
     }
 };
 
-// operator- (counted_iterator, counted_iterator)
-//   function: distance between two counted iterators.  REVERSED on purpose -
-// counts run down, so the further-advanced iterator has the smaller count.
+/**
+ * @brief Measures the distance from _b to _a by their counts, reversed on
+ *        purpose: counts run down, so the one further on has the smaller count.
+ *
+ * @param[in] _a  the left iterator.
+ * @param[in] _b  the right iterator.
+ * @return _b.count() - _a.count().
+ */
 template<typename Iter1,
          typename Iter2>
 RE_STD_CONSTEXPR
@@ -268,8 +364,12 @@ operator-(
     return _b.count() - _a.count();
 }
 
-// operator- (counted_iterator, default_sentinel_t)
-//   function: negative distance to the end - std specifies this sign.
+/**
+ * @brief Measures the distance from the end to _a: negative, as std says.
+ *
+ * @param[in] _a  the iterator.
+ * @return -_a.count().
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 typename iterator_traits<Iter>::difference_type
@@ -281,6 +381,12 @@ operator-(
     return -_a.count();
 }
 
+/**
+ * @brief Measures the distance from _b to the end.
+ *
+ * @param[in] _b  the iterator.
+ * @return _b.count().
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 typename iterator_traits<Iter>::difference_type
@@ -292,6 +398,14 @@ operator-(
     return _b.count();
 }
 
+/**
+ * @brief Returns the counted_iterator _n ahead of _it, the distance on the
+ *        left.
+ *
+ * @param[in] _n   the distance.
+ * @param[in] _it  the iterator.
+ * @return _it + _n.
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 counted_iterator<Iter>
@@ -308,6 +422,14 @@ operator+(
 // that is what makes the comparison valid for input iterators, whose
 // underlying == may not be meaningful across copies.
 
+/**
+ * @brief Tests two counted_iterators over one range for the same position, by
+ *        their counts.
+ *
+ * @param[in] _a  the left iterator.
+ * @param[in] _b  the right iterator.
+ * @return _a.count() == _b.count().
+ */
 template<typename Iter1,
          typename Iter2>
 RE_STD_CONSTEXPR
@@ -320,6 +442,13 @@ operator==(
     return _a.count() == _b.count();
 }
 
+/**
+ * @brief Tests two counted_iterators for different positions, by their counts.
+ *
+ * @param[in] _a  the left iterator.
+ * @param[in] _b  the right iterator.
+ * @return _a.count() != _b.count().
+ */
 template<typename Iter1,
          typename Iter2>
 RE_STD_CONSTEXPR
@@ -332,6 +461,14 @@ operator!=(
     return _a.count() != _b.count();
 }
 
+/**
+ * @brief Orders two counted_iterators with < by position: their counts,
+ *        reversed.
+ *
+ * @param[in] _a  the left iterator.
+ * @param[in] _b  the right iterator.
+ * @return _b.count() < _a.count().
+ */
 template<typename Iter1,
          typename Iter2>
 RE_STD_CONSTEXPR
@@ -344,6 +481,14 @@ operator<(
     return _b.count() < _a.count();
 }
 
+/**
+ * @brief Orders two counted_iterators with > by position: their counts,
+ *        reversed.
+ *
+ * @param[in] _a  the left iterator.
+ * @param[in] _b  the right iterator.
+ * @return _b.count() > _a.count().
+ */
 template<typename Iter1,
          typename Iter2>
 RE_STD_CONSTEXPR
@@ -356,6 +501,14 @@ operator>(
     return _b.count() > _a.count();
 }
 
+/**
+ * @brief Orders two counted_iterators with <= by position: their counts,
+ *        reversed.
+ *
+ * @param[in] _a  the left iterator.
+ * @param[in] _b  the right iterator.
+ * @return _b.count() <= _a.count().
+ */
 template<typename Iter1,
          typename Iter2>
 RE_STD_CONSTEXPR
@@ -368,6 +521,14 @@ operator<=(
     return _b.count() <= _a.count();
 }
 
+/**
+ * @brief Orders two counted_iterators with >= by position: their counts,
+ *        reversed.
+ *
+ * @param[in] _a  the left iterator.
+ * @param[in] _b  the right iterator.
+ * @return _b.count() >= _a.count().
+ */
 template<typename Iter1,
          typename Iter2>
 RE_STD_CONSTEXPR
@@ -380,7 +541,12 @@ operator>=(
     return _b.count() >= _a.count();
 }
 
-//   exhaustion.
+/**
+ * @brief Tests whether the counted_iterator is exhausted.
+ *
+ * @param[in] _a  the iterator.
+ * @return _a.count() == 0.
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 bool
@@ -392,6 +558,13 @@ operator==(
     return _a.count() == 0;
 }
 
+/**
+ * @brief Tests whether the counted_iterator is exhausted, the sentinel on the
+ *        left.
+ *
+ * @param[in] _a  the iterator.
+ * @return _a.count() == 0.
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 bool
@@ -403,6 +576,12 @@ operator==(
     return _a.count() == 0;
 }
 
+/**
+ * @brief Tests whether the counted_iterator has steps left.
+ *
+ * @param[in] _a  the iterator.
+ * @return _a.count() != 0.
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 bool
@@ -414,6 +593,13 @@ operator!=(
     return _a.count() != 0;
 }
 
+/**
+ * @brief Tests whether the counted_iterator has steps left, the sentinel on the
+ *        left.
+ *
+ * @param[in] _a  the iterator.
+ * @return _a.count() != 0.
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 bool

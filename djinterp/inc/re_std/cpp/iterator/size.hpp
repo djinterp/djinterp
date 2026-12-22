@@ -46,6 +46,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns a container's size.
+ *
+ * @param[in] _c  the container.
+ * @return _c.size().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -56,6 +62,11 @@ size(
     return _c.size();
 }
 
+/**
+ * @brief Returns an array's size.
+ *
+ * @return N.
+ */
 template<typename T,
          std::size_t N>
 RE_STD_CONSTEXPR

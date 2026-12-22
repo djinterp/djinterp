@@ -44,6 +44,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns the reverse end of a container, by its member rend().
+ *
+ * @param[in,out] _c  the container.
+ * @return _c.rend().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -54,6 +60,12 @@ rend(
     return _c.rend();
 }
 
+/**
+ * @brief Returns the reverse end of a const container, by its member rend().
+ *
+ * @param[in] _c  the container.
+ * @return _c.rend().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -64,6 +76,12 @@ rend(
     return _c.rend();
 }
 
+/**
+ * @brief Returns the reverse end of an array.
+ *
+ * @param[in,out] _arr  the array.
+ * @return reverse_iterator<T*>(_arr).
+ */
 template<typename T,
          std::size_t N>
 RE_STD_CONSTEXPR
@@ -75,6 +93,12 @@ rend(
     return reverse_iterator<T*>(_arr);
 }
 
+/**
+ * @brief Returns the reverse end of an initializer list.
+ *
+ * @param[in] _il  the list.
+ * @return reverse_iterator<const E*>(_il.begin()).
+ */
 template<typename E>
 RE_STD_CONSTEXPR
 reverse_iterator<const E*>

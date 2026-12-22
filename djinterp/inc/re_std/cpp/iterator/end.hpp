@@ -43,6 +43,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns the end of a container, by its member end().
+ *
+ * @param[in,out] _c  the container.
+ * @return _c.end().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -53,6 +59,12 @@ end(
     return _c.end();
 }
 
+/**
+ * @brief Returns the end of a const container, by its member end().
+ *
+ * @param[in] _c  the container.
+ * @return _c.end().
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto
@@ -63,6 +75,12 @@ end(
     return _c.end();
 }
 
+/**
+ * @brief Returns the end of an array.
+ *
+ * @param[in,out] _arr  the array.
+ * @return _arr + N.
+ */
 template<typename T,
          std::size_t N>
 RE_STD_CONSTEXPR

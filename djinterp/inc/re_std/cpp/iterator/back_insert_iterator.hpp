@@ -97,6 +97,11 @@ protected:
     Container* container;
 
 public:
+    /**
+     * @brief Makes an iterator that appends to _c with push_back.
+     *
+     * @param[in,out] _c  the container.
+     */
     explicit
     back_insert_iterator(
         Container& _c
@@ -104,6 +109,12 @@ public:
         : container(&_c)
     {}
 
+    /**
+     * @brief Appends a copy of _value: container->push_back(_value).
+     *
+     * @param[in] _value  the value.
+     * @return *this.
+     */
     back_insert_iterator& operator=(
         const typename Container::value_type& _value
     )
@@ -113,6 +124,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Appends _value, moved.
+     *
+     * @param[in] _value  the value.
+     * @return *this.
+     */
     back_insert_iterator& operator=(
         typename Container::value_type&& _value
     )
@@ -122,17 +139,32 @@ public:
         return *this;
     }
 
-    // the output-iterator interface hack.
+    /**
+     * @brief Returns the iterator itself, so *it = v assigns through operator=:
+     *        the output iterator's usual form.
+     *
+     * @return *this.
+     */
     back_insert_iterator& operator*()
     {
         return *this;
     }
 
+    /**
+     * @brief Does nothing: every assignment appends.
+     *
+     * @return *this.
+     */
     back_insert_iterator& operator++()
     {
         return *this;
     }
 
+    /**
+     * @brief Does nothing (postfix).
+     *
+     * @return *this.
+     */
     back_insert_iterator operator++(
         int
     )
@@ -143,6 +175,12 @@ public:
 
 // ---- back_inserter factory ----
 
+/**
+ * @brief Makes a back_insert_iterator for _c.
+ *
+ * @param[in,out] _c  the container.
+ * @return back_insert_iterator<Container>(_c).
+ */
 template<typename Container>
 back_insert_iterator<Container>
 back_inserter(

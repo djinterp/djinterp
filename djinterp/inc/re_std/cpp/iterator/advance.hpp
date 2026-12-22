@@ -66,6 +66,12 @@ namespace internal
     //   * bidirectional accepts bidirectional and weaker.
     //   * input is the catch-all.
 
+    /**
+     * @brief Moves a random-access iterator by _n in one step.
+     *
+     * @param[in,out] _it  the iterator.
+     * @param[in]     _n   the distance; negative moves back.
+     */
     template<typename It,
              typename Distance>
     RE_STD_CONSTEXPR_CPP14
@@ -81,6 +87,13 @@ namespace internal
         return;
     }
 
+    /**
+     * @brief Moves a bidirectional iterator by _n, one step at a time, either
+     *        way.
+     *
+     * @param[in,out] _it  the iterator.
+     * @param[in]     _n   the distance; negative moves back.
+     */
     template<typename It,
              typename Distance>
     RE_STD_CONSTEXPR_CPP14
@@ -109,6 +122,14 @@ namespace internal
         return;
     }
 
+    /**
+     * @brief Moves an input or forward iterator forward by _n, one step at a
+     *        time.
+     *
+     * @param[in,out] _it  the iterator.
+     * @param[in]     _n   the distance.
+     * @pre    _n is not negative; it is assumed, not checked.
+     */
     template<typename It,
              typename Distance>
     RE_STD_CONSTEXPR_CPP14
@@ -130,6 +151,14 @@ namespace internal
     }
 
 }  // internal
+/**
+ * @brief Moves _it by _n, in one step for a random-access iterator, else one at
+ *        a time.
+ *
+ * @param[in,out] _it  the iterator.
+ * @param[in]     _n   the distance.
+ * @pre    _n is not negative unless _it is bidirectional.
+ */
 template<typename It,
          typename Distance>
 RE_STD_CONSTEXPR_CPP14

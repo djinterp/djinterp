@@ -110,11 +110,20 @@ protected:
 public:
     // ---- constructors ----
 
+    /**
+     * @brief Makes a reverse_iterator over a value-initialized iterator.
+     */
     RE_STD_CONSTEXPR
     reverse_iterator()
         : current()
     {}
 
+    /**
+     * @brief Makes a reverse_iterator over _x: it refers to the element before
+     *        _x.
+     *
+     * @param[in] _x  the iterator.
+     */
     RE_STD_CONSTEXPR explicit
     reverse_iterator(
         iterator_type _x
@@ -122,6 +131,11 @@ public:
         : current(_x)
     {}
 
+    /**
+     * @brief Converts a reverse_iterator over a convertible iterator.
+     *
+     * @param[in] _o  the other reverse_iterator.
+     */
     template<typename U>
     RE_STD_CONSTEXPR
     reverse_iterator(
@@ -130,6 +144,12 @@ public:
         : current(_o.base())
     {}
 
+    /**
+     * @brief Assigns from a reverse_iterator over a convertible iterator.
+     *
+     * @param[in] _o  the other reverse_iterator.
+     * @return *this.
+     */
     template<typename U>
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator& operator=(
@@ -143,12 +163,24 @@ public:
 
     // ---- access ----
 
+    /**
+     * @brief Returns the wrapped iterator, one past the element this one refers
+     *        to.
+     *
+     * @return it.
+     */
     RE_STD_CONSTEXPR
     iterator_type base() const
     {
         return current;
     }
 
+    /**
+     * @brief Dereferences the element before the wrapped iterator, which points
+     *        one past it.
+     *
+     * @return *prev(base()).
+     */
     RE_STD_CONSTEXPR_CPP14
     reference operator*() const
     {
@@ -158,6 +190,11 @@ public:
         return *--tmp;
     }
 
+    /**
+     * @brief Returns a pointer to the element before the wrapped iterator.
+     *
+     * @return the pointer, through m_to_pointer.
+     */
     RE_STD_CONSTEXPR_CPP14
     pointer operator->() const
     {
@@ -167,6 +204,12 @@ public:
         return m_to_pointer(tmp);
     }
 
+    /**
+     * @brief Returns the element _n further on in reverse order.
+     *
+     * @param[in] _n  the distance.
+     * @return *(*this + _n).
+     */
     RE_STD_CONSTEXPR_CPP14
     reference operator[](
         difference_type _n
@@ -177,6 +220,11 @@ public:
 
     // ---- arithmetic ----
 
+    /**
+     * @brief Steps forward in reverse order: the wrapped iterator back.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator& operator++()
     {
@@ -185,6 +233,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps forward in reverse order (postfix).
+     *
+     * @return the iterator before.
+     */
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator operator++(
         int
@@ -196,6 +249,11 @@ public:
         return r;
     }
 
+    /**
+     * @brief Steps back in reverse order: the wrapped iterator forward.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator& operator--()
     {
@@ -204,6 +262,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps back in reverse order (postfix).
+     *
+     * @return the iterator before.
+     */
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator operator--(
         int
@@ -215,6 +278,12 @@ public:
         return r;
     }
 
+    /**
+     * @brief Returns the reverse_iterator _n further on.
+     *
+     * @param[in] _n  the distance.
+     * @return reverse_iterator(base() - _n).
+     */
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator operator+(
         difference_type _n
@@ -223,6 +292,12 @@ public:
         return reverse_iterator(current - _n);
     }
 
+    /**
+     * @brief Moves _n further on.
+     *
+     * @param[in] _n  the distance.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator& operator+=(
         difference_type _n
@@ -233,6 +308,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns the reverse_iterator _n back.
+     *
+     * @param[in] _n  the distance.
+     * @return reverse_iterator(base() + _n).
+     */
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator operator-(
         difference_type _n
@@ -241,6 +322,12 @@ public:
         return reverse_iterator(current + _n);
     }
 
+    /**
+     * @brief Moves _n back.
+     *
+     * @param[in] _n  the distance.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator& operator-=(
         difference_type _n
@@ -252,8 +339,12 @@ public:
     }
 
 private:
-    // operator-> helper: raw pointer pass-through, class iterator
-    // dispatch via member operator->.
+    /**
+     * @brief Passes a raw pointer through, for operator->.
+     *
+     * @param[in] _p  the pointer.
+     * @return _p.
+     */
     template<typename T>
     static RE_STD_CONSTEXPR
     T* m_to_pointer(
@@ -263,6 +354,13 @@ private:
         return _p;
     }
 
+    /**
+     * @brief Gets a class iterator's pointer by its own operator->, for
+     *        operator->.
+     *
+     * @param[in] _it  the iterator.
+     * @return _it.operator->().
+     */
     template<typename It>
     static RE_STD_CONSTEXPR_CPP14
     pointer m_to_pointer(
@@ -275,6 +373,13 @@ private:
 
 // ---- non-member relational ----
 
+/**
+ * @brief Compares the wrapped iterators of two reverse_iterators with ==.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() == _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -287,6 +392,13 @@ operator==(
     return _x.base() == _y.base();
 }
 
+/**
+ * @brief Compares the wrapped iterators of two reverse_iterators with !=.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() != _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -299,8 +411,16 @@ operator!=(
     return _x.base() != _y.base();
 }
 
-// FLIPPED ordering: r1 < r2 iff base(r1) > base(r2). The reverse
-// iterator at the larger base is the "earlier" one in reverse order.
+/**
+ * @brief Tests whether _x comes before _y in reverse order.
+ *
+ * @note    The order is flipped: the reverse_iterator with the larger base
+ *          comes earlier.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() > _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -313,6 +433,13 @@ operator<(
     return _x.base() > _y.base();
 }
 
+/**
+ * @brief Tests whether _x comes after _y in reverse order.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() < _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -325,6 +452,13 @@ operator>(
     return _x.base() < _y.base();
 }
 
+/**
+ * @brief Tests whether _x comes before or at _y in reverse order.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() >= _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -337,6 +471,13 @@ operator<=(
     return _x.base() >= _y.base();
 }
 
+/**
+ * @brief Tests whether _x comes after or at _y in reverse order.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _x.base() <= _y.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -351,6 +492,14 @@ operator>=(
 
 // ---- non-member arithmetic ----
 
+/**
+ * @brief Returns the reverse_iterator _n further on than _r, the distance on
+ *        the left.
+ *
+ * @param[in] _n  the distance.
+ * @param[in] _r  the iterator.
+ * @return reverse_iterator(_r.base() - _n).
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 reverse_iterator<Iter>
@@ -368,6 +517,13 @@ operator+(
 // subtracting the bases gives; C++98 cannot name that type, so there both
 // have one iterator type, as std's had in C++98.
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+/**
+ * @brief Measures the distance from _y to _x in reverse order.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _y.base() - _x.base().
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -380,6 +536,14 @@ operator-(
     return _y.base() - _x.base();
 }
 #else
+/**
+ * @brief Measures the distance from _y to _x in reverse order, both over one
+ *        iterator type.
+ *
+ * @param[in] _x  the left iterator.
+ * @param[in] _y  the right iterator.
+ * @return _y.base() - _x.base().
+ */
 template<typename Iter>
 typename reverse_iterator<Iter>::difference_type
 operator-(
@@ -394,6 +558,12 @@ operator-(
 // ---- make_reverse_iterator ----
 // added in C++14 std; provided unconditionally on C++11+.
 
+/**
+ * @brief Makes a reverse_iterator over _it.
+ *
+ * @param[in] _it  the iterator.
+ * @return reverse_iterator<Iter>(_it).
+ */
 template<typename Iter>
 RE_STD_CONSTEXPR
 reverse_iterator<Iter>

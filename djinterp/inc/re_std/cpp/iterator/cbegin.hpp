@@ -46,6 +46,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns the start of a container, as a const iterator.
+ *
+ * @param[in] _c  the container.
+ * @return re_std::begin(_c), _c being const.
+ */
 template<typename C>
 RE_STD_CONSTEXPR
 auto

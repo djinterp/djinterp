@@ -165,12 +165,21 @@ private:
     I m_it;
 
 public:
-    // -------- ctors --------
+    // ---- ctors -------------------------------------------------------
+
+    /**
+     * @brief Makes an iterator wrapping a value-initialized I.
+     */
     RE_STD_CONSTEXPR
     basic_const_iterator()
         : m_it()
     {}
 
+    /**
+     * @brief Makes an iterator wrapping _it, giving const access through it.
+     *
+     * @param[in] _it  the iterator.
+     */
     RE_STD_CONSTEXPR explicit
     basic_const_iterator(
         I _it
@@ -178,24 +187,40 @@ public:
         : m_it(_it)
     {}
 
-    // -------- base accessor --------
+    // ---- base accessor -----------------------------------------------
+
+    /**
+     * @brief Returns the wrapped iterator.
+     *
+     * @return a const reference to it.
+     */
     RE_STD_CONSTEXPR
     I const& base() const RE_STD_NOEXCEPT
     {
         return m_it;
     }
 
-    // -------- deref --------
-    //   function: routes the underlying deref through the const
-    // projection. For lvalue references, this is a const_cast-like
-    // upgrade to const; for prvalues, this is a no-op cast.
+    // ---- deref -------------------------------------------------------
+
+    /**
+     * @brief Dereferences the wrapped iterator as a const reference: for an
+     *        lvalue reference it adds const; a prvalue passes through.
+     *
+     * @return static_cast<reference>(*base()).
+     */
     RE_STD_CONSTEXPR
     reference operator*() const
     {
         return static_cast<reference>(*m_it);
     }
 
-    // -------- forward / bidirectional ops --------
+    // ---- forward / bidirectional ops ---------------------------------
+
+    /**
+     * @brief Steps forward.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
     basic_const_iterator& operator++()
     {
@@ -204,6 +229,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps forward (postfix).
+     *
+     * @return the iterator before.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
     basic_const_iterator operator++(
         int
@@ -215,6 +245,11 @@ public:
         return tmp;
     }
 
+    /**
+     * @brief Steps back.
+     *
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
     basic_const_iterator& operator--()
     {
@@ -223,6 +258,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps back (postfix).
+     *
+     * @return the iterator before.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
     basic_const_iterator operator--(
         int
@@ -234,7 +274,14 @@ public:
         return tmp;
     }
 
-    // -------- random-access ops --------
+    // ---- random-access ops -------------------------------------------
+
+    /**
+     * @brief Moves forward by _n.
+     *
+     * @param[in] _n  the distance.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
     basic_const_iterator& operator+=(
         difference_type _n
@@ -245,6 +292,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Moves back by _n.
+     *
+     * @param[in] _n  the distance.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
     basic_const_iterator& operator-=(
         difference_type _n
@@ -255,6 +308,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Returns the iterator _n ahead.
+     *
+     * @param[in] _n  the distance.
+     * @return the new iterator.
+     */
     RE_STD_CONSTEXPR
     basic_const_iterator operator+(
         difference_type _n
@@ -263,6 +322,13 @@ public:
         return basic_const_iterator(m_it + _n);
     }
 
+    /**
+     * @brief Returns the iterator _n ahead of _it, the distance on the left.
+     *
+     * @param[in] _n   the distance.
+     * @param[in] _it  the iterator.
+     * @return _it + _n.
+     */
     friend RE_STD_CONSTEXPR
     basic_const_iterator operator+(
         difference_type      _n,
@@ -272,6 +338,12 @@ public:
         return _it + _n;
     }
 
+    /**
+     * @brief Returns the iterator _n back.
+     *
+     * @param[in] _n  the distance.
+     * @return the new iterator.
+     */
     RE_STD_CONSTEXPR
     basic_const_iterator operator-(
         difference_type _n
@@ -280,6 +352,12 @@ public:
         return basic_const_iterator(m_it - _n);
     }
 
+    /**
+     * @brief Measures the distance from _rhs.
+     *
+     * @param[in] _rhs  the other iterator.
+     * @return base() - _rhs.base().
+     */
     RE_STD_CONSTEXPR
     auto operator-(
         basic_const_iterator const& _rhs
@@ -289,6 +367,12 @@ public:
         return m_it - _rhs.m_it;
     }
 
+    /**
+     * @brief Returns the element _n ahead, as a const reference.
+     *
+     * @param[in] _n  the distance.
+     * @return static_cast<reference>(base()[_n]).
+     */
     RE_STD_CONSTEXPR
     reference operator[](
         difference_type _n
@@ -297,7 +381,14 @@ public:
         return static_cast<reference>(m_it[_n]);
     }
 
-    // -------- comparisons --------
+    // ---- comparisons -------------------------------------------------
+
+    /**
+     * @brief Compares the wrapped iterators with ==.
+     *
+     * @param[in] _r  the other iterator.
+     * @return base() == _r.base().
+     */
     RE_STD_CONSTEXPR
     bool operator==(
         basic_const_iterator const& _r
@@ -306,6 +397,12 @@ public:
         return m_it == _r.m_it;
     }
 
+    /**
+     * @brief Compares the wrapped iterators with !=.
+     *
+     * @param[in] _r  the other iterator.
+     * @return base() != _r.base().
+     */
     RE_STD_CONSTEXPR
     bool operator!=(
         basic_const_iterator const& _r
@@ -314,6 +411,12 @@ public:
         return m_it != _r.m_it;
     }
 
+    /**
+     * @brief Compares the wrapped iterators with <.
+     *
+     * @param[in] _r  the other iterator.
+     * @return base() < _r.base().
+     */
     RE_STD_CONSTEXPR
     bool operator<(
         basic_const_iterator const& _r
@@ -322,6 +425,12 @@ public:
         return m_it < _r.m_it;
     }
 
+    /**
+     * @brief Compares the wrapped iterators with <=.
+     *
+     * @param[in] _r  the other iterator.
+     * @return base() <= _r.base().
+     */
     RE_STD_CONSTEXPR
     bool operator<=(
         basic_const_iterator const& _r
@@ -330,6 +439,12 @@ public:
         return m_it <= _r.m_it;
     }
 
+    /**
+     * @brief Compares the wrapped iterators with >.
+     *
+     * @param[in] _r  the other iterator.
+     * @return base() > _r.base().
+     */
     RE_STD_CONSTEXPR
     bool operator>(
         basic_const_iterator const& _r
@@ -338,6 +453,12 @@ public:
         return m_it > _r.m_it;
     }
 
+    /**
+     * @brief Compares the wrapped iterators with >=.
+     *
+     * @param[in] _r  the other iterator.
+     * @return base() >= _r.base().
+     */
     RE_STD_CONSTEXPR
     bool operator>=(
         basic_const_iterator const& _r
@@ -346,9 +467,15 @@ public:
         return m_it >= _r.m_it;
     }
 
-    // -------- cross-comparison with the underlying iterator --------
-    //   function: lets basic_const_iterator compare against the
-    // wrapped iterator type for sentinel comparisons in as_const_view.
+    // ---- cross-comparison with the underlying iterator ---------------
+
+    /**
+     * @brief Compares the wrapped iterator with _rhs, an iterator or sentinel
+     *        of the underlying type: as_const_view's end test.
+     *
+     * @param[in] _rhs  the sentinel.
+     * @return base() == _rhs.
+     */
     template<typename S>
     RE_STD_CONSTEXPR
     bool operator==(
@@ -358,6 +485,12 @@ public:
         return m_it == _rhs;
     }
 
+    /**
+     * @brief Compares the wrapped iterator with _rhs for inequality.
+     *
+     * @param[in] _rhs  the sentinel.
+     * @return base() != _rhs.
+     */
     template<typename S>
     RE_STD_CONSTEXPR
     bool operator!=(
@@ -367,6 +500,13 @@ public:
         return m_it != _rhs;
     }
 
+    /**
+     * @brief Compares _lhs, an underlying sentinel, with the wrapped iterator.
+     *
+     * @param[in] _lhs  the sentinel.
+     * @param[in] _rhs  the iterator.
+     * @return _lhs == _rhs.base().
+     */
     template<typename S>
     friend RE_STD_CONSTEXPR
     bool operator==(
@@ -377,6 +517,14 @@ public:
         return _lhs == _rhs.m_it;
     }
 
+    /**
+     * @brief Compares _lhs, an underlying sentinel, with the wrapped iterator
+     *        for inequality.
+     *
+     * @param[in] _lhs  the sentinel.
+     * @param[in] _rhs  the iterator.
+     * @return _lhs != _rhs.base().
+     */
     template<typename S>
     friend RE_STD_CONSTEXPR
     bool operator!=(

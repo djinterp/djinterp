@@ -94,6 +94,9 @@ class common_iterator
     };
     bool m_is_iter;
 
+    /**
+     * @brief Destroys the member alive: the iterator or the sentinel.
+     */
     void m_destroy()
     {
         if (m_is_iter)
@@ -108,6 +111,12 @@ class common_iterator
         return;
     }
 
+    /**
+     * @brief Copy-constructs, in place, the member alive in _other.
+     *
+     * @param[in] _other  the common_iterator to copy.
+     * @pre    No member is alive here.
+     */
     void m_construct_from(
         const common_iterator& _other
     )
@@ -148,11 +157,19 @@ public:
     //   type: Iter's iterator category.
     typedef typename traits::iterator_category iterator_category;
 
+    /**
+     * @brief Makes a common_iterator holding a value-initialized iterator.
+     */
     common_iterator()
         : m_iter(),
           m_is_iter(true)
     {}
 
+    /**
+     * @brief Makes a common_iterator holding the iterator _it.
+     *
+     * @param[in] _it  the iterator.
+     */
     common_iterator(
         Iter _it
     )
@@ -160,6 +177,11 @@ public:
           m_is_iter(true)
     {}
 
+    /**
+     * @brief Makes a common_iterator holding the sentinel _se.
+     *
+     * @param[in] _se  the sentinel.
+     */
     common_iterator(
         Sent _se
     )
@@ -167,6 +189,11 @@ public:
           m_is_iter(false)
     {}
 
+    /**
+     * @brief Copies _other: the iterator or the sentinel it holds.
+     *
+     * @param[in] _other  the common_iterator to copy.
+     */
     common_iterator(
         const common_iterator& _other
     )
@@ -174,6 +201,13 @@ public:
         m_construct_from(_other);
     }
 
+    /**
+     * @brief Copy-assigns: destroys what it holds, then copies what _other
+     *        holds.
+     *
+     * @param[in] _other  the common_iterator to copy.
+     * @return *this.
+     */
     common_iterator& operator=(
         const common_iterator& _other
     )
@@ -187,27 +221,56 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Destroys the iterator or sentinel held.
+     */
     ~common_iterator()
     {
         m_destroy();
     }
 
-    //   undefined while holding the sentinel - see the header note.
+    /**
+     * @brief Dereferences the iterator held.
+     *
+     * @note    Undefined while it holds the sentinel; the header says why it is
+     *          not checked.
+     *
+     * @pre It holds the iterator.
+     * @return *iter().
+     */
     reference operator*()
     {
         return *m_iter;
     }
 
+    /**
+     * @brief Dereferences the iterator held, through a const common_iterator.
+     *
+     * @pre It holds the iterator.
+     * @return *iter().
+     */
     reference operator*() const
     {
         return *m_iter;
     }
 
+    /**
+     * @brief Returns the iterator held, for member access.
+     *
+     * @pre It holds the iterator.
+     * @return the iterator.
+     */
     pointer operator->() const
     {
         return m_iter;
     }
 
+    /**
+     * @brief Steps the iterator held.
+     *
+     * @pre It holds the iterator.
+     * @return *this.
+     */
     common_iterator& operator++()
     {
         ++m_iter;
@@ -215,6 +278,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Steps the iterator held (postfix).
+     *
+     * @pre It holds the iterator.
+     * @return the common_iterator before.
+     */
     common_iterator operator++(
         int
     )
@@ -225,25 +294,50 @@ public:
         return tmp;
     }
 
+    /**
+     * @brief Tests whether it holds the iterator, not the sentinel.
+     *
+     * @return true when it does.
+     */
     bool holds_iterator() const RE_STD_NOEXCEPT
     {
         return m_is_iter;
     }
 
+    /**
+     * @brief Returns the iterator held.
+     *
+     * @pre It holds the iterator.
+     * @return the iterator.
+     */
     const Iter& iter() const
     {
         return m_iter;
     }
 
+    /**
+     * @brief Returns the sentinel held.
+     *
+     * @pre It holds the sentinel.
+     * @return the sentinel.
+     */
     const Sent& sent() const
     {
         return m_sent;
     }
 };
 
-// operator==
-//   function: three cases, and the sentinel/sentinel one is unconditionally
-// true - see the header note on why comparing the sentinels would be wrong.
+/**
+ * @brief Compares two common_iterators: two iterators by ==, an iterator and a
+ *        sentinel by ==, and two sentinels as equal.
+ *
+ * @note    Two sentinels are equal unconditionally: both mean the end, and the
+ *          header says why comparing them would be wrong.
+ *
+ * @param[in] _a  the left one.
+ * @param[in] _b  the right one.
+ * @return true when they denote the same position.
+ */
 template<typename Iter,
          typename Sent>
 bool
@@ -267,6 +361,13 @@ operator==(
                               : (_b.iter() == _a.sent());
 }
 
+/**
+ * @brief Compares two common_iterators for inequality.
+ *
+ * @param[in] _a  the left one.
+ * @param[in] _b  the right one.
+ * @return !(_a == _b).
+ */
 template<typename Iter,
          typename Sent>
 bool
