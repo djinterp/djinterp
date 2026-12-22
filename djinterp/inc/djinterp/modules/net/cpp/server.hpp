@@ -52,7 +52,8 @@
 * OPTIONS
 * -------
 *   Each server's DServerOptions: keep_alive, max_header_bytes, max_body_bytes,
-* max_requests_per_connection, max_connections and server_name.
+* max_requests_per_connection, max_connections and server_name, in a header of
+* their own, server_options.hpp, which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -63,14 +64,14 @@
 * path:      /inc/djinterp/modules/net/cpp/server.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  SERVER OPTIONS
-    --------------
+1.  HANDLERS
+    --------
 2.  INTERNAL HELPERS
     ----------------
 3.  SERVE CONNECTION
@@ -95,6 +96,7 @@ TABLE OF CONTENTS
 #include "../c/codec/codec_line.h"   // d_net_line_find
 #include "./http/http.hpp"           // DRequest, DResponse, headers
 #include "./net_common.hpp"          // DConnection, DOpenResult, write_all
+#include "./server_options.hpp"      // DServerOptions
 #include "./tcp/tcp.hpp"             // DTcpAcceptor, the default transport
 // re_std
 #include "../../../../re_std/cpp/functional/function.hpp"  // re_std::function
@@ -106,36 +108,8 @@ D_NAMESPACE(http)
 
 
 //==============================================================================
-// 1.  SERVER OPTIONS
+// 1.  HANDLERS
 //==============================================================================
-
-// DServerOptions
-//   struct: tunables for the HTTP server. Defaults: keep-alive on, a 64 KiB
-// header cap, a 32 MiB body cap, up to 100 requests per kept-alive connection,
-// at most 64 connections served at once, and an identifying Server header.
-struct DServerOptions
-{
-    /**
-     * @brief Makes the default options: keep-alive, 64 KiB of head, 32 MiB of
-     *        body, 100 requests a connection, 64 connections at once, and the
-     *        server name "djinterp-http/1.0".
-     */
-    DServerOptions()
-        : keep_alive(true),
-          max_header_bytes(64u * 1024u),
-          max_body_bytes(32u * 1024u * 1024u),
-          max_requests_per_connection(100),
-          max_connections(64u),
-          server_name("djinterp-http/1.0")
-    {}
-
-    bool        keep_alive;
-    std::size_t max_header_bytes;
-    std::size_t max_body_bytes;
-    int         max_requests_per_connection;
-    std::size_t max_connections;
-    std::string server_name;
-};
 
 // DRequestHandler
 //   type: an application handler mapping a parsed request to a response; an

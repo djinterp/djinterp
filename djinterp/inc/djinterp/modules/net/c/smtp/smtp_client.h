@@ -53,7 +53,9 @@
 * (D_SMTP_SECURITY_STARTTLS, the default, STARTTLS_OPTIONAL, TLS or NONE), tls
 * and server_name, helo_domain, connect_timeout_ms and io_timeout_ms,
 * allow_insecure_auth, dialect and local. An attached client's
-* dj_smtp_client_attach_options.
+* dj_smtp_client_attach_options. Both, their initializers and the security
+* modes are in a header of their own, smtp_client_options.h, which this one
+* includes.
 *
 * CONFIGURATION
 * -------------
@@ -67,7 +69,7 @@
 * path:      /inc/djinterp/modules/net/c/smtp/smtp_client.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -75,12 +77,8 @@ TABLE OF CONTENTS
 =================
 1.  CONFIGURATION
     -------------
-    1.  Security modes
-         1.  dj_smtp_security
-    2.  Credentials
+    1.  Credentials
          1.  dj_smtp_credentials
-    3.  Client options
-         1.  dj_smtp_client_options
 2.  TRANSACTIONS
     ------------
     1.  Envelope
@@ -112,6 +110,7 @@ TABLE OF CONTENTS
 #include "../tcp/tcp.h"              // dj_tcp_connection
 #include "./smtp_common.h"           // replies, capabilities, errors
 #include "./smtp_reader.h"           // dj_smtp_reader
+#include "./smtp_client_options.h"   // dj_smtp_client_options
 #include "../../config/c/cfg_net.h"  // D_INTERNAL_NET_REQUIRE_BACKENDS
 
 
@@ -128,26 +127,12 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 // 1.  CONFIGURATION
 //==============================================================================
-// how a client connects, secures its channel, and proves who it is.
+// how a client proves who it is; how it connects and secures its channel is
+// smtp_client_options.h's.
 
-// 1.1    Security modes
+// 1.1    Credentials
 //------------------------------------------------------------------------------
 // 1.1.1
-// dj_smtp_security
-//   enum: how the channel is protected. STARTTLS is the default because it
-// fails closed: a server that does not offer the upgrade - which is also
-// what an attacker stripping it produces - ends the connection.
-enum dj_smtp_security
-{
-    D_SMTP_SECURITY_NONE = 0,           // plaintext; never upgrades
-    D_SMTP_SECURITY_STARTTLS_OPTIONAL,  // upgrade when offered, else plaintext
-    D_SMTP_SECURITY_STARTTLS,           // upgrade, or fail
-    D_SMTP_SECURITY_TLS                 // implicit TLS from the first byte
-};
-
-// 1.2    Credentials
-//------------------------------------------------------------------------------
-// 1.2.1
 // dj_smtp_credentials
 //   struct: an identity and its secret. `mechanism` is a mask of acceptable
 // D_SMTP_AUTH_* mechanisms; D_SMTP_AUTH_NONE accepts any password mechanism
@@ -158,58 +143,6 @@ struct dj_smtp_credentials
     const char*  user;
     const char*  secret;
     unsigned int mechanism;
-};
-
-// 1.3    Client options
-//------------------------------------------------------------------------------
-// D_SMTP_CLIENT_CONNECT_TIMEOUT_MS
-//   constant: default limit on each connection attempt.
-#define D_SMTP_CLIENT_CONNECT_TIMEOUT_MS  30000L
-
-// D_SMTP_CLIENT_IO_TIMEOUT_MS
-//   constant: default limit on each read and write - the five minutes RFC
-// 5321 section 4.5.3.2 recommends for most replies.
-#define D_SMTP_CLIENT_IO_TIMEOUT_MS       300000L
-
-// 1.3.1
-// dj_smtp_client_options
-//   struct: everything d_smtp_client_connect() needs. Strings are borrowed
-// for the duration of the call. `tls` is a client context of the TLS kernel,
-// borrowed for as long as the session lasts; the modes that require TLS
-// need one, and STARTTLS_OPTIONAL without one stays in plaintext.
-// `server_name` is the name the server's certificate must carry, and the
-// SNI sent; it comes from the caller, never from the server.
-//   With `local`, `host` is the path of a unix-domain socket (where
-// D_ENV_TCP_HAS_UNIX), `port` is not read, and a context that checks names
-// needs `server_name`, since a path is no name to check. LMTP has no port
-// of its own: its sessions over TCP need one, and never 25.
-struct dj_smtp_client_options
-{
-    const char*                  host;                 // or a socket's path
-    unsigned int                 port;                 // 0: by security mode
-    enum dj_smtp_security        security;
-    const struct dj_tls_context* tls;                  // NULL: plaintext only
-    const char*                  server_name;          // NULL: host
-    const char*                  helo_domain;          // NULL: this machine
-    long                         connect_timeout_ms;
-    long                         io_timeout_ms;
-    bool                         allow_insecure_auth;  // AUTH without TLS
-    enum dj_smtp_dialect         dialect;              // SMTP, or LMTP
-    bool                         local;                // `host` is a socket
-};
-
-// dj_smtp_client_attach_options
-//   struct: what d_smtp_client_attach_with() takes with a caller's stream:
-// whether it is already encrypted, the identity d_smtp_client_hello()
-// announces when given NULL, whether AUTH may run without TLS (decision
-// 107 of the register), and the dialect the session speaks. Strings are
-// borrowed for the call.
-struct dj_smtp_client_attach_options
-{
-    bool                 secure;               // the stream is encrypted
-    const char*          helo_domain;          // NULL: hello() names one
-    bool                 allow_insecure_auth;  // AUTH without TLS
-    enum dj_smtp_dialect dialect;              // SMTP, or LMTP
 };
 
 
@@ -324,22 +257,8 @@ struct dj_smtp_client
 
 // 3.2    Session setup
 //------------------------------------------------------------------------------
-// initialization - neither fails; NULL is ignored. Options default to
-// SMTP over TCP, STARTTLS and the D_SMTP_CLIENT_*_TIMEOUT_MS limits,
-// without a context.
-/**
- * @brief Fills a client's options with the defaults.
- *
- * @note The defaults: SMTP over TCP, STARTTLS, no TLS context, the
- *       D_SMTP_CLIENT_*_TIMEOUT_MS limits, and AUTH in the clear refused.
- *
- * @param[out] _options  the options; NULL is ignored.
- */
-void
-d_smtp_client_options_init(
-    struct dj_smtp_client_options* _options
-);
-
+// initialization - it does not fail; NULL is ignored. The options a connect
+// or an attach takes, and their initializers, are smtp_client_options.h's.
 /**
  * @brief Makes a closed client, in SMTP's dialect.
  *
@@ -405,17 +324,6 @@ d_smtp_client_attach(
     struct dj_smtp_client*    _client,
     struct dj_net_connection* _connection,
     bool                      _secure
-);
-
-/**
- * @brief Sets attach options to their defaults: a plaintext stream, no
- *        identity yet, and no AUTH without TLS.
- *
- * @param[out] _options  the options; NULL is ignored.
- */
-void
-d_smtp_client_attach_options_init(
-    struct dj_smtp_client_attach_options* _options
 );
 
 /**

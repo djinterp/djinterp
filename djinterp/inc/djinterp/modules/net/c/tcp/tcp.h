@@ -33,8 +33,9 @@
 * OPTIONS
 * -------
 *   Each connect's or listen's dj_tcp_options, NULL for d_tcp_options_init's
-* defaults; d_tcp_connection_set_timeout bounds a connection's reads and writes,
-* and d_tcp_accept_wait an accept.
+* defaults, both in tcp_options.h, which this header includes;
+* d_tcp_connection_set_timeout bounds a connection's reads and writes, and
+* d_tcp_accept_wait an accept.
 *
 * CONFIGURATION
 * -------------
@@ -48,7 +49,7 @@
 * path:      /inc/djinterp/modules/net/c/tcp/tcp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -61,26 +62,21 @@ TABLE OF CONTENTS
          2.  D_TCP_SOCKET_INVALID
 2.  TYPES
     -----
-    1.  Options
-         1.  dj_tcp_options
-    2.  Connections
+    1.  Connections
          1.  dj_tcp_connection
-    3.  Listeners
+    2.  Listeners
          1.  dj_tcp_listener
 3.  THE BACKEND
     -----------
     1.  Availability
     2.  Native errors and sockets
     3.  The host
-4.  OPTIONS
-    -------
-    1.  Defaults
-5.  CONNECTIONS
+4.  CONNECTIONS
     -----------
     1.  Opening
     2.  Transfers
     3.  State and lifetime
-6.  LISTENERS
+5.  LISTENERS
     ---------
     1.  Opening
     2.  Accepting
@@ -96,6 +92,7 @@ TABLE OF CONTENTS
 #include "../../../../c/djinterp.h"      // framework root
 #include "../../config/c/tcp/cfg_tcp.h"  // D_INTERNAL_TCP_*
 #include "../net_common.h"               // dj_net_connection, dj_net_endpoint
+#include "./tcp_options.h"               // dj_tcp_options, d_tcp_options_init
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // intptr_t
 
@@ -130,27 +127,9 @@ typedef intptr_t dj_tcp_socket;
 // the structures are public so they can live in caller storage. Their
 // fields are the module's: read them through the functions below.
 
-// 2.1    Options
+// 2.1    Connections
 //------------------------------------------------------------------------------
 // 2.1.1
-// dj_tcp_options
-//   struct: how connections are opened and listeners bound. Fill it with
-// d_tcp_options_init, then change what differs.
-struct dj_tcp_options
-{
-    long connect_timeout_ms;  // per address tried; 0 or less waits as the
-                              // system does
-    long io_timeout_ms;       // per read and per write of a connection
-                              // opened or accepted; 0 or less: no limit
-    int  listen_backlog;      // listen()'s backlog
-    bool no_delay;            // set TCP_NODELAY, disabling Nagle
-    bool reuse_address;       // SO_REUSEADDR on listeners; BSD sockets only
-    bool reuse_port;          // set SO_REUSEPORT on listeners, where it exists
-};
-
-// 2.2    Connections
-//------------------------------------------------------------------------------
-// 2.2.1
 // dj_tcp_connection
 //   struct: a connected stream socket, and the net.h connection over it.
 // base comes first, so &connection->base is a dj_net_connection* that every
@@ -167,9 +146,9 @@ struct dj_tcp_connection
                                          // none
 };
 
-// 2.3    Listeners
+// 2.2    Listeners
 //------------------------------------------------------------------------------
-// 2.3.1
+// 2.2.1
 // dj_tcp_listener
 //   struct: a bound, listening socket. Under BSD sockets it also holds a
 // pipe whose write end d_tcp_listener_close uses to wake an accept blocked in
@@ -277,38 +256,12 @@ d_tcp_host_name(
 
 
 //==============================================================================
-// 4.  OPTIONS
-//==============================================================================
-
-// 4.1    Defaults
-//------------------------------------------------------------------------------
-// d_tcp_options_init - no connect or I/O timeout, cfg_tcp.h's backlog,
-// Nagle left on, SO_REUSEADDR on, SO_REUSEPORT off; a NULL argument is
-// ignored. reuse_address does nothing under Winsock: Windows rebinds an
-// address its last listener left in TIME_WAIT without it, and Winsock's
-// SO_REUSEADDR would let a second listener take a port another holds.
-/**
- * @brief Fills TCP options with the defaults.
- *
- * @note The defaults: no connect or I/O timeout, cfg_tcp.h's backlog, Nagle
- *       left on, SO_REUSEADDR on and SO_REUSEPORT off. reuse_address does
- *       nothing under Winsock.
- *
- * @param[out] _options  the options; NULL is ignored.
- */
-void
-d_tcp_options_init(
-    struct dj_tcp_options* _options
-);
-
-
-//==============================================================================
-// 5.  CONNECTIONS
+// 4.  CONNECTIONS
 //==============================================================================
 // every function accepts a closed connection. NULL is refused where an error
 // can be reported and ignored elsewhere.
 
-// 5.1    Opening
+// 4.1    Opening
 //------------------------------------------------------------------------------
 // d_tcp_connection_init - a closed connection: no socket, no endpoints, its
 // net.h view ready; a NULL argument is ignored
@@ -371,7 +324,7 @@ d_tcp_connection_adopt(
     enum dj_net_protocol      _protocol
 );
 
-// 5.2    Transfers
+// 4.2    Transfers
 //------------------------------------------------------------------------------
 /**
  * @brief Reads up to `_size` bytes, waiting until at least one arrives.
@@ -411,7 +364,7 @@ d_tcp_connection_write(
     size_t                    _size
 );
 
-// 5.3    State and lifetime
+// 4.3    State and lifetime
 //------------------------------------------------------------------------------
 // queries - O(1), no system call; the endpoints were recorded at opening,
 // and a query reports false, leaving _out alone, when one is unknown
@@ -543,10 +496,10 @@ d_tcp_connection_release(
 
 
 //==============================================================================
-// 6.  LISTENERS
+// 5.  LISTENERS
 //==============================================================================
 
-// 6.1    Opening
+// 5.1    Opening
 //------------------------------------------------------------------------------
 // d_tcp_listener_init - a closed listener; a NULL argument is ignored
 /**
@@ -591,7 +544,7 @@ d_tcp_listen(
     const struct dj_tcp_options*  _options
 );
 
-// 6.2    Accepting
+// 5.2    Accepting
 //------------------------------------------------------------------------------
 /**
  * @brief Waits for a connection and accepts it.
@@ -632,7 +585,7 @@ d_tcp_accept_wait(
     long                      _wait_ms
 );
 
-// 6.3    State and lifetime
+// 5.3    State and lifetime
 //------------------------------------------------------------------------------
 // queries - O(1), no system call; the local endpoint was recorded when the
 // listener bound

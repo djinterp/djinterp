@@ -41,7 +41,8 @@
 *   Each transfer's dj_curl_options: timeout_ms and connect_timeout_ms,
 * follow_redirects and max_redirects, verify_tls, verbose, accept_encoding,
 * user_agent, proxy and http_version. d_curl_options_init sets libcurl's
-* defaults, made explicit.
+* defaults, made explicit. They are in a header of their own, curl_options.h,
+* which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -55,37 +56,29 @@
 * path:      /inc/djinterp/modules/net/c/curl/curl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  CONSTANTS
-    ---------
-    1.  Defaults
-         1.  D_CURL_USER_AGENT_DEFAULT
-         2.  D_CURL_MAX_REDIRECTS_DEFAULT
-2.  ERRORS
+1.  ERRORS
     ------
     1.  Error codes
          1.  dj_curl_error
     2.  Error queries
-3.  LIBRARY
+2.  LIBRARY
     -------
     1.  Features
          1.  dj_curl_feature
     2.  Library queries
     3.  Global state
-4.  REQUESTS
+3.  REQUESTS
     --------
     1.  Request records
          1.  dj_curl_header
          2.  dj_curl_request
-         3.  dj_curl_http_version
-         4.  dj_curl_options
-    2.  Request operations
-5.  TRANSFERS
+4.  TRANSFERS
     ---------
     1.  Sinks and results
          1.  dj_curl_body_fn
@@ -106,6 +99,7 @@ TABLE OF CONTENTS
 #include "../../../../c/util/sink_common.h"  // dj_pack_text, dj_pack_bytes
 #include "../net_common.h"                   // dj_net_error
 #include "../http/http.h"                    // dj_http_version
+#include "./curl_options.h"                  // dj_curl_options
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -114,34 +108,16 @@ D_EXTERN_C_BEGIN
 
 
 //==============================================================================
-// 1.  CONSTANTS
-//==============================================================================
-
-// 1.1    Defaults
-//------------------------------------------------------------------------------
-// 1.1.1
-// D_CURL_USER_AGENT_DEFAULT
-//   constant: the User-Agent a request sends when its options name none.
-#define D_CURL_USER_AGENT_DEFAULT    "djinterp"
-
-// 1.1.2
-// D_CURL_MAX_REDIRECTS_DEFAULT
-//   constant: how many redirects d_curl_options_init allows a transfer to
-// follow.
-#define D_CURL_MAX_REDIRECTS_DEFAULT 30
-
-
-//==============================================================================
-// 2.  ERRORS
+// 1.  ERRORS
 //==============================================================================
 // how a transfer ended, as seen from the transport: OK means a response
 // arrived, whatever its HTTP status. The categories are those of the C++
 // layer's transport_error, so the two translate one for one; the C binding
 // adds INVALID_ARGUMENT and UNSUPPORTED.
 
-// 2.1    Error codes
+// 1.1    Error codes
 //------------------------------------------------------------------------------
-// 2.1.1
+// 1.1.1
 // dj_curl_error
 //   enum: the result of a transfer or a library call. Values are pinned. The
 // less obvious ones:
@@ -174,7 +150,7 @@ enum dj_curl_error
     D_CURL_ERROR_URL_MALFORMED        = 0x00E
 };
 
-// 2.2    Error queries
+// 1.2    Error queries
 //------------------------------------------------------------------------------
 // pure lookups; they never fail. d_curl_error_string gives the error's name
 // in lower case ("timed out"), or "invalid status" for a value not listed.
@@ -218,16 +194,16 @@ d_curl_error_to_net(
 
 
 //==============================================================================
-// 3.  LIBRARY
+// 2.  LIBRARY
 //==============================================================================
 // what the libcurl this program runs with can do. Whether the build has an
 // API is fixed at compile time (env_curl.h); whether the library supports a
 // feature - HTTP/2, a TLS backend - is a property of the library found at
 // run time, which these report.
 
-// 3.1    Features
+// 2.1    Features
 //------------------------------------------------------------------------------
-// 3.1.1
+// 2.1.1
 // dj_curl_feature
 //   enum: a capability libcurl reports at run time.
 //     SSL         can speak TLS.
@@ -252,7 +228,7 @@ enum dj_curl_feature
     D_CURL_FEATURE_THREADSAFE = 9
 };
 
-// 3.2    Library queries
+// 2.2    Library queries
 //------------------------------------------------------------------------------
 // pure queries of the libcurl in use; they never fail. d_curl_version gives
 // its version text ("8.5.0") and d_curl_version_number its version as
@@ -287,7 +263,7 @@ d_curl_supports(
     enum dj_curl_feature _feature
 );
 
-// 3.3    Global state
+// 2.3    Global state
 //------------------------------------------------------------------------------
 /**
  * @brief Initializes libcurl's global state: TLS, sockets, and the rest.
@@ -318,7 +294,7 @@ d_curl_global_cleanup(void);
 
 
 //==============================================================================
-// 4.  REQUESTS
+// 3.  REQUESTS
 //==============================================================================
 // A request and its options are plain records the caller fills and owns,
 // borrowed only for the duration of d_curl_perform; libcurl copies what it
@@ -326,9 +302,9 @@ d_curl_global_cleanup(void);
 // defaults explicitly, so weakening one - verify_tls, say - is a visible
 // assignment.
 
-// 4.1    Request records
+// 3.1    Request records
 //------------------------------------------------------------------------------
-// 4.1.1
+// 3.1.1
 // dj_curl_header
 //   struct: one request header field. The name is not empty and holds no
 // colon, and neither part holds a line break or a NUL, so no field can end
@@ -340,7 +316,7 @@ struct dj_curl_header
     struct dj_pack_text value;
 };
 
-// 4.1.2
+// 3.1.2
 // dj_curl_request
 //   struct: what to send.
 //     method        the method token ("GET", "POST", "PATCH", ...), sent as
@@ -358,108 +334,9 @@ struct dj_curl_request
     struct dj_pack_bytes         body;
 };
 
-// 4.1.3
-// dj_curl_http_version
-//   enum: which HTTP version a transfer asks for. Values are pinned.
-//     DEFAULT                 libcurl's choice: from 7.62, HTTP_2_TLS where
-//                             libcurl has HTTP/2 and HTTP_1_1 where it
-//                             doesn't; before 7.62, HTTP_1_1.
-//     HTTP_1_0                HTTP/1.0.
-//     HTTP_1_1                HTTP/1.1, never HTTP/2.
-//     HTTP_2                  HTTP/2 where the server agrees: by ALPN over
-//                             TLS, and by an Upgrade to h2c in the clear;
-//                             HTTP/1.1 where it doesn't.
-//     HTTP_2_TLS              HTTP/2 over TLS, as HTTP_2; HTTP/1.1 in the
-//                             clear.
-//     HTTP_2_PRIOR_KNOWLEDGE  HTTP/2 from the first byte in the clear, with
-//                             no Upgrade, for a server known to speak it; a
-//                             server that doesn't fails the transfer. Over
-//                             TLS, as HTTP_2.
-//     HTTP_3                  HTTP/3 over QUIC where the server answers it,
-//                             and HTTP/2 or HTTP/1.1 over TLS where QUIC
-//                             doesn't connect; from libcurl 7.88. Before
-//                             7.88 libcurl has no fallback, and it is
-//                             HTTP_3_ONLY.
-//     HTTP_3_ONLY             HTTP/3 over QUIC, or the transfer fails.
-//   QUIC carries its own TLS, so HTTP/3 is an https URL's alone. In the
-// clear, HTTP_3 is HTTP/1.1, and HTTP_3_ONLY fails before connecting
-// (libcurl 8.11 reports it as URL_MALFORMED).
-//   Any but DEFAULT needs a libcurl that has it. HTTP/2's three need
-// d_curl_supports(D_CURL_FEATURE_HTTP2), and headers from 7.33 (HTTP_2), 7.47
-// (HTTP_2_TLS) and 7.49 (HTTP_2_PRIOR_KNOWLEDGE); HTTP/3's two need
-// d_curl_supports(D_CURL_FEATURE_HTTP3), and headers from 7.66 (HTTP_3) and
-// 7.88 (HTTP_3_ONLY). Without them the transfer fails as
-// UNSUPPORTED_PROTOCOL before a byte is sent. dj_curl_result says which
-// version the response came in.
-enum dj_curl_http_version
-{
-    D_CURL_HTTP_DEFAULT           = 0,
-    D_CURL_HTTP_1_0               = 1,
-    D_CURL_HTTP_1_1               = 2,
-    D_CURL_HTTP_2                 = 3,
-    D_CURL_HTTP_2_TLS             = 4,
-    D_CURL_HTTP_2_PRIOR_KNOWLEDGE = 5,
-    D_CURL_HTTP_3                 = 6,
-    D_CURL_HTTP_3_ONLY            = 7
-};
-
-// 4.1.4
-// dj_curl_options
-//   struct: how to send it.
-//     timeout_ms          the whole transfer's limit; 0 for none.
-//     connect_timeout_ms  the connection phase's limit; 0 for libcurl's.
-//     follow_redirects    follow Location, up to max_redirects times.
-//     verify_tls          verify the peer's certificate and name. Turning
-//                         it off is insecure.
-//     verbose             have libcurl describe the transfer on stderr.
-//     accept_encoding     the codings to accept and decode: "" for every
-//                         one libcurl supports, NULL for none.
-//     user_agent          the User-Agent; NULL for
-//                         D_CURL_USER_AGENT_DEFAULT.
-//     proxy               the proxy URL; NULL for libcurl's default, which
-//                         reads the environment's proxy variables, and ""
-//                         for none, whatever the environment says.
-//     http_version        the HTTP version to ask for; DEFAULT for
-//                         libcurl's choice.
-struct dj_curl_options
-{
-    long                      timeout_ms;
-    long                      connect_timeout_ms;
-    bool                      follow_redirects;
-    long                      max_redirects;
-    bool                      verify_tls;
-    bool                      verbose;
-    const char*               accept_encoding;
-    const char*               user_agent;
-    const char*               proxy;
-    enum dj_curl_http_version http_version;
-};
-
-// 4.2    Request operations
-//------------------------------------------------------------------------------
-// d_curl_options_init fills _options with the defaults: no timeouts,
-// redirects followed up to D_CURL_MAX_REDIRECTS_DEFAULT, TLS verified, quiet,
-// every coding accepted, the default User-Agent, libcurl's default proxy, and
-// libcurl's choice of HTTP version.
-// A NULL _options is ignored.
-/**
- * @brief Fills options with the defaults.
- *
- * @note The defaults: no timeouts, redirects followed up to
- *       D_CURL_MAX_REDIRECTS_DEFAULT, TLS verified, quiet, every coding
- *       accepted, the default User-Agent, libcurl's default proxy and its
- *       choice of HTTP version.
- *
- * @param[out] _options  the options; NULL is ignored.
- */
-void
-d_curl_options_init(
-    struct dj_curl_options* _options
-);
-
 
 //==============================================================================
-// 5.  TRANSFERS
+// 4.  TRANSFERS
 //==============================================================================
 // A transfer delivers the response as it arrives: body bytes in whatever
 // pieces the network yields, and each header field parsed into a name and a
@@ -467,9 +344,9 @@ d_curl_options_init(
 // in the chain are delivered, in order, and only the last response's body.
 // A callback that returns false ends the transfer with SINK.
 
-// 5.1    Sinks and results
+// 4.1    Sinks and results
 //------------------------------------------------------------------------------
-// 5.1.1
+// 4.1.1
 // dj_curl_body_fn
 //   function pointer: receives _size (at least 1) bytes of response body.
 // Returns true to continue the transfer, false to end it.
@@ -477,7 +354,7 @@ typedef bool (*dj_curl_body_fn)(void*       _context,
                                 const void* _data,
                                 size_t      _size);
 
-// 5.1.2
+// 4.1.2
 // dj_curl_header_fn
 //   function pointer: receives one response header field, its name as sent
 // and its value without surrounding blanks, both borrowed for the call.
@@ -488,7 +365,7 @@ typedef bool (*dj_curl_header_fn)(void*              _context,
                                   struct dj_pack_text _name,
                                   struct dj_pack_text _value);
 
-// 5.1.3
+// 4.1.3
 // dj_curl_sink
 //   struct: where a response goes. A NULL body or header discards what it
 // would have received; context goes to both.
@@ -499,7 +376,7 @@ struct dj_curl_sink
     void*             context;
 };
 
-// 5.1.4
+// 4.1.4
 // dj_curl_result
 //   struct: how a transfer ended.
 //     status       the outcome.
@@ -519,7 +396,7 @@ struct dj_curl_result
     enum dj_http_version http_version;
 };
 
-// 5.2    Performing a transfer
+// 4.2    Performing a transfer
 //------------------------------------------------------------------------------
 /**
  * @brief Performs one transfer, blocking until it ends.

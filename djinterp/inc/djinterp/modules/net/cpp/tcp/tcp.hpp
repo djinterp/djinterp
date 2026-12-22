@@ -31,7 +31,8 @@
 * OPTIONS
 * -------
 *   Each connector's and acceptor's DSocketOptions: no_delay, reuse_address and
-* reuse_port, connect_timeout_ms and io_timeout_ms, and listen_backlog.
+* reuse_port, connect_timeout_ms and io_timeout_ms, and listen_backlog, in a
+* header of their own, tcp_options.hpp, which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -43,29 +44,25 @@
 * path:      /inc/djinterp/modules/net/cpp/tcp/tcp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  OPTIONS
-    -------
-    1.  Tunables
-         1.  DSocketOptions
-2.  CONNECTIONS
+1.  CONNECTIONS
     -----------
     1.  Handles
          1.  DSocketNativeHandle
     2.  Socket connections
          1.  DSocketConnection
-3.  OPENING
+2.  OPENING
     -------
     1.  Connecting
          1.  DTcpConnector
     2.  Accepting
          1.  DTcpAcceptor
-4.  NATIVE HELPERS
+3.  NATIVE HELPERS
     --------------
     1.  Kept for consumers
          1.  from_errno
@@ -83,6 +80,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../net_common.hpp"  // DConnection, DEndpoint, DOpenResult, to_c
 #include "../../c/tcp/tcp.h"             // the C transport
+#include "./tcp_options.hpp"             // DSocketOptions
 
 
 NS_DJINTERP
@@ -90,76 +88,12 @@ NS_NET
 
 
 //==============================================================================
-// 1.  OPTIONS
+// 1.  CONNECTIONS
 //==============================================================================
 
-// 1.1    Tunables
+// 1.1    Handles
 //------------------------------------------------------------------------------
 // 1.1.1
-// DSocketOptions
-//   struct: how connections are opened and listeners bound, with the
-// replaced tcp.hpp's defaults; the backlog comes from cfg_tcp.h.
-struct DSocketOptions
-{
-    /**
-     * @brief Makes tcp.h's defaults: Nagle on, the address reused, no port
-     *        reuse, no timeouts, and the default listen backlog.
-     */
-    DSocketOptions()
-        : no_delay(false),
-          reuse_address(true),
-          reuse_port(false),
-          connect_timeout_ms(0),
-          io_timeout_ms(0),
-          listen_backlog(D_INTERNAL_TCP_LISTEN_BACKLOG)
-    {}
-
-    bool no_delay;            // set TCP_NODELAY, disabling Nagle
-    bool reuse_address;       // set SO_REUSEADDR on listeners
-    bool reuse_port;          // set SO_REUSEPORT on listeners, where it exists
-    long connect_timeout_ms;  // per address tried; 0 waits as the system does
-    long io_timeout_ms;       // per read and write of a connection opened or
-                              // accepted; 0: no limit
-    int  listen_backlog;      // listen()'s backlog
-};
-
-NS_INTERNAL
-
-    /**
-     * @brief The dj_tcp_options equal to a DSocketOptions.
-     *
-     * @param[in] _options  the options.
-     * @return the C options, field for field.
-     */
-    D_NODISCARD inline
-    ::dj_tcp_options
-    to_c_options(
-        const DSocketOptions& _options
-    ) D_NOEXCEPT
-    {
-        ::dj_tcp_options converted = ::dj_tcp_options();
-
-        ::d_tcp_options_init(&converted);
-        converted.connect_timeout_ms = _options.connect_timeout_ms;
-        converted.io_timeout_ms      = _options.io_timeout_ms;
-        converted.listen_backlog     = _options.listen_backlog;
-        converted.no_delay           = _options.no_delay;
-        converted.reuse_address      = _options.reuse_address;
-        converted.reuse_port         = _options.reuse_port;
-
-        return converted;
-    }
-
-NS_END  // internal
-
-
-//==============================================================================
-// 2.  CONNECTIONS
-//==============================================================================
-
-// 2.1    Handles
-//------------------------------------------------------------------------------
-// 2.1.1
 // DSocketNativeHandle
 //   type: a socket's native handle: an int descriptor under BSD sockets, as
 // the replaced tcp.hpp returned, and tcp.h's dj_tcp_socket under Winsock.
@@ -169,9 +103,9 @@ NS_END  // internal
     typedef int DSocketNativeHandle;
 #endif  // D_INTERNAL_TCP_BACKEND
 
-// 2.2    Socket connections
+// 1.2    Socket connections
 //------------------------------------------------------------------------------
-// 2.2.1
+// 1.2.1
 // DSocketConnection
 //   class: a connection over a connected socket, which it owns and closes
 // on destruction. Both endpoints are recorded when it opens and outlive the
@@ -415,14 +349,14 @@ private:
 
 
 //==============================================================================
-// 3.  OPENING
+// 2.  OPENING
 //==============================================================================
 // A connector and an acceptor in the shapes client.hpp's connector concept,
 // server.hpp, and tls.hpp take.
 
-// 3.1    Connecting
+// 2.1    Connecting
 //------------------------------------------------------------------------------
-// 3.1.1
+// 2.1.1
 // DTcpConnector
 //   class: opens socket_connections, over TCP or to a unix-domain path by
 // the endpoint's protocol, with its DSocketOptions.
@@ -540,9 +474,9 @@ private:
     DSocketOptions m_options;
 };
 
-// 3.2    Accepting
+// 2.2    Accepting
 //------------------------------------------------------------------------------
-// 3.2.1
+// 2.2.1
 // DTcpAcceptor
 //   class: binds and listens on an endpoint, TCP or a unix-domain path, and
 // accepts socket_connections. close may be called from another thread to
@@ -780,18 +714,18 @@ private:
 
 
 //==============================================================================
-// 4.  NATIVE HELPERS
+// 3.  NATIVE HELPERS
 //==============================================================================
 // the replaced tcp.hpp's internal helpers that its consumers call:
 // reactor.hpp maps errno and prepares the sockets it accepts itself, as the
 // replaced tls.hpp mapped errno. Each now forwards to tcp.h, so the mapping
 // and the preparation exist once.
 
-// 4.1    Kept for consumers
+// 3.1    Kept for consumers
 //------------------------------------------------------------------------------
 NS_INTERNAL
 
-    // 4.1.1
+    // 3.1.1
     /**
      * @brief A native socket error as a DIoError, mapped as tcp.h maps its own.
      *
@@ -808,7 +742,7 @@ NS_INTERNAL
         return from_c(::d_tcp_error_from_native(_errnum));
     }
 
-    // 4.1.2
+    // 3.1.2
     /**
      * @brief Marks a socket close-on-exec.
      *
@@ -825,7 +759,7 @@ NS_INTERNAL
         return;
     }
 
-    // 4.1.3
+    // 3.1.3
     /**
      * @brief Stops a socket raising SIGPIPE, where the socket itself can say
      *        so; elsewhere tcp.h's sends pass MSG_NOSIGNAL.

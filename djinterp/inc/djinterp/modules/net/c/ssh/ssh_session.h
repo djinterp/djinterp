@@ -26,7 +26,8 @@
 *   Each session's dj_ssh_options: engine; host and port; host_key_policy
 * (D_SSH_HOST_KEY_STRICT, ACCEPT_NEW, CALLBACK with decide and its context, or
 * INSECURE_ACCEPT_ANY for tests); known_hosts, system_known_hosts and
-* hash_known_hosts; algorithms; timeout_ms.
+* hash_known_hosts; algorithms; timeout_ms. They and d_ssh_options_default are
+* in a header of their own, ssh_session_options.h, which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -38,7 +39,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -48,16 +49,11 @@ TABLE OF CONTENTS
     -----
     1.  Modes
          1.  dj_ssh_state
-         2.  dj_ssh_host_key_policy
-    2.  Setup
-         1.  fn_ssh_host_key_decision
-         2.  dj_ssh_options
-    3.  Sessions
+    2.  Sessions
          1.  dj_ssh_session
 2.  SESSION
     -------
-    1.  Defaults
-    2.  Lifecycle
+    1.  Lifecycle
 3.  QUERIES
     -------
     1.  State
@@ -76,6 +72,7 @@ TABLE OF CONTENTS
 #include "./ssh_engine.h"            // dj_ssh_engine_vtable
 #include "./ssh_key.h"               // D_SSH_*_SIZE
 #include "./ssh_known_hosts.h"       // dj_ssh_host_match
+#include "./ssh_session_options.h"   // dj_ssh_options
 
 
 D_EXTERN_C_BEGIN
@@ -101,63 +98,9 @@ enum dj_ssh_state
     D_SSH_STATE_CLOSED        = 4   // disconnected or destroyed
 };
 
-// 1.1.2
-// dj_ssh_host_key_policy
-//   enum: how a host key is judged. Whatever the policy, a key that differs
-// from every key recorded for the host, or one marked @revoked, fails the
-// connection - except under INSECURE_ACCEPT_ANY, which consults nothing.
-// Numbering starts at 1 so that a zero-initialized options struct is rejected
-// rather than read as a policy.
-enum dj_ssh_host_key_policy
-{
-    D_SSH_HOST_KEY_STRICT              = 1,  // only recorded keys
-    D_SSH_HOST_KEY_ACCEPT_NEW          = 2,  // record unrecorded hosts
-    D_SSH_HOST_KEY_CALLBACK            = 3,  // the program decides new hosts
-    D_SSH_HOST_KEY_INSECURE_ACCEPT_ANY = 4   // accept anything: tests only
-};
-
-// 1.2    Setup
+// 1.2    Sessions
 //------------------------------------------------------------------------------
 // 1.2.1
-// fn_ssh_host_key_decision
-//   typedef: decides a host no known_hosts file records, under
-// D_SSH_HOST_KEY_CALLBACK. It receives the host and port being verified, the
-// key's type, and its fingerprint in OpenSSH's form, to be compared with one
-// obtained out of band. Returns true to accept the key - setting *_remember
-// to true to record it in the user's known_hosts - or false to refuse it.
-typedef bool (*fn_ssh_host_key_decision)(void*        _context,
-                                         const char*  _host,
-                                         unsigned int _port,
-                                         const char*  _key_type,
-                                         const char*  _fingerprint,
-                                         bool*        _remember);
-
-// 1.2.2
-// dj_ssh_options
-//   struct: how to set up a session; start from d_ssh_options_default and set
-// `host`. `host` is the name the caller connected to and the name keys are
-// recorded under; it is never resolved. `known_hosts` NULL means the user's
-// .ssh/known_hosts under $HOME (%USERPROFILE% on Windows), the file new keys
-// are recorded in; `system_known_hosts` is only read, and NULL skips it.
-// d_ssh_init copies every string, so none needs to outlive the call.
-struct dj_ssh_options
-{
-    const struct dj_ssh_engine_vtable* engine;              // not owned
-    const char*                        host;                // name to verify
-    unsigned int                       port;                // 1 to 65535
-    enum dj_ssh_host_key_policy        host_key_policy;     // trust rule
-    const char*                        known_hosts;         // user file
-    const char*                        system_known_hosts;  // read-only file
-    bool                               hash_known_hosts;    // record hashed
-    fn_ssh_host_key_decision           decide;              // CALLBACK only
-    void*                              decide_context;      // passed to decide
-    struct dj_ssh_algorithms           algorithms;          // NULL: defaults
-    unsigned int                       timeout_ms;          // 0: no deadline
-};
-
-// 1.3    Sessions
-//------------------------------------------------------------------------------
-// 1.3.1
 // dj_ssh_session
 //   struct: one SSH connection. The caller owns the storage - usually as the
 // first member of a service module's own session - and treats every field
@@ -198,20 +141,7 @@ struct dj_ssh_session
 // 2.  SESSION
 //==============================================================================
 
-// 2.1    Defaults
-//------------------------------------------------------------------------------
-/**
- * @brief Returns options holding the configured defaults (cfg_ssh.h): the
- *        default engine, port 22, the configured host-key policy, recording
- *        and system-file settings, default algorithms, and deadline.
- *
- * @return the options; `host` is `NULL` and must be set.
- */
-D_NODISCARD
-struct dj_ssh_options
-d_ssh_options_default(void);
-
-// 2.2    Lifecycle
+// 2.1    Lifecycle
 //------------------------------------------------------------------------------
 /**
  * @brief Prepares a session over a connected socket; sends nothing.

@@ -58,7 +58,9 @@
 *   Each connection's dj_imap_options: host and port, security
 * (D_IMAP_SECURITY_TLS, the default, STARTTLS, OPPORTUNISTIC or NONE), the
 * credentials and auth_mechanisms, flags, connect_timeout_ms and io_timeout_ms,
-* and line_limit and literal_limit.
+* and line_limit and literal_limit. The block, its D_IMAP_OPTION_* flags and
+* d_imap_options_init are in a header of their own, imap_options.h, which
+* this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -72,7 +74,7 @@
 * path:      /inc/djinterp/modules/net/c/imap/imap.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -138,13 +140,7 @@ TABLE OF CONTENTS
     2.  Capability operations
 7.  OPTIONS
     -------
-    1.  Option flags
-         1.  D_IMAP_OPTION_NO_VERIFY_PEER
-         2.  D_IMAP_OPTION_NO_VERIFY_HOST
-         3.  D_IMAP_OPTION_ALLOW_CLEARTEXT_AUTH
-    2.  Option block
-         1.  dj_imap_options
-    3.  Option operations
+    1.  Option operations
 8.  MESSAGE AND MAILBOX ATTRIBUTES
     ------------------------------
     1.  Message flags
@@ -226,6 +222,7 @@ TABLE OF CONTENTS
 #include "../../../../c/util/sink_common.h"  // dj_pack_sink, dj_pack_text
 #include "../net_common.h"                   // dj_net_error
 #include "../../config/c/cfg_net.h"          // D_INTERNAL_NET_REQUIRE_BACKENDS
+#include "./imap_options.h"                  // dj_imap_options, D_IMAP_OPTION_*
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
                                                       // uint16_t, uint32_t,
@@ -1047,65 +1044,11 @@ d_imap_capabilities_parse(
 // the connection parameters every backend accepts, so that one option block
 // configures any of them identically. Zero is the default for every field,
 // and the defaults are secure: implicit TLS, full certificate verification,
-// and no credential sent in the clear.
+// and no credential sent in the clear. The block, its flags and
+// d_imap_options_init are imap_options.h's; these read a filled block.
 
-// 7.1    Option flags
+// 7.1    Option operations
 //------------------------------------------------------------------------------
-// 7.1.1
-// D_IMAP_OPTION_NO_VERIFY_PEER
-//   constant: skip certificate-chain verification; for test servers with
-// self-signed certificates only.
-#define D_IMAP_OPTION_NO_VERIFY_PEER       ((uint32_t)1 << 0)
-
-// 7.1.2
-// D_IMAP_OPTION_NO_VERIFY_HOST
-//   constant: skip matching the certificate against the host name.
-#define D_IMAP_OPTION_NO_VERIFY_HOST       ((uint32_t)1 << 1)
-
-// 7.1.3
-// D_IMAP_OPTION_ALLOW_CLEARTEXT_AUTH
-//   constant: permit the mechanisms that expose the password or token (the
-// LOGIN command, PLAIN, LOGIN, XOAUTH2, OAUTHBEARER) on a connection without
-// TLS.
-#define D_IMAP_OPTION_ALLOW_CLEARTEXT_AUTH ((uint32_t)1 << 2)
-
-// 7.2    Option block
-//------------------------------------------------------------------------------
-// 7.2.1
-// dj_imap_options
-//   struct: one connection's parameters. The option block borrows its text
-// and owns nothing, so it must not outlive the strings it points at. The
-// password serves the password mechanisms and the token the OAuth ones; the
-// authzid, usually empty, asks to act as another identity.
-struct dj_imap_options
-{
-    uint64_t            literal_limit;       // 0: D_IMAP_LITERAL_LIMIT_DEFAULT
-    uint32_t            port;                // 0: the security mode's default
-    int32_t             security;            // enum dj_imap_security
-    uint32_t            auth_mechanisms;     // 0: D_IMAP_AUTH_DEFAULT_SET
-    uint32_t            flags;               // D_IMAP_OPTION_* bits
-    uint32_t            connect_timeout_ms;  // 0: the backend's default
-    uint32_t            io_timeout_ms;       // 0: the backend's default
-    uint32_t            line_limit;          // 0: the default line bound
-    struct dj_pack_text host;                // server name or address
-    struct dj_pack_text username;            // authentication identity
-    struct dj_pack_text password;            // password mechanisms' secret
-    struct dj_pack_text token;               // OAuth 2.0 bearer token
-    struct dj_pack_text authzid;             // authorization identity
-};
-
-// 7.3    Option operations
-//------------------------------------------------------------------------------
-/**
- * @brief Resets every field to its default, which is zero.
- *
- * @param[out] _options  the block to reset; `NULL` does nothing.
- */
-void
-d_imap_options_init(
-    struct dj_imap_options* _options
-);
-
 /**
  * @brief Checks an option block for values no backend could honor.
  *

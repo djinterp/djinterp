@@ -42,7 +42,8 @@
 * derived with LMTP's defaults: the dialect LMTP's, whatever is set in it;
 * for a client no port, so TCP needs one, never 25, and STARTTLS where the
 * server offers it, not attempted over a socket with no name to verify; a
-* server's limits and TLS as SMTP's.
+* server's limits and TLS as SMTP's. They are in a header of their own,
+* lmtp_options.hpp, which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -56,7 +57,7 @@
 * path:      /inc/djinterp/modules/net/cpp/lmtp/lmtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -67,17 +68,12 @@ TABLE OF CONTENTS
     1.  smtp.hpp's names
 2.  CLIENT
     ------
-    1.  Options
-         1.  DClientOptions
-         2.  DAttachOptions
-    2.  Client
+    1.  Client
          1.  DClient
          2.  send
 3.  SERVER
     ------
-    1.  Options
-         1.  DServerOptions
-    2.  Server
+    1.  Server
          1.  DServer
 */
 
@@ -91,6 +87,7 @@ TABLE OF CONTENTS
 #include "../../../../cpp/djinterp.hpp"  // framework root
 #include "../net_common.hpp"             // net::DConnection
 #include "../smtp/smtp.hpp"  // the SMTP face, which this holds to LMTP
+#include "./lmtp_options.hpp"            // DClientOptions, DServerOptions
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <memory>  // std::unique_ptr, for attach
@@ -141,46 +138,9 @@ using smtp::DServerHandler;
 // 2.  CLIENT
 //==============================================================================
 
-// 2.1    Options
+// 2.1    Client
 //------------------------------------------------------------------------------
 // 2.1.1
-// DClientOptions
-//   struct: smtp::DClientOptions with LMTP's defaults: LMTP's dialect, no
-// port, and STARTTLS where the server offers it. A port must be given for
-// TCP; for a unix-domain socket, `local` and its path in `host`.
-struct DClientOptions : public smtp::DClientOptions
-{
-    /**
-     * @brief Makes SMTP's client options in LMTP's dialect: no port of its own,
-     *        STARTTLS where the server offers it.
-     */
-    DClientOptions()
-        : smtp::DClientOptions()
-    {
-        dialect = smtp::DDialect::lmtp;
-        port    = 0u;
-        mode    = smtp::DSecurity::starttls_optional;
-    }
-};
-
-// 2.1.2
-// DAttachOptions
-//   struct: smtp::DAttachOptions in LMTP's dialect.
-struct DAttachOptions : public smtp::DAttachOptions
-{
-    /**
-     * @brief Makes SMTP's attach options in LMTP's dialect.
-     */
-    DAttachOptions()
-        : smtp::DAttachOptions()
-    {
-        dialect = smtp::DDialect::lmtp;
-    }
-};
-
-// 2.2    Client
-//------------------------------------------------------------------------------
-// 2.2.1
 // DClient
 //   class: one LMTP client session: smtp::DClient, held to LMTP's dialect.
 // Not copyable, movable from C++11; the session closes, without QUIT, when
@@ -300,7 +260,7 @@ private:
     D_DELETED_FN(DClient& operator=(const DClient&))
 };
 
-// 2.2.2
+// 2.1.2
 // send
 /**
  * @brief Delivers one message over LMTP: connect, authenticate when a user
@@ -327,26 +287,9 @@ send(
 // 3.  SERVER
 //==============================================================================
 
-// 3.1    Options
+// 3.1    Server
 //------------------------------------------------------------------------------
 // 3.1.1
-// DServerOptions
-//   struct: smtp::DServerOptions in LMTP's dialect.
-struct DServerOptions : public smtp::DServerOptions
-{
-    /**
-     * @brief Makes SMTP's server options in LMTP's dialect.
-     */
-    DServerOptions()
-        : smtp::DServerOptions()
-    {
-        dialect = smtp::DDialect::lmtp;
-    }
-};
-
-// 3.2    Server
-//------------------------------------------------------------------------------
-// 3.2.1
 // DServer
 //   class: smtp::DServer, held to LMTP's dialect: a listener, over TCP or a
 // unix-domain socket, whose sessions each run on a thread of their own.

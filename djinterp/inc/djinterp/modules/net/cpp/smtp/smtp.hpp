@@ -58,7 +58,10 @@
 *   A client's DClientOptions: host and port, mode (DSecurity::starttls by
 * default, starttls_optional, tls or none), tls, helo_domain, the two timeouts,
 * allow_insecure_auth, dialect and local. A server's DServerOptions, and its
-* handler's on_mail, on_rcpt, on_message, on_auth and on_deliver.
+* handler's on_mail, on_rcpt, on_message, on_auth and on_deliver. The options,
+* DTlsOptions and DAttachOptions with them, and the DSecurity and DDialect they
+* take, are in a header of their own, smtp_options.hpp, which this one
+* includes.
 *
 * CONFIGURATION
 * -------------
@@ -72,7 +75,7 @@
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -82,10 +85,8 @@ TABLE OF CONTENTS
     ----------
     1.  Enumerations
          1.  DError
-         2.  DSecurity
-         3.  DMechanism
-         4.  DExtension
-         5.  DDialect
+         2.  DMechanism
+         3.  DExtension
     2.  Status and capabilities
          1.  DStatus
          2.  DCapabilities
@@ -99,11 +100,8 @@ TABLE OF CONTENTS
              DResult
 2.  CLIENT
     ------
-    1.  Options
-         1.  DTlsOptions
-         2.  DClientOptions
-         3.  DAttachOptions
-         4.  DCredentials
+    1.  Credentials
+         1.  DCredentials
     2.  Transactions
          1.  DEnvelope
          2.  DRecipientResult
@@ -113,10 +111,9 @@ TABLE OF CONTENTS
          2.  send
 3.  SERVER
     ------
-    1.  Options and handlers
-         1.  DServerOptions
-         2.  DSession
-         3.  DServerHandler
+    1.  Sessions and handlers
+         1.  DSession
+         2.  DServerHandler
     2.  Server
          1.  DServer
 */
@@ -140,6 +137,7 @@ TABLE OF CONTENTS
 #include "../../c/net_common.h"  // D_INTERNAL_NET_HAS_INT64
 #include "../../c/tls/tls.h"     // dj_tls_context
 #include "../tls/tls.hpp"        // DTlsLease
+#include "./smtp_options.hpp"    // DClientOptions, DServerOptions
 #if (D_MOVE_ENABLED == 1)
     // std
     #include <memory>  // std::unique_ptr, for attach
@@ -210,20 +208,6 @@ struct DError
 };
 
 // 1.1.2
-// DSecurity
-//   enum: dj_smtp_security, scoped; `starttls` fails closed.
-struct DSecurity
-{
-    enum value
-    {
-        none              = D_SMTP_SECURITY_NONE,
-        starttls_optional = D_SMTP_SECURITY_STARTTLS_OPTIONAL,
-        starttls          = D_SMTP_SECURITY_STARTTLS,
-        tls               = D_SMTP_SECURITY_TLS
-    };
-};
-
-// 1.1.3
 // DMechanism
 //   enum: dj_smtp_auth, scoped; `automatic` picks the best password
 // mechanism offered.
@@ -239,7 +223,7 @@ struct DMechanism
     };
 };
 
-// 1.1.4
+// 1.1.3
 // DExtension
 //   enum: dj_smtp_extension, scoped.
 struct DExtension
@@ -255,19 +239,6 @@ struct DExtension
         smtputf8              = D_SMTP_EXTENSION_SMTPUTF8,
         chunking              = D_SMTP_EXTENSION_CHUNKING,
         dsn                   = D_SMTP_EXTENSION_DSN
-    };
-};
-
-// 1.1.5
-// DDialect
-//   enum: dj_smtp_dialect, scoped: SMTP, or LMTP (RFC 2033), which greets
-// with LHLO and gives a final reply to the data for each recipient.
-struct DDialect
-{
-    enum value
-    {
-        smtp = D_SMTP_DIALECT_SMTP,
-        lmtp = D_SMTP_DIALECT_LMTP
     };
 };
 
@@ -501,109 +472,9 @@ using DResult = ::re_std::expected<Type, DFailure>;
 // opening - greeting, EHLO and the STARTTLS policy - or runs a session
 // over any net::DConnection, which starttls() can secure too.
 
-// 2.1    Options
+// 2.1    Credentials
 //------------------------------------------------------------------------------
 // 2.1.1
-// DTlsOptions
-//   struct: how TLS is made. By default the facade makes a context of the
-// TLS kernel from these fields with the OpenSSL-family engine - a client
-// checks the server against `ca_file`, or the system's trust store when it
-// is empty, unless `verify_peer` is false; a server presents its
-// certificate and key. `context` opts out of all that: a context of the
-// caller's own, of any engine, borrowed for as long as any session made
-// with it lasts, stands in for every field but `server_name`. `lease` does
-// the same with a DTlsContext's live context (tls_context::lease()), which
-// each session made with it holds, so a C++ program configures TLS once;
-// `context` is used before it. Empty strings mean "not set".
-struct DTlsOptions
-{
-    /**
-     * @brief Makes the defaults: the peer verified against the system's trust,
-     *        with no files, no name of its own, and no context or lease.
-     */
-    DTlsOptions()
-        : server_name(),
-          ca_file(),
-          certificate_file(),
-          private_key_file(),
-          verify_peer(true),
-          context(D_NULLPTR),
-          lease()
-    {}
-
-    std::string             server_name;       // client: defaults to the host
-    std::string             ca_file;           // client: empty for the system
-    std::string             certificate_file;  // server
-    std::string             private_key_file;  // server
-    bool                    verify_peer;       // client
-    const ::dj_tls_context* context;           // the caller's own, or null
-    DTlsLease               lease;             // a DTlsContext's, or empty
-};
-
-// 2.1.2
-// DClientOptions
-//   struct: dj_smtp_client_options with owned strings and the same defaults.
-// With `local`, `host` is a unix-domain socket's path and `port` is unused,
-// as LMTP's servers are commonly offered; there the name for TLS to check
-// is `tls.server_name`'s alone, and without one an optional upgrade to a
-// server the context would verify is not attempted.
-struct DClientOptions
-{
-    /**
-     * @brief Makes the defaults: STARTTLS required, the dialect SMTP, no host
-     *        and the default port, the default timeouts, insecure AUTH refused,
-     *        over TCP.
-     */
-    DClientOptions()
-        : host(),
-          port(0u),
-          mode(smtp::DSecurity::starttls),
-          tls(),
-          helo_domain(),
-          connect_timeout_ms(D_SMTP_CLIENT_CONNECT_TIMEOUT_MS),
-          io_timeout_ms(D_SMTP_CLIENT_IO_TIMEOUT_MS),
-          allow_insecure_auth(false),
-          dialect(smtp::DDialect::smtp),
-          local(false)
-    {}
-
-    std::string            host;
-    unsigned int           port;
-    smtp::DSecurity::value mode;
-    DTlsOptions            tls;
-    std::string            helo_domain;
-    long                   connect_timeout_ms;
-    long                   io_timeout_ms;
-    bool                   allow_insecure_auth;
-    smtp::DDialect::value  dialect;
-    bool                   local;
-};
-
-// 2.1.3
-// DAttachOptions
-//   struct: what open() and attach() take with a caller's stream: whether it
-// is already encrypted, the identity to announce, whether AUTH may run
-// without TLS (decision 107 of the register), and the dialect.
-struct DAttachOptions
-{
-    /**
-     * @brief Makes the defaults: a plain connection, SMTP's dialect, insecure
-     *        AUTH refused.
-     */
-    DAttachOptions()
-        : secure(false),
-          helo_domain(),
-          allow_insecure_auth(false),
-          dialect(smtp::DDialect::smtp)
-    {}
-
-    bool                  secure;
-    std::string           helo_domain;
-    bool                  allow_insecure_auth;
-    smtp::DDialect::value dialect;
-};
-
-// 2.1.4
 // DCredentials
 //   struct: an identity, its secret, and the mechanism to use.
 struct DCredentials
@@ -994,51 +865,9 @@ send(
 //==============================================================================
 // the kernel's server engine behind a listener and a thread per session.
 
-// 3.1    Options and handlers
+// 3.1    Sessions and handlers
 //------------------------------------------------------------------------------
 // 3.1.1
-// DServerOptions
-//   struct: dj_smtp_server_config with owned strings, plus implicit TLS and
-// the I/O limit for accepted connections. With a certificate and key in
-// `tls`, or a context of the caller's, the server offers STARTTLS, or
-// speaks TLS from the first byte when `implicit_tls`; with neither, it
-// offers no TLS at all. `dialect` is the one its sessions speak.
-struct DServerOptions
-{
-    /**
-     * @brief Makes the defaults: the domain "localhost", the default message
-     *        and recipient caps, no TLS, PLAIN and LOGIN offered, neither TLS
-     *        nor AUTH required, insecure AUTH refused, the default timeout,
-     *        SMTP's dialect.
-     */
-    DServerOptions()
-        : domain("localhost"),
-          max_message_size(D_SMTP_SERVER_MESSAGE_MAX),
-          max_recipients(D_SMTP_SERVER_RECIPIENTS_MAX),
-          tls(),
-          implicit_tls(false),
-          auth_mechanisms(D_SMTP_AUTH_PLAIN | D_SMTP_AUTH_LOGIN),
-          require_tls(false),
-          require_auth(false),
-          allow_insecure_auth(false),
-          io_timeout_ms(D_SMTP_CLIENT_IO_TIMEOUT_MS),
-          dialect(smtp::DDialect::smtp)
-    {}
-
-    std::string           domain;
-    std::size_t           max_message_size;
-    std::size_t           max_recipients;
-    DTlsOptions           tls;
-    bool                  implicit_tls;
-    unsigned int          auth_mechanisms;
-    bool                  require_tls;
-    bool                  require_auth;
-    bool                  allow_insecure_auth;
-    long                  io_timeout_ms;
-    smtp::DDialect::value dialect;
-};
-
-// 3.1.2
 // DSession
 //   struct: dj_smtp_session_info as owned values, for handlers.
 struct DSession
@@ -1066,7 +895,7 @@ struct DSession
     bool                     utf8;
 };
 
-// 3.1.3
+// 3.1.2
 // DServerHandler
 //   struct: the policy callbacks; each returns 0 to accept or a 4yz/5yz
 // code to refuse. An empty function takes the kernel's default: accept,

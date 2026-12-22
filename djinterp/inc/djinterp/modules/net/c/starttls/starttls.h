@@ -52,7 +52,8 @@
 * -------
 *   Each session's dj_starttls_options, from d_starttls_options_default: policy,
 * tls and server_name, reject_leftover, strict_crlf, buffer_bytes,
-* owns_connection, and an on_upgrade callback.
+* owns_connection, and an on_upgrade callback. They are in a header of their
+* own, starttls_options.h, which this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -65,7 +66,7 @@
 * path:      /inc/djinterp/modules/net/c/starttls/starttls.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -75,14 +76,10 @@ TABLE OF CONTENTS
     -----
     1.  Outcomes and modes
          1.  dj_starttls_error
-         2.  dj_starttls_policy
-         3.  dj_starttls_role
-         4.  dj_starttls_state
-         5.  dj_starttls_reply
+         2.  dj_starttls_state
+         3.  dj_starttls_reply
     2.  Session
-         1.  fn_starttls_on_upgrade
-         2.  dj_starttls_options
-         3.  dj_starttls_session
+         1.  dj_starttls_session
     3.  Negotiation
          1.  fn_starttls_request
          2.  fn_starttls_reply
@@ -91,8 +88,7 @@ TABLE OF CONTENTS
          1.  D_STARTTLS_BUFFER_MIN
 2.  SESSION LIFECYCLE
     -----------------
-    1.  Options
-    2.  Initialization and teardown
+    1.  Initialization and teardown
 3.  I/O
     ---
     1.  Bytes
@@ -120,6 +116,7 @@ TABLE OF CONTENTS
 #include "../codec/codec_line.h"                      // dj_net_line_buffer
 #include "../net_common.h"                            // dj_net_connection
 #include "../tls/tls.h"                               // dj_tls_context
+#include "./starttls_options.h"                       // dj_starttls_options
 
 
 D_EXTERN_C_BEGIN
@@ -212,38 +209,6 @@ enum dj_starttls_error
 };
 
 // 1.1.2
-// dj_starttls_policy
-//   enum: what a session does when TLS cannot be had. The values equal the
-// D_CFG_STARTTLS_POLICY_* sentinels, and 0 is deliberately none of them, so
-// zero-initialized options are rejected rather than read as DISABLED.
-enum dj_starttls_policy
-{
-    // never upgrade: the session stays plaintext by the caller's explicit
-    // choice, and d_starttls_negotiate does nothing
-    D_STARTTLS_POLICY_DISABLED      = 1,
-
-    // upgrade when the peer offers it; continue in plaintext when it does
-    // not, or refuses. Protects against passive eavesdropping only: an
-    // active attacker can remove the offer
-    D_STARTTLS_POLICY_OPPORTUNISTIC = 2,
-
-    // upgrade or fail. The only policy that holds against an active attacker
-    D_STARTTLS_POLICY_REQUIRED      = 3
-};
-
-// 1.1.3
-// dj_starttls_role
-//   enum: the side of the exchange a session plays.
-enum dj_starttls_role
-{
-    // requests the upgrade and verifies the server
-    D_STARTTLS_ROLE_CLIENT = 0,
-
-    // grants the upgrade and presents a certificate
-    D_STARTTLS_ROLE_SERVER = 1
-};
-
-// 1.1.4
 // dj_starttls_state
 //   enum: where a session is in its life.
 enum dj_starttls_state
@@ -261,7 +226,7 @@ enum dj_starttls_state
     D_STARTTLS_STATE_CLOSED    = 3
 };
 
-// 1.1.5
+// 1.1.3
 // dj_starttls_reply
 //   enum: a negotiator's classification of the peer's answer to an upgrade
 // request.
@@ -280,44 +245,6 @@ enum dj_starttls_reply
 // 1.2    Session
 //------------------------------------------------------------------------------
 // 1.2.1
-// fn_starttls_on_upgrade
-//   typedef: called once, after a successful upgrade and before the upgrade
-// returns. Its job is to forget: every STARTTLS specification requires that
-// what was learned from the peer before the handshake - its greeting, its
-// capability or extension list - be discarded, because an attacker could
-// have written it.
-typedef void (*fn_starttls_on_upgrade)(struct dj_starttls_session* _session,
-                                       void*                      _context);
-
-// 1.2.2
-// dj_starttls_options
-//   struct: how a session behaves. Obtain one from d_starttls_options_default
-// and change what differs; d_starttls_init reads every field once and keeps
-// only `tls`, which must outlive the session.
-//   `tls` is the TLS kernel context the upgrade makes its TLS session from -
-// its engine, trust, identity, and version floor - for the session's own
-// role. `server_name` is the name a client sends as SNI and requires the
-// server's certificate to carry; it comes from the caller's configuration,
-// never from the peer, and a server ignores it. `buffer_bytes` sizes the
-// receive buffer, and so bounds the longest line the session accepts,
-// terminator included. The session borrows its connection unless
-// `owns_connection` is set: then closing the session closes the connection,
-// and destroying the session destroys it.
-struct dj_starttls_options
-{
-    enum dj_starttls_role        role;                // the side to play
-    enum dj_starttls_policy      policy;              // when TLS is mandatory
-    const struct dj_tls_context* tls;                 // TLS context; not owned
-    const char*                  server_name;         // client: expected peer
-    size_t                       buffer_bytes;        // receive buffer size
-    bool                         owns_connection;     // closed with the session
-    bool                         reject_leftover;     // fail, not discard
-    bool                         strict_crlf;         // bare LF is an error
-    fn_starttls_on_upgrade       on_upgrade;          // forget pre-TLS state
-    void*                        on_upgrade_context;  // passed to on_upgrade
-};
-
-// 1.2.3
 // dj_starttls_session
 //   struct: one connection's STARTTLS state. The caller owns the storage -
 // usually as the first member of a protocol module's own session - and
@@ -402,26 +329,7 @@ struct dj_starttls_negotiator
 // 2.  SESSION LIFECYCLE
 //==============================================================================
 
-// 2.1    Options
-//------------------------------------------------------------------------------
-/**
- * @brief Returns the default options for a session in `_role`.
- *
- * @note the defaults are the secure ones: the policy is
- *       D_CFG_STARTTLS_POLICY (`REQUIRED` unless configured otherwise),
- *       plaintext left over at the upgrade fails it, and lines must end in
- *       CRLF. The connection is borrowed. `tls` and `server_name` are `NULL`
- *       and must be supplied.
- *
- * @param[in] _role  the side the session will play.
- * @return the options.
- */
-struct dj_starttls_options
-d_starttls_options_default(
-    enum dj_starttls_role _role
-);
-
-// 2.2    Initialization and teardown
+// 2.1    Initialization and teardown
 //------------------------------------------------------------------------------
 /**
  * @brief Initializes a session over a connection.

@@ -42,7 +42,9 @@
 * -------
 *   Each transfer's curl::DOptions: timeout_ms and connect_timeout_ms,
 * follow_redirects and max_redirects, verify_tls, verbose, accept_encoding,
-* user_agent, proxy and bypass_proxy, and http_version.
+* user_agent, proxy and bypass_proxy, and http_version. They and D_KEYWORD_CURL,
+* the layer's namespace, are in a header of their own, curl_options.hpp, which
+* this one includes.
 *
 * CONFIGURATION
 * -------------
@@ -54,20 +56,16 @@
 * path:      /inc/djinterp/modules/net/cpp/curl/curl.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.16
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  NAMESPACE
-    ---------
-    1.  Keyword
-         1.  D_KEYWORD_CURL
-2.  ERRORS
+1.  ERRORS
     ------
     1.  Status mapping
-3.  LIBRARY
+2.  LIBRARY
     -------
     1.  Features
          1.  DFeature
@@ -75,9 +73,9 @@ TABLE OF CONTENTS
     3.  Global state
          1.  DScopedGlobal
          2.  ensure_global
-4.  TRANSFERS
+3.  TRANSFERS
     ---------
-    1.  Sinks and options
+    1.  Sinks
          1.  DBodySink
          2.  DVersionChoice
          3.  DOptions
@@ -98,6 +96,7 @@ TABLE OF CONTENTS
 #include "../../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
 #include "../http/http.hpp"  // DRequest, DResponse, DTransportError
 #include "../../c/curl/curl.h"              // the C binding
+#include "./curl_options.hpp"               // DOptions, D_KEYWORD_CURL
 #if ( (D_ENV_CPP98_HAS_EXCEPTION == 1) && \
       (D_ENV_LANG_IS_CPP11_OR_HIGHER) )
     // std
@@ -108,33 +107,19 @@ TABLE OF CONTENTS
 #include "../../../../../re_std/cpp/functional/function.hpp"  // re_std::function
 
 
-//==============================================================================
-// 1.  NAMESPACE
-//==============================================================================
-
-// 1.1    Keyword
-//------------------------------------------------------------------------------
-// 1.1.1
-// D_KEYWORD_CURL
-//   keyword: resolves to `curl`, the name of this layer's namespace inside
-// djinterp::net. Guarded, so the core may adopt it without collision.
-#ifndef D_KEYWORD_CURL
-    #define D_KEYWORD_CURL curl
-#endif  // D_KEYWORD_CURL
-
 NS_DJINTERP
 NS_NET
 D_NAMESPACE(D_KEYWORD_CURL)
 
 
 //==============================================================================
-// 2.  ERRORS
+// 1.  ERRORS
 //==============================================================================
 // the binding's statuses in http.hpp's vocabulary. The categories match one
 // for one; the two the binding adds have no counterpart in http.hpp and map
 // to the nearest honest one.
 
-// 2.1    Status mapping
+// 1.1    Status mapping
 //------------------------------------------------------------------------------
 /**
  * @brief A binding status as a DTransportError.
@@ -198,14 +183,14 @@ to_transport_error(
 
 
 //==============================================================================
-// 3.  LIBRARY
+// 2.  LIBRARY
 //==============================================================================
 // what the libcurl this program runs with can do, and its global state. All
 // of it answers without libcurl: nothing is available, nothing supported.
 
-// 3.1    Features
+// 2.1    Features
 //------------------------------------------------------------------------------
-// 3.1.1
+// 2.1.1
 // DFeature
 //   enum: a capability libcurl reports at run time, valued as
 // dj_curl_feature.
@@ -225,7 +210,7 @@ struct DFeature
     };
 };
 
-// 3.2    Library queries
+// 2.2    Library queries
 //------------------------------------------------------------------------------
 /**
  * @brief Whether this build performs transfers over libcurl.
@@ -323,9 +308,9 @@ error_message(
     return (text != D_NULLPTR) ? text : "";
 }
 
-// 3.3    Global state
+// 2.3    Global state
 //------------------------------------------------------------------------------
-// 3.3.1
+// 2.3.1
 // DScopedGlobal
 //   class: one initialization of libcurl's global state, held for the
 // object's lifetime and balanced when it ends. Optional: ensure_global
@@ -382,7 +367,7 @@ private:
     ::dj_curl_error m_status;
 };
 
-// 3.3.2
+// 2.3.2
 // ensure_global
 //   function: initializes libcurl's global state once per process, and
 // reports whether it is ready. C++11 makes the first call's initialization
@@ -425,16 +410,16 @@ ensure_global() D_NOEXCEPT
 
 
 //==============================================================================
-// 4.  TRANSFERS
+// 3.  TRANSFERS
 //==============================================================================
 // A request goes out through the binding, and its response comes back: the
 // status and fields into a net::DResponse, the body into a sink or the
 // response itself. Where redirects are followed, the fields of every
 // response in the chain arrive, in order, and only the last one's body.
 
-// 4.1    Sinks and options
+// 3.1    Sinks
 //------------------------------------------------------------------------------
-// 4.1.1
+// 3.1.1
 // DBodySink
 //   type: receives each piece of a response body as it arrives; returns
 // false to end the transfer, which then fails as write_error. It may throw;
@@ -442,88 +427,13 @@ ensure_global() D_NOEXCEPT
 typedef re_std::function<bool(const char*,
                               std::size_t)> DBodySink;
 
-// 4.1.2
-// DVersionChoice
-//   enum: which HTTP version a transfer asks for, valued as
-// dj_curl_http_version, whose comment in curl.h says what each asks. The
-// version a response came in is the response's own, as http.hpp's
-// DHttpVersion.
-struct DVersionChoice
-{
-    enum value
-    {
-        libcurl_default        = D_CURL_HTTP_DEFAULT,
-        http_1_0               = D_CURL_HTTP_1_0,
-        http_1_1               = D_CURL_HTTP_1_1,
-        http_2                 = D_CURL_HTTP_2,
-        http_2_tls             = D_CURL_HTTP_2_TLS,
-        http_2_prior_knowledge = D_CURL_HTTP_2_PRIOR_KNOWLEDGE,
-        http_3                 = D_CURL_HTTP_3,
-        http_3_only            = D_CURL_HTTP_3_ONLY
-    };
-};
-
-// 4.1.3
-// DOptions
-//   struct: how a transfer runs. The defaults are d_curl_options_init's,
-// but for the User-Agent, which is http.hpp's.
-//     timeout_ms          the whole transfer's limit; 0 or less for none.
-//     connect_timeout_ms  the connection phase's limit; 0 or less for
-//                         libcurl's.
-//     follow_redirects    follow Location, up to max_redirects times.
-//     verify_tls          verify the peer's certificate and name. Turning
-//                         it off is insecure.
-//     verbose             have libcurl describe the transfer on stderr.
-//     accept_encoding     the codings to accept and decode; "" for every
-//                         one libcurl supports.
-//     user_agent          the User-Agent; "" for D_NET_HTTP_DEFAULT_USER_AGENT.
-//     proxy               the proxy URL; "" for libcurl's default, which
-//                         reads the environment's proxy variables.
-//     bypass_proxy        use no proxy at all, whatever proxy and the
-//                         environment say.
-//     http_version        the HTTP version to ask for; libcurl_default for
-//                         libcurl's choice.
-struct DOptions
-{
-    /**
-     * @brief Makes libcurl's defaults: no timeouts, redirects followed up to
-     *        the default, TLS verified, quiet, the default user agent, the
-     *        proxy the environment names, and libcurl's own HTTP version.
-     */
-    DOptions()
-        : timeout_ms(0),
-          connect_timeout_ms(0),
-          follow_redirects(true),
-          max_redirects(D_CURL_MAX_REDIRECTS_DEFAULT),
-          verify_tls(true),
-          verbose(false),
-          accept_encoding(),
-          user_agent(D_NET_HTTP_DEFAULT_USER_AGENT),
-          proxy(),
-          bypass_proxy(false),
-          http_version(DVersionChoice::libcurl_default)
-    {}
-
-    long                  timeout_ms;
-    long                  connect_timeout_ms;
-    bool                  follow_redirects;
-    long                  max_redirects;
-    bool                  verify_tls;
-    bool                  verbose;
-    std::string           accept_encoding;
-    std::string           user_agent;
-    std::string           proxy;
-    bool                  bypass_proxy;
-    DVersionChoice::value http_version;
-};
-
-// 4.2    The bridge to C
+// 3.2    The bridge to C
 //------------------------------------------------------------------------------
 // how a request becomes the binding's records, which borrow from the
 // request, the options, and a field list built beside them, all outliving
 // the transfer; and how the binding's callbacks reach C++ again.
 //
-// 4.2.1
+// 3.2.1
 // DStreamState
 //   struct: what the binding's callbacks reach through their context: the
 // caller's sink, the header list being filled, and the exception a callback
@@ -1018,7 +928,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
-// 4.3    Drivers
+// 3.3    Drivers
 //------------------------------------------------------------------------------
 /**
  * @brief Performs a request, streaming its body to `_sink` as it arrives.
