@@ -108,10 +108,14 @@ class function;
 namespace internal
 {
 
-    // fn_declval
-    //   function: declval-style helper. Declared, never defined; usable
-    // only in unevaluated contexts. Never instantiated with `void` here
-    // (every use is a callable or a function-parameter type).
+    /**
+     * @brief Names a value of type T, as declval does, for the wrapper's tests.
+     *
+     * @note    Declared, never defined: it appears only in unevaluated
+     *          operands.
+     *
+     * @return an rvalue reference to T, by type only.
+     */
     template<typename Type>
     Type&&
     fn_declval();
@@ -135,6 +139,12 @@ namespace internal
     template<typename Type>
     const char fn_type_tag<Type>::s_id = 0;
 
+    /**
+     * @brief Returns Type's identity without RTTI: the address of a static
+     *        member, one per type.
+     *
+     * @return the identity.
+     */
     template<typename Type>
     fn_type_id
     fn_type_id_of()
@@ -149,17 +159,40 @@ namespace internal
     template<typename To>
     struct fn_conv
     {
+        /**
+         * @brief Takes a To: called with a From, it tests the implicit
+         *        conversion.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         */
         static
         void accept(
             To
         );
 
+        /**
+         * @brief Chosen when From converts to To implicitly.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return yes, by type only.
+         */
         template<typename From>
         static
         true_type probe(
             decltype(accept(fn_declval<From>()))*
         );
 
+        /**
+         * @brief Chosen otherwise: the ellipsis loses to any match.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return no, by type only.
+         */
         template<typename From>
         static
         false_type probe(
@@ -194,6 +227,14 @@ namespace internal
              typename... Args>
     struct fn_callable
     {
+        /**
+         * @brief Chosen when invoke(F&, Args...) is well-formed.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return yes, by type only.
+         */
         template<typename F>
         static
         true_type probe(
@@ -202,6 +243,14 @@ namespace internal
                                          fn_declval<Args>()...))* = 0
         );
 
+        /**
+         * @brief Chosen otherwise: the ellipsis loses to any match.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return no, by type only.
+         */
         template<typename F>
         static
         false_type probe(
@@ -255,23 +304,14 @@ namespace internal
                   Ret, Fn, Args...>::value>
     {};
 
-    // fn_is_null
-    //   function: detects a null function pointer / null pointer-to-member
-    // target (`f == 0`), which std maps to an *empty* wrapper. The SFINAE
-    // is type-based (it never names the runtime parameter), so callables
-    // for which `== 0` is ill-formed (lambdas, functors) fall through to
-    // the `...` overload and are treated as non-null.
-    //   A callable passed *by name* deduces to a function type (or a
-    // reference to one); its address is never null, so it is excluded via
-    // the `!is_function` guard - both because the comparison would be a
-    // pointless always-false test and to avoid a spurious
-    // `-Wnonnull-compare` diagnostic. Genuine null pointers still reach the
-    // wrapper as pointer *variables*, which are checked.
-    //   The leading `int` / `...` parameter ranks the two overloads so the
-    // call is unambiguous: with the `0` argument the `int` overload is
-    // preferred whenever its SFINAE succeeds, otherwise the `...` overload
-    // is the fallback. (Without a supplied argument to discriminate on,
-    // an omitted-defaulted parameter and an ellipsis tie.)
+    /**
+     * @brief Tests whether a callable that compares with 0, a function pointer
+     *        or a pointer to member, is null: wrapping one leaves the wrapper
+     *        empty, as std says.
+     *
+     * @param[in] _f  the callable.
+     * @return true when it is null.
+     */
     template<typename Fn,
              typename = typename enable_if<
                  !is_function<typename remove_reference<Fn>::type>::value
@@ -286,6 +326,11 @@ namespace internal
         return _f == 0;
     }
 
+    /**
+     * @brief Tests a callable that does not compare with 0: never null.
+     *
+     * @return false.
+     */
     template<typename Fn>
     bool
     fn_is_null(
@@ -302,6 +347,13 @@ namespace internal
     template<typename Ret>
     struct fn_call_impl
     {
+        /**
+         * @brief Calls the target through invoke, converting the result to Ret.
+         *
+         * @param[in,out] _f  the target.
+         * @param[in]     _a  the arguments, forwarded.
+         * @return the result, as Ret.
+         */
         template<typename Fd,
                  typename... A>
         static
@@ -320,6 +372,13 @@ namespace internal
     template<>
     struct fn_call_impl<void>
     {
+        /**
+         * @brief Calls the target through invoke and discards the result: Ret
+         *        is void.
+         *
+         * @param[in,out] _f  the target.
+         * @param[in]     _a  the arguments, forwarded.
+         */
         template<typename Fd,
                  typename... A>
         static
@@ -341,25 +400,54 @@ namespace internal
              typename... Args>
     struct fn_base
     {
+        /**
+         * @brief Destroys the holder; virtual, as the wrapper deletes it
+         *        through the base.
+         */
         virtual
         ~fn_base()
         {}
 
+        /**
+         * @brief Calls the target with the arguments; each holder overrides it.
+         *
+         * @return the result, as Ret.
+         */
         virtual
         Ret do_call(
             Args...
         ) = 0;
 
+        /**
+         * @brief Copies the holder and its target onto the heap.
+         *
+         * @return the copy.
+         */
         virtual
         fn_base* clone() const = 0;
 
+        /**
+         * @brief Returns the target type's identity, without RTTI.
+         *
+         * @return the identity.
+         */
         virtual
         fn_type_id type_id() const = 0;
 
+        /**
+         * @brief Returns the target's address.
+         *
+         * @return it, as void*.
+         */
         virtual
         void* target_ptr() = 0;
 
 #if RE_STD_HAS_RTTI
+        /**
+         * @brief Returns the target's type_info, where there is RTTI.
+         *
+         * @return typeid of the target.
+         */
         virtual
         const std::type_info& type_info() const = 0;
 #endif
@@ -375,6 +463,11 @@ namespace internal
     {
         Fd m_f;
 
+        /**
+         * @brief Makes the holder, storing a decayed copy of the callable.
+         *
+         * @param[in] _g  the callable, forwarded.
+         */
         template<typename G>
         explicit
         fn_holder(
@@ -383,6 +476,12 @@ namespace internal
             : m_f(re_std::forward<G>(_g))
         {}
 
+        /**
+         * @brief Calls the target with the arguments.
+         *
+         * @param[in] _a  the arguments.
+         * @return the result, as Ret.
+         */
         Ret do_call(
             Args... _a
         )
@@ -391,22 +490,42 @@ namespace internal
                                            re_std::forward<Args>(_a)...);
         }
 
+        /**
+         * @brief Copies the holder and its target onto the heap.
+         *
+         * @return the copy.
+         */
         fn_base<Ret, Args...>* clone() const
         {
             return new fn_holder(m_f);
         }
 
+        /**
+         * @brief Returns Fd's identity.
+         *
+         * @return fn_type_id_of<Fd>().
+         */
         fn_type_id type_id() const
         {
             return fn_type_id_of<Fd>();
         }
 
+        /**
+         * @brief Returns the target's address.
+         *
+         * @return it, as void*.
+         */
         void* target_ptr()
         {
             return static_cast<void*>(&m_f);
         }
 
 #if RE_STD_HAS_RTTI
+        /**
+         * @brief Returns Fd's type_info.
+         *
+         * @return typeid(Fd).
+         */
         const std::type_info& type_info() const
         {
             return typeid(Fd);
@@ -435,14 +554,16 @@ public:
 
     // ---- construction (empty) -------------------------------------------
 
-    // function
-    //   function: constructs an empty wrapper.
+    /**
+     * @brief Makes an empty wrapper.
+     */
     function() noexcept
         : m_ptr(0)
     {}
 
-    // function
-    //   function: constructs an empty wrapper from `nullptr`.
+    /**
+     * @brief Makes an empty wrapper from nullptr.
+     */
     function(
         std::nullptr_t
     ) noexcept
@@ -451,17 +572,24 @@ public:
 
     // ---- construction (copy / move) -------------------------------------
 
-    // function
-    //   function: deep-copies the target (requires a CopyConstructible
-    // target, as std does).
+    /**
+     * @brief Copies the wrapper and its target, which must be
+     *        copy-constructible, as std asks.
+     *
+     * @param[in] _other  the wrapper to copy.
+     */
     function(
         const function& _other
     )
         : m_ptr(_other.m_ptr ? _other.m_ptr->clone() : 0)
     {}
 
-    // function
-    //   function: steals the target; leaves `_other` empty.
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     function(
         function&& _other
     ) noexcept
@@ -472,11 +600,15 @@ public:
 
     // ---- construction (from a callable) ---------------------------------
 
-    // function
-    //   function: wraps any callable invocable as `Ret(Args...)`. Excluded
-    // for `function` itself (so copy/move win) and for non-invocable
-    // types (SFINAE). A null function/member pointer yields an empty
-    // wrapper, matching std.
+    /**
+     * @brief Wraps any callable invocable as Ret(Args...); a null function
+     *        pointer or pointer to member leaves it empty.
+     *
+     * @note    Not for a function itself, so the copy and move constructors
+     *          win.
+     *
+     * @param[in] _f  the callable, forwarded.
+     */
     template<typename Fn,
              typename = typename enable_if<
                  ( !is_same<typename decay<Fn>::type, function>::value &&
@@ -498,8 +630,12 @@ public:
 
     // ---- assignment -----------------------------------------------------
 
-    // operator=
-    //   function: copy via copy-and-swap.
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the wrapper to copy.
+     * @return *this.
+     */
     function& operator=(
         const function& _other
     )
@@ -509,8 +645,12 @@ public:
         return *this;
     }
 
-    // operator=
-    //   function: move via swap with a stolen temporary.
+    /**
+     * @brief Move-assigns, by swapping with a temporary moved from _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @return *this.
+     */
     function& operator=(
         function&& _other
     ) noexcept
@@ -520,8 +660,11 @@ public:
         return *this;
     }
 
-    // operator=
-    //   function: clears the wrapper.
+    /**
+     * @brief Empties the wrapper.
+     *
+     * @return *this.
+     */
     function& operator=(
         std::nullptr_t
     ) noexcept
@@ -532,9 +675,12 @@ public:
         return *this;
     }
 
-    // operator=
-    //   function: rebinds to a new callable (same constraints as the
-    // callable ctor).
+    /**
+     * @brief Wraps a new callable, under the callable constructor's rules.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return *this.
+     */
     template<typename Fn>
     typename enable_if<
         ( !is_same<typename decay<Fn>::type, function>::value &&
@@ -552,6 +698,9 @@ public:
 
     // ---- destruction ----------------------------------------------------
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~function()
     {
         delete m_ptr;
@@ -559,8 +708,12 @@ public:
 
     // ---- modifiers ------------------------------------------------------
 
-    // swap
-    //   function: O(1) pointer swap.
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, in constant
+     *        time.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         function& _other
     ) noexcept
@@ -574,27 +727,40 @@ public:
 
     // ---- observers ------------------------------------------------------
 
-    // operator bool
-    //   function: `true` iff the wrapper holds a target.
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const noexcept
     {
         return m_ptr != 0;
     }
 
-    // empty
-    //   function: `true` iff the wrapper holds no target. Not std's: the
-    // named test decision 3.2 puts at every level, which the C++98 tier
-    // has too, where an explicit operator bool cannot be spelled
-    // (Boost.Function's empty()).
+    /**
+     * @brief Tests whether the wrapper holds no target.
+     *
+     * @note    Not std's: a named test at every standard, as the C++98 form
+     *          has, where an explicit operator bool cannot be spelled
+     *          (Boost.Function's empty()).
+     *
+     * @return true when it is empty.
+     */
     bool empty() const noexcept
     {
         return m_ptr == 0;
     }
 
-    // operator()
-    //   function: invokes the stored target; throws `bad_function_call`
-    // when empty.
+    /**
+     * @brief Calls the target with the arguments.
+     *
+     * @warning Throws bad_function_call when empty, as std does; with
+     *          exceptions off it aborts.
+     *
+     * @param[in] _a  the arguments.
+     * @return the result, as Ret.
+     */
     Ret operator()(
         Args... _a
     ) const
@@ -614,18 +780,23 @@ public:
     }
 
 #if RE_STD_HAS_RTTI
-    // target_type
-    //   function: the `type_info` of the stored target, or `typeid(void)`
-    // when empty. Only available with `<typeinfo>`.
+    /**
+     * @brief Returns the target's type_info; only with RTTI.
+     *
+     * @return typeid of the target, or typeid(void) when empty.
+     */
     const std::type_info& target_type() const noexcept
     {
         return m_ptr ? m_ptr->type_info() : typeid(void);
     }
 #endif
 
-    // target
-    //   function: a pointer to the stored target if it is exactly `Tp`,
-    // else null. RTTI-free (uses the address-based type id).
+    /**
+     * @brief Returns the target if it is exactly a Tp, without RTTI: by the
+     *        type's identity.
+     *
+     * @return a pointer to it, or null.
+     */
     template<typename Tp>
     Tp* target() noexcept
     {
@@ -637,8 +808,11 @@ public:
         return 0;
     }
 
-    // target (const)
-    //   function: const overload of the above.
+    /**
+     * @brief Returns the target of a const wrapper if it is exactly a Tp.
+     *
+     * @return a const pointer to it, or null.
+     */
     template<typename Tp>
     const Tp* target() const noexcept
     {
@@ -657,8 +831,13 @@ private:
 
 // ---- non-member swap ----------------------------------------------------
 
-// swap
-//   function: exchanges two wrappers; enables the ADL two-step swap.
+/**
+ * @brief Exchanges two wrappers, by the member swap; found by
+ *        argument-dependent lookup.
+ *
+ * @param[in,out] _a  the first.
+ * @param[in,out] _b  the second.
+ */
 template<typename Ret,
          typename... Args>
 void
@@ -674,6 +853,12 @@ swap(
 
 // ---- null comparisons (deprecated in std since C++20, kept for parity) -
 
+/**
+ * @brief Tests whether a wrapper is empty: _f == nullptr.
+ *
+ * @param[in] _f  the wrapper.
+ * @return !_f.
+ */
 template<typename Ret,
          typename... Args>
 bool
@@ -685,6 +870,12 @@ operator==(
     return !_f;
 }
 
+/**
+ * @brief Tests whether a wrapper is empty: nullptr == _f.
+ *
+ * @param[in] _f  the wrapper.
+ * @return !_f.
+ */
 template<typename Ret,
          typename... Args>
 bool
@@ -696,6 +887,12 @@ operator==(
     return !_f;
 }
 
+/**
+ * @brief Tests whether a wrapper holds a target: _f != nullptr.
+ *
+ * @param[in] _f  the wrapper.
+ * @return true when it does.
+ */
 template<typename Ret,
          typename... Args>
 bool
@@ -707,6 +904,12 @@ operator!=(
     return static_cast<bool>(_f);
 }
 
+/**
+ * @brief Tests whether a wrapper holds a target: nullptr != _f.
+ *
+ * @param[in] _f  the wrapper.
+ * @return true when it does.
+ */
 template<typename Ret,
          typename... Args>
 bool
@@ -772,6 +975,12 @@ namespace internal
     template<typename Type>
     const char fn_type_tag<Type>::s_id = 0;
 
+    /**
+     * @brief Returns Type's identity without RTTI (C++98/03): the address of a
+     *        static member, one per type.
+     *
+     * @return the identity.
+     */
     template<typename Type>
     fn_type_id
     fn_type_id_of()
@@ -785,19 +994,43 @@ namespace internal
     class fn98_holder
     {
     public:
+        /**
+         * @brief Destroys the holder; virtual, as the owner deletes it through
+         *        the base.
+         */
         virtual
         ~fn98_holder()
         {}
 
+        /**
+         * @brief Copies the holder and its target onto the heap.
+         *
+         * @return the copy.
+         */
         virtual
         fn98_holder* clone() const = 0;
 
+        /**
+         * @brief Returns the target type's identity.
+         *
+         * @return the identity.
+         */
         virtual
         fn_type_id type_id() const = 0;
 
+        /**
+         * @brief Returns the target's address.
+         *
+         * @return it, as void*.
+         */
         virtual
         void* target_ptr() = 0;
 #if RE_STD_HAS_RTTI
+        /**
+         * @brief Returns the target's type_info, where there is RTTI.
+         *
+         * @return typeid of the target.
+         */
         virtual
         const std::type_info& type_info() const = 0;
 #endif
@@ -809,6 +1042,11 @@ namespace internal
     class fn98_target : public fn98_holder
     {
     public:
+        /**
+         * @brief Makes the holder, storing a copy of _fn.
+         *
+         * @param[in] _fn  the callable.
+         */
         explicit
         fn98_target(
             const Fn& _fn
@@ -816,22 +1054,42 @@ namespace internal
             : m_fn(_fn)
         {}
 
+        /**
+         * @brief Copies the holder and its target onto the heap.
+         *
+         * @return the copy.
+         */
         fn98_holder* clone() const
         {
             return new fn98_target(m_fn);
         }
 
+        /**
+         * @brief Returns Fn's identity.
+         *
+         * @return fn_type_id_of<Fn>().
+         */
         fn_type_id type_id() const
         {
             return fn_type_id_of<Fn>();
         }
 
+        /**
+         * @brief Returns the target's address.
+         *
+         * @return it, as void*.
+         */
         void* target_ptr()
         {
             return &m_fn;
         }
 
 #if RE_STD_HAS_RTTI
+        /**
+         * @brief Returns Fn's type_info.
+         *
+         * @return typeid(Fn).
+         */
         const std::type_info& type_info() const
         {
             return typeid(Fn);
@@ -847,17 +1105,22 @@ namespace internal
     class fn98_owner
     {
     public:
-        // empty
-        //   function: whether the wrapper holds no target.
+        /**
+         * @brief Tests whether the wrapper holds no target.
+         *
+         * @return true when it is empty.
+         */
         bool empty() const
         {
             return (m_held == 0);
         }
 
 #if RE_STD_HAS_RTTI
-        // target_type
-        //   function: the type_info of the target, or typeid(void) when
-        // empty.
+        /**
+         * @brief Returns the target's type_info; only with RTTI.
+         *
+         * @return typeid of the target, or typeid(void) when empty.
+         */
         const std::type_info& target_type() const
         {
             return (m_held) ? m_held->type_info()
@@ -865,9 +1128,11 @@ namespace internal
         }
 #endif
 
-        // target
-        //   function: the target if it is exactly a Tp, else null;
-        // RTTI-free.
+        /**
+         * @brief Returns the target if it is exactly a Tp, without RTTI.
+         *
+         * @return a pointer to it, or null.
+         */
         template<typename Tp>
         Tp* target()
         {
@@ -877,6 +1142,11 @@ namespace internal
                        : 0;
         }
 
+        /**
+         * @brief Returns the target of a const wrapper if it is exactly a Tp.
+         *
+         * @return a const pointer to it, or null.
+         */
         template<typename Tp>
         const Tp* target() const
         {
@@ -887,10 +1157,18 @@ namespace internal
         }
 
     protected:
+        /**
+         * @brief Makes an owner holding nothing.
+         */
         fn98_owner()
             : m_held(0)
         {}
 
+        /**
+         * @brief Makes an owner of _held.
+         *
+         * @param[in] _held  the holder, on the heap, or null.
+         */
         explicit
         fn98_owner(
             fn98_holder* _held
@@ -898,17 +1176,30 @@ namespace internal
             : m_held(_held)
         {}
 
+        /**
+         * @brief Copies an owner: its holder cloned.
+         *
+         * @param[in] _other  the owner to copy.
+         */
         fn98_owner(
             const fn98_owner& _other
         )
             : m_held((_other.m_held) ? _other.m_held->clone() : 0)
         {}
 
+        /**
+         * @brief Deletes the holder.
+         */
         ~fn98_owner()
         {
             delete m_held;
         }
 
+        /**
+         * @brief Exchanges the holders of two owners.
+         *
+         * @param[in,out] _other  the owner to exchange with.
+         */
         void swap_held(
             fn98_owner& _other
         )
@@ -921,8 +1212,10 @@ namespace internal
             return;
         }
 
-        // m_empty_call - what a call does on an empty wrapper: throws, as
-        // std's does, or with exceptions off aborts
+        /**
+         * @brief Does what a call on an empty wrapper does: throws
+         *        bad_function_call, as std does, or aborts with exceptions off.
+         */
         static
         void m_empty_call()
         {
@@ -938,7 +1231,12 @@ namespace internal
         fn98_holder* m_held;
 
     private:
-        // assignment is each arity's, by copy and swap
+        /**
+         * @brief Declared and not defined: each arity's function assigns, by
+         *        copy and swap.
+         *
+         * @return never returns; not defined.
+         */
         fn98_owner& operator=(
             const fn98_owner&
         );
@@ -953,6 +1251,13 @@ namespace internal
              typename Ret>
     struct fn98_invoke
     {
+        /**
+         * @brief Calls the target in _held with no arguments.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @pre    _held holds an fn98_target<Fn>.
+         * @return the result, as Ret.
+         */
         static
         Ret call0(
             fn98_holder* _held
@@ -961,6 +1266,14 @@ namespace internal
             return static_cast<fn98_target<Fn>*>(_held)->m_fn();
         }
 
+        /**
+         * @brief Calls the target in _held with its 1 argument.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @pre    _held holds an fn98_target<Fn>.
+         * @return the result, as Ret.
+         */
         template<typename A1>
         static
         Ret call1(
@@ -971,6 +1284,15 @@ namespace internal
             return static_cast<fn98_target<Fn>*>(_held)->m_fn(_a1);
         }
 
+        /**
+         * @brief Calls the target in _held with its 2 arguments.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @pre    _held holds an fn98_target<Fn>.
+         * @return the result, as Ret.
+         */
         template<typename A1,
                  typename A2>
         static
@@ -984,6 +1306,16 @@ namespace internal
                                                               _a2);
         }
 
+        /**
+         * @brief Calls the target in _held with its 3 arguments.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @param[in] _a3    argument 3.
+         * @pre    _held holds an fn98_target<Fn>.
+         * @return the result, as Ret.
+         */
         template<typename A1,
                  typename A2,
                  typename A3>
@@ -1000,6 +1332,17 @@ namespace internal
                                                               _a3);
         }
 
+        /**
+         * @brief Calls the target in _held with its 4 arguments.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @param[in] _a3    argument 3.
+         * @param[in] _a4    argument 4.
+         * @pre    _held holds an fn98_target<Fn>.
+         * @return the result, as Ret.
+         */
         template<typename A1,
                  typename A2,
                  typename A3,
@@ -1019,6 +1362,18 @@ namespace internal
                                                               _a4);
         }
 
+        /**
+         * @brief Calls the target in _held with its 5 arguments.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @param[in] _a3    argument 3.
+         * @param[in] _a4    argument 4.
+         * @param[in] _a5    argument 5.
+         * @pre    _held holds an fn98_target<Fn>.
+         * @return the result, as Ret.
+         */
         template<typename A1,
                  typename A2,
                  typename A3,
@@ -1041,6 +1396,19 @@ namespace internal
                                                               _a5);
         }
 
+        /**
+         * @brief Calls the target in _held with its 6 arguments.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @param[in] _a3    argument 3.
+         * @param[in] _a4    argument 4.
+         * @param[in] _a5    argument 5.
+         * @param[in] _a6    argument 6.
+         * @pre    _held holds an fn98_target<Fn>.
+         * @return the result, as Ret.
+         */
         template<typename A1,
                  typename A2,
                  typename A3,
@@ -1073,6 +1441,13 @@ namespace internal
     template<typename Fn>
     struct fn98_invoke<Fn, void>
     {
+        /**
+         * @brief Calls the target in _held with no arguments and discards the
+         *        result: Ret is void.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @pre    _held holds an fn98_target<Fn>.
+         */
         static
         void call0(
             fn98_holder* _held
@@ -1083,6 +1458,14 @@ namespace internal
             return;
         }
 
+        /**
+         * @brief Calls the target in _held with its 1 argument and discards the
+         *        result: Ret is void.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @pre    _held holds an fn98_target<Fn>.
+         */
         template<typename A1>
         static
         void call1(
@@ -1095,6 +1478,15 @@ namespace internal
             return;
         }
 
+        /**
+         * @brief Calls the target in _held with its 2 arguments and discards
+         *        the result: Ret is void.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @pre    _held holds an fn98_target<Fn>.
+         */
         template<typename A1,
                  typename A2>
         static
@@ -1110,6 +1502,16 @@ namespace internal
             return;
         }
 
+        /**
+         * @brief Calls the target in _held with its 3 arguments and discards
+         *        the result: Ret is void.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @param[in] _a3    argument 3.
+         * @pre    _held holds an fn98_target<Fn>.
+         */
         template<typename A1,
                  typename A2,
                  typename A3>
@@ -1128,6 +1530,17 @@ namespace internal
             return;
         }
 
+        /**
+         * @brief Calls the target in _held with its 4 arguments and discards
+         *        the result: Ret is void.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @param[in] _a3    argument 3.
+         * @param[in] _a4    argument 4.
+         * @pre    _held holds an fn98_target<Fn>.
+         */
         template<typename A1,
                  typename A2,
                  typename A3,
@@ -1149,6 +1562,18 @@ namespace internal
             return;
         }
 
+        /**
+         * @brief Calls the target in _held with its 5 arguments and discards
+         *        the result: Ret is void.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @param[in] _a3    argument 3.
+         * @param[in] _a4    argument 4.
+         * @param[in] _a5    argument 5.
+         * @pre    _held holds an fn98_target<Fn>.
+         */
         template<typename A1,
                  typename A2,
                  typename A3,
@@ -1173,6 +1598,19 @@ namespace internal
             return;
         }
 
+        /**
+         * @brief Calls the target in _held with its 6 arguments and discards
+         *        the result: Ret is void.
+         *
+         * @param[in] _held  the holder, as its base.
+         * @param[in] _a1    argument 1.
+         * @param[in] _a2    argument 2.
+         * @param[in] _a3    argument 3.
+         * @param[in] _a4    argument 4.
+         * @param[in] _a5    argument 5.
+         * @param[in] _a6    argument 6.
+         * @pre    _held holds an fn98_target<Fn>.
+         */
         template<typename A1,
                  typename A2,
                  typename A3,
@@ -1226,15 +1664,19 @@ public:
     using internal::fn98_owner::target_type;
 #endif
 
-    // function
-    //   function: constructs an empty wrapper.
+    /**
+     * @brief Makes an empty function<Ret()> (C++98/03).
+     */
     function()
         : internal::fn98_owner(),
           m_invoke(0)
     {}
 
-    // function
-    //   function: deep-copies the target.
+    /**
+     * @brief Copies the wrapper: its target cloned.
+     *
+     * @param[in] _other  the wrapper to copy.
+     */
     function(
         const function& _other
     )
@@ -1242,9 +1684,11 @@ public:
           m_invoke(_other.m_invoke)
     {}
 
-    // function
-    //   function: wraps a copy of _fn, which must be callable as
-    // Ret().
+    /**
+     * @brief Wraps a copy of _fn, which must be callable as Ret().
+     *
+     * @param[in] _fn  the callable.
+     */
     template<typename Fn>
     function(
         Fn _fn
@@ -1253,6 +1697,12 @@ public:
           m_invoke(&internal::fn98_invoke<Fn, Ret>::call0)
     {}
 
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the wrapper to copy.
+     * @return *this.
+     */
     function& operator=(
         const function& _other
     )
@@ -1262,6 +1712,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Wraps a copy of _fn instead.
+     *
+     * @param[in] _fn  the callable.
+     * @return *this.
+     */
     template<typename Fn>
     function& operator=(
         Fn _fn
@@ -1272,8 +1728,11 @@ public:
         return *this;
     }
 
-    // swap
-    //   function: O(1) exchange of the targets and their invokers.
+    /**
+     * @brief Exchanges the targets and their invokers, in constant time.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         function& _other
     )
@@ -1287,9 +1746,14 @@ public:
         return;
     }
 
-    // operator()
-    //   function: calls the target; throws bad_function_call when empty,
-    // or aborts where exceptions are off.
+    /**
+     * @brief Calls the target.
+     *
+     * @warning Throws bad_function_call when empty, as std does; with
+     *          exceptions off it aborts.
+     *
+     * @return the result, as Ret.
+     */
     Ret operator()() const
     {
         // an empty wrapper has nothing to call
@@ -1310,8 +1774,12 @@ private:
     invoker_type m_invoke;
 };
 
-// swap
-//   function: exchanges two wrappers; enables the ADL two-step swap.
+/**
+ * @brief Exchanges two function<Ret()>, by the member swap.
+ *
+ * @param[in,out] _a  the first.
+ * @param[in,out] _b  the second.
+ */
 template<typename Ret>
 void
 swap(
@@ -1342,15 +1810,19 @@ public:
     using internal::fn98_owner::target_type;
 #endif
 
-    // function
-    //   function: constructs an empty wrapper.
+    /**
+     * @brief Makes an empty function<Ret(A1)> (C++98/03).
+     */
     function()
         : internal::fn98_owner(),
           m_invoke(0)
     {}
 
-    // function
-    //   function: deep-copies the target.
+    /**
+     * @brief Copies the wrapper: its target cloned.
+     *
+     * @param[in] _other  the wrapper to copy.
+     */
     function(
         const function& _other
     )
@@ -1358,9 +1830,11 @@ public:
           m_invoke(_other.m_invoke)
     {}
 
-    // function
-    //   function: wraps a copy of _fn, which must be callable as
-    // Ret(A1).
+    /**
+     * @brief Wraps a copy of _fn, which must be callable as Ret(A1).
+     *
+     * @param[in] _fn  the callable.
+     */
     template<typename Fn>
     function(
         Fn _fn
@@ -1369,6 +1843,12 @@ public:
           m_invoke(&internal::fn98_invoke<Fn, Ret>::template call1<A1>)
     {}
 
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the wrapper to copy.
+     * @return *this.
+     */
     function& operator=(
         const function& _other
     )
@@ -1378,6 +1858,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Wraps a copy of _fn instead.
+     *
+     * @param[in] _fn  the callable.
+     * @return *this.
+     */
     template<typename Fn>
     function& operator=(
         Fn _fn
@@ -1388,8 +1874,11 @@ public:
         return *this;
     }
 
-    // swap
-    //   function: O(1) exchange of the targets and their invokers.
+    /**
+     * @brief Exchanges the targets and their invokers, in constant time.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         function& _other
     )
@@ -1403,9 +1892,15 @@ public:
         return;
     }
 
-    // operator()
-    //   function: calls the target; throws bad_function_call when empty,
-    // or aborts where exceptions are off.
+    /**
+     * @brief Calls the target with the arguments.
+     *
+     * @warning Throws bad_function_call when empty, as std does; with
+     *          exceptions off it aborts.
+     *
+     * @param[in] _a1  argument 1.
+     * @return the result, as Ret.
+     */
     Ret operator()(
         A1 _a1
     ) const
@@ -1429,8 +1924,12 @@ private:
     invoker_type m_invoke;
 };
 
-// swap
-//   function: exchanges two wrappers; enables the ADL two-step swap.
+/**
+ * @brief Exchanges two function<Ret(A1)>, by the member swap.
+ *
+ * @param[in,out] _a  the first.
+ * @param[in,out] _b  the second.
+ */
 template<typename Ret,
          typename A1>
 void
@@ -1463,15 +1962,19 @@ public:
     using internal::fn98_owner::target_type;
 #endif
 
-    // function
-    //   function: constructs an empty wrapper.
+    /**
+     * @brief Makes an empty function<Ret(A1, A2)> (C++98/03).
+     */
     function()
         : internal::fn98_owner(),
           m_invoke(0)
     {}
 
-    // function
-    //   function: deep-copies the target.
+    /**
+     * @brief Copies the wrapper: its target cloned.
+     *
+     * @param[in] _other  the wrapper to copy.
+     */
     function(
         const function& _other
     )
@@ -1479,9 +1982,11 @@ public:
           m_invoke(_other.m_invoke)
     {}
 
-    // function
-    //   function: wraps a copy of _fn, which must be callable as
-    // Ret(A1, A2).
+    /**
+     * @brief Wraps a copy of _fn, which must be callable as Ret(A1, A2).
+     *
+     * @param[in] _fn  the callable.
+     */
     template<typename Fn>
     function(
         Fn _fn
@@ -1490,6 +1995,12 @@ public:
           m_invoke(&internal::fn98_invoke<Fn, Ret>::template call2<A1, A2>)
     {}
 
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the wrapper to copy.
+     * @return *this.
+     */
     function& operator=(
         const function& _other
     )
@@ -1499,6 +2010,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Wraps a copy of _fn instead.
+     *
+     * @param[in] _fn  the callable.
+     * @return *this.
+     */
     template<typename Fn>
     function& operator=(
         Fn _fn
@@ -1509,8 +2026,11 @@ public:
         return *this;
     }
 
-    // swap
-    //   function: O(1) exchange of the targets and their invokers.
+    /**
+     * @brief Exchanges the targets and their invokers, in constant time.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         function& _other
     )
@@ -1524,9 +2044,16 @@ public:
         return;
     }
 
-    // operator()
-    //   function: calls the target; throws bad_function_call when empty,
-    // or aborts where exceptions are off.
+    /**
+     * @brief Calls the target with the arguments.
+     *
+     * @warning Throws bad_function_call when empty, as std does; with
+     *          exceptions off it aborts.
+     *
+     * @param[in] _a1  argument 1.
+     * @param[in] _a2  argument 2.
+     * @return the result, as Ret.
+     */
     Ret operator()(
         A1 _a1,
         A2 _a2
@@ -1552,8 +2079,12 @@ private:
     invoker_type m_invoke;
 };
 
-// swap
-//   function: exchanges two wrappers; enables the ADL two-step swap.
+/**
+ * @brief Exchanges two function<Ret(A1, A2)>, by the member swap.
+ *
+ * @param[in,out] _a  the first.
+ * @param[in,out] _b  the second.
+ */
 template<typename Ret,
          typename A1,
          typename A2>
@@ -1588,15 +2119,19 @@ public:
     using internal::fn98_owner::target_type;
 #endif
 
-    // function
-    //   function: constructs an empty wrapper.
+    /**
+     * @brief Makes an empty function<Ret(A1, A2, A3)> (C++98/03).
+     */
     function()
         : internal::fn98_owner(),
           m_invoke(0)
     {}
 
-    // function
-    //   function: deep-copies the target.
+    /**
+     * @brief Copies the wrapper: its target cloned.
+     *
+     * @param[in] _other  the wrapper to copy.
+     */
     function(
         const function& _other
     )
@@ -1604,9 +2139,11 @@ public:
           m_invoke(_other.m_invoke)
     {}
 
-    // function
-    //   function: wraps a copy of _fn, which must be callable as
-    // Ret(A1, A2, A3).
+    /**
+     * @brief Wraps a copy of _fn, which must be callable as Ret(A1, A2, A3).
+     *
+     * @param[in] _fn  the callable.
+     */
     template<typename Fn>
     function(
         Fn _fn
@@ -1615,6 +2152,12 @@ public:
           m_invoke(&internal::fn98_invoke<Fn, Ret>::template call3<A1, A2, A3>)
     {}
 
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the wrapper to copy.
+     * @return *this.
+     */
     function& operator=(
         const function& _other
     )
@@ -1624,6 +2167,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Wraps a copy of _fn instead.
+     *
+     * @param[in] _fn  the callable.
+     * @return *this.
+     */
     template<typename Fn>
     function& operator=(
         Fn _fn
@@ -1634,8 +2183,11 @@ public:
         return *this;
     }
 
-    // swap
-    //   function: O(1) exchange of the targets and their invokers.
+    /**
+     * @brief Exchanges the targets and their invokers, in constant time.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         function& _other
     )
@@ -1649,9 +2201,17 @@ public:
         return;
     }
 
-    // operator()
-    //   function: calls the target; throws bad_function_call when empty,
-    // or aborts where exceptions are off.
+    /**
+     * @brief Calls the target with the arguments.
+     *
+     * @warning Throws bad_function_call when empty, as std does; with
+     *          exceptions off it aborts.
+     *
+     * @param[in] _a1  argument 1.
+     * @param[in] _a2  argument 2.
+     * @param[in] _a3  argument 3.
+     * @return the result, as Ret.
+     */
     Ret operator()(
         A1 _a1,
         A2 _a2,
@@ -1679,8 +2239,12 @@ private:
     invoker_type m_invoke;
 };
 
-// swap
-//   function: exchanges two wrappers; enables the ADL two-step swap.
+/**
+ * @brief Exchanges two function<Ret(A1, A2, A3)>, by the member swap.
+ *
+ * @param[in,out] _a  the first.
+ * @param[in,out] _b  the second.
+ */
 template<typename Ret,
          typename A1,
          typename A2,
@@ -1717,15 +2281,19 @@ public:
     using internal::fn98_owner::target_type;
 #endif
 
-    // function
-    //   function: constructs an empty wrapper.
+    /**
+     * @brief Makes an empty function<Ret(A1, A2, A3, A4)> (C++98/03).
+     */
     function()
         : internal::fn98_owner(),
           m_invoke(0)
     {}
 
-    // function
-    //   function: deep-copies the target.
+    /**
+     * @brief Copies the wrapper: its target cloned.
+     *
+     * @param[in] _other  the wrapper to copy.
+     */
     function(
         const function& _other
     )
@@ -1733,9 +2301,12 @@ public:
           m_invoke(_other.m_invoke)
     {}
 
-    // function
-    //   function: wraps a copy of _fn, which must be callable as
-    // Ret(A1, A2, A3, A4).
+    /**
+     * @brief Wraps a copy of _fn, which must be callable as Ret(A1, A2, A3,
+     *        A4).
+     *
+     * @param[in] _fn  the callable.
+     */
     template<typename Fn>
     function(
         Fn _fn
@@ -1747,6 +2318,12 @@ public:
                                                                    A4>)
     {}
 
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the wrapper to copy.
+     * @return *this.
+     */
     function& operator=(
         const function& _other
     )
@@ -1756,6 +2333,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Wraps a copy of _fn instead.
+     *
+     * @param[in] _fn  the callable.
+     * @return *this.
+     */
     template<typename Fn>
     function& operator=(
         Fn _fn
@@ -1766,8 +2349,11 @@ public:
         return *this;
     }
 
-    // swap
-    //   function: O(1) exchange of the targets and their invokers.
+    /**
+     * @brief Exchanges the targets and their invokers, in constant time.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         function& _other
     )
@@ -1781,9 +2367,18 @@ public:
         return;
     }
 
-    // operator()
-    //   function: calls the target; throws bad_function_call when empty,
-    // or aborts where exceptions are off.
+    /**
+     * @brief Calls the target with the arguments.
+     *
+     * @warning Throws bad_function_call when empty, as std does; with
+     *          exceptions off it aborts.
+     *
+     * @param[in] _a1  argument 1.
+     * @param[in] _a2  argument 2.
+     * @param[in] _a3  argument 3.
+     * @param[in] _a4  argument 4.
+     * @return the result, as Ret.
+     */
     Ret operator()(
         A1 _a1,
         A2 _a2,
@@ -1813,8 +2408,12 @@ private:
     invoker_type m_invoke;
 };
 
-// swap
-//   function: exchanges two wrappers; enables the ADL two-step swap.
+/**
+ * @brief Exchanges two function<Ret(A1, A2, A3, A4)>, by the member swap.
+ *
+ * @param[in,out] _a  the first.
+ * @param[in,out] _b  the second.
+ */
 template<typename Ret,
          typename A1,
          typename A2,
@@ -1853,15 +2452,19 @@ public:
     using internal::fn98_owner::target_type;
 #endif
 
-    // function
-    //   function: constructs an empty wrapper.
+    /**
+     * @brief Makes an empty function<Ret(A1, A2, A3, A4, A5)> (C++98/03).
+     */
     function()
         : internal::fn98_owner(),
           m_invoke(0)
     {}
 
-    // function
-    //   function: deep-copies the target.
+    /**
+     * @brief Copies the wrapper: its target cloned.
+     *
+     * @param[in] _other  the wrapper to copy.
+     */
     function(
         const function& _other
     )
@@ -1869,9 +2472,12 @@ public:
           m_invoke(_other.m_invoke)
     {}
 
-    // function
-    //   function: wraps a copy of _fn, which must be callable as
-    // Ret(A1, A2, A3, A4, A5).
+    /**
+     * @brief Wraps a copy of _fn, which must be callable as Ret(A1, A2, A3, A4,
+     *        A5).
+     *
+     * @param[in] _fn  the callable.
+     */
     template<typename Fn>
     function(
         Fn _fn
@@ -1884,6 +2490,12 @@ public:
                                                                    A5>)
     {}
 
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the wrapper to copy.
+     * @return *this.
+     */
     function& operator=(
         const function& _other
     )
@@ -1893,6 +2505,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Wraps a copy of _fn instead.
+     *
+     * @param[in] _fn  the callable.
+     * @return *this.
+     */
     template<typename Fn>
     function& operator=(
         Fn _fn
@@ -1903,8 +2521,11 @@ public:
         return *this;
     }
 
-    // swap
-    //   function: O(1) exchange of the targets and their invokers.
+    /**
+     * @brief Exchanges the targets and their invokers, in constant time.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         function& _other
     )
@@ -1918,9 +2539,19 @@ public:
         return;
     }
 
-    // operator()
-    //   function: calls the target; throws bad_function_call when empty,
-    // or aborts where exceptions are off.
+    /**
+     * @brief Calls the target with the arguments.
+     *
+     * @warning Throws bad_function_call when empty, as std does; with
+     *          exceptions off it aborts.
+     *
+     * @param[in] _a1  argument 1.
+     * @param[in] _a2  argument 2.
+     * @param[in] _a3  argument 3.
+     * @param[in] _a4  argument 4.
+     * @param[in] _a5  argument 5.
+     * @return the result, as Ret.
+     */
     Ret operator()(
         A1 _a1,
         A2 _a2,
@@ -1952,8 +2583,12 @@ private:
     invoker_type m_invoke;
 };
 
-// swap
-//   function: exchanges two wrappers; enables the ADL two-step swap.
+/**
+ * @brief Exchanges two function<Ret(A1, A2, A3, A4, A5)>, by the member swap.
+ *
+ * @param[in,out] _a  the first.
+ * @param[in,out] _b  the second.
+ */
 template<typename Ret,
          typename A1,
          typename A2,
@@ -1994,15 +2629,19 @@ public:
     using internal::fn98_owner::target_type;
 #endif
 
-    // function
-    //   function: constructs an empty wrapper.
+    /**
+     * @brief Makes an empty function<Ret(A1, A2, A3, A4, A5, A6)> (C++98/03).
+     */
     function()
         : internal::fn98_owner(),
           m_invoke(0)
     {}
 
-    // function
-    //   function: deep-copies the target.
+    /**
+     * @brief Copies the wrapper: its target cloned.
+     *
+     * @param[in] _other  the wrapper to copy.
+     */
     function(
         const function& _other
     )
@@ -2010,9 +2649,12 @@ public:
           m_invoke(_other.m_invoke)
     {}
 
-    // function
-    //   function: wraps a copy of _fn, which must be callable as
-    // Ret(A1, A2, A3, A4, A5, A6).
+    /**
+     * @brief Wraps a copy of _fn, which must be callable as Ret(A1, A2, A3, A4,
+     *        A5, A6).
+     *
+     * @param[in] _fn  the callable.
+     */
     template<typename Fn>
     function(
         Fn _fn
@@ -2026,6 +2668,12 @@ public:
                                                                    A6>)
     {}
 
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the wrapper to copy.
+     * @return *this.
+     */
     function& operator=(
         const function& _other
     )
@@ -2035,6 +2683,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Wraps a copy of _fn instead.
+     *
+     * @param[in] _fn  the callable.
+     * @return *this.
+     */
     template<typename Fn>
     function& operator=(
         Fn _fn
@@ -2045,8 +2699,11 @@ public:
         return *this;
     }
 
-    // swap
-    //   function: O(1) exchange of the targets and their invokers.
+    /**
+     * @brief Exchanges the targets and their invokers, in constant time.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         function& _other
     )
@@ -2060,9 +2717,20 @@ public:
         return;
     }
 
-    // operator()
-    //   function: calls the target; throws bad_function_call when empty,
-    // or aborts where exceptions are off.
+    /**
+     * @brief Calls the target with the arguments.
+     *
+     * @warning Throws bad_function_call when empty, as std does; with
+     *          exceptions off it aborts.
+     *
+     * @param[in] _a1  argument 1.
+     * @param[in] _a2  argument 2.
+     * @param[in] _a3  argument 3.
+     * @param[in] _a4  argument 4.
+     * @param[in] _a5  argument 5.
+     * @param[in] _a6  argument 6.
+     * @return the result, as Ret.
+     */
     Ret operator()(
         A1 _a1,
         A2 _a2,
@@ -2096,8 +2764,13 @@ private:
     invoker_type m_invoke;
 };
 
-// swap
-//   function: exchanges two wrappers; enables the ADL two-step swap.
+/**
+ * @brief Exchanges two function<Ret(A1, A2, A3, A4, A5, A6)>, by the member
+ *        swap.
+ *
+ * @param[in,out] _a  the first.
+ * @param[in,out] _b  the second.
+ */
 template<typename Ret,
          typename A1,
          typename A2,

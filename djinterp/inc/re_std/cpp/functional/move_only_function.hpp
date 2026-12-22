@@ -94,6 +94,14 @@ class move_only_function<Result(Args...)>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as an lvalue, through invoke: the call
+     *        operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -111,12 +119,18 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...)>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...)> from nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -125,6 +139,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as an lvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -145,6 +169,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -164,6 +194,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -186,19 +223,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -211,6 +262,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -222,13 +278,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as an lvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     )
@@ -253,6 +323,14 @@ class move_only_function<Result(Args...) const>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as a const lvalue, through invoke: the
+     *        call operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -271,12 +349,19 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const> from
+     *        nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -285,6 +370,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as a const lvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -305,6 +400,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -324,6 +425,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -346,19 +454,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -371,6 +493,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -382,13 +509,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as a const lvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) const
@@ -413,6 +554,14 @@ class move_only_function<Result(Args...) &>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as an lvalue, through invoke: the call
+     *        operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -430,12 +579,18 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) &>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) &> from nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -444,6 +599,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as an lvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -464,6 +629,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -483,6 +654,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -505,19 +683,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -530,6 +722,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -541,13 +738,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as an lvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) &
@@ -572,6 +783,14 @@ class move_only_function<Result(Args...) const &>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as a const lvalue, through invoke: the
+     *        call operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -590,12 +809,19 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const &>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const &> from
+     *        nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -604,6 +830,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as a const lvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -624,6 +860,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -643,6 +885,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -665,19 +914,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -690,6 +953,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -701,13 +969,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as a const lvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) const &
@@ -732,6 +1014,14 @@ class move_only_function<Result(Args...) &&>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as an rvalue, through invoke: the call
+     *        operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -749,12 +1039,19 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) &&>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) &&> from
+     *        nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -763,6 +1060,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as an rvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -783,6 +1090,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -802,6 +1115,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -824,19 +1144,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -849,6 +1183,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -860,13 +1199,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as an rvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) &&
@@ -891,6 +1244,14 @@ class move_only_function<Result(Args...) const &&>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as a const rvalue, through invoke: the
+     *        call operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -909,12 +1270,19 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const &&>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const &&> from
+     *        nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -923,6 +1291,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as a const rvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -943,6 +1321,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -962,6 +1346,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -984,19 +1375,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -1009,6 +1414,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -1020,13 +1430,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as a const rvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) const &&
@@ -1054,6 +1478,14 @@ class move_only_function<Result(Args...) noexcept>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as an lvalue, through invoke: the call
+     *        operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -1071,12 +1503,19 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) noexcept>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) noexcept> from
+     *        nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -1085,6 +1524,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as an lvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -1105,6 +1554,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1124,6 +1579,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1146,19 +1608,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -1171,6 +1647,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -1182,13 +1663,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as an lvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) RE_STD_NOEXCEPT
@@ -1213,6 +1708,14 @@ class move_only_function<Result(Args...) const noexcept>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as a const lvalue, through invoke: the
+     *        call operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -1231,12 +1734,19 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const noexcept>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const noexcept>
+     *        from nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -1245,6 +1755,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as a const lvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -1265,6 +1785,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1284,6 +1810,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1306,19 +1839,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -1331,6 +1878,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -1342,13 +1894,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as a const lvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) const RE_STD_NOEXCEPT
@@ -1373,6 +1939,14 @@ class move_only_function<Result(Args...) & noexcept>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as an lvalue, through invoke: the call
+     *        operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -1390,12 +1964,19 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) & noexcept>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) & noexcept> from
+     *        nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -1404,6 +1985,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as an lvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -1424,6 +2015,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1443,6 +2040,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1465,19 +2069,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -1490,6 +2108,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -1501,13 +2124,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as an lvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) & RE_STD_NOEXCEPT
@@ -1532,6 +2169,14 @@ class move_only_function<Result(Args...) const & noexcept>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as a const lvalue, through invoke: the
+     *        call operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -1550,12 +2195,20 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const &
+     *        noexcept>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const &
+     *        noexcept> from nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -1564,6 +2217,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as a const lvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -1584,6 +2247,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1603,6 +2272,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1625,19 +2301,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -1650,6 +2340,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -1661,13 +2356,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as a const lvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) const & RE_STD_NOEXCEPT
@@ -1692,6 +2401,14 @@ class move_only_function<Result(Args...) && noexcept>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as an rvalue, through invoke: the call
+     *        operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -1709,12 +2426,19 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) && noexcept>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) && noexcept>
+     *        from nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -1723,6 +2447,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as an rvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -1743,6 +2477,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1762,6 +2502,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1784,19 +2531,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -1809,6 +2570,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -1820,13 +2586,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as an rvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) && RE_STD_NOEXCEPT
@@ -1851,6 +2631,14 @@ class move_only_function<Result(Args...) const && noexcept>
     const internal::func_ops* m_ops;
     invoker_type              m_invoke;
 
+    /**
+     * @brief Calls the Target in _buffer as a const rvalue, through invoke: the
+     *        call operator's erased step.
+     *
+     * @param[in,out] _buffer  the storage.
+     * @param[in]     _args    the arguments, forwarded.
+     * @return the result, as Result.
+     */
     template<typename Target>
     static
     Result m_invoke_target(
@@ -1869,12 +2657,20 @@ public:
     //   type: the return type of the signature.
     typedef Result result_type;
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const &&
+     *        noexcept>.
+     */
     move_only_function() RE_STD_NOEXCEPT
         : m_buffer(),
           m_ops(0),
           m_invoke(0)
     {}
 
+    /**
+     * @brief Makes an empty move_only_function<Result(Args...) const &&
+     *        noexcept> from nullptr.
+     */
     move_only_function(
         decltype(nullptr)
     ) RE_STD_NOEXCEPT
@@ -1883,6 +2679,16 @@ public:
           m_invoke(0)
     {}
 
+    /**
+     * @brief Wraps a decayed copy of _func, in the inline buffer when it fits,
+     *        else on the heap; it is called as a const rvalue.
+     *
+     * @note    Not for a move_only_function itself.
+     * @note    A null function pointer is wrapped as it is, so the wrapper is
+     *          not empty; std makes it empty.
+     *
+     * @param[in] _func  the callable, forwarded.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, move_only_function>::value,
@@ -1903,6 +2709,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Moves the target out of _other.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     */
     move_only_function(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1922,6 +2734,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns: its target goes, then _other's comes.
+     *
+     * @param[in] _other  the wrapper to move from.
+     * @post   _other is empty.
+     * @return *this.
+     */
     move_only_function& operator=(
         move_only_function&& _other
     ) RE_STD_NOEXCEPT
@@ -1944,19 +2763,33 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy.
+     */
     move_only_function(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Declared deleted: a move_only_function does not copy-assign.
+     *
+     * @return nothing: deleted.
+     */
     move_only_function& operator=(
         const move_only_function&
     ) = delete;
 
+    /**
+     * @brief Destroys the target, if any.
+     */
     ~move_only_function()
     {
         reset();
     }
 
+    /**
+     * @brief Destroys the target, if any, and leaves the wrapper empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         if (m_ops)
@@ -1969,6 +2802,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the targets of this wrapper and _other, by three moves.
+     *
+     * @param[in,out] _other  the wrapper to exchange with.
+     */
     void swap(
         move_only_function& _other
     ) RE_STD_NOEXCEPT
@@ -1980,13 +2818,27 @@ public:
         return;
     }
 
+    /**
+     * @brief Tests whether the wrapper holds a target.
+     *
+     * @return true when it does.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ops != 0;
     }
 
-    //   undefined when empty, per std - see the header note.
+    /**
+     * @brief Calls the target as a const rvalue with the arguments.
+     *
+     * @note    Calling an empty or moved-from wrapper is undefined, as std
+     *          says; the header says why it is not checked.
+     *
+     * @param[in] _args  the arguments.
+     * @pre    The wrapper holds a target.
+     * @return the result, as Result.
+     */
     Result operator()(
         Args... _args
     ) const && RE_STD_NOEXCEPT
