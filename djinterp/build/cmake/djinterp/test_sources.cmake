@@ -6,8 +6,10 @@
 # test_event.c, which test.cmake makes djinterp_c_test from.
 #   DJINTERP_C_TEST_REACHED_SOURCES: the runtime's units the face calls that
 # the runtime's portable forms do not hold: the stream it writes its report
-# to (ostream.c, ostream_format.c and the memory sources beneath them) and
-# the timer that times a test.
+# to (ostream.c, ostream_format.c and the memory sources beneath them, and
+# float_text.c, which ostream_format.c asks for the locale's point), the
+# timer that times a test, dio.c, which measures a format, and text's UTF-8
+# codec, utf.c, with the sinks it writes through, sink_common.c.
 #   With the forms' list (runtime_forms_sources.cmake) and filesys's
 # (filesys_sources.cmake), that is all the face calls in a build that sets
 # none of its knobs. A build that links djinterp_c_test needs none of them.
@@ -41,4 +43,8 @@ set(DJINTERP_C_TEST_REACHED_SOURCES
     "${_djinterp_test_src}/djinterp/c/text/ostream_format.c"
     "${_djinterp_test_src}/djinterp/c/memory/mem_source.c"
     "${_djinterp_test_src}/djinterp/c/memory/mem_common.c"
-    "${_djinterp_test_src}/djinterp/c/util/timer/timer.c")
+    "${_djinterp_test_src}/djinterp/c/util/timer/timer.c"
+    "${_djinterp_test_src}/djinterp/c/text/float_text.c"
+    "${_djinterp_test_src}/djinterp/c/dio.c"
+    "${_djinterp_test_src}/djinterp/c/text/unicode/utf.c"
+    "${_djinterp_test_src}/djinterp/c/util/sink_common.c")

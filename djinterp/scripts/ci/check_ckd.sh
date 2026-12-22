@@ -57,7 +57,7 @@
 # path:      /scripts/ci/check_ckd.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 set -u
 
@@ -110,6 +110,11 @@ text_srcs="$text_srcs src/djinterp/c/util/timer/timer.c"
 text_srcs="$text_srcs src/djinterp/c/dtime.c src/djinterp/c/dstdlib.c"
 text_srcs="$text_srcs src/djinterp/c/filesys/file_common.c"
 text_srcs="$text_srcs src/djinterp/c/filesys/file_desc.c"
+# what the formatter, the face and filesys call in text's core: float text,
+# dio, and the codec with the sinks it writes through
+text_srcs="$text_srcs src/djinterp/c/text/float_text.c src/djinterp/c/dio.c"
+text_srcs="$text_srcs src/djinterp/c/text/unicode/utf.c"
+text_srcs="$text_srcs src/djinterp/c/util/sink_common.c"
 
 # std_ok COMPILER LANG STD: whether the compiler accepts the level
 std_ok()

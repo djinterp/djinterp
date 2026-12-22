@@ -77,8 +77,12 @@ trap 'rm -rf "$tmp"' EXIT
 
 probe="tests/djinterp/c/filesys/t_file_gates.c"
 # linked_units
-#   the framework's units filesys's sources call, linked with them whole.
-linked_units=(src/djinterp/c/dstdlib.c)
+#   the framework's units filesys's sources call, linked with them whole:
+# the environment the terminal's width falls back to, and text's codec with
+# its sinks, which the WTF-8 converters use.
+linked_units=(src/djinterp/c/dstdlib.c
+              src/djinterp/c/text/unicode/utf.c
+              src/djinterp/c/util/sink_common.c)
 noplat="tests/djinterp/c/filesys/t_file_noplat.c"
 wasi="tests/djinterp/c/filesys/t_file_wasi.c"
 strict="-std=c99 -pedantic-errors -Werror=undef -Wall -Wextra -Werror"

@@ -79,7 +79,7 @@
 # path:      /scripts/ci/check_db_mariadb.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-#                                                            revised: 2026.11.27
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 set -u
 
@@ -118,7 +118,8 @@ suites=tests/djinterp/modules/db/c/mariadb
 leaf=build/cmake/config/testing/djinterp/modules/db/c/mariadb
 # DTest's C face and the units it calls: the stream it writes through
 # (ostream, its formatter and the memory sources it rests on), the timer,
-# the time, string and memory forms; dstdlib.c and c/filesys's are in
+# the time, string and memory forms, and dio, which the face measures a
+# format with; dstdlib.c, c/filesys's and the rest of text's core are in
 # support (the build's test, runtime and filesys libraries)
 dtest=(src/djinterp/modules/test/c/test_suite.c
        src/djinterp/c/util/ostream/ostream.c
@@ -128,10 +129,15 @@ dtest=(src/djinterp/modules/test/c/test_suite.c
        src/djinterp/c/util/timer/timer.c
        src/djinterp/c/dtime.c
        src/djinterp/c/string_fn.c
-       src/djinterp/c/memory/dmemory.c)
+       src/djinterp/c/memory/dmemory.c
+       src/djinterp/c/dio.c)
 # besides the layer, what the suites and harnesses call: the environment's
-# portable form, and c/filesys (the build's runtime and filesys libraries)
-support=(src/djinterp/c/dstdlib.c src/djinterp/c/filesys/*.c)
+# portable form, c/filesys, and what the layer, the formatter and filesys
+# call in text's core: float text, and the codec with the sinks it writes
+# through (the build's runtime and filesys libraries)
+support=(src/djinterp/c/dstdlib.c src/djinterp/c/filesys/*.c
+         src/djinterp/c/text/float_text.c src/djinterp/c/text/unicode/utf.c
+         src/djinterp/c/util/sink_common.c)
 sizes=("$suites/mariadb_sizes_tests.c" "$leaf/mariadb_sizes_tests_runner.c")
 warnings=(-pedantic-errors -Wall -Wextra -Wshadow -Werror -Werror=undef)
 passed=0

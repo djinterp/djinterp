@@ -49,7 +49,11 @@ set(DJINTERP_DESC_GEN_SOURCES
     "${_djinterp_desc_gen_src}/desc_gen_read.c"
     "${_djinterp_desc_gen_src}/desc_gen_rules.c"
     "${_djinterp_desc_gen_src}/desc_gen_text.c"
-    "${_djinterp_desc_gen_src}/desc_gen_write.c")
+    "${_djinterp_desc_gen_src}/desc_gen_write.c"
+    # text's UTF-8 codec, which desc_gen_text.c checks a source with, and
+    # the sinks it writes through
+    "${_djinterp_desc_gen_root}/src/djinterp/c/text/unicode/utf.c"
+    "${_djinterp_desc_gen_root}/src/djinterp/c/util/sink_common.c")
 
 # DJINTERP_DESC_GEN_UPDATE
 #   cache: the build's step writes the made files that differ (ON), or

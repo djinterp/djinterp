@@ -75,11 +75,13 @@ trap 'rm -rf "$tmp"' EXIT
 c_harness="tests/djinterp/c/filesys/t_file_width.c"
 cpp_harness="tests/djinterp/cpp/filesys/t_file_width.cpp"
 shim="tests/djinterp/c/filesys/t_file_shim.c"
-# what c/filesys and the C++ layer link against, beyond c/filesys:
-# dstdlib.c for file_desc.c's d_getenv_copy
+# what the C++ layer links against, beyond c/filesys, and what c/filesys
+# and dstring call outside it: text's codec with its sinks, dio, and the
+# environment the terminal's width falls back to (dstdlib.c)
 links="src/djinterp/c/dstring.c src/djinterp/c/djinterp.c
-       src/djinterp/c/dstdlib.c src/djinterp/c/memory/dmemory.c
-       src/djinterp/c/string_fn.c"
+       src/djinterp/c/memory/dmemory.c src/djinterp/c/string_fn.c
+       src/djinterp/c/text/unicode/utf.c src/djinterp/c/util/sink_common.c
+       src/djinterp/c/dio.c src/djinterp/c/dstdlib.c"
 warn="-Wall -Wextra -Werror"
 posix="-D_XOPEN_SOURCE=700"
 gnu="-D_GNU_SOURCE"

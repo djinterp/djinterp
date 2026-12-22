@@ -9,12 +9,13 @@
 # option core) and the environment printer (env/env_printer.c), with DTest's
 # C face (modules/test/c/test_suite.c) and the units they call: memory's
 # source, filesys's files, the runtime's environment calls (c/dstdlib.c),
-# the clocks (c/dtime.c, c/util/timer/timer.c) and the compress kernel,
-# DEFLATE alone, through zlib where the compiler finds <zlib.h>. Runs their
-# suites and harnesses with every compiler, at every language level, and
-# fails if any build, run, JSON or CSV check fails. Each DTest suite is its
-# runner (under build/cmake/config/testing/djinterp) and its sections (under
-# tests/djinterp):
+# the clocks (c/dtime.c, c/util/timer/timer.c), text's core (c/dio.c,
+# c/text/float_text.c, c/text/unicode/utf.c, c/text/text_distance.c) and
+# the compress kernel, DEFLATE alone, through zlib where the compiler finds
+# <zlib.h>. Runs their suites and harnesses with every compiler, at every
+# language level, and fails if any build, run, JSON or CSV check fails. Each
+# DTest suite is its runner (under build/cmake/config/testing/djinterp) and
+# its sections (under tests/djinterp):
 #     ostream              the stream's C suite (c/util/ostream), at each C
 #                          standard, plain and in testing mode
 #                          (-DD_TESTING=1)
@@ -71,7 +72,7 @@
 # path:      /scripts/ci/check_ostream.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-#                                                            revised: 2026.12.03
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 set -u
 
@@ -118,7 +119,9 @@ sources="src/djinterp/c/util/sink_common.c
          src/djinterp/c/memory/mem_source.c
          src/djinterp/c/util/compress/compress_common.c
          src/djinterp/env/util/compress/env_compress.c
-         src/djinterp/modules/test/c/test_suite.c"
+         src/djinterp/modules/test/c/test_suite.c
+         src/djinterp/c/dio.c src/djinterp/c/text/float_text.c
+         src/djinterp/c/text/unicode/utf.c"
 # every unit of c/filesys, as djinterp_c_filesys has them
 # (build/cmake/djinterp/filesys.cmake), so that a call one of them gains into
 # another links here too
@@ -129,7 +132,8 @@ env_sources="src/djinterp/c/option/option_env.c
              src/djinterp/c/option/option_env_report.c
              src/djinterp/c/option/option_set_common.c
              src/djinterp/c/option/option_common.c
-             src/djinterp/env/env_printer.c"
+             src/djinterp/env/env_printer.c
+             src/djinterp/c/text/text_distance.c"
 with_env=0
 if [[ "${ONLY:-}" != stream && -f src/djinterp/env/env_printer.c &&
       -f src/djinterp/c/option/option_env_registry.c ]]; then

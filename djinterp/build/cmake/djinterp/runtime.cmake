@@ -44,11 +44,23 @@ add_library(djinterp_c_runtime STATIC
     # runner on DTest's report path needs them at link time
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/ostream/ostream.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/text/ostream_format.c"
+    # and text's float text, which ostream_format.c asks for the locale's
+    # decimal point
+    "${DJINTERP_SRC_ROOT}/djinterp/c/text/float_text.c"
     # the stream's string destination and the string it grows: the growing
     # sink of DTest's C helpers, and of any C that keeps what a producer
     # writes (ruled 2026.12.09)
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/ostream/ostream_string.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/dstring.c"
+    # the measure of a format, which dstring.c and DTest's face take
+    # (d_vformat_length), and the C runtime's formatted allocation beside it
+    "${DJINTERP_SRC_ROOT}/djinterp/c/dio.c"
+    # text's UTF-8 and UTF-16 codec, which DTest's face reads its columns
+    # with; it writes through the sinks above
+    "${DJINTERP_SRC_ROOT}/djinterp/c/text/unicode/utf.c"
+    # text's edit distance, which c/option's suggestions measure with; every
+    # leaf that compiles option_env.c links this library
+    "${DJINTERP_SRC_ROOT}/djinterp/c/text/text_distance.c"
     # the archive kernel the report runner packs through (d_archive_create_to_sink,
     # d_archive_extract and their kin), which three runners failed to link without
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/archive/archive_common.c"
