@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/dstring.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dstring.h"  // corresponding header
 // std
@@ -27,6 +27,7 @@
 #include "../../../inc/djinterp/c/memory/dmemory.h"  // d_memcpy, d_memset
 #include "../../../inc/djinterp/c/string_fn.h"       // d_str* primitives
 #include "../../../inc/djinterp/c/dckdint.h"         // d_ckd_mul
+#include "../../../inc/djinterp/c/dio.h"             // d_vformat_length
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uintptr_t
 
@@ -421,23 +422,17 @@ d_string_new_formatted(
     }
 
     va_list args;
-    va_list args_copy;
 
     va_start(args,
              _format);
-    va_copy(args_copy,
-            args);
 
     // determine required length
-    const int len = vsnprintf(NULL,
-                              0,
-                              _format,
-                              args);
-    va_end(args);
+    const int len = d_vformat_length(_format,
+                                     args);
 
     if (len < 0)
     {
-        va_end(args_copy);
+        va_end(args);
 
         return NULL;
     }
@@ -447,7 +442,7 @@ d_string_new_formatted(
     // ensure that new `dstring` was created successfully
     if (!new_string)
     {
-        va_end(args_copy);
+        va_end(args);
 
         return NULL;
     }
@@ -455,8 +450,8 @@ d_string_new_formatted(
     vsnprintf(new_string->text,
               (size_t)len + 1,
               _format,
-              args_copy);
-    va_end(args_copy);
+              args);
+    va_end(args);
 
     new_string->size = (size_t)len;
 
@@ -2369,22 +2364,16 @@ d_string_append_formatted(
     }
 
     va_list args;
-    va_list args_copy;
 
     va_start(args,
              _format);
-    va_copy(args_copy,
-            args);
 
-    const int len = vsnprintf(NULL,
-                              0,
-                              _format,
-                              args);
-    va_end(args);
+    const int len = d_vformat_length(_format,
+                                     args);
 
     if (len < 0)
     {
-        va_end(args_copy);
+        va_end(args);
 
         return false;
     }
@@ -2394,7 +2383,7 @@ d_string_append_formatted(
     if (!d_string_internal_grow(_string,
                                 new_size + 1))
     {
-        va_end(args_copy);
+        va_end(args);
 
         return false;
     }
@@ -2402,8 +2391,8 @@ d_string_append_formatted(
     vsnprintf(_string->text + _string->size,
               (size_t)len + 1,
               _format,
-              args_copy);
-    va_end(args_copy);
+              args);
+    va_end(args);
 
     _string->size = new_size;
 
@@ -4240,20 +4229,11 @@ d_string_vprintf(
         return NULL;
     }
 
-    va_list args_copy;
-
-    va_copy(args_copy,
-            _args);
-
-    const int len = vsnprintf(NULL,
-                              0,
-                              _format,
-                              _args);
+    const int len = d_vformat_length(_format,
+                                     _args);
 
     if (len < 0)
     {
-        va_end(args_copy);
-
         return NULL;
     }
 
@@ -4261,16 +4241,13 @@ d_string_vprintf(
 
     if (result == NULL)
     {
-        va_end(args_copy);
-
         return NULL;
     }
 
     vsnprintf(result->text,
               (size_t)len + 1,
               _format,
-              args_copy);
-    va_end(args_copy);
+              _args);
 
     result->size = (size_t)len;
 
@@ -4297,22 +4274,16 @@ d_string_sprintf(
     }
 
     va_list args;
-    va_list args_copy;
 
     va_start(args,
              _format);
-    va_copy(args_copy,
-            args);
 
-    const int len = vsnprintf(NULL,
-                              0,
-                              _format,
-                              args);
-    va_end(args);
+    const int len = d_vformat_length(_format,
+                                     args);
 
     if (len < 0)
     {
-        va_end(args_copy);
+        va_end(args);
 
         return -1;
     }
@@ -4320,7 +4291,7 @@ d_string_sprintf(
     if (!d_string_internal_grow(_string,
                                 (size_t)len + 1))
     {
-        va_end(args_copy);
+        va_end(args);
 
         return -1;
     }
@@ -4328,8 +4299,8 @@ d_string_sprintf(
     vsnprintf(_string->text,
               (size_t)len + 1,
               _format,
-              args_copy);
-    va_end(args_copy);
+              args);
+    va_end(args);
 
     _string->size = (size_t)len;
 

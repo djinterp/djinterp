@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/filesys/file_temp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_temp.h"  // corresponding header
 // std
@@ -34,6 +34,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_path.h"    // d_path_root_length
 #include "../../../../inc/djinterp/c/filesys/file_stat.h"    // d_file_exists
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_temp.h"  // D_INTERNAL_FILE_TEMP_*
+#include "../../../../inc/djinterp/c/util/dhash.h"           // d_hash_splitmix64_next
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, uintptr_t,
                                                      // UINT64_C
@@ -188,13 +189,7 @@ d_internal_temp_fill(
 {
     static const char alphabet[] = "0123456789abcdefghijklmnopqrstuvwxyz";
 
-    *_state += UINT64_C(0x9E3779B97F4A7C15);
-
-    uint64_t bits = *_state;
-
-    bits = (bits ^ (bits >> 30)) * UINT64_C(0xBF58476D1CE4E5B9);
-    bits = (bits ^ (bits >> 27)) * UINT64_C(0x94D049BB133111EB);
-    bits =  bits ^ (bits >> 31);
+    uint64_t bits = d_hash_splitmix64_next(_state);
 
     // one character per base-36 digit
     for (size_t idx = 0; idx < D_INTERNAL_FILE_TEMP_SUFFIX_LEN; ++idx)

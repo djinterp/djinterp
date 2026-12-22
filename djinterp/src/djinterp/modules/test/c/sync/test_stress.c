@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/test/c/sync/test_stress.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_stress.h"  // corresponding header
@@ -33,6 +33,7 @@
 #include "../../../../../../inc/djinterp/c/util/timer/timer.h"               // d_clock_ns
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_concurrent.h"  // the run
 #include "../../../../../../inc/djinterp/modules/test/c/sync/test_thread.h"      // dj_test_worker_fn
+#include "../../../../../../inc/djinterp/c/util/dhash.h"                     // d_hash_splitmix64_next
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, SIZE_MAX
 
@@ -222,25 +223,6 @@ d_internal_stress_timed(
 }
 
 /**
- * @brief Steps a splitmix64 generator.
- *
- * @param[in,out] _state  the generator's state.
- * @return the next draw.
- */
-static uint64_t
-d_internal_stress_next(
-    uint64_t* _state
-)
-{
-    uint64_t z = (*_state += 0x9E3779B97F4A7C15u);
-
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9u;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBu;
-
-    return z ^ (z >> 31);
-}
-
-/**
  * @brief Draws a kind by weight: a uniform roll below the total weight, by
  *        rejection, then the first kind whose running weight passes it.
  *
@@ -256,14 +238,14 @@ d_internal_stress_pick(
 {
     uint64_t total = (uint64_t)_block->running[_block->op_count - 1u];
     uint64_t limit = UINT64_MAX - (UINT64_MAX % total);
-    uint64_t roll  = d_internal_stress_next(_state);
+    uint64_t roll  = d_hash_splitmix64_next(_state);
     size_t   low   = 0u;
     size_t   high  = _block->op_count - 1u;
 
     // the top of the range would favour the low rolls
     while (roll >= limit)
     {
-        roll = d_internal_stress_next(_state);
+        roll = d_hash_splitmix64_next(_state);
     }
 
     roll %= total;

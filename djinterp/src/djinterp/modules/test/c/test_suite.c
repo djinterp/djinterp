@@ -32,7 +32,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -55,6 +55,8 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_event.h"  // D_TEST_EVENT_*
 #include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_event.h"  // the listener cap
 #include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_suite.h"  // the knobs
+#include "../../../../../inc/djinterp/c/dio.h"                                 // d_vformat_length
+#include "../../../../../inc/djinterp/c/text/unicode/utf.h"                    // d_utf8_decode
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 #if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )
@@ -3413,19 +3415,10 @@ d_internal_test_suite_vformat(
     bool*       _no_memory
 )
 {
-    va_list measure;
-
     *_no_memory = false;
 
-    va_copy(measure,
-            _args);
-
-    const int length = vsnprintf(NULL,
-                                 0,
-                                 _format,
-                                 measure);
-
-    va_end(measure);
+    const int length = d_vformat_length(_format,
+                                        _args);
 
     // a format vsnprintf refuses gives no text
     if (length < 0)
@@ -8987,91 +8980,6 @@ d_internal_test_suite_in_ranges(
     return false;
 }
 
-/**
- * @brief Decodes one UTF-8 sequence.
- *
- * @param[in]  _bytes   the bytes, from the sequence's first.
- * @param[in]  _length  how many there are.
- * @param[out] _code    receives the code point.
- * @return the sequence's length, or 0 when the bytes begin no valid one: a
- *         stray continuation byte, a cut or overlong sequence, a surrogate,
- *         or a code point past U+10FFFF.
- */
-static
-size_t
-d_internal_test_suite_utf8(
-    const unsigned char* _bytes,
-    size_t               _length,
-    uint32_t*            _code
-)
-{
-    const unsigned char lead  = _bytes[0];
-    size_t              count = 0;
-    uint32_t            code  = 0;
-    uint32_t            least = 0;
-
-    // the lead byte gives the length and the lowest code point it may carry
-    if (lead < 0x80u)
-    {
-        *_code = lead;
-
-        return 1;
-    }
-    else if ((lead & 0xE0u) == 0xC0u)
-    {
-        count = 2;
-        code  = lead & 0x1Fu;
-        least = 0x80u;
-    }
-    else if ((lead & 0xF0u) == 0xE0u)
-    {
-        count = 3;
-        code  = lead & 0x0Fu;
-        least = 0x800u;
-    }
-    else if ((lead & 0xF8u) == 0xF0u)
-    {
-        count = 4;
-        code  = lead & 0x07u;
-        least = 0x10000u;
-    }
-    else
-    {
-        return 0;
-    }
-
-    // a sequence cut short
-    if (count > _length)
-    {
-        return 0;
-    }
-
-    // each continuation byte adds six bits
-    for (size_t i = 1; i < count; i++)
-    {
-        // a byte that does not continue the sequence
-        if ((_bytes[i] & 0xC0u) != 0x80u)
-        {
-            return 0;
-        }
-
-        code = (code << 6) | (uint32_t)(_bytes[i] & 0x3Fu);
-    }
-
-    // overlong, a surrogate, or past Unicode
-    if ( (code < least)         ||
-         ( (code >= 0xD800u) &&
-           (code <= 0xDFFFu) )  ||
-         (code > 0x10FFFFu) )
-    {
-        return 0;
-    }
-
-    *_code = code;
-
-    return count;
-}
-
 /*
 d_internal_test_suite_display_width
   A terminal shows a byte that begins no valid sequence as one replacement
@@ -9090,17 +8998,16 @@ d_internal_test_suite_display_width(
         return 0;
     }
 
-    const unsigned char* const bytes   = (const unsigned char*)_text;
-    size_t                     columns = 0;
-    size_t                     i       = 0;
+    size_t columns = 0;
+    size_t i       = 0;
 
     // each sequence, or each stray byte
     while (i < _length)
     {
         uint32_t     code  = 0;
-        const size_t count = d_internal_test_suite_utf8(bytes + i,
-                                                        _length - i,
-                                                        &code);
+        const size_t count = d_utf8_decode(_text + i,
+                                           _length - i,
+                                           &code);
 
         // a byte that begins no valid sequence: one column, and on
         if (count == 0)

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/filesys/file_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_common.h"  // corresponding header
 // std
@@ -28,6 +28,7 @@
 #include <string.h>  // memcpy, memset, strlen
 // djinterp
 #include "../../../../inc/djinterp/config/c/filesys/cfg_file_common.h"  // D_CFG_FILE_*
+#include "../../../../inc/djinterp/c/text/unicode/utf.h"                // text's codec
 
 
 //==============================================================================
@@ -1160,92 +1161,6 @@ d_internal_file_native_of(
     return path;
 }
 
-/**
- * @brief Decodes the code point that starts at one byte of WTF-8 text.
- *
- * @param[in]  _in       the text.
- * @param[in]  _at       the offset of the code point's lead byte.
- * @param[in]  _in_size  the text's length in bytes.
- * @param[out] _point    receives the code point.
- * @param[out] _size     receives its length in bytes, one to four.
- * @return 0, or -1 for a byte sequence that is no code point: a byte that
- *         never leads, a continuation byte missing or out of the text, an
- *         overlong form, or a value past U+10FFFF.
- *
- * C0, C1 and F5 up never lead. A three-byte surrogate passes: WTF-8 keeps a
- * lone one, and the caller refuses a pair spelled as two.
- */
-static
-int
-d_internal_file_wtf8_decode(
-    const unsigned char* _in,
-    size_t               _at,
-    size_t               _in_size,
-    unsigned long*       _point,
-    size_t*              _size
-)
-{
-    const unsigned char lead  = _in[_at];
-    unsigned long       point = 0;
-    size_t              size  = 0;
-
-    // the lead byte: one to four bytes
-    if (lead < 0x80)
-    {
-        point = lead;
-        size  = 1;
-    }
-    else if ( (lead >= 0xC2) &&
-              (lead <= 0xDF) )
-    {
-        point = (unsigned long)(lead & 0x1F);
-        size  = 2;
-    }
-    else if ( (lead >= 0xE0) &&
-              (lead <= 0xEF) )
-    {
-        point = (unsigned long)(lead & 0x0F);
-        size  = 3;
-    }
-    else if ( (lead >= 0xF0) &&
-              (lead <= 0xF4) )
-    {
-        point = (unsigned long)(lead & 0x07);
-        size  = 4;
-    }
-    else
-    {
-        return -1;
-    }
-
-    // the continuation bytes, inside the text and each 10xxxxxx
-    for (size_t next = 1; next < size; ++next)
-    {
-        if ( ((_at + next) >= _in_size) ||
-             ((_in[_at + next] & 0xC0) != 0x80) )
-        {
-            return -1;
-        }
-
-        point = (point << 6) | (unsigned long)(_in[_at + next] & 0x3F);
-    }
-
-    // the shortest form only, and nothing past U+10FFFF
-    if ( ( (size == 3) &&
-           (point < 0x800UL) )         ||
-         ( (size == 4) &&
-           ( (point < 0x10000UL) ||
-             (point > 0x10FFFFUL) ) ) )
-    {
-        return -1;
-    }
-
-    *_point = point;
-    *_size  = size;
-
-    return 0;
-}
-
 /*
 d_internal_file_wtf8_to_utf16
   One pass measures and, given somewhere to put it, writes. Each lead byte
@@ -1273,31 +1188,38 @@ d_internal_file_wtf8_to_utf16(
     while ( (at < _in_size) &&
             (in[at] != 0) )
     {
-        unsigned long point = 0;
-        size_t        size  = 0;
+        uint32_t     point = 0u;
+        const size_t size  = d_utf8_decode_ex((const char*)in + at,
+                                              _in_size - at,
+                                              D_UTF_ALLOW_SURROGATES,
+                                              &point);
 
         // a byte sequence that is no code point
-        if (d_internal_file_wtf8_decode(in,
-                                        at,
-                                        _in_size,
-                                        &point,
-                                        &size) != 0)
+        if (size == 0u)
         {
             return -1;
         }
 
         // a pair written as two three-byte forms has another spelling
-        if ( (lone_high)          &&
-             (point >= 0xDC00UL)  &&
-             (point <= 0xDFFFUL) )
+        if ( (lone_high)         &&
+             (point >= 0xDC00u)  &&
+             (point <= 0xDFFFu) )
         {
             return -1;
         }
 
-        lone_high = ( (point >= 0xD800UL) &&
-                      (point <= 0xDBFFUL) );
+        lone_high = ( (point >= 0xD800u) &&
+                      (point <= 0xDBFFu) );
 
-        const size_t units = (point >= 0x10000UL) ? 2 : 1;
+        uint16_t pair[2] = { (uint16_t)point, 0u };
+        size_t   units   = 1u;
+
+        // a scalar value in its units; a lone surrogate is its own one
+        if (!d_utf_is_surrogate(point))
+        {
+            units = d_utf16_encode(point,
+                                   pair);
+        }
 
         // the units, with room left for the terminator
         if (_out)
@@ -1307,18 +1229,10 @@ d_internal_file_wtf8_to_utf16(
                 return 1;
             }
 
-            if (units == 1)
+            // each unit
+            for (size_t unit = 0u; unit < units; ++unit)
             {
-                _out[made] = (dj_internal_file_u16_t)point;
-            }
-            else
-            {
-                const unsigned long rest = point - 0x10000UL;
-
-                _out[made]     = (dj_internal_file_u16_t)
-                                 (0xD800UL | (rest >> 10));
-                _out[made + 1] = (dj_internal_file_u16_t)
-                                 (0xDC00UL | (rest & 0x3FFUL));
+                _out[made + unit] = (dj_internal_file_u16_t)pair[unit];
             }
         }
 
@@ -1366,59 +1280,27 @@ d_internal_file_utf16_to_wtf8(
     while ( (at < _in_count) &&
             (_in[at] != 0) )
     {
-        unsigned long point = (unsigned long)_in[at];
-        size_t        used  = 1;
-
-        // a high surrogate and the low one after it are one code point
-        if ( (point >= 0xD800UL)                       &&
-             (point <= 0xDBFFUL)                       &&
-             ((at + 1) < _in_count)                    &&
-             ((unsigned long)_in[at + 1] >= 0xDC00UL)  &&
-             ((unsigned long)_in[at + 1] <= 0xDFFFUL) )
-        {
-            point = 0x10000UL                                     +
-                    ((point - 0xD800UL) << 10)                    +
-                    ((unsigned long)_in[at + 1] - 0xDC00UL);
-            used  = 2;
-        }
-
-        const size_t size = (point < 0x80UL)    ? 1
-                          : (point < 0x800UL)   ? 2
-                          : (point < 0x10000UL) ? 3
-                                                : 4;
+        uint32_t     point = 0u;
+        const size_t used  = d_utf16_decode((const uint16_t*)_in + at,
+                                            _in_count - at,
+                                            D_UTF_ALLOW_SURROGATES,
+                                            &point);
+        char         bytes[D_UTF8_MAX_BYTES];
+        const size_t size  = d_utf8_encode_ex(point,
+                                              D_UTF_ALLOW_SURROGATES,
+                                              bytes);
 
         // the bytes, with room left for the terminator
         if (_out)
         {
-            unsigned char* const out = (unsigned char*)_out + made;
-
             if ((made + size) >= _size)
             {
                 return 1;
             }
 
-            if (size == 1)
-            {
-                out[0] = (unsigned char)point;
-            }
-            else if (size == 2)
-            {
-                out[0] = (unsigned char)(0xC0UL | (point >> 6));
-                out[1] = (unsigned char)(0x80UL | (point & 0x3FUL));
-            }
-            else if (size == 3)
-            {
-                out[0] = (unsigned char)(0xE0UL | (point >> 12));
-                out[1] = (unsigned char)(0x80UL | ((point >> 6) & 0x3FUL));
-                out[2] = (unsigned char)(0x80UL | (point & 0x3FUL));
-            }
-            else
-            {
-                out[0] = (unsigned char)(0xF0UL | (point >> 18));
-                out[1] = (unsigned char)(0x80UL | ((point >> 12) & 0x3FUL));
-                out[2] = (unsigned char)(0x80UL | ((point >> 6) & 0x3FUL));
-                out[3] = (unsigned char)(0x80UL | (point & 0x3FUL));
-            }
+            memcpy(_out + made,
+                   bytes,
+                   size);
         }
 
         made += size;
