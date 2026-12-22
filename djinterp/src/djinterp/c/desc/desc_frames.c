@@ -1843,11 +1843,7 @@ d_internal_desc_frames_marker(
     struct dj_desc_frame          frame;  // filled before it is read
     uint32_t                      first = 0u;
     const struct dj_desc_lexicon* layer = NULL;
-    const int                     own = (d_desc_internal_find_word(
-                                             _session,
-                                             role,
-                                             D_DESC_CATEGORY_PREP,
-                                             &layer) != NULL);
+    int                           own = -1;  // found when first asked
 
     // each of the verb's frames, between bars, for the role's marker
     for (const char* at = _frames; at != NULL; )
@@ -1878,9 +1874,19 @@ d_internal_desc_frames_marker(
                                        role,
                                        size) == 0);
 
+            // marked with itself: whether the language has the word, found
+            // once, as a word's sense is looked for in each entry
+            own = ( (itself) &&
+                    (own < 0) ) ? (d_desc_internal_find_word(
+                                       _session,
+                                       role,
+                                       D_DESC_CATEGORY_PREP,
+                                       &layer) != NULL)
+                                : own;
+
             // marked with itself, and a word of the language's: as it is
             if ( (itself) &&
-                 (own) )
+                 (own > 0) )
             {
                 return 0u;
             }

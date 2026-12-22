@@ -2964,7 +2964,9 @@ d_desc_lexicon_name(
 
 /*
 d_desc_lexicon_entry
-  The live entries in order, then the source's.
+  The live entries in order, then the source's: at once where none was replaced,
+so a walk of a lexicon by index takes a step for each entry, not each one before
+it.
 */
 const struct dj_desc_entry*
 d_desc_lexicon_entry(
@@ -2976,6 +2978,15 @@ d_desc_lexicon_entry(
     if (_lexicon == NULL)
     {
         return NULL;
+    }
+
+    // none replaced: the live entries are the first, in order
+    if (_lexicon->live == _lexicon->count)
+    {
+        return (_index < _lexicon->count)
+                   ? &_lexicon->entries[_index]
+                   : d_internal_desc_sourced(_lexicon,
+                                             _index - _lexicon->count);
     }
 
     // each live entry, to the one indexed
