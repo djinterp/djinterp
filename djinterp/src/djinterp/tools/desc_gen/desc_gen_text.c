@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -24,6 +24,7 @@
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_open
 #include "../../../../inc/djinterp/c/filesys/file_io.h"   // d_file_read_all
+#include "../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_valid_length
 
 
 /*
@@ -807,95 +808,6 @@ d_desc_gen_path(
     return 0;
 }
 
-/**
- * @brief Whether bytes are UTF-8, as Python's decoder takes it: no stray or
- *        missing continuation, no overlong form, no surrogate, nothing past
- *        U+10FFFF.
- *
- * @param[in] _text  the bytes.
- * @param[in] _size  how many.
- * @return the place of the first fault, or _size where there is none.
- */
-static
-size_t
-d_internal_desc_gen_utf8(
-    const unsigned char* _text,
-    size_t               _size
-)
-{
-    size_t i = 0u;
-
-    // each character
-    while (i < _size)
-    {
-        const unsigned c    = _text[i];
-        size_t         more = 0u;
-        unsigned long  low  = 0u;
-        unsigned long  code = 0u;
-        size_t         k    = 0u;
-
-        // ASCII: one byte
-        if (c < 0x80u)
-        {
-            ++i;
-            continue;
-        }
-
-        // its length, and the least code point it may hold
-        if ( (c >= 0xC2u) &&
-             (c <= 0xDFu) )
-        {
-            more = 1u;
-            low  = 0x80u;
-            code = c & 0x1Fu;
-        }
-        else if ( (c >= 0xE0u) &&
-                  (c <= 0xEFu) )
-        {
-            more = 2u;
-            low  = 0x800u;
-            code = c & 0x0Fu;
-        }
-        else if ( (c >= 0xF0u) &&
-                  (c <= 0xF4u) )
-        {
-            more = 3u;
-            low  = 0x10000u;
-            code = c & 0x07u;
-        }
-        else
-        {
-            return i;
-        }
-
-        // the continuation bytes
-        for (k = 1u; k <= more; ++k)
-        {
-            // missing or not a continuation: a fault
-            if ( (i + k >= _size) ||
-                 ( (_text[i + k] & 0xC0u) != 0x80u) )
-            {
-                return i;
-            }
-
-            code = (code << 6) | (_text[i + k] & 0x3Fu);
-        }
-
-        // overlong, a surrogate, or past U+10FFFF: a fault
-        if ( (code < low)           ||
-             ( (code >= 0xD800u) &&
-               (code <= 0xDFFFu) )  ||
-             (code > 0x10FFFFu) )
-        {
-            return i;
-        }
-
-        i += more + 1u;
-    }
-
-    return _size;
-}
-
 /*
 d_desc_gen_read
   Reads a file whole as Python's open(path, encoding="utf-8") reads it: UTF-8,
@@ -938,8 +850,8 @@ d_desc_gen_read(
     }
 
     D_CFG_FILE_FREE(bytes);
-    bad = d_internal_desc_gen_utf8((const unsigned char*)raw.data,
-                                   raw.size);
+    bad = d_utf8_valid_length(raw.data,
+                              raw.size);
 
     // not UTF-8, or a NUL in it: said
     if ( (bad < raw.size) ||

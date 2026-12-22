@@ -30,7 +30,7 @@
 * path:      /src/djinterp/c/desc/desc_glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"                                  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"          // the tables
@@ -850,24 +850,6 @@ d_internal_desc_glr_ready(
 //==============================================================================
 
 /**
- * @brief One value more mixed into a hash.
- *
- * @param[in] _hash   the hash so far.
- * @param[in] _value  the value.
- * @return the hash.
- */
-static uint64_t
-d_internal_desc_glr_mix(
-    uint64_t _hash,
-    uint64_t _value
-)
-{
-    _hash ^= _value + 0x9E3779B97F4A7C15ull + (_hash << 6) + (_hash >> 2);
-
-    return _hash * 0x100000001B3ull;
-}
-
-/**
  * @brief A pointer's bits, for a hash.
  *
  * @param[in] _pointer  the pointer.
@@ -905,32 +887,32 @@ d_internal_desc_glr_term_hash(
         return 0u;
     }
 
-    uint64_t hash = d_internal_desc_glr_mix((uint64_t)_term->kind,
-                                            _term->flags);
+    uint64_t hash = d_hash_combine64((uint64_t)_term->kind,
+                                     _term->flags);
 
     // a list by its count, then its items
     if (_term->kind == D_DESC_TERM_LIST)
     {
-        hash = d_internal_desc_glr_mix(hash,
-                                       _term->count);
+        hash = d_hash_combine64(hash,
+                                _term->count);
 
         // each item
         for (size_t i = 0; i < _term->count; ++i)
         {
-            hash = d_internal_desc_glr_mix(
+            hash = d_hash_combine64(
                        hash,
                        d_internal_desc_glr_term_hash(_term->items[i]));
         }
     }
     else if (_term->kind == D_DESC_TERM_NUMBER)
     {
-        hash = d_internal_desc_glr_mix(hash,
-                                       _term->number.ordinal);
+        hash = d_hash_combine64(hash,
+                                _term->number.ordinal);
     }
     else
     {
-        hash = d_internal_desc_glr_mix(hash,
-                                       _term->symbol);
+        hash = d_hash_combine64(hash,
+                                _term->symbol);
     }
 
     return hash;
@@ -953,33 +935,33 @@ d_internal_desc_glr_hash(
     // a reading: by its rule, token, end, features and term
     if (_key->by_result)
     {
-        hash = d_internal_desc_glr_mix(_key->lhs,
-                                       _key->at);
-        hash = d_internal_desc_glr_mix(hash,
-                                       _key->result->end);
-        hash = d_internal_desc_glr_mix(hash,
-                                       (uint64_t)_key->result->features);
+        hash = d_hash_combine64(_key->lhs,
+                                _key->at);
+        hash = d_hash_combine64(hash,
+                                _key->result->end);
+        hash = d_hash_combine64(hash,
+                                (uint64_t)_key->result->features);
 
-        return d_internal_desc_glr_mix(
+        return d_hash_combine64(
                    hash,
                    d_internal_desc_glr_term_hash(_key->result->term));
     }
 
-    hash = d_internal_desc_glr_mix(_key->kind,
-                                   _key->said);
-    hash = d_internal_desc_glr_mix(hash,
-                                   _key->at);
-    hash = d_internal_desc_glr_mix(hash,
-                                   _key->handle);
-    hash = d_internal_desc_glr_mix(hash,
-                                   d_internal_desc_glr_address(_key->result));
+    hash = d_hash_combine64(_key->kind,
+                            _key->said);
+    hash = d_hash_combine64(hash,
+                            _key->at);
+    hash = d_hash_combine64(hash,
+                            _key->handle);
+    hash = d_hash_combine64(hash,
+                            d_internal_desc_glr_address(_key->result));
 
     // each kid, by its address
     for (size_t i = 0; i < _key->kid_count; ++i)
     {
         hash =
-            d_internal_desc_glr_mix(hash,
-                                    d_internal_desc_glr_address(_key->kids[i]));
+            d_hash_combine64(hash,
+                             d_internal_desc_glr_address(_key->kids[i]));
     }
 
     return hash;

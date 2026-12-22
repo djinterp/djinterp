@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -77,6 +77,7 @@ TABLE OF CONTENTS
 #include "../../../../inc/djinterp/c/desc/desc_session.h"    // the API
 #include "../../../../inc/djinterp/c/text/text_intern.h"     // symbols
 #include "../../../../inc/djinterp/c/memory/arena.h"         // dj_arena
+#include "../../../../inc/djinterp/c/util/dhash.h"           // d_hash_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
                                                        // uint32_t, uint64_t
@@ -413,26 +414,6 @@ d_desc_internal_distance(
     size_t      _b_size,
     unsigned    _most
 );
-
-/**
- * @brief FNV-1a 64 over bytes, from a hash.
- *
- * @param[in] _text  the bytes.
- * @param[in] _size  how many.
- * @param[in] _hash  D_DESC_FNV_OFFSET for a first call, else the hash so
- *                   far.
- * @return The hash.
- */
-uint64_t
-d_desc_internal_fnv(
-    const char* _text,
-    size_t      _size,
-    uint64_t    _hash
-);
-
-// D_DESC_FNV_OFFSET
-//   constant: FNV-1a 64's offset basis.
-#define D_DESC_FNV_OFFSET 0xCBF29CE484222325ull
 
 // 2.4    Numbers in digits
 //------------------------------------------------------------------------------

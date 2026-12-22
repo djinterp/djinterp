@@ -4,8 +4,10 @@
 # at ROOT: desc's own, named one by one (its folder may hold units that are
 # not desc's), then the djinterp
 # units they use (the symbol table, the arena and the memory it draws on, the
-# UTF-8 decoder and encoder), and the units of parse and parsegen that step 5's
-# parser (desc_glr.c), desc's frontend to parsegen (desc_lr.c) and its sums
+# UTF-8 decoder and encoder, and text's codec with the sinks it writes
+# through, which emoji, the source reader and filesys call), and the units
+# of parse and parsegen that step 5's parser (desc_glr.c), desc's frontend
+# to parsegen (desc_lr.c) and its sums
 # (desc_calc.c) use: grammars, lowering, LR tables and counterexamples, the
 # generalized parser, its forest and k-best, parse's expression core (its
 # parser, signatures and terms), the pool, sink and sets they stand on, and
@@ -68,6 +70,8 @@ for u in text/text_intern.c \
     echo "$C/$u"
 done
 echo "$R/src/djinterp/modules/parse/c/source/source_reader.c"
+echo "$C/text/unicode/utf.c"
+echo "$C/util/sink_common.c"
 if [ $STACK = 1 ]; then
     echo "$C/container/stack/min_stack.c"
     echo "$C/container/stack/min_stack_desc.c"

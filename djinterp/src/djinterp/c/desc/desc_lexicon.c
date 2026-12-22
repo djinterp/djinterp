@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -809,9 +809,9 @@ d_internal_desc_index(
     }
 
     // a form already indexed for this entry (an invariant plural) once
-    size_t b = (size_t)(d_desc_internal_fnv(key,
-                                            size,
-                                            D_DESC_FNV_OFFSET) &
+    size_t b = (size_t)(d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                             key,
+                                             size) &
                         (_lexicon->bucket_count - 1u));
 
     // the bucket's items, for the same form indexed already
@@ -858,9 +858,9 @@ d_internal_desc_index(
                                              key,
                                              size);
     item->size  = (uint32_t)size;
-    item->hash  = d_desc_internal_fnv(key,
-                                      size,
-                                      D_DESC_FNV_OFFSET);
+    item->hash  = d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                       key,
+                                       size);
     item->entry = _entry;
     item->form  = _which;
     item->words = words;
@@ -930,9 +930,9 @@ d_internal_desc_find_live(
         return -1;
     }
 
-    const uint64_t hash = d_desc_internal_fnv(key,
-                                              size,
-                                              D_DESC_FNV_OFFSET);
+    const uint64_t hash = d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                               key,
+                                               size);
 
     // the bucket's items, for a live base form
     for (uint32_t i = _lexicon->buckets[hash & (_lexicon->bucket_count - 1u)];
@@ -3113,9 +3113,9 @@ d_desc_lexicon_analyse(
         return 0;
     }
 
-    const uint64_t hash = d_desc_internal_fnv(key,
-                                              size,
-                                              D_DESC_FNV_OFFSET);
+    const uint64_t hash = d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                               key,
+                                               size);
 
     // the bucket's items, for the word
     for (uint32_t i = _lexicon->buckets[hash & (_lexicon->bucket_count - 1u)];
@@ -3666,9 +3666,9 @@ d_desc_lexicon_hash(
     d_desc_lexicon_write(_lexicon,
                          text,
                          size + 1u);
-    const uint64_t hash = d_desc_internal_fnv(text,
-                                              size,
-                                              D_DESC_FNV_OFFSET);
+    const uint64_t hash = d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                               text,
+                                               size);
     free(text);
 
     return hash;

@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/desc/desc_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -703,29 +703,6 @@ d_desc_internal_distance(
     }
 
     return (one[b_count] > _most) ? _most + 1u : one[b_count];
-}
-
-/*
-d_desc_internal_fnv
-  FNV-1a 64 over the bytes, from the hash given: each byte XORed in, then the
-product with FNV's prime, 0x100000001B3. A first call passes FNV's offset basis;
-a later one, the hash so far.
-*/
-uint64_t
-d_desc_internal_fnv(
-    const char* _text,
-    size_t      _size,
-    uint64_t    _hash
-)
-{
-    // FNV-1a, a byte at a time
-    for (size_t i = 0; i < _size; ++i)
-    {
-        _hash ^= (unsigned char)_text[i];
-        _hash *= 0x100000001B3ull;
-    }
-
-    return _hash;
 }
 
 

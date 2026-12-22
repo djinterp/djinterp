@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/desc/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"  // corresponding header
 // std
@@ -2758,32 +2758,6 @@ d_desc_packs(
 // 6.  THE SET A SESSION HOLDS
 //==============================================================================
 
-/**
- * @brief A number mixed into a digest, its eight bytes in order, low first.
- *
- * @param[in] _hash   the digest so far.
- * @param[in] _value  the number.
- * @return the digest.
- */
-static uint64_t
-d_internal_desc_mix(
-    uint64_t _hash,
-    uint64_t _value
-)
-{
-    char     bytes[8] = { 0 };
-
-    // the value's bytes, low first
-    for (unsigned i = 0; i < 8u; ++i)
-    {
-        bytes[i] = (char)(unsigned char)(_value >> (8u * i));
-    }
-
-    return d_desc_internal_fnv(bytes,
-                               8u,
-                               _hash);
-}
-
 /*
 d_desc_internal_grammar_digest
   The digest of what the session's grammar is made of: the core's text, the
@@ -2806,18 +2780,18 @@ d_desc_internal_grammar_digest(
         return _session->digest;
     }
 
-    uint64_t hash = d_desc_internal_fnv(_session->core_text,
-                                        _session->core_size,
-                                        D_DESC_FNV_OFFSET);
+    uint64_t hash = d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                         _session->core_text,
+                                         _session->core_size);
 
     // each grammar text of the program
     for (size_t i = 0; i < _session->text_count; ++i)
     {
-        hash = d_internal_desc_mix(hash,
-                                   (uint64_t)_session->texts[i].size);
-        hash = d_desc_internal_fnv(_session->texts[i].text,
-                                   _session->texts[i].size,
-                                   hash);
+        hash = d_hash_fnv1a64_u64(hash,
+                                  (uint64_t)_session->texts[i].size);
+        hash = d_hash_fnv1a64_bytes(hash,
+                                    _session->texts[i].text,
+                                    _session->texts[i].size);
     }
 
     // and each pack's grammar
@@ -2825,14 +2799,14 @@ d_desc_internal_grammar_digest(
     {
         const char* text = d_desc_internal_pack_grammar(_session->packs[i],
                                                         &size);
-        hash = d_desc_internal_fnv(_session->packs[i]->name,
-                                   strlen(_session->packs[i]->name) + 1u,
-                                   hash);
-        hash = d_internal_desc_mix(hash,
-                                   (uint64_t)size);
-        hash = (text != NULL) ? d_desc_internal_fnv(text,
-                                                    size,
-                                                    hash) : hash;
+        hash = d_hash_fnv1a64_bytes(hash,
+                                    _session->packs[i]->name,
+                                    strlen(_session->packs[i]->name) + 1u);
+        hash = d_hash_fnv1a64_u64(hash,
+                                  (uint64_t)size);
+        hash = (text != NULL) ? d_hash_fnv1a64_bytes(hash,
+                                                     text,
+                                                     size) : hash;
     }
 
     _session->digest = (hash != 0u) ? hash : 1u;
