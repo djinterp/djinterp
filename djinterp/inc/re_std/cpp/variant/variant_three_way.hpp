@@ -74,6 +74,15 @@ namespace internal
              size_t Size>
     struct variant_cmp_dispatch
     {
+        /**
+         * @brief Orders the alternatives at Index when _index is Index, else
+         *        steps to Index + 1.
+         *
+         * @param[in] _a      the left variant.
+         * @param[in] _b      the right variant.
+         * @param[in] _index  the index both hold.
+         * @return their <=> result as Category.
+         */
         template<typename Variant>
         static
         Category apply(
@@ -99,6 +108,12 @@ namespace internal
              size_t Size>
     struct variant_cmp_dispatch<Category, Size, Size>
     {
+        /**
+         * @brief Ends the dispatch: never reached, valueless being handled
+         *        first.
+         *
+         * @return equal, as Category.
+         */
         template<typename Variant>
         static
         Category apply(
@@ -114,8 +129,14 @@ namespace internal
 
 }  // internal
 
-// operator<=>
-//   function: index-first ordering with valueless sorting below everything.
+/**
+ * @brief Orders two variants (C++20): by index first, a valueless one lowest,
+ *        then by the alternatives.
+ *
+ * @param[in] _a  the left variant.
+ * @param[in] _b  the right variant.
+ * @return the ordering, in the alternatives' common comparison category.
+ */
 template<typename... Types>
 RE_STD_CONSTEXPR
 typename common_comparison_category<

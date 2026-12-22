@@ -64,6 +64,12 @@ namespace re_std
 // 1.  GET_IF<I> — BY INDEX
 //==============================================================================
 
+/**
+ * @brief Returns a pointer to alternative I of *_v when it holds it.
+ *
+ * @param[in] _v  the variant, or null.
+ * @return a pointer to alternative I; null when _v is null or holds another.
+ */
 template<std::size_t I,
          typename... Types>
 typename internal::va_type_at<I, Types...>::type*
@@ -79,6 +85,13 @@ get_if(
     return &(_v->template _ref<I>());
 }
 
+/**
+ * @brief Returns a const pointer to alternative I of *_v when it holds it.
+ *
+ * @param[in] _v  the variant, or null.
+ * @return a const pointer to alternative I; null when _v is null or holds
+ *         another.
+ */
 template<std::size_t I,
          typename... Types>
 typename internal::va_type_at<I, Types...>::type const*
@@ -99,6 +112,13 @@ get_if(
 // 2.  GET_IF<T> — BY TYPE
 //==============================================================================
 
+/**
+ * @brief Returns a pointer to the alternative T of *_v when it holds it; T must
+ *        appear once.
+ *
+ * @param[in] _v  the variant, or null.
+ * @return a pointer to the T; null when _v is null or holds another.
+ */
 template<typename T,
          typename... Types>
 T*
@@ -109,6 +129,13 @@ get_if(
     return get_if<internal::index_of<T, Types...>::value>(_v);
 }
 
+/**
+ * @brief Returns a const pointer to the alternative T of *_v when it holds it;
+ *        T must appear once.
+ *
+ * @param[in] _v  the variant, or null.
+ * @return a const pointer to the T; null when _v is null or holds another.
+ */
 template<typename T,
          typename... Types>
 T const*

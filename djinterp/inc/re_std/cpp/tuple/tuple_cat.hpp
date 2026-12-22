@@ -91,9 +91,12 @@ namespace re_std
 namespace internal
 {
 
-    // build_indexed_tuple
-    //   function: given a tuple-like Tup and an index pack, materialise
-    // a new tuple whose elements are get<I>(forwarded Tup)... .
+    /**
+     * @brief Makes a fresh tuple of _t's elements, one per index of the pack.
+     *
+     * @param[in] _t  the tuple-like value, forwarded.
+     * @return tuple<tuple_element_t<Is, Tup>...>(get<Is>(_t)...).
+     */
     template<typename Tup,
              std::size_t... Is>
     RE_STD_CONSTEXPR
@@ -109,10 +112,14 @@ namespace internal
             get<Is>(static_cast<Tup&&>(_t))...);
     }
 
-    // tuple_cat_impl_2
-    //   function: concatenates exactly two tuples. Builds two index
-    // sequences - one for each input - and constructs a fresh
-    // tuple from get<i>(a)... get<j>(b)... .
+    /**
+     * @brief Concatenates two tuples, given an index pack for each: the result
+     *        takes _a's elements, then _b's.
+     *
+     * @param[in] _a  the first tuple, forwarded.
+     * @param[in] _b  the second tuple, forwarded.
+     * @return the tuple of _a's elements then _b's.
+     */
     template<typename A,
              typename B,
              std::size_t... IA,
@@ -146,8 +153,11 @@ namespace internal
 // 2.  TUPLE_CAT
 //==============================================================================
 
-// tuple_cat()
-//   function: zero-argument case yields an empty tuple.
+/**
+ * @brief Concatenates no tuples.
+ *
+ * @return tuple<>().
+ */
 RE_STD_INLINE RE_STD_CONSTEXPR
 tuple<>
 tuple_cat() RE_STD_NOEXCEPT
@@ -155,9 +165,13 @@ tuple_cat() RE_STD_NOEXCEPT
     return tuple<>();
 }
 
-// tuple_cat(t)
-//   function: one-argument case: rebuild the input as a fresh tuple
-// (decaying the element types per the standard's behaviour).
+/**
+ * @brief Concatenates one tuple: a fresh tuple of its elements, their types
+ *        decayed as the standard says.
+ *
+ * @param[in] _a  the tuple, forwarded.
+ * @return the new tuple.
+ */
 template<typename A>
 RE_STD_CONSTEXPR
 auto
@@ -176,8 +190,13 @@ tuple_cat(
         >());
 }
 
-// tuple_cat(t, u)
-//   function: two-argument case: dispatch to tuple_cat_impl_2.
+/**
+ * @brief Concatenates two tuples.
+ *
+ * @param[in] _a  the first tuple, forwarded.
+ * @param[in] _b  the second tuple, forwarded.
+ * @return the tuple of _a's elements then _b's.
+ */
 template<typename A,
          typename B>
 RE_STD_CONSTEXPR
@@ -206,20 +225,21 @@ tuple_cat(
         >());
 }
 
-// tuple_cat(a, b, c, rest...)
-//   function: N-argument case (N >= 3): pair-wise reduction.
-//
-//   Spelled with an explicit THIRD parameter rather than as
-// (a, b, rest...) with a variadic tail. That earlier shape was also a
-// viable candidate for a TWO-argument call, so the inner
-// `tuple_cat(tuple_cat(a,b))` in its own trailing return type
-// re-selected this same template, re-instantiated its own return type,
-// and recursed until the compiler hit its instantiation-depth limit.
-// Requiring a third named argument removes it from the two-argument
-// overload set entirely, so the reduction terminates on the 2-arg
-// overload above. A structural fix rather than an enable_if, because
-// the trailing return type is what recurses - an enable_if in the
-// return type would still have to name tuple_cat to compute it.
+/**
+ * @brief Concatenates three or more tuples, two at a time.
+ *
+ * @note    A named third parameter, not (a, b, rest...): that shape also
+ *          matched two arguments, so the tuple_cat in its own trailing return
+ *          type picked it again and recursed to the instantiation limit.
+ *          Needing a third argument removes it from two-argument calls, so the
+ *          reduction ends on the overload above.
+ *
+ * @param[in] _a     the first tuple, forwarded.
+ * @param[in] _b     the second tuple, forwarded.
+ * @param[in] _c     the third tuple, forwarded.
+ * @param[in] _rest  the others, forwarded.
+ * @return the tuple of every element, in order.
+ */
 template<typename A,
          typename B,
          typename C,

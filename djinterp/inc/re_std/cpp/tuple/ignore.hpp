@@ -72,6 +72,12 @@ namespace internal
     // nothing with it. Constexpr-friendly on C++14+.
     struct ignore_t
     {
+        /**
+         * @brief Accepts any value and does nothing, so tie can skip an
+         *        element.
+         *
+         * @return *this.
+         */
         template<typename T>
         RE_STD_CONSTEXPR
         const ignore_t& operator=(

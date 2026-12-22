@@ -92,6 +92,12 @@ namespace internal
     template<std::size_t I>
     struct tuple_get_impl
     {
+        /**
+         * @brief Returns element I of a tuple, one tail at a time.
+         *
+         * @param[in,out] _t  the tuple.
+         * @return a reference to element I.
+         */
         template<typename Head,
                  typename... Tail>
         static RE_STD_CONSTEXPR
@@ -102,6 +108,12 @@ namespace internal
             return tuple_get_impl<I - 1>::get_lref(_t.tail_ref());
         }
 
+        /**
+         * @brief Returns element I of a const tuple, one tail at a time.
+         *
+         * @param[in] _t  the tuple.
+         * @return a const reference to element I.
+         */
         template<typename Head,
                  typename... Tail>
         static RE_STD_CONSTEXPR
@@ -118,6 +130,12 @@ namespace internal
     template<>
     struct tuple_get_impl<0>
     {
+        /**
+         * @brief Returns element 0 of a tuple: its head.
+         *
+         * @param[in,out] _t  the tuple.
+         * @return a reference to the head.
+         */
         template<typename Head,
                  typename... Tail>
         static RE_STD_CONSTEXPR
@@ -128,6 +146,12 @@ namespace internal
             return _t.head_ref();
         }
 
+        /**
+         * @brief Returns element 0 of a const tuple: its head.
+         *
+         * @param[in] _t  the tuple.
+         * @return a const reference to the head.
+         */
         template<typename Head,
                  typename... Tail>
         static RE_STD_CONSTEXPR
@@ -141,8 +165,13 @@ namespace internal
 
 }  // internal
 
-// get<I>(tuple&)
-//   function: yields lvalue reference to the I-th element.
+/**
+ * @brief Returns element I of tuple.
+ *
+ * @param[in,out] _t  the tuple.
+ * @pre    I < the arity, checked at compile time.
+ * @return a reference to element I.
+ */
 template<std::size_t I,
          typename... Types>
 RE_STD_CONSTEXPR
@@ -154,7 +183,13 @@ get(
     return internal::tuple_get_impl<I>::get_lref(_t);
 }
 
-// get<I>(const tuple&)
+/**
+ * @brief Returns element I of a const tuple.
+ *
+ * @param[in] _t  the tuple.
+ * @pre    I < the arity, checked at compile time.
+ * @return a const reference to element I.
+ */
 template<std::size_t I,
          typename... Types>
 RE_STD_CONSTEXPR
@@ -166,7 +201,13 @@ get(
     return internal::tuple_get_impl<I>::get_clref(_t);
 }
 
-// get<I>(tuple&&)
+/**
+ * @brief Returns element I of an rvalue tuple.
+ *
+ * @param[in] _t  the tuple.
+ * @pre    I < the arity, checked at compile time.
+ * @return an rvalue reference to element I.
+ */
 template<std::size_t I,
          typename... Types>
 RE_STD_CONSTEXPR
@@ -181,7 +222,13 @@ get(
                internal::tuple_get_impl<I>::get_lref(_t));
 }
 
-// get<I>(const tuple&&)
+/**
+ * @brief Returns element I of a const rvalue tuple.
+ *
+ * @param[in] _t  the tuple.
+ * @pre    I < the arity, checked at compile time.
+ * @return a const rvalue reference to element I.
+ */
 template<std::size_t I,
          typename... Types>
 RE_STD_CONSTEXPR
@@ -255,7 +302,14 @@ namespace internal
 
 }  // internal
 
-// get<T>(tuple&)
+/**
+ * @brief Returns the element of tuple whose type is T.
+ *
+ * @param[in,out] _t  the tuple.
+ * @pre    T appears exactly once among the element types, checked at compile
+ *         time.
+ * @return a reference to that element.
+ */
 template<typename T,
          typename... Types>
 RE_STD_CONSTEXPR
@@ -270,7 +324,14 @@ get(
     return get<internal::first_index_of<T, Types...>::value>(_t);
 }
 
-// get<T>(const tuple&)
+/**
+ * @brief Returns the element of a const tuple whose type is T.
+ *
+ * @param[in] _t  the tuple.
+ * @pre    T appears exactly once among the element types, checked at compile
+ *         time.
+ * @return a const reference to that element.
+ */
 template<typename T,
          typename... Types>
 RE_STD_CONSTEXPR
@@ -285,7 +346,14 @@ get(
     return get<internal::first_index_of<T, Types...>::value>(_t);
 }
 
-// get<T>(tuple&&)
+/**
+ * @brief Returns the element of an rvalue tuple whose type is T.
+ *
+ * @param[in] _t  the tuple.
+ * @pre    T appears exactly once among the element types, checked at compile
+ *         time.
+ * @return an rvalue reference to that element.
+ */
 template<typename T,
          typename... Types>
 RE_STD_CONSTEXPR
@@ -301,7 +369,14 @@ get(
         static_cast<tuple<Types...>&&>(_t));
 }
 
-// get<T>(const tuple&&)
+/**
+ * @brief Returns the element of a const rvalue tuple whose type is T.
+ *
+ * @param[in] _t  the tuple.
+ * @pre    T appears exactly once among the element types, checked at compile
+ *         time.
+ * @return a const rvalue reference to that element.
+ */
 template<typename T,
          typename... Types>
 RE_STD_CONSTEXPR

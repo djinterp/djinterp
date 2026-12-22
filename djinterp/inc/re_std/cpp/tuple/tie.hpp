@@ -68,9 +68,13 @@ namespace re_std
 // 1.  TIE
 //==============================================================================
 
-// tie
-//   function: creates a tuple<Types&...> binding lvalue references
-// to its arguments. Constexpr on C++14+.
+/**
+ * @brief Makes a tuple of lvalue references to the arguments (constexpr from
+ *        C++14).
+ *
+ * @param[in,out] _args  the objects.
+ * @return a tuple<Types&...>.
+ */
 template<typename... Types>
 RE_STD_CONSTEXPR
 tuple<Types&...>

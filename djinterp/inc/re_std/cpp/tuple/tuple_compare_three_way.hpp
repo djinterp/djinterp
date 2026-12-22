@@ -104,10 +104,18 @@ namespace internal
     // <=> (cast to the precomputed common result ResultT). Returns
     // the first non-equal result, else returns the identity after
     // the last index.
-    //
-    //   Note: the identity is always equivalent to strong_ordering::
-    // equal cast to ResultT. For empty tuples (N == 0) the
-    // function returns identity immediately.
+    /**
+     * @brief Orders elements I to N - 1 of two tuples by <=>, in order.
+     *
+     * @note    _identity is always equal as ResultT; for empty tuples it is
+     *          returned at once.
+     *
+     * @param[in] _t         the left tuple.
+     * @param[in] _u         the right tuple.
+     * @param[in] _identity  equal, as ResultT.
+     * @return the first element pair's result that is not equal, else
+     *         _identity.
+     */
     template<std::size_t I,
              std::size_t N,
              typename ResultT,
@@ -146,12 +154,17 @@ namespace internal
 // 2.  OPERATOR<=>
 //==============================================================================
 
-// operator<=>
-//   function: lexicographic three-way comparison of two equal-arity
-// tuples. The return type is common_comparison_category over all
-// element-wise <=> results. Requires-clause restricts the overload
-// to matching arities so different-arity comparisons fail with a
-// clear "no matching operator" error.
+/**
+ * @brief Orders two tuples of one arity lexicographically (C++20).
+ *
+ * @note    Constrained to matching arities, so a mismatch reads as no matching
+ *          operator.
+ *
+ * @param[in] _lhs  the left tuple.
+ * @param[in] _rhs  the right tuple.
+ * @return the ordering, in the common comparison category of the elements' <=>
+ *         results.
+ */
 template<typename... A,
          typename... B>
 requires (sizeof...(A) == sizeof...(B))

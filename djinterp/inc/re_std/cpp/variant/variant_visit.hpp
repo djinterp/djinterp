@@ -88,6 +88,13 @@ namespace internal
         Visitor& m_visitor;
         First&   m_first;
 
+        /**
+         * @brief Calls the visitor with the bound alternative first, then
+         *        _rest.
+         *
+         * @param[in] _rest  the later alternatives, forwarded.
+         * @return what the visitor returns.
+         */
         template<typename... Rest>
         auto operator()(
             Rest&&... _rest
@@ -101,8 +108,14 @@ namespace internal
         }
     };
 
-    // visit_multi
-    //   function: forward declaration - the recursion below needs it.
+    /**
+     * @brief Visits the variants in turn, binding each one's alternative;
+     *        declared here for the recursion below.
+     *
+     * @param[in] _visitor   the visitor, forwarded.
+     * @param[in] _variants  the variants, forwarded.
+     * @return what the visitor returns, as Result.
+     */
     template<typename Result,
              typename Visitor,
              typename... Variants>
@@ -120,6 +133,15 @@ namespace internal
              size_t Size>
     struct visit_dispatch
     {
+        /**
+         * @brief Binds _variant's alternative when it holds Index and visits
+         *        the rest, else steps to Index + 1.
+         *
+         * @param[in] _visitor  the visitor, forwarded.
+         * @param[in] _variant  the variant, forwarded.
+         * @param[in] _rest     the variants after it, forwarded.
+         * @return what the visitor returns, as Result.
+         */
         template<typename Result,
                  typename Visitor,
                  typename Variant,
@@ -159,6 +181,12 @@ namespace internal
     template<size_t Size>
     struct visit_dispatch<Size, Size>
     {
+        /**
+         * @brief Ends the dispatch: only a valueless variant reaches it, and it
+         *        throws.
+         *
+         * @return nothing: throw_bad_variant_access does not return.
+         */
         template<typename Result,
                  typename Visitor,
                  typename Variant,
@@ -175,6 +203,12 @@ namespace internal
             return visit_dispatch_unreachable<Result>();
         }
 
+        /**
+         * @brief Gives a Result where none can be: never executed, as
+         *        throw_bad_variant_access does not return.
+         *
+         * @return nothing.
+         */
         template<typename Result>
         static
         Result visit_dispatch_unreachable()
@@ -184,8 +218,13 @@ namespace internal
         }
     };
 
-    // visit_multi
-    //   function: base case - no variants left, so invoke.
+    /**
+     * @brief Calls the visitor once every variant's alternative is bound: the
+     *        recursion's base.
+     *
+     * @param[in] _visitor  the visitor, with the alternatives bound.
+     * @return what it returns, as Result.
+     */
     template<typename Result,
              typename Visitor>
     Result
@@ -196,7 +235,14 @@ namespace internal
         return static_cast<Result>(re_std::invoke(_visitor));
     }
 
-    //   recursive case: dispatch on the first variant, recurse on the rest.
+    /**
+     * @brief Dispatches on the first variant and recurses on the rest.
+     *
+     * @param[in] _visitor  the visitor, forwarded.
+     * @param[in] _variant  the first variant, forwarded.
+     * @param[in] _rest     the variants after it, forwarded.
+     * @return what the visitor returns, as Result.
+     */
     template<typename Result,
              typename Visitor,
              typename Variant,
@@ -216,9 +262,13 @@ namespace internal
                                     static_cast<Rest&&>(_rest)...);
     }
 
-    // any_valueless
-    //   function: fold over the pack; checked before dispatch, see the
-    // header note on why the order matters.
+    /**
+     * @brief Tests whether any variant is valueless: none, for an empty pack.
+     *
+     * @note    Checked before dispatch; the header says why the order matters.
+     *
+     * @return false.
+     */
     inline
     bool
     any_valueless()
@@ -226,6 +276,13 @@ namespace internal
         return false;
     }
 
+    /**
+     * @brief Tests whether any of the variants is valueless.
+     *
+     * @param[in] _variant  the first variant.
+     * @param[in] _rest     the others.
+     * @return true when one is valueless.
+     */
     template<typename Variant,
              typename... Rest>
     bool
@@ -239,9 +296,15 @@ namespace internal
 
 }  // internal
 
-// visit
-//   function: multi-variant visit, deducing the return type from the
-// first alternative of each variant.
+/**
+ * @brief Visits several variants: calls the visitor with each one's
+ *        alternative, the result type deduced from each one's first.
+ *
+ * @param[in] _visitor   the visitor, forwarded.
+ * @param[in] _variants  the variants, forwarded.
+ * @return what the visitor returns; throws bad_variant_access when a variant is
+ *         valueless.
+ */
 template<typename Visitor,
          typename... Variants>
 auto
@@ -269,9 +332,15 @@ visit(
                static_cast<Variants&&>(_variants)...);
 }
 
-// visit<R>
-//   function: as above with the result type fixed, so that alternatives whose
-// natural results differ but share a common target type still compose.
+/**
+ * @brief Visits several variants with the result type fixed as Result, so
+ *        alternatives whose results share a common target compose.
+ *
+ * @param[in] _visitor   the visitor, forwarded.
+ * @param[in] _variants  the variants, forwarded.
+ * @return what the visitor returns, as Result; throws bad_variant_access when a
+ *         variant is valueless.
+ */
 template<typename Result,
          typename Visitor,
          typename... Variants>

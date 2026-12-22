@@ -65,10 +65,13 @@ namespace re_std
 // 1.  FORWARD_AS_TUPLE
 //==============================================================================
 
-// forward_as_tuple
-//   function: yields tuple<Types&&...> bound to the forwarded
-// arguments. The result captures lvalues as lvalue references and
-// rvalues as rvalue references.
+/**
+ * @brief Makes a tuple of references to the arguments: lvalues as lvalue
+ *        references, rvalues as rvalue references.
+ *
+ * @param[in] _args  the arguments, forwarded.
+ * @return a tuple<Types&&...>.
+ */
 template<typename... Types>
 RE_STD_CONSTEXPR
 tuple<Types&&...>

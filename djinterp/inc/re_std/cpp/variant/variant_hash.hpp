@@ -73,6 +73,14 @@ namespace internal
              size_t Size>
     struct variant_hash_dispatch
     {
+        /**
+         * @brief Hashes the alternative at Index when _index is Index, else
+         *        steps to Index + 1.
+         *
+         * @param[in] _value  the variant.
+         * @param[in] _index  the index it holds.
+         * @return the hash of the alternative held.
+         */
         template<typename Variant>
         static
         size_t apply(
@@ -100,6 +108,11 @@ namespace internal
     template<size_t Size>
     struct variant_hash_dispatch<Size, Size>
     {
+        /**
+         * @brief Ends the dispatch: no index matched.
+         *
+         * @return 0.
+         */
         template<typename Variant>
         static
         size_t apply(
@@ -129,6 +142,13 @@ struct hash<variant<Types...> >
     //   arbitrary; chosen only to be unlikely to collide with a small hash.
     static const size_t k_valueless_hash = static_cast<size_t>(0x9E3779B9u);
 
+    /**
+     * @brief Hashes a variant: its alternative's hash mixed with its index, or
+     *        a fixed value when valueless.
+     *
+     * @param[in] _value  the variant.
+     * @return the hash; k_valueless_hash when valueless.
+     */
     size_t operator()(
         const variant<Types...>& _value
     ) const

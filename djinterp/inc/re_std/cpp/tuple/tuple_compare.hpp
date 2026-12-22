@@ -84,6 +84,14 @@ namespace internal
              std::size_t N>
     struct tuple_eq_impl
     {
+        /**
+         * @brief Tests elements I to N - 1 of two tuples for equality, in
+         *        order.
+         *
+         * @param[in] _a  the left tuple.
+         * @param[in] _b  the right tuple.
+         * @return true when get<I>(_a) == get<I>(_b) and the rest are equal.
+         */
         template<typename A,
                  typename B>
         static RE_STD_CONSTEXPR
@@ -103,6 +111,11 @@ namespace internal
     template<std::size_t N>
     struct tuple_eq_impl<N, N>
     {
+        /**
+         * @brief Ends the comparison: every element compared equal.
+         *
+         * @return true.
+         */
         template<typename A,
                  typename B>
         static RE_STD_CONSTEXPR
@@ -117,8 +130,14 @@ namespace internal
 
 }  // internal
 
-// operator==
-//   function: lexicographic equality of two equal-arity tuples.
+/**
+ * @brief Tests two tuples of one arity for equality, element by element.
+ *
+ * @param[in] _lhs  the left tuple.
+ * @param[in] _rhs  the right tuple.
+ * @pre    The arities match, checked at compile time.
+ * @return true when every pair of elements compares equal.
+ */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
@@ -135,7 +154,13 @@ operator==(
                                                         _rhs);
 }
 
-// operator!=
+/**
+ * @brief Tests two tuples of one arity for inequality: !(_lhs == _rhs).
+ *
+ * @param[in] _lhs  the left tuple.
+ * @param[in] _rhs  the right tuple.
+ * @return true when some pair of elements differs.
+ */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
@@ -165,6 +190,14 @@ namespace internal
              std::size_t N>
     struct tuple_lt_impl
     {
+        /**
+         * @brief Compares elements I to N - 1 of two tuples lexicographically
+         *        by <.
+         *
+         * @param[in] _a  the left tuple.
+         * @param[in] _b  the right tuple.
+         * @return true when the first unequal element of _a is less.
+         */
         template<typename A,
                  typename B>
         static RE_STD_CONSTEXPR
@@ -187,6 +220,11 @@ namespace internal
     template<std::size_t N>
     struct tuple_lt_impl<N, N>
     {
+        /**
+         * @brief Ends the comparison: no element compared less.
+         *
+         * @return false.
+         */
         template<typename A,
                  typename B>
         static RE_STD_CONSTEXPR
@@ -201,8 +239,14 @@ namespace internal
 
 }  // internal
 
-// operator<
-//   function: lexicographic less-than.
+/**
+ * @brief Compares two tuples of one arity lexicographically by <.
+ *
+ * @param[in] _lhs  the left tuple.
+ * @param[in] _rhs  the right tuple.
+ * @pre    The arities match, checked at compile time.
+ * @return true when _lhs orders before _rhs.
+ */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
@@ -219,7 +263,13 @@ operator<(
                                                         _rhs);
 }
 
-// operator<=
+/**
+ * @brief Compares two tuples of one arity lexicographically with <=.
+ *
+ * @param[in] _lhs  the left tuple.
+ * @param[in] _rhs  the right tuple.
+ * @return !(_rhs < _lhs).
+ */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
@@ -232,7 +282,13 @@ operator<=(
     return !(_rhs < _lhs);
 }
 
-// operator>
+/**
+ * @brief Compares two tuples of one arity lexicographically with >.
+ *
+ * @param[in] _lhs  the left tuple.
+ * @param[in] _rhs  the right tuple.
+ * @return _rhs < _lhs.
+ */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR
@@ -245,7 +301,13 @@ operator>(
     return _rhs < _lhs;
 }
 
-// operator>=
+/**
+ * @brief Compares two tuples of one arity lexicographically with >=.
+ *
+ * @param[in] _lhs  the left tuple.
+ * @param[in] _rhs  the right tuple.
+ * @return !(_lhs < _rhs).
+ */
 template<typename... A,
          typename... B>
 RE_STD_CONSTEXPR

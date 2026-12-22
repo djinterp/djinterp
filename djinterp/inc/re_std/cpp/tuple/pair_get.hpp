@@ -102,6 +102,12 @@ namespace internal
     template<>
     struct pair_get_helper<0>
     {
+        /**
+         * @brief Returns a pair's first.
+         *
+         * @param[in,out] _p  the pair.
+         * @return a reference to _p.first.
+         */
         template<typename T1,
                  typename T2>
         static RE_STD_CONSTEXPR
@@ -112,6 +118,12 @@ namespace internal
             return _p.first;
         }
 
+        /**
+         * @brief Returns a const pair's first.
+         *
+         * @param[in] _p  the pair.
+         * @return a const reference to _p.first.
+         */
         template<typename T1,
                  typename T2>
         static RE_STD_CONSTEXPR
@@ -128,6 +140,12 @@ namespace internal
     template<>
     struct pair_get_helper<1>
     {
+        /**
+         * @brief Returns a pair's second.
+         *
+         * @param[in,out] _p  the pair.
+         * @return a reference to _p.second.
+         */
         template<typename T1,
                  typename T2>
         static RE_STD_CONSTEXPR
@@ -138,6 +156,12 @@ namespace internal
             return _p.second;
         }
 
+        /**
+         * @brief Returns a const pair's second.
+         *
+         * @param[in] _p  the pair.
+         * @return a const reference to _p.second.
+         */
         template<typename T1,
                  typename T2>
         static RE_STD_CONSTEXPR
@@ -184,8 +208,12 @@ namespace internal
 
 }  // internal
 
-// get<I>(pair&)
-//   function: yields lvalue reference to the I-th element.
+/**
+ * @brief Returns element I of pair: first for 0, second for 1.
+ *
+ * @param[in,out] _p  the pair.
+ * @return a reference to element I.
+ */
 template<std::size_t I,
          typename T1,
          typename T2>
@@ -198,7 +226,12 @@ get(
     return internal::pair_get_helper<I>::lref(_p);
 }
 
-// get<I>(const pair&)
+/**
+ * @brief Returns element I of a const pair: first for 0, second for 1.
+ *
+ * @param[in] _p  the pair.
+ * @return a const reference to element I.
+ */
 template<std::size_t I,
          typename T1,
          typename T2>
@@ -211,7 +244,12 @@ get(
     return internal::pair_get_helper<I>::clref(_p);
 }
 
-// get<I>(pair&&)
+/**
+ * @brief Returns element I of an rvalue pair: first for 0, second for 1.
+ *
+ * @param[in] _p  the pair.
+ * @return an rvalue reference to element I.
+ */
 template<std::size_t I,
          typename T1,
          typename T2>
@@ -227,7 +265,12 @@ get(
     return static_cast<element_type&&>(internal::pair_get_helper<I>::lref(_p));
 }
 
-// get<I>(const pair&&)
+/**
+ * @brief Returns element I of a const rvalue pair: first for 0, second for 1.
+ *
+ * @param[in] _p  the pair.
+ * @return a const rvalue reference to element I.
+ */
 template<std::size_t I,
          typename T1,
          typename T2>
@@ -254,7 +297,12 @@ get(
 
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
 
-// get<T>(pair&) — T matches T1
+/**
+ * @brief Returns the member of pair whose type is T, where T is T1.
+ *
+ * @param[in,out] _p  the pair.
+ * @return a reference to first.
+ */
 template<typename T,
          typename T1,
          typename T2>
@@ -270,7 +318,12 @@ get(
     return _p.first;
 }
 
-// get<T>(pair&) — T matches T2
+/**
+ * @brief Returns the member of pair whose type is T, where T is T2.
+ *
+ * @param[in,out] _p  the pair.
+ * @return a reference to second.
+ */
 template<typename T,
          typename T1,
          typename T2>
@@ -286,7 +339,12 @@ get(
     return _p.second;
 }
 
-// get<T>(const pair&) — T matches T1
+/**
+ * @brief Returns the member of a const pair whose type is T, where T is T1.
+ *
+ * @param[in] _p  the pair.
+ * @return a const reference to first.
+ */
 template<typename T,
          typename T1,
          typename T2>
@@ -302,7 +360,12 @@ get(
     return _p.first;
 }
 
-// get<T>(const pair&) — T matches T2
+/**
+ * @brief Returns the member of a const pair whose type is T, where T is T2.
+ *
+ * @param[in] _p  the pair.
+ * @return a const reference to second.
+ */
 template<typename T,
          typename T1,
          typename T2>
@@ -318,7 +381,12 @@ get(
     return _p.second;
 }
 
-// get<T>(pair&&) — T matches T1
+/**
+ * @brief Returns the member of an rvalue pair whose type is T, where T is T1.
+ *
+ * @param[in] _p  the pair.
+ * @return an rvalue reference to first.
+ */
 template<typename T,
          typename T1,
          typename T2>
@@ -334,7 +402,12 @@ get(
     return static_cast<T&&>(_p.first);
 }
 
-// get<T>(pair&&) — T matches T2
+/**
+ * @brief Returns the member of an rvalue pair whose type is T, where T is T2.
+ *
+ * @param[in] _p  the pair.
+ * @return an rvalue reference to second.
+ */
 template<typename T,
          typename T1,
          typename T2>
@@ -350,7 +423,13 @@ get(
     return static_cast<T&&>(_p.second);
 }
 
-// get<T>(const pair&&) — T matches T1
+/**
+ * @brief Returns the member of a const rvalue pair whose type is T, where T is
+ *        T1.
+ *
+ * @param[in] _p  the pair.
+ * @return a const rvalue reference to first.
+ */
 template<typename T,
          typename T1,
          typename T2>
@@ -366,7 +445,13 @@ get(
     return static_cast<const T&&>(_p.first);
 }
 
-// get<T>(const pair&&) — T matches T2
+/**
+ * @brief Returns the member of a const rvalue pair whose type is T, where T is
+ *        T2.
+ *
+ * @param[in] _p  the pair.
+ * @return a const rvalue reference to second.
+ */
 template<typename T,
          typename T1,
          typename T2>

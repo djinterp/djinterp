@@ -60,9 +60,13 @@ namespace re_std
 // 1.  SWAP (TUPLE)
 //==============================================================================
 
-// swap
-//   function: ADL-friendly swap for re_std::tuple. Forwards to the
-// member swap.
+/**
+ * @brief Exchanges two tuples, by the member swap; found by argument-dependent
+ *        lookup.
+ *
+ * @param[in,out] _a  the first tuple.
+ * @param[in,out] _b  the second tuple.
+ */
 template<typename... Types>
 void
 swap(

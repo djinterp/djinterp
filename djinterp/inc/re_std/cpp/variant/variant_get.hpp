@@ -70,6 +70,16 @@ namespace re_std
 // 1.  GET<I> — BY INDEX
 //==============================================================================
 
+/**
+ * @brief Returns alternative I of variant, checking that it holds it.
+ *
+ * @warning With exceptions off, the access is undefined when the variant holds
+ *          another alternative.
+ *
+ * @param[in,out] _v  the variant.
+ * @return a reference to alternative I; throws bad_variant_access when _v holds
+ *         another.
+ */
 template<std::size_t I,
          typename... Types>
 typename internal::va_type_at<I, Types...>::type&
@@ -87,6 +97,16 @@ get(
     return _v.template _ref<I>();
 }
 
+/**
+ * @brief Returns alternative I of a const variant, checking that it holds it.
+ *
+ * @warning With exceptions off, the access is undefined when the variant holds
+ *          another alternative.
+ *
+ * @param[in] _v  the variant.
+ * @return a const reference to alternative I; throws bad_variant_access when _v
+ *         holds another.
+ */
 template<std::size_t I,
          typename... Types>
 typename internal::va_type_at<I, Types...>::type const&
@@ -104,6 +124,16 @@ get(
     return _v.template _ref<I>();
 }
 
+/**
+ * @brief Returns alternative I of an rvalue variant, checking that it holds it.
+ *
+ * @warning With exceptions off, the access is undefined when the variant holds
+ *          another alternative.
+ *
+ * @param[in] _v  the variant.
+ * @return an rvalue reference to alternative I; throws bad_variant_access when
+ *         _v holds another.
+ */
 template<std::size_t I,
          typename... Types>
 typename internal::va_type_at<I, Types...>::type&&
@@ -122,6 +152,17 @@ get(
     return static_cast<T&&>(_v.template _ref<I>());
 }
 
+/**
+ * @brief Returns alternative I of a const rvalue variant, checking that it
+ *        holds it.
+ *
+ * @warning With exceptions off, the access is undefined when the variant holds
+ *          another alternative.
+ *
+ * @param[in] _v  the variant.
+ * @return a const rvalue reference to alternative I; throws bad_variant_access
+ *         when _v holds another.
+ */
 template<std::size_t I,
          typename... Types>
 typename internal::va_type_at<I, Types...>::type const&&
@@ -145,6 +186,17 @@ get(
 // 2.  GET<T> — BY TYPE (dispatches to get<I>)
 //==============================================================================
 
+/**
+ * @brief Returns the alternative T of variant, by its index; T must appear
+ *        once.
+ *
+ * @warning With exceptions off, the access is undefined when the variant holds
+ *          another alternative.
+ *
+ * @param[in,out] _v  the variant.
+ * @return a reference to the T; throws bad_variant_access when _v holds
+ *         another.
+ */
 template<typename T,
          typename... Types>
 T&
@@ -155,6 +207,17 @@ get(
     return get<internal::index_of<T, Types...>::value>(_v);
 }
 
+/**
+ * @brief Returns the alternative T of a const variant, by its index; T must
+ *        appear once.
+ *
+ * @warning With exceptions off, the access is undefined when the variant holds
+ *          another alternative.
+ *
+ * @param[in] _v  the variant.
+ * @return a const reference to the T; throws bad_variant_access when _v holds
+ *         another.
+ */
 template<typename T,
          typename... Types>
 T const&
@@ -165,6 +228,17 @@ get(
     return get<internal::index_of<T, Types...>::value>(_v);
 }
 
+/**
+ * @brief Returns the alternative T of an rvalue variant, by its index; T must
+ *        appear once.
+ *
+ * @warning With exceptions off, the access is undefined when the variant holds
+ *          another alternative.
+ *
+ * @param[in] _v  the variant.
+ * @return an rvalue reference to the T; throws bad_variant_access when _v holds
+ *         another.
+ */
 template<typename T,
          typename... Types>
 T&&
@@ -176,6 +250,17 @@ get(
         static_cast<variant<Types...>&&>(_v));
 }
 
+/**
+ * @brief Returns the alternative T of a const rvalue variant, by its index; T
+ *        must appear once.
+ *
+ * @warning With exceptions off, the access is undefined when the variant holds
+ *          another alternative.
+ *
+ * @param[in] _v  the variant.
+ * @return a const rvalue reference to the T; throws bad_variant_access when _v
+ *         holds another.
+ */
 template<typename T,
          typename... Types>
 T const&&

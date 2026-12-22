@@ -40,6 +40,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Exchanges two variants, by the member swap.
+ *
+ * @param[in,out] _lhs  the first variant.
+ * @param[in,out] _rhs  the second variant.
+ */
 template<typename... Types>
 void
 swap(

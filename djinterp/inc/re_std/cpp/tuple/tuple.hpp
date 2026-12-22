@@ -156,10 +156,20 @@ namespace internal
     class tuple_head<I, T, true> : private T
     {
     public:
+        /**
+         * @brief Makes the holder of an element an empty class, held as a base,
+         *        value-initialized.
+         */
         RE_STD_CONSTEXPR
         tuple_head() RE_STD_NOEXCEPT
         {}
 
+        /**
+         * @brief Makes the holder of an element an empty class, held as a base,
+         *        copying _v.
+         *
+         * @param[in] _v  the value.
+         */
         RE_STD_CONSTEXPR
         tuple_head(
             const T& _v
@@ -167,6 +177,12 @@ namespace internal
             : T(_v)
         {}
 
+        /**
+         * @brief Makes the holder of an element an empty class, held as a base,
+         *        from _v forwarded.
+         *
+         * @param[in] _v  the value, forwarded.
+         */
         template<typename U>
         RE_STD_CONSTEXPR
         tuple_head(
@@ -175,12 +191,22 @@ namespace internal
             : T(static_cast<U&&>(_v))
         {}
 
+        /**
+         * @brief Returns the element: the holder itself, being derived from it.
+         *
+         * @return a reference to the element.
+         */
         RE_STD_CONSTEXPR_CPP14
         T& head() RE_STD_NOEXCEPT
         {
             return *this;
         }
 
+        /**
+         * @brief Returns the element of a const holder: the holder itself.
+         *
+         * @return a const reference to the element.
+         */
         RE_STD_CONSTEXPR
         const T& head() const RE_STD_NOEXCEPT
         {
@@ -195,11 +221,20 @@ namespace internal
     class tuple_head<I, T, false>
     {
     public:
+        /**
+         * @brief Makes the holder of an element held as a member,
+         *        value-initialized.
+         */
         RE_STD_CONSTEXPR
         tuple_head()
             : m_value()
         {}
 
+        /**
+         * @brief Makes the holder of an element held as a member, copying _v.
+         *
+         * @param[in] _v  the value.
+         */
         RE_STD_CONSTEXPR
         tuple_head(
             const T& _v
@@ -207,6 +242,12 @@ namespace internal
             : m_value(_v)
         {}
 
+        /**
+         * @brief Makes the holder of an element held as a member, from _v
+         *        forwarded.
+         *
+         * @param[in] _v  the value, forwarded.
+         */
         template<typename U>
         RE_STD_CONSTEXPR
         tuple_head(
@@ -215,12 +256,22 @@ namespace internal
             : m_value(static_cast<U&&>(_v))
         {}
 
+        /**
+         * @brief Returns the element.
+         *
+         * @return a reference to m_value.
+         */
         RE_STD_CONSTEXPR_CPP14
         T& head() RE_STD_NOEXCEPT
         {
             return m_value;
         }
 
+        /**
+         * @brief Returns the element of a const holder.
+         *
+         * @return a const reference to m_value.
+         */
         RE_STD_CONSTEXPR
         const T& head() const RE_STD_NOEXCEPT
         {
@@ -253,10 +304,16 @@ template<>
 class tuple<>
 {
 public:
+    /**
+     * @brief Makes the empty tuple.
+     */
     RE_STD_CONSTEXPR
     tuple() RE_STD_NOEXCEPT
     {}
 
+    /**
+     * @brief Swaps two empty tuples: nothing to do.
+     */
     void swap(
         tuple&
     ) RE_STD_NOEXCEPT
@@ -295,17 +352,23 @@ public:
     // constructors
     // ---------------------------------------------------------------
 
-    // 1) Default constructor.
-    //    Value-initialises every element. Requires every element type
-    //    to be default-constructible.
+    /**
+     * @brief Makes a tuple with every element value-initialized.
+     *
+     * @pre Every element type is default-constructible.
+     */
     RE_STD_CONSTEXPR
     tuple()
         : head_base(),
           tail_base()
     {}
 
-    // 2) Direct constructor.
-    //    Initialises each element from the corresponding argument.
+    /**
+     * @brief Makes a tuple copying each element from its argument.
+     *
+     * @param[in] _h  the first element's value.
+     * @param[in] _t  the rest's values.
+     */
     RE_STD_CONSTEXPR
     tuple(
         const Head&    _h,
@@ -315,7 +378,13 @@ public:
           tail_base(_t...)
     {}
 
-    // 3) Converting constructor (perfect forwarding).
+    /**
+     * @brief Makes a tuple from one argument per element, each forwarded and
+     *        converted.
+     *
+     * @param[in] _h  the first element's value, forwarded.
+     * @param[in] _t  the rest's values, forwarded.
+     */
     template<typename UHead,
              typename... UTail,
              typename = typename enable_if<
@@ -331,7 +400,12 @@ public:
           tail_base(static_cast<UTail&&>(_t)...)
     {}
 
-    // 4) Converting copy constructor.
+    /**
+     * @brief Makes a tuple from a tuple of convertible types, copying each
+     *        element.
+     *
+     * @param[in] _other  the tuple to copy.
+     */
     template<typename UHead,
              typename... UTail,
              typename = typename enable_if<
@@ -346,7 +420,12 @@ public:
           tail_base(_other.tail_ref())
     {}
 
-    // 5) Converting move constructor.
+    /**
+     * @brief Makes a tuple from a tuple of convertible types, moving each
+     *        element.
+     *
+     * @param[in] _other  the tuple to move from.
+     */
     template<typename UHead,
              typename... UTail,
              typename = typename enable_if<
@@ -361,12 +440,15 @@ public:
           tail_base(static_cast<tuple<UTail...>&&>(_other.tail_ref()))
     {}
 
-    // 6) Pair-converting copy constructor (2-element tuples only).
-    //    Initialises from pair.first / pair.second. SFINAE-restricted
-    // to 2-element tuples (sizeof...(Tail) == 1) so it doesn't fire
-    // for other arities. Requires pair to be complete at the point
-    // of instantiation (via #include "../utility/pair.hpp" in user
-    // code or via pair_tuple_size.hpp / pair_get.hpp).
+    /**
+     * @brief Makes a two-element tuple from a pair, copying first and second.
+     *
+     * @note    For two-element tuples only. pair must be complete where it is
+     *          used: include utility/pair.hpp, or pair_tuple_size.hpp or
+     *          pair_get.hpp.
+     *
+     * @param[in] _p  the pair.
+     */
     template<typename U1,
              typename U2,
              typename = typename enable_if<
@@ -381,8 +463,14 @@ public:
           tail_base(_p.second)
     {}
 
-    // 7) Pair-converting move constructor (2-element tuples only).
-    //    Same shape as (6) but rvalue-extracting pair.first / .second.
+    /**
+     * @brief Makes a two-element tuple from a pair rvalue, moving first and
+     *        second.
+     *
+     * @note    For two-element tuples only.
+     *
+     * @param[in] _p  the pair.
+     */
     template<typename U1,
              typename U2,
              typename = typename enable_if<
@@ -401,6 +489,12 @@ public:
     // assignment
     // ---------------------------------------------------------------
 
+    /**
+     * @brief Copy-assigns each element from _other.
+     *
+     * @param[in] _other  the tuple to copy.
+     * @return *this.
+     */
     tuple& operator=(
         const tuple& _other
     )
@@ -411,6 +505,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns each element from _other.
+     *
+     * @param[in] _other  the tuple to move from.
+     * @return *this.
+     */
     tuple& operator=(
         tuple&& _other
     )
@@ -421,23 +521,23 @@ public:
         return *this;
     }
 
-    // copy constructor, EXPLICITLY DEFAULTED.
-    //
-    //   Declaring the move assignment operator above suppresses the
-    // implicit copy constructor - it is defined as DELETED, not merely
-    // left undeclared - so without this line no re_std::tuple was
-    // copyable at all. The class still parses and every use site fails
-    // instead, which is why it went unnoticed. (Copy ASSIGNMENT is
-    // hand-written further up and was unaffected, which is why tuple
-    // looked half-working rather than obviously broken.)
-    //
-    //   Defaulting is right here: each base is copyable exactly when its
-    // element is, so the generated definition inherits the correct
-    // constrained behaviour rather than over-promising.
+    /**
+     * @brief Copies a tuple element by element; defaulted.
+     *
+     * @note    Defaulting is right: each base is copyable exactly when its
+     *          element is, so the generated definition is constrained as it
+     *          should be, promising no more.
+     */
     tuple(
         const tuple&
     ) = default;
 
+    /**
+     * @brief Copy-assigns each element from a tuple of convertible types.
+     *
+     * @param[in] _other  the tuple to copy.
+     * @return *this.
+     */
     template<typename UHead,
              typename... UTail>
     typename enable_if<
@@ -453,6 +553,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns each element from a tuple of convertible types.
+     *
+     * @param[in] _other  the tuple to move from.
+     * @return *this.
+     */
     template<typename UHead,
              typename... UTail>
     typename enable_if<
@@ -468,17 +574,20 @@ public:
         return *this;
     }
 
-    // pair-converting copy assignment (2-element tuples only).
-    //   Assigns head from pair.first and the single-element tail's
-    // head from pair.second. SFINAE-restricted to sizeof...(Tail)
-    // == 1 so it does not match for other arities.
-    // NOTE: the arity test is routed through N, a template parameter of
-    // THIS member, not through sizeof...(Tail) directly. A condition that
-    // depends only on the enclosing class's parameters is already fixed by
-    // the time the member is declared, so enable_if<false, ...> becomes a
-    // hard error instead of quietly removing the overload - which made
-    // every tuple<A,B> ill-formed on instantiation, and took tuple_cat
-    // down with it.
+    /**
+     * @brief Copy-assigns a two-element tuple from a pair: first to the head,
+     *        second to the tail's head.
+     *
+     * @note    The two-element test goes through N, this member's own
+     *          parameter, not sizeof...(Tail): a condition on the class's
+     *          parameters alone is fixed when the member is declared, so
+     *          enable_if would fail hard instead of removing the overload,
+     *          which made every tuple<A, B> ill-formed and took tuple_cat with
+     *          it.
+     *
+     * @param[in] _p  the pair.
+     * @return *this.
+     */
     template<typename U1,
              typename U2,
              std::size_t N = sizeof...(Tail)>
@@ -495,7 +604,12 @@ public:
         return *this;
     }
 
-    // pair-converting move assignment (2-element tuples only).
+    /**
+     * @brief Move-assigns a two-element tuple from a pair rvalue.
+     *
+     * @param[in] _p  the pair.
+     * @return *this.
+     */
     template<typename U1,
              typename U2,
              std::size_t N = sizeof...(Tail)>
@@ -516,6 +630,11 @@ public:
     // swap
     // ---------------------------------------------------------------
 
+    /**
+     * @brief Exchanges each element with _other's, by moves.
+     *
+     * @param[in,out] _other  the tuple to exchange with.
+     */
     void swap(
         tuple& _other
     )
@@ -534,24 +653,44 @@ public:
     // sibling tuple instantiations. NOT part of the public API.
     // ---------------------------------------------------------------
 
+    /**
+     * @brief Returns the first element.
+     *
+     * @return a reference to the first element.
+     */
     RE_STD_CONSTEXPR_CPP14
     Head& head_ref() RE_STD_NOEXCEPT
     {
         return head_base::head();
     }
 
+    /**
+     * @brief Returns the first element of a const tuple.
+     *
+     * @return a const reference to the first element.
+     */
     RE_STD_CONSTEXPR
     const Head& head_ref() const RE_STD_NOEXCEPT
     {
         return head_base::head();
     }
 
+    /**
+     * @brief Returns the tuple of the rest: the base that holds it.
+     *
+     * @return a reference to the tail.
+     */
     RE_STD_CONSTEXPR_CPP14
     tail_base& tail_ref() RE_STD_NOEXCEPT
     {
         return *this;
     }
 
+    /**
+     * @brief Returns the tuple of the rest of a const tuple.
+     *
+     * @return a const reference to the tail.
+     */
     RE_STD_CONSTEXPR
     const tail_base& tail_ref() const RE_STD_NOEXCEPT
     {

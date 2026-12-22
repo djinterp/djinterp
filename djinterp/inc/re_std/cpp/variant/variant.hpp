@@ -117,10 +117,16 @@ namespace internal
     template<>
     union variant_storage<>
     {
-        // empty terminator. ctor/dtor body empty.
+        /**
+         * @brief Makes the empty storage that ends the recursion; nothing to
+         *        do.
+         */
         variant_storage()
         {}
 
+        /**
+         * @brief Destroys the empty storage; nothing to do.
+         */
         ~variant_storage()
         {}
     };
@@ -134,13 +140,17 @@ namespace internal
         Head m_head;
         variant_storage<Tail...>   m_tail;
 
-        // ctor body empty — the surrounding variant placement-news
-        // the right member explicitly.
+        /**
+         * @brief Makes the storage with no member alive: the variant builds the
+         *        right one in place.
+         */
         variant_storage()
         {}
 
-        // dtor body empty — variant destroys the active member
-        // explicitly before this union's dtor runs.
+        /**
+         * @brief Destroys the storage without touching a member: the variant
+         *        has destroyed the live one first.
+         */
         ~variant_storage()
         {}
     };
@@ -154,6 +164,13 @@ namespace internal
     template<std::size_t I>
     struct storage_at
     {
+        /**
+         * @brief Returns alternative I of the storage, by stepping into the
+         *        tail.
+         *
+         * @param[in,out] _s  the storage.
+         * @return a reference to alternative I.
+         */
         template<typename Head,
                  typename... Tail>
         static
@@ -164,6 +181,13 @@ namespace internal
             return storage_at<I - 1>::get(_s.m_tail);
         }
 
+        /**
+         * @brief Returns alternative I of const storage, by stepping into the
+         *        tail.
+         *
+         * @param[in] _s  the storage.
+         * @return a const reference to alternative I.
+         */
         template<typename Head,
                  typename... Tail>
         static
@@ -180,6 +204,12 @@ namespace internal
     template<>
     struct storage_at<0>
     {
+        /**
+         * @brief Returns alternative 0 of the storage: its head.
+         *
+         * @param[in,out] _s  the storage.
+         * @return a reference to the head.
+         */
         template<typename Head,
                  typename... Tail>
         static
@@ -190,6 +220,12 @@ namespace internal
             return _s.m_head;
         }
 
+        /**
+         * @brief Returns alternative 0 of const storage: its head.
+         *
+         * @param[in] _s  the storage.
+         * @return a const reference to the head.
+         */
         template<typename Head,
                  typename... Tail>
         static
@@ -375,8 +411,11 @@ public:
     // CTORS
     // =================================================================
 
-    // (1) default ctor — value-initialises the FIRST alternative.
-    //   Requires the first alternative to be default-constructible.
+    /**
+     * @brief Makes a variant holding a value-initialized first alternative.
+     *
+     * @pre The first alternative is default-constructible.
+     */
     template<typename T0 = typename internal::va_type_at<0, Types...>::type,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<T0>::value
@@ -390,7 +429,12 @@ public:
             first_type();
     }
 
-    // (2) copy ctor
+    /**
+     * @brief Copies _other: the same alternative, copied; valueless when _other
+     *        is.
+     *
+     * @param[in] _other  the variant to copy.
+     */
     variant(
         variant const& _other
     )
@@ -404,7 +448,12 @@ public:
         }
     }
 
-    // (3) move ctor
+    /**
+     * @brief Moves from _other: the same alternative, moved; valueless when
+     *        _other is.
+     *
+     * @param[in] _other  the variant to move from.
+     */
     variant(
         variant&& _other
     )
@@ -418,10 +467,15 @@ public:
         }
     }
 
-    // (4) forwarding-from-U ctor
-    //   Selects the best alternative via best_match: exact match
-    //   preferred, falls back to first-constructible. Documented
-    //   divergence from std's full "imaginary function" rule.
+    /**
+     * @brief Makes a variant holding the alternative best_match picks for _u:
+     *        an exact match first, else the first constructible.
+     *
+     * @note    A documented divergence from std's full rule, which ranks every
+     *          conversion as an imaginary overload set.
+     *
+     * @param[in] _u  the value, forwarded.
+     */
     template<typename U,
              typename = typename re_std::enable_if<
                  !re_std::is_same<typename re_std::decay<U>::type, variant>::value &&
@@ -441,7 +495,11 @@ public:
             T(static_cast<U&&>(_u));
     }
 
-    // (5) in_place_type ctor
+    /**
+     * @brief Makes a variant holding a T built in place from _args.
+     *
+     * @param[in] _args  T's constructor's arguments, forwarded.
+     */
     template<typename T,
              typename... Args,
              typename = typename re_std::enable_if<
@@ -461,7 +519,11 @@ public:
             T(static_cast<Args&&>(_args)...);
     }
 
-    // (6) in_place_index ctor
+    /**
+     * @brief Makes a variant holding alternative I built in place from _args.
+     *
+     * @param[in] _args  the alternative's constructor's arguments, forwarded.
+     */
     template<std::size_t I,
              typename... Args,
              typename T = typename internal::va_type_at<I, Types...>::type,
@@ -487,6 +549,9 @@ public:
     // DESTRUCTOR
     // =================================================================
 
+    /**
+     * @brief Destroys the alternative held.
+     */
     ~variant()
     {
         m_destroy();
@@ -496,6 +561,14 @@ public:
     // ASSIGNMENT
     // =================================================================
 
+    /**
+     * @brief Copy-assigns: destroys the alternative held, then copies _other's.
+     *
+     * @warning A copy that throws leaves this variant valueless.
+     *
+     * @param[in] _other  the variant to copy.
+     * @return *this.
+     */
     variant& operator=(
         variant const& _other
     )
@@ -514,6 +587,14 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns: destroys the alternative held, then moves _other's.
+     *
+     * @warning A move that throws leaves this variant valueless.
+     *
+     * @param[in] _other  the variant to move from.
+     * @return *this.
+     */
     variant& operator=(variant&& _other)
         RE_STD_NOEXCEPT_IF(false /* simplified: not promising the noexcept */)
     {
@@ -531,7 +612,15 @@ public:
         return *this;
     }
 
-    // forwarding-from-U assignment
+    /**
+     * @brief Assigns _u: destroys the alternative held, then builds the one
+     *        best_match picks.
+     *
+     * @warning A construction that throws leaves this variant valueless.
+     *
+     * @param[in] _u  the value, forwarded.
+     * @return *this.
+     */
     template<typename U,
              typename = typename re_std::enable_if<
                  !re_std::is_same<typename re_std::decay<U>::type, variant>::value &&
@@ -557,7 +646,14 @@ public:
     // EMPLACE
     // =================================================================
 
-    // emplace<T>(args...) — replaces with T constructed from args.
+    /**
+     * @brief Replaces the alternative held with a T built from _args.
+     *
+     * @warning A construction that throws leaves this variant valueless.
+     *
+     * @param[in] _args  T's constructor's arguments, forwarded.
+     * @return a reference to the new T.
+     */
     template<typename T,
              typename... Args>
     T& emplace(
@@ -573,7 +669,14 @@ public:
         return internal::storage_at<idx>::get(m_storage);
     }
 
-    // emplace<I>(args...) — replaces with the I-th alternative.
+    /**
+     * @brief Replaces the alternative held with alternative I built from _args.
+     *
+     * @warning A construction that throws leaves this variant valueless.
+     *
+     * @param[in] _args  the alternative's constructor's arguments, forwarded.
+     * @return a reference to the new alternative.
+     */
     template<std::size_t I,
              typename... Args>
     typename internal::va_type_at<I, Types...>::type& emplace(
@@ -593,11 +696,22 @@ public:
     // OBSERVERS
     // =================================================================
 
+    /**
+     * @brief Returns the index of the alternative held.
+     *
+     * @return the index, or variant_npos when valueless.
+     */
     std::size_t index() const RE_STD_NOEXCEPT
     {
         return m_index;
     }
 
+    /**
+     * @brief Tests whether the variant holds nothing, an earlier change having
+     *        thrown.
+     *
+     * @return true when index() is variant_npos.
+     */
     bool valueless_by_exception() const RE_STD_NOEXCEPT
     {
         return m_index == variant_npos;
@@ -607,6 +721,13 @@ public:
     // SWAP
     // =================================================================
 
+    /**
+     * @brief Exchanges the states of this variant and _other: the held values
+     *        swapped when the alternatives match, else the variants moved
+     *        across.
+     *
+     * @param[in,out] _other  the variant to exchange with.
+     */
     void swap(
         variant& _other
     )
@@ -637,12 +758,24 @@ public:
     // _ prefix marks them as implementation detail. Free functions in
     // sibling headers reach in through these.
 
+    /**
+     * @brief Returns alternative I, unchecked; for get, get_if and visit.
+     *
+     * @pre The variant holds alternative I.
+     * @return a reference to alternative I.
+     */
     template<std::size_t I>
     typename internal::va_type_at<I, Types...>::type& _ref()
     {
         return internal::storage_at<I>::get(m_storage);
     }
 
+    /**
+     * @brief Returns alternative I of a const variant, unchecked.
+     *
+     * @pre The variant holds alternative I.
+     * @return a const reference to alternative I.
+     */
     template<std::size_t I>
     typename internal::va_type_at<I, Types...>::type const& _ref() const
     {
@@ -689,13 +822,23 @@ private:
     // index_seq_type
     //   type: the indices of the alternatives.
     typedef typename make_index_seq<sizeof...(Types)>::type index_seq_type;
+
+    /**
+     * @brief Returns the pack of the alternatives' indices, to expand over.
+     *
+     * @return index_seq<0, ..., sizeof...(Types) - 1>.
+     */
     static
     index_seq_type m_index_seq()
     {
         return index_seq_type();
     }
 
-    // destroy the active alternative.
+    /**
+     * @brief Destroys the alternative held, if any.
+     *
+     * @post The variant is valueless.
+     */
     void m_destroy()
     {
         if (m_index != variant_npos)
@@ -709,6 +852,12 @@ private:
         return;
     }
 
+    /**
+     * @brief Destroys alternative _i: m_destroy_one for every index, left to
+     *        right; only the matching one acts.
+     *
+     * @param[in] _i  the index of the alternative held.
+     */
     template<std::size_t... Is>
     void m_destroy_dispatch(
         std::size_t _i,
@@ -724,6 +873,11 @@ private:
         return;
     }
 
+    /**
+     * @brief Destroys alternative I when it is the one held.
+     *
+     * @param[in] _active  the index of the alternative held.
+     */
     template<std::size_t I>
     void m_destroy_one(
         std::size_t _active
@@ -738,7 +892,13 @@ private:
         return;
     }
 
-    // copy-construct from another variant's storage at the active index.
+    /**
+     * @brief Copy-constructs, at the index held in _src, from _src's
+     *        alternative.
+     *
+     * @param[in] _i    the index of _src's alternative.
+     * @param[in] _src  the storage to copy from.
+     */
     template<std::size_t... Is>
     void m_copy_construct_from(
         std::size_t                                _i,
@@ -752,6 +912,12 @@ private:
         return;
     }
 
+    /**
+     * @brief Copy-constructs alternative I from _src when I is the index held.
+     *
+     * @param[in] _active  the index held.
+     * @param[in] _src     the storage to copy from.
+     */
     template<std::size_t I>
     void m_copy_one(
         std::size_t                                _active,
@@ -768,7 +934,13 @@ private:
         return;
     }
 
-    // move-construct from another variant's storage at the active index.
+    /**
+     * @brief Move-constructs, at the index held in _src, from _src's
+     *        alternative.
+     *
+     * @param[in]     _i    the index of _src's alternative.
+     * @param[in,out] _src  the storage to move from.
+     */
     template<std::size_t... Is>
     void m_move_construct_from(
         std::size_t                          _i,
@@ -782,6 +954,12 @@ private:
         return;
     }
 
+    /**
+     * @brief Move-constructs alternative I from _src when I is the index held.
+     *
+     * @param[in]     _active  the index held.
+     * @param[in,out] _src     the storage to move from.
+     */
     template<std::size_t I>
     void m_move_one(
         std::size_t                          _active,
@@ -798,8 +976,14 @@ private:
         return;
     }
 
-    // swap when both variants hold the SAME alternative — ADL swap on
-    // the held alternative.
+    /**
+     * @brief Swaps the held alternatives of two variants holding the same one,
+     *        by argument-dependent swap.
+     *
+     * @param[in]     _i  the index both hold.
+     * @param[in,out] _a  the first storage.
+     * @param[in,out] _b  the second storage.
+     */
     template<std::size_t... Is>
     void m_swap_same_index(
         std::size_t                          _i,
@@ -814,6 +998,13 @@ private:
         return;
     }
 
+    /**
+     * @brief Swaps alternative I of _a and _b when I is the index held.
+     *
+     * @param[in]     _active  the index held.
+     * @param[in,out] _a       the first storage.
+     * @param[in,out] _b       the second storage.
+     */
     template<std::size_t I>
     void m_swap_one(
         std::size_t                          _active,

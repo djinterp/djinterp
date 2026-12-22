@@ -94,6 +94,13 @@ namespace internal
 // 1.  HOLDS_ALTERNATIVE
 //==============================================================================
 
+/**
+ * @brief Tests whether _v holds the alternative T.
+ *
+ * @param[in] _v  the variant.
+ * @pre    T appears exactly once among Types, checked at compile time.
+ * @return true when _v.index() is T's index.
+ */
 template<typename T,
          typename... Types>
 bool

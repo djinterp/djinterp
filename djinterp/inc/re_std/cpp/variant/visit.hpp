@@ -121,6 +121,14 @@ namespace internal
              std::size_t N>
     struct visit_at_impl
     {
+        /**
+         * @brief Calls the visitor on alternative I when _v holds it, else
+         *        steps to I + 1.
+         *
+         * @param[in]     _vis  the visitor, forwarded.
+         * @param[in,out] _v    the variant.
+         * @return what the visitor returns, as Ret.
+         */
         template<typename Ret,
                  typename Visitor,
                  typename Variant>
@@ -148,6 +156,16 @@ namespace internal
     template<std::size_t N>
     struct visit_at_impl<N, N>
     {
+        /**
+         * @brief Ends the dispatch, reached only from a valueless variant:
+         *        throws bad_variant_access.
+         *
+         * @warning With exceptions off it returns a value-initialized Ret:
+         *          undefined where Ret is not default-constructible.
+         *
+         * @return nothing with exceptions on; a value-initialized Ret with them
+         *         off.
+         */
         template<typename Ret,
                  typename Visitor,
                  typename Variant>
@@ -184,6 +202,14 @@ namespace internal
 // 1.  VISIT — non-void return path
 //==============================================================================
 
+/**
+ * @brief Visits one variant: calls the visitor with its alternative.
+ *
+ * @param[in]     _vis  the visitor, forwarded.
+ * @param[in,out] _v    the variant.
+ * @return what the visitor returns; throws bad_variant_access when _v is
+ *         valueless.
+ */
 template<typename Visitor,
          typename... Types>
 typename internal::visit_result<Visitor, variant<Types...> >::type
@@ -204,6 +230,14 @@ visit(
         static_cast<Visitor&&>(_vis), _v);
 }
 
+/**
+ * @brief Visits one const variant: calls the visitor with its alternative.
+ *
+ * @param[in] _vis  the visitor, forwarded.
+ * @param[in] _v    the variant.
+ * @return what the visitor returns; throws bad_variant_access when _v is
+ *         valueless.
+ */
 template<typename Visitor,
          typename... Types>
 typename internal::visit_result<Visitor, variant<Types...> >::type

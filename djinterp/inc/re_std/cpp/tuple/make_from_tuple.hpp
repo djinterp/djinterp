@@ -96,9 +96,12 @@ namespace internal
         typedef mft_index_seq<Is...> type;
     };
 
-    // make_from_tuple_impl
-    //   function: expands the index pack, calling T's ctor with
-    // get<I>(_t)... .
+    /**
+     * @brief Makes a T from _t's elements, one per index of the pack.
+     *
+     * @param[in] _t  the tuple, forwarded.
+     * @return T(get<Is>(_t)...).
+     */
     template<typename T,
              typename Tup,
              std::size_t... Is>
@@ -114,8 +117,12 @@ namespace internal
 
 }  // internal
 
-// make_from_tuple<T>
-//   function: constructs a T using the elements of _t as ctor args.
+/**
+ * @brief Makes a T from the elements of _t as its constructor's arguments.
+ *
+ * @param[in] _t  the tuple-like value, forwarded.
+ * @return the new T.
+ */
 template<typename T,
          typename Tup>
 RE_STD_CONSTEXPR

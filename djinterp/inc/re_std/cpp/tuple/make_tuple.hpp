@@ -96,10 +96,13 @@ namespace internal
 
 }  // internal
 
-// make_tuple
-//   function: creates a tuple from forwarded arguments. Element types
-// are computed via internal::make_tuple_decay, i.e. decay followed by
-// reference_wrapper unwrap.
+/**
+ * @brief Makes a tuple from the arguments, each type decayed and a
+ *        reference_wrapper unwrapped to a reference.
+ *
+ * @param[in] _args  the values, forwarded.
+ * @return the tuple.
+ */
 template<typename... Types>
 RE_STD_CONSTEXPR
 tuple<typename internal::make_tuple_decay<Types>::type...>

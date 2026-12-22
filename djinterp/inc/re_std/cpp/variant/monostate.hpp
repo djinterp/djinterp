@@ -72,6 +72,11 @@ struct monostate {};
 // all monostates compare equal. Ordering relations are total but
 // trivial.
 
+/**
+ * @brief Compares two monostates with ==: all monostates are equal.
+ *
+ * @return true.
+ */
 RE_STD_CONSTEXPR inline
 bool
 operator==(
@@ -82,6 +87,11 @@ operator==(
     return true;
 }
 
+/**
+ * @brief Compares two monostates with !=: all monostates are equal.
+ *
+ * @return false.
+ */
 RE_STD_CONSTEXPR inline
 bool
 operator!=(
@@ -92,6 +102,11 @@ operator!=(
     return false;
 }
 
+/**
+ * @brief Compares two monostates with <: all monostates are equal.
+ *
+ * @return false.
+ */
 RE_STD_CONSTEXPR inline
 bool
 operator<(
@@ -102,6 +117,11 @@ operator<(
     return false;
 }
 
+/**
+ * @brief Compares two monostates with >: all monostates are equal.
+ *
+ * @return false.
+ */
 RE_STD_CONSTEXPR inline
 bool
 operator>(
@@ -112,6 +132,11 @@ operator>(
     return false;
 }
 
+/**
+ * @brief Compares two monostates with <=: all monostates are equal.
+ *
+ * @return true.
+ */
 RE_STD_CONSTEXPR inline
 bool
 operator<=(
@@ -122,6 +147,11 @@ operator<=(
     return true;
 }
 
+/**
+ * @brief Compares two monostates with >=: all monostates are equal.
+ *
+ * @return true.
+ */
 RE_STD_CONSTEXPR inline
 bool
 operator>=(

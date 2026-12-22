@@ -84,6 +84,14 @@ namespace internal
              std::size_t N>
     struct compare_at_impl
     {
+        /**
+         * @brief Compares the alternatives at index I for equality when _a
+         *        holds I, else steps to I + 1.
+         *
+         * @param[in] _a  the left variant.
+         * @param[in] _b  the right variant, holding the same index.
+         * @return true when the alternatives held compare equal.
+         */
         template<typename Variant>
         static
         bool eq(
@@ -100,6 +108,14 @@ namespace internal
                                                  _b);
         }
 
+        /**
+         * @brief Compares the alternatives at index I with < when _a holds I,
+         *        else steps to I + 1.
+         *
+         * @param[in] _a  the left variant.
+         * @param[in] _b  the right variant, holding the same index.
+         * @return true when _a's alternative is less than _b's.
+         */
         template<typename Variant>
         static
         bool lt(
@@ -122,6 +138,11 @@ namespace internal
     template<std::size_t N>
     struct compare_at_impl<N, N>
     {
+        /**
+         * @brief Ends the dispatch: no index matched.
+         *
+         * @return false.
+         */
         template<typename Variant>
         static
         bool eq(
@@ -132,6 +153,11 @@ namespace internal
             return false;
         }
 
+        /**
+         * @brief Ends the dispatch: no index matched.
+         *
+         * @return false.
+         */
         template<typename Variant>
         static
         bool lt(
@@ -150,6 +176,15 @@ namespace internal
 // 1.  OPERATOR==
 //==============================================================================
 
+/**
+ * @brief Tests two variants for equality: the same index, and equal
+ *        alternatives there.
+ *
+ * @param[in] _lhs  the left variant.
+ * @param[in] _rhs  the right variant.
+ * @return true when both hold the same index and its alternatives are equal, or
+ *         both are valueless.
+ */
 template<typename... Types>
 bool
 operator==(
@@ -176,6 +211,14 @@ operator==(
 // 2.  OPERATOR<
 //==============================================================================
 
+/**
+ * @brief Orders two variants: by index first, a valueless one lowest
+ *        ([variant.relops]), then by the alternatives.
+ *
+ * @param[in] _lhs  the left variant.
+ * @param[in] _rhs  the right variant.
+ * @return true when _lhs orders before _rhs.
+ */
 template<typename... Types>
 bool
 operator<(
@@ -210,6 +253,13 @@ operator<(
 
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
 
+/**
+ * @brief Compares two variants with !=, by == and <.
+ *
+ * @param[in] _lhs  the left variant.
+ * @param[in] _rhs  the right variant.
+ * @return !(_lhs == _rhs).
+ */
 template<typename... Types>
 bool
 operator!=(
@@ -222,6 +272,13 @@ operator!=(
 
 #endif  // !C++20
 
+/**
+ * @brief Compares two variants with <=, by == and <.
+ *
+ * @param[in] _lhs  the left variant.
+ * @param[in] _rhs  the right variant.
+ * @return !(_rhs < _lhs).
+ */
 template<typename... Types>
 bool
 operator<=(
@@ -232,6 +289,13 @@ operator<=(
     return !(_rhs < _lhs);
 }
 
+/**
+ * @brief Compares two variants with >, by == and <.
+ *
+ * @param[in] _lhs  the left variant.
+ * @param[in] _rhs  the right variant.
+ * @return _rhs < _lhs.
+ */
 template<typename... Types>
 bool
 operator>(
@@ -242,6 +306,13 @@ operator>(
     return _rhs < _lhs;
 }
 
+/**
+ * @brief Compares two variants with >=, by == and <.
+ *
+ * @param[in] _lhs  the left variant.
+ * @param[in] _rhs  the right variant.
+ * @return !(_lhs < _rhs).
+ */
 template<typename... Types>
 bool
 operator>=(

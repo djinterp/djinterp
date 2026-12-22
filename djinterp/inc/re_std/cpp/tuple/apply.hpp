@@ -89,11 +89,14 @@ namespace re_std
 namespace internal
 {
 
-    // apply_impl
-    //   function: expands the index pack and hands the elements to
-    // re_std::invoke, which selects the right INVOKE form for the
-    // callable (ordinary call, pointer-to-member-function, or
-    // pointer-to-member-data).
+    /**
+     * @brief Calls _f with _t's elements, one per index of the pack, through
+     *        re_std::invoke: a call, a member function or a member.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @param[in] _t  the tuple, forwarded.
+     * @return what the call returns.
+     */
     template<typename F,
              typename Tup,
              std::size_t... Is>
@@ -112,8 +115,13 @@ namespace internal
 
 }  // internal
 
-// apply
-//   function: invokes _f with the elements of _t as arguments.
+/**
+ * @brief Calls _f with the elements of _t as its arguments.
+ *
+ * @param[in] _f  the callable, forwarded.
+ * @param[in] _t  the tuple-like value, forwarded.
+ * @return what the call returns.
+ */
 template<typename F,
          typename Tup>
 RE_STD_CONSTEXPR

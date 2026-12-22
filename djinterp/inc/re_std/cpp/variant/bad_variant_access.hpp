@@ -80,6 +80,11 @@ namespace re_std
 class bad_variant_access : public std::exception
 {
 public:
+    /**
+     * @brief Describes the error.
+     *
+     * @return a static string: "bad variant access".
+     */
     const char* what() const RE_STD_NOEXCEPT override
     {
         return "bad variant access";
@@ -93,6 +98,12 @@ public:
 class bad_variant_access
 {
 public:
+    /**
+     * @brief Describes the error, where exceptions are off and there is no
+     *        base.
+     *
+     * @return a static string: "bad variant access".
+     */
     const char* what() const RE_STD_NOEXCEPT
     {
         return "bad variant access";
@@ -104,12 +115,14 @@ public:
 namespace internal
 {
 
-    // throw_bad_variant_access
-    //   function: raise bad_variant_access, for the visit paths that reach a
-    // valueless variant. variant_visit.hpp called it and nothing defined it.
-    // With exceptions off there is no alternative to hand back, so it aborts,
-    // as std's variant does in that mode. [[noreturn]] lets a caller's
-    // unreachable tail end without a dummy return or throw.
+    /**
+     * @brief Reports a visit that reached a valueless variant: throws
+     *        bad_variant_access, or aborts with exceptions off, as std's
+     *        variant does.
+     *
+     * @note    [[noreturn]], so a caller's unreachable tail needs no dummy
+     *          return.
+     */
     [[noreturn]] RE_STD_INLINE
     void
     throw_bad_variant_access()
