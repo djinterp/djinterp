@@ -8,9 +8,9 @@
 * in the flat re_std:: namespace to match the rest of the codebase.
 *
 *   The iter_move CPO is a function-object-based niebloid that
-* dispatches in two priority stages:
-*   1. If iter_move(it) is callable via ADL on the iterator's type
-*      (user customisation), use that.
+* goes one of two ways:
+*   1. If iter_move(it) is callable via ADL on the iterator's type, a
+*      class or an enumeration (user customisation), use that.
 *   2. Otherwise return static_cast<iter_rvalue_reference_t<I>>(*it)
 *      — i.e. a cast of the deref to its corresponding rvalue ref.
 *
@@ -22,8 +22,11 @@
 *   - C++11+ for the CPO and the alias.
 *   - C++17+ uses an inline-constexpr instance; C++11/14 uses a
 *     static-constexpr instance (the standard niebloid pattern).
-*   - Priority-based overload resolution uses a small priority<N>
-*     class-hierarchy idiom (no concepts required).
+*   - The way is chosen by class templates that detect each form with
+*     declval in a partial specialization, as MSVC's own library detects
+*     an ADL swap; no concepts, and no overloaded function templates
+*     whose trailing return types name their parameter, which MSVC let
+*     fall to the cast.
 *
 * HOW TO USE
 * ----------
@@ -65,9 +68,13 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // conditional, is_lvalue_reference,
+#include "../type_traits/type_traits.hpp"  // conditional, enable_if,
+                                           // integral_constant, is_class,
+                                           // is_enum, is_lvalue_reference,
                                            // add_rvalue_reference,
-                                           // remove_reference
+                                           // remove_cvref, remove_reference,
+                                           // void_t
+#include "../utility/declval.hpp"          // declval
 #include "./iterator_traits.hpp"           // iterator_traits
 
 
@@ -84,84 +91,147 @@ namespace internal
 
 namespace _iter_move_fn
 {
-    // priority<N>
-    //   class: linear hierarchy for prioritising overloads.
-    // priority<N> is convertible to priority<M> for M <= N, so a
-    // call expression that names priority<2> as its argument
-    // matches the highest-priority overload that accepts the type.
-    template<int N>
-    struct priority : priority<N - 1>
-    {};
-
-    // priority<0>
-    //   struct: the lowest overload priority, where the chain of bases ends.
-    template<>
-    struct priority<0>
-    {};
-
     // poison pill — ensures the unqualified call iter_move(it)
-    // inside _impl below is found via ADL on I (rather than via
-    // ordinary lookup picking up some unrelated function).
+    // below is found via ADL on I (rather than via ordinary lookup
+    // picking up some unrelated function).
     void
     iter_move() = delete;
 
-    // _impl, priority 2: ADL form. SFINAE-detects iter_move(it).
-    template<typename I>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    _impl(
-        I&& _it,
-        priority<2>
-    ) -> decltype(iter_move(static_cast<I&&>(_it)))
-    {
-        return iter_move(static_cast<I&&>(_it));
-    }
+    // class_or_enum<I, Bare>
+    //   trait: whether I, without its reference and cv-qualifiers, is a class
+    // or an enumeration: the types C++20 lets customize iter_move.
+    template<typename I,
+             typename Bare = typename remove_cvref<I>::type>
+    struct class_or_enum
+        : integral_constant<bool,
+                            (is_class<Bare>::value || is_enum<Bare>::value)>
+    {};
 
-    // _impl, priority 1: default fallback. Cast *it to its rvalue
-    // reference type. Mirrors the C++20 default for iter_move when
-    // no user customisation is provided.
+    // adl_customizes<I, Enable>
+    //   trait: whether a user's iter_move takes an I: false where none is
+    // found, or I is neither a class nor an enumeration (C++20's rule).
+    template<typename I,
+             typename Enable = void>
+    struct adl_customizes : false_type
+    {};
+
+    // adl_customizes<I, void_t<...>>
+    //   trait: true where iter_move(declval<I>()) is well-formed by
+    // argument-dependent lookup on a class or enumeration type.
     template<typename I>
-    RE_STD_CONSTEXPR_INLINE
-    auto
-    _impl(
-        I&& _it,
-        priority<1>
-    ) -> typename conditional<
-              is_lvalue_reference<decltype(*static_cast<I&&>(_it))>::value,
-              typename add_rvalue_reference<
-                  typename remove_reference<
-                      decltype(*static_cast<I&&>(_it))
-                  >::type
-              >::type,
-              decltype(*static_cast<I&&>(_it))
-         >::type
+    struct adl_customizes<I,
+                          void_t<decltype(iter_move(declval<I>())),
+                                 typename enable_if<
+                                     class_or_enum<I>::value
+                                 >::type> > : true_type
+    {};
+
+    // dereferences<I, Enable>
+    //   trait: whether *declval<I>() is well-formed: false here.
+    template<typename I,
+             typename Enable = void>
+    struct dereferences : false_type
+    {};
+
+    // dereferences<I, void_t<...>>
+    //   trait: true: *declval<I>() is well-formed.
+    template<typename I>
+    struct dereferences<I, void_t<decltype(*declval<I>())> > : true_type
+    {};
+
+    // way<I>
+    //   trait: which way iter_move goes for an I: 2 a user's customization,
+    // 1 the cast of *it, 0 neither, where the call drops out of overload
+    // resolution.
+    template<typename I>
+    struct way : integral_constant<int,
+                                   (adl_customizes<I>::value ? 2 :
+                                    (dereferences<I>::value ? 1 : 0))>
+    {};
+
+    // impl<I, Way>
+    //   struct: way 0: no result_type, so fn's call is not viable.
+    template<typename I,
+             int    Way>
+    struct impl
+    {};
+
+    // impl<I, 2>
+    //   struct: way 2: the user's iter_move, found by argument-dependent
+    // lookup.
+    template<typename I>
+    struct impl<I, 2>
     {
-        typedef decltype(*static_cast<I&&>(_it)) deref_t;
+        // result_type
+        //   type: what the user's iter_move gives.
+        typedef decltype(iter_move(declval<I>())) result_type;
+
+        /**
+         * @brief  Calls the user's iter_move on _it.
+         * @param[in] _it  the iterator, forwarded
+         * @return what the user's iter_move gives
+         */
+        static RE_STD_CONSTEXPR
+        result_type call(
+            I&& _it
+        )
+        {
+            return iter_move(static_cast<I&&>(_it));
+        }
+    };
+
+    // impl<I, 1>
+    //   struct: way 1: *it cast to its rvalue reference where *it is an
+    // lvalue, else *it as it is: C++20's default.
+    template<typename I>
+    struct impl<I, 1>
+    {
+        // deref_type
+        //   type: the type of *it.
+        typedef decltype(*declval<I>()) deref_type;
+
+        // result_type
+        //   type: deref_type's rvalue reference where deref_type is an lvalue
+        // reference, else deref_type.
         typedef typename conditional<
-            is_lvalue_reference<deref_t>::value,
+            is_lvalue_reference<deref_type>::value,
             typename add_rvalue_reference<
-                typename remove_reference<deref_t>::type
+                typename remove_reference<deref_type>::type
             >::type,
-            deref_t
-        >::type result_t;
+            deref_type
+        >::type result_type;
 
-        return static_cast<result_t>(*static_cast<I&&>(_it));
-    }
+        /**
+         * @brief  Casts *_it to result_type.
+         * @param[in] _it  the iterator, forwarded
+         * @return *_it as result_type
+         */
+        static RE_STD_CONSTEXPR
+        result_type call(
+            I&& _it
+        )
+        {
+            return static_cast<result_type>(*static_cast<I&&>(_it));
+        }
+    };
 
     // fn
-    //   struct: the callable type: its call goes to the highest-priority
-    // implementation that compiles for the given I.
+    //   struct: the callable type: its call goes the way way<I> chooses.
     struct fn
     {
+        /**
+         * @brief  Moves from what _it refers to, by a user's iter_move where
+         *         one takes it, else by casting *_it.
+         * @param[in] _it  the iterator, forwarded
+         * @return the rvalue the chosen way gives
+         */
         template<typename I>
         RE_STD_CONSTEXPR_INLINE
-        auto operator()(
+        typename impl<I, way<I>::value>::result_type operator()(
             I&& _it
         ) const
-            -> decltype(_impl(static_cast<I&&>(_it), priority<2>()))
         {
-            return _impl(static_cast<I&&>(_it),
-                         priority<2>());
+            return impl<I, way<I>::value>::call(static_cast<I&&>(_it));
         }
     };
 }  // namespace _iter_move_fn
@@ -172,9 +242,11 @@ namespace _iter_move_fn
 //   variable: the CPO instance. Inline-constexpr on C++17+,
 // static-constexpr on C++11/14.
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
-inline RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move = internal::_iter_move_fn::fn();
+inline RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move =
+    internal::_iter_move_fn::fn();
 #else
-static RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move = internal::_iter_move_fn::fn();
+static RE_STD_CONSTEXPR internal::_iter_move_fn::fn iter_move =
+    internal::_iter_move_fn::fn();
 #endif
 
 
