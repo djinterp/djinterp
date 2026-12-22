@@ -808,6 +808,48 @@ d_internal_parse_bracket(
 }
 
 /**
+ * @brief Reads one bound of an interval: the digits at the parser's position.
+ *
+ * @param[in,out] _parser  the parser, moved past the digits it read.
+ * @param[out]    _value   the bound; 0 where there are no digits.
+ * @return 1 where it read a bound, 0 where no digit stands there, -1 where
+ *         the bound passes D_REGEX_DUP_MAX.
+ */
+static
+int
+d_internal_parse_bound(
+    struct dj_internal_parser* _parser,
+    int*                       _value
+)
+{
+    int read = 0;
+
+    *_value = 0;
+
+    while (true)
+    {
+        const int digit = d_internal_peek(_parser);
+
+        // stop at the first byte that is not a digit
+        if ( (digit < '0') ||
+             (digit > '9') )
+        {
+            return read;
+        }
+
+        *_value = (*_value * 10) + (digit - '0');
+        read    = 1;
+        _parser->position++;
+
+        // a bound beyond the expansion limit
+        if (*_value > D_REGEX_DUP_MAX)
+        {
+            return -1;
+        }
+    }
+}
+
+/**
  * @brief Attempts to read a `{n,m}` interval at the cursor.
  *
  * @note A brace that does not introduce a well-formed interval is not an error:
@@ -831,42 +873,24 @@ d_internal_parse_interval(
     int*                       _out_max
 )
 {
-    const size_t saved = _parser->position;
+    const size_t saved   = _parser->position;
+    int          minimum = 0;
+    int          maximum = -1;
+    int          read    = 0;
 
     _parser->position++;  // consume '{'
 
-    int  minimum = 0;
-    int  maximum = -1;
-    bool has_min = false;
+    // the lower bound, which an interval must state
+    read = d_internal_parse_bound(_parser,
+                                  &minimum);
 
-    // read the lower bound
-    while (true)
+    // reject a bound beyond the expansion limit
+    if (read < 0)
     {
-        const int digit = d_internal_peek(_parser);
-
-        // stop at the first byte that is not a digit
-        if ( (digit < '0') ||
-             (digit > '9') )
-        {
-            break;
-        }
-
-        minimum = (minimum * 10) + (digit - '0');
-        has_min = true;
-        _parser->position++;
-
-        // reject a bound beyond the expansion limit
-        if (minimum > D_REGEX_DUP_MAX)
-        {
-            _parser->position = saved;
-            _parser->status   = D_REGEX_ERR_RANGE;
-
-            return false;
-        }
+        _parser->status = D_REGEX_ERR_RANGE;
     }
 
-    // an interval must state a lower bound
-    if (!has_min)
+    if (read <= 0)
     {
         _parser->position = saved;
 
@@ -878,36 +902,19 @@ d_internal_parse_interval(
     {
         _parser->position++;
 
-        bool has_max = false;
-        int  bound   = 0;
+        read = d_internal_parse_bound(_parser,
+                                      &maximum);
 
-        // read the upper bound when one is present
-        while (true)
+        // reject a bound beyond the expansion limit
+        if (read < 0)
         {
-            const int digit = d_internal_peek(_parser);
+            _parser->position = saved;
+            _parser->status   = D_REGEX_ERR_RANGE;
 
-            // stop at the first byte that is not a digit
-            if ( (digit < '0') ||
-                 (digit > '9') )
-            {
-                break;
-            }
-
-            bound   = (bound * 10) + (digit - '0');
-            has_max = true;
-            _parser->position++;
-
-            // reject a bound beyond the expansion limit
-            if (bound > D_REGEX_DUP_MAX)
-            {
-                _parser->position = saved;
-                _parser->status   = D_REGEX_ERR_RANGE;
-
-                return false;
-            }
+            return false;
         }
 
-        maximum = has_max ? bound : -1;
+        maximum = (read > 0) ? maximum : -1;
     }
     else
     {
@@ -2555,6 +2562,40 @@ d_internal_capture_progress(
 }
 
 /**
+ * @brief Takes a split's first branch, keeping its second for backtracking.
+ *
+ * @param[in,out] _state     the per-call backtracking buffers.
+ * @param[in]     _inst      the split.
+ * @param[in,out] _pc        receives the first branch's program counter.
+ * @param[in]     _position  the input position, where the second resumes.
+ * @return D_INTERNAL_STEP_ON, or D_INTERNAL_STEP_BUDGET where no room is left
+ *         to keep the second branch.
+ */
+static
+enum dj_internal_step
+d_internal_capture_split(
+    struct dj_internal_capture_state* _state,
+    const struct dj_internal_inst*    _inst,
+    int*                              _pc,
+    size_t                            _position
+)
+{
+    // the deferred branch is kept for backtracking
+    if (_state->choice_count >= _state->choice_capacity)
+    {
+        return D_INTERNAL_STEP_BUDGET;
+    }
+
+    _state->choice[_state->choice_count].pc        = _inst->y;
+    _state->choice[_state->choice_count].position  = _position;
+    _state->choice[_state->choice_count].undo_mark = _state->undo_count;
+    _state->choice_count++;
+    *_pc = _inst->x;
+
+    return D_INTERNAL_STEP_ON;
+}
+
+/**
  * @brief Steps one instruction of the capture pass.
  *
  * @param[in,out] _regex     the compiled pattern.
@@ -2651,20 +2692,10 @@ d_internal_capture_step(
             return D_INTERNAL_STEP_ON;
 
         case D_INTERNAL_OP_SPLIT:
-            // the deferred branch is kept for backtracking
-            if (_state->choice_count >= _state->choice_capacity)
-            {
-                return D_INTERNAL_STEP_BUDGET;
-            }
-
-            _state->choice[_state->choice_count].pc        = inst->y;
-            _state->choice[_state->choice_count].position  = *_position;
-            _state->choice[_state->choice_count].undo_mark =
-                _state->undo_count;
-            _state->choice_count++;
-            *_pc = inst->x;
-
-            return D_INTERNAL_STEP_ON;
+            return d_internal_capture_split(_state,
+                                            inst,
+                                            _pc,
+                                            *_position);
 
         default:
             // the first parse that ends exactly where it must is the answer
@@ -3358,6 +3389,47 @@ d_internal_capture_state_new(
     return true;
 }
 
+/**
+ * @brief Writes the winning parse's groups into the caller's array; a group
+ *        that took no part keeps its absent marker.
+ *
+ * @param[in]  _regex       the compiled pattern.
+ * @param[in]  _state       the capture pass, holding the winning marks.
+ * @param[out] _out_groups  the caller's array.
+ * @param[in]  _count       its length.
+ */
+static
+void
+d_internal_capture_report(
+    const struct dj_regex*                  _regex,
+    const struct dj_internal_capture_state* _state,
+    struct dj_regex_match*                  _out_groups,
+    size_t                                  _count
+)
+{
+    const size_t reported = (_count < (_regex->group_count + 1u))
+                          ? _count
+                          : (_regex->group_count + 1u);
+
+    for (size_t group = 0; group < reported; ++group)
+    {
+        const size_t group_start = _state->best[group * 2u];
+        const size_t group_end   = _state->best[(group * 2u) + 1u];
+
+        // a group that did not participate keeps its absent marker
+        if ( (group_start == D_REGEX_NO_MATCH) ||
+             (group_end == D_REGEX_NO_MATCH) )
+        {
+            continue;
+        }
+
+        _out_groups[group].start  = group_start;
+        _out_groups[group].length = group_end - group_start;
+    }
+
+    return;
+}
+
 /*
 d_regex_search_groups
   Locates a match and reports the extent of each capturing group.
@@ -3452,25 +3524,10 @@ d_regex_search_groups(
     // transcribe the winning assignment into the caller's array
     if (status == D_REGEX_OK)
     {
-        const size_t reported = (_count < (_regex->group_count + 1u))
-                              ? _count
-                              : (_regex->group_count + 1u);
-
-        for (size_t group = 0; group < reported; ++group)
-        {
-            const size_t group_start = state.best[group * 2u];
-            const size_t group_end   = state.best[(group * 2u) + 1u];
-
-            // a group that did not participate keeps its absent marker
-            if ( (group_start == D_REGEX_NO_MATCH) ||
-                 (group_end == D_REGEX_NO_MATCH) )
-            {
-                continue;
-            }
-
-            _out_groups[group].start  = group_start;
-            _out_groups[group].length = group_end - group_start;
-        }
+        d_internal_capture_report(_regex,
+                                  &state,
+                                  _out_groups,
+                                  _count);
     }
 
     free(state.marks);
