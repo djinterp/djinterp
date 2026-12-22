@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_pack.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -147,7 +147,7 @@ NS_INTERNAL
      *         enumerator no well-formed DTestOptionSet holds.
      */
     D_INLINE
-    status
+    DPackStatus
     pack_compress_helper(
         DTestCompressor         _codec,
         const byte_blob&        _in,
@@ -212,7 +212,7 @@ NS_INTERNAL
      *         enumerator no well-formed DTestOptionSet holds.
      */
     D_INLINE
-    status
+    DPackStatus
     pack_archive_helper(
         DTestArchiveFormat     _format,
         const entry_list&      _items,
@@ -471,7 +471,7 @@ report_format_available(
  * It does no file I/O.
  */
 D_NODISCARD D_INLINE
-status
+DPackStatus
 pack_report(
     const DTestOptionSet& _opts,
     const byte_blob&      _report,

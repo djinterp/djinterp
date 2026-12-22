@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // std
@@ -57,7 +57,7 @@ tests_compress_store_verbatim()
 {
     byte_blob in = test::make_pattern(613);
     byte_blob out;
-    status      s;
+    DPackStatus s;
 
     s = try_compress<codecs::store>(in,
                                     out);
@@ -83,8 +83,8 @@ tests_compress_store_empty()
     byte_blob empty;
     byte_blob packed;
     byte_blob restored;
-    status      cs;
-    status      ds;
+    DPackStatus cs;
+    DPackStatus ds;
 
     cs = try_compress<codecs::store>(empty,
                                      packed);
@@ -179,8 +179,8 @@ tests_compress_store_invalid_argument()
 {
     byte_blob      out;
     DCompressOptions opt;
-    status           cs;
-    status           ds;
+    DPackStatus      cs;
+    DPackStatus      ds;
 
     cs = ::djinterp::internal::compress_buffer(codec_id_store,
                                                static_cast<const char*>(0),
@@ -213,8 +213,8 @@ tests_compress_store_null_zero_ok()
 {
     byte_blob      out("prefill");
     DCompressOptions opt;
-    status           cs;
-    status           ds;
+    DPackStatus      cs;
+    DPackStatus      ds;
 
     cs = ::djinterp::internal::compress_buffer(codec_id_store,
                                                static_cast<const char*>(0),

@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_pack_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // djinterp
@@ -47,7 +47,7 @@ bool tests_dispatch_compress_routing()
 
     #define TP_C(_enum, _id)                                                   \
         do {                                                                   \
-            dj::status s = dt::internal::pack_compress_helper(                 \
+            dj::DPackStatus s = dt::internal::pack_compress_helper(            \
                 dt::DTestCompressor::_enum, in, co, out);                      \
             ok = D_TP_CHECK(s == dj::status_ok && out == cexp(_id)) && ok;     \
         } while (0)
@@ -76,7 +76,7 @@ bool tests_dispatch_compress_opt_payload()
     dj::DCompressOptions co; co.level = 42;
     dj::byte_blob in = "PAYLOAD", out;
 
-    dj::status s = dt::internal::pack_compress_helper(
+    dj::DPackStatus s = dt::internal::pack_compress_helper(
         dt::DTestCompressor::gzip, in, co, out);
     ok = D_TP_CHECK(s == dj::status_ok)             && ok;
     ok = D_TP_CHECK(out == "C|gzip|42|PAYLOAD")     && ok;
@@ -94,7 +94,7 @@ bool tests_dispatch_compress_default()
     dj::DCompressOptions co;
     dj::byte_blob in = "X", out;
 
-    dj::status s = dt::internal::pack_compress_helper(
+    dj::DPackStatus s = dt::internal::pack_compress_helper(
         static_cast<dt::DTestCompressor>(99), in, co, out);
     ok = D_TP_CHECK(s == dj::status_invalid_argument) && ok;
 
@@ -116,7 +116,7 @@ bool tests_dispatch_archive_routing()
 
     #define TP_A(_enum, _id)                                                   \
         do {                                                                   \
-            dj::status s = dt::internal::pack_archive_helper(                  \
+            dj::DPackStatus s = dt::internal::pack_archive_helper(             \
                 dt::DTestArchiveFormat::_enum, items, ao, out);                \
             ok = D_TP_CHECK(s == dj::status_ok && out == aexp(_id)) && ok;     \
         } while (0)
@@ -144,7 +144,7 @@ bool tests_dispatch_archive_items()
     dj::entry_list      items; items.push_back(e);
     dj::byte_blob     out;
 
-    dj::status s = dt::internal::pack_archive_helper(
+    dj::DPackStatus s = dt::internal::pack_archive_helper(
         dt::DTestArchiveFormat::zip, items, ao, out);
     ok = D_TP_CHECK(s == dj::status_ok)                 && ok;
     ok = D_TP_CHECK(out == "A|zip|1|the_report.html")   && ok;
@@ -163,7 +163,7 @@ bool tests_dispatch_archive_default()
     dj::entry_list      items;
     dj::byte_blob     out;
 
-    dj::status s = dt::internal::pack_archive_helper(
+    dj::DPackStatus s = dt::internal::pack_archive_helper(
         static_cast<dt::DTestArchiveFormat>(99), items, ao, out);
     ok = D_TP_CHECK(s == dj::status_invalid_argument) && ok;
 

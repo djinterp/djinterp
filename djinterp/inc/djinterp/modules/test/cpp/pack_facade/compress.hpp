@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/test/cpp/pack_facade/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -93,10 +93,10 @@ NS_DJINTERP
 // recorded surface matches to the byte.
 typedef std::string byte_blob;
 
-// status
+// DPackStatus
 //   enum: what each call that does not throw returns. The values mirror the
 // production facade's, so a forced status compares equal across the two.
-enum status
+enum DPackStatus
 {
     status_ok = 0,            // it succeeded
     status_unavailable,       // the codec is not built in
@@ -366,10 +366,10 @@ NS_END  // internal
  * try_compress<Codec> and codec_is_available<Codec> both read it.
  */
 template<typename Codec>
-status&
+DPackStatus&
 codec_stat()
 {
-    static status s = status_ok;
+    static DPackStatus s = status_ok;
 
     return s;
 }
@@ -416,14 +416,14 @@ reset_codec_hooks()
  * It never throws.
  */
 template<typename Codec>
-status
+DPackStatus
 try_compress(
     const byte_blob&        _in,
     byte_blob&              _out,
     const DCompressOptions& _opt = DCompressOptions()
 )
 {
-    const status       s = codec_stat<Codec>();
+    const DPackStatus  s = codec_stat<Codec>();
     std::ostringstream rec;
 
     // a codec forced to fail records nothing and leaves _out empty
@@ -548,7 +548,7 @@ NS_INTERNAL
      * @return its slot; store's for one not known.
      */
     D_INLINE
-    status&
+    DPackStatus&
     codec_id_stat(
         DCodecId _id
     )
@@ -620,7 +620,7 @@ NS_INTERNAL
      * Its signature is production's internal::compress_buffer's, exactly.
      */
     D_INLINE
-    status
+    DPackStatus
     compress_buffer(
         DCodecId                _id,
         const char*             _in,
@@ -629,7 +629,7 @@ NS_INTERNAL
         byte_blob&              _out
     )
     {
-        status s = status_ok;
+        DPackStatus s = status_ok;
 
         // the pointer and the size checked, as production's leaf checks them
         if ( (_in == 0) &&
@@ -682,7 +682,7 @@ NS_INTERNAL
      * Its signature is production's internal::decompress_buffer's, exactly.
      */
     D_INLINE
-    status
+    DPackStatus
     decompress_buffer(
         DCodecId    _id,
         const char* _in,
@@ -690,7 +690,7 @@ NS_INTERNAL
         byte_blob&  _out
     )
     {
-        status s = status_ok;
+        DPackStatus s = status_ok;
 
         // null bytes are valid only when there are none
         if ( (_in == 0) &&

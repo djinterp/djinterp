@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -334,8 +334,8 @@ NS_END  // djinterp
 #define D_AO_CHECK_STATUS(_expr, _expected)                                    \
     do                                                                         \
     {                                                                          \
-        ::djinterp::status _ao_got = (_expr);                                  \
-        ::djinterp::status _ao_exp = (_expected);                              \
+        ::djinterp::DPackStatus _ao_got = (_expr);                             \
+        ::djinterp::DPackStatus _ao_exp = (_expected);                         \
         if (_ao_got != _ao_exp)                                                \
         {                                                                      \
             std::printf("      [status] FAIL: %s  ->  got '%s', want '%s'"     \

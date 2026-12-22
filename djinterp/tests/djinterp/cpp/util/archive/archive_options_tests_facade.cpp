@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_options_tests_facade.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #include "./archive_options_tests.hpp"  // corresponding header
@@ -311,9 +311,9 @@ namespace
                     ::djinterp::test::zip_method_options(methods[i]);
 
                 byte_blob blob;
-                const status s = try_archive<zip>(_items,
-                                                  blob,
-                                                  opt);
+                const DPackStatus s = try_archive<zip>(_items,
+                                                       blob,
+                                                       opt);
 
                 D_AO_CHECK( (s == status_ok)           ||
                             (s == status_unavailable)  ||
@@ -336,9 +336,9 @@ namespace
                                                         "hunter2");
 
             byte_blob  blob;
-            const status s = try_archive<zip>(_items,
-                                              blob,
-                                              opt);
+            const DPackStatus s = try_archive<zip>(_items,
+                                                   blob,
+                                                   opt);
 
             D_AO_CHECK( (s == status_ok)           ||
                         (s == status_unavailable)  ||

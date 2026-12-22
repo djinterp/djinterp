@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_packaging.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -91,8 +91,8 @@ TABLE OF CONTENTS
 #include <string>      // std::string
 // djinterp
 #include "../../djinterp.hpp"                // framework root
-#include "../compress/compress.hpp"          // byte_blob, status, DCodecId,
-                                             // leaves
+#include "../compress/compress.hpp"          // byte_blob, DPackStatus,
+                                             // DCodecId, leaves
 #include "../archive/archive.hpp"            // DArchiveEntry, entry_list,
                                              // format_id, leaves
 #include "../compress/compress_options.hpp"  // DCompressOptions

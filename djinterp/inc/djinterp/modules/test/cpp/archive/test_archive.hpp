@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/test/cpp/archive/test_archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -88,7 +88,8 @@ TABLE OF CONTENTS
 #include "../../../../cpp/util/archive/archive.hpp"         // entry, formats
 #include "../../../../cpp/util/archive/archive_detect.hpp"  // the sniffers
 #include "../../../../cpp/util/archive/archive_options.hpp"  // DArchiveOptions
-#include "../../../../cpp/util/compress/compress.hpp"       // byte_blob, status
+#include "../../../../cpp/util/compress/compress.hpp"       // byte_blob,
+                                                            // DPackStatus
 #include "../../c/archive/test_archive.h"  // d_test_archive_names_match
 
 
@@ -471,17 +472,17 @@ using ::djinterp::detect_format;
  * A caller that needs the bytes calls try_archive and try_extract itself.
  */
 template<typename Format>
-status
+DPackStatus
 roundtrip(
     const entry_list&      _in,
     entry_list&            _out,
     const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
-    byte_blob    blob{};
-    const status s = try_archive<Format>(_in,
-                                         blob,
-                                         _opt);
+    byte_blob         blob{};
+    const DPackStatus s = try_archive<Format>(_in,
+                                              blob,
+                                              _opt);
 
     // the archiving failed
     if (s != status_ok)
@@ -512,10 +513,10 @@ roundtrip_preserves_files(
     const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
-    entry_list   out{};
-    const status s = roundtrip<Format>(_in,
-                                       out,
-                                       _opt);
+    entry_list        out{};
+    const DPackStatus s = roundtrip<Format>(_in,
+                                            out,
+                                            _opt);
 
     // the round trip failed
     if (s != status_ok)

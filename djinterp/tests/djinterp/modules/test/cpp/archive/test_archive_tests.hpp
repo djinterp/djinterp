@@ -63,7 +63,7 @@
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -387,7 +387,7 @@ dj::entry_list ta_sample_entries()
 // which one it saw.
 inline
 const char* ta_status_name(
-    dj::status _s
+    dj::DPackStatus _s
 )
 {
     switch (_s)
@@ -415,8 +415,8 @@ bool ta_format_contract_holds(
 )
 {
     dj::byte_blob blob;
-    const dj::status cs = dj::try_archive<_Format>(_in, blob,
-                                                   dj::DArchiveOptions());
+    const dj::DPackStatus cs = dj::try_archive<_Format>(_in, blob,
+                                                        dj::DArchiveOptions());
 
     if (cs != dj::status_ok)
     {

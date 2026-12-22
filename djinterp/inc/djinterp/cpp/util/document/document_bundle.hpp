@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/util/document/document_bundle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -107,7 +107,8 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"              // framework root
 #include "../output/output_packaging.hpp"  // pack_mode, DOutputConfig,
                                            // sinks, ...
-#include "../compress/compress.hpp"        // byte_blob, status, internal leaves
+#include "../compress/compress.hpp"        // byte_blob, DPackStatus,
+                                           // internal leaves
 #include "../archive/archive.hpp"          // DArchiveEntry, entry_list,
                                            // internal leaves
 
@@ -297,7 +298,7 @@ NS_INTERNAL
  * @return the facade's status.
  */
 D_NODISCARD inline
-status
+DPackStatus
 dispatch_compress(
     DCodecId                _codec,
     const byte_blob&        _in,
@@ -324,7 +325,7 @@ dispatch_compress(
  * @return the facade's status.
  */
 D_NODISCARD inline
-status
+DPackStatus
 dispatch_archive(
     format_id              _format,
     const entry_list&      _entries,
@@ -420,9 +421,9 @@ write(
     // archive: every document is an entry of one container
     if (_cfg.pack == pack_mode::archive)
     {
-        entry_list _entries;
-        byte_blob  _blob;
-        status     _s = status_ok;
+        entry_list  _entries;
+        byte_blob   _blob;
+        DPackStatus _s = status_ok;
 
         _entries.reserve(_total);
 
@@ -469,7 +470,7 @@ write(
         if (_cfg.pack == pack_mode::compress)
         {
             byte_blob _packed;
-            status      _s = internal::dispatch_compress(_cfg.codec,
+            DPackStatus _s = internal::dispatch_compress(_cfg.codec,
                                                          _bytes,
                                                          _cfg.compress_opts,
                                                          _packed);

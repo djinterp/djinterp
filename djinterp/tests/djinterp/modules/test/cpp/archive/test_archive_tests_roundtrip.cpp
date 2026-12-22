@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/test/cpp/archive/test_archive_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "./test_archive_tests.hpp"  // corresponding header
@@ -32,7 +32,7 @@ bool tests_archive_roundtrip_reports_facade_status()
     dj::byte_blob      blob;
 
     // zip: whatever creation reports, the driver agrees
-    const dj::status zip_create =
+    const dj::DPackStatus zip_create =
         dj::try_archive<dj::formats::zip>(items, blob, dj::DArchiveOptions());
 
     if (zip_create != dj::status_ok)
@@ -41,7 +41,7 @@ bool tests_archive_roundtrip_reports_facade_status()
     }
     else
     {
-        const dj::status zip_extract =
+        const dj::DPackStatus zip_extract =
             dj::try_extract<dj::formats::zip>(blob, out);
 
         dj::entry_list via_driver;
@@ -53,7 +53,7 @@ bool tests_archive_roundtrip_reports_facade_status()
     // the formats this build cannot write surface their own refusal
     blob.clear();
 
-    const dj::status sevenzip_create =
+    const dj::DPackStatus sevenzip_create =
         dj::try_archive<dj::formats::sevenzip>(items, blob,
                                                dj::DArchiveOptions());
 
@@ -62,7 +62,7 @@ bool tests_archive_roundtrip_reports_facade_status()
 
     blob.clear();
 
-    const dj::status rar_create =
+    const dj::DPackStatus rar_create =
         dj::try_archive<dj::formats::rar>(items, blob, dj::DArchiveOptions());
 
     D_TA_CHECK(dt::roundtrip<dj::formats::rar>(items, out) == rar_create);
@@ -71,7 +71,7 @@ bool tests_archive_roundtrip_reports_facade_status()
     // with a status distinct from "not built"
     blob.clear();
 
-    const dj::status gz_many =
+    const dj::DPackStatus gz_many =
         dj::try_archive<dj::formats::gz>(items, blob, dj::DArchiveOptions());
 
     D_TA_CHECK(dt::roundtrip<dj::formats::gz>(items, out) == gz_many);
@@ -112,8 +112,8 @@ bool tests_archive_roundtrip_preserves_files()
     items.push_back(dt::make_file_entry("empty", dj::byte_blob()));
     items.push_back(dt::make_dir_entry("bin"));
 
-    dj::entry_list   out;
-    const dj::status s = dt::roundtrip<dj::formats::zip>(items, out);
+    dj::entry_list        out;
+    const dj::DPackStatus s = dt::roundtrip<dj::formats::zip>(items, out);
 
     if (s == dj::status_ok)
     {
@@ -232,10 +232,11 @@ bool tests_archive_roundtrip_accepts_options()
     dj::entry_list b;
     dj::entry_list c;
 
-    const dj::status sa = dt::roundtrip<dj::formats::zip>(items, a, fresh);
-    const dj::status sb =
+    const dj::DPackStatus sa = dt::roundtrip<dj::formats::zip>(items, a, fresh);
+    const dj::DPackStatus sb =
         dt::roundtrip<dj::formats::zip>(items, b, store_only);
-    const dj::status sc = dt::roundtrip<dj::formats::zip>(items, c, levelled);
+    const dj::DPackStatus sc =
+        dt::roundtrip<dj::formats::zip>(items, c, levelled);
 
     // the defaulted argument matches an explicitly default set
     dj::entry_list d;
@@ -302,7 +303,7 @@ bool tests_archive_roundtrip_handles_degenerate_lists()
     const dj::entry_list empty;
     dj::entry_list       out;
 
-    const dj::status s = dt::roundtrip<dj::formats::zip>(empty, out);
+    const dj::DPackStatus s = dt::roundtrip<dj::formats::zip>(empty, out);
 
     if (s == dj::status_ok)
     {

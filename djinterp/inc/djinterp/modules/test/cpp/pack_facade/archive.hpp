@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/test/cpp/pack_facade/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -83,7 +83,8 @@ TABLE OF CONTENTS
 // the compress double beside it is reached by its own name)
 #include <djinterp/cpp/djinterp.hpp>                       // framework root
 #include <djinterp/cpp/util/archive/archive_options.hpp>  // DArchiveOptions
-#include "compress.hpp"                                    // byte_blob, status
+#include "compress.hpp"                                    // byte_blob,
+                                                           // DPackStatus
 
 NS_DJINTERP
 
@@ -312,10 +313,10 @@ NS_END  // internal
  * try_archive<Format> and format_is_writable<Format> both read it.
  */
 template<typename Format>
-status&
+DPackStatus&
 fmt_stat()
 {
-    static status s = status_ok;
+    static DPackStatus s = status_ok;
 
     return s;
 }
@@ -358,14 +359,14 @@ reset_format_hooks()
  * It never throws.
  */
 template<typename Format>
-status
+DPackStatus
 try_archive(
     const entry_list&      _items,
     byte_blob&             _out,
     const DArchiveOptions& _opt = DArchiveOptions()
 )
 {
-    const status       s = fmt_stat<Format>();
+    const DPackStatus  s = fmt_stat<Format>();
     std::ostringstream rec;
 
     // the knobs are not recorded, on purpose
@@ -479,7 +480,7 @@ NS_INTERNAL
      * @return its slot; zip's for one not known.
      */
     D_INLINE
-    status&
+    DPackStatus&
     format_id_stat(
         format_id _format
     )
@@ -537,7 +538,7 @@ NS_INTERNAL
      * Its signature is production's internal::archive_create's, exactly.
      */
     D_INLINE
-    status
+    DPackStatus
     archive_create(
         format_id              _format,
         const DArchiveEntry*           _items,
@@ -546,7 +547,7 @@ NS_INTERNAL
         byte_blob&             _out
     )
     {
-        status s = status_ok;
+        DPackStatus s = status_ok;
 
         // the knobs are not recorded, as in try_archive
         (void)_opt;
@@ -604,7 +605,7 @@ NS_INTERNAL
      * Its signature is production's internal::archive_extract's, exactly.
      */
     D_INLINE
-    status
+    DPackStatus
     archive_extract(
         format_id   _format,
         const char* _in,
@@ -612,7 +613,7 @@ NS_INTERNAL
         entry_list& _out
     )
     {
-        status s = status_ok;
+        DPackStatus s = status_ok;
 
         // null bytes are valid only when there are none
         if ( (_in == 0) &&

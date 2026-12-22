@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_runner.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -109,7 +109,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
 #include "../../../cpp/event/event_handler.hpp"  // DHandlerId
-#include "../../../cpp/util/compress/compress.hpp"  // byte_blob, status
+#include "../../../cpp/util/compress/compress.hpp"  // byte_blob, DPackStatus
 #include "./test_common.hpp"          // DTestStatus
 #include "./test_event.hpp"           // the lifecycle tags
 #include "./test_object.hpp"          // DBasicTest
@@ -1103,10 +1103,10 @@ private:
      */
     void m_pack_and_write_file()
     {
-        byte_blob    packed;  // filled by pack_report
-        const status s = pack_report(m_options,
-                                     m_file_buffer,
-                                     packed);
+        byte_blob         packed;  // filled by pack_report
+        const DPackStatus s = pack_report(m_options,
+                                          m_file_buffer,
+                                          packed);
 
         std::ofstream out(output_path(m_options).c_str(),
                           std::ios::out | std::ios::binary | std::ios::trunc);

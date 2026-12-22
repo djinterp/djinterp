@@ -33,7 +33,7 @@
 * path:      /src/djinterp/cpp/util/compress/compress.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/cpp/util/compress/compress.hpp"  // corresponding header
@@ -124,7 +124,7 @@ Return:
   status_ok, or the kernel's status unchanged.
 
 */
-status
+DPackStatus
 compress_buffer(
     DCodecId                _id,
     const char*             _in,
@@ -156,7 +156,7 @@ Return:
   status_ok, or the kernel's status unchanged.
 
 */
-status
+DPackStatus
 decompress_buffer(
     DCodecId    _id,
     const char* _in,
@@ -189,7 +189,7 @@ Return:
 the kernel's status unchanged.
 
 */
-status
+DPackStatus
 compress_gzip_buffer(
     const char*             _in,
     std::size_t             _n,
@@ -237,7 +237,7 @@ Return:
   status_ok, or the kernel's status unchanged, with _header a default one.
 
 */
-status
+DPackStatus
 decompress_gzip_buffer(
     const char*  _in,
     std::size_t  _n,
@@ -253,13 +253,13 @@ decompress_gzip_buffer(
         struct dj_gzip_header header = D_GZIP_HEADER_NONE;
 
         _out.clear();
-        status s = d_decompress_gzip_to_sink(_in,
-                                             _n,
-                                             &header,
-                                             &name[0],
-                                             name.size(),
-                                             bind_blob_sink(&_out),
-                                             0);
+        DPackStatus s = d_decompress_gzip_to_sink(_in,
+                                                  _n,
+                                                  &header,
+                                                  &name[0],
+                                                  name.size(),
+                                                  bind_blob_sink(&_out),
+                                                  0);
 
         if (s != status_ok)
         {

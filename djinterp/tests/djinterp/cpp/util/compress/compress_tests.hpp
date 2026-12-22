@@ -26,6 +26,8 @@
 *                                   level / block-size clamp
 *   - compress_tests_gzip.cpp       the gzip pair: DGzipHeader written and
 *                                   read back
+*   - compress_tests_beside.cpp     the facade beside filesys's snapshots,
+*                                   each with its own status name
 *
 *   Build-agnostic by design. The facade compiles every codec but only the ones
 * whose backend this build detected actually run; the rest return
@@ -43,7 +45,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -58,6 +60,7 @@ TABLE OF CONTENTS
     5.  compress_tests_api.cpp
     6.  compress_tests_options.cpp
     7.  Gzip's header (compress_tests_gzip.cpp)
+    8.  Beside filesys (compress_tests_beside.cpp)
 */
 
 #ifndef DJINTERP_TESTS_COMPRESS_
@@ -245,6 +248,11 @@ tests_compress_gzip_os_choices();
 
 bool
 tests_compress_gzip_corrupt();
+
+// 1.8    Beside filesys (compress_tests_beside.cpp)
+//------------------------------------------------------------------------------
+bool
+tests_compress_beside_filesys();
 
 NS_END  // testing
 NS_END  // djinterp

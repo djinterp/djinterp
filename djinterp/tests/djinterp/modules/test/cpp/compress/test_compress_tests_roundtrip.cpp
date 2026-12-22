@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/modules/test/cpp/compress/test_compress_tests_roundtrip.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "./test_compress_tests.hpp"  // corresponding header
@@ -420,9 +420,9 @@ bool tests_compress_roundtrip_never_throws_on_garbage()
     dj::byte_blob       out;
 
     // the low-level entry points return a status
-    const dj::status s1 = dj::try_decompress<dj::codecs::gzip>(junk, out);
-    const dj::status s2 = dj::try_decompress<dj::codecs::xz>(junk, out);
-    const dj::status s3 =
+    const dj::DPackStatus s1 = dj::try_decompress<dj::codecs::gzip>(junk, out);
+    const dj::DPackStatus s2 = dj::try_decompress<dj::codecs::xz>(junk, out);
+    const dj::DPackStatus s3 =
         dj::try_decompress<dj::codecs::zstd>(truncated_gzip, out);
 
     // any status at all is acceptable; what matters is that we got one

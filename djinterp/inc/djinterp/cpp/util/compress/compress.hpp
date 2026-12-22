@@ -18,9 +18,9 @@
 *
 *   Re-based onto the shared kernel (2026-07-30). The public surface above is
 * unchanged. What changed is where the definitions come from. This header used
-* to declare `status`, `DCodecId` and the option set itself, in parallel with
-* the C fork's own copies - two definitions of one formal object, so parity was
-* a coincidence rather than a construction. All three now come from
+* to declare its status type, `DCodecId` and the option set itself, in parallel
+* with the C fork's own copies - two definitions of one formal object, so parity
+* was a coincidence rather than a construction. All three now come from
 * compress_common.h, which both languages compile.
 *
 *   The C++ spellings are preserved as aliases plus named constants, not as
@@ -30,22 +30,26 @@
 *   The backend code is gone from compress.cpp. What remains there is three
 * adapter functions that lower a byte_blob to the kernel's sink and call in.
 *
-*   Two things a caller may notice:
-*     1. `status` gained members and its numeric values moved. The kernel
-*        distinguishes failures the request caused (unavailable, corrupt input,
-*        wrong password) from failures the machinery hit (buffer too small, out
-*        of memory), and puts them in disjoint numeric ranges so a caller can
-*        ask "is this retryable?" by range instead of by enumerating cases.
-*        Every previous enumerator still exists and still means what it did.
-*        Code that compares against the names is unaffected; code that persisted
-*        or transmitted the integer value is not. Nothing in this facade or in
-*        archive.hpp did that - both only ever compare against status_ok - but
-*        an external caller might have.
+*   Three things a caller may notice:
+*     1. The status type gained members and its numeric values moved. The
+*        kernel distinguishes failures the request caused (unavailable, corrupt
+*        input, wrong password) from failures the machinery hit (buffer too
+*        small, out of memory), and puts them in disjoint numeric ranges so a
+*        caller can ask "is this retryable?" by range instead of by enumerating
+*        cases. Every previous enumerator still exists and still means what it
+*        did. Code that compares against the names is unaffected; code that
+*        persisted or transmitted the integer value is not. Nothing in this
+*        facade or in archive.hpp did that - both only ever compare against
+*        status_ok - but an external caller might have.
 *
 *     2. A default-constructed DCompressOptions is pristine, not zero. See
 *        compress_options.hpp; the short version is that 0 is a meaningful value
 *        for most of these knobs, so a zero-filled set is a fully-specified
 *        request wearing the costume of an untouched one.
+*
+*     3. The status type is DPackStatus, from 0.9.0-rc.1; it was `status`, the
+*        name filesys's snapshot call has, so a unit could not include both.
+*        The status_* constants keep their names.
 *
 * HOW TO USE
 * ----------
@@ -55,9 +59,9 @@
 *
 *     using namespace djinterp::codecs;
 *
-*     byte_blob packed;
-*     byte_blob back;
-*     status    s = try_compress<gzip>(data, packed);
+*     byte_blob   packed;
+*     byte_blob   back;
+*     DPackStatus s = try_compress<gzip>(data, packed);
 *
 *     if (s == status_ok)
 *     {
@@ -81,7 +85,7 @@
 * path:      /inc/djinterp/cpp/util/compress/compress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -122,7 +126,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"                          // framework root
 #include "../../../env/util/compress/env_compress.h"  // D_ENV_COMPRESSION_*,
                                                       // for this facade's users
-#include "../../../c/util/compress/compress_common.h"  // status, DCodecId,
+#include "../../../c/util/compress/compress_common.h"  // statuses, DCodecId,
                                                        // the transforms
 #include "./compress_options.hpp"  // DCompressOptions (full, codec-aware)
 
@@ -140,31 +144,41 @@ NS_DJINTERP
 // and exposes contiguous data() / size() access.
 typedef std::string byte_blob;
 
-// status
+// DPackStatus
 //   type: result code returned by every non-throwing operation.  An ALIAS of
 // the kernel's enum, not a second declaration - so a status crossing the
 // language boundary needs no translation and cannot be translated wrongly.
-typedef enum dj_pack_status status;
+typedef enum dj_pack_status DPackStatus;
 
 //   The original six enumerators, preserved.  A caller writing `status_ok` or
 // `status_unavailable` is unaffected by the re-basing.
-D_STATIC const status status_ok               = D_PACK_STATUS_OK;
-D_STATIC const status status_unavailable      = D_PACK_STATUS_UNAVAILABLE;
-D_STATIC const status status_invalid_argument = D_PACK_STATUS_INVALID_ARGUMENT;
-D_STATIC const status status_unsupported      = D_PACK_STATUS_UNSUPPORTED;
-D_STATIC const status status_backend_error    = D_PACK_STATUS_BACKEND_ERROR;
+D_STATIC const DPackStatus status_ok               =
+    D_PACK_STATUS_OK;
+D_STATIC const DPackStatus status_unavailable      =
+    D_PACK_STATUS_UNAVAILABLE;
+D_STATIC const DPackStatus status_invalid_argument =
+    D_PACK_STATUS_INVALID_ARGUMENT;
+D_STATIC const DPackStatus status_unsupported      =
+    D_PACK_STATUS_UNSUPPORTED;
+D_STATIC const DPackStatus status_backend_error    =
+    D_PACK_STATUS_BACKEND_ERROR;
 //   status_buffer_error was documented as "allocation or size-overflow
 // failure", which the kernel now splits in two because they call for different
 // responses: a buffer that is merely too small can be grown and retried, and
 // an allocation that failed cannot.  The old name keeps the retryable meaning.
-D_STATIC const status status_buffer_error     = D_PACK_STATUS_BUFFER_TOO_SMALL;
+D_STATIC const DPackStatus status_buffer_error     =
+    D_PACK_STATUS_BUFFER_TOO_SMALL;
 
 //   New, from the kernel: distinctions a facade over real backends needs and
 // could not previously express.
-D_STATIC const status status_corrupt_input    = D_PACK_STATUS_CORRUPT_INPUT;
-D_STATIC const status status_truncated_input  = D_PACK_STATUS_TRUNCATED_INPUT;
-D_STATIC const status status_wrong_password   = D_PACK_STATUS_WRONG_PASSWORD;
-D_STATIC const status status_no_memory        = D_PACK_STATUS_NO_MEMORY;
+D_STATIC const DPackStatus status_corrupt_input    =
+    D_PACK_STATUS_CORRUPT_INPUT;
+D_STATIC const DPackStatus status_truncated_input  =
+    D_PACK_STATUS_TRUNCATED_INPUT;
+D_STATIC const DPackStatus status_wrong_password   =
+    D_PACK_STATUS_WRONG_PASSWORD;
+D_STATIC const DPackStatus status_no_memory        =
+    D_PACK_STATUS_NO_MEMORY;
 
 /**
  * @brief Describes a status code.
@@ -175,7 +189,7 @@ D_STATIC const status status_no_memory        = D_PACK_STATUS_NO_MEMORY;
 inline
 const char*
 status_message(
-    status _s
+    DPackStatus _s
 )
 {
     return d_pack_status_message(_s);
@@ -195,7 +209,7 @@ status_message(
 inline
 bool
 status_is_retryable(
-    status _s
+    DPackStatus _s
 )
 {
     return (_s == status_buffer_error);
@@ -591,7 +605,7 @@ namespace internal
      * @param[out] _out  the compressed bytes.
      * @return status_ok, or why it failed.
      */
-    status
+    DPackStatus
     compress_buffer(
         DCodecId                _id,
         const char*             _in,
@@ -609,7 +623,7 @@ namespace internal
      * @param[out] _out  the decompressed bytes.
      * @return status_ok, or why it failed.
      */
-    status
+    DPackStatus
     decompress_buffer(
         DCodecId    _id,
         const char* _in,
@@ -683,7 +697,7 @@ namespace internal
      * @param[out] _out     the gzip stream.
      * @return status_ok, or why it failed.
      */
-    status
+    DPackStatus
     compress_gzip_buffer(
         const char*             _in,
         std::size_t             _n,
@@ -701,7 +715,7 @@ namespace internal
      * @param[out] _out     the decompressed bytes.
      * @return status_ok, or why it failed.
      */
-    status
+    DPackStatus
     decompress_gzip_buffer(
         const char*  _in,
         std::size_t  _n,
@@ -725,7 +739,7 @@ namespace internal
  * @return status_ok, or why it failed.
  */
 template<typename Codec>
-status
+DPackStatus
 try_compress(
     const byte_blob&        _in,
     byte_blob&              _out,
@@ -748,7 +762,7 @@ try_compress(
  * @return status_ok, or why it failed.
  */
 template<typename Codec>
-status
+DPackStatus
 try_decompress(
     const byte_blob& _in,
     byte_blob&       _out
@@ -785,7 +799,7 @@ codec_is_available()
  *         holding a NUL.
  */
 inline
-status
+DPackStatus
 try_compress_gzip(
     const byte_blob&        _in,
     byte_blob&              _out,
@@ -810,7 +824,7 @@ try_compress_gzip(
  * @return status_ok, or why it failed.
  */
 inline
-status
+DPackStatus
 try_decompress_gzip(
     const byte_blob& _in,
     byte_blob&       _out,

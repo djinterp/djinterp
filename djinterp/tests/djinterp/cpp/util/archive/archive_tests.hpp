@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/util/archive/archive_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -265,8 +265,8 @@ NS_END  // djinterp
 #define D_AR_CHECK_STATUS(_expr, _expected)                                   \
     do                                                                         \
     {                                                                          \
-        ::djinterp::status _ar_got = (_expr);                                  \
-        ::djinterp::status _ar_exp = (_expected);                              \
+        ::djinterp::DPackStatus _ar_got = (_expr);                             \
+        ::djinterp::DPackStatus _ar_exp = (_expected);                         \
         if (_ar_got != _ar_exp)                                               \
         {                                                                      \
             std::printf("      [status] FAIL: %s  ->  got '%s', want '%s'"     \

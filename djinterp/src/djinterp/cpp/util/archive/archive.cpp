@@ -37,7 +37,7 @@
 * path:      /src/djinterp/cpp/util/archive/archive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/cpp/util/archive/archive.hpp"  // corresponding header
 // std
@@ -168,7 +168,7 @@ Return:
   status_ok, or the kernel's status unchanged.
 
 */
-status
+DPackStatus
 archive_create(
     format_id              _fmt,
     const DArchiveEntry*   _items,
@@ -205,11 +205,11 @@ archive_create(
 
     // the stage: a tar.gz's tar, a ZIP's plans and scratch, so that a ZIP
     // compresses each member once; nothing for the other formats
-    status s = d_archive_stage_size(_fmt,
-                                    base,
-                                    _count,
-                                    &opt,
-                                    &need);
+    DPackStatus s = d_archive_stage_size(_fmt,
+                                         base,
+                                         _count,
+                                         &opt,
+                                         &need);
 
     if (s != status_ok)
     {
@@ -249,7 +249,7 @@ Return:
   status_ok, or the kernel's status unchanged.
 
 */
-status
+DPackStatus
 archive_extract(
     format_id   _fmt,
     const char* _in,
@@ -265,11 +265,11 @@ archive_extract(
 
     _out.clear();
 
-    status s = d_archive_measure(_fmt,
-                                 _in,
-                                 _n,
-                                 &opt,
-                                 &layout);
+    DPackStatus s = d_archive_measure(_fmt,
+                                      _in,
+                                      _n,
+                                      &opt,
+                                      &layout);
 
     if (s != status_ok)
     {

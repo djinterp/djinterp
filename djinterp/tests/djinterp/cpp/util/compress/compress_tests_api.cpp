@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_api.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // std
@@ -62,7 +62,7 @@ namespace
         byte_blob garbage(64u,
                           static_cast<char>(0xFF));
         byte_blob out;
-        status      s = try_decompress<Codec>(garbage,
+        DPackStatus s = try_decompress<Codec>(garbage,
                                               out);
 
         return (s != status_ok);
@@ -87,8 +87,8 @@ tests_compress_api_template_dispatch()
     byte_blob      via_template;
     byte_blob      via_leaf;
     DCompressOptions opt;
-    status           ts;
-    status           ls;
+    DPackStatus      ts;
+    DPackStatus      ls;
 
     // compress: template vs. explicit leaf with the mapped id
     ts = try_compress<codecs::store>(in,

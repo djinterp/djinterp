@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -463,7 +463,7 @@ NS_INTERNAL
      * @param[out] _out    the archive's bytes.
      * @return status_ok, or why it failed.
      */
-    status
+    DPackStatus
     archive_create(
         format_id              _fmt,
         const DArchiveEntry*   _items,
@@ -481,7 +481,7 @@ NS_INTERNAL
      * @param[out] _out  the members.
      * @return status_ok, or why it failed.
      */
-    status
+    DPackStatus
     archive_extract(
         format_id   _fmt,
         const char* _in,
@@ -527,7 +527,7 @@ NS_END  // namespace internal
  * @return status_ok, or why it failed.
  */
 template<typename Format>
-status
+DPackStatus
 try_archive(
     const entry_list&      _items,
     byte_blob&             _out,
@@ -554,7 +554,7 @@ try_archive(
  * @return status_ok, or why it failed.
  */
 template<typename Format>
-status
+DPackStatus
 try_extract(
     const byte_blob& _in,
     entry_list&      _out

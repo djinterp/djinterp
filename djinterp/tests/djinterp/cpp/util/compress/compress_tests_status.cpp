@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/util/compress/compress_tests_status.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./compress_tests.hpp"  // corresponding header
 // std
@@ -36,7 +36,7 @@ tests_compress_status_messages
 bool
 tests_compress_status_messages()
 {
-    const status codes[] =
+    const DPackStatus codes[] =
     {
         status_ok,
         status_unavailable,
@@ -89,7 +89,7 @@ tests_compress_status_unknown()
 {
     // a value deliberately outside the defined enumerators exercises the
     // switch's default arm
-    status      bogus = static_cast<status>(9999);
+    DPackStatus bogus = static_cast<DPackStatus>(9999);
     const char* msg   = status_message(bogus);
 
     D_CP_CHECK(msg != 0);

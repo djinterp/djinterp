@@ -12,7 +12,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/compress/compress_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // std
@@ -105,6 +105,9 @@ int main()
     D_CP_RUN(tests_compress_gzip_names);
     D_CP_RUN(tests_compress_gzip_os_choices);
     D_CP_RUN(tests_compress_gzip_corrupt);
+
+    // - beside filesys -------------------------------------------------------
+    D_CP_RUN(tests_compress_beside_filesys);
 
     std::printf("passed: %d   failed: %d\n", g_passed, g_failed);
     return (g_failed == 0) ? 0 : 1;
