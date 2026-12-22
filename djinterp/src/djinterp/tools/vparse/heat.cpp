@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/vparse/heat.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/vparse/heat.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -23,8 +23,9 @@
 #include <cstdio>     // std::snprintf
 #include <map>        // std::map
 // djinterp
-#include "djinterp/tools/ui/export/svg.hpp"      // field_svg, svg_options
-#include "djinterp/tools/ui/lenses/heatmap.hpp"  // heatmap_lens
+#include "djinterp/tools/ui/export/svg.hpp"          // field_svg
+#include "djinterp/tools/ui/export/svg_options.hpp"  // DSvgOptions
+#include "djinterp/tools/ui/lenses/heatmap.hpp"      // heatmap_lens
 // re_std
 #include "re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
 

@@ -8,8 +8,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_generate.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has

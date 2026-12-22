@@ -11,8 +11,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_VPARSE_TESTS_HPP
