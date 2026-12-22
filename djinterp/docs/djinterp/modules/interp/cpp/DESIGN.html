@@ -1474,10 +1474,19 @@ sink. Through dawk's hooks alone (decision 6). Its suite has 5 tests,
 built where the C library has <code>popen</code>.</td>
 </tr>
 <tr class="even">
+<td>Tue 12-22</td>
+<td>The program registers awk's djin where it is built with dawk's
+interpreter, as its leaf builds it where the C library has
+<code>popen</code> (<code>D_CFG_DJINTERP_AWK</code>):
+<code>djinterp awk run '{ print $1 }' FILE</code>, over standard input
+where no file is named; elsewhere awk's frame alone, as before. Its
+leaf has 8 runs of it.</td>
+</tr>
+<tr class="odd">
 <td>After 12-22</td>
-<td>awk's djin registered by the program; the man page; the 0.9
-interpreter in the program, <code>-c</code>, <code>FILE</code> and
-standard input. The language was frozen 12-11.</td>
+<td>The man page; the 0.9 interpreter in the program, <code>-c</code>,
+<code>FILE</code> and standard input. The language was frozen
+12-11.</td>
 </tr>
 </tbody>
 </table>

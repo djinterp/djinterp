@@ -3,45 +3,47 @@
 *
 * The djinterp program's 0.8 preview, declared in djinterp_commands.h.
 *   The program registers every core djin - parse's, desc's, the environment
-* printer's and the log's - and awk's frame (dframe.h), which no djin names yet,
-* before it runs, and the kit starts the run's settings at the program's first
-* parse, so a command's work finds the registry whole: those djins and the
-* frame, the kit's, the root's variables, and every binding from the user's
-* file, the environment and the command line. `list` and `describe` are the djin
-* records' text writers (modules/interp/c/djin.h); `describe --format=json` runs
-* their fact describers (djin_desc.h) through desc's JSON machine, and `describe
-* DJIN COMMAND` describes one command. The program registers the records of the
+* printer's and the log's - and awk's frame (dframe.h), before it runs; where
+* it is built with dawk's interpreter (D_CFG_DJINTERP_AWK), awk's djin too,
+* which names the frame, and whose `run` runs an awk program; and the kit
+* starts the run's settings at the program's first parse, so a command's work
+* finds the registry whole: those djins and the frame, the kit's, the root's
+* variables, and every binding from the user's file, the environment and the
+* command line. `list` and `describe` are the djin records' text writers
+* (modules/interp/c/djin.h); `describe --format=json` runs their fact
+* describers (djin_desc.h) through desc's JSON machine, and `describe DJIN
+* COMMAND` describes one command. The program registers the records of the
 * djins it is built with, desc's among them, and makes each with commands a
-* command group of its parser: `djinterp DJIN COMMAND` reaches the command's own
-* options and operands, as its define added them, and its work fills the call
-* record and runs it (DESIGN.html 6.2 and 6.4). `get` writes each setting as a
-* statement d_option_env_load reads back, with d_option_env_format_quoted, and,
-* at `--show-origin`, where its value came from and what lies under it. `set`
-* checks each setting as the file will bind it and binds it for the run, so that
-* a name or a value the setting does not take is refused before anything is
-* written, then writes the user's file whole, under each setting's canonical
-* name, as the run reads the file: in every program's lines, or in `--section`'s
-* program's. With `--unchecked`, a setting of a djin the program does not
-* register - another program's, told as the kit tells the file's lines - is
-* written as given, its name's shape checked and its value quoted as the option
-* core quotes a text, and said to be unchecked; its own program judges it when
-* it runs. A line among them that sets the same name alone is replaced; the new
-* statements go after the last statement of every program's first lines, before
-* the first header, or of the program's last section, which is made at the
-* file's end where it has none; and a line kept after them that sets the same
-* name for a program that reads them is said, by its line, since that program
-* reads it last. The headers are kept as the file's structure even in a run that
-* reads it as one part (`cli.settings_sections` false), so that no other
-* program's lines are taken for this one's. Results go through the kit's watched
-* output (d_cli_program_watched), so that an output that refuses them is said
-* with the system's reason.
+* command group of its parser: `djinterp DJIN COMMAND` reaches the command's
+* own options and operands, as its define added them, and its work fills the
+* call record and runs it (DESIGN.html 6.2 and 6.4). `get` writes each setting
+* as a statement d_option_env_load reads back, with d_option_env_format_quoted,
+* and, at `--show-origin`, where its value came from and what lies under it.
+* `set` checks each setting as the file will bind it and binds it for the run,
+* so that a name or a value the setting does not take is refused before
+* anything is written, then writes the user's file whole, under each setting's
+* canonical name, as the run reads the file: in every program's lines, or in
+* `--section`'s program's. With `--unchecked`, a setting of a djin the program
+* does not register - another program's, told as the kit tells the file's lines
+* - is written as given, its name's shape checked and its value quoted as the
+* option core quotes a text, and said to be unchecked; its own program judges
+* it when it runs. A line among them that sets the same name alone is replaced;
+* the new statements go after the last statement of every program's first
+* lines, before the first header, or of the program's last section, which is
+* made at the file's end where it has none; and a line kept after them that
+* sets the same name for a program that reads them is said, by its line, since
+* that program reads it last. The headers are kept as the file's structure even
+* in a run that reads it as one part (`cli.settings_sections` false), so that
+* no other program's lines are taken for this one's. Results go through the
+* kit's watched output (d_cli_program_watched), so that an output that refuses
+* them is said with the system's reason.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
 // std
@@ -60,6 +62,7 @@
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create_parents
 #include "../../../../inc/djinterp/c/filesys/file_path.h"  // d_path_dirname
 #include "../../../../inc/djinterp/c/log/log.h"  // the log's djin
+#include "../../../../inc/djinterp/modules/interp/c/awk_djin.h"  // awk's record
 #include "../../../../inc/djinterp/modules/interp/c/djin.h"  // the records
 #include "../../../../inc/djinterp/modules/interp/c/djin_desc.h"  // as facts
 #include "../../../../inc/djinterp/modules/parse/c/settings.h"  // parse's djin
@@ -85,6 +88,15 @@
 //==============================================================================
 // 1.  THE PROGRAM'S DJINS
 //==============================================================================
+
+// D_CFG_DJINTERP_AWK
+//   knob: 1 where the program is built with dawk's interpreter, as its leaf
+// builds it where the C library declares popen: awk's djin is registered,
+// and `djinterp awk run` runs an awk program; 0, the default, registers
+// awk's frame alone, its settings and no command.
+#ifndef D_CFG_DJINTERP_AWK
+    #define D_CFG_DJINTERP_AWK 0
+#endif
 
 // D_INTERNAL_DJINTERP_ROOM
 //   constant: the room for a line the program writes, a value, a name.
@@ -2474,6 +2486,20 @@ static struct dj_internal_djinterp_route
     dj_internal_djinterp_routes[D_INTERNAL_DJINTERP_ROUTES];
 static size_t dj_internal_djinterp_route_count = 0u;
 
+#if D_CFG_DJINTERP_AWK
+
+// dj_internal_djinterp_records
+//   constant: the functions that give the records of the djins the program
+// is built with, desc's (desc_djin.h) and awk's (awk_djin.h), registered
+// after the core's frames; awk's names the awk frame, registered already.
+static const struct dj_djin* (* const dj_internal_djinterp_records[])(void) =
+{
+    d_desc_djin_record,
+    d_awk_djin_record
+};
+
+#else
+
 // dj_internal_djinterp_records
 //   constant: the functions that give the records of the djins the program
 // is built with, desc's (desc_djin.h), registered after the core's frames.
@@ -2481,6 +2507,8 @@ static const struct dj_djin* (* const dj_internal_djinterp_records[])(void) =
 {
     d_desc_djin_record
 };
+
+#endif  // D_CFG_DJINTERP_AWK
 
 /**
  * @brief Writes a command's standard error: the program's.
@@ -2840,15 +2868,17 @@ d_internal_djinterp_commands(
 
 /**
  * @brief Registers every core djin's frame in the program's registry: parse's,
- *        desc's, the environment printer's and the log's, then awk's frame,
- *        which no djin names yet (dframe.h), so that their settings are read
- *        from the user's file, the environment and the command line, and
- *        listed.
+ *        desc's, the environment printer's and the log's, then awk's frame
+ *        (dframe.h), so that their settings are read from the user's file,
+ *        the environment and the command line, and listed.
  *
  * @return `true` if each was registered, or was there already, which is kept.
  *
- * awk's frame is static and ready before the program runs; registering it
- * links dframe.c alone, not the interpreter that d_awk_frame_apply calls.
+ * awk's frame is static and ready before the program runs. Registered here,
+ * it is there in a build with no awk djin, which links dframe.c alone, not
+ * the interpreter that d_awk_frame_apply calls; in one with the djin
+ * (D_CFG_DJINTERP_AWK), the djin's record names it, and registering the
+ * record finds it registered.
  */
 static
 bool

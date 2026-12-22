@@ -19,7 +19,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -212,6 +212,48 @@ else()
     endif()
 endif()
 
+# awk's djin (modules/interp/c/awk_djin.c), its command run among the
+# program's (D_CFG_DJINTERP_AWK), where dawk's interpreter is built under
+# it: where the C library declares popen in a strict ISO mode with
+# _XOPEN_SOURCE=700, which the interpreter opens pipes with, its units and
+# the regular expressions it matches with (c/util/dregex.c) compiled so, as
+# dawk's host leaf builds them. Elsewhere - MSVC, and
+# MinGW's strict mode, which name it _popen - awk's frame alone
+include(CheckSymbolExists)
+set(CMAKE_REQUIRED_DEFINITIONS -D_XOPEN_SOURCE=700)
+check_symbol_exists(popen "stdio.h" DJINTERP_PROGRAM_HAS_POPEN)
+unset(CMAKE_REQUIRED_DEFINITIONS)
+
+set(_djinterp_awk_sources "")
+
+if(DJINTERP_PROGRAM_HAS_POPEN)
+    set(_dawk "${_djinterp_sources}/tools/dawk")
+    set(_djinterp_awk_sources
+        "${_djinterp_sources}/modules/interp/c/awk_djin.c"
+        "${_dawk}/dframe_apply.c"
+        "${_dawk}/dscan.c"
+        "${_dawk}/dinterp.c"
+        "${_dawk}/dparse.c"
+        "${_dawk}/dlex.c"
+        "${_dawk}/dvalue.c"
+        "${_djinterp_sources}/c/util/dregex.c")
+
+    target_sources(djinterp PRIVATE ${_djinterp_awk_sources})
+    set_source_files_properties(${_djinterp_awk_sources} PROPERTIES
+        COMPILE_DEFINITIONS _XOPEN_SOURCE=700)
+    target_compile_definitions(djinterp PRIVATE D_CFG_DJINTERP_AWK=1)
+
+    # dawk's units use the C library's mathematics, its own library where
+    # it has one
+    if(UNIX)
+        target_link_libraries(djinterp PRIVATE m)
+    endif()
+else()
+    message(STATUS "djinterp: awk's frame alone, and no awk run - the C "
+                   "library declares no popen, which dawk's interpreter "
+                   "opens pipes with")
+endif()
+
 
 #-------------------------------------------------------------------------------
 # the runs
@@ -257,6 +299,11 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     # compiles already (the stream), each compiled once
     get_target_property(_program_sources djinterp SOURCES)
     list(FILTER _program_sources EXCLUDE REGEX "tools/djinterp/djinterp_")
+
+    # awk's djin and dawk's interpreter are the program's alone
+    if(_djinterp_awk_sources)
+        list(REMOVE_ITEM _program_sources ${_djinterp_awk_sources})
+    endif()
     include("${DJINTERP_ROOT}/build/cmake/djinterp/test_sources.cmake")
     set(_program_units "")
     foreach(_unit IN LISTS _program_sources)
@@ -343,13 +390,19 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         COMMAND describe nosuch STATUS 2
         MATCHES "describe: no djin is named 'nosuch'")
     # every core djin is registered, its settings read as the kit's are,
-    # and awk's frame after them; parse's six rows, in their order: the
-    # expression core's three and its diagnostics' three; the first three
-    # each read from every source, and a value each refuses said as the kit
-    # says one
-    djinterp_program_test(djinterp_list_core plain
-        COMMAND list STATUS 0
-        MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
+    # and awk's frame after them, named by awk's djin where the program has
+    # it, after desc's; parse's six rows, in their order: the expression
+    # core's three and its diagnostics' three; the first three each read
+    # from every source, and a value each refuses said as the kit says one
+    if(DJINTERP_PROGRAM_HAS_POPEN)
+        djinterp_program_test(djinterp_list_core plain
+            COMMAND list STATUS 0
+            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nawk +0[.]9[.]0 +awk programs, run by dawk\nparse +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\n")
+    else()
+        djinterp_program_test(djinterp_list_core plain
+            COMMAND list STATUS 0
+            MATCHES "^desc +[0-9][^ ]* +desc's natural language: its settings, and its word form\nparse +- +settings only\nenv_printer +- +settings only\nlog +- +settings only\nawk +- +settings only\n")
+    endif()
     # awk's frame: its four rows and their defaults, a line break written as
     # a settings file's escape; a row set from the command line, and read
     # with where it came from and the default under it
@@ -366,6 +419,48 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
         COMMAND --awk.rs=x get awk.rs --show-origin
         STATUS 0
         MATCHES "^awk[.]rs = x  [(]command line[)]\n    default    \"\\\\n\"   [(]default[)]\n$")
+    # awk's run, where the program has awk's djin: over a file operand, and
+    # over standard input where none is named; -F, -v, and the frame's rows
+    # from the command line; the program's exit as the status; no program,
+    # and one that does not parse, said. The records file is a text file,
+    # CRLF in a Windows checkout, so a line may end in a carriage return
+    if(DJINTERP_PROGRAM_HAS_POPEN)
+        set(_records
+            "${DJINTERP_ROOT}/tests/djinterp/tools/djinterp/awk_records.txt")
+
+        djinterp_program_test(djinterp_describe_awk_run plain
+            COMMAND describe awk STATUS 0
+            MATCHES "\ncommands\n  run +run an awk program over the input or the files [[]raw block[]]\n")
+        djinterp_program_test(djinterp_awk_run_file plain
+            COMMAND awk run "{ print $2 }" "${_records}"
+            STATUS 0
+            MATCHES "^b\r?\nd\r?\n$")
+        djinterp_program_test(djinterp_awk_run_stdin plain
+            COMMAND awk run -F b "{ print $1 }"
+            STATUS 0
+            INPUT_FILE "${_records}"
+            MATCHES "^a \r?\nc d\r?\n$")
+        djinterp_program_test(djinterp_awk_run_assign plain
+            COMMAND awk run -v x=7 "BEGIN { print x }"
+            STATUS 0
+            MATCHES "^7\n$")
+        djinterp_program_test(djinterp_awk_run_rows plain
+            COMMAND --awk.ofs=- awk run "{ print $1, $2 }" "${_records}"
+            STATUS 0
+            MATCHES "^a-b\r?\nc-d\r?\n$")
+        djinterp_program_test(djinterp_awk_run_exit plain
+            COMMAND awk run "BEGIN { exit 1 }"
+            STATUS 1
+            MATCHES "^$")
+        djinterp_program_test(djinterp_awk_run_none plain
+            COMMAND awk run
+            STATUS 2
+            MATCHES "awk run: no program: give one as a block, a text or -f FILE")
+        djinterp_program_test(djinterp_awk_run_broken plain
+            COMMAND awk run "{ print ( }"
+            STATUS 2
+            MATCHES "^awk run: ")
+    endif()
     djinterp_program_test(djinterp_describe_parse plain
         COMMAND describe parse STATUS 0
         MATCHES "\nsettings\n  parse[.]expr_max_depth +int +1000 +D_CFG_PARSE_EXPR_MAX_DEPTH +the depth guard: 1 to 65535, or unbounded\n  parse[.]expr_max_errors +int +16 +D_CFG_PARSE_EXPR_MAX_ERRORS +errors before a parse stops: 1 to 65535\n  parse[.]expr_error_order +choice +leftmost +D_CFG_PARSE_EXPR_ERROR_ORDER +which error is the error: leftmost or structure_first\n  parse[.]diag_text +bool +true +D_CFG_PARSE_DIAG_TEXT +whether diagnostics carry their text; on only where the build has it [(]D_CFG_PARSE_DIAG_TEXT[)]\n  parse[.]diag_facts +bool +true +D_CFG_PARSE_DIAG_FACTS +whether diagnostics carry their facts; on only where the build has them [(]D_CFG_PARSE_DIAG_FACTS[)]\n  parse[.]log +bool +true +D_CFG_PARSE_LOG +whether parse's diagnostics are written to the log; on only where the build has parse's log unit [(]D_CFG_PARSE_LOG[)]\n$")
