@@ -53,7 +53,7 @@
 #include <string>      // std::string
 #include <vector>      // std::vector
 // uxoxo
-#include <uxoxo/element.hpp>  // option_set
+#include <uxoxo/cpp/templates/element.hpp>  // option_set
 // bitwisedom
 #include <djinterp/tools/bitwisedom/settings.hpp>  // DSheetSetting,
                                                    // DSettingKind,

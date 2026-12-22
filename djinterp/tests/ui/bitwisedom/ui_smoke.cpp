@@ -77,8 +77,8 @@
 #include "../../../inc/ui/bitwisedom/shell.hpp"     // tool, tool_window_key
 #include "../../../inc/ui/bitwisedom/theme.hpp"     // ink_on, legible,
                                                     // mono_font
-#include <djinterp/tools/bitwisedom/examples.hpp>  // example_names
-#include <djinterp/tools/bitwisedom/persist.hpp>   // read_file, write_file
+#include <djinterp/tools/bitwisedom/examples.hpp>   // example_names
+#include <djinterp/tools/bitwisedom/persist.hpp>    // read_file, write_file
 // the attachment
 #include "../../djinterp/tools/bitwisedom/attachment.inc"  // ATTACHMENT
 
@@ -225,8 +225,8 @@ void frames(
 void post(
     app&                            _window,
     const std::string&              _kind,
-    const ::djinterp::option_value& _value,
-    const ::djinterp::option_value& _target = ::djinterp::option_value(0L)
+    const ::djinterp::DOptionValue& _value,
+    const ::djinterp::DOptionValue& _target = ::djinterp::DOptionValue(0L)
 )
 {
     uxoxo::event made;
@@ -1537,8 +1537,8 @@ void a_thousand_rows(
     {
         uxoxo::event made;
         made.kind = "toggle_open";
-        made.payload.set("value", ::djinterp::option_value(group));
-        made.payload.set("open", ::djinterp::option_value(true));
+        made.payload.set("value", ::djinterp::DOptionValue(group));
+        made.payload.set("open", ::djinterp::DOptionValue(true));
         _window.post(made);
         frames(_window, 1);
     }
@@ -1579,8 +1579,8 @@ void a_thousand_rows(
     {
         uxoxo::event made;
         made.kind = "toggle_open";
-        made.payload.set("value", ::djinterp::option_value(group));
-        made.payload.set("open", ::djinterp::option_value(false));
+        made.payload.set("value", ::djinterp::DOptionValue(group));
+        made.payload.set("open", ::djinterp::DOptionValue(false));
         _window.post(made);
     }
 

@@ -37,7 +37,7 @@
 #include <string>            // std::string
 #include <utility>           // std::pair
 // uxoxo
-#include <uxoxo/element.hpp>  // option_set
+#include <uxoxo/cpp/templates/element.hpp>  // option_set
 
 
 namespace bitwisedom
@@ -49,7 +49,7 @@ namespace gui
 //   struct: one attribute's value, converted the way it was meant.
 struct attr_value
 {
-    ::djinterp::option_value value;
+    ::djinterp::DOptionValue value;
 
     attr_value(bool _value)        : value(_value) {}
     attr_value(int _value)         : value(static_cast<long>(_value)) {}

@@ -67,12 +67,12 @@
 #include <string>  // std::string
 #include <vector>  // std::vector
 // uxoxo
-#include <uxoxo/platform/imgui_platform.hpp>  // imgui_blueprint, event
+#include <uxoxo/modules/imgui/cpp/imgui_platform.hpp>  // imgui_blueprint, event
 // bitwisedom
-#include <djinterp/tools/bitwisedom/edit.hpp>  // range_choices,
+#include <djinterp/tools/bitwisedom/edit.hpp>   // range_choices,
                                                 // container_choices
-#include "./model.hpp"  // model
-#include "./shell.hpp"  // shell_state, workspace, tool
+#include "./model.hpp"                          // model
+#include "./shell.hpp"                          // shell_state, workspace, tool
 
 
 namespace bitwisedom

@@ -27,7 +27,7 @@
 # path:      /build/cmake/config/ui/bitwisedom/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.11.04
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.21)
 
@@ -69,7 +69,8 @@ bitwisedom_freshen("${CMAKE_BINARY_DIR}/bitwisedom_ui_sources.sha1"
                    "${DJINTERP_ROOT}/inc/ui/bitwisedom"
                    "${BITWISEDOM_UI_TESTS_DIR}"
                    "${UXOXO_ROOT}/inc"
-                   "${UXOXO_ROOT}/src")
+                   "${UXOXO_ROOT}/src"
+                   "${UXOXO_IMGUI_ROOT}")
 
 
 #-------------------------------------------------------------------------------
@@ -134,7 +135,7 @@ d_cli_add_plugin(bitwisedom-gui
             "${BITWISEDOM_UI_SOURCE_DIR}/host_${_host}.cpp")
 bitwisedom_output(bitwisedom-gui)
 target_link_libraries(bitwisedom-gui PRIVATE
-    bitwisedom::cli uxoxo::uxoxo ${_host_libraries})
+    bitwisedom::cli uxoxo::uxoxo uxoxo::imgui_platform ${_host_libraries})
 target_include_directories(bitwisedom-gui SYSTEM PRIVATE
     ${BITWISEDOM_UXOXO_INCLUDES})
 bitwisedom_apply_compiler_defaults(bitwisedom-gui OWN)
@@ -153,12 +154,12 @@ if(BITWISEDOM_BUILD_TESTS)
     # uxoxo's platform, with every ID clash recorded
     # (IMGUI_DEBUG_HIGHLIGHT_ALL_ID_CONFLICTS): without that, ImGui notices a
     # clash only under the mouse. The define never reaches the module
-    set(_imgui "${UXOXO_ROOT}/inc/imgui")
+    set(_imgui "${UXOXO_IMGUI_ROOT}")
 
     add_executable(bitwisedom_ui_smoke
         "${BITWISEDOM_UI_TESTS_DIR}/ui_smoke.cpp"
         ${BITWISEDOM_UI_SOURCES}
-        "${UXOXO_ROOT}/src/uxoxo/platform/imgui_platform.cpp"
+        "${UXOXO_ROOT}/src/uxoxo/modules/imgui/cpp/imgui_platform.cpp"
         "${_imgui}/imgui.cpp"
         "${_imgui}/imgui_draw.cpp"
         "${_imgui}/imgui_tables.cpp"
@@ -171,7 +172,12 @@ if(BITWISEDOM_BUILD_TESTS)
         ${BITWISEDOM_UXOXO_INCLUDES})
     target_compile_definitions(bitwisedom_ui_smoke PRIVATE
         IMGUI_DEBUG_HIGHLIGHT_ALL_ID_CONFLICTS)
-    target_link_libraries(bitwisedom_ui_smoke PRIVATE bitwisedom::core)
+    target_link_libraries(bitwisedom_ui_smoke PRIVATE
+        bitwisedom::core uxoxo::headers)
+
+    if(TARGET uxoxo::settings)
+        target_link_libraries(bitwisedom_ui_smoke PRIVATE uxoxo::settings)
+    endif()
 
     if(WIN32)
         target_link_libraries(bitwisedom_ui_smoke PRIVATE comdlg32)

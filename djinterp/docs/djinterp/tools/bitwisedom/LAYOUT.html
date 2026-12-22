@@ -243,13 +243,15 @@ within them; intermediates in <code>out/</code></td>
 <code>build/ui/bitwisedom/</code> for everything, or from
 <code>build/cmake/djinterp/tools/bitwisedom/</code> for the command line
 alone (on Windows, in a Developer Command Prompt). The window's build
-finds uxoxo where <code>UXOXO_ROOT</code> names it -
-<code>-DUXOXO_ROOT=&lt;path&gt;</code>, or the environment's - and
-otherwise at the sibling checkout: <code>uxoxo</code> beside djinterp's
-checkout, or <code>uxoxo/uxoxo-project</code> there, then the same a
-level up, as a directory of projects with a folder for each keeps them.
-It is found when the window is built, never when it runs, and never
-inside djinterp's tree. A previous standalone bitfield_manager build
+finds uxoxo's framework where <code>UXOXO_ROOT</code> names it -
+<code>-DUXOXO_ROOT=&lt;path&gt;</code>, or the environment's; a
+repository named is taken for its <code>uxoxo-initiative</code> - and
+otherwise at the sibling checkout: <code>uxoxo/uxoxo-initiative</code>
+beside djinterp's checkout, then the same a level up, as a directory of
+projects with a folder for each keeps them. Dear ImGui's docking branch
+is where <code>UXOXO_IMGUI_ROOT</code> names it. Both are found when the
+window is built, never when it runs, and never inside djinterp's
+tree. A previous standalone bitfield_manager build
 should not be reused. The public header paths are now
 <code>#include &lt;djinterp/tools/bitwisedom/sheet.hpp&gt;</code>, etc.
 The library's C++ namespace remains <code>bitwisedom</code>. The target
@@ -283,10 +285,12 @@ delete <code>src/djinterp/tools/bitwisedom/app/</code> (now
 <code>tests/ui/bitwisedom/</code>) and
 <code>build/cmake/djinterp/tools/bitwisedom/cmake/Uxoxo.cmake</code>
 (now <code>build/ui/bitwisedom/cmake/</code>).</p>
-<p><strong>uxoxo's Dear ImGui, patched.</strong> The Options can set a
+<p><strong>Dear ImGui, patched.</strong> The Options can set a
 sheet's tabs over one of its columns, which Dear ImGui's dock nodes do
-not do by themselves: uxoxo's <code>inc/imgui/imgui.cpp</code> and
-<code>imgui_internal.h</code> carry a small patch, marked
+not do by themselves: a Dear ImGui in <code>UXOXO_IMGUI_ROOT</code>, as
+uxoxo's <code>inc/imgui/imgui.cpp</code> and
+<code>imgui_internal.h</code> did until 2026.12.06, may carry a small
+patch, marked
 <code>[uxoxo]</code> and announced by
 <code>IMGUI_DOCK_TAB_BAR_INSET</code>. With uxoxo's own <code>1</code>
 (2026.10.25, which 0.9 takes by ruling cli e) a dock node's tab bar may

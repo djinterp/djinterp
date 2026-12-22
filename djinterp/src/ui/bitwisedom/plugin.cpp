@@ -58,8 +58,7 @@
 #endif  // _WIN32
 // djinterp
 #include <djinterp/tools/cli/cli.hpp>  // DProgram, command, D_CLI_PLUGIN
-#include <djinterp/config/tools/bitwisedom/cfg_bitwisedom.h>  // D_INTERNAL_
-                                       // BITWISEDOM_GUI_SHEETS
+#include <djinterp/config/tools/bitwisedom/cfg_bitwisedom.h>  // D_INTERNAL_ BITWISEDOM_GUI_SHEETS
 // bitwisedom
 #include <djinterp/tools/bitwisedom/cli.hpp>      // window_sheet_of,
                                                   // window_sheet_opens,
@@ -124,18 +123,18 @@ value_of
   A --do field as the payload value it means: true or false; a whole
 number; a real one; else the text.
 */
-::djinterp::option_value value_of(
+::djinterp::DOptionValue value_of(
     const std::string& _text
 )
 {
     if (_text == "true")
     {
-        return ::djinterp::option_value(true);
+        return ::djinterp::DOptionValue(true);
     }
 
     if (_text == "false")
     {
-        return ::djinterp::option_value(false);
+        return ::djinterp::DOptionValue(false);
     }
 
     char*      end   = nullptr;
@@ -144,7 +143,7 @@ number; a real one; else the text.
     if ( (!_text.empty()) &&
          (*end == '\0') )
     {
-        return ::djinterp::option_value(whole);
+        return ::djinterp::DOptionValue(whole);
     }
 
     const double real = std::strtod(_text.c_str(), &end);
@@ -152,10 +151,10 @@ number; a real one; else the text.
     if ( (!_text.empty()) &&
          (*end == '\0') )
     {
-        return ::djinterp::option_value(real);
+        return ::djinterp::DOptionValue(real);
     }
 
-    return ::djinterp::option_value(_text);
+    return ::djinterp::DOptionValue(_text);
 }
 
 /*
@@ -445,9 +444,9 @@ bool post_sheets(
         made.kind = (sheet.example >= 0) ? "file.example" : "file.open";
         made.payload.set("value",
                          (sheet.example >= 0)
-                             ? ::djinterp::option_value(
+                             ? ::djinterp::DOptionValue(
                                    static_cast<long>(sheet.example))
-                             : ::djinterp::option_value(sheet.path));
+                             : ::djinterp::DOptionValue(sheet.path));
         _options.events.push_back(made);
     }
 

@@ -49,30 +49,31 @@
 #include <string>     // std::string
 #include <vector>     // std::vector
 // uxoxo
-#include <uxoxo/element_button.hpp>        // button
-#include <uxoxo/element_color_field.hpp>   // color_field
-#include <uxoxo/element_column.hpp>        // column
-#include <uxoxo/element_combo.hpp>         // combo
-#include <uxoxo/element_label.hpp>         // label
-#include <uxoxo/element_menu.hpp>          // menu_bar, menu, menu_item
-#include <uxoxo/element_number_field.hpp>  // int_field, slider
-#include <uxoxo/element_panel.hpp>         // panel
-#include <uxoxo/element_popup.hpp>         // popup
-#include <uxoxo/element_row.hpp>           // row
-#include <uxoxo/element_section.hpp>       // section
-#include <uxoxo/element_selectable.hpp>    // selectable
-#include <uxoxo/element_separator.hpp>     // separator
-#include <uxoxo/element_splitter.hpp>      // splitter
-#include <uxoxo/element_table.hpp>         // table, table_row
-#include <uxoxo/element_tabs.hpp>          // tabs, tab
-#include <uxoxo/element_text_field.hpp>    // text_field
-#include <uxoxo/element_toggle.hpp>        // toggle
-#include <uxoxo/element_tree_node.hpp>     // tree_node
-#include <uxoxo/element_window.hpp>        // window
+#include <uxoxo/cpp/templates/elements/button.hpp>        // button
+#include <uxoxo/cpp/templates/elements/color_field.hpp>   // color_field
+#include <uxoxo/cpp/templates/elements/column.hpp>        // column
+#include <uxoxo/cpp/templates/elements/combo.hpp>         // combo
+#include <uxoxo/cpp/templates/elements/label.hpp>         // label
+#include <uxoxo/cpp/templates/elements/menu.hpp>          // menu_bar, menu,
+                                                          // menu_item
+#include <uxoxo/cpp/templates/elements/number_field.hpp>  // int_field, slider
+#include <uxoxo/cpp/templates/elements/panel.hpp>         // panel
+#include <uxoxo/cpp/templates/elements/popup.hpp>         // popup
+#include <uxoxo/cpp/templates/elements/row.hpp>           // row
+#include <uxoxo/cpp/templates/elements/section.hpp>       // section
+#include <uxoxo/cpp/templates/elements/selectable.hpp>    // selectable
+#include <uxoxo/cpp/templates/elements/separator.hpp>     // separator
+#include <uxoxo/cpp/templates/elements/splitter.hpp>      // splitter
+#include <uxoxo/cpp/templates/elements/table.hpp>         // table, table_row
+#include <uxoxo/cpp/templates/elements/tabs.hpp>          // tabs, tab
+#include <uxoxo/cpp/templates/elements/text_field.hpp>    // text_field
+#include <uxoxo/cpp/templates/elements/toggle.hpp>        // toggle
+#include <uxoxo/cpp/templates/elements/tree_node.hpp>     // tree_node
+#include <uxoxo/cpp/templates/elements/window.hpp>        // window
 // imgui
 #include <imgui.h>  // the frame's metrics, for the strip's height; colours
 // bitwisedom
-#include <djinterp/tools/bitwisedom/examples.hpp>  // example_list
+#include <djinterp/tools/bitwisedom/examples.hpp>   // example_list
 #include "../../../inc/ui/bitwisedom/app.hpp"       // range_choices, op_targets
 #include "../../../inc/ui/bitwisedom/attrs.hpp"     // attrs
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // bit_grid, flow_view, ...

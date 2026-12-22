@@ -262,19 +262,34 @@ the window's module, <code>bitwisedom-gui-win64.dll</code>, where
 <code>bitwisedom gui</code> looks for it. <code>DJINTERP_ROOT</code>
 defaults to the containing djinterp checkout; <code>UXOXO_ROOT</code>,
 which only the window's build reads, to the environment's
-<code>UXOXO_ROOT</code>, then to the sibling checkout -
-<code>uxoxo</code>, or <code>uxoxo/uxoxo-project</code>, beside
-djinterp's checkout - and never to a directory inside djinterp's tree
-(the roots, below).</p>
+<code>UXOXO_ROOT</code>, then to the sibling checkout's framework -
+<code>uxoxo/uxoxo-initiative</code> beside djinterp's checkout - and
+never to a directory inside djinterp's tree (the roots, below). Dear
+ImGui's docking branch is where <code>UXOXO_IMGUI_ROOT</code> names
+it.</p>
 <h1 id="building-bitwisedom">Building bitwis(e)dom</h1>
 <p>Two CMake projects in vparse's shape. The command line's takes
 djinterp from its root by absolute path and builds the model, the
 generator, the command line and their tests; the window's includes it,
 takes uxoxo from its own root, and builds the window's module and the
 smoke test.</p>
-<p>It is written for the consolidated djinterp of 2026.10.07, with the
-owner's edits since, and the uxoxo of 2026.10.14 with <strong>Dear
-ImGui's docking branch</strong> in its <code>inc/imgui</code> - the
+<p>Since 2026.12.21 it is written for djinterp as its December names
+have it (<code>DOptionRecord</code>, <code>DOptionValue</code>) and for
+<strong>the uxoxo of 2026.12.06</strong>, laid out as djinterp is: its
+framework is the folder <code>uxoxo-initiative</code> of its repository,
+each part's header under <code>inc/uxoxo/cpp/</code> - an element's
+under <code>cpp/templates/elements/</code> - and the ImGui platform under
+<code>inc/uxoxo/modules/imgui/cpp/</code>. <strong>Dear ImGui's docking
+branch</strong> is named in <code>UXOXO_IMGUI_ROOT</code>, since uxoxo's
+own <code>third-party/imgui</code> is not it; checked here with
+<code>v1.92.8-docking</code>. uxoxo of 2026.12.06 itself names
+djinterp's types as they were before December, so it builds against
+today's djinterp with the two renames of the patch that came with
+2026.12.21 (<code>uxoxo-djinterp-names-2026-12-21.patch</code>, for
+uxoxo's owner). Until 2026.12.21 it was written for the consolidated
+djinterp of 2026.10.07, with the owner's edits since, and the uxoxo of
+2026.10.14 with <strong>Dear ImGui's docking branch</strong> in its
+<code>inc/imgui</code> - the
 uxoxo overlay of 2026.10.18, which replaces that directory and nothing
 else. The window's sheets and tool windows dock, float and tab as Visual
 Studio's do, and those are the docking branch's: ImGui 1.92.8 WIP, its
@@ -285,13 +300,19 @@ drawing, so a tree of a thousand rows is realized in linear time.</p>
 <hr />
 <h2 id="before-the-first-build">Before the first build</h2>
 <ol type="1">
-<li><strong>uxoxo's Dear ImGui is the docking branch</strong>
-(2026.10.18): its <code>inc/imgui/imgui.h</code> defines
-<code>IMGUI_HAS_DOCK</code>, or configure refuses it by name. The uxoxo
-overlay of 2026.10.18 puts it there; nothing else of uxoxo changes, and
-uxoxo's own elements build on it as they did. <strong>uxoxo is otherwise
-the updated one, of 2026.10.11 or later.</strong> (The window's build
-alone reads uxoxo.) bitwis(e)dom's window uses uxoxo's number, combo,
+<li><strong>uxoxo is the one of 2026.12.06 or later</strong>, its
+framework <code>uxoxo-initiative</code> named in
+<code>UXOXO_ROOT</code> (its repository is taken for it):
+configure refuses one without <code>build/cmake/config/CMakeLists.txt</code>,
+the tree node, the popup and the window elements under
+<code>inc/uxoxo/cpp/templates/elements/</code>, or the ImGui platform,
+by name. <strong>Its Dear ImGui is the docking branch</strong>
+(2026.10.18), named in <code>UXOXO_IMGUI_ROOT</code>: its
+<code>imgui.h</code> defines <code>IMGUI_HAS_DOCK</code>, or configure
+refuses it by name. (The window's build alone reads uxoxo.) Until
+2026.12.21 the docking branch was the uxoxo overlay of 2026.10.18 in
+uxoxo's own <code>inc/imgui</code>, and the uxoxo the updated one, of
+2026.10.11 or later. bitwis(e)dom's window uses uxoxo's number, combo,
 colour, tree, menu, section, table and splitter elements, element keys
 and targets, and uxoxo's own build at
 <code>build/cmake/CMakeLists.txt</code> - since 2026.10.09, its popup
@@ -366,11 +387,20 @@ the loudest configuration; <code>mingw-cross</code> builds a Windows
 <tr class="even">
 <td><code>UXOXO_ROOT</code></td>
 <td>the window's build only: the environment's <code>UXOXO_ROOT</code>,
-else the sibling checkout beside djinterp's - <code>uxoxo</code>, else
-<code>uxoxo/uxoxo-project</code>, then both a level up - never inside
-djinterp's tree</td>
-<td><code>inc/uxoxo/element.hpp</code>,
-<code>build/cmake/CMakeLists.txt</code></td>
+else the sibling checkout's framework beside djinterp's -
+<code>uxoxo/uxoxo-initiative</code>, then a level up - never inside
+djinterp's tree; a repository given is taken for its
+<code>uxoxo-initiative</code></td>
+<td><code>inc/uxoxo/cpp/templates/element.hpp</code>,
+<code>build/cmake/config/CMakeLists.txt</code></td>
+</tr>
+<tr class="odd">
+<td><code>UXOXO_IMGUI_ROOT</code></td>
+<td>the window's build only: the environment's
+<code>UXOXO_IMGUI_ROOT</code>, else uxoxo's
+<code>third-party/imgui</code></td>
+<td><code>imgui.cpp</code>, and <code>IMGUI_HAS_DOCK</code> in
+<code>imgui.h</code></td>
 </tr>
 <tr class="odd">
 <td><code>BITWISEDOM_ROOT</code></td>
@@ -380,15 +410,14 @@ djinterp's tree</td>
 </tbody>
 </table>
 <p>The djinterp root is found from the build's own directory. uxoxo is
-looked for beside djinterp's checkout - <code>uxoxo</code>, then
-<code>uxoxo/uxoxo-project</code> - and then the same a level up, where a
-directory of projects keeps each project's checkouts in a folder of its
-own: a djinterp checked out at
-<code>D:/sam/code/projects/frameworks/djinterp/release</code> finds
-uxoxo at
-<code>D:/sam/code/projects/frameworks/uxoxo/uxoxo-project</code>, the
-path that was the default before; one not found names the places it
-looked. Each root is checked at configure time
+looked for beside djinterp's checkout - <code>uxoxo/uxoxo-initiative</code>
+- and then the same a level up, where a directory of projects keeps each
+project's checkouts in a folder of its own: a djinterp checked out at
+<code>D:/sam/code/projects/repos/djinterp/djinterp</code> finds uxoxo at
+<code>D:/sam/code/projects/repos/uxoxo/uxoxo-initiative</code>; one not
+found names the places it looked. Until 2026.12.21 it looked for
+<code>uxoxo</code> and <code>uxoxo/uxoxo-project</code>, the layout of
+before 2026.12.06. Each root is checked at configure time
 (<code>build/ui/bitwisedom/cmake/UiRoots.cmake</code> for the window's),
 and a wrong one is one message naming the variable to set.</p>
 <hr />
@@ -723,20 +752,27 @@ across a sheet of 65,536 bits once ran a million pixels past it.</p>
 <p>Only the window's build reads uxoxo.
 <code>build/ui/bitwisedom/cmake/UiRoots.cmake</code> finds it (the
 roots, above), and <code>cmake/Uxoxo.cmake</code> beside it checks it
-and adds <code>${UXOXO_ROOT}/build/cmake</code> as a subproject, after
-the command line's build. uxoxo's build takes djinterp from the
+and adds <code>${UXOXO_ROOT}/build/cmake/config</code> as a subproject,
+after the command line's build, with Dear ImGui from
+<code>UXOXO_IMGUI_ROOT</code> and its demo compiled in, which the
+window's Help shows. uxoxo's build takes djinterp from the
 <code>djinterp::headers</code> target the command line's
 <code>cmake/Djinterp.cmake</code> defines, and gives back
-<code>uxoxo::uxoxo</code>, <code>uxoxo::imgui</code>, and whichever
-backends it can build: <code>uxoxo::imgui_win32_dx11</code> on Windows,
+<code>uxoxo::uxoxo</code>, <code>uxoxo::imgui</code>,
+<code>uxoxo::imgui_platform</code>, and whichever backends it can
+build: <code>uxoxo::imgui_win32_dx11</code> on Windows,
 and <code>uxoxo::imgui_glfw_opengl3</code> where it finds GLFW. uxoxo's
 own tests stay off unless
 <code>BITWISEDOM_BUILD_UXOXO_TESTS=ON</code>.</p>
-<p>uxoxo's Dear ImGui must be the docking branch
-(<code>IMGUI_HAS_DOCK</code>), or configure stops. Its
-<code>imgui.cpp</code> and <code>imgui_internal.h</code> carry a patch
-of uxoxo's, marked <code>[uxoxo]</code> and announced by
-<code>IMGUI_DOCK_TAB_BAR_INSET</code>:</p>
+<p>The Dear ImGui in <code>UXOXO_IMGUI_ROOT</code> must be the docking
+branch (<code>IMGUI_HAS_DOCK</code>), or configure stops. uxoxo's own
+platform, since 2026.12.06, draws a window's menu bar in a strip of its
+own, so the window asks ImGui for no menu bar of its own. The Dear ImGui
+uxoxo carried until then had, in its <code>imgui.cpp</code> and
+<code>imgui_internal.h</code>, a patch of uxoxo's, marked
+<code>[uxoxo]</code> and announced by
+<code>IMGUI_DOCK_TAB_BAR_INSET</code>; a Dear ImGui named in
+<code>UXOXO_IMGUI_ROOT</code> with that patch keeps it:</p>
 <ul>
 <li><strong><code>1</code></strong>, uxoxo's own since 2026.10.25 and
 the one 0.9 takes (ruling cli e):

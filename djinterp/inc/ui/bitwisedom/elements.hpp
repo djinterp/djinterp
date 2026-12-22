@@ -52,8 +52,9 @@
 #include <string>      // std::string
 #include <vector>      // std::vector
 // uxoxo
-#include <uxoxo/element.hpp>                  // element_type, option_set
-#include <uxoxo/platform/imgui_platform.hpp>  // imgui_frame, imgui_blueprint
+#include <uxoxo/cpp/templates/element.hpp>  // element_type, option_set
+#include <uxoxo/modules/imgui/cpp/imgui_platform.hpp>  // imgui_frame,
+                                                       // imgui_blueprint
 // bitwisedom
 #include "./model.hpp"  // model
 #include "./shell.hpp"  // action_entry

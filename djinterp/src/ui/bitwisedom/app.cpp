@@ -50,18 +50,19 @@
 #include <commdlg.h>  // GetOpenFileNameW
 #endif
 
-#include <imgui.h>           // ImGui
+#include <imgui.h>                  // ImGui
 #include <misc/cpp/imgui_stdlib.h>  // InputText with std::string
-#include <imgui_internal.h>  // ImGuiSettingsHandler, AddSettingsHandler
+#include <imgui_internal.h>         // ImGuiSettingsHandler, AddSettingsHandler
 // uxoxo
-#include <uxoxo/realize.hpp>  // realize
+#include <uxoxo/cpp/templates/realize.hpp>  // realize
 // bitwisedom
 #include <djinterp/c/dtime.h>                     // d_localtime
 #include <djinterp/tools/bitwisedom/cimport.hpp>   // import_code, merge_rows
 #include <djinterp/tools/bitwisedom/cimport_options.hpp>  // DImportOptions
 #include <djinterp/tools/bitwisedom/expr.hpp>      // parse_expression, print_c
 #include <djinterp/tools/bitwisedom/examples.hpp>  // make_example
-#include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet, write_export
+#include <djinterp/tools/bitwisedom/exchange.hpp>  // read_json_sheet,
+                                                   // write_export
 #include <djinterp/tools/bitwisedom/json.hpp>      // DJsonValue, write_json
 #include <djinterp/tools/bitwisedom/persist.hpp>   // load_sheet, save_sheet
 #include <djinterp/tools/bitwisedom/rename.hpp>    // rename_row
@@ -128,7 +129,7 @@ double as_number(
     double             _fallback
 )
 {
-    const ::djinterp::option_value* found = _payload.find(_key);
+    const ::djinterp::DOptionValue* found = _payload.find(_key);
 
     if (found == nullptr)
     {
@@ -2054,6 +2055,9 @@ void app::frame()
 
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
 
+    // the window's whole work area, with no menu bar of its own: uxoxo's
+    // platform draws the menu bar, as it draws every bar but the main one,
+    // in a strip of its own along the window's top
     ImGui::SetNextWindowPos(viewport->WorkPos);
     ImGui::SetNextWindowSize(viewport->WorkSize);
     ImGui::SetNextWindowViewport(viewport->ID);
@@ -2066,8 +2070,7 @@ void app::frame()
                  ImGuiWindowFlags_NoMove                |
                  ImGuiWindowFlags_NoDocking             |
                  ImGuiWindowFlags_NoBringToFrontOnFocus |
-                 ImGuiWindowFlags_NoNavFocus            |
-                 ImGuiWindowFlags_MenuBar);
+                 ImGuiWindowFlags_NoNavFocus);
     ImGui::PopStyleVar(3);
 
     for (const std::unique_ptr<model>& each : m_docs)
@@ -4824,7 +4827,7 @@ const char* const QUIET[] = { "window.focus", "window.arranged" };
 //   one of an action's values, as the console writes it: a text quoted,
 // and cut short.
 std::string value_text(
-    const ::djinterp::option_value& _value
+    const ::djinterp::DOptionValue& _value
 )
 {
     if (const bool* flag = std::get_if<bool>(&_value))
@@ -4885,7 +4888,7 @@ void app::note_action(
 
     std::string detail;
 
-    for (const auto& entry : _event.payload.entries)
+    for (const auto& entry : _event.payload.m_entries)
     {
         if (entry.first == "document")
         {
@@ -4914,7 +4917,7 @@ void app::note_action(
     }
 
     std::vector<action_entry>& actions = m_shell.actions;
-    const ::djinterp::option_value* target = _event.payload.find("target");
+    const ::djinterp::DOptionValue* target = _event.payload.find("target");
 
     // the same action again, on the same target: one more time
     if ( (!actions.empty())                    &&

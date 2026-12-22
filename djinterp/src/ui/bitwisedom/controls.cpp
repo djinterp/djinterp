@@ -727,7 +727,7 @@ void draw_add_new(
          (!action.empty()) )
     {
         option_set                      payload;
-        const ::djinterp::option_value* value = _attrs.find("value");
+        const ::djinterp::DOptionValue* value = _attrs.find("value");
 
         if (value != nullptr)
         {

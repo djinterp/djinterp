@@ -32,7 +32,7 @@
 // std
 #include <vector>  // std::vector
 // uxoxo
-#include <uxoxo/element.hpp>  // element_template
+#include <uxoxo/cpp/templates/element.hpp>  // element_template
 // bitwisedom
 #include "./model.hpp"  // model
 #include "./shell.hpp"  // shell_state

@@ -4,23 +4,24 @@
 # The two roots the window is built from: djinterp's, which holds the model,
 # the command line and this build, and uxoxo's, which holds the window's
 # elements and the Dear ImGui under them, and lives outside djinterp.
-#   DJINTERP_ROOT defaults to the tree this file is in. UXOXO_ROOT is where
-# -DUXOXO_ROOT, or else the environment's UXOXO_ROOT, points; else the
-# sibling checkout (ruling cli-taken 22): `uxoxo` beside djinterp's checkout
-# - the directory that holds djinterp's root - or `uxoxo/uxoxo-project`
-# there; then, for a directory of projects that keeps each project's
-# checkouts in a folder of its own, the same two a level up -
-# `frameworks/djinterp/release` beside `frameworks/uxoxo/uxoxo-project`, the
-# owner's layout: the first that holds inc/uxoxo/element.hpp. It is found
-# when the window is built, never when it runs: uxoxo is compiled into the
-# window's module. And it is never a copy inside djinterp's tree, which
-# knows nothing of uxoxo (ruling cli e). Each root is checked here, and one
+#   DJINTERP_ROOT defaults to the tree this file is in. UXOXO_ROOT, uxoxo's
+# framework since its layout of 2026.12.06 - the folder uxoxo-initiative of
+# its repository, as djinterp/djinterp is djinterp's - is where -DUXOXO_ROOT,
+# or else the environment's UXOXO_ROOT, points, and the repository itself
+# is taken for its framework; else the sibling checkout (ruling cli-taken
+# 22): `uxoxo/uxoxo-initiative` beside djinterp's checkout - the directory
+# that holds djinterp's root - or, for a directory of projects that keeps
+# each project's checkouts in a folder of its own, a level up: the first
+# that holds inc/uxoxo/cpp/templates/element.hpp. It is found when the
+# window is built, never when it runs: uxoxo is compiled into the window's
+# module. And it is never a copy inside djinterp's tree, which knows
+# nothing of uxoxo (ruling cli e). Each root is checked here, and one
 # missing or wrong is one message naming the variable to set.
 #
 # path:      /build/cmake/config/ui/bitwisedom/cmake/UiRoots.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.11.04
+#                                                            revised: 2026.12.21
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -67,13 +68,11 @@ if(NOT UXOXO_ROOT)
     get_filename_component(_ui_projects "${_ui_checkouts}/.." ABSOLUTE)
     set(_ui_tried "")
 
-    foreach(_ui_candidate "${_ui_checkouts}/uxoxo"
-                          "${_ui_checkouts}/uxoxo/uxoxo-project"
-                          "${_ui_projects}/uxoxo/uxoxo-project"
-                          "${_ui_projects}/uxoxo")
+    foreach(_ui_candidate "${_ui_checkouts}/uxoxo/uxoxo-initiative"
+                          "${_ui_projects}/uxoxo/uxoxo-initiative")
         list(APPEND _ui_tried "${_ui_candidate}")
 
-        if(EXISTS "${_ui_candidate}/inc/uxoxo/element.hpp")
+        if(EXISTS "${_ui_candidate}/inc/uxoxo/cpp/templates/element.hpp")
             set(UXOXO_ROOT "${_ui_candidate}")
             break()
         endif()
@@ -86,20 +85,28 @@ if(NOT UXOXO_ROOT)
             "uxoxo was not found beside djinterp's checkout; looked in:\n"
             "    ${_ui_tried}\n"
             "Set -DUXOXO_ROOT=<path>, or UXOXO_ROOT in the environment, to "
-            "uxoxo's project root, the directory with "
-            "inc/uxoxo/element.hpp.")
+            "uxoxo's framework, the directory uxoxo-initiative, with "
+            "inc/uxoxo/cpp/templates/element.hpp.")
     endif()
 endif()
 
-bitwisedom_ui_root(UXOXO_ROOT
-    "uxoxo's project root: the directory with inc/uxoxo/")
+# the repository, for its framework
+if( (NOT EXISTS "${UXOXO_ROOT}/inc/uxoxo/cpp/templates/element.hpp") AND
+    (EXISTS
+        "${UXOXO_ROOT}/uxoxo-initiative/inc/uxoxo/cpp/templates/element.hpp") )
+    set(UXOXO_ROOT "${UXOXO_ROOT}/uxoxo-initiative")
+endif()
 
-if(NOT EXISTS "${UXOXO_ROOT}/inc/uxoxo/element.hpp")
+bitwisedom_ui_root(UXOXO_ROOT
+    "uxoxo's framework: the directory uxoxo-initiative, with inc/uxoxo/")
+
+if(NOT EXISTS "${UXOXO_ROOT}/inc/uxoxo/cpp/templates/element.hpp")
     message(FATAL_ERROR
         "${UXOXO_ROOT}\n"
-        "does not look like uxoxo's project root: expected to find "
-        "'inc/uxoxo/element.hpp' inside it.\n"
-        "Set -DUXOXO_ROOT=<path> to point at the right directory.")
+        "does not look like uxoxo's framework: expected to find "
+        "'inc/uxoxo/cpp/templates/element.hpp' inside it.\n"
+        "Set -DUXOXO_ROOT=<path> to uxoxo-initiative, uxoxo's framework of "
+        "2026.12.06 or later.")
 endif()
 
 # never a copy inside djinterp, which knows nothing of uxoxo (ruling cli e)
