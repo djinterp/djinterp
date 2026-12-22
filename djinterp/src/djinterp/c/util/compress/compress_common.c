@@ -2138,6 +2138,63 @@ d_internal_zlib_compress(
 }
 
 /**
+ * @brief Inflates a primed stream to its end, a chunk at a time, each chunk
+ *        sent to the sink.
+ *
+ * @param[in,out] _zs    the stream, its input set.
+ * @param[in]     _sink  the destination.
+ * @return D_PACK_STATUS_OK at the stream's end, D_PACK_STATUS_CORRUPT_INPUT,
+ *         D_PACK_STATUS_NO_MEMORY, D_PACK_STATUS_TRUNCATED_INPUT, or the
+ *         sink's failure.
+ */
+static
+enum dj_pack_status
+d_internal_zlib_inflate_all(
+    z_stream*           _zs,
+    struct dj_pack_sink _sink
+)
+{
+    unsigned char stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
+
+    for (;;)
+    {
+        _zs->next_out  = stage;
+        _zs->avail_out = (uInt)sizeof(stage);
+
+        const int rc = inflate(_zs,
+                               Z_NO_FLUSH);
+
+        if ( (rc == Z_DATA_ERROR) ||
+             (rc == Z_NEED_DICT) )
+        {
+            return D_PACK_STATUS_CORRUPT_INPUT;
+        }
+
+        if (rc == Z_MEM_ERROR)
+        {
+            return D_PACK_STATUS_NO_MEMORY;
+        }
+
+        const enum dj_pack_status status =
+            d_internal_emit(_sink,
+                            stage,
+                            sizeof(stage) - (size_t)_zs->avail_out);
+
+        if ( (status != D_PACK_STATUS_OK) ||
+             (rc == Z_STREAM_END) )
+        {
+            return status;
+        }
+
+        if ( (rc == Z_BUF_ERROR) &&
+             (_zs->avail_in == 0u) )
+        {
+            return D_PACK_STATUS_TRUNCATED_INPUT;
+        }
+    }
+}
+
+/**
  * @brief The DEFLATE-family decompress leaf.
  *
  * @param[in]  _codec          DEFLATE, ZLIB or GZIP.
@@ -2164,9 +2221,8 @@ d_internal_zlib_decompress(
     size_t                 _name_capacity
 )
 {
-    char                stand_in = '\0';
-    size_t              capacity = _name_capacity;
-    enum dj_pack_status status   = D_PACK_STATUS_OK;
+    char   stand_in = '\0';
+    size_t capacity = _name_capacity;
 
     z_stream zs;  // filled before it is read
     memset(&zs,
@@ -2203,49 +2259,8 @@ d_internal_zlib_decompress(
     zs.next_in  = (Bytef*)d_internal_unconst(_in);
     zs.avail_in = (uInt)_in_size;
 
-    unsigned char stage[D_INTERNAL_COMPRESS_CHUNK];  // filled before it is read
-    for (;;)
-    {
-        zs.next_out  = stage;
-        zs.avail_out = (uInt)sizeof(stage);
-
-        rc = inflate(&zs,
-                     Z_NO_FLUSH);
-
-        if ( (rc == Z_DATA_ERROR) ||
-             (rc == Z_NEED_DICT) )
-        {
-            status = D_PACK_STATUS_CORRUPT_INPUT;
-            break;
-        }
-
-        if (rc == Z_MEM_ERROR)
-        {
-            status = D_PACK_STATUS_NO_MEMORY;
-            break;
-        }
-
-        status = d_internal_emit(_sink,
-                                 stage,
-                                 sizeof(stage) - (size_t)zs.avail_out);
-
-        if (status != D_PACK_STATUS_OK)
-        {
-            break;
-        }
-
-        if (rc == Z_STREAM_END)
-        {
-            break;
-        }
-
-        if ( (rc == Z_BUF_ERROR) &&
-             (zs.avail_in == 0u) )
-        {
-            status = D_PACK_STATUS_TRUNCATED_INPUT;
-            break;
-        }
-    }
+    const enum dj_pack_status status = d_internal_zlib_inflate_all(&zs,
+                                                                   _sink);
 
     if ( (_header != NULL) &&
          (status == D_PACK_STATUS_OK) )
