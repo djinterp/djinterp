@@ -24,6 +24,11 @@
 *   Naming: D_ENV_IOS_, D_ENV_TVOS_, D_ENV_WATCHOS_, and D_ENV_VISOS_ prefixes
 * are iOS / iPadOS-, tvOS-, watchOS-, and visionOS-specific; D_ENV_MOBILE_ is
 * shared across the mobile Apple platforms.
+*   Outside the stable set: the six run-time queries of 7.1, from
+* d_env_ios_get_os_version to d_env_ios_print_info, are declared but defined
+* nowhere yet, so a program that calls one compiles and does not link. They
+* may change or go before they have code; the compile-time macros are
+* unaffected.
 *
 * HOW TO USE
 * ----------
@@ -45,7 +50,7 @@
 * path:      /inc/djinterp/env/os/env_ios.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -1177,6 +1182,8 @@ TABLE OF CONTENTS
 
 // 7.1    Runtime queries
 //------------------------------------------------------------------------------
+//   Outside the stable set: nothing defines these yet, so a call compiles
+// and does not link; see the banner.
 //   C linkage for C++ callers. The env headers sit below djinterp.h, so the
 // D_EXTERN_C_BEGIN / D_EXTERN_C_END pair is not available here.
 #if D_ENV_LANG_USING_CPP

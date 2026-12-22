@@ -26,6 +26,11 @@
 * which this header includes where it exists, so the result does not depend
 * on what the unit included first (decision 40 of the register); see 1.2.
 *   Naming: D_ENV_LINUX_<CATEGORY>_<FEATURE> is 1 if available, 0 otherwise.
+*   Outside the stable set: the seven run-time queries of 9.1, from
+* d_env_linux_get_kernel_version to d_env_linux_print_info, are declared but
+* defined nowhere yet, so a program that calls one compiles and does not link.
+* They may change or go before they have code; the compile-time macros are
+* unaffected.
 *
 * HOW TO USE
 * ----------
@@ -47,7 +52,7 @@
 * path:      /inc/djinterp/env/os/env_linux.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -1715,6 +1720,8 @@ TABLE OF CONTENTS
 
 // 9.1    Runtime queries
 //------------------------------------------------------------------------------
+//   Outside the stable set: nothing defines these yet, so a call compiles
+// and does not link; see the banner.
 //   C linkage for C++ callers. The env headers sit below djinterp.h, so the
 // D_EXTERN_C_BEGIN / D_EXTERN_C_END pair is not available here.
 #if D_ENV_LANG_USING_CPP
