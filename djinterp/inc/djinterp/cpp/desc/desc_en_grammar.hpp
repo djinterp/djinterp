@@ -833,6 +833,8 @@ namespace en {
     static const DConstruction<lang::english> cc_and = { "cc.and", "CCOORD" };
     // CCOORD cc.or : {list CITEM or} => (or $1...)
     static const DConstruction<lang::english> cc_or = { "cc.or", "CCOORD" };
+    // CCOORD cc.either read : either {CITEM} or {CITEM} => (or $1 $2)
+    static const DConstruction<lang::english> cc_either = { "cc.either", "CCOORD" };
     // CCOORD cc.colon : {NPC} => $1
     static const DConstruction<lang::english> cc_colon = { "cc.colon", "CCOORD" };
     // ITEM i.np : {NP} => $1

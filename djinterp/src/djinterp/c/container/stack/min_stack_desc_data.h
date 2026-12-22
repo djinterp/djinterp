@@ -51,7 +51,9 @@
 #define D_INTERNAL_MIN_STACK_SAY_NOTHING_UNDO        24u
 #define D_INTERNAL_MIN_STACK_SAY_UNDO_ALONE          25u
 #define D_INTERNAL_MIN_STACK_SAY_RANGE_WHOLE         26u
-#define D_INTERNAL_MIN_STACK_SAYS                    27u
+#define D_INTERNAL_MIN_STACK_SAY_OR_WHICH            27u
+#define D_INTERNAL_MIN_STACK_SAY_NO_RULE             28u
+#define D_INTERNAL_MIN_STACK_SAYS                    29u
 
 // dj_internal_min_stack_tongue
 //   struct: the module's pack in one language, found by its language's tag:

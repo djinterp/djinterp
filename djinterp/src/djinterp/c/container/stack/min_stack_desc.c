@@ -2084,8 +2084,12 @@ d_internal_min_stack_push_told(
                                      &_p->from,
                                      &_p->to);
 
-    // nothing to push, or a range of numbers not whole
-    if ( (_p->what == NULL) ||
+    // nothing to push, one of two (DS114 A), or a range of numbers not
+    // whole: refused, saying why
+    if ( (_p->what == NULL)    ||
+         d_desc_term_is(session,
+                        _p->what,
+                        "or")  ||
          (_p->range < 0) )
     {
         return d_internal_min_stack_no(
@@ -2094,7 +2098,8 @@ d_internal_min_stack_push_told(
             _clause,
             NULL,
             (_p->what == NULL) ? D_INTERNAL_MIN_STACK_SAY_PUSH_WHAT
-                               : D_INTERNAL_MIN_STACK_SAY_RANGE_WHOLE);
+            : (_p->range < 0)  ? D_INTERNAL_MIN_STACK_SAY_RANGE_WHOLE
+                               : D_INTERNAL_MIN_STACK_SAY_OR_WHICH);
     }
 
     // a number, numbers joined, (and 3 8 13), or a range: how many
@@ -6252,6 +6257,47 @@ d_internal_min_stack_plain_meaning(
 }
 
 /**
+ * @brief A complement asked of the top as the stack answers it (DS114 A): a
+ *        number or a sum, "is the top 5?", as equal to it, (rel = 5), as "is
+ *        the top equal to 5?" asks; any other as it is.
+ *
+ * @param[in,out] _s     the stack in words.
+ * @param[in]     _subj  the question's subject, or `NULL`.
+ * @param[in]     _comp  its complement, or `NULL`.
+ * @return the complement.
+ */
+static const struct dj_desc_term*
+d_internal_min_stack_equal(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _subj,
+    const struct dj_desc_term* _comp
+)
+{
+    const struct dj_desc_term* equal = NULL;
+
+    // the top, and a number or a sum
+    if ( (_subj == NULL)                        ||
+         (_comp == NULL)                        ||
+         (!d_internal_min_stack_is_top(_s,
+                                       _subj))  ||
+         ( (_comp->kind != D_DESC_TERM_NUMBER) &&
+           (!d_desc_calc_is(_s->session,
+                            _comp)) ) )
+    {
+        return _comp;
+    }
+
+    equal = d_internal_min_stack_make(_s->session,
+                                      "rel",
+                                      d_desc_term_symbol(_s->session,
+                                                         "="),
+                                      _comp,
+                                      NULL);
+
+    return (equal != NULL) ? equal : _comp;
+}
+
+/**
  * @brief A question's clause answered: is the stack empty (or not); else, as
  *        d_internal_min_stack_answer answers it.
  *
@@ -6295,9 +6341,12 @@ d_internal_min_stack_question(
     const struct dj_desc_term* at = d_internal_min_stack_role(session,
                                                               _clause,
                                                               "at");
-    const struct dj_desc_term* comp = d_internal_min_stack_role(session,
-                                                                _clause,
-                                                                "comp");
+    const struct dj_desc_term* comp = d_internal_min_stack_equal(
+        _s,
+        subj,
+        d_internal_min_stack_role(session,
+                                  _clause,
+                                  "comp"));
     const int negated = (d_desc_term_part(session,
                                           _clause,
                                           "not") != NULL);
@@ -6370,6 +6419,334 @@ d_internal_min_stack_question(
     return D_DESC_OK;
 }
 
+/**
+ * @brief The answer said in a reply, yes or no (DS114 A): (statement CLAUSE
+ *        (yes)), (statement CLAUSE (no)).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _answer   the answer, or `NULL`.
+ * @return 1 for yes, 0 for no, -1 for neither.
+ */
+static int
+d_internal_min_stack_yes(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _answer
+)
+{
+    // each part of the statement, for its yes or its no
+    for (size_t i = 1;
+         ( (_answer != NULL)                    &&
+           (_answer->kind == D_DESC_TERM_LIST)  &&
+           (i < _answer->count) );
+         ++i)
+    {
+        if (d_desc_term_is(_session,
+                           _answer->items[i],
+                           "yes"))
+        {
+            return 1;
+        }
+
+        if (d_desc_term_is(_session,
+                           _answer->items[i],
+                           "no"))
+        {
+            return 0;
+        }
+    }
+
+    return -1;
+}
+
+/**
+ * @brief A question that asks of one of several (DS114 A): "is the top 5 or
+ *        6?", "is 5 or 6 on the stack?", its subject or its complement (or 5
+ *        6); asked of each in turn, yes where one holds, said as that one's
+ *        answer, else each one's answer; any other question as
+ *        d_internal_min_stack_question answers it.
+ *
+ * @param[in,out] _s       the stack in words.
+ * @param[in]     _clause  the question's clause.
+ * @param[in]     _dry     0 to answer it, else to check it.
+ * @param[out]    _reply   the answer, or why it is refused.
+ * @return as d_internal_min_stack_question.
+ */
+static int
+d_internal_min_stack_question_or(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _clause,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* items[D_INTERNAL_MIN_STACK_PLAIN_ITEMS];
+    struct dj_desc_reply       each;   // filled before it is read
+    struct dj_desc_reply       noes;   // filled before it is read
+    size_t                     at = 0u;
+
+    // its subject or complement of one of several
+    for (size_t i = 2;
+         ( (at == 0u) &&
+           (i < _clause->count) );
+         ++i)
+    {
+        at = ( ( d_desc_term_is(session,
+                                _clause->items[i],
+                                "subj")   ||
+                 d_desc_term_is(session,
+                                _clause->items[i],
+                                "comp") )                   &&
+               d_desc_term_is(session,
+                              d_desc_term_item(_clause->items[i],
+                                               1),
+                              "or") ) ? i : 0u;
+    }
+
+    // none, or one too long to ask of each: as any question is answered
+    if ( (at == 0u) ||
+         (_clause->count > D_INTERNAL_MIN_STACK_PLAIN_ITEMS) )
+    {
+        return d_internal_min_stack_question(_s,
+                                             _clause,
+                                             _dry,
+                                             _reply);
+    }
+
+    const struct dj_desc_term* part = _clause->items[at];
+    const struct dj_desc_term* ones = d_desc_term_item(part,
+                                                       1);
+
+    memset(&noes,
+           0,
+           sizeof(noes));
+    memcpy(items,
+           _clause->items,
+           sizeof(*items) * _clause->count);
+
+    // each one: the question asked of it
+    for (size_t k = 1; k < ones->count; ++k)
+    {
+        memset(&each,
+               0,
+               sizeof(each));
+        items[at] = d_internal_min_stack_make(session,
+                                              d_desc_symbol_text(
+                                                  session,
+                                                  part->items[0]->symbol),
+                                              ones->items[k],
+                                              NULL,
+                                              NULL);
+
+        const int r = (items[at] == NULL) ? D_DESC_NO_MEMORY
+            : d_internal_min_stack_question(_s,
+                                            d_desc_term_list(session,
+                                                             items,
+                                                             _clause->count),
+                                            0,
+                                            &each);
+
+        // refused, or no yes or no: as the stack says
+        if ( (r != D_DESC_OK)    ||
+             (each.count == 0u)  ||
+             (d_internal_min_stack_yes(session,
+                                       each.say[0]) < 0) )
+        {
+            *_reply = each;
+
+            return r;
+        }
+
+        // one holds: its answer
+        if (d_internal_min_stack_yes(session,
+                                     each.say[0]) == 1)
+        {
+            *_reply = (_dry) ? *_reply : each;
+
+            return D_DESC_OK;
+        }
+
+        d_internal_min_stack_say(&noes,
+                                 each.say[0]);
+    }
+
+    // none holds: each one's answer
+    if (!_dry)
+    {
+        *_reply = noes;
+    }
+
+    return D_DESC_OK;
+}
+
+/**
+ * @brief A command said with a condition (DS114 A): "if the stack is empty,
+ *        push 1", (if C X); "unless the stack is empty, pop", (unless C X);
+ *        and "when ...", (when C X), taken as "if", now, as the stack keeps
+ *        no rules. C is asked as the question it is; X, a command or a
+ *        sequence, is done where it holds, or for unless where it does not;
+ *        else its answer is said, and "I did nothing.", as for an answer
+ *        that is neither yes nor no ("The stack is empty.").
+ *
+ * @param[in,out] _s      the stack in words.
+ * @param[in]     _what   the condition and its command.
+ * @param[in]     _dry    0 to do it, else to check it.
+ * @param[out]    _reply  what is said back, or why it is refused.
+ * @return D_DESC_OK, D_DESC_REFUSED where the stack cannot tell whether C
+ *         holds or will not do X, D_DESC_NOT_MINE where X is not its own, or
+ *         D_DESC_NO_MEMORY.
+ */
+static int
+d_internal_min_stack_condition(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _what,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
+)
+{
+    struct dj_desc*            session = _s->session;
+    const struct dj_desc_term* given = d_desc_term_item(_what,
+                                                        1);
+    const struct dj_desc_term* then = d_desc_term_item(_what,
+                                                       2);
+    const int                  unless = d_desc_term_is(session,
+                                                       _what,
+                                                       "unless");
+    struct dj_desc_reply       asked;  // filled before it is read
+
+    // a condition and what to do, no more
+    if ( (_what->count != 3u)         ||
+         (!d_desc_term_is(session,
+                          given,
+                          "clause"))  ||
+         ( (!d_desc_term_is(session,
+                            then,
+                            "clause"))  &&
+           (!d_desc_term_is(session,
+                            then,
+                            "and")) ) )
+    {
+        return D_DESC_NOT_MINE;
+    }
+
+    memset(&asked,
+           0,
+           sizeof(asked));
+    memset(_reply,
+           0,
+           sizeof(*_reply));
+
+    // what it says to do, said as the stack does it, or not its own
+    const int mine  = d_desc_term_is(session,
+                                     then,
+                                     "and")
+        ? d_internal_min_stack_order(_s,
+                                     then,
+                                     _reply)
+        : d_internal_min_stack_command(_s,
+                                       then,
+                                       2,
+                                       _reply);
+    const int r     = (mine != D_DESC_OK) ? mine
+        : d_internal_min_stack_question_or(_s,
+                                           given,
+                                           0,
+                                           &asked);
+    const int holds = (r == D_DESC_OK)
+        ? d_internal_min_stack_yes(session,
+                                   (asked.count != 0u) ? asked.say[0] : NULL)
+        : -1;
+
+    // its command not the stack's, or whether it holds the stack cannot
+    // tell: why
+    if (r != D_DESC_OK)
+    {
+        *_reply = (mine != D_DESC_OK) ? *_reply : asked;
+
+        return r;
+    }
+
+    // it holds, or for unless it does not: done; an answer neither yes nor
+    // no ("The stack is empty."), as one that does not hold
+    if ( (holds >= 0) &&
+         (holds != unless) )
+    {
+        return d_desc_term_is(session,
+                              then,
+                              "and")
+                   ? d_internal_min_stack_sequence(_s,
+                                                   then,
+                                                   _dry,
+                                                   _reply)
+                   : d_internal_min_stack_command(_s,
+                                                  then,
+                                                  _dry,
+                                                  _reply);
+    }
+
+    // asked only: the count as it is
+    if (_dry)
+    {
+        _s->then = _s->count;
+
+        return D_DESC_OK;
+    }
+
+    // its answer, and "I did nothing."
+    *_reply = asked;
+    d_internal_min_stack_say(_reply,
+                             d_internal_min_stack_read(
+                                 session,
+                                 "(statement (clause do (subj (pronoun I)) "
+                                 "(obj (pronoun nothing)) (tense past)))"));
+
+    return D_DESC_OK;
+}
+
+/**
+ * @brief A command not to do a thing (DS114 A): "do not pop", "never push
+ *        5", (not X), where X is the stack's: refused, as the stack keeps no
+ *        rules and does what it is told; another's is not its own.
+ *
+ * @param[in,out] _s      the stack in words.
+ * @param[in]     _not    the command's (not X).
+ * @param[out]    _reply  why it is refused.
+ * @return D_DESC_REFUSED, or D_DESC_NOT_MINE.
+ */
+static int
+d_internal_min_stack_not_told(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _not,
+    struct dj_desc_reply*      _reply
+)
+{
+    struct dj_desc_reply       trial;  // filled before it is read
+    const struct dj_desc_term* what = d_desc_term_item(_not,
+                                                       1);
+
+    memset(&trial,
+           0,
+           sizeof(trial));
+
+    // another's command, or none: not the stack's
+    if ( (!d_desc_term_is(_s->session,
+                          what,
+                          "clause"))                            ||
+         (d_internal_min_stack_command(_s,
+                                       what,
+                                       2,
+                                       &trial) == D_DESC_NOT_MINE) )
+    {
+        return D_DESC_NOT_MINE;
+    }
+
+    return d_internal_min_stack_no(_s,
+                                   _reply,
+                                   _not,
+                                   NULL,
+                                   D_INTERNAL_MIN_STACK_SAY_NO_RULE);
+}
+
 
 //==============================================================================
 // 6.  THE RECEIVER
@@ -6407,6 +6784,82 @@ d_internal_min_stack_called(
                                                     said,
                                                     2u)
                                  : NULL;
+}
+
+/**
+ * @brief Whether a command is more than one clause: commands one after the
+ *        other, (and C1 C2 ...); one with a condition, (if C X), (unless C
+ *        X), (when C X); or one not to do a thing, (not X) (DS114 A).
+ *
+ * @param[in] _s     the stack in words.
+ * @param[in] _what  the command's term.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_min_stack_whole(
+    const struct dj_min_stack_desc* _s,
+    const struct dj_desc_term*      _what
+)
+{
+    static const char* const heads[] = { "and", "if", "unless", "when", "not",
+                                         NULL };
+    const struct dj_desc_term* head = d_desc_term_item(_what,
+                                                       0);
+
+    return (_what != NULL)                     &&
+           (_what->kind == D_DESC_TERM_LIST)   &&
+           (head != NULL)                      &&
+           (head->kind == D_DESC_TERM_SYMBOL)  &&
+           d_internal_min_stack_one_of(d_desc_symbol_text(_s->session,
+                                                          head->symbol),
+                                       heads);
+}
+
+/**
+ * @brief A command of more than one clause done (d_internal_min_stack_whole):
+ *        a sequence (d_internal_min_stack_sequence), a condition
+ *        (d_internal_min_stack_condition), or one not to do a thing
+ *        (d_internal_min_stack_not_told).
+ *
+ * @param[in,out] _s      the stack in words.
+ * @param[in]     _what   the command's term.
+ * @param[in]     _dry    0 to do it, else to check it.
+ * @param[out]    _reply  what is said back, or why it is refused.
+ * @return as each does.
+ */
+static int
+d_internal_min_stack_told(
+    struct dj_min_stack_desc*  _s,
+    const struct dj_desc_term* _what,
+    int                        _dry,
+    struct dj_desc_reply*      _reply
+)
+{
+    // commands one after the other: (command (and C1 C2 ...))
+    if (d_desc_term_is(_s->session,
+                       _what,
+                       "and"))
+    {
+        return d_internal_min_stack_sequence(_s,
+                                             _what,
+                                             _dry,
+                                             _reply);
+    }
+
+    // not to do a thing
+    if (d_desc_term_is(_s->session,
+                       _what,
+                       "not"))
+    {
+        return d_internal_min_stack_not_told(_s,
+                                             _what,
+                                             _reply);
+    }
+
+    return d_internal_min_stack_condition(_s,
+                                          _what,
+                                          _dry,
+                                          _reply);
 }
 
 /**
@@ -6449,18 +6902,18 @@ d_internal_min_stack_heard(
     clause   = d_desc_term_item(_meaning,
                                 1);
 
-    // commands one after the other: (command (and C1 C2 ...))
+    // commands one after the other, a command with a condition, or one
+    // not to do a thing (DS114 A)
     if ( d_desc_term_is(_session,
                         _meaning,
                         "command") &&
-         d_desc_term_is(_session,
-                        clause,
-                        "and") )
+         d_internal_min_stack_whole(s,
+                                    clause) )
     {
-        return d_internal_min_stack_sequence(s,
-                                             clause,
-                                             _dry,
-                                             _reply);
+        return d_internal_min_stack_told(s,
+                                         clause,
+                                         _dry,
+                                         _reply);
     }
 
     if (!d_desc_term_is(_session,
@@ -6507,15 +6960,15 @@ d_internal_min_stack_heard(
                                             _reply);
     }
 
-    // a question
+    // a question, of one of several too (DS114 A)
     if (d_desc_term_is(_session,
                        _meaning,
                        "question"))
     {
-        return d_internal_min_stack_question(s,
-                                             clause,
-                                             _dry,
-                                             _reply);
+        return d_internal_min_stack_question_or(s,
+                                                clause,
+                                                _dry,
+                                                _reply);
     }
 
     return d_internal_min_stack_no(s,

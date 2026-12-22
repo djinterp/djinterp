@@ -31,3 +31,5 @@ push-at-most = J'empile au plus 64 nombres à la fois.
 nothing-undo = Il n'y a rien à annuler.
 undo-alone   = Je n'annule que si c'est tout ce que vous dites, donc je n'en ai rien fait.
 range-whole  = J'empile les nombres d'un nombre entier à un autre.
+or-which     = Dites lequel : je fais une chose, pas l'une de deux.
+no-rule      = Je ne garde aucune règle de ne pas faire une chose ; je fais ce qu'on me dit, quand on me le dit.

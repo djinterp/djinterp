@@ -611,6 +611,9 @@ COORD c.colon       : {NPC}              => $1
 CCOORD cc           : {CITEM}            => $1
 CCOORD cc.and       : {list CITEM and}   => (and $1...)
 CCOORD cc.or        : {list CITEM or}    => (or $1...)
+# "either ... or" in a complement too, as in a subject or an object (DS114
+# A): "is the top either 5 or 6?"
+CCOORD cc.either read : either {CITEM} or {CITEM}      => (or $1 $2)
 CCOORD cc.colon     : {NPC}              => $1
 ITEM i.np           : {NP}               => $1
 ITEM i.number       : {number}           => $1
@@ -1070,6 +1073,7 @@ expect [the] {many PRE} on most non nonempty very {adj.base} {adj.sup}
     {noun.new.pl} # the same
 expect d.either {many PRE} on most non nonempty very {adj.base} {adj.sup} # a determiner, or a list of two
 expect d.either shift on {noun.sg} {number} # the same, its noun or the list's first item
+expect d.either shift on non nonempty very {adj.base} # the same, in a complement
 expect {list ITEM and} shift on and # the list goes on, or "and" before each
 expect {many ARG} shift on as # a phrase, or "as well"
 

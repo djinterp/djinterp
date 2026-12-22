@@ -716,6 +716,8 @@ pay me 5
 x push me 5
 I gave you the file
 you told me the answer
+## "either ... or" in a complement (DS114 A)
+is the top either 5 or 6? => is the top 5 or 6?
 ## a clause about a thing said with "whose" or "where" (DS119 A), after a
 ## noun of either number
 the stack whose top is 5 is empty

@@ -192,9 +192,13 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_named[] =
 static const struct dj_tests_desc_exchange dj_internal_tests_desc_probes[] =
 {
     { "push 3 and 5",             "I pushed 3 and 5; 5 is on top." },
-    { "do not pop",               "Nothing here is for the stack." },
+    // a command not to do a thing is refused, and one with a condition done
+    // only where it holds (DS114 A): their exchanges'
+    { "do not pop",               "I keep no rule not to do a thing; I do "
+                                  "what I am told, when I am told." },
     { "if the stack is empty, push 1",
-                                  "Nothing here is for the stack." },
+                                  "No, the stack is not empty.\n"
+                                  "I did nothing." },
     { "push 7 and open the file", "Open the file. That is not for the "
                                   "stack, so I did none of it." },
     { "push 7; pop 9 numbers",    "Pop nine numbers. By then the stack would "
@@ -568,6 +572,51 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_pop_ways[] =
     { NULL, NULL }
 };
 
+// the stack's conditional commands, choices and commands not to do a thing
+// (DS114 A): a command with "if", "unless" or "when" (as "if", now) done
+// where its condition holds, else the condition's answer and "I did
+// nothing."; one whose command or condition is not the stack's, not done; a
+// question of one of several, "is the top 5 or 6?", yes where one holds;
+// a push of one of two, and a command not to do a thing, refused
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_if[] =
+{
+    { "push 7",                   "I pushed 7; 7 is on top." },
+    { "if the stack is empty, push 1",
+                                  "No, the stack is not empty.\n"
+                                  "I did nothing." },
+    { "unless the stack is empty, pop",
+                                  "I popped 7; the stack is empty." },
+    { "if the top is 5, pop",     "The stack is empty.\nI did nothing." },
+    { "when the stack is empty, push 1",
+                                  "I pushed 1; 1 is on top." },
+    { "push 5 if the top is 1",   "I pushed 5; 5 is on top." },
+    { "if 5 is on the stack, pop",
+                                  "I popped 5; 1 is on top." },
+    { "unless the stack is empty, push 2 and push 3",
+                                  "I pushed 2; 2 is on top.\n"
+                                  "I pushed 3; 3 is on top." },
+    { "if the stack is empty, open the file",
+                                  "Nothing here is for the stack." },
+    { "if the top is 3, push the file",
+                                  "A stack of numbers takes numbers only." },
+    { "is the top 5 or 3?",       "Yes, the top is equal to 3." },
+    { "is the top either 4 or 6?",
+                                  "No, the top is not equal to 4.\n"
+                                  "No, the top is not equal to 6." },
+    { "is the top 3?",            "Yes, the top is equal to 3." },
+    { "is 2 or 9 on the stack?",  "Yes, 2 is on the stack." },
+    { "push either 5 or 6",       "Say which: I do one thing, not one of "
+                                  "two." },
+    { "never pop",                "I keep no rule not to do a thing; I do "
+                                  "what I am told, when I am told." },
+    { "do not push 5",            "I keep no rule not to do a thing; I do "
+                                  "what I am told, when I am told." },
+    { "what does the stack hold?",
+                                  "The stack holds three numbers: 3, 2, and "
+                                  "1; 3 is on top." },
+    { NULL, NULL }
+};
+
 // ranges, repeats and undo (DS118 A): numbers from one to another, either
 // way, at most 64; a push or a pop told how many times, "once" and "twice"
 // too; and undo, which puts the stack back as the last command that changed
@@ -690,10 +739,12 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_also[] =
     { "let's pop",                "I popped 7; 5 is on top." },
     { "push 8 and 9 and 10",      "I pushed 8, 9, and 10; 10 is on top." },
     { "push both 11 and 12",      "I pushed 11 and 12; 12 is on top." },
-    { "push either 13 or 14",     "A stack of numbers takes numbers only." },
-    { "never pop",                "Nothing here is for the stack." },
+    { "push either 13 or 14",     "Say which: I do one thing, not one of "
+                                  "two." },
+    { "never pop",                "I keep no rule not to do a thing; I do "
+                                  "what I am told, when I am told." },
     { "unless the stack is empty, pop",
-                                  "Nothing here is for the stack." },
+                                  "I popped 12; 11 is on top." },
     { "pop because the stack is full",
                                   "Nothing here is for the stack." },
     { "is the stack ever empty?", "I can say only how the stack is now." },
@@ -753,7 +804,9 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
                                   "prend « sur », « à » ou « dans »." },
     { "dépilez -1 nombres",       "Je dépile un nombre entier de nombres, "
                                   "au moins un." },
-    { "n'empilez pas 5",          "Rien ici n'est pour la pile." },
+    { "n'empilez pas 5",          "Je ne garde aucune règle de ne pas faire "
+                                  "une chose ; je fais ce qu'on me dit, "
+                                  "quand on me le dit." },
     { "empilez psh",              "Je ne connais pas le mot « psh »." },
     { NULL, NULL }
 };
@@ -1527,6 +1580,14 @@ d_tests_desc_min_stack(
     d_tests_desc_converse(_suite,
                           &dj_desc_en,
                           dj_internal_tests_desc_pop_ways,
+                          0);
+
+    (void)d_test_suite_test(_suite,
+                            "commands with a condition, choices, and "
+                            "commands not to do a thing (DS114 A)");
+    d_tests_desc_converse(_suite,
+                          &dj_desc_en,
+                          dj_internal_tests_desc_if,
                           0);
 
     (void)d_test_suite_test(_suite,
