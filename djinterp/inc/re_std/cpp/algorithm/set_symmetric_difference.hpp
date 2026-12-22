@@ -63,10 +63,18 @@ namespace re_std
 // 1.  SET_SYMMETRIC_DIFFERENCE (DEFAULT operator<)
 //==============================================================================
 
-// set_symmetric_difference
-//   function: writes elements that appear in exactly one of the two
-// ranges (pairwise-cancelling equivalents). When one side exhausts,
-// the remainder of the other is copied through.
+/**
+ * @brief Writes the elements in exactly one of the ranges, as multisets, by
+ *        operator<.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt>
@@ -124,6 +132,19 @@ set_symmetric_difference(
 // 2.  SET_SYMMETRIC_DIFFERENCE (COMPARATOR)
 //==============================================================================
 
+/**
+ * @brief Writes the elements in exactly one of the ranges, as multisets, by
+ *        _comp.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _comp     the ordering, a strict weak order.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,

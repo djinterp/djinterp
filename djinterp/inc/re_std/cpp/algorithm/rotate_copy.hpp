@@ -63,10 +63,16 @@ namespace re_std
 // 1.  ROTATE_COPY
 //==============================================================================
 
-// rotate_copy
-//   function: writes [_middle, _last) followed by [_first, _middle)
-// into the output range starting at _d_first. Returns the iterator one
-// past the last element written.
+/**
+ * @brief Copies [_middle, _last) then [_first, _middle) to the range at
+ *        _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _middle   the element to copy first.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @return one past the last element written.
+ */
 template<typename ForwardIt,
          typename OutputIt>
 RE_STD_CONSTEXPR_CPP14

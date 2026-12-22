@@ -59,9 +59,14 @@ namespace re_std
 // 1.  ANY_OF
 //==============================================================================
 
-// any_of
-//   function: returns true if _pred holds for at least one element in
-// [_first, _last); false for an empty range.
+/**
+ * @brief Tests whether _pred holds for at least one element.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @return true when it does; false for an empty range.
+ */
 template<typename InputIt,
          typename Pred>
 RE_STD_CONSTEXPR_CPP14

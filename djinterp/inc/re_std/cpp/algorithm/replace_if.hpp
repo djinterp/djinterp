@@ -58,9 +58,14 @@ namespace re_std
 // 1.  REPLACE_IF
 //==============================================================================
 
-// replace_if
-//   function: in-place replacement by predicate. For every element in
-// [_first, _last) where _pred returns true, assign _new_value.
+/**
+ * @brief Assigns _new_value to every element for which _pred holds.
+ *
+ * @param[in] _first      the first element.
+ * @param[in] _last       one past the last element.
+ * @param[in] _pred       the predicate.
+ * @param[in] _new_value  the replacement.
+ */
 template<typename ForwardIt,
          typename Pred,
          typename Type>

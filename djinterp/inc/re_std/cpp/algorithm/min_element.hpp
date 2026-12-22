@@ -63,9 +63,13 @@ namespace re_std
 // 1.  MIN_ELEMENT (DEFAULT operator<)
 //==============================================================================
 
-// min_element
-//   function: iterator to the first smallest element, or _last when the
-// range is empty.
+/**
+ * @brief Finds the first smallest element by operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return it; _last for an empty range.
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 ForwardIt
@@ -100,8 +104,14 @@ min_element(
 // 2.  MIN_ELEMENT (COMPARATOR)
 //==============================================================================
 
-// min_element (comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Finds the first smallest element by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return it; _last for an empty range.
+ */
 template<typename ForwardIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

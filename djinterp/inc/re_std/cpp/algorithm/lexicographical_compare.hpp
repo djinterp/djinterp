@@ -67,8 +67,16 @@ namespace re_std
 // 1.  LEXICOGRAPHICAL_COMPARE (DEFAULT operator<)
 //==============================================================================
 
-// lexicographical_compare
-//   function: true iff range 1 precedes range 2 in dictionary order.
+/**
+ * @brief Tests whether [_first1, _last1) comes before [_first2, _last2) in
+ *        dictionary order, by operator<.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @return true when it does.
+ */
 template<typename InputIt1,
          typename InputIt2>
 RE_STD_CONSTEXPR_CPP14
@@ -105,8 +113,17 @@ lexicographical_compare(
 // 2.  LEXICOGRAPHICAL_COMPARE (COMPARATOR)
 //==============================================================================
 
-// lexicographical_compare (comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Tests whether [_first1, _last1) comes before [_first2, _last2) in
+ *        dictionary order, by _comp.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @param[in] _comp    the ordering, a strict weak order.
+ * @return true when it does.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename Compare>

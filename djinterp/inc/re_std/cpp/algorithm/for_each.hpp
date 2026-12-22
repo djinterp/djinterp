@@ -63,10 +63,14 @@ namespace re_std
 // 1.  FOR_EACH
 //==============================================================================
 
-// for_each
-//   function: invokes _f(*it) for each it in [_first, _last). Returns
-// _f. NRVO + copy elision keep this efficient even without explicit
-// move.
+/**
+ * @brief Calls _f on each element in order.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _f      the function.
+ * @return _f, which may have kept state; copy elision makes the return cheap.
+ */
 template<typename InputIt,
          typename Func>
 RE_STD_CONSTEXPR_CPP14

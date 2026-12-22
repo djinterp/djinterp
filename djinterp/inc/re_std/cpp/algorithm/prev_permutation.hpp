@@ -73,9 +73,15 @@ namespace re_std
 // 1.  PREV_PERMUTATION (DEFAULT operator<)
 //==============================================================================
 
-// prev_permutation
-//   function: steps back to the previous lexicographic permutation.
-// False (and a rewind to descending order) when the input was the first.
+/**
+ * @brief Rearranges the range into the previous permutation in dictionary order
+ *        by operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return true; false when it was the first, and the range is then sorted
+ *         descending.
+ */
 template<typename BidirIt>
 RE_STD_CONSTEXPR_CPP14
 bool
@@ -133,8 +139,16 @@ prev_permutation(
 // 2.  PREV_PERMUTATION (COMPARATOR)
 //==============================================================================
 
-// prev_permutation (comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Rearranges the range into the previous permutation in dictionary order
+ *        by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return true; false when it was the first, and the range is then sorted
+ *         descending.
+ */
 template<typename BidirIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

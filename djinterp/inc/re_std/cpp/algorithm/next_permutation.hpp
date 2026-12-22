@@ -76,9 +76,15 @@ namespace re_std
 // 1.  NEXT_PERMUTATION (DEFAULT operator<)
 //==============================================================================
 
-// next_permutation
-//   function: advances to the next lexicographic permutation. False (and
-// a rewind to ascending order) when the input was the last one.
+/**
+ * @brief Rearranges the range into the next permutation in dictionary order by
+ *        operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return true; false when it was the last, and the range is then sorted
+ *         ascending.
+ */
 template<typename BidirIt>
 RE_STD_CONSTEXPR_CPP14
 bool
@@ -136,8 +142,16 @@ next_permutation(
 // 2.  NEXT_PERMUTATION (COMPARATOR)
 //==============================================================================
 
-// next_permutation (comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Rearranges the range into the next permutation in dictionary order by
+ *        _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return true; false when it was the last, and the range is then sorted
+ *         ascending.
+ */
 template<typename BidirIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

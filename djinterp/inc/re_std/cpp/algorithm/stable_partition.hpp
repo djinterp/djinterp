@@ -83,11 +83,18 @@ namespace re_std
 // 0.  INTERNAL
 //==============================================================================
 
-// _stable_partition_impl_
-//   function: recursive worker. Assumes [_first, _last) is non-empty AND already
-// trimmed (no leading trues, no trailing falses); the public entry
-// performs the trim. Returns the partition point in the post-rotate
-// range.
+/**
+ * @brief Partitions a range stably, recursively: each half, then a rotation
+ *        joins them.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @param[in] _len    the range's length.
+ * @pre    The range is not empty, and trimmed: it starts with an element _pred
+ *         fails and ends with one it holds for; the public entry trims it.
+ * @return the partition point.
+ */
 template<typename BidirIt,
          typename Pred,
          typename Distance>
@@ -230,10 +237,15 @@ _stable_partition_impl_(
 // 1.  STABLE_PARTITION
 //==============================================================================
 
-// stable_partition
-//   function: rearranges [_first, _last) so that all elements
-// satisfying _pred come first, preserving relative order within each
-// half. Returns the iterator to the first false-element.
+/**
+ * @brief Moves the elements for which _pred holds before the others, keeping
+ *        each group's order, without a buffer.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @return the first element for which it does not hold.
+ */
 template<typename BidirIt,
          typename Pred>
 BidirIt

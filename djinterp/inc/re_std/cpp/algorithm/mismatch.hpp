@@ -73,10 +73,17 @@ namespace re_std
 // 1.  MISMATCH (3-ARG, DEFAULT ==)
 //==============================================================================
 
-// mismatch
-//   function: walks [_first1, _last1) against the parallel range
-// starting at _first2, returning the first pair of positions whose
-// elements do not compare equal. Second range is assumed long enough.
+/**
+ * @brief Finds the first position where [_first1, _last1) and the range at
+ *        _first2 differ, by operator==.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @pre    The second range is at least as long.
+ * @return the pair of iterators there; _last1 and its partner when none
+ *         differs.
+ */
 template<typename InputIt1,
          typename InputIt2>
 RE_STD_CONSTEXPR_CPP14
@@ -103,9 +110,17 @@ mismatch(
 // 2.  MISMATCH (3-ARG + CUSTOM PRED)
 //==============================================================================
 
-// mismatch (predicate)
-//   function: as above, but element comparison is via the user-supplied
-// binary predicate _pred.
+/**
+ * @brief Finds the first position where [_first1, _last1) and the range at
+ *        _first2 differ, by _pred.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _pred    the equality predicate.
+ * @pre    The second range is at least as long.
+ * @return the pair of iterators there.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename BinaryPred>
@@ -134,10 +149,16 @@ mismatch(
 // 3.  MISMATCH (4-ARG, DEFAULT ==)
 //==============================================================================
 
-// mismatch (two ranges)
-//   function: walks [_first1, _last1) against [_first2, _last2),
-// stopping at whichever range exhausts first. Returns the first pair of
-// positions whose elements do not compare equal.
+/**
+ * @brief Finds the first position where two bounded ranges differ, by
+ *        operator==, stopping at the shorter's end.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @return the pair of iterators there.
+ */
 template<typename InputIt1,
          typename InputIt2>
 RE_STD_CONSTEXPR_CPP14
@@ -166,9 +187,17 @@ mismatch(
 // 4.  MISMATCH (4-ARG + CUSTOM PRED)
 //==============================================================================
 
-// mismatch (two ranges, predicate)
-//   function: as the 4-arg form, but element comparison is via the
-// user-supplied binary predicate _pred.
+/**
+ * @brief Finds the first position where two bounded ranges differ, by _pred,
+ *        stopping at the shorter's end.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @param[in] _pred    the equality predicate.
+ * @return the pair of iterators there.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename BinaryPred>

@@ -65,8 +65,14 @@ namespace re_std
 // 1.  IS_SORTED (DEFAULT operator<)
 //==============================================================================
 
-// is_sorted
-//   function: returns true if every adjacent pair satisfies !(b < a).
+/**
+ * @brief Tests whether the range is sorted by operator<: no element is less
+ *        than the one before it.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return true when it is.
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 bool
@@ -84,8 +90,14 @@ is_sorted(
 // 2.  IS_SORTED (COMPARATOR)
 //==============================================================================
 
-// is_sorted (comparator)
-//   function: as above but adjacent-pair ordering is via _comp.
+/**
+ * @brief Tests whether the range is sorted by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return true when it is.
+ */
 template<typename ForwardIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

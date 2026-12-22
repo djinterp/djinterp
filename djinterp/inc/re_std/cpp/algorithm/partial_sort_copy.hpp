@@ -78,9 +78,19 @@ namespace re_std
 // 0.  INTERNAL
 //==============================================================================
 
-// _partial_sort_copy_sift_down_
-//   function: max-heap sift-down. Same shape as the sort.hpp / partial_sort.hpp
-// helpers; duplicated to keep this file independent.
+/**
+ * @brief Sifts the element at _start down through the heap's first _length
+ *        elements by _comp, until neither child is greater.
+ *
+ * @note    The children of index i are at 2i + 1 and 2i + 2.
+ * @note    Repeated from sort.hpp and partial_sort.hpp, so the file stands
+ *          alone.
+ *
+ * @param[in] _first   the heap's first element.
+ * @param[in] _start   the index to sift.
+ * @param[in] _length  the heap's length.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Distance,
          typename Compare>
@@ -125,9 +135,17 @@ _partial_sort_copy_sift_down_(
 // 1.  PARTIAL_SORT_COPY
 //==============================================================================
 
-// partial_sort_copy (comparator)
-//   function: copies the smallest min(N, M) input elements into the
-// output in sorted order. Returns one past the last element written.
+/**
+ * @brief Copies the smallest min(N, M) elements of the input, sorted by _comp,
+ *        into [_d_first, _d_last).
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the output's first element.
+ * @param[in] _d_last   one past its last.
+ * @param[in] _comp     the ordering, a strict weak order.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename RandomIt,
          typename Compare>
@@ -198,8 +216,17 @@ partial_sort_copy(
     return _d_first + populated;
 }
 
-// partial_sort_copy (default operator<)
-//   function: as above with re_std::less<value_type>().
+/**
+ * @brief Copies the smallest min(N, M) elements of the input, sorted by
+ *        operator<, into [_d_first, _d_last); as above, with
+ *        re_std::less<value_type>().
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the output's first element.
+ * @param[in] _d_last   one past its last.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename RandomIt>
 RandomIt

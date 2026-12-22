@@ -69,10 +69,16 @@ namespace re_std
 // 1.  INTERNAL: SIFT-UP
 //==============================================================================
 
-// _push_heap_sift_up_
-//   function: sifts the element at index _start in [_first, _first + _length)
-// upward, swapping with its parent while it compares greater than that
-// parent under _comp. The parent of index i is (i - 1) / 2.
+/**
+ * @brief Sifts the element at _start up the heap by _comp, while its parent is
+ *        less.
+ *
+ * @note    The parent of index i is (i - 1) / 2.
+ *
+ * @param[in] _first  the heap's first element.
+ * @param[in] _start  the index to sift.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Distance,
          typename Compare>
@@ -106,10 +112,17 @@ _push_heap_sift_up_(
 // 2.  PUSH_HEAP
 //==============================================================================
 
-// push_heap (comparator)
-//   function: inserts *(_last - 1) into the max-heap that [_first,
-// _last - 1) is assumed to be. After return, [_first, _last) is a
-// valid heap. No-op if the input range has fewer than two elements.
+/**
+ * @brief Adds the range's last element to the max-heap before it, by _comp.
+ *
+ * @note    Fewer than two elements: nothing to do.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @pre    [_first, _last - 1) is a max-heap by _comp.
+ * @post   The whole range is a max-heap.
+ */
 template<typename RandomIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14
@@ -135,8 +148,14 @@ push_heap(
     return;
 }
 
-// push_heap (default operator<)
-//   function: as above with re_std::less<value_type>().
+/**
+ * @brief Adds the range's last element to the max-heap before it, by operator<;
+ *        as above, with re_std::less<value_type>().
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @pre    [_first, _last - 1) is a max-heap.
+ */
 template<typename RandomIt>
 RE_STD_CONSTEXPR_CPP14
 void

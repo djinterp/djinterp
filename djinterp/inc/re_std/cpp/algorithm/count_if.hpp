@@ -62,9 +62,14 @@ namespace re_std
 // 1.  COUNT_IF
 //==============================================================================
 
-// count_if
-//   function: returns the number of elements in [_first, _last) for
-// which _pred returns true.
+/**
+ * @brief Counts the elements for which _pred holds.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @return the count.
+ */
 template<typename InputIt,
          typename Pred>
 RE_STD_CONSTEXPR_CPP14

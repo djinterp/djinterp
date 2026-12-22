@@ -79,11 +79,15 @@ namespace re_std
 // 1.  PARTITION
 //==============================================================================
 
-// partition
-//   function: rearranges [_first, _last) so that all elements
-// satisfying _pred come first. Returns the iterator to the first
-// element that does not satisfy _pred (the partition point); returns
-// _last if every element satisfies _pred.
+/**
+ * @brief Moves the elements for which _pred holds before the others; unstable.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @return the first element for which it does not hold; _last when it holds for
+ *         all.
+ */
 template<typename BidirIt,
          typename Pred>
 RE_STD_CONSTEXPR_CPP14

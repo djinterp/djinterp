@@ -64,9 +64,17 @@
 namespace re_std
 {
 
-// lexicographical_compare_three_way
-//   function: three-way lexicographical comparison under a supplied
-// comparator.
+/**
+ * @brief Orders two ranges in dictionary order by _comp, a three-way comparison
+ *        (C++20).
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @param[in] _comp    the three-way comparison.
+ * @return the first unequal pair's ordering, else the lengths' ordering.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename Compare>
@@ -105,8 +113,15 @@ lexicographical_compare_three_way(
                            : static_cast<category>(strong_ordering::equal);
 }
 
-// lexicographical_compare_three_way
-//   function: as above, comparing elements with compare_three_way.
+/**
+ * @brief Orders two ranges in dictionary order by compare_three_way (C++20).
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @return the first unequal pair's ordering, else the lengths' ordering.
+ */
 template<typename InputIt1,
          typename InputIt2>
 RE_STD_CONSTEXPR

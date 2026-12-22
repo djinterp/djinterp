@@ -60,10 +60,14 @@ namespace re_std
 // 1.  GENERATE_N
 //==============================================================================
 
-// generate_n
-//   function: assigns the result of _g() to the first _n elements
-// starting at _first in sequence. Returns the iterator one past the
-// last element written, or _first unchanged for non-positive _n.
+/**
+ * @brief Assigns _g() to _n elements from _first, in order.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _n      how many; zero or negative assigns none.
+ * @param[in] _g      the generator.
+ * @return one past the last element assigned; _first when none is.
+ */
 template<typename OutputIt,
          typename Size,
          typename Gen>

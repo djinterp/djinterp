@@ -59,9 +59,14 @@ namespace re_std
 // 1.  NONE_OF
 //==============================================================================
 
-// none_of
-//   function: returns true if _pred holds for no element in
-// [_first, _last); true for an empty range.
+/**
+ * @brief Tests whether _pred holds for no element.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @return true when it holds for none, or the range is empty.
+ */
 template<typename InputIt,
          typename Pred>
 RE_STD_CONSTEXPR_CPP14

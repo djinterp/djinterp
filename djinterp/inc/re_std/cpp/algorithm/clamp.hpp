@@ -74,8 +74,15 @@ namespace re_std
 // 1.  CLAMP (DEFAULT operator<)
 //==============================================================================
 
-// clamp
-//   function: reference to _v, _lo or _hi, whichever lies in range.
+/**
+ * @brief Clamps _v between _lo and _hi by operator<.
+ *
+ * @param[in] _v   the value.
+ * @param[in] _lo  the lower bound.
+ * @param[in] _hi  the upper bound.
+ * @pre    _hi is not less than _lo.
+ * @return a reference to _v, _lo or _hi, whichever is in range.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR_CPP14
 const Type&
@@ -95,8 +102,16 @@ clamp(
 // 2.  CLAMP (COMPARATOR)
 //==============================================================================
 
-// clamp (comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Clamps _v between _lo and _hi by _comp.
+ *
+ * @param[in] _v     the value.
+ * @param[in] _lo    the lower bound.
+ * @param[in] _hi    the upper bound.
+ * @param[in] _comp  the ordering, a strict weak order.
+ * @pre    _hi is not less than _lo under _comp.
+ * @return a reference to _v, _lo or _hi, whichever is in range.
+ */
 template<typename Type,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

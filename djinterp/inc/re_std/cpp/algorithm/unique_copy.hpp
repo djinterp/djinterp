@@ -78,10 +78,14 @@ namespace re_std
 // 1.  UNIQUE_COPY (DEFAULT ==)
 //==============================================================================
 
-// unique_copy
-//   function: copies [_first, _last) to _d_first, collapsing runs of
-// consecutive equal elements to one. Returns one past the last
-// element written. The empty-input case returns _d_first unchanged.
+/**
+ * @brief Copies the range to _d_first, each run of equal elements as one.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @return one past the last element written. _d_first for an empty input.
+ */
 template<typename InputIt,
          typename OutputIt>
 RE_STD_CONSTEXPR_CPP14
@@ -124,9 +128,16 @@ unique_copy(
 // 2.  UNIQUE_COPY (CUSTOM PRED)
 //==============================================================================
 
-// unique_copy (predicate)
-//   function: as above but adjacent equality is determined by the
-// user-supplied binary predicate _pred.
+/**
+ * @brief Copies the range to _d_first, each run of elements _pred finds equal
+ *        as one.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _pred     the equality predicate.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename BinaryPred>

@@ -65,10 +65,16 @@ namespace re_std
 // 1.  FIND_FIRST_OF (DEFAULT ==)
 //==============================================================================
 
-// find_first_of
-//   function: returns the first iterator it in [_first1, _last1) for
-// which *it equals some element of [_first2, _last2). Returns _last1 on
-// no-match.
+/**
+ * @brief Finds the first element of [_first1, _last1) equal to any of [_first2,
+ *        _last2).
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @return the element; _last1 when there is none.
+ */
 template<typename InputIt,
          typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
@@ -99,9 +105,17 @@ find_first_of(
 // 2.  FIND_FIRST_OF (CUSTOM PRED)
 //==============================================================================
 
-// find_first_of (predicate)
-//   function: as above but element comparison is via the user-supplied
-// binary predicate _pred.
+/**
+ * @brief Finds the first element of [_first1, _last1) that _pred matches with
+ *        any of [_first2, _last2).
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @param[in] _pred    the equality predicate.
+ * @return the element; _last1 when there is none.
+ */
 template<typename InputIt,
          typename ForwardIt,
          typename BinaryPred>

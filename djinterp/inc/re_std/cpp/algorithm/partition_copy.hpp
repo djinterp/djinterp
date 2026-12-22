@@ -64,10 +64,16 @@ namespace re_std
 // 1.  PARTITION_COPY
 //==============================================================================
 
-// partition_copy
-//   function: copies each element of [_first, _last) into one of two
-// output ranges based on _pred. Returns pair(end_of_true_out,
-// end_of_false_out).
+/**
+ * @brief Copies each element to _d_first_true or _d_first_false, by _pred.
+ *
+ * @param[in] _first          the first element.
+ * @param[in] _last           one past the last element.
+ * @param[in] _d_first_true   the output for elements it holds for.
+ * @param[in] _d_first_false  the output for the others.
+ * @param[in] _pred           the predicate.
+ * @return pair(one past the last written to each).
+ */
 template<typename InputIt,
          typename OutputItTrue,
          typename OutputItFalse,

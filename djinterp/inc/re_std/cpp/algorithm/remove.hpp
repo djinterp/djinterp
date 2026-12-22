@@ -70,12 +70,17 @@ namespace re_std
 // 1.  REMOVE
 //==============================================================================
 
-// remove
-//   function: in-place compaction by value. Returns the iterator one
-// past the last kept element. Kept elements retain their relative
-// order. The unspecified tail [returned, _last) must be erased by the
-// caller if a true size reduction is desired (the "erase-remove"
-// idiom).
+/**
+ * @brief Moves the elements not equal to _value to the front, in order.
+ *
+ * @note    The tail [returned, _last) is valid but unspecified: erase it to
+ *          shrink a container, the erase-remove idiom.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @return one past the last element kept.
+ */
 template<typename ForwardIt,
          typename Type>
 RE_STD_CONSTEXPR_CPP14

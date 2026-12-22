@@ -68,9 +68,15 @@ namespace re_std
 // 1.  PARTITION_POINT
 //==============================================================================
 
-// partition_point
-//   function: returns the first iterator it in [_first, _last) for
-// which _pred(*it) is false. Range must be partitioned w.r.t. _pred.
+/**
+ * @brief Finds the first element for which _pred does not hold, by bisection.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @pre    The range is partitioned by _pred.
+ * @return that element.
+ */
 template<typename ForwardIt,
          typename Pred>
 RE_STD_CONSTEXPR_CPP14

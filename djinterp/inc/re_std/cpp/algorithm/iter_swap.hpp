@@ -62,10 +62,13 @@ namespace re_std
 // 1.  ITER_SWAP
 //==============================================================================
 
-// iter_swap
-//   function: exchanges *_a and *_b. The unqualified swap call picks
-// up user-supplied swap overloads via ADL, falling back to
-// re_std::swap if none is found.
+/**
+ * @brief Exchanges *_a and *_b by an unqualified swap, so a user's swap found
+ *        by argument-dependent lookup wins over re_std::swap.
+ *
+ * @param[in] _a  the first iterator.
+ * @param[in] _b  the second iterator.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2>
 RE_STD_CONSTEXPR_CPP14

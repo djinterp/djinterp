@@ -62,11 +62,16 @@ namespace re_std
 // 1.  COPY_BACKWARD
 //==============================================================================
 
-// copy_backward
-//   function: copies [_first, _last) into the range ending at _d_last,
-// proceeding from the back so that the last source element lands at
-// _d_last - 1. Returns the iterator one before the first element
-// written (i.e. the new beginning of the destination range).
+/**
+ * @brief Copies [_first, _last) to the range ending at _d_last, back to front,
+ *        so a destination that overlaps the source's end works.
+ *
+ * @param[in] _first   the first element.
+ * @param[in] _last    one past the last element.
+ * @param[in] _d_last  one past the end of the output.
+ * @pre    _d_last is not in (_first, _last].
+ * @return the first element written: the new start of the output.
+ */
 template<typename BidirIt1,
          typename BidirIt2>
 RE_STD_CONSTEXPR_CPP14

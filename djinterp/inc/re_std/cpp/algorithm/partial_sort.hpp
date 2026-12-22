@@ -78,10 +78,19 @@ namespace re_std
 // 0.  INTERNAL
 //==============================================================================
 
-// _partial_sift_down_
-//   function: max-heap sift-down. Same shape as sort.hpp's _sort_sift_down_;
-// duplicated to keep the two files independent until heap primitives
-// ship publicly.
+/**
+ * @brief Sifts the element at _start down through the heap's first _length
+ *        elements by _comp, until neither child is greater.
+ *
+ * @note    The children of index i are at 2i + 1 and 2i + 2.
+ * @note    The same shape as sort.hpp's, repeated so the files stand apart
+ *          until heap primitives are public.
+ *
+ * @param[in] _first   the heap's first element.
+ * @param[in] _start   the index to sift.
+ * @param[in] _length  the heap's length.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Distance,
          typename Compare>
@@ -126,10 +135,15 @@ _partial_sift_down_(
 // 1.  PARTIAL_SORT
 //==============================================================================
 
-// partial_sort (comparator)
-//   function: arranges the smallest k = _middle - _first elements of
-// [_first, _last) at the front in sorted order; [_middle, _last)
-// retains the rest in unspecified order. Per _comp.
+/**
+ * @brief Sorts the smallest _middle - _first elements by _comp into [_first,
+ *        _middle); the rest, in no order, after.
+ *
+ * @param[in] _first   the first element.
+ * @param[in] _middle  one past the place of the last sorted element.
+ * @param[in] _last    one past the last element.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -204,8 +218,14 @@ partial_sort(
     return;
 }
 
-// partial_sort (default operator<)
-//   function: as above with re_std::less<value_type>().
+/**
+ * @brief Sorts the smallest _middle - _first elements by operator< into
+ *        [_first, _middle); as above, with re_std::less<value_type>().
+ *
+ * @param[in] _first   the first element.
+ * @param[in] _middle  one past the place of the last sorted element.
+ * @param[in] _last    one past the last element.
+ */
 template<typename RandomIt>
 void
 partial_sort(

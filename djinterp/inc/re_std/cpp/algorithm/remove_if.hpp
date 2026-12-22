@@ -66,10 +66,18 @@ namespace re_std
 // 1.  REMOVE_IF
 //==============================================================================
 
-// remove_if
-//   function: in-place compaction by predicate. Returns the iterator
-// one past the last kept element. Kept elements retain their relative
-// order; the tail [returned, _last) is in valid-but-unspecified state.
+/**
+ * @brief Moves the elements for which _pred does not hold to the front, in
+ *        order.
+ *
+ * @note    The tail [returned, _last) is valid but unspecified: erase it to
+ *          shrink a container, the erase-remove idiom.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @return one past the last element kept.
+ */
 template<typename ForwardIt,
          typename Pred>
 RE_STD_CONSTEXPR_CPP14

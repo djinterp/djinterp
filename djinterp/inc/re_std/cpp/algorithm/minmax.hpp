@@ -97,9 +97,9 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-// ===========================================================================
-// 0b.  MINMAX_RESULT  (tiered return type - see the header note)
-// ===========================================================================
+// RE_STD_MINMAX_RESULT
+//   macro: minmax's result type, which depends on the standard: see the
+// header note.
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     #define RE_STD_MINMAX_RESULT(T)  pair<const T&, const T&>
@@ -114,9 +114,17 @@ namespace re_std
 // 1.  MINMAX (TWO ARGUMENTS, DEFAULT operator<)
 //==============================================================================
 
-// minmax
-//   function: pair(smaller, larger). On a tie returns pair(_a, _b), so
-// the caller's argument order is preserved.
+/**
+ * @brief Returns the smaller and the larger of two values by operator<; on a
+ *        tie, pair(_a, _b), keeping the caller's order.
+ *
+ * @note    The result is pair<const Type&, const Type&> from C++11; pair<Type,
+ *          Type>, by value, at C++98, where pair cannot hold references.
+ *
+ * @param[in] _a  the first value.
+ * @param[in] _b  the second value.
+ * @return pair(smaller, larger).
+ */
 template<typename Type>
 RE_STD_CONSTEXPR_CPP14
 RE_STD_MINMAX_RESULT(
@@ -136,8 +144,18 @@ RE_STD_MINMAX_RESULT(
 // 2.  MINMAX (TWO ARGUMENTS, COMPARATOR)
 //==============================================================================
 
-// minmax (comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Returns the smaller and the larger of two values by _comp; on a tie,
+ *        pair(_a, _b).
+ *
+ * @note    The result is pair<const Type&, const Type&> from C++11; pair<Type,
+ *          Type>, by value, at C++98, where pair cannot hold references.
+ *
+ * @param[in] _a     the first value.
+ * @param[in] _b     the second value.
+ * @param[in] _comp  the ordering, a strict weak order.
+ * @return pair(smaller, larger).
+ */
 template<typename Type,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14
@@ -161,10 +179,15 @@ RE_STD_MINMAX_RESULT(
 // 3.  MINMAX (INITIALIZER_LIST, DEFAULT operator<)
 //==============================================================================
 
-// minmax (initializer_list)
-//   function: pair(smallest, largest) BY VALUE. Delegates to
-// minmax_element, so the minimum is the leftmost and the maximum the
-// rightmost of any equal run. The list must not be empty.
+/**
+ * @brief Returns the smallest and the largest of a list by value, by operator<:
+ *        the leftmost smallest and the rightmost largest, as minmax_element
+ *        finds them.
+ *
+ * @param[in] _list  the values.
+ * @pre    The list is not empty.
+ * @return pair(smallest, largest), copied.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR_CPP14
 pair<Type, Type>
@@ -184,8 +207,14 @@ minmax(
 // 4.  MINMAX (INITIALIZER_LIST, COMPARATOR)
 //==============================================================================
 
-// minmax (initializer_list, comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Returns the smallest and the largest of a list by value, by _comp.
+ *
+ * @param[in] _list  the values.
+ * @param[in] _comp  the ordering, a strict weak order.
+ * @pre    The list is not empty.
+ * @return pair(smallest, largest), copied.
+ */
 template<typename Type,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

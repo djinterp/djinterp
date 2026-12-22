@@ -64,10 +64,13 @@ namespace re_std
 // 1.  IS_SORTED_UNTIL (DEFAULT operator<)
 //==============================================================================
 
-// is_sorted_until
-//   function: returns the first iterator at which the sorted invariant
-// is violated, comparing adjacent pairs via operator<. Returns _last
-// if the range is sorted.
+/**
+ * @brief Finds the first element less than the one before it, by operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return that element; _last when the range is sorted.
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 ForwardIt
@@ -100,8 +103,14 @@ is_sorted_until(
 // 2.  IS_SORTED_UNTIL (COMPARATOR)
 //==============================================================================
 
-// is_sorted_until (comparator)
-//   function: as above but adjacent-pair ordering is via _comp(b, a).
+/**
+ * @brief Finds the first element less than the one before it, by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return that element; _last when the range is sorted.
+ */
 template<typename ForwardIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

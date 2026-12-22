@@ -73,11 +73,16 @@ namespace re_std
 // 1.  SHIFT_RIGHT
 //==============================================================================
 
-// shift_right
-//   function: shifts [_first, _last) rightward by _n. Returns the
-// iterator to the new beginning of the valid range. Returns _first
-// when _n <= 0, _last when _n >= the range length.
-// requires: BidirectionalIterator (see header comment).
+/**
+ * @brief Moves the elements _n places toward the back (C++20); a bidirectional
+ *        range, as the header says.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _n      the distance.
+ * @return the new first element; _first for _n of 0 or less, _last for _n at
+ *         least the length.
+ */
 template<typename BidirIt>
 RE_STD_CONSTEXPR_CPP14
 BidirIt

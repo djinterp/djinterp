@@ -67,10 +67,14 @@ namespace re_std
 // 1.  IS_HEAP_UNTIL (DEFAULT operator<)
 //==============================================================================
 
-// is_heap_until
-//   function: walks indices i = 1..N-1 and returns _first + i for the
-// first index whose parent (at (i - 1) / 2) compares less than it.
-// Returns _last if every parent-child pair upholds the heap property.
+/**
+ * @brief Finds the first element that breaks the max-heap order by operator<:
+ *        one whose parent, at (i - 1) / 2, compares less than it.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return that element; _last when the whole range is a heap.
+ */
 template<typename RandomIt>
 RE_STD_CONSTEXPR_CPP14
 RandomIt
@@ -99,8 +103,14 @@ is_heap_until(
 // 2.  IS_HEAP_UNTIL (COMPARATOR)
 //==============================================================================
 
-// is_heap_until (comparator)
-//   function: as above but parent-child comparison is via _comp.
+/**
+ * @brief Finds the first element whose parent compares less than it by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return that element; _last when the whole range is a heap.
+ */
 template<typename RandomIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

@@ -63,10 +63,14 @@ namespace re_std
 // 1.  FOR_EACH_N
 //==============================================================================
 
-// for_each_n
-//   function: invokes _f(*it) for it in [_first, _first + _n). Returns
-// the iterator one past the last visited element. Non-positive _n is a
-// no-op that returns _first unchanged.
+/**
+ * @brief Calls _f on _n elements from _first, in order.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _n      how many; zero or negative visits none.
+ * @param[in] _f      the function.
+ * @return one past the last element visited; _first when none is.
+ */
 template<typename InputIt,
          typename Size,
          typename Func>

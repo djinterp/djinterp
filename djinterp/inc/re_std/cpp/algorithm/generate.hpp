@@ -59,9 +59,13 @@ namespace re_std
 // 1.  GENERATE
 //==============================================================================
 
-// generate
-//   function: assigns the result of _g() to every element of
-// [_first, _last) in sequence.
+/**
+ * @brief Assigns _g() to every element, in order.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _g      the generator.
+ */
 template<typename ForwardIt,
          typename Gen>
 RE_STD_CONSTEXPR_CPP14

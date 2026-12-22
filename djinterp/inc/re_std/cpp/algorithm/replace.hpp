@@ -58,9 +58,14 @@ namespace re_std
 // 1.  REPLACE
 //==============================================================================
 
-// replace
-//   function: in-place replacement. For every element in
-// [_first, _last) equal to _old_value, assign _new_value.
+/**
+ * @brief Assigns _new_value to every element equal to _old_value.
+ *
+ * @param[in] _first      the first element.
+ * @param[in] _last       one past the last element.
+ * @param[in] _old_value  the value to replace.
+ * @param[in] _new_value  its replacement.
+ */
 template<typename ForwardIt,
          typename Type>
 RE_STD_CONSTEXPR_CPP14

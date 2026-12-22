@@ -61,9 +61,12 @@ namespace re_std
 // 1.  REVERSE
 //==============================================================================
 
-// reverse
-//   function: reverses the elements of [_first, _last) in place. The
-// loop terminates when the two-pointer walk meets or crosses.
+/**
+ * @brief Reverses the range in place, swapping from both ends until they meet.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ */
 template<typename BidirIt>
 RE_STD_CONSTEXPR_CPP14
 void

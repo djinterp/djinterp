@@ -65,10 +65,16 @@ namespace re_std
 // 1.  BINARY_SEARCH (DEFAULT operator<)
 //==============================================================================
 
-// binary_search
-//   function: returns true if some element of [_first, _last) is
-// equivalent to _value per operator< (i.e., neither x < _value nor
-// _value < x).
+/**
+ * @brief Tests whether some element is equivalent to _value by operator<:
+ *        neither is less than the other.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @pre    The range is partitioned by _value: sorted will do.
+ * @return true when one is.
+ */
 template<typename ForwardIt,
          typename Type>
 RE_STD_CONSTEXPR_CPP14
@@ -91,8 +97,16 @@ binary_search(
 // 2.  BINARY_SEARCH (COMPARATOR)
 //==============================================================================
 
-// binary_search (comparator)
-//   function: as above but comparison is via _comp.
+/**
+ * @brief Tests whether some element is equivalent to _value by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @pre    The range is partitioned by _value under _comp.
+ * @return true when one is.
+ */
 template<typename ForwardIt,
          typename Type,
          typename Compare>

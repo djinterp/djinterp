@@ -65,8 +65,13 @@ namespace re_std
 // 1.  IS_HEAP (DEFAULT operator<)
 //==============================================================================
 
-// is_heap
-//   function: returns true if [_first, _last) is a max-heap.
+/**
+ * @brief Tests whether the range is a max-heap by operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return true when it is.
+ */
 template<typename RandomIt>
 RE_STD_CONSTEXPR_CPP14
 bool
@@ -84,8 +89,14 @@ is_heap(
 // 2.  IS_HEAP (COMPARATOR)
 //==============================================================================
 
-// is_heap (comparator)
-//   function: as above but using _comp for parent-child comparisons.
+/**
+ * @brief Tests whether the range is a max-heap by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return true when it is.
+ */
 template<typename RandomIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

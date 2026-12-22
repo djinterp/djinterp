@@ -63,9 +63,14 @@ namespace re_std
 // 1.  COUNT
 //==============================================================================
 
-// count
-//   function: returns the number of elements in [_first, _last) that
-// compare equal (operator==) to _value.
+/**
+ * @brief Counts the elements equal to _value by operator==.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @return the count.
+ */
 template<typename InputIt,
          typename Type>
 RE_STD_CONSTEXPR_CPP14

@@ -102,11 +102,16 @@ namespace re_std
 // 0.  INTERNAL HELPERS
 //==============================================================================
 
-// _stable_insertion_sort_
-//   function: stable insertion sort on [_first, _last). Used at the bottom of
-// merge sort. Distinct from sort.hpp's _sort_insertion_ only in that
-// the duplication keeps the two algorithm files independent until the
-// binary-search batch lands.
+/**
+ * @brief Sorts a short block stably by insertion: the bottom of the merge sort.
+ *
+ * @note    Repeated from sort.hpp's, so the files stand apart until the
+ *          binary-search helpers land.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -164,11 +169,16 @@ _stable_insertion_sort_(
     return;
 }
 
-// _stable_lower_bound_
-//   function: returns the first iterator in [_first, _last) at which *iter is
-// NOT less than _value (per _comp). I.e., the leftmost insertion point
-// that preserves _value's relative order against equivalent elements
-// already at or after the returned position.
+/**
+ * @brief Finds the first element not less than _value: the leftmost place
+ *        _value can go and keep its order among equivalents.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return that element.
+ */
 template<typename RandomIt,
          typename Type,
          typename Compare>
@@ -202,9 +212,16 @@ _stable_lower_bound_(
     return _first;
 }
 
-// _stable_upper_bound_
-//   function: returns the first iterator in [_first, _last) at which *iter is
-// strictly greater than _value (per _comp).
+/**
+ * @brief Finds the first element greater than _value: the rightmost place it
+ *        can go.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return that element.
+ */
 template<typename RandomIt,
          typename Type,
          typename Compare>
@@ -238,19 +255,19 @@ _stable_upper_bound_(
     return _first;
 }
 
-// _stable_in_place_merge_
-//   function: merges sorted [_first, _middle) with sorted [_middle, _last) into
-// sorted [_first, _last) using rotate as the only data-movement
-// primitive. Recursive; stack depth O(log N). Stable.
-//
-// STABILITY: in the recursion, the cut on the left half is found by
-// lower_bound on a RIGHT-side element (right element belongs AT the
-// first position where it is not greater than equiv left element);
-// the cut on the right half is found by upper_bound on a LEFT-side
-// element (left element belongs AFTER any equal right elements... no:
-// AT the first position where _value is strictly less than the right
-// element, i.e., BEFORE any equal right elements). The asymmetric
-// choice is what preserves left-before-right ordering of equals.
+/**
+ * @brief Merges two sorted runs in place, stably, by rotation; recursive, the
+ *        stack O(log N).
+ *
+ * @note    To stay stable, the cut in the left run is found with lower_bound of
+ *          a right element, and the cut in the right run with upper_bound of a
+ *          left one.
+ *
+ * @param[in] _first   the first run's first element.
+ * @param[in] _middle  the second run's first element.
+ * @param[in] _last    one past the second run.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -339,9 +356,14 @@ _stable_in_place_merge_(
     return;
 }
 
-// _stable_sort_impl_
-//   function: bottom-up driver: insertion-sort 16-element blocks, then merge
-// blocks of doubling size until one block covers the whole range.
+/**
+ * @brief Sorts stably, bottom up: 16-element blocks by insertion, then merges
+ *        of blocks of doubling size, in place.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -419,9 +441,14 @@ _stable_sort_impl_(
 namespace re_std
 {
 
-// stable_sort (comparator)
-//   function: stable-sorts [_first, _last) into non-descending order
-// per _comp. Equal elements retain their original relative order.
+/**
+ * @brief Sorts the range into non-descending order by _comp, keeping equal
+ *        elements in their order, without a buffer.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -438,8 +465,13 @@ stable_sort(
     return;
 }
 
-// stable_sort (default operator<)
-//   function: stable-sorts [_first, _last) per operator<.
+/**
+ * @brief Sorts the range stably by operator<; as above, with
+ *        re_std::less<value_type>().
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ */
 template<typename RandomIt>
 void
 stable_sort(

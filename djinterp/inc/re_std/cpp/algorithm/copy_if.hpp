@@ -60,10 +60,15 @@ namespace re_std
 // 1.  COPY_IF
 //==============================================================================
 
-// copy_if
-//   function: copies every element of [_first, _last) for which
-// _pred(*it) holds into the output range starting at _d_first. Returns
-// the iterator one past the last element written.
+/**
+ * @brief Copies the elements for which _pred holds to the range at _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _pred     the predicate.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename Pred>

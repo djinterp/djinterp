@@ -68,11 +68,16 @@ namespace re_std
 // 1.  UNIQUE (DEFAULT ==)
 //==============================================================================
 
-// unique
-//   function: collapses consecutive runs of equal elements in
-// [_first, _last) to a single representative each. Returns one past
-// the last kept element. The tail [returned, _last) is in
-// valid-but-unspecified state.
+/**
+ * @brief Keeps the first of each run of equal elements, by operator==, moved to
+ *        the front.
+ *
+ * @note    The tail [returned, _last) is valid but unspecified.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return one past the last element kept.
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 ForwardIt
@@ -116,9 +121,17 @@ unique(
 // 2.  UNIQUE (CUSTOM PRED)
 //==============================================================================
 
-// unique (predicate)
-//   function: as above but adjacent equality is determined by the
-// user-supplied binary predicate _pred.
+/**
+ * @brief Keeps the first of each run of elements _pred finds equal, moved to
+ *        the front.
+ *
+ * @note    The tail [returned, _last) is valid but unspecified.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the equality predicate.
+ * @return one past the last element kept.
+ */
 template<typename ForwardIt,
          typename BinaryPred>
 RE_STD_CONSTEXPR_CPP14

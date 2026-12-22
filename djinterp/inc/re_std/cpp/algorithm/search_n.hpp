@@ -68,11 +68,16 @@ namespace re_std
 // 1.  SEARCH_N (DEFAULT ==)
 //==============================================================================
 
-// search_n
-//   function: returns an iterator to the first element of the first
-// run of _count consecutive elements in [_first, _last) equal to
-// _value via operator==. Returns _first for _count <= 0 (per LWG 426)
-// and _last on no-match.
+/**
+ * @brief Finds the first run of _count elements equal to _value.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _count  the run's length.
+ * @param[in] _value  the value.
+ * @return the run's first element; _first for _count of 0 or less (LWG 426),
+ *         _last when there is none.
+ */
 template<typename ForwardIt,
          typename Size,
          typename Type>
@@ -135,9 +140,17 @@ search_n(
 // 2.  SEARCH_N (CUSTOM PRED)
 //==============================================================================
 
-// search_n (predicate)
-//   function: as above but each element is compared to _value via the
-// user-supplied binary predicate _pred(elem, _value).
+/**
+ * @brief Finds the first run of _count elements that _pred matches with _value.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _count  the run's length.
+ * @param[in] _value  the value.
+ * @param[in] _pred   the equality predicate.
+ * @return the run's first element; _first for _count of 0 or less, _last when
+ *         there is none.
+ */
 template<typename ForwardIt,
          typename Size,
          typename Type,

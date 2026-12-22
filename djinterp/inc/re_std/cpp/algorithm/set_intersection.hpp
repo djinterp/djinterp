@@ -64,9 +64,18 @@ namespace re_std
 // 1.  SET_INTERSECTION (DEFAULT operator<)
 //==============================================================================
 
-// set_intersection
-//   function: writes the multiset intersection into _d_first. Either
-// range exhausting ends the merge.
+/**
+ * @brief Writes the elements in both ranges, as multisets, by operator<, taking
+ *        them from the first.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt>
@@ -108,6 +117,18 @@ set_intersection(
 // 2.  SET_INTERSECTION (COMPARATOR)
 //==============================================================================
 
+/**
+ * @brief Writes the elements in both ranges, as multisets, by _comp.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _comp     the ordering, a strict weak order.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,

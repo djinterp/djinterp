@@ -61,10 +61,16 @@ namespace re_std
 // 1.  SWAP_RANGES
 //==============================================================================
 
-// swap_ranges
-//   function: swaps each element in [_first1, _last1) with the
-// corresponding element starting at _first2. Returns the iterator one
-// past the last swapped element of the second range.
+/**
+ * @brief Exchanges each element of [_first1, _last1) with its partner from
+ *        _first2.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @pre    The second range is long enough and does not overlap the first.
+ * @return one past the last element exchanged in the second range.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2>
 RE_STD_CONSTEXPR_CPP14

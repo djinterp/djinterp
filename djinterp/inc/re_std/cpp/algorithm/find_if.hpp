@@ -58,9 +58,14 @@ namespace re_std
 // 1.  FIND_IF
 //==============================================================================
 
-// find_if
-//   function: returns the first iterator it in [_first, _last) such
-// that _pred(*it) holds, or _last on no-match.
+/**
+ * @brief Finds the first element for which _pred holds.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @return the element; _last when there is none.
+ */
 template<typename InputIt,
          typename Pred>
 RE_STD_CONSTEXPR_CPP14

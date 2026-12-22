@@ -68,11 +68,16 @@ namespace re_std
 // 1.  FIND_END (DEFAULT ==)
 //==============================================================================
 
-// find_end
-//   function: returns an iterator to the first element of the LAST
-// occurrence of [_first2, _last2) within [_first1, _last1), comparing
-// elements via operator==. Returns _last1 if the needle does not occur
-// or if the needle is empty.
+/**
+ * @brief Finds the last occurrence of [_first2, _last2) in [_first1, _last1),
+ *        by operator==.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @return its first element; _last1 when there is none or the needle is empty.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2>
 RE_STD_CONSTEXPR_CPP14
@@ -123,9 +128,17 @@ find_end(
 // 2.  FIND_END (CUSTOM PRED)
 //==============================================================================
 
-// find_end (predicate)
-//   function: as above but element comparison is via the user-supplied
-// binary predicate _pred.
+/**
+ * @brief Finds the last occurrence of [_first2, _last2) in [_first1, _last1),
+ *        by _pred.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @param[in] _pred    the equality predicate.
+ * @return its first element; _last1 when there is none or the needle is empty.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2,
          typename BinaryPred>

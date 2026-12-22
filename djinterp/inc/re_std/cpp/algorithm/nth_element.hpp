@@ -88,6 +88,12 @@ namespace re_std
 // 0.  INTERNAL HELPERS
 //==============================================================================
 
+/**
+ * @brief Returns floor(log2(_n)): introselect's depth limit is twice it.
+ *
+ * @param[in] _n  the length, 1 or more.
+ * @return the logarithm; 0 for 1.
+ */
 template<typename Distance>
 inline
 Distance
@@ -105,6 +111,15 @@ _nth_log2_floor_(
     return r;
 }
 
+/**
+ * @brief Orders *_a, *_b and *_c by _comp with swaps, so the median ends at
+ *        *_b.
+ *
+ * @param[in] _a     the first.
+ * @param[in] _b     the second.
+ * @param[in] _c     the third.
+ * @param[in] _comp  the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -136,7 +151,16 @@ _nth_median_of_3_(
     return;
 }
 
-// Lomuto partition with median-of-3. Mirrors sort.hpp's variant.
+/**
+ * @brief Partitions the range around a median-of-three pivot, Lomuto's way, as
+ *        sort.hpp does.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return the pivot's final place: before it every element is less, after it
+ *         none is.
+ */
 template<typename RandomIt,
          typename Compare>
 RandomIt
@@ -175,6 +199,13 @@ _nth_partition_(
     return i;
 }
 
+/**
+ * @brief Sorts a short range by insertion: introselect's base case.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -233,6 +264,17 @@ _nth_insertion_(
 // element appears. After the scan, *_nth holds the (nth - first + 1)-
 // smallest element. Total O((last - first) * log(nth - first + 1)),
 // strictly within O(N log N).
+/**
+ * @brief Sifts the element at _start down through the heap's first _length
+ *        elements by _comp, until neither child is greater.
+ *
+ * @note    The children of index i are at 2i + 1 and 2i + 2.
+ *
+ * @param[in] _first   the heap's first element.
+ * @param[in] _start   the index to sift.
+ * @param[in] _length  the heap's length.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Distance,
          typename Compare>
@@ -272,6 +314,18 @@ _nth_sift_down_(
     return;
 }
 
+/**
+ * @brief Selects the nth element by a heap, introselect's fallback when it
+ *        recurses too deep: a max-heap of the first nth + 1, streamed over the
+ *        rest.
+ *
+ * @note    O((last - first) log(nth - first + 1)), within O(N log N).
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _nth    the place to settle.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -327,6 +381,17 @@ _nth_heap_select_(
 // 1.  INTROSELECT DRIVER
 //==============================================================================
 
+/**
+ * @brief Selects the nth element by quickselect, narrowing to the side holding
+ *        _nth, down to a short range sorted by insertion; past the depth limit,
+ *        by a heap.
+ *
+ * @param[in] _first        the first element.
+ * @param[in] _nth          the place to settle.
+ * @param[in] _last         one past the last element.
+ * @param[in] _depth_limit  the partitions left before the heap takes over.
+ * @param[in] _comp         the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare,
          typename Distance>
@@ -386,10 +451,16 @@ _nth_introselect_(
 // 2.  NTH_ELEMENT
 //==============================================================================
 
-// nth_element (comparator)
-//   function: positions *_nth as if [_first, _last) had been sorted,
-// with [_first, _nth) all <= *_nth and (_nth, _last) all >= *_nth per
-// _comp.
+/**
+ * @brief Settles *_nth as if the range were sorted by _comp, by introselect.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _nth    the place to settle.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @post   After it, *_nth is the element a sort would put there, nothing before
+ *         it is greater and nothing after it is less.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -421,8 +492,16 @@ nth_element(
     return;
 }
 
-// nth_element (default operator<)
-//   function: as above with re_std::less<value_type>().
+/**
+ * @brief Settles *_nth as if the range were sorted by operator<; as above, with
+ *        re_std::less<value_type>().
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _nth    the place to settle.
+ * @param[in] _last   one past the last element.
+ * @post   After it, *_nth is the element a sort would put there, nothing before
+ *         it is greater and nothing after it is less.
+ */
 template<typename RandomIt>
 void
 nth_element(

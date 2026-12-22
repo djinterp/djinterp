@@ -62,10 +62,14 @@ namespace re_std
 // 1.  FILL_N
 //==============================================================================
 
-// fill_n
-//   function: assigns _value to the first _n elements starting at
-// _first. Returns the iterator one past the last element assigned, or
-// _first unchanged for non-positive _n.
+/**
+ * @brief Assigns _value to _n elements from _first.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _n      how many; zero or negative assigns none.
+ * @param[in] _value  the value.
+ * @return one past the last element assigned; _first when none is.
+ */
 template<typename OutputIt,
          typename Size,
          typename Type>

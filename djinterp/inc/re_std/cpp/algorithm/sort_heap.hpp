@@ -71,9 +71,18 @@ namespace re_std
 // 1.  INTERNAL: SIFT-DOWN
 //==============================================================================
 
-// _sort_heap_sift_down_
-//   function: max-heap sift-down. Identical in shape to the helpers in the
-// other heap files; duplicated to keep this file standalone.
+/**
+ * @brief Sifts the element at _start down through the heap's first _length
+ *        elements by _comp, until neither child is greater.
+ *
+ * @note    The children of index i are at 2i + 1 and 2i + 2.
+ * @note    Repeated from the other heap files, so the file stands alone.
+ *
+ * @param[in] _first   the heap's first element.
+ * @param[in] _start   the index to sift.
+ * @param[in] _length  the heap's length.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Distance,
          typename Compare>
@@ -119,11 +128,15 @@ _sort_heap_sift_down_(
 // 2.  SORT_HEAP
 //==============================================================================
 
-// sort_heap (comparator)
-//   function: converts the max-heap [_first, _last) into a sorted
-// range. Each iteration: swap root with last-active, decrement the
-// active size, sift the new root down. After N - 1 iterations the
-// range is non-descending under _comp.
+/**
+ * @brief Turns a max-heap into a sorted range by _comp: the root swapped to the
+ *        end, the heap shortened, the new root sifted down, N - 1 times.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @pre    The range is a max-heap by _comp.
+ */
 template<typename RandomIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14
@@ -153,8 +166,14 @@ sort_heap(
     return;
 }
 
-// sort_heap (default operator<)
-//   function: as above with re_std::less<value_type>().
+/**
+ * @brief Turns a max-heap into a sorted range by operator<; as above, with
+ *        re_std::less<value_type>().
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @pre    The range is a max-heap.
+ */
 template<typename RandomIt>
 RE_STD_CONSTEXPR_CPP14
 void

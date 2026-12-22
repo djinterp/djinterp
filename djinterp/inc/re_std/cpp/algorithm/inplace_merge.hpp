@@ -93,9 +93,17 @@ namespace re_std
 // 0.  INTERNAL DRIVER
 //==============================================================================
 
-// _inplace_merge_recurse_
-//   function: recursive worker. Distances are passed in to avoid repeated
-// distance() calls on non-random-access iterators.
+/**
+ * @brief Merges two sorted runs in place, recursively, by rotation; the lengths
+ *        come in so they are not counted again.
+ *
+ * @param[in] _first   the first run's first element.
+ * @param[in] _middle  the second run's first element.
+ * @param[in] _last    one past the second run.
+ * @param[in] _len1    the first run's length.
+ * @param[in] _len2    the second run's length.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename BidirIt,
          typename Distance,
          typename Compare>
@@ -187,10 +195,15 @@ _inplace_merge_recurse_(
 // 1.  INPLACE_MERGE (DEFAULT operator<)
 //==============================================================================
 
-// inplace_merge
-//   function: merges sorted [_first, _middle) with sorted
-// [_middle, _last) so that [_first, _last) becomes sorted, in place,
-// stably.
+/**
+ * @brief Merges the sorted runs [_first, _middle) and [_middle, _last) into one
+ *        sorted range, stably, without a buffer.
+ *
+ * @param[in] _first   the first run's first element.
+ * @param[in] _middle  the second run's first element.
+ * @param[in] _last    one past the second run.
+ * @pre    Both runs are sorted by operator<.
+ */
 template<typename BidirIt>
 void
 inplace_merge(
@@ -218,6 +231,16 @@ inplace_merge(
 // 2.  INPLACE_MERGE (COMPARATOR)
 //==============================================================================
 
+/**
+ * @brief Merges the sorted runs [_first, _middle) and [_middle, _last) by
+ *        _comp, stably, without a buffer.
+ *
+ * @param[in] _first   the first run's first element.
+ * @param[in] _middle  the second run's first element.
+ * @param[in] _last    one past the second run.
+ * @param[in] _comp    the ordering, a strict weak order.
+ * @pre    Both runs are sorted by _comp.
+ */
 template<typename BidirIt,
          typename Compare>
 void

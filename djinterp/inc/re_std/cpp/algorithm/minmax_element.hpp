@@ -75,9 +75,13 @@ namespace re_std
 // 1.  MINMAX_ELEMENT (DEFAULT operator<)
 //==============================================================================
 
-// minmax_element
-//   function: pair(first-smallest, last-largest). Both members are
-// _last when the range is empty.
+/**
+ * @brief Finds the first smallest and the last largest elements by operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return pair(smallest, largest); both _last for an empty range.
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 pair<ForwardIt, ForwardIt>
@@ -173,8 +177,14 @@ minmax_element(
 // 2.  MINMAX_ELEMENT (COMPARATOR)
 //==============================================================================
 
-// minmax_element (comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Finds the first smallest and the last largest elements by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return pair(smallest, largest); both _last for an empty range.
+ */
 template<typename ForwardIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

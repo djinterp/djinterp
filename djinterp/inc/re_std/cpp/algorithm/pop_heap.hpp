@@ -79,10 +79,17 @@ namespace re_std
 // 1.  INTERNAL: SIFT-DOWN
 //==============================================================================
 
-// _pop_heap_sift_down_
-//   function: sifts the element at index _start in [_first, _first + _length)
-// downward, swapping with the larger child while it compares less
-// under _comp. Children of index i are at 2i + 1 and 2i + 2.
+/**
+ * @brief Sifts the element at _start down through the heap's first _length
+ *        elements by _comp, until neither child is greater.
+ *
+ * @note    The children of index i are at 2i + 1 and 2i + 2.
+ *
+ * @param[in] _first   the heap's first element.
+ * @param[in] _start   the index to sift.
+ * @param[in] _length  the heap's length.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Distance,
          typename Compare>
@@ -128,10 +135,17 @@ _pop_heap_sift_down_(
 // 2.  POP_HEAP
 //==============================================================================
 
-// pop_heap (comparator)
-//   function: moves the heap's maximum to *(_last - 1) and restores
-// the heap property on [_first, _last - 1). No-op if the input range
-// has fewer than two elements.
+/**
+ * @brief Moves the max-heap's largest element to the end, and makes the rest a
+ *        heap again, by _comp.
+ *
+ * @note    Fewer than two elements: nothing to do.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @pre    The range is a max-heap by _comp.
+ */
 template<typename RandomIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14
@@ -158,8 +172,14 @@ pop_heap(
     return;
 }
 
-// pop_heap (default operator<)
-//   function: as above with re_std::less<value_type>().
+/**
+ * @brief Moves the max-heap's largest element to the end by operator<; as
+ *        above, with re_std::less<value_type>().
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @pre    The range is a max-heap by operator<.
+ */
 template<typename RandomIt>
 RE_STD_CONSTEXPR_CPP14
 void

@@ -62,10 +62,15 @@ namespace re_std
 // 1.  IS_PARTITIONED
 //==============================================================================
 
-// is_partitioned
-//   function: returns true if every true-element precedes every
-// false-element under _pred. Skip past the leading run of trues, then
-// verify the remaining suffix is all falses.
+/**
+ * @brief Tests whether every element for which _pred holds comes before every
+ *        one for which it does not.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the predicate.
+ * @return true when it does.
+ */
 template<typename InputIt,
          typename Pred>
 RE_STD_CONSTEXPR_CPP14

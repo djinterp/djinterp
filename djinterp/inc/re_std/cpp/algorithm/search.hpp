@@ -75,11 +75,17 @@ namespace re_std
 // 1.  SEARCH (DEFAULT ==)
 //==============================================================================
 
-// search
-//   function: returns an iterator to the first element of the first
-// occurrence of [_first2, _last2) within [_first1, _last1), comparing
-// via operator==. Returns _first1 for an empty needle, _last1 on
-// no-match.
+/**
+ * @brief Finds the first occurrence of [_first2, _last2) in [_first1, _last1),
+ *        by operator==.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @return its first element; _first1 for an empty needle, _last1 when there is
+ *         none.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2>
 RE_STD_CONSTEXPR_CPP14
@@ -132,9 +138,18 @@ search(
 // 2.  SEARCH (CUSTOM PRED)
 //==============================================================================
 
-// search (predicate)
-//   function: as above but element comparison is via the user-supplied
-// binary predicate _pred.
+/**
+ * @brief Finds the first occurrence of [_first2, _last2) in [_first1, _last1),
+ *        by _pred.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @param[in] _pred    the equality predicate.
+ * @return its first element; _first1 for an empty needle, _last1 when there is
+ *         none.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2,
          typename BinaryPred>
@@ -187,11 +202,15 @@ search(
 // 3.  SEARCH (C++17 SEARCHER FORM)
 //==============================================================================
 
-// search (searcher)
-//   function: delegates to _searcher(_first, _last) and returns the
-// first iterator of the resulting pair (per C++17+ [func.search]).
-// The Searcher contract: operator() taking [first, last) and returning
-// pair<It, It>. Concrete searcher types live in <functional>.
+/**
+ * @brief Searches the range with _searcher, one of <functional>'s searchers or
+ *        any object called as _searcher(first, last) for a pair of iterators.
+ *
+ * @param[in] _first     the first element.
+ * @param[in] _last      one past the last element.
+ * @param[in] _searcher  the searcher.
+ * @return the first iterator of the pair it returns.
+ */
 template<typename ForwardIt,
          typename Searcher>
 RE_STD_CONSTEXPR_CPP14

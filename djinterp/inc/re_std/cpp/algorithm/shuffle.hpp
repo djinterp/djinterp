@@ -78,12 +78,16 @@ namespace re_std
 // 1.  INTERNAL: UNIFORM INTEGER IN [0, BOUND)
 //==============================================================================
 
-// _shuffle_uniform_index_
-//   function: internal helper: returns an integer uniformly distributed in
-// [0, _bound) using rejection sampling against _g. Assumes
-// URBG::min() == 0 (see header note); a non-zero min is folded out
-// at the call site by subtraction.
-// note: bound must be > 0. Caller is responsible for guarding _bound == 0.
+/**
+ * @brief Draws an unbiased integer in [0, _bound) from _g, by rejection.
+ *
+ * @note    Assumes _g.min() is 0; the caller subtracts any other minimum.
+ *
+ * @param[in,out] _g      the generator.
+ * @param[in]     _bound  one past the largest value.
+ * @pre    _bound > 0; the caller guards against 0.
+ * @return the integer.
+ */
 template<typename URBG>
 typename URBG::result_type
 _shuffle_uniform_index_(
@@ -121,9 +125,14 @@ _shuffle_uniform_index_(
 // 2.  SHUFFLE
 //==============================================================================
 
-// shuffle
-//   function: permutes the elements of [_first, _last) uniformly at
-// random using _g as the source of randomness. O(N) draws from _g.
+/**
+ * @brief Permutes the range uniformly at random, with _g as the source; N
+ *        draws.
+ *
+ * @param[in]     _first  the first element.
+ * @param[in]     _last   one past the last element.
+ * @param[in,out] _g      the uniform random bit generator.
+ */
 template<typename RandomIt,
          typename URBG>
 void

@@ -75,9 +75,15 @@ namespace re_std
 // 1.  EQUAL_RANGE (DEFAULT operator<)
 //==============================================================================
 
-// equal_range
-//   function: returns pair(lo, hi) bounding the contiguous block of
-// elements equivalent to _value. lo == lower_bound; hi == upper_bound.
+/**
+ * @brief Finds the run of elements equivalent to _value by operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @pre    The range is partitioned by _value.
+ * @return pair(lower_bound, upper_bound) for _value.
+ */
 template<typename ForwardIt,
          typename Type>
 RE_STD_CONSTEXPR_CPP14
@@ -142,8 +148,16 @@ equal_range(
 // 2.  EQUAL_RANGE (COMPARATOR)
 //==============================================================================
 
-// equal_range (comparator)
-//   function: as above but comparison is via _comp.
+/**
+ * @brief Finds the run of elements equivalent to _value by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @pre    The range is partitioned by _value under _comp.
+ * @return pair(lower_bound, upper_bound) for _value.
+ */
 template<typename ForwardIt,
          typename Type,
          typename Compare>

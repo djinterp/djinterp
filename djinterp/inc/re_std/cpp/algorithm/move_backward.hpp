@@ -74,10 +74,15 @@ namespace re_std
 // 2.  MOVE_BACKWARD
 //==============================================================================
 
-// move_backward
-//   function: moves [_first, _last) into the range ending at _d_last,
-// proceeding from the back. Returns the iterator one before the first
-// element written.
+/**
+ * @brief Moves [_first, _last) to the range ending at _d_last, back to front.
+ *
+ * @param[in] _first   the first element.
+ * @param[in] _last    one past the last element.
+ * @param[in] _d_last  one past the end of the output.
+ * @pre    _d_last is not in (_first, _last].
+ * @return the first element written.
+ */
 template<typename BidirIt1,
          typename BidirIt2>
 RE_STD_CONSTEXPR_CPP14

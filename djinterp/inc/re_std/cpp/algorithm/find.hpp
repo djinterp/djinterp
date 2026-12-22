@@ -58,9 +58,14 @@ namespace re_std
 // 1.  FIND
 //==============================================================================
 
-// find
-//   function: returns the first iterator it in [_first, _last) such
-// that *it == _value, or _last on no-match.
+/**
+ * @brief Finds the first element equal to _value by operator==.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @return the element; _last when there is none.
+ */
 template<typename InputIt,
          typename Type>
 RE_STD_CONSTEXPR_CPP14

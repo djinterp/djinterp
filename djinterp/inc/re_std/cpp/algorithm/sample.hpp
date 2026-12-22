@@ -84,11 +84,17 @@ namespace re_std
 // 1.  INTERNAL: UNIFORM INTEGER IN [0, BOUND)
 //==============================================================================
 
-// _sample_uniform_index_
-//   function: internal helper: unbiased uniform integer in [0, _bound) via
-// rejection sampling. Mirrors the helper in shuffle.hpp; inlined here
-// to keep the two algorithms independent. See shuffle.hpp for the
-// derivation comments.
+/**
+ * @brief Draws an unbiased integer in [0, _bound) from _g, by rejection, as
+ *        shuffle.hpp's does; repeated so the two stand apart.
+ *
+ * @note    Assumes _g.min() is 0; the caller subtracts any other minimum.
+ *
+ * @param[in,out] _g      the generator.
+ * @param[in]     _bound  one past the largest value.
+ * @pre    _bound > 0.
+ * @return the integer.
+ */
 template<typename URBG>
 typename URBG::result_type
 _sample_uniform_index_(
@@ -118,10 +124,18 @@ _sample_uniform_index_(
 // 2.  SAMPLE - FORWARD ITERATOR (ALGORITHM S)
 //==============================================================================
 
-// _sample_impl_ (forward) - selection sampling
-//   Knuth Algorithm S. Walks the population once and decides for each
-// element whether to include it, based on its index and the
-// already-selected count. Preserves input order in the output.
+/**
+ * @brief Samples by selection, Knuth's Algorithm S, for a forward population:
+ *        one pass, each element taken by its place and the count still needed,
+ *        in input order.
+ *
+ * @param[in]     _first  the first element.
+ * @param[in]     _last   one past the last element.
+ * @param[in]     _out    the start of the output.
+ * @param[in]     _n      how many to take.
+ * @param[in,out] _g      the generator.
+ * @return one past the last element written.
+ */
 template<typename PopIt,
          typename SampleIt,
          typename Distance,
@@ -182,11 +196,20 @@ _sample_impl_(
 // 3.  SAMPLE - INPUT ITERATOR (ALGORITHM R)
 //==============================================================================
 
-// _sample_impl_ (input) - reservoir sampling
-//   Vitter Algorithm R. The output iterator must be a random-access
-// iterator since we overwrite reservoir slots in place. The first _n
-// elements are copied unconditionally; each subsequent element of
-// index i replaces a random reservoir slot with probability _n / i.
+/**
+ * @brief Samples by reservoir, Vitter's Algorithm R, for an input population:
+ *        the first _n copied, then the i-th element, counting from 1, replacing
+ *        a slot with probability _n / i.
+ *
+ * @param[in]     _first  the first element.
+ * @param[in]     _last   one past the last element.
+ * @param[in]     _out    the start of the output.
+ * @param[in]     _n      how many to take.
+ * @param[in,out] _g      the generator.
+ * @pre    _out is a random-access iterator, as reservoir slots are overwritten
+ *         in place.
+ * @return one past the last element written.
+ */
 template<typename PopIt,
          typename SampleIt,
          typename Distance,
@@ -244,12 +267,20 @@ _sample_impl_(
 // 4.  SAMPLE - PUBLIC ENTRY
 //==============================================================================
 
-// sample
-//   function: writes min(_n, |[_first, _last)|) elements selected
-// uniformly at random from [_first, _last) to _out, using _g as the
-// source of randomness. Returns the iterator one past the last
-// written element. Dispatches on the population's iterator category;
-// see the file header for the algorithm-selection contract.
+/**
+ * @brief Writes min(_n, N) elements of the range, chosen uniformly at random
+ *        with _g, to _out.
+ *
+ * @note    It picks its algorithm by the population's iterator category; the
+ *          header says which and why.
+ *
+ * @param[in]     _first  the first element.
+ * @param[in]     _last   one past the last element.
+ * @param[in]     _out    the start of the output.
+ * @param[in]     _n      how many to take.
+ * @param[in,out] _g      the generator.
+ * @return one past the last element written.
+ */
 template<typename PopIt,
          typename SampleIt,
          typename Distance,

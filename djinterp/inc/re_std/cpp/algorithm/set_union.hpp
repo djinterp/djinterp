@@ -64,12 +64,19 @@ namespace re_std
 // 1.  SET_UNION (DEFAULT operator<)
 //==============================================================================
 
-// set_union
-//   function: writes the multiset union into _d_first. When elements
-// compare equivalent, the one from range1 is written and both inputs
-// advance (the equivalent in range2 is discarded; multiset count is
-// max(n1, n2) because the excess in the longer side flushes when the
-// other range exhausts).
+/**
+ * @brief Writes the elements in either range, as multisets, by operator<: of
+ *        equivalents the first range's are written, each count the larger of
+ *        the two.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt>
@@ -129,6 +136,18 @@ set_union(
 // 2.  SET_UNION (COMPARATOR)
 //==============================================================================
 
+/**
+ * @brief Writes the elements in either range, as multisets, by _comp.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _comp     the ordering, a strict weak order.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,

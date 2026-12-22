@@ -64,10 +64,17 @@ namespace re_std
 // 1.  INCLUDES (DEFAULT operator<)
 //==============================================================================
 
-// includes
-//   function: returns true if range2 is a multiset-subsequence of
-// range1. Walks both ranges; if range1 exhausts before range2, the
-// answer is false.
+/**
+ * @brief Tests whether [_first2, _last2) is a sub-multiset of [_first1,
+ *        _last1), by operator<.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return true when it is.
+ */
 template<typename InputIt1,
          typename InputIt2>
 RE_STD_CONSTEXPR_CPP14
@@ -110,6 +117,18 @@ includes(
 // 2.  INCLUDES (COMPARATOR)
 //==============================================================================
 
+/**
+ * @brief Tests whether [_first2, _last2) is a sub-multiset of [_first1,
+ *        _last1), by _comp.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @param[in] _comp    the ordering, a strict weak order.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return true when it is.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename Compare>

@@ -62,11 +62,16 @@ namespace re_std
 // 1.  TRANSFORM (UNARY)
 //==============================================================================
 
-// transform (unary)
-//   function: writes _op(*it) to *d_first for each it in
-// [_first, _last). Returns the iterator one past the last element
-// written. _op is allowed to be the identity, making this equivalent
-// to copy. _d_first may be equal to _first (in-place transform).
+/**
+ * @brief Writes _op of each element to the range at _d_first; _d_first may be
+ *        _first, for a transform in place.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _op       the operation.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename UnaryOp>
@@ -92,11 +97,18 @@ transform(
 // 2.  TRANSFORM (BINARY)
 //==============================================================================
 
-// transform (binary)
-//   function: writes _op(*it1, *it2) to *d_first for parallel
-// iterators over [_first1, _last1) and the range starting at _first2.
-// The second range is assumed long enough. Returns the iterator one
-// past the last element written.
+/**
+ * @brief Writes _op of each pair from [_first1, _last1) and the range at
+ *        _first2 to the range at _d_first.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _op       the operation.
+ * @pre    The second range is at least as long.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,

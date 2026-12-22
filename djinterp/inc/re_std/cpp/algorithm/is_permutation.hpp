@@ -84,9 +84,19 @@ namespace re_std
 namespace internal
 {
 
-    // is_permutation_tail
-    //   function: counting comparison of two equal-length suffixes whose
-    // common prefix has already been stripped. Pred is an equivalence.
+    /**
+     * @brief Tests, by counting, whether two equal-length ranges are
+     *        rearrangements of each other; the common prefix is already
+     *        stripped.
+     *
+     * @param[in] _first1  the first range's first element.
+     * @param[in] _last1   one past its last.
+     * @param[in] _first2  the second range's first element.
+     * @param[in] _last2   one past its last.
+     * @param[in] _pred    the equality predicate.
+     * @pre    _pred is an equivalence.
+     * @return true when they are.
+     */
     template<typename ForwardIt1,
              typename ForwardIt2,
              typename Pred>
@@ -152,6 +162,14 @@ namespace internal
     // rather than a lambda so the C++98 tier can use it too.
     struct is_permutation_eq
     {
+        /**
+         * @brief Compares two values with ==: is_permutation's default
+         *        predicate.
+         *
+         * @param[in] _a  the first value.
+         * @param[in] _b  the second value.
+         * @return _a == _b.
+         */
         template<typename A,
                  typename B>
         RE_STD_CONSTEXPR
@@ -171,9 +189,17 @@ namespace internal
 // 1.  IS_PERMUTATION (3-ARG, PREDICATE)
 //==============================================================================
 
-// is_permutation (3-arg, predicate)
-//   function: true iff the range beginning at _first2 - taken to be as
-// long as [_first1, _last1) - is a rearrangement of it.
+/**
+ * @brief Tests whether the range at _first2, as long as [_first1, _last1), is a
+ *        rearrangement of it, by _pred.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _pred    the equality predicate.
+ * @pre    _pred is an equivalence, and the second range is long enough.
+ * @return true when it is.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2,
          typename Pred>
@@ -217,8 +243,16 @@ is_permutation(
 // 2.  IS_PERMUTATION (3-ARG, operator==)
 //==============================================================================
 
-// is_permutation (3-arg)
-//   function: as above, comparing with operator==.
+/**
+ * @brief Tests whether the range at _first2, as long as [_first1, _last1), is a
+ *        rearrangement of it, by operator==.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @pre    The second range is long enough.
+ * @return true when it is.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2>
 RE_STD_CONSTEXPR_CPP14
@@ -238,9 +272,18 @@ is_permutation(
 // 3.  IS_PERMUTATION (4-ARG, PREDICATE)
 //==============================================================================
 
-// is_permutation (4-arg, predicate)
-//   function: true iff the two explicitly bounded ranges are
-// rearrangements of one another. Unequal lengths are false.
+/**
+ * @brief Tests whether two bounded ranges are rearrangements of each other, by
+ *        _pred.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @param[in] _pred    the equality predicate.
+ * @pre    _pred is an equivalence.
+ * @return true when they are; false for unequal lengths.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2,
          typename Pred>
@@ -290,8 +333,16 @@ is_permutation(
 // 4.  IS_PERMUTATION (4-ARG, operator==)
 //==============================================================================
 
-// is_permutation (4-arg)
-//   function: as above, comparing with operator==.
+/**
+ * @brief Tests whether two bounded ranges are rearrangements of each other, by
+ *        operator==.
+ *
+ * @param[in] _first1  the first range's first element.
+ * @param[in] _last1   one past its last.
+ * @param[in] _first2  the second range's first element.
+ * @param[in] _last2   one past its last.
+ * @return true when they are; false for unequal lengths.
+ */
 template<typename ForwardIt1,
          typename ForwardIt2>
 RE_STD_CONSTEXPR_CPP14

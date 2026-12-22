@@ -60,10 +60,15 @@ namespace re_std
 // 1.  REVERSE_COPY
 //==============================================================================
 
-// reverse_copy
-//   function: copies [_first, _last) to _d_first in reverse order.
-// Returns the iterator one past the last element written. Source and
-// destination must not overlap.
+/**
+ * @brief Copies the range to _d_first in reverse order.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @pre    The output does not overlap the input.
+ * @return one past the last element written.
+ */
 template<typename BidirIt,
          typename OutputIt>
 RE_STD_CONSTEXPR_CPP14

@@ -59,10 +59,14 @@ namespace re_std
 // 1.  COPY_N
 //==============================================================================
 
-// copy_n
-//   function: copies the first _n elements starting at _first to
-// the output range starting at _d_first. Returns the iterator one past
-// the last element written.
+/**
+ * @brief Copies _n elements from _first to the range at _d_first.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _n        how many; zero or negative copies none.
+ * @param[in] _d_first  the start of the output.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename Size,
          typename OutputIt>

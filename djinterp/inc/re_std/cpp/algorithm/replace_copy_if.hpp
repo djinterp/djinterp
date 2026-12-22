@@ -61,10 +61,17 @@ namespace re_std
 // 1.  REPLACE_COPY_IF
 //==============================================================================
 
-// replace_copy_if
-//   function: copies elements from [_first, _last) into _d_first,
-// substituting _new_value for elements where _pred returns true.
-// Returns the iterator one past the last element written.
+/**
+ * @brief Copies the range to _d_first, with _new_value in place of each element
+ *        for which _pred holds.
+ *
+ * @param[in] _first      the first element.
+ * @param[in] _last       one past the last element.
+ * @param[in] _d_first    the start of the output.
+ * @param[in] _pred       the predicate.
+ * @param[in] _new_value  the replacement.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt,
          typename Pred,

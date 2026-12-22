@@ -76,10 +76,16 @@ namespace re_std
 // 2.  MOVE (ALGORITHM)
 //==============================================================================
 
-// move (algorithm)
-//   function: moves [_first, _last) into [_d_first, _d_first + N) via
-// re_std::move-cast on each element. Returns one past the last element
-// written.
+/**
+ * @brief Moves [_first, _last) to the range at _d_first, front to back.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @pre    _d_first is not in [_first, _last).
+ * @post   The source elements are valid but unspecified.
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt>
 RE_STD_CONSTEXPR_CPP14

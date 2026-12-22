@@ -66,9 +66,19 @@ namespace re_std
 // 1.  MERGE (DEFAULT operator<)
 //==============================================================================
 
-// merge
-//   function: merges sorted [_first1, _last1) and [_first2, _last2)
-// into _d_first. Returns one past the last element written.
+/**
+ * @brief Merges two sorted ranges into the range at _d_first, stably, by
+ *        operator<: of equivalents, the first range's come first.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @pre    The output overlaps neither input.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt>
@@ -121,6 +131,19 @@ merge(
 // 2.  MERGE (COMPARATOR)
 //==============================================================================
 
+/**
+ * @brief Merges two sorted ranges into the range at _d_first, stably, by _comp.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _comp     the ordering, a strict weak order.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @pre    The output overlaps neither input.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,

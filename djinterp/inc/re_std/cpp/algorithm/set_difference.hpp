@@ -63,12 +63,18 @@ namespace re_std
 // 1.  SET_DIFFERENCE (DEFAULT operator<)
 //==============================================================================
 
-// set_difference
-//   function: writes range1 - range2 into _d_first. Elements smaller
-// than the current range2 head are output; equivalents on both sides
-// cancel pairwise; range2 elements smaller than range1's head are
-// skipped. Once range2 exhausts, any remaining range1 elements are
-// copied verbatim.
+/**
+ * @brief Writes the elements of [_first1, _last1) not in [_first2, _last2), as
+ *        multisets, by operator<: equivalents cancel in pairs.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt>
@@ -119,6 +125,19 @@ set_difference(
 // 2.  SET_DIFFERENCE (COMPARATOR)
 //==============================================================================
 
+/**
+ * @brief Writes the elements of [_first1, _last1) not in [_first2, _last2), as
+ *        multisets, by _comp.
+ *
+ * @param[in] _first1   the first range's first element.
+ * @param[in] _last1    one past its last.
+ * @param[in] _first2   the second range's first element.
+ * @param[in] _last2    one past its last.
+ * @param[in] _d_first  the start of the output.
+ * @param[in] _comp     the ordering, a strict weak order.
+ * @pre    Both ranges are sorted by the same ordering.
+ * @return one past the last element written.
+ */
 template<typename InputIt1,
          typename InputIt2,
          typename OutputIt,

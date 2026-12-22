@@ -67,11 +67,14 @@ namespace re_std
 // 1.  ROTATE
 //==============================================================================
 
-// rotate
-//   function: left-rotates [_first, _last) so that the element at
-// _middle becomes the new beginning. Returns the iterator pointing to
-// the new position of the element formerly at _first
-// (= _first + (_last - _middle)).
+/**
+ * @brief Rotates the range left, so *_middle becomes the first element.
+ *
+ * @param[in] _first   the first element.
+ * @param[in] _middle  the element to bring to the front.
+ * @param[in] _last    one past the last element.
+ * @return where the old first element went: _first + (_last - _middle).
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 ForwardIt

@@ -70,10 +70,15 @@ namespace re_std
 // 1.  LOWER_BOUND (DEFAULT operator<)
 //==============================================================================
 
-// lower_bound
-//   function: returns the first iterator in [_first, _last) at which
-// *iter is NOT less than _value (per operator<). Returns _last if
-// _value compares greater than every element.
+/**
+ * @brief Finds the first element not less than _value, by operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @pre    The range is partitioned by element < _value.
+ * @return that element; _last when every element is less.
+ */
 template<typename ForwardIt,
          typename Type>
 RE_STD_CONSTEXPR_CPP14
@@ -115,9 +120,16 @@ lower_bound(
 // 2.  LOWER_BOUND (COMPARATOR)
 //==============================================================================
 
-// lower_bound (comparator)
-//   function: as above but element-vs-value comparison is via _comp.
-// The range must be partitioned with respect to _comp(*iter, _value).
+/**
+ * @brief Finds the first element for which _comp(element, _value) is false.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @pre    The range is partitioned by _comp(element, _value).
+ * @return that element; _last when there is none.
+ */
 template<typename ForwardIt,
          typename Type,
          typename Compare>

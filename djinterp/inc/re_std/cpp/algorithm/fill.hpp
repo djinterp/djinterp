@@ -57,8 +57,13 @@ namespace re_std
 // 1.  FILL
 //==============================================================================
 
-// fill
-//   function: assigns _value to every element in [_first, _last).
+/**
+ * @brief Assigns _value to every element.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ */
 template<typename ForwardIt,
          typename Type>
 RE_STD_CONSTEXPR_CPP14

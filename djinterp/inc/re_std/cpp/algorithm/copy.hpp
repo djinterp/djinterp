@@ -61,10 +61,15 @@ namespace re_std
 // 1.  COPY
 //==============================================================================
 
-// copy
-//   function: copies [_first, _last) into [_d_first, _d_first + N).
-// Returns one past the last copied element. Source and destination
-// must not overlap unless _d_first is outside [_first, _last).
+/**
+ * @brief Copies [_first, _last) to the range at _d_first, front to back.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the start of the output.
+ * @pre    _d_first is not in [_first, _last).
+ * @return one past the last element written.
+ */
 template<typename InputIt,
          typename OutputIt>
 RE_STD_CONSTEXPR_CPP14

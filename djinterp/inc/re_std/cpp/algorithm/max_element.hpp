@@ -64,9 +64,13 @@ namespace re_std
 // 1.  MAX_ELEMENT (DEFAULT operator<)
 //==============================================================================
 
-// max_element
-//   function: iterator to the first largest element, or _last when the
-// range is empty.
+/**
+ * @brief Finds the first largest element by operator<.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return it; _last for an empty range.
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 ForwardIt
@@ -101,8 +105,14 @@ max_element(
 // 2.  MAX_ELEMENT (COMPARATOR)
 //==============================================================================
 
-// max_element (comparator)
-//   function: as above but ordering is decided by _comp.
+/**
+ * @brief Finds the first largest element by _comp.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return it; _last for an empty range.
+ */
 template<typename ForwardIt,
          typename Compare>
 RE_STD_CONSTEXPR_CPP14

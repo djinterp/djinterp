@@ -61,10 +61,13 @@ namespace re_std
 // 1.  ADJACENT_FIND (DEFAULT ==)
 //==============================================================================
 
-// adjacent_find
-//   function: returns the first iterator it in [_first, _last) such
-// that *it == *(it + 1). Returns _last for empty or one-element ranges
-// and on no-match.
+/**
+ * @brief Finds the first two adjacent elements that compare equal.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @return the first of them; _last when there are none.
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 ForwardIt
@@ -97,9 +100,14 @@ adjacent_find(
 // 2.  ADJACENT_FIND (CUSTOM PRED)
 //==============================================================================
 
-// adjacent_find (predicate)
-//   function: as above but adjacent equality is determined by the
-// user-supplied binary predicate _pred.
+/**
+ * @brief Finds the first two adjacent elements for which _pred holds.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _pred   the equality predicate.
+ * @return the first of them; _last when there are none.
+ */
 template<typename ForwardIt,
          typename BinaryPred>
 RE_STD_CONSTEXPR_CPP14

@@ -71,11 +71,15 @@ namespace re_std
 // 1.  SHIFT_LEFT
 //==============================================================================
 
-// shift_left
-//   function: shifts [_first, _last) leftward by _n. Returns the
-// iterator one past the last element of the resulting (shorter) valid
-// range. Returns _last when _n <= 0, _first when _n >= the range
-// length.
+/**
+ * @brief Moves the elements _n places toward the front (C++20).
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _n      the distance.
+ * @return one past the last element of the shortened range; _last for _n of 0
+ *         or less, _first for _n at least the length.
+ */
 template<typename ForwardIt>
 RE_STD_CONSTEXPR_CPP14
 ForwardIt

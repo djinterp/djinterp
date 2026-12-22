@@ -91,8 +91,12 @@ namespace re_std
 // 0.  INTERNAL HELPERS
 //==============================================================================
 
-// _sort_log2_floor_
-//   function: integer floor(log2(_n)) for _n >= 1. Returns 0 for _n == 1.
+/**
+ * @brief Returns floor(log2(_n)): introsort's depth limit is twice it.
+ *
+ * @param[in] _n  the length, 1 or more.
+ * @return the logarithm; 0 for 1.
+ */
 template<typename Distance>
 inline
 Distance
@@ -110,10 +114,15 @@ _sort_log2_floor_(
     return r;
 }
 
-// _sort_insertion_
-//   function: insertion sort on [_first, _last). Used as the bottom-of-recursion
-// fallback in introsort. Stable on its own (the stability is incidental
-// and not contractually exposed by sort).
+/**
+ * @brief Sorts a short range by insertion: introsort's base case.
+ *
+ * @note    Stable as it happens; sort does not promise it.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -168,10 +177,17 @@ _sort_insertion_(
     return;
 }
 
-// _sort_sift_down_
-//   function: max-heap sift-down on [_first, _first + _length) per _comp. Sifts
-// the element at index _start downward to restore the heap property.
-// Children of index i are at 2i + 1 and 2i + 2.
+/**
+ * @brief Sifts the element at _start down through the heap's first _length
+ *        elements by _comp, until neither child is greater.
+ *
+ * @note    The children of index i are at 2i + 1 and 2i + 2.
+ *
+ * @param[in] _first   the heap's first element.
+ * @param[in] _start   the index to sift.
+ * @param[in] _length  the heap's length.
+ * @param[in] _comp    the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Distance,
          typename Compare>
@@ -212,9 +228,14 @@ _sort_sift_down_(
     return;
 }
 
-// _sort_heap_sort_
-//   function: heapsort on [_first, _last). Used as the recursion-depth-exceeded
-// fallback in introsort. O(N log N) worst case.
+/**
+ * @brief Sorts the range by heapsort: introsort's fallback past its depth
+ *        limit, O(N log N) at worst.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -255,9 +276,15 @@ _sort_heap_sort_(
     return;
 }
 
-// _sort_median_of_3_
-//   function: sorts {*_a, *_b, *_c} via two-element swaps so that *_a <= *_b <=
-// *_c per _comp. The median ends up at *_b.
+/**
+ * @brief Orders *_a, *_b and *_c by _comp with swaps, so the median ends at
+ *        *_b.
+ *
+ * @param[in] _a     the first.
+ * @param[in] _b     the second.
+ * @param[in] _c     the third.
+ * @param[in] _comp  the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -289,13 +316,16 @@ _sort_median_of_3_(
     return;
 }
 
-// _sort_partition_
-//   function: Lomuto partition with median-of-3 pivot selection. Picks the
-// median of {*_first, *(_first + N/2), *(_last - 1)} as the pivot,
-// moves it to the end of the range, partitions in-place, and returns
-// the final iterator position of the pivot. After return, every
-// element in [_first, ret) compares less than *ret, and every element
-// in [ret + 1, _last) is not less.
+/**
+ * @brief Partitions the range, Lomuto's way, around the median of the first,
+ *        middle and last elements, moved to the end first.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ * @return the pivot's final place: before it every element is less, after it
+ *         none is.
+ */
 template<typename RandomIt,
          typename Compare>
 RandomIt
@@ -342,10 +372,16 @@ _sort_partition_(
     return i;
 }
 
-// _sort_introsort_loop_
-//   the main introsort driver. Quicksorts down to the small-range
-// threshold, dropping to heapsort if recursion depth is exhausted.
-// Tail-recurses on the larger side to keep stack depth O(log N).
+/**
+ * @brief Introsort's driver: quicksort down to short ranges, heapsort past the
+ *        depth limit; it recurses on the smaller side and loops on the larger,
+ *        so the stack stays O(log N).
+ *
+ * @param[in] _first        the first element.
+ * @param[in] _last         one past the last element.
+ * @param[in] _depth_limit  the partitions left before heapsort takes over.
+ * @param[in] _comp         the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare,
          typename Distance>
@@ -416,9 +452,14 @@ _sort_introsort_loop_(
 namespace re_std
 {
 
-// sort (comparator)
-//   function: sorts [_first, _last) into non-descending order per
-// _comp. Unstable.
+/**
+ * @brief Sorts the range into non-descending order by _comp; unstable, O(N log
+ *        N) at worst.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _comp   the ordering, a strict weak order.
+ */
 template<typename RandomIt,
          typename Compare>
 void
@@ -448,9 +489,13 @@ sort(
     return;
 }
 
-// sort (default operator<)
-//   function: sorts [_first, _last) per operator<. Equivalent to
-// calling the comparator overload with re_std::less<value_type>().
+/**
+ * @brief Sorts the range into non-descending order by operator<; as above, with
+ *        re_std::less<value_type>().
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ */
 template<typename RandomIt>
 void
 sort(
