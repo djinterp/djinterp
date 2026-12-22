@@ -42,8 +42,9 @@
 *
 * OPTIONS
 * -------
-*   The page size, the margins and the metadata; each call's style; a table's
-* options, among them a callback that formats each cell.
+*   The page size, the margins and the metadata; each call's style and a
+* table's options, among them a callback that formats each cell,
+* pdf_canvas_options.h's.
 *
 * CONFIGURATION
 * -------------
@@ -56,7 +57,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_canvas.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -64,18 +65,14 @@ TABLE OF CONTENTS
 =================
 1.  TYPES
     -----
-    1.  Styles
-         1.  dj_pdf_canvas_style
+    1.  Styles (pdf_canvas_options.h)
     2.  Tables
-         1.  dj_pdf_cell_format
-         2.  dj_pdf_cell_format_fn
-         3.  dj_pdf_table_row
-         4.  dj_pdf_table_options
+         1.  dj_pdf_table_row
     3.  The canvas
          1.  dj_pdf_canvas_status
          2.  dj_pdf_canvas
     4.  Defaults
-2.  STYLES AND OPTIONS
+2.  STYLES AND OPTIONS (pdf_canvas_options.h)
     ------------------
 3.  LIFECYCLE
     ---------
@@ -102,6 +99,7 @@ TABLE OF CONTENTS
 #include "./pdf_primitives.h"       // dj_pdf_font, dj_pdf_color, ...
 #include "./pdf_document.h"         // dj_pdf_document, dj_pdf_backend
 #include "./pdf_builtin_writer.h"   // dj_pdf_builtin
+#include "./pdf_canvas_options.h"   // the styles and table options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -119,47 +117,12 @@ struct dj_string;
 
 // 1.1    Styles
 //------------------------------------------------------------------------------
-// dj_pdf_canvas_style
-//   struct: how a run of flowed text is presented: its face and size, colour,
-// alignment (enum dj_text_align), the distance from one baseline to the next,
-// a left indent, and the space left after it; distances are in points.
-struct dj_pdf_canvas_style
-{
-    struct dj_pdf_font  font;
-    struct dj_pdf_color color;
-    int32_t             align;
-    int32_t             reserved;  // pad; must be 0
-    double              leading;
-    double              indent;
-    double              space_after;
-};
+// dj_pdf_canvas_style is pdf_canvas_options.h's, included above.
 
 // 1.2    Tables
 //------------------------------------------------------------------------------
-// dj_pdf_cell_format
-//   struct: what one table cell changes of its row's style: a fill behind it,
-// its text's colour, its alignment, its face. Each applies only where its
-// has_ flag is set, so a cleared format changes nothing.
-struct dj_pdf_cell_format
-{
-    int32_t             has_fill;
-    int32_t             has_text_color;
-    int32_t             has_align;
-    int32_t             has_font;
-    struct dj_pdf_color fill;
-    struct dj_pdf_color text_color;
-    int32_t             align;     // enum dj_text_align
-    int32_t             reserved;  // pad; must be 0
-    struct dj_pdf_font  font;
-};
-
-// dj_pdf_cell_format_fn
-//   type: the format of the cell at a row and column. The header, when the
-// table has one, is row 0, and the other rows keep their index in the rows
-// given, so a stripe on every other row reads as `(_row % 2) == 0`.
-typedef struct dj_pdf_cell_format (*dj_pdf_cell_format_fn)(void*  _context,
-                                                           size_t _row,
-                                                           size_t _column);
+// dj_pdf_cell_format, dj_pdf_cell_format_fn and dj_pdf_table_options are
+// pdf_canvas_options.h's, included above.
 
 // dj_pdf_table_row
 //   struct: one row of a table: its cells, NUL-terminated strings, borrowed
@@ -168,30 +131,6 @@ struct dj_pdf_table_row
 {
     const char* const* cells;
     size_t             count;
-};
-
-// dj_pdf_table_options
-//   struct: how a table is drawn: its columns' widths (when `column_count` is
-// 0, equal columns across the content width, as many as the longest row has),
-// each cell's padding, the rows' height, the body's and the header's styles,
-// the grid's colour and width, whether the first row is a header repeated at
-// the top of each page, whether the header row is filled and with what, and
-// a function giving each cell's format, with its context (NULL for none).
-struct dj_pdf_table_options
-{
-    const double*              column_widths;
-    size_t                     column_count;
-    double                     padding;
-    double                     row_height;
-    struct dj_pdf_canvas_style body_style;
-    struct dj_pdf_canvas_style header_style;
-    struct dj_pdf_color        grid_color;
-    double                     grid_width;
-    int32_t                    has_header;
-    int32_t                    fill_header;
-    struct dj_pdf_color        header_fill;
-    dj_pdf_cell_format_fn      cells;
-    void*                      cells_context;
 };
 
 // 1.3    The canvas
@@ -254,50 +193,8 @@ struct dj_pdf_canvas
 // 2.  STYLES AND OPTIONS
 //==============================================================================
 
-/**
- * @brief Gives the usual style for body text: Helvetica at 11 points, black,
- *        at the left, 14 points from baseline to baseline, no indent, and 6
- *        points after; it cannot fail.
- *
- * @return the style.
- */
-struct dj_pdf_canvas_style
-d_pdf_canvas_style_init(void);
-
-/**
- * @brief Gives a style for a face: black, at the left, no indent, its
- *        baselines 1.3 times its size apart, and half its size after; it
- *        cannot fail.
- *
- * @param[in] _font  the face and size.
- *
- * @return the style.
- */
-struct dj_pdf_canvas_style
-d_pdf_canvas_style_for(
-    struct dj_pdf_font _font
-);
-
-/**
- * @brief Gives a cell format that changes nothing: every has_ flag clear,
- *        with a white fill, black text, the left, and Helvetica at 10 points
- *        behind them; it cannot fail.
- *
- * @return the format.
- */
-struct dj_pdf_cell_format
-d_pdf_cell_format_init(void);
-
-/**
- * @brief Gives the usual table: equal columns, 4 points of padding, 18-point
- *        rows, Helvetica at 10 points in the body and its bold in the
- *        header, a gray half-point grid, a header filled light gray, and no
- *        cell formats; it cannot fail.
- *
- * @return the options.
- */
-struct dj_pdf_table_options
-d_pdf_table_options_init(void);
+// d_pdf_canvas_style_init, d_pdf_canvas_style_for, d_pdf_cell_format_init
+// and d_pdf_table_options_init are pdf_canvas_options.h's, included above.
 
 
 //==============================================================================

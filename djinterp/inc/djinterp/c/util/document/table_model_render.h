@@ -37,9 +37,9 @@
 *
 * OPTIONS
 * -------
-*   struct dj_doc_table_render_options: the span policy, the header-level
-* policy and its separator, whether row headers are written, and each
-* column's alignment.
+*   struct dj_doc_table_render_options, table_model_render_options.h's: the
+* span policy, the header-level policy and its separator, whether row
+* headers are written, and each column's alignment.
 *
 * CONFIGURATION
 * -------------
@@ -68,11 +68,8 @@ TABLE OF CONTENTS
     3.  dj_doc_header_stack
     4.  dj_doc_cover
     5.  dj_doc_table_model
-3.  OPTIONS
+3.  OPTIONS (table_model_render_options.h)
     -------
-    1.  dj_doc_table_render_options
-    2.  d_doc_table_render_options_init
-    3.  d_doc_table_render_defaults
 4.  RENDERING
     ---------
     1.  d_doc_render_table_model
@@ -84,8 +81,9 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // size_t
 // djinterp
-#include "../../djinterp.h"       // framework root
-#include "./document_renderer.h"  // dj_doc_renderer
+#include "../../djinterp.h"                // framework root
+#include "./document_renderer.h"           // dj_doc_renderer
+#include "./table_model_render_options.h"  // the options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -200,50 +198,9 @@ struct dj_doc_table_model
 // 3.  OPTIONS
 //==============================================================================
 
-// 3.1    dj_doc_table_render_options
-//------------------------------------------------------------------------------
-// dj_doc_table_render_options
-//   struct: DTableRenderOptions: the span policy; the header-level policy and
-// what joins levels; whether the model's row headers are written; and each
-// data column's alignment, as enum dj_text_align values, NULL or short for
-// columns left unaligned. The alignments are borrowed.
-struct dj_doc_table_render_options
-{
-    int32_t        spans;
-    int32_t        header_levels;
-    const char*    level_separator;
-    int32_t        emit_row_headers;
-    const int32_t* column_aligns;
-    size_t         column_align_count;
-};
-
-// 3.2    d_doc_table_render_options_init
-//------------------------------------------------------------------------------
-/**
- * @brief Gives the options every dialect can take: filled spans, joined
- *        levels split by " / ", row headers written, no alignments; it
- *        cannot fail.
- *
- * @return the options.
- */
-struct dj_doc_table_render_options
-d_doc_table_render_options_init(void);
-
-// 3.3    d_doc_table_render_defaults
-//------------------------------------------------------------------------------
-/**
- * @brief Gives the options that suit a format: hinted spans for XML and
- *        HTML, filled for the rest, the other options as
- *        d_doc_table_render_options_init's; it cannot fail.
- *
- * @param[in] _format  the format, as an enum dj_doc_format is stored.
- *
- * @return the options.
- */
-struct dj_doc_table_render_options
-d_doc_table_render_defaults(
-    int32_t _format
-);
+// dj_doc_table_render_options, d_doc_table_render_options_init and
+// d_doc_table_render_defaults are table_model_render_options.h's,
+// included above.
 
 
 //==============================================================================

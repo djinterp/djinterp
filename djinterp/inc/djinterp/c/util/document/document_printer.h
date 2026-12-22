@@ -32,8 +32,9 @@
 *
 * OPTIONS
 * -------
-*   The indent of a level, the line end, and whether to indent and break
-* lines at all; the policy.
+*   struct dj_doc_print_options, document_printer_options.h's: the indent of
+* a level, the line end, and whether to indent and break lines at all; and
+* the policy.
 *
 * CONFIGURATION
 * -------------
@@ -63,11 +64,8 @@ TABLE OF CONTENTS
     3.  d_doc_print_policy_xml
     4.  d_doc_print_policy_html
     5.  d_doc_html_is_void_element
-3.  OPTIONS
+3.  OPTIONS (document_printer_options.h)
     -------
-    1.  D_DOC_PRINT_DEFAULT_INDENT
-    2.  dj_doc_print_options
-    3.  d_doc_print_options_init
 4.  PRINTING
     --------
     1.  d_doc_print
@@ -82,9 +80,10 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <stdio.h>   // FILE
 // djinterp
-#include "../../djinterp.h"     // framework root
-#include "../../dstring.h"      // dj_string
-#include "./document_writer.h"  // dj_doc_writer
+#include "../../djinterp.h"              // framework root
+#include "../../dstring.h"               // dj_string
+#include "./document_writer.h"           // dj_doc_writer
+#include "./document_printer_options.h"  // the options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 
@@ -220,35 +219,9 @@ d_doc_html_is_void_element(
 // 3.  OPTIONS
 //==============================================================================
 
-// 3.1    D_DOC_PRINT_DEFAULT_INDENT
-//------------------------------------------------------------------------------
-// D_DOC_PRINT_DEFAULT_INDENT
-//   constant: a level's indent by default, D_XML_DEFAULT_INDENT's default.
-#define D_DOC_PRINT_DEFAULT_INDENT "  "
-
-// 3.2    dj_doc_print_options
-//------------------------------------------------------------------------------
-// dj_doc_print_options
-//   struct: DPrintOptions: a level's indent and the line end, borrowed, NULL
-// being empty; and whether to indent and end lines at all.
-struct dj_doc_print_options
-{
-    const char* indent;
-    const char* newline;
-    int32_t     pretty;
-};
-
-// 3.3    d_doc_print_options_init
-//------------------------------------------------------------------------------
-/**
- * @brief The defaults: two spaces, "\n", pretty; it cannot fail.
- *
- * @param[out] _options  the options.
- */
-void
-d_doc_print_options_init(
-    struct dj_doc_print_options* _options
-);
+// D_DOC_PRINT_DEFAULT_INDENT, dj_doc_print_options and
+// d_doc_print_options_init are document_printer_options.h's, included
+// above.
 
 
 //==============================================================================
