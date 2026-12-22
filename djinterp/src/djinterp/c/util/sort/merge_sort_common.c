@@ -121,36 +121,24 @@ d_merge_runs(
     {
         // take from the right only on a STRICT precedence, so equivalent
         // elements are taken from the left first and stability holds
-        if (d_sort_precedes(_comparator,
-                            _order,
-                            d_sort_at_const(_src,
-                                            right,
-                                            _elem_size),
-                            d_sort_at_const(_src,
-                                            left,
-                                            _elem_size)))
-        {
-            d_internal_merge_copy(_dst,
-                                  out,
-                                  _src,
-                                  right,
-                                  1u,
-                                  _elem_size);
+        const bool    from_right = d_sort_precedes(_comparator,
+                                                   _order,
+                                                   d_sort_at_const(_src,
+                                                                   right,
+                                                                   _elem_size),
+                                                   d_sort_at_const(_src,
+                                                                   left,
+                                                                   _elem_size));
+        size_t* const taken      = from_right ? &right : &left;
 
-            ++right;
-        }
-        else
-        {
-            d_internal_merge_copy(_dst,
-                                  out,
-                                  _src,
-                                  left,
-                                  1u,
-                                  _elem_size);
+        d_internal_merge_copy(_dst,
+                              out,
+                              _src,
+                              *taken,
+                              1u,
+                              _elem_size);
 
-            ++left;
-        }
-
+        ++*taken;
         ++out;
     }
 
