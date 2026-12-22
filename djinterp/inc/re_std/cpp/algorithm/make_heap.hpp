@@ -93,8 +93,8 @@ _make_heap_sift_down_(
             break;
         }
 
-        iter_swap(_first + parent,
-                  _first + child);
+        re_std::iter_swap(_first + parent,
+                          _first + child);
         parent = child;
     }
 

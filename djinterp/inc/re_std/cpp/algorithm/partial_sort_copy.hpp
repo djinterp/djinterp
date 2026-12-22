@@ -112,8 +112,8 @@ _partial_sort_copy_sift_down_(
             break;
         }
 
-        iter_swap(_first + parent,
-                  _first + child);
+        re_std::iter_swap(_first + parent,
+                          _first + child);
         parent = child;
     }
 
@@ -189,8 +189,8 @@ partial_sort_copy(
     // 4. sort_heap on the populated prefix
     for (difference_type i = populated - 1; i > 0; --i)
     {
-        iter_swap(_d_first,
-                  _d_first + i);
+        re_std::iter_swap(_d_first,
+                          _d_first + i);
         _partial_sort_copy_sift_down_(_d_first, static_cast<difference_type>(0),
                                       i, _comp);
     }

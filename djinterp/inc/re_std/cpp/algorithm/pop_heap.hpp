@@ -104,8 +104,8 @@ _pop_heap_sift_down_(
             break;
         }
 
-        iter_swap(_first + parent,
-                  _first + child);
+        re_std::iter_swap(_first + parent,
+                          _first + child);
         parent = child;
     }
 
@@ -139,8 +139,8 @@ pop_heap(
         return;
     }
 
-    iter_swap(_first,
-              _last - 1);
+    re_std::iter_swap(_first,
+                      _last - 1);
     _pop_heap_sift_down_<RandomIt, difference_type, Compare>(
         _first, static_cast<difference_type>(0), length - 1, _comp);
 

@@ -278,8 +278,8 @@ _stable_in_place_merge_(
     {
         if (_comp(*_middle, *_first))
         {
-            iter_swap(_first,
-                      _middle);
+            re_std::iter_swap(_first,
+                              _middle);
         }
 
         return;

@@ -95,8 +95,8 @@ _sort_heap_sift_down_(
             break;
         }
 
-        iter_swap(_first + parent,
-                  _first + child);
+        re_std::iter_swap(_first + parent,
+                          _first + child);
         parent = child;
     }
 
@@ -133,8 +133,8 @@ sort_heap(
 
     for (difference_type i = length - 1; i > 0; --i)
     {
-        iter_swap(_first,
-                  _first + i);
+        re_std::iter_swap(_first,
+                          _first + i);
         _sort_heap_sift_down_<RandomIt, difference_type, Compare>(
             _first, static_cast<difference_type>(0), i, _comp);
     }

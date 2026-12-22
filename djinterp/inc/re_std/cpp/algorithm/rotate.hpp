@@ -120,8 +120,8 @@ rotate(
                 next_read = read;
             }
 
-            iter_swap(write,
-                      read);
+            re_std::iter_swap(write,
+                              read);
             ++write;
             ++read;
         }

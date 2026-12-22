@@ -113,8 +113,8 @@ _partial_sift_down_(
             break;
         }
 
-        iter_swap(_first + parent,
-                  _first + child);
+        re_std::iter_swap(_first + parent,
+                          _first + child);
         parent = child;
     }
 
@@ -158,8 +158,8 @@ partial_sort(
                     min = it;
                 }
             }
-            iter_swap(_first,
-                      min);
+            re_std::iter_swap(_first,
+                              min);
         }
 
         return;
@@ -180,8 +180,8 @@ partial_sort(
     {
         if (_comp(*it, *_first))
         {
-            iter_swap(_first,
-                      it);
+            re_std::iter_swap(_first,
+                              it);
             _partial_sift_down_(_first,
                                 static_cast<difference_type>(0),
                                 k,
@@ -193,8 +193,8 @@ partial_sort(
     //    to the end of the shrinking heap
     for (difference_type i = k - 1; i > 0; --i)
     {
-        iter_swap(_first,
-                  _first + i);
+        re_std::iter_swap(_first,
+                          _first + i);
         _partial_sift_down_(_first,
                             static_cast<difference_type>(0),
                             i,

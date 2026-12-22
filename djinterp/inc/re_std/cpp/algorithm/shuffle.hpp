@@ -151,8 +151,8 @@ shuffle(
                                   static_cast<result_type>(1);
         const result_type j     = _shuffle_uniform_index_(_g,
                                                           bound);
-        iter_swap(_first + i,
-                  _first + static_cast<difference_type>(j));
+        re_std::iter_swap(_first + i,
+                          _first + static_cast<difference_type>(j));
     }
 
     return;

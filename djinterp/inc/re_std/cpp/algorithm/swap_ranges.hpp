@@ -77,8 +77,8 @@ swap_ranges(
 {
     for (; _first1 != _last1; ++_first1, (void)++_first2)
     {
-        iter_swap(_first1,
-                  _first2);
+        re_std::iter_swap(_first1,
+                          _first2);
     }
 
     return _first2;

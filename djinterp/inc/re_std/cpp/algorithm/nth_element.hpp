@@ -106,20 +106,20 @@ _nth_median_of_3_(
 {
     if (_comp(*_b, *_a))
     {
-        iter_swap(_a,
-                  _b);
+        re_std::iter_swap(_a,
+                          _b);
     }
 
     if (_comp(*_c, *_a))
     {
-        iter_swap(_a,
-                  _c);
+        re_std::iter_swap(_a,
+                          _c);
     }
 
     if (_comp(*_c, *_b))
     {
-        iter_swap(_b,
-                  _c);
+        re_std::iter_swap(_b,
+                          _c);
     }
 
     return;
@@ -145,21 +145,21 @@ _nth_partition_(
                       mid,
                       hi,
                       _comp);
-    iter_swap(mid,
-              hi);
+    re_std::iter_swap(mid,
+                      hi);
 
     RandomIt i = _first;
     for (RandomIt j = _first; j != hi; ++j)
     {
         if (_comp(*j, *hi))
         {
-            iter_swap(i,
-                      j);
+            re_std::iter_swap(i,
+                              j);
             ++i;
         }
     }
-    iter_swap(i,
-              hi);
+    re_std::iter_swap(i,
+                      hi);
 
     return i;
 }
@@ -253,8 +253,8 @@ _nth_sift_down_(
             break;
         }
 
-        iter_swap(_first + parent,
-                  _first + child);
+        re_std::iter_swap(_first + parent,
+                          _first + child);
         parent = child;
     }
 
@@ -293,8 +293,8 @@ _nth_heap_select_(
     {
         if (_comp(*it, *_first))
         {
-            iter_swap(_first,
-                      it);
+            re_std::iter_swap(_first,
+                              it);
             _nth_sift_down_(_first,
                             static_cast<difference_type>(0),
                             heap_size,
@@ -305,8 +305,8 @@ _nth_heap_select_(
     // the heap now contains the (_heap_size) smallest elements. The
     // root is the largest of them — exactly the element that belongs
     // at *_nth.
-    iter_swap(_first,
-              _nth);
+    re_std::iter_swap(_first,
+                      _nth);
 
     return;
 }

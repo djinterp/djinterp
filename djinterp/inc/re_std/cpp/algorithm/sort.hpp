@@ -204,8 +204,8 @@ _sort_sift_down_(
             break;
         }
 
-        iter_swap(_first + parent,
-                  _first + child);
+        re_std::iter_swap(_first + parent,
+                          _first + child);
         parent = child;
     }
 
@@ -244,8 +244,8 @@ _sort_heap_sort_(
     // sort: repeatedly move max to the end and shrink the heap
     for (difference_type i = length - 1; i > 0; --i)
     {
-        iter_swap(_first,
-                  _first + i);
+        re_std::iter_swap(_first,
+                          _first + i);
         _sort_sift_down_(_first,
                          static_cast<difference_type>(0),
                          i,
@@ -270,20 +270,20 @@ _sort_median_of_3_(
 {
     if (_comp(*_b, *_a))
     {
-        iter_swap(_a,
-                  _b);
+        re_std::iter_swap(_a,
+                          _b);
     }
 
     if (_comp(*_c, *_a))
     {
-        iter_swap(_a,
-                  _c);
+        re_std::iter_swap(_a,
+                          _c);
     }
 
     if (_comp(*_c, *_b))
     {
-        iter_swap(_b,
-                  _c);
+        re_std::iter_swap(_b,
+                          _c);
     }
 
     return;
@@ -318,8 +318,8 @@ _sort_partition_(
                        _comp);
 
     // move the pivot to *_hi so Lomuto can use it as a fixed reference
-    iter_swap(mid,
-              hi);
+    re_std::iter_swap(mid,
+                      hi);
 
     // Lomuto: i tracks the boundary "[_first, i) contains all less-than-pivot
     // elements seen so far". For each j in [_first, _hi), if *_j < pivot,
@@ -329,15 +329,15 @@ _sort_partition_(
     {
         if (_comp(*j, *hi))
         {
-            iter_swap(i,
-                      j);
+            re_std::iter_swap(i,
+                              j);
             ++i;
         }
     }
 
     // place pivot at *_i (its final sorted position)
-    iter_swap(i,
-              hi);
+    re_std::iter_swap(i,
+                      hi);
 
     return i;
 }

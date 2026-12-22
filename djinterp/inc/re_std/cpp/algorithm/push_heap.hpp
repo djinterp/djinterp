@@ -82,8 +82,8 @@ _push_heap_sift_up_(
             break;
         }
 
-        iter_swap(_first + parent,
-                  _first + hole);
+        re_std::iter_swap(_first + parent,
+                          _first + hole);
         hole = parent;
     }
 

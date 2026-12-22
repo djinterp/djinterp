@@ -119,8 +119,8 @@ partition(
         }
         while (!_pred(*_last));
 
-        iter_swap(_first,
-                  _last);
+        re_std::iter_swap(_first,
+                          _last);
         ++_first;
     }
 }

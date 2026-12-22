@@ -121,8 +121,8 @@ _inplace_merge_recurse_(
     {
         if (_comp(*_middle, *_first))
         {
-            iter_swap(_first,
-                      _middle);
+            re_std::iter_swap(_first,
+                              _middle);
         }
 
         return;
