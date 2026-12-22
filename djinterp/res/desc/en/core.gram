@@ -822,6 +822,22 @@ POSTP relp.pass   : {that|which|who} are {verb.part.past} {many PP}   => (rel (c
 POSTP relp.pass.past : {that|which|who} were {verb.part.past} {many PP} => (rel (clause $1 (obj (gap)) (tense past) (voice passive) $2...))
 POSTP relp.ing read : {verb.ger} {OBJ}                            => (rel (clause $1 (subj (gap)) (obj $2)))
 POSTP relp.ing.intr read : {verb.ger.framed} {PP} {many PP}     => (rel (clause $1 (subj (gap)) $2 $3...))
+# a clause about a thing said with "whose" or "where" (DS119 A), after a
+# noun of either number: "the stack whose top is 5", (rel (clause be (subj
+# (np top (det (poss (gap))))) (comp 5))), the thing whose its part is;
+# "the stack whose numbers hold 5", "the stack whose top you see"; and "the
+# stack where 5 is", (rel (clause be (subj 5) (where (gap)))), the thing
+# where it is; "the stack where I pushed 5"
+POSTS rels.whose    : {RELW}                                  => $1
+POSTP relp.whose    : {RELW}                                  => $1
+RELW rel.whose.be   : whose {noun.sg} is {COMP}               => (rel (clause be (subj (np $1 (det (poss (gap))))) (comp $2)))
+RELW rel.whose.be.pl : whose {noun.pl} are {COMP}             => (rel (clause be (subj (np $1 (det (poss (gap))) (plural))) (comp $2)))
+RELW rel.whose.verb : whose {noun.sg} {verb.pres.3.sg} {OBJ}  => (rel (clause $2 (subj (np $1 (det (poss (gap))))) (obj $3)))
+RELW rel.whose.verb.pl : whose {noun.pl} {verb.pres.pl} {OBJ} => (rel (clause $2 (subj (np $1 (det (poss (gap))) (plural))) (obj $3)))
+RELW rel.whose.obj  : whose {noun.sg} {SUBJ} {verb@2}         => (rel (clause $3 (subj $2) (obj (np $1 (det (poss (gap)))))))
+RELW rel.where.be   : where {SUBJ} {=be.pres@1}               => (rel (clause be (subj $1) (where (gap))))
+RELW rel.where.verb : where {SUBJ} {verb@1} {OBJ}             => (rel (clause $2 (subj $1) (obj $3) (where (gap))))
+RELW rel.where.past : where {SUBJ} {verb.past} {OBJ}          => (rel (clause $2 (subj $1) (obj $3) (where (gap)) (tense past)))
 
 # ---- the categories a pack may add constructions to (desc_pack.h): a
 # sentence, a question, a command, a clause, a thing, an item of a list or a
@@ -909,17 +925,18 @@ expect i.number {many PRE} on most very non nonempty {adj.base}
 
 # a phrase or a clause after a noun goes with that noun or with what is
 # before it ("put the box on the shelf in the hall"): read both ways, and
-# parted by cost, or by the near rule when tied (DS2, DS5)
-expect np shift on that which who {prep} # with the noun, or before it
-expect np.bare shift on that which who {prep} # with the noun, or before it
-expect np.bare.of shift on that which who {prep} # with the noun, or before it
+# parted by cost, or by the near rule when tied (DS2, DS5); a clause said
+# with "where" or "whose" too (DS119 A)
+expect np shift on that where which who whose {prep} # with the noun, or before it
+expect np.bare shift on that where which who whose {prep} # with the noun, or before it
+expect np.bare.of shift on that where which who whose {prep} # with the noun, or before it
 expect np.count shift on {prep} # with the noun, or before it
 expect np.count.of shift on {prep} # with the noun, or before it
-expect np.mass shift on that which who {prep} # with the noun, or before it
-expect np.mass.of shift on that which who {prep} # with the noun, or before it
-expect np.of shift on that which who {prep} # with the noun, or before it
-expect np.pl shift on that which who {prep} # with the noun, or before it
-expect np.pl.of shift on that which who {prep} # with the noun, or before it
+expect np.mass shift on that where which who whose {prep} # with the noun, or before it
+expect np.mass.of shift on that where which who whose {prep} # with the noun, or before it
+expect np.of shift on that where which who whose {prep} # with the noun, or before it
+expect np.pl shift on that where which who whose {prep} # with the noun, or before it
+expect np.pl.of shift on that where which who whose {prep} # with the noun, or before it
 
 # a relative clause whose verb takes an object or none: it ends at its verb,
 # or goes on with the object ("the boxes that hold a ball")
@@ -971,10 +988,10 @@ expect {many PRE} shift on very non nonempty {adj.base} # before a noun, or a co
 # Each read both ways and parted by cost, or by a word further on
 expect [that] d.that on {noun.sg} {number} # a clause, or a thing named by value
 expect dat shift on that # one noun, or a noun before a noun
-expect np.named shift on that which who
+expect np.named shift on that where which who whose
     {prep} # one noun, or a noun before a noun
-expect np.nn shift on that which who {prep} # one noun, or a noun before a noun
-expect np.nn.of shift on that which who
+expect np.nn shift on that where which who whose {prep} # one noun, or a noun before a noun
+expect np.nn.of shift on that where which who whose
     {prep} # one noun, or a noun before a noun
 expect relp.past.intr shift on
     {pronoun.acc} # ends at its verb, or a receiver first
@@ -1007,7 +1024,7 @@ expect imps shift on , # the list goes on, or "please" follows
 expect d.any {many PRE} on most very non nonempty {adj.base} {adj.sup} # a determiner, or asked alone
 expect ds.any {many PRE} on most very non nonempty {adj.base} {adj.sup}
     {noun.new.pl} # the same
-expect np.named.pl shift on that which who {prep} # one noun, or a noun before a noun
+expect np.named.pl shift on that where which who whose {prep} # one noun, or a noun before a noun
 expect {many ARG} shift on down off out up # a verb's phrases end, or a particle before its object
 expect {many POSTP} shift on {number} # a noun, or things named by their values
 

@@ -86,6 +86,7 @@ wh what function
 wh which function
 wh who function
 wh where function
+wh whose function
 wh when function
 wh why function
 wh how function

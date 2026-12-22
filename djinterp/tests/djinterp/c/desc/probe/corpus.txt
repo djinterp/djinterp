@@ -716,6 +716,14 @@ pay me 5
 x push me 5
 I gave you the file
 you told me the answer
+## a clause about a thing said with "whose" or "where" (DS119 A), after a
+## noun of either number
+the stack whose top is 5 is empty
+the stacks whose tops are empty are here
+the stack whose numbers hold 5 is here
+the stack whose top you see is empty
+the stack where 5 is is big
+the place where I pushed 5 is here
 ## numbers from one to another, and how many times (DS118 A): a command's,
 ## ranked first where a phrase reads too; written in any clause; "once" and
 ## "twice" adverbs
