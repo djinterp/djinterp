@@ -19,8 +19,9 @@
 * where DSizeLifetime<T> answers "is the size compile-time-expressible?" from
 * container-shaped signals, and lifetime_of<T> (from meta/lifetime.hpp) answers
 * "are the contents compile-time-constructible?" from the type's literal-ness or
-* its opt-in lifetime_category. is_constexpr_container is then simply the
-* compile-time bit of that meet.
+* its opt-in lifetime_category. A zero-size std::array of a literal element
+* type holds no element, so its contents are both under every library.
+* is_constexpr_container is then simply the compile-time bit of that meet.
 *   Detection of a compile-time-expressible size (any one suffices):
 *     1. opt-in `is_constexpr_container` member alias equal to std::true_type
 *        - an explicit claim of static-lifetime capability (forces `both`);
@@ -56,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -82,13 +83,15 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <array>        // std::array
 #include <cstddef>      // std::size_t
 #include <tuple>        // std::tuple_size
 #include <type_traits>  // std::integral_constant, std::decay, std::decay_t
 // djinterp
 #include "../../djinterp.hpp"                         // framework root
 #include "../../meta/trait_detect.hpp"                // D_TYPE_TRAIT_* macros
-#include "../../meta/lifetime.hpp"                    // lifetime,
+#include "../../meta/lifetime.hpp"                    // DLifetime,
+                                                      // is_literal_type,
                                                       // lifetime_meet,
                                                       // lifetime_of
 #include "../iterator/constexpr_iterator_traits.hpp"  // has_constexpr_iteration
@@ -226,8 +229,8 @@ D_TYPE_TRAIT_TRUE(has_tuple_size,
 // DSizeLifetime
 //   trait: the Lifetime contribution of the container's SIZE.  Compile-time-
 // expressible (an extent, a std::tuple_size, a constexpr size(), or the opt-in
-// tag) yields lifetime::both - a compile-time size is a fortiori a runtime
-// size; otherwise the size is an instance property, lifetime::runtime.  The
+// tag) yields DLifetime::both - a compile-time size is a fortiori a runtime
+// size; otherwise the size is an instance property, DLifetime::runtime.  The
 // tuple_size disjunct is what lets a fixed-size aggregate of NON-literal
 // elements (array<std::string, N>) be recognised as compile-time-sized, which
 // in turn is what makes the Storage entailment site = stat => stage(|c|) = c
@@ -249,12 +252,40 @@ public:
               : DLifetime::runtime );
 };
 
+NS_INTERNAL
+
+    // DContentsLifetime
+    //   trait: the Lifetime of a container's contents: lifetime_of's, except
+    // for a zero-size std::array below.
+    template<typename Type>
+    struct DContentsLifetime
+    {
+        static constexpr DLifetime::value value = lifetime_of<Type>::value;
+    };
+
+    // DContentsLifetime<std::array<Element, 0>>
+    //   trait: both when Element is literal, since the array holds no element;
+    // lifetime_of's answer otherwise. MSVC's zero-size array keeps one element
+    // of a default-constructible type, and lifetime_of answered runtime for
+    // std::array<int, 0> there, where GCC's and Clang's libraries, whose
+    // zero-size arrays are empty, answer both.
+    template<typename Element>
+    struct DContentsLifetime<std::array<Element, 0>>
+    {
+        static constexpr DLifetime::value value =
+            ( is_literal_type<Element>::value
+                  ? DLifetime::both
+                  : lifetime_of<std::array<Element, 0>>::value );
+    };
+
+NS_END  // internal
+
 // container_lifetime_of
 //   trait: the container's position on the Lifetime axis - the lattice MEET of
-// its size lifetime and its contents lifetime (lifetime_of), reproducing the
-// formal stage(c) = max(stage|c|, stage(contents)).  An explicit opt-in tag is
-// a coarse assertion of static-lifetime capability and resolves to
-// lifetime::both (static and, a fortiori, dynamic).  Exposes the value plus a
+// its size lifetime and its contents lifetime (DContentsLifetime), reproducing
+// the formal stage(c) = max(stage|c|, stage(contents)).  An explicit opt-in tag
+// is a coarse assertion of static-lifetime capability and resolves to
+// DLifetime::both (static and, a fortiori, dynamic).  Exposes the value plus a
 // DLifetimeConstant carrier as `::type`.
 template<typename Type>
 struct container_lifetime_of
@@ -266,8 +297,9 @@ public:
     static constexpr DLifetime::value value =
         ( has_constexpr_container_tag<clean_type>::value
               ? DLifetime::both
-              : lifetime_meet( DSizeLifetime<clean_type>::value,
-                               lifetime_of<clean_type>::value ) );
+              : lifetime_meet(
+                    DSizeLifetime<clean_type>::value,
+                    internal::DContentsLifetime<clean_type>::value ) );
 
     using type = DLifetimeConstant<value>;
 };
