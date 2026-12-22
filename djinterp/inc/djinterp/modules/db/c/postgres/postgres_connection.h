@@ -36,10 +36,11 @@
 * OPTIONS
 * -------
 *   A connection is named by struct dj_postgres_options, a conninfo string, or
-* libpq's keywords and values (d_postgres_connect_with). d_postgres_cancel asks
-* the server to stop what the connection runs. Each call that waits on the
-* server has a _start and a _continue form, which answer D_DB_WAIT with a struct
-* dj_db_pending saying what to wait for.
+* libpq's keywords and values (d_postgres_connect_with); the struct is in a
+* header of its own, postgres_connection_options.h, which this one includes.
+* d_postgres_cancel asks the server to stop what the connection runs. Each call
+* that waits on the server has a _start and a _continue form, which answer
+* D_DB_WAIT with a struct dj_db_pending saying what to wait for.
 *
 * CONFIGURATION
 * -------------
@@ -56,7 +57,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -64,13 +65,11 @@ TABLE OF CONTENTS
 =================
 1.  CONNECTIONS
     -----------
-    1.  Options
-         1.  dj_postgres_options
-    2.  Connecting and closing
-    3.  Liveness
-    4.  Connecting without blocking
-    5.  Reconnecting
-    6.  Cancelling
+    1.  Connecting and closing
+    2.  Liveness
+    3.  Connecting without blocking
+    4.  Reconnecting
+    5.  Cancelling
 */
 
 #ifndef DJINTERP_C_DB_POSTGRES_CONNECTION_H
@@ -81,6 +80,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 #include "./postgres_common.h"       // pg_conn, the layer's results
+#include "./postgres_connection_options.h"  // dj_postgres_options
 
 
 D_EXTERN_C_BEGIN
@@ -90,30 +90,7 @@ D_EXTERN_C_BEGIN
 // 1.  CONNECTIONS
 //==============================================================================
 
-// 1.1    Options
-//------------------------------------------------------------------------------
-// 1.1.1
-// dj_postgres_options
-//   struct: where and as whom to connect. Every field may be left 0 or NULL
-// for libpq's default, which its environment variables can set; the order
-// suits a positional initializer, which is all C++ before C++20 has:
-//     struct dj_postgres_options options = { "db.example", "app", secret };
-// GCC's and Clang's -Wextra warn of the members such a list leaves out;
-// listing them all, as NULL and 0, keeps it quiet.
-struct dj_postgres_options
-{
-    const char* host;      // a name, an address, or the directory of a Unix
-                           // socket ("/var/run/postgresql"); NULL: PGHOST, or
-                           // the default socket
-    const char* user;      // NULL: PGUSER, or the operating-system user
-    const char* password;  // NULL: PGPASSWORD, the password file, or none
-    const char* database;  // NULL: PGDATABASE, or the user's name
-    unsigned    port;      // 0: PGPORT, or 5432
-    const char* sslmode;   // "disable", "prefer", "require", "verify-ca" or
-                           // "verify-full"; NULL: PGSSLMODE, or "prefer"
-};
-
-// 1.2    Connecting and closing
+// 1.1    Connecting and closing
 //------------------------------------------------------------------------------
 /**
  * @brief Connects to a server and sets the connection up with the layer's
@@ -203,7 +180,7 @@ int d_postgres_close(
     struct pg_conn* _db
 ) D_NOTHROW;
 
-// 1.3    Liveness
+// 1.2    Liveness
 //------------------------------------------------------------------------------
 // liveness - whether the server still answers, by a round trip that runs
 // nothing, which works inside a failed transaction too: 0, or
@@ -221,7 +198,7 @@ int d_postgres_backend_pid(
     const struct pg_conn* _db
 ) D_NOTHROW;
 
-// 1.4    Connecting without blocking
+// 1.3    Connecting without blocking
 //------------------------------------------------------------------------------
 // Each connect of 1.2 has a form that starts the connection and returns at
 // once: D_DB_WAIT, with the connection being made in `*_db` and what to wait
@@ -336,7 +313,7 @@ int d_postgres_connect_continue(
     char**                _message
 ) D_NOTHROW;
 
-// 1.5    Reconnecting
+// 1.4    Reconnecting
 //------------------------------------------------------------------------------
 // Reconnecting closes the connection and makes it again with the parameters it
 // was made with, as libpq's PQreset does: for a connection that was lost, or
@@ -396,7 +373,7 @@ int d_postgres_reconnect_continue(
     struct dj_db_pending* _pending
 ) D_NOTHROW;
 
-// 1.6    Cancelling
+// 1.5    Cancelling
 //------------------------------------------------------------------------------
 // A cancel request asks the server to stop what the connection is running.
 // It travels on a connection of its own, so it is sent while the connection

@@ -38,7 +38,9 @@
 * -------
 *   A connection is named by struct dj_mongodb_options or a connection string;
 * d_mongodb_connect_with adds struct dj_mongodb_setting values, each named by
-* enum dj_mongodb_setting_name: timeouts, the app name, TLS and its files.
+* enum dj_mongodb_setting_name: timeouts, the app name, TLS and its files. They
+* are in a header of their own, mongodb_connection_options.h, which this one
+* includes.
 *
 * CONFIGURATION
 * -------------
@@ -54,7 +56,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_connection.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -62,15 +64,9 @@ TABLE OF CONTENTS
 =================
 1.  CONNECTIONS
     -----------
-    1.  Options
-         1.  dj_mongodb_options
-         2.  dj_mongodb_setting_name
-         3.  dj_mongodb_setting
-         4.  D_MONGODB_API_STRICT
-         5.  D_MONGODB_API_DEPRECATION_ERRORS
-    2.  Connecting and closing
-    3.  Liveness
-    4.  The latest write
+    1.  Connecting and closing
+    2.  Liveness
+    3.  The latest write
 */
 
 #ifndef DJINTERP_C_DB_MONGODB_CONNECTION_H
@@ -81,6 +77,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../c/djinterp.h"  // framework root
 #include "./mongodb_common.h"        // dj_mongodb, the layer's results
+#include "./mongodb_connection_options.h"  // dj_mongodb_options
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // INT64_MAX: the floor;
                                                       // int64_t
@@ -100,145 +97,7 @@ D_EXTERN_C_BEGIN
 // 1.  CONNECTIONS
 //==============================================================================
 
-// 1.1    Options
-//------------------------------------------------------------------------------
-// 1.1.1
-// dj_mongodb_options
-//   struct: where and as whom to connect. Every field may be left 0 or NULL
-// for the driver's default; the order suits a positional initializer, which
-// is all C++ before C++20 has:
-//     struct dj_mongodb_options options = { "db.example", "app", secret };
-// With `uri`, the connection string says where - host and port must then
-// be left NULL and 0 - and each other field given replaces what it says.
-// GCC's and Clang's -Wextra warn of the members such a list leaves out;
-// listing them all, as NULL and 0, keeps it quiet.
-struct dj_mongodb_options
-{
-    const char* host;         // name, address, or a Unix socket's path;
-                              // NULL: localhost
-    const char* user;         // NULL: none, or the connection string's
-    const char* password;     // NULL: none
-    const char* database;     // the current database, and the user's unless
-                              // auth_source says otherwise; NULL: none, or
-                              // the connection string's
-    unsigned    port;         // 0: the default, 27017
-    const char* auth_source;  // the database the user is defined in; NULL:
-                              // the driver's rule, the database or admin
-    const char* replica_set;  // the replica set's name, which the servers
-                              // must have; NULL: none required
-    const char* uri;          // a connection string, mongodb:// or
-                              // mongodb+srv://; NULL: built from the rest
-};
-
-// 1.1.2
-// dj_mongodb_setting_name
-//   enum: a setting d_mongodb_connect_with applies before connecting, beyond
-// what dj_mongodb_options says, and which of a setting's fields it reads
-// (dj_mongodb_setting). Each is the connection-string option of its name,
-// and replaces what the string says; the driver refuses a value it cannot
-// read, with its own code.
-enum dj_mongodb_setting_name
-{
-    D_MONGODB_SETTING_SERVER_SELECTION_TIMEOUT = 0,  // number: milliseconds
-                                                     // to wait for a server
-                                                     // an operation may use;
-                                                     // replaces the layer's
-    D_MONGODB_SETTING_CONNECT_TIMEOUT,               // number: milliseconds
-                                                     // to wait for a socket
-                                                     // to open
-    D_MONGODB_SETTING_SOCKET_TIMEOUT,                // number: milliseconds
-                                                     // to wait for a reply;
-                                                     // 0 waits as long as it
-                                                     // must
-    D_MONGODB_SETTING_APP_NAME,                      // text: the name the
-                                                     // server logs; replaces
-                                                     // the layer's
-    D_MONGODB_SETTING_TLS,                           // number: nonzero
-                                                     // insists on TLS
-    D_MONGODB_SETTING_TLS_CA_FILE,                   // text: the
-                                                     // certificates that
-                                                     // vouch for the
-                                                     // server's, PEM
-    D_MONGODB_SETTING_TLS_CERTIFICATE_KEY_FILE,      // text: the client's
-                                                     // certificate and key,
-                                                     // PEM
-    D_MONGODB_SETTING_TLS_CERTIFICATE_KEY_PASSWORD,  // text: the key's
-                                                     // passphrase
-    D_MONGODB_SETTING_TLS_ALLOW_INVALID_CERTIFICATES, // number: nonzero
-                                                      // accepts a server
-                                                      // certificate no
-                                                      // authority signed
-    D_MONGODB_SETTING_TLS_ALLOW_INVALID_HOSTNAMES,   // number: nonzero
-                                                     // accepts one naming
-                                                     // another host
-    D_MONGODB_SETTING_AUTH_MECHANISM,                // text: SCRAM-SHA-256,
-                                                     // SCRAM-SHA-1,
-                                                     // MONGODB-X509, PLAIN,
-                                                     // GSSAPI, MONGODB-AWS
-    D_MONGODB_SETTING_AUTH_MECHANISM_PROPERTIES,     // text: as a connection
-                                                     // string writes them,
-                                                     // "SERVICE_NAME:db"
-    D_MONGODB_SETTING_COMPRESSORS,                   // text: "zstd,snappy,
-                                                     // zlib", those the
-                                                     // driver was built with
-    D_MONGODB_SETTING_RETRY_WRITES,                  // number: zero turns
-                                                     // the driver's retry
-                                                     // of a failed write off
-    D_MONGODB_SETTING_RETRY_READS,                   // number: zero turns
-                                                     // its retry of a read
-                                                     // off
-    D_MONGODB_SETTING_DIRECT_CONNECTION,             // number: nonzero talks
-                                                     // to the one host
-                                                     // named, finding no
-                                                     // others
-    D_MONGODB_SETTING_LOAD_BALANCED,                 // number: nonzero
-                                                     // expects a load
-                                                     // balancer
-    D_MONGODB_SETTING_SERVER_API,                    // text and number: the
-                                                     // API version to
-                                                     // declare, "1", and
-                                                     // D_MONGODB_API_* flags;
-                                                     // the server's 5.0
-    D_MONGODB_SETTING_URI_OPTION                     // text and value: any
-                                                     // option a connection
-                                                     // string takes, by its
-                                                     // name, and its value
-                                                     // as the string would
-                                                     // write it, a
-                                                     // const char*
-};
-
-// 1.1.3
-// dj_mongodb_setting
-//   struct: one setting; the fields its name does not read are ignored.
-// Positional initializers fill it in order:
-//     struct dj_mongodb_setting settings[] =
-//     {
-//         { D_MONGODB_SETTING_TLS, 1ul, NULL, NULL },
-//         { D_MONGODB_SETTING_URI_OPTION, 0ul, "w", "majority" }
-//     };
-struct dj_mongodb_setting
-{
-    enum dj_mongodb_setting_name name;    // which setting
-    unsigned long               number;  // milliseconds, a switch, flags
-    const char*                 text;    // a file, a name, an option's name
-    const void*                 value;   // an option's value, as a const
-                                         // char*
-};
-
-// 1.1.4
-// D_MONGODB_API_STRICT
-//   constant: with SERVER_API, the server refuses a command outside the
-// declared API.
-#define D_MONGODB_API_STRICT              0x0001u
-
-// 1.1.5
-// D_MONGODB_API_DEPRECATION_ERRORS
-//   constant: with SERVER_API, the server refuses a command the declared API
-// deprecates.
-#define D_MONGODB_API_DEPRECATION_ERRORS  0x0002u
-
-// 1.2    Connecting and closing
+// 1.1    Connecting and closing
 //------------------------------------------------------------------------------
 /**
  * @brief Connects to a deployment and sets the connection up with the
@@ -346,7 +205,7 @@ int d_mongodb_close(
     struct dj_mongodb* _db
 ) D_NOTHROW;
 
-// 1.3    Liveness
+// 1.2    Liveness
 //------------------------------------------------------------------------------
 // liveness - 0 when the server answers a ping; else the failure, the
 // server's or the driver's; D_DB_INVALID_ARGUMENT for a NULL handle
@@ -354,7 +213,7 @@ int d_mongodb_ping(
     struct dj_mongodb* _db
 ) D_NOTHROW;
 
-// 1.4    The latest write
+// 1.3    The latest write
 //------------------------------------------------------------------------------
 // the latest write - how many documents the handle's latest successful
 // write inserted, changed, deleted or upserted, as the server counted them
