@@ -73,6 +73,15 @@ struct owner_less;
 template<typename T>
 struct owner_less<shared_ptr<T> >
 {
+    /**
+     * @brief Tests whether a shared_ptr comes before a shared_ptr by owner.
+     *
+     * @note    Orders by owner, the control block, not by the pointer stored.
+     *
+     * @param[in] _a  the left one.
+     * @param[in] _b  the right one.
+     * @return _a.owner_before(_b).
+     */
     bool operator()(
         const shared_ptr<T>& _a,
         const shared_ptr<T>& _b
@@ -81,6 +90,15 @@ struct owner_less<shared_ptr<T> >
         return _a.owner_before(_b);
     }
 
+    /**
+     * @brief Tests whether a shared_ptr comes before a weak_ptr by owner.
+     *
+     * @note    Orders by owner, the control block, not by the pointer stored.
+     *
+     * @param[in] _a  the left one.
+     * @param[in] _b  the right one.
+     * @return _a.owner_before(_b).
+     */
     bool operator()(
         const shared_ptr<T>& _a,
         const weak_ptr<T>&   _b
@@ -89,6 +107,15 @@ struct owner_less<shared_ptr<T> >
         return _a.owner_before(_b);
     }
 
+    /**
+     * @brief Tests whether a weak_ptr comes before a shared_ptr by owner.
+     *
+     * @note    Orders by owner, the control block, not by the pointer stored.
+     *
+     * @param[in] _a  the left one.
+     * @param[in] _b  the right one.
+     * @return _a.owner_before(_b).
+     */
     bool operator()(
         const weak_ptr<T>&   _a,
         const shared_ptr<T>& _b
@@ -104,6 +131,15 @@ struct owner_less<shared_ptr<T> >
 template<typename T>
 struct owner_less<weak_ptr<T> >
 {
+    /**
+     * @brief Tests whether a weak_ptr comes before a weak_ptr by owner.
+     *
+     * @note    Orders by owner, the control block, not by the pointer stored.
+     *
+     * @param[in] _a  the left one.
+     * @param[in] _b  the right one.
+     * @return _a.owner_before(_b).
+     */
     bool operator()(
         const weak_ptr<T>& _a,
         const weak_ptr<T>& _b
@@ -112,6 +148,15 @@ struct owner_less<weak_ptr<T> >
         return _a.owner_before(_b);
     }
 
+    /**
+     * @brief Tests whether a shared_ptr comes before a weak_ptr by owner.
+     *
+     * @note    Orders by owner, the control block, not by the pointer stored.
+     *
+     * @param[in] _a  the left one.
+     * @param[in] _b  the right one.
+     * @return _a.owner_before(_b).
+     */
     bool operator()(
         const shared_ptr<T>& _a,
         const weak_ptr<T>&   _b
@@ -120,6 +165,15 @@ struct owner_less<weak_ptr<T> >
         return _a.owner_before(_b);
     }
 
+    /**
+     * @brief Tests whether a weak_ptr comes before a shared_ptr by owner.
+     *
+     * @note    Orders by owner, the control block, not by the pointer stored.
+     *
+     * @param[in] _a  the left one.
+     * @param[in] _b  the right one.
+     * @return _a.owner_before(_b).
+     */
     bool operator()(
         const weak_ptr<T>&   _a,
         const shared_ptr<T>& _b
@@ -140,6 +194,16 @@ struct owner_less<void>
     // types.
     typedef void is_transparent;
 
+    /**
+     * @brief Tests whether _a comes before _b by owner, for any mix of
+     *        shared_ptr and weak_ptr types (C++17's owner_less<void>).
+     *
+     * @note    Orders by owner, the control block, not by the pointer stored.
+     *
+     * @param[in] _a  the left one.
+     * @param[in] _b  the right one.
+     * @return _a.owner_before(_b).
+     */
     template<typename A,
              typename B>
     bool operator()(

@@ -59,7 +59,13 @@
 namespace re_std
 {
 
-// allocate_shared_for_overwrite<T>(alloc)  -  non-array form
+/**
+ * @brief Makes a shared_ptr<T> owning a default-initialized T, in storage from
+ *        _alloc: a scalar is left uninitialized.
+ *
+ * @param[in] _alloc  the allocator, rebound for the block.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename Alloc>
 typename enable_if
@@ -102,7 +108,14 @@ allocate_shared_for_overwrite(
                                                cb);
 }
 
-// allocate_shared_for_overwrite<T[]>(alloc, _n)  -  array form
+/**
+ * @brief Makes a shared_ptr<T[]> owning _n default-initialized elements, in
+ *        storage from _alloc.
+ *
+ * @param[in] _alloc  the allocator, rebound for the block.
+ * @param[in] _n      how many elements.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename Alloc>
 typename enable_if
@@ -173,7 +186,13 @@ allocate_shared_for_overwrite(
                                                cb);
 }
 
-// allocate_shared_for_overwrite<T[N]>(alloc)  -  bounded array
+/**
+ * @brief Makes a shared_ptr<T[N]> owning N default-initialized elements, in
+ *        storage from _alloc.
+ *
+ * @param[in] _alloc  the allocator, rebound for the block.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename Alloc>
 typename enable_if

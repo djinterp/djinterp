@@ -47,6 +47,13 @@
 namespace re_std
 {
 
+/**
+ * @brief Makes a shared_ptr<T> sharing _r's ownership, its pointer
+ *        reinterpret_cast from _r's (C++17).
+ *
+ * @param[in] _r  the shared_ptr to cast.
+ * @return the new shared_ptr.
+ */
 template<typename T,
          typename U>
 shared_ptr<T>
@@ -62,6 +69,13 @@ reinterpret_pointer_cast(
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
+    /**
+     * @brief Makes a shared_ptr<T> taking _r's ownership, its pointer
+     *        reinterpret_cast from _r's (C++20's rvalue form).
+     *
+     * @param[in] _r  the shared_ptr to cast, moved from.
+     * @return the new shared_ptr.
+     */
     template<typename T,
              typename U>
     shared_ptr<T>

@@ -58,6 +58,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Returns the deleter of _p's control block, if it is a D.
+ *
+ * @param[in] _p  the shared_ptr.
+ * @return a pointer to the deleter; null when it is not a D.
+ */
 template<typename D,
          typename T>
 D*

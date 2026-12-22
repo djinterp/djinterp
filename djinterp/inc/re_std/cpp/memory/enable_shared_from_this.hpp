@@ -78,10 +78,18 @@ class enable_shared_from_this
 private:
     mutable weak_ptr<T> m_weak_this;
 
-    // inline friend, found by ADL when an argument's associated
-    // classes include enable_shared_from_this<T> (i.e. the pointee
-    // derives from it). Templated on Y so the deducer captures the
-    // most-derived static type at the call site.
+    /**
+     * @brief Points the object's weak_this at the new control block, when the
+     *        object derives from enable_shared_from_this and its weak_this has
+     *        expired or was never set.
+     *
+     * @note    A friend found by argument-dependent lookup, templated on Y so
+     *          it sees the most-derived type at the call.
+     *
+     * @param[in] _cb    the control block.
+     * @param[in] _esft  the object, as its base.
+     * @param[in] _p     the object, as its own type.
+     */
     template<typename Y>
     friend
     void sp_esft_link(
@@ -100,12 +108,19 @@ private:
     }
 
 protected:
+    /**
+     * @brief Makes the base with an empty weak_this.
+     */
     RE_STD_CONSTEXPR
     enable_shared_from_this() RE_STD_NOEXCEPT
         : m_weak_this()
     {
     }
 
+    /**
+     * @brief Copies the base without its weak_this: the copy is a new object,
+     *        owned by no shared_ptr yet.
+     */
     enable_shared_from_this(
         const enable_shared_from_this&
     ) RE_STD_NOEXCEPT
@@ -115,6 +130,11 @@ protected:
         // instance starts fresh; the new shared_ptr (if any) re-installs.
     }
 
+    /**
+     * @brief Copy-assigns the base, keeping this object's own weak_this.
+     *
+     * @return *this.
+     */
     enable_shared_from_this& operator=(
         const enable_shared_from_this&
     ) RE_STD_NOEXCEPT
@@ -123,26 +143,55 @@ protected:
         return *this;
     }
 
+    /**
+     * @brief Destroys the base.
+     */
     ~enable_shared_from_this()
     {
     }
 
 public:
+    /**
+     * @brief Returns a shared_ptr sharing ownership of this object.
+     *
+     * @warning Throws bad_weak_ptr when no shared_ptr owns the object; with
+     *          exceptions off it returns an empty one.
+     *
+     * @return the shared_ptr.
+     */
     shared_ptr<T> shared_from_this()
     {
         return shared_ptr<T>(m_weak_this);
     }
 
+    /**
+     * @brief Returns a shared_ptr<const T> sharing ownership of this object.
+     *
+     * @warning Throws bad_weak_ptr when no shared_ptr owns the object; with
+     *          exceptions off it returns an empty one.
+     *
+     * @return the shared_ptr.
+     */
     shared_ptr<const T> shared_from_this() const
     {
         return shared_ptr<const T>(m_weak_this);
     }
 
+    /**
+     * @brief Returns a weak_ptr to this object (C++17).
+     *
+     * @return weak_this; empty when no shared_ptr owns the object.
+     */
     weak_ptr<T> weak_from_this() RE_STD_NOEXCEPT
     {
         return m_weak_this;
     }
 
+    /**
+     * @brief Returns a weak_ptr<const T> to this object (C++17).
+     *
+     * @return weak_this; empty when no shared_ptr owns the object.
+     */
     weak_ptr<const T> weak_from_this() const RE_STD_NOEXCEPT
     {
         return m_weak_this;

@@ -48,7 +48,13 @@
 namespace re_std
 {
 
-// const-ref overload — always available.
+/**
+ * @brief Makes a shared_ptr<T> sharing _r's ownership, its pointer static_cast
+ *        from _r's.
+ *
+ * @param[in] _r  the shared_ptr to cast.
+ * @return the new shared_ptr.
+ */
 template<typename T,
          typename U>
 shared_ptr<T>
@@ -62,9 +68,14 @@ static_pointer_cast(
                          static_cast<element_type*>(_r.get()));
 }
 
-// rvalue overload — std added in C++20; re_std offers it whenever
-// rvalue references are available, since the underlying machinery
-// (rvalue aliasing ctor) is the same on every C++11+ tier.
+/**
+ * @brief Makes a shared_ptr<T> taking _r's ownership, its pointer static_cast
+ *        from _r's: C++20's rvalue form, offered wherever rvalue references
+ *        are.
+ *
+ * @param[in] _r  the shared_ptr to cast, moved from.
+ * @return the new shared_ptr.
+ */
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
     template<typename T,

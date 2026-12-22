@@ -121,6 +121,12 @@ typedef long sp_count_t;
 
 #if RE_STD_HAS_SP_ATOMICS
 
+    /**
+     * @brief Reads a reference count, atomically, with acquire order.
+     *
+     * @param[in] _p  the counter.
+     * @return the count.
+     */
     inline
     sp_count_t
     sp_atomic_load(
@@ -131,7 +137,12 @@ typedef long sp_count_t;
                                __ATOMIC_ACQUIRE);
     }
 
-    // returns the PREVIOUS value (not the new one).
+    /**
+     * @brief Adds one to a reference count, atomically.
+     *
+     * @param[in] _p  the counter.
+     * @return the count before, not after.
+     */
     inline
     sp_count_t
     sp_atomic_inc(
@@ -143,7 +154,13 @@ typedef long sp_count_t;
                                   __ATOMIC_ACQ_REL);
     }
 
-    // returns the PREVIOUS value (not the new one).
+    /**
+     * @brief Takes one from a reference count, atomically, with acquire-release
+     *        order, so the last owner sees every other owner's writes.
+     *
+     * @param[in] _p  the counter.
+     * @return the count before, not after.
+     */
     inline
     sp_count_t
     sp_atomic_dec(
@@ -155,8 +172,13 @@ typedef long sp_count_t;
                                   __ATOMIC_ACQ_REL);
     }
 
-    // CAS-loop incrementer. Returns true if successfully incremented
-    // (i.e. counter was nonzero), false if counter was 0.
+    /**
+     * @brief Adds one to a reference count unless it is zero, by a
+     *        compare-and-swap loop: weak_ptr::lock's step.
+     *
+     * @param[in] _p  the counter.
+     * @return true when it added one; false when the count was zero.
+     */
     inline
     bool
     sp_atomic_inc_if_nonzero(
@@ -185,6 +207,14 @@ typedef long sp_count_t;
 
     // fallback: plain int ops. Single-thread only.
 
+    /**
+     * @brief Reads a reference count.
+     *
+     * @warning Without atomic builtins: not thread-safe.
+     *
+     * @param[in] _p  the counter.
+     * @return the count.
+     */
     inline
     sp_count_t
     sp_atomic_load(
@@ -194,6 +224,14 @@ typedef long sp_count_t;
         return *_p;
     }
 
+    /**
+     * @brief Adds one to a reference count.
+     *
+     * @warning Without atomic builtins: not thread-safe.
+     *
+     * @param[in] _p  the counter.
+     * @return the count before.
+     */
     inline
     sp_count_t
     sp_atomic_inc(
@@ -206,6 +244,14 @@ typedef long sp_count_t;
         return old;
     }
 
+    /**
+     * @brief Takes one from a reference count.
+     *
+     * @warning Without atomic builtins: not thread-safe.
+     *
+     * @param[in] _p  the counter.
+     * @return the count before.
+     */
     inline
     sp_count_t
     sp_atomic_dec(
@@ -218,6 +264,14 @@ typedef long sp_count_t;
         return old;
     }
 
+    /**
+     * @brief Adds one to a reference count unless it is zero.
+     *
+     * @warning Without atomic builtins: not thread-safe.
+     *
+     * @param[in] _p  the counter.
+     * @return true when it added one.
+     */
     inline
     bool
     sp_atomic_inc_if_nonzero(
@@ -249,24 +303,42 @@ public:
     sp_count_t m_use_count;
     sp_count_t m_weak_count;
 
+    /**
+     * @brief Makes a control block with one owner and one weak reference, which
+     *        the owners hold together.
+     */
     sp_control_block_base() RE_STD_NOEXCEPT
         : m_use_count(1),
           m_weak_count(1)
     {
     }
 
+    /**
+     * @brief Destroys the control block.
+     */
     virtual
     ~sp_control_block_base() RE_STD_NOEXCEPT
     {
     }
 
-    // polymorphic destruction strategies.
+    /**
+     * @brief Destroys the object owned: what the last owner calls.
+     */
     virtual
     void dispose() RE_STD_NOEXCEPT = 0;   // destroy managed object
+    /**
+     * @brief Frees the control block itself: what the last reference calls.
+     */
     virtual
     void destroy() RE_STD_NOEXCEPT = 0;   // destroy this cb
 
     #if RE_STD_HAS_RTTI
+        /**
+         * @brief Returns the deleter, if the block holds one of type _ti; by
+         *        default none.
+         *
+         * @return null.
+         */
         virtual
         void* get_deleter(
             const std::type_info&
@@ -278,6 +350,9 @@ public:
 
     // ---- ref-count operations ----
 
+    /**
+     * @brief Adds an owner.
+     */
     void add_ref() RE_STD_NOEXCEPT
     {
         sp_atomic_inc(&m_use_count);
@@ -285,11 +360,20 @@ public:
         return;
     }
 
+    /**
+     * @brief Adds an owner unless there are none left.
+     *
+     * @return true when it added one.
+     */
     bool add_ref_if_nonzero() RE_STD_NOEXCEPT
     {
         return sp_atomic_inc_if_nonzero(&m_use_count);
     }
 
+    /**
+     * @brief Removes an owner: the last one disposes of the object and drops
+     *        the owners' weak reference.
+     */
     void release() RE_STD_NOEXCEPT
     {
         if (sp_atomic_dec(&m_use_count) == 1)
@@ -302,6 +386,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Adds a weak reference.
+     */
     void weak_add_ref() RE_STD_NOEXCEPT
     {
         sp_atomic_inc(&m_weak_count);
@@ -309,6 +396,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Removes a weak reference: the last one destroys the control block.
+     */
     void weak_release() RE_STD_NOEXCEPT
     {
         if (sp_atomic_dec(&m_weak_count) == 1)
@@ -319,15 +409,21 @@ public:
         return;
     }
 
+    /**
+     * @brief Counts the owners.
+     *
+     * @return the count.
+     */
     sp_count_t use_count() const RE_STD_NOEXCEPT
     {
         return sp_atomic_load(&m_use_count);
     }
 
 private:
-    // copying a control block would duplicate its counts; it is not
-    // copyable at any tier (decision 3.3: private, so C++98's undefined
-    // declaration is as inaccessible as C++11's deleted one).
+    /**
+     * @brief Copying and copy assignment are deleted at every standard: a copy
+     *        would duplicate the counts.
+     */
     RE_STD_DELETED_FN(
         sp_control_block_base(const sp_control_block_base&)
     ) RE_STD_DELETED_FN(sp_control_block_base& operator=(
@@ -349,6 +445,12 @@ class sp_cb_pointer : public sp_control_block_base
     D  m_del;
 
 public:
+    /**
+     * @brief Makes a control block for _p, to be deleted with _d.
+     *
+     * @param[in] _p  the object.
+     * @param[in] _d  the deleter.
+     */
     sp_cb_pointer(
         U* _p,
         D  _d
@@ -358,6 +460,9 @@ public:
     {
     }
 
+    /**
+     * @brief Calls the deleter on the object.
+     */
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         m_del(m_ptr);
@@ -365,6 +470,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Deletes the control block.
+     */
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         delete this;
@@ -373,6 +481,12 @@ public:
     }
 
     #if RE_STD_HAS_RTTI
+        /**
+         * @brief Returns the deleter if _ti names its type.
+         *
+         * @param[in] _ti  the type asked for.
+         * @return the deleter as void*, or null.
+         */
         void* get_deleter(
             const std::type_info& _ti
         ) RE_STD_NOEXCEPT RE_STD_OVERRIDE
@@ -405,12 +519,22 @@ class sp_cb_inplace : public sp_control_block_base
 {
     alignas(U) char m_storage[sizeof(U)];
 
+    /**
+     * @brief Returns the object in the block's storage.
+     *
+     * @return a pointer to it.
+     */
     U* m_obj_ptr() RE_STD_NOEXCEPT
     {
         return reinterpret_cast<U*>(&m_storage[0]);
     }
 
 public:
+    /**
+     * @brief Makes a control block holding a U built in place from _args.
+     *
+     * @param[in] _args  U's constructor's arguments, forwarded.
+     */
     template<typename... Args>
     explicit
     sp_cb_inplace(
@@ -421,7 +545,10 @@ public:
             U(re_std::forward<Args>(_args)...);
     }
 
-    // for make_shared_for_overwrite: default-initialise (no parens).
+    /**
+     * @brief Makes a control block holding a default-initialized U, for
+     *        make_shared_for_overwrite.
+     */
     explicit
     sp_cb_inplace(
         sp_for_overwrite_t
@@ -430,11 +557,19 @@ public:
         ::new (static_cast<void*>(&m_storage[0])) U;
     }
 
+    /**
+     * @brief Returns the object in the block.
+     *
+     * @return a pointer to it.
+     */
     U* get() RE_STD_NOEXCEPT
     {
         return m_obj_ptr();
     }
 
+    /**
+     * @brief Destroys the object in place.
+     */
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         m_obj_ptr()->~U();
@@ -442,6 +577,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Deletes the control block.
+     */
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         delete this;
@@ -464,12 +602,24 @@ class sp_cb_alloc_inplace : public sp_control_block_base
     alignas(U) char m_storage[sizeof(U)];
     Alloc m_alloc;
 
+    /**
+     * @brief Returns the object in the block's storage.
+     *
+     * @return a pointer to it.
+     */
     U* m_obj_ptr() RE_STD_NOEXCEPT
     {
         return reinterpret_cast<U*>(&m_storage[0]);
     }
 
 public:
+    /**
+     * @brief Makes a control block holding a U built in place from _args; it
+     *        keeps a copy of _a.
+     *
+     * @param[in] _a     the allocator.
+     * @param[in] _args  U's constructor's arguments, forwarded.
+     */
     template<typename... Args>
     sp_cb_alloc_inplace(
         const Alloc& _a,
@@ -481,7 +631,12 @@ public:
             U(re_std::forward<Args>(_args)...);
     }
 
-    // for allocate_shared_for_overwrite: default-initialise (no parens).
+    /**
+     * @brief Makes a control block holding a default-initialized U, for
+     *        allocate_shared_for_overwrite.
+     *
+     * @param[in] _a  the allocator.
+     */
     sp_cb_alloc_inplace(
         const Alloc& _a,
         sp_for_overwrite_t
@@ -491,11 +646,19 @@ public:
         ::new (static_cast<void*>(&m_storage[0])) U;
     }
 
+    /**
+     * @brief Returns the object in the block.
+     *
+     * @return a pointer to it.
+     */
     U* get() RE_STD_NOEXCEPT
     {
         return m_obj_ptr();
     }
 
+    /**
+     * @brief Destroys the object in place.
+     */
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         m_obj_ptr()->~U();
@@ -503,6 +666,10 @@ public:
         return;
     }
 
+    /**
+     * @brief Frees the block through a copy of its allocator, rebound, taken
+     *        before the block goes.
+     */
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         // the cb was allocated via a rebound Alloc. To deallocate it,
@@ -540,6 +707,14 @@ class sp_cb_pointer_alloc : public sp_control_block_base
     Alloc m_alloc;
 
 public:
+    /**
+     * @brief Makes a control block for _p, to be deleted with _d; it keeps a
+     *        copy of _a to free itself.
+     *
+     * @param[in] _p  the object.
+     * @param[in] _d  the deleter.
+     * @param[in] _a  the allocator.
+     */
     sp_cb_pointer_alloc(
         U*           _p,
         D            _d,
@@ -551,6 +726,9 @@ public:
     {
     }
 
+    /**
+     * @brief Calls the deleter on the object.
+     */
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         m_del(m_ptr);
@@ -558,6 +736,10 @@ public:
         return;
     }
 
+    /**
+     * @brief Frees the block through a copy of its allocator, rebound, taken
+     *        before the block goes.
+     */
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         // same dance as sp_cb_alloc_inplace: take a copy of the
@@ -576,6 +758,12 @@ public:
     }
 
     #if RE_STD_HAS_RTTI
+        /**
+         * @brief Returns the deleter if _ti names its type.
+         *
+         * @param[in] _ti  the type asked for.
+         * @return the deleter as void*, or null.
+         */
         void* get_deleter(
             const std::type_info& _ti
         ) RE_STD_NOEXCEPT RE_STD_OVERRIDE
@@ -613,7 +801,12 @@ class sp_cb_inplace_array : public sp_control_block_base
     std::size_t m_count;
 
 public:
-    // round_up sizeof(self) to alignof(U).
+    /**
+     * @brief Returns the size of the block rounded up to U's alignment: where
+     *        the elements start.
+     *
+     * @return the offset in bytes.
+     */
     static
     std::size_t offset_to_array() RE_STD_NOEXCEPT
     {
@@ -623,6 +816,12 @@ public:
         return (s + a - 1) / a * a;
     }
 
+    /**
+     * @brief Returns the bytes for the block and _count elements.
+     *
+     * @param[in] _count  how many elements.
+     * @return the size.
+     */
     static
     std::size_t total_bytes(
         std::size_t _count
@@ -631,6 +830,11 @@ public:
         return offset_to_array() + sizeof(U) * _count;
     }
 
+    /**
+     * @brief Makes a control block for _count elements that follow it.
+     *
+     * @param[in] _count  how many elements.
+     */
     explicit
     sp_cb_inplace_array(
         std::size_t _count
@@ -639,12 +843,20 @@ public:
     {
     }
 
+    /**
+     * @brief Returns the first element, after the block.
+     *
+     * @return a pointer to it.
+     */
     U* data() RE_STD_NOEXCEPT
     {
         return reinterpret_cast<U*>(
             reinterpret_cast<unsigned char*>(this) + offset_to_array());
     }
 
+    /**
+     * @brief Destroys the elements, last to first, as delete[] does.
+     */
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         // destroy in reverse order, mirroring delete[].
@@ -657,6 +869,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Destroys the block, then frees the whole allocation.
+     */
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         // destroy self, then free the entire allocation.
@@ -682,6 +897,12 @@ class sp_cb_alloc_inplace_array : public sp_control_block_base
     Alloc       m_alloc;
 
 public:
+    /**
+     * @brief Returns the size of the block rounded up to U's alignment: where
+     *        the elements start.
+     *
+     * @return the offset in bytes.
+     */
     static
     std::size_t offset_to_array() RE_STD_NOEXCEPT
     {
@@ -691,6 +912,12 @@ public:
         return (s + a - 1) / a * a;
     }
 
+    /**
+     * @brief Returns the bytes for the block and _count elements.
+     *
+     * @param[in] _count  how many elements.
+     * @return the size.
+     */
     static
     std::size_t total_bytes(
         std::size_t _count
@@ -699,6 +926,13 @@ public:
         return offset_to_array() + sizeof(U) * _count;
     }
 
+    /**
+     * @brief Makes a control block for _count elements that follow it; it keeps
+     *        a copy of _a.
+     *
+     * @param[in] _a      the allocator.
+     * @param[in] _count  how many elements.
+     */
     sp_cb_alloc_inplace_array(
         const Alloc& _a,
         std::size_t  _count
@@ -708,12 +942,20 @@ public:
     {
     }
 
+    /**
+     * @brief Returns the first element, after the block.
+     *
+     * @return a pointer to it.
+     */
     U* data() RE_STD_NOEXCEPT
     {
         return reinterpret_cast<U*>(
             reinterpret_cast<unsigned char*>(this) + offset_to_array());
     }
 
+    /**
+     * @brief Destroys the elements, last to first, as delete[] does.
+     */
     void dispose() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         U* const arr = data();
@@ -725,6 +967,10 @@ public:
         return;
     }
 
+    /**
+     * @brief Frees the block and its elements' storage through a copy of its
+     *        allocator, taken first.
+     */
     void destroy() RE_STD_NOEXCEPT RE_STD_OVERRIDE
     {
         // take a copy of the allocator BEFORE destructing self, then

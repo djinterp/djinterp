@@ -89,15 +89,14 @@ class enable_shared_from_this;
 // internal: enable_shared_from_this hook
 // =============================================================================
 
-// catch-all: called when Y is not derived from any
-// enable_shared_from_this<U>. Lives in re_std:: (not re_std::internal::)
-// so that unqualified `sp_esft_link(...)` calls in shared_ptr's
-// internals find it via ordinary unqualified lookup. The inline
-// friend in enable_shared_from_this is also in re_std:: (members of
-// the enclosing namespace), and ADL adds it as a candidate when an
-// argument's associated class set includes enable_shared_from_this<U>.
-// Overload resolution then picks the more-specific friend over the
-// variadic catch-all.
+/**
+ * @brief Does nothing: the catch-all for an object that does not derive from
+ *        enable_shared_from_this.
+ *
+ * @note    In re_std, so the internals' unqualified call finds it; for a
+ *          derived object, argument-dependent lookup adds the friend in
+ *          enable_shared_from_this, which overload resolution prefers.
+ */
 inline
 void
 sp_esft_link(
@@ -138,9 +137,17 @@ private:
     struct from_cb_tag_t {};
 
 public:
-    // public-but-underscored factory used by make_shared /
-    // allocate_shared. Takes ownership of (ptr, cb) without bumping
-    // refcount. Not for user code.
+    /**
+     * @brief Makes a shared_ptr taking over _p and _cb, without adding a
+     *        reference.
+     *
+     * @note    For make_shared and allocate_shared: public, with a
+     *          reserved-looking name, so they need no friendship.
+     *
+     * @param[in] _p   the object.
+     * @param[in] _cb  its control block, its count already 1.
+     * @return the shared_ptr.
+     */
     template<typename U>
     static
     shared_ptr _sp_internal_from_cb(
@@ -158,11 +165,14 @@ public:
         return r;
     }
 
-    // public-but-underscored deleter accessor used by re_std::get_deleter.
-    // Returns a void* to the deleter when the control block holds one
-    // of the requested type, else null. Public because get_deleter is
-    // a function template and friending it across the boundary is
-    // syntactically painful for the SFINAE form.
+    /**
+     * @brief Returns the deleter in the control block if its type matches _ti,
+     *        for get_deleter; public, as friending a function template is
+     *        awkward.
+     *
+     * @param[in] _ti  the deleter's type.
+     * @return the deleter as void*, or null.
+     */
     #if RE_STD_HAS_RTTI
         void* _sp_internal_get_deleter(
             const std::type_info& _ti
@@ -183,6 +193,9 @@ public:
     // construction
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Makes an empty shared_ptr.
+     */
     RE_STD_CONSTEXPR
     shared_ptr() RE_STD_NOEXCEPT
         : m_ptr(0),
@@ -190,6 +203,9 @@ public:
     {
     }
 
+    /**
+     * @brief Makes an empty shared_ptr from nullptr.
+     */
     RE_STD_CONSTEXPR
     shared_ptr(
         std::nullptr_t
@@ -199,7 +215,15 @@ public:
     {
     }
 
-    // from raw pointer with default deleter.
+    /**
+     * @brief Makes a shared_ptr owning _p, to be deleted with delete; links
+     *        enable_shared_from_this.
+     *
+     * @warning If the control block cannot be allocated, the exception goes on
+     *          and _p is neither deleted nor kept; std calls the deleter on it.
+     *
+     * @param[in] _p  the pointer to own; null makes it empty.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -221,7 +245,16 @@ public:
                      _p);
     }
 
-    // from raw pointer with custom deleter.
+    /**
+     * @brief Makes a shared_ptr owning _p, to be deleted with _d; links
+     *        enable_shared_from_this.
+     *
+     * @warning If the control block cannot be allocated, the exception goes on
+     *          and _p is neither deleted nor kept; std calls the deleter on it.
+     *
+     * @param[in] _p  the pointer to own.
+     * @param[in] _d  the deleter.
+     */
     template<typename Y,
              typename D,
              typename = typename enable_if
@@ -241,7 +274,15 @@ public:
                      _p);
     }
 
-    // from nullptr with custom deleter.
+    /**
+     * @brief Makes a shared_ptr owning nothing but holding _d, which is called
+     *        on null when the last owner goes.
+     *
+     * @warning If the control block cannot be allocated, _d is not called; std
+     *          calls it.
+     *
+     * @param[in] _d  the deleter.
+     */
     template<typename D>
     shared_ptr(
         std::nullptr_t,
@@ -253,13 +294,17 @@ public:
     {
     }
 
-    // from raw pointer + custom deleter + allocator. Allocator-aware
-    // pointer cb; the cb itself is allocated via A (rebound), and
-    // a copy of A is held inside it for later self-deallocation.
-    //
-    // Standard semantics ([util.smartptr.shared.const]/9-10): if
-    // construction throws, _d(_p) is invoked and the exception
-    // propagates. We deallocate the cb storage and re-raise.
+    /**
+     * @brief Makes a shared_ptr owning _p, to be deleted with _d, its control
+     *        block allocated with _a, which it keeps for freeing it.
+     *
+     * @note    If the control block's construction throws, its storage is freed
+     *          and the exception goes on.
+     *
+     * @param[in] _p  the pointer to own.
+     * @param[in] _d  the deleter.
+     * @param[in] _a  the allocator.
+     */
     template<typename Y,
              typename D,
              typename A,
@@ -311,7 +356,13 @@ public:
                      _p);
     }
 
-    // from nullptr + custom deleter + allocator.
+    /**
+     * @brief Makes a shared_ptr owning nothing but holding _d, its control
+     *        block allocated with _a.
+     *
+     * @param[in] _d  the deleter.
+     * @param[in] _a  the allocator.
+     */
     template<typename D,
              typename A>
     shared_ptr(
@@ -355,7 +406,13 @@ public:
         m_ctrl = cb;
     }
 
-    // aliasing constructor.
+    /**
+     * @brief Makes a shared_ptr sharing _r's ownership but pointing at _p: the
+     *        aliasing constructor.
+     *
+     * @param[in] _r  the owner to share.
+     * @param[in] _p  the pointer to store.
+     */
     template<typename U>
     shared_ptr(
         const shared_ptr<U>& _r,
@@ -370,7 +427,14 @@ public:
         }
     }
 
-    // aliasing constructor (rvalue, C++17+ but harmless to ship now).
+    /**
+     * @brief Makes a shared_ptr taking _r's ownership but pointing at _p: the
+     *        aliasing constructor from an rvalue (C++20).
+     *
+     * @param[in] _r  the owner to take.
+     * @param[in] _p  the pointer to store.
+     * @post   _r is empty.
+     */
     template<typename U>
     shared_ptr(
         shared_ptr<U>&& _r,
@@ -383,7 +447,11 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // copy ctor (same type).
+    /**
+     * @brief Copies _r, sharing its ownership.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     */
     shared_ptr(
         const shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -396,7 +464,11 @@ public:
         }
     }
 
-    // converting copy ctor.
+    /**
+     * @brief Converts _r, sharing its ownership, where Y* converts to T*.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -415,7 +487,12 @@ public:
         }
     }
 
-    // move ctor (same type).
+    /**
+     * @brief Moves from _r, taking its ownership.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @post   _r is empty.
+     */
     shared_ptr(
         shared_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -426,7 +503,12 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // converting move ctor.
+    /**
+     * @brief Converts _r by moving, taking its ownership.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @post   _r is empty.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -443,14 +525,27 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // from weak_ptr (declared here, defined in weak_ptr.hpp).
+    /**
+     * @brief Makes a shared_ptr sharing ownership with _w; declared here,
+     *        defined in weak_ptr.hpp.
+     *
+     * @param[in] _w  the weak_ptr.
+     */
     template<typename Y>
     explicit
     shared_ptr(
         const weak_ptr<Y>& _w
     );
 
-    // from unique_ptr.
+    /**
+     * @brief Takes ownership from a unique_ptr, keeping its deleter; links
+     *        enable_shared_from_this.
+     *
+     * @note    If the control block cannot be allocated, _u keeps the object.
+     *
+     * @param[in] _u  the unique_ptr to take from.
+     * @post   _u is empty.
+     */
     template<typename Y,
              typename D,
              typename = typename enable_if
@@ -482,6 +577,10 @@ public:
     // destruction
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Gives up its share: the last owner destroys the object, and the
+     *        last reference of either kind frees the control block.
+     */
     ~shared_ptr()
     {
         if (m_ctrl)
@@ -494,6 +593,12 @@ public:
     // assignment
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Copy-assigns, sharing _r's ownership, by copy and swap.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     * @return *this.
+     */
     shared_ptr& operator=(
         const shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -503,6 +608,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Copy-assigns from a convertible shared_ptr<Y>.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     * @return *this.
+     */
     template<typename Y>
     typename enable_if
     <
@@ -517,6 +628,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns, taking _r's ownership.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @return *this.
+     */
     shared_ptr& operator=(
         shared_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -526,6 +643,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns from a convertible shared_ptr<Y>.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @return *this.
+     */
     template<typename Y>
     typename enable_if
     <
@@ -540,6 +663,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Takes ownership from a unique_ptr.
+     *
+     * @param[in] _u  the unique_ptr to take from.
+     * @return *this.
+     */
     template<typename Y,
              typename D>
     typename enable_if
@@ -559,6 +688,9 @@ public:
     // modifiers
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Gives up its share and becomes empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         shared_ptr().swap(*this);
@@ -566,6 +698,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Owns _p instead, to be deleted with delete.
+     *
+     * @param[in] _p  the new pointer.
+     */
     template<typename Y>
     typename enable_if
     <
@@ -578,6 +715,12 @@ public:
         shared_ptr(_p).swap(*this);
     }
 
+    /**
+     * @brief Owns _p instead, to be deleted with _d.
+     *
+     * @param[in] _p  the new pointer.
+     * @param[in] _d  the deleter.
+     */
     template<typename Y,
              typename D>
     typename enable_if
@@ -593,6 +736,12 @@ public:
                    re_std::move(_d)).swap(*this);
     }
 
+    /**
+     * @brief Exchanges the pointers and control blocks of this shared_ptr and
+     *        _r.
+     *
+     * @param[in,out] _r  the shared_ptr to exchange with.
+     */
     void swap(
         shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -612,39 +761,80 @@ public:
     // observers
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Returns the pointer stored.
+     *
+     * @return the pointer; null when empty.
+     */
     element_type* get() const RE_STD_NOEXCEPT
     {
         return m_ptr;
     }
 
+    /**
+     * @brief Returns the object pointed at.
+     *
+     * @pre get() is not null.
+     * @return *get().
+     */
     element_type& operator*() const RE_STD_NOEXCEPT
     {
         return *m_ptr;
     }
 
+    /**
+     * @brief Returns the pointer stored, for member access.
+     *
+     * @pre get() is not null.
+     * @return get().
+     */
     element_type* operator->() const RE_STD_NOEXCEPT
     {
         return m_ptr;
     }
 
+    /**
+     * @brief Counts the shared_ptrs sharing this ownership.
+     *
+     * @note    Only a snapshot when other threads hold copies.
+     *
+     * @return the count; 0 when empty.
+     */
     long use_count() const RE_STD_NOEXCEPT
     {
         return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
     }
 
-    // unique() is deprecated in std C++17, removed C++20. re_std retains.
+    /**
+     * @brief Tests whether it is the only owner.
+     *
+     * @note    Deprecated in C++17 and removed in C++20; re_std keeps it.
+     *
+     * @return use_count() == 1.
+     */
     bool unique() const RE_STD_NOEXCEPT
     {
         return use_count() == 1;
     }
 
+    /**
+     * @brief Tests whether the pointer stored is not null.
+     *
+     * @return get() != nullptr.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ptr != 0;
     }
 
-    // owner_before: ordering by control-block address.
+    /**
+     * @brief Tests whether its owner comes before _r's, by control block
+     *        address.
+     *
+     * @param[in] _r  the other shared_ptr.
+     * @return true when it does.
+     */
     template<typename Y>
     bool owner_before(
         const shared_ptr<Y>& _r
@@ -653,6 +843,13 @@ public:
         return m_ctrl < _r.m_ctrl;
     }
 
+    /**
+     * @brief Tests whether its owner comes before a weak_ptr's; defined in
+     *        weak_ptr.hpp.
+     *
+     * @param[in] _r  the weak_ptr.
+     * @return true when it does.
+     */
     template<typename Y>
     bool owner_before(
         const weak_ptr<Y>& _r
@@ -663,6 +860,13 @@ public:
 // comparison operators
 // =============================================================================
 
+/**
+ * @brief Compares the pointers two shared_ptrs store with ==.
+ *
+ * @param[in] _a  the left shared_ptr.
+ * @param[in] _b  the right shared_ptr.
+ * @return _a.get() == _b.get().
+ */
 template<typename T1,
          typename T2>
 inline
@@ -675,6 +879,13 @@ operator==(
     return _a.get() == _b.get();
 }
 
+/**
+ * @brief Compares the pointers two shared_ptrs store with !=.
+ *
+ * @param[in] _a  the left shared_ptr.
+ * @param[in] _b  the right shared_ptr.
+ * @return _a.get() != _b.get().
+ */
 template<typename T1,
          typename T2>
 inline
@@ -687,6 +898,13 @@ operator!=(
     return _a.get() != _b.get();
 }
 
+/**
+ * @brief Compares the pointers two shared_ptrs store with <.
+ *
+ * @param[in] _a  the left shared_ptr.
+ * @param[in] _b  the right shared_ptr.
+ * @return _a.get() < _b.get().
+ */
 template<typename T1,
          typename T2>
 inline
@@ -699,6 +917,13 @@ operator<(
     return _a.get() < _b.get();
 }
 
+/**
+ * @brief Compares the pointers two shared_ptrs store with <=.
+ *
+ * @param[in] _a  the left shared_ptr.
+ * @param[in] _b  the right shared_ptr.
+ * @return !(_b < _a).
+ */
 template<typename T1,
          typename T2>
 inline
@@ -711,6 +936,13 @@ operator<=(
     return !(_b < _a);
 }
 
+/**
+ * @brief Compares the pointers two shared_ptrs store with >.
+ *
+ * @param[in] _a  the left shared_ptr.
+ * @param[in] _b  the right shared_ptr.
+ * @return _b < _a.
+ */
 template<typename T1,
          typename T2>
 inline
@@ -723,6 +955,13 @@ operator>(
     return _b < _a;
 }
 
+/**
+ * @brief Compares the pointers two shared_ptrs store with >=.
+ *
+ * @param[in] _a  the left shared_ptr.
+ * @param[in] _b  the right shared_ptr.
+ * @return !(_a < _b).
+ */
 template<typename T1,
          typename T2>
 inline
@@ -735,7 +974,12 @@ operator>=(
     return !(_a < _b);
 }
 
-// nullptr comparisons.
+/**
+ * @brief Compares a shared_ptr with nullptr: _a == nullptr.
+ *
+ * @param[in] _a  the shared_ptr.
+ * @return true when _a stores null.
+ */
 template<typename T>
 inline
 bool
@@ -747,6 +991,12 @@ operator==(
     return !_a;
 }
 
+/**
+ * @brief Compares nullptr with a shared_ptr: nullptr == _a.
+ *
+ * @param[in] _a  the shared_ptr.
+ * @return true when _a stores null.
+ */
 template<typename T>
 inline
 bool
@@ -758,6 +1008,12 @@ operator==(
     return !_a;
 }
 
+/**
+ * @brief Compares a shared_ptr with nullptr: _a != nullptr.
+ *
+ * @param[in] _a  the shared_ptr.
+ * @return true when _a stores a pointer.
+ */
 template<typename T>
 inline
 bool
@@ -769,6 +1025,12 @@ operator!=(
     return static_cast<bool>(_a);
 }
 
+/**
+ * @brief Compares nullptr with a shared_ptr: nullptr != _a.
+ *
+ * @param[in] _a  the shared_ptr.
+ * @return true when _a stores a pointer.
+ */
 template<typename T>
 inline
 bool
@@ -817,7 +1079,17 @@ private:
     internal::sp_control_block_base* m_ctrl;
 
 public:
-    // public-but-underscored factory mirroring the primary template's.
+    /**
+     * @brief Makes a shared_ptr<T[]> taking over _p and _cb, without adding a
+     *        reference.
+     *
+     * @note    For make_shared and allocate_shared: public, with a
+     *          reserved-looking name, so they need no friendship.
+     *
+     * @param[in] _p   the first element.
+     * @param[in] _cb  its control block.
+     * @return the shared_ptr.
+     */
     template<typename U>
     static
     shared_ptr _sp_internal_from_cb(
@@ -836,6 +1108,9 @@ public:
 
     // ---- ctors ----
 
+    /**
+     * @brief Makes an empty shared_ptr<T[]>.
+     */
     RE_STD_CONSTEXPR
     shared_ptr() RE_STD_NOEXCEPT
         : m_ptr(0),
@@ -843,6 +1118,9 @@ public:
     {
     }
 
+    /**
+     * @brief Makes an empty shared_ptr<T[]> from nullptr.
+     */
     RE_STD_CONSTEXPR
     shared_ptr(
         std::nullptr_t
@@ -852,9 +1130,15 @@ public:
     {
     }
 
-    // from raw pointer with default deleter (default_delete<T[]>,
-    // which calls delete[]). Conversion is qualification-only on
-    // Y(*)[] -> element_type(*)[].
+    /**
+     * @brief Makes a shared_ptr<T[]> owning the array _p, to be deleted with
+     *        delete[]; Y(*)[] must convert to T(*)[] by qualification only.
+     *
+     * @warning If the control block cannot be allocated, the exception goes on
+     *          and _p is neither deleted nor kept; std calls the deleter on it.
+     *
+     * @param[in] _p  the array to own; null makes it empty.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -873,7 +1157,16 @@ public:
     {
     }
 
-    // from raw pointer with custom deleter.
+    /**
+     * @brief Makes a shared_ptr<T[]> owning the array _p, to be deleted with
+     *        _d.
+     *
+     * @warning If the control block cannot be allocated, the exception goes on
+     *          and _p is neither deleted nor kept; std calls the deleter on it.
+     *
+     * @param[in] _p  the array to own.
+     * @param[in] _d  the deleter.
+     */
     template<typename Y,
              typename D,
              typename = typename enable_if
@@ -890,7 +1183,13 @@ public:
     {
     }
 
-    // aliasing ctor.
+    /**
+     * @brief Makes a shared_ptr<T[]> sharing _r's ownership but pointing at _p:
+     *        the aliasing constructor.
+     *
+     * @param[in] _r  the owner to share.
+     * @param[in] _p  the pointer to store.
+     */
     template<typename U>
     shared_ptr(
         const shared_ptr<U>& _r,
@@ -905,6 +1204,13 @@ public:
         }
     }
 
+    /**
+     * @brief Makes a shared_ptr<T[]> taking _r's ownership but pointing at _p.
+     *
+     * @param[in] _r  the owner to take.
+     * @param[in] _p  the pointer to store.
+     * @post   _r is empty.
+     */
     template<typename U>
     shared_ptr(
         shared_ptr<U>&& _r,
@@ -917,7 +1223,11 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // copy / move ctors.
+    /**
+     * @brief Copies _r, sharing its ownership.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     */
     shared_ptr(
         const shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -930,6 +1240,12 @@ public:
         }
     }
 
+    /**
+     * @brief Moves from _r, taking its ownership.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @post   _r is empty.
+     */
     shared_ptr(
         shared_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -940,7 +1256,11 @@ public:
         _r.m_ctrl = 0;
     }
 
-    // converting copy/move from another shared_ptr<Y[]>.
+    /**
+     * @brief Converts a shared_ptr<Y[]>, sharing its ownership.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -959,6 +1279,12 @@ public:
         }
     }
 
+    /**
+     * @brief Converts a shared_ptr<Y[]> by moving, taking its ownership.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @post   _r is empty.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -977,6 +1303,9 @@ public:
 
     // ---- dtor ----
 
+    /**
+     * @brief Gives up its share: the last owner destroys the array.
+     */
     ~shared_ptr()
     {
         if (m_ctrl)
@@ -987,6 +1316,12 @@ public:
 
     // ---- assignment ----
 
+    /**
+     * @brief Copy-assigns, sharing _r's ownership.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     * @return *this.
+     */
     shared_ptr& operator=(
         const shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -996,6 +1331,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns, taking _r's ownership.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @return *this.
+     */
     shared_ptr& operator=(
         shared_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -1007,6 +1348,9 @@ public:
 
     // ---- modifiers ----
 
+    /**
+     * @brief Gives up its share and becomes empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         shared_ptr().swap(*this);
@@ -1014,6 +1358,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the pointers and control blocks of this shared_ptr<T[]>
+     *        and _r.
+     *
+     * @param[in,out] _r  the shared_ptr to exchange with.
+     */
     void swap(
         shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -1031,11 +1381,23 @@ public:
 
     // ---- observers ----
 
+    /**
+     * @brief Returns the pointer to the first element.
+     *
+     * @return the pointer; null when empty.
+     */
     element_type* get() const RE_STD_NOEXCEPT
     {
         return m_ptr;
     }
 
+    /**
+     * @brief Returns element _i.
+     *
+     * @param[in] _i  the index.
+     * @pre    get() is not null, and _i is within the array.
+     * @return get()[_i].
+     */
     element_type& operator[](
         std::ptrdiff_t _i
     ) const RE_STD_NOEXCEPT
@@ -1043,22 +1405,44 @@ public:
         return m_ptr[_i];
     }
 
+    /**
+     * @brief Counts the shared_ptrs sharing this ownership.
+     *
+     * @return the count; 0 when empty.
+     */
     long use_count() const RE_STD_NOEXCEPT
     {
         return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
     }
 
+    /**
+     * @brief Tests whether it is the only owner; deprecated in C++17, kept.
+     *
+     * @return use_count() == 1.
+     */
     bool unique() const RE_STD_NOEXCEPT
     {
         return use_count() == 1;
     }
 
+    /**
+     * @brief Tests whether the pointer stored is not null.
+     *
+     * @return get() != nullptr.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ptr != 0;
     }
 
+    /**
+     * @brief Tests whether its owner comes before _r's, by control block
+     *        address.
+     *
+     * @param[in] _r  the other shared_ptr.
+     * @return true when it does.
+     */
     template<typename Y>
     bool owner_before(
         const shared_ptr<Y>& _r
@@ -1098,6 +1482,17 @@ private:
     internal::sp_control_block_base* m_ctrl;
 
 public:
+    /**
+     * @brief Makes a shared_ptr<T[N]> taking over _p and _cb, without adding a
+     *        reference.
+     *
+     * @note    For make_shared and allocate_shared: public, with a
+     *          reserved-looking name, so they need no friendship.
+     *
+     * @param[in] _p   the first element.
+     * @param[in] _cb  its control block.
+     * @return the shared_ptr.
+     */
     template<typename U>
     static
     shared_ptr _sp_internal_from_cb(
@@ -1112,12 +1507,18 @@ public:
         return r;
     }
 
+    /**
+     * @brief Makes an empty shared_ptr<T[N]>.
+     */
     RE_STD_CONSTEXPR
     shared_ptr() RE_STD_NOEXCEPT
         : m_ptr(0),
           m_ctrl(0)
     {}
 
+    /**
+     * @brief Makes an empty shared_ptr<T[N]> from nullptr.
+     */
     RE_STD_CONSTEXPR
     shared_ptr(
         std::nullptr_t
@@ -1126,6 +1527,11 @@ public:
           m_ctrl(0)
     {}
 
+    /**
+     * @brief Copies _r, sharing its ownership.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     */
     shared_ptr(
         const shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -1138,6 +1544,12 @@ public:
         }
     }
 
+    /**
+     * @brief Moves from _r, taking its ownership.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @post   _r is empty.
+     */
     shared_ptr(
         shared_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -1148,6 +1560,9 @@ public:
         _r.m_ctrl = 0;
     }
 
+    /**
+     * @brief Gives up its share: the last owner destroys the array.
+     */
     ~shared_ptr()
     {
         if (m_ctrl)
@@ -1156,6 +1571,12 @@ public:
         }
     }
 
+    /**
+     * @brief Copy-assigns, sharing _r's ownership.
+     *
+     * @param[in] _r  the shared_ptr to copy.
+     * @return *this.
+     */
     shared_ptr& operator=(
         const shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -1165,6 +1586,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns, taking _r's ownership.
+     *
+     * @param[in] _r  the shared_ptr to move from.
+     * @return *this.
+     */
     shared_ptr& operator=(
         shared_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -1174,6 +1601,9 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Gives up its share and becomes empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         shared_ptr().swap(*this);
@@ -1181,6 +1611,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the pointers and control blocks of this shared_ptr<T[N]>
+     *        and _r.
+     *
+     * @param[in,out] _r  the shared_ptr to exchange with.
+     */
     void swap(
         shared_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -1192,11 +1628,23 @@ public:
         return;
     }
 
+    /**
+     * @brief Returns the pointer to the first element.
+     *
+     * @return the pointer; null when empty.
+     */
     element_type* get() const RE_STD_NOEXCEPT
     {
         return m_ptr;
     }
 
+    /**
+     * @brief Returns element _i.
+     *
+     * @param[in] _i  the index.
+     * @pre    get() is not null, and _i is within the array.
+     * @return get()[_i].
+     */
     element_type& operator[](
         std::ptrdiff_t _i
     ) const RE_STD_NOEXCEPT
@@ -1204,22 +1652,44 @@ public:
         return m_ptr[_i];
     }
 
+    /**
+     * @brief Counts the shared_ptrs sharing this ownership.
+     *
+     * @return the count; 0 when empty.
+     */
     long use_count() const RE_STD_NOEXCEPT
     {
         return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
     }
 
+    /**
+     * @brief Tests whether it is the only owner; deprecated in C++17, kept.
+     *
+     * @return use_count() == 1.
+     */
     bool unique() const RE_STD_NOEXCEPT
     {
         return use_count() == 1;
     }
 
+    /**
+     * @brief Tests whether the pointer stored is not null.
+     *
+     * @return get() != nullptr.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_ptr != 0;
     }
 
+    /**
+     * @brief Tests whether its owner comes before _r's, by control block
+     *        address.
+     *
+     * @param[in] _r  the other shared_ptr.
+     * @return true when it does.
+     */
     template<typename Y>
     bool owner_before(
         const shared_ptr<Y>& _r
@@ -1228,7 +1698,11 @@ public:
         return m_ctrl < _r.m_ctrl;
     }
 
-    // decay conversion: shared_ptr<T[N]> -> shared_ptr<T[]>.
+    /**
+     * @brief Converts to shared_ptr<T[]>, sharing ownership: the array decays.
+     *
+     * @return the shared_ptr<T[]>.
+     */
     operator shared_ptr<T[] >() const RE_STD_NOEXCEPT
     {
         if (m_ctrl)

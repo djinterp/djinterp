@@ -41,6 +41,12 @@
 namespace re_std
 {
 
+/**
+ * @brief Exchanges two weak_ptrs, by the member swap.
+ *
+ * @param[in,out] _lhs  the first.
+ * @param[in,out] _rhs  the second.
+ */
 template<typename T>
 RE_STD_INLINE
 void

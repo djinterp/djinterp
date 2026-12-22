@@ -54,6 +54,13 @@
 namespace re_std
 {
 
+/**
+ * @brief Makes a shared_ptr<T> sharing _r's ownership, its pointer dynamic_cast
+ *        from _r's.
+ *
+ * @param[in] _r  the shared_ptr to cast.
+ * @return the new shared_ptr; empty when the cast fails.
+ */
 template<typename T,
          typename U>
 shared_ptr<T>
@@ -73,6 +80,13 @@ dynamic_pointer_cast(
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
+    /**
+     * @brief Makes a shared_ptr<T> taking _r's ownership when the dynamic_cast
+     *        succeeds (C++20's rvalue form).
+     *
+     * @param[in] _r  the shared_ptr to cast, moved from.
+     * @return the new shared_ptr; empty, and _r untouched, when the cast fails.
+     */
     template<typename T,
              typename U>
     shared_ptr<T>

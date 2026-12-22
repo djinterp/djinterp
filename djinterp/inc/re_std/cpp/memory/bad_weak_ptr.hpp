@@ -72,16 +72,31 @@ namespace re_std
     class bad_weak_ptr : public std::exception
     {
     public:
+        /**
+         * @brief Makes the exception a shared_ptr made from an expired weak_ptr
+         *        throws.
+         */
         bad_weak_ptr() RE_STD_NOEXCEPT
         {
         }
 
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+            /**
+             * @brief Describes the error (C++11 and later, overriding
+             *        std::exception's).
+             *
+             * @return a static string: "bad_weak_ptr".
+             */
             const char* what() const RE_STD_NOEXCEPT RE_STD_OVERRIDE
             {
                 return "bad_weak_ptr";
             }
         #else
+            /**
+             * @brief Describes the error (C++98/03).
+             *
+             * @return a static string: "bad_weak_ptr".
+             */
             const char* what() const RE_STD_NOEXCEPT
             {
                 return "bad_weak_ptr";
@@ -96,10 +111,19 @@ namespace re_std
     class bad_weak_ptr
     {
     public:
+        /**
+         * @brief Makes the exception, where exceptions are off and it has no
+         *        std::exception base.
+         */
         bad_weak_ptr() RE_STD_NOEXCEPT
         {
         }
 
+        /**
+         * @brief Describes the error, where exceptions are off.
+         *
+         * @return a static string: "bad_weak_ptr".
+         */
         const char* what() const RE_STD_NOEXCEPT
         {
             return "bad_weak_ptr";

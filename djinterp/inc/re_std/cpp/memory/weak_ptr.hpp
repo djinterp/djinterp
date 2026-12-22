@@ -87,6 +87,13 @@ public:
     // a free function (not a member of any class), so the standard
     // "friend class" route does not grant it access.
 
+    /**
+     * @brief Points the weak_ptr at _p and _cb, adding a weak reference to the
+     *        new block and dropping the old one.
+     *
+     * @param[in] _p   the object.
+     * @param[in] _cb  its control block.
+     */
     void _sp_internal_assign(
         element_type*                    _p,
         internal::sp_control_block_base* _cb
@@ -109,6 +116,9 @@ public:
     // construction
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Makes an empty weak_ptr.
+     */
     RE_STD_CONSTEXPR
     weak_ptr() RE_STD_NOEXCEPT
         : m_ptr(0),
@@ -116,6 +126,11 @@ public:
     {
     }
 
+    /**
+     * @brief Copies _r, adding a weak reference.
+     *
+     * @param[in] _r  the weak_ptr to copy.
+     */
     weak_ptr(
         const weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -128,6 +143,11 @@ public:
         }
     }
 
+    /**
+     * @brief Converts _r, where Y* converts to T*.
+     *
+     * @param[in] _r  the weak_ptr to copy.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -146,7 +166,11 @@ public:
         }
     }
 
-    // from shared_ptr.
+    /**
+     * @brief Makes a weak_ptr observing _r's object.
+     *
+     * @param[in] _r  the shared_ptr.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -165,6 +189,12 @@ public:
         }
     }
 
+    /**
+     * @brief Moves from _r.
+     *
+     * @param[in] _r  the weak_ptr to move from.
+     * @post   _r is empty.
+     */
     weak_ptr(
         weak_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -175,6 +205,12 @@ public:
         _r.m_ctrl = 0;
     }
 
+    /**
+     * @brief Converts _r by moving.
+     *
+     * @param[in] _r  the weak_ptr to move from.
+     * @post   _r is empty.
+     */
     template<typename Y,
              typename = typename enable_if
              <
@@ -195,6 +231,10 @@ public:
     // destruction
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Drops its weak reference: the last reference frees the control
+     *        block.
+     */
     ~weak_ptr()
     {
         if (m_ctrl)
@@ -207,6 +247,12 @@ public:
     // assignment
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Copy-assigns from _r.
+     *
+     * @param[in] _r  the weak_ptr to copy.
+     * @return *this.
+     */
     weak_ptr& operator=(
         const weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -216,6 +262,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Copy-assigns from a convertible weak_ptr<Y>.
+     *
+     * @param[in] _r  the weak_ptr to copy.
+     * @return *this.
+     */
     template<typename Y>
     typename enable_if
     <
@@ -230,6 +282,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Observes _r's object instead.
+     *
+     * @param[in] _r  the shared_ptr.
+     * @return *this.
+     */
     template<typename Y>
     typename enable_if
     <
@@ -244,6 +302,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns from _r.
+     *
+     * @param[in] _r  the weak_ptr to move from.
+     * @return *this.
+     */
     weak_ptr& operator=(
         weak_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -253,6 +317,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns from a convertible weak_ptr<Y>.
+     *
+     * @param[in] _r  the weak_ptr to move from.
+     * @return *this.
+     */
     template<typename Y>
     typename enable_if
     <
@@ -271,6 +341,9 @@ public:
     // modifiers
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Drops its weak reference and becomes empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         weak_ptr().swap(*this);
@@ -278,6 +351,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the pointers and control blocks of this weak_ptr and _r.
+     *
+     * @param[in,out] _r  the weak_ptr to exchange with.
+     */
     void swap(
         weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -297,17 +375,32 @@ public:
     // observers
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Counts the shared_ptrs that own the object.
+     *
+     * @return the count; 0 when empty or expired.
+     */
     long use_count() const RE_STD_NOEXCEPT
     {
         return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
     }
 
+    /**
+     * @brief Tests whether no shared_ptr owns the object any more.
+     *
+     * @return use_count() == 0.
+     */
     bool expired() const RE_STD_NOEXCEPT
     {
         return use_count() == 0;
     }
 
-    // lock(): atomic check + bump. Returns empty if expired.
+    /**
+     * @brief Makes a shared_ptr sharing ownership, if any owner is left: the
+     *        check and the new reference are one atomic step.
+     *
+     * @return the shared_ptr; empty when expired.
+     */
     shared_ptr<T> lock() const RE_STD_NOEXCEPT
     {
         if (m_ctrl && m_ctrl->add_ref_if_nonzero())
@@ -327,6 +420,13 @@ public:
         return shared_ptr<T>();
     }
 
+    /**
+     * @brief Tests whether its owner comes before _r's, by control block
+     *        address.
+     *
+     * @param[in] _r  the other weak_ptr.
+     * @return true when it does.
+     */
     template<typename Y>
     bool owner_before(
         const weak_ptr<Y>& _r
@@ -335,6 +435,12 @@ public:
         return m_ctrl < _r.m_ctrl;
     }
 
+    /**
+     * @brief Tests whether its owner comes before a shared_ptr's.
+     *
+     * @param[in] _r  the shared_ptr.
+     * @return true when it does.
+     */
     template<typename Y>
     bool owner_before(
         const shared_ptr<Y>& _r
@@ -348,6 +454,15 @@ public:
 // shared_ptr's weak_ptr-using ctor body  (declared in shared_ptr.hpp)
 // =============================================================================
 
+/**
+ * @brief Defines shared_ptr's constructor from a weak_ptr: shares ownership if
+ *        any owner is left.
+ *
+ * @warning With exceptions off it leaves the shared_ptr empty instead of
+ *          throwing.
+ *
+ * @param[in] _w  the weak_ptr.
+ */
 template<typename T>
 template<typename Y>
 shared_ptr<T>::shared_ptr(
@@ -371,7 +486,13 @@ shared_ptr<T>::shared_ptr(
     }
 }
 
-// shared_ptr::owner_before(weak_ptr) body.
+/**
+ * @brief Defines shared_ptr::owner_before for a weak_ptr: by control block
+ *        address.
+ *
+ * @param[in] _r  the weak_ptr.
+ * @return true when its owner comes first.
+ */
 template<typename T>
 template<typename Y>
 bool
@@ -415,6 +536,12 @@ private:
     internal::sp_control_block_base* m_ctrl;
 
 public:
+    /**
+     * @brief Points the weak_ptr<T[]> at _p and _cb, adding a weak reference.
+     *
+     * @param[in] _p   the first element.
+     * @param[in] _cb  its control block.
+     */
     void _sp_internal_assign(
         element_type*                    _p,
         internal::sp_control_block_base* _cb
@@ -430,6 +557,9 @@ public:
         return;
     }
 
+    /**
+     * @brief Makes an empty weak_ptr<T[]>.
+     */
     RE_STD_CONSTEXPR
     weak_ptr() RE_STD_NOEXCEPT
         : m_ptr(0),
@@ -437,6 +567,11 @@ public:
     {
     }
 
+    /**
+     * @brief Copies _r, adding a weak reference.
+     *
+     * @param[in] _r  the weak_ptr to copy.
+     */
     weak_ptr(
         const weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -449,6 +584,11 @@ public:
         }
     }
 
+    /**
+     * @brief Makes a weak_ptr observing _r's object.
+     *
+     * @param[in] _r  the shared_ptr.
+     */
     weak_ptr(
         const shared_ptr<T[]>& _r
     ) RE_STD_NOEXCEPT
@@ -461,6 +601,12 @@ public:
         }
     }
 
+    /**
+     * @brief Moves from _r.
+     *
+     * @param[in] _r  the weak_ptr to move from.
+     * @post   _r is empty.
+     */
     weak_ptr(
         weak_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -471,6 +617,10 @@ public:
         _r.m_ctrl = 0;
     }
 
+    /**
+     * @brief Drops its weak reference: the last reference frees the control
+     *        block.
+     */
     ~weak_ptr()
     {
         if (m_ctrl)
@@ -479,6 +629,12 @@ public:
         }
     }
 
+    /**
+     * @brief Copy-assigns from _r.
+     *
+     * @param[in] _r  the weak_ptr to copy.
+     * @return *this.
+     */
     weak_ptr& operator=(
         const weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -488,6 +644,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Observes _r's object instead.
+     *
+     * @param[in] _r  the shared_ptr.
+     * @return *this.
+     */
     weak_ptr& operator=(
         const shared_ptr<T[]>& _r
     ) RE_STD_NOEXCEPT
@@ -497,6 +659,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns from _r.
+     *
+     * @param[in] _r  the weak_ptr to move from.
+     * @return *this.
+     */
     weak_ptr& operator=(
         weak_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -506,6 +674,9 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Drops its weak reference and becomes empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         weak_ptr().swap(*this);
@@ -513,6 +684,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the pointers and control blocks of this weak_ptr and _r.
+     *
+     * @param[in,out] _r  the weak_ptr to exchange with.
+     */
     void swap(
         weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -528,16 +704,32 @@ public:
         return;
     }
 
+    /**
+     * @brief Counts the shared_ptrs that own the object.
+     *
+     * @return the count; 0 when empty or expired.
+     */
     long use_count() const RE_STD_NOEXCEPT
     {
         return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
     }
 
+    /**
+     * @brief Tests whether no shared_ptr owns the object any more.
+     *
+     * @return use_count() == 0.
+     */
     bool expired() const RE_STD_NOEXCEPT
     {
         return use_count() == 0;
     }
 
+    /**
+     * @brief Makes a shared_ptr sharing ownership, if any owner is left: the
+     *        check and the new reference are one atomic step.
+     *
+     * @return the shared_ptr; empty when expired.
+     */
     shared_ptr<T[]> lock() const RE_STD_NOEXCEPT
     {
         if (m_ctrl && m_ctrl->add_ref_if_nonzero())
@@ -576,12 +768,20 @@ private:
     internal::sp_control_block_base* m_ctrl;
 
 public:
+    /**
+     * @brief Makes an empty weak_ptr<T[N]>.
+     */
     RE_STD_CONSTEXPR
     weak_ptr() RE_STD_NOEXCEPT
         : m_ptr(0),
           m_ctrl(0)
     {}
 
+    /**
+     * @brief Copies _r, adding a weak reference.
+     *
+     * @param[in] _r  the weak_ptr to copy.
+     */
     weak_ptr(
         const weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -594,6 +794,11 @@ public:
         }
     }
 
+    /**
+     * @brief Makes a weak_ptr observing _r's object.
+     *
+     * @param[in] _r  the shared_ptr.
+     */
     weak_ptr(
         const shared_ptr<T[N]>& _r
     ) RE_STD_NOEXCEPT
@@ -606,6 +811,12 @@ public:
         }
     }
 
+    /**
+     * @brief Moves from _r.
+     *
+     * @param[in] _r  the weak_ptr to move from.
+     * @post   _r is empty.
+     */
     weak_ptr(
         weak_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -616,6 +827,10 @@ public:
         _r.m_ctrl = 0;
     }
 
+    /**
+     * @brief Drops its weak reference: the last reference frees the control
+     *        block.
+     */
     ~weak_ptr()
     {
         if (m_ctrl)
@@ -624,6 +839,12 @@ public:
         }
     }
 
+    /**
+     * @brief Copy-assigns from _r.
+     *
+     * @param[in] _r  the weak_ptr to copy.
+     * @return *this.
+     */
     weak_ptr& operator=(
         const weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -633,6 +854,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Observes _r's object instead.
+     *
+     * @param[in] _r  the shared_ptr.
+     * @return *this.
+     */
     weak_ptr& operator=(
         const shared_ptr<T[N]>& _r
     ) RE_STD_NOEXCEPT
@@ -642,6 +869,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns from _r.
+     *
+     * @param[in] _r  the weak_ptr to move from.
+     * @return *this.
+     */
     weak_ptr& operator=(
         weak_ptr&& _r
     ) RE_STD_NOEXCEPT
@@ -651,6 +884,9 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Drops its weak reference and becomes empty.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         weak_ptr().swap(*this);
@@ -658,6 +894,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the pointers and control blocks of this weak_ptr and _r.
+     *
+     * @param[in,out] _r  the weak_ptr to exchange with.
+     */
     void swap(
         weak_ptr& _r
     ) RE_STD_NOEXCEPT
@@ -669,16 +910,32 @@ public:
         return;
     }
 
+    /**
+     * @brief Counts the shared_ptrs that own the object.
+     *
+     * @return the count; 0 when empty or expired.
+     */
     long use_count() const RE_STD_NOEXCEPT
     {
         return m_ctrl ? static_cast<long>(m_ctrl->use_count()) : 0;
     }
 
+    /**
+     * @brief Tests whether no shared_ptr owns the object any more.
+     *
+     * @return use_count() == 0.
+     */
     bool expired() const RE_STD_NOEXCEPT
     {
         return use_count() == 0;
     }
 
+    /**
+     * @brief Makes a shared_ptr sharing ownership, if any owner is left: the
+     *        check and the new reference are one atomic step.
+     *
+     * @return the shared_ptr; empty when expired.
+     */
     shared_ptr<T[N]> lock() const RE_STD_NOEXCEPT
     {
         if (m_ctrl && m_ctrl->add_ref_if_nonzero())

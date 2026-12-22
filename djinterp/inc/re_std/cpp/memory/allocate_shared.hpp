@@ -67,9 +67,16 @@
 namespace re_std
 {
 
-// ---------------------------------------------------------------------
-// allocate_shared<T>(alloc, _args...)  -  non-array form
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T> owning a T built from _args, in storage from
+ *        _alloc.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _alloc  the allocator, rebound for the block.
+ * @param[in] _args   T's constructor's arguments, forwarded.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename Alloc,
          typename... Args>
@@ -122,9 +129,16 @@ allocate_shared(
 // the loop body has different captured types and the expansion is
 // readable.
 
-// ---------------------------------------------------------------------
-// allocate_shared<T[]>(alloc, _n)  -  unbounded, value-init
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T[]> owning _n value-initialized elements, in
+ *        storage from _alloc.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _alloc  the allocator, rebound for the block.
+ * @param[in] _n      how many elements.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename Alloc>
 typename enable_if
@@ -194,9 +208,17 @@ allocate_shared(
                                                cb);
 }
 
-// ---------------------------------------------------------------------
-// allocate_shared<T[]>(alloc, _n, _u)  -  unbounded, copy-init
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T[]> owning _n copies of _u, in storage from
+ *        _alloc.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _alloc  the allocator, rebound for the block.
+ * @param[in] _n      how many elements.
+ * @param[in] _u      the value to copy.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename Alloc>
 typename enable_if
@@ -267,9 +289,15 @@ allocate_shared(
                                                cb);
 }
 
-// ---------------------------------------------------------------------
-// allocate_shared<T[N]>(alloc)  -  bounded, value-init
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T[N]> owning N value-initialized elements, in
+ *        storage from _alloc.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _alloc  the allocator, rebound for the block.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename Alloc>
 typename enable_if
@@ -339,9 +367,16 @@ allocate_shared(
                                                cb);
 }
 
-// ---------------------------------------------------------------------
-// allocate_shared<T[N]>(alloc, _u)  -  bounded, copy-init
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T[N]> owning N copies of _u, in storage from
+ *        _alloc.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _alloc  the allocator, rebound for the block.
+ * @param[in] _u      the value to copy.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename Alloc>
 typename enable_if

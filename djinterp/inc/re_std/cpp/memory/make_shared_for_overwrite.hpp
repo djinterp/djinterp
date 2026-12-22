@@ -63,7 +63,12 @@
 namespace re_std
 {
 
-// make_shared_for_overwrite<T>()  -  non-array form
+/**
+ * @brief Makes a shared_ptr<T> owning a default-initialized T: a scalar is left
+ *        uninitialized.
+ *
+ * @return the shared_ptr.
+ */
 template<typename T>
 typename enable_if
 <
@@ -79,7 +84,12 @@ make_shared_for_overwrite()
                                                cb);
 }
 
-// make_shared_for_overwrite<T[]>(_n)  -  array form
+/**
+ * @brief Makes a shared_ptr<T[]> owning _n default-initialized elements.
+ *
+ * @param[in] _n  how many elements.
+ * @return the shared_ptr.
+ */
 template<typename T>
 typename enable_if
 <
@@ -139,7 +149,11 @@ make_shared_for_overwrite(
                                                cb);
 }
 
-// make_shared_for_overwrite<T[N]>()  -  bounded array
+/**
+ * @brief Makes a shared_ptr<T[N]> owning N default-initialized elements.
+ *
+ * @return the shared_ptr.
+ */
 template<typename T>
 typename enable_if
 <

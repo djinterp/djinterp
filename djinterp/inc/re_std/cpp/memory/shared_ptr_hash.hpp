@@ -77,6 +77,12 @@ namespace re_std
 template<typename Type>
 struct hash< shared_ptr<Type> >
 {
+    /**
+     * @brief Hashes a shared_ptr by the pointer it stores.
+     *
+     * @param[in] _p  the shared_ptr.
+     * @return hash of _p.get().
+     */
     std::size_t operator()(
         const shared_ptr<Type>& _p
     ) const

@@ -80,9 +80,14 @@ namespace internal
     };
 
 }  // internal
-// ---------------------------------------------------------------------
-// make_shared<T>(_args...)  -  non-array form
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T> owning a T built from _args.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _args  T's constructor's arguments, forwarded.
+ * @return the shared_ptr.
+ */
 template<typename T,
          typename... Args>
 typename enable_if
@@ -101,9 +106,14 @@ make_shared(
                                                cb);
 }
 
-// ---------------------------------------------------------------------
-// make_shared<T[]>(_n)  -  unbounded array, value-init
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T[]> owning _n value-initialized elements.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _n  how many elements.
+ * @return the shared_ptr.
+ */
 template<typename T>
 typename enable_if
 <
@@ -162,9 +172,15 @@ make_shared(
                                                cb);
 }
 
-// ---------------------------------------------------------------------
-// make_shared<T[]>(_n, _u)  -  unbounded array, copy-init from _u
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T[]> owning _n copies of _u.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _n  how many elements.
+ * @param[in] _u  the value to copy.
+ * @return the shared_ptr.
+ */
 template<typename T>
 typename enable_if
 <
@@ -225,9 +241,13 @@ make_shared(
                                                cb);
 }
 
-// ---------------------------------------------------------------------
-// make_shared<T[N]>()  -  bounded array, value-init
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T[N]> owning N value-initialized elements.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @return the shared_ptr.
+ */
 template<typename T>
 typename enable_if
 <
@@ -285,9 +305,14 @@ make_shared()
                                                cb);
 }
 
-// ---------------------------------------------------------------------
-// make_shared<T[N]>(_u)  -  bounded array, copy-init from _u
-// ---------------------------------------------------------------------
+/**
+ * @brief Makes a shared_ptr<T[N]> owning N copies of _u.
+ *
+ * @note    One allocation holds the control block and the object.
+ *
+ * @param[in] _u  the value to copy.
+ * @return the shared_ptr.
+ */
 template<typename T>
 typename enable_if
 <
