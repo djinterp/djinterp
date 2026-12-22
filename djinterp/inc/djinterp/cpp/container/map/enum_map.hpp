@@ -10,7 +10,9 @@
 *     - map_class<enum_map<E,V>>         classifies map-specific capabilities.
 *     - container_cast, views, iterators all work.
 *   An enum_map is a backed container. It delegates storage to a Backing
-* template parameter, defaulting to std::vector<std::pair<const Enum, Value>>.
+* template parameter, defaulting to std::vector<DEnumStored<Enum, Value>>, a
+* vector of std::pair<Enum, Value>: the stored key is not const, so the vector
+* can move its elements down when one is erased.
 * The map overlay base deduces the best strategy at compile time: if the backing
 * is already a sorted tree, identity forwarding; if it is a vector, linear scan
 * or sorted-flat depending on whether the backing maintains a sorted invariant.
@@ -21,6 +23,8 @@
 *   Element types:
 *     enum_entry<E, V>   - type alias for std::pair<const E, V>.
 *                            This is the value_type of the container.
+*     DEnumStored<E, V>  - type alias for std::pair<E, V>, the element the
+*                            default backing stores; iterators yield it.
 *     The user may insert elements as:
 *       - enum_entry<E, V> directly,
 *       - std::pair<const E, V> (identical to above),
@@ -29,7 +33,7 @@
 *     Enum        - the enumeration type (scoped or unscoped).
 *     Value       - the mapped value type.
 *     Backing     - the underlying storage container.
-*                     default: std::vector<std::pair<const Enum, Value>>.
+*                     default: std::vector<DEnumStored<Enum, Value>>.
 *     Compare     - key comparison function object type.
 *                     default: std::less<Enum>.
 *   Dependencies:
@@ -59,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -117,6 +121,15 @@ template<typename Enum,
          typename Value>
 using DEnumEntry = DMapEntry<Enum, Value>;
 
+// DEnumStored
+//   type: the element DEnumMap's default backing stores. Its key is not
+// const, so the element can be assigned, which a vector's erase needs to
+// close the gap; the key of a stored element is not to be changed through
+// an iterator, since the map finds entries by it.
+template<typename Enum,
+         typename Value>
+using DEnumStored = std::pair<Enum, Value>;
+
 
 //==============================================================================
 // 2.  enum_map CLASS
@@ -137,7 +150,7 @@ using DEnumEntry = DMapEntry<Enum, Value>;
 template<typename Enum,
          typename Value,
          typename Backing = std::vector<
-             std::pair<const Enum, Value>>,
+             DEnumStored<Enum, Value>>,
          typename Compare = std::less<Enum>>
 class DEnumMap
     : public DMapOverlayBase<
@@ -168,11 +181,15 @@ public:
     using backing_container_type = Backing;
     using size_type              = std::size_t;
     using difference_type        = std::ptrdiff_t;
-    using reference              = value_type&;
-    using const_reference        = const value_type&;
+    using reference              = typename Backing::reference;
+    using const_reference        = typename Backing::const_reference;
 
     using iterator       = typename base_type::iterator;
     using const_iterator = typename base_type::const_iterator;
+
+    // the base's insert(entry), which the insert(key, value) below would
+    // otherwise hide
+    using base_type::insert;
 
     // --- constructors ---
 
@@ -270,7 +287,7 @@ public:
         // key does not exist: default-insert
         auto result = this->insert(value_type(_key, Value{}));
 
-        return result.iterator->second;
+        return result.m_iterator->second;
     }
 
     // --- convenience insert overload ---
