@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/c/syntax/syntax_item.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -78,6 +78,7 @@ TABLE OF CONTENTS
 #include <stddef.h>   // size_t
 
 // djinterp
+#include "../../../../c/djinterp.h"    // framework root
 #include "../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_HEAP
 #include "../lex/lex_token.h"          // dj_token
 #include "./syntax_group.h"            // dj_syntax_groups
@@ -266,6 +267,8 @@ struct dj_syntax_items
 // 2.  OPERATIONS
 //==============================================================================
 
+D_EXTERN_C_BEGIN
+
 // 2.1    Recognition
 //------------------------------------------------------------------------------
 #if (D_INTERNAL_PARSE_HEAP == 1)
@@ -366,6 +369,8 @@ const char*
 d_syntax_statement_name(
     unsigned _statement
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_PARSE_SYNTAX_ITEM_H
