@@ -18,7 +18,7 @@ src/djinterp/modules/net/c/ssh/ssh_known_hosts.c	2
 src/djinterp/modules/net/c/ssh/ssh_session.c	1
 src/djinterp/modules/net/c/tcp/tcp.c	3
 src/djinterp/modules/parse/c/cli/arg_parser/arg_parser.c	1
-src/djinterp/modules/parse/c/cli/arg_parser/arg_system.c	5
+src/djinterp/modules/parse/c/cli/arg_parser/arg_system.c	4
 src/djinterp/c/util/ostream/ostream_console.c	3
 src/djinterp/c/util/pdf/pdf_builtin_backend.c	2
 src/djinterp/modules/net/cpp/smtp/smtp.cpp	1

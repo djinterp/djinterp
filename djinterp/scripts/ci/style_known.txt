@@ -121,7 +121,6 @@ inc/djinterp/config/cpp/container/table/cfg_table.h	H	1
 inc/djinterp/config/cpp/container/tree/file/cfg_filesys.h	H	1
 inc/djinterp/config/cpp/functional/cfg_functional.h	H	1
 inc/djinterp/config/cpp/functional/functional_config.h	H	1
-inc/djinterp/config/cpp/text/text_config.h	H	1
 inc/djinterp/config/env/cfg_env.h	H	1
 inc/djinterp/config/env/cfg_env_arch.h	H	1
 inc/djinterp/config/env/cfg_env_build.h	H	1
@@ -545,8 +544,6 @@ tests/djinterp/cpp/functional/structural_traits_tests_concepts.cpp	B	1
 tests/djinterp/cpp/functional/structural_traits_tests_members.cpp	B	1
 tests/djinterp/cpp/functional/structural_traits_tests_optional.cpp	B	1
 tests/djinterp/cpp/functional/test_face_laws.cpp	B	1
-tests/djinterp/cpp/functional/test_functional_parity.cpp	B	1
-tests/djinterp/cpp/functional/test_functional_parity_quantifiers.cpp	B	1
 tests/djinterp/cpp/functional/transducer_tests_state.cpp	B	1
 tests/djinterp/cpp/functional/traversable_tests_protocol.cpp	B	1
 tests/djinterp/cpp/functional/traversable_tests_structural.cpp	B	1
