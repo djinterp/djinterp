@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/sync/datomic_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DATOMIC_TESTS_H
@@ -400,6 +400,19 @@ bool d_tests_datomic_fixed_explicit(
 );
 
 bool d_tests_datomic_fixed_all(
+    struct dj_test_suite* _suite
+);
+
+// the spinlock (datomic_tests_spinlock.c)
+bool d_tests_datomic_spinlock_layout(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_datomic_spinlock_locks(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_datomic_spinlock_all(
     struct dj_test_suite* _suite
 );
 

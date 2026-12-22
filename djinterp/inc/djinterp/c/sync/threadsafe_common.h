@@ -2,17 +2,21 @@
 * djinterp [sync]                                            threadsafe_common.h
 *
 * The thread-safety vocabulary C shares with C++, and a spinlock. datomic.h
-* has the atomic flag and dmutex.h the full mutexes, but neither has a
-* spinlock: this header builds one on the flag, which spins on one atomic
-* test-and-set and costs nothing beyond that instruction.
+* has the atomics and dmutex.h the full mutexes, but neither has a spinlock:
+* this header builds one on a 32-bit atomic word, which spins on one atomic
+* exchange and costs nothing beyond that instruction. The word is four bytes
+* at every level, C99 to C23 and C++98 to C++26, so a spinlock in a struct
+* that C and C++ share, or that units of different levels share, has one
+* layout in all of them.
 *   It also names the thread-safety levels in C, as the C++ DThreadSafetyLevel
 * does (lock_policy.hpp), so a C container reports its guarantee in the same
 * words as a C++ one.
 *   Every function here is static inline, so no symbol is emitted. Where
-* <stdatomic.h> or <atomic> is available the spinlock is a loop on the
-* standard's atomic_flag; elsewhere it goes through datomic.h's fallback, at
-* the cost of the Interlocked* or __sync_* instruction it maps to. The header
-* is C99, C11, C17 and C23, and C++98 through C++26.
+* <stdatomic.h> or <atomic> is available the word is the standard's atomic
+* uint32_t; elsewhere it goes through datomic.h's fallback, at the cost of the
+* Interlocked* or __sync_* instruction it maps to. An atomic_flag would not
+* do: it is one byte where the standard's atomics hold it and four on the
+* fallbacks. The header is C99, C11, C17 and C23, and C++98 through C++26.
 *
 * HOW TO USE
 * ----------
@@ -34,7 +38,7 @@
 * path:      /inc/djinterp/c/sync/threadsafe_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -52,7 +56,7 @@ TABLE OF CONTENTS
 #define DJINTERP_C_SYNC_THREADSAFE_COMMON_H 1
 
 // djinterp
-#include "./datomic.h"  // dj_atomic_flag, D_MEMORY_ORDER_*
+#include "./datomic.h"  // dj_atomic_uint32, D_MEMORY_ORDER_*
 #include "./dmutex.h"   // D_MUTEX_SUCCESS, D_MUTEX_BUSY
 
 
@@ -80,17 +84,18 @@ enum dj_thread_safety_levels
 //==============================================================================
 // 2.  THE SPINLOCK
 //==============================================================================
-// the lightest mutex there is: one atomic flag, taken with acquire and given
+// the lightest mutex there is: one atomic word, taken with acquire and given
 // back with release. It suits a critical section of a few instructions,
 // where a full mutex's wait queue would cost more than the work.
 
 // 2.1    The type
 //------------------------------------------------------------------------------
 // dj_spinlock
-//   struct: a spinlock: one atomic flag, set while the lock is held.
+//   struct: a spinlock: one 32-bit atomic word, 1 while the lock is held and
+// 0 while it is free; four bytes at every level.
 struct dj_spinlock
 {
-    dj_atomic_flag flag;  // set while held
+    dj_atomic_uint32 word;  // 1 while held
 };
 
 // dj_spinlock_t
@@ -98,11 +103,19 @@ struct dj_spinlock
 typedef struct dj_spinlock dj_spinlock_t;
 
 // D_SPINLOCK_INIT
-//   macro: a dj_spinlock_t's static initializer: not held.
-#define D_SPINLOCK_INIT                                                       \
-    {                                                                         \
-        D_ATOMIC_FLAG_INIT                                                    \
-    }
+//   macro: a dj_spinlock_t's static initializer: not held. C++'s
+// std::atomic member is list-initialized, as it cannot be copied.
+#if ( D_ATOMIC_USE_STDATOMIC && defined(__cplusplus) )
+    #define D_SPINLOCK_INIT                                                   \
+        {                                                                     \
+            { 0u }                                                            \
+        }
+#else
+    #define D_SPINLOCK_INIT                                                   \
+        {                                                                     \
+            D_ATOMIC_VAR_INIT(0u)                                             \
+        }
+#endif  // D_ATOMIC_USE_STDATOMIC && defined(__cplusplus)
 
 // 2.2    Operations
 //------------------------------------------------------------------------------
@@ -119,7 +132,8 @@ d_spinlock_init(
     dj_spinlock_t* _lock
 )
 {
-    d_atomic_flag_clear(&_lock->flag);
+    d_atomic_store_uint32(&_lock->word,
+                          0u);
 
     return;
 }
@@ -130,8 +144,9 @@ d_spinlock_init(
  * @param[in,out] _lock  the lock.
  * @pre the calling thread does not hold it.
  *
- * The test-and-set acquires, so everything the critical section reads comes
- * after the lock is taken.
+ * The exchange acquires, so everything the critical section reads comes after
+ * the lock is taken. While another thread holds it, the wait reads the word
+ * without writing, so the waiters do not take its cache line from the holder.
  */
 static inline
 void
@@ -141,9 +156,15 @@ d_spinlock_lock(
 {
     // spin while another thread holds it; a critical section this lock
     // suits is a few instructions long
-    while (d_atomic_flag_test_and_set_explicit(&_lock->flag,
-                                               D_MEMORY_ORDER_ACQUIRE))
+    while (d_atomic_exchange_uint32_explicit(&_lock->word,
+                                             1u,
+                                             D_MEMORY_ORDER_ACQUIRE) != 0u)
     {
+        // held: read until it looks free, then try again
+        while (d_atomic_load_uint32_explicit(&_lock->word,
+                                             D_MEMORY_ORDER_RELAXED) != 0u)
+        {
+        }
     }
 
     return;
@@ -162,9 +183,10 @@ d_spinlock_trylock(
     dj_spinlock_t* _lock
 )
 {
-    // set already: another thread holds it
-    if (d_atomic_flag_test_and_set_explicit(&_lock->flag,
-                                            D_MEMORY_ORDER_ACQUIRE))
+    // held already: another thread holds it
+    if (d_atomic_exchange_uint32_explicit(&_lock->word,
+                                          1u,
+                                          D_MEMORY_ORDER_ACQUIRE) != 0u)
     {
         return D_MUTEX_BUSY;
     }
@@ -178,7 +200,7 @@ d_spinlock_trylock(
  * @param[in,out] _lock  the lock.
  * @pre the calling thread holds it.
  *
- * The clear releases, so everything the critical section wrote is seen by the
+ * The store releases, so everything the critical section wrote is seen by the
  * next thread to take the lock.
  */
 static inline
@@ -187,8 +209,9 @@ d_spinlock_unlock(
     dj_spinlock_t* _lock
 )
 {
-    d_atomic_flag_clear_explicit(&_lock->flag,
-                                 D_MEMORY_ORDER_RELEASE);
+    d_atomic_store_uint32_explicit(&_lock->word,
+                                   0u,
+                                   D_MEMORY_ORDER_RELEASE);
 
     return;
 }
