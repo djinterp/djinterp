@@ -97,11 +97,12 @@ struct dj_tests_imap_list_case
 };
 
 /*
-CAPABILITY_LISTS
+dj_internal_capability_lists
   Dovecot's greeting, the extensions whose names hold "=", the vocabulary's
 lookup ignoring case, and what the parser refuses.
 */
-static const struct dj_tests_imap_capabilities_case CAPABILITY_LISTS[] =
+static const struct dj_tests_imap_capabilities_case
+dj_internal_capability_lists[] =
 {
     { "IMAP4rev1 SASL-IR LOGIN-REFERRALS ID ENABLE IDLE LITERAL+ STARTTLS "
       "AUTH=PLAIN AUTH=LOGIN", D_IMAP_OK,
@@ -150,11 +151,11 @@ static const struct dj_tests_imap_capabilities_case CAPABILITY_LISTS[] =
 };
 
 /*
-FLAG_LISTS, FLAG_WRITES
+dj_internal_flag_lists, dj_internal_flag_writes
   RFC 9051's FLAGS example, the keywords, \* and unknown flags; what is no
 flag list; and the writer's enumeration order.
 */
-static const struct dj_tests_imap_set_case FLAG_LISTS[] =
+static const struct dj_tests_imap_set_case dj_internal_flag_lists[] =
 {
     { "(\\Answered \\Flagged \\Deleted \\Seen \\Draft)", D_IMAP_OK,
       0x1Fu, 0u, "RFC 9051's FLAGS example" },
@@ -184,7 +185,7 @@ static const struct dj_tests_imap_set_case FLAG_LISTS[] =
     { "((\\Seen))", D_IMAP_ERROR_MALFORMED, 0u, 0u, "a list in it" },
     { "(\\)", D_IMAP_ERROR_MALFORMED, 0u, 0u, "a backslash alone" }
 };
-static const struct dj_tests_imap_write_case FLAG_WRITES[] =
+static const struct dj_tests_imap_write_case dj_internal_flag_writes[] =
 {
     { D_IMAP_FLAG_BIT(D_IMAP_FLAG_SEEN) |
       D_IMAP_FLAG_BIT(D_IMAP_FLAG_DELETED), D_IMAP_OK,
@@ -197,11 +198,11 @@ static const struct dj_tests_imap_write_case FLAG_WRITES[] =
 };
 
 /*
-ATTRIBUTE_LISTS
+dj_internal_attribute_lists
   LIST attributes: RFC 3501's, CHILDREN's, LIST-EXTENDED's and the special
 uses, in any case; an extension, and a message flag, counted.
 */
-static const struct dj_tests_imap_set_case ATTRIBUTE_LISTS[] =
+static const struct dj_tests_imap_set_case dj_internal_attribute_lists[] =
 {
     { "(\\HasNoChildren \\Sent)", D_IMAP_OK,
       D_IMAP_MAILBOX_BIT(D_IMAP_MAILBOX_HASNOCHILDREN) |
@@ -223,11 +224,11 @@ static const struct dj_tests_imap_set_case ATTRIBUTE_LISTS[] =
 };
 
 /*
-STATUS_LISTS, ITEM_WRITES
+dj_internal_status_lists, dj_internal_item_writes
   Every item, an extension's of each shape skipped, and the items' widths:
 32 bits for counts, 63 for SIZE and HIGHESTMODSEQ.
 */
-static const struct dj_tests_imap_status_case STATUS_LISTS[] =
+static const struct dj_tests_imap_status_case dj_internal_status_lists[] =
 {
     { "(MESSAGES 231 UIDNEXT 44292 UIDVALIDITY 1 UNSEEN 3 SIZE 123456789012 "
       "HIGHESTMODSEQ 7011231777 RECENT 0 DELETED 5)", D_IMAP_OK,
@@ -271,7 +272,7 @@ static const struct dj_tests_imap_status_case STATUS_LISTS[] =
       { 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u },
       "a list cut short" }
 };
-static const struct dj_tests_imap_write_case ITEM_WRITES[] =
+static const struct dj_tests_imap_write_case dj_internal_item_writes[] =
 {
     { D_IMAP_STATUS_BIT(D_IMAP_STATUS_MESSAGES) |
       D_IMAP_STATUS_BIT(D_IMAP_STATUS_UIDNEXT)  |
@@ -285,10 +286,10 @@ static const struct dj_tests_imap_write_case ITEM_WRITES[] =
 };
 
 /*
-SEARCHES
+dj_internal_searches
   RFC 9051's example, CONDSTORE's trailing MODSEQ, and what is no result.
 */
-static const struct dj_tests_imap_search_case SEARCHES[] =
+static const struct dj_tests_imap_search_case dj_internal_searches[] =
 {
     { "2 84 882", D_IMAP_OK, 3u, { 2u, 84u, 882u }, 0u,
       "RFC 9051's example" },
@@ -315,11 +316,11 @@ static const struct dj_tests_imap_search_case SEARCHES[] =
 };
 
 /*
-LISTINGS
+dj_internal_listings
   Names as atom, quoted string, number and literal; NIL and escaped
 delimiters; LIST-EXTENDED data; and what is no listing.
 */
-static const struct dj_tests_imap_list_case LISTINGS[] =
+static const struct dj_tests_imap_list_case dj_internal_listings[] =
 {
     { "(\\HasNoChildren) \"/\" INBOX", D_IMAP_OK,
       D_IMAP_MAILBOX_BIT(D_IMAP_MAILBOX_HASNOCHILDREN), 0u, '/',
@@ -412,17 +413,19 @@ d_tests_imap_capabilities(
 )
 {
     struct dj_imap_capabilities caps   = { 0u, 0u, 0u, 0u };
-    const size_t                count  = sizeof(CAPABILITY_LISTS) /
-                                         sizeof(CAPABILITY_LISTS[0]);
+    const size_t                count  =
+        sizeof(dj_internal_capability_lists) /
+        sizeof(dj_internal_capability_lists[0]);
     bool                        result = true;
 
     // each list
     for (size_t i = 0u; i < count; ++i)
     {
         result = D_TESTS_NET_ASSERT(
-                     d_tests_imap_capabilities_row(&CAPABILITY_LISTS[i]),
+                     d_tests_imap_capabilities_row(
+                         &dj_internal_capability_lists[i]),
                      "d_imap_capabilities_parse",
-                     CAPABILITY_LISTS[i].what,
+                     dj_internal_capability_lists[i].what,
                      _suite) && result;
     }
 
@@ -436,7 +439,7 @@ d_tests_imap_capabilities(
            D_IMAP_CAPABILITY_BIT(D_IMAP_CAPABILITY_IDLE)) );
 
     (void)d_imap_capabilities_parse(
-              d_pack_text_from_cstr(CAPABILITY_LISTS[0].list),
+              d_pack_text_from_cstr(dj_internal_capability_lists[0].list),
               &caps);
 
     const bool queried =
@@ -551,19 +554,26 @@ d_tests_imap_flags(
     bool     result  = true;
 
     // each list
-    for (size_t i = 0u; i < (sizeof(FLAG_LISTS) / sizeof(FLAG_LISTS[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_flag_lists) /
+              sizeof(dj_internal_flag_lists[0]));
+         ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_set_row(&FLAG_LISTS[i],
-                                                         false),
-                                    "d_imap_flags_parse",
-                                    FLAG_LISTS[i].what,
-                                    _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT(d_tests_imap_set_row(&dj_internal_flag_lists[i],
+                                                    false),
+                               "d_imap_flags_parse",
+                               dj_internal_flag_lists[i].what,
+                               _suite) && result;
     }
 
     // each set written
-    for (size_t i = 0u; i < (sizeof(FLAG_WRITES) / sizeof(FLAG_WRITES[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_flag_writes) /
+              sizeof(dj_internal_flag_writes[0]));
+         ++i)
     {
-        written = ( (d_tests_imap_write_row(&FLAG_WRITES[i],
+        written = ( (d_tests_imap_write_row(&dj_internal_flag_writes[i],
                                             false)) &&
                     (written) );
     }
@@ -602,19 +612,20 @@ d_tests_imap_mailbox_attributes(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(ATTRIBUTE_LISTS) /
-                          sizeof(ATTRIBUTE_LISTS[0]);
+    const size_t count  = sizeof(dj_internal_attribute_lists) /
+                          sizeof(dj_internal_attribute_lists[0]);
     uint32_t     set    = 0u;
     bool         result = true;
 
     // each list
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_set_row(&ATTRIBUTE_LISTS[i],
-                                                         true),
-                                    "d_imap_mailbox_attributes_parse",
-                                    ATTRIBUTE_LISTS[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_set_row(&dj_internal_attribute_lists[i],
+                                          true),
+                     "d_imap_mailbox_attributes_parse",
+                     dj_internal_attribute_lists[i].what,
+                     _suite) && result;
     }
 
     const bool special =
@@ -706,23 +717,28 @@ d_tests_imap_status(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count   = sizeof(STATUS_LISTS) / sizeof(STATUS_LISTS[0]);
+    const size_t count   = sizeof(dj_internal_status_lists) /
+                           sizeof(dj_internal_status_lists[0]);
     bool         written = true;
     bool         result  = true;
 
     // each list
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_status_row(&STATUS_LISTS[i]),
-                                    "d_imap_status_data_parse",
-                                    STATUS_LISTS[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_status_row(&dj_internal_status_lists[i]),
+                     "d_imap_status_data_parse",
+                     dj_internal_status_lists[i].what,
+                     _suite) && result;
     }
 
     // each item set written
-    for (size_t i = 0u; i < (sizeof(ITEM_WRITES) / sizeof(ITEM_WRITES[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_item_writes) /
+              sizeof(dj_internal_item_writes[0]));
+         ++i)
     {
-        written = ( (d_tests_imap_write_row(&ITEM_WRITES[i],
+        written = ( (d_tests_imap_write_row(&dj_internal_item_writes[i],
                                             true)) &&
                     (written) );
     }
@@ -800,12 +816,15 @@ d_tests_imap_search(
     bool                      result = true;
 
     // each row
-    for (size_t i = 0u; i < (sizeof(SEARCHES) / sizeof(SEARCHES[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_searches) / sizeof(dj_internal_searches[0]));
+         ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_search_row(&SEARCHES[i]),
-                                    "d_imap_search_parse",
-                                    SEARCHES[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_search_row(&dj_internal_searches[i]),
+                     "d_imap_search_parse",
+                     dj_internal_searches[i].what,
+                     _suite) && result;
     }
 
     const bool measured =
@@ -908,27 +927,32 @@ d_tests_imap_list(
     bool                         result  = true;
 
     // each listing
-    for (size_t i = 0u; i < (sizeof(LISTINGS) / sizeof(LISTINGS[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_listings) / sizeof(dj_internal_listings[0]));
+         ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_list_row(&LISTINGS[i]),
-                                    "d_imap_list_parse",
-                                    LISTINGS[i].what,
-                                    _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT(d_tests_imap_list_row(&dj_internal_listings[i]),
+                               "d_imap_list_parse",
+                               dj_internal_listings[i].what,
+                               _suite) && result;
     }
 
     d_tests_imap_capture_init(&capture,
                               sizeof(capture.data));
 
     const bool decoded =
-        ( (d_imap_list_parse(d_pack_text_from_cstr(LISTINGS[9].data),
-                             &entry) == D_IMAP_OK)                           &&
+        ( (d_imap_list_parse(
+               d_pack_text_from_cstr(dj_internal_listings[9].data),
+               &entry) == D_IMAP_OK)                                         &&
           (d_imap_mailbox_decode(d_tests_imap_capture_sink(&capture),
                                  &entry.name,
                                  0u) == D_IMAP_OK)                           &&
           (d_tests_imap_capture_is(&capture,
                                    "~peter/mail/\xe5\x8f\xb0\xe5\x8c\x97"))  &&
-          (d_imap_list_parse(d_pack_text_from_cstr(LISTINGS[0].data),
-                             NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
+          (d_imap_list_parse(
+               d_pack_text_from_cstr(dj_internal_listings[0].data),
+               NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
 
     result = D_TESTS_NET_ASSERT(decoded,
                                 "d_imap_mailbox_decode",

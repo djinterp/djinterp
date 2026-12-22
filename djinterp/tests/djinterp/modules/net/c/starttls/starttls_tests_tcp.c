@@ -24,10 +24,10 @@
 #include <unistd.h>  // close, read, write
 
 
-// g_sigpipes
+// dj_internal_sigpipes
 //   variable: SIGPIPEs delivered while d_tests_starttls_tcp_vanished
 // listened for them.
-static volatile sig_atomic_t g_sigpipes = 0;
+static volatile sig_atomic_t dj_internal_sigpipes = 0;
 
 /**
  * @brief Counts a SIGPIPE, which tcp.c exists to prevent.
@@ -41,7 +41,7 @@ d_tests_starttls_on_sigpipe(
 )
 {
     (void)_signal;
-    g_sigpipes = g_sigpipes + 1;
+    dj_internal_sigpipes = dj_internal_sigpipes + 1;
 
     return;
 }
@@ -435,7 +435,7 @@ d_tests_starttls_tcp_vanished(
 
     catcher.sa_handler = d_tests_starttls_on_sigpipe;
     (void)sigemptyset(&catcher.sa_mask);
-    g_sigpipes = 0;
+    dj_internal_sigpipes = 0;
 
     const bool listening = (sigaction(SIGPIPE,
                                       &catcher,
@@ -469,7 +469,7 @@ d_tests_starttls_tcp_vanished(
                                 TEST,
                                 "a vanished peer is a fatal lost connection",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(g_sigpipes == 0,
+    result = D_TESTS_NET_ASSERT(dj_internal_sigpipes == 0,
                                 TEST,
                                 "and raises no SIGPIPE",
                                 _suite) && result;

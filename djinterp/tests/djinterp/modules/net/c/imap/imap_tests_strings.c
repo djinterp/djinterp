@@ -70,12 +70,12 @@ struct dj_tests_imap_writer
 };
 
 /*
-ASTRINGS
+dj_internal_astrings
   An astring is an atom when every octet is an ASTRING-CHAR and it is not
 NIL, a quoted string when no octet forbids that, and otherwise a literal,
 whose prefix alone is written.
 */
-static const struct dj_tests_imap_string_case ASTRINGS[] =
+static const struct dj_tests_imap_string_case dj_internal_astrings[] =
 {
     { "INBOX", 0u, D_IMAP_OK, D_IMAP_STRING_ATOM, "INBOX",
       "an atom goes bare" },
@@ -129,12 +129,12 @@ static const struct dj_tests_imap_string_case ASTRINGS[] =
 };
 
 /*
-QUOTEDS, UNESCAPES
+dj_internal_quoteds, dj_internal_unescapes
   A quoted string escapes '"' and '\' and holds no CR, LF or other control,
 nor 8-bit text but valid UTF-8 under UTF8=ACCEPT; unescaping undoes the two
 escapes and nothing else.
 */
-static const struct dj_tests_imap_string_case QUOTEDS[] =
+static const struct dj_tests_imap_string_case dj_internal_quoteds[] =
 {
     { "a\"b\\c", 0u, D_IMAP_OK, -1, "\"a\\\"b\\\\c\"",
       "a quote and a backslash are escaped" },
@@ -157,7 +157,7 @@ static const struct dj_tests_imap_string_case QUOTEDS[] =
     { "\x7f", 0u, D_IMAP_ERROR_ENCODING, -1, "",
       "nor DEL" }
 };
-static const struct dj_tests_imap_string_case UNESCAPES[] =
+static const struct dj_tests_imap_string_case dj_internal_unescapes[] =
 {
     { "a\\\"b", 0u, D_IMAP_OK, -1, "a\"b",
       "an escaped quote is a quote" },
@@ -174,11 +174,11 @@ static const struct dj_tests_imap_string_case UNESCAPES[] =
 };
 
 /*
-LITERALS
+dj_internal_literals
   "{n}" synchronizes; "{n+}" does not, for any n under LITERAL+ and for up
 to 4096 octets under LITERAL-; n is a number64.
 */
-static const struct dj_tests_imap_literal_case LITERALS[] =
+static const struct dj_tests_imap_literal_case dj_internal_literals[] =
 {
     { 5u, 0u, D_IMAP_OK, D_IMAP_STRING_LITERAL, "{5}\r\n",
       "a synchronizing literal" },
@@ -203,13 +203,13 @@ static const struct dj_tests_imap_literal_case LITERALS[] =
 };
 
 /*
-MUTF7, UNENCODABLE, UNDECODABLE
+dj_internal_mutf7, dj_internal_unencodable, dj_internal_undecodable
   RFC 3501 section 5.1.3: printable ASCII stands for itself, "&" is "&-",
 and anything else is UTF-16 in a base64 run between "&" and "-", one run
 for adjacent characters. The decoder is strict, refusing what no encoder
 produces.
 */
-static const struct dj_tests_imap_mutf7_case MUTF7[] =
+static const struct dj_tests_imap_mutf7_case dj_internal_mutf7[] =
 {
     { "INBOX", "INBOX",
       "printable ASCII is itself" },
@@ -234,22 +234,22 @@ static const struct dj_tests_imap_mutf7_case MUTF7[] =
     { "", "",
       "nothing is nothing" }
 };
-static const char* const UNENCODABLE[] =
+static const char* const dj_internal_unencodable[] =
 {
     "\xff", "\xc3", "\xed\xa0\x80", "\xc0\xaf"
 };
-static const char* const UNDECODABLE[] =
+static const char* const dj_internal_undecodable[] =
 {
     "&Jjo", "&", "&AOk-&AOk-", "&AOl-", "&2D0-", "&3gA-", "&AGE-", "&AAA-",
     "\x80", "\t", "&,,,-"
 };
 
 /*
-MAILBOXES
+dj_internal_mailboxes
   A mailbox name travels in modified UTF-7 as an atom or quoted string,
 never a literal; under UTF8=ACCEPT it travels as an astring.
 */
-static const struct dj_tests_imap_string_case MAILBOXES[] =
+static const struct dj_tests_imap_string_case dj_internal_mailboxes[] =
 {
     { "INBOX", 0u, D_IMAP_OK, D_IMAP_STRING_ATOM, "INBOX",
       "INBOX is an atom" },
@@ -424,16 +424,18 @@ d_tests_imap_astring(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(ASTRINGS) / sizeof(ASTRINGS[0]);
+    const size_t count  = sizeof(dj_internal_astrings) /
+                          sizeof(dj_internal_astrings[0]);
     bool         result = true;
 
     // each row, through the form and the writer alike
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_astring_row(&ASTRINGS[i]),
-                                    "d_imap_astring_write",
-                                    ASTRINGS[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_astring_row(&dj_internal_astrings[i]),
+                     "d_imap_astring_write",
+                     dj_internal_astrings[i].what,
+                     _suite) && result;
     }
 
     result = d_tests_imap_astring_refusals(_suite) && result;
@@ -497,22 +499,28 @@ d_tests_imap_quoted(
     bool                         result   = true;
 
     // each string quoted, then each content unescaped
-    for (size_t i = 0u; i < (sizeof(QUOTEDS) / sizeof(QUOTEDS[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_quoteds) / sizeof(dj_internal_quoteds[0]));
+         ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_quoted_row(&QUOTEDS[i],
-                                                            false),
-                                    "d_imap_quoted_write",
-                                    QUOTEDS[i].what,
-                                    _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT(d_tests_imap_quoted_row(&dj_internal_quoteds[i],
+                                                       false),
+                               "d_imap_quoted_write",
+                               dj_internal_quoteds[i].what,
+                               _suite) && result;
     }
 
-    for (size_t i = 0u; i < (sizeof(UNESCAPES) / sizeof(UNESCAPES[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_unescapes) / sizeof(dj_internal_unescapes[0]));
+         ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_quoted_row(&UNESCAPES[i],
-                                                            true),
-                                    "d_imap_quoted_unescape",
-                                    UNESCAPES[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_quoted_row(&dj_internal_unescapes[i],
+                                             true),
+                     "d_imap_quoted_unescape",
+                     dj_internal_unescapes[i].what,
+                     _suite) && result;
     }
 
     d_tests_imap_capture_init(&capture,
@@ -593,17 +601,18 @@ d_tests_imap_literal(
 {
     struct dj_tests_imap_capture capture = { .length = 0u };
     const struct dj_pack_sink    deaf    = { NULL, NULL };
-    const size_t                 count   = sizeof(LITERALS) /
-                                           sizeof(LITERALS[0]);
+    const size_t                 count   = sizeof(dj_internal_literals) /
+                                           sizeof(dj_internal_literals[0]);
     bool                         result  = true;
 
     // each prefix
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_literal_row(&LITERALS[i]),
-                                    "d_imap_literal_prefix_write",
-                                    LITERALS[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_literal_row(&dj_internal_literals[i]),
+                     "d_imap_literal_prefix_write",
+                     dj_internal_literals[i].what,
+                     _suite) && result;
     }
 
     d_tests_imap_capture_init(&capture,
@@ -696,17 +705,20 @@ d_tests_imap_mutf7(
     bool                         result    = true;
 
     // each pair, both ways
-    for (size_t i = 0u; i < (sizeof(MUTF7) / sizeof(MUTF7[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_mutf7) / sizeof(dj_internal_mutf7[0]));
+         ++i)
     {
-        result = D_TESTS_NET_ASSERT( (d_tests_imap_mutf7_way(MUTF7[i].utf8,
-                                                             MUTF7[i].mutf7,
-                                                             false)) &&
-                                     (d_tests_imap_mutf7_way(MUTF7[i].mutf7,
-                                                             MUTF7[i].utf8,
-                                                             true)),
-                                     "d_imap_mutf7_encode",
-                                     MUTF7[i].what,
-                                     _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     ( (d_tests_imap_mutf7_way(dj_internal_mutf7[i].utf8,
+                                               dj_internal_mutf7[i].mutf7,
+                                               false)) &&
+                       (d_tests_imap_mutf7_way(dj_internal_mutf7[i].mutf7,
+                                               dj_internal_mutf7[i].utf8,
+                                               true)) ),
+                     "d_imap_mutf7_encode",
+                     dj_internal_mutf7[i].what,
+                     _suite) && result;
     }
 
     d_tests_imap_capture_init(&capture,
@@ -715,20 +727,26 @@ d_tests_imap_mutf7(
     const struct dj_pack_sink sink = d_tests_imap_capture_sink(&capture);
 
     // what neither direction accepts
-    for (size_t i = 0u; i < (sizeof(UNENCODABLE) / sizeof(UNENCODABLE[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_unencodable) /
+              sizeof(dj_internal_unencodable[0]));
+         ++i)
     {
         encodings = ( (d_imap_mutf7_encode(sink,
                                            d_pack_text_from_cstr(
-                                               UNENCODABLE[i])) ==
+                                               dj_internal_unencodable[i])) ==
                        D_IMAP_ERROR_ENCODING) &&
                       (encodings) );
     }
 
-    for (size_t i = 0u; i < (sizeof(UNDECODABLE) / sizeof(UNDECODABLE[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_undecodable) /
+              sizeof(dj_internal_undecodable[0]));
+         ++i)
     {
         encodings = ( (d_imap_mutf7_decode(sink,
                                            d_pack_text_from_cstr(
-                                               UNDECODABLE[i])) ==
+                                               dj_internal_undecodable[i])) ==
                        D_IMAP_ERROR_ENCODING) &&
                       (encodings) );
     }
@@ -806,17 +824,18 @@ d_tests_imap_mailbox(
 )
 {
     struct dj_tests_imap_capture capture = { .length = 0u };
-    const size_t                 count   = sizeof(MAILBOXES) /
-                                           sizeof(MAILBOXES[0]);
+    const size_t                 count   = sizeof(dj_internal_mailboxes) /
+                                           sizeof(dj_internal_mailboxes[0]);
     bool                         result  = true;
 
     // each name
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_mailbox_row(&MAILBOXES[i]),
-                                    "d_imap_mailbox_write",
-                                    MAILBOXES[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_mailbox_row(&dj_internal_mailboxes[i]),
+                     "d_imap_mailbox_write",
+                     dj_internal_mailboxes[i].what,
+                     _suite) && result;
     }
 
     d_tests_imap_capture_init(&capture,
@@ -905,7 +924,8 @@ d_tests_imap_write_encoded(
 )
 {
     return d_imap_mutf7_encode(_sink,
-                               d_pack_text_from_cstr(MUTF7[3].utf8));
+                               d_pack_text_from_cstr(
+                                   dj_internal_mutf7[3].utf8));
 }
 
 /**
@@ -922,7 +942,8 @@ d_tests_imap_write_decoded(
 )
 {
     return d_imap_mutf7_decode(_sink,
-                               d_pack_text_from_cstr(MUTF7[3].mutf7));
+                               d_pack_text_from_cstr(
+                                   dj_internal_mutf7[3].mutf7));
 }
 
 /**
@@ -941,7 +962,8 @@ d_tests_imap_write_mailbox(
     enum dj_imap_string_form form = D_IMAP_STRING_ATOM;
 
     return d_imap_mailbox_write(_sink,
-                                d_pack_text_from_cstr(MUTF7[4].utf8),
+                                d_pack_text_from_cstr(
+                                    dj_internal_mutf7[4].utf8),
                                 0u,
                                 &form);
 }
@@ -1044,10 +1066,10 @@ d_tests_imap_write_datetime(
 }
 
 /*
-WRITERS
+dj_internal_writers
   Every writer whose output a sink can cut short.
 */
-static const struct dj_tests_imap_writer WRITERS[] =
+static const struct dj_tests_imap_writer dj_internal_writers[] =
 {
     { "d_imap_astring_write",        d_tests_imap_write_astring },
     { "d_imap_literal_prefix_write", d_tests_imap_write_literal },
@@ -1116,16 +1138,18 @@ d_tests_imap_sink_refusals(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(WRITERS) / sizeof(WRITERS[0]);
+    const size_t count  = sizeof(dj_internal_writers) /
+                          sizeof(dj_internal_writers[0]);
     bool         result = true;
 
     // each writer, cut short at every octet
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_refusal_check(&WRITERS[i]),
-                                    WRITERS[i].name,
-                                    "SINK, with a prefix, at any octet",
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_refusal_check(&dj_internal_writers[i]),
+                     dj_internal_writers[i].name,
+                     "SINK, with a prefix, at any octet",
+                     _suite) && result;
     }
 
     return result;

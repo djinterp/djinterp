@@ -33,10 +33,10 @@ struct dj_net_url_scheme_entry
     bool        web;
 };
 
-// SCHEMES
+// dj_internal_schemes
 //   constant: the schemes whose default port is registered, and the ones
 // among them that begin with TLS.
-static const struct dj_net_url_scheme_entry SCHEMES[] =
+static const struct dj_net_url_scheme_entry dj_internal_schemes[] =
 {
     { "http",    80u, false, true  },
     { "https",  443u, true,  true  },
@@ -71,9 +71,11 @@ d_internal_url_scheme_entry_of(
 )
 {
     // each registered scheme
-    for (size_t e = 0u; e < sizeof(SCHEMES) / sizeof(SCHEMES[0]); ++e)
+    for (size_t e = 0u;
+         e < sizeof(dj_internal_schemes) / sizeof(dj_internal_schemes[0]);
+         ++e)
     {
-        const char*  name  = SCHEMES[e].name;
+        const char*  name  = dj_internal_schemes[e].name;
         const size_t count = strlen(name);
         size_t       same  = 0u;
 
@@ -89,7 +91,7 @@ d_internal_url_scheme_entry_of(
         if ( (same == count) &&
              (count == _scheme.length) )
         {
-            return &SCHEMES[e];
+            return &dj_internal_schemes[e];
         }
     }
 
@@ -114,7 +116,7 @@ d_net_url_internal_is_web_scheme(
 
 /*
 d_net_url_default_port
-  From SCHEMES; 0 for an unregistered scheme.
+  From dj_internal_schemes; 0 for an unregistered scheme.
 */
 dj_net_port
 d_net_url_default_port(
@@ -130,7 +132,7 @@ d_net_url_default_port(
 
 /*
 d_net_url_scheme_is_tls
-  From SCHEMES; false for an unregistered scheme.
+  From dj_internal_schemes; false for an unregistered scheme.
 */
 bool
 d_net_url_scheme_is_tls(

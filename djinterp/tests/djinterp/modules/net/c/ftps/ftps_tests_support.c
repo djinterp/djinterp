@@ -784,9 +784,9 @@ const struct dj_tls_engine TOY        = { "toy",
                                          toy_peer_name,
                                          toy_peer_certificate,
                                          NULL };
-static const char          CERT_PEM[] =
+static const char          dj_internal_cert_pem[] =
     "-----BEGIN CERTIFICATE-----\nMAMCAQE=\n-----END CERTIFICATE-----\n";
-static const char          KEY_PEM[]  =
+static const char          dj_internal_key_pem[]  =
     "-----BEGIN PRIVATE KEY-----\nMAMCAQE=\n-----END PRIVATE KEY-----\n";
 
 // dj_tests_ftps_connection
@@ -1624,10 +1624,10 @@ d_tests_ftps_server_start(
     _s->cfg = _cfg;
     d_tls_config_init(&c,
                       D_TLS_ROLE_SERVER);
-    c.certificate_pem.data   = CERT_PEM;
-    c.certificate_pem.length = strlen(CERT_PEM);
-    c.private_key_pem.data   = KEY_PEM;
-    c.private_key_pem.length = strlen(KEY_PEM);
+    c.certificate_pem.data   = dj_internal_cert_pem;
+    c.certificate_pem.length = strlen(dj_internal_cert_pem);
+    c.private_key_pem.data   = dj_internal_key_pem;
+    c.private_key_pem.length = strlen(dj_internal_key_pem);
     const enum dj_tls_error st = d_tls_context_init(&_s->tls,
                                                     &TOY,
                                                     &c);

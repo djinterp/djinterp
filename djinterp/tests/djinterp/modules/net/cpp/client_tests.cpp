@@ -94,12 +94,12 @@ NS_INTERNAL
     };
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-    static_assert(net::connector<DScripted>,
-                  "a type with the in-place connect is a connector");
-    static_assert(net::connector<net::DTcpConnector>,
-                  "DTcpConnector is a connector");
-    static_assert(!net::connector<int>,
-                  "a type without it is not");
+    D_STATIC_ASSERT((net::connector<DScripted>),
+                    "a type with the in-place connect is a connector");
+    D_STATIC_ASSERT((net::connector<net::DTcpConnector>),
+                    "DTcpConnector is a connector");
+    D_STATIC_ASSERT((!net::connector<int>),
+                    "a type without it is not");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 NS_END  // internal

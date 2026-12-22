@@ -30,12 +30,12 @@
 #include <unistd.h>   // close, read, write
 
 
-// g_pki, g_ready
+// dj_internal_pki, dj_internal_ready
 //   variable: the run's certificates, and whether they and the engine are
 // there to test with.
-static struct dj_tests_net_pki g_pki;
-static bool                    g_pki_made = false;
-static bool                    g_ready    = false;
+static struct dj_tests_net_pki dj_internal_pki;
+static bool                    dj_internal_pki_made = false;
+static bool                    dj_internal_ready    = false;
 
 /*
 d_tests_starttls_openssl_setup
@@ -44,11 +44,11 @@ d_tests_starttls_openssl_setup
 bool
 d_tests_starttls_openssl_setup(void)
 {
-    g_pki_made = ( (d_tls_engine_openssl() != NULL) &&
-                   (d_tests_net_pki_make(&g_pki)) );
-    g_ready    = g_pki_made;
+    dj_internal_pki_made = ( (d_tls_engine_openssl() != NULL) &&
+                             (d_tests_net_pki_make(&dj_internal_pki)) );
+    dj_internal_ready    = dj_internal_pki_made;
 
-    return g_ready;
+    return dj_internal_ready;
 }
 
 /*
@@ -59,13 +59,13 @@ void
 d_tests_starttls_openssl_teardown(void)
 {
     // the suite's certificates go with it
-    if (g_pki_made)
+    if (dj_internal_pki_made)
     {
-        d_tests_net_pki_remove(&g_pki);
-        g_pki_made = false;
+        d_tests_net_pki_remove(&dj_internal_pki);
+        dj_internal_pki_made = false;
     }
 
-    g_ready = false;
+    dj_internal_ready = false;
 
     return;
 }
@@ -140,7 +140,7 @@ d_tests_starttls_verifier(void)
     {
         .role        = D_STARTTLS_ROLE_CLIENT,
         .verify      = true,
-        .ca_file     = g_pki.ca,
+        .ca_file     = dj_internal_pki.ca,
         .cert_file   = NULL,
         .key_file    = NULL,
         .min_version = D_TLS_VERSION_NONE
@@ -640,7 +640,7 @@ d_tests_starttls_pair_of(
 
     server.min_version = _min_version;
 
-    if ( (!g_ready) ||
+    if ( (!dj_internal_ready) ||
          (!d_tests_starttls_context(_client_tls,
                                     &verifier)) )
     {
@@ -728,8 +728,8 @@ d_tests_starttls_openssl_starttls(
 
     const bool met = d_tests_starttls_conversation(&client,
                                                    &server,
-                                                   g_pki.server_cert,
-                                                   g_pki.server_key,
+                                                   dj_internal_pki.server_cert,
+                                                   dj_internal_pki.server_key,
                                                    "localhost");
 
     return D_TESTS_NET_ASSERT( (met) &&
@@ -762,8 +762,8 @@ d_tests_starttls_openssl_implicit(
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
-                                 g_pki.server_cert,
-                                 g_pki.server_key,
+                                 dj_internal_pki.server_cert,
+                                 dj_internal_pki.server_key,
                                  D_TLS_VERSION_TLS1_3))
     {
         d_tests_starttls_parties(&client,
@@ -840,20 +840,20 @@ d_tests_starttls_openssl_verify(
     const char* const TEST   = "OpenSSL verification";
     bool              result = true;
 
-    const bool named   = d_tests_starttls_refuses(g_pki.server_cert,
-                                                  g_pki.server_key,
+    const bool named   = d_tests_starttls_refuses(dj_internal_pki.server_cert,
+                                                  dj_internal_pki.server_key,
                                                   "wrong.example",
                                                   "mismatch");
-    const bool rogue   = d_tests_starttls_refuses(g_pki.rogue_cert,
-                                                  g_pki.rogue_key,
+    const bool rogue   = d_tests_starttls_refuses(dj_internal_pki.rogue_cert,
+                                                  dj_internal_pki.rogue_key,
                                                   "localhost",
                                                   "issuer");
-    const bool expired = d_tests_starttls_refuses(g_pki.expired_cert,
-                                                  g_pki.expired_key,
+    const bool expired = d_tests_starttls_refuses(dj_internal_pki.expired_cert,
+                                                  dj_internal_pki.expired_key,
                                                   "localhost",
                                                   "expired");
-    const bool address = d_tests_starttls_refuses(g_pki.server_cert,
-                                                  g_pki.server_key,
+    const bool address = d_tests_starttls_refuses(dj_internal_pki.server_cert,
+                                                  dj_internal_pki.server_key,
                                                   "127.0.0.2",
                                                   "mismatch");
 
@@ -900,15 +900,15 @@ d_tests_starttls_openssl_unverified(
         .min_version = D_TLS_VERSION_NONE
     };
     const struct dj_tests_starttls_side rogue      =
-        d_tests_starttls_presenter(g_pki.rogue_cert,
-                                   g_pki.rogue_key);
+        d_tests_starttls_presenter(dj_internal_pki.rogue_cert,
+                                   dj_internal_pki.rogue_key);
     struct dj_tls_context               client_tls = { .engine = NULL };
     struct dj_tls_context               server_tls = { .engine = NULL };
     struct dj_tests_starttls_client     client     = { .socket = -1 };
     struct dj_tests_starttls_server     server     = { .socket = -1 };
     bool                                accepted   = false;
 
-    if ( (g_ready)                              &&
+    if ( (dj_internal_ready)                    &&
          (d_tests_starttls_context(&client_tls,
                                    &trusting))  &&
          (d_tests_starttls_context(&server_tls,
@@ -955,8 +955,8 @@ d_tests_starttls_openssl_truncation(
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
-                                 g_pki.server_cert,
-                                 g_pki.server_key,
+                                 dj_internal_pki.server_cert,
+                                 dj_internal_pki.server_key,
                                  D_TLS_VERSION_NONE))
     {
         d_tests_starttls_parties(&client,
@@ -1008,8 +1008,8 @@ d_tests_starttls_injected(
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
-                                 g_pki.server_cert,
-                                 g_pki.server_key,
+                                 dj_internal_pki.server_cert,
+                                 dj_internal_pki.server_key,
                                  D_TLS_VERSION_NONE))
     {
         d_tests_starttls_parties(_client,
@@ -1212,8 +1212,8 @@ d_tests_starttls_openssl_pipelined(
 
     if (d_tests_starttls_pair_of(&client_tls,
                                  &server_tls,
-                                 g_pki.server_cert,
-                                 g_pki.server_key,
+                                 dj_internal_pki.server_cert,
+                                 dj_internal_pki.server_key,
                                  D_TLS_VERSION_NONE))
     {
         d_tests_starttls_parties(&client,
@@ -1261,23 +1261,23 @@ d_tests_starttls_demanding(
     {
         .role        = D_STARTTLS_ROLE_SERVER,
         .verify      = true,
-        .ca_file     = g_pki.ca,
-        .cert_file   = g_pki.server_cert,
-        .key_file    = g_pki.server_key,
+        .ca_file     = dj_internal_pki.ca,
+        .cert_file   = dj_internal_pki.server_cert,
+        .key_file    = dj_internal_pki.server_key,
         .min_version = D_TLS_VERSION_NONE
     };
     const struct dj_tests_starttls_side holder   =
     {
         .role        = D_STARTTLS_ROLE_CLIENT,
         .verify      = true,
-        .ca_file     = g_pki.ca,
-        .cert_file   = g_pki.client_cert,
-        .key_file    = g_pki.client_key,
+        .ca_file     = dj_internal_pki.ca,
+        .cert_file   = dj_internal_pki.client_cert,
+        .key_file    = dj_internal_pki.client_key,
         .min_version = D_TLS_VERSION_NONE
     };
     const struct dj_tests_starttls_side stranger = d_tests_starttls_verifier();
 
-    const bool made = ( (g_ready)                            &&
+    const bool made = ( (dj_internal_ready)                  &&
                         (d_tests_starttls_context(_server_tls,
                                                   &strict))  &&
                         (d_tests_starttls_context(_holder_tls,

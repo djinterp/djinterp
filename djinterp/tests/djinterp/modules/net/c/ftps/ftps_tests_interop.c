@@ -42,21 +42,21 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls_openssl.h"  // the OpenSSL engine
 
 
-// g_suite
+// dj_internal_suite
 //   variable: the suite d_tests_ftps_interop records into; the tests' checks
 // reach it through D_TESTS_FTP_INTEROP_CHECK.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
-// g_failed
+// dj_internal_failed
 //   variable: how many of this file's checks have failed, so its section can
 // say whether its tests passed.
-static size_t g_failed = 0u;
+static size_t dj_internal_failed = 0u;
 
-// g_user, g_password
+// dj_internal_user, dj_internal_password
 //   variable: FTP_TEST_USER's and FTP_TEST_PASSWORD's values, copied out of
 // the environment for the options that point at them.
-static char g_user[128];
-static char g_password[128];
+static char dj_internal_user[128];
+static char dj_internal_password[128];
 
 /**
  * @brief Counts a check that failed, and gives back whether it held.
@@ -73,7 +73,7 @@ d_tests_ftps_interop_held(
     // a failure counts toward the section's result
     if (!_held)
     {
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     return _held;
@@ -84,15 +84,15 @@ d_tests_ftps_interop_held(
 // file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_FTP_INTEROP_CHECK(c)                                           \
     d_tests_ftps_interop_held(                                                 \
-        d_test_suite_check(g_suite,                                            \
+        d_test_suite_check(dj_internal_suite,                                  \
                            ((c) ? true : false),                               \
                            #c,                                                 \
                            __FILE__,                                           \
                            __LINE__))
 
-static char g_body[300000];
-static char g_back[400000];
-static char g_listing[65536];
+static char dj_internal_body[300000];
+static char dj_internal_back[400000];
+static char dj_internal_listing[65536];
 
 // dj_tests_ftp_interop_buffer
 //   struct: where a download or a listing lands, and how much of it is used.
@@ -230,7 +230,7 @@ report(
     enum dj_ftp_error           _e
 )
 {
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s: %s (reply %u, tls %s, net %s)",
                             _label,
                             d_ftp_error_string(_e),
@@ -263,11 +263,12 @@ session_file(
     size_t                _failures
 )
 {
-    struct dj_tests_ftp_interop_source up      = { g_body, sizeof g_body, 0 };
-    struct dj_tests_ftp_interop_buffer back    = { g_back, 0, sizeof g_back };
-    struct dj_tests_ftp_interop_buffer listing = { g_listing,
-                                                  0,
-                                                  sizeof g_listing - 1u };
+    struct dj_tests_ftp_interop_source up      =
+        { dj_internal_body, sizeof dj_internal_body, 0 };
+    struct dj_tests_ftp_interop_buffer back    =
+        { dj_internal_back, 0, sizeof dj_internal_back };
+    struct dj_tests_ftp_interop_buffer listing =
+        { dj_internal_listing, 0, sizeof dj_internal_listing - 1u };
     enum dj_ftp_listing_format         format  = D_FTP_LISTING_AUTO;
     enum dj_ftp_error                  e       = D_FTP_OK;
 
@@ -289,16 +290,16 @@ session_file(
                                (_c->reply.code == 213u)                   &&
                                (strtoul(_c->reply.text.data,
                                         NULL,
-                                        10) == sizeof g_body) );
+                                        10) == sizeof dj_internal_body) );
     e = d_ftp_client_retrieve(_c,
                               _name,
                               sink_mem,
                               &back);
-    D_TESTS_FTP_INTEROP_CHECK( (e == D_FTP_OK)                 &&
-                               (back.length == sizeof g_body)  &&
-                               (memcmp(g_back,
-                                       g_body,
-                                       sizeof g_body) == 0) );
+    D_TESTS_FTP_INTEROP_CHECK( (e == D_FTP_OK)                           &&
+                               (back.length == sizeof dj_internal_body)  &&
+                               (memcmp(dj_internal_back,
+                                       dj_internal_body,
+                                       sizeof dj_internal_body) == 0) );
     if (e != D_FTP_OK)
     {
         report(_label,
@@ -311,9 +312,9 @@ session_file(
                           sink_mem,
                           &listing,
                           &format);
-    g_listing[listing.length] = '\0';
+    dj_internal_listing[listing.length] = '\0';
     D_TESTS_FTP_INTEROP_CHECK( (e == D_FTP_OK) &&
-                               (strstr(g_listing,
+                               (strstr(dj_internal_listing,
                                        _name) != NULL) );
     D_TESTS_FTP_INTEROP_CHECK(d_ftp_client_command(_c,
                                                    D_FTP_COMMAND_DELE,
@@ -321,10 +322,10 @@ session_file(
     const bool control_tls = _c->control.secured;
     const bool data_tls    = (_c->protection == D_FTP_PROTECTION_PRIVATE);
     D_TESTS_FTP_INTEROP_CHECK(d_ftp_client_quit(_c) == D_FTP_OK);
-    (void)d_test_suite_note(g_suite,
+    (void)d_test_suite_note(dj_internal_suite,
                             "%s: %s, listed as %s, control %s, data %s",
                             _label,
-                            (g_failed == _failures)
+                            (dj_internal_failed == _failures)
                                 ? "300000 bytes up and back"
                                 : "FAILED",
                             (format == D_FTP_LISTING_MLSX) ? "MLSD" : "LIST",
@@ -364,7 +365,7 @@ session(
     char                         name[64];  // filled before it is read
     enum dj_ftp_error            e      = D_FTP_OK;
 
-    const size_t failures = g_failed;
+    const size_t failures = dj_internal_failed;
 
     snprintf(name,
              sizeof name,
@@ -440,12 +441,12 @@ options(
 {
     d_ftp_options_init(_o);
     _o->user               = env("FTP_TEST_USER",
-                                 g_user,
-                                 sizeof g_user,
+                                 dj_internal_user,
+                                 sizeof dj_internal_user,
                                  "ftpuser");
     _o->password           = env("FTP_TEST_PASSWORD",
-                                 g_password,
-                                 sizeof g_password,
+                                 dj_internal_password,
+                                 sizeof dj_internal_password,
                                  "");
     _o->security           = _security;
     _o->data_mode          = _mode;
@@ -506,7 +507,7 @@ run_plain(
 {
     struct dj_ftp_options o = { 0 };
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "plain FTP");
     options(&o,
             D_FTP_SECURITY_NONE,
@@ -549,9 +550,9 @@ run_ftps(
     struct dj_ftp_options o   = { 0 };
     struct dj_tls_context ctx = { 0 };
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "explicit FTPS");
-    (void)d_test_suite_describe(g_suite,
+    (void)d_test_suite_describe(dj_internal_suite,
                                 "AUTH TLS and PROT P, over the OpenSSL "
                                 "engine");
     options(&o,
@@ -573,13 +574,13 @@ run_ftps(
             _port);
     d_tls_context_destroy(&ctx);
 
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "implicit FTPS");
 
     // no port for it: nothing to run against
     if (!_implicit)
     {
-        (void)d_test_suite_skip(g_suite,
+        (void)d_test_suite_skip(dj_internal_suite,
                                 "FTP_TEST_IMPLICIT_PORT not set");
     }
     else
@@ -617,7 +618,7 @@ run_untrusted(
     struct dj_ftp_options        o   = { 0 };
     struct dj_tls_context        ctx = { 0 };
     static struct dj_ftps_client c   = { 0 };
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "untrusted certificate");
     options(&o,
             D_FTP_SECURITY_EXPLICIT,
@@ -665,10 +666,11 @@ run_reuse(
     struct dj_ftp_options              o    = { 0 };
     struct dj_tls_context              ctx  = { 0 };
     static struct dj_ftps_client       c    = { 0 };
-    struct dj_tests_ftp_interop_buffer back = { g_back, 0, sizeof g_back };
-    (void)d_test_suite_test(g_suite,
+    struct dj_tests_ftp_interop_buffer back =
+        { dj_internal_back, 0, sizeof dj_internal_back };
+    (void)d_test_suite_test(dj_internal_suite,
                             "session reuse");
-    (void)d_test_suite_describe(g_suite,
+    (void)d_test_suite_describe(dj_internal_suite,
                                 "a server requiring TLS session reuse on "
                                 "data connections");
     options(&o,
@@ -694,7 +696,7 @@ run_reuse(
 
     if (e == D_FTP_OK)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "listing: resumed, %zu bytes",
                                 back.length);
     }
@@ -742,9 +744,9 @@ d_tests_ftps_interop(
                                  port_buffer,
                                  sizeof port_buffer,
                                  NULL);
-    const size_t before    = g_failed;
+    const size_t before    = dj_internal_failed;
 
-    g_suite = _suite;
+    dj_internal_suite = _suite;
     (void)d_test_suite_block(_suite,
                              "interop");
     (void)d_test_suite_describe(_suite,
@@ -792,9 +794,9 @@ d_tests_ftps_interop(
                                   NULL);
 
     // a body no compression or line ending leaves alone
-    for (size_t i = 0; i < sizeof g_body; i++)
+    for (size_t i = 0; i < sizeof dj_internal_body; i++)
     {
-        g_body[i] = (char)((i * 2654435761u) >> 13);
+        dj_internal_body[i] = (char)((i * 2654435761u) >> 13);
     }
 
     run_plain(address,
@@ -839,5 +841,5 @@ d_tests_ftps_interop(
         }
     }
 
-    return (g_failed == before);
+    return (dj_internal_failed == before);
 }

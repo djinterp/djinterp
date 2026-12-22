@@ -32,15 +32,15 @@
 #include "../../../../../../src/djinterp/modules/net/c/ftp/ftp_client_internal.h"  // the client's helpers
 
 
-// g_suite
+// dj_internal_suite
 //   variable: the suite d_tests_ftp records into; the tests' checks reach it
 // through D_TESTS_FTP_CHECK.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
-// g_failed
+// dj_internal_failed
 //   variable: how many of this file's checks have failed, so its section can
 // say whether its tests passed.
-static size_t g_failed = 0u;
+static size_t dj_internal_failed = 0u;
 
 /**
  * @brief Counts a check that failed, and gives back whether it held.
@@ -57,7 +57,7 @@ d_tests_ftp_held(
     // a failure counts toward the section's result
     if (!_held)
     {
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     return _held;
@@ -67,7 +67,7 @@ d_tests_ftp_held(
 //   macro: one check of the open test, recorded with its condition's text,
 // file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_FTP_CHECK(c)                                                   \
-    d_tests_ftp_held(d_test_suite_check(g_suite,                               \
+    d_tests_ftp_held(d_test_suite_check(dj_internal_suite,                     \
                                         ((c) ? true : false),                  \
                                         #c,                                    \
                                         __FILE__,                              \
@@ -133,7 +133,7 @@ d_tests_ftp_buffer_reset(
     return;
 }
 
-static char                 g_out[512];
+static char                 dj_internal_out[512];
 static struct dj_ftp_buffer B;
 
 /**
@@ -1897,7 +1897,7 @@ t_errors_to_net(void)
     return;
 }
 
-static struct dj_ftp_client g_cl;
+static struct dj_ftp_client dj_internal_cl;
 
 /**
  * @brief The plain adapter: d_ftp_client_init.
@@ -1909,7 +1909,7 @@ static
 void
 t_adapter_plain(void)
 {
-    d_ftp_client_init(&g_cl,
+    d_ftp_client_init(&dj_internal_cl,
                       NULL);
 
     return;
@@ -1934,7 +1934,7 @@ t_adapter_plain_2(void)
     static const enum dj_net_error GONE[]  = { D_NET_ERROR_CLOSED,
                                               D_NET_ERROR_CONNECTION_RESET,
                                               D_NET_ERROR_CONNECTION_ABORTED };
-    struct dj_ftp_connection*      k       = &g_cl.control;
+    struct dj_ftp_connection*      k       = &dj_internal_cl.control;
     char                           buf[64];  // filled before it is read
     size_t                         n       = 99;
 
@@ -1944,7 +1944,7 @@ t_adapter_plain_2(void)
                         D_NET_OK,
                         0,
                         D_NET_OK);
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_read(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_read(&dj_internal_cl,
                                                    k,
                                                    buf,
                                                    sizeof buf,
@@ -1954,7 +1954,7 @@ t_adapter_plain_2(void)
                                 "220 hi\r\n",
                                 8))                                     &&
                        (k->failure == D_NET_OK) );
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_read(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_read(&dj_internal_cl,
                                                    k,
                                                    buf,
                                                    sizeof buf,
@@ -1965,7 +1965,7 @@ t_adapter_plain_2(void)
                         D_NET_ERROR_TIMED_OUT,
                         0,
                         D_NET_OK);
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_read(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_read(&dj_internal_cl,
                                                    k,
                                                    buf,
                                                    sizeof buf,
@@ -1979,7 +1979,7 @@ t_adapter_plain_2(void)
                         D_NET_OK,
                         5,
                         D_NET_OK);
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&dj_internal_cl,
                                                     k,
                                                     "NOOP\r\n",
                                                     6) == D_FTP_IO_OK)  &&
@@ -1995,7 +1995,7 @@ t_adapter_plain_2(void)
                             D_NET_OK,
                             0,
                             GONE[i]);
-        D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&g_cl,
+        D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&dj_internal_cl,
                                                         k,
                                                         "QUIT\r\n",
                                                         6) ==
@@ -2008,7 +2008,7 @@ t_adapter_plain_2(void)
                         D_NET_OK,
                         0,
                         D_NET_ERROR_TIMED_OUT);
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&dj_internal_cl,
                                                     k,
                                                     "QUIT\r\n",
                                                     6) ==
@@ -2020,7 +2020,7 @@ t_adapter_plain_2(void)
                         0,
                         D_NET_OK);
     g_ftp_fake.stalls = true;
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_write(&dj_internal_cl,
                                                     k,
                                                     "QUIT\r\n",
                                                     6) ==
@@ -2030,48 +2030,49 @@ t_adapter_plain_2(void)
     // broke, then the layer's - truncation counting as lost on the control
     // connection alone, and the layer's status kept as it gave it
     k->failure = D_NET_ERROR_TIMED_OUT;
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&dj_internal_cl,
                                                       k,
                                                       D_FTP_IO_TRANSPORT,
                                                       D_FTP_ERROR_CLOSED) ==
                         D_FTP_ERROR_TIMED_OUT) &&
-                       (g_cl.net_error == D_NET_ERROR_TIMED_OUT) );
+                       (dj_internal_cl.net_error == D_NET_ERROR_TIMED_OUT) );
     k->failure = D_NET_ERROR_CONNECTION_RESET;
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&dj_internal_cl,
                                                       k,
                                                       D_FTP_IO_CLOSED,
                                                       D_FTP_ERROR_CLOSED) ==
                         D_FTP_ERROR_CLOSED) &&
-                       (g_cl.net_error == D_NET_ERROR_CONNECTION_RESET) );
+                       (dj_internal_cl.net_error ==
+                        D_NET_ERROR_CONNECTION_RESET) );
     k->failure = D_NET_OK;
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&g_cl,
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&dj_internal_cl,
                                                       k,
                                                       D_FTP_IO_TRANSPORT,
                                                       D_FTP_ERROR_CLOSED) ==
                         D_FTP_ERROR_CLOSED) &&
-                       (g_cl.net_error == D_NET_OK) );
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&g_cl,
+                       (dj_internal_cl.net_error == D_NET_OK) );
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&dj_internal_cl,
                                                       k,
                                                       D_FTP_IO_TRUNCATED,
                                                       D_FTP_ERROR_CLOSED) ==
                         D_FTP_ERROR_CLOSED) &&
-                       (g_cl.security_status == 0) );
-    g_cl.security_last = 11;
+                       (dj_internal_cl.security_status == 0) );
+    dj_internal_cl.security_last = 11;
     const enum dj_ftp_error data_failure =
-        d_ftp_internal_client_failure(&g_cl,
-                                      &g_cl.data,
+        d_ftp_internal_client_failure(&dj_internal_cl,
+                                      &dj_internal_cl.data,
                                       D_FTP_IO_TRUNCATED,
                                       D_FTP_ERROR_DATA_CONNECTION);
 
     D_TESTS_FTP_CHECK( (data_failure == D_FTP_ERROR_TLS) &&
-                       (g_cl.security_status == 11) );
-    g_cl.security_last = 7;
-    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&g_cl,
+                       (dj_internal_cl.security_status == 11) );
+    dj_internal_cl.security_last = 7;
+    D_TESTS_FTP_CHECK( (d_ftp_internal_client_failure(&dj_internal_cl,
                                                       k,
                                                       D_FTP_IO_SECURITY,
                                                       D_FTP_ERROR_CLOSED) ==
                         D_FTP_ERROR_TLS) &&
-                       (g_cl.security_status == 7) );
+                       (dj_internal_cl.security_status == 7) );
 
     return;
 }
@@ -2250,9 +2251,9 @@ d_tests_ftp(
 {
     const size_t COUNT  = sizeof(dj_internal_tests_ftp_cases) /
                           sizeof(dj_internal_tests_ftp_cases[0]);
-    const size_t before = g_failed;
+    const size_t before = dj_internal_failed;
 
-    g_suite = _suite;
+    dj_internal_suite = _suite;
     (void)d_test_suite_module(_suite,
                               "ftp");
     (void)d_test_suite_describe(_suite,
@@ -2260,8 +2261,8 @@ d_tests_ftp(
                                 "client and its helpers over a scripted "
                                 "transport and loopback sockets");
     d_ftp_buffer_init(&B,
-                      g_out,
-                      sizeof g_out);
+                      dj_internal_out,
+                      sizeof dj_internal_out);
 
     // each row in order, a named row opening a test of its own
     for (size_t i = 0u; i < COUNT; ++i)
@@ -2276,5 +2277,5 @@ d_tests_ftp(
         dj_internal_tests_ftp_cases[i].run();
     }
 
-    return (g_failed == before);
+    return (dj_internal_failed == before);
 }

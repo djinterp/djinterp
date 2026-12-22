@@ -29,9 +29,9 @@ struct dj_http_reason
     const char*  phrase;
 };
 
-// METHOD_NAMES
+// dj_internal_method_names
 //   constant: the registered methods' names, in dj_http_method's order.
-static const char* const METHOD_NAMES[] =
+static const char* const dj_internal_method_names[] =
 {
     "GET",
     "HEAD",
@@ -44,9 +44,9 @@ static const char* const METHOD_NAMES[] =
     "CONNECT"
 };
 
-// VERSION_NAMES
+// dj_internal_version_names
 //   constant: each version's name, in dj_http_version's order.
-static const char* const VERSION_NAMES[] =
+static const char* const dj_internal_version_names[] =
 {
     NULL,
     "HTTP/1.0",
@@ -55,9 +55,9 @@ static const char* const VERSION_NAMES[] =
     "HTTP/3"
 };
 
-// REASONS
+// dj_internal_reasons
 //   constant: IANA's status code registry, sorted by code.
-static const struct dj_http_reason REASONS[] =
+static const struct dj_http_reason dj_internal_reasons[] =
 {
     { 100u, "Continue" },
     { 101u, "Switching Protocols" },
@@ -167,7 +167,8 @@ d_internal_is_tchar(
 
 /*
 d_http_method_name
-  An index into METHOD_NAMES, checked as unsigned so no value escapes it.
+  An index into dj_internal_method_names, checked as unsigned so no value
+escapes it.
 */
 const char*
 d_http_method_name(
@@ -175,7 +176,7 @@ d_http_method_name(
 )
 {
     return ( (unsigned int)_method < (unsigned int)D_HTTP_METHOD_OTHER )
-               ? METHOD_NAMES[_method]
+               ? dj_internal_method_names[_method]
                : NULL;
 }
 
@@ -207,12 +208,12 @@ d_http_method_parse(
     // each registered name, compared exactly
     for (unsigned int m = 0u; m < (unsigned int)D_HTTP_METHOD_OTHER; ++m)
     {
-        const size_t length = strlen(METHOD_NAMES[m]);
+        const size_t length = strlen(dj_internal_method_names[m]);
 
         // the same length and the same bytes
         if ( (length == _text.length) &&
              (memcmp(_text.data,
-                     METHOD_NAMES[m],
+                     dj_internal_method_names[m],
                      length) == 0) )
         {
             *_out = (enum dj_http_method)m;
@@ -257,7 +258,8 @@ d_http_method_is_idempotent(
 
 /*
 d_http_version_name
-  An index into VERSION_NAMES, whose first entry is NULL for unknown.
+  An index into dj_internal_version_names, whose first entry is NULL for
+unknown.
 */
 const char*
 d_http_version_name(
@@ -265,7 +267,7 @@ d_http_version_name(
 )
 {
     return ( (unsigned int)_version <= (unsigned int)D_HTTP_VERSION_3 )
-               ? VERSION_NAMES[_version]
+               ? dj_internal_version_names[_version]
                : NULL;
 }
 
@@ -375,14 +377,15 @@ d_http_status_class_of(
 
 /*
 d_http_status_reason
-  A binary search of REASONS, which is sorted by code.
+  A binary search of dj_internal_reasons, which is sorted by code.
 */
 const char*
 d_http_status_reason(
     unsigned int _status
 )
 {
-    const size_t count = sizeof(REASONS) / sizeof(REASONS[0]);
+    const size_t count = sizeof(dj_internal_reasons) /
+                         sizeof(dj_internal_reasons[0]);
     size_t       low   = 0u;
     size_t       high  = count;
 
@@ -392,7 +395,7 @@ d_http_status_reason(
         const size_t middle = low + ( (high - low) / 2u );
 
         // the code lies above the middle entry, or at or below it
-        if (REASONS[middle].code < _status)
+        if (dj_internal_reasons[middle].code < _status)
         {
             low = middle + 1u;
         }
@@ -403,8 +406,9 @@ d_http_status_reason(
     }
 
     return ( (low < count) &&
-             (REASONS[low].code == _status) ) ? REASONS[low].phrase
-                                              : "";
+             (dj_internal_reasons[low].code == _status) )
+           ? dj_internal_reasons[low].phrase
+           : "";
 }
 
 /*

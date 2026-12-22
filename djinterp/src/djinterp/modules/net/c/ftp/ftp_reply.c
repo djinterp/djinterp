@@ -46,10 +46,10 @@ struct dj_ftp_internal_reply_text
     const char* text;  // RFC 959 or RFC 2228 wording
 };
 
-// REPLY_TEXTS
+// dj_internal_reply_texts
 //   constant: the standard text of every code RFC 959, 2228, and 2428
 // define, in RFC 959's order.
-static const struct dj_ftp_internal_reply_text REPLY_TEXTS[] =
+static const struct dj_ftp_internal_reply_text dj_internal_reply_texts[] =
 {
     { D_FTP_REPLY_RESTART_MARKER, "Restart marker reply." },
     { D_FTP_REPLY_SERVICE_READY_IN, "Service ready in a few minutes." },
@@ -141,10 +141,10 @@ struct dj_ftp_internal_reply_error
     enum dj_ftp_error error;  // what it means to a client
 };
 
-// REPLY_ERRORS
+// dj_internal_reply_errors
 //   constant: the negative codes RFC 959, 2228, and 2428 give a meaning of
 // their own; every other negative code is D_FTP_ERROR_REJECTED.
-static const struct dj_ftp_internal_reply_error REPLY_ERRORS[] =
+static const struct dj_ftp_internal_reply_error dj_internal_reply_errors[] =
 {
     { D_FTP_REPLY_SERVICE_UNAVAILABLE, D_FTP_ERROR_SERVICE_UNAVAILABLE },
     { D_FTP_REPLY_CANNOT_OPEN_DATA, D_FTP_ERROR_DATA_CONNECTION },
@@ -242,14 +242,15 @@ d_ftp_reply_text(
     unsigned _code
 )
 {
-    const size_t count = sizeof(REPLY_TEXTS) / sizeof(REPLY_TEXTS[0]);
+    const size_t count = sizeof(dj_internal_reply_texts) /
+                         sizeof(dj_internal_reply_texts[0]);
 
     // the code's row, if it has one
     for (size_t index = 0u; index < count; index++)
     {
-        if (REPLY_TEXTS[index].code == _code)
+        if (dj_internal_reply_texts[index].code == _code)
         {
-            return REPLY_TEXTS[index].text;
+            return dj_internal_reply_texts[index].text;
         }
     }
 
@@ -881,7 +882,7 @@ d_ftp_error_from_reply(
 {
     const enum dj_ftp_reply_class reply_class = d_ftp_reply_class_of(_code);
     const size_t                  count       =
-        sizeof(REPLY_ERRORS) / sizeof(REPLY_ERRORS[0]);
+        sizeof(dj_internal_reply_errors) / sizeof(dj_internal_reply_errors[0]);
 
     // not a reply code at all
     if (reply_class == D_FTP_REPLY_CLASS_INVALID)
@@ -906,9 +907,9 @@ d_ftp_error_from_reply(
     // the negative codes with a meaning of their own
     for (size_t index = 0u; index < count; index++)
     {
-        if (REPLY_ERRORS[index].code == _code)
+        if (dj_internal_reply_errors[index].code == _code)
         {
-            return REPLY_ERRORS[index].error;
+            return dj_internal_reply_errors[index].error;
         }
     }
 

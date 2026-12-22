@@ -54,27 +54,27 @@ namespace net = ::djinterp::net;
 // the shapes the consumers rely on, checked where they are resolved; the
 // by-value forms and the moves are C++11's
 #if (D_MOVE_ENABLED == 1)
-static_assert(std::is_same<decltype(std::declval<net::DTcpConnector&>()
-                                        .connect(std::declval<
-                                                 const net::DEndpoint&>())),
-                           net::DOpenResult>::value,
-              "DTcpConnector::connect must return DOpenResult, as "
-              "client.hpp's connector concept requires");
-static_assert(std::is_same<decltype(std::declval<net::DTcpAcceptor&>()
-                                        .accept()),
-                           net::DOpenResult>::value,
-              "DTcpAcceptor::accept must return DOpenResult");
-static_assert(std::is_same<net::DSocketConnection::native_handle_type,
-                           int>::value,
-              "under BSD sockets the handle is an int, as reactor.hpp "
-              "stores it");
-static_assert(std::is_nothrow_move_constructible<
-                  net::DSocketConnection>::value,
-              "DSocketConnection must move without throwing");
-static_assert(std::is_nothrow_move_constructible<net::DTcpAcceptor>::value,
-              "DTcpAcceptor must move without throwing");
-static_assert(!std::is_copy_constructible<net::DSocketConnection>::value,
-              "DSocketConnection owns its socket and must not copy");
+D_STATIC_ASSERT((std::is_same<decltype(std::declval<net::DTcpConnector&>()
+                                           .connect(std::declval<
+                                                    const net::DEndpoint&>())),
+                              net::DOpenResult>::value),
+                "DTcpConnector::connect must return DOpenResult, as "
+                "client.hpp's connector concept requires");
+D_STATIC_ASSERT((std::is_same<decltype(std::declval<net::DTcpAcceptor&>()
+                                           .accept()),
+                              net::DOpenResult>::value),
+                "DTcpAcceptor::accept must return DOpenResult");
+D_STATIC_ASSERT((std::is_same<net::DSocketConnection::native_handle_type,
+                              int>::value),
+                "under BSD sockets the handle is an int, as reactor.hpp "
+                "stores it");
+D_STATIC_ASSERT((std::is_nothrow_move_constructible<
+                     net::DSocketConnection>::value),
+                "DSocketConnection must move without throwing");
+D_STATIC_ASSERT((std::is_nothrow_move_constructible<net::DTcpAcceptor>::value),
+                "DTcpAcceptor must move without throwing");
+D_STATIC_ASSERT((!std::is_copy_constructible<net::DSocketConnection>::value),
+                "DSocketConnection owns its socket and must not copy");
 #endif  // D_MOVE_ENABLED
 
 NS_INTERNAL

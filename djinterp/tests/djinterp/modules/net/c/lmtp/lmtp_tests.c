@@ -21,9 +21,9 @@
 #include <stddef.h>   // size_t
 
 
-// CASES
+// dj_internal_cases
 //   constant: every LMTP test, in the order the section runs them.
-static const struct dj_tests_lmtp_case CASES[] =
+static const struct dj_tests_lmtp_case dj_internal_cases[] =
 {
     { "client, pipelined",          d_tests_lmtp_client_pipelined },
     { "client, every one refused",  d_tests_lmtp_client_refused },
@@ -66,12 +66,14 @@ d_tests_lmtp(
                                 "peer and loopback");
 
     // each case in order, in a test of its own
-    for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
+    for (size_t i = 0;
+         i < sizeof(dj_internal_cases) / sizeof(dj_internal_cases[0]);
+         ++i)
     {
         (void)d_test_suite_test(_suite,
-                                CASES[i].name);
+                                dj_internal_cases[i].name);
 
-        const bool passed = CASES[i].run(_suite);
+        const bool passed = dj_internal_cases[i].run(_suite);
 
         all = (passed) && all;
     }

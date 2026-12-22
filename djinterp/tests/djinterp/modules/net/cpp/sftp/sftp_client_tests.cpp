@@ -516,10 +516,10 @@ t_session(
     }
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-    static_assert(!std::is_copy_constructible<sftp::DClient>::value,
-                  "a client must not be copyable");
-    static_assert(std::is_enum<sftp::DError::value>::value,
-                  "an error is an enumeration scoped in a struct");
+    D_STATIC_ASSERT((!std::is_copy_constructible<sftp::DClient>::value),
+                    "a client must not be copyable");
+    D_STATIC_ASSERT((std::is_enum<sftp::DError::value>::value),
+                    "an error is an enumeration scoped in a struct");
 #endif
     // the value-returning forms, at every level
     typedef re_std::expected<sftp::DAttributes, sftp::DError::value>

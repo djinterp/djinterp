@@ -28,11 +28,11 @@
 // D_TESTS_NET_LOG_CHECK
 //   macro: records one check against the open test.  A macro, so that
 // D_TEST_CHECK takes the caller's condition and line.
-#define D_TESTS_NET_LOG_CHECK(_cond)  D_TEST_CHECK(g_suite, _cond)
+#define D_TESTS_NET_LOG_CHECK(_cond)  D_TEST_CHECK(dj_internal_suite, _cond)
 
-// g_suite
+// dj_internal_suite
 //   state: the suite every check goes to, set by the section.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
 // dj_tests_net_log_row
 //   struct: what a row must be: its enumerator, its code, its class and
@@ -172,9 +172,9 @@ d_tests_net_log_table(void)
           D_MSG_CLASS_LOOKUP_NOT_FOUND, D_MSG_GRADE_FAILED }
     };
 
-    (void)d_test_suite_block(g_suite,
+    (void)d_test_suite_block(dj_internal_suite,
                              "net_log");
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "the table");
 
     D_TESTS_NET_LOG_CHECK(strcmp(dj_log_module_net.name,
@@ -198,7 +198,7 @@ static
 void
 d_tests_net_log_add(void)
 {
-    (void)d_test_suite_test(g_suite,
+    (void)d_test_suite_test(dj_internal_suite,
                             "registering");
 
     D_TESTS_NET_LOG_CHECK(d_net_log_add() == 0);
@@ -237,7 +237,7 @@ d_tests_net_log(
     struct dj_test_suite* _suite
 )
 {
-    g_suite = _suite;
+    dj_internal_suite = _suite;
 
     (void)d_test_suite_module(_suite,
                               "net_log");
@@ -247,7 +247,7 @@ d_tests_net_log(
     d_tests_net_log_table();
     d_tests_net_log_add();
 
-    g_suite = NULL;
+    dj_internal_suite = NULL;
 
     return;
 }

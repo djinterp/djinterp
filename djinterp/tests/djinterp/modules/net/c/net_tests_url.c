@@ -61,9 +61,9 @@ struct dj_tests_url_refusal
     size_t                at;
 };
 
-// RESOLUTIONS
+// dj_internal_resolutions
 //   constant: RFC 3986, section 5.4, against the base "http://a/b/c/d;p?q".
-static const struct dj_tests_url_pair RESOLUTIONS[] =
+static const struct dj_tests_url_pair dj_internal_resolutions[] =
 {
     { "g:h",           "g:h" },
     { "g",             "http://a/b/c/g" },
@@ -109,9 +109,9 @@ static const struct dj_tests_url_pair RESOLUTIONS[] =
     { "http:g",        "http:g" }
 };
 
-// REFUSALS
+// dj_internal_refusals
 //   constant: malformed references, their errors, and the offsets named.
-static const struct dj_tests_url_refusal REFUSALS[] =
+static const struct dj_tests_url_refusal dj_internal_refusals[] =
 {
     { "1a:b",                   D_NET_URL_ERROR_SCHEME,     0u  },
     { ":x",                     D_NET_URL_ERROR_SCHEME,     0u  },
@@ -130,24 +130,24 @@ static const struct dj_tests_url_refusal REFUSALS[] =
     { "http://h/%zz",           D_NET_URL_ERROR_PERCENT,    9u  }
 };
 
-// IPV6_VALID, IPV6_INVALID
+// dj_internal_ipv6_valid, dj_internal_ipv6_invalid
 //   constant: bracketed hosts that are, and are not, IPv6 literals.
-static const char* const IPV6_VALID[] =
+static const char* const dj_internal_ipv6_valid[] =
 {
     "[::]", "[::1]", "[1::]", "[1:2:3:4:5:6:7:8]", "[1:2:3:4:5:6:7::]",
     "[::ffff:1.2.3.4]", "[1:2:3:4:5:6:1.2.3.4]", "[2001:DB8::1:0:0:1]",
     "[fe80::1%25eth0]"
 };
-static const char* const IPV6_INVALID[] =
+static const char* const dj_internal_ipv6_invalid[] =
 {
     "[:1]", "[1:::2]", "[1::2::3]", "[12345::]", "[1:2:3:4:5:6:7:8:9]",
     "[1.2.3.4]", "[::1.2.3.256]", "[::01.2.3.4]", "[1:2:3:4:5:6:7:1.2.3.4]",
     "[fe80::1%eth0]", "[fe80::1%25]", "[1:2:3:4:5:6:7]"
 };
 
-// ROUND_TRIPS
+// dj_internal_round_trips
 //   constant: references that recompose to themselves, empty parts kept.
-static const char* const ROUND_TRIPS[] =
+static const char* const dj_internal_round_trips[] =
 {
     "https://user:pw@example.com:8443/a/b;p?q=1#frag",
     "http://h?", "http://h#", "http://h:", "http://@h", "file:///etc/hosts",
@@ -155,9 +155,9 @@ static const char* const ROUND_TRIPS[] =
     "http://[2001:db8::1]:80/", "http://[v7.abc]/", "urn:isbn:0451450523"
 };
 
-// NORMALIZATIONS
+// dj_internal_normalizations
 //   constant: references and their normal forms (RFC 3986, 6.2).
-static const struct dj_tests_url_pair NORMALIZATIONS[] =
+static const struct dj_tests_url_pair dj_internal_normalizations[] =
 {
     { "HTTP://User@Example.COM:80/%7Efoo/./bar/../baz?%7a#%7A",
       "http://User@example.com/~foo/baz?z#z" },
@@ -172,9 +172,9 @@ static const struct dj_tests_url_pair NORMALIZATIONS[] =
     { "http://h:/",               "http://h/" }
 };
 
-// ENDPOINTS, UNREACHABLE
+// dj_internal_endpoints, dj_internal_unreachable
 //   constant: URLs and the endpoints they reach; URLs that reach none.
-static const struct dj_tests_url_endpoint_case ENDPOINTS[] =
+static const struct dj_tests_url_endpoint_case dj_internal_endpoints[] =
 {
     { "https://example.com/x",    "example.com",  443u  },
     { "http://[::1]:8080/",       "::1",          8080u },
@@ -182,7 +182,7 @@ static const struct dj_tests_url_endpoint_case ENDPOINTS[] =
     { "http://ex%61mple.com",     "example.com",  80u   },
     { "foo://h:9/",               "h",            9u    }
 };
-static const char* const UNREACHABLE[] =
+static const char* const dj_internal_unreachable[] =
 {
     "mailto:x@example.com", "foo://h/", "http://[v1.x]/",
     "http://%C3%A9.example/"
@@ -510,7 +510,8 @@ d_tests_net_url_authority(
 d_tests_net_url_refusals
   URL refusals.
   Tests the following:
-  - each malformed reference in REFUSALS gets its error, at its offset
+  - each malformed reference in dj_internal_refusals gets its error, at its
+    offset
   - a refused parse zeroes the result
   - NULL arguments are refused
 */
@@ -522,7 +523,8 @@ d_tests_net_url_refusals(
     const char* const         TEST    = "d_net_url_parse refusals";
     const struct dj_pack_text NO_TEXT = { NULL,
                                          3u };
-    const size_t              count   = sizeof(REFUSALS) / sizeof(REFUSALS[0]);
+    const size_t              count   = sizeof(dj_internal_refusals) /
+                                        sizeof(dj_internal_refusals[0]);
     struct dj_net_url         url     = { .port = 0u };
     size_t                    matched = 0u;
     bool                      result  = true;
@@ -535,13 +537,13 @@ d_tests_net_url_refusals(
     {
         size_t                      at    = 99u;
         const enum dj_net_url_error found =
-            d_tests_url_parse_cstr(REFUSALS[i].text,
+            d_tests_url_parse_cstr(dj_internal_refusals[i].text,
                                    &url,
                                    &at);
 
         // a match, or the first mismatch recorded
-        if ( (found == REFUSALS[i].error)  &&
-             (at == REFUSALS[i].at)        &&
+        if ( (found == dj_internal_refusals[i].error)  &&
+             (at == dj_internal_refusals[i].at)        &&
              (url.text.data == NULL) )
         {
             matched += 1u;
@@ -551,7 +553,7 @@ d_tests_net_url_refusals(
             (void)snprintf(message,
                            sizeof(message),
                            "\"%s\": %s at %zu",
-                           REFUSALS[i].text,
+                           dj_internal_refusals[i].text,
                            d_net_url_error_name(found),
                            at);
         }
@@ -624,7 +626,8 @@ d_tests_url_count_valid(
 d_tests_net_url_hosts
   URL hosts.
   Tests the following:
-  - every literal in IPV6_VALID parses as IPv6, and none in IPV6_INVALID
+  - every literal in dj_internal_ipv6_valid parses as IPv6, and none in
+    dj_internal_ipv6_invalid
   - dotted-decimal hosts are IPv4 only when strictly so; otherwise names
 */
 bool
@@ -633,9 +636,10 @@ d_tests_net_url_hosts(
 )
 {
     const char* const TEST     = "IP literals and IPv4";
-    const size_t      valid    = sizeof(IPV6_VALID) / sizeof(IPV6_VALID[0]);
-    const size_t      invalid  = sizeof(IPV6_INVALID) /
-                                 sizeof(IPV6_INVALID[0]);
+    const size_t      valid    = sizeof(dj_internal_ipv6_valid) /
+                                 sizeof(dj_internal_ipv6_valid[0]);
+    const size_t      invalid  = sizeof(dj_internal_ipv6_invalid) /
+                                 sizeof(dj_internal_ipv6_invalid[0]);
     const char* const ipv4[]   = { "192.168.0.1", "0.0.0.0",
                                    "255.255.255.255" };
     const char* const names[]  = { "256.1.1.1", "01.2.3.4", "1.2.3",
@@ -643,14 +647,14 @@ d_tests_net_url_hosts(
     bool              result   = true;
 
     result = D_TESTS_NET_ASSERT(
-                 d_tests_url_count_valid(IPV6_VALID,
+                 d_tests_url_count_valid(dj_internal_ipv6_valid,
                                          valid,
                                          D_NET_URL_HOST_IPV6) == valid,
                  TEST,
                  "every valid IPv6 literal parses as IPv6",
                  _suite) && result;
     result =
-        D_TESTS_NET_ASSERT(d_tests_url_count_valid(IPV6_INVALID,
+        D_TESTS_NET_ASSERT(d_tests_url_count_valid(dj_internal_ipv6_invalid,
                                                    invalid,
                                                    D_NET_URL_HOST_IPV6) == 0u,
                            TEST,
@@ -674,7 +678,7 @@ d_tests_net_url_hosts(
 d_tests_net_url_format
   URL format.
   Tests the following:
-  - each of ROUND_TRIPS recomposes to its own text, empty parts kept
+  - each of dj_internal_round_trips recomposes to its own text, empty parts kept
   - a buffer too small reports BUFFER_TOO_SMALL and the exact length
 */
 bool
@@ -683,7 +687,8 @@ d_tests_net_url_format(
 )
 {
     const char* const TEST   = "d_net_url_format";
-    const size_t      count  = sizeof(ROUND_TRIPS) / sizeof(ROUND_TRIPS[0]);
+    const size_t      count  = sizeof(dj_internal_round_trips) /
+                               sizeof(dj_internal_round_trips[0]);
     size_t            same   = 0u;
     size_t            length = 0u;
     struct dj_net_url url    = { .port = 0u };
@@ -696,7 +701,7 @@ d_tests_net_url_format(
     for (size_t i = 0u; i < count; ++i)
     {
         // parsed, recomposed, and unchanged
-        if ( (d_tests_url_parse_cstr(ROUND_TRIPS[i],
+        if ( (d_tests_url_parse_cstr(dj_internal_round_trips[i],
                                      &url,
                                      NULL) == D_NET_URL_OK)  &&
              (d_net_url_format(&url,
@@ -704,13 +709,13 @@ d_tests_net_url_format(
                                sizeof(text),
                                &length) == D_NET_URL_OK)     &&
              (strcmp(text,
-                     ROUND_TRIPS[i]) == 0) )
+                     dj_internal_round_trips[i]) == 0) )
         {
             same += 1u;
         }
     }
 
-    const bool sized = ( (d_tests_url_parse_cstr(ROUND_TRIPS[0],
+    const bool sized = ( (d_tests_url_parse_cstr(dj_internal_round_trips[0],
                                                  &url,
                                                  NULL) == D_NET_URL_OK)  &&
                          (d_net_url_format(&url,
@@ -718,7 +723,7 @@ d_tests_net_url_format(
                                            0u,
                                            &length) ==
                           D_NET_URL_ERROR_BUFFER_TOO_SMALL)              &&
-                         (length == strlen(ROUND_TRIPS[0])) );
+                         (length == strlen(dj_internal_round_trips[0])) );
 
     result = D_TESTS_NET_ASSERT(same == count,
                                 TEST,
@@ -789,7 +794,8 @@ d_tests_net_url_resolve(
 )
 {
     const char* const TEST   = "d_net_url_resolve";
-    const size_t      count  = sizeof(RESOLUTIONS) / sizeof(RESOLUTIONS[0]);
+    const size_t      count  = sizeof(dj_internal_resolutions) /
+                               sizeof(dj_internal_resolutions[0]);
     struct dj_net_url base   = { .port = 0u };
     struct dj_net_url ref    = { .port = 0u };
     size_t            right  = 0u;
@@ -808,7 +814,7 @@ d_tests_net_url_resolve(
     for (size_t i = 0u; i < count; ++i)
     {
         // parsed, resolved, and as the RFC says
-        if ( (d_tests_url_parse_cstr(RESOLUTIONS[i].input,
+        if ( (d_tests_url_parse_cstr(dj_internal_resolutions[i].input,
                                      &ref,
                                      NULL) == D_NET_URL_OK)  &&
              (d_net_url_resolve(&base,
@@ -817,7 +823,7 @@ d_tests_net_url_resolve(
                                 sizeof(target),
                                 &length) == D_NET_URL_OK)    &&
              (strcmp(target,
-                     RESOLUTIONS[i].expected) == 0) )
+                     dj_internal_resolutions[i].expected) == 0) )
         {
             right += 1u;
         }
@@ -826,7 +832,7 @@ d_tests_net_url_resolve(
             (void)snprintf(message,
                            sizeof(message),
                            "\"%s\" resolved to \"%s\"",
-                           RESOLUTIONS[i].input,
+                           dj_internal_resolutions[i].input,
                            target);
         }
     }
@@ -891,7 +897,7 @@ d_tests_net_url_normalize
   URL normal forms.
   Tests the following:
   - case, escapes, dot segments, default and empty ports, and the empty
-    web path, as NORMALIZATIONS lists them
+    web path, as dj_internal_normalizations lists them
   - an IPv6 zone keeps its case; a relative reference keeps its dots
 */
 bool
@@ -899,9 +905,10 @@ d_tests_net_url_normalize(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count = sizeof(NORMALIZATIONS) / sizeof(NORMALIZATIONS[0]);
+    const size_t count = sizeof(dj_internal_normalizations) /
+                         sizeof(dj_internal_normalizations[0]);
 
-    return D_TESTS_NET_ASSERT(d_tests_url_matches(NORMALIZATIONS,
+    return D_TESTS_NET_ASSERT(d_tests_url_matches(dj_internal_normalizations,
                                                   count) == count,
                               "d_net_url_normalize",
                               "every reference takes its normal form",
@@ -1051,7 +1058,8 @@ d_tests_net_url_percent(
 }
 
 /**
- * @brief How many of ENDPOINTS reach exactly their host and port, over TCP.
+ * @brief How many of dj_internal_endpoints reach exactly their host and port,
+ *        over TCP.
  *
  * @return how many did.
  */
@@ -1059,7 +1067,8 @@ static
 size_t
 d_tests_url_reaches(void)
 {
-    const size_t count   = sizeof(ENDPOINTS) / sizeof(ENDPOINTS[0]);
+    const size_t count   = sizeof(dj_internal_endpoints) /
+                           sizeof(dj_internal_endpoints[0]);
     size_t       reached = 0u;
 
     // each URL, parsed and taken to its endpoint
@@ -1069,14 +1078,14 @@ d_tests_url_reaches(void)
         struct dj_net_endpoint endpoint = { .port = 0u };
 
         // parsed, reached, and exactly as listed
-        if ( (d_tests_url_parse_cstr(ENDPOINTS[i].url,
+        if ( (d_tests_url_parse_cstr(dj_internal_endpoints[i].url,
                                      &url,
-                                     NULL) == D_NET_URL_OK)  &&
+                                     NULL) == D_NET_URL_OK)    &&
              (d_net_url_endpoint(&url,
-                                 &endpoint) == D_NET_OK)     &&
+                                 &endpoint) == D_NET_OK)       &&
              (strcmp(endpoint.host,
-                     ENDPOINTS[i].host) == 0)                &&
-             (endpoint.port == ENDPOINTS[i].port)            &&
+                     dj_internal_endpoints[i].host) == 0)      &&
+             (endpoint.port == dj_internal_endpoints[i].port)  &&
              (endpoint.protocol == D_NET_PROTOCOL_TCP) )
         {
             reached += 1u;
@@ -1087,7 +1096,7 @@ d_tests_url_reaches(void)
 }
 
 /**
- * @brief How many of UNREACHABLE parse and yet have no endpoint.
+ * @brief How many of dj_internal_unreachable parse and yet have no endpoint.
  *
  * @return how many did.
  */
@@ -1095,7 +1104,8 @@ static
 size_t
 d_tests_url_unreachable(void)
 {
-    const size_t count   = sizeof(UNREACHABLE) / sizeof(UNREACHABLE[0]);
+    const size_t count   = sizeof(dj_internal_unreachable) /
+                           sizeof(dj_internal_unreachable[0]);
     size_t       refused = 0u;
 
     // each URL, parsed and refused an endpoint
@@ -1105,7 +1115,7 @@ d_tests_url_unreachable(void)
         struct dj_net_endpoint endpoint = { .port = 0u };
 
         // parsed, then refused
-        if ( (d_tests_url_parse_cstr(UNREACHABLE[i],
+        if ( (d_tests_url_parse_cstr(dj_internal_unreachable[i],
                                      &url,
                                      NULL) == D_NET_URL_OK) &&
              (d_net_url_endpoint(&url,
@@ -1146,12 +1156,14 @@ d_tests_net_url_endpoints(
                                  d_tests_url_cstr("http"))) );
 
     result = D_TESTS_NET_ASSERT(d_tests_url_reaches() ==
-                                sizeof(ENDPOINTS) / sizeof(ENDPOINTS[0]),
+                                sizeof(dj_internal_endpoints) /
+                                sizeof(dj_internal_endpoints[0]),
                                 TEST,
                                 "hosts and ports reach their endpoints",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_url_unreachable() ==
-                                sizeof(UNREACHABLE) / sizeof(UNREACHABLE[0]),
+                                sizeof(dj_internal_unreachable) /
+                                sizeof(dj_internal_unreachable[0]),
                                 TEST,
                                 "URLs naming no reachable host are refused",
                                 _suite) && result;

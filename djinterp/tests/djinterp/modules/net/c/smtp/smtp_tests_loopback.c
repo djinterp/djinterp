@@ -33,11 +33,11 @@
 #include "../net_tests_support.h"  // dj_tests_net_mock
 
 
-// g_pki, g_pki_made
+// dj_internal_pki, dj_internal_pki_made
 //   variable: the run's certificates, and whether they and the engine are
 // there to test with.
-static struct dj_tests_net_pki g_pki;
-static bool                    g_pki_made = false;
+static struct dj_tests_net_pki dj_internal_pki;
+static bool                    dj_internal_pki_made = false;
 
 /*
 d_tests_smtp_loopback_setup
@@ -47,11 +47,11 @@ use.
 bool
 d_tests_smtp_loopback_setup(void)
 {
-    g_pki_made = ( (d_tcp_available())               &&
-                   (d_tls_engine_openssl() != NULL)  &&
-                   (d_tests_net_pki_make(&g_pki)) );
+    dj_internal_pki_made = ( (d_tcp_available())               &&
+                             (d_tls_engine_openssl() != NULL)  &&
+                             (d_tests_net_pki_make(&dj_internal_pki)) );
 
-    return g_pki_made;
+    return dj_internal_pki_made;
 }
 
 /*
@@ -62,10 +62,10 @@ void
 d_tests_smtp_loopback_teardown(void)
 {
     // the suite's certificates go with it
-    if (g_pki_made)
+    if (dj_internal_pki_made)
     {
-        d_tests_net_pki_remove(&g_pki);
-        g_pki_made = false;
+        d_tests_net_pki_remove(&dj_internal_pki);
+        dj_internal_pki_made = false;
     }
 
     return;
@@ -449,11 +449,11 @@ d_tests_smtp_contexts(
                       D_TLS_ROLE_SERVER);
     d_tls_config_init(&client,
                       D_TLS_ROLE_CLIENT);
-    server.certificate_file = g_pki.server_cert;
-    server.private_key_file = g_pki.server_key;
+    server.certificate_file = dj_internal_pki.server_cert;
+    server.private_key_file = dj_internal_pki.server_key;
     server.verify           = D_TLS_VERIFY_NONE;
     client.use_system_trust = false;
-    client.ca_file          = g_pki.ca;
+    client.ca_file          = dj_internal_pki.ca;
     client.verify           = D_TLS_VERIFY_REQUIRED;
     client.verify_hostname  = true;
 
@@ -561,7 +561,7 @@ d_tests_smtp_loopback_tls(
     struct dj_smtp_client       client      = { .utf8 = false };
     bool                        result      = true;
 
-    if (!g_pki_made)
+    if (!dj_internal_pki_made)
     {
         // nothing to run them on: the test is skipped, not passed
         (void)d_test_suite_skip(_suite,
@@ -639,7 +639,7 @@ d_tests_smtp_loopback_mismatch(
     struct dj_smtp_client       client      = { .utf8 = false };
     bool                        refused     = true;
 
-    if (!g_pki_made)
+    if (!dj_internal_pki_made)
     {
         // nothing to run them on: the test is skipped, not passed
         (void)d_test_suite_skip(_suite,
@@ -708,7 +708,7 @@ d_tests_smtp_loopback_policy(
     struct dj_smtp_client       client      = { .utf8 = false };
     bool                        result      = true;
 
-    if (!g_pki_made)
+    if (!dj_internal_pki_made)
     {
         // nothing to run them on: the test is skipped, not passed
         (void)d_test_suite_skip(_suite,

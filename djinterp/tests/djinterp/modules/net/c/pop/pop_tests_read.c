@@ -21,10 +21,10 @@
 #include <string.h>  // memcpy, memset, strlen
 
 
-// CONVERSATION
+// dj_internal_conversation
 //   constant: three status lines, a body with a stuffed line, and a status
 // line pipelined after it.
-static const char CONVERSATION[] =
+static const char dj_internal_conversation[] =
     "+OK ready\r\n"
     "-ERR [IN-USE] busy\r\n"
     "+OK 2 lines\r\n"
@@ -63,8 +63,8 @@ d_tests_pop_line_is(
 }
 
 /**
- * @brief Reads CONVERSATION from a memory stream cutting every read to `_chunk`
- *        bytes, 0 for none, and then the end of the stream.
+ * @brief Reads dj_internal_conversation from a memory stream cutting every
+ *        read to `_chunk` bytes, 0 for none, and then the end of the stream.
  *
  * @param[in] _chunk  the most a read gives; 0 for no limit.
  * @return true when every check held; false otherwise.
@@ -83,8 +83,8 @@ d_tests_pop_converse(
                                            NULL };
 
     d_net_memory_init(&memory,
-                      CONVERSATION,
-                      strlen(CONVERSATION),
+                      dj_internal_conversation,
+                      strlen(dj_internal_conversation),
                       none);
     memory.chunk = _chunk;
     d_pop_reader_init(&reader);
@@ -494,11 +494,11 @@ d_tests_pop_read_stalls(
 }
 
 /*
-FAILURES
+dj_internal_failures
   A script of reads: a line whose end comes with a timeout, a timeout alone,
 a line, then a reset, a refusal, and the end of the steps.
 */
-static const struct dj_tests_pop_step FAILURES[] =
+static const struct dj_tests_pop_step dj_internal_failures[] =
 {
     { "+OK pa",         D_NET_OK                     },
     { "rt\r\n",         D_NET_ERROR_TIMED_OUT        },
@@ -529,8 +529,9 @@ d_tests_pop_read_failures(
     bool                       result = true;
 
     d_tests_pop_script_init(&script,
-                            FAILURES,
-                            sizeof(FAILURES) / sizeof(FAILURES[0]));
+                            dj_internal_failures,
+                            sizeof(dj_internal_failures) /
+                            sizeof(dj_internal_failures[0]));
     d_pop_reader_init(&reader);
 
     const bool kept =

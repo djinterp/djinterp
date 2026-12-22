@@ -20,11 +20,11 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// ERROR_MESSAGES
+// dj_internal_error_messages
 //   constant: d_ftp_error_string's text for each error, one row per
 // enumerator in the enumeration's order; the assertion after it fails the
 // build when an error is added or a row removed.
-static const char* const ERROR_MESSAGES[] =
+static const char* const dj_internal_error_messages[] =
 {
     "success",                         // D_FTP_OK
     "invalid argument",                // D_FTP_ERROR_INVALID_ARGUMENT
@@ -58,7 +58,8 @@ static const char* const ERROR_MESSAGES[] =
     "unknown error"                    // D_FTP_ERROR_UNKNOWN
 };
 
-D_STATIC_ASSERT( (sizeof(ERROR_MESSAGES) / sizeof(ERROR_MESSAGES[0])) ==
+D_STATIC_ASSERT( (sizeof(dj_internal_error_messages) /
+                  sizeof(dj_internal_error_messages[0])) ==
                  ((size_t)D_FTP_ERROR_UNKNOWN + 1u),
                  "every dj_ftp_error needs a message" );
 
@@ -100,9 +101,9 @@ d_ftp_buffer_init(
 
 /*
 d_ftp_error_string
-  A lookup in ERROR_MESSAGES, whose assertion keeps it complete as a switch
-over every enumerator would under -Wswitch; values out of range fall back
-to the unknown error's text.
+  A lookup in dj_internal_error_messages, whose assertion keeps it complete as
+a switch over every enumerator would under -Wswitch; values out of range fall
+back to the unknown error's text.
 */
 const char*
 d_ftp_error_string(
@@ -114,10 +115,10 @@ d_ftp_error_string(
     // an out-of-range value is unknown by definition
     if (index > (size_t)D_FTP_ERROR_UNKNOWN)
     {
-        return ERROR_MESSAGES[D_FTP_ERROR_UNKNOWN];
+        return dj_internal_error_messages[D_FTP_ERROR_UNKNOWN];
     }
 
-    return ERROR_MESSAGES[index];
+    return dj_internal_error_messages[index];
 }
 
 /*

@@ -98,11 +98,11 @@ struct dj_tests_imap_rendering
 };
 
 /*
-RESPONSES
+dj_internal_responses
   Greetings, completions, untagged status and data, continuations, codes
 with and without arguments, a bare LF and a missing line break.
 */
-static const struct dj_tests_imap_response_case RESPONSES[] =
+static const struct dj_tests_imap_response_case dj_internal_responses[] =
 {
     { "* OK [CAPABILITY IMAP4rev1 LITERAL+ SASL-IR LOGIN-REFERRALS ID ENABLE "
       "IDLE STARTTLS AUTH=PLAIN] Dovecot ready.\r\n",
@@ -199,10 +199,10 @@ static const struct dj_tests_imap_response_case RESPONSES[] =
 };
 
 /*
-REFUSED
+dj_internal_refused
   What is no response head.
 */
-static const struct dj_tests_imap_refusal_case REFUSED[] =
+static const struct dj_tests_imap_refusal_case dj_internal_refused[] =
 {
     { "A1 PREAUTH x\r\n", D_IMAP_ERROR_MALFORMED,
       "a completion is OK, NO or BAD" },
@@ -227,12 +227,12 @@ static const struct dj_tests_imap_refusal_case REFUSED[] =
 };
 
 /*
-LEXES
+dj_internal_lexes
   Token streams: FETCH data, NIL and numbers at their edges, every kind of
 literal, quoted strings, the two bracket contexts, flags, 8-bit octets,
 spaces and line breaks, and input that is no token.
 */
-static const struct dj_tests_imap_lex_case LEXES[] =
+static const struct dj_tests_imap_lex_case dj_internal_lexes[] =
 {
     { "(FLAGS (\\Seen) UID 4827313 INTERNALDATE \"17-Jul-1996 02:44:25 "
       "-0700\" RFC822.SIZE 4286 BODY[HEADER.FIELDS (DATE FROM)] "
@@ -295,11 +295,11 @@ static const struct dj_tests_imap_lex_case LEXES[] =
 };
 
 /*
-PARTIALS
+dj_internal_partials
   Input that stops short: a literal's octets, its announcement, a quoted
 string, an escape, a flag.
 */
-static const struct dj_tests_imap_partial_case PARTIALS[] =
+static const struct dj_tests_imap_partial_case dj_internal_partials[] =
 {
     { "{5}\r\nHel", D_IMAP_TOKEN_LITERAL, 5u, "Hel",
       "a literal's octets cut short" },
@@ -316,11 +316,11 @@ static const struct dj_tests_imap_partial_case PARTIALS[] =
 };
 
 /*
-STRING_VALUES, MAILBOX_VALUES
+dj_internal_string_values, dj_internal_mailbox_values
   Tokens decoded: as strings, and as mailbox names in modified UTF-7 or,
 under UTF8=ACCEPT, UTF-8.
 */
-static const struct dj_tests_imap_decode_case STRING_VALUES[] =
+static const struct dj_tests_imap_decode_case dj_internal_string_values[] =
 {
     { "atom", 0u, D_IMAP_OK, "atom", "an atom is its text" },
     { "123", 0u, D_IMAP_OK, "123", "so is a number" },
@@ -336,7 +336,7 @@ static const struct dj_tests_imap_decode_case STRING_VALUES[] =
     { "\"a\\x\"", 0u, D_IMAP_ERROR_MALFORMED, "",
       "a bad escape" }
 };
-static const struct dj_tests_imap_decode_case MAILBOX_VALUES[] =
+static const struct dj_tests_imap_decode_case dj_internal_mailbox_values[] =
 {
     { "Entw&APw-rfe", 0u, D_IMAP_OK, "Entw\xc3\xbcrfe",
       "modified UTF-7 decoded" },
@@ -412,16 +412,18 @@ d_tests_imap_responses(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(RESPONSES) / sizeof(RESPONSES[0]);
+    const size_t count  = sizeof(dj_internal_responses) /
+                          sizeof(dj_internal_responses[0]);
     bool         result = true;
 
     // each line
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_response_row(&RESPONSES[i]),
-                                    "d_imap_response_parse",
-                                    RESPONSES[i].line,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_response_row(&dj_internal_responses[i]),
+                     "d_imap_response_parse",
+                     dj_internal_responses[i].line,
+                     _suite) && result;
     }
 
     return result;
@@ -444,17 +446,20 @@ d_tests_imap_response_refusals(
     bool                      result   = true;
 
     // each line, over a response that must survive
-    for (size_t i = 0u; i < (sizeof(REFUSED) / sizeof(REFUSED[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_refused) / sizeof(dj_internal_refused[0]));
+         ++i)
     {
         const enum dj_imap_error error =
-            d_imap_response_parse(d_pack_text_from_cstr(REFUSED[i].input),
-                                  &response);
+            d_imap_response_parse(
+                d_pack_text_from_cstr(dj_internal_refused[i].input),
+                &response);
 
-        result = D_TESTS_NET_ASSERT( (error == REFUSED[i].error)  &&
-                                     (response.kind == 7)         &&
+        result = D_TESTS_NET_ASSERT( (error == dj_internal_refused[i].error)  &&
+                                     (response.kind == 7)                     &&
                                      (response.number == 7u),
                                      "d_imap_response_parse",
-                                     REFUSED[i].what,
+                                     dj_internal_refused[i].what,
                                      _suite) && result;
     }
 
@@ -714,20 +719,22 @@ d_tests_imap_lexer(
     bool                           result    = true;
 
     // each input, its stream compared whole
-    for (size_t i = 0u; i < (sizeof(LEXES) / sizeof(LEXES[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_lexes) / sizeof(dj_internal_lexes[0]));
+         ++i)
     {
-        const size_t length = (LEXES[i].length != 0u)
-                                  ? LEXES[i].length
-                                  : strlen(LEXES[i].input);
+        const size_t length = (dj_internal_lexes[i].length != 0u)
+                                  ? dj_internal_lexes[i].length
+                                  : strlen(dj_internal_lexes[i].input);
 
         d_tests_imap_render(&rendering,
-                            d_pack_text_from_span(LEXES[i].input,
+                            d_pack_text_from_span(dj_internal_lexes[i].input,
                                                   length),
-                            LEXES[i].flags);
+                            dj_internal_lexes[i].flags);
         result = D_TESTS_NET_ASSERT((strcmp(rendering.text,
-                                            LEXES[i].tokens) == 0),
+                                            dj_internal_lexes[i].tokens) == 0),
                                     "d_imap_lexer_next",
-                                    LEXES[i].what,
+                                    dj_internal_lexes[i].what,
                                     _suite) && result;
     }
 
@@ -869,12 +876,15 @@ d_tests_imap_lexer_incomplete(
     bool result = true;
 
     // each input stopping short
-    for (size_t i = 0u; i < (sizeof(PARTIALS) / sizeof(PARTIALS[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_partials) / sizeof(dj_internal_partials[0]));
+         ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_partial_row(&PARTIALS[i]),
-                                    "d_imap_lexer_next",
-                                    PARTIALS[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_partial_row(&dj_internal_partials[i]),
+                     "d_imap_lexer_next",
+                     dj_internal_partials[i].what,
+                     _suite) && result;
     }
 
     result = D_TESTS_NET_ASSERT(d_tests_imap_literal_arrives(),
@@ -946,27 +956,31 @@ d_tests_imap_decode(
     const struct dj_pack_sink  deaf   = { NULL, NULL };
     bool                       result = true;
 
-    const size_t strings = sizeof(STRING_VALUES) / sizeof(STRING_VALUES[0]);
+    const size_t strings = sizeof(dj_internal_string_values) /
+                           sizeof(dj_internal_string_values[0]);
 
     // each string, then each mailbox name
     for (size_t i = 0u; i < strings; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_decode_row(&STRING_VALUES[i],
-                                                            false),
-                                    "d_imap_string_decode",
-                                    STRING_VALUES[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_decode_row(&dj_internal_string_values[i],
+                                             false),
+                     "d_imap_string_decode",
+                     dj_internal_string_values[i].what,
+                     _suite) && result;
     }
 
-    const size_t mailboxes = sizeof(MAILBOX_VALUES) / sizeof(MAILBOX_VALUES[0]);
+    const size_t mailboxes = sizeof(dj_internal_mailbox_values) /
+                             sizeof(dj_internal_mailbox_values[0]);
 
     for (size_t i = 0u; i < mailboxes; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_decode_row(&MAILBOX_VALUES[i],
-                                                            true),
-                                    "d_imap_mailbox_decode",
-                                    MAILBOX_VALUES[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_decode_row(&dj_internal_mailbox_values[i],
+                                             true),
+                     "d_imap_mailbox_decode",
+                     dj_internal_mailbox_values[i].what,
+                     _suite) && result;
     }
 
     const bool refused =

@@ -49,13 +49,13 @@ struct dj_tests_tcp_waiter
 static const size_t BULK_SIZE = 1024u * 1024u;
 static const size_t PUMP_SIZE = 256u * 1024u;
 
-// FRAME_SIZES
+// dj_internal_frame_sizes
 //   constant: the frames the framing test sends, the empty one included.
-static const size_t FRAME_SIZES[] = { 0u, 1u, 1000u, 70000u };
+static const size_t dj_internal_frame_sizes[] = { 0u, 1u, 1000u, 70000u };
 
 // the transfers' bytes: what is sent, and what arrives
-static unsigned char g_sent[1024u * 1024u];
-static unsigned char g_received[1024u * 1024u];
+static unsigned char dj_internal_sent[1024u * 1024u];
+static unsigned char dj_internal_received[1024u * 1024u];
 
 /**
  * @brief Fills a buffer with bytes that differ at every short period, so a
@@ -128,7 +128,7 @@ d_tests_tcp_reader(
 }
 
 /**
- * @brief Writes one frame of each size in FRAME_SIZES, then closes.
+ * @brief Writes one frame of each size in dj_internal_frame_sizes, then closes.
  *
  * @param[in,out] _argument  the peer, as the thread was given it.
  * @return D_THREAD_SUCCESS, always.
@@ -140,7 +140,8 @@ d_tests_tcp_framer(
 )
 {
     struct dj_tests_tcp_peer* peer = (struct dj_tests_tcp_peer*)_argument;
-    const size_t count = sizeof(FRAME_SIZES) / sizeof(FRAME_SIZES[0]);
+    const size_t count = sizeof(dj_internal_frame_sizes) /
+                         sizeof(dj_internal_frame_sizes[0]);
 
     peer->outcome = D_NET_OK;
 
@@ -152,7 +153,7 @@ d_tests_tcp_framer(
     {
         peer->outcome = d_net_write_frame(&peer->connection->base,
                                           peer->bytes,
-                                          FRAME_SIZES[i],
+                                          dj_internal_frame_sizes[i],
                                           peer->size);
     }
 
@@ -255,15 +256,15 @@ d_tests_tcp_bulk(
 {
     const char* const        TEST   = "bulk transfers";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_peer writer = { .bytes = g_sent };
+    struct dj_tests_tcp_peer writer = { .bytes = dj_internal_sent };
     size_t                   read   = 0u;
     size_t                   extra  = 0u;
     dj_thread_t              thread = {0};
     bool                     result = true;
 
-    d_tests_tcp_pattern(g_sent,
+    d_tests_tcp_pattern(dj_internal_sent,
                         BULK_SIZE);
-    memset(g_received,
+    memset(dj_internal_received,
            0,
            BULK_SIZE);
     writer.connection = &pair.client;
@@ -276,12 +277,12 @@ d_tests_tcp_bulk(
                                             &writer) == 0) );
     const bool arrived = ( (started) &&
                            (d_net_read_exactly(&pair.server.base,
-                                               g_received,
+                                               dj_internal_received,
                                                BULK_SIZE,
                                                &read) == D_NET_OK) );
     const bool ended   = ( (started)             &&
                            (d_net_read_exactly(&pair.server.base,
-                                               g_received,
+                                               dj_internal_received,
                                                1u,
                                                &extra) ==
                             D_NET_ERROR_CLOSED)  &&
@@ -298,8 +299,8 @@ d_tests_tcp_bulk(
     result = D_TESTS_NET_ASSERT( (arrived)                     &&
                                  (read == BULK_SIZE)           &&
                                  (writer.outcome == D_NET_OK)  &&
-                                 (memcmp(g_sent,
-                                         g_received,
+                                 (memcmp(dj_internal_sent,
+                                         dj_internal_received,
                                          BULK_SIZE) == 0),
                                  TEST,
                                  "1 MiB arrives intact",
@@ -313,8 +314,9 @@ d_tests_tcp_bulk(
 }
 
 /**
- * @brief Reads one frame per FRAME_SIZES entry, checking each length and prefix
- *        of the pattern; then the closed stream reports D_NET_ERROR_CLOSED.
+ * @brief Reads one frame per dj_internal_frame_sizes entry, checking each
+ *        length and prefix of the pattern; then the closed stream reports
+ *        D_NET_ERROR_CLOSED.
  *
  * @param[in,out] _connection  the connection.
  * @return true when every check held; false otherwise.
@@ -325,7 +327,8 @@ d_tests_tcp_read_frames(
     struct dj_tcp_connection* _connection
 )
 {
-    const size_t count  = sizeof(FRAME_SIZES) / sizeof(FRAME_SIZES[0]);
+    const size_t count  = sizeof(dj_internal_frame_sizes) /
+                          sizeof(dj_internal_frame_sizes[0]);
     size_t       length = 0u;
     bool         good   = true;
 
@@ -336,18 +339,18 @@ d_tests_tcp_read_frames(
          ++i)
     {
         good = ( (d_net_read_frame(&_connection->base,
-                                   g_received,
+                                   dj_internal_received,
                                    BULK_SIZE,
                                    &length) == D_NET_OK)  &&
-                 (length == FRAME_SIZES[i])               &&
-                 (memcmp(g_received,
-                         g_sent,
+                 (length == dj_internal_frame_sizes[i])   &&
+                 (memcmp(dj_internal_received,
+                         dj_internal_sent,
                          length) == 0) );
     }
 
     return ( (good) &&
              (d_net_read_frame(&_connection->base,
-                               g_received,
+                               dj_internal_received,
                                BULK_SIZE,
                                &length) == D_NET_ERROR_CLOSED) );
 }
@@ -367,11 +370,11 @@ d_tests_tcp_frames(
 {
     const char* const        TEST   = "frames over TCP";
     struct dj_tests_tcp_pair pair   = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_peer framer = { .bytes = g_sent };
+    struct dj_tests_tcp_peer framer = { .bytes = dj_internal_sent };
     dj_thread_t              thread = {0};
     bool                     result = true;
 
-    d_tests_tcp_pattern(g_sent,
+    d_tests_tcp_pattern(dj_internal_sent,
                         BULK_SIZE);
     framer.connection = &pair.client;
     framer.size       = BULK_SIZE;
@@ -417,15 +420,15 @@ d_tests_tcp_pump(
     const char* const        TEST       = "pumping between sockets";
     struct dj_tests_tcp_pair in         = { .client = { .socket = -1 } };
     struct dj_tests_tcp_pair out        = { .client = { .socket = -1 } };
-    struct dj_tests_tcp_peer writer     = { .bytes = g_sent };
-    struct dj_tests_tcp_peer reader     = { .bytes = g_received };
+    struct dj_tests_tcp_peer writer     = { .bytes = dj_internal_sent };
+    struct dj_tests_tcp_peer reader     = { .bytes = dj_internal_received };
     size_t                   total      = 0u;
     dj_thread_t              threads[2] = {0};
     bool                     result     = true;
 
-    d_tests_tcp_pattern(g_sent,
+    d_tests_tcp_pattern(dj_internal_sent,
                         PUMP_SIZE);
-    memset(g_received,
+    memset(dj_internal_received,
            0,
            PUMP_SIZE);
     writer.connection = &in.client;
@@ -462,8 +465,8 @@ d_tests_tcp_pump(
     result = D_TESTS_NET_ASSERT( (pumped)                      &&
                                  (total == PUMP_SIZE)          &&
                                  (reader.outcome == D_NET_OK)  &&
-                                 (memcmp(g_sent,
-                                         g_received,
+                                 (memcmp(dj_internal_sent,
+                                         dj_internal_received,
                                          PUMP_SIZE) == 0),
                                  TEST,
                                  "256 KiB relayed, counted, and in order",

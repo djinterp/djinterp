@@ -315,16 +315,16 @@ NS_END  // internal
 // the trait from C++11, and the concept from C++20, checked where they are
 // resolved
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
-static_assert(net::is_byte_stream<net::DConnection>::value,
-              "the abstract connection is a byte stream");
-static_assert(net::is_byte_stream<internal::DMemoryConnection>::value,
-              "a concrete backend is a byte stream");
-static_assert(!net::is_byte_stream<std::string>::value,
-              "a string is not a byte stream");
+D_STATIC_ASSERT((net::is_byte_stream<net::DConnection>::value),
+                "the abstract connection is a byte stream");
+D_STATIC_ASSERT((net::is_byte_stream<internal::DMemoryConnection>::value),
+                "a concrete backend is a byte stream");
+D_STATIC_ASSERT((!net::is_byte_stream<std::string>::value),
+                "a string is not a byte stream");
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
-static_assert(net::byte_stream<net::DCConnection>,
-              "the concept agrees with the trait");
+D_STATIC_ASSERT((net::byte_stream<net::DCConnection>),
+                "the concept agrees with the trait");
 #endif  // D_ENV_LANG_IS_CPP20_OR_HIGHER
 
 /*

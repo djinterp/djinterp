@@ -25,10 +25,10 @@
 #include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest
 
 
-// SCRIPTED_COMMANDS, SCRIPTED_REPLIES
+// dj_internal_scripted_commands, dj_internal_scripted_replies
 //   constant: what d_tests_smtp_server_script's client says, all at once,
 // and what the server must answer, in order.
-static const char SCRIPTED_COMMANDS[] =
+static const char dj_internal_scripted_commands[] =
     "EHLO client.example\r\n"
     "MAIL FROM:<alice@example.org> SIZE=50\r\n"
     "RCPT TO:<bob@example.com>\r\nRCPT TO:<reject@example.com>\r\n"
@@ -38,7 +38,7 @@ static const char SCRIPTED_COMMANDS[] =
     "RSET\r\nXYZZY\r\n"
     "MAIL FROM:<x@example.com> SIZE=999999999\r\n"
     "AUTH PLAIN AGFsaWNlAHMzY3JldA==\r\nQUIT\r\n";
-static const char SCRIPTED_REPLIES[] =
+static const char dj_internal_scripted_replies[] =
     "220 mail.example.com ESMTP ready\r\n"
     "250-mail.example.com Hello client.example\r\n"
     "250-PIPELINING\r\n250-SIZE 10485760\r\n250-8BITMIME\r\n"
@@ -75,7 +75,7 @@ d_tests_smtp_server_script(
         "d_smtp_server_session (scripted)";
     struct dj_tests_smtp_inbox      inbox  = { .messages = 0u };
     struct dj_tests_net_peer* const peer   =
-        d_tests_smtp_peer(SCRIPTED_COMMANDS);
+        d_tests_smtp_peer(dj_internal_scripted_commands);
     struct dj_smtp_server_config    config = { .domain = NULL };
     bool                            result = true;
 
@@ -102,8 +102,9 @@ d_tests_smtp_server_script(
                                  TEST,
                                  "the session ends cleanly at QUIT",
                                  _suite) && result;
-    result = D_TESTS_NET_ASSERT( (d_tests_net_peer_sent(peer,
-                                                        SCRIPTED_REPLIES)),
+    result = D_TESTS_NET_ASSERT( (d_tests_net_peer_sent(
+                                      peer,
+                                      dj_internal_scripted_replies)),
                                  TEST,
                                  "every reply is exactly as expected",
                                  _suite) && result;

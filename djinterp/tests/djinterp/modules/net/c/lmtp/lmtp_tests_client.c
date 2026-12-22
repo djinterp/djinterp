@@ -20,10 +20,10 @@
 #include <string.h>   // strlen
 
 
-// RECIPIENTS
+// dj_internal_recipients
 //   constant: the envelope most tests send: one the server takes, one it
 // refuses at RCPT, and one it refuses after the data.
-static const char* const RECIPIENTS[] = { "bob@example.com",
+static const char* const dj_internal_recipients[] = { "bob@example.com",
                                           "nobody@example.com",
                                           "full@example.com" };
 
@@ -35,7 +35,7 @@ static const char* const RECIPIENTS[] = { "bob@example.com",
     "250 8BITMIME\r\n"
 
 /**
- * @brief An envelope from alice to `_count` of RECIPIENTS.
+ * @brief An envelope from alice to `_count` of dj_internal_recipients.
  *
  * @param[in] _count  how many recipients.
  * @return the envelope.
@@ -48,7 +48,7 @@ d_tests_lmtp_envelope(
 {
     struct dj_smtp_envelope envelope = { .sender = "alice@example.org" };
 
-    envelope.recipients      = RECIPIENTS;
+    envelope.recipients      = dj_internal_recipients;
     envelope.recipient_count = _count;
 
     return envelope;

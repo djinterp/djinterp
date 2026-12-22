@@ -70,11 +70,11 @@ struct dj_tests_imap_parse_case
 };
 
 /*
-ROUND_TRIPS, SET_PARSES
+dj_internal_round_trips, dj_internal_set_parses
   Sets that parse to their ranges and are written back the same, then sets
 that only parse, or are refused.
 */
-static const struct dj_tests_imap_seqset_case ROUND_TRIPS[] =
+static const struct dj_tests_imap_seqset_case dj_internal_round_trips[] =
 {
     { "1:4,7,9:*", D_IMAP_OK, 3u,
       { { 1u, 4u }, { 7u, 7u }, { 9u, D_IMAP_SEQ_STAR } },
@@ -88,7 +88,7 @@ static const struct dj_tests_imap_seqset_case ROUND_TRIPS[] =
     { "4294967295", D_IMAP_OK, 1u, { { 4294967295u, 4294967295u } },
       "the largest number" }
 };
-static const struct dj_tests_imap_seqset_case SET_PARSES[] =
+static const struct dj_tests_imap_seqset_case dj_internal_set_parses[] =
 {
     { "007", D_IMAP_OK, 1u, { { 7u, 7u } }, "leading zeros are taken" },
     { "0", D_IMAP_ERROR_RANGE, 0u, { { 0u, 0u } }, "0 is no number" },
@@ -110,11 +110,11 @@ static const struct dj_tests_imap_seqset_case SET_PARSES[] =
 };
 
 /*
-FROM_UNIX
+dj_internal_from_unix
   The epoch and around it, a zone either side, the first and last seconds
 of 0000 to 9999, and what falls outside them.
 */
-static const struct dj_tests_imap_unix_case FROM_UNIX[] =
+static const struct dj_tests_imap_unix_case dj_internal_from_unix[] =
 {
     { 0, 0, D_IMAP_OK, { 1970, 1, 1, 0, 0, 0, 0 },
       "the epoch" },
@@ -139,12 +139,12 @@ static const struct dj_tests_imap_unix_case FROM_UNIX[] =
 };
 
 /*
-RENDERINGS
+dj_internal_renderings
   Local times converted to Unix time and written: the day is unpadded in a
 SEARCH date and space-padded in a date-time, a leap second is the next
 minute's first, and impossible fields are refused.
 */
-static const struct dj_tests_imap_render_case RENDERINGS[] =
+static const struct dj_tests_imap_render_case dj_internal_renderings[] =
 {
     { { 2026, 2, 1, 9, 5, 7, -300 }, D_IMAP_OK, INT64_C(1769954707),
       "1-Feb-2026", "\" 1-Feb-2026 09:05:07 -0500\"",
@@ -193,12 +193,12 @@ static const struct dj_tests_imap_render_case RENDERINGS[] =
 };
 
 /*
-PARSES
+dj_internal_parses
   SEARCH dates, quoted or not, with one or two digits of day, the month in
 any case; date-times, quoted or not, the day space-padded; RFC 3501's
 example; and what neither form allows.
 */
-static const struct dj_tests_imap_parse_case PARSES[] =
+static const struct dj_tests_imap_parse_case dj_internal_parses[] =
 {
     { "1-Feb-2026", false, D_IMAP_OK, { 2026, 2, 1, 0, 0, 0, 0 },
       "a SEARCH date" },
@@ -421,11 +421,11 @@ struct dj_tests_imap_member_case
 };
 
 /*
-MEMBERS
+dj_internal_members
   The example set's edges and gaps with 20 the largest number in use, and
 0, which no set holds.
 */
-static const struct dj_tests_imap_member_case MEMBERS[] =
+static const struct dj_tests_imap_member_case dj_internal_members[] =
 {
     { 1u, 20u, true },   { 4u, 20u, true },   { 5u, 20u, false },
     { 7u, 20u, true },   { 8u, 20u, false },  { 20u, 20u, true },
@@ -451,13 +451,15 @@ d_tests_imap_seqset_members(
     bool                           member   = true;
 
     // each value against the example set
-    for (size_t i = 0u; i < (sizeof(MEMBERS) / sizeof(MEMBERS[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_members) / sizeof(dj_internal_members[0]));
+         ++i)
     {
-        member = ( (d_imap_seqset_contains(ROUND_TRIPS[0].ranges,
-                                           ROUND_TRIPS[0].count,
-                                           MEMBERS[i].value,
-                                           MEMBERS[i].largest) ==
-                    MEMBERS[i].member) &&
+        member = ( (d_imap_seqset_contains(dj_internal_round_trips[0].ranges,
+                                           dj_internal_round_trips[0].count,
+                                           dj_internal_members[i].value,
+                                           dj_internal_members[i].largest) ==
+                    dj_internal_members[i].member) &&
                    (member) );
     }
 
@@ -500,28 +502,32 @@ d_tests_imap_seqset(
     struct dj_test_suite* _suite
 )
 {
-    const size_t trips  = sizeof(ROUND_TRIPS) / sizeof(ROUND_TRIPS[0]);
-    const size_t parses = sizeof(SET_PARSES) / sizeof(SET_PARSES[0]);
+    const size_t trips  = sizeof(dj_internal_round_trips) /
+                          sizeof(dj_internal_round_trips[0]);
+    const size_t parses = sizeof(dj_internal_set_parses) /
+                          sizeof(dj_internal_set_parses[0]);
     bool         result = true;
 
     // each set both ways
     for (size_t i = 0u; i < trips; ++i)
     {
         result =
-            D_TESTS_NET_ASSERT((d_tests_imap_seqset_parsed(&ROUND_TRIPS[i])) &&
-                               (d_tests_imap_seqset_written(&ROUND_TRIPS[i])),
-                               "d_imap_seqset_parse",
-                               ROUND_TRIPS[i].what,
-                               _suite) && result;
+            D_TESTS_NET_ASSERT(
+                ( (d_tests_imap_seqset_parsed(&dj_internal_round_trips[i])) &&
+                  (d_tests_imap_seqset_written(&dj_internal_round_trips[i])) ),
+                "d_imap_seqset_parse",
+                dj_internal_round_trips[i].what,
+                _suite) && result;
     }
 
     // each set that only parses, or is refused
     for (size_t i = 0u; i < parses; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_seqset_parsed(&SET_PARSES[i]),
-                                    "d_imap_seqset_parse",
-                                    SET_PARSES[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_seqset_parsed(&dj_internal_set_parses[i]),
+                     "d_imap_seqset_parse",
+                     dj_internal_set_parses[i].what,
+                     _suite) && result;
     }
 
     result = d_tests_imap_seqset_members(_suite) && result;
@@ -595,32 +601,39 @@ d_tests_imap_dates(
     bool                          result = true;
 
     // each Unix time
-    for (size_t i = 0u; i < (sizeof(FROM_UNIX) / sizeof(FROM_UNIX[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_from_unix) / sizeof(dj_internal_from_unix[0]));
+         ++i)
     {
         struct dj_imap_datetime local = { 7, 7, 7, 7, 7, 7, 7 };
 
         const enum dj_imap_error error =
-            d_imap_datetime_from_unix(FROM_UNIX[i].seconds,
-                                      FROM_UNIX[i].zone,
+            d_imap_datetime_from_unix(dj_internal_from_unix[i].seconds,
+                                      dj_internal_from_unix[i].zone,
                                       &local);
 
         result = D_TESTS_NET_ASSERT(
-                     (error == FROM_UNIX[i].error) &&
-                     ( (error != D_IMAP_OK) ||
-                       (d_tests_imap_datetime_same(&local,
-                                                   &FROM_UNIX[i].datetime)) ),
+                     (error == dj_internal_from_unix[i].error) &&
+                     ( (error != D_IMAP_OK)                    ||
+                       (d_tests_imap_datetime_same(
+                            &local,
+                            &dj_internal_from_unix[i].datetime)) ),
                      "d_imap_datetime_from_unix",
-                     FROM_UNIX[i].what,
+                     dj_internal_from_unix[i].what,
                      _suite) && result;
     }
 
     // each local time
-    for (size_t i = 0u; i < (sizeof(RENDERINGS) / sizeof(RENDERINGS[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_renderings) /
+              sizeof(dj_internal_renderings[0]));
+         ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_rendered(&RENDERINGS[i]),
-                                    "d_imap_datetime_to_unix",
-                                    RENDERINGS[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     d_tests_imap_rendered(&dj_internal_renderings[i]),
+                     "d_imap_datetime_to_unix",
+                     dj_internal_renderings[i].what,
+                     _suite) && result;
     }
 
     const bool nulls =
@@ -655,36 +668,40 @@ d_tests_imap_date_parsing(
     bool                          result   = true;
 
     // each date or date-time, parsed over the sentinel
-    for (size_t i = 0u; i < (sizeof(PARSES) / sizeof(PARSES[0])); ++i)
+    for (size_t i = 0u;
+         i < (sizeof(dj_internal_parses) / sizeof(dj_internal_parses[0]));
+         ++i)
     {
         struct dj_imap_datetime   parsed = sentinel;
         const struct dj_pack_text text   =
-            d_pack_text_from_cstr(PARSES[i].text);
+            d_pack_text_from_cstr(dj_internal_parses[i].text);
 
         const enum dj_imap_error error =
-            (PARSES[i].timed)
+            (dj_internal_parses[i].timed)
                 ? d_imap_datetime_parse(text,
                                         &parsed)
                 : d_imap_date_parse(text,
                                     &parsed);
 
         result = D_TESTS_NET_ASSERT(
-                     (error == PARSES[i].error) &&
-                     (d_tests_imap_datetime_same(&parsed,
-                                                 (error == D_IMAP_OK)
-                                                     ? &PARSES[i].datetime
-                                                     : &sentinel)),
-                     (PARSES[i].timed) ? "d_imap_datetime_parse"
-                                       : "d_imap_date_parse",
-                     PARSES[i].what,
+                     (error == dj_internal_parses[i].error) &&
+                     (d_tests_imap_datetime_same(
+                          &parsed,
+                          (error == D_IMAP_OK)
+                              ? &dj_internal_parses[i].datetime
+                              : &sentinel)),
+                     (dj_internal_parses[i].timed) ? "d_imap_datetime_parse"
+                                                   : "d_imap_date_parse",
+                     dj_internal_parses[i].what,
                      _suite) && result;
     }
 
     const bool nulls =
         ( (d_imap_date_parse(d_pack_text_from_cstr("1-Feb-2026"),
                              NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) &&
-          (d_imap_datetime_parse(d_pack_text_from_cstr(PARSES[16].text),
-                                 NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
+          (d_imap_datetime_parse(
+               d_pack_text_from_cstr(dj_internal_parses[16].text),
+               NULL) == D_IMAP_ERROR_INVALID_ARGUMENT) );
 
     result = D_TESTS_NET_ASSERT(nulls,
                                 "d_imap_date_parse",

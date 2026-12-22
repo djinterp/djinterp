@@ -46,15 +46,15 @@
 #include "../net_tests_ssh_toy.h"  // the toy SSH engine
 
 
-// g_suite
+// dj_internal_suite
 //   variable: the suite d_tests_sftp records into; the tests' checks reach it
 // through D_TESTS_SFTP_CHECK.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
-// g_failed
+// dj_internal_failed
 //   variable: how many of this file's checks have failed, so its section can
 // say whether its tests passed.
-static size_t g_failed = 0u;
+static size_t dj_internal_failed = 0u;
 
 /**
  * @brief Counts a check that failed, and gives back whether it held.
@@ -71,7 +71,7 @@ d_tests_sftp_held(
     // a failure counts toward the section's result
     if (!_held)
     {
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     return _held;
@@ -81,7 +81,7 @@ d_tests_sftp_held(
 //   macro: one check of the open test, recorded with its condition's text,
 // file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_SFTP_CHECK(c)                                                  \
-    d_tests_sftp_held(d_test_suite_check(g_suite,                              \
+    d_tests_sftp_held(d_test_suite_check(dj_internal_suite,                    \
                                          ((c) ? true : false),                 \
                                          #c,                                   \
                                          __FILE__,                             \
@@ -1391,11 +1391,11 @@ fs_main(
 
 // the client's end of the pair: tcp.c's connection over it, once fake_open
 // has adopted it; otherwise a toy SSH channel may relay to it
-static struct dj_tests_sftp_fake g_fake;
-static int                       g_client_fd;
-static struct dj_tcp_connection  g_conn;
-static int                       g_adopted;
-static struct dj_sftp_client     g_client;
+static struct dj_tests_sftp_fake dj_internal_fake;
+static int                       dj_internal_client_fd;
+static struct dj_tcp_connection  dj_internal_conn;
+static int                       dj_internal_adopted;
+static struct dj_sftp_client     dj_internal_client;
 
 /**
  * @brief Starts the in-process server on one end of a socket pair, speaking the
@@ -1417,10 +1417,10 @@ fake_start(
 )
 {
     int sv[2];  // filled before it is read
-    memset(&g_fake,
+    memset(&dj_internal_fake,
            0,
-           sizeof g_fake);
-    g_adopted = 0;
+           sizeof dj_internal_fake);
+    dj_internal_adopted = 0;
 
     // no pair, no server
     if (socketpair(AF_UNIX,
@@ -1431,22 +1431,22 @@ fake_start(
         return 0;
     }
 
-    g_fake.fd             = sv[1];
-    g_client_fd           = sv[0];
-    g_fake.cfg.version    = _version;
-    g_fake.cfg.limits     = _limits;
-    g_fake.cfg.reorder    = _reorder;
-    g_fake.cfg.short_read = _short_read;
-    g_fake.cfg.read_limit = 20000;
-    if (pthread_create(&g_fake.thread,
+    dj_internal_fake.fd             = sv[1];
+    dj_internal_client_fd           = sv[0];
+    dj_internal_fake.cfg.version    = _version;
+    dj_internal_fake.cfg.limits     = _limits;
+    dj_internal_fake.cfg.reorder    = _reorder;
+    dj_internal_fake.cfg.short_read = _short_read;
+    dj_internal_fake.cfg.read_limit = 20000;
+    if (pthread_create(&dj_internal_fake.thread,
                        NULL,
                        fs_main,
-                       &g_fake))
+                       &dj_internal_fake))
     {
         return 0;
     }
 
-    d_sftp_client_init(&g_client);
+    d_sftp_client_init(&dj_internal_client);
 
     return 1;
 }
@@ -1462,17 +1462,17 @@ static
 enum dj_sftp_error
 fake_open(void)
 {
-    g_adopted = 1;
-    if (d_tcp_connection_adopt(&g_conn,
-                               g_client_fd,
+    dj_internal_adopted = 1;
+    if (d_tcp_connection_adopt(&dj_internal_conn,
+                               dj_internal_client_fd,
                                D_NET_PROTOCOL_UNIX) !=
         D_NET_OK)
     {
         return D_SFTP_ERROR_TRANSPORT;
     }
 
-    return d_sftp_client_open_connection(&g_client,
-                                         &g_conn.base);
+    return d_sftp_client_open_connection(&dj_internal_client,
+                                         &dj_internal_conn.base);
 }
 
 /**
@@ -1485,29 +1485,29 @@ fake_stop(void)
 {
     // the client leaves a caller's connection open; closing its end ends the
     // server
-    d_sftp_client_close(&g_client);
+    d_sftp_client_close(&dj_internal_client);
 
     // the client must leave an adopted connection open
-    if (g_adopted)
+    if (dj_internal_adopted)
     {
-        D_TESTS_SFTP_CHECK(d_net_connection_is_open(&g_conn.base));
-        d_tcp_connection_close(&g_conn);
+        D_TESTS_SFTP_CHECK(d_net_connection_is_open(&dj_internal_conn.base));
+        d_tcp_connection_close(&dj_internal_conn);
     }
     else
     {
-        close(g_client_fd);
+        close(dj_internal_client_fd);
     }
 
-    pthread_join(g_fake.thread,
+    pthread_join(dj_internal_fake.thread,
                  NULL);
-    close(g_fake.fd);
+    close(dj_internal_fake.fd);
 
     // every file the round made
     for (int i = 0; i < 16; i++)
     {
-        if (g_fake.files[i].used)
+        if (dj_internal_fake.files[i].used)
         {
-            free(g_fake.files[i].data);
+            free(dj_internal_fake.files[i].data);
         }
     }
 
@@ -1639,8 +1639,8 @@ static const struct dj_net_connection_vtable FC_TABLE = {
     fc_read, fc_write, fc_is_open, fc_close, NULL, NULL, NULL, NULL, NULL
 };
 // a server's VERSION 3, with no extensions
-static const unsigned char VERSION3[] = { 0, 0, 0, 5, D_SFTP_FXP_VERSION,
-                                          0, 0, 0, 3 };
+static const unsigned char dj_internal_version3[] =
+    { 0, 0, 0, 5, D_SFTP_FXP_VERSION, 0, 0, 0, 3 };
 
 /**
  * @brief A failing connection: its operations, and how and when they fail.
@@ -1704,21 +1704,21 @@ fc_open_fails(
             _read_error,
             _budget,
             _write_error);
-    d_sftp_client_init(&g_client);
-    D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&g_client,
+    d_sftp_client_init(&dj_internal_client);
+    D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&dj_internal_client,
                                                      &f.base) ==
                        _expected);
-    D_TESTS_SFTP_CHECK( (g_client.net_error == _cause)     &&
-                        (g_client.ssh_status == D_SSH_OK)  &&
+    D_TESTS_SFTP_CHECK( (dj_internal_client.net_error == _cause)     &&
+                        (dj_internal_client.ssh_status == D_SSH_OK)  &&
                         (d_sftp_error_from_net(_cause) == _expected) );
-    D_TESTS_SFTP_CHECK( (!g_client.open)        &&
-                        (!g_client.buffer)      &&
-                        (!g_client.connection)  &&
-                        (f.closes == 0)         &&
-                        (g_client.extensions == 0) );
-    d_sftp_client_close(&g_client);
+    D_TESTS_SFTP_CHECK( (!dj_internal_client.open)        &&
+                        (!dj_internal_client.buffer)      &&
+                        (!dj_internal_client.connection)  &&
+                        (f.closes == 0)                   &&
+                        (dj_internal_client.extensions == 0) );
+    d_sftp_client_close(&dj_internal_client);
     D_TESTS_SFTP_CHECK( (f.closes == 0) &&
-                        (g_client.net_error == _cause) );
+                        (dj_internal_client.net_error == _cause) );
 
     return;
 }
@@ -1740,16 +1740,16 @@ fc_replies(
 )
 {
     const size_t   each = 4 + 1 + 4 + 4 + 4 + 2000 + 4;
-    unsigned char* data = malloc(sizeof VERSION3 + _count * each);
-    size_t         at   = sizeof VERSION3;
+    unsigned char* data = malloc(sizeof dj_internal_version3 + _count * each);
+    size_t         at   = sizeof dj_internal_version3;
     if (!data)
     {
         return NULL;
     }
 
     memcpy(data,
-           VERSION3,
-           sizeof VERSION3);
+           dj_internal_version3,
+           sizeof dj_internal_version3);
 
     // each a STATUS OK of its own id, padded by a 2,000-byte message
     for (size_t i = 0; i < _count; i++, at += each)
@@ -1863,45 +1863,47 @@ t_failing_2(void)
     // open, then the stream fails beneath a request; a new open forgets the
     // causes
     fc_make(&f,
-            VERSION3,
-            sizeof VERSION3,
+            dj_internal_version3,
+            sizeof dj_internal_version3,
             D_NET_ERROR_TIMED_OUT,
             1000,
             D_NET_OK);
-    d_sftp_client_init(&g_client);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&g_client,
+    d_sftp_client_init(&dj_internal_client);
+    D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&dj_internal_client,
                                                        &f.base) == D_SFTP_OK) &&
-                        (g_client.open)                                       &&
-                        (g_client.version == 3) );
-    D_TESTS_SFTP_CHECK( (g_client.connection == &f.base) &&
-                        (g_client.net_error == D_NET_OK) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+                        (dj_internal_client.open)                             &&
+                        (dj_internal_client.version == 3) );
+    D_TESTS_SFTP_CHECK( (dj_internal_client.connection == &f.base) &&
+                        (dj_internal_client.net_error == D_NET_OK) );
+    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                             "x",
                                             &a) == D_SFTP_ERROR_TRANSPORT)  &&
-                        (g_client.net_error == D_NET_ERROR_TIMED_OUT)       &&
-                        (g_client.ssh_status == D_SSH_OK) );
-    d_sftp_client_close(&g_client);
-    D_TESTS_SFTP_CHECK( (f.closes == 0)   &&
-                        (!g_client.open)  &&
-                        (g_client.net_error == D_NET_ERROR_TIMED_OUT) );
+                        (dj_internal_client.net_error ==
+                         D_NET_ERROR_TIMED_OUT)                             &&
+                        (dj_internal_client.ssh_status == D_SSH_OK) );
+    d_sftp_client_close(&dj_internal_client);
+    D_TESTS_SFTP_CHECK( (f.closes == 0)             &&
+                        (!dj_internal_client.open)  &&
+                        (dj_internal_client.net_error ==
+                         D_NET_ERROR_TIMED_OUT) );
     fc_make(&f,
-            VERSION3,
-            sizeof VERSION3,
+            dj_internal_version3,
+            sizeof dj_internal_version3,
             D_NET_OK,
             1000,
             D_NET_OK);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&dj_internal_client,
                                                        &f.base) == D_SFTP_OK) &&
-                        (g_client.net_error == D_NET_OK) );
-    D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&g_client,
+                        (dj_internal_client.net_error == D_NET_OK) );
+    D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&dj_internal_client,
                                                      &f.base) ==
                        D_SFTP_ERROR_STATE);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                             "x",
                                             &a) ==
                          D_SFTP_ERROR_CONNECTION_LOST) &&
-                        (g_client.net_error == D_NET_ERROR_CLOSED) );
-    d_sftp_client_close(&g_client);
+                        (dj_internal_client.net_error == D_NET_ERROR_CLOSED) );
+    d_sftp_client_close(&dj_internal_client);
     // a server's last status and its extensions belong to its session: a
     // closed client has neither, and a new session starts without them
     {
@@ -1925,17 +1927,18 @@ t_failing_2(void)
                 D_NET_OK,
                 1000,
                 D_NET_OK);
-        D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&g_client,
+        D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&dj_internal_client,
                                                            &f.base) ==
-                             D_SFTP_OK)              &&
-                            (g_client.version == 3)  &&
-                            (g_client.extensions == D_SFTP_EXT_FSYNC) );
-        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+                             D_SFTP_OK)                        &&
+                            (dj_internal_client.version == 3)  &&
+                            (dj_internal_client.extensions ==
+                             D_SFTP_EXT_FSYNC) );
+        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                                 "x",
                                                 &a) ==
-                             D_SFTP_ERROR_NO_SUCH_FILE)  &&
-                            (g_client.status_code == 2)  &&
-                            (!strcmp(g_client.status_message,
+                             D_SFTP_ERROR_NO_SUCH_FILE)            &&
+                            (dj_internal_client.status_code == 2)  &&
+                            (!strcmp(dj_internal_client.status_message,
                                      "gone")) );
         // a client open over a connection opens no channel besides
         {
@@ -1943,28 +1946,28 @@ t_failing_2(void)
             memset(&never,
                    0,
                    sizeof never);
-            D_TESTS_SFTP_CHECK( (d_sftp_client_open(&g_client,
+            D_TESTS_SFTP_CHECK( (d_sftp_client_open(&dj_internal_client,
                                                     &never) ==
-                                 D_SFTP_ERROR_STATE)  &&
-                                (g_client.open)       &&
-                                (g_client.connection == &f.base) );
+                                 D_SFTP_ERROR_STATE)       &&
+                                (dj_internal_client.open)  &&
+                                (dj_internal_client.connection == &f.base) );
         }
-        d_sftp_client_close(&g_client);
-        D_TESTS_SFTP_CHECK( (g_client.version == 0)     &&
-                            (g_client.extensions == 0)  &&
-                            (g_client.status_code == 2) );
+        d_sftp_client_close(&dj_internal_client);
+        D_TESTS_SFTP_CHECK( (dj_internal_client.version == 0)     &&
+                            (dj_internal_client.extensions == 0)  &&
+                            (dj_internal_client.status_code == 2) );
         fc_make(&f,
-                VERSION3,
-                sizeof VERSION3,
+                dj_internal_version3,
+                sizeof dj_internal_version3,
                 D_NET_OK,
                 1000,
                 D_NET_OK);
-        D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&g_client,
+        D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(&dj_internal_client,
                                                            &f.base) ==
-                             D_SFTP_OK)                  &&
-                            (g_client.status_code == 0)  &&
-                            (g_client.status_message[0] == '\0') );
-        d_sftp_client_close(&g_client);
+                             D_SFTP_OK)                            &&
+                            (dj_internal_client.status_code == 0)  &&
+                            (dj_internal_client.status_message[0] == '\0') );
+        d_sftp_client_close(&dj_internal_client);
     }
     // a buffer filled and emptied many times over, a partial packet moving to
     // its front each time, each read held to the room left
@@ -1984,11 +1987,11 @@ t_failing_2(void)
                     (size_t)-1,
                     D_NET_OK);
             D_TESTS_SFTP_CHECK(
-                d_sftp_client_open_connection(&g_client,
+                d_sftp_client_open_connection(&dj_internal_client,
                                               &f.base) == D_SFTP_OK);
             for (i = 0;
                  ( (i < count)                              &&
-                   (d_sftp_client_mkdir(&g_client,
+                   (d_sftp_client_mkdir(&dj_internal_client,
                                         "d",
                                         NULL) == D_SFTP_OK) );
                  i++)
@@ -1996,9 +1999,9 @@ t_failing_2(void)
             }
             D_TESTS_SFTP_CHECK( (i == count)    &&
                                 (f.at == size)  &&
-                                (strlen(g_client.status_message) ==
+                                (strlen(dj_internal_client.status_message) ==
                                  D_SFTP_MESSAGE_SIZE - 1) );
-            d_sftp_client_close(&g_client);
+            d_sftp_client_close(&dj_internal_client);
             free(data);
         }
     }
@@ -2035,11 +2038,11 @@ static struct
     size_t         len;
     size_t         cap;
     size_t         fail_after;
-} g_sink;
+} dj_internal_sink;
 
 /**
- * @brief Collects a download in g_sink, failing once it holds as much as told
- *        to.
+ * @brief Collects a download in dj_internal_sink, failing once it holds as
+ *        much as told to.
  *
  * @param[in] _c  the sink's context, unused.
  * @param[in] _d  the octets.
@@ -2057,23 +2060,23 @@ sink_mem(
     (void)_c;
 
     // a sink told to fail does so, with an error of the caller's
-    if ( (g_sink.fail_after)               &&
-         (g_sink.len >= g_sink.fail_after) )
+    if ( (dj_internal_sink.fail_after)               &&
+         (dj_internal_sink.len >= dj_internal_sink.fail_after) )
     {
         return D_SFTP_ERROR_FAILURE + 0x200;  // a caller's own error code
     }
 
-    if (g_sink.len + _n > g_sink.cap)
+    if (dj_internal_sink.len + _n > dj_internal_sink.cap)
     {
-        g_sink.cap  = (g_sink.len + _n) * 2;
-        g_sink.data = realloc(g_sink.data,
-                              g_sink.cap);
+        dj_internal_sink.cap  = (dj_internal_sink.len + _n) * 2;
+        dj_internal_sink.data = realloc(dj_internal_sink.data,
+                                        dj_internal_sink.cap);
     }
 
-    memcpy(g_sink.data + g_sink.len,
+    memcpy(dj_internal_sink.data + dj_internal_sink.len,
            _d,
            _n);
-    g_sink.len += _n;
+    dj_internal_sink.len += _n;
 
     return D_SFTP_OK;
 }
@@ -2130,11 +2133,11 @@ source_mem(
     return D_SFTP_OK;
 }
 
-static int g_entries;
-static int g_saw_blob;
+static int dj_internal_entries;
+static int dj_internal_saw_blob;
 
 /**
- * @brief Counts a listing's entries, in g_entries.
+ * @brief Counts a listing's entries, in dj_internal_entries.
  *
  * @param[in] _c  unused.
  * @param[in] _e  the entry.
@@ -2148,8 +2151,8 @@ on_entry(
 )
 {
     (void)_c;
-    g_entries++;
-    g_saw_blob |=
+    dj_internal_entries++;
+    dj_internal_saw_blob |=
         ( (_e->filename.length == 4)  &&
           (!memcmp(_e->filename.data,
                    "blob",
@@ -2159,7 +2162,7 @@ on_entry(
     return D_SFTP_OK;
 }
 
-static unsigned char g_blob[300000];
+static unsigned char dj_internal_blob[300000];
 
 /**
  * @brief One round against the in-process server: an upload, its attributes, a
@@ -2176,7 +2179,8 @@ fake_transfer_round(
 )
 {
     struct dj_sftp_attributes   a          = { 0 };
-    struct dj_tests_sftp_source s          = { g_blob, sizeof g_blob, 0, 0 };
+    struct dj_tests_sftp_source s          =
+        { dj_internal_blob, sizeof dj_internal_blob, 0, 0 };
     char                        path[64];  // filled before it is read
     struct dj_sftp_handle       h          = { 0 };
     size_t                      got        = 0;
@@ -2192,97 +2196,98 @@ fake_transfer_round(
     }
 
     D_TESTS_SFTP_CHECK( (fake_open() == D_SFTP_OK) &&
-                        (g_client.version == 3) );
+                        (dj_internal_client.version == 3) );
     D_TESTS_SFTP_CHECK(
-        g_client.extensions ==
+        dj_internal_client.extensions ==
         (D_SFTP_EXT_POSIX_RENAME | D_SFTP_EXT_FSYNC | D_SFTP_EXT_LIMITS));
-    D_TESTS_SFTP_CHECK( (g_client.read_size == 20000) &&
-                        (g_client.write_size == 30000) );
-    D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+    D_TESTS_SFTP_CHECK( (dj_internal_client.read_size == 20000) &&
+                        (dj_internal_client.write_size == 30000) );
+    D_TESTS_SFTP_CHECK(d_sftp_client_put(&dj_internal_client,
                                          "blob",
                                          NULL,
                                          source_mem,
                                          &s) ==
                        D_SFTP_OK);
-    D_TESTS_SFTP_CHECK( (g_fake.files[0].size == sizeof g_blob) &&
-                        (!memcmp(g_fake.files[0].data,
-                                 g_blob,
-                                 sizeof g_blob)) );
-    g_sink.len = 0;
-    D_TESTS_SFTP_CHECK( (d_sftp_client_get(&g_client,
+    D_TESTS_SFTP_CHECK( (dj_internal_fake.files[0].size ==
+                         sizeof dj_internal_blob) &&
+                        (!memcmp(dj_internal_fake.files[0].data,
+                                 dj_internal_blob,
+                                 sizeof dj_internal_blob)) );
+    dj_internal_sink.len = 0;
+    D_TESTS_SFTP_CHECK( (d_sftp_client_get(&dj_internal_client,
                                            "blob",
                                            sink_mem,
-                                           NULL) == D_SFTP_OK)  &&
-                        (g_sink.len == sizeof g_blob)           &&
-                        (!memcmp(g_sink.data,
-                                 g_blob,
-                                 sizeof g_blob)) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+                                           NULL) == D_SFTP_OK)             &&
+                        (dj_internal_sink.len == sizeof dj_internal_blob)  &&
+                        (!memcmp(dj_internal_sink.data,
+                                 dj_internal_blob,
+                                 sizeof dj_internal_blob)) );
+    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                             "blob",
                                             &a) == D_SFTP_OK)  &&
-                        (a.size == sizeof g_blob)              &&
+                        (a.size == sizeof dj_internal_blob)    &&
                         (d_sftp_attributes_is_regular(&a)) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                             "missing",
                                             &a) == D_SFTP_ERROR_NO_SUCH_FILE) &&
-                        (g_client.status_code == 2)                           &&
-                        (!strcmp(g_client.status_message,
+                        (dj_internal_client.status_code == 2)                 &&
+                        (!strcmp(dj_internal_client.status_message,
                                  "No such file")) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_mkdir(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_mkdir(&dj_internal_client,
                                              "dir",
                                              NULL) == D_SFTP_OK) &&
-                        (d_sftp_client_mkdir(&g_client,
+                        (d_sftp_client_mkdir(&dj_internal_client,
                                              "dir",
                                              NULL) == D_SFTP_ERROR_FAILURE) );
-    g_entries  = 0;
-    g_saw_blob = 0;
-    D_TESTS_SFTP_CHECK( (d_sftp_client_list(&g_client,
+    dj_internal_entries  = 0;
+    dj_internal_saw_blob = 0;
+    D_TESTS_SFTP_CHECK( (d_sftp_client_list(&dj_internal_client,
                                             ".",
                                             on_entry,
                                             NULL) == D_SFTP_OK)  &&
-                        (g_entries == 2)                         &&
-                        (g_saw_blob) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_realpath(&g_client,
+                        (dj_internal_entries == 2)               &&
+                        (dj_internal_saw_blob) );
+    D_TESTS_SFTP_CHECK( (d_sftp_client_realpath(&dj_internal_client,
                                                 ".",
                                                 path,
                                                 sizeof path) == D_SFTP_OK) &&
                         (!strcmp(path,
                                  "/home/test")) );
-    D_TESTS_SFTP_CHECK(d_sftp_client_realpath(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_realpath(&dj_internal_client,
                                               ".",
                                               path,
                                               5) ==
                        D_SFTP_ERROR_MESSAGE_TOO_LARGE);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_readlink(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_readlink(&dj_internal_client,
                                                 "l",
                                                 path,
                                                 sizeof path) == D_SFTP_OK) &&
                         (!strcmp(path,
                                  "target.txt")) );
-    D_TESTS_SFTP_CHECK(d_sftp_client_symlink(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_symlink(&dj_internal_client,
                                              "blob",
                                              "l") ==
                        D_SFTP_OK);
-    D_TESTS_SFTP_CHECK(d_sftp_client_rename(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_rename(&dj_internal_client,
                                             "blob",
                                             "dir",
                                             false) ==
                        D_SFTP_ERROR_FAILURE);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_rename(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_rename(&dj_internal_client,
                                               "blob",
                                               "dir",
                                               true) == D_SFTP_OK)  &&
-                        (d_sftp_client_stat(&g_client,
+                        (d_sftp_client_stat(&dj_internal_client,
                                             "dir",
                                             &a) == D_SFTP_OK)      &&
-                        (a.size == sizeof g_blob) );
-    D_TESTS_SFTP_CHECK(d_sftp_client_open_file(&g_client,
+                        (a.size == sizeof dj_internal_blob) );
+    D_TESTS_SFTP_CHECK(d_sftp_client_open_file(&dj_internal_client,
                                                "dir",
                                                D_SFTP_OPEN_READ,
                                                NULL,
                                                &h) ==
                        D_SFTP_OK);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_read(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_read(&dj_internal_client,
                                             &h,
                                             1000,
                                             small,
@@ -2290,77 +2295,79 @@ fake_transfer_round(
                                             &got) == D_SFTP_OK)  &&
                         (got > 0)                                &&
                         (!memcmp(small,
-                                 g_blob + 1000,
+                                 dj_internal_blob + 1000,
                                  got)) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_read(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_read(&dj_internal_client,
                                             &h,
-                                            sizeof g_blob,
+                                            sizeof dj_internal_blob,
                                             small,
                                             sizeof small,
                                             &got) == D_SFTP_ERROR_EOF) &&
                         (got == 0) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_write(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_write(&dj_internal_client,
                                              &h,
                                              5,
                                              "XYZ",
                                              3) == D_SFTP_OK) &&
-                        (!memcmp(g_fake.files[0].data + 5,
+                        (!memcmp(dj_internal_fake.files[0].data + 5,
                                  "XYZ",
                                  3)) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_fstat(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_fstat(&dj_internal_client,
                                              &h,
                                              &a) == D_SFTP_OK) &&
-                        (a.size == sizeof g_blob) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_fsync(&g_client,
+                        (a.size == sizeof dj_internal_blob) );
+    D_TESTS_SFTP_CHECK( (d_sftp_client_fsync(&dj_internal_client,
                                              &h) == D_SFTP_OK) &&
-                        (d_sftp_client_close_file(&g_client,
+                        (d_sftp_client_close_file(&dj_internal_client,
                                                   &h) == D_SFTP_OK) );
     // a sink that gives up: its own error, and the stream still in step
-    g_sink.len        = 0;
-    g_sink.fail_after = 50000;
-    D_TESTS_SFTP_CHECK(d_sftp_client_get(&g_client,
+    dj_internal_sink.len        = 0;
+    dj_internal_sink.fail_after = 50000;
+    D_TESTS_SFTP_CHECK(d_sftp_client_get(&dj_internal_client,
                                          "dir",
                                          sink_mem,
                                          NULL) ==
                        D_SFTP_ERROR_FAILURE + 0x200);
-    g_sink.fail_after = 0;
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+    dj_internal_sink.fail_after = 0;
+    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                             "dir",
                                             &a) == D_SFTP_OK) &&
-                        (a.size == sizeof g_blob) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_remove(&g_client,
+                        (a.size == sizeof dj_internal_blob) );
+    D_TESTS_SFTP_CHECK( (d_sftp_client_remove(&dj_internal_client,
                                               "dir") == D_SFTP_OK) &&
-                        (d_sftp_client_remove(&g_client,
+                        (d_sftp_client_remove(&dj_internal_client,
                                               "dir") ==
                          D_SFTP_ERROR_NO_SUCH_FILE) );
     D_TESTS_SFTP_CHECK(
-        d_sftp_client_put(&g_client,
+        d_sftp_client_put(&dj_internal_client,
                           "empty",
                           NULL,
                           source_mem,
-                          &(struct dj_tests_sftp_source){ g_blob, 0, 0, 0 }) ==
+                          &(struct dj_tests_sftp_source){ dj_internal_blob,
+                                                          0, 0, 0 }) ==
         D_SFTP_OK);
-    g_sink.len = 0;
-    D_TESTS_SFTP_CHECK( (d_sftp_client_get(&g_client,
+    dj_internal_sink.len = 0;
+    D_TESTS_SFTP_CHECK( (d_sftp_client_get(&dj_internal_client,
                                            "empty",
                                            sink_mem,
                                            NULL) == D_SFTP_OK) &&
-                        (g_sink.len == 0) );
+                        (dj_internal_sink.len == 0) );
     fake_stop();
     D_TESTS_SFTP_CHECK(
-        (g_fake.shortened > 0) ==
+        (dj_internal_fake.shortened > 0) ==
         (_short_read != 0));  // short reads exactly when asked for
 
     // a reordering round must have reordered
     if (_reorder)
     {
-        D_TESTS_SFTP_CHECK(g_fake.reordered > 0);
+        D_TESTS_SFTP_CHECK(dj_internal_fake.reordered > 0);
     }
 
     // a short-read round must have read in more pieces
     if (_short_read)
     {
-        D_TESTS_SFTP_CHECK(g_fake.reads > (int)(sizeof g_blob / _short_read));
+        D_TESTS_SFTP_CHECK(dj_internal_fake.reads >
+                           (int)(sizeof dj_internal_blob / _short_read));
     }
 
     return;
@@ -2378,9 +2385,9 @@ void
 t_fake(void)
 {
     // neighbouring bytes differ, and so does each 2 KiB block
-    for (size_t i = 0; i < sizeof g_blob; i++)
+    for (size_t i = 0; i < sizeof dj_internal_blob; i++)
     {
-        g_blob[i] = (unsigned char)(i * 131u + (i >> 11));
+        dj_internal_blob[i] = (unsigned char)(i * 131u + (i >> 11));
     }
 
     fake_transfer_round(0,
@@ -2397,9 +2404,11 @@ t_fake(void)
                    0,
                    0))
     {
-        D_TESTS_SFTP_CHECK( (fake_open() == D_SFTP_OK)                 &&
-                            (g_client.read_size == D_SFTP_CHUNK_SIZE)  &&
-                            (g_client.write_size == D_SFTP_CHUNK_SIZE) );
+        D_TESTS_SFTP_CHECK( (fake_open() == D_SFTP_OK)  &&
+                            (dj_internal_client.read_size ==
+                             D_SFTP_CHUNK_SIZE)         &&
+                            (dj_internal_client.write_size ==
+                             D_SFTP_CHUNK_SIZE) );
         fake_stop();
     }
 
@@ -2427,8 +2436,8 @@ t_fake_2(void)
                    0))
     {
         D_TESTS_SFTP_CHECK( (fake_open() == D_SFTP_ERROR_VERSION)  &&
-                            (!g_client.open)                       &&
-                            (!g_client.buffer) );
+                            (!dj_internal_client.open)             &&
+                            (!dj_internal_client.buffer) );
         fake_stop();
     }
 
@@ -2439,18 +2448,18 @@ t_fake_2(void)
                    0,
                    0))
     {
-        g_fake.cfg.bad_id = 1;
+        dj_internal_fake.cfg.bad_id = 1;
         D_TESTS_SFTP_CHECK(fake_open() == D_SFTP_OK);
         {
-            struct dj_tests_sftp_source s = { g_blob, 10, 0, 0 };
-            D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+            struct dj_tests_sftp_source s = { dj_internal_blob, 10, 0, 0 };
+            D_TESTS_SFTP_CHECK(d_sftp_client_put(&dj_internal_client,
                                                  "f",
                                                  NULL,
                                                  source_mem,
                                                  &s) ==
                                D_SFTP_OK);
         }
-        D_TESTS_SFTP_CHECK(d_sftp_client_stat(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_stat(&dj_internal_client,
                                               "f",
                                               &a) ==
                            D_SFTP_ERROR_PROTOCOL);
@@ -2462,18 +2471,18 @@ t_fake_2(void)
                    0,
                    0))
     {
-        g_fake.cfg.bad_attrs = 1;
+        dj_internal_fake.cfg.bad_attrs = 1;
         D_TESTS_SFTP_CHECK(fake_open() == D_SFTP_OK);
         {
-            struct dj_tests_sftp_source s = { g_blob, 10, 0, 0 };
-            D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+            struct dj_tests_sftp_source s = { dj_internal_blob, 10, 0, 0 };
+            D_TESTS_SFTP_CHECK(d_sftp_client_put(&dj_internal_client,
                                                  "f",
                                                  NULL,
                                                  source_mem,
                                                  &s) ==
                                D_SFTP_OK);
         }
-        D_TESTS_SFTP_CHECK(d_sftp_client_stat(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_stat(&dj_internal_client,
                                               "f",
                                               &a) ==
                            D_SFTP_ERROR_PROTOCOL);
@@ -2486,8 +2495,8 @@ t_fake_2(void)
                    0))
     {
         D_TESTS_SFTP_CHECK(fake_open() == D_SFTP_OK);
-        g_fake.cfg.huge = 1;
-        D_TESTS_SFTP_CHECK(d_sftp_client_stat(&g_client,
+        dj_internal_fake.cfg.huge = 1;
+        D_TESTS_SFTP_CHECK(d_sftp_client_stat(&dj_internal_client,
                                               "f",
                                               &a) ==
                            D_SFTP_ERROR_PROTOCOL);
@@ -2495,8 +2504,8 @@ t_fake_2(void)
     }
 
     // arguments and sequence
-    d_sftp_client_init(&g_client);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+    d_sftp_client_init(&dj_internal_client);
+    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                             "x",
                                             &a) == D_SFTP_ERROR_STATE) &&
                         (d_sftp_client_stat(NULL,
@@ -2518,7 +2527,7 @@ static
 void
 t_fake_3(void)
 {
-    D_TESTS_SFTP_CHECK(d_sftp_client_get(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_get(&dj_internal_client,
                                          "x",
                                          NULL,
                                          NULL) ==
@@ -2529,29 +2538,29 @@ t_fake_3(void)
             fc_read, fc_write, fc_is_open, NULL, NULL, NULL, NULL, NULL, NULL
         };
         struct dj_net_connection                     half     = { &no_close };
-        D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&dj_internal_client,
                                                          NULL) ==
                            D_SFTP_ERROR_INVALID_ARGUMENT);
-        D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&dj_internal_client,
                                                          &bare) ==
                            D_SFTP_ERROR_INVALID_ARGUMENT);
-        D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&dj_internal_client,
                                                          &half) ==
                            D_SFTP_ERROR_INVALID_ARGUMENT);
         D_TESTS_SFTP_CHECK( (d_sftp_client_open_connection(NULL,
                                                            &half) ==
                              D_SFTP_ERROR_INVALID_ARGUMENT) &&
-                            (!g_client.open) );
+                            (!dj_internal_client.open) );
     }
-    d_sftp_client_close(&g_client);
-    d_sftp_client_close(&g_client);
+    d_sftp_client_close(&dj_internal_client);
+    d_sftp_client_close(&dj_internal_client);
 
     return;
 }
 
 // over a channel of the toy SSH engine, relaying to the in-process server
-static struct dj_tests_ssh_toy g_toy;
-static struct dj_ssh_session   g_session;
+static struct dj_tests_ssh_toy dj_internal_toy;
+static struct dj_ssh_session   dj_internal_session;
 
 /**
  * @brief Starts the in-process server behind the toy SSH engine, and opens an
@@ -2571,11 +2580,11 @@ toy_start(void)
         return 0;
     }
 
-    d_tests_ssh_toy_init(&g_toy);
-    g_toy.channels[0].relay = g_client_fd;
+    d_tests_ssh_toy_init(&dj_internal_toy);
+    dj_internal_toy.channels[0].relay = dj_internal_client_fd;
 
-    return d_tests_ssh_toy_connect(&g_toy,
-                                   &g_session);
+    return d_tests_ssh_toy_connect(&dj_internal_toy,
+                                   &dj_internal_session);
 }
 
 /**
@@ -2586,9 +2595,9 @@ void
 toy_stop(void)
 {
     fake_stop();
-    (void)d_ssh_disconnect(&g_session,
+    (void)d_ssh_disconnect(&dj_internal_session,
                            NULL);
-    d_ssh_destroy(&g_session);
+    d_ssh_destroy(&dj_internal_session);
 
     return;
 }
@@ -2611,48 +2620,51 @@ void
 t_over_ssh(void)
 {
     struct dj_sftp_attributes   a = { 0 };
-    struct dj_tests_sftp_source s = { g_blob, 100000, 0, 0 };
+    struct dj_tests_sftp_source s = { dj_internal_blob, 100000, 0, 0 };
     // a whole session: the subsystem asked for, data both ways, and a close
     // that sends EOF and closes and frees the channel
     if (toy_start())
     {
-        D_TESTS_SFTP_CHECK( (d_sftp_client_open(&g_client,
-                                                &g_session) == D_SFTP_OK)  &&
-                            (g_client.owns_channel)                        &&
-                            (g_client.connection == &g_client.channel.base) );
-        D_TESTS_SFTP_CHECK( (!strcmp(g_toy.channels[0].request,
+        D_TESTS_SFTP_CHECK( (d_sftp_client_open(&dj_internal_client,
+                                                &dj_internal_session) ==
+                             D_SFTP_OK)                        &&
+                            (dj_internal_client.owns_channel)  &&
+                            (dj_internal_client.connection ==
+                             &dj_internal_client.channel.base) );
+        D_TESTS_SFTP_CHECK( (!strcmp(dj_internal_toy.channels[0].request,
                                      "subsystem")) &&
-                            (!strcmp(g_toy.channels[0].value,
+                            (!strcmp(dj_internal_toy.channels[0].value,
                                      "sftp")) );
-        D_TESTS_SFTP_CHECK( (g_client.extensions == (D_SFTP_EXT_POSIX_RENAME |
-                                                     D_SFTP_EXT_FSYNC        |
-                                                     D_SFTP_EXT_LIMITS)) &&
-                            (g_client.read_size == 20000) );
-        D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+        D_TESTS_SFTP_CHECK( (dj_internal_client.extensions ==
+                             (D_SFTP_EXT_POSIX_RENAME |
+                              D_SFTP_EXT_FSYNC        |
+                              D_SFTP_EXT_LIMITS)) &&
+                            (dj_internal_client.read_size == 20000) );
+        D_TESTS_SFTP_CHECK(d_sftp_client_put(&dj_internal_client,
                                              "blob",
                                              NULL,
                                              source_mem,
                                              &s) ==
                            D_SFTP_OK);
-        g_sink.len = 0;
-        D_TESTS_SFTP_CHECK( (d_sftp_client_get(&g_client,
+        dj_internal_sink.len = 0;
+        D_TESTS_SFTP_CHECK( (d_sftp_client_get(&dj_internal_client,
                                                "blob",
                                                sink_mem,
                                                NULL) == D_SFTP_OK)  &&
-                            (g_sink.len == 100000)                  &&
-                            (!memcmp(g_sink.data,
-                                     g_blob,
+                            (dj_internal_sink.len == 100000)        &&
+                            (!memcmp(dj_internal_sink.data,
+                                     dj_internal_blob,
                                      100000)) );
-        D_TESTS_SFTP_CHECK(d_sftp_client_open(&g_client,
-                                              &g_session) ==
+        D_TESTS_SFTP_CHECK(d_sftp_client_open(&dj_internal_client,
+                                              &dj_internal_session) ==
                            D_SFTP_ERROR_STATE);
-        d_sftp_client_close(&g_client);
-        D_TESTS_SFTP_CHECK( (!g_client.owns_channel)  &&
-                            (!g_client.open)          &&
-                            (!g_client.connection) );
-        D_TESTS_SFTP_CHECK( (g_toy.channels[0].eofs == 1)    &&
-                            (g_toy.channels[0].closes == 1)  &&
-                            (g_toy.channels[0].freed) );
+        d_sftp_client_close(&dj_internal_client);
+        D_TESTS_SFTP_CHECK( (!dj_internal_client.owns_channel)  &&
+                            (!dj_internal_client.open)          &&
+                            (!dj_internal_client.connection) );
+        D_TESTS_SFTP_CHECK( (dj_internal_toy.channels[0].eofs == 1)    &&
+                            (dj_internal_toy.channels[0].closes == 1)  &&
+                            (dj_internal_toy.channels[0].freed) );
     }
     else
     {
@@ -2664,27 +2676,33 @@ t_over_ssh(void)
     // connection's error, the same on every later request
     if (toy_start())
     {
-        D_TESTS_SFTP_CHECK(d_sftp_client_open(&g_client,
-                                              &g_session) ==
+        D_TESTS_SFTP_CHECK(d_sftp_client_open(&dj_internal_client,
+                                              &dj_internal_session) ==
                            D_SFTP_OK);
-        g_toy.channels[0].read_fails = D_SSH_ERROR_TRANSPORT;
-        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+        dj_internal_toy.channels[0].read_fails = D_SSH_ERROR_TRANSPORT;
+        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                                 "blob",
                                                 &a) ==
-                             D_SFTP_ERROR_TRANSPORT)                     &&
-                            (g_client.net_error == D_NET_ERROR_UNKNOWN)  &&
-                            (g_client.ssh_status == D_SSH_ERROR_TRANSPORT) );
-        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+                             D_SFTP_ERROR_TRANSPORT)  &&
+                            (dj_internal_client.net_error ==
+                             D_NET_ERROR_UNKNOWN)     &&
+                            (dj_internal_client.ssh_status ==
+                             D_SSH_ERROR_TRANSPORT) );
+        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                                 "blob",
                                                 &a) ==
-                             D_SFTP_ERROR_TRANSPORT)                     &&
-                            (g_client.net_error == D_NET_ERROR_UNKNOWN)  &&
-                            (g_client.ssh_status == D_SSH_ERROR_TRANSPORT) );
-        D_TESTS_SFTP_CHECK(d_ssh_get_state(&g_session) == D_SSH_STATE_FAILED);
-        d_sftp_client_close(&g_client);
-        D_TESTS_SFTP_CHECK( (g_toy.channels[0].closes == 0)  &&
-                            (g_toy.channels[0].freed)        &&
-                            (g_client.ssh_status == D_SSH_ERROR_TRANSPORT) );
+                             D_SFTP_ERROR_TRANSPORT)  &&
+                            (dj_internal_client.net_error ==
+                             D_NET_ERROR_UNKNOWN)     &&
+                            (dj_internal_client.ssh_status ==
+                             D_SSH_ERROR_TRANSPORT) );
+        D_TESTS_SFTP_CHECK(d_ssh_get_state(&dj_internal_session) ==
+                           D_SSH_STATE_FAILED);
+        d_sftp_client_close(&dj_internal_client);
+        D_TESTS_SFTP_CHECK( (dj_internal_toy.channels[0].closes == 0)  &&
+                            (dj_internal_toy.channels[0].freed)        &&
+                            (dj_internal_client.ssh_status ==
+                             D_SSH_ERROR_TRANSPORT) );
     }
     else
     {
@@ -2695,19 +2713,21 @@ t_over_ssh(void)
     // the channel's output ending, and a channel the server timed out on
     if (toy_start())
     {
-        D_TESTS_SFTP_CHECK(d_sftp_client_open(&g_client,
-                                              &g_session) ==
+        D_TESTS_SFTP_CHECK(d_sftp_client_open(&dj_internal_client,
+                                              &dj_internal_session) ==
                            D_SFTP_OK);
-        g_toy.channels[0].read_fails = D_SSH_ERROR_CLOSED;
-        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+        dj_internal_toy.channels[0].read_fails = D_SSH_ERROR_CLOSED;
+        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                                 "blob",
                                                 &a) ==
-                             D_SFTP_ERROR_CONNECTION_LOST)              &&
-                            (g_client.net_error == D_NET_ERROR_CLOSED)  &&
-                            (g_client.ssh_status == D_SSH_ERROR_CLOSED) );
-        D_TESTS_SFTP_CHECK(d_ssh_get_state(&g_session) ==
+                             D_SFTP_ERROR_CONNECTION_LOST)  &&
+                            (dj_internal_client.net_error ==
+                             D_NET_ERROR_CLOSED)            &&
+                            (dj_internal_client.ssh_status ==
+                             D_SSH_ERROR_CLOSED) );
+        D_TESTS_SFTP_CHECK(d_ssh_get_state(&dj_internal_session) ==
                            D_SSH_STATE_AUTHENTICATED);
-        d_sftp_client_close(&g_client);
+        d_sftp_client_close(&dj_internal_client);
     }
     else
     {
@@ -2717,17 +2737,19 @@ t_over_ssh(void)
     toy_stop();
     if (toy_start())
     {
-        D_TESTS_SFTP_CHECK(d_sftp_client_open(&g_client,
-                                              &g_session) ==
+        D_TESTS_SFTP_CHECK(d_sftp_client_open(&dj_internal_client,
+                                              &dj_internal_session) ==
                            D_SFTP_OK);
-        g_toy.channels[0].write_fails = D_SSH_ERROR_TIMED_OUT;
-        D_TESTS_SFTP_CHECK( (d_sftp_client_mkdir(&g_client,
+        dj_internal_toy.channels[0].write_fails = D_SSH_ERROR_TIMED_OUT;
+        D_TESTS_SFTP_CHECK( (d_sftp_client_mkdir(&dj_internal_client,
                                                  "d",
                                                  NULL) ==
-                             D_SFTP_ERROR_TRANSPORT)                       &&
-                            (g_client.net_error == D_NET_ERROR_TIMED_OUT)  &&
-                            (g_client.ssh_status == D_SSH_ERROR_TIMED_OUT) );
-        d_sftp_client_close(&g_client);
+                             D_SFTP_ERROR_TRANSPORT)  &&
+                            (dj_internal_client.net_error ==
+                             D_NET_ERROR_TIMED_OUT)   &&
+                            (dj_internal_client.ssh_status ==
+                             D_SSH_ERROR_TIMED_OUT) );
+        d_sftp_client_close(&dj_internal_client);
     }
     else
     {
@@ -2739,20 +2761,22 @@ t_over_ssh(void)
     // gone with the session
     if (toy_start())
     {
-        D_TESTS_SFTP_CHECK(d_sftp_client_open(&g_client,
-                                              &g_session) ==
+        D_TESTS_SFTP_CHECK(d_sftp_client_open(&dj_internal_client,
+                                              &dj_internal_session) ==
                            D_SFTP_OK);
-        D_TESTS_SFTP_CHECK(d_ssh_disconnect(&g_session,
+        D_TESTS_SFTP_CHECK(d_ssh_disconnect(&dj_internal_session,
                                             "going") == D_SSH_OK);
-        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                                 "blob",
                                                 &a) ==
-                             D_SFTP_ERROR_CONNECTION_LOST)              &&
-                            (g_client.net_error == D_NET_ERROR_CLOSED)  &&
-                            (g_client.ssh_status == D_SSH_ERROR_STATE) );
-        d_sftp_client_close(&g_client);
-        D_TESTS_SFTP_CHECK( (!g_client.owns_channel) &&
-                            (g_toy.channels[0].closes == 0) );
+                             D_SFTP_ERROR_CONNECTION_LOST)  &&
+                            (dj_internal_client.net_error ==
+                             D_NET_ERROR_CLOSED)            &&
+                            (dj_internal_client.ssh_status ==
+                             D_SSH_ERROR_STATE) );
+        d_sftp_client_close(&dj_internal_client);
+        D_TESTS_SFTP_CHECK( (!dj_internal_client.owns_channel) &&
+                            (dj_internal_toy.channels[0].closes == 0) );
     }
     else
     {
@@ -2806,30 +2830,32 @@ toy_refused(
                 D_NET_ERROR_TIMED_OUT,
                 1000,
                 D_NET_OK);
-        d_sftp_client_init(&g_client);
-        D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&g_client,
+        d_sftp_client_init(&dj_internal_client);
+        D_TESTS_SFTP_CHECK(d_sftp_client_open_connection(&dj_internal_client,
                                                          &f.base) ==
                            D_SFTP_ERROR_TRANSPORT);
-        d_sftp_client_close(&g_client);
-        D_TESTS_SFTP_CHECK(g_client.net_error == D_NET_ERROR_TIMED_OUT);
+        d_sftp_client_close(&dj_internal_client);
+        D_TESTS_SFTP_CHECK(dj_internal_client.net_error ==
+                           D_NET_ERROR_TIMED_OUT);
     }
     D_TESTS_SFTP_CHECK(d_tests_ssh_toy_connect(&toy,
                                                &session));
-    D_TESTS_SFTP_CHECK(d_sftp_client_open(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_open(&dj_internal_client,
                                           &session) == _expected);
-    D_TESTS_SFTP_CHECK( (g_client.ssh_status == ((_open_fails != D_SSH_OK) ?
-                                                 _open_fails :
-                                                 _request_fails)) &&
-                        (g_client.net_error == D_NET_OK) );
-    D_TESTS_SFTP_CHECK( (!g_client.open)          &&
-                        (!g_client.owns_channel)  &&
-                        (!g_client.buffer)        &&
-                        (!g_client.connection) );
+    D_TESTS_SFTP_CHECK( (dj_internal_client.ssh_status ==
+                         ((_open_fails != D_SSH_OK) ?
+                          _open_fails :
+                          _request_fails)) &&
+                        (dj_internal_client.net_error == D_NET_OK) );
+    D_TESTS_SFTP_CHECK( (!dj_internal_client.open)          &&
+                        (!dj_internal_client.owns_channel)  &&
+                        (!dj_internal_client.buffer)        &&
+                        (!dj_internal_client.connection) );
     D_TESTS_SFTP_CHECK((_open_fails != D_SSH_OK)
                            ? toy.opened == 0
                            : ( (toy.channels[0].freed) &&
                                (toy.channels[0].requests == 1) ));
-    d_sftp_client_close(&g_client);
+    d_sftp_client_close(&dj_internal_client);
     (void)d_ssh_disconnect(&session,
                            NULL);
     d_ssh_destroy(&session);
@@ -2868,16 +2894,17 @@ t_ssh_refusals(void)
         memset(&never,
                0,
                sizeof never);
-        d_sftp_client_init(&g_client);
-        D_TESTS_SFTP_CHECK( (d_sftp_client_open(&g_client,
+        d_sftp_client_init(&dj_internal_client);
+        D_TESTS_SFTP_CHECK( (d_sftp_client_open(&dj_internal_client,
                                                 &never) ==
-                             D_SFTP_ERROR_TRANSPORT)                    &&
-                            (g_client.ssh_status == D_SSH_ERROR_STATE)  &&
-                            (!g_client.owns_channel) );
+                             D_SFTP_ERROR_TRANSPORT)  &&
+                            (dj_internal_client.ssh_status ==
+                             D_SSH_ERROR_STATE)       &&
+                            (!dj_internal_client.owns_channel) );
         D_TESTS_SFTP_CHECK( (d_sftp_client_open(NULL,
                                                 &never) ==
                              D_SFTP_ERROR_INVALID_ARGUMENT) &&
-                            (d_sftp_client_open(&g_client,
+                            (d_sftp_client_open(&dj_internal_client,
                                                 NULL) ==
                              D_SFTP_ERROR_INVALID_ARGUMENT) );
     }
@@ -2974,7 +3001,7 @@ t_real(void)
                      kh,
                      sizeof kh)) )
     {
-        (void)d_test_suite_skip(g_suite,
+        (void)d_test_suite_skip(dj_internal_suite,
                                 "SFTP_TEST_PORT, _USER, _KEY, _DIR and "
                                 "_KNOWN_HOSTS not all set, or one too long");
 
@@ -3008,7 +3035,7 @@ t_real(void)
                   (struct sockaddr*)&addr,
                   sizeof addr)) )
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "cannot connect to 127.0.0.1:%s",
                                 port);
         D_TESTS_SFTP_CHECK(0);
@@ -3035,16 +3062,16 @@ t_real(void)
     c.private_key = key;
     D_TESTS_SFTP_CHECK(d_ssh_authenticate(&s,
                                           &c) == D_SSH_OK);
-    d_sftp_client_init(&g_client);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_open(&g_client,
+    d_sftp_client_init(&dj_internal_client);
+    D_TESTS_SFTP_CHECK( (d_sftp_client_open(&dj_internal_client,
                                             &s) == D_SFTP_OK) &&
-                        (g_client.owns_channel) );
-    (void)d_test_suite_note(g_suite,
+                        (dj_internal_client.owns_channel) );
+    (void)d_test_suite_note(dj_internal_suite,
                             "version %u, extensions 0x%x, read %u, write %u",
-                            g_client.version,
-                            g_client.extensions,
-                            g_client.read_size,
-                            g_client.write_size);
+                            dj_internal_client.version,
+                            dj_internal_client.extensions,
+                            dj_internal_client.read_size,
+                            dj_internal_client.write_size);
     snprintf(base,
              sizeof base,
              "%s/sftp_it_%d",
@@ -3062,10 +3089,10 @@ t_real(void)
              sizeof link,
              "%s/link",
              base);
-    D_TESTS_SFTP_CHECK(d_sftp_client_mkdir(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_mkdir(&dj_internal_client,
                                            base,
                                            NULL) == D_SFTP_OK);
-    D_TESTS_SFTP_CHECK(d_sftp_client_mkdir(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_mkdir(&dj_internal_client,
                                            base,
                                            NULL) ==
                        D_SFTP_ERROR_FAILURE);
@@ -3080,52 +3107,52 @@ t_real(void)
         struct dj_sftp_attributes perm = {
             D_SFTP_ATTR_PERMISSIONS, 0, 0, 0, 0600, 0, 0
         };
-        D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_put(&dj_internal_client,
                                              p1,
                                              &perm,
                                              source_mem,
                                              &src) ==
                            D_SFTP_OK);
-        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+        D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                                 p1,
                                                 &a) == D_SFTP_OK)  &&
                             (a.size == sizeof big)                 &&
                             ((a.permissions & 0777) == 0600)       &&
                             (d_sftp_attributes_is_regular(&a)) );
-        g_sink.len = 0;
-        D_TESTS_SFTP_CHECK( (d_sftp_client_get(&g_client,
+        dj_internal_sink.len = 0;
+        D_TESTS_SFTP_CHECK( (d_sftp_client_get(&dj_internal_client,
                                                p1,
                                                sink_mem,
                                                NULL) == D_SFTP_OK)  &&
-                            (g_sink.len == sizeof big)              &&
-                            (!memcmp(g_sink.data,
+                            (dj_internal_sink.len == sizeof big)    &&
+                            (!memcmp(dj_internal_sink.data,
                                      big,
                                      sizeof big)) );
     }
-    D_TESTS_SFTP_CHECK( (d_sftp_client_list(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_list(&dj_internal_client,
                                             base,
                                             on_real_entry,
                                             &found) == D_SFTP_OK) &&
                         (found) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_realpath(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_realpath(&dj_internal_client,
                                                 base,
                                                 out,
                                                 sizeof out) == D_SFTP_OK) &&
                         (out[0] == '/') );
-    D_TESTS_SFTP_CHECK(d_sftp_client_symlink(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_symlink(&dj_internal_client,
                                              p1,
                                              link) == D_SFTP_OK);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_readlink(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_readlink(&dj_internal_client,
                                                 link,
                                                 out,
                                                 sizeof out) == D_SFTP_OK) &&
                         (!strcmp(out,
                                  p1)) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_lstat(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_lstat(&dj_internal_client,
                                              link,
                                              &a) == D_SFTP_OK) &&
                         (d_sftp_attributes_is_symlink(&a)) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_stat(&dj_internal_client,
                                             link,
                                             &a) == D_SFTP_OK) &&
                         (d_sftp_attributes_is_regular(&a)) );
@@ -3133,10 +3160,10 @@ t_real(void)
         struct dj_sftp_attributes perm = {
             D_SFTP_ATTR_PERMISSIONS, 0, 0, 0, 0640, 0, 0
         };
-        D_TESTS_SFTP_CHECK( (d_sftp_client_setstat(&g_client,
+        D_TESTS_SFTP_CHECK( (d_sftp_client_setstat(&dj_internal_client,
                                                    p1,
                                                    &perm) == D_SFTP_OK)  &&
-                            (d_sftp_client_stat(&g_client,
+                            (d_sftp_client_stat(&dj_internal_client,
                                                 p1,
                                                 &a) == D_SFTP_OK)        &&
                             ((a.permissions & 0777) == 0640) );
@@ -3146,27 +3173,27 @@ t_real(void)
                                            6,
                                            0,
                                            0 };
-        D_TESTS_SFTP_CHECK(d_sftp_client_put(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_put(&dj_internal_client,
                                              p2,
                                              NULL,
                                              source_mem,
                                              &src) ==
                            D_SFTP_OK);
     }
-    D_TESTS_SFTP_CHECK(d_sftp_client_rename(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_rename(&dj_internal_client,
                                             p1,
                                             p2,
                                             false) ==
                        D_SFTP_ERROR_FAILURE);
-    D_TESTS_SFTP_CHECK( (d_sftp_client_rename(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_rename(&dj_internal_client,
                                               p1,
                                               p2,
                                               true) == D_SFTP_OK)  &&
-                        (d_sftp_client_stat(&g_client,
+                        (d_sftp_client_stat(&dj_internal_client,
                                             p2,
                                             &a) == D_SFTP_OK)      &&
                         (a.size == (1u << 20)) );
-    D_TESTS_SFTP_CHECK(d_sftp_client_stat(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_stat(&dj_internal_client,
                                           p1,
                                           &a) ==
                        D_SFTP_ERROR_NO_SUCH_FILE);
@@ -3175,17 +3202,17 @@ t_real(void)
         size_t                got   = 0;
         unsigned char         b[64];  // filled before it is read
         D_TESTS_SFTP_CHECK(
-            d_sftp_client_open_file(&g_client,
+            d_sftp_client_open_file(&dj_internal_client,
                                     p2,
                                     D_SFTP_OPEN_READ | D_SFTP_OPEN_WRITE,
                                     NULL,
                                     &h) == D_SFTP_OK);
-        D_TESTS_SFTP_CHECK(d_sftp_client_write(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_write(&dj_internal_client,
                                                &h,
                                                100,
                                                "patched",
                                                7) == D_SFTP_OK);
-        D_TESTS_SFTP_CHECK( (d_sftp_client_read(&g_client,
+        D_TESTS_SFTP_CHECK( (d_sftp_client_read(&dj_internal_client,
                                                 &h,
                                                 100,
                                                 b,
@@ -3195,37 +3222,37 @@ t_real(void)
                             (!memcmp(b,
                                      "patched",
                                      7)) );
-        D_TESTS_SFTP_CHECK(d_sftp_client_fsync(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_fsync(&dj_internal_client,
                                                &h) == D_SFTP_OK);
-        D_TESTS_SFTP_CHECK(d_sftp_client_read(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_read(&dj_internal_client,
                                               &h,
                                               1u << 21,
                                               b,
                                               sizeof b,
                                               &got) ==
                            D_SFTP_ERROR_EOF);
-        D_TESTS_SFTP_CHECK(d_sftp_client_close_file(&g_client,
+        D_TESTS_SFTP_CHECK(d_sftp_client_close_file(&dj_internal_client,
                                                     &h) ==
                            D_SFTP_OK);
     }
-    D_TESTS_SFTP_CHECK( (d_sftp_client_remove(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_remove(&dj_internal_client,
                                               link) == D_SFTP_OK) &&
-                        (d_sftp_client_remove(&g_client,
+                        (d_sftp_client_remove(&dj_internal_client,
                                               p2) == D_SFTP_OK) );
-    D_TESTS_SFTP_CHECK( (d_sftp_client_rmdir(&g_client,
+    D_TESTS_SFTP_CHECK( (d_sftp_client_rmdir(&dj_internal_client,
                                              base) == D_SFTP_OK) &&
-                        (d_sftp_client_stat(&g_client,
+                        (d_sftp_client_stat(&dj_internal_client,
                                             base,
                                             &a) == D_SFTP_ERROR_NO_SUCH_FILE) );
-    D_TESTS_SFTP_CHECK(d_sftp_client_open_file(&g_client,
+    D_TESTS_SFTP_CHECK(d_sftp_client_open_file(&dj_internal_client,
                                                "/nonexistent/x",
                                                D_SFTP_OPEN_READ,
                                                NULL,
                                                &(struct dj_sftp_handle){ 0 }) ==
                        D_SFTP_ERROR_NO_SUCH_FILE);
-    d_sftp_client_close(&g_client);
-    D_TESTS_SFTP_CHECK( (!g_client.owns_channel) &&
-                        (!g_client.open) );
+    d_sftp_client_close(&dj_internal_client);
+    D_TESTS_SFTP_CHECK( (!dj_internal_client.owns_channel) &&
+                        (!dj_internal_client.open) );
     D_TESTS_SFTP_CHECK(d_ssh_disconnect(&s,
                                         "done") == D_SSH_OK);
 
@@ -3430,9 +3457,9 @@ d_tests_sftp(
 {
     const size_t COUNT  = sizeof(dj_internal_tests_sftp_cases) /
                           sizeof(dj_internal_tests_sftp_cases[0]);
-    const size_t before = g_failed;
+    const size_t before = dj_internal_failed;
 
-    g_suite = _suite;
+    dj_internal_suite = _suite;
     signal(SIGPIPE,
            SIG_IGN);
     (void)d_test_suite_module(_suite,
@@ -3457,10 +3484,10 @@ d_tests_sftp(
     }
 
     // the download buffer goes with the run, so another run starts empty
-    free(g_sink.data);
-    memset(&g_sink,
+    free(dj_internal_sink.data);
+    memset(&dj_internal_sink,
            0,
-           sizeof g_sink);
+           sizeof dj_internal_sink);
 
-    return (g_failed == before);
+    return (dj_internal_failed == before);
 }

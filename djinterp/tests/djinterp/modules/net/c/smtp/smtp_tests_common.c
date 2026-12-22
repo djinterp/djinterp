@@ -52,9 +52,9 @@ struct dj_tests_smtp_path_case
     const char* parameters;
 };
 
-// ADDRESS_CASES
+// dj_internal_address_cases
 //   constant: mailboxes, valid and invalid.
-static const struct dj_tests_smtp_address_case ADDRESS_CASES[] =
+static const struct dj_tests_smtp_address_case dj_internal_address_cases[] =
 {
     { "user@example.com",                    false, true  },
     { "first.last+tag@sub.example.co",       false, true  },
@@ -79,9 +79,9 @@ static const struct dj_tests_smtp_address_case ADDRESS_CASES[] =
     { "@example.com",                        false, false }
 };
 
-// BASE64_CASES
+// dj_internal_base64_cases
 //   constant: the RFC 4648 section 10 vectors.
-static const struct dj_tests_smtp_base64_case BASE64_CASES[] =
+static const struct dj_tests_smtp_base64_case dj_internal_base64_cases[] =
 {
     { "",       ""         },
     { "f",      "Zg=="     },
@@ -92,9 +92,9 @@ static const struct dj_tests_smtp_base64_case BASE64_CASES[] =
     { "foobar", "Zm9vYmFy" }
 };
 
-// BASE64_INVALID
+// dj_internal_base64_invalid
 //   constant: text a strict decoder must refuse.
-static const char* const BASE64_INVALID[] =
+static const char* const dj_internal_base64_invalid[] =
 {
     "Zm9",
     "Zm=v",
@@ -103,9 +103,9 @@ static const char* const BASE64_INVALID[] =
     "Zm 9v"
 };
 
-// PATH_CASES
+// dj_internal_path_cases
 //   constant: path arguments and their parses.
-static const struct dj_tests_smtp_path_case PATH_CASES[] =
+static const struct dj_tests_smtp_path_case dj_internal_path_cases[] =
 {
     { "FROM:<a@b.example> SIZE=100 BODY=8BITMIME", "FROM:", true,
       "a@b.example", "SIZE=100 BODY=8BITMIME" },
@@ -458,7 +458,7 @@ d_tests_smtp_capabilities(
 d_tests_smtp_validation
   Validation.
   Tests the following:
-  - the ADDRESS_CASES table, ASCII and SMTPUTF8
+  - the dj_internal_address_cases table, ASCII and SMTPUTF8
   - the 64-byte local-part limit
   - address literals as EHLO domains
 */
@@ -468,14 +468,15 @@ d_tests_smtp_validation(
 )
 {
     const char* const TEST       = "d_smtp_*_is_valid";
-    const size_t      count      = sizeof(ADDRESS_CASES) /
-                                        sizeof(ADDRESS_CASES[0]);
+    const size_t      count      = sizeof(dj_internal_address_cases) /
+                                        sizeof(dj_internal_address_cases[0]);
     char              local[128] = { 0 };
     bool              result     = true;
 
     for (size_t i = 0; i < count; ++i)
     {
-        const struct dj_tests_smtp_address_case* test = &ADDRESS_CASES[i];
+        const struct dj_tests_smtp_address_case* test =
+            &dj_internal_address_cases[i];
 
         const bool valid = d_smtp_address_is_valid(test->address,
                                                    strlen(test->address),
@@ -539,8 +540,8 @@ d_tests_smtp_commands
   Tests the following:
   - verbs are matched without regard to case; unknown ones are reported
   - arguments are trimmed
-  - the PATH_CASES table: null paths, tolerated spaces, source routes,
-    quoted '>' and malformed paths
+  - the dj_internal_path_cases table: null paths, tolerated spaces, source
+    routes, quoted '>' and malformed paths
   - ESMTP parameters iterate with and without values
 */
 bool
@@ -549,8 +550,8 @@ d_tests_smtp_commands(
 )
 {
     const char* const        TEST      = "d_smtp_command_parse";
-    const size_t             count     = sizeof(PATH_CASES) /
-                                                   sizeof(PATH_CASES[0]);
+    const size_t             count     = sizeof(dj_internal_path_cases) /
+                                         sizeof(dj_internal_path_cases[0]);
     struct dj_smtp_command   command   = { .verb = D_SMTP_VERB_UNKNOWN };
     struct dj_smtp_parameter parameter = { .keyword = NULL };
     bool                     result    = true;
@@ -574,7 +575,8 @@ d_tests_smtp_commands(
 
     for (size_t i = 0; i < count; ++i)
     {
-        const struct dj_tests_smtp_path_case* test   = &PATH_CASES[i];
+        const struct dj_tests_smtp_path_case* test   =
+            &dj_internal_path_cases[i];
         struct dj_smtp_path                   path   = { .address = NULL };
         const bool                            parsed = (d_smtp_path_parse(
             test->argument,
@@ -645,16 +647,18 @@ d_tests_smtp_base64(
 )
 {
     const char* const TEST   = "dj_smtp_buffer (base64)";
-    const size_t      count  = sizeof(BASE64_CASES) / sizeof(BASE64_CASES[0]);
-    const size_t      broken = sizeof(BASE64_INVALID) /
-                               sizeof(BASE64_INVALID[0]);
+    const size_t      count  = sizeof(dj_internal_base64_cases) /
+                               sizeof(dj_internal_base64_cases[0]);
+    const size_t      broken = sizeof(dj_internal_base64_invalid) /
+                               sizeof(dj_internal_base64_invalid[0]);
 
     char storage[64] = { 0 };
     bool result      = true;
 
     for (size_t i = 0; i < count; ++i)
     {
-        const struct dj_tests_smtp_base64_case* test    = &BASE64_CASES[i];
+        const struct dj_tests_smtp_base64_case* test    =
+            &dj_internal_base64_cases[i];
         struct dj_smtp_buffer                   encoded = { .data     = storage,
                                          .capacity = sizeof(storage),
                                          .length   = 0 };
@@ -702,14 +706,15 @@ d_tests_smtp_base64(
                                          .capacity = sizeof(storage),
                                          .length   = 0 };
 
-        result = D_TESTS_NET_ASSERT( (d_smtp_buffer_append_from_base64(
-                                          &decoded,
-                                          BASE64_INVALID[i],
-                                          strlen(BASE64_INVALID[i])) ==
-                                      D_SMTP_ERROR_PROTOCOL),
-                                     TEST,
-                                     BASE64_INVALID[i],
-                                     _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT( (d_smtp_buffer_append_from_base64(
+                                     &decoded,
+                                     dj_internal_base64_invalid[i],
+                                     strlen(dj_internal_base64_invalid[i])) ==
+                                 D_SMTP_ERROR_PROTOCOL),
+                                TEST,
+                                dj_internal_base64_invalid[i],
+                                _suite) && result;
     }
 
     (void)memcpy(storage,
@@ -945,11 +950,11 @@ struct dj_tests_smtp_from_net
 };
 
 /*
-FROM_NET
+dj_internal_from_net
   Every dj_net_error in the enum's order, placed by net.h's rules the other
 way: the namesakes, the three ways a connection ends, and TRANSPORT.
 */
-static const struct dj_tests_smtp_from_net FROM_NET[] =
+static const struct dj_tests_smtp_from_net dj_internal_from_net[] =
 {
     { D_NET_OK,                        D_SMTP_OK                     },
     { D_NET_ERROR_CLOSED,              D_SMTP_ERROR_CLOSED           },
@@ -997,7 +1002,8 @@ d_tests_smtp_errors_from_net(
         D_SMTP_ERROR_PROTOCOL
     };
 
-    const size_t count  = sizeof(FROM_NET) / sizeof(FROM_NET[0]);
+    const size_t count  = sizeof(dj_internal_from_net) /
+                          sizeof(dj_internal_from_net[0]);
     bool         table  = (count == (size_t)D_NET_ERROR_HOST_NOT_FOUND + 1u);
     bool         back   = true;
     bool         result = true;
@@ -1005,9 +1011,9 @@ d_tests_smtp_errors_from_net(
     // each row, in the enum's order
     for (size_t i = 0u; i < count; ++i)
     {
-        table = ( (FROM_NET[i].net == (enum dj_net_error)i)  &&
-                  (d_smtp_error_from_net(FROM_NET[i].net) ==
-                   FROM_NET[i].error)                        &&
+        table = ( (dj_internal_from_net[i].net == (enum dj_net_error)i)  &&
+                  (d_smtp_error_from_net(dj_internal_from_net[i].net) ==
+                   dj_internal_from_net[i].error)                        &&
                   (table) );
     }
 
@@ -1048,12 +1054,12 @@ struct dj_tests_smtp_from_tls
 };
 
 /*
-FROM_TLS
+dj_internal_from_tls
   Every dj_tls_error with no cause, then the transport failures with causes:
 a connection's own failure is its error; a peer gone, with close_notify or
 without, is CLOSED; a lack of memory is OUT_OF_MEMORY; the rest is TLS.
 */
-static const struct dj_tests_smtp_from_tls FROM_TLS[] =
+static const struct dj_tests_smtp_from_tls dj_internal_from_tls[] =
 {
     { D_TLS_OK,                     D_NET_OK, D_SMTP_OK                  },
     { D_TLS_ERROR_INVALID_ARGUMENT, D_NET_OK, D_SMTP_ERROR_TLS           },
@@ -1111,11 +1117,13 @@ d_tests_smtp_errors_from_tls(
     bool result = true;
 
     // each row
-    for (size_t i = 0u; i < sizeof(FROM_TLS) / sizeof(FROM_TLS[0]); ++i)
+    for (size_t i = 0u;
+         i < sizeof(dj_internal_from_tls) / sizeof(dj_internal_from_tls[0]);
+         ++i)
     {
-        table = ( (d_smtp_error_from_tls(FROM_TLS[i].status,
-                                         FROM_TLS[i].cause) ==
-                   FROM_TLS[i].error) &&
+        table = ( (d_smtp_error_from_tls(dj_internal_from_tls[i].status,
+                                         dj_internal_from_tls[i].cause) ==
+                   dj_internal_from_tls[i].error) &&
                   (table) );
     }
 

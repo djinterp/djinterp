@@ -37,10 +37,10 @@ struct dj_net_url_dot_rule
     bool        pop;
 };
 
-// DOT_RULES
+// dj_internal_dot_rules
 //   constant: steps A to D of remove_dot_segments, in the RFC's order;
 // anything else is step E, which moves a segment to the output.
-static const struct dj_net_url_dot_rule DOT_RULES[] =
+static const struct dj_net_url_dot_rule dj_internal_dot_rules[] =
 {
     { "../",  3u, false, 0u, false },
     { "./",   2u, false, 0u, false },
@@ -81,7 +81,8 @@ d_internal_url_last_slash(
 }
 
 /**
- * @brief Finds the first of DOT_RULES matching the input at a position.
+ * @brief Finds the first of dj_internal_dot_rules matching the input at a
+ *        position.
  *
  * @param[in] _path  the path.
  * @param[in] _in    the input's position.
@@ -99,9 +100,11 @@ d_internal_url_dot_rule_at(
     const size_t left = _end - _in;
 
     // each rule in the RFC's order
-    for (size_t r = 0u; r < sizeof(DOT_RULES) / sizeof(DOT_RULES[0]); ++r)
+    for (size_t r = 0u;
+         r < sizeof(dj_internal_dot_rules) / sizeof(dj_internal_dot_rules[0]);
+         ++r)
     {
-        const struct dj_net_url_dot_rule* rule = &DOT_RULES[r];
+        const struct dj_net_url_dot_rule* rule = &dj_internal_dot_rules[r];
 
         // a whole-input rule needs exactly its text; the others, a prefix
         if ( ( (rule->whole) ? (left == rule->length)

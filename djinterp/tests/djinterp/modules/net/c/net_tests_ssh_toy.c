@@ -44,10 +44,10 @@
     #define D_TESTS_SSH_TOY_SEND_FLAGS 0
 #endif
 
-// HOST_KEY
+// dj_internal_host_key
 //   constant: the host key every toy session presents: an ed25519 key's
 // shape - its type, then 32 bytes - holding no real key.
-static const unsigned char HOST_KEY[] =
+static const unsigned char dj_internal_host_key[] =
 {
     0, 0, 0, 11, 's', 's', 'h', '-', 'e', 'd', '2', '5', '5', '1', '9',
     0, 0, 0, 32,
@@ -106,7 +106,7 @@ d_tests_ssh_toy_create(
     *_handle = dj_internal_tests_ssh_toy_starting;
 
     return (dj_internal_tests_ssh_toy_starting) ? D_SSH_OK
-                                      : D_SSH_ERROR_UNSUPPORTED;
+                                                : D_SSH_ERROR_UNSUPPORTED;
 }
 
 /**
@@ -146,8 +146,8 @@ d_tests_ssh_toy_host_key(
 )
 {
     (void)_handle;
-    *_key  = HOST_KEY;
-    *_size = sizeof(HOST_KEY);
+    *_key  = dj_internal_host_key;
+    *_size = sizeof(dj_internal_host_key);
 
     return D_SSH_OK;
 }

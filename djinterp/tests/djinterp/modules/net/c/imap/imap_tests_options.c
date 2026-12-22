@@ -84,18 +84,18 @@ enum
 };
 
 /*
-HOST
+dj_internal_host
   The server every option block here names.
 */
-static const char HOST[] = "imap.example.com";
+static const char dj_internal_host[] = "imap.example.com";
 
 /*
-PREFIXES
+dj_internal_prefixes
   A tag is 1*<any ASTRING-CHAR except "+">, and a tagger holds eight octets
 of prefix: "]" may be in one, an atom-special, a control or 8-bit octet may
 not.
 */
-static const struct dj_tests_imap_prefix_case PREFIXES[] =
+static const struct dj_tests_imap_prefix_case dj_internal_prefixes[] =
 {
     { "abcdefgh",  true  },
     { "abcdefghi", false },
@@ -114,12 +114,12 @@ static const struct dj_tests_imap_prefix_case PREFIXES[] =
 };
 
 /*
-OPTIONS
-  validate's checks, one change at a time from a block naming HOST.
+dj_internal_options
+  validate's checks, one change at a time from a block naming dj_internal_host.
 */
-static const struct dj_tests_imap_options_case OPTIONS[] =
+static const struct dj_tests_imap_options_case dj_internal_options[] =
 {
-    { D_IMAP_SECURITY_TLS, 0u, 0u, 0u, HOST, NULL, NULL, NULL,
+    { D_IMAP_SECURITY_TLS, 0u, 0u, 0u, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_OK, "a host is all a block needs" },
     { D_IMAP_SECURITY_TLS, 0u, 0u, 0u, NULL, NULL, NULL, NULL,
       D_IMAP_ERROR_INVALID_ARGUMENT, "but it needs one" },
@@ -127,48 +127,48 @@ static const struct dj_tests_imap_options_case OPTIONS[] =
       D_IMAP_ERROR_INVALID_ARGUMENT, "a host holds no space" },
     { D_IMAP_SECURITY_TLS, 0u, 0u, 0u, "imap\x01.example", NULL, NULL, NULL,
       D_IMAP_ERROR_INVALID_ARGUMENT, "nor a control character" },
-    { 4, 0u, 0u, 0u, HOST, NULL, NULL, NULL,
+    { 4, 0u, 0u, 0u, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_ERROR_INVALID_ARGUMENT, "the security mode is one of four" },
-    { -1, 0u, 0u, 0u, HOST, NULL, NULL, NULL,
+    { -1, 0u, 0u, 0u, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_ERROR_INVALID_ARGUMENT, "none of them negative" },
-    { D_IMAP_SECURITY_TLS, 65535u, 0u, 0u, HOST, NULL, NULL, NULL,
+    { D_IMAP_SECURITY_TLS, 65535u, 0u, 0u, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_OK, "a port up to 65535" },
-    { D_IMAP_SECURITY_TLS, 65536u, 0u, 0u, HOST, NULL, NULL, NULL,
+    { D_IMAP_SECURITY_TLS, 65536u, 0u, 0u, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_ERROR_RANGE, "and no higher" },
-    { D_IMAP_SECURITY_TLS, 0u, 1u << 15, 0u, HOST, NULL, NULL, NULL,
+    { D_IMAP_SECURITY_TLS, 0u, 1u << 15, 0u, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_ERROR_INVALID_ARGUMENT, "no mechanism bit past ANONYMOUS's" },
-    { D_IMAP_SECURITY_TLS, 0u, 1u << 14, 0u, HOST, NULL, NULL, NULL,
+    { D_IMAP_SECURITY_TLS, 0u, 1u << 14, 0u, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_OK, "ANONYMOUS's is known" },
-    { D_IMAP_SECURITY_TLS, 0u, 0u, 1u << 3, HOST, NULL, NULL, NULL,
+    { D_IMAP_SECURITY_TLS, 0u, 0u, 1u << 3, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_ERROR_INVALID_ARGUMENT, "no option bit past the three" },
-    { D_IMAP_SECURITY_TLS, 0u, 0u, 7u, HOST, NULL, NULL, NULL,
+    { D_IMAP_SECURITY_TLS, 0u, 0u, 7u, dj_internal_host, NULL, NULL, NULL,
       D_IMAP_OK, "all three together" },
-    { D_IMAP_SECURITY_TLS, 0u, 0u, 0u, HOST, NULL, "pw", NULL,
+    { D_IMAP_SECURITY_TLS, 0u, 0u, 0u, dj_internal_host, NULL, "pw", NULL,
       D_IMAP_ERROR_INVALID_ARGUMENT, "a password needs a username" },
-    { D_IMAP_SECURITY_TLS, 0u, 0u, 0u, HOST, "fred", "pw", NULL,
+    { D_IMAP_SECURITY_TLS, 0u, 0u, 0u, dj_internal_host, "fred", "pw", NULL,
       D_IMAP_OK, "credentials travel over TLS" },
-    { D_IMAP_SECURITY_STARTTLS, 0u, 0u, 0u, HOST, "fred", "pw", NULL,
-      D_IMAP_OK, "and over STARTTLS" },
-    { D_IMAP_SECURITY_OPPORTUNISTIC, 0u, 0u, 0u, HOST, "fred", "pw", NULL,
-      D_IMAP_OK, "an opportunistic block may carry them" },
-    { D_IMAP_SECURITY_NONE, 0u, 0u, 0u, HOST, "fred", "pw", NULL,
+    { D_IMAP_SECURITY_STARTTLS, 0u, 0u, 0u, dj_internal_host, "fred", "pw",
+      NULL, D_IMAP_OK, "and over STARTTLS" },
+    { D_IMAP_SECURITY_OPPORTUNISTIC, 0u, 0u, 0u, dj_internal_host, "fred", "pw",
+      NULL, D_IMAP_OK, "an opportunistic block may carry them" },
+    { D_IMAP_SECURITY_NONE, 0u, 0u, 0u, dj_internal_host, "fred", "pw", NULL,
       D_IMAP_ERROR_SECURITY, "a password never goes in the clear" },
     { D_IMAP_SECURITY_NONE, 0u, 0u, D_IMAP_OPTION_ALLOW_CLEARTEXT_AUTH,
-      HOST, "fred", "pw", NULL,
+      dj_internal_host, "fred", "pw", NULL,
       D_IMAP_OK, "unless the options allow it" },
-    { D_IMAP_SECURITY_NONE, 0u, 0u, 0u, HOST, "fred", NULL, "tok",
+    { D_IMAP_SECURITY_NONE, 0u, 0u, 0u, dj_internal_host, "fred", NULL, "tok",
       D_IMAP_ERROR_SECURITY, "nor a token" },
-    { D_IMAP_SECURITY_NONE, 0u, 0u, 0u, HOST, "fred", NULL, NULL,
+    { D_IMAP_SECURITY_NONE, 0u, 0u, 0u, dj_internal_host, "fred", NULL, NULL,
       D_IMAP_OK, "a username alone may" }
 };
 
 /*
-CHOICES
+dj_internal_choices
   imap.h's ranking - SCRAM-SHA-256-PLUS down to ANONYMOUS - over the
 mechanisms permitted, supported, advertised and served by the credentials
 held, channel binding and exposed secrets needing TLS.
 */
-static const struct dj_tests_imap_auth_case CHOICES[] =
+static const struct dj_tests_imap_auth_case dj_internal_choices[] =
 {
     { "IMAP4rev2 AUTH=PLAIN AUTH=SCRAM-SHA-256 AUTH=SCRAM-SHA-256-PLUS",
       0u, EVERY_MECHANISM, 0u, "fred", "pw", NULL, true,
@@ -346,7 +346,8 @@ d_tests_imap_tags_refusals(
 {
     struct dj_imap_tagger tagger   = { .next = 0u };
     struct dj_imap_tag    tag      = { .length = 0u };
-    const size_t          count    = sizeof(PREFIXES) / sizeof(PREFIXES[0]);
+    const size_t          count    = sizeof(dj_internal_prefixes) /
+                                     sizeof(dj_internal_prefixes[0]);
     bool                  prefixes = true;
     bool                  result   = true;
 
@@ -355,9 +356,11 @@ d_tests_imap_tags_refusals(
     {
         const enum dj_imap_error error =
             d_imap_tagger_init(&tagger,
-                               d_pack_text_from_cstr(PREFIXES[i].prefix));
+                               d_pack_text_from_cstr(
+                                   dj_internal_prefixes[i].prefix));
 
-        prefixes = ( ( (error == D_IMAP_OK) == PREFIXES[i].taken ) &&
+        prefixes = ( ( (error == D_IMAP_OK) ==
+                      dj_internal_prefixes[i].taken ) &&
                      (prefixes) );
     }
 
@@ -508,7 +511,7 @@ d_tests_imap_options_credentials(
     for (int which = 0; which < 4; ++which)
     {
         d_imap_options_init(&options);
-        options.host     = d_pack_text_from_cstr(HOST);
+        options.host     = d_pack_text_from_cstr(dj_internal_host);
         options.username = (which == 0) ? nul : d_pack_text_from_cstr("fred");
         options.password = (which == 1) ? nul : d_pack_text_from_cstr("pw");
         options.token    = (which == 2) ? nul : d_pack_text_from_cstr("");
@@ -612,7 +615,8 @@ d_tests_imap_options(
                                       .port          = 7u,
                                       .security      = 2,
                                       .flags         = 7u };
-    const size_t           count   = sizeof(OPTIONS) / sizeof(OPTIONS[0]);
+    const size_t           count   = sizeof(dj_internal_options) /
+                                     sizeof(dj_internal_options[0]);
     bool                   result  = true;
 
     d_imap_options_init(NULL);
@@ -632,11 +636,12 @@ d_tests_imap_options(
     // each change, validated
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT((d_tests_imap_options_row(&OPTIONS[i]) ==
-                                     OPTIONS[i].error),
-                                    "d_imap_options_validate",
-                                    OPTIONS[i].what,
-                                    _suite) && result;
+        result = D_TESTS_NET_ASSERT(
+                     (d_tests_imap_options_row(&dj_internal_options[i]) ==
+                      dj_internal_options[i].error),
+                     "d_imap_options_validate",
+                     dj_internal_options[i].what,
+                     _suite) && result;
     }
 
     result = d_tests_imap_options_credentials(_suite) && result;
@@ -663,7 +668,7 @@ d_tests_imap_auth_row(
     enum dj_imap_auth_mechanism chosen       = D_IMAP_AUTH_LOGIN_COMMAND;
 
     d_imap_options_init(&options);
-    options.host            = d_pack_text_from_cstr(HOST);
+    options.host            = d_pack_text_from_cstr(dj_internal_host);
     options.auth_mechanisms = _row->permitted;
     options.flags           = _row->flags;
     options.username        = d_pack_text_from_cstr(_row->username);
@@ -705,17 +710,18 @@ d_tests_imap_auth_select(
     struct dj_imap_options      options      = { .literal_limit = 0u };
     struct dj_imap_capabilities capabilities = { .set = 0u };
     enum dj_imap_auth_mechanism chosen       = D_IMAP_AUTH_LOGIN_COMMAND;
-    const size_t                count        = sizeof(CHOICES) /
-                                               sizeof(CHOICES[0]);
+    const size_t                count        = sizeof(dj_internal_choices) /
+                                               sizeof(dj_internal_choices[0]);
     bool                        result       = true;
 
     // each advertisement and set of credentials
     for (size_t i = 0u; i < count; ++i)
     {
-        result = D_TESTS_NET_ASSERT(d_tests_imap_auth_row(&CHOICES[i]),
-                                    "d_imap_auth_select",
-                                    CHOICES[i].what,
-                                    _suite) && result;
+        result =
+            D_TESTS_NET_ASSERT(d_tests_imap_auth_row(&dj_internal_choices[i]),
+                               "d_imap_auth_select",
+                               dj_internal_choices[i].what,
+                               _suite) && result;
     }
 
     d_imap_options_init(&options);

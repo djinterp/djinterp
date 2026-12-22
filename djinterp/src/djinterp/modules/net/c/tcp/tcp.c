@@ -1001,11 +1001,11 @@ d_tcp_os_host_name(
 //   type: the Winsock handle, a SOCKET.
 typedef SOCKET dj_tcp_native;
 
-// dj_tcp_winsock_once, dj_tcp_winsock_started
+// dj_internal_winsock_once, dj_internal_winsock_started
 //   state: Winsock is started once, on first use, and never stopped; the
 // process's exit releases it.
-static INIT_ONCE dj_tcp_winsock_once    = INIT_ONCE_STATIC_INIT;
-static bool      dj_tcp_winsock_started = false;
+static INIT_ONCE dj_internal_winsock_once    = INIT_ONCE_STATIC_INIT;
+static bool      dj_internal_winsock_started = false;
 
 /**
  * @brief Narrows a dj_tcp_socket to the SOCKET it holds.
@@ -1156,8 +1156,8 @@ d_tcp_winsock_start(
     (void)_once;
     (void)_parameter;
     (void)_context;
-    dj_tcp_winsock_started = (WSAStartup(WINSOCK_VERSION,
-                                         &data) == 0);
+    dj_internal_winsock_started = (WSAStartup(WINSOCK_VERSION,
+                                              &data) == 0);
 
     return TRUE;
 }
@@ -1173,12 +1173,12 @@ static
 bool
 d_internal_os_startup(void)
 {
-    (void)InitOnceExecuteOnce(&dj_tcp_winsock_once,
+    (void)InitOnceExecuteOnce(&dj_internal_winsock_once,
                               d_tcp_winsock_start,
                               NULL,
                               NULL);
 
-    return dj_tcp_winsock_started;
+    return dj_internal_winsock_started;
 }
 
 /**

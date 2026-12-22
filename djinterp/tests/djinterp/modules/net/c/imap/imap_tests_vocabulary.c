@@ -63,11 +63,11 @@ struct dj_tests_imap_command_rule
 };
 
 /*
-ERRORS
+dj_internal_errors
   Every error, its name - the enumerator's suffix, lower-cased - and where
 net_common.h's rules place it.
 */
-static const struct dj_tests_imap_error_case ERRORS[] =
+static const struct dj_tests_imap_error_case dj_internal_errors[] =
 {
     { D_IMAP_OK,                     "ok",
       D_NET_OK,                       '-' },
@@ -122,30 +122,30 @@ static const struct dj_tests_imap_error_case ERRORS[] =
 };
 
 /*
-STATES, SECURITY_MODES, BACKENDS
+dj_internal_states, dj_internal_security_modes, dj_internal_backends
   The descriptions and implementation names imap.h gives, by value.
 */
-static const char* const STATES[] =
+static const char* const dj_internal_states[] =
 {
     "disconnected", "not authenticated", "authenticated", "selected",
     "logout"
 };
-static const char* const SECURITY_MODES[] =
+static const char* const dj_internal_security_modes[] =
 {
     "tls", "starttls", "opportunistic", "none"
 };
-static const char* const BACKENDS[] =
+static const char* const dj_internal_backends[] =
 {
     "none", "native", "libcurl", "libetpan", "GNU Mailutils", "VMime"
 };
 
 /*
-COMMANDS, MECHANISMS, CAPABILITIES
+dj_internal_commands, dj_internal_mechanisms, dj_internal_capabilities
   Wire spellings, by value: RFC 9051's keywords, and the SASL and capability
 names each defining RFC gives. UNKNOWN has no keyword, and the LOGIN
 command, which is no SASL mechanism, a description.
 */
-static const char* const COMMANDS[] =
+static const char* const dj_internal_commands[] =
 {
     "",
     "CAPABILITY", "NOOP", "LOGOUT", "ID",
@@ -155,13 +155,13 @@ static const char* const COMMANDS[] =
     "CHECK", "CLOSE", "UNSELECT", "EXPUNGE", "SEARCH", "FETCH", "STORE",
     "COPY", "MOVE", "UID", "SORT", "THREAD"
 };
-static const char* const MECHANISMS[] =
+static const char* const dj_internal_mechanisms[] =
 {
     "login-command", "PLAIN", "LOGIN", "CRAM-MD5", "DIGEST-MD5",
     "SCRAM-SHA-1", "SCRAM-SHA-1-PLUS", "SCRAM-SHA-256", "SCRAM-SHA-256-PLUS",
     "XOAUTH2", "OAUTHBEARER", "GSSAPI", "EXTERNAL", "NTLM", "ANONYMOUS"
 };
-static const char* const CAPABILITIES[] =
+static const char* const dj_internal_capabilities[] =
 {
     "IMAP4rev1", "IMAP4rev2", "STARTTLS", "LOGINDISABLED", "SASL-IR", "IDLE",
     "NAMESPACE", "UIDPLUS", "MOVE", "UNSELECT", "ENABLE", "CONDSTORE",
@@ -175,14 +175,14 @@ static const char* const CAPABILITIES[] =
 };
 
 /*
-CONDITIONS, CODES
+dj_internal_conditions, dj_internal_codes
   Wire spellings, by value; NONE, and OTHER, have none.
 */
-static const char* const CONDITIONS[] =
+static const char* const dj_internal_conditions[] =
 {
     "", "OK", "NO", "BAD", "PREAUTH", "BYE"
 };
-static const char* const CODES[] =
+static const char* const dj_internal_codes[] =
 {
     "", "", "ALERT", "BADCHARSET", "CAPABILITY", "PARSE", "PERMANENTFLAGS",
     "READ-ONLY", "READ-WRITE", "TRYCREATE", "UIDNEXT", "UIDVALIDITY",
@@ -196,44 +196,47 @@ static const char* const CODES[] =
 };
 
 /*
-FLAGS, ATTRIBUTES, STATUS_ITEMS
+dj_internal_flags, dj_internal_attributes, dj_internal_status_items
   Wire spellings, by value, with their backslash or dollar.
 */
-static const char* const FLAGS[] =
+static const char* const dj_internal_flags[] =
 {
     "\\Seen", "\\Answered", "\\Flagged", "\\Deleted", "\\Draft", "\\Recent",
     "\\*", "$Forwarded", "$MDNSent", "$Junk", "$NotJunk", "$Phishing"
 };
-static const char* const ATTRIBUTES[] =
+static const char* const dj_internal_attributes[] =
 {
     "\\Noinferiors", "\\Noselect", "\\Marked", "\\Unmarked", "\\HasChildren",
     "\\HasNoChildren", "\\NonExistent", "\\Subscribed", "\\Remote", "\\All",
     "\\Archive", "\\Drafts", "\\Flagged", "\\Junk", "\\Sent", "\\Trash",
     "\\Important"
 };
-static const char* const STATUS_ITEMS[] =
+static const char* const dj_internal_status_items[] =
 {
     "MESSAGES", "RECENT", "UIDNEXT", "UIDVALIDITY", "UNSEEN", "DELETED",
     "SIZE", "HIGHESTMODSEQ"
 };
 
-D_STATIC_ASSERT((sizeof(COMMANDS) / sizeof(COMMANDS[0])) ==
+D_STATIC_ASSERT((sizeof(dj_internal_commands) /
+                 sizeof(dj_internal_commands[0])) ==
                     D_IMAP_COMMAND_COUNT,
                 "COMMANDS: one name per command");
-D_STATIC_ASSERT((sizeof(CAPABILITIES) / sizeof(CAPABILITIES[0])) ==
+D_STATIC_ASSERT((sizeof(dj_internal_capabilities) /
+                 sizeof(dj_internal_capabilities[0])) ==
                     D_IMAP_CAPABILITY_COUNT,
                 "CAPABILITIES: one name per capability");
-D_STATIC_ASSERT((sizeof(CODES) / sizeof(CODES[0])) == D_IMAP_CODE_COUNT,
+D_STATIC_ASSERT((sizeof(dj_internal_codes) /
+                 sizeof(dj_internal_codes[0])) == D_IMAP_CODE_COUNT,
                 "CODES: one name per code");
 
 /*
-RULES
+dj_internal_rules
   RFC 9051 section 3: CAPABILITY, NOOP, LOGOUT and ID in any of the three
 command states; STARTTLS, AUTHENTICATE and LOGIN before authenticating;
 ENABLE once authenticated, before selecting; SELECT through IDLE once
 authenticated; CHECK through THREAD with a mailbox selected.
 */
-static const struct dj_tests_imap_command_rule RULES[] =
+static const struct dj_tests_imap_command_rule dj_internal_rules[] =
 {
     { D_IMAP_COMMAND_UNKNOWN,    D_IMAP_COMMAND_UNKNOWN, 0x0u },
     { D_IMAP_COMMAND_CAPABILITY, D_IMAP_COMMAND_ID,      0xEu },
@@ -558,45 +561,45 @@ d_tests_imap_status_item_find(
 }
 
 /*
-VOCABULARIES
+dj_internal_vocabularies
   Every enumeration with names but the errors, whose own table holds more.
 An enumeration without a lookup starts finding at its count, which is to
 say never.
 */
-static const struct dj_tests_imap_vocabulary VOCABULARIES[] =
+static const struct dj_tests_imap_vocabulary dj_internal_vocabularies[] =
 {
-    { "d_imap_state_name",       STATES,         D_IMAP_STATE_COUNT,
+    { "d_imap_state_name",       dj_internal_states,         D_IMAP_STATE_COUNT,
       D_IMAP_STATE_COUNT,        "unknown",      0,
       d_tests_imap_state_name,   NULL },
-    { "d_imap_security_name",    SECURITY_MODES, D_IMAP_SECURITY_COUNT,
-      D_IMAP_SECURITY_COUNT,     "unknown",      0,
+    { "d_imap_security_name",    dj_internal_security_modes,
+      D_IMAP_SECURITY_COUNT, D_IMAP_SECURITY_COUNT, "unknown", 0,
       d_tests_imap_security_name, NULL },
-    { "d_imap_backend_name",     BACKENDS,       D_IMAP_BACKEND_COUNT,
-      D_IMAP_BACKEND_COUNT,      "unknown",      0,
+    { "d_imap_backend_name",     dj_internal_backends,
+      D_IMAP_BACKEND_COUNT, D_IMAP_BACKEND_COUNT, "unknown", 0,
       d_tests_imap_backend_name, NULL },
-    { "d_imap_command_name",     COMMANDS,       D_IMAP_COMMAND_COUNT,
-      1,                         "",             D_IMAP_COMMAND_UNKNOWN,
+    { "d_imap_command_name",     dj_internal_commands,
+      D_IMAP_COMMAND_COUNT, 1, "", D_IMAP_COMMAND_UNKNOWN,
       d_tests_imap_command_name, d_tests_imap_command_find },
-    { "d_imap_auth_name",        MECHANISMS,     D_IMAP_AUTH_COUNT,
+    { "d_imap_auth_name",        dj_internal_mechanisms,     D_IMAP_AUTH_COUNT,
       1,                         "",             -1,
       d_tests_imap_auth_name,    d_tests_imap_auth_find },
-    { "d_imap_capability_name",  CAPABILITIES,   D_IMAP_CAPABILITY_COUNT,
-      0,                         "",             -1,
+    { "d_imap_capability_name",  dj_internal_capabilities,
+      D_IMAP_CAPABILITY_COUNT, 0, "", -1,
       d_tests_imap_capability_name, d_tests_imap_capability_find },
-    { "d_imap_condition_name",   CONDITIONS,     D_IMAP_CONDITION_COUNT,
-      1,                         "",             D_IMAP_CONDITION_NONE,
+    { "d_imap_condition_name",   dj_internal_conditions,
+      D_IMAP_CONDITION_COUNT, 1, "", D_IMAP_CONDITION_NONE,
       d_tests_imap_condition_name, d_tests_imap_condition_find },
-    { "d_imap_code_name",        CODES,          D_IMAP_CODE_COUNT,
+    { "d_imap_code_name",        dj_internal_codes,          D_IMAP_CODE_COUNT,
       2,                         "",             D_IMAP_CODE_OTHER,
       d_tests_imap_code_name,    d_tests_imap_code_find },
-    { "d_imap_flag_name",        FLAGS,          D_IMAP_FLAG_COUNT,
+    { "d_imap_flag_name",        dj_internal_flags,          D_IMAP_FLAG_COUNT,
       0,                         "",             -1,
       d_tests_imap_flag_name,    d_tests_imap_flag_find },
-    { "d_imap_mailbox_attribute_name", ATTRIBUTES,
+    { "d_imap_mailbox_attribute_name", dj_internal_attributes,
       D_IMAP_MAILBOX_ATTRIBUTE_COUNT, 0,         "",             -1,
       d_tests_imap_attribute_name, d_tests_imap_attribute_find },
-    { "d_imap_status_item_name", STATUS_ITEMS,   D_IMAP_STATUS_ITEM_COUNT,
-      0,                         "",             -1,
+    { "d_imap_status_item_name", dj_internal_status_items,
+      D_IMAP_STATUS_ITEM_COUNT, 0, "", -1,
       d_tests_imap_status_item_name, d_tests_imap_status_item_find }
 };
 
@@ -778,8 +781,10 @@ d_tests_imap_message_is_own(
     size_t _index
 )
 {
-    const size_t count   = sizeof(ERRORS) / sizeof(ERRORS[0]);
-    const char*  message = d_imap_error_message(ERRORS[_index].error);
+    const size_t count   = sizeof(dj_internal_errors) /
+                           sizeof(dj_internal_errors[0]);
+    const char*  message =
+        d_imap_error_message(dj_internal_errors[_index].error);
     bool         own     = (message[0] != '\0');
 
     // against every other error's
@@ -787,7 +792,8 @@ d_tests_imap_message_is_own(
     {
         own = ( ( (j == _index) ||
                   (strcmp(message,
-                          d_imap_error_message(ERRORS[j].error)) != 0) ) &&
+                          d_imap_error_message(
+                              dj_internal_errors[j].error)) != 0) ) &&
                 (own) );
     }
 
@@ -912,7 +918,8 @@ d_tests_imap_errors(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count   = sizeof(ERRORS) / sizeof(ERRORS[0]);
+    const size_t count   = sizeof(dj_internal_errors) /
+                           sizeof(dj_internal_errors[0]);
     bool         table   = (count == (size_t)D_IMAP_ERROR_COUNT);
     bool         named   = true;
     bool         mapped  = true;
@@ -923,19 +930,19 @@ d_tests_imap_errors(
     // each row, in the enum's order
     for (size_t i = 0u; i < count; ++i)
     {
-        const enum dj_imap_error error = ERRORS[i].error;
+        const enum dj_imap_error error = dj_internal_errors[i].error;
 
         table   = ( (error == (enum dj_imap_error)i) &&
                     (table) );
         named   = ( (strcmp(d_imap_error_name(error),
-                            ERRORS[i].name) == 0) &&
+                            dj_internal_errors[i].name) == 0) &&
                     (named) );
-        mapped  = ( (d_imap_error_to_net(error) == ERRORS[i].net) &&
+        mapped  = ( (d_imap_error_to_net(error) == dj_internal_errors[i].net) &&
                     (mapped) );
         classed = ( (d_imap_error_is_server(error) ==
-                     (ERRORS[i].kind == 's'))  &&
+                     (dj_internal_errors[i].kind == 's'))  &&
                     (d_imap_error_is_transport(error) ==
-                     (ERRORS[i].kind == 't'))  &&
+                     (dj_internal_errors[i].kind == 't'))  &&
                     (classed) );
         own     = ( (d_tests_imap_message_is_own(i)) &&
                     (own) );
@@ -981,13 +988,14 @@ d_tests_imap_names(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(VOCABULARIES) / sizeof(VOCABULARIES[0]);
+    const size_t count  = sizeof(dj_internal_vocabularies) /
+                          sizeof(dj_internal_vocabularies[0]);
     bool         result = true;
 
     // each enumeration in turn
     for (size_t i = 0u; i < count; ++i)
     {
-        result = d_tests_imap_vocabulary_check(&VOCABULARIES[i],
+        result = d_tests_imap_vocabulary_check(&dj_internal_vocabularies[i],
                                                _suite) && result;
     }
 
@@ -1009,7 +1017,8 @@ d_tests_imap_command_states(
     struct dj_test_suite* _suite
 )
 {
-    const size_t rules  = sizeof(RULES) / sizeof(RULES[0]);
+    const size_t rules  = sizeof(dj_internal_rules) /
+                          sizeof(dj_internal_rules[0]);
     bool         ruled  = true;
     bool         result = true;
 
@@ -1021,10 +1030,10 @@ d_tests_imap_command_states(
         // the rule covering the command; none covers one past them
         for (size_t r = 0u; r < rules; ++r)
         {
-            if ( (command >= (int)RULES[r].first) &&
-                 (command <= (int)RULES[r].last) )
+            if ( (command >= (int)dj_internal_rules[r].first) &&
+                 (command <= (int)dj_internal_rules[r].last) )
             {
-                states = RULES[r].states;
+                states = dj_internal_rules[r].states;
             }
         }
 

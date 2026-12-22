@@ -37,10 +37,10 @@ struct dj_ftp_internal_feature_name
     uint32_t    flag;  // its D_FTP_FEATURE_* bit
 };
 
-// FEATURES
+// dj_internal_features
 //   constant: the FEAT names whose presence alone is the capability. AUTH,
 // REST, MODE, MLST, and LANG carry parameters and are read separately.
-static const struct dj_ftp_internal_feature_name FEATURES[] =
+static const struct dj_ftp_internal_feature_name dj_internal_features[] =
 {
     { "EPRT", D_FTP_FEATURE_EPRT },
     { "EPSV", D_FTP_FEATURE_EPSV },
@@ -206,15 +206,16 @@ d_internal_feature(
     struct dj_ftp_features* _features
 )
 {
-    const size_t count = sizeof(FEATURES) / sizeof(FEATURES[0]);
+    const size_t count = sizeof(dj_internal_features) /
+                         sizeof(dj_internal_features[0]);
 
     // names whose presence is the capability
     for (size_t index = 0u; index < count; index++)
     {
         if (d_net_ascii_ieq_cstr(_name,
-                                 FEATURES[index].name))
+                                 dj_internal_features[index].name))
         {
-            _features->flags |= FEATURES[index].flag;
+            _features->flags |= dj_internal_features[index].flag;
 
             return;
         }

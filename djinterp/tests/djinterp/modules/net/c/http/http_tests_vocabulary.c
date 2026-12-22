@@ -57,9 +57,9 @@ struct dj_tests_http_value_case
     bool        valid;
 };
 
-// METHOD_CASES
+// dj_internal_method_cases
 //   constant: every registered method, case, extension methods, refusals.
-static const struct dj_tests_http_method_case METHOD_CASES[] =
+static const struct dj_tests_http_method_case dj_internal_method_cases[] =
 {
     { "GET",      D_HTTP_OK,           D_HTTP_METHOD_GET },
     { "HEAD",     D_HTTP_OK,           D_HTTP_METHOD_HEAD },
@@ -78,9 +78,9 @@ static const struct dj_tests_http_method_case METHOD_CASES[] =
     { "G(T",      D_HTTP_ERROR_METHOD, D_HTTP_METHOD_OTHER }
 };
 
-// VERSION_CASES
+// dj_internal_version_cases
 //   constant: both 1.x versions, a higher minor, and every kind of refusal.
-static const struct dj_tests_http_version_case VERSION_CASES[] =
+static const struct dj_tests_http_version_case dj_internal_version_cases[] =
 {
     { "HTTP/1.0",  D_HTTP_OK,            D_HTTP_VERSION_1_0 },
     { "HTTP/1.1",  D_HTTP_OK,            D_HTTP_VERSION_1_1 },
@@ -95,9 +95,9 @@ static const struct dj_tests_http_version_case VERSION_CASES[] =
     { "",          D_HTTP_ERROR_VERSION, D_HTTP_VERSION_UNKNOWN }
 };
 
-// STATUS_CASES
+// dj_internal_status_cases
 //   constant: codes at both bounds, and every kind of refusal.
-static const struct dj_tests_http_status_case STATUS_CASES[] =
+static const struct dj_tests_http_status_case dj_internal_status_cases[] =
 {
     { "200",  D_HTTP_OK,           200u },
     { "100",  D_HTTP_OK,           100u },
@@ -111,9 +111,9 @@ static const struct dj_tests_http_status_case STATUS_CASES[] =
     { "",     D_HTTP_ERROR_STATUS, 0u }
 };
 
-// VALUE_CASES
+// dj_internal_value_cases
 //   constant: field values, and bytes that are not one.
-static const struct dj_tests_http_value_case VALUE_CASES[] =
+static const struct dj_tests_http_value_case dj_internal_value_cases[] =
 {
     { "",                 0u,  true },
     { "text/html; q=0.9", 16u, true },
@@ -129,9 +129,9 @@ static const struct dj_tests_http_value_case VALUE_CASES[] =
     { "a\x01" "b",        3u,  false }
 };
 
-// REGISTERED
+// dj_internal_registered
 //   constant: every dj_http_status enumerator, to look each one up.
-static const unsigned int REGISTERED[] =
+static const unsigned int dj_internal_registered[] =
 {
     D_HTTP_STATUS_CONTINUE, D_HTTP_STATUS_SWITCHING_PROTOCOLS,
     D_HTTP_STATUS_PROCESSING, D_HTTP_STATUS_EARLY_HINTS, D_HTTP_STATUS_OK,
@@ -168,9 +168,9 @@ static const unsigned int REGISTERED[] =
     D_HTTP_STATUS_NETWORK_AUTHENTICATION_REQUIRED
 };
 
-// FIELD_NAMES, MEDIA_TYPES
+// dj_internal_field_names, dj_internal_media_types
 //   constant: every field-name and media-type constant.
-static const char* const FIELD_NAMES[] =
+static const char* const dj_internal_field_names[] =
 {
     D_HTTP_FIELD_ACCEPT, D_HTTP_FIELD_ACCEPT_ENCODING,
     D_HTTP_FIELD_AUTHORIZATION, D_HTTP_FIELD_CACHE_CONTROL,
@@ -184,7 +184,7 @@ static const char* const FIELD_NAMES[] =
     D_HTTP_FIELD_UPGRADE, D_HTTP_FIELD_USER_AGENT,
     D_HTTP_FIELD_WWW_AUTHENTICATE
 };
-static const char* const MEDIA_TYPES[] =
+static const char* const dj_internal_media_types[] =
 {
     D_HTTP_MEDIA_JSON, D_HTTP_MEDIA_OCTET_STREAM, D_HTTP_MEDIA_FORM_URLENCODED,
     D_HTTP_MEDIA_MULTIPART_FORM_DATA, D_HTTP_MEDIA_XML, D_HTTP_MEDIA_TEXT_PLAIN,
@@ -213,7 +213,7 @@ d_tests_http_text(
 d_tests_http_methods
   Methods.
   Tests the following:
-  - every case of METHOD_CASES: registered names, case-sensitivity,
+  - every case of dj_internal_method_cases: registered names, case-sensitivity,
     extension methods, and refusals
   - each registered name round-trips; D_HTTP_METHOD_OTHER has none
   - safe and idempotent, method by method, as RFC 9110 lists them
@@ -223,7 +223,8 @@ d_tests_http_methods(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(METHOD_CASES) / sizeof(METHOD_CASES[0]);
+    const size_t count  = sizeof(dj_internal_method_cases) /
+                          sizeof(dj_internal_method_cases[0]);
     size_t       right  = 0u;
     bool         result = true;
 
@@ -232,16 +233,17 @@ d_tests_http_methods(
     {
         enum dj_http_method      method = D_HTTP_METHOD_OTHER;
         const enum dj_http_error found  =
-            d_http_method_parse(d_tests_http_text(METHOD_CASES[i].text),
-                                &method);
+            d_http_method_parse(
+                d_tests_http_text(dj_internal_method_cases[i].text),
+                &method);
 
         // the error, and on success the method and its name
-        if ( (found == METHOD_CASES[i].error) &&
+        if ( (found == dj_internal_method_cases[i].error) &&
              ( (found != D_HTTP_OK) ||
-               ( (method == METHOD_CASES[i].method) &&
+               ( (method == dj_internal_method_cases[i].method) &&
                  ( (method == D_HTTP_METHOD_OTHER) ||
                    (strcmp(d_http_method_name(method),
-                           METHOD_CASES[i].text) == 0) ) ) ) )
+                           dj_internal_method_cases[i].text) == 0) ) ) ) )
         {
             right += 1u;
         }
@@ -279,7 +281,7 @@ d_tests_http_methods(
 d_tests_http_versions
   Versions.
   Tests the following:
-  - every case of VERSION_CASES, the higher-minor rule included
+  - every case of dj_internal_version_cases, the higher-minor rule included
   - each version's name, and none for unknown
 */
 bool
@@ -287,7 +289,8 @@ d_tests_http_versions(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(VERSION_CASES) / sizeof(VERSION_CASES[0]);
+    const size_t count  = sizeof(dj_internal_version_cases) /
+                          sizeof(dj_internal_version_cases[0]);
     size_t       right  = 0u;
     bool         result = true;
 
@@ -296,13 +299,14 @@ d_tests_http_versions(
     {
         enum dj_http_version     version = D_HTTP_VERSION_UNKNOWN;
         const enum dj_http_error found   =
-            d_http_version_parse(d_tests_http_text(VERSION_CASES[i].text),
-                                 &version);
+            d_http_version_parse(
+                d_tests_http_text(dj_internal_version_cases[i].text),
+                &version);
 
         // the error, and on success the version
-        if ( (found == VERSION_CASES[i].error) &&
-             ( (found != D_HTTP_OK) ||
-               (version == VERSION_CASES[i].version) ) )
+        if ( (found == dj_internal_version_cases[i].error) &&
+             ( (found != D_HTTP_OK)                        ||
+               (version == dj_internal_version_cases[i].version) ) )
         {
             right += 1u;
         }
@@ -327,7 +331,7 @@ d_tests_http_versions(
 }
 
 /**
- * @brief How many of STATUS_CASES parse as listed.
+ * @brief How many of dj_internal_status_cases parse as listed.
  *
  * @return how many did.
  */
@@ -335,7 +339,8 @@ static
 size_t
 d_tests_http_status_parses(void)
 {
-    const size_t count = sizeof(STATUS_CASES) / sizeof(STATUS_CASES[0]);
+    const size_t count = sizeof(dj_internal_status_cases) /
+                         sizeof(dj_internal_status_cases[0]);
     size_t       right = 0u;
 
     // each case, error and code both
@@ -343,13 +348,14 @@ d_tests_http_status_parses(void)
     {
         unsigned int             status = 0u;
         const enum dj_http_error found  =
-            d_http_status_parse(d_tests_http_text(STATUS_CASES[i].text),
-                                &status);
+            d_http_status_parse(
+                d_tests_http_text(dj_internal_status_cases[i].text),
+                &status);
 
         // the error, and on success the code
-        if ( (found == STATUS_CASES[i].error) &&
-             ( (found != D_HTTP_OK) ||
-               (status == STATUS_CASES[i].status) ) )
+        if ( (found == dj_internal_status_cases[i].error) &&
+             ( (found != D_HTTP_OK)                       ||
+               (status == dj_internal_status_cases[i].status) ) )
         {
             right += 1u;
         }
@@ -362,7 +368,7 @@ d_tests_http_status_parses(void)
 d_tests_http_status
   Status codes.
   Tests the following:
-  - every case of STATUS_CASES
+  - every case of dj_internal_status_cases
   - validity and class at every boundary
   - which codes allow content, and which redirect
 */
@@ -371,7 +377,8 @@ d_tests_http_status(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(STATUS_CASES) / sizeof(STATUS_CASES[0]);
+    const size_t count  = sizeof(dj_internal_status_cases) /
+                          sizeof(dj_internal_status_cases[0]);
     bool         result = true;
 
     result = D_TESTS_NET_ASSERT(d_tests_http_status_parses() == count,
@@ -428,7 +435,8 @@ d_tests_http_reasons(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(REGISTERED) / sizeof(REGISTERED[0]);
+    const size_t count  = sizeof(dj_internal_registered) /
+                          sizeof(dj_internal_registered[0]);
     size_t       named  = 0u;
     bool         result = true;
 
@@ -436,7 +444,7 @@ d_tests_http_reasons(
     for (size_t i = 0u; i < count; ++i)
     {
         // a non-empty phrase
-        if (d_http_status_reason(REGISTERED[i])[0] != '\0')
+        if (d_http_status_reason(dj_internal_registered[i])[0] != '\0')
         {
             named += 1u;
         }
@@ -472,7 +480,7 @@ d_tests_http_reasons(
 }
 
 /**
- * @brief How many of VALUE_CASES are judged as listed.
+ * @brief How many of dj_internal_value_cases are judged as listed.
  *
  * @return how many were.
  */
@@ -480,17 +488,18 @@ static
 size_t
 d_tests_http_values_right(void)
 {
-    const size_t count = sizeof(VALUE_CASES) / sizeof(VALUE_CASES[0]);
+    const size_t count = sizeof(dj_internal_value_cases) /
+                         sizeof(dj_internal_value_cases[0]);
     size_t       right = 0u;
 
     // each case judged
     for (size_t i = 0u; i < count; ++i)
     {
-        const struct dj_pack_text value = { VALUE_CASES[i].data,
-                                           VALUE_CASES[i].length };
+        const struct dj_pack_text value = { dj_internal_value_cases[i].data,
+                                           dj_internal_value_cases[i].length };
 
         // judged as listed
-        if (d_http_is_field_value(value) == VALUE_CASES[i].valid)
+        if (d_http_is_field_value(value) == dj_internal_value_cases[i].valid)
         {
             right += 1u;
         }
@@ -504,7 +513,8 @@ d_tests_http_syntax
   Field syntax.
   Tests the following:
   - tokens: every tchar, and the bytes no token holds
-  - every case of VALUE_CASES: CR, LF, NUL, DEL, and edge whitespace refused
+  - every case of dj_internal_value_cases: CR, LF, NUL, DEL, and edge
+    whitespace refused
   - trimming, and field names compared without case
 */
 bool
@@ -512,8 +522,8 @@ d_tests_http_syntax(
     struct dj_test_suite* _suite
 )
 {
-    const size_t              count   = sizeof(VALUE_CASES) /
-                                        sizeof(VALUE_CASES[0]);
+    const size_t              count   = sizeof(dj_internal_value_cases) /
+                                        sizeof(dj_internal_value_cases[0]);
     const struct dj_pack_text trimmed =
         d_http_trim_whitespace(d_tests_http_text("  a b \t"));
     const struct dj_pack_text blank   =
@@ -597,8 +607,10 @@ d_tests_http_names(
     struct dj_test_suite* _suite
 )
 {
-    const size_t fields = sizeof(FIELD_NAMES) / sizeof(FIELD_NAMES[0]);
-    const size_t media  = sizeof(MEDIA_TYPES) / sizeof(MEDIA_TYPES[0]);
+    const size_t fields = sizeof(dj_internal_field_names) /
+                          sizeof(dj_internal_field_names[0]);
+    const size_t media  = sizeof(dj_internal_media_types) /
+                          sizeof(dj_internal_media_types[0]);
     size_t       tokens = 0u;
     size_t       types  = 0u;
     bool         result = true;
@@ -606,15 +618,17 @@ d_tests_http_names(
     // each field name, a token
     for (size_t i = 0u; i < fields; ++i)
     {
-        tokens += (d_http_is_token(d_tests_http_text(FIELD_NAMES[i]))) ? 1u
-                                                                        : 0u;
+        tokens +=
+            (d_http_is_token(d_tests_http_text(dj_internal_field_names[i])))
+            ? 1u
+            : 0u;
     }
 
     // each media type, well-formed
     for (size_t i = 0u; i < media; ++i)
     {
-        types += (d_tests_http_media_is_type(MEDIA_TYPES[i])) ? 1u
-                                                               : 0u;
+        types += (d_tests_http_media_is_type(dj_internal_media_types[i])) ? 1u
+                                                                          : 0u;
     }
 
     result = D_TESTS_NET_ASSERT(tokens == fields,

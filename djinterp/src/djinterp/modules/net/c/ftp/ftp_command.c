@@ -39,9 +39,10 @@ struct dj_ftp_internal_command_info
     bool                        uses_data;  // whether it transfers data
 };
 
-// COMMANDS
+// dj_internal_commands
 //   constant: the command table, indexed by enum dj_ftp_command.
-static const struct dj_ftp_internal_command_info COMMANDS[D_FTP_COMMAND_COUNT] =
+static const struct dj_ftp_internal_command_info
+dj_internal_commands[D_FTP_COMMAND_COUNT] =
 {
     [D_FTP_COMMAND_UNKNOWN] = { NULL,   D_FTP_ARGUMENT_OPTIONAL, false },
     [D_FTP_COMMAND_USER]    = { "USER", D_FTP_ARGUMENT_REQUIRED, false },
@@ -176,7 +177,7 @@ d_ftp_command_name(
     enum dj_ftp_command _command
 )
 {
-    return COMMANDS[d_internal_command_index(_command)].name;
+    return dj_internal_commands[d_internal_command_index(_command)].name;
 }
 
 /*
@@ -201,8 +202,9 @@ d_ftp_command_lookup(
     // every named row, compared without regard to case
     for (size_t index = 1u; index < (size_t)D_FTP_COMMAND_COUNT; index++)
     {
-        const bool match = d_net_ascii_ieq_cstr(verb,
-                                                COMMANDS[index].name);
+        const bool match =
+            d_net_ascii_ieq_cstr(verb,
+                                 dj_internal_commands[index].name);
 
         // the first match is the only one
         if (match)
@@ -224,7 +226,7 @@ d_ftp_command_policy(
     enum dj_ftp_command _command
 )
 {
-    return COMMANDS[d_internal_command_index(_command)].policy;
+    return dj_internal_commands[d_internal_command_index(_command)].policy;
 }
 
 /*
@@ -236,7 +238,7 @@ d_ftp_command_uses_data(
     enum dj_ftp_command _command
 )
 {
-    return COMMANDS[d_internal_command_index(_command)].uses_data;
+    return dj_internal_commands[d_internal_command_index(_command)].uses_data;
 }
 
 /*

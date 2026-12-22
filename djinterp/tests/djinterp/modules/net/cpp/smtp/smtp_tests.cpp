@@ -1463,9 +1463,9 @@ tests_smtp_moves
 bool
 tests_smtp_moves()
 {
-    static_assert(std::is_same<smtp::DResult<smtp::DReply>,
-                  smtp::DReplyResult>::value,
-                  "DResult<DReply> is DReplyResult");
+    D_STATIC_ASSERT((std::is_same<smtp::DResult<smtp::DReply>,
+                     smtp::DReplyResult>::value),
+                    "DResult<DReply> is DReplyResult");
 
     internal::DRunning server;
     net::DTcpConnector connector;

@@ -87,9 +87,9 @@ static const char dj_internal_tests_h2_preface[] =
 //   constant: the HTTP/1 answer's body.
 #define D_TESTS_CURL_BODY_H1 "hello h1"
 
-// g_peer_thread
+// dj_internal_peer_thread
 //   variable: the running peer's thread; one peer runs at a time.
-static dj_thread_t g_peer_thread;
+static dj_thread_t dj_internal_peer_thread;
 
 // dj_tests_curl_conn
 //   struct: the accepted connection and what has arrived on it, not yet
@@ -729,7 +729,7 @@ d_tests_curl_peer_start(
                    (unsigned int)bound.port);
 
     // the thread
-    if (d_thread_create(&g_peer_thread,
+    if (d_thread_create(&dj_internal_peer_thread,
                         d_tests_curl_peer_main,
                         _peer) != 0)
     {
@@ -757,7 +757,7 @@ d_tests_curl_peer_finish(
     // a peer that never started has no thread
     if (_peer->running)
     {
-        (void)d_thread_join(g_peer_thread,
+        (void)d_thread_join(dj_internal_peer_thread,
                             NULL);
         _peer->running = false;
     }

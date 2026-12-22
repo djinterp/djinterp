@@ -19,9 +19,9 @@
 #include <stdbool.h>  // bool
 
 
-// CASES
+// dj_internal_cases
 //   constant: every SMTP test, in the order the section runs them.
-static const struct dj_tests_smtp_case CASES[] =
+static const struct dj_tests_smtp_case dj_internal_cases[] =
 {
     { "buffers",                d_tests_smtp_buffer },
     { "replies",                d_tests_smtp_reply },
@@ -105,12 +105,14 @@ d_tests_smtp(
     }
 
     // each case in order, in a test of its own
-    for (size_t i = 0; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
+    for (size_t i = 0;
+         i < sizeof(dj_internal_cases) / sizeof(dj_internal_cases[0]);
+         ++i)
     {
         (void)d_test_suite_test(_suite,
-                                CASES[i].name);
+                                dj_internal_cases[i].name);
 
-        const bool passed = CASES[i].run(_suite);
+        const bool passed = dj_internal_cases[i].run(_suite);
 
         all = (passed) && all;
     }

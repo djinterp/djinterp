@@ -37,9 +37,9 @@ struct dj_internal_smtp_name
     unsigned int value;
 };
 
-// EXTENSION_NAMES
+// dj_internal_extension_names
 //   constant: EHLO keywords and the extension bits they set.
-static const struct dj_internal_smtp_name EXTENSION_NAMES[] =
+static const struct dj_internal_smtp_name dj_internal_extension_names[] =
 {
     { "PIPELINING",          D_SMTP_EXTENSION_PIPELINING },
     { "SIZE",                D_SMTP_EXTENSION_SIZE },
@@ -52,9 +52,9 @@ static const struct dj_internal_smtp_name EXTENSION_NAMES[] =
     { "DSN",                 D_SMTP_EXTENSION_DSN }
 };
 
-// AUTH_NAMES
+// dj_internal_auth_names
 //   constant: SASL mechanism names and their bits.
-static const struct dj_internal_smtp_name AUTH_NAMES[] =
+static const struct dj_internal_smtp_name dj_internal_auth_names[] =
 {
     { "PLAIN",    D_SMTP_AUTH_PLAIN },
     { "LOGIN",    D_SMTP_AUTH_LOGIN },
@@ -62,9 +62,9 @@ static const struct dj_internal_smtp_name AUTH_NAMES[] =
     { "XOAUTH2",  D_SMTP_AUTH_XOAUTH2 }
 };
 
-// VERB_NAMES
+// dj_internal_verb_names
 //   constant: command verbs and their dj_smtp_verb values.
-static const struct dj_internal_smtp_name VERB_NAMES[] =
+static const struct dj_internal_smtp_name dj_internal_verb_names[] =
 {
     { "HELO",     D_SMTP_VERB_HELO },
     { "EHLO",     D_SMTP_VERB_EHLO },
@@ -81,9 +81,9 @@ static const struct dj_internal_smtp_name VERB_NAMES[] =
     { "LHLO",     D_SMTP_VERB_LHLO }
 };
 
-// ATEXT_SPECIALS
+// dj_internal_atext_specials
 //   constant: the non-alphanumeric characters of RFC 5322 atext.
-static const char ATEXT_SPECIALS[] = "!#$%&'*+-/=?^_`{|}~";
+static const char dj_internal_atext_specials[] = "!#$%&'*+-/=?^_`{|}~";
 
 /**
  * @brief Searches a keyword table, ASCII case ignored.
@@ -1091,9 +1091,10 @@ d_internal_smtp_capability(
     const size_t skip   = (keyword < _length) ? 1 : 0;
     const char*  rest   = _line + keyword + skip;
     const size_t length = _length - keyword - skip;
-    const size_t count  = sizeof(EXTENSION_NAMES) / sizeof(EXTENSION_NAMES[0]);
+    const size_t count  = sizeof(dj_internal_extension_names) /
+                          sizeof(dj_internal_extension_names[0]);
 
-    const unsigned int bit = d_internal_smtp_lookup(EXTENSION_NAMES,
+    const unsigned int bit = d_internal_smtp_lookup(dj_internal_extension_names,
                                                     count,
                                                     _line,
                                                     keyword,
@@ -1171,11 +1172,13 @@ d_smtp_auth_name(
 )
 {
     // a table walk rather than a switch keeps names in one place
-    for (size_t i = 0; i < sizeof(AUTH_NAMES) / sizeof(AUTH_NAMES[0]); ++i)
+    for (size_t i = 0;
+         i < sizeof(dj_internal_auth_names) / sizeof(dj_internal_auth_names[0]);
+         ++i)
     {
-        if (AUTH_NAMES[i].value == (unsigned int)_mechanism)
+        if (dj_internal_auth_names[i].value == (unsigned int)_mechanism)
         {
-            return AUTH_NAMES[i].name;
+            return dj_internal_auth_names[i].name;
         }
     }
 
@@ -1201,8 +1204,9 @@ d_smtp_auth_from_name(
     }
 
     return (enum dj_smtp_auth)d_internal_smtp_lookup(
-                                  AUTH_NAMES,
-                                  sizeof(AUTH_NAMES) / sizeof(AUTH_NAMES[0]),
+                                  dj_internal_auth_names,
+                                  sizeof(dj_internal_auth_names) /
+                                  sizeof(dj_internal_auth_names[0]),
                                   _name,
                                   _length,
                                   D_SMTP_AUTH_NONE);
@@ -1330,7 +1334,7 @@ d_internal_smtp_is_atext(
 
     return ( (d_net_ascii_is_alnum(_character)) ||
              ( (octet != 0) &&
-               (strchr(ATEXT_SPECIALS,
+               (strchr(dj_internal_atext_specials,
                        octet) != NULL) ) );
 }
 
@@ -1723,8 +1727,8 @@ d_smtp_command_parse(
     }
 
     _command->verb = (enum dj_smtp_verb)d_internal_smtp_lookup(
-        VERB_NAMES,
-        sizeof(VERB_NAMES) / sizeof(VERB_NAMES[0]),
+        dj_internal_verb_names,
+        sizeof(dj_internal_verb_names) / sizeof(dj_internal_verb_names[0]),
         _line,
         verb,
         D_SMTP_VERB_UNKNOWN);

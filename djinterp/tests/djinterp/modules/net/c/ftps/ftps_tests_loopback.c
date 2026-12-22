@@ -33,15 +33,15 @@
 #include "../../../../../../inc/djinterp/modules/net/c/tls/tls.h"  // d_tls_session_info
 
 
-// g_suite
+// dj_internal_suite
 //   variable: the suite d_tests_ftps_loopback records into; the tests' checks
 // reach it through D_TESTS_FTPS_CHECK.
-static struct dj_test_suite* g_suite = NULL;
+static struct dj_test_suite* dj_internal_suite = NULL;
 
-// g_failed
+// dj_internal_failed
 //   variable: how many of this file's checks have failed, so its section can
 // say whether its tests passed.
-static size_t g_failed = 0u;
+static size_t dj_internal_failed = 0u;
 
 /**
  * @brief Counts a check that failed, and gives back whether it held.
@@ -58,7 +58,7 @@ d_tests_ftps_held(
     // a failure counts toward the section's result
     if (!_held)
     {
-        ++g_failed;
+        ++dj_internal_failed;
     }
 
     return _held;
@@ -68,7 +68,7 @@ d_tests_ftps_held(
 //   macro: one check of the open test, recorded with its condition's text,
 // file and line.  A macro, so that the text and the line are the caller's.
 #define D_TESTS_FTPS_CHECK(c)                                                  \
-    d_tests_ftps_held(d_test_suite_check(g_suite,                              \
+    d_tests_ftps_held(d_test_suite_check(dj_internal_suite,                    \
                                          ((c) ? true : false),                 \
                                          #c,                                   \
                                          __FILE__,                             \
@@ -81,13 +81,13 @@ static struct
 {
     char   data[300000];
     size_t len;
-} g_sink;
-static struct dj_ftps_client g_client;
-static struct dj_tls_context g_ctx;
+} dj_internal_sink;
+static struct dj_ftps_client dj_internal_client;
+static struct dj_tls_context dj_internal_ctx;
 
 /**
- * @brief Appends what a transfer delivers to g_sink; what would not fit is
- *        refused as BUFFER_TOO_SMALL.
+ * @brief Appends what a transfer delivers to dj_internal_sink; what would not
+ *        fit is refused as BUFFER_TOO_SMALL.
  *
  * @param[in] _c  the sink's context, unused.
  * @param[in] _d  the bytes.
@@ -105,15 +105,15 @@ sink_mem(
     (void)_c;
 
     // the buffer is the whole room a download gets
-    if (g_sink.len + _n > sizeof g_sink.data)
+    if (dj_internal_sink.len + _n > sizeof dj_internal_sink.data)
     {
         return D_FTP_ERROR_BUFFER_TOO_SMALL;
     }
 
-    memcpy(g_sink.data + g_sink.len,
+    memcpy(dj_internal_sink.data + dj_internal_sink.len,
            _d,
            _n);
-    g_sink.len += _n;
+    dj_internal_sink.len += _n;
 
     return D_FTP_OK;
 }
@@ -210,14 +210,14 @@ setup(
     struct dj_tls_config c = { 0 };
     d_ftps_client_tls_config(_o,
                              &c);
-    const enum dj_tls_error st = d_tls_context_init(&g_ctx,
+    const enum dj_tls_error st = d_tls_context_init(&dj_internal_ctx,
                                                     &TOY,
                                                     &c);
 
     // no client context: the reason in the report
     if (st != D_TLS_OK)
     {
-        (void)d_test_suite_note(g_suite,
+        (void)d_test_suite_note(dj_internal_suite,
                                 "client context: %s",
                                 d_tls_error_name(st));
 
@@ -228,14 +228,14 @@ setup(
     if (!d_tests_ftps_server_start(_s,
                                    _cfg))
     {
-        d_tls_context_destroy(&g_ctx);
+        d_tls_context_destroy(&dj_internal_ctx);
 
         return 0;
     }
 
-    d_ftps_client_init(&g_client,
+    d_ftps_client_init(&dj_internal_client,
                        _o,
-                       &g_ctx);
+                       &dj_internal_ctx);
 
     return 1;
 }
@@ -252,16 +252,16 @@ teardown(
     struct dj_tests_ftps_server* _s
 )
 {
-    d_ftp_client_close(&g_client.ftp);
+    d_ftp_client_close(&dj_internal_client.ftp);
     d_tests_ftps_server_stop(_s);
-    d_tls_context_destroy(&g_ctx);
+    d_tls_context_destroy(&dj_internal_ctx);
 
     return;
 }
 
 /**
- * @brief Fetches hello.txt into g_sink, and says whether it came back as
- *        HELLO's 24 bytes.
+ * @brief Fetches hello.txt into dj_internal_sink, and says whether it came
+ *        back as HELLO's 24 bytes.
  *
  * @return 1 when it came back whole; 0 otherwise.
  */
@@ -269,15 +269,15 @@ static
 int
 fetch_hello(void)
 {
-    g_sink.len = 0;
+    dj_internal_sink.len = 0;
 
-    return ( (d_ftp_client_retrieve(&g_client.ftp,
+    return ( (d_ftp_client_retrieve(&dj_internal_client.ftp,
                                     "hello.txt",
                                     sink_mem,
                                     NULL) ==
-                  D_FTP_OK)      &&
-             (g_sink.len == 24)  &&
-             (!memcmp(g_sink.data,
+                  D_FTP_OK)                &&
+             (dj_internal_sink.len == 24)  &&
+             (!memcmp(dj_internal_sink.data,
                       HELLO,
                       24)) );
 }
@@ -293,14 +293,14 @@ t_explicit_listing(void)
 {
     enum dj_ftp_listing_format fmt = D_FTP_LISTING_UNIX;
 
-    g_sink.len = 0;
-    D_TESTS_FTPS_CHECK( (d_ftp_client_list(&g_client.ftp,
+    dj_internal_sink.len = 0;
+    D_TESTS_FTPS_CHECK( (d_ftp_client_list(&dj_internal_client.ftp,
                                            NULL,
                                            sink_mem,
                                            NULL,
                                            &fmt) == D_FTP_OK) &&
                         (fmt == D_FTP_LISTING_MLSX) );
-    struct dj_pack_text cur   = { g_sink.data, g_sink.len };
+    struct dj_pack_text cur   = { dj_internal_sink.data, dj_internal_sink.len };
     struct dj_pack_text line  = { 0 };
     struct dj_ftp_entry e     = { 0 };
     int                 files = 0;
@@ -325,15 +325,15 @@ t_explicit_listing(void)
 
     D_TESTS_FTPS_CHECK( (files == 1) &&
                         (dirs == 1) );
-    D_TESTS_FTPS_CHECK( (d_ftp_client_command(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_command(&dj_internal_client.ftp,
                                               D_FTP_COMMAND_SIZE,
                                               "hello.txt") == D_FTP_OK) &&
-                        (g_client.ftp.reply.code == 213) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_command(&g_client.ftp,
+                        (dj_internal_client.ftp.reply.code == 213) );
+    D_TESTS_FTPS_CHECK(d_ftp_client_command(&dj_internal_client.ftp,
                                             D_FTP_COMMAND_RETR,
                                             "x") ==
                        D_FTP_ERROR_INVALID_ARGUMENT);
-    D_TESTS_FTPS_CHECK(d_ftp_client_command(&g_client.ftp,
+    D_TESTS_FTPS_CHECK(d_ftp_client_command(&dj_internal_client.ftp,
                                             D_FTP_COMMAND_CCC,
                                             NULL) ==
                        D_FTP_ERROR_INVALID_ARGUMENT);
@@ -376,39 +376,42 @@ t_explicit(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (g_client.ftp.control.secured) );
+                        (dj_internal_client.ftp.control.secured) );
     D_TESTS_FTPS_CHECK(
-        (g_client.ftp.features &
+        (dj_internal_client.ftp.features &
          (D_FTP_FEATURE_EPSV | D_FTP_FEATURE_MLST | D_FTP_FEATURE_UTF8)) ==
         (D_FTP_FEATURE_EPSV | D_FTP_FEATURE_MLST | D_FTP_FEATURE_UTF8));
-    D_TESTS_FTPS_CHECK( (d_tls_session_info(&g_client.control_tls,
+    D_TESTS_FTPS_CHECK( (d_tls_session_info(&dj_internal_client.control_tls,
                                             &info))             &&
                         (info.version == D_TLS_VERSION_TLS1_3)  &&
                         (!info.resumed)                         &&
                         (info.has_peer_certificate) );
-    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) &&
-                        (g_client.ftp.protection == D_FTP_PROTECTION_PRIVATE) );
+    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) &&
+                        (dj_internal_client.ftp.protection ==
+                         D_FTP_PROTECTION_PRIVATE) );
     D_TESTS_FTPS_CHECK(fetch_hello());
-    g_sink.len = 0;
-    D_TESTS_FTPS_CHECK( (d_ftp_client_retrieve(&g_client.ftp,
+    dj_internal_sink.len = 0;
+    D_TESTS_FTPS_CHECK( (d_ftp_client_retrieve(&dj_internal_client.ftp,
                                                "big.bin",
                                                sink_mem,
                                                NULL) == D_FTP_OK)  &&
-                        (g_sink.len == sizeof g_big)               &&
-                        (!memcmp(g_sink.data,
+                        (dj_internal_sink.len == sizeof g_big)     &&
+                        (!memcmp(dj_internal_sink.data,
                                  g_big,
                                  sizeof g_big)) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_store(&g_client.ftp,
+    D_TESTS_FTPS_CHECK(d_ftp_client_store(&dj_internal_client.ftp,
                                           "up.txt",
                                           source_mem,
                                           &up) == D_FTP_OK);
     t_explicit_listing();
-    D_TESTS_FTPS_CHECK( (d_ftp_client_quit(&g_client.ftp) == D_FTP_OK)  &&
-                        (!g_client.ftp.connected)                       &&
-                        (!g_client.ftp.control.secured) );
+    D_TESTS_FTPS_CHECK( (d_ftp_client_quit(&dj_internal_client.ftp) ==
+                         D_FTP_OK)                           &&
+                        (!dj_internal_client.ftp.connected)  &&
+                        (!dj_internal_client.ftp.control.secured) );
     teardown(&s);
     D_TESTS_FTPS_CHECK( (!s.saw_user_in_clear)  &&
                         (s.logins == 1)         &&
@@ -455,13 +458,14 @@ t_implicit(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (g_client.ftp.control.secured) );
-    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) &&
+                        (dj_internal_client.ftp.control.secured) );
+    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) &&
                         (fetch_hello()) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (!s.saw_user_in_clear)  &&
                         (s.data_tls == 1)       &&
@@ -499,11 +503,11 @@ t_downgrade(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) ==
                          D_FTP_ERROR_SECURITY) &&
-                        (!g_client.ftp.connected) );
+                        (!dj_internal_client.ftp.connected) );
     teardown(&s);
     D_TESTS_FTPS_CHECK( (!s.saw_user_in_clear) &&
                         (s.logins == 0) );
@@ -520,14 +524,16 @@ t_downgrade(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (!g_client.ftp.control.secured) );
-    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) == D_FTP_OK)      &&
-                        (g_client.ftp.protection == D_FTP_PROTECTION_CLEAR)  &&
+                        (!dj_internal_client.ftp.control.secured) );
+    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK)                &&
+                        (dj_internal_client.ftp.protection ==
+                         D_FTP_PROTECTION_CLEAR)  &&
                         (fetch_hello()) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (s.saw_user_in_clear)  &&
                         (s.data_plain == 1)    &&
@@ -563,14 +569,14 @@ t_injection(void)
         return;
     }
 
-    err = d_ftp_client_connect(&g_client.ftp,
+    err = d_ftp_client_connect(&dj_internal_client.ftp,
                                "localhost",
                                s.port);
     D_TESTS_FTPS_CHECK( (err == D_FTP_ERROR_SECURITY) ||
                         (err == D_FTP_ERROR_TLS &&
-                         d_ftps_client_tls_status(&g_client) ==
+                         d_ftps_client_tls_status(&dj_internal_client) ==
                          D_TLS_ERROR_NOT_TLS) );
-    D_TESTS_FTPS_CHECK(!g_client.ftp.connected);
+    D_TESTS_FTPS_CHECK(!dj_internal_client.ftp.connected);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (s.logins == 0) &&
                         (!s.saw_user_in_clear) );
@@ -606,21 +612,22 @@ t_reuse_required(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) );
-    g_sink.len = 0;
-    D_TESTS_FTPS_CHECK( (d_ftp_client_retrieve(&g_client.ftp,
+                        (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) );
+    dj_internal_sink.len = 0;
+    D_TESTS_FTPS_CHECK( (d_ftp_client_retrieve(&dj_internal_client.ftp,
                                                "hello.txt",
                                                sink_mem,
                                                NULL) == D_FTP_ERROR_TLS) &&
-                        (g_client.ftp.reply.code == 522) );
-    D_TESTS_FTPS_CHECK( (d_ftp_client_command(&g_client.ftp,
+                        (dj_internal_client.ftp.reply.code == 522) );
+    D_TESTS_FTPS_CHECK( (d_ftp_client_command(&dj_internal_client.ftp,
                                               D_FTP_COMMAND_SIZE,
                                               "hello.txt") == D_FTP_OK) &&
-                        (g_client.ftp.reply.code == 213) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+                        (dj_internal_client.ftp.reply.code == 213) );
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
     g_toy.client_cache = 1;
     D_TESTS_FTPS_CHECK( (s.data_fresh == 1) &&
@@ -655,21 +662,22 @@ t_truncation(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) );
-    g_sink.len = 0;
-    D_TESTS_FTPS_CHECK(d_ftp_client_retrieve(&g_client.ftp,
+                        (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) );
+    dj_internal_sink.len = 0;
+    D_TESTS_FTPS_CHECK(d_ftp_client_retrieve(&dj_internal_client.ftp,
                                              "hello.txt",
                                              sink_mem,
                                              NULL) ==
                        D_FTP_ERROR_TLS);
-    D_TESTS_FTPS_CHECK( (d_ftps_client_tls_status(&g_client) ==
-                         D_TLS_ERROR_TRUNCATED)           &&
-                        (g_client.ftp.reply.code == 226)  &&
-                        (g_sink.len == 24) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK( (d_ftps_client_tls_status(&dj_internal_client) ==
+                         D_TLS_ERROR_TRUNCATED)                     &&
+                        (dj_internal_client.ftp.reply.code == 226)  &&
+                        (dj_internal_sink.len == 24) );
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
 
     return;
@@ -702,14 +710,15 @@ t_pasv_fallback(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) );
+                        (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) );
     D_TESTS_FTPS_CHECK( (fetch_hello())  &&
                         (fetch_hello())  &&
-                        (g_client.ftp.extended_refused) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+                        (dj_internal_client.ftp.extended_refused) );
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (s.epsv_count == 1) &&
                         (s.data_tls == 2) );
@@ -744,16 +753,17 @@ t_active(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) );
+                        (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) );
     D_TESTS_FTPS_CHECK( (fetch_hello()) &&
-                        (d_ftp_client_store(&g_client.ftp,
+                        (d_ftp_client_store(&dj_internal_client.ftp,
                                             "a.txt",
                                             source_mem,
                                             &up) == D_FTP_OK) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (s.data_tls == 2)      &&
                         (s.data_resumed == 2)  &&
@@ -789,14 +799,16 @@ t_ccc(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) );
-    D_TESTS_FTPS_CHECK( (!g_client.ftp.control.secured)                       &&
-                        (g_client.ftp.protection == D_FTP_PROTECTION_PRIVATE) &&
+                        (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) );
+    D_TESTS_FTPS_CHECK( (!dj_internal_client.ftp.control.secured)  &&
+                        (dj_internal_client.ftp.protection ==
+                         D_FTP_PROTECTION_PRIVATE)                 &&
                         (fetch_hello()) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (s.ccc_done) &&
                         (s.data_tls == 1) );
@@ -833,10 +845,10 @@ t_verify(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_ERROR_TLS) &&
-                        (d_ftps_client_tls_status(&g_client) ==
+                        (d_ftps_client_tls_status(&dj_internal_client) ==
                          D_TLS_ERROR_VERIFY) );
     teardown(&s);
     g_toy.cert_name = "localhost";
@@ -855,10 +867,10 @@ t_verify(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_ERROR_TLS) &&
-                        (d_ftps_client_tls_status(&g_client) ==
+                        (d_ftps_client_tls_status(&dj_internal_client) ==
                          D_TLS_ERROR_VERIFY) );
     teardown(&s);
     g_toy.chain_verdict = 0;
@@ -866,24 +878,24 @@ t_verify(void)
     d_tls_config_init(&c,
                       D_TLS_ROLE_CLIENT);
     c.verify = D_TLS_VERIFY_NONE; // a context that checks less than asked
-    D_TESTS_FTPS_CHECK(d_tls_context_init(&g_ctx,
+    D_TESTS_FTPS_CHECK(d_tls_context_init(&dj_internal_ctx,
                                           &TOY,
                                           &c) == D_TLS_OK);
-    d_ftps_client_init(&g_client,
+    d_ftps_client_init(&dj_internal_client,
                        &o,
-                       &g_ctx);
-    D_TESTS_FTPS_CHECK(d_ftp_client_connect(&g_client.ftp,
+                       &dj_internal_ctx);
+    D_TESTS_FTPS_CHECK(d_ftp_client_connect(&dj_internal_client.ftp,
                                             "localhost",
                                             1) ==
                        D_FTP_ERROR_INVALID_ARGUMENT);
-    d_ftps_client_init(&g_client,
+    d_ftps_client_init(&dj_internal_client,
                        &o,
                        NULL);
-    D_TESTS_FTPS_CHECK(d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK(d_ftp_client_connect(&dj_internal_client.ftp,
                                             "localhost",
                                             1) ==
                        D_FTP_ERROR_INVALID_ARGUMENT);
-    d_tls_context_destroy(&g_ctx);
+    d_tls_context_destroy(&dj_internal_ctx);
 
     return;
 }
@@ -915,24 +927,25 @@ t_ascii(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "localhost",
                                               s.port) == D_FTP_OK) &&
-                        (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) );
-    g_sink.len = 0;
-    D_TESTS_FTPS_CHECK( (d_ftp_client_retrieve(&g_client.ftp,
+                        (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) );
+    dj_internal_sink.len = 0;
+    D_TESTS_FTPS_CHECK( (d_ftp_client_retrieve(&dj_internal_client.ftp,
                                                "hello.txt",
                                                sink_mem,
                                                NULL) == D_FTP_OK)  &&
-                        (g_sink.len == 22)                         &&
-                        (!memcmp(g_sink.data,
+                        (dj_internal_sink.len == 22)               &&
+                        (!memcmp(dj_internal_sink.data,
                                  "Hello, FTPS!\nLine two\n",
                                  22)) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_store(&g_client.ftp,
+    D_TESTS_FTPS_CHECK(d_ftp_client_store(&dj_internal_client.ftp,
                                           "a.txt",
                                           source_mem,
                                           &up) == D_FTP_OK);
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
     D_TESTS_FTPS_CHECK( (s.type == 'A')      &&
                         (s.stored_len == 6)  &&
@@ -969,21 +982,23 @@ t_plain_and_login(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK( (d_ftp_client_connect(&dj_internal_client.ftp,
                                               "127.0.0.1",
                                               s.port) == D_FTP_OK) &&
-                        (!g_client.ftp.control.secured) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_retrieve(&g_client.ftp,
+                        (!dj_internal_client.ftp.control.secured) );
+    D_TESTS_FTPS_CHECK(d_ftp_client_retrieve(&dj_internal_client.ftp,
                                              "hello.txt",
                                              sink_mem,
                                              NULL) ==
                        D_FTP_ERROR_BAD_SEQUENCE);
-    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) == D_FTP_OK) &&
+    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_OK) &&
                         (fetch_hello()) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_login(&g_client.ftp) ==
+    D_TESTS_FTPS_CHECK(d_ftp_client_login(&dj_internal_client.ftp) ==
                        D_FTP_ERROR_BAD_SEQUENCE);
-    D_TESTS_FTPS_CHECK( (d_ftp_client_quit(&g_client.ftp) == D_FTP_OK) &&
-                        (d_ftp_client_quit(&g_client.ftp) ==
+    D_TESTS_FTPS_CHECK( (d_ftp_client_quit(&dj_internal_client.ftp) ==
+                         D_FTP_OK) &&
+                        (d_ftp_client_quit(&dj_internal_client.ftp) ==
                          D_FTP_ERROR_BAD_SEQUENCE) );
     teardown(&s);
     D_TESTS_FTPS_CHECK(s.data_plain == 1);
@@ -998,15 +1013,15 @@ t_plain_and_login(void)
         return;
     }
 
-    D_TESTS_FTPS_CHECK(d_ftp_client_connect(&g_client.ftp,
+    D_TESTS_FTPS_CHECK(d_ftp_client_connect(&dj_internal_client.ftp,
                                             "127.0.0.1",
                                             s.port) ==
                        D_FTP_OK);
-    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&g_client.ftp) ==
-                         D_FTP_ERROR_LOGIN_DENIED)  &&
-                        (!g_client.ftp.logged_in)   &&
-                        (g_client.ftp.reply.code == 530) );
-    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&g_client.ftp) == D_FTP_OK);
+    D_TESTS_FTPS_CHECK( (d_ftp_client_login(&dj_internal_client.ftp) ==
+                         D_FTP_ERROR_LOGIN_DENIED)           &&
+                        (!dj_internal_client.ftp.logged_in)  &&
+                        (dj_internal_client.ftp.reply.code == 530) );
+    D_TESTS_FTPS_CHECK(d_ftp_client_quit(&dj_internal_client.ftp) == D_FTP_OK);
     teardown(&s);
 
     return;
@@ -1053,9 +1068,9 @@ d_tests_ftps_loopback(
 {
     const size_t COUNT  = sizeof(dj_internal_tests_ftps_cases) /
                           sizeof(dj_internal_tests_ftps_cases[0]);
-    const size_t before = g_failed;
+    const size_t before = dj_internal_failed;
 
-    g_suite = _suite;
+    dj_internal_suite = _suite;
     (void)d_test_suite_block(_suite,
                              "loopback");
     (void)d_test_suite_describe(_suite,
@@ -1076,5 +1091,5 @@ d_tests_ftps_loopback(
         dj_internal_tests_ftps_cases[i].run();
     }
 
-    return (g_failed == before);
+    return (dj_internal_failed == before);
 }

@@ -982,11 +982,11 @@ struct dj_tests_starttls_from_net
 };
 
 /*
-FROM_NET
+dj_internal_from_net
   Every dj_net_error in the enum's order, placed by net.h's rules the other
 way: the namesakes, the three ways a connection ends, and TRANSPORT.
 */
-static const struct dj_tests_starttls_from_net FROM_NET[] =
+static const struct dj_tests_starttls_from_net dj_internal_from_net[] =
 {
     { D_NET_OK,                        D_STARTTLS_OK                     },
     { D_NET_ERROR_CLOSED,              D_STARTTLS_ERROR_CLOSED           },
@@ -1025,16 +1025,17 @@ d_tests_starttls_errors_from_net(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(FROM_NET) / sizeof(FROM_NET[0]);
+    const size_t count  = sizeof(dj_internal_from_net) /
+                          sizeof(dj_internal_from_net[0]);
     bool         table  = (count == (size_t)D_NET_ERROR_HOST_NOT_FOUND + 1u);
     bool         result = true;
 
     // each row, in the enum's order
     for (size_t i = 0u; i < count; ++i)
     {
-        table = ( (FROM_NET[i].net == (enum dj_net_error)i)  &&
-                  (d_starttls_error_from_net(FROM_NET[i].net) ==
-                   FROM_NET[i].error)                        &&
+        table = ( (dj_internal_from_net[i].net == (enum dj_net_error)i)  &&
+                  (d_starttls_error_from_net(dj_internal_from_net[i].net) ==
+                   dj_internal_from_net[i].error)                        &&
                   (table) );
     }
 

@@ -340,9 +340,9 @@ struct dj_tests_ssh_failure
     bool              fatal;
 };
 
-// READ_FAILURES
+// dj_internal_read_failures
 //   constant: the statuses a read through the view is tried with.
-static const struct dj_tests_ssh_failure READ_FAILURES[] =
+static const struct dj_tests_ssh_failure dj_internal_read_failures[] =
 {
     { D_SSH_ERROR_TRANSPORT,     D_NET_ERROR_UNKNOWN,       true  },
     { D_SSH_ERROR_TIMED_OUT,     D_NET_ERROR_TIMED_OUT,     true  },
@@ -549,10 +549,12 @@ d_tests_ssh_view_failures(
 
     // each status a read is tried with
     for (size_t i = 0u;
-         i < (sizeof(READ_FAILURES) / sizeof(READ_FAILURES[0]));
+         i < (sizeof(dj_internal_read_failures) /
+              sizeof(dj_internal_read_failures[0]));
          ++i)
     {
-        reads = d_tests_ssh_view_read_fails(&READ_FAILURES[i]) && reads;
+        reads =
+            d_tests_ssh_view_read_fails(&dj_internal_read_failures[i]) && reads;
     }
 
     const bool writes =

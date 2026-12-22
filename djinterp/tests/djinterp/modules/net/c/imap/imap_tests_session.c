@@ -64,10 +64,10 @@ struct dj_tests_imap_session
 };
 
 /*
-COMMANDS
+dj_internal_commands
   A session's worth of commands as RFC 9051 has a client send them.
 */
-static const char COMMANDS[] =
+static const char dj_internal_commands[] =
     "A0001 CAPABILITY\r\n"
     "A0002 LOGIN fred \"s3cret pass\"\r\n"
     "A0003 SELECT INBOX\r\n"
@@ -81,11 +81,11 @@ static const char COMMANDS[] =
     "A0010 LOGOUT\r\n";
 
 /*
-SCRIPT, SENT
+dj_internal_script, dj_internal_sent
   A server's side of a session, after Dovecot's habits, and what the client
 should send to it: twenty-one responses, two literals among them.
 */
-static const char SCRIPT[] =
+static const char dj_internal_script[] =
     "* OK [CAPABILITY IMAP4rev1 SASL-IR ID ENABLE IDLE LITERAL+ AUTH=PLAIN] "
     "Dovecot ready.\r\n"
     "A0001 OK [CAPABILITY IMAP4rev1 SASL-IR ID ENABLE IDLE SORT LITERAL+ "
@@ -109,7 +109,7 @@ static const char SCRIPT[] =
     "A0007 OK [APPENDUID 1700000000 4] Append completed\r\n"
     "* BYE Logging out\r\n"
     "A0008 OK Logout completed\r\n";
-static const char SENT[] =
+static const char dj_internal_sent[] =
     "A0001 LOGIN fred \"s3cret pass\"\r\n"
     "A0002 SELECT INBOX\r\n"
     "A0003 UID FETCH 2 (FLAGS BODY.PEEK[TEXT])\r\n"
@@ -427,7 +427,7 @@ d_tests_imap_session_client(
 
     return D_TESTS_NET_ASSERT( (written) &&
                                (d_tests_imap_capture_is(&capture,
-                                                        COMMANDS)),
+                                                        dj_internal_commands)),
                                "d_imap_astring_write",
                                "a session's commands, octet for octet",
                                _suite);
@@ -1404,8 +1404,8 @@ d_tests_imap_session_stream(
     d_tests_imap_capture_init(&session.appended,
                               sizeof(session.appended.data));
     d_net_memory_init(&session.stream,
-                      SCRIPT,
-                      sizeof(SCRIPT) - 1u,
+                      dj_internal_script,
+                      sizeof(dj_internal_script) - 1u,
                       d_tests_imap_capture_sink(&session.sent));
     session.stream.chunk = 7u;
     (void)d_imap_tagger_init(&session.tagger,
@@ -1424,9 +1424,9 @@ d_tests_imap_session_stream(
                                               "\r\n"))                   &&
                             (d_tests_imap_await(&session)) );
     const bool streamed =
-        ( (session.responses == 21u)                       &&
-          (session.held_length == 0u)                      &&
-          (session.reads >= ((sizeof(SCRIPT) - 1u) / 7u))  &&
+        ( (session.responses == 21u)                                   &&
+          (session.held_length == 0u)                                  &&
+          (session.reads >= ((sizeof(dj_internal_script) - 1u) / 7u))  &&
           (session.stream.input_offset == session.stream.input_size) );
 
     result = D_TESTS_NET_ASSERT(ran,
@@ -1438,7 +1438,7 @@ d_tests_imap_session_stream(
                                 "21 responses framed from 7-octet reads",
                                 _suite) && result;
     result = D_TESTS_NET_ASSERT(d_tests_imap_capture_is(&session.sent,
-                                                        SENT),
+                                                        dj_internal_sent),
                                 "d_imap_astring_write",
                                 "the client sent RFC 9051's lines",
                                 _suite) && result;

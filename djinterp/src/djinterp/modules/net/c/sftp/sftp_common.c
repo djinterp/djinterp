@@ -62,9 +62,9 @@ struct dj_sftp_internal_extension_name
     uint32_t    flag;  // its D_SFTP_EXT_* bit
 };
 
-// EXTENSIONS
+// dj_internal_extensions
 //   constant: the extensions recognized in a VERSION packet.
-static const struct dj_sftp_internal_extension_name EXTENSIONS[] =
+static const struct dj_sftp_internal_extension_name dj_internal_extensions[] =
 {
     { "posix-rename@openssh.com", D_SFTP_EXT_POSIX_RENAME },
     { "statvfs@openssh.com",      D_SFTP_EXT_STATVFS      },
@@ -900,7 +900,8 @@ d_sftp_read_extensions(
         return D_SFTP_ERROR_INVALID_ARGUMENT;
     }
 
-    const size_t count      = sizeof(EXTENSIONS) / sizeof(EXTENSIONS[0]);
+    const size_t count      = sizeof(dj_internal_extensions) /
+                              sizeof(dj_internal_extensions[0]);
     uint32_t     extensions = 0u;
 
     // pair by pair, until the packet ends or a read fails
@@ -925,14 +926,14 @@ d_sftp_read_extensions(
         // the names this client knows
         for (size_t index = 0u; index < count; index++)
         {
-            const size_t length = strlen(EXTENSIONS[index].name);
+            const size_t length = strlen(dj_internal_extensions[index].name);
 
             if ( (name_size == length) &&
                  (memcmp(name,
-                         EXTENSIONS[index].name,
+                         dj_internal_extensions[index].name,
                          length) == 0) )
             {
-                extensions |= EXTENSIONS[index].flag;
+                extensions |= dj_internal_extensions[index].flag;
             }
         }
     }

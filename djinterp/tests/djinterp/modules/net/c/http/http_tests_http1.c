@@ -29,9 +29,9 @@ struct dj_tests_http1_case
     enum dj_http_error error;
 };
 
-// REQUESTS
+// dj_internal_requests
 //   constant: request heads, accepted and refused.
-static const struct dj_tests_http1_case REQUESTS[] =
+static const struct dj_tests_http1_case dj_internal_requests[] =
 {
     { "GET / HTTP/1.1\r\nHost: a\r\n\r\n",                 D_HTTP_OK },
     { "\r\n\r\nGET / HTTP/1.1\r\nHost: a\r\n\r\n",         D_HTTP_OK },
@@ -86,9 +86,9 @@ static const struct dj_tests_http1_case REQUESTS[] =
       D_HTTP_ERROR_INCOMPLETE }
 };
 
-// RESPONSES
+// dj_internal_responses
 //   constant: response heads, accepted and refused.
-static const struct dj_tests_http1_case RESPONSES[] =
+static const struct dj_tests_http1_case dj_internal_responses[] =
 {
     { "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n", D_HTTP_OK },
     { "HTTP/1.1 204 \r\n\r\n",                        D_HTTP_OK },
@@ -240,24 +240,27 @@ d_tests_http1_right(
 d_tests_http1_heads
   Http/1.1 heads.
   Tests the following:
-  - every case of REQUESTS and RESPONSES parses as listed, whole
+  - every case of dj_internal_requests and dj_internal_responses parses as
+    listed, whole
 */
 bool
 d_tests_http1_heads(
     struct dj_test_suite* _suite
 )
 {
-    const size_t requests  = sizeof(REQUESTS) / sizeof(REQUESTS[0]);
-    const size_t responses = sizeof(RESPONSES) / sizeof(RESPONSES[0]);
+    const size_t requests  = sizeof(dj_internal_requests) /
+                             sizeof(dj_internal_requests[0]);
+    const size_t responses = sizeof(dj_internal_responses) /
+                             sizeof(dj_internal_responses[0]);
     bool         result    = true;
 
-    result = D_TESTS_NET_ASSERT(d_tests_http1_right(REQUESTS,
+    result = D_TESTS_NET_ASSERT(d_tests_http1_right(dj_internal_requests,
                                                     requests,
                                                     true) == requests,
                                 "d_http1_parse_request",
                                 "every request case gives its error",
                                 _suite) && result;
-    result = D_TESTS_NET_ASSERT(d_tests_http1_right(RESPONSES,
+    result = D_TESTS_NET_ASSERT(d_tests_http1_right(dj_internal_responses,
                                                     responses,
                                                     false) == responses,
                                 "d_http1_parse_response",
@@ -305,14 +308,16 @@ d_tests_http1_forms_hold(void)
     size_t                  used     = 0u;
 
     const bool connect   = ( (d_tests_http1_request(
-                                  d_tests_http1_text(REQUESTS[4].text),
+                                  d_tests_http1_text(
+                                      dj_internal_requests[4].text),
                                   &request,
                                   items,
                                   &used) == D_HTTP_OK) &&
                              (request.target_form ==
                               D_HTTP1_TARGET_AUTHORITY) );
     const bool extension = ( (d_tests_http1_request(
-                                  d_tests_http1_text(REQUESTS[6].text),
+                                  d_tests_http1_text(
+                                      dj_internal_requests[6].text),
                                   &request,
                                   items,
                                   &used) == D_HTTP_OK)                &&
@@ -362,7 +367,8 @@ d_tests_http1_parts(
                               (d_tests_http1_text_is(items[1].value,
                                                      "z")) );
     const bool response_ok = ( (d_tests_http1_response(
-                                    d_tests_http1_text(RESPONSES[3].text),
+                                    d_tests_http1_text(
+                                        dj_internal_responses[3].text),
                                     &response,
                                     items,
                                     &used) == D_HTTP_OK)                 &&
@@ -463,14 +469,16 @@ d_tests_http1_incremental(
     struct dj_test_suite* _suite
 )
 {
-    const size_t requests  = sizeof(REQUESTS) / sizeof(REQUESTS[0]);
-    const size_t responses = sizeof(RESPONSES) / sizeof(RESPONSES[0]);
+    const size_t requests  = sizeof(dj_internal_requests) /
+                             sizeof(dj_internal_requests[0]);
+    const size_t responses = sizeof(dj_internal_responses) /
+                             sizeof(dj_internal_responses[0]);
     size_t       agreed    = 0u;
 
     // each request case, then each response case
     for (size_t i = 0u; i < requests; ++i)
     {
-        agreed += (d_tests_http1_fed(&REQUESTS[i],
+        agreed += (d_tests_http1_fed(&dj_internal_requests[i],
                                      true)) ? 1u
                                             : 0u;
     }
@@ -478,7 +486,7 @@ d_tests_http1_incremental(
     // each response case
     for (size_t i = 0u; i < responses; ++i)
     {
-        agreed += (d_tests_http1_fed(&RESPONSES[i],
+        agreed += (d_tests_http1_fed(&dj_internal_responses[i],
                                      false)) ? 1u
                                              : 0u;
     }
@@ -501,9 +509,9 @@ struct dj_tests_http1_limit_case
     enum dj_http_error error;
 };
 
-// LIMITS
+// dj_internal_limits
 //   constant: each limit at its bound and one past it, ended and open.
-static const struct dj_tests_http1_limit_case LIMITS[] =
+static const struct dj_tests_http1_limit_case dj_internal_limits[] =
 {
     { "GET /abc HTTP/1.0\r\nX: y\r\n\r\n",  17u, 1024u, 8u, D_HTTP_OK },
     { "GET /abc HTTP/1.0\r\nX: y\r\n\r\n",  16u, 1024u, 8u,
@@ -613,16 +621,18 @@ d_tests_http1_limits(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count = sizeof(LIMITS) / sizeof(LIMITS[0]);
+    const size_t count = sizeof(dj_internal_limits) /
+                         sizeof(dj_internal_limits[0]);
     size_t       right = 0u;
 
     // each case, with its own limits
     for (size_t i = 0u; i < count; ++i)
     {
-        right += ( (d_tests_http1_limited(&LIMITS[i]) == LIMITS[i].error) &&
-                   (d_tests_http1_limited_fed(&LIMITS[i]) ==
-                    LIMITS[i].error) ) ? 1u
-                                       : 0u;
+        right += ( (d_tests_http1_limited(&dj_internal_limits[i]) ==
+                    dj_internal_limits[i].error) &&
+                   (d_tests_http1_limited_fed(&dj_internal_limits[i]) ==
+                    dj_internal_limits[i].error) ) ? 1u
+                                                   : 0u;
     }
 
     return D_TESTS_NET_ASSERT(right == count,

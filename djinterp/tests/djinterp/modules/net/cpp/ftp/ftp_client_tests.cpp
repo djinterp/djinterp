@@ -486,10 +486,10 @@ static
 bool
 tests_ftp_client_lambdas(void)
 {
-    static_assert(!std::is_copy_constructible<ftp::DClient>::value,
-                  "a client must not be copyable");
-    static_assert(std::is_enum<ftp::DError::value>::value,
-                  "an error is a plain enumeration scoped in a struct");
+    D_STATIC_ASSERT((!std::is_copy_constructible<ftp::DClient>::value),
+                    "a client must not be copyable");
+    D_STATIC_ASSERT((std::is_enum<ftp::DError::value>::value),
+                    "an error is a plain enumeration scoped in a struct");
 
     struct dj_tests_ftps_server s = {};
     D_TESTS_FTP_CLIENT_CHECK(start(s));

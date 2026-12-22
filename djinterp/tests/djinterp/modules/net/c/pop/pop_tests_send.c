@@ -31,11 +31,11 @@ struct dj_tests_pop_from_net_case
 };
 
 /*
-FROM_NET
+dj_internal_from_net
   Every dj_net_error, placed by net.h's rules the other way: the namesakes,
 the three ways a connection ends, and TRANSPORT for the rest.
 */
-static const struct dj_tests_pop_from_net_case FROM_NET[] =
+static const struct dj_tests_pop_from_net_case dj_internal_from_net[] =
 {
     { D_NET_OK,                        D_POP_OK                     },
     { D_NET_ERROR_CLOSED,              D_POP_ERROR_CLOSED           },
@@ -97,16 +97,17 @@ d_tests_pop_from_net(
     struct dj_test_suite* _suite
 )
 {
-    const size_t count  = sizeof(FROM_NET) / sizeof(FROM_NET[0]);
+    const size_t count  = sizeof(dj_internal_from_net) /
+                          sizeof(dj_internal_from_net[0]);
     bool         table  = (count == (size_t)D_NET_ERROR_HOST_NOT_FOUND + 1u);
     bool         result = true;
 
     // each row, in the enum's order
     for (size_t i = 0u; i < count; ++i)
     {
-        table = ( (FROM_NET[i].from == (enum dj_net_error)i)  &&
-                  (d_pop_error_from_net(FROM_NET[i].from) ==
-                   FROM_NET[i].to)                            &&
+        table = ( (dj_internal_from_net[i].from == (enum dj_net_error)i)  &&
+                  (d_pop_error_from_net(dj_internal_from_net[i].from) ==
+                   dj_internal_from_net[i].to)                            &&
                   (table) );
     }
 
