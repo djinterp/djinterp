@@ -12,10 +12,12 @@
 * path:      /src/djinterp/modules/jit/c/jit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit.h"  // corresponding header
+// djinterp
+#include "../../../../../inc/djinterp/c/dbit.h"  // d_load_le32
 
 // std / platform - the backend headers for the selected memory API
 #include <stdio.h>  // printf, for d_jit_print_info
@@ -29,8 +31,8 @@
     #include <unistd.h>    // sysconf, for the page size
     #if (D_ENV_JIT_BACKEND == D_ENV_JIT_BACKEND_APPLE_MAP_JIT)
         // apple - per-thread W^X toggle for MAP_JIT regions
-        #include <pthread.h>                // pthread_jit_write_protect_np
-        #include <libkern/OSCacheControl.h> // sys_icache_invalidate
+        #include <pthread.h>                 // pthread_jit_write_protect_np
+        #include <libkern/OSCacheControl.h>  // sys_icache_invalidate
     #endif
 #endif
 
@@ -501,8 +503,8 @@ d_jit_buffer_patch(
 
 /*
 d_jit_buffer_read_u32
-  Assembles the word from its bytes, least significant first, so the host's byte
-order does not matter.
+  dbit's d_load_le32: the word from its bytes, least significant first, so the
+host's byte order does not matter.
 */
 int
 d_jit_buffer_read_u32(
@@ -524,10 +526,7 @@ d_jit_buffer_read_u32(
         return -1;
     }
 
-    *_out =  (uint32_t)_buf->code[_at]
-          | ((uint32_t)_buf->code[_at + 1] << 8)
-          | ((uint32_t)_buf->code[_at + 2] << 16)
-          | ((uint32_t)_buf->code[_at + 3] << 24);
+    *_out = d_load_le32(_buf->code + _at);
 
     return 0;
 }
