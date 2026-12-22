@@ -30,11 +30,13 @@ checks() { "$@" > "$W/checks.txt" 2>&1; s=$?;
            [ $s -eq 0 ] || printf ' FAIL (exit %s)' "$s"; }
 
 # desc's generator, desc_gen (DS52 A), built here from the tree, then held
-# to the made files and to the fixture's layout made by hand
+# to the made files and to the fixture's layout made by hand, and its C++
+# layout to codes past 7 (DS130 A)
 "$N/tests/djinterp/tools/desc_gen/build.sh" "$N" ./desc_gen > "$W/desc_gen.txt" 2>&1
 say "generator built" "warnings $(grep -cE "warning|error" "$W/desc_gen.txt")"
 say "generator up to date" "$(./desc_gen --root "$N" --check > /dev/null && echo pass || echo FAIL)"
 say "generator self-test" "$(last ./desc_gen --root "$N" --selftest)"
+say "generator, codes past 7" "$(last sh "$N/tests/djinterp/tools/desc_gen/wide.sh" "$N" ./desc_gen "$W/wide")"
 say "ABNF specs" "$(cd "$N" && last python3 -I scripts/ci/check_desc_abnf.py)"
 say "ABNF self-test" "$(cd "$N" && last python3 -I scripts/ci/check_desc_abnf.py --selftest)"
 say "ABNF readers" "$(last python3 -I "$H/abnf_differential.py" "$N")"

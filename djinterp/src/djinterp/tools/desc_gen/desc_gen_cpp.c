@@ -12,7 +12,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_cpp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -278,12 +278,14 @@ d_internal_desc_gen_hpp_dims(
 
 /**
  * @brief A bit per code a language uses of a dimension, in hex as Python's
- *        "0x%02Xu" wrote it: two digits at least.
+ *        "0x%02Xu" wrote it: two digits at least; in UINT64_C where the
+ *        table is 64 bits wide (DS130 A).
  *
  * @param[in,out] _gen   the run's memory.
  * @param[in]     _dim   the dimension.
  * @param[in]     _lang  the language.
  * @param[in]     _d     the dimension's place.
+ * @param[in]     _wide  nonzero for a table of uint64_t.
  * @return the constant, or NULL for no memory, said.
  */
 static
@@ -292,7 +294,8 @@ d_internal_desc_gen_used(
     struct dj_desc_gen*            _gen,
     const struct dj_desc_gen_dim*  _dim,
     const struct dj_desc_gen_lang* _lang,
-    size_t                         _d
+    size_t                         _d,
+    int                            _wide
 )
 {
     struct dj_desc_gen_text out   = { NULL, 0u, 0u, 0u };
@@ -342,7 +345,8 @@ d_internal_desc_gen_used(
 
     held = (held == 0) ? d_desc_gen_format(_gen,
                                            &out,
-                                           (top > 0u) ? "0x%X" : "0x%02X",
+                                           (top > 0u) ? "%s0x%X" : "%s0x%02X",
+                                           (_wide != 0) ? "UINT64_C(" : "",
                                            (unsigned)bytes[top])
                        : -1;
 
@@ -360,11 +364,87 @@ d_internal_desc_gen_used(
 
     held = (held == 0) ? d_desc_gen_put(_gen,
                                         &out,
-                                        "u",
+                                        (_wide != 0) ? ")" : "u",
                                         1u)
                        : -1;
 
     return (held == 0) ? out.data : NULL;
+}
+
+/**
+ * @brief The type of a language's table of used codes in the C++ layout:
+ *        the narrowest that holds a bit for the highest code it uses of any
+ *        dimension, and the bound below which uses() answers for a code
+ *        (DS130 A); a code of 64 or more is refused, said.
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _data   the tree's data, laid out.
+ * @param[in]     _lang   the language.
+ * @param[out]    _bound  8, 16, 32 or 64.
+ * @return "uint8_t", "uint16_t", "uint32_t" or "uint64_t"; NULL, said.
+ */
+static
+const char*
+d_internal_desc_gen_used_type(
+    struct dj_desc_gen*            _gen,
+    const struct dj_desc_gen_data* _data,
+    const struct dj_desc_gen_lang* _lang,
+    unsigned*                      _bound
+)
+{
+    long   top = 0;
+    size_t d   = 0u;
+    size_t v   = 0u;
+    size_t k   = 0u;
+
+    // each dimension the language has, each of its values: the highest used
+    for (d = 0u; d < _data->dims.count; ++d)
+    {
+        const struct dj_desc_gen_dim* const dim = d_desc_gen_dim(_data,
+                                                                 d);
+
+        // each value of the dimension's
+        for (v = 0u;
+             ( (_lang->has[d] != 0u) &&
+               (v < dim->values.count) );
+             ++v)
+        {
+            const struct dj_desc_gen_value* const value =
+                (const struct dj_desc_gen_value*)d_desc_gen_at(&dim->values,
+                                                               v);
+
+            // the language's: the highest so far
+            for (k = 0u; k < _lang->features[d].count; ++k)
+            {
+                top = ( (value->code > top) &&
+                        (strcmp(d_desc_gen_str(&_lang->features[d],
+                                               k),
+                                value->name) == 0) ) ? value->code : top;
+            }
+        }
+    }
+
+    *_bound = (top < 8)  ? 8u
+            : (top < 16) ? 16u
+            : (top < 32) ? 32u
+                         : 64u;
+
+    // past any table's bits: said
+    if (top >= 64)
+    {
+        (void)d_desc_gen_fail(_gen,
+                              "%s: a code of %ld, past the 63 the C++ "
+                              "layout's table of used codes holds",
+                              _lang->tag,
+                              top);
+
+        return NULL;
+    }
+
+    return (top < 8)  ? "uint8_t"
+         : (top < 16) ? "uint16_t"
+         : (top < 32) ? "uint32_t"
+                      : "uint64_t";
 }
 
 /**
@@ -420,6 +500,7 @@ d_internal_desc_gen_item(
  * @param[in,out] _gen   the run.
  * @param[in]     _data  the tree's data, laid out.
  * @param[in]     _lang  the language.
+ * @param[in]     _wide  nonzero where the codes used are a uint64_t's.
  * @param[out]    _bits  the bits, joined by ", " and laid to 80.
  * @param[out]    _used  the codes used, joined by ", " and laid to 80.
  * @return 0, or -1, said.
@@ -430,6 +511,7 @@ d_internal_desc_gen_trait_tables(
     struct dj_desc_gen*            _gen,
     const struct dj_desc_gen_data* _data,
     const struct dj_desc_gen_lang* _lang,
+    int                            _wide,
     struct dj_desc_gen_text*       _bits,
     struct dj_desc_gen_text*       _used
 )
@@ -467,7 +549,8 @@ d_internal_desc_gen_trait_tables(
                                               d_internal_desc_gen_used(_gen,
                                                                        dim,
                                                                        _lang,
-                                                                       d))
+                                                                       d,
+                                                                       _wide))
                    : -1;
     }
 
@@ -482,6 +565,8 @@ d_internal_desc_gen_trait_tables(
  * @param[in]     _lang  the language.
  * @param[in]     _bits  each dimension's bits, laid as a table's items.
  * @param[in]     _used  the codes used of each, laid as a table's items.
+ * @param[in]     _type  their table's type (DS130 A).
+ * @param[in]     _bound the codes it answers for are below it.
  * @param[in]     _dims  how many dimensions.
  * @param[out]    _out   the file's text.
  * @return 0, or -1, said.
@@ -493,6 +578,8 @@ d_internal_desc_gen_trait_functions(
     const struct dj_desc_gen_lang* _lang,
     const char*                    _bits,
     const char*                    _used,
+    const char*                    _type,
+    unsigned                       _bound,
     size_t                         _dims,
     struct dj_desc_gen_text*       _out
 )
@@ -543,14 +630,16 @@ d_internal_desc_gen_trait_functions(
                                  "true when they do.\n     */\n    static bool"
                                  "\n    uses(\n        unsigned _dimension,\n"
                                  "        unsigned _code\n    )\n    {\n    "
-                                 "    static const uint8_t used[%lu] =\n      "
+                                 "    static const %s used[%lu] =\n      "
                                  "  {\n            %s\n        };\n\n        "
-                                 "return (_dimension < %luu) && (_code < 8u) &&"
-                                 "\n               ((used[_dimension] >> _code)"
-                                 " & 1u);\n    }\n",
+                                 "return (_dimension < %luu) && (_code < %uu)"
+                                 " &&\n               ((used[_dimension] >> "
+                                 "_code) & 1u);\n    }\n",
+                                 _type,
                                  (unsigned long)_dims,
                                  _used,
-                                 (unsigned long)_dims)
+                                 (unsigned long)_dims,
+                                 _bound)
                : -1;
 }
 
@@ -584,13 +673,20 @@ d_internal_desc_gen_traits(
     struct dj_desc_gen_text bits  = { NULL, 0u, 0u, 0u };
     struct dj_desc_gen_text used  = { NULL, 0u, 0u, 0u };
     const size_t            dims  = _data->dims.count;
+    unsigned                bound = 0u;
+    const char* const       type  = d_internal_desc_gen_used_type(_gen,
+                                                                  _data,
+                                                                  lang,
+                                                                  &bound);
     size_t                  d     = 0u;
-    int                     held  = ( (name != NULL) &&
-                                      (tag != NULL) ) ? 0 : -1;
+    int                     held  = ( (name != NULL)  &&
+                                      (tag != NULL)   &&
+                                      (type != NULL) ) ? 0 : -1;
 
     held = (held == 0) ? d_internal_desc_gen_trait_tables(_gen,
                                                           _data,
                                                           lang,
+                                                          (bound == 64u),
                                                           &bits,
                                                           &used)
                        : -1;
@@ -615,6 +711,8 @@ d_internal_desc_gen_traits(
                      lang,
                      (bits.data != NULL) ? bits.data : "",
                      (used.data != NULL) ? used.data : "",
+                     type,
+                     bound,
                      dims,
                      _out)
                : -1;
