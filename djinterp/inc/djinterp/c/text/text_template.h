@@ -34,7 +34,7 @@
 * -------
 *   Per template, its markers (d_text_template_set_markers) and its nesting
 * depth (d_text_template_set_max_depth); per list binding, its separator and
-* padding.
+* padding, in struct dj_text_template_list_options (text_template_options.h).
 *
 * CONFIGURATION
 * -------------
@@ -86,7 +86,8 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t, NULL
 // djinterp
 #include "../djinterp.h"                            // framework root
-#include "./str_interp.h"  // struct dj_str_interp_context
+#include "./str_interp.h"                           // dj_str_interp_context
+#include "./text_template_options.h"                // list options
 #include "../../config/c/text/cfg_text_template.h"  // D_CFG_TEXT_TEMPLATE_*
 
 
@@ -256,44 +257,6 @@ struct dj_text_template_marker_config
 
     // length of the suffix string (excluding null terminator)
     size_t suffix_length;
-};
-
-// dj_text_template_list_options
-//   struct: configuration for list binding rendering behavior. Passed to
-// `d_text_template_bind_list()`. All fields have sensible defaults when
-// the struct is zero-initialized or when NULL is passed as the options
-// parameter.
-//
-// Default behavior (NULL or zero-initialized):
-//   - no separator between items
-//   - empty string when count is 0
-//   - _number starts at 1 (1-based)
-//   - _number is zero-padded to the digit width of count
-//   - pad character is '0'
-struct dj_text_template_list_options
-{
-    // string inserted between consecutive rendered items; NULL or empty
-    // string means no separator is inserted
-    const char* separator;
-
-    // string rendered when the item count is 0; NULL means empty string;
-    // this allows displaying "(no items)" or similar placeholder text
-    // without requiring a conditional wrapper in the calling code
-    const char* empty_text;
-
-    // minimum width for the _number auto-key; 0 means auto-detect from
-    // the digit width of count (e.g., count=21 gives width 2, so _number
-    // is "01", "02", ... "21"); a fixed value overrides this
-    size_t      number_pad_width;
-
-    // character used for padding _number; default (when zero) is '0';
-    // common alternatives: ' ' for space-padded numbers
-    char        number_pad_char;
-
-    // when true, _number starts at 0 instead of 1; _index is always
-    // 0-based regardless of this setting; default (false) gives 1-based
-    // numbering which is typical for display purposes
-    bool        number_from_zero;
 };
 
 // dj_text_template_binding
