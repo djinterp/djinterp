@@ -20,7 +20,7 @@
 * path:      /src/djinterp/c/util/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/util/dvalue.h"  // corresponding header
 // std
@@ -29,7 +29,8 @@
 #include <stdlib.h>   // malloc, realloc, free
 #include <string.h>   // memcpy, memcmp, memmove, memset
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uint64_t,
                                                        // UINT64_C
@@ -248,13 +249,9 @@ d_internal_hash(
     size_t      _length
 )
 {
-    uint64_t hash = UINT64_C(14695981039346656037);
-
-    for (size_t i = 0u; i < _length; ++i)
-    {
-        hash ^= (uint64_t)(unsigned char)_key[i];
-        hash *= UINT64_C(1099511628211);
-    }
+    const uint64_t hash = d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                               _key,
+                                               _length);
 
     return (size_t)(hash ^ (hash >> 32));
 }

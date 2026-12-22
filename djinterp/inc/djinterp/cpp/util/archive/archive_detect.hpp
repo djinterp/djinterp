@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/util/archive/archive_detect.hpp
 * link(s):   archive_common.c, archive_detect.c
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -115,9 +115,7 @@ namespace archive_detect_internal
         std::size_t _at
     )
     {
-        return (unsigned int)d_internal_archive_read_u16_le(
-                   (const unsigned char*)_p,
-                   _at);
+        return (unsigned int)d_load_le16((const unsigned char*)_p + _at);
     }
 
     /**
@@ -134,9 +132,7 @@ namespace archive_detect_internal
         std::size_t _at
     )
     {
-        return (unsigned long)d_internal_archive_read_u32_le(
-                   (const unsigned char*)_p,
-                   _at);
+        return (unsigned long)d_load_le32((const unsigned char*)_p + _at);
     }
 }   // namespace archive_detect_internal
 

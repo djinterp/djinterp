@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/util/dhash_tests_hash.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./dhash_tests.h"  // corresponding header
 
@@ -222,6 +222,60 @@ d_tests_dhash_combine(void)
                                    2u) !=
                   d_hash_combine64(2u,
                                    1u));
+
+    return true;
+}
+
+/*
+d_tests_dhash_splitmix_next
+  splitmix64's generator.
+  Tests the following:
+  - from a state of 0, the first three outputs of splitmix64's published
+    sequence
+  - the state advances by the golden step each call
+*/
+bool
+d_tests_dhash_splitmix_next(void)
+{
+    uint64_t state = 0u;
+
+    D_TEST_EXPECT(d_hash_splitmix64_next(&state) ==
+                  UINT64_C(0xe220a8397b1dcdaf));
+    D_TEST_EXPECT(state == UINT64_C(0x9e3779b97f4a7c15));
+    D_TEST_EXPECT(d_hash_splitmix64_next(&state) ==
+                  UINT64_C(0x6e789e6aa1b965f4));
+    D_TEST_EXPECT(d_hash_splitmix64_next(&state) ==
+                  UINT64_C(0x06c45d188009454f));
+
+    return true;
+}
+
+/*
+d_tests_dhash_fnv32
+  FNV-1a 32 against its published values.
+  Tests the following:
+  - the basis is the empty text's digest
+  - "a" and "foobar" give the digests FNV's authors publish
+  - a run folded in two pieces gives the digest of the whole
+  - a NULL text folds nothing
+*/
+bool
+d_tests_dhash_fnv32(void)
+{
+    const uint32_t foo = d_hash_fnv1a32_text(D_HASH_FNV1A32_BASIS,
+                                             "foo");
+
+    D_TEST_EXPECT(d_hash_fnv1a32_text(D_HASH_FNV1A32_BASIS,
+                                      "") == 0x811c9dc5u);
+    D_TEST_EXPECT(d_hash_fnv1a32_text(D_HASH_FNV1A32_BASIS,
+                                      "a") == 0xe40c292cu);
+    D_TEST_EXPECT(d_hash_fnv1a32_text(D_HASH_FNV1A32_BASIS,
+                                      "foobar") == 0xbf9cf968u);
+    D_TEST_EXPECT(d_hash_fnv1a32_bytes(foo,
+                                       "bar",
+                                       3u) == 0xbf9cf968u);
+    D_TEST_EXPECT(d_hash_fnv1a32_text(D_HASH_FNV1A32_BASIS,
+                                      NULL) == D_HASH_FNV1A32_BASIS);
 
     return true;
 }

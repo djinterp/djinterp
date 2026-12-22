@@ -12,14 +12,15 @@
 * path:      /src/djinterp/c/text/text_intern.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/text_intern.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, calloc, realloc, free
 #include <string.h>  // memcpy, memcmp
 // djinterp
-#include "../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_mul
+#include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a32_bytes
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, UINT32_MAX
 
@@ -40,31 +41,6 @@ struct dj_text_intern
     uint32_t* buckets;        // a symbol, or D_TEXT_INTERN_NONE
     size_t    bucket_mask;    // the bucket count less one; 0 before any
 };
-
-/**
- * @brief FNV-1a over a counted string.
- *
- * @param[in] _text    the text.
- * @param[in] _length  its length in bytes.
- * @return the hash.
- */
-static
-uint32_t
-d_internal_text_intern_hash(
-    const char* _text,
-    size_t      _length
-)
-{
-    uint32_t hash = 2166136261u;
-
-    for (size_t at = 0u; at < _length; ++at)
-    {
-        hash ^= (unsigned char)_text[at];
-        hash *= 16777619u;
-    }
-
-    return hash;
-}
 
 /**
  * @brief Doubles the bucket array (64 to start) and reinserts every symbol by
@@ -359,8 +335,9 @@ d_text_intern_add(
         return D_TEXT_INTERN_NONE;
     }
 
-    uint32_t hash = d_internal_text_intern_hash(_text,
-                                                _length);
+    uint32_t hash = d_hash_fnv1a32_bytes(D_HASH_FNV1A32_BASIS,
+                                         _text,
+                                         _length);
     size_t   slot = d_internal_text_intern_slot(_table,
                                                 _text,
                                                 _length,
@@ -446,8 +423,9 @@ d_text_intern_find(
                                _table,
                                _text,
                                _length,
-                               d_internal_text_intern_hash(_text,
-                                                           _length))];
+                               d_hash_fnv1a32_bytes(D_HASH_FNV1A32_BASIS,
+                                                    _text,
+                                                    _length))];
 }
 
 /*

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [utility]                                                     dhash.h
 *
-* 64-bit hashing: FNV-1a 64, splitmix64's finaliser, and a combine.
+* Hashing: FNV-1a 64 and 32, splitmix64's finaliser and generator, a combine.
 *   FNV-1a 64 folds each byte into a digest by an exclusive or and a multiply
 * by the FNV prime, starting from the FNV basis: d_hash_fnv1a64_byte folds one,
 * d_hash_fnv1a64_bytes and d_hash_fnv1a64_text fold a run, and
@@ -12,10 +12,14 @@
 * order. d_hash_fnv1a64_field32 and d_hash_fnv1a64_text_field32 fold a run's
 * 32-bit length before its bytes, so that adjacent fields cannot run into one
 * another: "ab" then "c" digests apart from "a" then "bc".
+*   FNV-1a 32 is the same fold on a 32-bit digest, with its own basis and
+* prime, for a table whose keys are 32 bits: d_hash_fnv1a32_bytes and
+* d_hash_fnv1a32_text.
 *   d_hash_splitmix64_finalize is splitmix64's output step, which spreads every
-* bit of its input over every bit of its result; d_hash_combine64 folds a value
-* into a seed as boost's hash_combine does, then multiplies by splitmix64's
-* first constant.
+* bit of its input over every bit of its result; d_hash_splitmix64_next steps a
+* splitmix64 generator and returns its next output; d_hash_combine64 folds a
+* value into a seed as boost's hash_combine does, then multiplies by
+* splitmix64's first constant.
 *   One copy of each, where fourteen files across the framework wrote out the
 * FNV prime, and parse and parsegen each kept their own fold and mix. None of
 * these is a cryptographic hash: an adversary can make keys collide.
@@ -43,7 +47,7 @@
 * path:      /inc/djinterp/c/util/dhash.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -55,12 +59,17 @@ TABLE OF CONTENTS
          1.  D_HASH_FNV1A64_BASIS
          2.  D_HASH_FNV1A64_PRIME
     2.  splitmix64
+    3.  FNV-1a 32
+         1.  D_HASH_FNV1A32_BASIS
+         2.  D_HASH_FNV1A32_PRIME
 2.  FNV-1a 64
     ---------
     1.  Bytes
     2.  Values
     3.  Fields
-3.  MIXING
+3.  FNV-1a 32
+    ---------
+4.  MIXING
     ------
 */
 
@@ -122,6 +131,18 @@ TABLE OF CONTENTS
 #define D_INTERNAL_HASH_MIX_B                                                 \
     D_INTERNAL_HASH_U64(0x94d049bbUL,                                         \
                         0x133111ebUL)
+
+// 1.3    FNV-1a 32
+//------------------------------------------------------------------------------
+// 1.3.1
+// D_HASH_FNV1A32_BASIS
+//   constant: FNV-1a 32's offset basis, 2166136261.
+#define D_HASH_FNV1A32_BASIS  ((uint32_t)0x811c9dc5UL)
+
+// 1.3.2
+// D_HASH_FNV1A32_PRIME
+//   constant: FNV-1a 32's prime, 16777619.
+#define D_HASH_FNV1A32_PRIME  ((uint32_t)0x01000193UL)
 
 //   C linkage for everything below, so that C and C++ see one set of names.
 D_EXTERN_C_BEGIN
@@ -323,7 +344,66 @@ d_hash_fnv1a64_text_field32(
 
 
 //==============================================================================
-// 3.  MIXING
+// 3.  FNV-1a 32
+//==============================================================================
+
+/**
+ * @brief Folds a run of bytes into an FNV-1a 32 digest, in order.
+ *
+ * @param[in] _digest  the digest so far; D_HASH_FNV1A32_BASIS to begin.
+ * @param[in] _data    the bytes; may be NULL when `_size` is 0.
+ * @param[in] _size    how many.
+ * @return the digest with every byte folded in.
+ */
+D_NODISCARD D_INLINE
+uint32_t
+d_hash_fnv1a32_bytes(
+    uint32_t    _digest,
+    const void* _data,
+    size_t      _size
+)
+{
+    const unsigned char* const bytes = (const unsigned char*)_data;
+
+    // every byte, in order
+    for (size_t at = 0u; at < _size; ++at)
+    {
+        _digest = (uint32_t)((_digest ^ (uint32_t)bytes[at]) *
+                             D_HASH_FNV1A32_PRIME);
+    }
+
+    return _digest;
+}
+
+/**
+ * @brief Folds a string's bytes, its terminator left out, into an FNV-1a 32
+ *        digest.
+ *
+ * @param[in] _digest  the digest so far; D_HASH_FNV1A32_BASIS to begin.
+ * @param[in] _text    the string; NULL folds nothing.
+ * @return the digest with every byte of the string folded in.
+ */
+D_NODISCARD D_INLINE
+uint32_t
+d_hash_fnv1a32_text(
+    uint32_t    _digest,
+    const char* _text
+)
+{
+    // a null string folds nothing
+    if (!_text)
+    {
+        return _digest;
+    }
+
+    return d_hash_fnv1a32_bytes(_digest,
+                                _text,
+                                strlen(_text));
+}
+
+
+//==============================================================================
+// 4.  MIXING
 //==============================================================================
 
 /**
@@ -347,6 +427,28 @@ d_hash_splitmix64_finalize(
     _value ^= _value >> 31;
 
     return _value;
+}
+
+/**
+ * @brief Steps a splitmix64 generator and returns its next output.
+ *
+ * @param[in,out] _state  the generator's state; advanced by splitmix64's
+ *                        golden step.
+ * @return the finaliser of the new state: from a state of 0, splitmix64's
+ *         published sequence, 0xe220a8397b1dcdaf first.
+ *
+ * Fast and well spread, for test data, jitter or names; not for anything an
+ * adversary must not predict.
+ */
+D_INLINE
+uint64_t
+d_hash_splitmix64_next(
+    uint64_t* _state
+)
+{
+    *_state += D_INTERNAL_HASH_GOLDEN;
+
+    return d_hash_splitmix64_finalize(*_state);
 }
 
 /**

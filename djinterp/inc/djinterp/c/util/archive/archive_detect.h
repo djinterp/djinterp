@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/util/archive/archive_detect.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -39,8 +39,6 @@ TABLE OF CONTENTS
 =================
 1.  THE PROBES
     ----------
-2.  INTERNAL: THE LITTLE-ENDIAN READERS
-    -----------------------------------
 */
 
 #ifndef DJINTERP_C_UTIL_ARCHIVE_DETECT_H
@@ -50,8 +48,7 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../djinterp.h"  // framework root
-// re_std
-#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
+#include "../../dbit.h"      // d_load_le16, d_load_le32
 
 
 D_EXTERN_C_BEGIN
@@ -182,54 +179,6 @@ d_archive_tar_is_terminated(
     const void* _data,
     size_t      _size
 );
-
-
-//==============================================================================
-// 2.  INTERNAL: THE LITTLE-ENDIAN READERS
-//==============================================================================
-//   a zip's fields are little-endian on every host, so the probes decode
-// byte by byte rather than casting. They are inline here, not static in the
-// source, so the C++ face reads through the same two.
-
-/**
- * @brief Reads a 16-bit little-endian value at `_at`; the caller holds
- *        `_at + 2` within the bytes.
- *
- * @param[in] _p   the bytes.
- * @param[in] _at  the low byte's offset.
- * @return the value.
- */
-D_INLINE
-uint32_t
-d_internal_archive_read_u16_le(
-    const unsigned char* _p,
-    size_t               _at
-)
-{
-    return ( (uint32_t)_p[_at] |
-             ((uint32_t)_p[_at + 1u] << 8) );
-}
-
-/**
- * @brief Reads a 32-bit little-endian value at `_at`; the caller holds
- *        `_at + 4` within the bytes.
- *
- * @param[in] _p   the bytes.
- * @param[in] _at  the low byte's offset.
- * @return the value.
- */
-D_INLINE
-uint32_t
-d_internal_archive_read_u32_le(
-    const unsigned char* _p,
-    size_t               _at
-)
-{
-    return ( (uint32_t)_p[_at]                |
-             ((uint32_t)_p[_at + 1u] << 8)    |
-             ((uint32_t)_p[_at + 2u] << 16)   |
-             ((uint32_t)_p[_at + 3u] << 24) );
-}
 
 D_EXTERN_C_END
 

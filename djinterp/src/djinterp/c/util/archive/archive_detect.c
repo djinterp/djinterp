@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/util/archive/archive_detect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/c/util/archive/archive_detect.h"  // corresponding header
@@ -120,8 +120,7 @@ d_archive_zip_total_entries(
     }
 
     // the total of all disks, ten bytes into the record
-    return (long)d_internal_archive_read_u16_le((const unsigned char*)_data,
-                                            eocd + 10u);
+    return (long)d_load_le16((const unsigned char*)_data + eocd + 10u);
 }
 
 /*
@@ -146,8 +145,7 @@ d_archive_zip_local_methods(
     // each local header, until the central directory
     while ( (in != NULL)           &&
             ((pos + 4u) <= _size)  &&
-            (d_internal_archive_read_u32_le(in,
-                                            pos) == 0x04034B50u) )
+            (d_load_le32(in + pos) == 0x04034B50u) )
     {
         uint32_t method    = 0u;
         uint32_t comp_size = 0u;
@@ -161,15 +159,11 @@ d_archive_zip_local_methods(
             break;
         }
 
-        method    = d_internal_archive_read_u16_le(in,
-                                                   pos + 8u);
-        comp_size = d_internal_archive_read_u32_le(in,
-                                                   pos + 18u);
+        method    = d_load_le16(in + pos + 8u);
+        comp_size = d_load_le32(in + pos + 18u);
         data_at   = pos + 30u +
-                    (size_t)d_internal_archive_read_u16_le(in,
-                                                           pos + 26u) +
-                    (size_t)d_internal_archive_read_u16_le(in,
-                                                           pos + 28u);
+                    (size_t)d_load_le16(in + pos + 26u) +
+                    (size_t)d_load_le16(in + pos + 28u);
 
         // the member's data runs past the end
         if ( (data_at > _size) ||

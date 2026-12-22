@@ -47,7 +47,7 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
@@ -58,6 +58,7 @@
 #include "../../../../../inc/djinterp/config/c/util/archive/cfg_archive.h"  // D_INTERNAL_ARCHIVE_USE_CLOCK
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_codec_id
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_text
+#include "../../../../../inc/djinterp/c/dbit.h"                           // little-endian loads and stores
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, INT64_MAX
 
@@ -1631,79 +1632,6 @@ d_format_detect(
 // than by casting a struct over the buffer: a packed-struct overlay would
 // depend on the host's endianness and on a non-standard packing pragma, which
 // is two portability holes to save nothing.
-
-/**
- * @brief Write a 16-bit value little-endian.
- *
- * @param[out] _dst    the destination, at least 2 bytes.
- * @param[in]  _value  the value.
- */
-static
-void
-d_internal_put_le16(
-    unsigned char* _dst,
-    uint32_t       _value
-)
-{
-    _dst[0] = (unsigned char)( _value        & 0xFFu);
-    _dst[1] = (unsigned char)((_value >> 8)  & 0xFFu);
-
-    return;
-}
-
-/**
- * @brief Write a 32-bit value little-endian.
- *
- * @param[out] _dst    the destination, at least 4 bytes.
- * @param[in]  _value  the value.
- */
-static
-void
-d_internal_put_le32(
-    unsigned char* _dst,
-    uint32_t       _value
-)
-{
-    _dst[0] = (unsigned char)( _value        & 0xFFu);
-    _dst[1] = (unsigned char)((_value >> 8)  & 0xFFu);
-    _dst[2] = (unsigned char)((_value >> 16) & 0xFFu);
-    _dst[3] = (unsigned char)((_value >> 24) & 0xFFu);
-
-    return;
-}
-
-/**
- * @brief Read a 16-bit little-endian value.
- *
- * @param[in] _src  the source, at least 2 bytes.
- * @return the value.
- */
-static
-uint32_t
-d_internal_get_le16(
-    const unsigned char* _src
-)
-{
-    return ((uint32_t)_src[0]) | (((uint32_t)_src[1]) << 8);
-}
-
-/**
- * @brief Read a 32-bit little-endian value.
- *
- * @param[in] _src  the source, at least 4 bytes.
- * @return the value.
- */
-static
-uint32_t
-d_internal_get_le32(
-    const unsigned char* _src
-)
-{
-    return ((uint32_t)_src[0])          |
-           (((uint32_t)_src[1]) << 8)   |
-           (((uint32_t)_src[2]) << 16)  |
-           (((uint32_t)_src[3]) << 24);
-}
 
 /**
  * @brief Write a value as zero-padded ASCII octal with a trailing NUL, which is
@@ -4228,24 +4156,24 @@ d_internal_zip_put_common(
                             &time);
 
     // version needed
-    d_internal_put_le16(_at + 0,
-                        20u);
-    d_internal_put_le16(_at + 2,
-                        (uint32_t)(_options->zip.utf8_names ? 0x0800u : 0u));
-    d_internal_put_le16(_at + 4,
-                        (uint32_t)_plan->method);
-    d_internal_put_le16(_at + 6,
-                        time);
-    d_internal_put_le16(_at + 8,
-                        date);
-    d_internal_put_le32(_at + 10,
-                        _plan->crc);
-    d_internal_put_le32(_at + 14,
-                        (uint32_t)_plan->csize);
-    d_internal_put_le32(_at + 18,
-                        (uint32_t)_entry->data.size);
-    d_internal_put_le16(_at + 22,
-                        (uint32_t)(_entry->name.length + _plan->slash));
+    d_store_le16(_at + 0,
+                 20u);
+    d_store_le16(_at + 2,
+                 (uint16_t)(_options->zip.utf8_names ? 0x0800u : 0u));
+    d_store_le16(_at + 4,
+                 (uint16_t)_plan->method);
+    d_store_le16(_at + 6,
+                 (uint16_t)time);
+    d_store_le16(_at + 8,
+                 (uint16_t)date);
+    d_store_le32(_at + 10,
+                 _plan->crc);
+    d_store_le32(_at + 14,
+                 (uint32_t)_plan->csize);
+    d_store_le32(_at + 18,
+                 (uint32_t)_entry->data.size);
+    d_store_le16(_at + 22,
+                 (uint16_t)(_entry->name.length + _plan->slash));
 
     return;
 }
@@ -4362,16 +4290,16 @@ d_internal_zip_emit_central(
            "PK\001\002",
            4);
     // unix
-    d_internal_put_le16(hdr + 4,
-                        (uint32_t)(3u << 8 | 20u));
+    d_store_le16(hdr + 4,
+                 (uint16_t)(3u << 8 | 20u));
     d_internal_zip_put_common(hdr + 6,
                               _entry,
                               _options,
                               _plan);
-    d_internal_put_le32(hdr + 38,
-                        attr);
-    d_internal_put_le32(hdr + 42,
-                        (uint32_t)_offset);
+    d_store_le32(hdr + 38,
+                 attr);
+    d_store_le32(hdr + 42,
+                 (uint32_t)_offset);
 
     enum dj_pack_status status = d_internal_emit(_sink,
                                                  hdr,
@@ -4680,16 +4608,16 @@ d_internal_zip_create(
     memcpy(hdr,
            "PK\005\006",
            4);
-    d_internal_put_le16(hdr + 8,
-                        (uint32_t)_count);
-    d_internal_put_le16(hdr + 10,
-                        (uint32_t)_count);
-    d_internal_put_le32(hdr + 12,
-                        (uint32_t)cd_size);
-    d_internal_put_le32(hdr + 16,
-                        (uint32_t)cd_offset);
-    d_internal_put_le16(hdr + 20,
-                        (uint32_t)_options->comment.length);
+    d_store_le16(hdr + 8,
+                 (uint16_t)_count);
+    d_store_le16(hdr + 10,
+                 (uint16_t)_count);
+    d_store_le32(hdr + 12,
+                 (uint32_t)cd_size);
+    d_store_le32(hdr + 16,
+                 (uint32_t)cd_offset);
+    d_store_le16(hdr + 20,
+                 (uint16_t)_options->comment.length);
 
     status = d_internal_emit(_sink,
                              hdr,
@@ -4802,8 +4730,8 @@ d_internal_zip_directory(
         return D_PACK_STATUS_CORRUPT_INPUT;
     }
 
-    *_out_total = (size_t)d_internal_get_le16(_p + eocd + 10);
-    *_out_pos   = (size_t)d_internal_get_le32(_p + eocd + 16);
+    *_out_total = (size_t)d_load_le16(_p + eocd + 10);
+    *_out_pos   = (size_t)d_load_le32(_p + eocd + 16);
 
     return (*_out_pos > _in_size) ? D_PACK_STATUS_CORRUPT_INPUT
                                   : D_PACK_STATUS_OK;
@@ -4846,17 +4774,17 @@ d_internal_zip_record_read(
         return D_PACK_STATUS_CORRUPT_INPUT;
     }
 
-    _rec->method   = d_internal_get_le16(c + 10);
-    _rec->crc      = d_internal_get_le32(c + 16);
-    _rec->csize    = (size_t)d_internal_get_le32(c + 20);
-    _rec->usize    = (size_t)d_internal_get_le32(c + 24);
-    _rec->name_len = (size_t)d_internal_get_le16(c + 28);
-    _rec->attr     = d_internal_get_le32(c + 38);
+    _rec->method   = d_load_le16(c + 10);
+    _rec->crc      = d_load_le32(c + 16);
+    _rec->csize    = (size_t)d_load_le32(c + 20);
+    _rec->usize    = (size_t)d_load_le32(c + 24);
+    _rec->name_len = (size_t)d_load_le16(c + 28);
+    _rec->attr     = d_load_le32(c + 38);
     _rec->name     = c + D_INTERNAL_ZIP_CENTRAL_SIZE;
     _rec->length   = D_INTERNAL_ZIP_CENTRAL_SIZE + _rec->name_len +
-                     (size_t)d_internal_get_le16(c + 30) +
-                     (size_t)d_internal_get_le16(c + 32);
-    size_t local = (size_t)d_internal_get_le32(c + 42);
+                     (size_t)d_load_le16(c + 30) +
+                     (size_t)d_load_le16(c + 32);
+    size_t local = (size_t)d_load_le32(c + 42);
 
     if ( ((_in_size - _pos) < _rec->length)  ||
          (local > _in_size)                  ||
@@ -4873,8 +4801,8 @@ d_internal_zip_record_read(
     }
 
     _rec->data_off = local + D_INTERNAL_ZIP_LOCAL_SIZE +
-                     (size_t)d_internal_get_le16(_p + local + 26) +
-                     (size_t)d_internal_get_le16(_p + local + 28);
+                     (size_t)d_load_le16(_p + local + 26) +
+                     (size_t)d_load_le16(_p + local + 28);
 
     if ( (_rec->data_off > _in_size) ||
          ((_in_size - _rec->data_off) < _rec->csize) )

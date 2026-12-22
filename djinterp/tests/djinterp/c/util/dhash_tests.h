@@ -3,14 +3,15 @@
 *
 * The suite for c/util/dhash.h, in DTest's C spec form: FNV-1a 64's published
 * values, a value's bytes folded least significant first, the word-at-a-time
-* fold, length-framed fields, splitmix64's finaliser and the combine.
+* fold, length-framed fields, FNV-1a 32's published values, splitmix64's
+* finaliser and generator, and the combine.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/util/dhash_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 /*
 TABLE OF CONTENTS
@@ -19,6 +20,7 @@ TABLE OF CONTENTS
     -----
     1.  FNV-1a 64
     2.  Mixing
+    3.  FNV-1a 32
 2.  SPEC
     ----
     1.  The provider
@@ -96,6 +98,24 @@ d_tests_dhash_splitmix(void);
 bool
 d_tests_dhash_combine(void);
 
+/**
+ * @brief Tests splitmix64's generator.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dhash_splitmix_next(void);
+
+// 1.3    FNV-1a 32
+//------------------------------------------------------------------------------
+/**
+ * @brief Tests FNV-1a 32 against its published values.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_dhash_fnv32(void);
+
 
 //==============================================================================
 // 2.  SPEC
@@ -135,7 +155,19 @@ dj_internal_tests_dhash_mix_rows[] =
                 "at 0"),
     D_TEST_CASE(d_tests_dhash_combine,
                 "boost's hash_combine and splitmix64's first multiply, on "
-                "known values")
+                "known values"),
+    D_TEST_CASE(d_tests_dhash_splitmix_next,
+                "from a state of 0, splitmix64's published sequence")
+};
+
+// dj_internal_tests_dhash_fnv32_rows
+//   constant: the fnv-1a 32 block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_dhash_fnv32_rows[] =
+{
+    D_TEST_CASE(d_tests_dhash_fnv32,
+                "the empty text, \"a\" and \"foobar\" give FNV's published "
+                "32-bit digests; a run in pieces gives one digest")
 };
 
 // dj_internal_tests_dhash_blocks
@@ -150,7 +182,11 @@ dj_internal_tests_dhash_blocks[] =
     { "mix",
       "splitmix64's finaliser and the combine",
       dj_internal_tests_dhash_mix_rows,
-      D_ARRAY_COUNT(dj_internal_tests_dhash_mix_rows) }
+      D_ARRAY_COUNT(dj_internal_tests_dhash_mix_rows) },
+    { "fnv32",
+      "bytes and text folded into a 32-bit digest",
+      dj_internal_tests_dhash_fnv32_rows,
+      D_ARRAY_COUNT(dj_internal_tests_dhash_fnv32_rows) }
 };
 
 // dj_internal_tests_dhash_module
@@ -159,7 +195,7 @@ static const struct dj_test_module_spec
 dj_internal_tests_dhash_module =
 {
     "dhash",
-    "c/util/dhash.h: FNV-1a 64, splitmix64 and a combine",
+    "c/util/dhash.h: FNV-1a 64 and 32, splitmix64 and a combine",
     dj_internal_tests_dhash_blocks,
     D_ARRAY_COUNT(dj_internal_tests_dhash_blocks)
 };

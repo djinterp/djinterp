@@ -10,7 +10,7 @@
 * path:      /src/djinterp/c/text/ostream_format.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_format.h"  // corresponding header
 // std
@@ -32,6 +32,7 @@
 #include "../../../../inc/djinterp/config/cfg_common.h"  // D_CFG_NORM
 #include "../../../../inc/djinterp/c/memory/mem_common.h"  // dj_mem_size
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/c/text/float_text.h"    // d_float_text_point
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 // platform
@@ -140,14 +141,10 @@ d_internal_format_c_point(
     size_t _length
 )
 {
-    const struct lconv* const conv  = localeconv();
-    const char* const         point = ( (conv != NULL)                 &&
-                                        (conv->decimal_point != NULL)  &&
-                                        (conv->decimal_point[0] != '\0') )
-                                        ? conv->decimal_point
-                                        : ".";
-    const size_t              width = strlen(point);
+    char         point[D_FLOAT_TEXT_POINT_MAX];
+    const size_t width = d_float_text_point(point);
 
+    // the C locale's point already
     if ( (width == 1u) &&
          (point[0] == '.') )
     {

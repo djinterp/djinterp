@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/unicode/utf.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/text/unicode/utf.h"  // corresponding header
 
@@ -436,10 +436,14 @@ d_utf8_encode_ex(
         _code_point = D_UTF_REPLACEMENT_CHARACTER;
     }
 
+    // stored through an unsigned char view: converting a value past 0x7F to
+    // a signed char is implementation-defined, storing an unsigned char is not
+    unsigned char* const bytes = (unsigned char*)_out;
+
     // one byte for ASCII, then two, three or four
     if (_code_point < 0x80u)
     {
-        _out[0] = (char)_code_point;
+        bytes[0] = (unsigned char)_code_point;
 
         return 1u;
     }
@@ -447,8 +451,8 @@ d_utf8_encode_ex(
     // two bytes
     if (_code_point < 0x800u)
     {
-        _out[0] = (char)(unsigned char)(0xC0u | (_code_point >> 6));
-        _out[1] = (char)(unsigned char)(0x80u | (_code_point & 0x3Fu));
+        bytes[0] = (unsigned char)(0xC0u | (_code_point >> 6));
+        bytes[1] = (unsigned char)(0x80u | (_code_point & 0x3Fu));
 
         return 2u;
     }
@@ -456,17 +460,17 @@ d_utf8_encode_ex(
     // three bytes, the surrogates allowed among them
     if (_code_point < 0x10000u)
     {
-        _out[0] = (char)(unsigned char)(0xE0u | (_code_point >> 12));
-        _out[1] = (char)(unsigned char)(0x80u | ((_code_point >> 6) & 0x3Fu));
-        _out[2] = (char)(unsigned char)(0x80u | (_code_point & 0x3Fu));
+        bytes[0] = (unsigned char)(0xE0u | (_code_point >> 12));
+        bytes[1] = (unsigned char)(0x80u | ((_code_point >> 6) & 0x3Fu));
+        bytes[2] = (unsigned char)(0x80u | (_code_point & 0x3Fu));
 
         return 3u;
     }
 
-    _out[0] = (char)(unsigned char)(0xF0u | (_code_point >> 18));
-    _out[1] = (char)(unsigned char)(0x80u | ((_code_point >> 12) & 0x3Fu));
-    _out[2] = (char)(unsigned char)(0x80u | ((_code_point >> 6) & 0x3Fu));
-    _out[3] = (char)(unsigned char)(0x80u | (_code_point & 0x3Fu));
+    bytes[0] = (unsigned char)(0xF0u | (_code_point >> 18));
+    bytes[1] = (unsigned char)(0x80u | ((_code_point >> 12) & 0x3Fu));
+    bytes[2] = (unsigned char)(0x80u | ((_code_point >> 6) & 0x3Fu));
+    bytes[3] = (unsigned char)(0x80u | (_code_point & 0x3Fu));
 
     return 4u;
 }

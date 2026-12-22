@@ -14,32 +14,33 @@
 * in 32-bit arithmetic, so this unit gives the same digits on every target.
 *
 *   JSON AND XML ARE WRITTEN VALID. A JSON real has the fewest significant
-* digits that read back as the same double, found by printf and strtod with
-* a power of two's wider interval above it allowed for; a text value that
-* isn't valid UTF-8 has each invalid run replaced by U+FFFD, or is refused
-* (D_CFG_OSTREAM_TEMPLATE_UTF8).
+* digits that read back as the same double, found by printf and float_text.h
+* reading it back whatever the locale, with a power of two's wider interval
+* above it allowed for; a text value that isn't valid UTF-8 has each invalid
+* run replaced by U+FFFD, or is refused (D_CFG_OSTREAM_TEMPLATE_UTF8).
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/ostream_template.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/ostream_template.h"  // corresponding header
 // std
-#include <errno.h>   // EINVAL, EILSEQ, errno
+#include <errno.h>   // EINVAL, EILSEQ
 #include <float.h>   // DBL_MAX, DBL_MIN
 #include <limits.h>  // LONG_MAX, LONG_MIN
-#include <locale.h>  // localeconv, struct lconv
+
 #include <stddef.h>  // size_t, NULL
-#include <stdlib.h>  // strtod
+
 #include <string.h>  // memcmp, memcpy, strchr, strcspn, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_*
 #include "../../../../inc/djinterp/c/text/ostream_format.h"   // doubles
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // D_CFG_OSTREAM_TEMPLATE_DEPTH, D_CFG_OSTREAM_TEMPLATE_UTF8
 #include "../../../../inc/djinterp/config/cfg_common.h"       // D_CFG_NORM
+#include "../../../../inc/djinterp/c/text/float_text.h"       // d_float_text_read_double
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                        // uint16_t, uint8_t
@@ -2168,10 +2169,8 @@ d_internal_template_real_text(
  * @param[in] _value  the double.
  * @return 1 or 0.
  *
- * strtod reads the current locale's decimal point, so the C form's point is
- * put in that form first, as ostream_format.c's rewriting does the other
- * way. errno is left as it was: strtod sets ERANGE for a subnormal it reads
- * exactly, and for an overflow.
+ * text's float reader reads the C form whatever the locale's decimal point,
+ * and leaves errno as it was.
  */
 static
 int32_t
@@ -2181,41 +2180,11 @@ d_internal_template_reads_back(
     double      _value
 )
 {
-    const struct lconv* const conv  = localeconv();
-    const char* const         point = ( (conv != NULL)                 &&
-                                        (conv->decimal_point != NULL)  &&
-                                        (conv->decimal_point[0] != '\0') )
-                                        ? conv->decimal_point
-                                        : ".";
-    const size_t              width = strlen(point);
-    const int                 saved = errno;
-    size_t                    out   = 0u;
-    char*                     end   = NULL;
+    double back = 0.0;
 
-    char local[64] = { 0 };
-    for (size_t i = 0u; i < _size; ++i)
-    {
-        const size_t take = (_text[i] == '.') ? width : 1u;
-
-        if ((out + take) >= sizeof(local))
-        {
-            return 0;
-        }
-
-        memcpy(local + out,
-               (_text[i] == '.') ? point : (_text + i),
-               take);
-        out += take;
-    }
-
-    local[out] = '\0';
-
-    const double back = strtod(local,
-                               &end);
-
-    errno = saved;
-
-    return ( (end == (local + out)) &&
+    return ( (d_float_text_read_double(_text,
+                                       _size,
+                                       &back) == D_FLOAT_TEXT_OK)  &&
              (back == _value) ) ? 1 : 0;
 }
 
