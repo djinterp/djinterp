@@ -23,16 +23,18 @@
 *     cc -std=c99 -O2 -D_XOPEN_SOURCE=700 -Iinc \
 *        tests/djinterp/modules/parsegen/c/bench/glr_bench.c bench.a \
 *        -o glr_bench
+*   Built without parsegen's grammar heap, which it needs, it says so and
+* exits with 3.
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parsegen/c/bench/glr_bench.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
-#include <stdio.h>   // printf
+#include <stdio.h>   // printf, fprintf, stderr
 #include <stdlib.h>  // malloc, free
 #include <string.h>  // memcpy, strlen
 #include <time.h>    // clock
@@ -41,6 +43,9 @@
 #include "../../../../../../inc/djinterp/modules/parsegen/c/abnf.h"  // readers
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+
+// the program, which needs parsegen's grammar heap
+#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 
 
 // BENCH_RUNS
@@ -236,3 +241,24 @@ int main(void)
 
     return (failed == 0) ? 0 : 1;
 }
+
+#else  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+
+/*
+main
+  The bench builds its grammars on the heap, which this build of
+parsegen leaves out (D_CFG_PARSEGEN_GRAMMAR_HEAP): it says so, and stops
+with 3.
+*/
+int
+main(void)
+{
+    fprintf(stderr,
+            "glr_bench: needs parsegen's grammar heap "
+            "(D_CFG_PARSEGEN_GRAMMAR_HEAP)\n");
+
+    return 3;
+}
+
+
+#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP

@@ -31,7 +31,8 @@
 *   Exit status: 0 when every kind was built; 1 when the spec was refused or
 * a kind was not built; 2 for a usage error, or when the output could not be
 * made or written. With --batch, 0 unless 2: each output says how its spec
-* went.
+* went. Built without parsegen's grammar heap, which it needs, it says so
+* and exits with 3.
 *
 * OUTPUT
 * ------
@@ -86,7 +87,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/driver/lr_driver.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 #include <stdarg.h>  // va_list, va_start, va_end
@@ -100,6 +101,9 @@
 #include "../../../../../../inc/djinterp/modules/parsegen/c/lr.h"     // tables
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
+
+// the program, which needs parsegen's grammar heap
+#if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 
 
 // LR_DRIVER_KINDS
@@ -1602,3 +1606,24 @@ int main(
 
     return status;
 }
+
+#else  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
+
+/*
+main
+  The driver builds its grammars on the heap, which this build of
+parsegen leaves out (D_CFG_PARSEGEN_GRAMMAR_HEAP): it says so, and stops
+with 3.
+*/
+int
+main(void)
+{
+    fprintf(stderr,
+            "lr_driver: needs parsegen's grammar heap "
+            "(D_CFG_PARSEGEN_GRAMMAR_HEAP)\n");
+
+    return 3;
+}
+
+
+#endif  // D_INTERNAL_PARSEGEN_GRAMMAR_HEAP
