@@ -4049,6 +4049,241 @@ d_internal_desc_led(
 }
 
 /**
+ * @brief The slots a fold's meaning names, a bit each, and whether it splices
+ *        a slot only as a list's last item.
+ *
+ * @param[in]  _t      the meaning.
+ * @param[out] _slots  its slots' bits, added to.
+ * @return 0, or -1 for a splice before a list's last item.
+ */
+static int
+d_internal_desc_fold_slots(
+    const struct dj_desc_term* _t,
+    uint32_t*                  _slots
+)
+{
+    // a slot: its bit
+    if (_t->kind == D_DESC_TERM_SLOT)
+    {
+        *_slots |= (uint32_t)(1u << _t->symbol);
+
+        return 0;
+    }
+
+    // each item of a list, a splice last alone
+    for (size_t i = 0;
+         ( (_t->kind == D_DESC_TERM_LIST) &&
+           (i < _t->count) );
+         ++i)
+    {
+        const struct dj_desc_term* item = _t->items[i];
+
+        // a splice before the last item, or a part with one
+        if ( ( (item->kind == D_DESC_TERM_SLOT)                 &&
+               ((item->flags & D_DESC_TERM_FLAG_SPLICE) != 0u)  &&
+               (i + 1u != _t->count) )                         ||
+             (d_internal_desc_fold_slots(item,
+                                         _slots) != 0) )
+        {
+            return -1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Where a run of bytes is in a line, from a place on.
+ *
+ * @param[in] _line  the line.
+ * @param[in] _size  its size in bytes.
+ * @param[in] _from  where to look from.
+ * @param[in] _run   the run, terminated.
+ * @return its place, or _size where it is not there.
+ */
+static size_t
+d_internal_desc_fold_find(
+    const char* _line,
+    size_t      _size,
+    size_t      _from,
+    const char* _run
+)
+{
+    const size_t n = strlen(_run);
+
+    // each place it could start
+    for (size_t at = _from; at + n <= _size; ++at)
+    {
+        // found
+        if (memcmp(_line + at,
+                   _run,
+                   n) == 0)
+        {
+            return at;
+        }
+    }
+
+    return _size;
+}
+
+/**
+ * @brief A fold line's two meanings read into the session's keep: the
+ *        variant, and the fact, which names no slot the variant does not and
+ *        splices a slot only last in a list, as the variant does.
+ *
+ * @param[in,out] _c        the compiling.
+ * @param[in]     _variant  the variant's text.
+ * @param[in]     _vsize    its size in bytes.
+ * @param[in]     _fact     the fact's text.
+ * @param[in]     _fsize    its size in bytes.
+ * @param[out]    _fold     the fold: its two meanings.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_fold_terms(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _variant,
+    size_t                           _vsize,
+    const char*                      _fact,
+    size_t                           _fsize,
+    struct dj_desc_fold*             _fold
+)
+{
+    uint32_t vslots = 0u;
+    uint32_t fslots = 0u;
+
+    _fold->variant = d_desc_internal_term_parse(_c->session,
+                                                &_c->session->keep,
+                                                _variant,
+                                                _vsize,
+                                                1);
+    _fold->fact    = d_desc_internal_term_parse(_c->session,
+                                                &_c->session->keep,
+                                                _fact,
+                                                _fsize,
+                                                1);
+
+    // a meaning that does not read, or slots out of place
+    if ( (_fold->variant == NULL)                    ||
+         (_fold->fact == NULL)                       ||
+         (d_internal_desc_fold_slots(_fold->variant,
+                                     &vslots) != 0)  ||
+         (d_internal_desc_fold_slots(_fold->fact,
+                                     &fslots) != 0)  ||
+         ((fslots & ~vslots) != 0u) )
+    {
+        d_internal_desc_refuse(_c,
+                               "a fold is VARIANT => FACT, two meanings, the "
+                               "fact naming the variant's slots alone, a "
+                               "splice last in its list",
+                               _variant,
+                               _vsize);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A fold line, "fold NAME : VARIANT => FACT" (DS137 C): a meaning that
+ *        says a fact another way, and the fact's one meaning, made of what
+ *        the variant's slots bind; a pack's named after the pack, as its
+ *        constructions are.
+ *
+ * @param[in,out] _c     the compiling: the grammar's folds.
+ * @param[in]     _line  the line.
+ * @param[in]     _size  its size in bytes.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_fold(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _line,
+    size_t                           _size
+)
+{
+    struct dj_desc_grammar* g     = &_c->session->grammar;
+    const size_t            colon = d_internal_desc_fold_find(_line,
+                                                              _size,
+                                                              4u,
+                                                              " : ");
+    const size_t            arrow = d_internal_desc_fold_find(_line,
+                                                              _size,
+                                                              colon,
+                                                              " => ");
+    size_t                  start = 4u;
+    char                    named[128];  // filled before it is read
+    struct dj_desc_fold     fold;        // filled before it is read
+
+    // the name, after "fold" and its spaces
+    while ( (start < colon) &&
+            (_line[start] == ' ') )
+    {
+        ++start;
+    }
+
+    // no name, no " : " or no " => "
+    if ( (start >= colon)  ||
+         (arrow >= _size) )
+    {
+        d_internal_desc_refuse(_c,
+                               "a fold line is fold NAME : VARIANT => FACT",
+                               _line,
+                               _size);
+
+        return -1;
+    }
+
+    // its meanings
+    if (d_internal_desc_fold_terms(_c,
+                                   _line + colon + 3u,
+                                   arrow - colon - 3u,
+                                   _line + arrow + 4u,
+                                   _size - arrow - 4u,
+                                   &fold) != 0)
+    {
+        return -1;
+    }
+
+    (void)snprintf(named,
+                   sizeof(named),
+                   "%s%s%.*s",
+                   (_c->scope != NULL) ? _c->scope->prefix : "",
+                   (_c->scope != NULL) ? ":" : "",
+                   (int)(colon - start),
+                   _line + start);
+    fold.name = d_desc_symbol(_c->session,
+                              named,
+                              strlen(named));
+
+    // room for it
+    if (g->fold_count == g->fold_capacity)
+    {
+        const size_t capacity = (g->fold_capacity == 0u)
+                                    ? 16u : g->fold_capacity * 2u;
+        struct dj_desc_fold* grown =
+            (struct dj_desc_fold*)realloc(g->folds,
+                                          sizeof(*grown) * capacity);
+
+        // no memory for the fold
+        if (grown == NULL)
+        {
+            _c->failed = 1;
+
+            return -1;
+        }
+
+        g->folds         = grown;
+        g->fold_capacity = capacity;
+    }
+
+    g->folds[g->fold_count++] = fold;
+
+    return 0;
+}
+
+/**
  * @brief The session's grammar as it was before a text that failed: its counts
  *        and its open bits put back; what the text added past them is left, and
  *        written over.
@@ -4069,6 +4304,7 @@ d_internal_desc_grammar_back(
     _g->category_count    = _was->category_count;
     _g->open              = _was->open;
     _g->adjunct_count     = _was->adjunct_count;
+    _g->fold_count        = _was->fold_count;
 
     return;
 }
@@ -4076,8 +4312,8 @@ d_internal_desc_grammar_back(
 /**
  * @brief One logical line of a grammar's text: refused when it begins with
  *        white space and carries on no construction, or is longer than
- *        D_CFG_DESC_LINE; else an expect line, an open line, or a
- *        construction.
+ *        D_CFG_DESC_LINE; else an expect line, an open line, an adjunct
+ *        line, a fold line, or a construction.
  *
  * @param[in,out] _c       the compiling.
  * @param[in]     _text    the text, for why.
@@ -4174,6 +4410,16 @@ d_internal_desc_grammar_line(
         return (d_internal_desc_adjunct(_c,
                                         _line + first,
                                         n - first) != 0);
+    }
+
+    // a fold line (DS137 C)
+    if (d_internal_desc_led(_line + first,
+                            n - first,
+                            "fold"))
+    {
+        return (d_internal_desc_fold(_c,
+                                     _line + first,
+                                     n - first) != 0);
     }
 
     return (d_internal_desc_construction(_c,

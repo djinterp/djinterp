@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -96,6 +96,7 @@ TABLE OF CONTENTS
          11. D_CFG_DESC_STYLE_ECHO
          12. D_CFG_DESC_STYLE_SUMS
          13. D_CFG_DESC_STYLE_SPELLING
+         14. D_CFG_DESC_STYLE_NAMED
     5.  The ties' defaults
          1.  D_CFG_DESC_TIES
          2.  D_CFG_DESC_TIE_RULES
@@ -111,6 +112,8 @@ TABLE OF CONTENTS
     8.  The word form
          1.  D_CFG_DESC_ELICIT_CHOICES
          2.  D_CFG_DESC_ELICIT_LINES
+    9.  One meaning for each fact
+         1.  D_CFG_DESC_FOLD
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -119,6 +122,7 @@ TABLE OF CONTENTS
     4.  The tree
     5.  Asking which is meant
     6.  The word form
+    7.  One meaning for each fact
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H
@@ -549,6 +553,16 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_STYLE_SPELLING 0
 #endif  // D_CFG_DESC_STYLE_SPELLING
 
+// 1.4.14
+// D_CFG_DESC_STYLE_NAMED
+//   configuration: how a reply names its receiver where a session has several
+// (desc_style.h's D_DESC_NAMED_*, DS139 C): 0 by its name where it has one,
+// "Todo is empty.", else by its place, "The first stack is empty."; 1 by its
+// place always. 0 by default; a session's style may change it at run time.
+#ifndef D_CFG_DESC_STYLE_NAMED
+    #define D_CFG_DESC_STYLE_NAMED 0
+#endif  // D_CFG_DESC_STYLE_NAMED
+
 // 1.5    The ties' defaults
 //------------------------------------------------------------------------------
 //   A tie is two readings or more that mean different things at the best
@@ -682,6 +696,22 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_ELICIT_LINES
     #define D_CFG_DESC_ELICIT_LINES 256
 #endif  // D_CFG_DESC_ELICIT_LINES
+
+// 1.9    One meaning for each fact
+//------------------------------------------------------------------------------
+//   A grammar's fold lines say a meaning that says a fact another way and the
+// fact's one meaning (DS137 C; desc_session.h, 3.9). Writing folds always,
+// but for what a style leaves out; reading folds as this says.
+
+// 1.9.1
+// D_CFG_DESC_FOLD
+//   configuration: whether a session's readings fold a variant's meaning into
+// its fact's: 1 by default, so a receiver sees one meaning for each fact; 0
+// not, for a receiver that needs the form said. A session may change it at
+// run time (d_desc_set_fold).
+#ifndef D_CFG_DESC_FOLD
+    #define D_CFG_DESC_FOLD 1
+#endif  // D_CFG_DESC_FOLD
 
 
 //==============================================================================
@@ -827,6 +857,10 @@ TABLE OF CONTENTS
       (D_CFG_DESC_STYLE_SPELLING != 1) )
     #error "D_CFG_DESC_STYLE_SPELLING must be 0 or 1"
 #endif
+#if ( (D_CFG_DESC_STYLE_NAMED != 0) &&                                         \
+      (D_CFG_DESC_STYLE_NAMED != 1) )
+    #error "D_CFG_DESC_STYLE_NAMED must be 0 or 1"
+#endif
 
 // 2.3    The ties' defaults
 //------------------------------------------------------------------------------
@@ -878,6 +912,13 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_ELICIT_LINES < 64) ||                                        \
       (D_CFG_DESC_ELICIT_LINES > 4096) )
     #error "D_CFG_DESC_ELICIT_LINES must be 64 to 4096"
+#endif
+
+// 2.7    One meaning for each fact
+//------------------------------------------------------------------------------
+#if ( (D_CFG_DESC_FOLD != 0) &&                                                \
+      (D_CFG_DESC_FOLD != 1) )
+    #error "D_CFG_DESC_FOLD must be 0 or 1"
 #endif
 
 

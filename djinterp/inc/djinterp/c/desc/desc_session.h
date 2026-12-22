@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/c/desc/desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -101,6 +101,7 @@ TABLE OF CONTENTS
     6.  Running a text
     7.  Ties
     8.  Several receivers, and asking which is meant
+    9.  One meaning for each fact
 */
 
 #ifndef DJINTERP_C_DESC_SESSION_H
@@ -209,7 +210,12 @@ struct dj_desc_part
 // left out ("please"), which the report's ignored names for the first reading.
 struct dj_desc_reading
 {
-    const struct dj_desc_term*     meaning;     // what it means
+    const struct dj_desc_term*     meaning;     // what it means: its
+                                                // fact's one meaning where
+                                                // the session folds (DS137
+                                                // C)
+    const struct dj_desc_term*     said;        // what it said, before the
+                                                // folds
     const struct dj_desc_part*     parts;       // the whole first
     const struct dj_desc_evidence* seen;        // how it was written
     uint32_t                       name;        // the construction's, a
@@ -279,8 +285,11 @@ struct dj_desc;
 //   struct: what a receiver says back: terms to write, in order, and when it
 // refuses, why, and the part of the reading it refused. A reply a group gives
 // may lead a term with what it is about, where two of one kind answer
-// ("Todo: there are two numbers on the stack."; DS93 A); a receiver leaves
-// its leads NULL.
+// ("Todo: I pushed 8; 8 is on top."; DS93 A), and names its receiver where
+// the group has more than one of its kind: by its name, or its place
+// (DS139 C), which d_desc_say_led writes in place of the receiver's "the
+// stack": "Todo holds two numbers.", "The first stack is empty."; a
+// receiver leaves its leads and names NULL.
 struct dj_desc_reply
 {
     const struct dj_desc_term* say[D_DESC_REPLY_TERMS];   // the terms
@@ -291,6 +300,11 @@ struct dj_desc_reply
     char                       why[D_DESC_REPORT_TEXT];   // refused: why
     const struct dj_desc_term* lead[D_DESC_REPLY_TERMS];  // each term's
                                                           // lead, or NULL
+    const struct dj_desc_term* named[D_DESC_REPLY_TERMS]; // its receiver
+                                                          // by its name,
+                                                          // else place
+    const struct dj_desc_term* placed[D_DESC_REPLY_TERMS];
+                                                          // by its place
 };
 
 // 2.2    Accepting
@@ -1198,8 +1212,12 @@ d_desc_converse_group(
 );
 
 /**
- * @brief Writes a reply's term after its lead, where it has one: "Todo: There
- *        are two numbers on the stack."
+ * @brief Writes a reply's term after its lead, where it has one: "Todo: I
+ *        pushed 8; 8 is on top."; a term that names its receiver, as a
+ *        group's reply names it among others of its kind (DS139 C), is said
+ *        with it named and no lead: "Todo holds two numbers.", or by its
+ *        place where the style's named is D_DESC_NAMED_PLACE: "The first
+ *        stack holds two numbers."
  *
  * @param[in,out] _session   the session.
  * @param[in]     _reply     the reply.
@@ -1218,6 +1236,60 @@ d_desc_say_led(
     const struct dj_desc_style* _style,
     char*                       _out,
     size_t                      _capacity
+);
+
+// 3.9    One meaning for each fact
+//------------------------------------------------------------------------------
+//   A grammar's fold lines, "fold NAME : VARIANT => FACT" (DS137 C), say a
+// meaning that says a fact another way and the fact's one meaning: "there are
+// no numbers on the stack" folds into "the stack is empty". A reading folds
+// each variant into its fact where the session folds, so a receiver sees one
+// meaning for each fact, and the reading keeps what was said
+// (dj_desc_reading's said); writing folds always, but for the folds the
+// style leaves out (dj_desc_style's unfold), so a fact is said as its one
+// sentence. A pack's grammar may have folds of its own.
+
+/**
+ * @brief Sets whether a session's readings fold a variant's meaning into its
+ *        fact's (DS137 C); a receiver that needs the form said sets it off.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _on       1 to fold, 0 not.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session or neither.
+ */
+int
+d_desc_set_fold(
+    struct dj_desc* _session,
+    unsigned        _on
+);
+
+/**
+ * @brief Whether a session's readings fold (D_CFG_DESC_FOLD until set).
+ *
+ * @param[in] _session  the session.
+ * @return 1 when they do; 0 when not, or with no session.
+ */
+unsigned
+d_desc_fold(
+    const struct dj_desc* _session
+);
+
+/**
+ * @brief The fact a term says: the term with the grammar's folds applied, so
+ *        that a meaning said another way is its fact's, as a reading folds
+ *        it and as writing says it ("there are three numbers on the stack"
+ *        is "the stack holds three numbers").
+ *
+ * @param[in,out] _session  the session, whose scratch holds the term until its
+ *                          next reading.
+ * @param[in]     _term     the term.
+ * @return the fact's term; _term itself where no fold applies, the scratch is
+ *         spent, or _session is `NULL`.
+ */
+const struct dj_desc_term*
+d_desc_fact(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term
 );
 
 D_EXTERN_C_END

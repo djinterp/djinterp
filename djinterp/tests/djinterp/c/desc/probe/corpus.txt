@@ -10,7 +10,7 @@ how many numbers are on the stack?
 is the stack empty?
 the stack holds 5
 I pushed 5 onto the stack
-there are 2 numbers on the stack => there are two numbers on the stack
+there are 2 numbers on the stack => the stack holds two numbers
 
 ## be: what a thing is, and where
 the stack is empty
@@ -39,8 +39,8 @@ the stack is empty and full
 the stack is very big
 
 ## there is
-there is a number on the stack
-there are numbers on the stack
+there is a number on the stack => the stack holds a number
+there are numbers on the stack => the stack holds numbers
 there were 3 numbers on the stack => there were three numbers on the stack
 there was nothing on the stack
 there will be a file in the folder
@@ -172,8 +172,8 @@ is the stack non-empty?
 is the stack nonempty? => is the stack non-empty?
 was 5 on the stack?
 can the stack be empty?
-is there a number on the stack?
-are there numbers on the stack?
+is there a number on the stack? => does the stack hold a number?
+are there numbers on the stack? => does the stack hold numbers?
 were there numbers on the stack?
 does the stack hold 5?
 does the stack contain 5?
@@ -470,7 +470,7 @@ did the test not fail?
 it's empty => it is empty
 it’s empty => it is empty
 what's on top? => what is on top?
-there's a number on the stack => there is a number on the stack
+there's a number on the stack => the stack holds a number
 I'm ready => I am ready
 you're ready => you are ready
 they'd pushed 5 => they had pushed 5
@@ -764,7 +764,7 @@ remove the top number from the stack
 the top number of the stack is 5
 push the number 5
 put the number 7 on top of the stack
-is there a 5 on the stack? => is there a number 5 on the stack?
+is there a 5 on the stack? => does the stack hold 5?
 push a 6 => push a number 6
 take the top off
 pop it off
@@ -793,7 +793,7 @@ ok => okay
 how many numbers are left?
 what is left on the stack?
 what remains?
-any numbers on the stack? => are there any numbers on the stack?
+any numbers on the stack? => does the stack hold any numbers?
 push the numbers 5 and 6
 
 ## the future (L26 B): "will" before a verb, (tense future), as a language
@@ -868,7 +868,7 @@ does the stack hold fewer than 3 numbers?
 does the stack hold less than 3 numbers? => does the stack hold fewer than 3 numbers?
 does the stack hold at least 3 numbers?
 does the stack hold at most 3 numbers?
-are there more than 2 numbers on the stack?
+are there more than 2 numbers on the stack? => does the stack hold more than 2 numbers?
 the stack holds at least 2 numbers
 has the stack got 5? => does the stack have 5?
 the stack has got 5 => the stack has 5

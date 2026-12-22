@@ -7,7 +7,7 @@
 > qu'est-ce qui est au sommet ?
    13 est au sommet.
 > combien de nombres sont sur la pile ?
-   Il y a quatre nombres sur la pile.
+   La pile contient quatre nombres.
 > montrez la pile
    La pile contient quatre nombres : 13, 8, 3 et 5 ; 13 est au sommet.
 > est-ce que la pile est vide ?
@@ -29,7 +29,7 @@
 > est-ce que le sommet est entre 1 et 5 ?
    Non, le sommet n'est pas entre 1 et 5.
 > est-ce que la pile contient plus de 2 nombres ?
-   Oui, il y a trois nombres sur la pile.
+   Oui, la pile contient trois nombres.
 > videz la pile
    J'ai vidé la pile ; elle est vide.
 > dépilez
@@ -43,7 +43,7 @@
 > empilez 4 sur todo
    J'ai empilé 4 ; 4 est au sommet.
 > quelle est la taille de todo ?
-   Il y a deux nombres sur la pile.
+   La pile contient deux nombres.
 > pouvez-vous empiler 6 ?
    J'ai empilé 6 ; 6 est au sommet.
 > empilez 7, s'il vous plaît

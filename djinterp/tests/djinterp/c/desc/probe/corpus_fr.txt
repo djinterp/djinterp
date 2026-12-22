@@ -15,8 +15,8 @@ la pile était vide
 la pile sera pleine
 la grande pile est vide
 la pile vide est grande
-il y a trois nombres sur la pile
-il n'y a aucun nombre sur la pile
+il y a trois nombres sur la pile => la pile contient trois nombres
+il n'y a aucun nombre sur la pile => la pile est vide
 est-ce que la pile est vide ? => est-ce que la pile est vide ?
 la pile est vide ? => est-ce que la pile est vide ?
 la pile est-elle vide ? => est-ce que la pile est vide ?
@@ -125,12 +125,12 @@ empilez 5 maintenant
 empilez 5 aussi
 quels nombres sont sur la pile ? => quels nombres sont sur la pile ?
 que contient la pile ? => que contient la pile ?
-y a-t-il cinq nombres sur la pile ? => est-ce qu'il y a cinq nombres sur la pile ?
+y a-t-il cinq nombres sur la pile ? => est-ce que la pile contient cinq nombres ?
 qu'y a-t-il au sommet ? => qu'est-ce qui est au sommet ?
 la pile a-t-elle 5 ? => est-ce que la pile a 5 ?
 la pile contient-elle 5 ? => est-ce que la pile contient 5 ?
 combien de nombres la pile contient-elle ? => combien de nombres est-ce que la pile contient ?
-combien de nombres y a-t-il sur la pile ? => combien de nombres est-ce qu'il y a sur la pile ?
+combien de nombres y a-t-il sur la pile ? => combien de nombres est-ce que la pile contient ?
 est-ce que la pile contient 5 ? => est-ce que la pile contient 5 ?
 est-ce que vous pouvez empiler 5 ? => est-ce que vous pouvez empiler 5 ?
 pourriez-vous empiler 5 ? => est-ce que vous pourriez empiler 5 ?

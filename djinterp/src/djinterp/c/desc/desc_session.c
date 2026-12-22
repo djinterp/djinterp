@@ -290,6 +290,7 @@ d_internal_desc_knobs(
     _session->read_with    = _session->reader;
     _session->clarify      = (uint8_t)D_CFG_DESC_CLARIFY;
     _session->clarify_list = (uint8_t)D_CFG_DESC_CLARIFY_LIST;
+    _session->fold         = (uint8_t)D_CFG_DESC_FOLD;
 
     return;
 }
@@ -441,6 +442,7 @@ d_desc_free(
     free(_session->grammar.expects);
     free(_session->grammar.expect_words);
     free(_session->grammar.adjuncts);
+    free(_session->grammar.folds);
     d_arena_release(&_session->keep);
     d_arena_release(&_session->reading);
     d_arena_release(&_session->trial);
@@ -523,8 +525,8 @@ d_internal_desc_layers(
 
 /**
  * @brief The session's grammar emptied for composing again: its constructions,
- *        elements, expect lines, adjunct lines, categories and open categories
- *        gone, S and Q
+ *        elements, expect lines, adjunct lines, fold lines, categories and open
+ *        categories gone, S and Q
  *        its first two categories again, as a new session's are.
  *
  * @param[in,out] _session  the session.
@@ -541,6 +543,7 @@ d_internal_desc_reset(
     g->expect_count      = 0;
     g->expect_word_count = 0;
     g->adjunct_count     = 0;
+    g->fold_count        = 0;
     g->category_count    = 0;
     g->texts             = 0;
     g->left              = 0;
@@ -1893,19 +1896,392 @@ d_internal_desc_unread(
 // command (DS98 A); a longer one is left as it is.
 #define D_INTERNAL_DESC_POLITE_PARTS 32u
 
+// D_INTERNAL_DESC_FOLD_ITEMS
+//   constant: the most items a list folded or made by a fold has; a longer
+// one is left as it is.
+#define D_INTERNAL_DESC_FOLD_ITEMS 64u
+
+// D_INTERNAL_DESC_FOLD_ROUNDS
+//   constant: how many folds apply to one term in turn at most, so that two
+// that undo each other end.
+#define D_INTERNAL_DESC_FOLD_ROUNDS 8u
+
+/**
+ * @brief Whether a term fits a fold's variant: a slot binds it, or must equal
+ *        what it bound; a splice, last in a list, binds the list's other
+ *        items, as a list; a list fits item by item; anything else equals it.
+ *
+ * @param[in,out] _session  the session: the scratch a splice's list is made in.
+ * @param[in]     _variant  the variant's meaning, or a part of it.
+ * @param[in]     _term     the term, or a part of it.
+ * @param[in,out] _bound    each slot's term, NULL where none is bound.
+ * @return 1 when it fits, else 0.
+ */
+static int
+d_internal_desc_fold_fit(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _variant,
+    const struct dj_desc_term*  _term,
+    const struct dj_desc_term** _bound
+)
+{
+    // a slot: binds, or is what it bound
+    if (_variant->kind == D_DESC_TERM_SLOT)
+    {
+        // bound before: the same again
+        if (_bound[_variant->symbol] != NULL)
+        {
+            return d_desc_term_equal(_bound[_variant->symbol],
+                                     _term);
+        }
+
+        _bound[_variant->symbol] = _term;
+
+        return 1;
+    }
+
+    // a word with senses in other domains: its own word, as a fold names it
+    // (French's contenir, contain, which the stack's lexicon says is hold)
+    if ( (_variant->kind == D_DESC_TERM_SYMBOL)  &&
+         (_term->kind == D_DESC_TERM_SYMBOL)     &&
+         ((_term->flags & D_DESC_TERM_FLAG_SENSES) != 0u) )
+    {
+        return (_variant->symbol == _term->symbol);
+    }
+
+    // a symbol, a number or a text: equal
+    if (_variant->kind != D_DESC_TERM_LIST)
+    {
+        return d_desc_term_equal(_variant,
+                                 _term);
+    }
+
+    // a list against anything else
+    if (_term->kind != D_DESC_TERM_LIST)
+    {
+        return 0;
+    }
+
+    // each of the variant's items
+    for (size_t i = 0; i < _variant->count; ++i)
+    {
+        const struct dj_desc_term* part = _variant->items[i];
+
+        // a splice: the term's other items, as a list
+        if ( (part->kind == D_DESC_TERM_SLOT) &&
+             ((part->flags & D_DESC_TERM_FLAG_SPLICE) != 0u) )
+        {
+            const struct dj_desc_term* rest =
+                d_desc_term_list(_session,
+                                 _term->items + i,
+                                 (_term->count > i) ? _term->count - i : 0u);
+
+            return (rest != NULL) &&
+                   (d_internal_desc_fold_fit(_session,
+                                             part,
+                                             rest,
+                                             _bound) != 0);
+        }
+
+        // too few items, or one that does not fit
+        if ( (i >= _term->count) ||
+             (!d_internal_desc_fold_fit(_session,
+                                        part,
+                                        _term->items[i],
+                                        _bound)) )
+        {
+            return 0;
+        }
+    }
+
+    return (_variant->count == _term->count);
+}
+
+/**
+ * @brief A fold's fact made of what its variant's slots bound: a slot its
+ *        term, a splice its list's items in its place, a list each item made,
+ *        anything else itself.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _fact     the fact's meaning, or a part of it.
+ * @param[in]     _bound    each slot's term.
+ * @return the term, or NULL for a spent scratch or a list too long.
+ */
+static const struct dj_desc_term*
+d_internal_desc_fold_make(
+    struct dj_desc*                   _session,
+    const struct dj_desc_term*        _fact,
+    const struct dj_desc_term* const* _bound
+)
+{
+    const struct dj_desc_term* items[D_INTERNAL_DESC_FOLD_ITEMS];
+    size_t                     n = 0u;
+
+    // a slot: what it bound; anything but a list: itself
+    if ( (_fact->kind == D_DESC_TERM_SLOT) ||
+         (_fact->kind != D_DESC_TERM_LIST) )
+    {
+        return (_fact->kind == D_DESC_TERM_SLOT) ? _bound[_fact->symbol]
+                                                 : _fact;
+    }
+
+    // each item, a splice's items in its place
+    for (size_t i = 0; i < _fact->count; ++i)
+    {
+        const struct dj_desc_term* part = _fact->items[i];
+        const int                  splice =
+            (part->kind == D_DESC_TERM_SLOT) &&
+            ((part->flags & D_DESC_TERM_FLAG_SPLICE) != 0u);
+        const struct dj_desc_term* made = (splice)
+            ? _bound[part->symbol]
+            : d_internal_desc_fold_make(_session,
+                                        part,
+                                        _bound);
+        const size_t               more = (splice && (made != NULL))
+                                              ? made->count : 1u;
+
+        // nothing made, or no room for it
+        if ( (made == NULL) ||
+             (n + more > D_INTERNAL_DESC_FOLD_ITEMS) )
+        {
+            return NULL;
+        }
+
+        // a splice's items, or the item
+        for (size_t k = 0; k < more; ++k)
+        {
+            items[n++] = (splice) ? made->items[k] : made;
+        }
+    }
+
+    return d_desc_term_list(_session,
+                            items,
+                            n);
+}
+
+/**
+ * @brief Whether a fold is one the caller leaves out: its name among them, or
+ *        "*" among them.
+ *
+ * @param[in] _session  the session: its symbols.
+ * @param[in] _name     the fold's name.
+ * @param[in] _left     the names left out, NULL-ended; NULL none.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_fold_left(
+    const struct dj_desc* _session,
+    uint32_t              _name,
+    const char* const*    _left
+)
+{
+    const char* name = d_desc_symbol_text(_session,
+                                          _name);
+
+    // each name left out
+    for (size_t i = 0;
+         ( (_left != NULL) &&
+           (_left[i] != NULL) );
+         ++i)
+    {
+        // the fold's, or every fold's
+        if ( (strcmp(_left[i],
+                     "*") == 0)  ||
+             (strcmp(_left[i],
+                     name) == 0) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A term's own fold, the first that fits it and is not left out, again
+ *        while one applies.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _term     the term, its items folded.
+ * @param[in]     _left     the folds' names left out.
+ * @return the term folded, or as it was.
+ */
+static const struct dj_desc_term*
+d_internal_desc_fold_own(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term,
+    const char* const*         _left
+)
+{
+    const struct dj_desc_grammar* g = &_session->grammar;
+    const struct dj_desc_term*    bound[D_CFG_DESC_SLOTS];
+    unsigned                      round = 0u;
+    size_t                        k = 0u;
+
+    // a fold that fits, in turn, a few at most
+    for (round = 0u; round < D_INTERNAL_DESC_FOLD_ROUNDS; ++round)
+    {
+        // each fold, for the first that fits
+        for (k = 0u; k < g->fold_count; ++k)
+        {
+            memset((void*)bound,
+                   0,
+                   sizeof(bound));
+
+            // left out, or does not fit
+            if ( (d_internal_desc_fold_left(_session,
+                                            g->folds[k].name,
+                                            _left))         ||
+                 (!d_internal_desc_fold_fit(_session,
+                                            g->folds[k].variant,
+                                            _term,
+                                            bound)) )
+            {
+                continue;
+            }
+
+            const struct dj_desc_term* made =
+                d_internal_desc_fold_make(_session,
+                                          g->folds[k].fact,
+                                          bound);
+
+            // made: the term the next round folds
+            if (made != NULL)
+            {
+                _term = made;
+
+                break;
+            }
+        }
+
+        // none applied
+        if (k == g->fold_count)
+        {
+            break;
+        }
+    }
+
+    return _term;
+}
+
+/*
+d_desc_internal_fold_facts
+  A list's items folded first, then the term's own folds
+(d_internal_desc_fold_own); a list too long, or a scratch spent, is left as it
+was.
+*/
+const struct dj_desc_term*
+d_desc_internal_fold_facts(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term,
+    const char* const*         _left
+)
+{
+    const struct dj_desc_term* items[D_INTERNAL_DESC_FOLD_ITEMS];
+    int                        changed = 0;
+
+    // no session, no term or no folds: as it is
+    if ( (_session == NULL)  ||
+         (_term == NULL)     ||
+         (_session->grammar.fold_count == 0u) )
+    {
+        return _term;
+    }
+
+    // a list's items, each folded
+    for (size_t i = 0;
+         ( (_term->kind == D_DESC_TERM_LIST)             &&
+           (_term->count <= D_INTERNAL_DESC_FOLD_ITEMS)  &&
+           (i < _term->count) );
+         ++i)
+    {
+        items[i] = d_desc_internal_fold_facts(_session,
+                                              _term->items[i],
+                                              _left);
+        changed |= (items[i] != _term->items[i]);
+    }
+
+    // a part folded: the list made again
+    if (changed)
+    {
+        const struct dj_desc_term* made = d_desc_term_list(_session,
+                                                           items,
+                                                           _term->count);
+
+        _term = (made != NULL) ? made : _term;
+    }
+
+    return d_internal_desc_fold_own(_session,
+                                    _term,
+                                    _left);
+}
+
+/*
+d_desc_set_fold
+  The session's folding set; any but 0 or 1 refused.
+*/
+int
+d_desc_set_fold(
+    struct dj_desc* _session,
+    unsigned        _on
+)
+{
+    // no session, or neither off nor on
+    if ( (_session == NULL) ||
+         (_on > 1u) )
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    _session->fold = (uint8_t)_on;
+
+    return D_DESC_OK;
+}
+
+/*
+d_desc_fact
+  The term with every fold applied (d_desc_internal_fold_facts).
+*/
+const struct dj_desc_term*
+d_desc_fact(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term
+)
+{
+    return d_desc_internal_fold_facts(_session,
+                                      _term,
+                                      NULL);
+}
+
+/*
+d_desc_fold
+  Whether the session folds; 0 with no session.
+*/
+unsigned
+d_desc_fold(
+    const struct dj_desc* _session
+)
+{
+    return (_session != NULL) ? (unsigned)_session->fold : 0u;
+}
+
 /**
  * @brief Keeps the readings found, best first: by cost - the penalty and the
  *        filler words left out, each 1 (DS6 A) - then as found. A meaning read
  *        twice, by two ways to the same term ("name" a noun and a verb, {=name}
  *        either), is one reading, at the better cost of the two. Past
  *        D_CFG_DESC_READINGS, one better than the last kept takes its place.
+ *        Where the session folds, each meaning is its fact's first (DS137 C),
+ *        so two variants of a fact are one reading; each keeps what it said.
  *
- * @param[in,out] _report  the report: its readings and the count found.
- * @param[in]     _found   the results, a list.
- * @param[out]    _from    the result that read each kept reading, in step.
+ * @param[in,out] _session  the session: its folds.
+ * @param[in,out] _report   the report: its readings and the count found.
+ * @param[in]     _found    the results, a list.
+ * @param[out]    _from     the result that read each kept reading, in step.
  */
 static void
 d_internal_desc_keep(
+    struct dj_desc*               _session,
     struct dj_desc_report*        _report,
     const struct dj_desc_result*  _found,
     const struct dj_desc_result** _from
@@ -1916,13 +2292,18 @@ d_internal_desc_keep(
     // each result
     for (const struct dj_desc_result* r = _found; r != NULL; r = r->next)
     {
-        const unsigned cost = (unsigned)r->penalty + r->ignored;
+        const unsigned             cost = (unsigned)r->penalty + r->ignored;
+        const struct dj_desc_term* meaning = (_session->fold != 0u)
+            ? d_desc_internal_fold_facts(_session,
+                                         r->term,
+                                         NULL)
+            : r->term;
 
         // a meaning read already
         for (k = 0;
              ( (k < _report->count) &&
                (!d_desc_term_equal(_report->readings[k].meaning,
-                                   r->term)) );
+                                   meaning)) );
              ++k)
         {
         }
@@ -1976,7 +2357,8 @@ d_internal_desc_keep(
         memset(&_report->readings[k],
                0,
                sizeof(_report->readings[k]));
-        _report->readings[k].meaning = r->term;
+        _report->readings[k].meaning = meaning;
+        _report->readings[k].said    = r->term;
         _report->readings[k].name    = (r->trace != NULL) ? r->trace->name
                                                           : 0u;
         _report->readings[k].penalty  = r->penalty;
@@ -2244,7 +2626,8 @@ d_internal_desc_read_tokens(
         return status;
     }
 
-    d_internal_desc_keep(_report,
+    d_internal_desc_keep(_session,
+                         _report,
                          found,
                          from);
 
@@ -4034,13 +4417,64 @@ d_desc_read(
     return status;
 }
 
+/**
+ * @brief Whether a sentence, as it would be written, reads back as cheaply
+ *        as the reading it was written from (L22 A): read apart, in the trial
+ *        scratch, its best reading's meaning as read is the same, at a lower
+ *        penalty.
+ *
+ * @param[in,out] _session  the session: its trial scratch, put back after.
+ * @param[in]     _said     the sentence written.
+ * @param[in]     _size     its size in bytes.
+ * @param[in]     _as_read  the reading's meaning as read, before a fold.
+ * @param[in]     _penalty  the reading's penalty.
+ * @return 1 when it reads back more cheaply, else 0.
+ */
+static int
+d_internal_desc_read_as_cheaper(
+    struct dj_desc*            _session,
+    const char*                _said,
+    size_t                     _size,
+    const struct dj_desc_term* _as_read,
+    unsigned                   _penalty
+)
+{
+    struct dj_desc_report again = { 0 };
+    const char*           saved_text = _session->text;
+    const size_t          saved_size = _session->size;
+
+    // its terms go to the trial scratch, so the report's last until the
+    // session's next reading
+    d_arena_trim(&_session->trial);
+    _session->scratch = &_session->trial;
+    const int cheaper = ( (d_internal_desc_read(_session,
+                                                _said,
+                                                _size,
+                                                &again,
+                                                0) == D_DESC_OK)  &&
+                          (again.count != 0u)                     &&
+                          (d_desc_term_equal(
+                               (again.readings[0].said != NULL)
+                                   ? again.readings[0].said
+                                   : again.readings[0].meaning,
+                               _as_read))                         &&
+                          (again.readings[0].penalty < _penalty) );
+    d_arena_trim(&_session->trial);
+    _session->scratch = &_session->reading;
+    _session->text    = saved_text;
+    _session->size    = saved_size;
+
+    return cheaper;
+}
+
 /*
 d_desc_read_as
-  A reading that saw past a slip, said back as it would be written (L22 A): said
-in the style the reading saw, then read apart, in the trial scratch, and said
-back only when it reads the same meaning at a lower penalty. Nothing for a
-reading at no cost, inside a trial, or with nothing to write into. It answers
-the text's length.
+  A reading that saw past a slip, said back as it would be written (L22 A): its
+meaning as read, before a fold, said in the style the reading saw with no fold,
+then read apart (d_internal_desc_read_as_cheaper); said back only when it reads
+the same at a lower penalty, and then as the style says its meaning, its fact's
+one sentence (DS137 C). Nothing for a reading at no cost, inside a trial, or
+with nothing to write into. It answers the text's length.
 */
 size_t
 d_desc_read_as(
@@ -4051,7 +4485,7 @@ d_desc_read_as(
     size_t                       _capacity
 )
 {
-    struct dj_desc_report           again = { 0 };
+    static const char* const        every[] = { "*", NULL };
     struct dj_desc_style            style = { 0 };
     char                            said[D_DESC_REPORT_TEXT] = { 0 };
 
@@ -4075,45 +4509,39 @@ d_desc_read_as(
     }
 
     const struct dj_desc_reading* r = &_report->readings[_reading];
+    const struct dj_desc_term*    as_read = (r->said != NULL) ? r->said
+                                                              : r->meaning;
     d_desc_internal_style_default(_session,
                                   &style);
     d_desc_style_echo(&style,
                       r->seen);
-    const size_t n = d_desc_say(_session,
-                                r->meaning,
-                                &style,
-                                said,
-                                sizeof(said));
+    const char* const* unfold = style.unfold;
+    style.unfold = every;
+    size_t n = d_desc_say(_session,
+                          as_read,
+                          &style,
+                          said,
+                          sizeof(said));
+    style.unfold = unfold;
 
-    // nothing said, or too long
+    // said, not too long, and reading back more cheaply: its one sentence
+    n = ( (n != 0u)           &&
+          (n < sizeof(said))  &&
+          (d_internal_desc_read_as_cheaper(_session,
+                                           said,
+                                           n,
+                                           as_read,
+                                           r->penalty)) )
+        ? d_desc_say(_session,
+                     r->meaning,
+                     &style,
+                     said,
+                     sizeof(said))
+        : 0u;
+
+    // none said, or too long
     if ( (n == 0u) ||
          (n >= sizeof(said)) )
-    {
-        return 0;
-    }
-
-    // what it would be written as, read apart: its terms go to the trial
-    // scratch, so the report's last until the session's next reading
-    const char* saved_text = _session->text;
-    const size_t saved_size = _session->size;
-    d_arena_trim(&_session->trial);
-    _session->scratch = &_session->trial;
-    const int cheaper = ( (d_internal_desc_read(_session,
-                                                said,
-                                                n,
-                                                &again,
-                                                0) == D_DESC_OK)  &&
-                          (again.count != 0u)                     &&
-                          (d_desc_term_equal(again.readings[0].meaning,
-                                             r->meaning))         &&
-                          (again.readings[0].penalty < r->penalty) );
-    d_arena_trim(&_session->trial);
-    _session->scratch = &_session->reading;
-    _session->text    = saved_text;
-    _session->size    = saved_size;
-
-    // written so, it would not read back as cheaply
-    if (!cheaper)
     {
         return 0;
     }
@@ -5013,10 +5441,128 @@ d_desc_converse(
                                     _context);
 }
 
+/**
+ * @brief A term with each part equal to one given swapped for another: a
+ *        receiver's "the stack" for what it is named (DS139 C).
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _term     the term.
+ * @param[in]     _self     the part swapped.
+ * @param[in]     _with     what it is swapped for.
+ * @param[out]    _swapped  set to 1 where a part was swapped.
+ * @return the term swapped, or as it was for a list too long or a scratch
+ *         spent.
+ */
+static const struct dj_desc_term*
+d_internal_desc_say_swap(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term,
+    const struct dj_desc_term* _self,
+    const struct dj_desc_term* _with,
+    int*                       _swapped
+)
+{
+    const struct dj_desc_term* items[D_INTERNAL_DESC_FOLD_ITEMS];
+    int                        changed = 0;
+
+    // the part itself
+    if (d_desc_term_equal(_term,
+                          _self))
+    {
+        *_swapped = 1;
+
+        return _with;
+    }
+
+    // anything but a list, or one too long: as it is
+    if ( (_term->kind != D_DESC_TERM_LIST) ||
+         (_term->count > D_INTERNAL_DESC_FOLD_ITEMS) )
+    {
+        return _term;
+    }
+
+    // each item, swapped
+    for (size_t i = 0; i < _term->count; ++i)
+    {
+        items[i] = d_internal_desc_say_swap(_session,
+                                            _term->items[i],
+                                            _self,
+                                            _with,
+                                            _swapped);
+        changed |= (items[i] != _term->items[i]);
+    }
+
+    // none changed, or none made: as it is
+    if (!changed)
+    {
+        return _term;
+    }
+
+    const struct dj_desc_term* made = d_desc_term_list(_session,
+                                                       items,
+                                                       _term->count);
+
+    return (made != NULL) ? made : _term;
+}
+
+/**
+ * @brief A reply's term as d_desc_say_led says it: its receiver's "the
+ *        stack" swapped for what the reply names it, by its name or by its
+ *        place as the style says (DS139 C).
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _reply    the reply.
+ * @param[in]     _index    the term's index.
+ * @param[in]     _style    the style, or NULL for the default.
+ * @param[out]    _swapped  set to 1 where the term names its receiver.
+ * @return the term to say.
+ */
+static const struct dj_desc_term*
+d_internal_desc_say_named(
+    struct dj_desc*             _session,
+    const struct dj_desc_reply* _reply,
+    size_t                      _index,
+    const struct dj_desc_style* _style,
+    int*                        _swapped
+)
+{
+    const struct dj_desc_term* placed = _reply->placed[_index];
+    const unsigned             named = (_style != NULL)
+                                           ? _style->named
+                                           : (unsigned)D_CFG_DESC_STYLE_NAMED;
+    const struct dj_desc_term* with = (named == D_DESC_NAMED_PLACE)
+                                          ? placed
+                                          : _reply->named[_index];
+
+    *_swapped = 0;
+
+    // not named, or not by a place: (np KIND (det the) PLACE)
+    if ( (placed == NULL)                    ||
+         (with == NULL)                      ||
+         (placed->kind != D_DESC_TERM_LIST)  ||
+         (placed->count < 3u) )
+    {
+        return _reply->say[_index];
+    }
+
+    // its "the stack": the place's np, its kind and its "the"
+    const struct dj_desc_term* self = d_desc_term_list(_session,
+                                                       placed->items,
+                                                       3u);
+
+    return (self != NULL) ? d_internal_desc_say_swap(_session,
+                                                     _reply->say[_index],
+                                                     self,
+                                                     with,
+                                                     _swapped)
+                          : _reply->say[_index];
+}
+
 /*
 d_desc_say_led
   The lead written as a part of a sentence - no capital, no mark - then its
-first letter a capital, then ": ", then the term as d_desc_say writes it.
+first letter a capital, then ": ", then the term as d_desc_say writes it. A
+term that names its receiver (DS139 C) is said with it named, and no lead.
 */
 size_t
 d_desc_say_led(
@@ -5030,6 +5576,7 @@ d_desc_say_led(
 {
     struct dj_desc_style part;
     size_t               at = 0u;
+    int                  swapped = 0;
 
     // a reply's term, and room
     if ( (_session == NULL)         ||
@@ -5043,8 +5590,16 @@ d_desc_say_led(
 
     _out[0] = '\0';
 
-    // its lead as a part of a sentence, a capital first, and ": "
-    if (_reply->lead[_index] != NULL)
+    const struct dj_desc_term* term = d_internal_desc_say_named(_session,
+                                                                _reply,
+                                                                _index,
+                                                                _style,
+                                                                &swapped);
+
+    // its lead as a part of a sentence, a capital first, and ": ", unless
+    // the term names its receiver
+    if ( (_reply->lead[_index] != NULL) &&
+         (!swapped) )
     {
         d_desc_internal_style_default(_session,
                                       &part);
@@ -5073,7 +5628,7 @@ d_desc_say_led(
     }
 
     const size_t said = d_desc_say(_session,
-                                   _reply->say[_index],
+                                   term,
                                    _style,
                                    _out + at,
                                    _capacity - at);

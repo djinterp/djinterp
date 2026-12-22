@@ -40,8 +40,8 @@
 d_desc_style_init
   Zeroed, then each default its knob's (cfg_desc_session.h, section 1.4): tone,
 serial comma, counts and values in words or digits and their bounds, number
-words at a sentence's start, capitals, marks, grouping, echo and sums; the
-language's own number flags. `NULL` is left alone.
+words at a sentence's start, capitals, marks, grouping, echo, sums, spelling
+and naming; the language's own number flags. `NULL` is left alone.
 */
 void
 d_desc_style_init(
@@ -71,6 +71,7 @@ d_desc_style_init(
     _style->echo         = (uint8_t)D_CFG_DESC_STYLE_ECHO;
     _style->sums         = (uint8_t)D_CFG_DESC_STYLE_SUMS;
     _style->spelling     = (uint8_t)D_CFG_DESC_STYLE_SPELLING;
+    _style->named        = (uint8_t)D_CFG_DESC_STYLE_NAMED;
     _style->number_flags = ~0u;
 
     return;
@@ -332,7 +333,8 @@ d_desc_internal_style_default(
 #define D_INTERNAL_DESC_SAY_WORD      1u
 
 // D_INTERNAL_DESC_SAY_NAME
-//   constant: a name: as written.
+//   constant: a name: as written, but capitalised where it begins a sentence
+// ("Todo holds two numbers."; DS139 C).
 #define D_INTERNAL_DESC_SAY_NAME      2u
 
 // D_INTERNAL_DESC_SAY_DIGITS
@@ -3682,10 +3684,12 @@ d_internal_desc_lay(
                                 strlen(space));
         }
 
-        // the sentence's first word, capitalised where the style asks
+        // the sentence's first word or name, capitalised where the style
+        // asks
         if ( (*_at == 0u)           &&
              (_w->style->capitals)  &&
              ( (s->kind == D_INTERNAL_DESC_SAY_WORD)   ||
+               (s->kind == D_INTERNAL_DESC_SAY_NAME)   ||
                (s->kind == D_INTERNAL_DESC_SAY_WORDS)  ||
                (s->kind == D_INTERNAL_DESC_SAY_ART) ) )
         {
@@ -3772,8 +3776,9 @@ d_internal_desc_say_mark(
 d_desc_internal_say_in
   The term said by the category's constructions, the words meeting by the
 language's orthography (d_internal_desc_meet), then laid out
-(d_internal_desc_lay) and marked (d_internal_desc_say_mark). Nothing said, or
-too much for the writer: "" and 0. It answers the bytes the text needs, as
+(d_internal_desc_lay) and marked (d_internal_desc_say_mark), its facts
+folded first (d_desc_internal_fold_facts, DS137 C). Nothing said, or too much
+for the writer: "" and 0. It answers the bytes the text needs, as
 snprintf counts them, never cut inside a character.
 */
 size_t
@@ -3803,6 +3808,12 @@ d_desc_internal_say_in(
 
     w->session = _session;
     w->style   = _style;
+
+    // the fact a meaning says, said as its one sentence (DS137 C), but for
+    // the folds the style leaves out
+    _term = d_desc_internal_fold_facts(_session,
+                                       _term,
+                                       _style->unfold);
 
     // an empty text first
     if (_capacity != 0u)

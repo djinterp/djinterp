@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/c/desc/desc_style.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -56,7 +56,8 @@ TABLE OF CONTENTS
     6.  Evidence
     7.  Sums
     8.  Spellings
-    9.  The style
+    9.  Naming a receiver
+    10. The style
 2.  OPERATIONS
     ----------
     1.  Defaults
@@ -227,7 +228,21 @@ struct dj_desc_evidence
 // has it ("initialize"): the pairs its orthography's ize gives.
 #define D_DESC_SPELLING_IZE    1u
 
-// 1.9    The style
+// 1.9    Naming a receiver
+//------------------------------------------------------------------------------
+//   how a reply names its receiver where a session has several (DS139 C);
+// with one, "the stack".
+
+// D_DESC_NAMED_NAME
+//   constant: by its name where it has one, "Todo is empty.", else by its
+// place, "The first stack is empty.".
+#define D_DESC_NAMED_NAME      0u
+
+// D_DESC_NAMED_PLACE
+//   constant: by its place always, "The first stack is empty.".
+#define D_DESC_NAMED_PLACE     1u
+
+// 1.10   The style
 //------------------------------------------------------------------------------
 // dj_desc_style
 //   struct: a style.
@@ -250,6 +265,7 @@ struct dj_desc_style
                                                   // conversation
     uint8_t                        sums;          // D_DESC_SUMS_*
     uint8_t                        spelling;      // D_DESC_SPELLING_*
+    uint8_t                        named;         // D_DESC_NAMED_*
     unsigned                       number_flags;  // the language's; ~0u: its
                                                   // defaults
     int64_t                        words_upto;    // NUMBERS_UPTO's bound,
@@ -259,6 +275,10 @@ struct dj_desc_style
     void*                          words_context; // words_if's context
     const char* const*             prefer;        // construction names,
                                                   // NULL-ended, or NULL
+    const char* const*             unfold;        // fold names writing
+                                                  // leaves out, NULL-ended
+                                                  // ("*" every one), or
+                                                  // NULL (DS137 C, DS138 C)
     const struct dj_desc_evidence* seen;          // echo's, or NULL
 };
 
@@ -276,8 +296,9 @@ struct dj_desc_style
  * @note By default: plain; the serial comma as the language has it; counts in
  *       words up to nine, values in digits; digits grouped from 10,000;
  *       capitals and marks; a count starting a sentence in words; nothing
- *       preferred; no echo; and sums said without leaning on which operator
- *       binds first.
+ *       preferred; no echo; sums said without leaning on which operator
+ *       binds first; a receiver among several named by its name, else its
+ *       place; and every fold written.
  *
  * @param[out] _style  the style; `NULL` does nothing.
  */

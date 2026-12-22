@@ -20,3 +20,18 @@ expect relp.past.intr shift on {name} # ends at its verb, or an object
 expect relp.verb.intr shift on {name} # ends at its verb, or an object
 expect rels.past.intr shift on {name} # ends at its verb, or an object
 expect rels.verb.intr shift on {name} # ends at its verb, or an object
+
+# the stack's facts, each said as its one sentence (DS137 C, DS138 C): a fact
+# said another way folds into it, as read and as written. None empty is "the
+# stack is empty"; how many it holds, "the stack holds three numbers". A
+# style may leave a fold out (dj_desc_style's unfold), so that
+# "container.stack:holds.there" left out says "There are three numbers on the
+# stack.", and the empty stack is still "The stack is empty."
+fold empty.there : (clause exist (subj (np number (det no) (plural))) (on $1)) => (clause be (subj $1) (comp (adj empty)))
+fold empty.holds : (clause hold (subj $1) (obj (np number (det no) (plural)))) => (clause be (subj $1) (comp (adj empty)))
+fold empty.has : (clause have (subj $1) (obj (np number (det no) (plural)))) => (clause be (subj $1) (comp (adj empty)))
+fold empty.nothing : (clause hold (subj $1) (obj (pronoun nothing))) => (clause be (subj $1) (comp (adj empty)))
+fold holds.one : (clause exist (subj (np number (det a) (apposition $2))) (on $1)) => (clause hold (subj $1) (obj $2))
+fold holds.there : (clause exist (subj (np number $2...)) (on $1)) => (clause hold (subj $1) (obj (np number $2...)))
+fold holds.has : (clause have (subj $1) (obj (np number $2...))) => (clause hold (subj $1) (obj (np number $2...)))
+fold holds.contains : (clause contain (subj $1) (obj (np number $2...))) => (clause hold (subj $1) (obj (np number $2...)))

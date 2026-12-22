@@ -6,7 +6,8 @@
 *   A DStyle is desc_style.h's dj_desc_style and nothing more: the tone,
 * how counts and values are written, the serial comma, digit grouping,
 * whether replies echo the conversation, how a sum is said, which spelling
-* is written where a language has two, and the constructions it prefers. Its
+* is written where a language has two, how a group's reply names its
+* receiver, the folds it leaves out, and the constructions it prefers. Its
 * setters return the style, so a style is made in one expression. Preferred
 * constructions are handles (DConstruction), typed by their language and
 * made from its grammar, so a preference names a construction there is.
@@ -32,7 +33,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_style.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -44,8 +45,9 @@ TABLE OF CONTENTS
     2.  DNumbers
     3.  DSums
     4.  DSpelling
-    5.  DConstruction
-    6.  DPreferences
+    5.  DNamed
+    6.  DConstruction
+    7.  DPreferences
 2.  STYLES
     ------
     1.  DStyle
@@ -129,7 +131,23 @@ struct DSpelling
     };
 };
 
-// 1.5    DConstruction
+// 1.5    DNamed
+//------------------------------------------------------------------------------
+// DNamed
+//   struct: how a group's reply names its receiver among others of its kind
+// (DS139 C), D_DESC_NAMED_* by name: name, by what it is called ("Todo holds
+// two numbers."), else its place; place, by its place always ("The first
+// stack holds two numbers.").
+struct DNamed
+{
+    enum value
+    {
+        name  = D_DESC_NAMED_NAME,
+        place = D_DESC_NAMED_PLACE
+    };
+};
+
+// 1.6    DConstruction
 //------------------------------------------------------------------------------
 // DConstruction
 //   struct: a construction of a language's grammar, as a handle: its name
@@ -143,7 +161,7 @@ struct DConstruction
     const char* category;  // "CL"
 };
 
-// 1.6    DPreferences
+// 1.7    DPreferences
 //------------------------------------------------------------------------------
 // DPreferences
 //   class: constructions a style prefers where they can say a meaning, all
@@ -394,6 +412,42 @@ public:
     ) D_NOEXCEPT
     {
         m_style.spelling = static_cast<uint8_t>(_which);
+
+        return *this;
+    }
+
+    /**
+     * @brief Sets how a group's reply names its receiver among others of its
+     *        kind (DS139 C): by its name, else its place; or by its place.
+     *
+     * @param[in] _how  how, DNamed.
+     * @return *this.
+     */
+    DStyle&
+    named(
+        DNamed::value _how
+    ) D_NOEXCEPT
+    {
+        m_style.named = static_cast<uint8_t>(_how);
+
+        return *this;
+    }
+
+    /**
+     * @brief Sets the folds writing leaves out (DS137 C), so a fact is said
+     *        as a variant: "container.stack:holds.there" says "there are
+     *        three numbers on the stack"; "*" leaves out every fold.
+     *
+     * @param[in] _names  the folds' names, NULL-ended; NULL none. They must
+     *                    outlive the style's use.
+     * @return *this.
+     */
+    DStyle&
+    unfold(
+        const char* const* _names
+    ) D_NOEXCEPT
+    {
+        m_style.unfold = _names;
 
         return *this;
     }

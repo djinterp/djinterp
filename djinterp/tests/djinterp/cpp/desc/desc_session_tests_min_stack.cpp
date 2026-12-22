@@ -5,7 +5,9 @@
 * conversation the C tests hold, in English, held twice - once through the C
 * API, once through the face - with every line compared; and two stacks
 * offered as a group, asking which is meant, held twice the same way, with
-* the face's clarify settings and a C++ receiver's called() (DS96 A).
+* the face's clarify settings and a C++ receiver's called() (DS96 A); and the
+* face's folding, a reading's said, and a style's named and unfold (DS137 C,
+* DS139 C).
 * The face adds no algorithm, so the two must agree to the character; this is
 * the test that says they do.
 *
@@ -14,7 +16,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_min_stack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -713,7 +715,97 @@ d_tests_desc_stack_clarify(
 
 
 //==============================================================================
-// 4.  THE SECTION
+// 4.  ONE MEANING FOR EACH FACT (DS137 C, DS139 C)
+//==============================================================================
+
+/*
+d_tests_desc_stack_fold
+  The face's folding: fold and set_fold, a DReport's said, fact, and a
+DStyle's named and unfold.
+  Tests the following:
+  - a session folds as D_CFG_DESC_FOLD says, and set_fold sets it; a view of
+    no session does not fold
+  - "is there a 5 on the stack?" read: its reading the fact's, its said the
+    variant's, and fact of said its reading
+  - a style with unfold says "There are two numbers on the stack."; without,
+    "The stack holds two numbers."
+  - a style's named is DNamed's
+*/
+static void
+d_tests_desc_stack_fold(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const unfold[] = { "container.stack:holds.there",
+                                          D_NULLPTR };
+
+    (void)d_test_suite_test(_suite,
+                            "the face's folding, a reading's said, fact, and "
+                            "a style's named and unfold (DS137 C, DS139 C)");
+    {
+        DSession      session(english());
+        DMinStackDesc stack(session);
+        DSessionView  none(D_NULLPTR);
+        DLines        folded;
+        DLines        unfolded;
+        DStyle        style;
+
+        D_TEST_CHECK(_suite,
+                     ( (session.fold() == (D_CFG_DESC_FOLD != 0))  &&
+                       (session.set_fold(false) == 0)              &&
+                       (!session.fold())                           &&
+                       (session.set_fold(true) == 0)               &&
+                       (session.fold())                            &&
+                       (!none.fold())                              &&
+                       (none.set_fold(true) ==
+                        DStatus::bad_argument) ));
+
+        DReport report = session.read("is there a 5 on the stack?");
+        D_TEST_CHECK_TEXT(_suite,
+                          "folded",
+                          d_test_text_cstr(report.reading().write().c_str()),
+                          d_test_text_cstr("(question (clause hold (subj (np "
+                                           "stack (det the))) (obj 5)))"));
+        D_TEST_CHECK_TEXT(_suite,
+                          "said",
+                          d_test_text_cstr(report.said().write().c_str()),
+                          d_test_text_cstr("(question (clause exist (subj "
+                                           "(np number (det a) (apposition "
+                                           "5))) (on (np stack (det the)))))"));
+        D_TEST_CHECK(_suite,
+                     (session.fact(report.said()) == report.reading()));
+
+        (void)session.run("push 3 and 4. how big is the stack?",
+                          stack.receiver(),
+                          DStyle(),
+                          folded);
+        (void)session.run("how big is the stack?",
+                          stack.receiver(),
+                          style.unfold(unfold),
+                          unfolded);
+        D_TEST_CHECK_TEXT(_suite,
+                          "folded",
+                          d_test_text_cstr(folded.joined().c_str()),
+                          d_test_text_cstr("I pushed 3 and 4; 4 is on top.\n"
+                                           "The stack holds two numbers."));
+        D_TEST_CHECK_TEXT(_suite,
+                          "unfolded",
+                          d_test_text_cstr(unfolded.joined().c_str()),
+                          d_test_text_cstr("There are two numbers on the "
+                                           "stack."));
+        D_TEST_CHECK(_suite,
+                     ( (DStyle().named(DNamed::place).core().named ==
+                        D_DESC_NAMED_PLACE)                          &&
+                       (DStyle().core().named ==
+                        D_CFG_DESC_STYLE_NAMED) ));
+    }
+
+    return;
+}
+
+
+//==============================================================================
+// 5.  THE SECTION
 //==============================================================================
 
 /*
@@ -724,6 +816,7 @@ d_tests_desc_stack
   - d_tests_desc_stack_parity
   - d_tests_desc_stack_group
   - d_tests_desc_stack_clarify
+  - d_tests_desc_stack_fold
 */
 void
 d_tests_desc_stack(
@@ -736,6 +829,7 @@ d_tests_desc_stack(
     d_tests_desc_stack_parity(_suite);
     d_tests_desc_stack_group(_suite);
     d_tests_desc_stack_clarify(_suite);
+    d_tests_desc_stack_fold(_suite);
 
     return;
 }

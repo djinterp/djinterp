@@ -42,7 +42,7 @@
 ; ---- the file ----------------------------------------------------------------
 
 gram-file    = *( gram-blank / gram-comment / gram-open / gram-adjunct
-                / gram-expect / gram-line )
+                / gram-expect / gram-folding / gram-line )
 gram-blank   = *WSP eol
 gram-comment = *WSP "#" *char eol
 
@@ -77,6 +77,16 @@ gram-cost    = %s"cost=" 1*3DIGIT
 ; open CAT ...: the categories a pack may add constructions to (desc_pack.h),
 ; each one a construction before it is of; a pack's own grammar opens none
 gram-open    = %s"open" 1*( gram-sp gram-cat ) gram-end
+
+; ---- fold lines --------------------------------------------------------------
+
+; fold NAME : VARIANT => FACT: a meaning that says a fact another way, and
+; the fact's one meaning, which a reading folds the variant into and writing
+; says (DS137 C); a pack's grammar may have its own. The reader also refuses
+; a fact that names a slot its variant does not, and a splice ($1...) that is
+; not last in its list
+gram-folding = %s"fold" gram-sp gram-name gram-colon gram-sp m-term gram-sp
+               "=>" gram-sp m-term gram-end
 
 ; ---- adjunct lines -----------------------------------------------------------
 

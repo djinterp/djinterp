@@ -962,13 +962,26 @@ struct dj_desc_expect
     uint16_t   text;        // that text: the grammar's texts before it
 };
 
+// dj_desc_fold
+//   struct: a fold line's (DS137 C): "fold NAME : VARIANT => FACT", a meaning
+// that says a fact another way, $1 to $12 bound in it, and the fact's one
+// meaning, made of what they bound. A reading folds the variant into the
+// fact, where the session folds (d_desc_set_fold); writing does always, but
+// for the folds a style leaves out, so a fact is said as its one sentence.
+struct dj_desc_fold
+{
+    uint32_t                   name;     // a symbol: a pack's after its name
+    const struct dj_desc_term* variant;  // the meaning folded
+    const struct dj_desc_term* fact;     // the meaning it folds into
+};
+
 // 4.4    The grammar
 //------------------------------------------------------------------------------
 struct dj_desc_adjunct;
 
 // dj_desc_grammar
 //   struct: a session's grammar: its elements, its constructions, its
-// categories, its expect lines and its adjunct lines.
+// categories, its expect lines, its adjunct lines and its fold lines.
 struct dj_desc_grammar
 {
     struct dj_desc_elem*           elems;         // every pattern's elements
@@ -1009,6 +1022,10 @@ struct dj_desc_grammar
     size_t                         adjunct_count; // how many
     size_t                         adjunct_capacity;
                                                   // how many fit
+    struct dj_desc_fold*           folds;         // its fold lines, the
+                                                  // core's first (DS137 C)
+    size_t                         fold_count;    // how many
+    size_t                         fold_capacity; // how many fit
 };
 
 /**
@@ -2353,6 +2370,12 @@ struct dj_desc
     uint8_t                          clarify_list;
     uint8_t                          asked;
     uint8_t                          about_count;
+    // whether a reading folds a variant's meaning into its fact's (DS137
+    // C): D_CFG_DESC_FOLD, d_desc_set_fold
+    uint8_t                          fold;
+    // how many receivers the group offered the last sentence has, for each
+    // reply to name its receiver among those of its kind (DS139 C)
+    uint8_t                          group_count;
     uint16_t                         asked_size;
     char                             asked_text[D_CFG_DESC_REPORT_TEXT];
     const struct dj_desc_receiver*   about[D_CFG_DESC_GROUP];
@@ -2576,6 +2599,26 @@ d_desc_internal_say_in(
     const struct dj_desc_style* _style,
     char*                       _out,
     size_t                      _capacity
+);
+
+/**
+ * @brief A term with the grammar's fold lines applied (DS137 C): each part's
+ *        first, then the term's own, again while one applies, so that a
+ *        variant's meaning anywhere in it is its fact's.
+ *
+ * @param[in,out] _session  the session: its folds, and the scratch the
+ *                          folded term is made in.
+ * @param[in]     _term     the term.
+ * @param[in]     _left     the folds' names left out, NULL-ended; "*" every
+ *                          one; NULL none.
+ * @return the term folded, or _term where no fold applies or the scratch is
+ *         spent.
+ */
+const struct dj_desc_term*
+d_desc_internal_fold_facts(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term,
+    const char* const*         _left
 );
 
 // 7.7    Offering

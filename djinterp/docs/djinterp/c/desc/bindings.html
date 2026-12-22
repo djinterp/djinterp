@@ -1072,6 +1072,28 @@ core's.</td>
 <code>expect</code> line each name one thing at least; a line of the
 keyword alone is refused, with what it lacks.</td>
 </tr>
+<tr class="even">
+<td>G14</td>
+<td>A <code>fold</code> line says that a meaning says a fact another
+way, and the fact's one meaning (DS137 C): <code>fold NAME : VARIANT
+=&gt; FACT</code>, two meanings whose slots are the variant's
+(<code>$1</code>, and <code>$2...</code> a list's last items). A
+reading folds each variant into its fact where the session folds
+(<code>D_CFG_DESC_FOLD</code>, <code>d_desc_set_fold</code>; on by
+default), so a receiver sees one meaning for each fact, and keeps what
+was said in the reading's <code>said</code>; writing folds always, so a
+fact is said as its one sentence, but for the folds a style leaves out
+by name (its <code>unfold</code>, <code>"*"</code> for every one). A
+pack's fold names are its domain's (<code>container.stack:holds.there</code>).
+<code>d_desc_fact</code> folds a term. A fold line with no name, no
+<code>" : "</code> or no <code>" =&gt; "</code>, or whose fact names a
+slot its variant has not, is refused. The stack's say each of its facts
+once (DS138 C): &quot;there are no numbers on the stack&quot;, &quot;the
+stack has no numbers&quot; and &quot;the stack holds nothing&quot; are
+&quot;the stack is empty&quot;; &quot;there are three numbers on the
+stack&quot;, &quot;the stack has&quot; or &quot;contains three
+numbers&quot; are &quot;the stack holds three numbers&quot;.</td>
+</tr>
 </tbody>
 </table>
 <h3 id="63-msg-one-sentence-a-line">6.3 <code>.msg</code>: one sentence
@@ -1310,7 +1332,11 @@ reads cheaper: <code>d_desc_offer</code> fills the report's
 <code>read_as</code>, &ldquo;(I read that as: I am ready.)&rdquo;,
 before your receiver acts on the reading, and
 <code>d_desc_converse</code> puts it before your reply (L22 A;
-<code>d_desc_read_as</code>). A receiver does nothing for it.</p>
+<code>d_desc_read_as</code>). It is said as the fact's one sentence
+where the reading folded (&ldquo;the stack have no numbers&rdquo;:
+&ldquo;(I read that as: The stack is empty.)&rdquo;), and a reading whose
+cost is its construction's own is not said back. A receiver does
+nothing for it.</p>
 <table>
 <thead>
 <tr class="header">
@@ -1445,6 +1471,22 @@ verb's line keeps the frames its old line had with a <code>+</code>, which
 the word form does not ask about (DS116 B). Things named by their values come as <code>(apposition (and V
 ...))</code> ("the numbers 5 and 6", DS131 C), and a particle before its
 object as the same preposition alone ("take off the top", DS133 C).</td>
+</tr>
+<tr class="odd">
+<td>M14</td>
+<td><strong>One meaning for each fact</strong> (DS137 C). A variant your
+grammar folds reaches you as its fact (&quot;is there a 5 on the
+stack?&quot; as &quot;does the stack hold 5?&quot;), what was said in
+the reading's <code>said</code>; answer the fact, and say your replies
+as their facts, since writing folds them. A receiver that needs the form
+said sets the session's folding off (<code>d_desc_set_fold</code>).
+Where a group has two of your kind, call yourself &quot;the
+<em>kind</em>&quot; (<code>(np stack (det the))</code>) in a reply: the
+session says what you are called in its place, or your place among them
+where the style's <code>named</code> is
+<code>D_DESC_NAMED_PLACE</code>, and leaves out the lead
+(&quot;Todo holds two numbers.&quot;, &quot;The first stack is
+empty.&quot;; DS139 C).</td>
 </tr>
 </tbody>
 </table>
@@ -1772,6 +1814,13 @@ words glued ("l'élément", "j'ai") or spaced ("cet élément", "mon
 idée"), contractions ("du", "des", "au"), a narrow no-break space before
 ";", ":", "?" and "!", a decimal comma, and a participle agreeing with
 its subject ("la pile a été vidée").</li>
+<li>one meaning for each fact (DS137 C, built 2026-12-22): a grammar's
+<code>fold</code> lines fold a variant into its fact as it is read, by
+the knob <code>D_CFG_DESC_FOLD</code> and <code>d_desc_set_fold</code>,
+on by default; replies are always said as the fact's one sentence, but
+for the folds a style's <code>unfold</code> leaves out. The stack's facts
+each have one sentence (DS138 C), and a group's reply names its stack by
+what it is called, or by its place where the style says (DS139 C);</li>
 <li>senses are scoped: each receiver takes the sense of its own domain
 (L21 A; built 2026-12-08 with packs: a receiver's <code>domain</code>,
 and <code>d_desc_scope_meaning</code>);</li>

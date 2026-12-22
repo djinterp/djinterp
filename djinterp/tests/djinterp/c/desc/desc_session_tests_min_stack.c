@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_min_stack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -44,7 +44,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_talk[] =
     { "push 3, 8 and 13",         "I pushed 3, 8, and 13; 13 is on top." },
     { "what is on top?",          "13 is on top." },
     { "how many numbers are on the stack?",
-                                  "There are four numbers on the stack." },
+                                  "The stack holds four numbers." },
     { "is the stack empty?",      "No, the stack is not empty." },
     { "is the stack not empty?",  "Yes, the stack is not empty." },
     { "is 8 on the stack?",       "Yes, 8 is on the stack." },
@@ -96,11 +96,11 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_echoed[] =
     { "Push 1,234 onto the stack.",
                                   "I pushed 1,234; 1,234 is on top." },
     { "how many numbers are there?",
-                                  "There are five numbers on the stack." },
+                                  "The stack holds five numbers." },
     { "what is on top?",          "1,234 is on top." },
     { "pop 2 numbers",            "I popped 1,234 and 13; 8 is on top." },
     { "how many numbers are on the stack?",
-                                  "There are 3 numbers on the stack." },
+                                  "The stack holds 3 numbers." },
     { "push seven",               "I pushed seven; seven is on top." },
     { NULL, NULL }
 };
@@ -308,27 +308,27 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_compared[] =
 static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked[] =
 {
     { "hello",                    "Nothing here is for the stack." },
-    { "how many?",                "There are no numbers on the stack." },
-    { "how big is the stack?",    "There are no numbers on the stack." },
+    { "how many?",                "The stack is empty." },
+    { "how big is the stack?",    "The stack is empty." },
     { "is the stack non-empty?",  "No, the stack is empty." },
     { "what number is on top?",   "The stack is empty." },
     { "push 3, 8 and 13",         "I pushed 3, 8, and 13; 13 is on top." },
-    { "how many?",                "There are three numbers on the stack." },
+    { "how many?",                "The stack holds three numbers." },
     { "how many are on the stack?",
-                                  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
     { "how many elements are in the stack?",
-                                  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
     { "how many numbers does the stack hold?",
-                                  "There are three numbers on the stack." },
-    { "how many does it have?",   "There are three numbers on the stack." },
-    { "what size is the stack?",  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
+    { "how many does it have?",   "The stack holds three numbers." },
+    { "what size is the stack?",  "The stack holds three numbers." },
     { "what is the size of the stack?",
-                                  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
     { "what is the depth of the stack?",
-                                  "There are three numbers on the stack." },
-    { "what is its length?",      "There are three numbers on the stack." },
-    { "how large is the stack?",  "There are three numbers on the stack." },
-    { "how tall is it?",          "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
+    { "what is its length?",      "The stack holds three numbers." },
+    { "how large is the stack?",  "The stack holds three numbers." },
+    { "how tall is it?",          "The stack holds three numbers." },
     { "what number is on top of the stack?",
                                   "13 is on top." },
     { "which number is on top?",  "13 is on top." },
@@ -349,7 +349,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked[] =
     { "is 8 in the top?",         D_TESTS_DESC_CAN_SAY },
     { "what size is the file?",   D_TESTS_DESC_CAN_SAY },
     { "does the file hold 8?",    D_TESTS_DESC_CAN_SAY },
-    { "how full is the stack?",   "There are three numbers on the stack." },
+    { "how full is the stack?",   "The stack holds three numbers." },
     { "pop two elements",         "I popped 13 and 8; 3 is on top." },
     { "goodbye",                  "Nothing here is for the stack." },
     { NULL, NULL }
@@ -363,15 +363,15 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_owned[] =
     { "is the stack nonempty?",   "No, the stack is empty." },
     { "push 3, 8 and 13",         "I pushed 3, 8, and 13; 13 is on top." },
     { "what is the stack's size?",
-                                  "There are three numbers on the stack." },
-    { "what size is it?",         "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
+    { "what size is it?",         "The stack holds three numbers." },
     { "what is the length of it?",
-                                  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
     { "what is the stack's top?", "13 is on top." },
     { "what is the top of it?",   "13 is on top." },
     { "is it nonempty?",          "Yes, the stack is non-empty." },
     { "call the stack todo",      "I called the stack todo." },
-    { "what is todo's size?",     "There are three numbers on the stack." },
+    { "what is todo's size?",     "The stack holds three numbers." },
     { "what is todo's top?",      "13 is on top." },
     { "what is the file's size?", D_TESTS_DESC_CAN_SAY },
     { "what is the stack's top of the stack?",
@@ -392,21 +392,21 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_other[] =
                                   "I pushed 9; 9 is on top." },
     { "insert 10 into the stack", "I pushed 10; 10 is on top." },
     { "how many things are on the stack?",
-                                  "There are six numbers on the stack." },
-    { "how full is the stack?",   "There are six numbers on the stack." },
-    { "count the elements",       "There are six numbers on the stack." },
-    { "count them",               "There are six numbers on the stack." },
+                                  "The stack holds six numbers." },
+    { "how full is the stack?",   "The stack holds six numbers." },
+    { "count the elements",       "The stack holds six numbers." },
+    { "count them",               "The stack holds six numbers." },
     { "what is at the top of the stack?",
                                   "10 is on top." },
     { "peek at the top",          "10 is on top." },
     { "is anything on the stack?",
-                                  "There are six numbers on the stack." },
+                                  "The stack holds six numbers." },
     { "is there anything in the stack?",
-                                  "There are six numbers on the stack." },
+                                  "The stack holds six numbers." },
     { "are there numbers on the stack?",
-                                  "There are six numbers on the stack." },
+                                  "The stack holds six numbers." },
     { "does the stack have any elements?",
-                                  "There are six numbers on the stack." },
+                                  "The stack holds six numbers." },
     { "is 5 one of the numbers?", "Yes, 5 is on the stack." },
     { "is 4 one of the numbers?", "No, 4 is not on the stack." },
     { "does the stack have 6 in it?",
@@ -447,34 +447,34 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_shapes[] =
     { "push a 6",                 "I pushed 6; 6 is on top." },
     { "put the number 7 on top of the stack",
                                   "I pushed 7; 7 is on top." },
-    { "the stack is how big?",    "There are three numbers on the stack." },
+    { "the stack is how big?",    "The stack holds three numbers." },
     { "the stack's size is how large?",
-                                  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
     { "the stack contains how many elements?",
-                                  "There are three numbers on the stack." },
-    { "the stack is what size?",  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
+    { "the stack is what size?",  "The stack holds three numbers." },
     { "the top is what?",         "7 is on top." },
     { "the stack holds what?",    "The stack holds three numbers: 7, 6, and "
                                   "5; 7 is on top." },
     { "tell me the size of the stack",
-                                  "There are three numbers on the stack." },
-    { "give me the stack's size", "There are three numbers on the stack." },
-    { "tell me the size",         "There are three numbers on the stack." },
-    { "give me the size",         "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
+    { "give me the stack's size", "The stack holds three numbers." },
+    { "tell me the size",         "The stack holds three numbers." },
+    { "give me the size",         "The stack holds three numbers." },
     { "tell me how big the stack is",
-                                  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
     { "tell me what is on top",   "7 is on top." },
     { "show me the top",          "7 is on top." },
     { "get me the top",           "7 is on top." },
-    { "find me the size",         "There are three numbers on the stack." },
-    { "get the size for me",      "There are three numbers on the stack." },
+    { "find me the size",         "The stack holds three numbers." },
+    { "get the size for me",      "The stack holds three numbers." },
     { "can you tell me how big the stack is?",
-                                  "There are three numbers on the stack." },
+                                  "The stack holds three numbers." },
     { "what is the top element?", "7 is on top." },
     { "is there a 5 on the stack?",
-                                  "Yes, 5 is on the stack." },
+                                  "Yes, the stack holds 5." },
     { "is there a 9 on the stack?",
-                                  "No, 9 is not on the stack." },
+                                  "No, the stack does not hold 9." },
     { "take the top off",         "I popped 7; 6 is on top." },
     { "pop the top element",      "I popped 6; 5 is on top." },
     { "push 1 and 2",             "I pushed 1 and 2; 2 is on top." },
@@ -525,10 +525,10 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_french[] =
                                   "Yes, 3 is on the stack." },
     { "is the stack empty now?",  "No, the stack is not empty." },
     { "how many numbers are on the stack now?",
-                                  "There are two numbers on the stack." },
+                                  "The stack holds two numbers." },
     { "what is on top now?",      "4 is on top." },
     { "how many numbers are left?",
-                                  "There are two numbers on the stack." },
+                                  "The stack holds two numbers." },
     { "what is left on the stack?",
                                   "The stack holds two numbers: 4 and 3; 4 "
                                   "is on top." },
@@ -537,8 +537,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_french[] =
                                   "is on top." },
     { "is 3 left?",               "Yes, 3 is on the stack." },
     { "any numbers on the stack?",
-                                  "There are two numbers on the stack." },
-    { "what is the size?",        "There are two numbers on the stack." },
+                                  "The stack holds two numbers." },
+    { "what is the size?",        "The stack holds two numbers." },
     { "what are the numbers?",
                                   "The stack holds two numbers: 4 and 3; 4 "
                                   "is on top." },
@@ -660,7 +660,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked_q[] =
     { "push 8",                   "I pushed 8; 8 is on top." },
     { "tell me what is on top",   "8 is on top." },
     { "tell me how many numbers are on the stack",
-                                  "There are two numbers on the stack." },
+                                  "The stack holds two numbers." },
     { "tell me whether the stack is empty",
                                   "No, the stack is not empty." },
     { "show me what the stack holds",
@@ -669,7 +669,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_asked_q[] =
     { "can you tell me what is on top?",
                                   "8 is on top." },
     { "do you know how big the stack is?",
-                                  "There are two numbers on the stack." },
+                                  "The stack holds two numbers." },
     { "I want to know whether the stack is empty",
                                   "No, the stack is not empty." },
     { "do you know whether the stack is empty?",
@@ -699,26 +699,19 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_also[] =
 {
     { "push 1, 2 and 3",          "I pushed 1, 2, and 3; 3 is on top." },
     { "does the stack hold more than 2 numbers?",
-                                  "Yes, there are three numbers on the "
-                                  "stack." },
+                                  "Yes, the stack holds three numbers." },
     { "are there at least 4 numbers on the stack?",
-                                  "No, there are three numbers on the "
-                                  "stack." },
+                                  "No, the stack holds three numbers." },
     { "does the stack hold fewer than 5 numbers?",
-                                  "Yes, there are three numbers on the "
-                                  "stack." },
+                                  "Yes, the stack holds three numbers." },
     { "does it have at most 3 numbers?",
-                                  "Yes, there are three numbers on the "
-                                  "stack." },
+                                  "Yes, the stack holds three numbers." },
     { "does the stack hold 3 numbers?",
-                                  "Yes, there are three numbers on the "
-                                  "stack." },
+                                  "Yes, the stack holds three numbers." },
     { "are there 2 numbers on the stack?",
-                                  "No, there are three numbers on the "
-                                  "stack." },
+                                  "No, the stack holds three numbers." },
     { "does the stack hold 2 plus 1 numbers?",
-                                  "Yes, there are three numbers on the "
-                                  "stack." },
+                                  "Yes, the stack holds three numbers." },
     { "the stack is empty, isn't it?",
                                   "No, the stack is not empty." },
     { "the stack holds 3, doesn't it?",
@@ -750,7 +743,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_also[] =
     { "is the stack ever empty?", "I can say only how the stack is now." },
     { "clear the stack",          "I cleared the stack; it is empty." },
     { "does the stack hold more than 0 numbers?",
-                                  "No, there are no numbers on the stack." },
+                                  "No, the stack is empty." },
     { NULL, NULL }
 };
 
@@ -768,7 +761,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
     { "qu'est-ce qui est au sommet ?",
                                   "13 est au sommet." },
     { "combien de nombres sont sur la pile ?",
-                                  "Il y a quatre nombres sur la pile." },
+                                  "La pile contient quatre nombres." },
     { "montrez la pile",          "La pile contient quatre nombres : 13, 8, "
                                   "3 et 5 ; 13 est au sommet." },
     { "est-ce que la pile est vide ?",
@@ -785,7 +778,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
     { "est-ce que le sommet est entre 1 et 5 ?",
                                   "Non, le sommet n'est pas entre 1 et 5." },
     { "est-ce que la pile contient plus de 2 nombres ?",
-                                  "Oui, il y a trois nombres sur la pile." },
+                                  "Oui, la pile contient trois nombres." },
     { "videz la pile",            "J'ai vidé la pile ; elle est vide." },
     { "dépilez",                  "La pile est vide. Il n'y a rien à "
                                   "dépiler." },
@@ -795,7 +788,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
     { "appelez la pile todo",     "J'ai appelé la pile todo." },
     { "empilez 4 sur todo",       "J'ai empilé 4 ; 4 est au sommet." },
     { "quelle est la taille de todo ?",
-                                  "Il y a deux nombres sur la pile." },
+                                  "La pile contient deux nombres." },
     { "pouvez-vous empiler 6 ?",  "J'ai empilé 6 ; 6 est au sommet." },
     { "empilez 7, s'il vous plaît",
                                   "J'ai empilé 7 ; 7 est au sommet." },
@@ -826,8 +819,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_off[] =
     { "@2 call the stack chores", "I called the stack chores." },
     { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
     { "@2 push 5",                "I pushed 5; 5 is on top." },
-    { "how big is todo?",         "There are two numbers on the stack." },
-    { "how big is chores?",       "There is one number on the stack." },
+    { "how big is todo?",         "Todo holds two numbers." },
+    { "how big is chores?",       "Chores holds one number." },
     { "pop 2 nubmers from todo",  "I don't know the word 'nubmers'.\n"
                                   "Did you mean: pop 2 numbers from todo?" },
     { "how big is that?",         "That could be about todo or chores; say "
@@ -850,17 +843,16 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_ask[] =
     { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
     { "@2 push 5",                "I pushed 5; 5 is on top." },
     { "how big is that?",         "Do you mean todo or chores?" },
-    { "the second",               "There is one number on the stack." },
+    { "the second",               "Chores holds one number." },
     { "which one?",               "I mean chores." },
-    { "how big is it?",           "There is one number on the stack." },
+    { "how big is it?",           "Chores holds one number." },
     { "is this empty?",           "Do you mean todo or chores?" },
-    { "todo",                     "No, the stack is not empty." },
+    { "todo",                     "No, todo is not empty." },
     { "pop that",                 "Do you mean todo or chores?" },
     { "both",                     "I do that to one at a time; say which." },
-    { "chores",                   "I popped 5; the stack is empty." },
-    { "how big are they?",        "Todo: There are two numbers on the "
-                                  "stack.\nChores: There are no numbers on "
-                                  "the stack." },
+    { "chores",                   "I popped 5; chores is empty." },
+    { "how big are they?",        "Todo holds two numbers.\n"
+                                  "Chores is empty." },
     { "clear them",               "Do you mean todo and chores?" },
     { "no",                       "I left them." },
     { "push 8 onto them",         "Do you mean todo and chores?" },
@@ -885,9 +877,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_list[] =
     { "@2 call the stack chores", "I called the stack chores." },
     { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
     { "@2 push 5",                "I pushed 5; 5 is on top." },
-    { "how big is that?",         "Todo: There are two numbers on the "
-                                  "stack.\nChores: There is one number on "
-                                  "the stack." },
+    { "how big is that?",         "Todo holds two numbers.\n"
+                                  "Chores holds one number." },
     { "pop that",                 "Do you mean todo or chores?" },
     { "the first stack",          "I popped 4; 3 is on top." },
     { NULL, NULL }
@@ -901,7 +892,7 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_unnamed[] =
     { "@2 push 5",                "I pushed 5; 5 is on top." },
     { "how big is the stack?",    "Do you mean the first stack or the "
                                   "second stack?" },
-    { "the second stack",         "There is one number on the stack." },
+    { "the second stack",         "The second stack holds one number." },
     { "what is on top of that?",  "Do you mean the first stack or the "
                                   "second stack?" },
     { "the first one",            "4 is on top." },
@@ -910,12 +901,48 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_unnamed[] =
     { "2",                        "5 is on top." },
     { "what size is that?",       "Do you mean the first stack or the "
                                   "second stack?" },
-    { "first stack",              "There are two numbers on the stack." },
+    { "first stack",              "The first stack holds two numbers." },
     { "what is on top of that?",  "Do you mean the first stack or the "
                                   "second stack?" },
     { "2nd stack",                "5 is on top." },
     { NULL, NULL }
 };
+
+// two stacks with names, a reply naming each by its place, as the style says
+// (DS139 C)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_place[] =
+{
+    { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
+    { "@2 push 5",                "I pushed 5; 5 is on top." },
+    { "@1 call the stack todo",   "I called the stack todo." },
+    { "@2 call the stack chores", "I called the stack chores." },
+    { "how big is todo?",         "The first stack holds two numbers." },
+    { "how big are they?",        "The first stack holds two numbers.\n"
+                                  "The second stack holds one number." },
+    { "@1 how big is it?",        "The stack holds two numbers." },
+    { NULL, NULL }
+};
+
+// a style that leaves out the fold of "there are N numbers on the stack":
+// that said as its variant, the rest as their facts (DS137 C, DS138 C)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_unfolded[] =
+{
+    { "push 3 and 4",               "I pushed 3 and 4; 4 is on top." },
+    { "how big is the stack?",      "There are two numbers on the stack." },
+    { "is there a 3 on the stack?", "Yes, the stack holds 3." },
+    { "pop 2 numbers",              "I popped 4 and 3; the stack is empty." },
+    { "how big is the stack?",      "The stack is empty." },
+    { NULL, NULL }
+};
+
+// D_INTERNAL_TESTS_DESC_*
+//   constants: "is there a 5 on the stack?" read: its fact's meaning, and the
+// meaning it said.
+#define D_INTERNAL_TESTS_DESC_HOLDS_5                                          \
+    "(question (clause hold (subj (np stack (det the))) (obj 5)))"
+#define D_INTERNAL_TESTS_DESC_THERE_5                                          \
+    "(question (clause exist (subj (np number (det a) (apposition 5))) (on "   \
+    "(np stack (det the)))))"
 
 struct dj_tests_desc_heard
 {
@@ -1034,13 +1061,16 @@ d_tests_desc_converse(
  *                            NULL.
  * @param[in]     _clarify    D_DESC_CLARIFY_*.
  * @param[in]     _list       the list's bound.
+ * @param[in]     _style      the style replies are written in; `NULL` the
+ *                            session's.
  */
 static void
 d_tests_desc_converse_two(
     struct dj_test_suite*                _suite,
     const struct dj_tests_desc_exchange* _exchanges,
     unsigned                             _clarify,
-    unsigned                             _list
+    unsigned                             _list,
+    const struct dj_desc_style*          _style
 )
 {
     struct dj_tests_desc_heard     heard = { 0 };
@@ -1088,7 +1118,7 @@ d_tests_desc_converse_two(
                                   said + 3,
                                   strlen(said + 3),
                                   group[(said[1] == '2') ? 1 : 0],
-                                  NULL,
+                                  _style,
                                   d_internal_tests_desc_hear,
                                   &heard);
         }
@@ -1099,7 +1129,7 @@ d_tests_desc_converse_two(
                                         strlen(said),
                                         group,
                                         2u,
-                                        NULL,
+                                        _style,
                                         d_internal_tests_desc_hear,
                                         &heard);
         }
@@ -1269,10 +1299,10 @@ static const char* const dj_internal_tests_desc_said[] =
 /*
 d_tests_desc_read_back
   Each sentence is read and offered; each term the stack says back is
-written, kept, and its writing read again: one of the readings must be the
-term itself.
+written, its fact kept (d_desc_fact, DS137 C), and its writing read again: one
+of the readings must be that fact.
   Tests the following:
-  - every reply reads back to its term, in each language
+  - every reply reads back to its term's fact, in each language
 */
 static void
 d_tests_desc_read_back(
@@ -1294,7 +1324,7 @@ d_tests_desc_read_back(
     int                          found = 0;
 
     (void)d_test_suite_test(_suite,
-                            "every reply reads back to its term, in "
+                            "every reply reads back to its term's fact, in "
                             "each language");
 
     struct dj_desc* session = d_desc_new(_language);
@@ -1333,7 +1363,8 @@ d_tests_desc_read_back(
         for (count = 0; count < reply.count; ++count)
         {
             kept[count] = d_desc_term_keep(session,
-                                           reply.say[count]);
+                                           d_desc_fact(session,
+                                                       reply.say[count]));
             (void)d_desc_say(session,
                              reply.say[count],
                              NULL,
@@ -1477,6 +1508,167 @@ d_tests_desc_name_kept(
 //==============================================================================
 
 /*
+d_tests_desc_fold
+  A session folds a variant into its fact until set not to; writing folds
+always, but for the folds a style leaves out; a bad fold line is refused
+(DS137 C, DS138 C).
+  Tests the following:
+  - a new session folds as D_CFG_DESC_FOLD says; 0 and 1 set it, 2 is
+    refused
+  - "is there a 5 on the stack?" folded: its meaning the fact's, and what it
+    said kept; not folded: its meaning what it said
+  - d_desc_fact folds a term; a term no fold fits is itself
+  - a style that leaves out "container.stack:holds.there" says "There are
+    two numbers on the stack.", and still "The stack is empty."
+  - a fold line with no name, no " : " or no " => ", or whose fact has a slot
+    its variant has not, is refused
+*/
+static void
+d_tests_desc_fold(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const   unfold[] = { "container.stack:holds.there",
+                                            NULL };
+    static const char* const   bad[] =
+    {
+        "fold : (a $1) => (b $1)\n",
+        "fold x (a $1) => (b $1)\n",
+        "fold x : (a $1) (b $1)\n",
+        "fold x : (a $1) => (b $2)\n"
+    };
+    struct dj_desc_report      report = { 0 };
+    struct dj_desc_style       style = { 0 };
+    struct dj_tests_desc_heard heard = { 0 };
+    const char*                said = "is there a 5 on the stack?";
+    char                       why[256] = { 0 };
+    char                       meaning[256] = { 0 };
+    char                       as_said[256] = { 0 };
+
+    struct dj_desc* session = d_desc_new(&dj_desc_en);
+    struct dj_min_stack_desc* stack = d_min_stack_desc_new(session);
+    D_TEST_CHECK(_suite,
+                 ( (stack != NULL)                               &&
+                   (d_desc_fold(session) == D_CFG_DESC_FOLD)     &&
+                   (d_desc_set_fold(session,
+                                    2u) == D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_set_fold(NULL,
+                                    1u) == D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_fold(NULL) == 0u)                     &&
+                   (d_desc_set_fold(session,
+                                    1u) == D_DESC_OK)            &&
+                   (d_desc_fold(session) == 1u) ));
+
+    // no stack
+    if (stack == NULL)
+    {
+        d_desc_free(session);
+
+        return;
+    }
+
+    // folded: the fact's meaning, what was said kept
+    D_TEST_CHECK(_suite,
+                 (d_desc_read(session,
+                              said,
+                              strlen(said),
+                              &report) == D_DESC_OK));
+    (void)d_desc_term_write(session,
+                            report.readings[0].meaning,
+                            meaning,
+                            sizeof(meaning));
+    (void)d_desc_term_write(session,
+                            report.readings[0].said,
+                            as_said,
+                            sizeof(as_said));
+    D_TEST_CHECK_TEXT(_suite,
+                      "folded",
+                      d_test_text_cstr(meaning),
+                      d_test_text_cstr(D_INTERNAL_TESTS_DESC_HOLDS_5));
+    D_TEST_CHECK_TEXT(_suite,
+                      "said",
+                      d_test_text_cstr(as_said),
+                      d_test_text_cstr(D_INTERNAL_TESTS_DESC_THERE_5));
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_term_equal(d_desc_fact(session,
+                                                  report.readings[0].said),
+                                      report.readings[0].meaning))  &&
+                   (d_desc_fact(session,
+                                report.readings[0].meaning)
+                    == report.readings[0].meaning) ));
+
+    // not folded: its meaning what it said
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_set_fold(session,
+                                    0u) == D_DESC_OK)               &&
+                   (d_desc_read(session,
+                                said,
+                                strlen(said),
+                                &report) == D_DESC_OK) ));
+    (void)d_desc_term_write(session,
+                            report.readings[0].meaning,
+                            meaning,
+                            sizeof(meaning));
+    D_TEST_CHECK_TEXT(_suite,
+                      "not folded",
+                      d_test_text_cstr(meaning),
+                      d_test_text_cstr(D_INTERNAL_TESTS_DESC_THERE_5));
+    D_TEST_CHECK(_suite,
+                 (d_desc_set_fold(session,
+                                  1u) == D_DESC_OK));
+
+    d_desc_style_init(&style);
+    style.unfold = unfold;
+
+    // a fold left out: said as its variant; the rest as their facts
+    for (size_t i = 0; dj_internal_tests_desc_unfolded[i].said != NULL; ++i)
+    {
+        heard.size    = 0;
+        heard.text[0] = '\0';
+        (void)d_desc_converse(session,
+                              dj_internal_tests_desc_unfolded[i].said,
+                              strlen(dj_internal_tests_desc_unfolded[i].said),
+                              d_min_stack_desc_receiver(stack),
+                              &style,
+                              d_internal_tests_desc_hear,
+                              &heard);
+        D_TEST_CHECK_TEXT(_suite,
+                          dj_internal_tests_desc_unfolded[i].said,
+                          d_test_text_cstr(heard.text),
+                          d_test_text_cstr(
+                              dj_internal_tests_desc_unfolded[i].replied));
+    }
+
+    // a slip said back as the fact's one sentence (L22 A)
+    D_TEST_CHECK(_suite,
+                 (d_desc_read(session,
+                              "the stack have no numbers",
+                              25u,
+                              &report) == D_DESC_OK));
+    D_TEST_CHECK_TEXT(_suite,
+                      "the stack have no numbers",
+                      d_test_text_cstr(report.read_as),
+                      d_test_text_cstr("(I read that as: The stack is "
+                                       "empty.)"));
+
+    // each bad fold line, refused
+    for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); ++i)
+    {
+        D_TEST_CHECK(_suite,
+                     (d_desc_grammar(session,
+                                     bad[i],
+                                     strlen(bad[i]),
+                                     why,
+                                     sizeof(why)) == 1));
+    }
+
+    d_min_stack_desc_free(stack);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
 d_tests_desc_min_stack
   The minimum stack spoken to.
   Tests the following:
@@ -1492,7 +1684,9 @@ d_tests_desc_min_stack
   - two stacks offered each sentence together: refused and named where the
     session does not ask, asked about where it does, answered by place, name
     or kind; "which one?"; it, this, that, they and them; a list's bound
-    (DS92 A to DS95 A)
+    (DS92 A to DS95 A); each reply naming its stack by its name, or its place
+    where the style says (DS139 C)
+  - one meaning for each fact (DS137 C, DS138 C)
   - the stack named, its name a live word
   - what it does not handle, refused and never done (T7)
 */
@@ -1501,6 +1695,8 @@ d_tests_desc_min_stack(
     struct dj_test_suite* _suite
 )
 {
+    struct dj_desc_style placed = { 0 };
+
     (void)d_test_suite_block(_suite,
                              "min_stack_desc");
 
@@ -1641,7 +1837,8 @@ d_tests_desc_min_stack(
     d_tests_desc_converse_two(_suite,
                               dj_internal_tests_desc_two_off,
                               D_DESC_CLARIFY_OFF,
-                              0u);
+                              0u,
+                              NULL);
 
     (void)d_test_suite_test(_suite,
                             "two stacks, the session asking which is meant "
@@ -1649,7 +1846,8 @@ d_tests_desc_min_stack(
     d_tests_desc_converse_two(_suite,
                               dj_internal_tests_desc_two_ask,
                               D_DESC_CLARIFY_ASK,
-                              0u);
+                              0u,
+                              NULL);
 
     (void)d_test_suite_test(_suite,
                             "two stacks, a question about fewer than the "
@@ -1657,7 +1855,8 @@ d_tests_desc_min_stack(
     d_tests_desc_converse_two(_suite,
                               dj_internal_tests_desc_two_list,
                               D_DESC_CLARIFY_ASK,
-                              3u);
+                              3u,
+                              NULL);
 
     (void)d_test_suite_test(_suite,
                             "two stacks with no names, called and answered "
@@ -1665,8 +1864,26 @@ d_tests_desc_min_stack(
     d_tests_desc_converse_two(_suite,
                               dj_internal_tests_desc_unnamed,
                               D_DESC_CLARIFY_ASK,
-                              0u);
+                              0u,
+                              NULL);
+
+    (void)d_test_suite_test(_suite,
+                            "two stacks with names, a reply naming each by "
+                            "its place where the style says (DS139 C)");
+    d_desc_style_init(&placed);
+    placed.named = D_DESC_NAMED_PLACE;
+    d_tests_desc_converse_two(_suite,
+                              dj_internal_tests_desc_two_place,
+                              D_DESC_CLARIFY_ASK,
+                              3u,
+                              &placed);
     d_tests_desc_clarify_set(_suite);
+
+    (void)d_test_suite_test(_suite,
+                            "one meaning for each fact: a variant read as its "
+                            "fact's, said as its one sentence, but for the "
+                            "folds a style leaves out (DS137 C, DS138 C)");
+    d_tests_desc_fold(_suite);
 
     (void)d_test_suite_test(_suite,
                             "the stack named, its name a live word");

@@ -48,9 +48,11 @@
 * whether it parts readings that mean different things at the best cost,
 * by which rules, and whether it offers the ones the rules set aside; and
 * the reader it reads with (reader, set_reader): step 5's parser, or the
-* chart reader it replaced, kept only as the parser's oracle; and whether it
+* chart reader it replaced, kept only as the parser's oracle; whether it
 * asks which is meant (clarify, set_clarify) and below how many it answers a
-* question for each (clarify_list, set_clarify_list).
+* question for each (clarify_list, set_clarify_list); and whether its
+* readings fold a variant into its fact (fold, set_fold; DS137 C), a
+* DReport's said giving what was said.
 *
 * CONFIGURATION
 * -------------
@@ -62,7 +64,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -87,7 +89,8 @@ TABLE OF CONTENTS
          5.  Running a text
          6.  Ties
          7.  Asking which is meant
-         8.  Terms
+         8.  One meaning for each fact
+         9.  Terms
     2.  DSession
     3.  DPack
 4.  LAMBDAS (C++11)
@@ -217,6 +220,27 @@ public:
         return (_index < count())
                    ? DTerm(m_session,
                            m_report.readings[_index].meaning)
+                   : DTerm();
+    }
+
+    /**
+     * @brief What a reading said, before its meaning was folded into its
+     *        fact's (DS137 C): the meaning itself where nothing folded.
+     *
+     * @param[in] _index  the reading's index, from 0; 0 by default.
+     * @return the meaning as said, which lasts until the session's next
+     *         reading; empty past the end.
+     */
+    DTerm
+    said(
+        std::size_t _index = 0u
+    ) const D_NOEXCEPT
+    {
+        return (_index < count())
+                   ? DTerm(m_session,
+                           (m_report.readings[_index].said != NULL)
+                               ? m_report.readings[_index].said
+                               : m_report.readings[_index].meaning)
                    : DTerm();
     }
 
@@ -1831,6 +1855,53 @@ public:
     }
 
     // 3.1.8
+    // One meaning for each fact
+    /**
+     * @brief Whether the session's readings fold a variant's meaning into its
+     *        fact's (desc_session.h, 3.9; DS137 C).
+     *
+     * @return true when they do; false when not, or with no session.
+     */
+    bool
+    fold() const D_NOEXCEPT
+    {
+        return (::d_desc_fold(m_session) != 0u);
+    }
+
+    /**
+     * @brief Sets whether the session's readings fold; a receiver that needs
+     *        the form said sets it off.
+     *
+     * @param[in] _on  true to fold.
+     * @return 0; DStatus::bad_argument with no session.
+     */
+    int
+    set_fold(
+        bool _on
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_fold(m_session,
+                                 _on ? 1u : 0u);
+    }
+
+    /**
+     * @brief The fact a term says: the term with the grammar's folds applied.
+     *
+     * @param[in] _term  the term.
+     * @return the fact's term, in the session's scratch until its next
+     *         reading; the term itself where no fold applies.
+     */
+    DTerm
+    fact(
+        const DTerm& _term
+    ) D_NOEXCEPT
+    {
+        return DTerm(m_session,
+                     ::d_desc_fact(m_session,
+                                   _term.core()));
+    }
+
+    // 3.1.9
     // Terms
     /**
      * @brief A symbol.

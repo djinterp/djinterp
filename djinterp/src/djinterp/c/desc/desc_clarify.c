@@ -24,7 +24,7 @@
 * path:      /src/djinterp/c/desc/desc_clarify.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"  // the session
 // std
@@ -748,6 +748,89 @@ d_internal_desc_clarify_add(
 }
 
 /**
+ * @brief Names a reply's terms from one receiver, where the group has more
+ *        than one of its kind (DS139 C): by its place among them ("the first
+ *        stack"), and by what it calls itself where it has a name, else by
+ *        its place; d_desc_say_led says them in place of its "the stack".
+ *
+ * @param[in,out] _session    the session: the group's size.
+ * @param[in]     _receivers  the group.
+ * @param[in]     _receiver   the receiver's index in it.
+ * @param[in,out] _reply      the reply.
+ * @param[in]     _from       its first term from that receiver.
+ */
+static void
+d_internal_desc_clarify_names(
+    struct dj_desc*                       _session,
+    const struct dj_desc_receiver* const* _receivers,
+    size_t                                _receiver,
+    struct dj_desc_reply*                 _reply,
+    size_t                                _from
+)
+{
+    const struct dj_desc_receiver* r = _receivers[_receiver];
+    const struct dj_desc_term*     placed = NULL;
+    const struct dj_desc_term*     own = NULL;
+    char                           text[D_INTERNAL_DESC_CLARIFY_TERM];
+    size_t                         count = 0u;
+    size_t                         place = 0u;
+
+    // each of the group's receivers of its kind, for its place among them
+    for (size_t k = 0;
+         ( (r->name != NULL) &&
+           (k < _session->group_count) );
+         ++k)
+    {
+        // one of its kind
+        if ( (_receivers[k]->name != NULL) &&
+             (strcmp(_receivers[k]->name,
+                     r->name) == 0) )
+        {
+            ++count;
+            place = (k == _receiver) ? count : place;
+        }
+    }
+
+    // the only one of its kind: "the stack", as it says itself
+    if ( (count <= 1u) ||
+         (place == 0u) )
+    {
+        return;
+    }
+
+    // by its place: an ordinal to the third, then its number
+    if (place <= 3u)
+    {
+        (void)snprintf(text,
+                       sizeof(text),
+                       "(np %s (det the) (adj %s))",
+                       r->name,
+                       dj_internal_desc_ordinals[place]);
+    }
+    else
+    {
+        (void)snprintf(text,
+                       sizeof(text),
+                       "(np %s (det the) (num %lu))",
+                       r->name,
+                       (unsigned long)place);
+    }
+
+    placed = d_internal_desc_clarify_read(_session,
+                                          text);
+    own    = (r->call != NULL) ? r->call(r->context,
+                                         _session)
+                               : NULL;
+
+    // each of its terms, named
+    for (size_t i = _from; i < _reply->count; ++i)
+    {
+        _reply->placed[i] = placed;
+        _reply->named[i]  = (own != NULL) ? own : placed;
+    }
+}
+
+/**
  * @brief Remembers what a sentence done was about: the receivers of the
  *        picks given, in order, each once.
  *
@@ -806,13 +889,18 @@ d_internal_desc_clarify_do(
                                                  _pick.reading,
                                                  _reply);
 
-    // done: what the sentence was about
+    // done: what the sentence was about, and its receiver named
     if (status == D_DESC_OK)
     {
         d_internal_desc_clarify_remember(_session,
                                          _receivers,
                                          &_pick,
                                          1u);
+        d_internal_desc_clarify_names(_session,
+                                      _receivers,
+                                      _pick.receiver,
+                                      _reply,
+                                      0u);
     }
 
     return status;
@@ -871,6 +959,8 @@ d_internal_desc_clarify_each(
         {
             done |= (status == D_DESC_OK);
 
+            const size_t from = _reply->count;
+
             // a refusal's words are its why, said as they are
             if (status == D_DESC_OK)
             {
@@ -882,6 +972,11 @@ d_internal_desc_clarify_each(
                                                         _picks,
                                                         i)
                         : NULL);
+                d_internal_desc_clarify_names(_session,
+                                              _receivers,
+                                              _picks->pick[i].receiver,
+                                              _reply,
+                                              from);
             }
         }
     }
@@ -2258,6 +2353,7 @@ d_desc_offer_group(
            sizeof(*_reply));
     _count = (_count < D_CFG_DESC_GROUP) ? _count : D_CFG_DESC_GROUP;
     asked  = _session->asked;
+    _session->group_count = (uint8_t)_count;
 
     // a question held: this sentence is its answer, or it is dropped
     _session->asked = (uint8_t)D_INTERNAL_DESC_ASKED_NONE;
