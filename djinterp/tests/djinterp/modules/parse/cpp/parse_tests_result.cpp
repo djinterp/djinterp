@@ -5,14 +5,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_result.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
-#include <stdexcept>
-#include <utility>
+#include <stdexcept>  // std::runtime_error
+#include <utility>    // std::move, std::declval
 // djinterp
-#include "parse_tests.hpp"
+#include "parse_tests.hpp"  // D_PA_CHECK, DPaMoveProbe
 
 
 NS_DJINTERP

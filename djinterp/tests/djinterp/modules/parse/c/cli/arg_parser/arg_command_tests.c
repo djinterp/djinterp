@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_command_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_command_tests.h"  // corresponding header
 // std
@@ -49,9 +49,9 @@
 //==============================================================================
 
 // dj_tests_arg_command_place
-//   enum: where a case of ADD makes an option: the root, the option group G,
-// the group G2 made inside G, or the subcommand s; and how many places there
-// are.
+//   enum: where a case of dj_internal_add makes an option: the root, the option
+// group G, the group G2 made inside G, or the subcommand s; and how many places
+// there are.
 enum dj_tests_arg_command_place
 {
     IN_ROOT     = 0,
@@ -62,10 +62,10 @@ enum dj_tests_arg_command_place
 };
 
 // dj_tests_arg_command_setting
-//   enum: what a case of ADD sets: nothing; on the root, before anything is
-// made, non-standard option names, or ignore_case in its option defaults;
-// on the first option, once it is made, not configurable, or the empty
-// group.
+//   enum: what a case of dj_internal_add sets: nothing; on the root, before
+// anything is made, non-standard option names, or ignore_case in its option
+// defaults; on the first option, once it is made, not configurable, or the
+// empty group.
 enum dj_tests_arg_command_setting
 {
     SET_PLAIN          = 0,
@@ -76,8 +76,8 @@ enum dj_tests_arg_command_setting
 };
 
 // dj_tests_arg_command_add_case
-//   struct: one case of ADD: its tag and setting, the option made first and
-// where, then the option tried and where.
+//   struct: one case of dj_internal_add: its tag and setting, the option made
+// first and where, then the option tried and where.
 struct dj_tests_arg_command_add_case
 {
     const char* tag;
@@ -88,16 +88,16 @@ struct dj_tests_arg_command_add_case
     int         target;
 };
 
-// ADD_CASES
-//   constant: ADD's cases, each in a parser of its own: a long, short and
-// positional name taken, and a positional name that is another option's
-// long or short name; the same names tried in an option group of the
+// dj_internal_add_cases
+//   constant: dj_internal_add's cases, each in a parser of its own: a long,
+// short and positional name taken, and a positional name that is another
+// option's long or short name; the same names tried in an option group of the
 // command that holds them, an unconfigurable one among them; short names of
-// more than one character; a hidden option's name; a name in another case
-// under ignore_case; a name a group holds, tried in its parent, and one the
-// parent holds, tried in a subcommand; the third name of three; and a name
-// tried in a group inside a group.
-static const struct dj_tests_arg_command_add_case ADD_CASES[] =
+// more than one character; a hidden option's name; a name in another case under
+// ignore_case; a name a group holds, tried in its parent, and one the parent
+// holds, tried in a subcommand; the third name of three; and a name tried in a
+// group inside a group.
+static const struct dj_tests_arg_command_add_case dj_internal_add_cases[] =
 {
     { "A01", SET_PLAIN,
       "-a,--alpha", IN_ROOT,  "--alpha",    IN_ROOT   },
@@ -138,11 +138,11 @@ static const struct dj_tests_arg_command_add_case ADD_CASES[] =
 };
 
 // ADD_COUNT
-//   constant: how many cases ADD_CASES holds.
-static const size_t ADD_COUNT = sizeof(ADD_CASES) / sizeof(ADD_CASES[0]);
+//   constant: how many cases dj_internal_add_cases holds.
+static const size_t ADD_COUNT = D_ARRAY_COUNT(dj_internal_add_cases);
 
 // dj_tests_arg_command_flag_kind
-//   enum: the call a case of FLAGS makes its flag with: add_flag;
+//   enum: the call a case of dj_internal_flags makes its flag with: add_flag;
 // add_flag_callback; add_flag_function; or add_flag bound to an `int`, a
 // `bool`, a list of text or a `char`.
 enum dj_tests_arg_command_flag_kind
@@ -157,8 +157,8 @@ enum dj_tests_arg_command_flag_kind
 };
 
 // dj_tests_arg_command_flag_case
-//   struct: one case of FLAGS: its tag, a flag made before it - NULL for
-// none - and the flag tried, with the call that makes it.
+//   struct: one case of dj_internal_flags: its tag, a flag made before it -
+// NULL for none - and the flag tried, with the call that makes it.
 struct dj_tests_arg_command_flag_case
 {
     const char* tag;
@@ -167,13 +167,13 @@ struct dj_tests_arg_command_flag_case
     int         kind;
 };
 
-// FLAG_CASES
-//   constant: FLAGS' cases, each in a parser of its own: values in braces,
-// `!`, positional names, which a flag cannot have, two kinds of `false`
-// beside a plain name, a name taken; each call that takes a function; and
-// a flag bound to each kind of variable CLI11 treats apart, then one whose
-// name is taken.
-static const struct dj_tests_arg_command_flag_case FLAG_CASES[] =
+// dj_internal_flag_cases
+//   constant: dj_internal_flags' cases, each in a parser of its own: values in
+// braces, `!`, positional names, which a flag cannot have, two kinds of `false`
+// beside a plain name, a name taken; each call that takes a function; and a
+// flag bound to each kind of variable CLI11 treats apart, then one whose name
+// is taken.
+static const struct dj_tests_arg_command_flag_case dj_internal_flag_cases[] =
 {
     { "F01", NULL,      "--f1{7}",                  KIND_FLAG     },
     { "F02", NULL,      "-g,--gee{3},!--no-gee",    KIND_FLAG     },
@@ -191,8 +191,8 @@ static const struct dj_tests_arg_command_flag_case FLAG_CASES[] =
 };
 
 // FLAG_COUNT
-//   constant: how many cases FLAG_CASES holds.
-static const size_t FLAG_COUNT = sizeof(FLAG_CASES) / sizeof(FLAG_CASES[0]);
+//   constant: how many cases dj_internal_flag_cases holds.
+static const size_t FLAG_COUNT = D_ARRAY_COUNT(dj_internal_flag_cases);
 
 // dj_tests_arg_command_texts
 //   struct: the list of text a flag adds its values to, as CLI11's add_flag
@@ -205,8 +205,9 @@ struct dj_tests_arg_command_texts
 };
 
 // dj_tests_arg_command_bound
-//   struct: the variables FLAGS and FLAG_BOUND bind flags to, as the
-// reference's: a count, a truth value, a list of text and a character.
+//   struct: the variables dj_internal_flags and dj_internal_flag_bound bind
+// flags to, as the reference's: a count, a truth value, a list of text and a
+// character.
 struct dj_tests_arg_command_bound
 {
     int                               count;
@@ -230,12 +231,11 @@ struct dj_tests_arg_command_args
     const char* list[ARGS_MAX];
 };
 
-// BOUND_ARGS
-//   constant: FLAG_BOUND's parses, in one parser: each flag given, the
-// count's short name three times in one argument; values given to each;
-// nothing; and a value the count cannot read, then one the truth value
-// cannot.
-static const struct dj_tests_arg_command_args BOUND_ARGS[] =
+// dj_internal_bound_args
+//   constant: dj_internal_flag_bound's parses, in one parser: each flag given,
+// the count's short name three times in one argument; values given to each;
+// nothing; and a value the count cannot read, then one the truth value cannot.
+static const struct dj_tests_arg_command_args dj_internal_bound_args[] =
 {
     { { "-nnn", "--count", "--on", "--many", "--many=v", "--c=y", NULL } },
     { { "--count=-2", "--on=false", "--many=w", "--c=z", "-n", NULL } },
@@ -245,17 +245,16 @@ static const struct dj_tests_arg_command_args BOUND_ARGS[] =
 };
 
 // BOUND_COUNT
-//   constant: how many parses BOUND_ARGS holds.
-static const size_t BOUND_COUNT = sizeof(BOUND_ARGS) / sizeof(BOUND_ARGS[0]);
+//   constant: how many parses dj_internal_bound_args holds.
+static const size_t BOUND_COUNT = D_ARRAY_COUNT(dj_internal_bound_args);
 
-// SUM_ARGS
-//   constant: FLAG_SUMS' parses, in one parser: the callback's flag true,
-// false, and neither; the summing flag once, four times in three
-// arguments, given a number and `false`, given a word, beside the
-// callback's; a number with an exponent, hexadecimal, octal by its leading
-// zero, a leading zero before a digit octal has not, and binary; and
-// nothing.
-static const struct dj_tests_arg_command_args SUM_ARGS[] =
+// dj_internal_sum_args
+//   constant: dj_internal_flag_sums' parses, in one parser: the callback's flag
+// true, false, and neither; the summing flag once, four times in three
+// arguments, given a number and `false`, given a word, beside the callback's; a
+// number with an exponent, hexadecimal, octal by its leading zero, a leading
+// zero before a digit octal has not, and binary; and nothing.
+static const struct dj_tests_arg_command_args dj_internal_sum_args[] =
 {
     { { "--cb", NULL } },
     { { "--cb=false", NULL } },
@@ -274,13 +273,13 @@ static const struct dj_tests_arg_command_args SUM_ARGS[] =
 };
 
 // SUM_COUNT
-//   constant: how many parses SUM_ARGS holds.
-static const size_t SUM_COUNT = sizeof(SUM_ARGS) / sizeof(SUM_ARGS[0]);
+//   constant: how many parses dj_internal_sum_args holds.
+static const size_t SUM_COUNT = D_ARRAY_COUNT(dj_internal_sum_args);
 
-// WIDE_ARGS
-//   constant: FLAG_SUMS_WIDE's parses: sums past 32 bits, the largest and
-// smallest 64-bit integers, and a sum past 32 bits of two values.
-static const struct dj_tests_arg_command_args WIDE_ARGS[] =
+// dj_internal_wide_args
+//   constant: dj_internal_flag_sums_wide's parses: sums past 32 bits, the
+// largest and smallest 64-bit integers, and a sum past 32 bits of two values.
+static const struct dj_tests_arg_command_args dj_internal_wide_args[] =
 {
     { { "--fn=5000000000", NULL } },
     { { "--fn=9223372036854775807", NULL } },
@@ -289,14 +288,14 @@ static const struct dj_tests_arg_command_args WIDE_ARGS[] =
 };
 
 // WIDE_COUNT
-//   constant: how many parses WIDE_ARGS holds.
-static const size_t WIDE_COUNT = sizeof(WIDE_ARGS) / sizeof(WIDE_ARGS[0]);
+//   constant: how many parses dj_internal_wide_args holds.
+static const size_t WIDE_COUNT = D_ARRAY_COUNT(dj_internal_wide_args);
 
-// UNREAD_ARGS
+// dj_internal_unread_args
 //   constant: the parses of the sums that are no integer: a fraction, a sum
 // with a fraction, a number followed by letters, a number beside a word,
 // and totals past the largest and the smallest 64-bit integer.
-static const struct dj_tests_arg_command_args UNREAD_ARGS[] =
+static const struct dj_tests_arg_command_args dj_internal_unread_args[] =
 {
     { { "--fn=1.5", NULL } },
     { { "--fn=2.5", "--fn=1", NULL } },
@@ -307,14 +306,14 @@ static const struct dj_tests_arg_command_args UNREAD_ARGS[] =
 };
 
 // UNREAD_COUNT
-//   constant: how many parses UNREAD_ARGS holds.
-static const size_t UNREAD_COUNT = sizeof(UNREAD_ARGS) / sizeof(UNREAD_ARGS[0]);
+//   constant: how many parses dj_internal_unread_args holds.
+static const size_t UNREAD_COUNT = D_ARRAY_COUNT(dj_internal_unread_args);
 
-// DECIMAL_ARGS
+// dj_internal_decimal_args
 //   constant: the parses of numbers with a leading zero, under the module's
 // rule: a leading zero before octal digits, before a digit octal has not,
 // and before `o`.
-static const struct dj_tests_arg_command_args DECIMAL_ARGS[] =
+static const struct dj_tests_arg_command_args dj_internal_decimal_args[] =
 {
     { { "--fn=010", NULL } },
     { { "--fn=08", NULL } },
@@ -322,9 +321,9 @@ static const struct dj_tests_arg_command_args DECIMAL_ARGS[] =
 };
 
 // DECIMAL_COUNT
-//   constant: how many parses DECIMAL_ARGS holds.
+//   constant: how many parses dj_internal_decimal_args holds.
 static const size_t DECIMAL_COUNT =
-    sizeof(DECIMAL_ARGS) / sizeof(DECIMAL_ARGS[0]);
+    D_ARRAY_COUNT(dj_internal_decimal_args);
 
 // dj_tests_arg_command_named
 //   struct: a subcommand's name tried on a parser of its own, under a tag.
@@ -334,10 +333,10 @@ struct dj_tests_arg_command_named
     const char* name;
 };
 
-// REFUSED_NAMES
-//   constant: the names SUBCOMMANDS tries first: a leading dash, `=` inside
-// and leading, a space, a tab, and `}`.
-static const struct dj_tests_arg_command_named REFUSED_NAMES[] =
+// dj_internal_refused_names
+//   constant: the names dj_internal_subcommands tries first: a leading dash,
+// `=` inside and leading, a space, a tab, and `}`.
+static const struct dj_tests_arg_command_named dj_internal_refused_names[] =
 {
     { "S01", "-bad" },
     { "S02", "a=b"  },
@@ -348,28 +347,28 @@ static const struct dj_tests_arg_command_named REFUSED_NAMES[] =
 };
 
 // REFUSED_COUNT
-//   constant: how many names REFUSED_NAMES holds.
+//   constant: how many names dj_internal_refused_names holds.
 static const size_t REFUSED_COUNT =
-    sizeof(REFUSED_NAMES) / sizeof(REFUSED_NAMES[0]);
+    D_ARRAY_COUNT(dj_internal_refused_names);
 
-// CHECKED_NAMES
-//   constant: the names CHECKS asks the subcommand `Sub_Cmd`, with the alias
-// `al_ias`, about: its name as given, in lower case, without the
+// dj_internal_checked_names
+//   constant: the names dj_internal_checks asks the subcommand `Sub_Cmd`, with
+// the alias `al_ias`, about: its name as given, in lower case, without the
 // underscore, and both; the alias as given, in upper case, and without the
 // underscore; prefixes of the name and of the alias; and neither.
-static const char* const CHECKED_NAMES[] =
+static const char* const dj_internal_checked_names[] =
 {
     "Sub_Cmd", "sub_cmd", "SubCmd", "subcmd", "al_ias", "AL_IAS", "alias",
     "Sub", "al", "x"
 };
 
 // CHECKED_COUNT
-//   constant: how many names CHECKED_NAMES holds.
+//   constant: how many names dj_internal_checked_names holds.
 static const size_t CHECKED_COUNT =
-    sizeof(CHECKED_NAMES) / sizeof(CHECKED_NAMES[0]);
+    D_ARRAY_COUNT(dj_internal_checked_names);
 
 // dj_tests_arg_command_check_setting
-//   enum: the settings CHECKS asks under, its lines in order: none,
+//   enum: the settings dj_internal_checks asks under, its lines in order: none,
 // ignore_case, ignore_underscore, both, and prefix matching; and how many
 // there are.
 enum dj_tests_arg_command_check_setting
@@ -383,17 +382,18 @@ enum dj_tests_arg_command_check_setting
 };
 
 // dj_tests_arg_command_switch
-//   struct: one of a command's switches as SETTINGS writes it: its name in
-// the reference's settings(), and its D_ARG_COMMAND_* flag.
+//   struct: one of a command's switches as dj_internal_settings writes it: its
+// name in the reference's settings(), and its D_ARG_COMMAND_* flag.
 struct dj_tests_arg_command_switch
 {
     const char* name;
     uint32_t    flag;
 };
 
-// SWITCHES
-//   constant: the switches SETTINGS writes, in the reference's order.
-static const struct dj_tests_arg_command_switch SWITCHES[] =
+// dj_internal_switches
+//   constant: the switches dj_internal_settings writes, in the reference's
+// order.
+static const struct dj_tests_arg_command_switch dj_internal_switches[] =
 {
     { "ic",      D_ARG_COMMAND_IGNORE_CASE                 },
     { "iu",      D_ARG_COMMAND_IGNORE_UNDERSCORE           },
@@ -413,15 +413,15 @@ static const struct dj_tests_arg_command_switch SWITCHES[] =
 };
 
 // SWITCH_COUNT
-//   constant: how many switches SWITCHES holds.
-static const size_t SWITCH_COUNT = sizeof(SWITCHES) / sizeof(SWITCHES[0]);
+//   constant: how many switches dj_internal_switches holds.
+static const size_t SWITCH_COUNT = D_ARRAY_COUNT(dj_internal_switches);
 
-// RELATION_ARGS
-//   constant: RELATION_PARSES' parses, in one parser: s1, which excludes s2,
-// with s2, in either order; s3, which needs s2, alone and with it; s4,
-// which needs `--o`, alone and with it; s2, which excludes `--o`, with it;
+// dj_internal_relation_args
+//   constant: dj_internal_relation_parses' parses, in one parser: s1, which
+// excludes s2, with s2, in either order; s3, which needs s2, alone and with it;
+// s4, which needs `--o`, alone and with it; s2, which excludes `--o`, with it;
 // and s1 alone.
-static const struct dj_tests_arg_command_args RELATION_ARGS[] =
+static const struct dj_tests_arg_command_args dj_internal_relation_args[] =
 {
     { { "s1", "s2", NULL } },
     { { "s2", "s1", NULL } },
@@ -434,15 +434,15 @@ static const struct dj_tests_arg_command_args RELATION_ARGS[] =
 };
 
 // RELATION_COUNT
-//   constant: how many parses RELATION_ARGS holds.
+//   constant: how many parses dj_internal_relation_args holds.
 static const size_t RELATION_COUNT =
-    sizeof(RELATION_ARGS) / sizeof(RELATION_ARGS[0]);
+    D_ARRAY_COUNT(dj_internal_relation_args);
 
-// LIFECYCLE_ARGS
-//   constant: LIFECYCLE's parses: the deprecated options given; the retired
-// option given two values; and the option retired by name, alone and with
-// a value.
-static const struct dj_tests_arg_command_args LIFECYCLE_ARGS[] =
+// dj_internal_lifecycle_args
+//   constant: dj_internal_lifecycle's parses: the deprecated options given; the
+// retired option given two values; and the option retired by name, alone and
+// with a value.
+static const struct dj_tests_arg_command_args dj_internal_lifecycle_args[] =
 {
     { { "--old", "v", "--older", "w", NULL } },
     { { "--ret", "a", "b", NULL } },
@@ -450,18 +450,19 @@ static const struct dj_tests_arg_command_args LIFECYCLE_ARGS[] =
     { { "--gone", "x", NULL } }
 };
 
-// DEPRECATED_NAMED_ARGS
-//   constant: DEPRECATED_NAMED's parse: both options deprecated by name,
-// each given a value.
-static const struct dj_tests_arg_command_args DEPRECATED_NAMED_ARGS[] =
+// dj_internal_deprecated_named_args
+//   constant: dj_internal_deprecated_named's parse: both options deprecated by
+// name, each given a value.
+static const struct dj_tests_arg_command_args
+dj_internal_deprecated_named_args[] =
 {
     { { "--named", "v", "-s", "w", NULL } }
 };
 
-// TRIGGER_ARGS
-//   constant: TRIGGERS' parses, in one parser: a, which t enables, alone,
-// after t, and before it; b, which s disables, alone and after s.
-static const struct dj_tests_arg_command_args TRIGGER_ARGS[] =
+// dj_internal_trigger_args
+//   constant: dj_internal_triggers' parses, in one parser: a, which t enables,
+// alone, after t, and before it; b, which s disables, alone and after s.
+static const struct dj_tests_arg_command_args dj_internal_trigger_args[] =
 {
     { { "a", NULL } },
     { { "t", "a", NULL } },
@@ -471,14 +472,14 @@ static const struct dj_tests_arg_command_args TRIGGER_ARGS[] =
 };
 
 // TRIGGER_COUNT
-//   constant: how many parses TRIGGER_ARGS holds.
+//   constant: how many parses dj_internal_trigger_args holds.
 static const size_t TRIGGER_COUNT =
-    sizeof(TRIGGER_ARGS) / sizeof(TRIGGER_ARGS[0]);
+    D_ARRAY_COUNT(dj_internal_trigger_args);
 
-// CALLBACK_ARGS
-//   constant: CALLBACKS' parses, in one parser: every subcommand, two of
-// them the other way round, and none.
-static const struct dj_tests_arg_command_args CALLBACK_ARGS[] =
+// dj_internal_callback_args
+//   constant: dj_internal_callbacks' parses, in one parser: every subcommand,
+// two of them the other way round, and none.
+static const struct dj_tests_arg_command_args dj_internal_callback_args[] =
 {
     { { "s", "t", "u", "p", NULL } },
     { { "p", "s", NULL } },
@@ -486,73 +487,73 @@ static const struct dj_tests_arg_command_args CALLBACK_ARGS[] =
 };
 
 // CALLBACK_COUNT
-//   constant: how many parses CALLBACK_ARGS holds.
+//   constant: how many parses dj_internal_callback_args holds.
 static const size_t CALLBACK_COUNT =
-    sizeof(CALLBACK_ARGS) / sizeof(CALLBACK_ARGS[0]);
+    D_ARRAY_COUNT(dj_internal_callback_args);
 
-// PARSED_ARGS
-//   constant: PARSED's parses: options and extras of the root, its group,
-// s and t below s, an extra after `--`; then u and s twice.
-static const struct dj_tests_arg_command_args PARSED_ARGS[] =
+// dj_internal_parsed_args
+//   constant: dj_internal_parsed's parses: options and extras of the root, its
+// group, s and t below s, an extra after `--`; then u and s twice.
+static const struct dj_tests_arg_command_args dj_internal_parsed_args[] =
 {
     { { "--a", "1", "x1", "--g", "2", "s", "--x", "3", "y1", "t", "--y",
         "z1", "--", "z2", NULL } },
     { { "u", "s", "s", NULL } }
 };
 
-// SWEEP_OPTION_ARGS
+// dj_internal_sweep_option_args
 //   constant: the parses around an option's removal: one that uses it, in
 // its subcommand, then one that uses everything that referred to it.
-static const struct dj_tests_arg_command_args SWEEP_OPTION_ARGS[] =
+static const struct dj_tests_arg_command_args dj_internal_sweep_option_args[] =
 {
     { { "s", "--o", "v", NULL } },
     { { "--a", "x", "s2", "--p", "y", NULL } }
 };
 
-// SWEEP_COMMAND_ARGS
+// dj_internal_sweep_command_args
 //   constant: the parses around a subcommand's removal: one that uses it and
 // the option below it, then one that uses the option that needed it.
-static const struct dj_tests_arg_command_args SWEEP_COMMAND_ARGS[] =
+static const struct dj_tests_arg_command_args dj_internal_sweep_command_args[] =
 {
     { { "s", "t", "--inner", "v", NULL } },
     { { "--a", "x", NULL } }
 };
 
-// SWEEP_VERSION_ARGS
+// dj_internal_sweep_version_args
 //   constant: the parse after the version flags are removed: their name.
-static const char* const SWEEP_VERSION_ARGS[] =
+static const char* const dj_internal_sweep_version_args[] =
 {
     "-V", NULL
 };
 
-// KEPT_ARGS
+// dj_internal_kept_args
 //   constant: the parse after a move is refused: the subcommand, where it
 // stayed.
-static const char* const KEPT_ARGS[] =
+static const char* const dj_internal_kept_args[] =
 {
     "s", "one", NULL
 };
 
-// TRIGGERED_ARGS
+// dj_internal_triggered_args
 //   constant: the parses around a trigger's removals: b, which t enables,
 // after t once a is removed; then b alone once t is removed.
-static const struct dj_tests_arg_command_args TRIGGERED_ARGS[] =
+static const struct dj_tests_arg_command_args dj_internal_triggered_args[] =
 {
     { { "t", "b", NULL } },
     { { "b", NULL } }
 };
 
-// MOVED_ARGS
+// dj_internal_moved_args
 //   constant: the parse after an option is moved and linked by name: the
 // option alone.
-static const char* const MOVED_ARGS[] =
+static const char* const dj_internal_moved_args[] =
 {
     "--a", "x", NULL
 };
 
-// ADD
-//   constant: CLI11's transcript of ADD_CASES.
-static const char ADD[] =
+// dj_internal_add
+//   constant: CLI11's transcript of dj_internal_add_cases.
+static const char dj_internal_add[] =
     "A01: OptionAlreadyAdded: cannot add '--alpha': long name '--alpha' "
     "already used by '--alpha'\n"
     "A02: OptionAlreadyAdded: cannot add '-a,--other': short name '-a' already "
@@ -587,17 +588,17 @@ static const char ADD[] =
     "A18: OptionAlreadyAdded: added option matches existing option: --deep is "
     "already added\n";
 
-// LISTED
+// dj_internal_listed
 //   constant: CLI11's listings of options by get_options.
-static const char LISTED[] =
+static const char dj_internal_listed[] =
     "L01: {-h,--help --a --b --c --d -h,--help --e}\n"
     "L01q: {--d}\n"
     "L02: {-h,--help --b,--bb --a}\n"
     "L02t: {-h,--help --c}\n";
 
-// FLAGS
-//   constant: CLI11's transcript of FLAG_CASES.
-static const char FLAGS[] =
+// dj_internal_flags
+//   constant: CLI11's transcript of dj_internal_flag_cases.
+static const char dj_internal_flags[] =
     "F01: ok\n"
     "F01o: [--f1{7}] desc='' conf=1 prio=5 pol=1 req=0 def='' force=0 "
     "group='OPTIONS' type='' capture=0 for_default=0\n"
@@ -649,9 +650,9 @@ static const char FLAGS[] =
     "F13o: (null)\n"
     "F13n: {-h,--help --taken}\n";
 
-// FLAG_BOUND
-//   constant: CLI11's parses of BOUND_ARGS.
-static const char FLAG_BOUND[] =
+// dj_internal_flag_bound
+//   constant: CLI11's parses of dj_internal_bound_args.
+static const char dj_internal_flag_bound[] =
     "[-nnn --count --on --many --many=v --c=y]\n"
     "cmd app n=1 miss=[] subs=[] "
     "order=[--count|--count|--count|--count|--on|--many|--many|--c]\n"
@@ -691,9 +692,9 @@ static const char FLAG_BOUND[] =
     "opt c n=0 res=[]\n"
     "values n=0 on=0 many=[true|v|w] c=z\n";
 
-// FLAG_SUMS
-//   constant: CLI11's parses of SUM_ARGS.
-static const char FLAG_SUMS[] =
+// dj_internal_flag_sums
+//   constant: CLI11's parses of dj_internal_sum_args.
+static const char dj_internal_flag_sums[] =
     "[--cb]\n"
     "cb\n"
     "cmd app n=1 miss=[] subs=[] order=[--cb]\n"
@@ -736,9 +737,9 @@ static const char FLAG_SUMS[] =
     "[]\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n";
 
-// FLAG_SUMS_WIDE
-//   constant: CLI11's parses of WIDE_ARGS.
-static const char FLAG_SUMS_WIDE[] =
+// dj_internal_flag_sums_wide
+//   constant: CLI11's parses of dj_internal_wide_args.
+static const char dj_internal_flag_sums_wide[] =
     "[--fn=5000000000]\n"
     "fn 5000000000\n"
     "cmd app n=1 miss=[] subs=[] order=[--fn]\n"
@@ -752,11 +753,11 @@ static const char FLAG_SUMS_WIDE[] =
     "fn 4294967297\n"
     "cmd app n=1 miss=[] subs=[] order=[--fn|--fn]\n";
 
-// NARROW_SUMS
-//   constant: the parses of WIDE_ARGS where a `long` has 32 bits, as
-// d_arg_command_add_flag_function gives its function the sums: each 0, a
-// sum a `long` cannot hold, as for one that is no integer.
-static const char NARROW_SUMS[] =
+// dj_internal_narrow_sums
+//   constant: the parses of dj_internal_wide_args where a `long` has 32 bits,
+// as d_arg_command_add_flag_function gives its function the sums: each 0, a sum
+// a `long` cannot hold, as for one that is no integer.
+static const char dj_internal_narrow_sums[] =
     "[--fn=5000000000]\n"
     "fn 0\n"
     "cmd app n=1 miss=[] subs=[] order=[--fn]\n"
@@ -770,10 +771,10 @@ static const char NARROW_SUMS[] =
     "fn 0\n"
     "cmd app n=1 miss=[] subs=[] order=[--fn|--fn]\n";
 
-// SPECIAL
+// dj_internal_special
 //   constant: CLI11's transcript of the help, version and configuration
 // options.
-static const char SPECIAL[] =
+static const char dj_internal_special[] =
     "H01: [-h,--help] desc='Print this help message and exit' conf=0 prio=1 "
     "pol=1 req=0 def='' force=0 group='OPTIONS'\n"
     "H02: ok\n"
@@ -830,10 +831,10 @@ static const char SPECIAL[] =
     "H15o: (null)\n"
     "H15n: {-h,--help --used}\n";
 
-// SUBCOMMANDS
+// dj_internal_subcommands
 //   constant: CLI11's transcript of subcommands and option groups made,
 // refused and found.
-static const char SUBCOMMANDS[] =
+static const char dj_internal_subcommands[] =
     "S01: IncorrectConstruction: Subcommand name starts with invalid "
     "character, '!' and '-' and control characters\n"
     "S02: IncorrectConstruction: Subcommand name contains invalid character "
@@ -881,10 +882,10 @@ static const char SUBCOMMANDS[] =
     "S26: One One\n"
     "S27: a b (null)\n";
 
-// MOVES
+// dj_internal_moves
 //   constant: CLI11's transcript of options and subcommands moved into
 // option groups.
-static const char MOVES[] =
+static const char dj_internal_moves[] =
     "M01: OptionAlreadyAdded: cannot move help options is already added\n"
     "M02: OptionAlreadyAdded: cannot move config file options is already "
     "added\n"
@@ -912,9 +913,9 @@ static const char MOVES[] =
     "M12: ok\n"
     "M12s: <[Inner]><one> found\n";
 
-// REMOVAL
+// dj_internal_removal
 //   constant: CLI11's transcript of options and subcommands removed.
-static const char REMOVAL[] =
+static const char dj_internal_removal[] =
     "R01: 1\n"
     "R01n: {-h,--help --a}\n"
     "R01x: 0 0\n"
@@ -930,9 +931,9 @@ static const char REMOVAL[] =
     "R04b: 1 <>\n"
     "R07: 0 0\n";
 
-// NAMES
+// dj_internal_names
 //   constant: CLI11's transcript of names and aliases given and refused.
-static const char NAMES[] =
+static const char dj_internal_names[] =
     "N01: OptionAlreadyAdded: a conflicts with existing subcommand names is "
     "already added\n"
     "N01n: b\n"
@@ -966,10 +967,10 @@ static const char NAMES[] =
     "N22n: [Option Group: Things]\n"
     "N22f: (null)\n";
 
-// CHECKS
-//   constant: CLI11's answers to the names of CHECKED_NAMES, a line for each
-// setting.
-static const char CHECKS[] =
+// dj_internal_checks
+//   constant: CLI11's answers to the names of dj_internal_checked_names, a line
+// for each setting.
+static const char dj_internal_checks[] =
     "C0: Sub_Cmd=1/1 sub_cmd=0/0 SubCmd=0/0 subcmd=0/0 al_ias=1/1 AL_IAS=0/0 "
     "alias=0/0 Sub=0/0 al=0/0 x=0/0\n"
     "C1: Sub_Cmd=1/1 sub_cmd=1/1 SubCmd=0/0 subcmd=0/0 al_ias=1/1 AL_IAS=1/1 "
@@ -981,10 +982,10 @@ static const char CHECKS[] =
     "C4: Sub_Cmd=1/1 sub_cmd=0/0 SubCmd=0/0 subcmd=0/0 al_ias=1/1 AL_IAS=0/0 "
     "alias=0/0 Sub=2/1 al=2/1 x=0/0\n";
 
-// SETTINGS
+// dj_internal_settings
 //   constant: CLI11's transcript of a command's settings and what its
 // subcommands and option groups take of them.
-static const char SETTINGS[] =
+static const char dj_internal_settings[] =
     "N08: D- -E -E -- D-\n"
     "N09: 0,3 2,2 1,0 2,5 0,1 0,0 1,3\n"
     "N20: 3 5\n"
@@ -1005,26 +1006,26 @@ static const char SETTINGS[] =
     "pre=0 nonstd=0 req=0 dis=0 silent=0 start=-- extras=0 cfg=1 prefix=0 "
     "group='SUBCOMMANDS' usage='' footer='' subs=0,0 opts=0,0\n";
 
-// DEFAULTS
+// dj_internal_defaults
 //   constant: CLI11's settings of a command as made, where an App does not
 // start allowing Windows-style options.
-static const char DEFAULTS[] =
+static const char dj_internal_defaults[] =
     "N24d: ic=0 iu=0 fall=0 subfall=1 win=0 end=0 conf=0 vpos=0 vopt=0 imm=0 "
     "pre=0 nonstd=0 req=0 dis=0 silent=0 start=-- extras=0 cfg=1 prefix=0 "
     "group='SUBCOMMANDS' usage='' footer='' subs=0,0 opts=0,0\n";
 
-// DEFAULTS_WINDOWS
-//   constant: DEFAULTS where an App starts allowing Windows-style options,
-// as CLI11's does on Windows, and the module's does where its setting for
-// them says so.
-static const char DEFAULTS_WINDOWS[] =
+// dj_internal_defaults_windows
+//   constant: dj_internal_defaults where an App starts allowing Windows-style
+// options, as CLI11's does on Windows, and the module's does where its setting
+// for them says so.
+static const char dj_internal_defaults_windows[] =
     "N24d: ic=0 iu=0 fall=0 subfall=1 win=1 end=0 conf=0 vpos=0 vopt=0 "
     "imm=0 pre=0 nonstd=0 req=0 dis=0 silent=0 start=-- extras=0 cfg=1 "
     "prefix=0 group='SUBCOMMANDS' usage='' footer='' subs=0,0 opts=0,0\n";
 
-// RELATIONS
+// dj_internal_relations
 //   constant: CLI11's transcript of needs and excludes made and removed.
-static const char RELATIONS[] =
+static const char dj_internal_relations[] =
     "N10: OptionNotFound: nullptr passed not found\n"
     "N10b: OptionNotFound: cannot self reference in excludes not found\n"
     "N10c: OptionNotFound: cannot self reference in needs not found\n"
@@ -1041,9 +1042,9 @@ static const char RELATIONS[] =
     "N28b: ok\n"
     "N28r: 1 0 1 0\n";
 
-// RELATION_PARSES
-//   constant: CLI11's parses of RELATION_ARGS.
-static const char RELATION_PARSES[] =
+// dj_internal_relation_parses
+//   constant: CLI11's parses of dj_internal_relation_args.
+static const char dj_internal_relation_parses[] =
     "[s1 s2]\n"
     "ERR ExcludesError 108: s1 excludes s2\n"
     "cmd app n=1 miss=[] subs=[s1|s2] order=[]\n"
@@ -1074,16 +1075,16 @@ static const char RELATION_PARSES[] =
     "cmd app n=1 miss=[] subs=[s1] order=[]\n"
     "opt o n=0 res=[]\n";
 
-// DISPLAY
+// dj_internal_display
 //   constant: CLI11's display names and option groups' names.
-static const char DISPLAY[] =
+static const char dj_internal_display[] =
     "N11: s, x, y|s|[Option Group: G]|prog\n"
     "N12: [OPTIONS][B][A][]\n"
     "N12b: \n";
 
-// USAGE_TEXT
+// dj_internal_usage_text
 //   constant: CLI11's usage, footer, version, description and group text.
-static const char USAGE_TEXT[] =
+static const char dj_internal_usage_text[] =
     "N13: U|F\n"
     "N13b: UC\n"
     "U|FC\n"
@@ -1094,9 +1095,9 @@ static const char USAGE_TEXT[] =
     "N29: second|G1\n"
     "N29b: ''\n";
 
-// LIFECYCLE
+// dj_internal_lifecycle
 //   constant: CLI11's transcript of options deprecated and retired.
-static const char LIFECYCLE[] =
+static const char dj_internal_lifecycle[] =
     "N15: [--old] desc='Old one DEPRECATED: please use '--new' instead' "
     "type=':DEPRECATED' def='' ts=1,1 exp=1,1 extra=0 req=0\n"
     "N15b: [--older] desc='' type=':DEPRECATED' def='' ts=1,1 exp=1,1 extra=0 "
@@ -1134,12 +1135,12 @@ static const char LIFECYCLE[] =
     "by '--help'\n"
     "N18e: {-h}\n";
 
-// DEPRECATED_NAMED
+// dj_internal_deprecated_named
 //   constant: CLI11's transcript of options deprecated by the name a command
-// finds them by - deprecate_option(app, name, replacement) - as the C++
-// command suite's LIFECYCLE reference writes the same calls; then the
+// finds them by - deprecate_option(app, name, replacement) - as the C++ command
+// suite's dj_internal_lifecycle reference writes the same calls; then the
 // module's own: a NULL command or name refused, nothing recorded.
-static const char DEPRECATED_NAMED[] =
+static const char dj_internal_deprecated_named[] =
     "N15c: ok\n"
     "N15d: ok\n"
     "N15e: OptionNotFound: --nowhere not found\n"
@@ -1155,10 +1156,10 @@ static const char DEPRECATED_NAMED[] =
     "deprecated please use '' instead\\n\"\n"
     "N15h: BadArgument BadArgument recorded=OK\n";
 
-// TRIGGERS
+// dj_internal_triggers
 //   constant: CLI11's transcript of triggers, and its parses of
-// TRIGGER_ARGS.
-static const char TRIGGERS[] =
+// dj_internal_trigger_args.
+static const char dj_internal_triggers[] =
     "N19: -E -E\n"
     "N30: D- -E\n"
     "[a]\n"
@@ -1185,9 +1186,9 @@ static const char TRIGGERS[] =
     "cmd a n=0 miss=[] subs=[] order=[]\n"
     "cmd b n=0 miss=[] subs=[] order=[]\n";
 
-// CALLBACKS
-//   constant: CLI11's parses of CALLBACK_ARGS.
-static const char CALLBACKS[] =
+// dj_internal_callbacks
+//   constant: CLI11's parses of dj_internal_callback_args.
+static const char dj_internal_callbacks[] =
     "[s t u p]\n"
     "s preparse 3\n"
     "s callback\n"
@@ -1213,10 +1214,10 @@ static const char CALLBACKS[] =
     "app callback\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n";
 
-// PARSED
-//   constant: CLI11's parses of PARSED_ARGS, with what they leave to ask
-// about.
-static const char PARSED[] =
+// dj_internal_parsed
+//   constant: CLI11's parses of dj_internal_parsed_args, with what they leave
+// to ask about.
+static const char dj_internal_parsed[] =
     "[--a 1 x1 --g 2 s --x 3 y1 t --y z1 -- z2]\n"
     "cmd app n=1 miss=[x1] subs=[s] order=[--a]\n"
     "cmd s n=1 miss=[y1|z2] subs=[t] order=[--x]\n"
@@ -1243,14 +1244,14 @@ static const char PARSED[] =
     "got app.s=0 app.t=0 app.u=0 s.t=0 name s=0 t=0 nope=0\n"
     "remaining app=[] all=[] s=[] size app=0 all=0 s=0\n";
 
-// DEPARTED_SUMS
-//   constant: the parses of UNREAD_ARGS, each sum 0 to the function, as the
-// module reads a value that does not convert. CLI11's add_flag_function
-// hands on what its conversion wrote before it failed - the integer
-// strtoll read at the front of the sum - so its function is given 1, 3,
-// 12 and 3, and, for the totals past 64 bits, which CLI11 writes as
-// doubles of 16 digits (9.223372036854776e+18), 9 and -9.
-static const char DEPARTED_SUMS[] =
+// dj_internal_departed_sums
+//   constant: the parses of dj_internal_unread_args, each sum 0 to the
+// function, as the module reads a value that does not convert. CLI11's
+// add_flag_function hands on what its conversion wrote before it failed - the
+// integer strtoll read at the front of the sum - so its function is given 1, 3,
+// 12 and 3, and, for the totals past 64 bits, which CLI11 writes as doubles of
+// 16 digits (9.223372036854776e+18), 9 and -9.
+static const char dj_internal_departed_sums[] =
     "[--fn=1.5]\n"
     "fn 0\n"
     "cmd app n=1 miss=[] subs=[] order=[--fn]\n"
@@ -1270,14 +1271,14 @@ static const char DEPARTED_SUMS[] =
     "fn 0\n"
     "cmd app n=1 miss=[] subs=[] order=[--fn|--fn]\n";
 
-// DEPARTED_DECIMAL
-//   constant: the parses of DECIMAL_ARGS under the rule the module reads
-// integers with unless a command or an option asks for C's: a leading zero
-// is decimal, so `010` is ten, and octal needs `0o`. CLI11 reads every
-// integer as strtoll does with base 0, which makes `010` eight; `08` is
-// eight under either rule, CLI11 reading it as a double when strtoll
-// stops at the `8`.
-static const char DEPARTED_DECIMAL[] =
+// dj_internal_departed_decimal
+//   constant: the parses of dj_internal_decimal_args under the rule the module
+// reads integers with unless a command or an option asks for C's: a leading
+// zero is decimal, so `010` is ten, and octal needs `0o`. CLI11 reads every
+// integer as strtoll does with base 0, which makes `010` eight; `08` is eight
+// under either rule, CLI11 reading it as a double when strtoll stops at the
+// `8`.
+static const char dj_internal_departed_decimal[] =
     "[--fn=010]\n"
     "fn 10\n"
     "cmd app n=1 miss=[] subs=[] order=[--fn]\n"
@@ -1289,9 +1290,9 @@ static const char DEPARTED_DECIMAL[] =
     "cmd app n=1 miss=[] subs=[] order=[--fn]\n";
 
 // dj_tests_arg_command_version_step
-//   struct: one step of DEPARTED_CONTEXTS' version functions: its label, the
-// flag's names, which count is the context, and whether the subcommand is
-// given the function, or no command.
+//   struct: one step of dj_internal_departed_contexts' version functions: its
+// label, the flag's names, which count is the context, and whether the
+// subcommand is given the function, or no command.
 struct dj_tests_arg_command_version_step
 {
     const char* label;
@@ -1300,11 +1301,12 @@ struct dj_tests_arg_command_version_step
     bool        command;
 };
 
-// VERSION_STEPS
-//   constant: the steps of DEPARTED_CONTEXTS' version functions: given,
-// given again, replaced, removed, refused a taken name, given to no
+// dj_internal_version_steps
+//   constant: the steps of dj_internal_departed_contexts' version functions:
+// given, given again, replaced, removed, refused a taken name, given to no
 // command, and given to be released with the parser.
-static const struct dj_tests_arg_command_version_step VERSION_STEPS[] =
+static const struct dj_tests_arg_command_version_step
+dj_internal_version_steps[] =
 {
     { "version given",       "-V",      0u, true  },
     { "version given again", "-V",      0u, true  },
@@ -1316,17 +1318,17 @@ static const struct dj_tests_arg_command_version_step VERSION_STEPS[] =
 };
 
 // VERSION_STEP_COUNT
-//   constant: how many steps VERSION_STEPS holds.
+//   constant: how many steps dj_internal_version_steps holds.
 static const size_t VERSION_STEP_COUNT =
-    sizeof(VERSION_STEPS) / sizeof(VERSION_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_version_steps);
 
-// DEPARTED_TRIGGERS
+// dj_internal_departed_triggers
 //   constant: a trigger enabling a and b: a removed, then t and b parsed -
 // the trigger enables what is left of its list - then the trigger itself
 // removed, and b parsed alone, which stays disabled by default. CLI11's
 // TriggerOn keeps its targets in a lambda that a removal does not reach,
 // so its next use would enable the released subcommand.
-static const char DEPARTED_TRIGGERS[] =
+static const char dj_internal_departed_triggers[] =
     "removed a 1\n"
     "[t b]\n"
     "cmd app n=1 miss=[] subs=[t|b] order=[]\n"
@@ -1337,7 +1339,7 @@ static const char DEPARTED_TRIGGERS[] =
     "cmd app n=1 miss=[b] subs=[] order=[]\n"
     "cmd b n=0 miss=[] subs=[] order=[]\n";
 
-// DEPARTED_CONTEXTS
+// dj_internal_departed_contexts
 //   constant: the release counts of two contexts, `first` and `second`,
 // through a command's final callback - given, given again, replaced,
 // removed, given to no command, a usage function given to no command,
@@ -1347,7 +1349,7 @@ static const char DEPARTED_TRIGGERS[] =
 // keeps callbacks as std::function values, which own what they hold;
 // here each context is released by the function given with it, once,
 // when nothing keeps it any more.
-static const char DEPARTED_CONTEXTS[] =
+static const char dj_internal_departed_contexts[] =
     "given first=0 second=0\n"
     "given again first=0 second=0\n"
     "replaced first=1 second=0\n"
@@ -1364,27 +1366,27 @@ static const char DEPARTED_CONTEXTS[] =
     "version kept first=6 second=3\n"
     "parser released first=8 second=3\n";
 
-// DEPARTED_RANGE
+// dj_internal_departed_range
 //   constant: counts past what negating an `int` gives, and values outside
 // their enums: require_subcommand and require_option given the most
 // negative `int` allow at most 2^31, where CLI11 negates it, which
 // overflows; modes, policies, priorities, integer rules and option flags
 // outside what they may be are ignored, as no enum CLI11 takes can hold
 // them; and a NULL group name is the empty one.
-static const char DEPARTED_RANGE[] =
+static const char dj_internal_departed_range[] =
     "counts subs=0,2147483648 opts=0,2147483648\n"
     "modes extras=0 cfg=1 prefix=0\n"
     "defaults policy=0 priority=5 rule=0 flag_like=0 required=1\n"
     "group ''\n";
 
-// DEPARTED_SWEEP_OPTION
+// dj_internal_departed_sweep_option
 //   constant: an option removed from a subcommand after a parse that used
 // it, which an option of the root needs and excludes, an option of another
 // subcommand needs, the root needs and the other subcommand excludes: each
 // link and the parse order forget it, and the next parse checks what is
 // left. CLI11's remove_option drops only the links its own command's
 // options hold, so every other would read the released option.
-static const char DEPARTED_SWEEP_OPTION[] =
+static const char dj_internal_departed_sweep_option[] =
     "[s --o v]\n"
     "cmd app n=1 miss=[] subs=[s] order=[]\n"
     "removed 1\n"
@@ -1393,7 +1395,7 @@ static const char DEPARTED_SWEEP_OPTION[] =
     "[--a x s2 --p y]\n"
     "cmd app n=1 miss=[] subs=[s2] order=[--a]\n";
 
-// DEPARTED_SWEEP_COMMAND
+// dj_internal_departed_sweep_command
 //   constant: a subcommand removed after a parse that used it, with an
 // option below it that an option of the root needs and excludes and the
 // root needs, a subcommand below it that an option group needs, and the
@@ -1401,7 +1403,7 @@ static const char DEPARTED_SWEEP_OPTION[] =
 // forget them. CLI11's remove_subcommand drops only the needs and excludes
 // its own subcommands hold on the one removed - the group's exclusion
 // here - so every other would read a released record.
-static const char DEPARTED_SWEEP_COMMAND[] =
+static const char dj_internal_departed_sweep_command[] =
     "[s t --inner v]\n"
     "cmd app n=1 miss=[] subs=[s] order=[]\n"
     "removed 1\n"
@@ -1410,25 +1412,25 @@ static const char DEPARTED_SWEEP_COMMAND[] =
     "[--a x]\n"
     "cmd app n=1 miss=[] subs=[] order=[--a]\n";
 
-// DEPARTED_SWEEP_VERSION
+// dj_internal_departed_sweep_version
 //   constant: the version flag removed with remove_option, then another
 // moved into an option group that is removed: neither leaves a version,
 // and `-V` is no option. CLI11's remove_option forgets the help, help-all
 // and configuration options it removes but not the version flag, whose
 // pointer version() would then read.
-static const char DEPARTED_SWEEP_VERSION[] =
+static const char dj_internal_departed_sweep_version[] =
     "removed 1 version=''\n"
     "moved and removed 1 version=''\n"
     "[-V]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: -V\n"
     "cmd app n=1 miss=[-V] subs=[] order=[]\n";
 
-// DEPARTED_SWEEP_REPORTS
+// dj_internal_departed_sweep_reports
 //   constant: the parser's reports of a refused definition and of a failed
 // callback, which name the option or command they came from, after that
 // option or command is removed: the report stays, without it. CLI11 throws
 // its errors as exceptions and keeps no reports.
-static const char DEPARTED_SWEEP_REPORTS[] =
+static const char dj_internal_departed_sweep_reports[] =
     "refused OptionAlreadyAdded option=--ab command=prog\n"
     "removed OptionAlreadyAdded option=- command=prog\n"
     "refused OptionAlreadyAdded option=- command=b\n"
@@ -1436,13 +1438,13 @@ static const char DEPARTED_SWEEP_REPORTS[] =
     "failed ValidationError option=- command=c\n"
     "removed ValidationError option=- command=-\n";
 
-// DEPARTED_KEPT
+// dj_internal_departed_kept
 //   constant: a subcommand moved from below another into an option group of
 // the root, where its name clashes: refused, it stays where it was, and is
 // parsed there. CLI11 takes the subcommand from its parent before it checks
 // the name and destroys it when the check throws, leaving the caller's
 // pointer to it dangling.
-static const char DEPARTED_KEPT[] =
+static const char dj_internal_departed_kept[] =
     "moved: OptionAlreadyAdded: subcommand name or alias matches existing "
     "subcommand: one is already added\n"
     "after: <one s [H]><one><>\n"
@@ -1450,7 +1452,7 @@ static const char DEPARTED_KEPT[] =
     "cmd app n=1 miss=[] subs=[s] order=[]\n"
     "cmd s n=1 miss=[] subs=[one] order=[]\n";
 
-// DEPARTED_APART
+// dj_internal_departed_apart
 //   constant: the moves CLI11 takes that break its tree, each refused here
 // without a record: a group into itself or into a group inside it, which
 // CLI11 then holds only in a cycle of its own; the root and NULL, whose
@@ -1459,7 +1461,7 @@ static const char DEPARTED_KEPT[] =
 // subcommand, which no App offers. Then the links between two parsers'
 // options and commands, which dangle when either parser goes, refused
 // with a record.
-static const char DEPARTED_APART[] =
+static const char dj_internal_departed_apart[] =
     "G into G: BadArgument\n"
     "G into Inner: BadArgument\n"
     "prog into G: BadArgument\n"
@@ -1484,12 +1486,12 @@ static const char DEPARTED_APART[] =
     "left: --a 0 0, s 0 0 0 0, q 0\n"
     "after: <[G] s><[Inner]><q>\n";
 
-// DEPARTED_LINKS
+// dj_internal_departed_links
 //   constant: names an option moved into an option group needs and
 // excludes, looked up from the group, where both the group and its parent
 // hold `--in`: the group's. CLI11 looks them up from the command the option
 // was made in, which finds its own `--in` first.
-static const char DEPARTED_LINKS[] =
+static const char dj_internal_departed_links[] =
     "moved: ok\n"
     "needs --in: ok\n"
     "  in [Option Group: G]\n"
@@ -2080,8 +2082,9 @@ d_internal_command_parse_listed(
 //==============================================================================
 
 /**
- * @brief Sets what a case of ADD sets on the root before anything is made:
- *        non-standard option names, or ignore_case in its option defaults.
+ * @brief Sets what a case of dj_internal_add sets on the root before anything
+ *        is made: non-standard option names, or ignore_case in its option
+ *        defaults.
  *
  * @param[in,out] _app      the root.
  * @param[in]     _setting  the case's setting.
@@ -2111,8 +2114,8 @@ d_internal_command_set_up(
 }
 
 /**
- * @brief Makes the commands a case of ADD needs beside the root: G when an
- *        option goes in it or in G2, G2 inside G, and s for the
+ * @brief Makes the commands a case of dj_internal_add needs beside the root: G
+ *        when an option goes in it or in G2, G2 inside G, and s for the
  *        subcommand.
  *
  * @param[in,out] _app     the root.
@@ -2164,9 +2167,9 @@ d_internal_command_places(
 }
 
 /**
- * @brief Appends one case of ADD, in a parser of its own: the root set up,
- *        the commands the case needs made, the first option made and set,
- *        then the line of the option tried.
+ * @brief Appends one case of dj_internal_add, in a parser of its own: the root
+ *        set up, the commands the case needs made, the first option made and
+ *        set, then the line of the option tried.
  *
  * @param[in,out] _out   the transcript.
  * @param[in]     _case  the case.
@@ -2249,12 +2252,12 @@ d_tests_arg_command_add(void)
     for (size_t index = 0u; index < ADD_COUNT; ++index)
     {
         d_internal_command_added(&out,
-                                 &ADD_CASES[index]);
+                                 &dj_internal_add_cases[index]);
     }
 
     const bool same = d_tests_arg_same("ADD",
                                        d_arg_buffer_text(&out),
-                                       ADD);
+                                       dj_internal_add);
 
     d_arg_buffer_release(&out);
 
@@ -2391,7 +2394,7 @@ d_tests_arg_command_listed(void)
 
     const bool same = d_tests_arg_same("LISTED",
                                        d_arg_buffer_text(&out),
-                                       LISTED);
+                                       dj_internal_listed);
 
     d_arg_buffer_release(&out);
 
@@ -2399,8 +2402,8 @@ d_tests_arg_command_listed(void)
 }
 
 /**
- * @brief A flag's function that does nothing, for the flags FLAGS only
- *        makes.
+ * @brief A flag's function that does nothing, for the flags dj_internal_flags
+ *        only makes.
  *
  * @param[in] _option   the flag; unused.
  * @param[in] _count    its count or sum; unused.
@@ -2422,8 +2425,8 @@ d_internal_command_ignored(
 }
 
 /**
- * @brief Makes the flag of a case of FLAGS bound to a variable, with the
- *        variable's descriptor: an `int`, which has the description
+ * @brief Makes the flag of a case of dj_internal_flags bound to a variable,
+ *        with the variable's descriptor: an `int`, which has the description
  *        `count`, a `bool`, a list of text or a `char`.
  *
  * @param[in,out] _app    the command.
@@ -2473,9 +2476,9 @@ d_internal_command_flag_bound_to(
 }
 
 /**
- * @brief Makes the flag of a case of FLAGS with the case's call: add_flag,
- *        add_flag_callback with the description `cbd`, add_flag_function
- *        with `fnd`, or add_flag bound to a variable.
+ * @brief Makes the flag of a case of dj_internal_flags with the case's call:
+ *        add_flag, add_flag_callback with the description `cbd`,
+ *        add_flag_function with `fnd`, or add_flag bound to a variable.
  *
  * @param[in,out] _app    the command.
  * @param[in]     _case   the case.
@@ -2561,9 +2564,9 @@ d_internal_command_put_flag(
 }
 
 /**
- * @brief Appends one case of FLAGS, in a parser of its own: the flag made
- *        before it, then the line of the flag tried, the flag, and what the
- *        command lists.
+ * @brief Appends one case of dj_internal_flags, in a parser of its own: the
+ *        flag made before it, then the line of the flag tried, the flag, and
+ *        what the command lists.
  *
  * @param[in,out] _out   the transcript.
  * @param[in]     _case  the case.
@@ -2641,12 +2644,12 @@ d_tests_arg_command_flags(void)
     for (size_t index = 0u; index < FLAG_COUNT; ++index)
     {
         d_internal_command_flag_tried(&out,
-                                      &FLAG_CASES[index]);
+                                      &dj_internal_flag_cases[index]);
     }
 
     const bool same = d_tests_arg_same("FLAGS",
                                        d_arg_buffer_text(&out),
-                                       FLAGS);
+                                       dj_internal_flags);
 
     d_arg_buffer_release(&out);
 
@@ -2654,8 +2657,8 @@ d_tests_arg_command_flags(void)
 }
 
 /**
- * @brief Notes what FLAG_BOUND's variables hold, as the reference writes
- *        them: `values n=.. on=.. many=[..] c=..`.
+ * @brief Notes what dj_internal_flag_bound's variables hold, as the reference
+ *        writes them: `values n=.. on=.. many=[..] c=..`.
  *
  * @param[in,out] _run    the run.
  * @param[in]     _bound  the variables.
@@ -2680,8 +2683,8 @@ d_internal_command_note_bound(
 }
 
 /**
- * @brief Makes FLAG_BOUND's flags, each reported under the name of its
- *        variable: `-n,--count` bound to an `int`, `--on` to a `bool`,
+ * @brief Makes dj_internal_flag_bound's flags, each reported under the name of
+ *        its variable: `-n,--count` bound to an `int`, `--on` to a `bool`,
  *        `--many` to a list of text, and `--c` to a `char`.
  *
  * @param[in,out] _run    the run.
@@ -2759,13 +2762,13 @@ d_tests_arg_command_flag_bound(void)
     for (size_t index = 0u; index < BOUND_COUNT; ++index)
     {
         d_internal_command_parse_listed(&run,
-                                        BOUND_ARGS[index].list);
+                                        dj_internal_bound_args[index].list);
         d_internal_command_note_bound(&run,
                                       &bound);
     }
 
     const bool same = d_tests_arg_matches(&run,
-                                          FLAG_BOUND);
+                                          dj_internal_flag_bound);
 
     d_tests_arg_end(&run);
     d_arg_buffer_release(&bound.many.joined);
@@ -2937,28 +2940,32 @@ bool
 d_tests_arg_command_flag_sums(void)
 {
     const char* const wide_long = (LONG_MAX > 2147483647L)
-                                  ? FLAG_SUMS_WIDE
-                                  : NARROW_SUMS;
-    const bool        sums      = d_internal_command_summed(false,
-                                                            D_ARG_INTEGER_C,
-                                                            SUM_ARGS,
-                                                            SUM_COUNT,
-                                                            FLAG_SUMS);
-    const bool        wide      = d_internal_command_summed(false,
-                                                            D_ARG_INTEGER_C,
-                                                            WIDE_ARGS,
-                                                            WIDE_COUNT,
-                                                            wide_long);
-    const bool        sums_max  = d_internal_command_summed(true,
-                                                            D_ARG_INTEGER_C,
-                                                            SUM_ARGS,
-                                                            SUM_COUNT,
-                                                            FLAG_SUMS);
-    const bool        wide_max  = d_internal_command_summed(true,
-                                                            D_ARG_INTEGER_C,
-                                                            WIDE_ARGS,
-                                                            WIDE_COUNT,
-                                                            FLAG_SUMS_WIDE);
+                                  ? dj_internal_flag_sums_wide
+                                  : dj_internal_narrow_sums;
+    const bool        sums      =
+        d_internal_command_summed(false,
+                                  D_ARG_INTEGER_C,
+                                  dj_internal_sum_args,
+                                  SUM_COUNT,
+                                  dj_internal_flag_sums);
+    const bool        wide      =
+        d_internal_command_summed(false,
+                                  D_ARG_INTEGER_C,
+                                  dj_internal_wide_args,
+                                  WIDE_COUNT,
+                                  wide_long);
+    const bool        sums_max  =
+        d_internal_command_summed(true,
+                                  D_ARG_INTEGER_C,
+                                  dj_internal_sum_args,
+                                  SUM_COUNT,
+                                  dj_internal_flag_sums);
+    const bool        wide_max  =
+        d_internal_command_summed(true,
+                                  D_ARG_INTEGER_C,
+                                  dj_internal_wide_args,
+                                  WIDE_COUNT,
+                                  dj_internal_flag_sums_wide);
 
     return ( (sums)      &&
              (wide)      &&
@@ -3489,10 +3496,10 @@ d_internal_command_h15(
     return;
 }
 
-// SPECIAL_CASES
-//   constant: SPECIAL's cases, in the reference's order: the help flags,
-// the version flags, then the configuration options.
-static const dj_tests_arg_command_case_fn SPECIAL_CASES[] =
+// dj_internal_special_cases
+//   constant: dj_internal_special's cases, in the reference's order: the help
+// flags, the version flags, then the configuration options.
+static const dj_tests_arg_command_case_fn dj_internal_special_cases[] =
 {
     d_internal_command_h01, d_internal_command_h02, d_internal_command_h03,
     d_internal_command_h04, d_internal_command_h13, d_internal_command_h14,
@@ -3503,9 +3510,9 @@ static const dj_tests_arg_command_case_fn SPECIAL_CASES[] =
 };
 
 // SPECIAL_COUNT
-//   constant: how many cases SPECIAL_CASES holds.
+//   constant: how many cases dj_internal_special_cases holds.
 static const size_t SPECIAL_COUNT =
-    sizeof(SPECIAL_CASES) / sizeof(SPECIAL_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_special_cases);
 
 /*
 d_tests_arg_command_special
@@ -3529,9 +3536,9 @@ bool
 d_tests_arg_command_special(void)
 {
     return d_internal_command_cases("SPECIAL",
-                                    SPECIAL_CASES,
+                                    dj_internal_special_cases,
                                     SPECIAL_COUNT,
-                                    SPECIAL);
+                                    dj_internal_special);
 }
 
 
@@ -3540,8 +3547,8 @@ d_tests_arg_command_special(void)
 //==============================================================================
 
 /**
- * @brief Appends one of REFUSED_NAMES' lines, in a parser of its own: the
- *        name tried as a subcommand's.
+ * @brief Appends one of dj_internal_refused_names' lines, in a parser of its
+ *        own: the name tried as a subcommand's.
  *
  * @param[in,out] _out    the transcript.
  * @param[in]     _named  the tag and the name.
@@ -4013,7 +4020,7 @@ d_internal_command_s19(
                                    "S19:");
 
     // each name asked, and what it found
-    for (size_t index = 0u; index < (sizeof(ASKED) / sizeof(ASKED[0])); ++index)
+    for (size_t index = 0u; index < (D_ARRAY_COUNT(ASKED)); ++index)
     {
         d_internal_command_put_found(_case->out,
                                      d_arg_command_subcommand(_case->app,
@@ -4028,9 +4035,9 @@ d_internal_command_s19(
 }
 
 /**
- * @brief S20 and S21: option groups found by their groups - one plain, one
- *        `+`, a nameless subcommand's `SUBCOMMANDS` - but neither a named
- *        subcommand nor a group that is not there; then the command's
+ * @brief S20 and S21: option groups found by their groups - one plain, one `+`,
+ *        a nameless subcommand's `dj_internal_subcommands` - but neither a
+ *        named subcommand nor a group that is not there; then the command's
  *        subcommands.
  *
  * @param[in,out] _case  the case's transcript and run.
@@ -4061,7 +4068,7 @@ d_internal_command_s20(
                                    "S20:");
 
     // each group asked, and what it found
-    for (size_t index = 0u; index < (sizeof(ASKED) / sizeof(ASKED[0])); ++index)
+    for (size_t index = 0u; index < (D_ARRAY_COUNT(ASKED)); ++index)
     {
         const struct dj_arg_command* const found =
             d_arg_command_option_group(_case->app,
@@ -4179,11 +4186,11 @@ d_internal_command_s27(
     return;
 }
 
-// SUBCOMMAND_CASES
-//   constant: SUBCOMMANDS' cases after REFUSED_NAMES, in the reference's
-// order: a group's name refused; names beside names taken; what new
-// subcommands and groups start with; and finding them.
-static const dj_tests_arg_command_case_fn SUBCOMMAND_CASES[] =
+// dj_internal_subcommand_cases
+//   constant: dj_internal_subcommands' cases after dj_internal_refused_names,
+// in the reference's order: a group's name refused; names beside names taken;
+// what new subcommands and groups start with; and finding them.
+static const dj_tests_arg_command_case_fn dj_internal_subcommand_cases[] =
 {
     d_internal_command_s11, d_internal_command_s07, d_internal_command_s08,
     d_internal_command_s10, d_internal_command_s17, d_internal_command_s18,
@@ -4195,9 +4202,9 @@ static const dj_tests_arg_command_case_fn SUBCOMMAND_CASES[] =
 };
 
 // SUBCOMMAND_COUNT
-//   constant: how many cases SUBCOMMAND_CASES holds.
+//   constant: how many cases dj_internal_subcommand_cases holds.
 static const size_t SUBCOMMAND_COUNT =
-    sizeof(SUBCOMMAND_CASES) / sizeof(SUBCOMMAND_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_subcommand_cases);
 
 /*
 d_tests_arg_command_subcommands
@@ -4217,10 +4224,10 @@ starts with, and how they are found.
     no help flag, footer or fallthrough, and with its parent's help-all
     flag unless its name is empty or starts with `+`
   - prefix matching finds an unambiguous prefix and a whole name; a group
-    is found by its group, a nameless subcommand by `SUBCOMMANDS`, but not
-    a named subcommand; a subcommand of an option group is found from the
-    group's parent; ignore_case finds a name in any case; subcommands are
-    found by index until the last
+    is found by its group, a nameless subcommand by
+    `dj_internal_subcommands`, but not a named subcommand; a subcommand of
+    an option group is found from the group's parent; ignore_case finds a
+    name in any case; subcommands are found by index until the last
 */
 bool
 d_tests_arg_command_subcommands(void)
@@ -4231,15 +4238,15 @@ d_tests_arg_command_subcommands(void)
     for (size_t index = 0u; index < REFUSED_COUNT; ++index)
     {
         d_internal_command_name_tried(&out,
-                                      &REFUSED_NAMES[index]);
+                                      &dj_internal_refused_names[index]);
     }
 
     const bool held = d_internal_command_run_cases(&out,
-                                                   SUBCOMMAND_CASES,
+                                                   dj_internal_subcommand_cases,
                                                    SUBCOMMAND_COUNT);
     const bool same = d_tests_arg_same("SUBCOMMANDS",
                                        d_arg_buffer_text(&out),
-                                       SUBCOMMANDS);
+                                       dj_internal_subcommands);
 
     d_arg_buffer_release(&out);
 
@@ -4712,10 +4719,10 @@ d_internal_command_m12(
     return;
 }
 
-// MOVE_CASES
-//   constant: MOVES' cases, in the reference's order: options, then
+// dj_internal_move_cases
+//   constant: dj_internal_moves' cases, in the reference's order: options, then
 // subcommands.
-static const dj_tests_arg_command_case_fn MOVE_CASES[] =
+static const dj_tests_arg_command_case_fn dj_internal_move_cases[] =
 {
     d_internal_command_m01, d_internal_command_m02, d_internal_command_m03,
     d_internal_command_m06, d_internal_command_m07, d_internal_command_m10,
@@ -4724,8 +4731,8 @@ static const dj_tests_arg_command_case_fn MOVE_CASES[] =
 };
 
 // MOVE_COUNT
-//   constant: how many cases MOVE_CASES holds.
-static const size_t MOVE_COUNT = sizeof(MOVE_CASES) / sizeof(MOVE_CASES[0]);
+//   constant: how many cases dj_internal_move_cases holds.
+static const size_t MOVE_COUNT = D_ARRAY_COUNT(dj_internal_move_cases);
 
 /*
 d_tests_arg_command_moves
@@ -4749,9 +4756,9 @@ bool
 d_tests_arg_command_moves(void)
 {
     return d_internal_command_cases("MOVES",
-                                    MOVE_CASES,
+                                    dj_internal_move_cases,
                                     MOVE_COUNT,
-                                    MOVES);
+                                    dj_internal_moves);
 }
 
 /**
@@ -5006,10 +5013,10 @@ d_internal_command_r07(
     return;
 }
 
-// REMOVAL_CASES
-//   constant: REMOVAL's cases, in the reference's order: options, then
-// subcommands, then NULL.
-static const dj_tests_arg_command_case_fn REMOVAL_CASES[] =
+// dj_internal_removal_cases
+//   constant: dj_internal_removal's cases, in the reference's order: options,
+// then subcommands, then NULL.
+static const dj_tests_arg_command_case_fn dj_internal_removal_cases[] =
 {
     d_internal_command_r01, d_internal_command_r03, d_internal_command_r05,
     d_internal_command_r06, d_internal_command_r02, d_internal_command_r04,
@@ -5017,9 +5024,9 @@ static const dj_tests_arg_command_case_fn REMOVAL_CASES[] =
 };
 
 // REMOVAL_COUNT
-//   constant: how many cases REMOVAL_CASES holds.
+//   constant: how many cases dj_internal_removal_cases holds.
 static const size_t REMOVAL_COUNT =
-    sizeof(REMOVAL_CASES) / sizeof(REMOVAL_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_removal_cases);
 
 /*
 d_tests_arg_command_removal
@@ -5040,9 +5047,9 @@ bool
 d_tests_arg_command_removal(void)
 {
     return d_internal_command_cases("REMOVAL",
-                                    REMOVAL_CASES,
+                                    dj_internal_removal_cases,
                                     REMOVAL_COUNT,
-                                    REMOVAL);
+                                    dj_internal_removal);
 }
 
 
@@ -5400,9 +5407,9 @@ d_internal_command_n22(
     return;
 }
 
-// NAME_CASES
-//   constant: NAMES' cases, in the reference's order.
-static const dj_tests_arg_command_case_fn NAME_CASES[] =
+// dj_internal_name_cases
+//   constant: dj_internal_names' cases, in the reference's order.
+static const dj_tests_arg_command_case_fn dj_internal_name_cases[] =
 {
     d_internal_command_n01, d_internal_command_n02, d_internal_command_n03,
     d_internal_command_n04, d_internal_command_n05, d_internal_command_n06,
@@ -5410,8 +5417,8 @@ static const dj_tests_arg_command_case_fn NAME_CASES[] =
 };
 
 // NAME_COUNT
-//   constant: how many cases NAME_CASES holds.
-static const size_t NAME_COUNT = sizeof(NAME_CASES) / sizeof(NAME_CASES[0]);
+//   constant: how many cases dj_internal_name_cases holds.
+static const size_t NAME_COUNT = D_ARRAY_COUNT(dj_internal_name_cases);
 
 /*
 d_tests_arg_command_names
@@ -5433,9 +5440,9 @@ bool
 d_tests_arg_command_names(void)
 {
     return d_internal_command_cases("NAMES",
-                                    NAME_CASES,
+                                    dj_internal_name_cases,
                                     NAME_COUNT,
-                                    NAMES);
+                                    dj_internal_names);
 }
 
 /**
@@ -5662,9 +5669,9 @@ d_internal_command_put_switches(
             _out,
             "%s%s=%d",
             (index > 0u) ? " " : "",
-            SWITCHES[index].name,
+            dj_internal_switches[index].name,
             (int)d_arg_command_has_flag(_command,
-                                        SWITCHES[index].flag));
+                                        dj_internal_switches[index].flag));
     }
 
     return;
@@ -5909,25 +5916,25 @@ d_internal_command_n24d(
     return;
 }
 
-// DEFAULT_CASES
-//   constant: DEFAULTS' one case.
-static const dj_tests_arg_command_case_fn DEFAULT_CASES[] =
+// dj_internal_default_cases
+//   constant: dj_internal_defaults' one case.
+static const dj_tests_arg_command_case_fn dj_internal_default_cases[] =
 {
     d_internal_command_n24d
 };
 
-// SETTING_CASES
-//   constant: SETTINGS' cases, in the reference's order.
-static const dj_tests_arg_command_case_fn SETTING_CASES[] =
+// dj_internal_setting_cases
+//   constant: dj_internal_settings' cases, in the reference's order.
+static const dj_tests_arg_command_case_fn dj_internal_setting_cases[] =
 {
     d_internal_command_n08, d_internal_command_n09, d_internal_command_n20,
     d_internal_command_n24, d_internal_command_n25
 };
 
 // SETTING_COUNT
-//   constant: how many cases SETTING_CASES holds.
+//   constant: how many cases dj_internal_setting_cases holds.
 static const size_t SETTING_COUNT =
-    sizeof(SETTING_CASES) / sizeof(SETTING_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_setting_cases);
 
 /*
 d_tests_arg_command_settings
@@ -5955,41 +5962,21 @@ bool
 d_tests_arg_command_settings(void)
 {
     const char* const defaults = (D_INTERNAL_ARG_PARSER_WINDOWS_STYLE == 1)
-                                 ? DEFAULTS_WINDOWS
-                                 : DEFAULTS;
-    const bool        made     = d_internal_command_cases("DEFAULTS",
-                                                          DEFAULT_CASES,
-                                                          1u,
-                                                          defaults);
-    const bool        set      = d_internal_command_cases("SETTINGS",
-                                                          SETTING_CASES,
-                                                          SETTING_COUNT,
-                                                          SETTINGS);
+                                 ? dj_internal_defaults_windows
+                                 : dj_internal_defaults;
+    const bool        made     =
+        d_internal_command_cases("DEFAULTS",
+                                 dj_internal_default_cases,
+                                 1u,
+                                 defaults);
+    const bool        set      =
+        d_internal_command_cases("SETTINGS",
+                                 dj_internal_setting_cases,
+                                 SETTING_COUNT,
+                                 dj_internal_settings);
 
     return ( (made) &&
              (set) );
-}
-
-/**
- * @brief Writes the text a usage, footer or version function of USAGE_TEXT
- *        gives: its context's.
- *
- * @param[in] _command  the command; unused.
- * @param[in] _sink     where the text goes.
- * @param[in] _context  the text, a string.
- * @return the sink's status.
- */
-static int
-d_internal_command_write_words(
-    const struct dj_arg_command* _command,
-    struct dj_pack_sink          _sink,
-    void*                        _context
-)
-{
-    (void)_command;
-
-    return d_arg_sink_cstr(_sink,
-                           (const char*)_context);
 }
 
 /**
@@ -6044,11 +6031,11 @@ d_internal_command_n13(
                                  "N13",
                                  _case->app);
     d_arg_command_set_usage_fn(_case->app,
-                               d_internal_command_write_words,
+                               d_tests_arg_write_words,
                                usage,
                                NULL);
     d_arg_command_set_footer_fn(_case->app,
-                                d_internal_command_write_words,
+                                d_tests_arg_write_words,
                                 footer,
                                 NULL);
     d_internal_command_line_text(_case->out,
@@ -6086,7 +6073,7 @@ d_internal_command_n14(
 
     (void)d_arg_command_set_version_fn(_case->app,
                                        "--ver",
-                                       d_internal_command_write_words,
+                                       d_tests_arg_write_words,
                                        version,
                                        NULL,
                                        NULL);
@@ -6139,16 +6126,16 @@ d_internal_command_n29(
     return;
 }
 
-// TEXT_CASES
-//   constant: USAGE_TEXT's cases, in the reference's order.
-static const dj_tests_arg_command_case_fn TEXT_CASES[] =
+// dj_internal_text_cases
+//   constant: dj_internal_usage_text's cases, in the reference's order.
+static const dj_tests_arg_command_case_fn dj_internal_text_cases[] =
 {
     d_internal_command_n13, d_internal_command_n14, d_internal_command_n29
 };
 
 // TEXT_COUNT
-//   constant: how many cases TEXT_CASES holds.
-static const size_t TEXT_COUNT = sizeof(TEXT_CASES) / sizeof(TEXT_CASES[0]);
+//   constant: how many cases dj_internal_text_cases holds.
+static const size_t TEXT_COUNT = D_ARRAY_COUNT(dj_internal_text_cases);
 
 /*
 d_tests_arg_command_usage_text
@@ -6165,14 +6152,14 @@ bool
 d_tests_arg_command_usage_text(void)
 {
     return d_internal_command_cases("USAGE_TEXT",
-                                    TEXT_CASES,
+                                    dj_internal_text_cases,
                                     TEXT_COUNT,
-                                    USAGE_TEXT);
+                                    dj_internal_usage_text);
 }
 
 // dj_tests_arg_command_called
-//   struct: what a callback of CALLBACKS notes: the run, and the words that
-// name the callback.
+//   struct: what a callback of dj_internal_callbacks notes: the run, and the
+// words that name the callback.
 struct dj_tests_arg_command_called
 {
     struct dj_tests_arg_run* run;
@@ -6180,7 +6167,7 @@ struct dj_tests_arg_command_called
 };
 
 /**
- * @brief Notes a callback's words; CALLBACKS' callbacks.
+ * @brief Notes a callback's words; dj_internal_callbacks' callbacks.
  *
  * @param[in] _command  the command; unused.
  * @param[in] _context  the dj_tests_arg_command_called.
@@ -6205,7 +6192,7 @@ d_internal_command_note_called(
 
 /**
  * @brief Notes a pre-parse callback's words and how many arguments are
- *        left; CALLBACKS' pre-parse callback.
+ *        left; dj_internal_callbacks' pre-parse callback.
  *
  * @param[in] _command    the command; unused.
  * @param[in] _remaining  how many arguments are left.
@@ -6232,8 +6219,8 @@ d_internal_command_note_preparse(
 }
 
 // dj_tests_arg_command_call
-//   enum: CALLBACKS' callbacks, by the index of their words: the root's
-// callback and parse-complete callback; s's callback; t's callback and
+//   enum: dj_internal_callbacks' callbacks, by the index of their words: the
+// root's callback and parse-complete callback; s's callback; t's callback and
 // final callback; u's final and parse-complete callbacks; s's pre-parse
 // callback; p's pre_callback and callback; and how many there are.
 enum dj_tests_arg_command_call
@@ -6252,9 +6239,9 @@ enum dj_tests_arg_command_call
 };
 
 /**
- * @brief Gives t and u their callbacks, as CALLBACKS does: t a callback
- *        made the parse-complete one by immediate_callback, then a final
- *        one, then immediate_callback turned off with both set; u a final
+ * @brief Gives t and u their callbacks, as dj_internal_callbacks does: t a
+ *        callback made the parse-complete one by immediate_callback, then a
+ *        final one, then immediate_callback turned off with both set; u a final
  *        and a parse-complete callback, then immediate_callback turned on.
  *
  * @param[in,out] _app     the root.
@@ -6300,10 +6287,10 @@ d_internal_command_call_late(
 }
 
 /**
- * @brief Gives CALLBACKS' commands their callbacks: the root a callback and
- *        a parse-complete one; s a callback, then immediate_callback, and a
- *        pre-parse callback; t and u theirs; and p a pre_callback and a
- *        callback.
+ * @brief Gives dj_internal_callbacks' commands their callbacks: the root a
+ *        callback and a parse-complete one; s a callback, then
+ *        immediate_callback, and a pre-parse callback; t and u theirs; and p a
+ *        pre_callback and a callback.
  *
  * @param[in,out] _app     the root.
  * @param[in,out] _called  CALL_COUNT records, by dj_tests_arg_command_call.
@@ -6392,11 +6379,11 @@ d_tests_arg_command_callbacks(void)
     for (size_t index = 0u; index < CALLBACK_COUNT; ++index)
     {
         d_internal_command_parse_listed(&run,
-                                        CALLBACK_ARGS[index].list);
+                                        dj_internal_callback_args[index].list);
     }
 
     const bool same = d_tests_arg_matches(&run,
-                                          CALLBACKS);
+                                          dj_internal_callbacks);
 
     d_tests_arg_end(&run);
 
@@ -6581,18 +6568,18 @@ d_internal_command_n28(
     return;
 }
 
-// RELATION_CASES
-//   constant: RELATIONS' cases, in the reference's order.
-static const dj_tests_arg_command_case_fn RELATION_CASES[] =
+// dj_internal_relation_cases
+//   constant: dj_internal_relations' cases, in the reference's order.
+static const dj_tests_arg_command_case_fn dj_internal_relation_cases[] =
 {
     d_internal_command_n10, d_internal_command_n26, d_internal_command_n27,
     d_internal_command_n28
 };
 
 // RELATION_CASE_COUNT
-//   constant: how many cases RELATION_CASES holds.
+//   constant: how many cases dj_internal_relation_cases holds.
 static const size_t RELATION_CASE_COUNT =
-    sizeof(RELATION_CASES) / sizeof(RELATION_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_relation_cases);
 
 /*
 d_tests_arg_command_relations
@@ -6610,9 +6597,9 @@ bool
 d_tests_arg_command_relations(void)
 {
     return d_internal_command_cases("RELATIONS",
-                                    RELATION_CASES,
+                                    dj_internal_relation_cases,
                                     RELATION_CASE_COUNT,
-                                    RELATIONS);
+                                    dj_internal_relations);
 }
 
 /*
@@ -6664,11 +6651,11 @@ d_tests_arg_command_relation_parses(void)
     for (size_t index = 0u; index < RELATION_COUNT; ++index)
     {
         d_internal_command_parse_listed(&run,
-                                        RELATION_ARGS[index].list);
+                                        dj_internal_relation_args[index].list);
     }
 
     const bool same = d_tests_arg_matches(&run,
-                                          RELATION_PARSES);
+                                          dj_internal_relation_parses);
 
     d_tests_arg_end(&run);
 
@@ -6681,9 +6668,9 @@ d_tests_arg_command_relation_parses(void)
 //==============================================================================
 
 /**
- * @brief Appends CHECKS' line under one setting, in a parser of its own:
- *        the subcommand `Sub_Cmd`, with the alias `al_ias`, asked each of
- *        CHECKED_NAMES, `<name>=<detail>/<check>`.
+ * @brief Appends dj_internal_checks' line under one setting, in a parser of its
+ *        own: the subcommand `Sub_Cmd`, with the alias `al_ias`, asked each of
+ *        dj_internal_checked_names, `<name>=<detail>/<check>`.
  *
  * @param[in,out] _out      the transcript.
  * @param[in]     _setting  a dj_tests_arg_command_check_setting value.
@@ -6719,11 +6706,11 @@ d_internal_command_checked(
     for (size_t index = 0u; index < CHECKED_COUNT; ++index)
     {
         const struct dj_pack_text name =
-            d_pack_text_from_cstr(CHECKED_NAMES[index]);
+            d_pack_text_from_cstr(dj_internal_checked_names[index]);
 
         (void)d_arg_buffer_printf(_out,
                                   " %s=%d/%d",
-                                  CHECKED_NAMES[index],
+                                  dj_internal_checked_names[index],
                                   d_arg_command_check_name_detail(sub,
                                                                   name),
                                   (int)d_arg_command_check_name(sub,
@@ -6762,7 +6749,7 @@ d_tests_arg_command_checks(void)
 
     const bool same = d_tests_arg_same("CHECKS",
                                        d_arg_buffer_text(&out),
-                                       CHECKS);
+                                       dj_internal_checks);
 
     d_arg_buffer_release(&out);
 
@@ -6887,7 +6874,7 @@ d_internal_command_n12(
     };
 
     // each option, and its group
-    for (size_t index = 0u; index < (sizeof(DEFINED) / sizeof(DEFINED[0]));
+    for (size_t index = 0u; index < (D_ARRAY_COUNT(DEFINED));
          ++index)
     {
         struct dj_arg_option* const option =
@@ -6931,17 +6918,17 @@ d_internal_command_n12b(
     return;
 }
 
-// DISPLAY_CASES
-//   constant: DISPLAY's cases, in the reference's order.
-static const dj_tests_arg_command_case_fn DISPLAY_CASES[] =
+// dj_internal_display_cases
+//   constant: dj_internal_display's cases, in the reference's order.
+static const dj_tests_arg_command_case_fn dj_internal_display_cases[] =
 {
     d_internal_command_n11, d_internal_command_n12, d_internal_command_n12b
 };
 
 // DISPLAY_COUNT
-//   constant: how many cases DISPLAY_CASES holds.
+//   constant: how many cases dj_internal_display_cases holds.
 static const size_t DISPLAY_COUNT =
-    sizeof(DISPLAY_CASES) / sizeof(DISPLAY_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_display_cases);
 
 /*
 d_tests_arg_command_display
@@ -6957,14 +6944,14 @@ bool
 d_tests_arg_command_display(void)
 {
     return d_internal_command_cases("DISPLAY",
-                                    DISPLAY_CASES,
+                                    dj_internal_display_cases,
                                     DISPLAY_COUNT,
-                                    DISPLAY);
+                                    dj_internal_display);
 }
 
 // dj_tests_arg_command_tree
-//   struct: the commands PARSED asks about: the root, its subcommands s and
-// u, t below s, and the option group G.
+//   struct: the commands dj_internal_parsed asks about: the root, its
+// subcommands s and u, t below s, and the option group G.
 struct dj_tests_arg_command_tree
 {
     struct dj_arg_command* app;
@@ -7034,8 +7021,8 @@ d_internal_command_put_remaining(
 }
 
 /**
- * @brief Notes the arguments PARSED's commands did not use: the root's
- *        alone and with its subcommands', s's with t's, and how many of
+ * @brief Notes the arguments dj_internal_parsed's commands did not use: the
+ *        root's alone and with its subcommands', s's with t's, and how many of
  *        each.
  *
  * @param[in,out] _run   the run.
@@ -7078,9 +7065,9 @@ d_internal_command_note_remaining(
 }
 
 /**
- * @brief Notes what PARSED asks after a parse: how often each command was
- *        used and the values below it; which subcommands each used, by
- *        command and by name; and the arguments left.
+ * @brief Notes what dj_internal_parsed asks after a parse: how often each
+ *        command was used and the values below it; which subcommands each used,
+ *        by command and by name; and the arguments left.
  *
  * @param[in,out] _run   the run.
  * @param[in]     _tree  the commands.
@@ -7128,8 +7115,8 @@ d_internal_command_note_parsed(
 }
 
 /**
- * @brief Makes PARSED's commands: the root with `--a`, its group G with
- *        `--g`, s with `--x`, t below s with the flag `--y`, and u; the
+ * @brief Makes dj_internal_parsed's commands: the root with `--a`, its group G
+ *        with `--g`, s with `--x`, t below s with the flag `--y`, and u; the
  *        root, s and t capture what they do not use; s and t are reported
  *        beside the root.
  *
@@ -7210,11 +7197,11 @@ d_tests_arg_command_parsed(void)
     d_internal_command_grow(&run,
                             &tree);
     d_internal_command_parse_listed(&run,
-                                    PARSED_ARGS[0].list);
+                                    dj_internal_parsed_args[0].list);
     d_internal_command_note_parsed(&run,
                                    &tree);
     d_internal_command_parse_listed(&run,
-                                    PARSED_ARGS[1].list);
+                                    dj_internal_parsed_args[1].list);
     d_internal_command_note_parsed(&run,
                                    &tree);
     d_arg_command_clear(tree.s);
@@ -7231,7 +7218,7 @@ d_tests_arg_command_parsed(void)
                                    &tree);
 
     const bool same = d_tests_arg_matches(&run,
-                                          PARSED);
+                                          dj_internal_parsed);
 
     d_tests_arg_end(&run);
 
@@ -7290,7 +7277,7 @@ d_internal_command_n19(
 
 /**
  * @brief N30: t turning a on, s turning b off, both reported; their startup
- *        states, then the parses of TRIGGER_ARGS.
+ *        states, then the parses of dj_internal_trigger_args.
  *
  * @param[in,out] _case  the case's transcript and run.
  */
@@ -7340,23 +7327,23 @@ d_internal_command_n30(
     for (size_t index = 0u; index < TRIGGER_COUNT; ++index)
     {
         d_internal_command_parse_listed(_case->run,
-                                        TRIGGER_ARGS[index].list);
+                                        dj_internal_trigger_args[index].list);
     }
 
     return;
 }
 
-// TRIGGER_CASES
-//   constant: TRIGGERS' cases, in the reference's order.
-static const dj_tests_arg_command_case_fn TRIGGER_CASES[] =
+// dj_internal_trigger_cases
+//   constant: dj_internal_triggers' cases, in the reference's order.
+static const dj_tests_arg_command_case_fn dj_internal_trigger_cases[] =
 {
     d_internal_command_n19, d_internal_command_n30
 };
 
 // TRIGGER_CASE_COUNT
-//   constant: how many cases TRIGGER_CASES holds.
+//   constant: how many cases dj_internal_trigger_cases holds.
 static const size_t TRIGGER_CASE_COUNT =
-    sizeof(TRIGGER_CASES) / sizeof(TRIGGER_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_trigger_cases);
 
 /*
 d_tests_arg_command_triggers
@@ -7373,9 +7360,9 @@ bool
 d_tests_arg_command_triggers(void)
 {
     return d_internal_command_cases("TRIGGERS",
-                                    TRIGGER_CASES,
+                                    dj_internal_trigger_cases,
                                     TRIGGER_CASE_COUNT,
-                                    TRIGGERS);
+                                    dj_internal_triggers);
 }
 
 /**
@@ -7534,7 +7521,7 @@ d_internal_command_n15(
                                    "N15b",
                                    older);
     d_internal_command_parse_written(_case->run,
-                                     LIFECYCLE_ARGS[0].list);
+                                     dj_internal_lifecycle_args[0].list);
 
     return;
 }
@@ -7581,7 +7568,7 @@ d_internal_command_n16(
                                  d_arg_command_option(_case->app,
                                                       "--ret")));
     d_internal_command_parse_written(_case->run,
-                                     LIFECYCLE_ARGS[1].list);
+                                     dj_internal_lifecycle_args[1].list);
 
     return;
 }
@@ -7613,9 +7600,9 @@ d_internal_command_n17(
                                  d_arg_command_option(_case->app,
                                                       "--gone")));
     d_internal_command_parse_written(_case->run,
-                                     LIFECYCLE_ARGS[2].list);
+                                     dj_internal_lifecycle_args[2].list);
     d_internal_command_parse_written(_case->run,
-                                     LIFECYCLE_ARGS[3].list);
+                                     dj_internal_lifecycle_args[3].list);
 
     return;
 }
@@ -7719,18 +7706,18 @@ d_internal_command_n18d(
     return;
 }
 
-// LIFECYCLE_CASES
-//   constant: LIFECYCLE's cases, in the reference's order.
-static const dj_tests_arg_command_case_fn LIFECYCLE_CASES[] =
+// dj_internal_lifecycle_cases
+//   constant: dj_internal_lifecycle's cases, in the reference's order.
+static const dj_tests_arg_command_case_fn dj_internal_lifecycle_cases[] =
 {
     d_internal_command_n15, d_internal_command_n16, d_internal_command_n17,
     d_internal_command_n18, d_internal_command_n18b, d_internal_command_n18d
 };
 
 // LIFECYCLE_COUNT
-//   constant: how many cases LIFECYCLE_CASES holds.
+//   constant: how many cases dj_internal_lifecycle_cases holds.
 static const size_t LIFECYCLE_COUNT =
-    sizeof(LIFECYCLE_CASES) / sizeof(LIFECYCLE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_lifecycle_cases);
 
 /*
 d_tests_arg_command_lifecycle
@@ -7753,9 +7740,9 @@ bool
 d_tests_arg_command_lifecycle(void)
 {
     return d_internal_command_cases("LIFECYCLE",
-                                    LIFECYCLE_CASES,
+                                    dj_internal_lifecycle_cases,
                                     LIFECYCLE_COUNT,
-                                    LIFECYCLE);
+                                    dj_internal_lifecycle);
 }
 
 /**
@@ -7815,7 +7802,7 @@ d_internal_command_n15c(
                                    "N15g",
                                    brief);
     d_internal_command_parse_written(_case->run,
-                                     DEPRECATED_NAMED_ARGS[0].list);
+                                     dj_internal_deprecated_named_args[0].list);
 
     const int no_command = d_arg_command_deprecate_option_name(NULL,
                                                                "--named",
@@ -7835,17 +7822,17 @@ d_internal_command_n15c(
     return;
 }
 
-// DEPRECATED_NAMED_CASES
-//   constant: DEPRECATED_NAMED's cases.
-static const dj_tests_arg_command_case_fn DEPRECATED_NAMED_CASES[] =
+// dj_internal_deprecated_named_cases
+//   constant: dj_internal_deprecated_named's cases.
+static const dj_tests_arg_command_case_fn dj_internal_deprecated_named_cases[] =
 {
     d_internal_command_n15c
 };
 
 // DEPRECATED_NAMED_COUNT
-//   constant: how many cases DEPRECATED_NAMED_CASES holds.
+//   constant: how many cases dj_internal_deprecated_named_cases holds.
 static const size_t DEPRECATED_NAMED_COUNT =
-    sizeof(DEPRECATED_NAMED_CASES) / sizeof(DEPRECATED_NAMED_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_deprecated_named_cases);
 
 /*
 d_tests_arg_command_deprecated_named
@@ -7862,9 +7849,9 @@ bool
 d_tests_arg_command_deprecated_named(void)
 {
     return d_internal_command_cases("DEPRECATED_NAMED",
-                                    DEPRECATED_NAMED_CASES,
+                                    dj_internal_deprecated_named_cases,
                                     DEPRECATED_NAMED_COUNT,
-                                    DEPRECATED_NAMED);
+                                    dj_internal_deprecated_named);
 }
 
 
@@ -7886,14 +7873,14 @@ d_tests_arg_command_unread_sums(void)
 {
     const bool narrow = d_internal_command_summed(false,
                                                   D_ARG_INTEGER_C,
-                                                  UNREAD_ARGS,
+                                                  dj_internal_unread_args,
                                                   UNREAD_COUNT,
-                                                  DEPARTED_SUMS);
+                                                  dj_internal_departed_sums);
     const bool wide   = d_internal_command_summed(true,
                                                   D_ARG_INTEGER_C,
-                                                  UNREAD_ARGS,
+                                                  dj_internal_unread_args,
                                                   UNREAD_COUNT,
-                                                  DEPARTED_SUMS);
+                                                  dj_internal_departed_sums);
 
     return ( (narrow) &&
              (wide) );
@@ -7912,24 +7899,24 @@ d_tests_arg_command_decimal_sums(void)
 {
     const bool narrow = d_internal_command_summed(false,
                                                   D_ARG_INTEGER_DECIMAL,
-                                                  DECIMAL_ARGS,
+                                                  dj_internal_decimal_args,
                                                   DECIMAL_COUNT,
-                                                  DEPARTED_DECIMAL);
+                                                  dj_internal_departed_decimal);
     const bool wide   = d_internal_command_summed(true,
                                                   D_ARG_INTEGER_DECIMAL,
-                                                  DECIMAL_ARGS,
+                                                  dj_internal_decimal_args,
                                                   DECIMAL_COUNT,
-                                                  DEPARTED_DECIMAL);
+                                                  dj_internal_departed_decimal);
 
     return ( (narrow) &&
              (wide) );
 }
 
 /**
- * @brief DEPARTED_SWEEP_OPTION's run: `--o` of the subcommand s, needed and
- *        excluded by the root's `--a`, needed by `--p` of the subcommand
- *        s2, needed by the root and excluded by s2; used by a parse, then
- *        removed, then the links written and everything used.
+ * @brief dj_internal_departed_sweep_option's run: `--o` of the subcommand s,
+ *        needed and excluded by the root's `--a`, needed by `--p` of the
+ *        subcommand s2, needed by the root and excluded by s2; used by a parse,
+ *        then removed, then the links written and everything used.
  *
  * @return whether the transcript was as expected.
  */
@@ -7965,7 +7952,7 @@ d_internal_command_swept_option(void)
     (void)d_arg_command_excludes_option(other,
                                         gone);
     d_internal_command_parse_listed(&run,
-                                    SWEEP_OPTION_ARGS[0].list);
+                                    dj_internal_sweep_option_args[0].list);
     d_tests_arg_note(&run,
                      "removed %d",
                      (int)d_arg_command_remove_option(sub,
@@ -7981,10 +7968,10 @@ d_internal_command_swept_option(void)
                      (unsigned long)other->exclude_options.count,
                      (unsigned long)sub->parse_order.count);
     d_internal_command_parse_listed(&run,
-                                    SWEEP_OPTION_ARGS[1].list);
+                                    dj_internal_sweep_option_args[1].list);
 
     const bool same = d_tests_arg_matches(&run,
-                                          DEPARTED_SWEEP_OPTION);
+                                          dj_internal_departed_sweep_option);
 
     d_tests_arg_end(&run);
 
@@ -7992,11 +7979,10 @@ d_internal_command_swept_option(void)
 }
 
 /**
- * @brief DEPARTED_SWEEP_COMMAND's run: the subcommand s, with t below it
- *        and t's `--inner`, which the root's `--a` needs and excludes and
- *        the root needs; the option group G needing t and excluding s; s
- *        used by a parse, then removed, then the links written and `--a`
- *        used.
+ * @brief dj_internal_departed_sweep_command's run: the subcommand s, with t
+ *        below it and t's `--inner`, which the root's `--a` needs and excludes
+ *        and the root needs; the option group G needing t and excluding s; s
+ *        used by a parse, then removed, then the links written and `--a` used.
  *
  * @return whether the transcript was as expected.
  */
@@ -8032,7 +8018,7 @@ d_internal_command_swept_command(void)
     (void)d_arg_command_excludes_command(group,
                                          sub);
     d_internal_command_parse_listed(&run,
-                                    SWEEP_COMMAND_ARGS[0].list);
+                                    dj_internal_sweep_command_args[0].list);
     d_tests_arg_note(&run,
                      "removed %d",
                      (int)d_arg_command_remove_subcommand(app,
@@ -8048,10 +8034,10 @@ d_internal_command_swept_command(void)
                      (unsigned long)group->need_subcommands.count,
                      (unsigned long)group->exclude_subcommands.count);
     d_internal_command_parse_listed(&run,
-                                    SWEEP_COMMAND_ARGS[1].list);
+                                    dj_internal_sweep_command_args[1].list);
 
     const bool same = d_tests_arg_matches(&run,
-                                          DEPARTED_SWEEP_COMMAND);
+                                          dj_internal_departed_sweep_command);
 
     d_tests_arg_end(&run);
 
@@ -8086,8 +8072,8 @@ d_internal_command_note_version(
 }
 
 /**
- * @brief DEPARTED_SWEEP_VERSION's run: the version flag removed with
- *        remove_option; another moved into the option group G, and G
+ * @brief dj_internal_departed_sweep_version's run: the version flag removed
+ *        with remove_option; another moved into the option group G, and G
  *        removed; then the flags' name parsed.
  *
  * @return whether the transcript was as expected.
@@ -8122,10 +8108,10 @@ d_internal_command_swept_version(void)
                                     d_arg_command_remove_subcommand(app,
                                                                     group));
     d_internal_command_parse_listed(&run,
-                                    SWEEP_VERSION_ARGS);
+                                    dj_internal_sweep_version_args);
 
     const bool same = d_tests_arg_matches(&run,
-                                          DEPARTED_SWEEP_VERSION);
+                                          dj_internal_departed_sweep_version);
 
     d_tests_arg_end(&run);
 
@@ -8165,8 +8151,8 @@ d_internal_command_note_report(
 }
 
 /**
- * @brief Notes DEPARTED_SWEEP_REPORTS' refused definitions: the option
- *        `--ab` refused ignore_case beside `--Ab`, then removed; the
+ * @brief Notes dj_internal_departed_sweep_reports' refused definitions: the
+ *        option `--ab` refused ignore_case beside `--Ab`, then removed; the
  *        subcommand b refused the name of a, then removed; the definition
  *        report before and after each removal.
  *
@@ -8223,9 +8209,9 @@ d_internal_command_refused_reports(
 }
 
 /**
- * @brief DEPARTED_SWEEP_REPORTS's run: the refused definitions, then the
- *        subcommand c's callback failure recorded, the subcommand removed,
- *        and the parse report noted before and after.
+ * @brief dj_internal_departed_sweep_reports's run: the refused definitions,
+ *        then the subcommand c's callback failure recorded, the subcommand
+ *        removed, and the parse report noted before and after.
  *
  * @return whether the transcript was as expected.
  */
@@ -8255,7 +8241,7 @@ d_internal_command_swept_reports(void)
                                    d_arg_parser_error(&run.parser));
 
     const bool same = d_tests_arg_matches(&run,
-                                          DEPARTED_SWEEP_REPORTS);
+                                          dj_internal_departed_sweep_reports);
 
     d_tests_arg_end(&run);
 
@@ -8341,10 +8327,10 @@ d_tests_arg_command_kept_in_place(void)
     (void)d_arg_buffer_append_char(&run.transcript,
                                    '\n');
     d_internal_command_parse_listed(&run,
-                                    KEPT_ARGS);
+                                    dj_internal_kept_args);
 
     const bool same = d_tests_arg_matches(&run,
-                                          DEPARTED_KEPT);
+                                          dj_internal_departed_kept);
 
     d_tests_arg_end(&run);
 
@@ -8395,10 +8381,10 @@ d_internal_command_refusal(
 }
 
 /**
- * @brief Appends DEPARTED_APART's moves of commands into themselves and of
- *        commands no group may take: the option group G into itself and
- *        into the group Inner inside it, the root into G, and Inner into
- *        the named subcommand s.
+ * @brief Appends dj_internal_departed_apart's moves of commands into themselves
+ *        and of commands no group may take: the option group G into itself and
+ *        into the group Inner inside it, the root into G, and Inner into the
+ *        named subcommand s.
  *
  * @param[in,out] _out  the transcript.
  * @param[in,out] _run  the run.
@@ -8442,9 +8428,9 @@ d_internal_command_groups_apart(
 }
 
 /**
- * @brief Appends DEPARTED_APART's other moves: nothing into the option
- *        group G, the root's `--a` into the named subcommand s, and another
- *        parser's subcommand q into G.
+ * @brief Appends dj_internal_departed_apart's other moves: nothing into the
+ *        option group G, the root's `--a` into the named subcommand s, and
+ *        another parser's subcommand q into G.
  *
  * @param[in,out] _out    the transcript.
  * @param[in,out] _run    the run.
@@ -8484,8 +8470,8 @@ d_internal_command_moves_apart(
 }
 
 /**
- * @brief Appends DEPARTED_APART's links of options: the root's `--a`
- *        needing and excluding another parser's `--q`.
+ * @brief Appends dj_internal_departed_apart's links of options: the root's
+ *        `--a` needing and excluding another parser's `--q`.
  *
  * @param[in,out] _out    the transcript.
  * @param[in,out] _run    the run.
@@ -8519,9 +8505,9 @@ d_internal_command_options_apart(
 }
 
 /**
- * @brief Appends DEPARTED_APART's links of commands: the subcommand s
- *        needing another parser's root, excluding its subcommand q,
- *        needing and excluding its `--q`, and triggering q.
+ * @brief Appends dj_internal_departed_apart's links of commands: the subcommand
+ *        s needing another parser's root, excluding its subcommand q, needing
+ *        and excluding its `--q`, and triggering q.
  *
  * @param[in,out] _out    the transcript.
  * @param[in,out] _run    the run.
@@ -8573,11 +8559,11 @@ d_internal_command_commands_apart(
 }
 
 /**
- * @brief Appends what DEPARTED_APART's moves and links left: `--a`'s needs
- *        and excludes, the subcommand s's needs and excludes of options and
- *        of commands, and the other parser's q's excludes, all none; then
- *        the subcommands of the root, of its group G, and of the other
- *        parser's root.
+ * @brief Appends what dj_internal_departed_apart's moves and links left:
+ *        `--a`'s needs and excludes, the subcommand s's needs and excludes of
+ *        options and of commands, and the other parser's q's excludes, all
+ *        none; then the subcommands of the root, of its group G, and of the
+ *        other parser's root.
  *
  * @param[in,out] _out    the transcript.
  * @param[in]     _run    the run.
@@ -8681,7 +8667,7 @@ d_tests_arg_command_kept_apart(void)
 
     const bool same = d_tests_arg_same("DEPARTED_APART",
                                        d_arg_buffer_text(&out),
-                                       DEPARTED_APART);
+                                       dj_internal_departed_apart);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&other_run);
@@ -8792,10 +8778,10 @@ d_tests_arg_command_moved_links(void)
                                                       "--zz"),
                               &moved->needs);
     d_internal_command_parse_listed(&run,
-                                    MOVED_ARGS);
+                                    dj_internal_moved_args);
 
     const bool same = d_tests_arg_matches(&run,
-                                          DEPARTED_LINKS);
+                                          dj_internal_departed_links);
 
     d_tests_arg_end(&run);
 
@@ -8841,16 +8827,16 @@ d_tests_arg_command_trigger_swept(void)
                      (int)d_arg_command_remove_subcommand(app,
                                                           targets[0]));
     d_internal_command_parse_listed(&run,
-                                    TRIGGERED_ARGS[0].list);
+                                    dj_internal_triggered_args[0].list);
     d_tests_arg_note(&run,
                      "removed t %d",
                      (int)d_arg_command_remove_subcommand(app,
                                                           trigger));
     d_internal_command_parse_listed(&run,
-                                    TRIGGERED_ARGS[1].list);
+                                    dj_internal_triggered_args[1].list);
 
     const bool same = d_tests_arg_matches(&run,
-                                          DEPARTED_TRIGGERS);
+                                          dj_internal_departed_triggers);
 
     d_tests_arg_end(&run);
 
@@ -8859,7 +8845,7 @@ d_tests_arg_command_trigger_swept(void)
 
 /**
  * @brief Counts a context's release: the context is the count;
- *        DEPARTED_CONTEXTS' release function.
+ *        dj_internal_departed_contexts' release function.
  *
  * @param[in,out] _context  the count, an `int`.
  */
@@ -8871,25 +8857,6 @@ d_internal_command_count_release(
     *(int*)_context += 1;
 
     return;
-}
-
-/**
- * @brief A command's callback that does nothing, for DEPARTED_CONTEXTS.
- *
- * @param[in] _command  the command; unused.
- * @param[in] _context  its context; unused.
- * @return D_ARG_OK.
- */
-static int
-d_internal_command_do_nothing(
-    struct dj_arg_command* _command,
-    void*                  _context
-)
-{
-    (void)_command;
-    (void)_context;
-
-    return D_ARG_OK;
 }
 
 /**
@@ -8935,7 +8902,7 @@ d_internal_command_final_given(
 )
 {
     d_arg_command_set_final_callback(_command,
-                                     d_internal_command_do_nothing,
+                                     d_tests_arg_do_nothing,
                                      &_counts[_which],
                                      d_internal_command_count_release);
     d_internal_command_put_counted(_out,
@@ -8946,10 +8913,10 @@ d_internal_command_final_given(
 }
 
 /**
- * @brief Appends DEPARTED_CONTEXTS' final callbacks: given, given again,
- *        replaced, removed, given to no command, a usage function given to
- *        no command, then given and moved by immediate_callback, with
- *        where it went.
+ * @brief Appends dj_internal_departed_contexts' final callbacks: given, given
+ *        again, replaced, removed, given to no command, a usage function given
+ *        to no command, then given and moved by immediate_callback, with where
+ *        it went.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _app     the root.
@@ -8997,7 +8964,7 @@ d_internal_command_final_contexts(
                                    "no command for usage",
                                    _counts);
     d_arg_command_set_final_callback(_app,
-                                     d_internal_command_do_nothing,
+                                     d_tests_arg_do_nothing,
                                      &_counts[0],
                                      d_internal_command_count_release);
     d_arg_command_set_immediate_callback(_app,
@@ -9011,8 +8978,8 @@ d_internal_command_final_contexts(
 }
 
 /**
- * @brief Appends DEPARTED_CONTEXTS' version functions on s: given, given
- *        again, replaced, removed, refused a taken name, given to no
+ * @brief Appends dj_internal_departed_contexts' version functions on s: given,
+ *        given again, replaced, removed, refused a taken name, given to no
  *        command, then given and left for the parser to release.
  *
  * @param[in,out] _out     the transcript.
@@ -9030,11 +8997,11 @@ d_internal_command_version_contexts(
     for (size_t index = 0u; index < VERSION_STEP_COUNT; ++index)
     {
         const struct dj_tests_arg_command_version_step* const step =
-            &VERSION_STEPS[index];
+            &dj_internal_version_steps[index];
 
         (void)d_arg_command_set_version_fn((step->command) ? _sub : NULL,
                                            step->names,
-                                           d_internal_command_write_words,
+                                           d_tests_arg_write_words,
                                            &_counts[step->context],
                                            d_internal_command_count_release,
                                            NULL);
@@ -9088,7 +9055,7 @@ d_tests_arg_command_contexts(void)
 
     const bool same = d_tests_arg_same("DEPARTED_CONTEXTS",
                                        d_arg_buffer_text(&out),
-                                       DEPARTED_CONTEXTS);
+                                       dj_internal_departed_contexts);
 
     d_arg_buffer_release(&out);
 
@@ -9096,8 +9063,8 @@ d_tests_arg_command_contexts(void)
 }
 
 /**
- * @brief Appends DEPARTED_RANGE's counts: the requirements of subcommands
- *        and options after each is given the most negative `int`.
+ * @brief Appends dj_internal_departed_range's counts: the requirements of
+ *        subcommands and options after each is given the most negative `int`.
  *
  * @param[in,out] _out  the transcript.
  * @param[in,out] _app  the root.
@@ -9131,11 +9098,11 @@ d_internal_command_counts_in_range(
 }
 
 /**
- * @brief Appends DEPARTED_RANGE's values outside their enums: the root's
- *        modes of extras, configuration extras and prefix commands, then
+ * @brief Appends dj_internal_departed_range's values outside their enums: the
+ *        root's modes of extras, configuration extras and prefix commands, then
  *        its option defaults' policy, priority, integer rule and the flags
- *        FLAG_LIKE, which the defaults do not take, and REQUIRED, which
- *        they do.
+ *        FLAG_LIKE, which the defaults do not take, and REQUIRED, which they
+ *        do.
  *
  * @param[in,out] _out  the transcript.
  * @param[in,out] _app  the root.
@@ -9214,7 +9181,7 @@ d_tests_arg_command_out_of_range(void)
 
     const bool same = d_tests_arg_same("DEPARTED_RANGE",
                                        d_arg_buffer_text(&out),
-                                       DEPARTED_RANGE);
+                                       dj_internal_departed_range);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -9296,4 +9263,4 @@ const struct dj_tests_section d_tests_arg_command[] =
 // d_tests_arg_command_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_command_count =
-    sizeof(d_tests_arg_command) / sizeof(d_tests_arg_command[0]);
+    D_ARRAY_COUNT(d_tests_arg_command);

@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_fixtures.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -44,9 +44,9 @@ d_tests_expr_expect(
     return _held;
 }
 
-// OP_NAMES
+// dj_internal_op_names
 //   constant: each operator's name, as the expected terms spell it.
-static const char* const OP_NAMES[O_COUNT] =
+static const char* const dj_internal_op_names[O_COUNT] =
 {
     "?", "add", "sub", "mul", "div", "mod", "pow", "neg", "pos", "fact",
     "trans", "eq", "ne", "lt", "le", "gt", "ge", "and", "or", "not", "call",
@@ -64,10 +64,10 @@ struct dj_tests_expr_spelling
     uint32_t    cls;
 };
 
-// SYMBOLS
+// dj_internal_symbols
 //   constant: the punctuation the lexer reads, longest first where two
 // begin alike.
-static const struct dj_tests_expr_spelling SYMBOLS[] =
+static const struct dj_tests_expr_spelling dj_internal_symbols[] =
 {
     { "==", C_EQEQ }, { "!=", C_NE }, { "<=", C_LE }, { ">=", C_GE },
     { "++", C_INC }, { "=~", C_TILDE }, { "+", C_PLUS }, { "-", C_MINUS },
@@ -78,30 +78,30 @@ static const struct dj_tests_expr_spelling SYMBOLS[] =
     { ":", C_COLON }
 };
 
-// DAWK_SYMBOLS
+// dj_internal_dawk_symbols
 //   constant: the punctuation only dawk's texts are read with, before the
 // rest: math's `||x|` is two bars, dawk's `a || b` one operator.
-static const struct dj_tests_expr_spelling DAWK_SYMBOLS[] =
+static const struct dj_tests_expr_spelling dj_internal_dawk_symbols[] =
 {
     { "&&", C_ANDAND }, { "||", C_OROR }, { "!~", C_NOMATCH }, { "--", C_DEC },
     { ">>", C_APPEND }, { "/=", C_DIVEQ }, { "~", C_MATCH }, { "$", C_DOLLAR },
     { "%", C_PERCENT }
 };
 
-// WORDS
+// dj_internal_words
 //   constant: the words the lexer reads as classes of their own.
-static const struct dj_tests_expr_spelling WORDS[] =
+static const struct dj_tests_expr_spelling dj_internal_words[] =
 {
     { "and", C_AND }, { "or", C_OR }, { "not", C_NOT }, { "mod", C_MOD },
     { "if", C_IF }, { "then", C_THEN }, { "else", C_ELSE }, { "in", C_IN },
     { "getline", C_GETLINE }
 };
 
-// ATOM_NAMES
+// dj_internal_atom_names
 //   constant: the atoms the lexer gives values to, by their index: a leaf's
 // value is its text's place here, so a term read back from a rendering can
 // be compared with the one rendered.
-static const char* const ATOM_NAMES[] =
+static const char* const dj_internal_atom_names[] =
 {
     "a", "b", "c", "d", "x", "y", "z", "f", "g", "v", "A", "B", "n", "sin",
     "0", "1", "2", "3", "4", "ls", "grep", "echo", "done", "-l", "--all",
@@ -109,14 +109,14 @@ static const char* const ATOM_NAMES[] =
 };
 
 // ATOM_COUNT
-//   macro: how many names ATOM_NAMES holds.
-#define ATOM_COUNT  (sizeof(ATOM_NAMES) / sizeof(ATOM_NAMES[0]))
+//   macro: how many names dj_internal_atom_names holds.
+#define ATOM_COUNT  (D_ARRAY_COUNT(dj_internal_atom_names))
 
 // 1.3    The lexer
 //------------------------------------------------------------------------------
 /*
 d_tests_expr_atom_value
-  An atom's value: its place in ATOM_NAMES, or past them all.
+  An atom's value: its place in dj_internal_atom_names, or past them all.
 */
 uint32_t
 d_tests_expr_atom_value(
@@ -128,8 +128,8 @@ d_tests_expr_atom_value(
     for (uint32_t i = 0u; i < (uint32_t)ATOM_COUNT; ++i)
     {
         // the name of the same length and bytes
-        if ( (strlen(ATOM_NAMES[i]) == _length) &&
-             (strncmp(ATOM_NAMES[i],
+        if ( (strlen(dj_internal_atom_names[i]) == _length) &&
+             (strncmp(dj_internal_atom_names[i],
                       _text,
                       _length) == 0) )
         {
@@ -240,15 +240,15 @@ d_internal_lex_one(
         _k->cls = C_NAME;
 
         // a word the signature knows takes its class
-        for (size_t w = 0u; w < (sizeof(WORDS) / sizeof(WORDS[0])); ++w)
+        for (size_t w = 0u; w < (D_ARRAY_COUNT(dj_internal_words)); ++w)
         {
             // a word of the same length and bytes
-            if ( (strlen(WORDS[w].text) == j - _i) &&
-                 (strncmp(WORDS[w].text,
+            if ( (strlen(dj_internal_words[w].text) == j - _i) &&
+                 (strncmp(dj_internal_words[w].text,
                           _t + _i,
                           j - _i) == 0) )
             {
-                _k->cls = WORDS[w].cls;
+                _k->cls = dj_internal_words[w].cls;
             }
         }
     }
@@ -271,13 +271,13 @@ d_internal_lex_one(
         // dawk's symbols first, where the lexer reads dawk
         if ((_lexer & D_TESTS_EXPR_LEX_DAWK) != 0u)
         {
-            j = _i + d_internal_lex_symbol(_t,
-                                           _i,
-                                           _n,
-                                           DAWK_SYMBOLS,
-                                           sizeof(DAWK_SYMBOLS) /
-                                           sizeof(DAWK_SYMBOLS[0]),
-                                           _k);
+            j = _i + d_internal_lex_symbol(
+                         _t,
+                         _i,
+                         _n,
+                         dj_internal_dawk_symbols,
+                         D_ARRAY_COUNT(dj_internal_dawk_symbols),
+                         _k);
         }
 
         // then the common ones
@@ -286,9 +286,8 @@ d_internal_lex_one(
             j = _i + d_internal_lex_symbol(_t,
                                            _i,
                                            _n,
-                                           SYMBOLS,
-                                           sizeof(SYMBOLS) /
-                                           sizeof(SYMBOLS[0]),
+                                           dj_internal_symbols,
+                                           D_ARRAY_COUNT(dj_internal_symbols),
                                            _k);
         }
     }
@@ -427,7 +426,7 @@ d_internal_sexpr_enter(
     {
         d_internal_put(b,
                        (node->first < ATOM_COUNT)
-                       ? ATOM_NAMES[node->first]
+                       ? dj_internal_atom_names[node->first]
                        : "#");
     }
     else if (node->kind == D_PARSE_EXPR_NODE_HOLE)
@@ -437,8 +436,9 @@ d_internal_sexpr_enter(
     }
     else
     {
-        d_internal_put(b,
-                       (node->op < O_COUNT) ? OP_NAMES[node->op] : "?");
+        d_internal_put(
+            b,
+            (node->op < O_COUNT) ? dj_internal_op_names[node->op] : "?");
         d_internal_put(b,
                        ((node->flags & D_PARSE_EXPR_NODE_CHAIN) != 0u)
                        ? "*(" : "(");
@@ -1679,10 +1679,10 @@ struct dj_tests_expr_dawk_op
     uint32_t    cls;
 };
 
-// DAWK_OPS
+// dj_internal_dawk_ops
 //   constant: the ladder of the review's point 3, lowest first, as dawk's
 // dparse.c has it.
-static const struct dj_tests_expr_dawk_op DAWK_OPS[] =
+static const struct dj_tests_expr_dawk_op dj_internal_dawk_ops[] =
 {
     { O_ASSIGN,  D_PARSE_EXPR_FORM_INFIX,   10, D_PARSE_EXPR_ASSOC_RIGHT,
       0u, "=", C_EQ },
@@ -1862,7 +1862,7 @@ d_internal_dawk_brackets(
 }
 
 /**
- * @brief One rung of DAWK_OPS: its operator and its token's role.
+ * @brief One rung of dj_internal_dawk_ops: its operator and its token's role.
  *
  * @param[in,out] _s  the signature.
  * @param[in]     _r  the rung.
@@ -1903,10 +1903,11 @@ d_internal_dawk_ladder(
 
 /*
 d_tests_expr_dawk
-  dawk's expressions, from the review of 11-05: the ladder of DAWK_OPS,
-concatenation by juxtaposition at 90, `| getline` at 80, the postfix steps
-at 140 taken only after an lvalue, `getline` beginning no concatenated
-operand, and the check that keeps a bracketed list before `in`.
+  dawk's expressions, from the review of 11-05: the ladder of
+dj_internal_dawk_ops, concatenation by juxtaposition at 90, `| getline` at
+80, the postfix steps at 140 taken only after an lvalue, `getline`
+beginning no concatenated operand, and the check that keeps a bracketed
+list before `in`.
 */
 bool
 d_tests_expr_dawk(
@@ -1918,11 +1919,11 @@ d_tests_expr_dawk(
     d_parse_expr_signature_init_heap(_s);
 
     // each of dawk's operators, by its ladder
-    for (size_t i = 0u; i < sizeof(DAWK_OPS) / sizeof(DAWK_OPS[0]); ++i)
+    for (size_t i = 0u; i < D_ARRAY_COUNT(dj_internal_dawk_ops); ++i)
     {
         ok = ( (ok) &&
                (d_internal_dawk_ladder(_s,
-                                       &DAWK_OPS[i])) );
+                                       &dj_internal_dawk_ops[i])) );
     }
 
     return ( (ok)                                                    &&
@@ -2130,7 +2131,7 @@ d_tests_expr_atom_name(
     void*                            _write_ctx
 )
 {
-    const char*  name   = ATOM_NAMES[_term->nodes[_node].first];
+    const char*  name   = dj_internal_atom_names[_term->nodes[_node].first];
     const size_t length = strlen(name);
 
     (void)_ctx;

@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_argv_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_argv_tests.h"  // corresponding header
 // std
@@ -46,10 +46,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// SPLIT_POSIX
+// dj_internal_split_posix
 //   constant: what the cases of d_tests_arg_argv_split_posix come to, as the
 // references give them.
-static const char SPLIT_POSIX[] =
+static const char dj_internal_split_posix[] =
     "P01 posix 0 []: 0\n"
     "P02 posix 0 [ ]: 0\n"
     "P03 posix 0 [a]: 1 [a]\n"
@@ -100,10 +100,10 @@ static const char SPLIT_POSIX[] =
     "P48 posix 0 [a\\\\ \\nb]: 2 [a ] [b]\n"
     "P49 posix 0 [\"\\\\\"]: ERR InvalidError\n";
 
-// SPLIT_WINDOWS
+// dj_internal_split_windows
 //   constant: what the cases of d_tests_arg_argv_split_windows come to, as the
 // references give them.
-static const char SPLIT_WINDOWS[] =
+static const char dj_internal_split_windows[] =
     "W01 windows 0 [\"a b c\" d e]: 3 [a b c] [d] [e]\n"
     "W02 windows 0 [\"ab\\\\\"c\" \"\\\\\\\\\" d]: 3 [ab\"c] [\\\\] [d]\n"
     "W03 windows 0 [a\\\\\\\\\\\\b d\"e f\"g h]: 3 [a\\\\\\\\\\\\b] [de fg] "
@@ -137,10 +137,10 @@ static const char SPLIT_WINDOWS[] =
     "W30 windows 0 [a\\x0bb\\x0cc]: 1 [a\\x0bb\\x0cc]\n"
     "W31 windows 0 [\\x0d\\n a \\x0d\\n]: 3 [\\x0d\\n] [a] [\\x0d\\n]\n";
 
-// SPLIT_WINDOWS_BREAKS
+// dj_internal_split_windows_breaks
 //   constant: what the cases of d_tests_arg_argv_split_windows_breaks come to,
 // as the references give them.
-static const char SPLIT_WINDOWS_BREAKS[] =
+static const char dj_internal_split_windows_breaks[] =
     "W01 windows 4 [\"a b c\" d e]: 3 [a b c] [d] [e]\n"
     "W02 windows 4 [\"ab\\\\\"c\" \"\\\\\\\\\" d]: 3 [ab\"c] [\\\\] [d]\n"
     "W03 windows 4 [a\\\\\\\\\\\\b d\"e f\"g h]: 3 [a\\\\\\\\\\\\b] [de fg] "
@@ -174,10 +174,10 @@ static const char SPLIT_WINDOWS_BREAKS[] =
     "W30 windows 4 [a\\x0bb\\x0cc]: 1 [a\\x0bb\\x0cc]\n"
     "W31 windows 4 [\\x0d\\n a \\x0d\\n]: 1 [a]\n";
 
-// SPLIT_WINDOWS_NAMES
+// dj_internal_split_windows_names
 //   constant: what the cases of d_tests_arg_argv_split_windows_names come to,
 // as the references give them.
-static const char SPLIT_WINDOWS_NAMES[] =
+static const char dj_internal_split_windows_names[] =
     "W01 windows 1 [\"a b c\" d e]: 3 [a b c] [d] [e]\n"
     "W02 windows 1 [\"ab\\\\\"c\" \"\\\\\\\\\" d]: 1 [ab\\\\c \\\\\\\\ d]\n"
     "W03 windows 1 [a\\\\\\\\\\\\b d\"e f\"g h]: 3 [a\\\\\\\\\\\\b] [de fg] "
@@ -226,10 +226,10 @@ static const char SPLIT_WINDOWS_NAMES[] =
     "W42 windows 1 [prog\\x0d\\nx]: 1 [prog\\x0d\\nx]\n"
     "W43 windows 1 [a\\tb]: 2 [a] [b]\n";
 
-// SPLIT_WINDOWS_NAMES_BREAKS
+// dj_internal_split_windows_names_breaks
 //   constant: what the cases of d_tests_arg_argv_split_windows_names_breaks
 // come to, as the references give them.
-static const char SPLIT_WINDOWS_NAMES_BREAKS[] =
+static const char dj_internal_split_windows_names_breaks[] =
     "W01 windows 5 [\"a b c\" d e]: 3 [a b c] [d] [e]\n"
     "W02 windows 5 [\"ab\\\\\"c\" \"\\\\\\\\\" d]: 1 [ab\\\\c \\\\\\\\ d]\n"
     "W03 windows 5 [a\\\\\\\\\\\\b d\"e f\"g h]: 3 [a\\\\\\\\\\\\b] [de fg] "
@@ -278,10 +278,10 @@ static const char SPLIT_WINDOWS_NAMES_BREAKS[] =
     "W42 windows 5 [prog\\x0d\\nx]: 2 [prog] [x]\n"
     "W43 windows 5 [a\\tb]: 2 [a] [b]\n";
 
-// SPLIT_CLI11
+// dj_internal_split_cli11
 //   constant: what the cases of d_tests_arg_argv_split_cli11 come to, as the
 // references give them.
-static const char SPLIT_CLI11[] =
+static const char dj_internal_split_cli11[] =
     "C01 cli11 0 []: 0\n"
     "C02 cli11 0 [ a b ]: 2 [a] [b]\n"
     "C03 cli11 0 [--name=\"a b\" c]: 3 [--name] [a b] [c]\n"
@@ -353,10 +353,10 @@ static const char SPLIT_CLI11[] =
     "C64 cli11 0 [:\"x\" /]: 2 [:\"x\"] [/]\n"
     "C65 cli11 0 [-a :\"b\"]: 2 [-a] [:\"b\"]\n";
 
-// SPLIT_CLI11_WINDOWS
+// dj_internal_split_cli11_windows
 //   constant: what the cases of d_tests_arg_argv_split_cli11_windows come to,
 // as the references give them.
-static const char SPLIT_CLI11_WINDOWS[] =
+static const char dj_internal_split_cli11_windows[] =
     "C01 cli11 2 []: 0\n"
     "C02 cli11 2 [ a b ]: 2 [a] [b]\n"
     "C03 cli11 2 [--name=\"a b\" c]: 3 [--name] [a b] [c]\n"
@@ -428,10 +428,10 @@ static const char SPLIT_CLI11_WINDOWS[] =
     "C64 cli11 2 [:\"x\" /]: 2 [:\"x\"] [/]\n"
     "C65 cli11 2 [-a :\"b\"]: 2 [-a] [:\"b\"]\n";
 
-// SPLIT_GNU
+// dj_internal_split_gnu
 //   constant: what the cases of d_tests_arg_argv_split_gnu come to, as the
 // references give them.
-static const char SPLIT_GNU[] =
+static const char dj_internal_split_gnu[] =
     "G01 gnu 0 []: 0\n"
     "G02 gnu 0 [ ]: 0\n"
     "G03 gnu 0 [ \\n\\t ]: 0\n"
@@ -460,10 +460,10 @@ static const char SPLIT_GNU[] =
     "G26 gnu 0 [\"\\\\]: 1 []\n"
     "G27 gnu 0 [a''b]: 1 [ab]\n";
 
-// SPLIT_FLAGS
+// dj_internal_split_flags
 //   constant: what the cases of d_tests_arg_argv_split_flags come to, as the
 // references give them.
-static const char SPLIT_FLAGS[] =
+static const char dj_internal_split_flags[] =
     "F01 posix 7 [ a  b ]: 2 [a] [b]\n"
     "F02 posix 1 [\"a b\" c]: 2 [a b] [c]\n"
     "F03 posix 4 [a\\nb c]: 3 [a] [b] [c]\n"
@@ -478,13 +478,13 @@ static const char SPLIT_FLAGS[] =
     "F12 gnu 1 ['a b' c]: 2 [a b] [c]\n"
     "F13 gnu 2 [a:\"b c\"]: 1 [a:b c]\n";
 
-// SPLIT_OWN
+// dj_internal_split_own
 //   constant: what the lines of d_tests_arg_argv_split_own come to, the
 // module's own: no reference reads them so. A shell would read the
 // comments, operators and expansions; a NUL byte ends the text any of
 // them is given, and a word CLI11 gives holding one - its escape `\0`
 // among them - reads, from the list, as ending there.
-static const char SPLIT_OWN[] =
+static const char dj_internal_split_own[] =
     "O01 posix 0 [#a b]: 2 [#a] [b]\n"
     "O02 posix 0 [a #b]: 2 [a] [#b]\n"
     "O03 posix 0 [a;b|c&d]: 1 [a;b|c&d]\n"
@@ -511,12 +511,12 @@ static const char SPLIT_OWN[] =
     "O23 gnu 0 ['a\\x00b' c]: 2 [a] [c]\n"
     "O24 windows 4 [\"a\\x00\\n\" b]: 2 [a] [b]\n";
 
-// QUOTE_POSIX
+// dj_internal_quote_posix
 //   constant: what the words of d_tests_arg_argv_quote_posix are written as,
 // the module's own: CLI11 has no inverse of its split. The reference splits
 // each back by its rules' references (QUOTE_CHECK), as the section does by the
 // module's.
-static const char QUOTE_POSIX[] =
+static const char dj_internal_quote_posix[] =
     "Q01 posix []: ['']\n"
     "Q02 posix [a]: [a]\n"
     "Q03 posix [a b]: ['a b']\n"
@@ -566,12 +566,12 @@ static const char QUOTE_POSIX[] =
     "Q47 posix [a b:]: ['a b:']\n"
     "Q48 posix [-x\\t=]: ['-x\\t=']\n";
 
-// QUOTE_WINDOWS
+// dj_internal_quote_windows
 //   constant: what the words of d_tests_arg_argv_quote_windows are written as,
 // the module's own: CLI11 has no inverse of its split. The reference splits
 // each back by its rules' references (QUOTE_CHECK), as the section does by the
 // module's.
-static const char QUOTE_WINDOWS[] =
+static const char dj_internal_quote_windows[] =
     "Q01 windows []: [\"\"]\n"
     "Q02 windows [a]: [a]\n"
     "Q03 windows [a b]: [\"a b\"]\n"
@@ -621,12 +621,12 @@ static const char QUOTE_WINDOWS[] =
     "Q47 windows [a b:]: [\"a b:\"]\n"
     "Q48 windows [-x\\t=]: [\"-x\\t=\"]\n";
 
-// QUOTE_CLI11
+// dj_internal_quote_cli11
 //   constant: what the words of d_tests_arg_argv_quote_cli11 are written as,
 // the module's own: CLI11 has no inverse of its split. The reference splits
 // each back by its rules' references (QUOTE_CHECK), as the section does by the
 // module's.
-static const char QUOTE_CLI11[] =
+static const char dj_internal_quote_cli11[] =
     "Q01 cli11 []: [\"\"]\n"
     "Q02 cli11 [a]: [a]\n"
     "Q03 cli11 [a b]: [\"a b\"]\n"
@@ -677,12 +677,12 @@ static const char QUOTE_CLI11[] =
     "Q47 cli11 [a b:]: [\"a b\\\\u003a\"]\n"
     "Q48 cli11 [-x\\t=]: [\"-x\\\\t\\\\u003d\"]\n";
 
-// QUOTE_GNU
+// dj_internal_quote_gnu
 //   constant: what the words of d_tests_arg_argv_quote_gnu are written as, the
 // module's own: CLI11 has no inverse of its split. The reference splits each
 // back by its rules' references (QUOTE_CHECK), as the section does by the
 // module's.
-static const char QUOTE_GNU[] =
+static const char dj_internal_quote_gnu[] =
     "Q01 gnu []: ['']\n"
     "Q02 gnu [a]: [a]\n"
     "Q03 gnu [a b]: [a\\\\ b]\n"
@@ -732,10 +732,10 @@ static const char QUOTE_GNU[] =
     "Q47 gnu [a b:]: [a\\\\ b:]\n"
     "Q48 gnu [-x\\t=]: [-x\\\\\\t=]\n";
 
-// PROGRAM_NAMES
+// dj_internal_program_names
 //   constant: what the cases of d_tests_arg_argv_program_names come to, as the
 // references give them.
-static const char PROGRAM_NAMES[] =
+static const char dj_internal_program_names[] =
     "N01 []: [] []\n"
     "N02 [ ]: [] []\n"
     "N03 [prog]: [prog] []\n"
@@ -782,10 +782,10 @@ static const char PROGRAM_NAMES[] =
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// RESPONSE_READ
+// dj_internal_response_read
 //   constant: what the cases of d_tests_arg_argv_response_read come to, as the
 // references give them.
-static const char RESPONSE_READ[] =
+static const char dj_internal_response_read[] =
     "R01 posix simple.rsp: 3 [a] [b] [c]\n"
     "R02 posix gnuq.rsp: ERR InvalidError\n"
     "R03 posix crlf.rsp: 3 [one\\x0d] [two] [three\\x0d]\n"
@@ -844,10 +844,10 @@ static const char RESPONSE_READ[] =
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// RESPONSE_EXPAND_GNU
+// dj_internal_response_expand_gnu
 //   constant: what the cases of d_tests_arg_argv_response_expand_gnu come to,
 // as the references give them.
-static const char RESPONSE_EXPAND_GNU[] =
+static const char dj_internal_response_expand_gnu[] =
     "E01 gnu [@simple.rsp @gnuq.rsp]\n"
     "cmd app n=1 miss=[a|b|c|a b|c d|e f|g\\\\h|it's|x\"y] subs=[] order=[]\n"
     "E02 gnu [x @simple.rsp y @gnuq.rsp]\n"
@@ -895,10 +895,10 @@ static const char RESPONSE_EXPAND_GNU[] =
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// RESPONSE_EXPAND_WINDOWS
+// dj_internal_response_expand_windows
 //   constant: what the cases of d_tests_arg_argv_response_expand_windows come
 // to, as the references give them.
-static const char RESPONSE_EXPAND_WINDOWS[] =
+static const char dj_internal_response_expand_windows[] =
     "E01 windows [@simple.rsp @winq.rsp]\n"
     "cmd app n=1 miss=[a|b|c|a b|c\"d|e\\\\\\\\f|g\"h|i\\\\\"j|k] subs=[] "
     "order=[]\n"
@@ -953,12 +953,12 @@ static const char RESPONSE_EXPAND_WINDOWS[] =
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// RESPONSE_EXPAND_OWN
+// dj_internal_response_expand_own
 //   constant: what the cases of d_tests_arg_argv_response_expand_own come
 // to, the module's own, which neither expandargv nor LLVM has: the
 // arguments each is to give CLI11, or its failure. Where its files are
 // read whole, the words are the reference's split of their text.
-static const char RESPONSE_EXPAND_OWN[] =
+static const char dj_internal_response_expand_own[] =
     "E01 gnu [@dash.rsp @simple.rsp]\n"
     "cmd app n=1 miss=[p|--|@simple.rsp|q|@simple.rsp] subs=[] order=[]\n"
     "E02 gnu [-- @simple.rsp]\n"
@@ -1015,12 +1015,12 @@ static const char RESPONSE_EXPAND_OWN[] =
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// RESPONSE_EXPAND_ENTRIES
+// dj_internal_response_expand_entries
 //   constant: what the cases of d_tests_arg_argv_response_expand_entries
 // come to: the arguments each is to give CLI11 - libiberty's expandargv's
 // or LLVM's expansion of its words, or, by the module's own rules, by
 // hand.
-static const char RESPONSE_EXPAND_ENTRIES[] =
+static const char dj_internal_response_expand_entries[] =
     "A01 args gnu [x @simple.rsp y]\n"
     "cmd app n=1 miss=[x|a|b|c|y] subs=[] order=[]\n"
     "A02 args windows [@winq.rsp z]\n"
@@ -1072,11 +1072,11 @@ struct dj_tests_arg_argv_place
     bool        folder;
 };
 
-// PROGRAM_PLACES
+// dj_internal_program_places
 //   constant: the folders and files d_tests_arg_argv_program_names finds names
 // among, made in its scratch directory in this order, each folder before what
 // it holds.
-static const struct dj_tests_arg_argv_place PROGRAM_PLACES[] =
+static const struct dj_tests_arg_argv_place dj_internal_program_places[] =
 {
     { "pd", true },
     { "pd/dir with space", true },
@@ -1093,9 +1093,9 @@ static const struct dj_tests_arg_argv_place PROGRAM_PLACES[] =
 };
 
 // PLACE_COUNT
-//   constant: how many places PROGRAM_PLACES holds.
+//   constant: how many places dj_internal_program_places holds.
 static const size_t PLACE_COUNT =
-    sizeof(PROGRAM_PLACES) / sizeof(PROGRAM_PLACES[0]);
+    D_ARRAY_COUNT(dj_internal_program_places);
 
 // dj_tests_arg_argv_program
 //   struct: a command line a program's name is found at the start of: its
@@ -1135,10 +1135,10 @@ struct dj_tests_arg_argv_response
     unsigned int uses;
 };
 
-// RESPONSE_FILES
+// dj_internal_response_files
 //   constant: the response files the response sections read, and the sections
 // each is made for; `adir` is a folder.
-static const struct dj_tests_arg_argv_response RESPONSE_FILES[] =
+static const struct dj_tests_arg_argv_response dj_internal_response_files[] =
 {
     { "simple.rsp",
       "a b c", 5u,
@@ -1203,9 +1203,9 @@ static const struct dj_tests_arg_argv_response RESPONSE_FILES[] =
 };
 
 // RESPONSE_COUNT
-//   constant: how many files RESPONSE_FILES holds.
+//   constant: how many files dj_internal_response_files holds.
 static const size_t RESPONSE_COUNT =
-    sizeof(RESPONSE_FILES) / sizeof(RESPONSE_FILES[0]);
+    D_ARRAY_COUNT(dj_internal_response_files);
 
 // dj_tests_arg_argv_read
 //   struct: a response file read: its tag, the rules it is read by, and its
@@ -1244,7 +1244,7 @@ enum
 };
 
 // ENTRY_ARGS / ENTRY_REVERSED / ENTRY_LINE
-//   constant: how a parse of ENTRY_ROWS is given its words:
+//   constant: how a parse of dj_internal_entry_rows is given its words:
 // d_arg_parser_parse_args, in order and borrowed, or last first and
 // copied; or d_arg_parser_parse_line, the line starting with the
 // program's name.
@@ -1290,10 +1290,10 @@ struct dj_tests_arg_argv_wide
     size_t      length;
 };
 
-// WIDE16_ROWS
+// dj_internal_wide16_rows
 //   constant: the UTF-16 units d_tests_arg_argv_wide_text converts where
 // `wchar_t` has 16 bits.
-static const struct dj_tests_arg_argv_wide WIDE16_ROWS[] =
+static const struct dj_tests_arg_argv_wide dj_internal_wide16_rows[] =
 {
     { "U01", { 0u }, 0u },
     { "U02", { 0x61u }, 1u },
@@ -1315,13 +1315,13 @@ static const struct dj_tests_arg_argv_wide WIDE16_ROWS[] =
 };
 
 // WIDE16_COUNT
-//   constant: how many rows WIDE16_ROWS holds.
-static const size_t WIDE16_COUNT = sizeof(WIDE16_ROWS) / sizeof(WIDE16_ROWS[0]);
+//   constant: how many rows dj_internal_wide16_rows holds.
+static const size_t WIDE16_COUNT = D_ARRAY_COUNT(dj_internal_wide16_rows);
 
-// WIDE_TEXT_UTF16
-//   constant: what the units of WIDE16_ROWS come to: Python's UTF-16 codec's
-// text, each unpaired surrogate U+FFFD, as Windows converts one.
-static const char WIDE_TEXT_UTF16[] =
+// dj_internal_wide_text_utf16
+//   constant: what the units of dj_internal_wide16_rows come to: Python's
+// UTF-16 codec's text, each unpaired surrogate U+FFFD, as Windows converts one.
+static const char dj_internal_wide_text_utf16[] =
     "U01 []: []\n"
     "U02 [61]: [a]\n"
     "U03 [7f 80]: [\\x7f\xc2\x80]\n"
@@ -1340,10 +1340,10 @@ static const char WIDE_TEXT_UTF16[] =
     "U16 [feff 61]: [\xef\xbb\xbf" "a]\n"
     "U17 [0 61]: [\\x00a]\n";
 
-// WIDE32_ROWS
+// dj_internal_wide32_rows
 //   constant: the code points d_tests_arg_argv_wide_text converts where
 // `wchar_t` has more.
-static const struct dj_tests_arg_argv_wide WIDE32_ROWS[] =
+static const struct dj_tests_arg_argv_wide dj_internal_wide32_rows[] =
 {
     { "U01", { 0u }, 0u },
     { "U02", { 0x61u }, 1u },
@@ -1363,14 +1363,14 @@ static const struct dj_tests_arg_argv_wide WIDE32_ROWS[] =
 };
 
 // WIDE32_COUNT
-//   constant: how many rows WIDE32_ROWS holds.
-static const size_t WIDE32_COUNT = sizeof(WIDE32_ROWS) / sizeof(WIDE32_ROWS[0]);
+//   constant: how many rows dj_internal_wide32_rows holds.
+static const size_t WIDE32_COUNT = D_ARRAY_COUNT(dj_internal_wide32_rows);
 
-// WIDE_TEXT_UTF32
-//   constant: what the code points of WIDE32_ROWS come to: Python's UTF-8 of
-// each, a surrogate or a value past U+10FFFF - a negative `wchar_t` among them
-// - U+FFFD.
-static const char WIDE_TEXT_UTF32[] =
+// dj_internal_wide_text_utf32
+//   constant: what the code points of dj_internal_wide32_rows come to: Python's
+// UTF-8 of each, a surrogate or a value past U+10FFFF - a negative `wchar_t`
+// among them - U+FFFD.
+static const char dj_internal_wide_text_utf32[] =
     "U01 []: []\n"
     "U02 [61]: [a]\n"
     "U03 [7f 80]: [\\x7f\xc2\x80]\n"
@@ -1397,9 +1397,9 @@ struct dj_tests_arg_argv_utf8
     size_t      length;
 };
 
-// WIDE_BACK_ROWS
+// dj_internal_wide_back_rows
 //   constant: the UTF-8 d_tests_arg_argv_wide_back converts.
-static const struct dj_tests_arg_argv_utf8 WIDE_BACK_ROWS[] =
+static const struct dj_tests_arg_argv_utf8 dj_internal_wide_back_rows[] =
 {
     { "B01", "", 0u },
     { "B02", "a", 1u },
@@ -1433,14 +1433,15 @@ static const struct dj_tests_arg_argv_utf8 WIDE_BACK_ROWS[] =
 };
 
 // WIDE_BACK_COUNT
-//   constant: how many rows WIDE_BACK_ROWS holds.
+//   constant: how many rows dj_internal_wide_back_rows holds.
 static const size_t WIDE_BACK_COUNT =
-    sizeof(WIDE_BACK_ROWS) / sizeof(WIDE_BACK_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_wide_back_rows);
 
-// WIDE_BACK_UTF16
-//   constant: what the rows of WIDE_BACK_ROWS come to where `wchar_t` has 16
-// bits: Python's strict UTF-8 codec's text as UTF-16 units, or `refused`.
-static const char WIDE_BACK_UTF16[] =
+// dj_internal_wide_back_utf16
+//   constant: what the rows of dj_internal_wide_back_rows come to where
+// `wchar_t` has 16 bits: Python's strict UTF-8 codec's text as UTF-16 units, or
+// `refused`.
+static const char dj_internal_wide_back_utf16[] =
     "B01 []: []\n"
     "B02 [61]: [61]\n"
     "B03 [7f c2 80]: [7f 80]\n"
@@ -1471,10 +1472,10 @@ static const char WIDE_BACK_UTF16[] =
     "B28 [e0 a0 c0]: refused\n"
     "B29 [61 80 62]: refused\n";
 
-// WIDE_BACK_UTF32
-//   constant: what the rows of WIDE_BACK_ROWS come to where `wchar_t` has more:
-// Python's strict UTF-8 codec's code points, or `refused`.
-static const char WIDE_BACK_UTF32[] =
+// dj_internal_wide_back_utf32
+//   constant: what the rows of dj_internal_wide_back_rows come to where
+// `wchar_t` has more: Python's strict UTF-8 codec's code points, or `refused`.
+static const char dj_internal_wide_back_utf32[] =
     "B01 []: []\n"
     "B02 [61]: [61]\n"
     "B03 [7f c2 80]: [7f 80]\n"
@@ -1505,10 +1506,10 @@ static const char WIDE_BACK_UTF32[] =
     "B28 [e0 a0 c0]: refused\n"
     "B29 [61 80 62]: refused\n";
 
-// WIDE_PARSE
+// dj_internal_wide_parse
 //   constant: what the parses of d_tests_arg_argv_wide_parse come to, as
 // CLI11's wide parses give them.
-static const char WIDE_PARSE[] =
+static const char dj_internal_wide_parse[] =
     "V01 [--name \xc3\xa9t\xc3\xa9 x y \xf0\x9f\x98\x80]\n"
     "cmd app n=1 miss=[x y|\xf0\x9f\x98\x80] subs=[] order=[--name]\n"
     "opt name n=1 res=[\xc3\xa9t\xc3\xa9]\n"
@@ -1529,29 +1530,6 @@ static const char WIDE_PARSE[] =
 //==============================================================================
 // HELPERS
 //==============================================================================
-
-/**
- * @brief Prints what a check was about when it did not hold.
- *
- * @param[in] _held  whether it held.
- * @param[in] _what  what it was about.
- * @return `_held`.
- */
-static bool
-d_internal_argv_held(
-    bool        _held,
-    const char* _what
-)
-{
-    // a check that did not hold says what it was
-    if (!_held)
-    {
-        printf("    did not hold: %s\n",
-               _what);
-    }
-
-    return _held;
-}
 
 /**
  * @brief The name the transcripts give a set of rules.
@@ -1758,9 +1736,9 @@ d_internal_argv_split_row(
     d_arg_buffer_release(&error);
     free(exact);
 
-    return d_internal_argv_held(( (had) &&
-                                  (kept) ),
-                                _row->tag);
+    return d_tests_arg_held(( (had) &&
+                              (kept) ),
+                            _row->tag);
 }
 
 /**
@@ -1930,10 +1908,10 @@ d_internal_argv_quote_row(
     d_arg_buffer_release(&quoted);
     free(exact);
 
-    return d_internal_argv_held(( (status == D_ARG_OK)  &&
-                                  (had)                 &&
-                                  (back) ),
-                                _row->tag);
+    return d_tests_arg_held(( (status == D_ARG_OK)  &&
+                              (had)                 &&
+                              (back) ),
+                            _row->tag);
 }
 
 /**
@@ -2029,14 +2007,14 @@ d_internal_argv_program_row(
     d_arg_buffer_release(&name);
     free(exact);
 
-    return d_internal_argv_held(( (status == D_ARG_OK)  &&
-                                  (within)              &&
-                                  (had) ),
-                                _row->tag);
+    return d_tests_arg_held(( (status == D_ARG_OK)  &&
+                              (within)              &&
+                              (had) ),
+                            _row->tag);
 }
 
 /**
- * @brief Makes the folders and files of PROGRAM_PLACES in a scratch
+ * @brief Makes the folders and files of dj_internal_program_places in a scratch
  *        directory.
  *
  * @param[in,out] _scratch  the scratch directory, entered.
@@ -2052,12 +2030,14 @@ d_internal_argv_places(
     // each place: a folder, or a file holding a byte
     for (size_t index = 0u; index < PLACE_COUNT; ++index)
     {
-        made = ( (( (PROGRAM_PLACES[index].folder)
-                    ? d_tests_arg_files_folder(_scratch,
-                                               PROGRAM_PLACES[index].name)
-                    : d_tests_arg_files_file(_scratch,
-                                             PROGRAM_PLACES[index].name,
-                                             "#") )) &&
+        made = ( (( (dj_internal_program_places[index].folder)
+                    ? d_tests_arg_files_folder(
+                          _scratch,
+                          dj_internal_program_places[index].name)
+                    : d_tests_arg_files_file(
+                          _scratch,
+                          dj_internal_program_places[index].name,
+                          "#") )) &&
                  (made) );
     }
 
@@ -2066,8 +2046,8 @@ d_internal_argv_places(
 
 /**
  * @brief Finds the program's name in each line of a table, in a scratch
- *        directory holding PROGRAM_PLACES, and compares what they came to
- *        with the transcript expected.
+ *        directory holding dj_internal_program_places, and compares what they
+ *        came to with the transcript expected.
  *
  * @param[in] _name      what the transcript is, for a printed mismatch.
  * @param[in] _rows      the lines.
@@ -2118,8 +2098,8 @@ d_internal_argv_programs(
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
 /**
- * @brief Makes the response files of RESPONSE_FILES a section uses in a
- *        scratch directory.
+ * @brief Makes the response files of dj_internal_response_files a section uses
+ *        in a scratch directory.
  *
  * @param[in,out] _scratch  the scratch directory, entered.
  * @param[in]     _use      the section's USE_* bit.
@@ -2137,7 +2117,7 @@ d_internal_argv_responses(
     for (size_t index = 0u; index < RESPONSE_COUNT; ++index)
     {
         const struct dj_tests_arg_argv_response* const file =
-            &RESPONSE_FILES[index];
+            &dj_internal_response_files[index];
 
         // a file, or a folder, made; another section's left alone
         if ((file->uses & _use) != 0u)
@@ -2193,14 +2173,14 @@ d_internal_argv_read_row(
     d_arg_string_list_release(&words);
     d_arg_buffer_release(&error);
 
-    return d_internal_argv_held(kept,
-                                _row->tag);
+    return d_tests_arg_held(kept,
+                            _row->tag);
 }
 
 /**
  * @brief Reads each file of a table, in a scratch directory holding
- *        RESPONSE_FILES, and compares what they came to with the transcript
- *        expected.
+ *        dj_internal_response_files, and compares what they came to with the
+ *        transcript expected.
  *
  * @param[in] _name      what the transcript is, for a printed mismatch.
  * @param[in] _rows      the files.
@@ -2391,14 +2371,14 @@ d_internal_argv_expand_row(
 
     d_tests_arg_end(&run);
 
-    return d_internal_argv_held(held,
-                                _row->tag);
+    return d_tests_arg_held(held,
+                            _row->tag);
 }
 
 /**
  * @brief Parses the arguments of each row of a table, in a scratch directory
- *        holding the files of RESPONSE_FILES a section uses, and compares
- *        what they came to with the transcript expected.
+ *        holding the files of dj_internal_response_files a section uses, and
+ *        compares what they came to with the transcript expected.
  *
  * @param[in] _name      what the transcript is, for a printed mismatch.
  * @param[in] _rows      the parses.
@@ -2611,8 +2591,8 @@ d_internal_argv_entry_row(
 
     d_tests_arg_end(&run);
 
-    return d_internal_argv_held(held,
-                                _row->tag);
+    return d_tests_arg_held(held,
+                            _row->tag);
 }
 
 /**
@@ -2676,9 +2656,9 @@ d_internal_argv_entries(
 // 1.  SPLITTING: POSIX
 //==============================================================================
 
-// SPLIT_POSIX_ROWS
+// dj_internal_split_posix_rows
 //   constant: the lines of d_tests_arg_argv_split_posix.
-static const struct dj_tests_arg_argv_split SPLIT_POSIX_ROWS[] =
+static const struct dj_tests_arg_argv_split dj_internal_split_posix_rows[] =
 {
     { "P01", D_ARG_QUOTING_POSIX, 0u, "", 0u },
     { "P02", D_ARG_QUOTING_POSIX, 0u, " ", 1u },
@@ -2732,9 +2712,9 @@ static const struct dj_tests_arg_argv_split SPLIT_POSIX_ROWS[] =
 };
 
 // SPLIT_POSIX_COUNT
-//   constant: how many cases SPLIT_POSIX_ROWS holds.
+//   constant: how many cases dj_internal_split_posix_rows holds.
 static const size_t SPLIT_POSIX_COUNT =
-    sizeof(SPLIT_POSIX_ROWS) / sizeof(SPLIT_POSIX_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_posix_rows);
 
 /*
 d_tests_arg_argv_split_posix
@@ -2752,9 +2732,9 @@ bool
 d_tests_arg_argv_split_posix(void)
 {
     return d_internal_argv_splits("SPLIT_POSIX",
-                                  SPLIT_POSIX_ROWS,
+                                  dj_internal_split_posix_rows,
                                   SPLIT_POSIX_COUNT,
-                                  SPLIT_POSIX);
+                                  dj_internal_split_posix);
 }
 
 
@@ -2762,9 +2742,9 @@ d_tests_arg_argv_split_posix(void)
 // 2.  SPLITTING: WINDOWS
 //==============================================================================
 
-// SPLIT_WINDOWS_ROWS
+// dj_internal_split_windows_rows
 //   constant: the lines of d_tests_arg_argv_split_windows.
-static const struct dj_tests_arg_argv_split SPLIT_WINDOWS_ROWS[] =
+static const struct dj_tests_arg_argv_split dj_internal_split_windows_rows[] =
 {
     { "W01", D_ARG_QUOTING_WINDOWS, 0u, "\"a b c\" d e", 11u },
     { "W02", D_ARG_QUOTING_WINDOWS, 0u, "\"ab\\\"c\" \"\\\\\" d", 14u },
@@ -2800,9 +2780,9 @@ static const struct dj_tests_arg_argv_split SPLIT_WINDOWS_ROWS[] =
 };
 
 // SPLIT_WINDOWS_COUNT
-//   constant: how many cases SPLIT_WINDOWS_ROWS holds.
+//   constant: how many cases dj_internal_split_windows_rows holds.
 static const size_t SPLIT_WINDOWS_COUNT =
-    sizeof(SPLIT_WINDOWS_ROWS) / sizeof(SPLIT_WINDOWS_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_windows_rows);
 
 /*
 d_tests_arg_argv_split_windows
@@ -2818,9 +2798,9 @@ bool
 d_tests_arg_argv_split_windows(void)
 {
     return d_internal_argv_splits("SPLIT_WINDOWS",
-                                  SPLIT_WINDOWS_ROWS,
+                                  dj_internal_split_windows_rows,
                                   SPLIT_WINDOWS_COUNT,
-                                  SPLIT_WINDOWS);
+                                  dj_internal_split_windows);
 }
 
 
@@ -2828,9 +2808,10 @@ d_tests_arg_argv_split_windows(void)
 // 3.  SPLITTING: WINDOWS, LINE BREAKS
 //==============================================================================
 
-// SPLIT_WINDOWS_BREAKS_ROWS
+// dj_internal_split_windows_breaks_rows
 //   constant: the lines of d_tests_arg_argv_split_windows_breaks.
-static const struct dj_tests_arg_argv_split SPLIT_WINDOWS_BREAKS_ROWS[] =
+static const struct dj_tests_arg_argv_split
+dj_internal_split_windows_breaks_rows[] =
 {
     { "W01", D_ARG_QUOTING_WINDOWS, D_ARG_SPLIT_LINE_BREAKS,
       "\"a b c\" d e", 11u },
@@ -2878,9 +2859,9 @@ static const struct dj_tests_arg_argv_split SPLIT_WINDOWS_BREAKS_ROWS[] =
 };
 
 // SPLIT_WINDOWS_BREAKS_COUNT
-//   constant: how many cases SPLIT_WINDOWS_BREAKS_ROWS holds.
+//   constant: how many cases dj_internal_split_windows_breaks_rows holds.
 static const size_t SPLIT_WINDOWS_BREAKS_COUNT =
-    sizeof(SPLIT_WINDOWS_BREAKS_ROWS) / sizeof(SPLIT_WINDOWS_BREAKS_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_windows_breaks_rows);
 
 /*
 d_tests_arg_argv_split_windows_breaks
@@ -2893,9 +2874,9 @@ bool
 d_tests_arg_argv_split_windows_breaks(void)
 {
     return d_internal_argv_splits("SPLIT_WINDOWS_BREAKS",
-                                  SPLIT_WINDOWS_BREAKS_ROWS,
+                                  dj_internal_split_windows_breaks_rows,
                                   SPLIT_WINDOWS_BREAKS_COUNT,
-                                  SPLIT_WINDOWS_BREAKS);
+                                  dj_internal_split_windows_breaks);
 }
 
 
@@ -2903,9 +2884,10 @@ d_tests_arg_argv_split_windows_breaks(void)
 // 4.  SPLITTING: WINDOWS, PROGRAM NAMES
 //==============================================================================
 
-// SPLIT_WINDOWS_NAMES_ROWS
+// dj_internal_split_windows_names_rows
 //   constant: the lines of d_tests_arg_argv_split_windows_names.
-static const struct dj_tests_arg_argv_split SPLIT_WINDOWS_NAMES_ROWS[] =
+static const struct dj_tests_arg_argv_split
+dj_internal_split_windows_names_rows[] =
 {
     { "W01", D_ARG_QUOTING_WINDOWS, D_ARG_SPLIT_PROGRAM_NAME,
       "\"a b c\" d e", 11u },
@@ -2972,9 +2954,9 @@ static const struct dj_tests_arg_argv_split SPLIT_WINDOWS_NAMES_ROWS[] =
 };
 
 // SPLIT_WINDOWS_NAMES_COUNT
-//   constant: how many cases SPLIT_WINDOWS_NAMES_ROWS holds.
+//   constant: how many cases dj_internal_split_windows_names_rows holds.
 static const size_t SPLIT_WINDOWS_NAMES_COUNT =
-    sizeof(SPLIT_WINDOWS_NAMES_ROWS) / sizeof(SPLIT_WINDOWS_NAMES_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_windows_names_rows);
 
 /*
 d_tests_arg_argv_split_windows_names
@@ -2990,9 +2972,9 @@ bool
 d_tests_arg_argv_split_windows_names(void)
 {
     return d_internal_argv_splits("SPLIT_WINDOWS_NAMES",
-                                  SPLIT_WINDOWS_NAMES_ROWS,
+                                  dj_internal_split_windows_names_rows,
                                   SPLIT_WINDOWS_NAMES_COUNT,
-                                  SPLIT_WINDOWS_NAMES);
+                                  dj_internal_split_windows_names);
 }
 
 
@@ -3000,9 +2982,10 @@ d_tests_arg_argv_split_windows_names(void)
 // 5.  SPLITTING: WINDOWS, PROGRAM NAMES AND LINE BREAKS
 //==============================================================================
 
-// SPLIT_WINDOWS_NAMES_BREAKS_ROWS
+// dj_internal_split_windows_names_breaks_rows
 //   constant: the lines of d_tests_arg_argv_split_windows_names_breaks.
-static const struct dj_tests_arg_argv_split SPLIT_WINDOWS_NAMES_BREAKS_ROWS[] =
+static const struct dj_tests_arg_argv_split
+dj_internal_split_windows_names_breaks_rows[] =
 {
     { "W01", D_ARG_QUOTING_WINDOWS,
       D_ARG_SPLIT_PROGRAM_NAME | D_ARG_SPLIT_LINE_BREAKS,
@@ -3136,10 +3119,9 @@ static const struct dj_tests_arg_argv_split SPLIT_WINDOWS_NAMES_BREAKS_ROWS[] =
 };
 
 // SPLIT_WINDOWS_NAMES_BREAKS_COUNT
-//   constant: how many cases SPLIT_WINDOWS_NAMES_BREAKS_ROWS holds.
+//   constant: how many cases dj_internal_split_windows_names_breaks_rows holds.
 static const size_t SPLIT_WINDOWS_NAMES_BREAKS_COUNT =
-    sizeof(SPLIT_WINDOWS_NAMES_BREAKS_ROWS) /
-    sizeof(SPLIT_WINDOWS_NAMES_BREAKS_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_windows_names_breaks_rows);
 
 /*
 d_tests_arg_argv_split_windows_names_breaks
@@ -3151,9 +3133,9 @@ bool
 d_tests_arg_argv_split_windows_names_breaks(void)
 {
     return d_internal_argv_splits("SPLIT_WINDOWS_NAMES_BREAKS",
-                                  SPLIT_WINDOWS_NAMES_BREAKS_ROWS,
+                                  dj_internal_split_windows_names_breaks_rows,
                                   SPLIT_WINDOWS_NAMES_BREAKS_COUNT,
-                                  SPLIT_WINDOWS_NAMES_BREAKS);
+                                  dj_internal_split_windows_names_breaks);
 }
 
 
@@ -3161,9 +3143,9 @@ d_tests_arg_argv_split_windows_names_breaks(void)
 // 6.  SPLITTING: CLI11
 //==============================================================================
 
-// SPLIT_CLI11_ROWS
+// dj_internal_split_cli11_rows
 //   constant: the lines of d_tests_arg_argv_split_cli11.
-static const struct dj_tests_arg_argv_split SPLIT_CLI11_ROWS[] =
+static const struct dj_tests_arg_argv_split dj_internal_split_cli11_rows[] =
 {
     { "C01", D_ARG_QUOTING_CLI11, 0u, "", 0u },
     { "C02", D_ARG_QUOTING_CLI11, 0u, " a b ", 5u },
@@ -3233,9 +3215,9 @@ static const struct dj_tests_arg_argv_split SPLIT_CLI11_ROWS[] =
 };
 
 // SPLIT_CLI11_COUNT
-//   constant: how many cases SPLIT_CLI11_ROWS holds.
+//   constant: how many cases dj_internal_split_cli11_rows holds.
 static const size_t SPLIT_CLI11_COUNT =
-    sizeof(SPLIT_CLI11_ROWS) / sizeof(SPLIT_CLI11_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_cli11_rows);
 
 /*
 d_tests_arg_argv_split_cli11
@@ -3251,9 +3233,9 @@ bool
 d_tests_arg_argv_split_cli11(void)
 {
     return d_internal_argv_splits("SPLIT_CLI11",
-                                  SPLIT_CLI11_ROWS,
+                                  dj_internal_split_cli11_rows,
                                   SPLIT_CLI11_COUNT,
-                                  SPLIT_CLI11);
+                                  dj_internal_split_cli11);
 }
 
 
@@ -3261,9 +3243,10 @@ d_tests_arg_argv_split_cli11(void)
 // 7.  SPLITTING: CLI11, WINDOWS STYLE
 //==============================================================================
 
-// SPLIT_CLI11_WINDOWS_ROWS
+// dj_internal_split_cli11_windows_rows
 //   constant: the lines of d_tests_arg_argv_split_cli11_windows.
-static const struct dj_tests_arg_argv_split SPLIT_CLI11_WINDOWS_ROWS[] =
+static const struct dj_tests_arg_argv_split
+dj_internal_split_cli11_windows_rows[] =
 {
     { "C01", D_ARG_QUOTING_CLI11, D_ARG_SPLIT_WINDOWS_STYLE, "", 0u },
     { "C02", D_ARG_QUOTING_CLI11, D_ARG_SPLIT_WINDOWS_STYLE, " a b ", 5u },
@@ -3354,9 +3337,9 @@ static const struct dj_tests_arg_argv_split SPLIT_CLI11_WINDOWS_ROWS[] =
 };
 
 // SPLIT_CLI11_WINDOWS_COUNT
-//   constant: how many cases SPLIT_CLI11_WINDOWS_ROWS holds.
+//   constant: how many cases dj_internal_split_cli11_windows_rows holds.
 static const size_t SPLIT_CLI11_WINDOWS_COUNT =
-    sizeof(SPLIT_CLI11_WINDOWS_ROWS) / sizeof(SPLIT_CLI11_WINDOWS_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_cli11_windows_rows);
 
 /*
 d_tests_arg_argv_split_cli11_windows
@@ -3370,9 +3353,9 @@ bool
 d_tests_arg_argv_split_cli11_windows(void)
 {
     return d_internal_argv_splits("SPLIT_CLI11_WINDOWS",
-                                  SPLIT_CLI11_WINDOWS_ROWS,
+                                  dj_internal_split_cli11_windows_rows,
                                   SPLIT_CLI11_WINDOWS_COUNT,
-                                  SPLIT_CLI11_WINDOWS);
+                                  dj_internal_split_cli11_windows);
 }
 
 
@@ -3380,9 +3363,9 @@ d_tests_arg_argv_split_cli11_windows(void)
 // 8.  SPLITTING: GNU
 //==============================================================================
 
-// SPLIT_GNU_ROWS
+// dj_internal_split_gnu_rows
 //   constant: the lines of d_tests_arg_argv_split_gnu.
-static const struct dj_tests_arg_argv_split SPLIT_GNU_ROWS[] =
+static const struct dj_tests_arg_argv_split dj_internal_split_gnu_rows[] =
 {
     { "G01", D_ARG_QUOTING_GNU, 0u, "", 0u },
     { "G02", D_ARG_QUOTING_GNU, 0u, " ", 1u },
@@ -3414,9 +3397,9 @@ static const struct dj_tests_arg_argv_split SPLIT_GNU_ROWS[] =
 };
 
 // SPLIT_GNU_COUNT
-//   constant: how many cases SPLIT_GNU_ROWS holds.
+//   constant: how many cases dj_internal_split_gnu_rows holds.
 static const size_t SPLIT_GNU_COUNT =
-    sizeof(SPLIT_GNU_ROWS) / sizeof(SPLIT_GNU_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_gnu_rows);
 
 /*
 d_tests_arg_argv_split_gnu
@@ -3431,9 +3414,9 @@ bool
 d_tests_arg_argv_split_gnu(void)
 {
     return d_internal_argv_splits("SPLIT_GNU",
-                                  SPLIT_GNU_ROWS,
+                                  dj_internal_split_gnu_rows,
                                   SPLIT_GNU_COUNT,
-                                  SPLIT_GNU);
+                                  dj_internal_split_gnu);
 }
 
 
@@ -3441,9 +3424,9 @@ d_tests_arg_argv_split_gnu(void)
 // 9.  SPLITTING: SWITCHES IGNORED
 //==============================================================================
 
-// SPLIT_FLAGS_ROWS
+// dj_internal_split_flags_rows
 //   constant: the lines of d_tests_arg_argv_split_flags.
-static const struct dj_tests_arg_argv_split SPLIT_FLAGS_ROWS[] =
+static const struct dj_tests_arg_argv_split dj_internal_split_flags_rows[] =
 {
     { "F01", D_ARG_QUOTING_POSIX,
       D_ARG_SPLIT_PROGRAM_NAME | D_ARG_SPLIT_WINDOWS_STYLE |
@@ -3479,9 +3462,9 @@ static const struct dj_tests_arg_argv_split SPLIT_FLAGS_ROWS[] =
 };
 
 // SPLIT_FLAGS_COUNT
-//   constant: how many cases SPLIT_FLAGS_ROWS holds.
+//   constant: how many cases dj_internal_split_flags_rows holds.
 static const size_t SPLIT_FLAGS_COUNT =
-    sizeof(SPLIT_FLAGS_ROWS) / sizeof(SPLIT_FLAGS_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_flags_rows);
 
 /*
 d_tests_arg_argv_split_flags
@@ -3494,9 +3477,9 @@ bool
 d_tests_arg_argv_split_flags(void)
 {
     return d_internal_argv_splits("SPLIT_FLAGS",
-                                  SPLIT_FLAGS_ROWS,
+                                  dj_internal_split_flags_rows,
                                   SPLIT_FLAGS_COUNT,
-                                  SPLIT_FLAGS);
+                                  dj_internal_split_flags);
 }
 
 
@@ -3504,9 +3487,9 @@ d_tests_arg_argv_split_flags(void)
 // 10. SPLITTING: THE MODULE'S OWN
 //==============================================================================
 
-// SPLIT_OWN_ROWS
+// dj_internal_split_own_rows
 //   constant: the lines of d_tests_arg_argv_split_own.
-static const struct dj_tests_arg_argv_split SPLIT_OWN_ROWS[] =
+static const struct dj_tests_arg_argv_split dj_internal_split_own_rows[] =
 {
     { "O01", D_ARG_QUOTING_POSIX, 0u, "#a b", 4u },
     { "O02", D_ARG_QUOTING_POSIX, 0u, "a #b", 4u },
@@ -3538,9 +3521,9 @@ static const struct dj_tests_arg_argv_split SPLIT_OWN_ROWS[] =
 };
 
 // SPLIT_OWN_COUNT
-//   constant: how many cases SPLIT_OWN_ROWS holds.
+//   constant: how many cases dj_internal_split_own_rows holds.
 static const size_t SPLIT_OWN_COUNT =
-    sizeof(SPLIT_OWN_ROWS) / sizeof(SPLIT_OWN_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_split_own_rows);
 
 /*
 d_tests_arg_argv_split_own
@@ -3554,9 +3537,9 @@ bool
 d_tests_arg_argv_split_own(void)
 {
     return d_internal_argv_splits("SPLIT_OWN",
-                                  SPLIT_OWN_ROWS,
+                                  dj_internal_split_own_rows,
                                   SPLIT_OWN_COUNT,
-                                  SPLIT_OWN);
+                                  dj_internal_split_own);
 }
 
 
@@ -3602,9 +3585,9 @@ d_internal_argv_split_refused(void)
           (words.count == 0u)                                     &&
           (error.length == 0u) );
 
-    return d_internal_argv_held(held,
-                                "splitting without a list or text, or by "
-                                "rules that are none");
+    return d_tests_arg_held(held,
+                            "splitting without a list or text, or by "
+                            "rules that are none");
 }
 
 /**
@@ -3625,7 +3608,7 @@ d_internal_argv_split_nothing(void)
                                  (int)D_ARG_QUOTING_GNU };
     // RULE_COUNT
     //   constant: how many sets RULES holds.
-    static const size_t RULE_COUNT = sizeof(RULES) / sizeof(RULES[0]);
+    static const size_t RULE_COUNT = D_ARRAY_COUNT(RULES);
 
     struct dj_arg_string_list words = D_ARG_LIST_INIT;
     const struct dj_pack_text none  = { NULL, 0u };
@@ -3656,9 +3639,9 @@ d_internal_argv_split_nothing(void)
              (words.items[0][0] == '\0') );
     d_arg_string_list_release(&words);
 
-    return d_internal_argv_held(held,
-                                "nothing split by each set of rules, and "
-                                "the C runtime's program name");
+    return d_tests_arg_held(held,
+                            "nothing split by each set of rules, and "
+                            "the C runtime's program name");
 }
 
 /**
@@ -3709,9 +3692,9 @@ d_internal_argv_split_kept(void)
 
     d_arg_string_list_release(&words);
 
-    return d_internal_argv_held(held,
-                                "words appended, and a failure leaving the "
-                                "list as it was");
+    return d_tests_arg_held(held,
+                            "words appended, and a failure leaving the "
+                            "list as it was");
 }
 
 /**
@@ -3768,8 +3751,8 @@ d_internal_argv_split_described(void)
     d_arg_string_list_release(&words);
     d_arg_buffer_release(&error);
 
-    return d_internal_argv_held(held,
-                                "each failure's description appended");
+    return d_tests_arg_held(held,
+                            "each failure's description appended");
 }
 
 /**
@@ -3811,9 +3794,9 @@ d_internal_argv_split_native(void)
 
     d_arg_string_list_release(&words);
 
-    return d_internal_argv_held(held,
-                                "the platform's rules, for lines and for "
-                                "response files");
+    return d_tests_arg_held(held,
+                            "the platform's rules, for lines and for "
+                            "response files");
 }
 
 /*
@@ -3851,9 +3834,9 @@ d_tests_arg_argv_split_refusals(void)
 // 12. QUOTING: POSIX
 //==============================================================================
 
-// QUOTE_POSIX_ROWS
+// dj_internal_quote_posix_rows
 //   constant: the words of d_tests_arg_argv_quote_posix.
-static const struct dj_tests_arg_argv_quote QUOTE_POSIX_ROWS[] =
+static const struct dj_tests_arg_argv_quote dj_internal_quote_posix_rows[] =
 {
     { "Q01", D_ARG_QUOTING_POSIX, "", 0u },
     { "Q02", D_ARG_QUOTING_POSIX, "a", 1u },
@@ -3906,9 +3889,9 @@ static const struct dj_tests_arg_argv_quote QUOTE_POSIX_ROWS[] =
 };
 
 // QUOTE_POSIX_COUNT
-//   constant: how many cases QUOTE_POSIX_ROWS holds.
+//   constant: how many cases dj_internal_quote_posix_rows holds.
 static const size_t QUOTE_POSIX_COUNT =
-    sizeof(QUOTE_POSIX_ROWS) / sizeof(QUOTE_POSIX_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_quote_posix_rows);
 
 /*
 d_tests_arg_argv_quote_posix
@@ -3922,9 +3905,9 @@ bool
 d_tests_arg_argv_quote_posix(void)
 {
     return d_internal_argv_quotes("QUOTE_POSIX",
-                                  QUOTE_POSIX_ROWS,
+                                  dj_internal_quote_posix_rows,
                                   QUOTE_POSIX_COUNT,
-                                  QUOTE_POSIX);
+                                  dj_internal_quote_posix);
 }
 
 
@@ -3932,9 +3915,9 @@ d_tests_arg_argv_quote_posix(void)
 // 13. QUOTING: WINDOWS
 //==============================================================================
 
-// QUOTE_WINDOWS_ROWS
+// dj_internal_quote_windows_rows
 //   constant: the words of d_tests_arg_argv_quote_windows.
-static const struct dj_tests_arg_argv_quote QUOTE_WINDOWS_ROWS[] =
+static const struct dj_tests_arg_argv_quote dj_internal_quote_windows_rows[] =
 {
     { "Q01", D_ARG_QUOTING_WINDOWS, "", 0u },
     { "Q02", D_ARG_QUOTING_WINDOWS, "a", 1u },
@@ -3987,9 +3970,9 @@ static const struct dj_tests_arg_argv_quote QUOTE_WINDOWS_ROWS[] =
 };
 
 // QUOTE_WINDOWS_COUNT
-//   constant: how many cases QUOTE_WINDOWS_ROWS holds.
+//   constant: how many cases dj_internal_quote_windows_rows holds.
 static const size_t QUOTE_WINDOWS_COUNT =
-    sizeof(QUOTE_WINDOWS_ROWS) / sizeof(QUOTE_WINDOWS_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_quote_windows_rows);
 
 /*
 d_tests_arg_argv_quote_windows
@@ -4004,9 +3987,9 @@ bool
 d_tests_arg_argv_quote_windows(void)
 {
     return d_internal_argv_quotes("QUOTE_WINDOWS",
-                                  QUOTE_WINDOWS_ROWS,
+                                  dj_internal_quote_windows_rows,
                                   QUOTE_WINDOWS_COUNT,
-                                  QUOTE_WINDOWS);
+                                  dj_internal_quote_windows);
 }
 
 
@@ -4014,9 +3997,9 @@ d_tests_arg_argv_quote_windows(void)
 // 14. QUOTING: CLI11
 //==============================================================================
 
-// QUOTE_CLI11_ROWS
+// dj_internal_quote_cli11_rows
 //   constant: the words of d_tests_arg_argv_quote_cli11.
-static const struct dj_tests_arg_argv_quote QUOTE_CLI11_ROWS[] =
+static const struct dj_tests_arg_argv_quote dj_internal_quote_cli11_rows[] =
 {
     { "Q01", D_ARG_QUOTING_CLI11, "", 0u },
     { "Q02", D_ARG_QUOTING_CLI11, "a", 1u },
@@ -4069,9 +4052,9 @@ static const struct dj_tests_arg_argv_quote QUOTE_CLI11_ROWS[] =
 };
 
 // QUOTE_CLI11_COUNT
-//   constant: how many cases QUOTE_CLI11_ROWS holds.
+//   constant: how many cases dj_internal_quote_cli11_rows holds.
 static const size_t QUOTE_CLI11_COUNT =
-    sizeof(QUOTE_CLI11_ROWS) / sizeof(QUOTE_CLI11_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_quote_cli11_rows);
 
 /*
 d_tests_arg_argv_quote_cli11
@@ -4085,9 +4068,9 @@ bool
 d_tests_arg_argv_quote_cli11(void)
 {
     return d_internal_argv_quotes("QUOTE_CLI11",
-                                  QUOTE_CLI11_ROWS,
+                                  dj_internal_quote_cli11_rows,
                                   QUOTE_CLI11_COUNT,
-                                  QUOTE_CLI11);
+                                  dj_internal_quote_cli11);
 }
 
 
@@ -4095,9 +4078,9 @@ d_tests_arg_argv_quote_cli11(void)
 // 15. QUOTING: GNU
 //==============================================================================
 
-// QUOTE_GNU_ROWS
+// dj_internal_quote_gnu_rows
 //   constant: the words of d_tests_arg_argv_quote_gnu.
-static const struct dj_tests_arg_argv_quote QUOTE_GNU_ROWS[] =
+static const struct dj_tests_arg_argv_quote dj_internal_quote_gnu_rows[] =
 {
     { "Q01", D_ARG_QUOTING_GNU, "", 0u },
     { "Q02", D_ARG_QUOTING_GNU, "a", 1u },
@@ -4150,9 +4133,9 @@ static const struct dj_tests_arg_argv_quote QUOTE_GNU_ROWS[] =
 };
 
 // QUOTE_GNU_COUNT
-//   constant: how many cases QUOTE_GNU_ROWS holds.
+//   constant: how many cases dj_internal_quote_gnu_rows holds.
 static const size_t QUOTE_GNU_COUNT =
-    sizeof(QUOTE_GNU_ROWS) / sizeof(QUOTE_GNU_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_quote_gnu_rows);
 
 /*
 d_tests_arg_argv_quote_gnu
@@ -4165,9 +4148,9 @@ bool
 d_tests_arg_argv_quote_gnu(void)
 {
     return d_internal_argv_quotes("QUOTE_GNU",
-                                  QUOTE_GNU_ROWS,
+                                  dj_internal_quote_gnu_rows,
                                   QUOTE_GNU_COUNT,
-                                  QUOTE_GNU);
+                                  dj_internal_quote_gnu);
 }
 
 
@@ -4202,9 +4185,9 @@ d_internal_argv_quote_refused(void)
                             &out) == D_ARG_ERROR_BAD_ARGUMENT)  &&
           (out.length == 0u) );
 
-    return d_internal_argv_held(held,
-                                "quoting without a buffer or a word, or by "
-                                "rules that are none");
+    return d_tests_arg_held(held,
+                            "quoting without a buffer or a word, or by "
+                            "rules that are none");
 }
 
 /**
@@ -4298,8 +4281,8 @@ d_internal_argv_quote_kept(void)
                                        "\"a b\0\"",
                                        6u)) );
 
-    return d_internal_argv_held(held,
-                                "the empty word, and NUL bytes, appended");
+    return d_tests_arg_held(held,
+                            "the empty word, and NUL bytes, appended");
 }
 
 /*
@@ -4328,9 +4311,9 @@ d_tests_arg_argv_quote_refusals(void)
 // 17. PROGRAM NAMES
 //==============================================================================
 
-// PROGRAM_ROWS
+// dj_internal_program_rows
 //   constant: the lines of d_tests_arg_argv_program_names.
-static const struct dj_tests_arg_argv_program PROGRAM_ROWS[] =
+static const struct dj_tests_arg_argv_program dj_internal_program_rows[] =
 {
     { "N01", "" },
     { "N02", " " },
@@ -4378,9 +4361,9 @@ static const struct dj_tests_arg_argv_program PROGRAM_ROWS[] =
 };
 
 // PROGRAM_COUNT
-//   constant: how many cases PROGRAM_ROWS holds.
+//   constant: how many cases dj_internal_program_rows holds.
 static const size_t PROGRAM_COUNT =
-    sizeof(PROGRAM_ROWS) / sizeof(PROGRAM_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_program_rows);
 
 /*
 d_tests_arg_argv_program_names
@@ -4398,9 +4381,9 @@ bool
 d_tests_arg_argv_program_names(void)
 {
     return d_internal_argv_programs("PROGRAM_NAMES",
-                                    PROGRAM_ROWS,
+                                    dj_internal_program_rows,
                                     PROGRAM_COUNT,
-                                    PROGRAM_NAMES);
+                                    dj_internal_program_names);
 }
 
 
@@ -4437,9 +4420,9 @@ d_internal_argv_program_refused(void)
           (rest.data == kept.data)                                       &&
           (rest.length == kept.length) );
 
-    return d_internal_argv_held(held,
-                                "a program's name without a buffer, a "
-                                "span or a line");
+    return d_tests_arg_held(held,
+                            "a program's name without a buffer, a "
+                            "span or a line");
 }
 
 /**
@@ -4491,9 +4474,9 @@ d_internal_argv_program_kept(void)
 
     d_arg_buffer_release(&name);
 
-    return d_internal_argv_held(held,
-                                "an empty line, a blank one, and a name "
-                                "appended");
+    return d_tests_arg_held(held,
+                            "an empty line, a blank one, and a name "
+                            "appended");
 }
 
 /*
@@ -4524,10 +4507,10 @@ d_tests_arg_argv_program_refusals(void)
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// READ_ROWS
+// dj_internal_read_rows
 //   constant: the files of d_tests_arg_argv_response_read, and the rules each
 // is read by.
-static const struct dj_tests_arg_argv_read READ_ROWS[] =
+static const struct dj_tests_arg_argv_read dj_internal_read_rows[] =
 {
     { "R01", D_ARG_QUOTING_POSIX, "simple.rsp" },
     { "R02", D_ARG_QUOTING_POSIX, "gnuq.rsp" },
@@ -4582,8 +4565,8 @@ static const struct dj_tests_arg_argv_read READ_ROWS[] =
 };
 
 // READ_COUNT
-//   constant: how many cases READ_ROWS holds.
-static const size_t READ_COUNT = sizeof(READ_ROWS) / sizeof(READ_ROWS[0]);
+//   constant: how many cases dj_internal_read_rows holds.
+static const size_t READ_COUNT = D_ARRAY_COUNT(dj_internal_read_rows);
 
 /*
 d_tests_arg_argv_response_read
@@ -4600,9 +4583,9 @@ bool
 d_tests_arg_argv_response_read(void)
 {
     return d_internal_argv_reads("RESPONSE_READ",
-                                 READ_ROWS,
+                                 dj_internal_read_rows,
                                  READ_COUNT,
-                                 RESPONSE_READ);
+                                 dj_internal_response_read);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4614,9 +4597,9 @@ d_tests_arg_argv_response_read(void)
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// EXPAND_GNU_ROWS
+// dj_internal_expand_gnu_rows
 //   constant: the arguments of d_tests_arg_argv_response_expand_gnu.
-static const struct dj_tests_arg_argv_expand EXPAND_GNU_ROWS[] =
+static const struct dj_tests_arg_argv_expand dj_internal_expand_gnu_rows[] =
 {
     { "E01", D_ARG_QUOTING_GNU,
       { "@simple.rsp", "@gnuq.rsp" } },
@@ -4653,9 +4636,9 @@ static const struct dj_tests_arg_argv_expand EXPAND_GNU_ROWS[] =
 };
 
 // EXPAND_GNU_COUNT
-//   constant: how many cases EXPAND_GNU_ROWS holds.
+//   constant: how many cases dj_internal_expand_gnu_rows holds.
 static const size_t EXPAND_GNU_COUNT =
-    sizeof(EXPAND_GNU_ROWS) / sizeof(EXPAND_GNU_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_expand_gnu_rows);
 
 /*
 d_tests_arg_argv_response_expand_gnu
@@ -4670,9 +4653,9 @@ bool
 d_tests_arg_argv_response_expand_gnu(void)
 {
     return d_internal_argv_expands("RESPONSE_EXPAND_GNU",
-                                   EXPAND_GNU_ROWS,
+                                   dj_internal_expand_gnu_rows,
                                    EXPAND_GNU_COUNT,
-                                   RESPONSE_EXPAND_GNU);
+                                   dj_internal_response_expand_gnu);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4684,9 +4667,9 @@ d_tests_arg_argv_response_expand_gnu(void)
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// EXPAND_WINDOWS_ROWS
+// dj_internal_expand_windows_rows
 //   constant: the arguments of d_tests_arg_argv_response_expand_windows.
-static const struct dj_tests_arg_argv_expand EXPAND_WINDOWS_ROWS[] =
+static const struct dj_tests_arg_argv_expand dj_internal_expand_windows_rows[] =
 {
     { "E01", D_ARG_QUOTING_WINDOWS,
       { "@simple.rsp", "@winq.rsp" } },
@@ -4727,9 +4710,9 @@ static const struct dj_tests_arg_argv_expand EXPAND_WINDOWS_ROWS[] =
 };
 
 // EXPAND_WINDOWS_COUNT
-//   constant: how many cases EXPAND_WINDOWS_ROWS holds.
+//   constant: how many cases dj_internal_expand_windows_rows holds.
 static const size_t EXPAND_WINDOWS_COUNT =
-    sizeof(EXPAND_WINDOWS_ROWS) / sizeof(EXPAND_WINDOWS_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_expand_windows_rows);
 
 /*
 d_tests_arg_argv_response_expand_windows
@@ -4743,9 +4726,9 @@ bool
 d_tests_arg_argv_response_expand_windows(void)
 {
     return d_internal_argv_expands("RESPONSE_EXPAND_WINDOWS",
-                                   EXPAND_WINDOWS_ROWS,
+                                   dj_internal_expand_windows_rows,
                                    EXPAND_WINDOWS_COUNT,
-                                   RESPONSE_EXPAND_WINDOWS);
+                                   dj_internal_response_expand_windows);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4757,9 +4740,9 @@ d_tests_arg_argv_response_expand_windows(void)
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// EXPAND_OWN_ROWS
+// dj_internal_expand_own_rows
 //   constant: the arguments of d_tests_arg_argv_response_expand_own.
-static const struct dj_tests_arg_argv_expand EXPAND_OWN_ROWS[] =
+static const struct dj_tests_arg_argv_expand dj_internal_expand_own_rows[] =
 {
     { "E01", D_ARG_QUOTING_GNU,
       { "@dash.rsp", "@simple.rsp" } },
@@ -4802,9 +4785,9 @@ static const struct dj_tests_arg_argv_expand EXPAND_OWN_ROWS[] =
 };
 
 // EXPAND_OWN_COUNT
-//   constant: how many cases EXPAND_OWN_ROWS holds.
+//   constant: how many cases dj_internal_expand_own_rows holds.
 static const size_t EXPAND_OWN_COUNT =
-    sizeof(EXPAND_OWN_ROWS) / sizeof(EXPAND_OWN_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_expand_own_rows);
 
 /*
 d_tests_arg_argv_response_expand_own
@@ -4823,9 +4806,9 @@ bool
 d_tests_arg_argv_response_expand_own(void)
 {
     return d_internal_argv_own_expands("RESPONSE_EXPAND_OWN",
-                                       EXPAND_OWN_ROWS,
+                                       dj_internal_expand_own_rows,
                                        EXPAND_OWN_COUNT,
-                                       RESPONSE_EXPAND_OWN);
+                                       dj_internal_response_expand_own);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4837,9 +4820,9 @@ d_tests_arg_argv_response_expand_own(void)
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// ENTRY_ROWS
+// dj_internal_entry_rows
 //   constant: the parses of d_tests_arg_argv_response_expand_entries.
-static const struct dj_tests_arg_argv_entry ENTRY_ROWS[] =
+static const struct dj_tests_arg_argv_entry dj_internal_entry_rows[] =
 {
     { "A01", ENTRY_ARGS, D_ARG_QUOTING_GNU,
       { { "x", 1u },
@@ -4870,8 +4853,8 @@ static const struct dj_tests_arg_argv_entry ENTRY_ROWS[] =
 };
 
 // ENTRY_COUNT
-//   constant: how many cases ENTRY_ROWS holds.
-static const size_t ENTRY_COUNT = sizeof(ENTRY_ROWS) / sizeof(ENTRY_ROWS[0]);
+//   constant: how many cases dj_internal_entry_rows holds.
+static const size_t ENTRY_COUNT = D_ARRAY_COUNT(dj_internal_entry_rows);
 
 /*
 d_tests_arg_argv_response_expand_entries
@@ -4888,9 +4871,9 @@ bool
 d_tests_arg_argv_response_expand_entries(void)
 {
     return d_internal_argv_entries("RESPONSE_EXPAND_ENTRIES",
-                                   ENTRY_ROWS,
+                                   dj_internal_entry_rows,
                                    ENTRY_COUNT,
-                                   RESPONSE_EXPAND_ENTRIES);
+                                   dj_internal_response_expand_entries);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
@@ -4935,9 +4918,9 @@ d_internal_argv_response_refused(void)
           (words.count == 0u)                                             &&
           (error.length == 0u) );
 
-    return d_internal_argv_held(held,
-                                "reading without a path or a list, or by "
-                                "rules that are none");
+    return d_tests_arg_held(held,
+                            "reading without a path or a list, or by "
+                            "rules that are none");
 }
 
 /**
@@ -5002,9 +4985,9 @@ d_internal_argv_response_kept(void)
     d_arg_string_list_release(&words);
     d_arg_buffer_release(&error);
 
-    return d_internal_argv_held(held,
-                                "files that cannot be read or break their "
-                                "rules, and words appended");
+    return d_tests_arg_held(held,
+                            "files that cannot be read or break their "
+                            "rules, and words appended");
 }
 
 /**
@@ -5096,15 +5079,15 @@ d_internal_argv_response_long(
     d_arg_buffer_release(&text);
 
     // each set of rules
-    for (size_t index = 0u; index < (sizeof(RULES) / sizeof(RULES[0])); ++index)
+    for (size_t index = 0u; index < (D_ARRAY_COUNT(RULES)); ++index)
     {
         held = ( (held) &&
                  (d_internal_argv_response_whole(RULES[index],
                                                  (size_t)LONG_WORDS)) );
     }
 
-    return d_internal_argv_held(held,
-                                "a file longer than a read, read whole");
+    return d_tests_arg_held(held,
+                            "a file longer than a read, read whole");
 }
 
 /**
@@ -5185,12 +5168,12 @@ d_internal_argv_response_switch(void)
                                          "cmd app n=1 miss=[@simple.rsp] "
                                          "subs=[] order=[]\n");
 
-    return d_internal_argv_held(( (first)    &&
-                                  (on)       &&
-                                  (unknown)  &&
-                                  (off)      &&
-                                  (kept) ),
-                                "the parser's switch for response files");
+    return d_tests_arg_held(( (first)    &&
+                              (on)       &&
+                              (unknown)  &&
+                              (off)      &&
+                              (kept) ),
+                            "the parser's switch for response files");
 }
 
 /*
@@ -5298,8 +5281,8 @@ d_internal_argv_wide_row(
     d_arg_buffer_release(&text);
     free(exact);
 
-    return d_internal_argv_held((status == D_ARG_OK),
-                                _row->tag);
+    return d_tests_arg_held((status == D_ARG_OK),
+                            _row->tag);
 }
 
 /**
@@ -5339,9 +5322,9 @@ d_internal_argv_wide_kept(void)
 
     d_arg_buffer_release(&out);
 
-    return d_internal_argv_held(held,
-                                "converting without a buffer or text, and "
-                                "appended");
+    return d_tests_arg_held(held,
+                            "converting without a buffer or text, and "
+                            "appended");
 }
 
 /*
@@ -5361,9 +5344,8 @@ bool
 d_tests_arg_argv_wide_text(void)
 {
     const bool                                 sixteen = (WCHAR_MAX <= 0xFFFF);
-    const struct dj_tests_arg_argv_wide* const rows    = (sixteen)
-                                                         ? WIDE16_ROWS
-                                                         : WIDE32_ROWS;
+    const struct dj_tests_arg_argv_wide* const rows    =
+        (sixteen) ? dj_internal_wide16_rows : dj_internal_wide32_rows;
     const size_t                               count   = (sixteen)
                                                          ? WIDE16_COUNT
                                                          : WIDE32_COUNT;
@@ -5382,8 +5364,8 @@ d_tests_arg_argv_wide_text(void)
                                  ? "WIDE_TEXT_UTF16"
                                  : "WIDE_TEXT_UTF32";
     const char* const expected = (sixteen)
-                                 ? WIDE_TEXT_UTF16
-                                 : WIDE_TEXT_UTF32;
+                                 ? dj_internal_wide_text_utf16
+                                 : dj_internal_wide_text_utf32;
     const bool        same     = d_tests_arg_same(name,
                                                   d_arg_buffer_text(&written),
                                                   expected);
@@ -5659,9 +5641,9 @@ d_internal_argv_utf8_row(
                                    '\n');
     free(exact);
 
-    return d_internal_argv_held(( (had) &&
-                                  (held) ),
-                                _row->tag);
+    return d_tests_arg_held(( (had) &&
+                              (held) ),
+                            _row->tag);
 }
 
 /**
@@ -5702,9 +5684,9 @@ d_internal_argv_wide_back_kept(void)
                                 &needed) == D_ARG_OK)                  &&
           (needed == 0u) );
 
-    return d_internal_argv_held(held,
-                                "converting without a count, text or room, "
-                                "and converting no text");
+    return d_tests_arg_held(held,
+                            "converting without a count, text or room, "
+                            "and converting no text");
 }
 
 /*
@@ -5733,8 +5715,9 @@ d_tests_arg_argv_wide_back(void)
     // each row
     for (size_t index = 0u; index < WIDE_BACK_COUNT; ++index)
     {
-        held = ( (d_internal_argv_utf8_row(&written,
-                                           &WIDE_BACK_ROWS[index])) &&
+        held = ( (d_internal_argv_utf8_row(
+                      &written,
+                      &dj_internal_wide_back_rows[index])) &&
                  (held) );
     }
 
@@ -5742,8 +5725,8 @@ d_tests_arg_argv_wide_back(void)
                                  ? "WIDE_BACK_UTF16"
                                  : "WIDE_BACK_UTF32";
     const char* const expected = (sixteen)
-                                 ? WIDE_BACK_UTF16
-                                 : WIDE_BACK_UTF32;
+                                 ? dj_internal_wide_back_utf16
+                                 : dj_internal_wide_back_utf32;
     const bool        same     = d_tests_arg_same(name,
                                                   d_arg_buffer_text(&written),
                                                   expected);
@@ -5863,10 +5846,10 @@ d_internal_argv_wide_args(
                                                                       &run,
                                                                       status);
 
-    return d_internal_argv_held(( (app != NULL)  &&
-                                  (named)        &&
-                                  (held) ),
-                                "V01");
+    return d_tests_arg_held(( (app != NULL)  &&
+                              (named)        &&
+                              (held) ),
+                            "V01");
 }
 
 /**
@@ -5922,10 +5905,10 @@ d_internal_argv_wide_line(
     d_arg_buffer_release(&line);
     d_arg_buffer_release(&utf8);
 
-    return d_internal_argv_held(( (app != NULL)  &&
-                                  (held)         &&
-                                  (kept) ),
-                                _tag);
+    return d_tests_arg_held(( (app != NULL)  &&
+                              (held)         &&
+                              (kept) ),
+                            _tag);
 }
 
 /**
@@ -6015,9 +5998,9 @@ d_internal_argv_wide_repaired(void)
     d_tests_arg_end(&wide);
     d_tests_arg_end(&utf8);
 
-    return d_internal_argv_held(held,
-                                "an unpaired surrogate among the "
-                                "arguments");
+    return d_tests_arg_held(held,
+                            "an unpaired surrogate among the "
+                            "arguments");
 }
 
 /**
@@ -6070,7 +6053,7 @@ d_internal_argv_wide_refusals(
     bool      held    = true;
 
     // each call's status
-    for (size_t index = 0u; index < (sizeof(codes) / sizeof(codes[0])); ++index)
+    for (size_t index = 0u; index < (D_ARRAY_COUNT(codes)); ++index)
     {
         // a status other than the refusal
         if (codes[index] != (int)D_ARG_ERROR_BAD_ARGUMENT)
@@ -6128,8 +6111,8 @@ d_internal_argv_wide_refused(void)
 
     d_tests_arg_end(&run);
 
-    return d_internal_argv_held(held,
-                                "wide parses refused, and none given");
+    return d_tests_arg_held(held,
+                            "wide parses refused, and none given");
 }
 
 #if (D_ENV_ARG_PARSER_COMMAND_LINE == D_ENV_ARG_PARSER_COMMAND_LINE_WINDOWS)
@@ -6303,8 +6286,8 @@ d_internal_argv_wide_ensured(void)
                                              fake)) );
     d_tests_arg_end(&run);
 
-    return d_internal_argv_held(held,
-                                "main's arguments recovered in UTF-8");
+    return d_tests_arg_held(held,
+                            "main's arguments recovered in UTF-8");
 }
 
 /*
@@ -6335,7 +6318,7 @@ d_tests_arg_argv_wide_parse(void)
     const bool           same     = d_tests_arg_same("WIDE_PARSE",
                                                      d_arg_buffer_text(
                                                          &written),
-                                                     WIDE_PARSE);
+                                                     dj_internal_wide_parse);
     const bool           kept     = (written.failed == 0);
     const bool           repaired = d_internal_argv_wide_repaired();
     const bool           refused  = d_internal_argv_wide_refused();
@@ -6440,4 +6423,4 @@ const struct dj_tests_section d_tests_arg_text[] =
 // d_tests_arg_text_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_text_count =
-    sizeof(d_tests_arg_text) / sizeof(d_tests_arg_text[0]);
+    D_ARRAY_COUNT(d_tests_arg_text);

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/source/source_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // corresponding header
 // std
@@ -26,6 +26,8 @@
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t,
                                                              // uint8_t
+// djinterp
+#include "../../../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_decode
 
 
 //==============================================================================
@@ -187,81 +189,11 @@ d_internal_splice_at(
     return true;
 }
 
-/**
- * @brief Reports whether a byte is a UTF-8 continuation byte.
- *
- * @param[in] _byte  the byte to test.
- * @return `true` for 0x80 through 0xBF, `false` otherwise.
- */
-static bool
-d_internal_is_continuation(
-    unsigned char _byte
-)
-{
-    return ((_byte & 0xC0u) == 0x80u);
-}
-
-/**
- * @brief Classifies a UTF-8 lead byte.
- *
- * @note Table 3-7 as a lead byte's length plus the range it narrows the
- *       second byte to: E0 excludes the overlong three-byte forms, ED the
- *       surrogates, F0 the overlong four-byte forms and F4 everything past
- *       U+10FFFF.  C0, C1 and F5 through FF can begin nothing.
- *
- * @param[in]  _lead       the lead byte, 0x80 or above.
- * @param[out] _out_value  receives the lead's payload bits.
- * @param[out] _out_low    receives the least second byte allowed.
- * @param[out] _out_high   receives the greatest.
- * @return the sequence length, or zero when the byte begins nothing.
- */
-static size_t
-d_internal_utf8_lead(
-    unsigned char  _lead,
-    uint32_t*      _out_value,
-    unsigned char* _out_low,
-    unsigned char* _out_high
-)
-{
-    *_out_low  = 0x80u;
-    *_out_high = 0xBFu;
-
-    if ( (_lead >= 0xC2u) &&
-         (_lead <= 0xDFu) )
-    {
-        *_out_value = (uint32_t)(_lead & 0x1Fu);
-
-        return 2u;
-    }
-
-    if ( (_lead >= 0xE0u) &&
-         (_lead <= 0xEFu) )
-    {
-        *_out_value = (uint32_t)(_lead & 0x0Fu);
-        *_out_low   = (_lead == 0xE0u) ? 0xA0u : 0x80u;
-        *_out_high  = (_lead == 0xEDu) ? 0x9Fu : 0xBFu;
-
-        return 3u;
-    }
-
-    if ( (_lead >= 0xF0u) &&
-         (_lead <= 0xF4u) )
-    {
-        *_out_value = (uint32_t)(_lead & 0x07u);
-        *_out_low   = (_lead == 0xF0u) ? 0x90u : 0x80u;
-        *_out_high  = (_lead == 0xF4u) ? 0x8Fu : 0xBFu;
-
-        return 4u;
-    }
-
-    return 0u;
-}
-
 /*
 d_source_utf8_decode
-  Checking the second byte's range from the lead, rather than the decoded
-value afterwards, rejects exactly the same inputs and needs no second
-comparison per class.
+  text's d_utf8_decode, which was made from this one: Table 3-7, the second
+byte's range checked from the lead. The name stays phase 1's, where the test
+lives.
 */
 size_t
 d_source_utf8_decode(
@@ -270,55 +202,9 @@ d_source_utf8_decode(
     uint32_t*   _out_code_point
 )
 {
-    // parameter validation first
-    if ( (!_text)         ||
-         (_length == 0u)  ||
-         (!_out_code_point) )
-    {
-        return 0u;
-    }
-
-    const unsigned char* const bytes = (const unsigned char*)_text;
-    uint32_t                   value = bytes[0];
-    unsigned char              low   = 0u;
-    unsigned char              high  = 0u;
-
-    // ASCII is its own code point
-    if (bytes[0] < 0x80u)
-    {
-        *_out_code_point = value;
-
-        return 1u;
-    }
-
-    const size_t need = d_internal_utf8_lead(bytes[0],
-                                             &value,
-                                             &low,
-                                             &high);
-
-    // an impossible lead, or a truncated or out-of-range second byte
-    if ( (need == 0u)      ||
-         (_length < need)  ||
-         (bytes[1] < low)  ||
-         (bytes[1] > high) )
-    {
-        return 0u;
-    }
-
-    // every byte after the lead carries six bits
-    for (size_t at = 1u; at < need; ++at)
-    {
-        if (!d_internal_is_continuation(bytes[at]))
-        {
-            return 0u;
-        }
-
-        value = (value << 6) | (uint32_t)(bytes[at] & 0x3Fu);
-    }
-
-    *_out_code_point = value;
-
-    return need;
+    return d_utf8_decode(_text,
+                         _length,
+                         _out_code_point);
 }
 
 /**

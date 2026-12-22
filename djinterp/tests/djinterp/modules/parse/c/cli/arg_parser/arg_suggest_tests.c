@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_suggest_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_suggest_tests.h"  // corresponding header
 // std
@@ -46,11 +46,11 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// OPTIONS
+// dj_internal_options
 //   constant: what the cases of d_tests_arg_suggest_options come to with the
 // parser's suggestions: CLI11's message, and the lines the module's rules add
 // (ISSUES 21), as the reference works them out.
-static const char OPTIONS[] =
+static const char dj_internal_options[] =
     "S01 [--verbse]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "--verbse\\nDid you mean '--verbose'?\n"
@@ -147,10 +147,10 @@ static const char OPTIONS[] =
     "--ABCD\n"
     "cmd app n=1 miss=[--ABCD] subs=[] order=[]\n";
 
-// OPTIONS_PLAIN
+// dj_internal_options_plain
 //   constant: what the cases of d_tests_arg_suggest_options come to without
 // suggestions, as CLI11 parses them.
-static const char OPTIONS_PLAIN[] =
+static const char dj_internal_options_plain[] =
     "S01 [--verbse]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "--verbse\n"
@@ -246,11 +246,11 @@ static const char OPTIONS_PLAIN[] =
     "--ABCD\n"
     "cmd app n=1 miss=[--ABCD] subs=[] order=[]\n";
 
-// COMMANDS
+// dj_internal_commands
 //   constant: what the cases of d_tests_arg_suggest_commands come to with the
 // parser's suggestions: CLI11's message, and the lines the module's rules add
 // (ISSUES 21), as the reference works them out.
-static const char COMMANDS[] =
+static const char dj_internal_commands[] =
     "S03 [strat]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "strat\\nDid you mean 'start'?\n"
@@ -317,10 +317,10 @@ static const char COMMANDS[] =
     "ERR ExtrasError 109: prog: The following argument was not expected: -1\n"
     "cmd app n=1 miss=[-1] subs=[] order=[]\n";
 
-// COMMANDS_PLAIN
+// dj_internal_commands_plain
 //   constant: what the cases of d_tests_arg_suggest_commands come to without
 // suggestions, as CLI11 parses them.
-static const char COMMANDS_PLAIN[] =
+static const char dj_internal_commands_plain[] =
     "S03 [strat]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "strat\n"
@@ -382,11 +382,11 @@ static const char COMMANDS_PLAIN[] =
     "ERR ExtrasError 109: prog: The following argument was not expected: -1\n"
     "cmd app n=1 miss=[-1] subs=[] order=[]\n";
 
-// DISTANCES
+// dj_internal_distances
 //   constant: what the cases of d_tests_arg_suggest_distances come to with the
 // parser's suggestions: CLI11's message, and the lines the module's rules add
 // (ISSUES 21), as the reference works them out.
-static const char DISTANCES[] =
+static const char dj_internal_distances[] =
     "S50 [--vebrose]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "--vebrose\\nDid you mean '--verbose'?\n"
@@ -427,10 +427,10 @@ static const char DISTANCES[] =
     "--forse\\nDid you mean '--force'?\n"
     "cmd app n=1 miss=[--forse] subs=[remote] order=[]\n";
 
-// DISTANCES_PLAIN
+// dj_internal_distances_plain
 //   constant: what the cases of d_tests_arg_suggest_distances come to without
 // suggestions, as CLI11 parses them.
-static const char DISTANCES_PLAIN[] =
+static const char dj_internal_distances_plain[] =
     "S50 [--vebrose]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "--vebrose\n"
@@ -470,11 +470,11 @@ static const char DISTANCES_PLAIN[] =
     "--forse\n"
     "cmd app n=1 miss=[--forse] subs=[remote] order=[]\n";
 
-// REACH
+// dj_internal_reach
 //   constant: what the cases of d_tests_arg_suggest_reach come to with the
 // parser's suggestions: CLI11's message, and the lines the module's rules add
 // (ISSUES 21), as the reference works them out.
-static const char REACH[] =
+static const char dj_internal_reach[] =
     "S14 [remote --forse]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "--forse\\nDid you mean '--force'?\n"
@@ -542,10 +542,10 @@ static const char REACH[] =
     "S43 [--verbse strat]\n"
     "cmd app n=1 miss=[--verbse|strat] subs=[] order=[]\n";
 
-// REACH_PLAIN
+// dj_internal_reach_plain
 //   constant: what the cases of d_tests_arg_suggest_reach come to without
 // suggestions, as CLI11 parses them.
-static const char REACH_PLAIN[] =
+static const char dj_internal_reach_plain[] =
     "S14 [remote --forse]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "--forse\n"
@@ -658,40 +658,6 @@ d_internal_suggest_switch(
 #endif  // D_INTERNAL_ARG_PARSER_SUGGESTIONS
 
 /**
- * @brief Appends a case's line, as the reference writes it: `<tag>
- *        [<arguments>]`, the arguments escaped and parted by spaces.
- *
- * @param[in,out] _out    the transcript.
- * @param[in]     _case   the case.
- * @param[in]     _count  how many arguments it has.
- */
-static void
-d_internal_suggest_line(
-    struct dj_arg_buffer*           _out,
-    const struct dj_tests_arg_case* _case,
-    size_t                          _count
-)
-{
-    (void)d_arg_buffer_printf(_out,
-                              "%s [",
-                              _case->tag);
-
-    // each argument, after a space when one comes before it
-    for (size_t index = 0u; index < _count; ++index)
-    {
-        (void)d_arg_buffer_append_cstr(_out,
-                                       (index > 0u) ? " " : "");
-        d_tests_arg_escape(_out,
-                           d_pack_text_from_cstr(_case->args[index]));
-    }
-
-    (void)d_arg_buffer_append_cstr(_out,
-                                   "]\n");
-
-    return;
-}
-
-/**
  * @brief Runs one case on a run of its own: its definitions, its line, then
  *        the parse - the parser's suggestions on or off - as the run
  *        reports it.
@@ -728,9 +694,9 @@ d_internal_suggest_case(
 
     d_internal_suggest_switch(&run.parser,
                               _on);
-    d_internal_suggest_line(_out,
-                            _case,
-                            count);
+    d_tests_arg_case_line(_out,
+                          _case,
+                          count);
     (void)d_tests_arg_parse(&run,
                             _case->args,
                             count);
@@ -1393,9 +1359,9 @@ d_internal_suggest_s64(
     return;
 }
 
-// OPTION_CASES
+// dj_internal_option_cases
 //   constant: the cases of d_tests_arg_suggest_options.
-static const struct dj_tests_arg_case OPTION_CASES[] =
+static const struct dj_tests_arg_case dj_internal_option_cases[] =
 {
     { "S01",
       d_internal_suggest_s01,
@@ -1520,9 +1486,9 @@ static const struct dj_tests_arg_case OPTION_CASES[] =
 };
 
 // OPTION_COUNT
-//   constant: how many cases OPTION_CASES holds.
+//   constant: how many cases dj_internal_option_cases holds.
 static const size_t OPTION_COUNT =
-    sizeof(OPTION_CASES) / sizeof(OPTION_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_option_cases);
 
 /*
 d_tests_arg_suggest_options
@@ -1550,12 +1516,13 @@ d_tests_arg_suggest_options(void)
     // CLI11's own message where they are not built - and without them.
     const char* const expected[2] =
     {
-        (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1) ? OPTIONS : OPTIONS_PLAIN,
-        OPTIONS_PLAIN
+        (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1) ? dj_internal_options
+                                                 : dj_internal_options_plain,
+        dj_internal_options_plain
     };
 
     return d_internal_suggest_cases("OPTIONS",
-                                    OPTION_CASES,
+                                    dj_internal_option_cases,
                                     OPTION_COUNT,
                                     expected);
 }
@@ -2087,9 +2054,9 @@ d_internal_suggest_s76(
     return;
 }
 
-// COMMAND_CASES
+// dj_internal_command_cases
 //   constant: the cases of d_tests_arg_suggest_commands.
-static const struct dj_tests_arg_case COMMAND_CASES[] =
+static const struct dj_tests_arg_case dj_internal_command_cases[] =
 {
     { "S03",
       d_internal_suggest_s01,
@@ -2179,9 +2146,9 @@ static const struct dj_tests_arg_case COMMAND_CASES[] =
 };
 
 // COMMAND_COUNT
-//   constant: how many cases COMMAND_CASES holds.
+//   constant: how many cases dj_internal_command_cases holds.
 static const size_t COMMAND_COUNT =
-    sizeof(COMMAND_CASES) / sizeof(COMMAND_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_command_cases);
 
 /*
 d_tests_arg_suggest_commands
@@ -2204,12 +2171,13 @@ d_tests_arg_suggest_commands(void)
     // CLI11's own message where they are not built - and without them.
     const char* const expected[2] =
     {
-        (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1) ? COMMANDS : COMMANDS_PLAIN,
-        COMMANDS_PLAIN
+        (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1) ? dj_internal_commands
+                                                 : dj_internal_commands_plain,
+        dj_internal_commands_plain
     };
 
     return d_internal_suggest_cases("COMMANDS",
-                                    COMMAND_CASES,
+                                    dj_internal_command_cases,
                                     COMMAND_COUNT,
                                     expected);
 }
@@ -2384,9 +2352,9 @@ d_internal_suggest_s58(
     return;
 }
 
-// DISTANCE_CASES
+// dj_internal_distance_cases
 //   constant: the cases of d_tests_arg_suggest_distances.
-static const struct dj_tests_arg_case DISTANCE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_distance_cases[] =
 {
     { "S50",
       d_internal_suggest_s50,
@@ -2441,9 +2409,9 @@ static const struct dj_tests_arg_case DISTANCE_CASES[] =
 };
 
 // DISTANCE_COUNT
-//   constant: how many cases DISTANCE_CASES holds.
+//   constant: how many cases dj_internal_distance_cases holds.
 static const size_t DISTANCE_COUNT =
-    sizeof(DISTANCE_CASES) / sizeof(DISTANCE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_distance_cases);
 
 /*
 d_tests_arg_suggest_distances
@@ -2463,12 +2431,13 @@ d_tests_arg_suggest_distances(void)
     // CLI11's own message where they are not built - and without them.
     const char* const expected[2] =
     {
-        (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1) ? DISTANCES : DISTANCES_PLAIN,
-        DISTANCES_PLAIN
+        (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1) ? dj_internal_distances
+                                                 : dj_internal_distances_plain,
+        dj_internal_distances_plain
     };
 
     return d_internal_suggest_cases("DISTANCES",
-                                    DISTANCE_CASES,
+                                    dj_internal_distance_cases,
                                     DISTANCE_COUNT,
                                     expected);
 }
@@ -3184,9 +3153,9 @@ d_internal_suggest_s43(
     return;
 }
 
-// REACH_CASES
+// dj_internal_reach_cases
 //   constant: the cases of d_tests_arg_suggest_reach.
-static const struct dj_tests_arg_case REACH_CASES[] =
+static const struct dj_tests_arg_case dj_internal_reach_cases[] =
 {
     { "S14",
       d_internal_suggest_s01,
@@ -3276,8 +3245,8 @@ static const struct dj_tests_arg_case REACH_CASES[] =
 };
 
 // REACH_COUNT
-//   constant: how many cases REACH_CASES holds.
-static const size_t REACH_COUNT = sizeof(REACH_CASES) / sizeof(REACH_CASES[0]);
+//   constant: how many cases dj_internal_reach_cases holds.
+static const size_t REACH_COUNT = D_ARRAY_COUNT(dj_internal_reach_cases);
 
 /*
 d_tests_arg_suggest_reach
@@ -3305,12 +3274,13 @@ d_tests_arg_suggest_reach(void)
     // CLI11's own message where they are not built - and without them.
     const char* const expected[2] =
     {
-        (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1) ? REACH : REACH_PLAIN,
-        REACH_PLAIN
+        (D_INTERNAL_ARG_PARSER_SUGGESTIONS == 1) ? dj_internal_reach
+                                                 : dj_internal_reach_plain,
+        dj_internal_reach_plain
     };
 
     return d_internal_suggest_cases("REACH",
-                                    REACH_CASES,
+                                    dj_internal_reach_cases,
                                     REACH_COUNT,
                                     expected);
 }
@@ -3332,26 +3302,26 @@ enum
     DISTANCE_SHOWN   = 8
 };
 
-// DISTANCE_LIMITS
+// dj_internal_distance_limits
 //   constant: the limits each pair is measured within: none to past the
 // reach of 8 the band is computed for, and the largest a `size_t` holds,
 // which is taken as 8.
-static const size_t DISTANCE_LIMITS[] = { 0u,
-                                          1u,
-                                          2u,
-                                          3u,
-                                          4u,
-                                          5u,
-                                          6u,
-                                          7u,
-                                          8u,
-                                          9u,
-                                          (size_t)-1 };
+static const size_t dj_internal_distance_limits[] = { 0u,
+                                                      1u,
+                                                      2u,
+                                                      3u,
+                                                      4u,
+                                                      5u,
+                                                      6u,
+                                                      7u,
+                                                      8u,
+                                                      9u,
+                                                      (size_t)-1 };
 
 // DISTANCE_LIMIT_COUNT
-//   constant: how many limits DISTANCE_LIMITS holds.
+//   constant: how many limits dj_internal_distance_limits holds.
 static const size_t DISTANCE_LIMIT_COUNT =
-    sizeof(DISTANCE_LIMITS) / sizeof(DISTANCE_LIMITS[0]);
+    D_ARRAY_COUNT(dj_internal_distance_limits);
 
 /**
  * @brief The smaller of two counts.
@@ -3430,9 +3400,9 @@ d_internal_suggest_osa(
 }
 
 /**
- * @brief Measures one pair within each of DISTANCE_LIMITS, as the band and
- *        as the whole table, which must agree: the distance, or the limit -
- *        at most 8 - plus one when it is further.
+ * @brief Measures one pair within each of dj_internal_distance_limits, as the
+ *        band and as the whole table, which must agree: the distance, or the
+ *        limit - at most 8 - plus one when it is further.
  *
  * @param[in]     _a       the first text.
  * @param[in]     _b       the second.
@@ -3451,7 +3421,7 @@ d_internal_suggest_pair(
     // each limit
     for (size_t at = 0u; at < DISTANCE_LIMIT_COUNT; ++at)
     {
-        const size_t limit = DISTANCE_LIMITS[at];
+        const size_t limit = dj_internal_distance_limits[at];
         const size_t want  =
             d_internal_suggest_smaller(whole,
                                        d_internal_suggest_smaller(limit,
@@ -3756,4 +3726,4 @@ const struct dj_tests_section d_tests_arg_suggest[] =
 // d_tests_arg_suggest_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_suggest_count =
-    sizeof(d_tests_arg_suggest) / sizeof(d_tests_arg_suggest[0]);
+    D_ARRAY_COUNT(d_tests_arg_suggest);

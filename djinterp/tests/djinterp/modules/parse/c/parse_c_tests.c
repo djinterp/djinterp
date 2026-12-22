@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/parse_c_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./parse_c_tests.h"  // corresponding header
 // std
@@ -45,18 +45,19 @@ enum dj_tests_parse_c_op
     OP_COUNT
 };
 
-// TOY_SHAPES
+// dj_internal_toy_shapes
 //   constant: what each of the toy family's opcodes takes as operands.
-static const struct dj_parse_op_shape TOY_SHAPES[OP_COUNT] =
+static const struct dj_parse_op_shape dj_internal_toy_shapes[OP_COUNT] =
 {
     { D_PARSE_OPERAND_CHARSET, D_PARSE_OPERAND_NONE },
     { D_PARSE_OPERAND_TARGET,  D_PARSE_OPERAND_NONE },
     { D_PARSE_OPERAND_NONE,    D_PARSE_OPERAND_NONE }
 };
 
-// TOY_NAMES
+// dj_internal_toy_names
 //   constant: what each of the toy family's opcodes is called in a trace.
-static const char* const TOY_NAMES[OP_COUNT] = { "SET", "JUMP", "HALT" };
+static const char* const dj_internal_toy_names[OP_COUNT] =
+    { "SET", "JUMP", "HALT" };
 
 // dj_tests_parse_c_toy
 //   struct: the toy family's registry and one program for it, over storage the
@@ -169,7 +170,7 @@ d_internal_c_toy_build(
         // a definition that fails fails the build
         if (d_parse_op_set_def(&_toy->ops,
                                code,
-                               TOY_NAMES[code],
+                               dj_internal_toy_names[code],
                                d_internal_c_op_nop,
                                NULL) != 0)
         {
@@ -347,7 +348,7 @@ d_internal_c_machine_dispatch(void)
     }
 
     // fetch, dispatch, and stop when an operator halts the run
-    for (size_t i = 0; i < (sizeof(program) / sizeof(program[0])); i++)
+    for (size_t i = 0; i < (D_ARRAY_COUNT(program)); i++)
     {
         // an operator that halts the run stops the loop
         if (!d_parse_op_set_dispatch(&machine,
@@ -447,7 +448,7 @@ d_internal_c_program_verify(void)
     if ( (!d_internal_c_toy_build(&toy))                              ||
          (d_parse_program_verify(&toy.program,
                                  &toy.ops,
-                                 TOY_SHAPES,
+                                 dj_internal_toy_shapes,
                                  (uint32_t)OP_COUNT,
                                  NULL) != 0)                             )
     {
@@ -489,7 +490,7 @@ d_internal_c_program_identity(void)
 
     return ( (d_parse_program_verify(&toy.program,
                                      &toy.ops,
-                                     TOY_SHAPES,
+                                     dj_internal_toy_shapes,
                                      (uint32_t)OP_COUNT,
                                      NULL) == 0)                        &&
              (d_parse_program_hash(&toy.program) == digest)             );
@@ -546,4 +547,4 @@ const struct dj_tests_section d_tests_parse_c[] =
 // d_tests_parse_c_count
 //   constant: how many sections the table above holds in this build.
 const size_t d_tests_parse_c_count =
-    sizeof(d_tests_parse_c) / sizeof(d_tests_parse_c[0]);
+    D_ARRAY_COUNT(d_tests_parse_c);

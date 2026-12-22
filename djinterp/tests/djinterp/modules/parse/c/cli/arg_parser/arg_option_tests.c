@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_option_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_option_tests.h"  // corresponding header
 // std
@@ -56,13 +56,13 @@ enum
     UNLIMITED = D_ARG_EXPECTED_UNLIMITED
 };
 
-// DEFINITIONS
-//   constant: the definition strings whose names NAMES reads, each in a
-// parser of its own: short, long and positional names alone and together,
-// spaces, one-character long names, digits, the reserved names, characters
-// a name may not hold, two positional names, a name twice, empty parts,
-// case, the empty definition, and a dash inside a positional name.
-static const char* const DEFINITIONS[] =
+// dj_internal_definitions
+//   constant: the definition strings whose names dj_internal_names reads, each
+// in a parser of its own: short, long and positional names alone and together,
+// spaces, one-character long names, digits, the reserved names, characters a
+// name may not hold, two positional names, a name twice, empty parts, case, the
+// empty definition, and a dash inside a positional name.
+static const char* const dj_internal_definitions[] =
 {
     "-a", "--alpha", "-a,--alpha", "--alpha,-a,--beta,-b", "pos", "pos,-a",
     "-a,pos,--alpha", " -a , --alpha ", "--a", "-1", "--1st", "-ab", "--",
@@ -70,29 +70,29 @@ static const char* const DEFINITIONS[] =
     "--x!", "-!", "--alpha,--ALPHA", "", "a-b", "-a,a-b,--a-b", NULL
 };
 
-// FLAG_DEFINITIONS
-//   constant: the flags' definition strings FLAG_NAMES reads: plain, with
-// values in braces, with `!`, with an empty value, two names of one value,
-// and a positional name, which a flag cannot have.
-static const char* const FLAG_DEFINITIONS[] =
+// dj_internal_flag_definitions
+//   constant: the flags' definition strings dj_internal_flag_names reads:
+// plain, with values in braces, with `!`, with an empty value, two names of one
+// value, and a positional name, which a flag cannot have.
+static const char* const dj_internal_flag_definitions[] =
 {
     "--flag", "--flag,--no-flag{false},-f{2}", "!--noisy", "--quiet,!--loud",
     "-v,--verbose{3}", "pos", "--flag{}", "--a{x},--b{x}", "-x{true},!-y",
     NULL
 };
 
-// TAKEN_OPTIONS
-//   constant: the options TAKEN adds to one command in turn, several
-// refused for a name another holds.
-static const char* const TAKEN_OPTIONS[] =
+// dj_internal_taken_options
+//   constant: the options dj_internal_taken adds to one command in turn,
+// several refused for a name another holds.
+static const char* const dj_internal_taken_options[] =
 {
     "-a,--alpha", "--alpha", "-a", "--beta,-a", "pos", "pos", "-b,pos2",
     "--ALPHA", "--gamma", NULL
 };
 
-// TAKEN_FLAGS
-//   constant: the flags TAKEN then adds to the same command.
-static const char* const TAKEN_FLAGS[] =
+// dj_internal_taken_flags
+//   constant: the flags dj_internal_taken then adds to the same command.
+static const char* const dj_internal_taken_flags[] =
 {
     "--gamma", "-c,--no-alpha{false}", "--ALPHA", "!--delta", "--delta,-d",
     NULL
@@ -107,10 +107,10 @@ struct dj_tests_arg_option_form
     uint32_t    form;
 };
 
-// NAME_FORMS
-//   constant: the forms NAMES writes, as the reference's get_name calls:
-// plain, with the positional name, with every name, and with both.
-static const struct dj_tests_arg_option_form NAME_FORMS[] =
+// dj_internal_name_forms
+//   constant: the forms dj_internal_names writes, as the reference's get_name
+// calls: plain, with the positional name, with every name, and with both.
+static const struct dj_tests_arg_option_form dj_internal_name_forms[] =
 {
     { "name=",  0u                                       },
     { " pos=",  D_ARG_NAME_POSITIONAL                    },
@@ -118,45 +118,45 @@ static const struct dj_tests_arg_option_form NAME_FORMS[] =
     { " both=", (D_ARG_NAME_ALL | D_ARG_NAME_POSITIONAL) }
 };
 
-// FLAG_FORMS
-//   constant: the forms FLAG_NAMES writes: plain, with every name and its
-// value, and with every name alone.
-static const struct dj_tests_arg_option_form FLAG_FORMS[] =
+// dj_internal_flag_forms
+//   constant: the forms dj_internal_flag_names writes: plain, with every name
+// and its value, and with every name alone.
+static const struct dj_tests_arg_option_form dj_internal_flag_forms[] =
 {
     { "name=",   0u                                           },
     { " all=",   D_ARG_NAME_ALL                               },
     { " plain=", (D_ARG_NAME_ALL | D_ARG_NAME_NO_FLAG_VALUES) }
 };
 
-// MATCH_NAMES
-//   constant: what MATCH asks check_name about: the long name in each case
-// and without or doubling its underscore, the short name in each case, the
-// positional name in each case, the environment variable's name in each
-// case, the long name without dashes, and the flag's names.
-static const char* const MATCH_NAMES[] =
+// dj_internal_match_names
+//   constant: what dj_internal_match asks check_name about: the long name in
+// each case and without or doubling its underscore, the short name in each
+// case, the positional name in each case, the environment variable's name in
+// each case, the long name without dashes, and the flag's names.
+static const char* const dj_internal_match_names[] =
 {
     "--alpha_beta", "--ALPHA_BETA", "--alphabeta", "--alpha__beta", "-a",
     "-A", "pos", "POS", "ENV_X", "env_x", "alpha_beta", "--no-flag", "-n",
     NULL
 };
 
-// MATCH_SHORT
-//   constant: what MATCH asks check_sname about.
-static const char* const MATCH_SHORT[] =
+// dj_internal_match_short
+//   constant: what dj_internal_match asks check_sname about.
+static const char* const dj_internal_match_short[] =
 {
     "a", "A", "n", NULL
 };
 
-// MATCH_LONG
-//   constant: what MATCH asks check_lname about.
-static const char* const MATCH_LONG[] =
+// dj_internal_match_long
+//   constant: what dj_internal_match asks check_lname about.
+static const char* const dj_internal_match_long[] =
 {
     "alpha_beta", "Alpha_Beta", "alphabeta", "AlphaBeta", "no-flag", NULL
 };
 
-// MATCH_FLAG
-//   constant: what MATCH asks check_fname about.
-static const char* const MATCH_FLAG[] =
+// dj_internal_match_flag
+//   constant: what dj_internal_match asks check_fname about.
+static const char* const dj_internal_match_flag[] =
 {
     "no-flag", "NO-FLAG", "noflag", "alpha_beta", "n", "N", NULL
 };
@@ -168,8 +168,9 @@ typedef bool (*dj_tests_arg_option_check_fn)(
     struct dj_pack_text         _name);
 
 // dj_tests_arg_option_match_line
-//   struct: one line of MATCH: its label, the check, whether the flag is
-// asked rather than the option, and the names asked about, ending in NULL.
+//   struct: one line of dj_internal_match: its label, the check, whether the
+// flag is asked rather than the option, and the names asked about, ending in
+// NULL.
 struct dj_tests_arg_option_match_line
 {
     const char*                  label;
@@ -178,34 +179,40 @@ struct dj_tests_arg_option_match_line
     const char* const*           names;
 };
 
-// MATCH_LINES
-//   constant: MATCH's lines under each setting, in the reference's order.
-static const struct dj_tests_arg_option_match_line MATCH_LINES[] =
+// dj_internal_match_lines
+//   constant: dj_internal_match's lines under each setting, in the reference's
+// order.
+static const struct dj_tests_arg_option_match_line dj_internal_match_lines[] =
 {
-    { " name:",      d_arg_option_check_name,       false, MATCH_NAMES },
-    { " flag name:", d_arg_option_check_name,       true,  MATCH_NAMES },
-    { " short:",     d_arg_option_check_short_name, false, MATCH_SHORT },
-    { " long:",      d_arg_option_check_long_name,  false, MATCH_LONG  },
-    { " fname:",     d_arg_option_check_flag_name,  true,  MATCH_FLAG  }
+    { " name:",      d_arg_option_check_name,       false,
+                     dj_internal_match_names },
+    { " flag name:", d_arg_option_check_name,       true,
+                     dj_internal_match_names },
+    { " short:",     d_arg_option_check_short_name, false,
+                     dj_internal_match_short },
+    { " long:",      d_arg_option_check_long_name,  false,
+                     dj_internal_match_long },
+    { " fname:",     d_arg_option_check_flag_name,  true,
+                     dj_internal_match_flag }
 };
 
 // MATCH_LINE_COUNT
-//   constant: how many lines MATCH_LINES holds.
+//   constant: how many lines dj_internal_match_lines holds.
 static const size_t MATCH_LINE_COUNT =
-    sizeof(MATCH_LINES) / sizeof(MATCH_LINES[0]);
+    D_ARRAY_COUNT(dj_internal_match_lines);
 
 // MATCH_SETTINGS
-//   constant: how many settings MATCH runs under: its bit 1 ignores case,
-// its bit 2 underscores.
+//   constant: how many settings dj_internal_match runs under: its bit 1 ignores
+// case, its bit 2 underscores.
 enum
 {
     MATCH_SETTINGS = 4
 };
 
 // d_internal_option_ignore
-//   struct: one case of CONFLICT: the option a command holds, the option
-// added beside it, and whether the added one is made to ignore underscores
-// rather than case.
+//   struct: one case of dj_internal_conflict: the option a command holds, the
+// option added beside it, and whether the added one is made to ignore
+// underscores rather than case.
 struct dj_tests_arg_option_ignore
 {
     const char* held;
@@ -213,12 +220,12 @@ struct dj_tests_arg_option_ignore
     bool        underscore;
 };
 
-// IGNORE_CASES
-//   constant: CONFLICT's cases, each in a parser of its own: a long name in
-// another case, a long name with an underscore, names that stay apart, a
-// positional name in another case, a short name in another case, and a
-// long name that differs in both, under each setting.
-static const struct dj_tests_arg_option_ignore IGNORE_CASES[] =
+// dj_internal_ignore_cases
+//   constant: dj_internal_conflict's cases, each in a parser of its own: a long
+// name in another case, a long name with an underscore, names that stay apart,
+// a positional name in another case, a short name in another case, and a long
+// name that differs in both, under each setting.
+static const struct dj_tests_arg_option_ignore dj_internal_ignore_cases[] =
 {
     { "--Alpha",   "--alpha",  false },
     { "--al_pha",  "--alpha",  true  },
@@ -230,83 +237,86 @@ static const struct dj_tests_arg_option_ignore IGNORE_CASES[] =
 };
 
 // IGNORE_COUNT
-//   constant: how many cases IGNORE_CASES holds.
+//   constant: how many cases dj_internal_ignore_cases holds.
 static const size_t IGNORE_COUNT =
-    sizeof(IGNORE_CASES) / sizeof(IGNORE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_ignore_cases);
 
 // SHARING_COUNT
-//   constant: how many options CONFLICT asks for the names they share.
+//   constant: how many options dj_internal_conflict asks for the names they
+// share.
 enum
 {
     SHARING_COUNT = 6
 };
 
-// SHARING_DEFINITIONS
-//   constant: the options CONFLICT asks for the names they share, `a` to
-// `f`: short and long names, a long name alone, a one-character long name,
-// a positional name, all three kinds, and a long name in another case.
-static const char* const SHARING_DEFINITIONS[SHARING_COUNT] =
+// dj_internal_sharing_definitions
+//   constant: the options dj_internal_conflict asks for the names they share,
+// `a` to `f`: short and long names, a long name alone, a one-character long
+// name, a positional name, all three kinds, and a long name in another case.
+static const char* const dj_internal_sharing_definitions[SHARING_COUNT] =
 {
     "-a,--one", "--one", "--a", "one", "-o,--two,one", "--ONE"
 };
 
-// SHARING_COMMANDS
-//   constant: the commands SHARING_DEFINITIONS' options are made in, one
-// each, since one command refuses a name another of its options holds: the
-// root for `a`, and subcommands named after the others.
-static const char* const SHARING_COMMANDS[SHARING_COUNT] =
+// dj_internal_sharing_commands
+//   constant: the commands dj_internal_sharing_definitions' options are made
+// in, one each, since one command refuses a name another of its options holds:
+// the root for `a`, and subcommands named after the others.
+static const char* const dj_internal_sharing_commands[SHARING_COUNT] =
 {
     NULL, "b", "c", "d", "e", "f"
 };
 
 // dj_tests_arg_option_pair
-//   struct: two of SHARING_DEFINITIONS' options, by index: the one asked,
-// and the one it is asked about.
+//   struct: two of dj_internal_sharing_definitions' options, by index: the one
+// asked, and the one it is asked about.
 struct dj_tests_arg_option_pair
 {
     size_t asked;
     size_t other;
 };
 
-// SHARING_PAIRS
-//   constant: the pairs CONFLICT asks about first.
-static const struct dj_tests_arg_option_pair SHARING_PAIRS[] =
+// dj_internal_sharing_pairs
+//   constant: the pairs dj_internal_conflict asks about first.
+static const struct dj_tests_arg_option_pair dj_internal_sharing_pairs[] =
 {
     { 0u, 1u }, { 0u, 2u }, { 2u, 0u }, { 0u, 3u }, { 3u, 0u },
     { 1u, 3u }, { 3u, 4u }, { 4u, 3u }, { 0u, 5u }, { 5u, 0u }
 };
 
 // SHARING_PAIR_COUNT
-//   constant: how many pairs SHARING_PAIRS holds.
+//   constant: how many pairs dj_internal_sharing_pairs holds.
 static const size_t SHARING_PAIR_COUNT =
-    sizeof(SHARING_PAIRS) / sizeof(SHARING_PAIRS[0]);
+    D_ARRAY_COUNT(dj_internal_sharing_pairs);
 
-// IGNORING_PAIRS
-//   constant: the pairs CONFLICT asks about once `f` ignores case.
-static const struct dj_tests_arg_option_pair IGNORING_PAIRS[] =
+// dj_internal_ignoring_pairs
+//   constant: the pairs dj_internal_conflict asks about once `f` ignores case.
+static const struct dj_tests_arg_option_pair dj_internal_ignoring_pairs[] =
 {
     { 0u, 5u }, { 5u, 0u }
 };
 
 // IGNORING_COUNT
-//   constant: how many pairs IGNORING_PAIRS holds.
+//   constant: how many pairs dj_internal_ignoring_pairs holds.
 static const size_t IGNORING_COUNT =
-    sizeof(IGNORING_PAIRS) / sizeof(IGNORING_PAIRS[0]);
+    D_ARRAY_COUNT(dj_internal_ignoring_pairs);
 
-// UNCONFIGURABLE_PAIRS
-//   constant: the pairs CONFLICT asks about once `a` is not configurable.
-static const struct dj_tests_arg_option_pair UNCONFIGURABLE_PAIRS[] =
+// dj_internal_unconfigurable_pairs
+//   constant: the pairs dj_internal_conflict asks about once `a` is not
+// configurable.
+static const struct dj_tests_arg_option_pair
+dj_internal_unconfigurable_pairs[] =
 {
     { 0u, 2u }, { 2u, 0u }, { 0u, 3u }, { 3u, 0u }
 };
 
 // UNCONFIGURABLE_COUNT
-//   constant: how many pairs UNCONFIGURABLE_PAIRS holds.
+//   constant: how many pairs dj_internal_unconfigurable_pairs holds.
 static const size_t UNCONFIGURABLE_COUNT =
-    sizeof(UNCONFIGURABLE_PAIRS) / sizeof(UNCONFIGURABLE_PAIRS[0]);
+    D_ARRAY_COUNT(dj_internal_unconfigurable_pairs);
 
 // dj_tests_arg_option_setter
-//   enum: the setters a step of COUNTS calls: none, expected(n),
+//   enum: the setters a step of dj_internal_counts calls: none, expected(n),
 // expected(min, max), type_size(n), type_size(min, max),
 // multi_option_policy, required, and allow_extra_args.
 enum dj_tests_arg_option_setter
@@ -322,8 +332,8 @@ enum dj_tests_arg_option_setter
 };
 
 // dj_tests_arg_option_count_step
-//   struct: one step of COUNTS: the label of the line written after it -
-// NULL for none - the setter it calls, the setter's arguments, and whether
+//   struct: one step of dj_internal_counts: the label of the line written after
+// it - NULL for none - the setter it calls, the setter's arguments, and whether
 // it starts with a fresh option rather than going on with the last.
 struct dj_tests_arg_option_count_step
 {
@@ -334,10 +344,10 @@ struct dj_tests_arg_option_count_step
     bool        fresh;
 };
 
-// COUNT_STEPS
-//   constant: the steps of COUNTS, in the reference's order: each count
-// setter on a fresh option, then setters after one another.
-static const struct dj_tests_arg_option_count_step COUNT_STEPS[] =
+// dj_internal_count_steps
+//   constant: the steps of dj_internal_counts, in the reference's order: each
+// count setter on a fresh option, then setters after one another.
+static const struct dj_tests_arg_option_count_step dj_internal_count_steps[] =
 {
     { "new",
       COUNT_NONE,            0,                    0,         true  },
@@ -414,9 +424,9 @@ static const struct dj_tests_arg_option_count_step COUNT_STEPS[] =
 };
 
 // COUNT_STEP_COUNT
-//   constant: how many steps COUNT_STEPS holds.
+//   constant: how many steps dj_internal_count_steps holds.
 static const size_t COUNT_STEP_COUNT =
-    sizeof(COUNT_STEPS) / sizeof(COUNT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_count_steps);
 
 // OVERFLOWING
 //   constant: 2^20, a count whose square an `int` cannot hold.
@@ -432,10 +442,11 @@ enum
     OVERFLOWING_TWICE = (1 << 30)
 };
 
-// DEPARTED_STEPS
-//   constant: the steps of DEPARTED_COUNTS: options whose type size times
-// their expected count an `int` cannot hold.
-static const struct dj_tests_arg_option_count_step DEPARTED_STEPS[] =
+// dj_internal_departed_steps
+//   constant: the steps of dj_internal_departed_counts: options whose type size
+// times their expected count an `int` cannot hold.
+static const struct dj_tests_arg_option_count_step
+dj_internal_departed_steps[] =
 {
     { NULL,
       COUNT_TYPE_SIZE, OVERFLOWING,       0, true  },
@@ -448,9 +459,9 @@ static const struct dj_tests_arg_option_count_step DEPARTED_STEPS[] =
 };
 
 // DEPARTED_COUNT
-//   constant: how many steps DEPARTED_STEPS holds.
+//   constant: how many steps dj_internal_departed_steps holds.
 static const size_t DEPARTED_COUNT =
-    sizeof(DEPARTED_STEPS) / sizeof(DEPARTED_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_departed_steps);
 
 // dj_tests_arg_option_config
 //   struct: one of the option probe's configurations: the expected count's
@@ -467,10 +478,10 @@ struct dj_tests_arg_option_config
     int  policy;
 };
 
-// CONFIGS
+// dj_internal_configs
 //   constant: the option probe's configurations (probes/opt/cases.h), in
 // its order.
-static const struct dj_tests_arg_option_config CONFIGS[] =
+static const struct dj_tests_arg_option_config dj_internal_configs[] =
 {
     { 1, 1,         1, 1, false, '\0', D_ARG_MULTI_THROW      },
     { 1, 1,         1, 1, false, ',',  D_ARG_MULTI_THROW      },
@@ -494,15 +505,15 @@ static const struct dj_tests_arg_option_config CONFIGS[] =
 };
 
 // CONFIG_COUNT
-//   constant: how many configurations CONFIGS holds.
-static const size_t CONFIG_COUNT = sizeof(CONFIGS) / sizeof(CONFIGS[0]);
+//   constant: how many configurations dj_internal_configs holds.
+static const size_t CONFIG_COUNT = D_ARRAY_COUNT(dj_internal_configs);
 
-// INPUTS
+// dj_internal_inputs
 //   constant: the values each configuration is given one at a time
 // (probes/opt/cases.h): delimited values, bracketed lists, the escape for a
 // bracketed value, the empty value, lone brackets, spaces, quotes, other
 // brackets.
-static const char* const INPUTS[] =
+static const char* const dj_internal_inputs[] =
 {
     "a", "a,b", "a,,b,", ",a", "[a,b]", "[[aa]]", "[[a]]", "[[]]",
     "[\"a,b\",c]", "[]", "[[a,b],[c]]", "[a;b,c]", "", "[", "]", "[ a , b ]",
@@ -511,22 +522,23 @@ static const char* const INPUTS[] =
 };
 
 // INPUT_COUNT
-//   constant: how many values INPUTS holds.
-static const size_t INPUT_COUNT = sizeof(INPUTS) / sizeof(INPUTS[0]);
+//   constant: how many values dj_internal_inputs holds.
+static const size_t INPUT_COUNT = D_ARRAY_COUNT(dj_internal_inputs);
 
 // LIST_MAX
-//   constant: the most values one of LISTS holds, its NULL included.
+//   constant: the most values one of dj_internal_lists holds, its NULL
+// included.
 enum
 {
     LIST_MAX = 5
 };
 
-// LISTS
+// dj_internal_lists
 //   constant: the lists of values each configuration is given, then
 // reduced and read (probes/opt/cases.h): one to four values, none, the
 // empty container's markers, an empty value, a newline, numbers, a truth
 // word. Each ends in NULL.
-static const char* const LISTS[][LIST_MAX] =
+static const char* const dj_internal_lists[][LIST_MAX] =
 {
     { "1", NULL },
     { "1", "2", NULL },
@@ -543,8 +555,8 @@ static const char* const LISTS[][LIST_MAX] =
 };
 
 // LIST_COUNT
-//   constant: how many lists LISTS holds.
-static const size_t LIST_COUNT = sizeof(LISTS) / sizeof(LISTS[0]);
+//   constant: how many lists dj_internal_lists holds.
+static const size_t LIST_COUNT = D_ARRAY_COUNT(dj_internal_lists);
 
 // dj_tests_arg_option_as_case
 //   struct: one of the reading probe's cases (probes/opt/asd.h): the policy,
@@ -560,9 +572,9 @@ struct dj_tests_arg_option_as_case
     const char* values[3];
 };
 
-// AS_CASES
+// dj_internal_as_cases
 //   constant: the reading probe's cases, in its order.
-static const struct dj_tests_arg_option_as_case AS_CASES[] =
+static const struct dj_tests_arg_option_as_case dj_internal_as_cases[] =
 {
     { D_ARG_MULTI_TAKE_LAST,  1, 1,         '\0', "d",       { NULL } },
     { D_ARG_MULTI_TAKE_LAST,  1, UNLIMITED, '\0', "[a,b]",   { NULL } },
@@ -584,8 +596,8 @@ static const struct dj_tests_arg_option_as_case AS_CASES[] =
 };
 
 // AS_COUNT
-//   constant: how many cases AS_CASES holds.
-static const size_t AS_COUNT = sizeof(AS_CASES) / sizeof(AS_CASES[0]);
+//   constant: how many cases dj_internal_as_cases holds.
+static const size_t AS_COUNT = D_ARRAY_COUNT(dj_internal_as_cases);
 
 // AS_UNDEFINED
 //   constant: the reading case whose values CLI11 reads as one text past
@@ -596,22 +608,23 @@ enum
 };
 
 // AS_LIST_MAX
-//   constant: the most values a list read by AS holds.
+//   constant: the most values a list read by dj_internal_as holds.
 enum
 {
     AS_LIST_MAX = 8
 };
 
-// FLAG_DEFINITION
+// dj_internal_flag_definition
 //   constant: the flag FLAGS_<n> asks for values: a name of its own, a name
 // whose value is `false`, and a short name whose value is 2.
-static const char FLAG_DEFINITION[] = "--flag,--no-flag{false},-f{2}";
+static const char dj_internal_flag_definition[] =
+    "--flag,--no-flag{false},-f{2}";
 
 // dj_tests_arg_option_flag_config
-//   struct: one of the flag probe's configurations of FLAG_DEFINITION:
-// whether it refuses overrides, whether its callback is forced, whether it
-// expects one value, its default text (NULL for none), and whether it
-// ignores case and underscores.
+//   struct: one of the flag probe's configurations of
+// dj_internal_flag_definition: whether it refuses overrides, whether its
+// callback is forced, whether it expects one value, its default text (NULL for
+// none), and whether it ignores case and underscores.
 struct dj_tests_arg_option_flag_config
 {
     bool        no_override;
@@ -621,11 +634,11 @@ struct dj_tests_arg_option_flag_config
     bool        ignore;
 };
 
-// FLAG_CONFIGS
+// dj_internal_flag_configs
 //   constant: the flag probe's configurations (probes/opt/flag2.h), in its
 // order: none, overrides refused, a value expected with a default, overrides
 // refused with a forced default, and case and underscores ignored.
-static const struct dj_tests_arg_option_flag_config FLAG_CONFIGS[] =
+static const struct dj_tests_arg_option_flag_config dj_internal_flag_configs[] =
 {
     { false, false, false, NULL,   false },
     { true,  false, false, NULL,   false },
@@ -634,37 +647,37 @@ static const struct dj_tests_arg_option_flag_config FLAG_CONFIGS[] =
     { false, false, false, NULL,   true  }
 };
 
-// FLAG_ASKED
+// dj_internal_flag_asked
 //   constant: the names a flag's value is asked for (probes/opt/flag2.h):
 // its three names, a name it lacks, and two spellings only ignored case and
 // underscores match.
-static const char* const FLAG_ASKED[] =
+static const char* const dj_internal_flag_asked[] =
 {
     "flag", "no-flag", "f", "x", "NO-FLAG", "no_flag"
 };
 
 // FLAG_HALF
-//   constant: how many of FLAG_ASKED each flag transcript holds; the first
-// three are in FLAGS_<n>_A, the last in FLAGS_<n>_B.
+//   constant: how many of dj_internal_flag_asked each flag transcript holds;
+// the first three are in FLAGS_<n>_A, the last in FLAGS_<n>_B.
 enum
 {
     FLAG_HALF = 3
 };
 
-// FLAG_INPUTS
+// dj_internal_flag_inputs
 //   constant: what follows `=` when a flag's value is asked for
 // (probes/opt/flag2.h): nothing, the empty container, truth words, numbers
 // of each sign, a word, spaces, and the most negative `long long` but one.
-static const char* const FLAG_INPUTS[] =
+static const char* const dj_internal_flag_inputs[] =
 {
     "", "{}", "true", "false", "1", "-1", "2", "-2", "abc", "0", "5", "9",
     " 3", "-9223372036854775807"
 };
 
 // FLAG_INPUT_COUNT
-//   constant: how many inputs FLAG_INPUTS holds.
+//   constant: how many inputs dj_internal_flag_inputs holds.
 static const size_t FLAG_INPUT_COUNT =
-    sizeof(FLAG_INPUTS) / sizeof(FLAG_INPUTS[0]);
+    D_ARRAY_COUNT(dj_internal_flag_inputs);
 
 // dj_tests_arg_option_callback_kind
 //   enum: the callbacks of the callback probe's cases: none, one that
@@ -693,9 +706,10 @@ struct dj_tests_arg_option_callback_case
     const char* values[4];
 };
 
-// CALLBACK_CASES
+// dj_internal_callback_cases
 //   constant: the callback probe's cases, in its order.
-static const struct dj_tests_arg_option_callback_case CALLBACK_CASES[] =
+static const struct dj_tests_arg_option_callback_case
+dj_internal_callback_cases[] =
 {
     { "rc0", D_ARG_MULTI_TAKE_LAST, 1, false, NULL,    CALLBACK_ACCEPTS,
       false, { "a", "b", NULL } },
@@ -726,16 +740,15 @@ static const struct dj_tests_arg_option_callback_case CALLBACK_CASES[] =
 };
 
 // CALLBACK_COUNT
-//   constant: how many cases CALLBACK_CASES holds.
+//   constant: how many cases dj_internal_callback_cases holds.
 static const size_t CALLBACK_COUNT =
-    sizeof(CALLBACK_CASES) / sizeof(CALLBACK_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_callback_cases);
 
-// NAMES
-//   constant: CLI11's names of DEFINITIONS: get_name plainly, with the
-// positional name, with every name, and with both; get_single_name,
-// get_positional and nonpositional; or the exception the definition
-// throws.
-static const char NAMES[] =
+// dj_internal_names
+//   constant: CLI11's names of dj_internal_definitions: get_name plainly, with
+// the positional name, with every name, and with both; get_single_name,
+// get_positional and nonpositional; or the exception the definition throws.
+static const char dj_internal_names[] =
     "[-a] name=-a pos= all=-a both=-a single=a positional=0 nonpositional=1\n"
     "[--alpha] name=--alpha pos= all=--alpha both=--alpha single=alpha "
     "positional=0 nonpositional=1\n"
@@ -782,11 +795,11 @@ static const char NAMES[] =
     "[-a,a-b,--a-b] name=--a-b pos=a-b all=-a,--a-b both=a-b,-a,--a-b "
     "single=a-b positional=1 nonpositional=1\n";
 
-// FLAG_NAMES
-//   constant: CLI11's names of FLAG_DEFINITIONS: get_name plainly, with
-// every name, and with every name but without the values; and the default
+// dj_internal_flag_names
+//   constant: CLI11's names of dj_internal_flag_definitions: get_name plainly,
+// with every name, and with every name but without the values; and the default
 // text; or the exception.
-static const char FLAG_NAMES[] =
+static const char dj_internal_flag_names[] =
     "[--flag] name=--flag all=--flag plain=--flag default=\n"
     "[--flag,--no-flag{false},-f{2}] name=--flag "
     "all=-f{2},--flag,--no-flag{false} plain=-f,--flag,--no-flag default=\n"
@@ -800,11 +813,11 @@ static const char FLAG_NAMES[] =
     "[--a{x},--b{x}] name=--a all=--a{x},--b{x} plain=--a,--b default=\n"
     "[-x{true},!-y] name=-x all=-x{true},-y{false} plain=-x,-y default=\n";
 
-// TAKEN
-//   constant: CLI11's add_option of TAKEN_OPTIONS in one App, then its
-// add_flag of TAKEN_FLAGS: every name of each option made, or the
-// exception.
-static const char TAKEN[] =
+// dj_internal_taken
+//   constant: CLI11's add_option of dj_internal_taken_options in one App, then
+// its add_flag of dj_internal_taken_flags: every name of each option made, or
+// the exception.
+static const char dj_internal_taken[] =
     "[-a,--alpha] ok -a,--alpha\n"
     "[--alpha] ERR OptionAlreadyAdded 102: cannot add '--alpha': long name "
     "'--alpha' already used by '--alpha'\n"
@@ -827,11 +840,11 @@ static const char TAKEN[] =
     "[flag --delta,-d] ERR OptionAlreadyAdded 102: cannot add '--delta,-d': "
     "long name '--delta' already used by '--delta'\n";
 
-// MATCH
+// dj_internal_match
 //   constant: CLI11's check_name, check_sname, check_lname and check_fname
 // of the option "-a,--alpha_beta,pos", whose environment variable is ENV_X,
 // and of the flag "-n,--no-flag{false}", under each setting.
-static const char MATCH[] =
+static const char dj_internal_match[] =
     "case=0 under=0\n"
     " name: --alpha_beta=1 --ALPHA_BETA=0 --alphabeta=0 --alpha__beta=0 -a=1 "
     "-A=0 pos=1 POS=0 ENV_X=1 env_x=0 alpha_beta=0 --no-flag=0 -n=0\n"
@@ -865,12 +878,12 @@ static const char MATCH[] =
     " long: alpha_beta=1 Alpha_Beta=1 alphabeta=1 AlphaBeta=1 no-flag=0\n"
     " fname: no-flag=1 NO-FLAG=1 noflag=0 alpha_beta=0 n=0 N=0\n";
 
-// CONFLICT
-//   constant: CLI11's ignore_case and ignore_underscore over IGNORE_CASES,
-// and whether the setting was kept; then the names SHARING_DEFINITIONS'
-// options share, asked in pairs, then once `f` ignores case, then once `a`
-// is not configurable.
-static const char CONFLICT[] =
+// dj_internal_conflict
+//   constant: CLI11's ignore_case and ignore_underscore over
+// dj_internal_ignore_cases, and whether the setting was kept; then the names
+// dj_internal_sharing_definitions' options share, asked in pairs, then once `f`
+// ignores case, then once `a` is not configurable.
+static const char dj_internal_conflict[] =
     "[ignore_case --Alpha --alpha] ERR OptionAlreadyAdded 102: adding ignore "
     "case caused a name conflict with Alpha is already added\n"
     "kept 0\n"
@@ -894,10 +907,10 @@ static const char CONFLICT[] =
     "ignore_case: a/f <one> f/a <one>\n"
     "unconfigurable: a/c <> c/a <> a/d <> d/a <>\n";
 
-// COUNTS
-//   constant: CLI11's counts after each step of COUNT_STEPS that has a
-// label.
-static const char COUNTS[] =
+// dj_internal_counts
+//   constant: CLI11's counts after each step of dj_internal_count_steps that
+// has a label.
+static const char dj_internal_counts[] =
     "new exp=1,1 type=1,1 items=1,1 extra=0 req=0 sep=0\n"
     "expected(3) exp=3,3 type=1,1 items=3,3 extra=0 req=0 sep=0\n"
     "expected(-2) exp=2,2 type=1,1 items=2,2 extra=1 req=0 sep=0\n"
@@ -939,10 +952,11 @@ static const char COUNTS[] =
     "allow_extra_args exp=1,1 type=1,1 items=1,1 extra=1 req=0 sep=0\n"
     "required exp=1,1 type=1,1 items=1,1 extra=0 req=1 sep=0\n";
 
-// CFG_0
-//   constant: CLI11 over CONFIGS[0]: each of INPUTS added alone, then each
-// of LISTS added, reduced, and read as one text.
-static const char CFG_0[] =
+// dj_internal_cfg_0
+//   constant: CLI11 over dj_internal_configs[0]: each of dj_internal_inputs
+// added alone, then each of dj_internal_lists added, reduced, and read as one
+// text.
+static const char dj_internal_cfg_0[] =
     "cfg 0: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -992,9 +1006,9 @@ static const char CFG_0[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_1
-//   constant: the same over CONFIGS[1].
-static const char CFG_1[] =
+// dj_internal_cfg_1
+//   constant: the same over dj_internal_configs[1].
+static const char dj_internal_cfg_1[] =
     "cfg 1: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [2] <a> <b> added 2\n"
@@ -1044,9 +1058,9 @@ static const char CFG_1[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_2
-//   constant: the same over CONFIGS[2].
-static const char CFG_2[] =
+// dj_internal_cfg_2
+//   constant: the same over dj_internal_configs[2].
+static const char dj_internal_cfg_2[] =
     "cfg 2: 1 536870912 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1098,9 +1112,9 @@ static const char CFG_2[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_3
-//   constant: the same over CONFIGS[3].
-static const char CFG_3[] =
+// dj_internal_cfg_3
+//   constant: the same over dj_internal_configs[3].
+static const char dj_internal_cfg_3[] =
     "cfg 3: 1 536870912 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1152,9 +1166,9 @@ static const char CFG_3[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_4
-//   constant: the same over CONFIGS[4].
-static const char CFG_4[] =
+// dj_internal_cfg_4
+//   constant: the same over dj_internal_configs[4].
+static const char dj_internal_cfg_4[] =
     "cfg 4: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1204,9 +1218,9 @@ static const char CFG_4[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_5
-//   constant: the same over CONFIGS[5].
-static const char CFG_5[] =
+// dj_internal_cfg_5
+//   constant: the same over dj_internal_configs[5].
+static const char dj_internal_cfg_5[] =
     "cfg 5: 1 1 2 2\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1258,9 +1272,9 @@ static const char CFG_5[] =
     "R 11 ERR ArgumentMismatch 114: --o5: At least 2 required but received 1\n"
     "S 11 <>\n";
 
-// CFG_6
-//   constant: the same over CONFIGS[6].
-static const char CFG_6[] =
+// dj_internal_cfg_6
+//   constant: the same over dj_internal_configs[6].
+static const char dj_internal_cfg_6[] =
     "cfg 6: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1310,9 +1324,9 @@ static const char CFG_6[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_7
-//   constant: the same over CONFIGS[7].
-static const char CFG_7[] =
+// dj_internal_cfg_7
+//   constant: the same over dj_internal_configs[7].
+static const char dj_internal_cfg_7[] =
     "cfg 7: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1364,9 +1378,9 @@ static const char CFG_7[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_8
-//   constant: the same over CONFIGS[8].
-static const char CFG_8[] =
+// dj_internal_cfg_8
+//   constant: the same over dj_internal_configs[8].
+static const char dj_internal_cfg_8[] =
     "cfg 8: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1438,9 +1452,9 @@ static const char CFG_8[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_9
-//   constant: the same over CONFIGS[9].
-static const char CFG_9[] =
+// dj_internal_cfg_9
+//   constant: the same over dj_internal_configs[9].
+static const char dj_internal_cfg_9[] =
     "cfg 9: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1492,9 +1506,9 @@ static const char CFG_9[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_10
-//   constant: the same over CONFIGS[10].
-static const char CFG_10[] =
+// dj_internal_cfg_10
+//   constant: the same over dj_internal_configs[10].
+static const char dj_internal_cfg_10[] =
     "cfg 10: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1546,9 +1560,9 @@ static const char CFG_10[] =
     "R 11 [1] <0>\n"
     "S 11 <>\n";
 
-// CFG_11
-//   constant: the same over CONFIGS[11].
-static const char CFG_11[] =
+// dj_internal_cfg_11
+//   constant: the same over dj_internal_configs[11].
+static const char dj_internal_cfg_11[] =
     "cfg 11: 1 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1598,9 +1612,9 @@ static const char CFG_11[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_12
-//   constant: the same over CONFIGS[12].
-static const char CFG_12[] =
+// dj_internal_cfg_12
+//   constant: the same over dj_internal_configs[12].
+static const char dj_internal_cfg_12[] =
     "cfg 12: 2 2 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1651,9 +1665,9 @@ static const char CFG_12[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_13
-//   constant: the same over CONFIGS[13].
-static const char CFG_13[] =
+// dj_internal_cfg_13
+//   constant: the same over dj_internal_configs[13].
+static const char dj_internal_cfg_13[] =
     "cfg 13: 2 3 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1705,9 +1719,9 @@ static const char CFG_13[] =
     "R 11 ERR ArgumentMismatch 114: --o13: At least 2 required but received 1\n"
     "S 11 <>\n";
 
-// CFG_14
-//   constant: the same over CONFIGS[14].
-static const char CFG_14[] =
+// dj_internal_cfg_14
+//   constant: the same over dj_internal_configs[14].
+static const char dj_internal_cfg_14[] =
     "cfg 14: 0 1 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1757,9 +1771,9 @@ static const char CFG_14[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_15
-//   constant: the same over CONFIGS[15].
-static const char CFG_15[] =
+// dj_internal_cfg_15
+//   constant: the same over dj_internal_configs[15].
+static const char dj_internal_cfg_15[] =
     "cfg 15: 1 536870912 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1811,9 +1825,9 @@ static const char CFG_15[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_16
-//   constant: the same over CONFIGS[16].
-static const char CFG_16[] =
+// dj_internal_cfg_16
+//   constant: the same over dj_internal_configs[16].
+static const char dj_internal_cfg_16[] =
     "cfg 16: 2 2 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1865,9 +1879,9 @@ static const char CFG_16[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_17
-//   constant: the same over CONFIGS[17].
-static const char CFG_17[] =
+// dj_internal_cfg_17
+//   constant: the same over dj_internal_configs[17].
+static const char dj_internal_cfg_17[] =
     "cfg 17: 2 2 1 1\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1919,9 +1933,9 @@ static const char CFG_17[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// CFG_18
-//   constant: the same over CONFIGS[18].
-static const char CFG_18[] =
+// dj_internal_cfg_18
+//   constant: the same over dj_internal_configs[18].
+static const char dj_internal_cfg_18[] =
     "cfg 18: 1 1 0 0\n"
     "A 0 [1] <a> added 1\n"
     "A 1 [1] <a,b> added 1\n"
@@ -1971,10 +1985,10 @@ static const char CFG_18[] =
     "R 11 [1] <>\n"
     "S 11 <>\n";
 
-// AS
+// dj_internal_as
 //   constant: CLI11's as<std::vector<std::string>> and as<std::string> over
-// AS_CASES, but the second for AS_UNDEFINED.
-static const char AS[] =
+// dj_internal_as_cases, but the second for AS_UNDEFINED.
+static const char dj_internal_as[] =
     "V0 [1] <d>\n"
     "S0 <d>\n"
     "V1 [2] <a> <b>\n"
@@ -2007,11 +2021,11 @@ static const char AS[] =
     "V14 ERR ArgumentMismatch 114: --a14: At most 1 required but received 2\n"
     "S14 ERR ArgumentMismatch 114: --a14: At most 1 required but received 2\n";
 
-// FLAGS_0_A
-//   constant: CLI11's get_flag_value of FLAG_DEFINITION, made as
-// FLAG_CONFIGS[0] says, for the first half of FLAG_ASKED with each of
-// FLAG_INPUTS.
-static const char FLAGS_0_A[] =
+// dj_internal_flags_0_a
+//   constant: CLI11's get_flag_value of dj_internal_flag_definition, made as
+// dj_internal_flag_configs[0] says, for the first half of
+// dj_internal_flag_asked with each of dj_internal_flag_inputs.
+static const char dj_internal_flags_0_a[] =
     "[flag] [] <true>\n"
     "[flag] [{}] <true>\n"
     "[flag] [true] <true>\n"
@@ -2055,9 +2069,9 @@ static const char FLAGS_0_A[] =
     "[f] [ 3] < 3>\n"
     "[f] [-9223372036854775807] <-9223372036854775807>\n";
 
-// FLAGS_0_B
-//   constant: the same for the second half of FLAG_ASKED.
-static const char FLAGS_0_B[] =
+// dj_internal_flags_0_b
+//   constant: the same for the second half of dj_internal_flag_asked.
+static const char dj_internal_flags_0_b[] =
     "[x] [] <true>\n"
     "[x] [{}] <true>\n"
     "[x] [true] <true>\n"
@@ -2101,9 +2115,10 @@ static const char FLAGS_0_B[] =
     "[no_flag] [ 3] < 3>\n"
     "[no_flag] [-9223372036854775807] <-9223372036854775807>\n";
 
-// FLAGS_1_A
-//   constant: the same as FLAGS_0_A, with FLAG_CONFIGS[1].
-static const char FLAGS_1_A[] =
+// dj_internal_flags_1_a
+//   constant: the same as dj_internal_flags_0_a, with
+// dj_internal_flag_configs[1].
+static const char dj_internal_flags_1_a[] =
     "[flag] [] <true>\n"
     "[flag] [{}] <true>\n"
     "[flag] [true] <true>\n"
@@ -2176,9 +2191,10 @@ static const char FLAGS_1_A[] =
     "[f] [-9223372036854775807] ERR ArgumentMismatch 114: f was given a "
     "disallowed flag override\n";
 
-// FLAGS_1_B
-//   constant: the same as FLAGS_0_B, with FLAG_CONFIGS[1].
-static const char FLAGS_1_B[] =
+// dj_internal_flags_1_b
+//   constant: the same as dj_internal_flags_0_b, with
+// dj_internal_flag_configs[1].
+static const char dj_internal_flags_1_b[] =
     "[x] [] <true>\n"
     "[x] [{}] <true>\n"
     "[x] [true] <true>\n"
@@ -2250,9 +2266,10 @@ static const char FLAGS_1_B[] =
     "[no_flag] [-9223372036854775807] ERR ArgumentMismatch 114: no_flag was "
     "given a disallowed flag override\n";
 
-// FLAGS_2_A
-//   constant: the same as FLAGS_0_A, with FLAG_CONFIGS[2].
-static const char FLAGS_2_A[] =
+// dj_internal_flags_2_a
+//   constant: the same as dj_internal_flags_0_a, with
+// dj_internal_flag_configs[2].
+static const char dj_internal_flags_2_a[] =
     "[flag] [] <dflt>\n"
     "[flag] [{}] <dflt>\n"
     "[flag] [true] <true>\n"
@@ -2296,9 +2313,10 @@ static const char FLAGS_2_A[] =
     "[f] [ 3] < 3>\n"
     "[f] [-9223372036854775807] <-9223372036854775807>\n";
 
-// FLAGS_2_B
-//   constant: the same as FLAGS_0_B, with FLAG_CONFIGS[2].
-static const char FLAGS_2_B[] =
+// dj_internal_flags_2_b
+//   constant: the same as dj_internal_flags_0_b, with
+// dj_internal_flag_configs[2].
+static const char dj_internal_flags_2_b[] =
     "[x] [] <dflt>\n"
     "[x] [{}] <dflt>\n"
     "[x] [true] <true>\n"
@@ -2342,9 +2360,10 @@ static const char FLAGS_2_B[] =
     "[no_flag] [ 3] < 3>\n"
     "[no_flag] [-9223372036854775807] <-9223372036854775807>\n";
 
-// FLAGS_3_A
-//   constant: the same as FLAGS_0_A, with FLAG_CONFIGS[3].
-static const char FLAGS_3_A[] =
+// dj_internal_flags_3_a
+//   constant: the same as dj_internal_flags_0_a, with
+// dj_internal_flag_configs[3].
+static const char dj_internal_flags_3_a[] =
     "[flag] [] <true>\n"
     "[flag] [{}] <true>\n"
     "[flag] [true] <true>\n"
@@ -2416,9 +2435,10 @@ static const char FLAGS_3_A[] =
     "[f] [-9223372036854775807] ERR ArgumentMismatch 114: f was given a "
     "disallowed flag override\n";
 
-// FLAGS_3_B
-//   constant: the same as FLAGS_0_B, with FLAG_CONFIGS[3].
-static const char FLAGS_3_B[] =
+// dj_internal_flags_3_b
+//   constant: the same as dj_internal_flags_0_b, with
+// dj_internal_flag_configs[3].
+static const char dj_internal_flags_3_b[] =
     "[x] [] <true>\n"
     "[x] [{}] <true>\n"
     "[x] [true] <true>\n"
@@ -2490,9 +2510,10 @@ static const char FLAGS_3_B[] =
     "[no_flag] [-9223372036854775807] ERR ArgumentMismatch 114: no_flag was "
     "given a disallowed flag override\n";
 
-// FLAGS_4_A
-//   constant: the same as FLAGS_0_A, with FLAG_CONFIGS[4].
-static const char FLAGS_4_A[] =
+// dj_internal_flags_4_a
+//   constant: the same as dj_internal_flags_0_a, with
+// dj_internal_flag_configs[4].
+static const char dj_internal_flags_4_a[] =
     "[flag] [] <true>\n"
     "[flag] [{}] <true>\n"
     "[flag] [true] <true>\n"
@@ -2536,9 +2557,10 @@ static const char FLAGS_4_A[] =
     "[f] [ 3] < 3>\n"
     "[f] [-9223372036854775807] <-9223372036854775807>\n";
 
-// FLAGS_4_B
-//   constant: the same as FLAGS_0_B, with FLAG_CONFIGS[4].
-static const char FLAGS_4_B[] =
+// dj_internal_flags_4_b
+//   constant: the same as dj_internal_flags_0_b, with
+// dj_internal_flag_configs[4].
+static const char dj_internal_flags_4_b[] =
     "[x] [] <true>\n"
     "[x] [{}] <true>\n"
     "[x] [true] <true>\n"
@@ -2582,11 +2604,11 @@ static const char FLAGS_4_B[] =
     "[no_flag] [ 3] < 3>\n"
     "[no_flag] [-9223372036854775807] <-9223372036854775807>\n";
 
-// CALLBACKS
-//   constant: CLI11's run_callback over CALLBACK_CASES: what each callback
-// was given, how the run ended, whether the callback ran, and the results
-// left.
-static const char CALLBACKS[] =
+// dj_internal_callbacks
+//   constant: CLI11's run_callback over dj_internal_callback_cases: what each
+// callback was given, how the run ended, whether the callback ran, and the
+// results left.
+static const char dj_internal_callbacks[] =
     "rc0 callback [1] <b>\n"
     "rc0 ok\n"
     "rc0 run=1 results [2] <a> <b>\n"
@@ -2624,12 +2646,12 @@ static const char CALLBACKS[] =
     "rcC ERR ConversionError 104: Could not convert: --rcC = 1,2,3\n"
     "rcC run=1 results [3] <1> <2> <3>\n";
 
-// TEXT
+// dj_internal_text
 //   constant: CLI11's text of an option after each of its setters: its
 // description, option text, group, type name - with its validators'
 // descriptions - environment variable and name; and of an option bound
 // to an `int`.
-static const char TEXT[] =
+static const char dj_internal_text[] =
     "new desc=<a description> text=<> group=<OPTIONS> type=<> env=<> "
     "name=<--text>\n"
     "bound desc=<> text=<> group=<OPTIONS> type=<INT> env=<> name=<--bound>\n"
@@ -2660,11 +2682,11 @@ static const char TEXT[] =
     "cleared desc=<> text=<> group=<OPTIONS> type=<:INT in [1 - 9]:POSITIVE> "
     "env=<> name=<--text>\n";
 
-// DEFAULTS
+// dj_internal_defaults
 //   constant: CLI11's default text of an option bound to nothing, one bound
 // to an `int` and one bound to text, captured, set as text and set as a
 // value, and the variables the values reached.
-static const char DEFAULTS[] =
+static const char dj_internal_defaults[] =
     "new a default=<> results=[0]\n"
     "new b default=<> results=[0]\n"
     "new c default=<> results=[0]\n"
@@ -2689,14 +2711,14 @@ static const char DEFAULTS[] =
     "kept a default=<5> results=[1] <r>\n"
     "default_function a default=<fn> results=[1] <r>\n";
 
-// DEFAULT_TYPED
+// dj_internal_default_typed
 //   constant: CLI11's default text of options given defaults as values of
 // their types - an `int`, a `double`, text - rather than as text, and the
 // variables the values reached. Then the module's own: a type that writes no
 // value refused, the default kept, where CLI11 sets the nothing it writes
 // for one as the default (ISSUES 60); and NULL arguments refused with
 // nothing recorded.
-static const char DEFAULT_TYPED[] =
+static const char dj_internal_default_typed[] =
     "[default_val b 12] ok\n"
     "default_val b default=<12> results=[0]\n"
     "n=12\n"
@@ -2718,10 +2740,10 @@ static const char DEFAULT_TYPED[] =
     "kept p default=<4> results=[0]\n"
     "[default_val NULL] BadArgument BadArgument BadArgument recorded=0\n";
 
-// RELATIONS
+// dj_internal_relations
 //   constant: CLI11's needs and excludes of four options, set by option and
 // by name, refused, and removed.
-static const char RELATIONS[] =
+static const char dj_internal_relations[] =
     "new --a needs=[] excludes=[] --b needs=[] excludes=[] -c needs=[] "
     "excludes=[] pos needs=[] excludes=[]\n"
     "needs --a needs=[--b|-c] excludes=[] --b needs=[] excludes=[] -c needs=[] "
@@ -2740,11 +2762,11 @@ static const char RELATIONS[] =
     "removed --a needs=[-c] excludes=[pos] --b needs=[] excludes=[-c] -c "
     "needs=[] excludes=[] pos needs=[] excludes=[--a]\n";
 
-// VALIDATORS
+// dj_internal_validators
 //   constant: CLI11's validators on an option: the type name they make,
 // looked up by name and by index, and values run through them; a validator
 // applied to one index; and an empty value, checked or not.
-static const char VALIDATORS[] =
+static const char dj_internal_validators[] =
     "type=<:UPPER:NOX>\n"
     "[get nox] <nox> <NOX>\n"
     "[get upper] <upper> <UPPER>\n"
@@ -2770,10 +2792,10 @@ static const char VALIDATORS[] =
     "empty [1] <> results=[1] <>\n"
     "empty ERR ValidationError 105: --f: empty\n";
 
-// BINDING
+// dj_internal_binding
 //   constant: CLI11's options bound to variables of five types: what
 // binding made of each, and values run into them.
-static const char BINDING[] =
+static const char dj_internal_binding[] =
     "int type=<INT> exp=1,1 size=1,1 value=<1>\n"
     "double type=<FLOAT> exp=1,1 size=1,1 value=<0.5>\n"
     "string type=<TEXT> exp=1,1 size=1,1 value=<s>\n"
@@ -2794,10 +2816,10 @@ static const char BINDING[] =
     "unsigned [-1] ERR ConversionError 104: Could not convert: --u = -1\n"
     "long long [-9223372036854775808] <-9223372036854775808>\n";
 
-// RESULTS
+// dj_internal_results
 //   constant: CLI11's count, operator bool and get_callback_run of an
 // option given values, run, cleared and forced.
-static const char RESULTS[] =
+static const char dj_internal_results[] =
     "new count=0 given=0 run=0 results=[0]\n"
     "add a count=1 given=1 run=0 results=[1] <a>\n"
     "add b,c count=3 given=1 run=0 results=[3] <a> <b> <c>\n"
@@ -2810,25 +2832,25 @@ static const char RESULTS[] =
     "add e f,g count=3 given=1 run=0 results=[3] <e> <f> <g>\n"
     "as 3\n";
 
-// DEPARTED_COUNTS
-//   constant: the counts of the options of DEPARTED_STEPS, whose items -
-// the type size times the expected count - an `int` cannot hold: the
-// minimum held at D_ARG_EXPECTED_UNLIMITED, as CLI11 holds the maximum.
-// CLI11 multiplies the minimum unchecked, and the `int` overflows -
-// undefined behaviour, which its builds turn into `items=0,536870912` for
-// the first and `items=-2147483648,536870912` for the second: an option
-// that takes no values at all, or fewer than none.
-static const char DEPARTED_COUNTS[] =
+// dj_internal_departed_counts
+//   constant: the counts of the options of dj_internal_departed_steps, whose
+// items - the type size times the expected count - an `int` cannot hold: the
+// minimum held at D_ARG_EXPECTED_UNLIMITED, as CLI11 holds the maximum. CLI11
+// multiplies the minimum unchecked, and the `int` overflows - undefined
+// behaviour, which its builds turn into `items=0,536870912` for the first and
+// `items=-2147483648,536870912` for the second: an option that takes no values
+// at all, or fewer than none.
+static const char dj_internal_departed_counts[] =
     "type_size(2^20),expected(2^20) exp=1048576,1048576 "
     "type=1048576,1048576 items=536870912,536870912 extra=0 req=0 sep=0\n"
     "type_size(2),expected(2^30) exp=1073741824,1073741824 type=2,2 "
     "items=536870912,536870912 extra=0 req=0 sep=0\n";
 
-// DEPARTED_DEFAULT
+// dj_internal_departed_default
 //   constant: an `int` bound to an option after the default `x` was refused:
 // the 12 it held, kept, where CLI11's conversion leaves the 0 it wrote
 // before it failed.
-static const char DEPARTED_DEFAULT[] = "n=12\n";
+static const char dj_internal_departed_default[] = "n=12\n";
 
 // dj_tests_arg_option_transcript
 //   struct: a transcript, and the name it is compared under.
@@ -2838,38 +2860,50 @@ struct dj_tests_arg_option_transcript
     const char* text;
 };
 
-// CFG_TRANSCRIPTS
-//   constant: CFG_0 to CFG_18, in the order of CONFIGS.
-static const struct dj_tests_arg_option_transcript CFG_TRANSCRIPTS[] =
+// dj_internal_cfg_transcripts
+//   constant: dj_internal_cfg_0 to dj_internal_cfg_18, in the order of
+// dj_internal_configs.
+static const struct dj_tests_arg_option_transcript
+dj_internal_cfg_transcripts[] =
 {
-    { "CFG_0",  CFG_0  }, { "CFG_1",  CFG_1  }, { "CFG_2",  CFG_2  },
-    { "CFG_3",  CFG_3  }, { "CFG_4",  CFG_4  }, { "CFG_5",  CFG_5  },
-    { "CFG_6",  CFG_6  }, { "CFG_7",  CFG_7  }, { "CFG_8",  CFG_8  },
-    { "CFG_9",  CFG_9  }, { "CFG_10", CFG_10 }, { "CFG_11", CFG_11 },
-    { "CFG_12", CFG_12 }, { "CFG_13", CFG_13 }, { "CFG_14", CFG_14 },
-    { "CFG_15", CFG_15 }, { "CFG_16", CFG_16 }, { "CFG_17", CFG_17 },
-    { "CFG_18", CFG_18 }
+    { "CFG_0",  dj_internal_cfg_0  }, { "CFG_1",  dj_internal_cfg_1  },
+    { "CFG_2",  dj_internal_cfg_2  }, { "CFG_3",  dj_internal_cfg_3  },
+    { "CFG_4",  dj_internal_cfg_4  }, { "CFG_5",  dj_internal_cfg_5  },
+    { "CFG_6",  dj_internal_cfg_6  }, { "CFG_7",  dj_internal_cfg_7  },
+    { "CFG_8",  dj_internal_cfg_8  }, { "CFG_9",  dj_internal_cfg_9  },
+    { "CFG_10", dj_internal_cfg_10 }, { "CFG_11", dj_internal_cfg_11 },
+    { "CFG_12", dj_internal_cfg_12 }, { "CFG_13", dj_internal_cfg_13 },
+    { "CFG_14", dj_internal_cfg_14 }, { "CFG_15", dj_internal_cfg_15 },
+    { "CFG_16", dj_internal_cfg_16 }, { "CFG_17", dj_internal_cfg_17 },
+    { "CFG_18", dj_internal_cfg_18 }
 };
 
-// FLAG_TRANSCRIPTS
-//   constant: the flag transcripts, two for each of FLAG_CONFIGS, in order.
-static const struct dj_tests_arg_option_transcript FLAG_TRANSCRIPTS[] =
+// dj_internal_flag_transcripts
+//   constant: the flag transcripts, two for each of dj_internal_flag_configs,
+// in order.
+static const struct dj_tests_arg_option_transcript
+dj_internal_flag_transcripts[] =
 {
-    { "FLAGS_0_A", FLAGS_0_A }, { "FLAGS_0_B", FLAGS_0_B },
-    { "FLAGS_1_A", FLAGS_1_A }, { "FLAGS_1_B", FLAGS_1_B },
-    { "FLAGS_2_A", FLAGS_2_A }, { "FLAGS_2_B", FLAGS_2_B },
-    { "FLAGS_3_A", FLAGS_3_A }, { "FLAGS_3_B", FLAGS_3_B },
-    { "FLAGS_4_A", FLAGS_4_A }, { "FLAGS_4_B", FLAGS_4_B }
+    { "FLAGS_0_A", dj_internal_flags_0_a },
+    { "FLAGS_0_B", dj_internal_flags_0_b },
+    { "FLAGS_1_A", dj_internal_flags_1_a },
+    { "FLAGS_1_B", dj_internal_flags_1_b },
+    { "FLAGS_2_A", dj_internal_flags_2_a },
+    { "FLAGS_2_B", dj_internal_flags_2_b },
+    { "FLAGS_3_A", dj_internal_flags_3_a },
+    { "FLAGS_3_B", dj_internal_flags_3_b },
+    { "FLAGS_4_A", dj_internal_flags_4_a },
+    { "FLAGS_4_B", dj_internal_flags_4_b }
 };
 
 // FLAG_TRANSCRIPT_COUNT
-//   constant: how many transcripts FLAG_TRANSCRIPTS holds.
+//   constant: how many transcripts dj_internal_flag_transcripts holds.
 static const size_t FLAG_TRANSCRIPT_COUNT =
-    sizeof(FLAG_TRANSCRIPTS) / sizeof(FLAG_TRANSCRIPTS[0]);
+    D_ARRAY_COUNT(dj_internal_flag_transcripts);
 
 // dj_tests_arg_option_called
-//   struct: what a callback of CALLBACKS is given beside the values: its
-// case, and the transcript it writes to.
+//   struct: what a callback of dj_internal_callbacks is given beside the
+// values: its case, and the transcript it writes to.
 struct dj_tests_arg_option_called
 {
     const struct dj_tests_arg_option_callback_case* row;
@@ -3096,8 +3130,8 @@ d_internal_option_named(
 }
 
 /**
- * @brief Appends what a definition string makes of names, as NAMES writes
- *        it, the definition given to a parser of its own.
+ * @brief Appends what a definition string makes of names, as dj_internal_names
+ *        writes it, the definition given to a parser of its own.
  *
  * @param[in,out] _out         the transcript.
  * @param[in]     _definition  the definition.
@@ -3128,8 +3162,8 @@ d_internal_option_define(
     {
         d_internal_option_named(_out,
                                 option,
-                                NAME_FORMS,
-                                sizeof(NAME_FORMS) / sizeof(NAME_FORMS[0]));
+                                dj_internal_name_forms,
+                                D_ARRAY_COUNT(dj_internal_name_forms));
         (void)d_arg_buffer_printf(_out,
                                   " single=%s positional=%d nonpositional=%d\n",
                                   d_arg_option_single_name(option),
@@ -3144,7 +3178,8 @@ d_internal_option_define(
 
 /**
  * @brief Appends what a flag's definition string makes of names, as
- *        FLAG_NAMES writes it, the flag given to a parser of its own.
+ *        dj_internal_flag_names writes it, the flag given to a parser of its
+ *        own.
  *
  * @param[in,out] _out         the transcript.
  * @param[in]     _definition  the definition.
@@ -3175,8 +3210,8 @@ d_internal_option_define_flag(
     {
         d_internal_option_named(_out,
                                 flag,
-                                FLAG_FORMS,
-                                sizeof(FLAG_FORMS) / sizeof(FLAG_FORMS[0]));
+                                dj_internal_flag_forms,
+                                D_ARRAY_COUNT(dj_internal_flag_forms));
         (void)d_arg_buffer_printf(_out,
                                   " default=%s\n",
                                   d_arg_option_default_text(flag));
@@ -3189,7 +3224,7 @@ d_internal_option_define_flag(
 
 /**
  * @brief Appends what adding an option or a flag to a command came to, as
- *        TAKEN writes it: `ok` and every name, or the refusal.
+ *        dj_internal_taken writes it: `ok` and every name, or the refusal.
  *
  * @param[in,out] _out         the transcript.
  * @param[in,out] _run         the run, whose parser records a refusal.
@@ -3236,8 +3271,8 @@ d_internal_option_try(
 }
 
 /**
- * @brief Appends one line of MATCH: its label, then each name asked about
- *        with the check's answer.
+ * @brief Appends one line of dj_internal_match: its label, then each name asked
+ *        about with the check's answer.
  *
  * @param[in,out] _out     the transcript.
  * @param[in]     _line    the line.
@@ -3279,7 +3314,7 @@ d_internal_option_checked(
 }
 
 /**
- * @brief Appends MATCH's lines under one setting: the option
+ * @brief Appends dj_internal_match's lines under one setting: the option
  *        `-a,--alpha_beta,pos`, whose environment variable is ENV_X, and
  *        the flag `-n,--no-flag{false}`, both made to ignore case, or
  *        underscores, or both, as the setting's bits say.
@@ -3325,7 +3360,7 @@ d_internal_option_match(
     for (size_t index = 0u; index < MATCH_LINE_COUNT; ++index)
     {
         d_internal_option_checked(_out,
-                                  &MATCH_LINES[index],
+                                  &dj_internal_match_lines[index],
                                   option,
                                   flag);
     }
@@ -3336,8 +3371,8 @@ d_internal_option_match(
 }
 
 /**
- * @brief Makes an option ignore underscores or case, as a case of CONFLICT
- *        asks.
+ * @brief Makes an option ignore underscores or case, as a case of
+ *        dj_internal_conflict asks.
  *
  * @param[in,out] _option      the option.
  * @param[in]     _underscore  whether underscores are ignored, rather than
@@ -3362,7 +3397,7 @@ d_internal_option_ignore(
 }
 
 /**
- * @brief Appends one case of CONFLICT, in a parser of its own: the
+ * @brief Appends one case of dj_internal_conflict, in a parser of its own: the
  *        setting, what it came to, and whether it was kept.
  *
  * @param[in,out] _out   the transcript.
@@ -3428,7 +3463,8 @@ d_internal_option_ignored(
  *
  * @param[in,out] _out      the transcript.
  * @param[in]     _label    the line's label.
- * @param[in]     _options  SHARING_DEFINITIONS' options, `a` to `f`.
+ * @param[in]     _options  dj_internal_sharing_definitions' options, `a` to
+ *                          `f`.
  * @param[in]     _pairs    the pairs asked about.
  * @param[in]     _count    how many pairs.
  */
@@ -3467,7 +3503,8 @@ d_internal_option_shared(
 }
 
 /**
- * @brief Makes one of SHARING_DEFINITIONS' options in a command of its own.
+ * @brief Makes one of dj_internal_sharing_definitions' options in a command of
+ *        its own.
  *
  * @param[in,out] _app    the root command.
  * @param[in]     _index  the option's index.
@@ -3480,26 +3517,26 @@ d_internal_option_alone(
 )
 {
     // the first, in the root
-    if (SHARING_COMMANDS[_index] == NULL)
+    if (dj_internal_sharing_commands[_index] == NULL)
     {
         return d_arg_command_add_option(_app,
-                                        SHARING_DEFINITIONS[_index],
+                                        dj_internal_sharing_definitions[_index],
                                         NULL);
     }
 
     struct dj_arg_command* const command =
         d_arg_command_add_subcommand(_app,
-                                     SHARING_COMMANDS[_index],
+                                     dj_internal_sharing_commands[_index],
                                      NULL);
 
     return d_arg_command_add_option(command,
-                                    SHARING_DEFINITIONS[_index],
+                                    dj_internal_sharing_definitions[_index],
                                     NULL);
 }
 
 /**
- * @brief Appends the names SHARING_DEFINITIONS' options share: asked in
- *        pairs, then once `f` ignores case, then once `a` is not
+ * @brief Appends the names dj_internal_sharing_definitions' options share:
+ *        asked in pairs, then once `f` ignores case, then once `a` is not
  *        configurable.
  *
  * @param[in,out] _out  the transcript.
@@ -3524,21 +3561,21 @@ d_internal_option_sharing(
     d_internal_option_shared(_out,
                              "matching",
                              options,
-                             SHARING_PAIRS,
+                             dj_internal_sharing_pairs,
                              SHARING_PAIR_COUNT);
     (void)d_arg_option_set_ignore_case(options[5],
                                        true);
     d_internal_option_shared(_out,
                              "ignore_case",
                              options,
-                             IGNORING_PAIRS,
+                             dj_internal_ignoring_pairs,
                              IGNORING_COUNT);
     d_arg_option_set_configurable(options[0],
                                   false);
     d_internal_option_shared(_out,
                              "unconfigurable",
                              options,
-                             UNCONFIGURABLE_PAIRS,
+                             dj_internal_unconfigurable_pairs,
                              UNCONFIGURABLE_COUNT);
     d_tests_arg_end(&run);
 
@@ -3546,7 +3583,7 @@ d_internal_option_sharing(
 }
 
 /**
- * @brief Calls the setter a step of COUNTS names.
+ * @brief Calls the setter a step of dj_internal_counts names.
  *
  * @param[in,out] _option  the option.
  * @param[in]     _step    the step.
@@ -3605,7 +3642,7 @@ d_internal_option_count_apply(
 }
 
 /**
- * @brief Appends an option's counts as COUNTS writes them.
+ * @brief Appends an option's counts as dj_internal_counts writes them.
  *
  * @param[in,out] _out     the transcript.
  * @param[in]     _label   what the line starts with.
@@ -3706,9 +3743,9 @@ d_internal_option_counted(
 }
 
 /**
- * @brief Makes the option of one of CONFIGS, `--o<index>`, setting its type
- *        size, expected count, extra arguments, delimiter and policy, in the
- *        reference's order.
+ * @brief Makes the option of one of dj_internal_configs, `--o<index>`, setting
+ *        its type size, expected count, extra arguments, delimiter and policy,
+ *        in the reference's order.
  *
  * @param[in,out] _app    the command.
  * @param[in]     _index  the configuration's index.
@@ -3720,7 +3757,8 @@ d_internal_option_configure(
     size_t                 _index
 )
 {
-    const struct dj_tests_arg_option_config* const config = &CONFIGS[_index];
+    const struct dj_tests_arg_option_config* const config =
+        &dj_internal_configs[_index];
     struct dj_arg_option* const                    option =
         d_internal_option_numbered(_app,
                                    "--o",
@@ -3743,8 +3781,8 @@ d_internal_option_configure(
 }
 
 /**
- * @brief Appends the A lines of a configuration: each of INPUTS added
- *        alone, with the values it made and how many.
+ * @brief Appends the A lines of a configuration: each of dj_internal_inputs
+ *        added alone, with the values it made and how many.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  the option, cleared before each input.
@@ -3761,9 +3799,10 @@ d_internal_option_added(
         int added = -1;
 
         d_arg_option_clear(_option);
-        (void)d_arg_option_add_result(_option,
-                                      d_pack_text_from_cstr(INPUTS[index]),
-                                      &added);
+        (void)d_arg_option_add_result(
+                  _option,
+                  d_pack_text_from_cstr(dj_internal_inputs[index]),
+                  &added);
 
         size_t                           count   = 0u;
         const struct dj_pack_text* const results = d_arg_option_results(_option,
@@ -3784,14 +3823,14 @@ d_internal_option_added(
 }
 
 /**
- * @brief Appends the R line of one of LISTS: what the option's policy keeps
- *        of the values, or the refusal, as CLI11's reduced_results, which
- *        reduces only values there are.
+ * @brief Appends the R line of one of dj_internal_lists: what the option's
+ *        policy keeps of the values, or the refusal, as CLI11's
+ *        reduced_results, which reduces only values there are.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _run     the run, whose parser reports a refusal.
  * @param[in,out] _option  the option, holding the list's values.
- * @param[in]     _list    the list's index in LISTS.
+ * @param[in]     _list    the list's index in dj_internal_lists.
  */
 static void
 d_internal_option_reduced(
@@ -3873,8 +3912,9 @@ d_internal_option_as_text(
 }
 
 /**
- * @brief Whether one of CONFIGS writes its transcript: the configuration's
- *        counts, its A lines, then the R and S lines of each of LISTS.
+ * @brief Whether one of dj_internal_configs writes its transcript: the
+ *        configuration's counts, its A lines, then the R and S lines of each of
+ *        dj_internal_lists.
  *
  * @param[in] _index  the configuration's index.
  * @return whether the transcript was CLI11's.
@@ -3917,13 +3957,13 @@ d_internal_option_configured(
     for (size_t list = 0u; list < LIST_COUNT; ++list)
     {
         d_internal_option_give(option,
-                               LISTS[list]);
+                               dj_internal_lists[list]);
         d_internal_option_reduced(&out,
                                   &run,
                                   option,
                                   list);
         d_internal_option_give(option,
-                               LISTS[list]);
+                               dj_internal_lists[list]);
         (void)d_arg_buffer_printf(&out,
                                   "S %d ",
                                   (int)list);
@@ -3932,9 +3972,10 @@ d_internal_option_configured(
                                   option);
     }
 
-    const bool same = d_tests_arg_same(CFG_TRANSCRIPTS[_index].name,
-                                       d_arg_buffer_text(&out),
-                                       CFG_TRANSCRIPTS[_index].text);
+    const bool same =
+        d_tests_arg_same(dj_internal_cfg_transcripts[_index].name,
+                         d_arg_buffer_text(&out),
+                         dj_internal_cfg_transcripts[_index].text);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -4074,9 +4115,9 @@ d_internal_option_as_list(
 }
 
 /**
- * @brief Appends the V and S lines of one of AS_CASES, in a parser of its
- *        own: the values, or the default, read as a list of text, then as
- *        one text.
+ * @brief Appends the V and S lines of one of dj_internal_as_cases, in a parser
+ *        of its own: the values, or the default, read as a list of text, then
+ *        as one text.
  *
  * @param[in,out] _out    the transcript.
  * @param[in]     _index  the case's index.
@@ -4087,7 +4128,8 @@ d_internal_option_as_one(
     size_t                _index
 )
 {
-    const struct dj_tests_arg_option_as_case* const as_case = &AS_CASES[_index];
+    const struct dj_tests_arg_option_as_case* const as_case =
+        &dj_internal_as_cases[_index];
     struct dj_tests_arg_run                         run     = { 0 };
     struct dj_arg_command* const                    app     =
         d_tests_arg_begin(&run);
@@ -4131,7 +4173,8 @@ d_internal_option_as_one(
 }
 
 /**
- * @brief Configures FLAG_DEFINITION's flag as one of FLAG_CONFIGS says.
+ * @brief Configures dj_internal_flag_definition's flag as one of
+ *        dj_internal_flag_configs says.
  *
  * @param[in,out] _flag    the flag.
  * @param[in]     _config  the configuration.
@@ -4218,9 +4261,10 @@ d_internal_option_flag_line(
 }
 
 /**
- * @brief Whether one of FLAG_TRANSCRIPTS is written: FLAG_DEFINITION's
- *        flag, configured as one of FLAG_CONFIGS says, asked for half of
- *        FLAG_ASKED with each of FLAG_INPUTS.
+ * @brief Whether one of dj_internal_flag_transcripts is written:
+ *        dj_internal_flag_definition's flag, configured as one of
+ *        dj_internal_flag_configs says, asked for half of
+ *        dj_internal_flag_asked with each of dj_internal_flag_inputs.
  *
  * @param[in] _index  the transcript's index: twice the configuration's,
  *                    and one more for the second half.
@@ -4234,13 +4278,14 @@ d_internal_option_flag_half(
     const size_t                 first = (_index % 2u) * (size_t)FLAG_HALF;
     struct dj_tests_arg_run      run   = { 0 };
     struct dj_arg_command* const app   = d_tests_arg_begin(&run);
-    struct dj_arg_option* const  flag  = d_arg_command_add_flag(app,
-                                                                FLAG_DEFINITION,
-                                                                NULL);
+    struct dj_arg_option* const  flag  =
+        d_arg_command_add_flag(app,
+                               dj_internal_flag_definition,
+                               NULL);
     struct dj_arg_buffer         out   = D_ARG_BUFFER_INIT;
 
     d_internal_option_flag_configure(flag,
-                                     &FLAG_CONFIGS[_index / 2u]);
+                                     &dj_internal_flag_configs[_index / 2u]);
 
     // each name of the half
     for (size_t name = first; name < first + (size_t)FLAG_HALF; ++name)
@@ -4251,14 +4296,15 @@ d_internal_option_flag_half(
             d_internal_option_flag_line(&out,
                                         &run,
                                         flag,
-                                        FLAG_ASKED[name],
-                                        FLAG_INPUTS[input]);
+                                        dj_internal_flag_asked[name],
+                                        dj_internal_flag_inputs[input]);
         }
     }
 
-    const bool same = d_tests_arg_same(FLAG_TRANSCRIPTS[_index].name,
-                                       d_arg_buffer_text(&out),
-                                       FLAG_TRANSCRIPTS[_index].text);
+    const bool same =
+        d_tests_arg_same(dj_internal_flag_transcripts[_index].name,
+                         d_arg_buffer_text(&out),
+                         dj_internal_flag_transcripts[_index].text);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -4267,8 +4313,8 @@ d_internal_option_flag_half(
 }
 
 /**
- * @brief The callback of CALLBACKS: writes what it was given, then accepts
- *        or refuses the values, as its case says.
+ * @brief The callback of dj_internal_callbacks: writes what it was given, then
+ *        accepts or refuses the values, as its case says.
  *
  * @param[in] _option   the option; unused.
  * @param[in] _results  the values.
@@ -4304,8 +4350,8 @@ d_internal_option_callback(
 }
 
 /**
- * @brief Adds the option of one of CALLBACK_CASES, with the callback of
- *        CALLBACKS when the case has one.
+ * @brief Adds the option of one of dj_internal_callback_cases, with the
+ *        callback of dj_internal_callbacks when the case has one.
  *
  * @param[in,out] _app     the command.
  * @param[in]     _names   the option's names.
@@ -4336,8 +4382,8 @@ d_internal_option_add_called(
 }
 
 /**
- * @brief Makes the option of one of CALLBACK_CASES, `--<name>`, as the
- *        reference does: its expected count, policy, forced callback,
+ * @brief Makes the option of one of dj_internal_callback_cases, `--<name>`, as
+ *        the reference does: its expected count, policy, forced callback,
  *        default text and group, then its values.
  *
  * @param[in,out] _app     the command.
@@ -4388,9 +4434,10 @@ d_internal_option_call_option(
 }
 
 /**
- * @brief Appends the CALLBACKS lines of one of CALLBACK_CASES, in a parser
- *        of its own: what the callback was given, how the run ended,
- *        whether the callback ran, and the results left.
+ * @brief Appends the dj_internal_callbacks lines of one of
+ *        dj_internal_callback_cases, in a parser of its own: what the callback
+ *        was given, how the run ended, whether the callback ran, and the
+ *        results left.
  *
  * @param[in,out] _out    the transcript.
  * @param[in]     _index  the case's index.
@@ -4403,7 +4450,7 @@ d_internal_option_call(
 {
     struct dj_tests_arg_option_called called =
     {
-        &CALLBACK_CASES[_index],
+        &dj_internal_callback_cases[_index],
         _out
     };
     struct dj_tests_arg_run      run    = { 0 };
@@ -4449,9 +4496,9 @@ d_internal_option_call(
 }
 
 /**
- * @brief Appends what TEXT writes of an option: its description, option
- *        text and group, its type name with its validators' descriptions,
- *        its environment variable, and its name.
+ * @brief Appends what dj_internal_text writes of an option: its description,
+ *        option text and group, its type name with its validators'
+ *        descriptions, its environment variable, and its name.
  *
  * @param[in,out] _out     the transcript.
  * @param[in]     _label   what the line starts with.
@@ -4508,7 +4555,7 @@ d_internal_option_type_fn(
 }
 
 /**
- * @brief A dj_arg_option_text_fn writing `fn`, the default DEFAULTS
+ * @brief A dj_arg_option_text_fn writing `fn`, the default dj_internal_defaults
  *        captures through a function.
  *
  * @param[in] _option   the option; unused.
@@ -4531,8 +4578,8 @@ d_internal_option_default_fn(
 }
 
 /**
- * @brief A dj_arg_each_fn that does nothing, as TEXT's each(), which has no
- *        description.
+ * @brief A dj_arg_each_fn that does nothing, as dj_internal_text's each(),
+ *        which has no description.
  *
  * @param[in] _option   the option; unused.
  * @param[in] _value    the value; unused.
@@ -4554,8 +4601,8 @@ d_internal_option_each_nothing(
 }
 
 /**
- * @brief Appends TEXT's lines for an option's own text: a new description,
- *        option text and type name, one after another.
+ * @brief Appends dj_internal_text's lines for an option's own text: a new
+ *        description, option text and type name, one after another.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  the option.
@@ -4586,9 +4633,9 @@ d_internal_option_text_named(
 }
 
 /**
- * @brief Appends TEXT's lines for an option's validators: a check, a
- *        transformation, which goes before it, a function run on each
- *        value, and a type name written by a function.
+ * @brief Appends dj_internal_text's lines for an option's validators: a check,
+ *        a transformation, which goes before it, a function run on each value,
+ *        and a type name written by a function.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  the option.
@@ -4632,8 +4679,8 @@ d_internal_option_text_validated(
 }
 
 /**
- * @brief Appends TEXT's lines for an option's environment variable and
- *        group: a group named, one refused for its newline, and the empty
+ * @brief Appends dj_internal_text's lines for an option's environment variable
+ *        and group: a group named, one refused for its newline, and the empty
  *        group, which hides the option.
  *
  * @param[in,out] _out     the transcript.
@@ -4686,8 +4733,8 @@ d_internal_option_text_grouped(
 }
 
 /**
- * @brief Appends TEXT's last line: an option's text emptied, its group
- *        back to OPTIONS.
+ * @brief Appends dj_internal_text's last line: an option's text emptied, its
+ *        group back to OPTIONS.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  the option.
@@ -4716,9 +4763,9 @@ d_internal_option_text_cleared(
 }
 
 // dj_tests_arg_option_defaulted
-//   struct: what DEFAULTS works on: the run, the transcript, its options -
-// one bound to nothing, one to `n`, one to `s` - and the two variables,
-// which the options borrow for as long as the run lasts.
+//   struct: what dj_internal_defaults works on: the run, the transcript, its
+// options - one bound to nothing, one to `n`, one to `s` - and the two
+// variables, which the options borrow for as long as the run lasts.
 struct dj_tests_arg_option_defaulted
 {
     struct dj_tests_arg_run* run;
@@ -4731,8 +4778,8 @@ struct dj_tests_arg_option_defaulted
 };
 
 /**
- * @brief Appends what DEFAULTS writes of an option: its default text and
- *        its values as given.
+ * @brief Appends what dj_internal_defaults writes of an option: its default
+ *        text and its values as given.
  *
  * @param[in,out] _out     the transcript.
  * @param[in]     _label   what the line starts with.
@@ -4763,10 +4810,10 @@ d_internal_option_default_show(
 }
 
 /**
- * @brief Appends a default value set, or its refusal, as DEFAULTS writes
- *        it: `[default_val <name> <text>] ok`, or CLI11's exception.
+ * @brief Appends a default value set, or its refusal, as dj_internal_defaults
+ *        writes it: `[default_val <name> <text>] ok`, or CLI11's exception.
  *
- * @param[in,out] _defaulted  what DEFAULTS works on.
+ * @param[in,out] _defaulted  what dj_internal_defaults works on.
  * @param[in]     _label      the option's label in the line.
  * @param[in,out] _option     the option.
  * @param[in]     _text       the default.
@@ -4802,8 +4849,8 @@ d_internal_option_default_try(
 
 /**
  * @brief Appends a default given as a typed value, or its refusal, as
- *        DEFAULT_TYPED writes it: `[default_val <name> <text>] ok`, or the
- *        refusal as CLI11's exception.
+ *        dj_internal_default_typed writes it: `[default_val <name> <text>] ok`,
+ *        or the refusal as CLI11's exception.
  *
  * @param[in,out] _run     the run whose parser records a refusal.
  * @param[in,out] _out     the transcript.
@@ -4845,10 +4892,10 @@ d_internal_option_typed_try(
 }
 
 /**
- * @brief Appends DEFAULTS' first lines: each option new, then each
+ * @brief Appends dj_internal_defaults' first lines: each option new, then each
  *        option's default captured - the `int`'s again once it changed.
  *
- * @param[in,out] _defaulted  what DEFAULTS works on.
+ * @param[in,out] _defaulted  what dj_internal_defaults works on.
  */
 static void
 d_internal_option_defaults_captured(
@@ -4888,11 +4935,11 @@ d_internal_option_defaults_captured(
 }
 
 /**
- * @brief Appends DEFAULTS' lines for defaults set: a default text, a
- *        default value beside a value given, one that reaches the bound
+ * @brief Appends dj_internal_defaults' lines for defaults set: a default text,
+ *        a default value beside a value given, one that reaches the bound
  *        `int`, one it cannot take, and one set without the callback.
  *
- * @param[in,out] _defaulted  what DEFAULTS works on.
+ * @param[in,out] _defaulted  what dj_internal_defaults works on.
  */
 static void
 d_internal_option_defaults_valued(
@@ -4944,11 +4991,11 @@ d_internal_option_defaults_valued(
 }
 
 /**
- * @brief Appends DEFAULTS' last lines: a default value reaching the bound
- *        text, one a validator refuses, and a default captured through a
+ * @brief Appends dj_internal_defaults' last lines: a default value reaching the
+ *        bound text, one a validator refuses, and a default captured through a
  *        function.
  *
- * @param[in,out] _defaulted  what DEFAULTS works on.
+ * @param[in,out] _defaulted  what dj_internal_defaults works on.
  */
 static void
 d_internal_option_defaults_checked(
@@ -4988,7 +5035,7 @@ d_internal_option_defaults_checked(
 }
 
 // RELATED_COUNT
-//   constant: how many options RELATIONS relates.
+//   constant: how many options dj_internal_relations relates.
 enum
 {
     RELATED_COUNT = 4
@@ -5000,10 +5047,10 @@ enum
  *
  * @param[in,out] _out      the transcript.
  * @param[in]     _list     the list.
- * @param[in]     _options  RELATIONS' options, whose names - `--a`, `--b`,
- *                          `-c`, `pos` - are in sorted order already, so
- *                          that listing the ones the list holds in this
- *                          order sorts them.
+ * @param[in]     _options  dj_internal_relations' options, whose names - `--a`,
+ *                          `--b`, `-c`, `pos` - are in sorted order already, so
+ *                          that listing the ones the list holds in this order
+ *                          sorts them.
  */
 static void
 d_internal_option_related(
@@ -5043,12 +5090,12 @@ d_internal_option_related(
 }
 
 /**
- * @brief Appends a line of RELATIONS: its label, then each option's name,
- *        the options it needs, and the options it excludes.
+ * @brief Appends a line of dj_internal_relations: its label, then each option's
+ *        name, the options it needs, and the options it excludes.
  *
  * @param[in,out] _out      the transcript.
  * @param[in]     _label    what the line starts with.
- * @param[in]     _options  RELATIONS' options.
+ * @param[in]     _options  dj_internal_relations' options.
  */
 static void
 d_internal_option_relations_show(
@@ -5087,8 +5134,8 @@ d_internal_option_relations_show(
 }
 
 /**
- * @brief Appends what a relation that can fail came to, as RELATIONS
- *        writes it: `ok`, or CLI11's exception.
+ * @brief Appends what a relation that can fail came to, as
+ *        dj_internal_relations writes it: `ok`, or CLI11's exception.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _run     the run, whose parser records a refusal.
@@ -5117,8 +5164,8 @@ d_internal_option_relation_tried(
 }
 
 /**
- * @brief Makes RELATIONS' options: `--a`, `--b`, the flag `-c`, and the
- *        positional `pos`.
+ * @brief Makes dj_internal_relations' options: `--a`, `--b`, the flag `-c`, and
+ *        the positional `pos`.
  *
  * @param[in,out] _app      the command.
  * @param[out]    _options  receives the options, in that order.
@@ -5145,23 +5192,23 @@ d_internal_option_relatable(
     return;
 }
 
-// MISSING_NAMES
-//   constant: the names RELATIONS asks `--a` to need, none of them an
-// option's: an unknown long name, a long name without its dashes, the
-// long name with one dash, and the empty name.
-static const char* const MISSING_NAMES[] =
+// dj_internal_missing_names
+//   constant: the names dj_internal_relations asks `--a` to need, none of them
+// an option's: an unknown long name, a long name without its dashes, the long
+// name with one dash, and the empty name.
+static const char* const dj_internal_missing_names[] =
 {
     "--zz", "b", "-b", "", NULL
 };
 
 /**
- * @brief Appends RELATIONS' refusals: options needed by names no option
- *        has, an option excluding itself, and an exclusion by a name no
+ * @brief Appends dj_internal_relations' refusals: options needed by names no
+ *        option has, an option excluding itself, and an exclusion by a name no
  *        option has.
  *
  * @param[in,out] _out      the transcript.
  * @param[in,out] _run      the run, whose parser records the refusals.
- * @param[in,out] _options  RELATIONS' options.
+ * @param[in,out] _options  dj_internal_relations' options.
  */
 static void
 d_internal_option_relations_refused(
@@ -5171,16 +5218,16 @@ d_internal_option_relations_refused(
 )
 {
     // each missing name
-    for (size_t index = 0u; MISSING_NAMES[index] != NULL; ++index)
+    for (size_t index = 0u; dj_internal_missing_names[index] != NULL; ++index)
     {
         (void)d_arg_buffer_printf(_out,
                                   "[needs %s] ",
-                                  MISSING_NAMES[index]);
+                                  dj_internal_missing_names[index]);
         d_internal_option_relation_tried(
             _out,
             _run,
             d_arg_option_needs_name(_options[0],
-                                    MISSING_NAMES[index]));
+                                    dj_internal_missing_names[index]));
     }
 
     (void)d_arg_buffer_append_cstr(_out,
@@ -5200,12 +5247,12 @@ d_internal_option_relations_refused(
 }
 
 /**
- * @brief Appends RELATIONS' removals, in the reference's order: `--a`'s
- *        need of `--b` twice, `-c`'s exclusion of `--b` twice, and `--a`'s
- *        exclusion of `-c`, which it never had.
+ * @brief Appends dj_internal_relations' removals, in the reference's order:
+ *        `--a`'s need of `--b` twice, `-c`'s exclusion of `--b` twice, and
+ *        `--a`'s exclusion of `-c`, which it never had.
  *
  * @param[in,out] _out      the transcript.
- * @param[in,out] _options  RELATIONS' options.
+ * @param[in,out] _options  dj_internal_relations' options.
  */
 static void
 d_internal_option_relations_removed(
@@ -5236,7 +5283,7 @@ d_internal_option_relations_removed(
 }
 
 /**
- * @brief VALIDATORS' NOX: refuses a value holding an `x`.
+ * @brief dj_internal_validators' NOX: refuses a value holding an `x`.
  *
  * @param[in]     _validator   the validator; unused.
  * @param[in,out] _validation  the value, and where the verdict goes.
@@ -5264,7 +5311,7 @@ d_internal_option_nox(
 }
 
 /**
- * @brief VALIDATORS' UPPER: raises a value's lowercase letters.
+ * @brief dj_internal_validators' UPPER: raises a value's lowercase letters.
  *
  * @param[in]     _validator   the validator; unused.
  * @param[in,out] _validation  the value, replaced.
@@ -5303,7 +5350,7 @@ d_internal_option_upper(
 }
 
 /**
- * @brief VALIDATORS' BAD: refuses the value `BAD`.
+ * @brief dj_internal_validators' BAD: refuses the value `BAD`.
  *
  * @param[in]     _validator   the validator; unused.
  * @param[in,out] _validation  the value, and where the verdict goes.
@@ -5325,7 +5372,8 @@ d_internal_option_bad(
 }
 
 /**
- * @brief VALIDATORS' ZERO: refuses the value `x`, applied to one index.
+ * @brief dj_internal_validators' ZERO: refuses the value `x`, applied to one
+ *        index.
  *
  * @param[in]     _validator   the validator; unused.
  * @param[in,out] _validation  the value, and where the verdict goes.
@@ -5347,7 +5395,7 @@ d_internal_option_zero(
 }
 
 /**
- * @brief VALIDATORS' EMPTY: refuses the empty value.
+ * @brief dj_internal_validators' EMPTY: refuses the empty value.
  *
  * @param[in]     _validator   the validator; unused.
  * @param[in,out] _validation  the value, and where the verdict goes.
@@ -5395,9 +5443,9 @@ d_internal_option_log(
 }
 
 /**
- * @brief Gives `--v` VALIDATORS' validators, in the reference's order: NOX
- *        checked, UPPER as a transformation, the log run on each value,
- *        and BAD checked.
+ * @brief Gives `--v` dj_internal_validators' validators, in the reference's
+ *        order: NOX checked, UPPER as a transformation, the log run on each
+ *        value, and BAD checked.
  *
  * @param[in,out] _option  the option.
  * @param[in,out] _log     the buffer the log is kept in, borrowed.
@@ -5434,8 +5482,8 @@ d_internal_option_validators_added(
 }
 
 /**
- * @brief Appends a validator found, as VALIDATORS writes it: `<name>
- *        <description>`, or `none` for none.
+ * @brief Appends a validator found, as dj_internal_validators writes it:
+ *        `<name> <description>`, or `none` for none.
  *
  * @param[in,out] _out        the transcript.
  * @param[in]     _validator  the validator; NULL for none.
@@ -5468,25 +5516,25 @@ d_internal_option_validator_found(
     return;
 }
 
-// VALIDATOR_NAMES
-//   constant: the names VALIDATORS looks validators up by: each one's, the
-// empty name, which finds the unnamed one, and a name none has.
-static const char* const VALIDATOR_NAMES[] =
+// dj_internal_validator_names
+//   constant: the names dj_internal_validators looks validators up by: each
+// one's, the empty name, which finds the unnamed one, and a name none has.
+static const char* const dj_internal_validator_names[] =
 {
     "nox", "upper", "bad", "", "zz", NULL
 };
 
 // VALIDATOR_INDICES
-//   constant: how many indices VALIDATORS looks validators up by, from 0:
-// one past the four the option has.
+//   constant: how many indices dj_internal_validators looks validators up by,
+// from 0: one past the four the option has.
 enum
 {
     VALIDATOR_INDICES = 5
 };
 
 /**
- * @brief Appends VALIDATORS' lookups: the type name the validators make,
- *        then each of VALIDATOR_NAMES and each index.
+ * @brief Appends dj_internal_validators' lookups: the type name the validators
+ *        make, then each of dj_internal_validator_names and each index.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  `--v`, with its validators.
@@ -5505,15 +5553,15 @@ d_internal_option_validators_found(
                                    ">\n");
 
     // each name
-    for (size_t index = 0u; VALIDATOR_NAMES[index] != NULL; ++index)
+    for (size_t index = 0u; dj_internal_validator_names[index] != NULL; ++index)
     {
         (void)d_arg_buffer_printf(_out,
                                   "[get %s] ",
-                                  VALIDATOR_NAMES[index]);
+                                  dj_internal_validator_names[index]);
         d_internal_option_validator_found(
             _out,
             d_arg_option_validator(_option,
-                                   VALIDATOR_NAMES[index]));
+                                   dj_internal_validator_names[index]));
     }
 
     // each index
@@ -5531,10 +5579,10 @@ d_internal_option_validators_found(
 }
 
 /**
- * @brief Appends a line of VALIDATORS: an option's values validated and
- *        reduced as a parse leaves them - CLI11's run_callback of an
- *        option with no callback - then its values as validation left
- *        them; or the refusal.
+ * @brief Appends a line of dj_internal_validators: an option's values validated
+ *        and reduced as a parse leaves them - CLI11's run_callback of an option
+ *        with no callback - then its values as validation left them; or the
+ *        refusal.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _run     the run, whose parser reports a refusal.
@@ -5586,11 +5634,11 @@ d_internal_option_validated(
     return;
 }
 
-// VALIDATED_VALUES
-//   constant: the values VALIDATORS gives `--v`, a list at a time: two
-// that pass, the one BAD refuses once UPPER raised it, one NOX refuses
+// dj_internal_validated_values
+//   constant: the values dj_internal_validators gives `--v`, a list at a time:
+// two that pass, the one BAD refuses once UPPER raised it, one NOX refuses
 // before UPPER could, and the empty value. Each list ends in NULL.
-static const char* const VALIDATED_VALUES[][3] =
+static const char* const dj_internal_validated_values[][3] =
 {
     { "a", "b", NULL },
     { "bad", NULL, NULL },
@@ -5598,10 +5646,11 @@ static const char* const VALIDATED_VALUES[][3] =
     { "", NULL, NULL }
 };
 
-// INDEXED_VALUES
-//   constant: the values VALIDATORS gives `--t`, which keeps the last of
-// them and checks `x` at index 0 alone, a list at a time; each ends in NULL.
-static const char* const INDEXED_VALUES[][4] =
+// dj_internal_indexed_values
+//   constant: the values dj_internal_validators gives `--t`, which keeps the
+// last of them and checks `x` at index 0 alone, a list at a time; each ends in
+// NULL.
+static const char* const dj_internal_indexed_values[][4] =
 {
     { "x", "y", "z", NULL },
     { "y", "z", "x", NULL },
@@ -5609,8 +5658,9 @@ static const char* const INDEXED_VALUES[][4] =
 };
 
 /**
- * @brief Appends VALIDATORS' lines for `--v`: each of VALIDATED_VALUES
- *        validated, then what its validators logged.
+ * @brief Appends dj_internal_validators' lines for `--v`: each of
+ *        dj_internal_validated_values validated, then what its validators
+ *        logged.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _run     the run, whose parser reports a refusal.
@@ -5627,12 +5677,12 @@ d_internal_option_validators_reduced(
 {
     // each list
     for (size_t index = 0u;
-         index < sizeof(VALIDATED_VALUES) / sizeof(VALIDATED_VALUES[0]);
+         index < D_ARRAY_COUNT(dj_internal_validated_values);
          ++index)
     {
         d_arg_buffer_clear(_log);
         d_internal_option_give(_option,
-                               VALIDATED_VALUES[index]);
+                               dj_internal_validated_values[index]);
         d_internal_option_validated(_out,
                                     _run,
                                     "reduce",
@@ -5649,9 +5699,9 @@ d_internal_option_validators_reduced(
 }
 
 /**
- * @brief Appends VALIDATORS' lines for validators applied to one index:
- *        `--t`, which keeps its last value and checks index 0, given each
- *        of INDEXED_VALUES.
+ * @brief Appends dj_internal_validators' lines for validators applied to one
+ *        index: `--t`, which keeps its last value and checks index 0, given
+ *        each of dj_internal_indexed_values.
  *
  * @param[in,out] _out  the transcript.
  * @param[in,out] _run  the run, whose parser reports a refusal.
@@ -5687,11 +5737,11 @@ d_internal_option_validators_indexed(
 
     // each list
     for (size_t index = 0u;
-         index < sizeof(INDEXED_VALUES) / sizeof(INDEXED_VALUES[0]);
+         index < D_ARRAY_COUNT(dj_internal_indexed_values);
          ++index)
     {
         d_internal_option_give(option,
-                               INDEXED_VALUES[index]);
+                               dj_internal_indexed_values[index]);
         d_internal_option_validated(_out,
                                     _run,
                                     "index",
@@ -5702,8 +5752,8 @@ d_internal_option_validators_indexed(
 }
 
 /**
- * @brief Appends VALIDATORS' lines for an empty value: not validated where
- *        no value is expected, refused where one is.
+ * @brief Appends dj_internal_validators' lines for an empty value: not
+ *        validated where no value is expected, refused where one is.
  *
  * @param[in,out] _out  the transcript.
  * @param[in,out] _run  the run, whose parser reports a refusal.
@@ -5754,8 +5804,8 @@ d_internal_option_validators_empty(
 }
 
 // dj_tests_arg_option_bound
-//   struct: the variables BINDING binds, which the options borrow for as
-// long as the run lasts.
+//   struct: the variables dj_internal_binding binds, which the options borrow
+// for as long as the run lasts.
 struct dj_tests_arg_option_bound
 {
     int          i;
@@ -5766,8 +5816,8 @@ struct dj_tests_arg_option_bound
 };
 
 /**
- * @brief Appends what binding made of an option, as BINDING writes it: its
- *        type name, its counts, and its variable's value.
+ * @brief Appends what binding made of an option, as dj_internal_binding writes
+ *        it: its type name, its counts, and its variable's value.
  *
  * @param[in,out] _out     the transcript.
  * @param[in]     _label   what the line starts with.
@@ -5801,8 +5851,8 @@ d_internal_option_bound_show(
 }
 
 /**
- * @brief Appends a value run into a bound option's variable, as BINDING
- *        writes it: the variable's value, or the refusal.
+ * @brief Appends a value run into a bound option's variable, as
+ *        dj_internal_binding writes it: the variable's value, or the refusal.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _run     the run, whose parser reports a refusal.
@@ -5852,20 +5902,21 @@ d_internal_option_bound_run(
 }
 
 // dj_tests_arg_option_binding_case
-//   struct: one of BINDING's runs: the index of the option, in the order
-// BINDING makes them, and the value given.
+//   struct: one of dj_internal_binding's runs: the index of the option, in the
+// order dj_internal_binding makes them, and the value given.
 struct dj_tests_arg_option_binding_case
 {
     size_t      option;
     const char* given;
 };
 
-// BINDING_RUNS
-//   constant: BINDING's runs, in the reference's order: each type with
-// values it takes and values it refuses, the `int` past its range. A
+// dj_internal_binding_runs
+//   constant: dj_internal_binding's runs, in the reference's order: each type
+// with values it takes and values it refuses, the `int` past its range. A
 // variable is written only after a run that passed: what one holds after a
 // refusal departs from CLI11, whose conversions write part of a value.
-static const struct dj_tests_arg_option_binding_case BINDING_RUNS[] =
+static const struct dj_tests_arg_option_binding_case
+dj_internal_binding_runs[] =
 {
     { 0u, "7"                    },
     { 0u, "0x10"                 },
@@ -5882,26 +5933,28 @@ static const struct dj_tests_arg_option_binding_case BINDING_RUNS[] =
     { 4u, "-9223372036854775808" }
 };
 
-// BINDING_LABELS
-//   constant: the label of each option BINDING makes, in order.
-static const char* const BINDING_LABELS[] =
+// dj_internal_binding_labels
+//   constant: the label of each option dj_internal_binding makes, in order.
+static const char* const dj_internal_binding_labels[] =
 {
     "int", "double", "string", "unsigned", "long long"
 };
 
 // BINDING_COUNT
-//   constant: how many options BINDING makes.
+//   constant: how many options dj_internal_binding makes.
 enum
 {
     BINDING_COUNT = 5
 };
 
 /**
- * @brief Makes BINDING's options, each bound to one of its variables.
+ * @brief Makes dj_internal_binding's options, each bound to one of its
+ *        variables.
  *
  * @param[in,out] _app      the command.
  * @param[in,out] _bound    the variables, borrowed by the options.
- * @param[out]    _options  receives the options, in BINDING_LABELS' order.
+ * @param[out]    _options  receives the options, in dj_internal_binding_labels'
+ *                          order.
  */
 static void
 d_internal_option_bind_all(
@@ -5945,7 +5998,8 @@ d_internal_option_bind_all(
 }
 
 /**
- * @brief An option callback that accepts every value, as RESULTS' does.
+ * @brief An option callback that accepts every value, as dj_internal_results'
+ *        does.
  *
  * @param[in] _option   the option; unused.
  * @param[in] _results  the values; unused.
@@ -5970,8 +6024,9 @@ d_internal_option_accept(
 }
 
 /**
- * @brief Appends what RESULTS writes of an option: how many values it has,
- *        whether it was given, whether its callback ran, and its values.
+ * @brief Appends what dj_internal_results writes of an option: how many values
+ *        it has, whether it was given, whether its callback ran, and its
+ *        values.
  *
  * @param[in,out] _out     the transcript.
  * @param[in]     _label   what the line starts with.
@@ -6004,8 +6059,8 @@ d_internal_option_results_show(
 }
 
 /**
- * @brief Appends RESULTS' lines for values added and run: one value, two
- *        split at the delimiter, the callback, and a value after it.
+ * @brief Appends dj_internal_results' lines for values added and run: one
+ *        value, two split at the delimiter, the callback, and a value after it.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  `--r`.
@@ -6046,9 +6101,9 @@ d_internal_option_results_added(
 }
 
 /**
- * @brief Appends RESULTS' lines for an option cleared and forced: cleared,
- *        its callback forced and run with no values, no longer forced, then
- *        given two values at once and read as a list.
+ * @brief Appends dj_internal_results' lines for an option cleared and forced:
+ *        cleared, its callback forced and run with no values, no longer forced,
+ *        then given two values at once and read as a list.
  *
  * @param[in,out] _out     the transcript.
  * @param[in,out] _option  `--r`.
@@ -6108,9 +6163,9 @@ d_internal_option_results_forced(
 
 /**
  * @brief Whether a bound `int` keeps its value when a default it cannot
- *        take is refused, as DEPARTED_DEFAULT says.
+ *        take is refused, as dj_internal_departed_default says.
  *
- * @return whether the transcript was DEPARTED_DEFAULT.
+ * @return whether the transcript was dj_internal_departed_default.
  */
 static bool
 d_internal_option_default_kept(void)
@@ -6134,7 +6189,7 @@ d_internal_option_default_kept(void)
 
     const bool same = d_tests_arg_same("DEPARTED_DEFAULT",
                                        d_arg_buffer_text(&out),
-                                       DEPARTED_DEFAULT);
+                                       dj_internal_departed_default);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -6169,15 +6224,15 @@ d_tests_arg_option_names(void)
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
     // each definition, in a parser of its own
-    for (size_t index = 0u; DEFINITIONS[index] != NULL; ++index)
+    for (size_t index = 0u; dj_internal_definitions[index] != NULL; ++index)
     {
         d_internal_option_define(&out,
-                                 DEFINITIONS[index]);
+                                 dj_internal_definitions[index]);
     }
 
     const bool same = d_tests_arg_same("NAMES",
                                        d_arg_buffer_text(&out),
-                                       NAMES);
+                                       dj_internal_names);
 
     d_arg_buffer_release(&out);
 
@@ -6202,15 +6257,17 @@ d_tests_arg_option_flag_names(void)
     struct dj_arg_buffer out = D_ARG_BUFFER_INIT;
 
     // each definition, in a parser of its own
-    for (size_t index = 0u; FLAG_DEFINITIONS[index] != NULL; ++index)
+    for (size_t index = 0u;
+         dj_internal_flag_definitions[index] != NULL;
+         ++index)
     {
         d_internal_option_define_flag(&out,
-                                      FLAG_DEFINITIONS[index]);
+                                      dj_internal_flag_definitions[index]);
     }
 
     const bool same = d_tests_arg_same("FLAG_NAMES",
                                        d_arg_buffer_text(&out),
-                                       FLAG_NAMES);
+                                       dj_internal_flag_names);
 
     d_arg_buffer_release(&out);
 
@@ -6236,28 +6293,28 @@ d_tests_arg_option_taken(void)
     struct dj_arg_buffer         out = D_ARG_BUFFER_INIT;
 
     // each option in turn, in the one command
-    for (size_t index = 0u; TAKEN_OPTIONS[index] != NULL; ++index)
+    for (size_t index = 0u; dj_internal_taken_options[index] != NULL; ++index)
     {
         d_internal_option_try(&out,
                               &run,
                               app,
-                              TAKEN_OPTIONS[index],
+                              dj_internal_taken_options[index],
                               false);
     }
 
     // then each flag
-    for (size_t index = 0u; TAKEN_FLAGS[index] != NULL; ++index)
+    for (size_t index = 0u; dj_internal_taken_flags[index] != NULL; ++index)
     {
         d_internal_option_try(&out,
                               &run,
                               app,
-                              TAKEN_FLAGS[index],
+                              dj_internal_taken_flags[index],
                               true);
     }
 
     const bool same = d_tests_arg_same("TAKEN",
                                        d_arg_buffer_text(&out),
-                                       TAKEN);
+                                       dj_internal_taken);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -6301,7 +6358,7 @@ d_tests_arg_option_matching(void)
 
     const bool same = d_tests_arg_same("MATCH",
                                        d_arg_buffer_text(&out),
-                                       MATCH);
+                                       dj_internal_match);
 
     d_arg_buffer_release(&out);
 
@@ -6331,14 +6388,14 @@ d_tests_arg_option_conflicts(void)
     for (size_t index = 0u; index < IGNORE_COUNT; ++index)
     {
         d_internal_option_ignored(&out,
-                                  &IGNORE_CASES[index]);
+                                  &dj_internal_ignore_cases[index]);
     }
 
     d_internal_option_sharing(&out);
 
     const bool same = d_tests_arg_same("CONFLICT",
                                        d_arg_buffer_text(&out),
-                                       CONFLICT);
+                                       dj_internal_conflict);
 
     d_arg_buffer_release(&out);
 
@@ -6400,7 +6457,7 @@ d_tests_arg_option_text(void)
 
     const bool same = d_tests_arg_same("TEXT",
                                        d_arg_buffer_text(&out),
-                                       TEXT);
+                                       dj_internal_text);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -6429,9 +6486,9 @@ bool
 d_tests_arg_option_counts(void)
 {
     return d_internal_option_counted("COUNTS",
-                                     COUNT_STEPS,
+                                     dj_internal_count_steps,
                                      COUNT_STEP_COUNT,
-                                     COUNTS);
+                                     dj_internal_counts);
 }
 
 /*
@@ -6488,7 +6545,7 @@ d_tests_arg_option_defaults(void)
 
     const bool same = d_tests_arg_same("DEFAULTS",
                                        d_arg_buffer_text(&out),
-                                       DEFAULTS);
+                                       dj_internal_defaults);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -6661,7 +6718,7 @@ d_tests_arg_option_default_typed(void)
 
     const bool same = d_tests_arg_same("DEFAULT_TYPED",
                                        d_arg_buffer_text(&out),
-                                       DEFAULT_TYPED);
+                                       dj_internal_default_typed);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -6729,7 +6786,7 @@ d_tests_arg_option_relations(void)
 
     const bool same = d_tests_arg_same("RELATIONS",
                                        d_arg_buffer_text(&out),
-                                       RELATIONS);
+                                       dj_internal_relations);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -6783,7 +6840,7 @@ d_tests_arg_option_validators(void)
 
     const bool same = d_tests_arg_same("VALIDATORS",
                                        d_arg_buffer_text(&out),
-                                       VALIDATORS);
+                                       dj_internal_validators);
 
     d_tests_arg_end(&run);
     d_arg_buffer_release(&out);
@@ -6855,7 +6912,7 @@ d_tests_arg_option_as(void)
 
     const bool same = d_tests_arg_same("AS",
                                        d_arg_buffer_text(&out),
-                                       AS);
+                                       dj_internal_as);
 
     d_arg_buffer_release(&out);
 
@@ -6928,7 +6985,7 @@ d_tests_arg_option_callbacks(void)
 
     const bool same = d_tests_arg_same("CALLBACKS",
                                        d_arg_buffer_text(&out),
-                                       CALLBACKS);
+                                       dj_internal_callbacks);
 
     d_arg_buffer_release(&out);
 
@@ -6972,27 +7029,27 @@ d_tests_arg_option_binding(void)
     for (size_t index = 0u; index < (size_t)BINDING_COUNT; ++index)
     {
         d_internal_option_bound_show(&out,
-                                     BINDING_LABELS[index],
+                                     dj_internal_binding_labels[index],
                                      options[index]);
     }
 
     // each run, in order
     for (size_t index = 0u;
-         index < sizeof(BINDING_RUNS) / sizeof(BINDING_RUNS[0]);
+         index < D_ARRAY_COUNT(dj_internal_binding_runs);
          ++index)
     {
-        const size_t option = BINDING_RUNS[index].option;
+        const size_t option = dj_internal_binding_runs[index].option;
 
         d_internal_option_bound_run(&out,
                                     &run,
-                                    BINDING_LABELS[option],
+                                    dj_internal_binding_labels[option],
                                     options[option],
-                                    BINDING_RUNS[index].given);
+                                    dj_internal_binding_runs[index].given);
     }
 
     const bool same = d_tests_arg_same("BINDING",
                                        d_arg_buffer_text(&out),
-                                       BINDING);
+                                       dj_internal_binding);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -7043,7 +7100,7 @@ d_tests_arg_option_results(void)
 
     const bool same = d_tests_arg_same("RESULTS",
                                        d_arg_buffer_text(&out),
-                                       RESULTS);
+                                       dj_internal_results);
 
     d_arg_buffer_release(&out);
     d_tests_arg_end(&run);
@@ -7070,9 +7127,9 @@ bool
 d_tests_arg_option_departures(void)
 {
     const bool counts = d_internal_option_counted("DEPARTED_COUNTS",
-                                                  DEPARTED_STEPS,
+                                                  dj_internal_departed_steps,
                                                   DEPARTED_COUNT,
-                                                  DEPARTED_COUNTS);
+                                                  dj_internal_departed_counts);
     const bool kept   = d_internal_option_default_kept();
 
     return ( (counts) &&
@@ -7129,4 +7186,4 @@ const struct dj_tests_section d_tests_arg_option[] =
 // d_tests_arg_option_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_option_count =
-    sizeof(d_tests_arg_option) / sizeof(d_tests_arg_option[0]);
+    D_ARRAY_COUNT(d_tests_arg_option);

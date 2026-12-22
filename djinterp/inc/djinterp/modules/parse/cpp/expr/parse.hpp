@@ -31,7 +31,8 @@
 *
 * OPTIONS
 * -------
-*   DOptions, the C options: an option of 0 stands for the setting in force.
+*   DOptions, in parse_options.hpp, which this header includes: the C options,
+* zeroed; an option of 0 stands for the setting in force.
 *
 * CONFIGURATION
 * -------------
@@ -39,39 +40,20 @@
 * (cfg_parse.h). A record's text and facts are there as the build and the run
 * carry them (D_CFG_PARSE_DIAG_TEXT, _FACTS).
 *
-* TABLE OF CONTENTS
-* =================
-* 1.  OPTIONS AND DIAGNOSTICS
-*     -----------------------
-*     1.  DOptions
-*     2.  DDiagnosticFact, DDiagnostic
-* 2.  RESULTS
-*     -------
-*     1.  DResult
-* 3.  SOURCES
-*     -------
-*     1.  The thunk
-*     2.  DFunctionSource, make_source
-* 4.  PARSING
-*     -------
-*     1.  The one parse
-*     2.  Every source
-*
 *
 * requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expr/parse.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  OPTIONS AND DIAGNOSTICS
-    -----------------------
-    1.  DOptions
-    2.  DDiagnostic
+1.  DIAGNOSTICS
+    -----------
+    1.  DDiagnostic
 2.  RESULTS
     -------
     1.  DResult
@@ -91,6 +73,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./term.hpp"            // DTerm, NS_EXPR
 #include "./signature.hpp"       // DSignature
+#include "./parse_options.hpp"   // DOptions
 #include "../../c/diagnostic.h"  // the sink
 #include "../../c/expr/parse.h"  // the C parser
 // std
@@ -108,29 +91,10 @@ NS_EXPR
 
 
 //==============================================================================
-// 1.  OPTIONS AND DIAGNOSTICS
+// 1.  DIAGNOSTICS
 //==============================================================================
 
-// 1.1    DOptions
-//------------------------------------------------------------------------------
-// DOptions
-//   class: the parse's options (parse.h 2.2.2), zeroed: every setting 0, the
-// one in force. Its members are the C struct's, set as they are.
-class DOptions : public ::dj_parse_expr_options
-{
-public:
-    DOptions()
-    {
-        std::memset(static_cast< ::dj_parse_expr_options* >(this), 0,
-                    sizeof(::dj_parse_expr_options));
-    }
-};
-
-// a DOptions is the C options, and is passed as them
-D_STATIC_ASSERT(sizeof(DOptions) == sizeof(::dj_parse_expr_options),
-                "DOptions must add nothing to dj_parse_expr_options");
-
-// 1.2    DDiagnostic
+// 1.1    DDiagnostic
 //------------------------------------------------------------------------------
 // DDiagnosticFact
 //   class: one fact of a record, copied: its name and kind, and its text,

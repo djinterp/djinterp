@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_support.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -100,6 +100,20 @@ TABLE OF CONTENTS
          2.  d_tests_arg_validates
     3.  Completion
          1.  d_tests_arg_kind_of
+5.  SHARED CALLBACKS
+    ----------------
+    1.  d_tests_arg_held
+    2.  d_tests_arg_write_words
+    3.  d_tests_arg_do_nothing
+    4.  d_tests_arg_refuse
+    5.  d_tests_arg_kind
+    6.  d_tests_arg_command_help
+    7.  d_tests_arg_final
+    8.  d_tests_arg_case_line
+    9.  d_tests_arg_int_range
+    10.  d_tests_arg_collect
+    11.  d_tests_arg_stop_at_b
+    12.  d_tests_arg_runs_as
 */
 
 #ifndef DJINTERP_PARSE_CLI_ARG_PARSER_C_ARG_TESTS_SUPPORT_H
@@ -852,6 +866,208 @@ d_tests_arg_validates(
 unsigned int
 d_tests_arg_kind_of(
     struct dj_arg_validator _validator
+);
+
+
+//==============================================================================
+// 5.  SHARED CALLBACKS
+//==============================================================================
+//   What several suites pass to the parser as their own once did, each
+// defined once in arg_tests_support.c.
+
+// 5.1
+// d_tests_arg_held
+/**
+ * @brief Prints what a check was about when it did not hold.
+ *
+ * @param[in] _held  whether it held.
+ * @param[in] _what  what it was about.
+ * @return `_held`.
+ */
+bool
+d_tests_arg_held(
+    bool        _held,
+    const char* _what
+);
+
+// 5.2
+// d_tests_arg_write_words
+/**
+ * @brief Writes the text a usage, footer or version function of USAGE_TEXT
+ *        gives: its context's.
+ *
+ * @param[in] _command  the command; unused.
+ * @param[in] _sink     where the text goes.
+ * @param[in] _context  the text, a string.
+ * @return the sink's status.
+ */
+int
+d_tests_arg_write_words(
+    const struct dj_arg_command* _command,
+    struct dj_pack_sink          _sink,
+    void*                        _context
+);
+
+// 5.3
+// d_tests_arg_do_nothing
+/**
+ * @brief A command's callback that does nothing, for DEPARTED_CONTEXTS.
+ *
+ * @param[in] _command  the command; unused.
+ * @param[in] _context  its context; unused.
+ * @return D_ARG_OK.
+ */
+int
+d_tests_arg_do_nothing(
+    struct dj_arg_command* _command,
+    void*                  _context
+);
+
+// 5.4
+// d_tests_arg_refuse
+/**
+ * @brief Writes nothing.
+ *
+ * @param[in] _context  the sink's context; unused.
+ * @param[in] _data     the bytes offered; unused.
+ * @param[in] _size     how many; unused.
+ * @return 0, for no byte taken.
+ *
+ * A sink's write function that takes nothing, as a full disk would.
+ */
+size_t
+d_tests_arg_refuse(
+    void*       _context,
+    const void* _data,
+    size_t      _size
+);
+
+// 5.5
+// d_tests_arg_kind
+/**
+ * @brief Makes a validator that passes every value and completes as a kind
+ *        of value.
+ *
+ * @param[in] _kind  D_ARG_VALIDATOR_PATH, _DIRECTORY or _NUMBER.
+ * @return the validator.
+ */
+struct dj_arg_validator
+d_tests_arg_kind(
+    uint32_t _kind
+);
+
+// 5.6
+// d_tests_arg_command_help
+/**
+ * @brief A final callback asking for help, as CLI11's CallForHelp thrown
+ *        from one.
+ *
+ * @param[in] _command  the command; unused.
+ * @param[in] _context  unused.
+ * @return D_ARG_CALL_FOR_HELP.
+ */
+int
+d_tests_arg_command_help(
+    struct dj_arg_command* _command,
+    void*                  _context
+);
+
+// 5.7
+// d_tests_arg_final
+/**
+ * @brief A final callback that notes `final <label>`, the label the one the
+ *        run reports the command under.
+ *
+ * @param[in] _command  the command.
+ * @param[in] _context  the case's run.
+ * @return D_ARG_OK.
+ */
+int
+d_tests_arg_final(
+    struct dj_arg_command* _command,
+    void*                  _context
+);
+
+// 5.8
+// d_tests_arg_case_line
+/**
+ * @brief Appends a case's line: its tag, then its arguments in brackets,
+ *        separated by spaces, each escaped.
+ *
+ * @param[in,out] _out    the transcript.
+ * @param[in]     _case   the case.
+ * @param[in]     _count  how many arguments it gives.
+ */
+void
+d_tests_arg_case_line(
+    struct dj_arg_buffer*           _out,
+    const struct dj_tests_arg_case* _case,
+    size_t                          _count
+);
+
+// 5.9
+// d_tests_arg_int_range
+/**
+ * @brief Makes CLI11's Range over `int`.
+ *
+ * @param[in] _low   the least value.
+ * @param[in] _high  the greatest value.
+ * @return the check.
+ *
+ * CLI11's Range over `int`.
+ */
+struct dj_arg_validator
+d_tests_arg_int_range(
+    int _low,
+    int _high
+);
+
+// 5.10
+// d_tests_arg_collect
+/**
+ * @brief A dj_arg_choice_fn that appends each choice and a `|` to a buffer.
+ *
+ * @param[in] _choice   the choice.
+ * @param[in] _context  the dj_arg_buffer.
+ * @return D_ARG_OK, or the buffer's status.
+ */
+int
+d_tests_arg_collect(
+    struct dj_pack_text _choice,
+    void*               _context
+);
+
+// 5.11
+// d_tests_arg_stop_at_b
+/**
+ * @brief A dj_arg_choice_fn that stops a listing at `b`.
+ *
+ * @param[in] _choice   the choice.
+ * @param[in] _context  unused.
+ * @return D_ARG_ERROR_HORRIBLE for `b`; D_ARG_OK for any other choice.
+ */
+int
+d_tests_arg_stop_at_b(
+    struct dj_pack_text _choice,
+    void*               _context
+);
+
+// 5.12
+// d_tests_arg_runs_as
+/**
+ * @brief Whether running a validator over a value stops with the status
+ *        expected.
+ *
+ * @param[in] _validator  the validator, consumed.
+ * @param[in] _value      the value.
+ * @param[in] _status     the status expected.
+ * @return whether d_arg_validator_run returned it.
+ */
+bool
+d_tests_arg_runs_as(
+    struct dj_arg_validator _validator,
+    const char*             _value,
+    int                     _status
 );
 
 

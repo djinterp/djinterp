@@ -22,21 +22,12 @@
 *   Compiles at C++98 and later, over the C core, so the C core's knobs apply
 * (cfg_parse.h). Built only with D_CFG_PARSE_EXPR_SCAN on.
 *
-* TABLE OF CONTENTS
-* =================
-* 1.  THE CONFIGURATION
-*     -----------------
-*     1.  DScanConfig
-* 2.  THE SCANNER
-*     -----------
-*     1.  DScanner
-*
 *
 * requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expr/scan.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*

@@ -31,7 +31,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/cpp/expr/CMakeLists.txt
 # link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -102,7 +102,14 @@ add_library(${_c_target} OBJECT
     "${_root}/src/djinterp/c/util/timer/timer.c"
     "${_root}/src/djinterp/c/filesys/file_common.c"
     "${_root}/src/djinterp/c/filesys/file_desc.c"
-    "${_root}/src/djinterp/modules/test/c/test_suite.c")
+    "${_root}/src/djinterp/modules/test/c/test_suite.c"
+    # the core units the stream's format, DTest's face and filesys call:
+    # float text for the locale's point, dio for a format's measure, and
+    # text's codec with the sinks it writes through
+    "${_root}/src/djinterp/c/text/float_text.c"
+    "${_root}/src/djinterp/c/dio.c"
+    "${_root}/src/djinterp/c/text/unicode/utf.c"
+    "${_root}/src/djinterp/c/util/sink_common.c")
 set_target_properties(${_c_target} PROPERTIES
     C_STANDARD          99
     C_STANDARD_REQUIRED ON

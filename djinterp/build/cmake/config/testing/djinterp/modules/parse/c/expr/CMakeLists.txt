@@ -22,8 +22,9 @@
 # its report to (ostream.c, ostream_format.c), the memory source that
 # stream's formatter falls back on (mem_source.c, mem_common.c), and what
 # its run settings call: the runtime's portable forms (dstdlib.c, dtime.c,
-# string_fn.c, dmemory.c), the timer (timer.c) and filesys's terminal test
-# (file_common.c, file_desc.c).
+# string_fn.c, dmemory.c), the timer (timer.c), filesys's terminal test
+# (file_common.c, file_desc.c), and the core units the formatter and the face
+# call (float_text.c, dio.c, utf.c, sink_common.c).
 #
 #   cache:  DJINTERP_PARSE_EXPR_C_LEVELS  C levels to build the suite at
 #           DJINTERP_PARSE_EXPR_STRICT    the ladder's diagnostics, as errors,
@@ -33,7 +34,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/expr/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -99,7 +100,14 @@ else()
         "${_root}/src/djinterp/c/memory/dmemory.c"
         "${_root}/src/djinterp/c/util/timer/timer.c"
         "${_root}/src/djinterp/c/filesys/file_common.c"
-        "${_root}/src/djinterp/c/filesys/file_desc.c")
+        "${_root}/src/djinterp/c/filesys/file_desc.c"
+        # the core units the stream's format, DTest's face and filesys call:
+        # float text for the locale's point, dio for a format's measure, and
+        # text's codec with the sinks it writes through
+        "${_root}/src/djinterp/c/text/float_text.c"
+        "${_root}/src/djinterp/c/dio.c"
+        "${_root}/src/djinterp/c/text/unicode/utf.c"
+        "${_root}/src/djinterp/c/util/sink_common.c")
 endif()
 
 set(_sources

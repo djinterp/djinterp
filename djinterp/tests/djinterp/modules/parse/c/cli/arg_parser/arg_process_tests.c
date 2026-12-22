@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_process_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_process_tests.h"  // corresponding header
 // std
@@ -40,10 +40,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// REQUIRED
+// dj_internal_required
 //   constant: what the cases of d_tests_arg_process_required come to, as CLI11
 // processes them.
-static const char REQUIRED[] =
+static const char dj_internal_required[] =
     "R01 []\n"
     "ERR RequiredError 106: --x is required\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
@@ -80,10 +80,10 @@ static const char REQUIRED[] =
     "cmd app n=1 miss=[] subs=[] order=[--x]\n"
     "opt x n=1 res=[1]\n";
 
-// RELATIONS
+// dj_internal_relations
 //   constant: what the cases of d_tests_arg_process_relations come to, as CLI11
 // processes them.
-static const char RELATIONS[] =
+static const char dj_internal_relations[] =
     "R02 [--a]\n"
     "ERR RequiresError 107: --a requires --b\n"
     "cmd app n=1 miss=[] subs=[] order=[--a]\n"
@@ -157,10 +157,10 @@ static const char RELATIONS[] =
     "opt g n=0 res=[]\n"
     "opt o n=0 res=[]\n";
 
-// SUBCOMMAND_COUNTS
+// dj_internal_subcommand_counts
 //   constant: what the cases of d_tests_arg_process_subcommand_counts come to,
 // as CLI11 processes them.
-static const char SUBCOMMAND_COUNTS[] =
+static const char dj_internal_subcommand_counts[] =
     "R07 []\n"
     "ERR RequiredError 106: A subcommand is required\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
@@ -186,10 +186,10 @@ static const char SUBCOMMAND_COUNTS[] =
     "cmd app n=1 miss=[] subs=[s] order=[]\n"
     "cmd s n=1 miss=[] subs=[] order=[]\n";
 
-// OPTION_COUNTS
+// dj_internal_option_counts
 //   constant: what the cases of d_tests_arg_process_option_counts come to, as
 // CLI11 processes them.
-static const char OPTION_COUNTS[] =
+static const char dj_internal_option_counts[] =
     "R09a []\n"
     "ERR RequiredError 106: Exactly 1 option from [--a,--b,-c] is required\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
@@ -265,10 +265,10 @@ static const char OPTION_COUNTS[] =
     "opt a n=1 res=[true]\n"
     "opt g n=0 res=[]\n";
 
-// GROUP_COUNTS
+// dj_internal_group_counts
 //   constant: what the cases of d_tests_arg_process_group_counts come to, as
 // CLI11 processes them.
-static const char GROUP_COUNTS[] =
+static const char dj_internal_group_counts[] =
     "S08a []\n"
     "ERR RequiredError 106: Exactly 1 option from [--g1,--g2] is required\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
@@ -288,10 +288,10 @@ static const char GROUP_COUNTS[] =
     "opt g1 n=0 res=[]\n"
     "opt g2 n=1 res=[true]\n";
 
-// HELP
+// dj_internal_help
 //   constant: what the cases of d_tests_arg_process_help come to, as CLI11
 // processes them.
-static const char HELP[] =
+static const char dj_internal_help[] =
     "R16 [-h zz]\n"
     "ERR CallForHelp 0: This should be caught in your main function, see "
     "examples\n"
@@ -340,10 +340,10 @@ static const char HELP[] =
     "examples\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n";
 
-// CALLBACKS
+// dj_internal_callbacks
 //   constant: what the cases of d_tests_arg_process_callbacks come to, as CLI11
 // processes them.
-static const char CALLBACKS[] =
+static const char dj_internal_callbacks[] =
     "R20 [--x 1 sub --y 2]\n"
     "y 2\n"
     "complete sub\n"
@@ -423,10 +423,10 @@ static const char CALLBACKS[] =
     "opt g n=0 res=[]\n"
     "opt f n=1 res=[true]\n";
 
-// FAILURES
+// dj_internal_failures
 //   constant: what the cases of d_tests_arg_process_failures come to, as CLI11
 // processes them.
-static const char FAILURES[] =
+static const char dj_internal_failures[] =
     "R21 []\n"
     "ERR ValidationError 105: bad\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
@@ -449,10 +449,10 @@ static const char FAILURES[] =
     "cmd app n=1 miss=[] subs=[] order=[--x]\n"
     "opt x n=1 res=[1]\n";
 
-// PRIORITIES
+// dj_internal_priorities
 //   constant: what the cases of d_tests_arg_process_priorities come to, as
 // CLI11 processes them.
-static const char PRIORITIES[] =
+static const char dj_internal_priorities[] =
     "R25 [--a 1 --b 2 --c 3]\n"
     "b 2\n"
     "c 3\n"
@@ -462,10 +462,10 @@ static const char PRIORITIES[] =
     "opt b n=1 res=[2]\n"
     "opt c n=1 res=[3]\n";
 
-// EXTRAS
+// dj_internal_extras
 //   constant: what the cases of d_tests_arg_process_extras come to, as CLI11
 // processes them.
-static const char EXTRAS[] =
+static const char dj_internal_extras[] =
     "R15 [--o 1 --o 2]\n"
     "ERR ArgumentMismatch 114: --o: At most 1 required but received 2\n"
     "cmd app n=1 miss=[] subs=[] order=[--o|--o]\n"
@@ -499,10 +499,10 @@ static const char EXTRAS[] =
 
 #if (D_INTERNAL_ARG_PARSER_ENVIRONMENT == 1)
 
-// ENVIRONMENT
+// dj_internal_environment
 //   constant: what the cases of d_tests_arg_process_environment come to, as
 // CLI11 processes them.
-static const char ENVIRONMENT[] =
+static const char dj_internal_environment[] =
     "R26 []\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
     "opt e n=1 res=[5]\n"
@@ -535,10 +535,10 @@ static const char ENVIRONMENT[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// CONFIGURATION
+// dj_internal_configuration
 //   constant: what the cases of d_tests_arg_process_configuration come to, as
 // CLI11 processes them.
-static const char CONFIGURATION[] =
+static const char dj_internal_configuration[] =
     "R27 [--config /nonexistent/probe.ini]\n"
     "ERR FileError 103: /nonexistent/probe.ini was not readable (missing?)\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
@@ -565,10 +565,10 @@ static const char CONFIGURATION[] =
 #if ( (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1) &&                             \
       (D_INTERNAL_ARG_PARSER_ENVIRONMENT == 1) )
 
-// CONFIGURATION_ENVIRONMENT
+// dj_internal_configuration_environment
 //   constant: what the cases of d_tests_arg_process_configuration_environment
 // come to, as CLI11 processes them.
-static const char CONFIGURATION_ENVIRONMENT[] =
+static const char dj_internal_configuration_environment[] =
     "R32 []\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
     "opt config n=1 res=[/nonexistent/env.ini]\n"
@@ -583,28 +583,6 @@ static const char CONFIGURATION_ENVIRONMENT[] =
 //==============================================================================
 // HELPERS
 //==============================================================================
-
-/**
- * @brief A final callback that notes `final <label>`, the label the one
- *        the run reports the command under.
- *
- * @param[in] _command  the command.
- * @param[in] _context  the case's run.
- * @return D_ARG_OK.
- */
-static int
-d_internal_process_final(
-    struct dj_arg_command* _command,
-    void*                  _context
-)
-{
-    d_tests_arg_note(_context,
-                     "final %s",
-                     d_tests_arg_command_label(_context,
-                                               _command));
-
-    return D_ARG_OK;
-}
 
 /**
  * @brief A parse-complete callback that notes `complete <label>`.
@@ -765,26 +743,6 @@ d_internal_process_runtime(
 
     return d_arg_command_fail_runtime(_command,
                                       3);
-}
-
-/**
- * @brief A final callback asking for help, as CLI11's CallForHelp thrown
- *        from one.
- *
- * @param[in] _command  the command; unused.
- * @param[in] _context  unused.
- * @return D_ARG_CALL_FOR_HELP.
- */
-static int
-d_internal_process_ask_help(
-    struct dj_arg_command* _command,
-    void*                  _context
-)
-{
-    (void)_command;
-    (void)_context;
-
-    return D_ARG_CALL_FOR_HELP;
 }
 
 /**
@@ -1092,9 +1050,9 @@ d_internal_process_s34(
     return;
 }
 
-// REQUIRED_CASES
+// dj_internal_required_cases
 //   constant: the cases of d_tests_arg_process_required.
-static const struct dj_tests_arg_case REQUIRED_CASES[] =
+static const struct dj_tests_arg_case dj_internal_required_cases[] =
 {
     { "R01",
       d_internal_process_r01,
@@ -1139,9 +1097,9 @@ static const struct dj_tests_arg_case REQUIRED_CASES[] =
 };
 
 // REQUIRED_COUNT
-//   constant: how many cases REQUIRED_CASES holds.
+//   constant: how many cases dj_internal_required_cases holds.
 static const size_t REQUIRED_COUNT =
-    sizeof(REQUIRED_CASES) / sizeof(REQUIRED_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_required_cases);
 
 /*
 d_tests_arg_process_required
@@ -1157,9 +1115,9 @@ bool
 d_tests_arg_process_required(void)
 {
     return d_tests_arg_cases("REQUIRED",
-                             REQUIRED_CASES,
+                             dj_internal_required_cases,
                              REQUIRED_COUNT,
-                             REQUIRED);
+                             dj_internal_required);
 }
 
 
@@ -1487,9 +1445,9 @@ d_internal_process_r48(
     return;
 }
 
-// RELATION_CASES
+// dj_internal_relation_cases
 //   constant: the cases of d_tests_arg_process_relations.
-static const struct dj_tests_arg_case RELATION_CASES[] =
+static const struct dj_tests_arg_case dj_internal_relation_cases[] =
 {
     { "R02",
       d_internal_process_r02,
@@ -1564,9 +1522,9 @@ static const struct dj_tests_arg_case RELATION_CASES[] =
 };
 
 // RELATION_COUNT
-//   constant: how many cases RELATION_CASES holds.
+//   constant: how many cases dj_internal_relation_cases holds.
 static const size_t RELATION_COUNT =
-    sizeof(RELATION_CASES) / sizeof(RELATION_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_relation_cases);
 
 /*
 d_tests_arg_process_relations
@@ -1585,9 +1543,9 @@ bool
 d_tests_arg_process_relations(void)
 {
     return d_tests_arg_cases("RELATIONS",
-                             RELATION_CASES,
+                             dj_internal_relation_cases,
                              RELATION_COUNT,
-                             RELATIONS);
+                             dj_internal_relations);
 }
 
 
@@ -1711,9 +1669,9 @@ d_internal_process_s31(
     return;
 }
 
-// SUBCOMMAND_COUNT_CASES
+// dj_internal_subcommand_count_cases
 //   constant: the cases of d_tests_arg_process_subcommand_counts.
-static const struct dj_tests_arg_case SUBCOMMAND_COUNT_CASES[] =
+static const struct dj_tests_arg_case dj_internal_subcommand_count_cases[] =
 {
     { "R07",
       d_internal_process_r07,
@@ -1748,9 +1706,9 @@ static const struct dj_tests_arg_case SUBCOMMAND_COUNT_CASES[] =
 };
 
 // SUBCOMMAND_COUNT_COUNT
-//   constant: how many cases SUBCOMMAND_COUNT_CASES holds.
+//   constant: how many cases dj_internal_subcommand_count_cases holds.
 static const size_t SUBCOMMAND_COUNT_COUNT =
-    sizeof(SUBCOMMAND_COUNT_CASES) / sizeof(SUBCOMMAND_COUNT_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_subcommand_count_cases);
 
 /*
 d_tests_arg_process_subcommand_counts
@@ -1764,9 +1722,9 @@ bool
 d_tests_arg_process_subcommand_counts(void)
 {
     return d_tests_arg_cases("SUBCOMMAND_COUNTS",
-                             SUBCOMMAND_COUNT_CASES,
+                             dj_internal_subcommand_count_cases,
                              SUBCOMMAND_COUNT_COUNT,
-                             SUBCOMMAND_COUNTS);
+                             dj_internal_subcommand_counts);
 }
 
 
@@ -2099,9 +2057,9 @@ d_internal_process_r49(
     return;
 }
 
-// OPTION_COUNT_CASES
+// dj_internal_option_count_cases
 //   constant: the cases of d_tests_arg_process_option_counts.
-static const struct dj_tests_arg_case OPTION_COUNT_CASES[] =
+static const struct dj_tests_arg_case dj_internal_option_count_cases[] =
 {
     { "R09a",
       d_internal_process_r09a,
@@ -2166,9 +2124,9 @@ static const struct dj_tests_arg_case OPTION_COUNT_CASES[] =
 };
 
 // OPTION_COUNT_COUNT
-//   constant: how many cases OPTION_COUNT_CASES holds.
+//   constant: how many cases dj_internal_option_count_cases holds.
 static const size_t OPTION_COUNT_COUNT =
-    sizeof(OPTION_COUNT_CASES) / sizeof(OPTION_COUNT_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_option_count_cases);
 
 /*
 d_tests_arg_process_option_counts
@@ -2186,9 +2144,9 @@ bool
 d_tests_arg_process_option_counts(void)
 {
     return d_tests_arg_cases("OPTION_COUNTS",
-                             OPTION_COUNT_CASES,
+                             dj_internal_option_count_cases,
                              OPTION_COUNT_COUNT,
-                             OPTION_COUNTS);
+                             dj_internal_option_counts);
 }
 
 
@@ -2228,9 +2186,9 @@ d_internal_process_s08a(
     return;
 }
 
-// GROUP_COUNT_CASES
+// dj_internal_group_count_cases
 //   constant: the cases of d_tests_arg_process_group_counts.
-static const struct dj_tests_arg_case GROUP_COUNT_CASES[] =
+static const struct dj_tests_arg_case dj_internal_group_count_cases[] =
 {
     { "S08a",
       d_internal_process_s08a,
@@ -2250,9 +2208,9 @@ static const struct dj_tests_arg_case GROUP_COUNT_CASES[] =
 };
 
 // GROUP_COUNT_COUNT
-//   constant: how many cases GROUP_COUNT_CASES holds.
+//   constant: how many cases dj_internal_group_count_cases holds.
 static const size_t GROUP_COUNT_COUNT =
-    sizeof(GROUP_COUNT_CASES) / sizeof(GROUP_COUNT_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_group_count_cases);
 
 /*
 d_tests_arg_process_group_counts
@@ -2264,9 +2222,9 @@ bool
 d_tests_arg_process_group_counts(void)
 {
     return d_tests_arg_cases("GROUP_COUNTS",
-                             GROUP_COUNT_CASES,
+                             dj_internal_group_count_cases,
                              GROUP_COUNT_COUNT,
-                             GROUP_COUNTS);
+                             dj_internal_group_counts);
 }
 
 
@@ -2451,16 +2409,16 @@ d_internal_process_s28(
     (void)_run;
 
     d_arg_command_set_final_callback(_app,
-                                     d_internal_process_ask_help,
+                                     d_tests_arg_command_help,
                                      NULL,
                                      NULL);
 
     return;
 }
 
-// HELP_CASES
+// dj_internal_help_cases
 //   constant: the cases of d_tests_arg_process_help.
-static const struct dj_tests_arg_case HELP_CASES[] =
+static const struct dj_tests_arg_case dj_internal_help_cases[] =
 {
     { "R16",
       d_internal_process_r01,
@@ -2520,8 +2478,8 @@ static const struct dj_tests_arg_case HELP_CASES[] =
 };
 
 // HELP_COUNT
-//   constant: how many cases HELP_CASES holds.
-static const size_t HELP_COUNT = sizeof(HELP_CASES) / sizeof(HELP_CASES[0]);
+//   constant: how many cases dj_internal_help_cases holds.
+static const size_t HELP_COUNT = D_ARRAY_COUNT(dj_internal_help_cases);
 
 /*
 d_tests_arg_process_help
@@ -2537,9 +2495,9 @@ bool
 d_tests_arg_process_help(void)
 {
     return d_tests_arg_cases("HELP",
-                             HELP_CASES,
+                             dj_internal_help_cases,
                              HELP_COUNT,
-                             HELP);
+                             dj_internal_help);
 }
 
 
@@ -2561,7 +2519,7 @@ d_internal_process_r20(
 )
 {
     d_arg_command_set_final_callback(_app,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2570,7 +2528,7 @@ d_internal_process_r20(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
     d_arg_command_set_parse_complete_callback(sub,
@@ -2637,7 +2595,7 @@ d_internal_process_r37(
                                               _run,
                                               NULL);
     d_arg_command_set_final_callback(g,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2689,7 +2647,7 @@ d_internal_process_r39(
 )
 {
     d_arg_command_set_final_callback(_app,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2698,7 +2656,7 @@ d_internal_process_r39(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
     d_arg_command_set_immediate_callback(sub,
@@ -2813,7 +2771,7 @@ d_internal_process_s18(
     d_arg_command_set_immediate_callback(_app,
                                          true);
     d_arg_command_set_final_callback(_app,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2822,7 +2780,7 @@ d_internal_process_s18(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2846,7 +2804,7 @@ d_internal_process_s19(
                                               _run,
                                               NULL);
     d_arg_command_set_final_callback(_app,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2855,7 +2813,7 @@ d_internal_process_s19(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2907,7 +2865,7 @@ d_internal_process_s35(
 )
 {
     d_arg_command_set_final_callback(_app,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2916,7 +2874,7 @@ d_internal_process_s35(
                                                                    "sub");
 
     d_arg_command_set_final_callback(sub,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -2925,7 +2883,7 @@ d_internal_process_s35(
                                                                     "deep");
 
     d_arg_command_set_final_callback(deep,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
     d_arg_command_set_parse_complete_callback(deep,
@@ -2963,11 +2921,11 @@ d_internal_process_s36(
                                    _run,
                                    NULL);
     d_arg_command_set_final_callback(sub,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
     d_arg_command_set_final_callback(_app,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
 
@@ -3006,7 +2964,7 @@ d_internal_process_r45(
                                               _run,
                                               NULL);
     d_arg_command_set_final_callback(g,
-                                     d_internal_process_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
     (void)d_tests_arg_make_flag(_run,
@@ -3017,9 +2975,9 @@ d_internal_process_r45(
     return;
 }
 
-// CALLBACK_CASES
+// dj_internal_callback_cases
 //   constant: the cases of d_tests_arg_process_callbacks.
-static const struct dj_tests_arg_case CALLBACK_CASES[] =
+static const struct dj_tests_arg_case dj_internal_callback_cases[] =
 {
     { "R20",
       d_internal_process_r20,
@@ -3084,9 +3042,9 @@ static const struct dj_tests_arg_case CALLBACK_CASES[] =
 };
 
 // CALLBACK_COUNT
-//   constant: how many cases CALLBACK_CASES holds.
+//   constant: how many cases dj_internal_callback_cases holds.
 static const size_t CALLBACK_COUNT =
-    sizeof(CALLBACK_CASES) / sizeof(CALLBACK_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_callback_cases);
 
 /*
 d_tests_arg_process_callbacks
@@ -3105,9 +3063,9 @@ bool
 d_tests_arg_process_callbacks(void)
 {
     return d_tests_arg_cases("CALLBACKS",
-                             CALLBACK_CASES,
+                             dj_internal_callback_cases,
                              CALLBACK_COUNT,
-                             CALLBACKS);
+                             dj_internal_callbacks);
 }
 
 
@@ -3260,9 +3218,9 @@ d_internal_process_s37(
     return;
 }
 
-// FAILURE_CASES
+// dj_internal_failure_cases
 //   constant: the cases of d_tests_arg_process_failures.
-static const struct dj_tests_arg_case FAILURE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_failure_cases[] =
 {
     { "R21",
       d_internal_process_r21,
@@ -3297,9 +3255,9 @@ static const struct dj_tests_arg_case FAILURE_CASES[] =
 };
 
 // FAILURE_COUNT
-//   constant: how many cases FAILURE_CASES holds.
+//   constant: how many cases dj_internal_failure_cases holds.
 static const size_t FAILURE_COUNT =
-    sizeof(FAILURE_CASES) / sizeof(FAILURE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_failure_cases);
 
 /*
 d_tests_arg_process_failures
@@ -3314,9 +3272,9 @@ bool
 d_tests_arg_process_failures(void)
 {
     return d_tests_arg_cases("FAILURES",
-                             FAILURE_CASES,
+                             dj_internal_failure_cases,
                              FAILURE_COUNT,
-                             FAILURES);
+                             dj_internal_failures);
 }
 
 
@@ -3379,9 +3337,9 @@ d_internal_process_r25(
     return;
 }
 
-// PRIORITY_CASES
+// dj_internal_priority_cases
 //   constant: the cases of d_tests_arg_process_priorities.
-static const struct dj_tests_arg_case PRIORITY_CASES[] =
+static const struct dj_tests_arg_case dj_internal_priority_cases[] =
 {
     { "R25",
       d_internal_process_r25,
@@ -3391,9 +3349,9 @@ static const struct dj_tests_arg_case PRIORITY_CASES[] =
 };
 
 // PRIORITY_COUNT
-//   constant: how many cases PRIORITY_CASES holds.
+//   constant: how many cases dj_internal_priority_cases holds.
 static const size_t PRIORITY_COUNT =
-    sizeof(PRIORITY_CASES) / sizeof(PRIORITY_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_priority_cases);
 
 /*
 d_tests_arg_process_priorities
@@ -3405,9 +3363,9 @@ bool
 d_tests_arg_process_priorities(void)
 {
     return d_tests_arg_cases("PRIORITIES",
-                             PRIORITY_CASES,
+                             dj_internal_priority_cases,
                              PRIORITY_COUNT,
-                             PRIORITIES);
+                             dj_internal_priorities);
 }
 
 
@@ -3532,9 +3490,9 @@ d_internal_process_s12(
     return;
 }
 
-// EXTRAS_CASES
+// dj_internal_extras_cases
 //   constant: the cases of d_tests_arg_process_extras.
-static const struct dj_tests_arg_case EXTRAS_CASES[] =
+static const struct dj_tests_arg_case dj_internal_extras_cases[] =
 {
     { "R15",
       d_internal_process_r15,
@@ -3579,9 +3537,9 @@ static const struct dj_tests_arg_case EXTRAS_CASES[] =
 };
 
 // EXTRAS_COUNT
-//   constant: how many cases EXTRAS_CASES holds.
+//   constant: how many cases dj_internal_extras_cases holds.
 static const size_t EXTRAS_COUNT =
-    sizeof(EXTRAS_CASES) / sizeof(EXTRAS_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_extras_cases);
 
 /*
 d_tests_arg_process_extras
@@ -3595,9 +3553,9 @@ bool
 d_tests_arg_process_extras(void)
 {
     return d_tests_arg_cases("EXTRAS",
-                             EXTRAS_CASES,
+                             dj_internal_extras_cases,
                              EXTRAS_COUNT,
-                             EXTRAS);
+                             dj_internal_extras);
 }
 
 
@@ -3774,108 +3732,108 @@ d_internal_process_r41(
     return;
 }
 
-// R26_VARIABLES
+// dj_internal_r26_variables
 //   constant: the environment variables R26 parses with.
-static const struct dj_tests_arg_env_var R26_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_r26_variables[] =
 {
     { "DJ_ARG_E", "5" },
     { "DJ_ARG_F", "abc" },
     { NULL,       NULL }
 };
 
-// S23A_VARIABLES
+// dj_internal_s23a_variables
 //   constant: the environment variables S23a parses with.
-static const struct dj_tests_arg_env_var S23A_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_s23a_variables[] =
 {
     { "DJ_ARG_Y", "9" },
     { NULL,       NULL }
 };
 
-// S23B_VARIABLES
+// dj_internal_s23b_variables
 //   constant: the environment variables S23b parses with.
-static const struct dj_tests_arg_env_var S23B_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_s23b_variables[] =
 {
     { "DJ_ARG_Y", "9" },
     { NULL,       NULL }
 };
 
-// S24_VARIABLES
+// dj_internal_s24_variables
 //   constant: the environment variables S24 parses with.
-static const struct dj_tests_arg_env_var S24_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_s24_variables[] =
 {
     { "DJ_ARG_G", "4" },
     { NULL,       NULL }
 };
 
-// S25_VARIABLES
+// dj_internal_s25_variables
 //   constant: the environment variables S25 parses with.
-static const struct dj_tests_arg_env_var S25_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_s25_variables[] =
 {
     { "DJ_ARG_B", "1" },
     { NULL,       NULL }
 };
 
-// S26_VARIABLES
+// dj_internal_s26_variables
 //   constant: the environment variables S26 parses with.
-static const struct dj_tests_arg_env_var S26_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_s26_variables[] =
 {
     { "DJ_ARG_X", "1" },
     { NULL,       NULL }
 };
 
-// R41_VARIABLES
+// dj_internal_r41_variables
 //   constant: the environment variables R41 parses with.
-static const struct dj_tests_arg_env_var R41_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_r41_variables[] =
 {
     { "DJ_ARG_E", "5" },
     { NULL,       NULL }
 };
 
-// ENVIRONMENT_CASES
+// dj_internal_environment_cases
 //   constant: the cases of d_tests_arg_process_environment.
-static const struct dj_tests_arg_case ENVIRONMENT_CASES[] =
+static const struct dj_tests_arg_case dj_internal_environment_cases[] =
 {
     { "R26",
       d_internal_process_r26,
       { NULL },
-      R26_VARIABLES,
+      dj_internal_r26_variables,
       NULL },
     { "S23a",
       d_internal_process_s23a,
       { NULL },
-      S23A_VARIABLES,
+      dj_internal_s23a_variables,
       NULL },
     { "S23b",
       d_internal_process_s23a,
       { "sub" },
-      S23B_VARIABLES,
+      dj_internal_s23b_variables,
       NULL },
     { "S24",
       d_internal_process_s24,
       { NULL },
-      S24_VARIABLES,
+      dj_internal_s24_variables,
       NULL },
     { "S25",
       d_internal_process_s25,
       { "--a" },
-      S25_VARIABLES,
+      dj_internal_s25_variables,
       NULL },
     { "S26",
       d_internal_process_s26,
       { NULL },
-      S26_VARIABLES,
+      dj_internal_s26_variables,
       NULL },
     { "R41",
       d_internal_process_r41,
       { "--e", "1" },
-      R41_VARIABLES,
+      dj_internal_r41_variables,
       NULL }
 };
 
 // ENVIRONMENT_COUNT
-//   constant: how many cases ENVIRONMENT_CASES holds.
+//   constant: how many cases dj_internal_environment_cases holds.
 static const size_t ENVIRONMENT_COUNT =
-    sizeof(ENVIRONMENT_CASES) / sizeof(ENVIRONMENT_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_environment_cases);
 
 /*
 d_tests_arg_process_environment
@@ -3892,9 +3850,9 @@ bool
 d_tests_arg_process_environment(void)
 {
     return d_tests_arg_cases("ENVIRONMENT",
-                             ENVIRONMENT_CASES,
+                             dj_internal_environment_cases,
                              ENVIRONMENT_COUNT,
-                             ENVIRONMENT);
+                             dj_internal_environment);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_ENVIRONMENT
@@ -4043,9 +4001,9 @@ d_internal_process_r31(
     return;
 }
 
-// CONFIGURATION_CASES
+// dj_internal_configuration_cases
 //   constant: the cases of d_tests_arg_process_configuration.
-static const struct dj_tests_arg_case CONFIGURATION_CASES[] =
+static const struct dj_tests_arg_case dj_internal_configuration_cases[] =
 {
     { "R27",
       d_internal_process_r27,
@@ -4075,9 +4033,9 @@ static const struct dj_tests_arg_case CONFIGURATION_CASES[] =
 };
 
 // CONFIGURATION_COUNT
-//   constant: how many cases CONFIGURATION_CASES holds.
+//   constant: how many cases dj_internal_configuration_cases holds.
 static const size_t CONFIGURATION_COUNT =
-    sizeof(CONFIGURATION_CASES) / sizeof(CONFIGURATION_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_configuration_cases);
 
 /*
 d_tests_arg_process_configuration
@@ -4091,9 +4049,9 @@ bool
 d_tests_arg_process_configuration(void)
 {
     return d_tests_arg_cases("CONFIGURATION",
-                             CONFIGURATION_CASES,
+                             dj_internal_configuration_cases,
                              CONFIGURATION_COUNT,
-                             CONFIGURATION);
+                             dj_internal_configuration);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -4162,42 +4120,42 @@ d_internal_process_r50(
     return;
 }
 
-// R32_VARIABLES
+// dj_internal_r32_variables
 //   constant: the environment variables R32 parses with.
-static const struct dj_tests_arg_env_var R32_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_r32_variables[] =
 {
     { "DJ_ARG_CFG", "/nonexistent/env.ini" },
     { NULL,         NULL }
 };
 
-// R50_VARIABLES
+// dj_internal_r50_variables
 //   constant: the environment variables R50 parses with.
-static const struct dj_tests_arg_env_var R50_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_r50_variables[] =
 {
     { "DJ_ARG_CFG", "/nonexistent/env.ini" },
     { NULL,         NULL }
 };
 
-// CONFIG_ENV_CASES
+// dj_internal_config_env_cases
 //   constant: the cases of d_tests_arg_process_configuration_environment.
-static const struct dj_tests_arg_case CONFIG_ENV_CASES[] =
+static const struct dj_tests_arg_case dj_internal_config_env_cases[] =
 {
     { "R32",
       d_internal_process_r32,
       { NULL },
-      R32_VARIABLES,
+      dj_internal_r32_variables,
       NULL },
     { "R50",
       d_internal_process_r50,
       { NULL },
-      R50_VARIABLES,
+      dj_internal_r50_variables,
       NULL }
 };
 
 // CONFIG_ENV_COUNT
-//   constant: how many cases CONFIG_ENV_CASES holds.
+//   constant: how many cases dj_internal_config_env_cases holds.
 static const size_t CONFIG_ENV_COUNT =
-    sizeof(CONFIG_ENV_CASES) / sizeof(CONFIG_ENV_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_config_env_cases);
 
 /*
 d_tests_arg_process_configuration_environment
@@ -4209,9 +4167,9 @@ bool
 d_tests_arg_process_configuration_environment(void)
 {
     return d_tests_arg_cases("CONFIGURATION_ENVIRONMENT",
-                             CONFIG_ENV_CASES,
+                             dj_internal_config_env_cases,
                              CONFIG_ENV_COUNT,
-                             CONFIGURATION_ENVIRONMENT);
+                             dj_internal_configuration_environment);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES, D_INTERNAL_ARG_PARSER_ENVIRONMENT
@@ -4263,4 +4221,4 @@ const struct dj_tests_section d_tests_arg_process[] =
 // d_tests_arg_process_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_process_count =
-    sizeof(d_tests_arg_process) / sizeof(d_tests_arg_process[0]);
+    D_ARRAY_COUNT(d_tests_arg_process);

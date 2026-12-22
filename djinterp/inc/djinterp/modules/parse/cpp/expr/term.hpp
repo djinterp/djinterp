@@ -28,24 +28,12 @@
 *   Compiles at C++98 and later, over the C core, so the C core's knobs apply
 * (cfg_parse.h).
 *
-* TABLE OF CONTENTS
-* =================
-* 1.  NAMESPACE
-*     ---------
-* 2.  NODES
-*     -----
-*     1.  DNodeView
-* 3.  TERMS
-*     -----
-*     1.  DTerm
-*     2.  Comparison
-*
 *
 * requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expr/term.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*

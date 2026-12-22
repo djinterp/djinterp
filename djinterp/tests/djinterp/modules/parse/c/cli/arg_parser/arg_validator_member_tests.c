@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_member_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_validator_member_tests.h"  // corresponding header
 // std
@@ -43,11 +43,11 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// WORDS
+// dj_internal_words
 //   constant: the values the sets and mappings are run over, as CLI11's
 // were: the members in and out of case, with and without underscores and
 // spaces, other words, numbers in several spellings, and the empty text.
-static const char* const WORDS[] =
+static const char* const dj_internal_words[] =
 {
     "alpha", "ALPHA", "Beta", "beta", "gamma_ray", "gammaray", "GAMMA_RAY",
     "gamma ray", "gam ma_ray", "delta", "", "1", "01", "0x2", "10", "1.0",
@@ -56,93 +56,93 @@ static const char* const WORDS[] =
 };
 
 // WORD_COUNT
-//   constant: how many values WORDS holds.
-static const size_t WORD_COUNT = sizeof(WORDS) / sizeof(WORDS[0]);
+//   constant: how many values dj_internal_words holds.
+static const size_t WORD_COUNT = D_ARRAY_COUNT(dj_internal_words);
 
-// LETTERS
+// dj_internal_letters
 //   constant: the values the sets whose members differ only in case are run
 // over, as CLI11's were.
-static const char* const LETTERS[] =
+static const char* const dj_internal_letters[] =
 {
     "a", "A", "b", "B", "c"
 };
 
 // LETTER_COUNT
-//   constant: how many values LETTERS holds.
-static const size_t LETTER_COUNT = sizeof(LETTERS) / sizeof(LETTERS[0]);
+//   constant: how many values dj_internal_letters holds.
+static const size_t LETTER_COUNT = D_ARRAY_COUNT(dj_internal_letters);
 
-// MAPPED
+// dj_internal_mapped
 //   constant: the values the mappings with a filter of the caller's are run
 // over: keys, words that begin as keys do, a key in another case, a value a
 // key maps to, another word, and the empty text.
-static const char* const MAPPED[] =
+static const char* const dj_internal_mapped[] =
 {
     "one", "onerous", "two", "twofold", "Three", "Thresh", "three", "1", "x",
     ""
 };
 
 // MAPPED_COUNT
-//   constant: how many values MAPPED holds.
-static const size_t MAPPED_COUNT = sizeof(MAPPED) / sizeof(MAPPED[0]);
+//   constant: how many values dj_internal_mapped holds.
+static const size_t MAPPED_COUNT = D_ARRAY_COUNT(dj_internal_mapped);
 
-// MEMBERS
+// dj_internal_members
 //   constant: CLI11's set {"alpha", "Beta", "gamma_ray"}.
-static const char* const MEMBERS[] =
+static const char* const dj_internal_members[] =
 {
     "alpha", "Beta", "gamma_ray"
 };
 
 // MEMBER_COUNT
-//   constant: how many members MEMBERS holds.
-static const size_t MEMBER_COUNT = sizeof(MEMBERS) / sizeof(MEMBERS[0]);
+//   constant: how many members dj_internal_members holds.
+static const size_t MEMBER_COUNT = D_ARRAY_COUNT(dj_internal_members);
 
-// INTEGERS
+// dj_internal_integers
 //   constant: CLI11's set of `int` {1, 2, 3, 10}, as text.
-static const char* const INTEGERS[] =
+static const char* const dj_internal_integers[] =
 {
     "1", "2", "3", "10"
 };
 
-// REALS
+// dj_internal_reals
 //   constant: CLI11's set of `double` {0.5, 1.5, -0.0}, as text.
-static const char* const REALS[] =
+static const char* const dj_internal_reals[] =
 {
     "0.5", "1.5", "-0"
 };
 
-// LOWER_FIRST
+// dj_internal_lower_first
 //   constant: CLI11's set {"a", "A", "b"}: two members that one filter makes
 // the same, the lowercase one first.
-static const char* const LOWER_FIRST[] =
+static const char* const dj_internal_lower_first[] =
 {
     "a", "A", "b"
 };
 
-// UPPER_FIRST
+// dj_internal_upper_first
 //   constant: CLI11's set {"A", "a", "b"}, the uppercase one first.
-static const char* const UPPER_FIRST[] =
+static const char* const dj_internal_upper_first[] =
 {
     "A", "a", "b"
 };
 
-// ONE_TWO
+// dj_internal_one_two
 //   constant: CLI11's set of `int` {1, 2}, as text.
-static const char* const ONE_TWO[] =
+static const char* const dj_internal_one_two[] =
 {
     "1", "2"
 };
 
-// PICKS
+// dj_internal_picks
 //   constant: CLI11's set {"a", "b"}, of the options picking one of them.
-static const char* const PICKS[] =
+static const char* const dj_internal_picks[] =
 {
     "a", "b"
 };
 
-// PAIRS
+// dj_internal_pairs
 //   constant: CLI11's TransformPairs {{"one", "1"}, {"two", "2"},
 // {"Three", "3"}}.
-static const struct dj_arg_mapping PAIRS[] =
+static const struct dj_arg_mapping dj_internal_pairs[] =
 {
     { "one",   "1" },
     { "two",   "2" },
@@ -150,23 +150,23 @@ static const struct dj_arg_mapping PAIRS[] =
 };
 
 // PAIR_COUNT
-//   constant: how many pairs PAIRS holds.
-static const size_t PAIR_COUNT = sizeof(PAIRS) / sizeof(PAIRS[0]);
+//   constant: how many pairs dj_internal_pairs holds.
+static const size_t PAIR_COUNT = D_ARRAY_COUNT(dj_internal_pairs);
 
-// INTEGER_PAIRS
+// dj_internal_integer_pairs
 //   constant: CLI11's pairs of `int` and text {{1, "one"}, {2, "two"},
 // {10, "ten"}}.
-static const struct dj_arg_mapping INTEGER_PAIRS[] =
+static const struct dj_arg_mapping dj_internal_integer_pairs[] =
 {
     { "1",  "one" },
     { "2",  "two" },
     { "10", "ten" }
 };
 
-// LEVELS
+// dj_internal_levels
 //   constant: CLI11's std::map {{"low", "1"}, {"high", "2"}}, in the order
 // the map keeps its keys.
-static const struct dj_arg_mapping LEVELS[] =
+static const struct dj_arg_mapping dj_internal_levels[] =
 {
     { "high", "2" },
     { "low",  "1" }
@@ -217,9 +217,9 @@ static const struct dj_arg_filter SPACE =
     NULL                        // release
 };
 
-// M_TEXT
+// dj_internal_m_text
 //   constant: CLI11's IsMember({"alpha", "Beta", "gamma_ray"}).
-static const char M_TEXT[] =
+static const char dj_internal_m_text[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> fail <ALPHA not in {alpha,Beta,gamma_ray}>\n"
@@ -255,9 +255,9 @@ static const char M_TEXT[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// M_EMPTY
+// dj_internal_m_empty
 //   constant: CLI11's IsMember of no members.
-static const char M_EMPTY[] =
+static const char dj_internal_m_empty[] =
     "desc <{}>\n"
     "[alpha] -> fail <alpha not in {}>\n"
     "[ALPHA] -> fail <ALPHA not in {}>\n"
@@ -293,9 +293,9 @@ static const char M_EMPTY[] =
     "[1.50] -> fail <1.50 not in {}>\n"
     "[nan] -> fail <nan not in {}>\n";
 
-// M_CASE
-//   constant: CLI11's IsMember of MEMBERS with ignore_case.
-static const char M_CASE[] =
+// dj_internal_m_case
+//   constant: CLI11's IsMember of dj_internal_members with ignore_case.
+static const char dj_internal_m_case[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> pass <alpha>\n"
@@ -331,9 +331,9 @@ static const char M_CASE[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// M_UNDER
-//   constant: CLI11's IsMember of MEMBERS with ignore_underscore.
-static const char M_UNDER[] =
+// dj_internal_m_under
+//   constant: CLI11's IsMember of dj_internal_members with ignore_underscore.
+static const char dj_internal_m_under[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> fail <ALPHA not in {alpha,Beta,gamma_ray}>\n"
@@ -369,10 +369,10 @@ static const char M_UNDER[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// M_BOTH
-//   constant: CLI11's IsMember of MEMBERS with ignore_case and
+// dj_internal_m_both
+//   constant: CLI11's IsMember of dj_internal_members with ignore_case and
 // ignore_underscore.
-static const char M_BOTH[] =
+static const char dj_internal_m_both[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> pass <alpha>\n"
@@ -408,9 +408,9 @@ static const char M_BOTH[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// M_SPACE
-//   constant: CLI11's IsMember of MEMBERS with ignore_space.
-static const char M_SPACE[] =
+// dj_internal_m_space
+//   constant: CLI11's IsMember of dj_internal_members with ignore_space.
+static const char dj_internal_m_space[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> fail <ALPHA not in {alpha,Beta,gamma_ray}>\n"
@@ -446,9 +446,9 @@ static const char M_SPACE[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// M_INT
+// dj_internal_m_int
 //   constant: CLI11's IsMember of `int` {1, 2, 3, 10}.
-static const char M_INT[] =
+static const char dj_internal_m_int[] =
     "desc <{1,2,3,10}>\n"
     "[alpha] -> status <alpha>\n"
     "[ALPHA] -> status <ALPHA>\n"
@@ -484,9 +484,9 @@ static const char M_INT[] =
     "[1.50] -> status <1.50>\n"
     "[nan] -> status <nan>\n";
 
-// M_DBL
+// dj_internal_m_dbl
 //   constant: CLI11's IsMember of `double` {0.5, 1.5, -0.0}.
-static const char M_DBL[] =
+static const char dj_internal_m_dbl[] =
     "desc <{0.5,1.5,-0}>\n"
     "[alpha] -> status <alpha>\n"
     "[ALPHA] -> status <ALPHA>\n"
@@ -522,10 +522,10 @@ static const char M_DBL[] =
     "[1.50] -> pass <1.50>\n"
     "[nan] -> fail <nan not in {0.5,1.5,-0}>\n";
 
-// M_DUPES
+// dj_internal_m_dupes
 //   constant: CLI11's IsMember({"a", "A", "b"}, ignore_case), run over
-// LETTERS.
-static const char M_DUPES[] =
+// dj_internal_letters.
+static const char dj_internal_m_dupes[] =
     "desc <{a,A,b}>\n"
     "[a] -> pass <a>\n"
     "[A] -> pass <a>\n"
@@ -533,10 +533,10 @@ static const char M_DUPES[] =
     "[B] -> pass <b>\n"
     "[c] -> fail <c not in {a,A,b}>\n";
 
-// M_DUPES2
+// dj_internal_m_dupes2
 //   constant: CLI11's IsMember({"A", "a", "b"}, ignore_case), run over
-// LETTERS.
-static const char M_DUPES2[] =
+// dj_internal_letters.
+static const char dj_internal_m_dupes2[] =
     "desc <{A,a,b}>\n"
     "[a] -> pass <a>\n"
     "[A] -> pass <a>\n"
@@ -544,9 +544,9 @@ static const char M_DUPES2[] =
     "[B] -> pass <b>\n"
     "[c] -> fail <c not in {A,a,b}>\n";
 
-// X_TEXT
-//   constant: CLI11's Transformer of PAIRS.
-static const char X_TEXT[] =
+// dj_internal_x_text
+//   constant: CLI11's Transformer of dj_internal_pairs.
+static const char dj_internal_x_text[] =
     "desc <{one->1,two->2,Three->3}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> pass <ALPHA>\n"
@@ -582,9 +582,9 @@ static const char X_TEXT[] =
     "[1.50] -> pass <1.50>\n"
     "[nan] -> pass <nan>\n";
 
-// X_CASE
-//   constant: CLI11's Transformer of PAIRS with ignore_case.
-static const char X_CASE[] =
+// dj_internal_x_case
+//   constant: CLI11's Transformer of dj_internal_pairs with ignore_case.
+static const char dj_internal_x_case[] =
     "desc <{one->1,two->2,Three->3}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> pass <ALPHA>\n"
@@ -620,9 +620,9 @@ static const char X_CASE[] =
     "[1.50] -> pass <1.50>\n"
     "[nan] -> pass <nan>\n";
 
-// X_INT
-//   constant: CLI11's Transformer of INTEGER_PAIRS, keyed by `int`.
-static const char X_INT[] =
+// dj_internal_x_int
+//   constant: CLI11's Transformer of dj_internal_integer_pairs, keyed by `int`.
+static const char dj_internal_x_int[] =
     "desc <{1->one,2->two,10->ten}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> pass <ALPHA>\n"
@@ -658,9 +658,9 @@ static const char X_INT[] =
     "[1.50] -> pass <1.50>\n"
     "[nan] -> pass <nan>\n";
 
-// C_TEXT
-//   constant: CLI11's CheckedTransformer of PAIRS.
-static const char C_TEXT[] =
+// dj_internal_c_text
+//   constant: CLI11's CheckedTransformer of dj_internal_pairs.
+static const char dj_internal_c_text[] =
     "desc <value in {one->1,two->2,Three->3} OR {1,2,3}>\n"
     "[alpha] -> fail <Check alpha value in {one->1,two->2,Three->3} OR {1,2,3} "
     "FAILED>\n"
@@ -723,9 +723,9 @@ static const char C_TEXT[] =
     "[nan] -> fail <Check nan value in {one->1,two->2,Three->3} OR {1,2,3} "
     "FAILED>\n";
 
-// C_CASE
-//   constant: CLI11's CheckedTransformer of PAIRS with ignore_case.
-static const char C_CASE[] =
+// dj_internal_c_case
+//   constant: CLI11's CheckedTransformer of dj_internal_pairs with ignore_case.
+static const char dj_internal_c_case[] =
     "desc <value in {one->1,two->2,Three->3} OR {1,2,3}>\n"
     "[alpha] -> fail <Check alpha value in {one->1,two->2,Three->3} OR {1,2,3} "
     "FAILED>\n"
@@ -786,9 +786,10 @@ static const char C_CASE[] =
     "[nan] -> fail <Check nan value in {one->1,two->2,Three->3} OR {1,2,3} "
     "FAILED>\n";
 
-// C_INT
-//   constant: CLI11's CheckedTransformer of INTEGER_PAIRS, keyed by `int`.
-static const char C_INT[] =
+// dj_internal_c_int
+//   constant: CLI11's CheckedTransformer of dj_internal_integer_pairs, keyed by
+// `int`.
+static const char dj_internal_c_int[] =
     "desc <value in {1->one,2->two,10->ten} OR {one,two,ten}>\n"
     "[alpha] -> fail <Check alpha value in {1->one,2->two,10->ten} OR "
     "{one,two,ten} FAILED>\n"
@@ -850,9 +851,9 @@ static const char C_INT[] =
     "[nan] -> fail <Check nan value in {1->one,2->two,10->ten} OR "
     "{one,two,ten} FAILED>\n";
 
-// K_AND
+// dj_internal_k_and
 //   constant: CLI11's IsMember of `int` {1, 2} & Range(0, 5).
-static const char K_AND[] =
+static const char dj_internal_k_and[] =
     "desc <({1,2}) AND (INT in [0 - 5])>\n"
     "[alpha] -> status <alpha>\n"
     "[ALPHA] -> status <ALPHA>\n"
@@ -888,10 +889,10 @@ static const char K_AND[] =
     "[1.50] -> status <1.50>\n"
     "[nan] -> status <nan>\n";
 
-// F_PREFIX
-//   constant: CLI11's IsMember of MEMBERS with a filter function that keeps
-// the first three characters.
-static const char F_PREFIX[] =
+// dj_internal_f_prefix
+//   constant: CLI11's IsMember of dj_internal_members with a filter function
+// that keeps the first three characters.
+static const char dj_internal_f_prefix[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> fail <ALPHA not in {alpha,Beta,gamma_ray}>\n"
@@ -927,10 +928,10 @@ static const char F_PREFIX[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// F_ORDER
-//   constant: CLI11's IsMember of MEMBERS with ignore_case, then a filter
-// function that drops uppercase letters, which finds none left to drop.
-static const char F_ORDER[] =
+// dj_internal_f_order
+//   constant: CLI11's IsMember of dj_internal_members with ignore_case, then a
+// filter function that drops uppercase letters, which finds none left to drop.
+static const char dj_internal_f_order[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> pass <alpha>\n"
@@ -966,10 +967,10 @@ static const char F_ORDER[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// F_UNDER
-//   constant: CLI11's IsMember of MEMBERS with a filter function that drops
-// `_`.
-static const char F_UNDER[] =
+// dj_internal_f_under
+//   constant: CLI11's IsMember of dj_internal_members with a filter function
+// that drops `_`.
+static const char dj_internal_f_under[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> fail <ALPHA not in {alpha,Beta,gamma_ray}>\n"
@@ -1005,10 +1006,10 @@ static const char F_UNDER[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// F_A
-//   constant: CLI11's IsMember of MEMBERS with a filter function that drops
-// `a`.
-static const char F_A[] =
+// dj_internal_f_a
+//   constant: CLI11's IsMember of dj_internal_members with a filter function
+// that drops `a`.
+static const char dj_internal_f_a[] =
     "desc <{alpha,Beta,gamma_ray}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> fail <ALPHA not in {alpha,Beta,gamma_ray}>\n"
@@ -1044,10 +1045,10 @@ static const char F_A[] =
     "[1.50] -> fail <1.50 not in {alpha,Beta,gamma_ray}>\n"
     "[nan] -> fail <nan not in {alpha,Beta,gamma_ray}>\n";
 
-// FX_PREFIX
-//   constant: CLI11's Transformer of PAIRS with the filter function that
-// keeps the first three characters, run over MAPPED.
-static const char FX_PREFIX[] =
+// dj_internal_fx_prefix
+//   constant: CLI11's Transformer of dj_internal_pairs with the filter function
+// that keeps the first three characters, run over dj_internal_mapped.
+static const char dj_internal_fx_prefix[] =
     "desc <{one->1,two->2,Three->3}>\n"
     "[one] -> pass <1>\n"
     "[onerous] -> pass <1>\n"
@@ -1060,10 +1061,10 @@ static const char FX_PREFIX[] =
     "[x] -> pass <x>\n"
     "[] -> pass <>\n";
 
-// FC_PREFIX
-//   constant: CLI11's CheckedTransformer of PAIRS with the same filter, run
-// over MAPPED.
-static const char FC_PREFIX[] =
+// dj_internal_fc_prefix
+//   constant: CLI11's CheckedTransformer of dj_internal_pairs with the same
+// filter, run over dj_internal_mapped.
+static const char dj_internal_fc_prefix[] =
     "desc <value in {one->1,two->2,Three->3} OR {1,2,3}>\n"
     "[one] -> pass <1>\n"
     "[onerous] -> pass <1>\n"
@@ -1078,11 +1079,11 @@ static const char FC_PREFIX[] =
     "FAILED>\n"
     "[] -> fail <Check  value in {one->1,two->2,Three->3} OR {1,2,3} FAILED>\n";
 
-// L_SAME
+// dj_internal_l_same
 //   constant: CLI11's IsMember of a type of the caller's - text read whole
 // and lowered, equal when the text is - with the members "alpha" and
 // "beta".
-static const char L_SAME[] =
+static const char dj_internal_l_same[] =
     "desc <{alpha,beta}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> pass <ALPHA>\n"
@@ -1118,13 +1119,13 @@ static const char L_SAME[] =
     "[1.50] -> fail <1.50 not in {alpha,beta}>\n"
     "[nan] -> fail <nan not in {alpha,beta}>\n";
 
-// L_GIVEN
+// dj_internal_l_given
 //   constant: the same set made from the members "Alpha" and "BETA". The
 // members are described, and listed in a refusal, as they were given, where
 // CLI11 streams the objects it made of them, `{alpha,beta}`: a set keeps
 // its members as text and converts them only to compare, so the text given
 // is the only text it has. Every verdict is CLI11's.
-static const char L_GIVEN[] =
+static const char dj_internal_l_given[] =
     "desc <{Alpha,BETA}>\n"
     "[alpha] -> pass <alpha>\n"
     "[ALPHA] -> pass <ALPHA>\n"
@@ -1160,83 +1161,83 @@ static const char L_GIVEN[] =
     "[1.50] -> fail <1.50 not in {Alpha,BETA}>\n"
     "[nan] -> fail <nan not in {Alpha,BETA}>\n";
 
-// P_PICK_CHECKED
+// dj_internal_p_pick_checked
 //   constant: CLI11's `--pick A`, the option bound to text and checked by
 // IsMember({"a", "b"}, ignore_case).
-static const char P_PICK_CHECKED[] =
+static const char dj_internal_p_pick_checked[] =
     "cmd app n=1 miss=[] subs=[] order=[--pick]\n"
     "opt --pick n=1 res=[A]\n"
     "value [A]\n";
 
-// P_PICK_REFUSED
+// dj_internal_p_pick_refused
 //   constant: CLI11's `--pick z`, to the same option.
-static const char P_PICK_REFUSED[] =
+static const char dj_internal_p_pick_refused[] =
     "ERR ValidationError 105: --pick: z not in {a,b}\n"
     "cmd app n=1 miss=[] subs=[] order=[--pick]\n"
     "opt --pick n=1 res=[z]\n"
     "value []\n";
 
-// P_PICK_TRANSFORMED
+// dj_internal_p_pick_transformed
 //   constant: CLI11's `--pick A`, the set added by transform() instead.
-static const char P_PICK_TRANSFORMED[] =
+static const char dj_internal_p_pick_transformed[] =
     "cmd app n=1 miss=[] subs=[] order=[--pick]\n"
     "opt --pick n=1 res=[a]\n"
     "value [a]\n";
 
-// P_LEVEL_KEY
+// dj_internal_p_level_key
 //   constant: CLI11's `--level HIGH`, the option bound to text and
-// transformed by CheckedTransformer of LEVELS with ignore_case.
-static const char P_LEVEL_KEY[] =
+// transformed by CheckedTransformer of dj_internal_levels with ignore_case.
+static const char dj_internal_p_level_key[] =
     "cmd app n=1 miss=[] subs=[] order=[--level]\n"
     "opt --level n=1 res=[2]\n"
     "value [2]\n";
 
-// P_LEVEL_VALUE
+// dj_internal_p_level_value
 //   constant: CLI11's `--level 2`, to the same option.
-static const char P_LEVEL_VALUE[] =
+static const char dj_internal_p_level_value[] =
     "cmd app n=1 miss=[] subs=[] order=[--level]\n"
     "opt --level n=1 res=[2]\n"
     "value [2]\n";
 
-// P_LEVEL_REFUSED
+// dj_internal_p_level_refused
 //   constant: CLI11's `--level 3`, to the same option.
-static const char P_LEVEL_REFUSED[] =
+static const char dj_internal_p_level_refused[] =
     "ERR ValidationError 105: --level: Check 3 value in {high->2,low->1} OR "
     "{2,1} FAILED\n"
     "cmd app n=1 miss=[] subs=[] order=[--level]\n"
     "opt --level n=1 res=[3]\n"
     "value []\n";
 
-// P_MEMBER_INT_WORD
+// dj_internal_p_member_int_word
 //   constant: CLI11's `--u abc`, the option bound to an `int` and checked
 // by IsMember of `int` {1, 2}.
-static const char P_MEMBER_INT_WORD[] =
+static const char dj_internal_p_member_int_word[] =
     "ERR ValidationError 105: --u: abc\n"
     "cmd app n=1 miss=[] subs=[] order=[--u]\n"
     "opt --u n=1 res=[abc]\n"
     "value [0]\n";
 
-// P_MEMBER_INT_OUT
+// dj_internal_p_member_int_out
 //   constant: CLI11's `--u 3`, to the same option.
-static const char P_MEMBER_INT_OUT[] =
+static const char dj_internal_p_member_int_out[] =
     "ERR ValidationError 105: --u: 3 not in {1,2}\n"
     "cmd app n=1 miss=[] subs=[] order=[--u]\n"
     "opt --u n=1 res=[3]\n"
     "value [0]\n";
 
-// P_MEMBER_INT_IN
+// dj_internal_p_member_int_in
 //   constant: CLI11's `--u 2`, to the same option.
-static const char P_MEMBER_INT_IN[] =
+static const char dj_internal_p_member_int_in[] =
     "cmd app n=1 miss=[] subs=[] order=[--u]\n"
     "opt --u n=1 res=[2]\n"
     "value [2]\n";
 
-// P_MEMBER_INT_EMPTY
+// dj_internal_p_member_int_empty
 //   constant: CLI11's `--u ""`, to the same option. The set cannot convert
 // the empty value and stops with the value itself as its message, as CLI11
 // throws it; an empty message refuses nothing, so the value passes, and
 // becomes the type's zero.
-static const char P_MEMBER_INT_EMPTY[] =
+static const char dj_internal_p_member_int_empty[] =
     "cmd app n=1 miss=[] subs=[] order=[--u]\n"
     "opt --u n=1 res=[]\n"
     "value [0]\n";
@@ -1616,9 +1617,9 @@ d_internal_member_fail(
 }
 
 /**
- * @brief A filter of the caller's that fails on one member of MEMBERS,
- *        "Beta", with a conversion error, and keeps any other text as it
- *        is.
+ * @brief A filter of the caller's that fails on one member of
+ *        dj_internal_members, "Beta", with a conversion error, and keeps any
+ *        other text as it is.
  *
  * @param[in]     _value    the text to filter.
  * @param[in,out] _out      the empty buffer that receives the filtered text.
@@ -1648,8 +1649,8 @@ d_internal_member_fail_beta(
 }
 
 /**
- * @brief Runs a set or mapping over WORDS and compares its transcript with
- *        the one expected.
+ * @brief Runs a set or mapping over dj_internal_words and compares its
+ *        transcript with the one expected.
  *
  * @param[in] _what       what the transcript is, for a printed mismatch.
  * @param[in] _validator  the set or mapping, consumed.
@@ -1665,13 +1666,14 @@ d_internal_member_words(
 {
     return d_tests_arg_holds(_what,
                              _validator,
-                             WORDS,
+                             dj_internal_words,
                              WORD_COUNT,
                              _expected);
 }
 
 /**
- * @brief CLI11's IsMember of MEMBERS, as text, run over WORDS.
+ * @brief CLI11's IsMember of dj_internal_members, as text, run over
+ *        dj_internal_words.
  *
  * @param[in] _what      what the transcript is, for a printed mismatch.
  * @param[in] _filter    the set's filter; NULL for none.
@@ -1686,16 +1688,17 @@ d_internal_member_set(
 )
 {
     return d_internal_member_words(_what,
-                                   d_arg_validator_is_member(NULL,
-                                                             MEMBERS,
-                                                             MEMBER_COUNT,
-                                                             _filter),
+                                   d_arg_validator_is_member(
+                                       NULL,
+                                       dj_internal_members,
+                                       MEMBER_COUNT,
+                                       _filter),
                                    _expected);
 }
 
 /**
- * @brief Runs a mapping over MAPPED and compares its transcript with the
- *        one expected.
+ * @brief Runs a mapping over dj_internal_mapped and compares its transcript
+ *        with the one expected.
  *
  * @param[in] _what       what the transcript is, for a printed mismatch.
  * @param[in] _validator  the mapping, consumed.
@@ -1711,13 +1714,13 @@ d_internal_member_mapped(
 {
     return d_tests_arg_holds(_what,
                              _validator,
-                             MAPPED,
+                             dj_internal_mapped,
                              MAPPED_COUNT,
                              _expected);
 }
 
 /**
- * @brief CLI11's IsMember of MEMBERS through the drop filter.
+ * @brief CLI11's IsMember of dj_internal_members through the drop filter.
  *
  * @param[in] _drop   the filter's context.
  * @param[in] _owned  whether the set owns a copy of the context, made and
@@ -1741,52 +1744,9 @@ d_internal_member_dropping(
     };
 
     return d_arg_validator_is_member(NULL,
-                                     MEMBERS,
+                                     dj_internal_members,
                                      MEMBER_COUNT,
                                      &filter);
-}
-
-/**
- * @brief A dj_arg_choice_fn that appends each choice and a `|` to a buffer.
- *
- * @param[in] _choice   the choice.
- * @param[in] _context  the dj_arg_buffer.
- * @return D_ARG_OK, or the buffer's status.
- */
-static int
-d_internal_member_collect(
-    struct dj_pack_text _choice,
-    void*               _context
-)
-{
-    struct dj_arg_buffer* const out = _context;
-
-    (void)d_arg_buffer_append_text(out,
-                                   _choice);
-
-    return d_arg_buffer_append_char(out,
-                                    '|');
-}
-
-/**
- * @brief A dj_arg_choice_fn that stops a listing at `b`.
- *
- * @param[in] _choice   the choice.
- * @param[in] _context  unused.
- * @return D_ARG_ERROR_HORRIBLE for `b`; D_ARG_OK for any other choice.
- */
-static int
-d_internal_member_stop_at_b(
-    struct dj_pack_text _choice,
-    void*               _context
-)
-{
-    (void)_context;
-
-    return ( (_choice.length == 1u) &&
-             (_choice.data[0] == 'b') )
-           ? D_ARG_ERROR_HORRIBLE
-           : D_ARG_OK;
 }
 
 /**
@@ -1805,7 +1765,7 @@ d_internal_member_listed(
     struct dj_arg_buffer listed = D_ARG_BUFFER_INIT;
     const int            status =
         d_arg_validator_each_choice(&_validator,
-                                    d_internal_member_collect,
+                                    d_tests_arg_collect,
                                     &listed);
     const bool           same   = d_tests_arg_same("choices",
                                                    d_arg_buffer_text(&listed),
@@ -1816,43 +1776,6 @@ d_internal_member_listed(
 
     return ( (status == D_ARG_OK) &&
              (same) );
-}
-
-/**
- * @brief Whether running a validator over a value stops with the status
- *        expected.
- *
- * @param[in] _validator  the validator, consumed.
- * @param[in] _value      the value.
- * @param[in] _status     the status expected.
- * @return whether d_arg_validator_run returned it.
- */
-static bool
-d_internal_member_runs_as(
-    struct dj_arg_validator _validator,
-    const char*             _value,
-    int                     _status
-)
-{
-    struct dj_arg_validation validation =
-    {
-        { NULL, 0u },
-        D_ARG_BUFFER_INIT,
-        D_ARG_BUFFER_INIT,
-        NULL,
-        0
-    };
-
-    d_arg_validation_init(&validation,
-                          d_pack_text_from_cstr(_value));
-
-    const int status = d_arg_validator_run(&_validator,
-                                           &validation);
-
-    d_arg_validation_release(&validation);
-    d_arg_validator_release(&_validator);
-
-    return (status == _status);
 }
 
 /**
@@ -1870,9 +1793,9 @@ d_internal_member_unmade(
 {
     const bool holds = (_validator.status == _status);
 
-    return ( (d_internal_member_runs_as(_validator,
-                                        "1",
-                                        _status)) &&
+    return ( (d_tests_arg_runs_as(_validator,
+                                  "1",
+                                  _status)) &&
              (holds) );
 }
 
@@ -1960,20 +1883,21 @@ d_internal_member_unmade_types(void)
                   bad))  &&
              (d_internal_member_unmade(
                   d_arg_validator_is_member(&mute,
-                                            MEMBERS,
+                                            dj_internal_members,
                                             MEMBER_COUNT,
                                             NULL),
                   bad))  &&
              (d_internal_member_unmade(
                   d_arg_validator_is_member(&list,
-                                            MEMBERS,
+                                            dj_internal_members,
                                             MEMBER_COUNT,
                                             NULL),
                   bad))  &&
-             (d_internal_member_unmade(d_arg_validator_is_member(&blank,
-                                                                 MEMBERS,
-                                                                 MEMBER_COUNT,
-                                                                 NULL),
+             (d_internal_member_unmade(d_arg_validator_is_member(
+                                           &blank,
+                                           dj_internal_members,
+                                           MEMBER_COUNT,
+                                           NULL),
                                        bad)) );
 }
 
@@ -1995,13 +1919,13 @@ d_internal_member_borrowed(void)
     const bool                        before =
         d_internal_member_words("F_UNDER",
                                 d_arg_validator_copy(&set),
-                                F_UNDER);
+                                dj_internal_f_under);
 
     drop.character = 'a';
 
     const bool after = d_internal_member_words("F_A",
                                                set,
-                                               F_A);
+                                               dj_internal_f_a);
 
     return ( (before)              &&
              (after)               &&
@@ -2030,10 +1954,10 @@ d_internal_member_owned(void)
 
     const bool copied = d_internal_member_words("F_UNDER",
                                                 d_arg_validator_copy(&set),
-                                                F_UNDER);
+                                                dj_internal_f_under);
     const bool kept   = d_internal_member_words("F_UNDER",
                                                 set,
-                                                F_UNDER);
+                                                dj_internal_f_under);
 
     return ( (made)                &&
              (copied)              &&
@@ -2084,12 +2008,12 @@ d_internal_member_refused(void)
              (once)                  &&
              (counts.copies == 1)    &&
              (counts.releases == 1)  &&
-             (d_internal_member_runs_as(d_arg_validator_is_member(NULL,
-                                                                  MEMBERS,
-                                                                  MEMBER_COUNT,
-                                                                  &refuse),
-                                        "alpha",
-                                        D_ARG_ERROR_OUT_OF_MEMORY)) );
+             (d_tests_arg_runs_as(d_arg_validator_is_member(NULL,
+                                                            dj_internal_members,
+                                                            MEMBER_COUNT,
+                                                            &refuse),
+                                  "alpha",
+                                  D_ARG_ERROR_OUT_OF_MEMORY)) );
 }
 
 /**
@@ -2121,40 +2045,40 @@ d_internal_member_filter_fails(void)
         NULL                           // release
     };
 
-    return ( (d_internal_member_runs_as(
+    return ( (d_tests_arg_runs_as(
                   d_arg_validator_is_member(NULL,
-                                            MEMBERS,
+                                            dj_internal_members,
                                             MEMBER_COUNT,
                                             &on_value),
                   "alpha",
                   D_ARG_ERROR_CONVERSION))  &&
-             (d_internal_member_runs_as(
+             (d_tests_arg_runs_as(
                   d_arg_validator_transformer(NULL,
-                                              PAIRS,
+                                              dj_internal_pairs,
                                               PAIR_COUNT,
                                               &on_value),
                   "one",
                   D_ARG_ERROR_CONVERSION))  &&
-             (d_internal_member_runs_as(
+             (d_tests_arg_runs_as(
                   d_arg_validator_checked_transformer(NULL,
-                                                      PAIRS,
+                                                      dj_internal_pairs,
                                                       PAIR_COUNT,
                                                       &on_value),
                   "one",
                   D_ARG_ERROR_CONVERSION))  &&
-             (d_internal_member_runs_as(
+             (d_tests_arg_runs_as(
                   d_arg_validator_is_member(NULL,
-                                            MEMBERS,
+                                            dj_internal_members,
                                             MEMBER_COUNT,
                                             &on_member),
                   "delta",
                   D_ARG_ERROR_CONVERSION))  &&
-             (d_internal_member_runs_as(d_arg_validator_is_member(NULL,
-                                                                  MEMBERS,
-                                                                  MEMBER_COUNT,
-                                                                  &on_member),
-                                        "alpha",
-                                        D_ARG_OK)) );
+             (d_tests_arg_runs_as(d_arg_validator_is_member(NULL,
+                                                            dj_internal_members,
+                                                            MEMBER_COUNT,
+                                                            &on_member),
+                                  "alpha",
+                                  D_ARG_OK)) );
 }
 
 /**
@@ -2167,27 +2091,28 @@ d_internal_member_filter_fails(void)
 static bool
 d_internal_member_set_choices(void)
 {
-    struct dj_arg_validator stopped = d_arg_validator_is_member(NULL,
-                                                                PICKS,
-                                                                2u,
-                                                                NULL);
+    struct dj_arg_validator stopped =
+        d_arg_validator_is_member(NULL,
+                                  dj_internal_picks,
+                                  2u,
+                                  NULL);
     const bool              stops   =
         (d_arg_validator_each_choice(&stopped,
-                                     d_internal_member_stop_at_b,
+                                     d_tests_arg_stop_at_b,
                                      NULL) == D_ARG_ERROR_HORRIBLE);
 
     d_arg_validator_release(&stopped);
 
     return ( (d_internal_member_listed(
                   d_arg_validator_is_member(NULL,
-                                            MEMBERS,
+                                            dj_internal_members,
                                             MEMBER_COUNT,
                                             &CASE),
                   "alpha|Beta|gamma_ray|"))  &&
              (d_internal_member_listed(
                   d_arg_validator_is_member(
                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                      INTEGERS,
+                      dj_internal_integers,
                       4u,
                       NULL),
                   "1|2|3|10|"))              &&
@@ -2219,13 +2144,13 @@ d_internal_member_map_choices(void)
 
     return ( (d_internal_member_listed(
                   d_arg_validator_transformer(NULL,
-                                              PAIRS,
+                                              dj_internal_pairs,
                                               PAIR_COUNT,
                                               NULL),
                   "one|two|Three|"))        &&
              (d_internal_member_listed(
                   d_arg_validator_checked_transformer(NULL,
-                                                      PAIRS,
+                                                      dj_internal_pairs,
                                                       PAIR_COUNT,
                                                       NULL),
                   "one|two|Three|1|2|3|"))  &&
@@ -2238,12 +2163,12 @@ d_internal_member_map_choices(void)
              (d_tests_arg_kind_of(
                   d_arg_validator_is_member(
                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                      ONE_TWO,
+                      dj_internal_one_two,
                       2u,
                       NULL)) == 0u)         &&
              (d_tests_arg_kind_of(
                   d_arg_validator_checked_transformer(NULL,
-                                                      PAIRS,
+                                                      dj_internal_pairs,
                                                       PAIR_COUNT,
                                                       NULL)) == 0u) );
 }
@@ -2266,7 +2191,7 @@ d_internal_member_pick(
 {
     return d_tests_arg_validates(_option,
                                  d_arg_validator_is_member(NULL,
-                                                           PICKS,
+                                                           dj_internal_picks,
                                                            2u,
                                                            &CASE),
                                  _value,
@@ -2275,7 +2200,7 @@ d_internal_member_pick(
 
 /**
  * @brief CLI11's `--level <value>`, the option transformed by
- *        CheckedTransformer of LEVELS with ignore_case.
+ *        CheckedTransformer of dj_internal_levels with ignore_case.
  *
  * @param[in] _value     the value given.
  * @param[in] _expected  the transcript expected.
@@ -2288,10 +2213,11 @@ d_internal_member_level(
 )
 {
     return d_tests_arg_validates(&LEVEL_OPTION,
-                                 d_arg_validator_checked_transformer(NULL,
-                                                                     LEVELS,
-                                                                     2u,
-                                                                     &CASE),
+                                 d_arg_validator_checked_transformer(
+                                     NULL,
+                                     dj_internal_levels,
+                                     2u,
+                                     &CASE),
                                  _value,
                                  _expected);
 }
@@ -2313,7 +2239,7 @@ d_internal_member_whole(
     return d_tests_arg_validates(
                &MEMBER_OPTION,
                d_arg_validator_is_member(d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                         ONE_TWO,
+                                         dj_internal_one_two,
                                          2u,
                                          NULL),
                _value,
@@ -2339,13 +2265,13 @@ d_tests_arg_member_text(void)
 {
     const bool text  = d_internal_member_set("M_TEXT",
                                              NULL,
-                                             M_TEXT);
+                                             dj_internal_m_text);
     const bool empty = d_internal_member_words("M_EMPTY",
                                                d_arg_validator_is_member(NULL,
                                                                          NULL,
                                                                          0u,
                                                                          NULL),
-                                               M_EMPTY);
+                                               dj_internal_m_empty);
 
     return ( (text) &&
              (empty) );
@@ -2366,16 +2292,16 @@ d_tests_arg_member_filters(void)
 {
     const bool lower = d_internal_member_set("M_CASE",
                                              &CASE,
-                                             M_CASE);
+                                             dj_internal_m_case);
     const bool under = d_internal_member_set("M_UNDER",
                                              &UNDERSCORE,
-                                             M_UNDER);
+                                             dj_internal_m_under);
     const bool both  = d_internal_member_set("M_BOTH",
                                              &CASE_AND_UNDERSCORE,
-                                             M_BOTH);
+                                             dj_internal_m_both);
     const bool space = d_internal_member_set("M_SPACE",
                                              &SPACE,
-                                             M_SPACE);
+                                             dj_internal_m_space);
 
     return ( (lower)  &&
              (under)  &&
@@ -2401,18 +2327,18 @@ d_tests_arg_member_typed(void)
         d_internal_member_words("M_INT",
                                 d_arg_validator_is_member(
                                     d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                    INTEGERS,
+                                    dj_internal_integers,
                                     4u,
                                     NULL),
-                                M_INT);
+                                dj_internal_m_int);
     const bool real  =
         d_internal_member_words("M_DBL",
                                 d_arg_validator_is_member(
                                     d_arg_type_builtin(D_ARG_BUILTIN_DOUBLE),
-                                    REALS,
+                                    dj_internal_reals,
                                     3u,
                                     NULL),
-                                M_DBL);
+                                dj_internal_m_dbl);
 
     return ( (whole) &&
              (real) );
@@ -2430,21 +2356,23 @@ bool
 d_tests_arg_member_duplicates(void)
 {
     const bool lower = d_tests_arg_holds("M_DUPES",
-                                         d_arg_validator_is_member(NULL,
-                                                                   LOWER_FIRST,
-                                                                   3u,
-                                                                   &CASE),
-                                         LETTERS,
+                                         d_arg_validator_is_member(
+                                             NULL,
+                                             dj_internal_lower_first,
+                                             3u,
+                                             &CASE),
+                                         dj_internal_letters,
                                          LETTER_COUNT,
-                                         M_DUPES);
+                                         dj_internal_m_dupes);
     const bool upper = d_tests_arg_holds("M_DUPES2",
-                                         d_arg_validator_is_member(NULL,
-                                                                   UPPER_FIRST,
-                                                                   3u,
-                                                                   &CASE),
-                                         LETTERS,
+                                         d_arg_validator_is_member(
+                                             NULL,
+                                             dj_internal_upper_first,
+                                             3u,
+                                             &CASE),
+                                         dj_internal_letters,
                                          LETTER_COUNT,
-                                         M_DUPES2);
+                                         dj_internal_m_dupes2);
 
     return ( (lower) &&
              (upper) );
@@ -2471,25 +2399,25 @@ d_tests_arg_member_transformer(void)
     const bool text  =
         d_internal_member_words("X_TEXT",
                                 d_arg_validator_transformer(NULL,
-                                                            PAIRS,
+                                                            dj_internal_pairs,
                                                             PAIR_COUNT,
                                                             NULL),
-                                X_TEXT);
+                                dj_internal_x_text);
     const bool lower =
         d_internal_member_words("X_CASE",
                                 d_arg_validator_transformer(NULL,
-                                                            PAIRS,
+                                                            dj_internal_pairs,
                                                             PAIR_COUNT,
                                                             &CASE),
-                                X_CASE);
+                                dj_internal_x_case);
     const bool whole =
         d_internal_member_words("X_INT",
                                 d_arg_validator_transformer(
                                     d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                    INTEGER_PAIRS,
+                                    dj_internal_integer_pairs,
                                     3u,
                                     NULL),
-                                X_INT);
+                                dj_internal_x_int);
 
     return ( (text)   &&
              (lower)  &&
@@ -2511,26 +2439,28 @@ d_tests_arg_member_checked(void)
 {
     const bool text  =
         d_internal_member_words("C_TEXT",
-                                d_arg_validator_checked_transformer(NULL,
-                                                                    PAIRS,
-                                                                    PAIR_COUNT,
-                                                                    NULL),
-                                C_TEXT);
+                                d_arg_validator_checked_transformer(
+                                    NULL,
+                                    dj_internal_pairs,
+                                    PAIR_COUNT,
+                                    NULL),
+                                dj_internal_c_text);
     const bool lower =
         d_internal_member_words("C_CASE",
-                                d_arg_validator_checked_transformer(NULL,
-                                                                    PAIRS,
-                                                                    PAIR_COUNT,
-                                                                    &CASE),
-                                C_CASE);
+                                d_arg_validator_checked_transformer(
+                                    NULL,
+                                    dj_internal_pairs,
+                                    PAIR_COUNT,
+                                    &CASE),
+                                dj_internal_c_case);
     const bool whole =
         d_internal_member_words("C_INT",
                                 d_arg_validator_checked_transformer(
                                     d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                    INTEGER_PAIRS,
+                                    dj_internal_integer_pairs,
                                     3u,
                                     NULL),
-                                C_INT);
+                                dj_internal_c_int);
 
     return ( (text)   &&
              (lower)  &&
@@ -2561,13 +2491,13 @@ d_tests_arg_member_composites(void)
                d_arg_validator_and(
                    d_arg_validator_is_member(
                        d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                       ONE_TWO,
+                       dj_internal_one_two,
                        2u,
                        NULL),
                    d_arg_validator_range(d_arg_type_builtin(D_ARG_BUILTIN_INT),
                                          &low,
                                          &high)),
-               K_AND);
+               dj_internal_k_and);
 }
 
 
@@ -2607,25 +2537,25 @@ d_tests_arg_member_filter_function(void)
     };
     const bool alone  = d_internal_member_set("F_PREFIX",
                                               &prefix,
-                                              F_PREFIX);
+                                              dj_internal_f_prefix);
     const bool after  = d_internal_member_set("F_ORDER",
                                               &upper,
-                                              F_ORDER);
+                                              dj_internal_f_order);
     const bool mapped =
         d_internal_member_mapped("FX_PREFIX",
                                  d_arg_validator_transformer(NULL,
-                                                             PAIRS,
+                                                             dj_internal_pairs,
                                                              PAIR_COUNT,
                                                              &prefix),
-                                 FX_PREFIX);
+                                 dj_internal_fx_prefix);
     const bool held   =
         d_internal_member_mapped("FC_PREFIX",
                                  d_arg_validator_checked_transformer(
                                      NULL,
-                                     PAIRS,
+                                     dj_internal_pairs,
                                      PAIR_COUNT,
                                      &prefix),
-                                 FC_PREFIX);
+                                 dj_internal_fc_prefix);
 
     return ( (alone)   &&
              (after)   &&
@@ -2692,14 +2622,14 @@ d_tests_arg_member_caller_type(void)
                                                           SAME,
                                                           2u,
                                                           NULL),
-                                L_SAME);
+                                dj_internal_l_same);
     const bool given =
         d_internal_member_words("L_GIVEN",
                                 d_arg_validator_is_member(&LOWER_TYPE,
                                                           GIVEN,
                                                           2u,
                                                           NULL),
-                                L_GIVEN);
+                                dj_internal_l_given);
 
     return ( (same) &&
              (given) );
@@ -2793,27 +2723,33 @@ d_tests_arg_member_in_a_parse(void)
 {
     const bool picked      = d_internal_member_pick(&PICK_OPTION,
                                                     "A",
-                                                    P_PICK_CHECKED);
+                                                    dj_internal_p_pick_checked);
     const bool refused     = d_internal_member_pick(&PICK_OPTION,
                                                     "z",
-                                                    P_PICK_REFUSED);
-    const bool transformed = d_internal_member_pick(&PICK_TRANSFORMED,
-                                                    "A",
-                                                    P_PICK_TRANSFORMED);
+                                                    dj_internal_p_pick_refused);
+    const bool transformed =
+        d_internal_member_pick(&PICK_TRANSFORMED,
+                               "A",
+                               dj_internal_p_pick_transformed);
     const bool key         = d_internal_member_level("HIGH",
-                                                     P_LEVEL_KEY);
+                                                     dj_internal_p_level_key);
     const bool value       = d_internal_member_level("2",
-                                                     P_LEVEL_VALUE);
-    const bool other       = d_internal_member_level("3",
-                                                     P_LEVEL_REFUSED);
-    const bool word        = d_internal_member_whole("abc",
-                                                     P_MEMBER_INT_WORD);
-    const bool out         = d_internal_member_whole("3",
-                                                     P_MEMBER_INT_OUT);
-    const bool in          = d_internal_member_whole("2",
-                                                     P_MEMBER_INT_IN);
-    const bool empty       = d_internal_member_whole("",
-                                                     P_MEMBER_INT_EMPTY);
+                                                     dj_internal_p_level_value);
+    const bool other       =
+        d_internal_member_level("3",
+                                dj_internal_p_level_refused);
+    const bool word        =
+        d_internal_member_whole("abc",
+                                dj_internal_p_member_int_word);
+    const bool out         =
+        d_internal_member_whole("3",
+                                dj_internal_p_member_int_out);
+    const bool in          =
+        d_internal_member_whole("2",
+                                dj_internal_p_member_int_in);
+    const bool empty       =
+        d_internal_member_whole("",
+                                dj_internal_p_member_int_empty);
 
     return ( (picked)       &&
              (refused)      &&
@@ -2867,7 +2803,7 @@ const struct dj_tests_section d_tests_arg_member[] =
 // d_tests_arg_member_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_member_count =
-    sizeof(d_tests_arg_member) / sizeof(d_tests_arg_member[0]);
+    D_ARRAY_COUNT(d_tests_arg_member);
 
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS

@@ -5,13 +5,13 @@
 * requires:  C++20
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests_parseable.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "parse_tests.hpp"
+#include "parse_tests.hpp"  // D_PA_CHECK, DPaProbePair
 
 
 NS_DJINTERP

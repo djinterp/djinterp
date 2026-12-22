@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_common_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_common_tests.h"  // corresponding header
 // std
@@ -34,14 +34,14 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// CAUGHT
+// dj_internal_caught
 //   constant: CLI11's message for the requests a main function catches.
-static const char CAUGHT[] =
+static const char dj_internal_caught[] =
     "This should be caught in your main function, see examples";
 
-// SUCCEEDED
+// dj_internal_succeeded
 //   constant: CLI11's message for Success, the request to end successfully.
-static const char SUCCEEDED[] =
+static const char dj_internal_succeeded[] =
     "Successfully completed, should be caught and quit";
 
 // dj_tests_arg_common_status_row
@@ -55,23 +55,23 @@ struct dj_tests_arg_common_status_row
     const char* message;
 };
 
-// STATUS_ROWS
+// dj_internal_status_rows
 //   constant: every status, as CLI11 names it, ends a process with it and
 // describes it; the four CLI11 lacks exit with its BaseClass code, 127.
-static const struct dj_tests_arg_common_status_row STATUS_ROWS[] =
+static const struct dj_tests_arg_common_status_row dj_internal_status_rows[] =
 {
     { D_ARG_OK,                           "OK",
       0,                                  "" },
     { D_ARG_CALL_FOR_HELP,                "CallForHelp",
-      0,                                  CAUGHT },
+      0,                                  dj_internal_caught },
     { D_ARG_CALL_FOR_ALL_HELP,            "CallForAllHelp",
-      0,                                  CAUGHT },
+      0,                                  dj_internal_caught },
     { D_ARG_CALL_FOR_VERSION,             "CallForVersion",
-      0,                                  CAUGHT },
+      0,                                  dj_internal_caught },
     { D_ARG_CALL_FOR_COMPLETION,          "CallForCompletion",
-      0,                                  CAUGHT },
+      0,                                  dj_internal_caught },
     { D_ARG_SUCCESS,                      "Success",
-      0,                                  SUCCEEDED },
+      0,                                  dj_internal_succeeded },
     { D_ARG_RUNTIME_ERROR,                "RuntimeError",
       1,                                  "Runtime error" },
     { D_ARG_ERROR_INCORRECT_CONSTRUCTION, "IncorrectConstruction",
@@ -119,41 +119,17 @@ static const struct dj_tests_arg_common_status_row STATUS_ROWS[] =
 };
 
 // STATUS_ROW_COUNT
-//   constant: how many rows STATUS_ROWS holds, one for each status.
+//   constant: how many rows dj_internal_status_rows holds, one for each status.
 static const size_t STATUS_ROW_COUNT =
-    sizeof(STATUS_ROWS) / sizeof(STATUS_ROWS[0]);
+    D_ARRAY_COUNT(dj_internal_status_rows);
 
-// LONG_TEXT
+// dj_internal_long_text
 //   constant: text longer than a buffer's first allocation, so that an
 // append must grow the storage more than once.
-static const char LONG_TEXT[] =
+static const char dj_internal_long_text[] =
     "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
     "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
     "0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
-
-/**
- * @brief Writes nothing.
- *
- * @param[in] _context  the sink's context; unused.
- * @param[in] _data     the bytes offered; unused.
- * @param[in] _size     how many; unused.
- * @return 0, for no byte taken.
- *
- * A sink's write function that takes nothing, as a full disk would.
- */
-static size_t
-d_internal_common_refuse(
-    void*       _context,
-    const void* _data,
-    size_t      _size
-)
-{
-    (void)_context;
-    (void)_data;
-    (void)_size;
-
-    return 0u;
-}
 
 /**
  * @brief Tells whether a buffer holds exactly the expected text.
@@ -202,8 +178,9 @@ d_tests_arg_common_status_names(void)
     for (size_t index = 0u; index < STATUS_ROW_COUNT; ++index)
     {
         named = ( (named) &&
-                  (strcmp(d_arg_status_name(STATUS_ROWS[index].status),
-                          STATUS_ROWS[index].name) == 0) );
+                  (strcmp(d_arg_status_name(
+                              dj_internal_status_rows[index].status),
+                          dj_internal_status_rows[index].name) == 0) );
     }
 
     return ( (named)                 &&
@@ -231,8 +208,9 @@ d_tests_arg_common_status_messages(void)
     for (size_t index = 0u; index < STATUS_ROW_COUNT; ++index)
     {
         described = ( (described) &&
-                      (strcmp(d_arg_status_message(STATUS_ROWS[index].status),
-                              STATUS_ROWS[index].message) == 0) );
+                      (strcmp(d_arg_status_message(
+                                  dj_internal_status_rows[index].status),
+                              dj_internal_status_rows[index].message) == 0) );
     }
 
     return ( (described)             &&
@@ -261,8 +239,9 @@ d_tests_arg_common_status_exit_codes(void)
     for (size_t index = 0u; index < STATUS_ROW_COUNT; ++index)
     {
         coded = ( (coded) &&
-                  (d_arg_status_exit_code(STATUS_ROWS[index].status) ==
-                   STATUS_ROWS[index].exit_code) );
+                  (d_arg_status_exit_code(
+                       dj_internal_status_rows[index].status) ==
+                   dj_internal_status_rows[index].exit_code) );
     }
 
     return ( (coded)                                &&
@@ -439,19 +418,19 @@ d_tests_arg_common_buffer_append(void)
     d_arg_buffer_clear(&buffer);
 
     // the long text a few bytes at a time
-    for (size_t at = 0u; at < sizeof(LONG_TEXT) - 1u; at += 7u)
+    for (size_t at = 0u; at < sizeof(dj_internal_long_text) - 1u; at += 7u)
     {
-        const size_t rest = (sizeof(LONG_TEXT) - 1u) - at;
+        const size_t rest = (sizeof(dj_internal_long_text) - 1u) - at;
 
         added = ( (added) &&
                   (d_arg_buffer_append(&buffer,
-                                       LONG_TEXT + at,
+                                       dj_internal_long_text + at,
                                        (rest < 7u) ? rest : 7u)
                    == D_ARG_OK) );
     }
 
     const bool long_text = d_internal_common_terminated(&buffer,
-                                                        LONG_TEXT);
+                                                        dj_internal_long_text);
 
     d_arg_buffer_release(&buffer);
 
@@ -523,11 +502,13 @@ d_tests_arg_common_buffer_printf(void)
 
     d_arg_buffer_clear(&buffer);
 
-    const bool long_text = ( (d_arg_buffer_printf(&buffer,
-                                                  "%s",
-                                                  LONG_TEXT) == D_ARG_OK) &&
-                             (d_internal_common_terminated(&buffer,
-                                                           LONG_TEXT)) );
+    const bool long_text = ( (d_arg_buffer_printf(
+                                  &buffer,
+                                  "%s",
+                                  dj_internal_long_text) == D_ARG_OK) &&
+                             (d_internal_common_terminated(
+                                  &buffer,
+                                  dj_internal_long_text)) );
 
     d_arg_buffer_release(&buffer);
 
@@ -677,7 +658,7 @@ d_tests_arg_common_sink_no_stream(void)
     const struct dj_pack_sink none   = d_arg_sink_file(NULL);
     struct dj_pack_sink       refuse = none;
 
-    refuse.write   = d_internal_common_refuse;
+    refuse.write   = d_tests_arg_refuse;
     refuse.context = NULL;
 
     return ( (d_arg_sink_write(none,
@@ -756,7 +737,7 @@ d_tests_arg_common_sink_printf(void)
     const struct dj_pack_sink sink   = d_arg_buffer_sink(&buffer);
     struct dj_pack_sink       refuse = sink;
 
-    refuse.write = d_internal_common_refuse;
+    refuse.write = d_tests_arg_refuse;
 
     const bool printed = ( (d_arg_sink_printf(sink,
                                               "[%s|%u]",
@@ -922,15 +903,16 @@ d_tests_arg_common_error_defaults(void)
         struct dj_arg_error error = D_ARG_ERROR_INIT;
 
         (void)d_arg_error_set(&error,
-                              STATUS_ROWS[index].status,
+                              dj_internal_status_rows[index].status,
                               NULL,
                               NULL,
                               NULL);
         described = ( (described)                              &&
-                      (d_tests_arg_same(STATUS_ROWS[index].name,
-                                        d_pack_text_from_cstr(
-                                            d_arg_error_message(&error)),
-                                        STATUS_ROWS[index].message)) );
+                      (d_tests_arg_same(
+                           dj_internal_status_rows[index].name,
+                           d_pack_text_from_cstr(
+                               d_arg_error_message(&error)),
+                           dj_internal_status_rows[index].message)) );
         d_arg_error_release(&error);
     }
 
@@ -1071,4 +1053,4 @@ const struct dj_tests_section d_tests_arg_common[] =
 // d_tests_arg_common_count
 //   constant: how many sections the table above holds in this build.
 const size_t d_tests_arg_common_count =
-    sizeof(d_tests_arg_common) / sizeof(d_tests_arg_common[0]);
+    D_ARRAY_COUNT(d_tests_arg_common);

@@ -36,7 +36,8 @@
 *
 * OPTIONS
 * -------
-*   A dj_syntax_options: the namespace macros that open and close a scope.
+*   A dj_syntax_options, in syntax_item_options.h, which this header
+* includes: the namespace macros that open and close a scope.
 *
 * CONFIGURATION
 * -------------
@@ -48,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/c/syntax/syntax_item.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -63,7 +64,6 @@ TABLE OF CONTENTS
          2.  dj_syntax_statement
          3.  dj_syntax_item
          4.  dj_syntax_items
-         5.  dj_syntax_options
 2.  OPERATIONS
     ----------
     1.  Recognition
@@ -81,6 +81,7 @@ TABLE OF CONTENTS
 #include "../../config/c/cfg_parse.h"  // D_INTERNAL_PARSE_HEAP
 #include "../lex/lex_token.h"          // dj_token
 #include "./syntax_group.h"            // dj_syntax_groups
+#include "./syntax_item_options.h"     // dj_syntax_options
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint16_t,
                                                       // uint8_t
@@ -258,19 +259,6 @@ struct dj_syntax_items
     uint8_t*               level_of;
     size_t                 token_count;
     uint8_t*               pp_of;
-};
-
-// 1.2.5
-// dj_syntax_options
-//   struct: what a caller knows that tokens cannot tell.  `scope_open`
-//   names the macros that open a namespace, `NS_DJINTERP`, or open one they
-//   name, `D_NAMESPACE`; `scope_close` the macros that close one, `NS_END`.
-//   Each list is NULL-terminated and may be NULL.  The spellings are the
-//   caller's: djinterp's are in c/djinterp_cpp.h, which parse does not read.
-struct dj_syntax_options
-{
-    const char* const* scope_open;
-    const char* const* scope_close;
 };
 
 

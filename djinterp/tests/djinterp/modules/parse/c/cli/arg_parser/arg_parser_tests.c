@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_parser_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_parser_tests.h"  // corresponding header
 // std
@@ -42,10 +42,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// EXIT
+// dj_internal_exit
 //   constant: what the cases of d_tests_arg_parser_exits come to, as the
 // reference writes them with CLI11.
-static const char EXIT[] =
+static const char dj_internal_exit[] =
     "E01 code=105 out=[] err=[--x: bad value\\nRun with --help for more "
     "information.\\n]\n"
     "E02 code=105 out=[] err=[--x: bad value\\nRun with --help or --help-all "
@@ -78,10 +78,10 @@ static const char EXIT[] =
     "E15 code=105 out=[] err=[--x: bad value\\nRun with --usage or -A for more "
     "information.\\n]\n";
 
-// COMMAND_EXIT
+// dj_internal_command_exit
 //   constant: what the cases of d_tests_arg_parser_command_exits come to, as
 // the reference writes them with CLI11.
-static const char COMMAND_EXIT[] =
+static const char dj_internal_command_exit[] =
     "F01 code=113 out=[] err=[s|OptionNotFound|--w not found\\n]\n"
     "F02 code=113 out=[] err=[s|OptionNotFound|--w not found\\n]\n"
     "F04 code=106 out=[] err=[--y is required\\n]\n"
@@ -103,10 +103,10 @@ static const char COMMAND_EXIT[] =
     "F12 code=0 out=[G:gd\\n\\n\\nUsage: [OPTIONS]\\n\\n\\nOPTIONS:\\n         "
     " --gf                a flag\\n] err=[]\n";
 
-// OWN_SINKS
+// dj_internal_own_sinks
 //   constant: what the cases of d_tests_arg_parser_own_sinks come to, as the
 // reference writes them with CLI11.
-static const char OWN_SINKS[] =
+static const char dj_internal_own_sinks[] =
     "G01 code=105 out=[] err=[--x: bad value\\nRun with --help for more "
     "information.\\n]\n"
     "G02 code=0 out=[d\\n\\n\\nprog [OPTIONS]\\n\\n\\nOPTIONS:\\n  -h,     "
@@ -118,7 +118,7 @@ static const char OWN_SINKS[] =
     "G05 code=106 out=[] err=[s|RequiredError|--y is required\\n]\n"
     "G06 code=4 out=[] err=[]\n";
 
-// DEPARTED_FAILURE
+// dj_internal_departed_failure
 //   constant: what the cases of d_tests_arg_parser_failure_lookup come to,
 // each error written with the failure message of the nearest command that
 // has one, looked up when the error is reported, as d_arg_command_exit
@@ -128,7 +128,7 @@ static const char OWN_SINKS[] =
 // found` and the line naming --help, and its F13 and F14 write nothing
 // with the same codes. CLI11's failure message returns its text, so none
 // fails, where F15's does and gives way to the simple message (ISSUES 63).
-static const char DEPARTED_FAILURE[] =
+static const char dj_internal_departed_failure[] =
     "F03 code=113 out=[] err=[s|OptionNotFound|--w not found\\n]\n"
     "F13 code=106 out=[] err=[--y is required\\nRun with --help for more "
     "information.\\n]\n"
@@ -136,10 +136,10 @@ static const char DEPARTED_FAILURE[] =
     "F15 code=106 out=[] err=[--y is required\\nRun with --help for more "
     "information.\\n]\n";
 
-// ENDINGS
+// dj_internal_endings
 //   constant: what the cases of d_tests_arg_parser_endings come to, as the
 // reference writes them with CLI11.
-static const char ENDINGS[] =
+static const char dj_internal_endings[] =
     "K01 [--help]\n"
     "code=0 out=[d\\n\\n\\nprog [OPTIONS]\\n\\n\\nOPTIONS:\\n  -h,     --help  "
     "            Print this help message and exit\\n          --f              "
@@ -186,10 +186,10 @@ static const char ENDINGS[] =
     "K15 [--f]\n"
     "code=0 out=[] err=[]\n";
 
-// MACRO
+// dj_internal_macro
 //   constant: what the cases of d_tests_arg_parser_macro come to, as the
 // reference writes them with CLI11.
-static const char MACRO[] =
+static const char dj_internal_macro[] =
     "M01 [--f]\n"
     "code=42 out=[] err=[]\n"
     "M02 [--help]\n"
@@ -203,10 +203,10 @@ static const char MACRO[] =
     "M05 [--version]\n"
     "code=0 out=[1.2.3\\n] err=[]\n";
 
-// ARGUMENTS
+// dj_internal_arguments
 //   constant: what the cases of d_tests_arg_parser_arguments come to, as the
 // reference writes them with CLI11.
-static const char ARGUMENTS[] =
+static const char dj_internal_arguments[] =
     "Q13 [--o 1 x --f --o=2]\n"
     "cmd app n=1 miss=[x] subs=[] order=[--o|--f|--o]\n"
     "opt f n=1 res=[true]\n"
@@ -216,10 +216,10 @@ static const char ARGUMENTS[] =
     "opt f n=1 res=[true]\n"
     "opt o n=2 res=[1|2]\n";
 
-// LINES
+// dj_internal_lines
 //   constant: what the cases of d_tests_arg_parser_lines come to, as the
 // reference writes them with CLI11.
-static const char LINES[] =
+static const char dj_internal_lines[] =
     "L01 [-v -o out f1 f2]\n"
     "name [prog]\n"
     "cmd app n=1 miss=[] subs=[] order=[--verbose|--out|files|files]\n"
@@ -351,10 +351,10 @@ static const char LINES[] =
     "opt name n=1 res=[v\\x00w]\n"
     "opt x n=0 res=[]\n";
 
-// NAMES
+// dj_internal_names
 //   constant: what the cases of d_tests_arg_parser_names come to, as the
 // reference writes them with CLI11.
-static const char NAMES[] =
+static const char dj_internal_names[] =
     "N01 argv [prog1]\n"
     "name [prog1]\n"
     "N01 argv [prog2 --f]\n"
@@ -386,10 +386,10 @@ static const char NAMES[] =
     "code=0 out=[d\\n\\n\\ntool [OPTIONS]\\n\\n\\nOPTIONS:\\n  -h,     --help  "
     "            Print this help message and exit\\n] err=[]\n";
 
-// STATE
+// dj_internal_state
 //   constant: what the cases of d_tests_arg_parser_state come to, as the
 // reference writes them with CLI11.
-static const char STATE[] =
+static const char dj_internal_state[] =
     "T01 [--x 1]\n"
     "cmd app n=1 miss=[] subs=[] order=[--x]\n"
     "opt x n=1 res=[1]\n"
@@ -415,11 +415,11 @@ static const char STATE[] =
     "cmd app n=1 miss=[] subs=[] order=[--f]\n"
     "opt f n=1 res=[true]\n";
 
-// EMPTY_VALUES
+// dj_internal_empty_values
 //   constant: what the cases of d_tests_arg_parser_empty_values come to: the
 // module's own where the switch is on, as CLI11 has no such switch; CLI11's
 // where it is off.
-static const char EMPTY_VALUES[] =
+static const char dj_internal_empty_values[] =
     "V01 off: 0\n"
     "V01 [--note= --title=x]\n"
     "cmd app n=1 miss=[] subs=[] order=[--note]\n"
@@ -451,11 +451,11 @@ static const char EMPTY_VALUES[] =
     "opt colour n=0 res=[]\n"
     "opt note n=0 res=[]\n";
 
-// ABBREVIATIONS
+// dj_internal_abbreviations
 //   constant: what the cases of d_tests_arg_parser_abbreviations come to:
 // CLI11's where the switch is off; getopt_long's reading where it is on,
 // the module's own, as CLI11 has no such switch.
-static const char ABBREVIATIONS[] =
+static const char dj_internal_abbreviations[] =
     "Y01 off: 0\n"
     "Y01 [--verb]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
@@ -564,13 +564,13 @@ static const char ABBREVIATIONS[] =
     "opt width n=0 res=[]\n"
     "opt depth n=0 res=[]\n";
 
-// STATUSES
+// dj_internal_statuses
 //   constant: what the cases of d_tests_arg_parser_statuses come to, the
 // module's own: CLI11's exit() is given an error, never a status, so
 // these have no CLI11 counterpart. A status is described by the error
 // the parser recorded when it is that error's status, and otherwise by
 // its own text and exit code.
-static const char STATUSES[] =
+static const char dj_internal_statuses[] =
     "X01 code=109 out=[] err=[Extras error\\nRun with --help for more "
     "information.\\n]\n"
     "X02 code=106 out=[] err=[Required error\\nRun with --help for more "
@@ -925,26 +925,6 @@ d_internal_parser_version_two(
 }
 
 /**
- * @brief A final callback asking for help, as CLI11's CallForHelp thrown
- *        from one.
- *
- * @param[in] _command  the command; unused.
- * @param[in] _context  unused.
- * @return D_ARG_CALL_FOR_HELP.
- */
-static int
-d_internal_parser_command_help(
-    struct dj_arg_command* _command,
-    void*                  _context
-)
-{
-    (void)_command;
-    (void)_context;
-
-    return D_ARG_CALL_FOR_HELP;
-}
-
-/**
  * @brief A final callback failing as CLI11's ValidationError("v", "w")
  *        thrown from one.
  *
@@ -963,28 +943,6 @@ d_internal_parser_invalid(
     return d_arg_command_fail(_command,
                               D_ARG_ERROR_VALIDATION,
                               "v: w");
-}
-
-/**
- * @brief A final callback that notes `final <label>`, the label the one the
- *        run reports the command under.
- *
- * @param[in] _command  the command.
- * @param[in] _context  the case's run.
- * @return D_ARG_OK.
- */
-static int
-d_internal_parser_final(
-    struct dj_arg_command* _command,
-    void*                  _context
-)
-{
-    d_tests_arg_note(_context,
-                     "final %s",
-                     d_tests_arg_command_label(_context,
-                                               _command));
-
-    return D_ARG_OK;
 }
 
 /**
@@ -2015,9 +1973,9 @@ d_internal_parser_e15(
     return;
 }
 
-// EXIT_STEPS
+// dj_internal_exit_steps
 //   constant: the cases of d_tests_arg_parser_exits.
-static const dj_tests_arg_define_fn EXIT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_exit_steps[] =
 {
     d_internal_parser_e01,
     d_internal_parser_e02,
@@ -2037,8 +1995,8 @@ static const dj_tests_arg_define_fn EXIT_STEPS[] =
 };
 
 // EXIT_COUNT
-//   constant: how many cases EXIT_STEPS holds.
-static const size_t EXIT_COUNT = sizeof(EXIT_STEPS) / sizeof(EXIT_STEPS[0]);
+//   constant: how many cases dj_internal_exit_steps holds.
+static const size_t EXIT_COUNT = D_ARRAY_COUNT(dj_internal_exit_steps);
 
 /*
 d_tests_arg_parser_exits
@@ -2055,9 +2013,9 @@ bool
 d_tests_arg_parser_exits(void)
 {
     return d_tests_arg_steps("EXIT",
-                             EXIT_STEPS,
+                             dj_internal_exit_steps,
                              EXIT_COUNT,
-                             EXIT);
+                             dj_internal_exit);
 }
 
 
@@ -2340,9 +2298,9 @@ d_internal_parser_f12(
     return;
 }
 
-// COMMAND_EXIT_STEPS
+// dj_internal_command_exit_steps
 //   constant: the cases of d_tests_arg_parser_command_exits.
-static const dj_tests_arg_define_fn COMMAND_EXIT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_command_exit_steps[] =
 {
     d_internal_parser_f01,
     d_internal_parser_f02,
@@ -2356,9 +2314,9 @@ static const dj_tests_arg_define_fn COMMAND_EXIT_STEPS[] =
 };
 
 // COMMAND_EXIT_COUNT
-//   constant: how many cases COMMAND_EXIT_STEPS holds.
+//   constant: how many cases dj_internal_command_exit_steps holds.
 static const size_t COMMAND_EXIT_COUNT =
-    sizeof(COMMAND_EXIT_STEPS) / sizeof(COMMAND_EXIT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_command_exit_steps);
 
 /*
 d_tests_arg_parser_command_exits
@@ -2378,9 +2336,9 @@ bool
 d_tests_arg_parser_command_exits(void)
 {
     return d_tests_arg_steps("COMMAND_EXIT",
-                             COMMAND_EXIT_STEPS,
+                             dj_internal_command_exit_steps,
                              COMMAND_EXIT_COUNT,
-                             COMMAND_EXIT);
+                             dj_internal_command_exit);
 }
 
 
@@ -2541,9 +2499,9 @@ d_internal_parser_g06(
     return;
 }
 
-// OWN_SINK_STEPS
+// dj_internal_own_sink_steps
 //   constant: the cases of d_tests_arg_parser_own_sinks.
-static const dj_tests_arg_define_fn OWN_SINK_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_own_sink_steps[] =
 {
     d_internal_parser_g01,
     d_internal_parser_g02,
@@ -2554,9 +2512,9 @@ static const dj_tests_arg_define_fn OWN_SINK_STEPS[] =
 };
 
 // OWN_SINK_COUNT
-//   constant: how many cases OWN_SINK_STEPS holds.
+//   constant: how many cases dj_internal_own_sink_steps holds.
 static const size_t OWN_SINK_COUNT =
-    sizeof(OWN_SINK_STEPS) / sizeof(OWN_SINK_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_own_sink_steps);
 
 /*
 d_tests_arg_parser_own_sinks
@@ -2573,9 +2531,9 @@ bool
 d_tests_arg_parser_own_sinks(void)
 {
     return d_tests_arg_steps("OWN_SINKS",
-                             OWN_SINK_STEPS,
+                             dj_internal_own_sink_steps,
                              OWN_SINK_COUNT,
-                             OWN_SINKS);
+                             dj_internal_own_sinks);
 }
 
 
@@ -2697,9 +2655,9 @@ d_internal_parser_f15(
     return;
 }
 
-// FAILURE_LOOKUP_STEPS
+// dj_internal_failure_lookup_steps
 //   constant: the cases of d_tests_arg_parser_failure_lookup.
-static const dj_tests_arg_define_fn FAILURE_LOOKUP_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_failure_lookup_steps[] =
 {
     d_internal_parser_f03,
     d_internal_parser_f13,
@@ -2708,9 +2666,9 @@ static const dj_tests_arg_define_fn FAILURE_LOOKUP_STEPS[] =
 };
 
 // FAILURE_LOOKUP_COUNT
-//   constant: how many cases FAILURE_LOOKUP_STEPS holds.
+//   constant: how many cases dj_internal_failure_lookup_steps holds.
 static const size_t FAILURE_LOOKUP_COUNT =
-    sizeof(FAILURE_LOOKUP_STEPS) / sizeof(FAILURE_LOOKUP_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_failure_lookup_steps);
 
 /*
 d_tests_arg_parser_failure_lookup
@@ -2726,9 +2684,9 @@ bool
 d_tests_arg_parser_failure_lookup(void)
 {
     return d_tests_arg_steps("DEPARTED_FAILURE",
-                             FAILURE_LOOKUP_STEPS,
+                             dj_internal_failure_lookup_steps,
                              FAILURE_LOOKUP_COUNT,
-                             DEPARTED_FAILURE);
+                             dj_internal_departed_failure);
 }
 
 
@@ -3022,7 +2980,7 @@ d_internal_parser_k12(
                                                                   "sd");
 
     d_arg_command_set_final_callback(s,
-                                     d_internal_parser_command_help,
+                                     d_tests_arg_command_help,
                                      NULL,
                                      NULL);
     d_internal_parser_ending(_run,
@@ -3114,9 +3072,9 @@ d_internal_parser_k15(
     return;
 }
 
-// ENDING_STEPS
+// dj_internal_ending_steps
 //   constant: the cases of d_tests_arg_parser_endings.
-static const dj_tests_arg_define_fn ENDING_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_ending_steps[] =
 {
     d_internal_parser_k01,
     d_internal_parser_k02,
@@ -3136,9 +3094,9 @@ static const dj_tests_arg_define_fn ENDING_STEPS[] =
 };
 
 // ENDING_COUNT
-//   constant: how many cases ENDING_STEPS holds.
+//   constant: how many cases dj_internal_ending_steps holds.
 static const size_t ENDING_COUNT =
-    sizeof(ENDING_STEPS) / sizeof(ENDING_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_ending_steps);
 
 /*
 d_tests_arg_parser_endings
@@ -3160,9 +3118,9 @@ bool
 d_tests_arg_parser_endings(void)
 {
     return d_tests_arg_steps("ENDINGS",
-                             ENDING_STEPS,
+                             dj_internal_ending_steps,
                              ENDING_COUNT,
-                             ENDINGS);
+                             dj_internal_endings);
 }
 
 
@@ -3282,9 +3240,9 @@ d_internal_parser_m05(
     return;
 }
 
-// MACRO_STEPS
+// dj_internal_macro_steps
 //   constant: the cases of d_tests_arg_parser_macro.
-static const dj_tests_arg_define_fn MACRO_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_macro_steps[] =
 {
     d_internal_parser_m01,
     d_internal_parser_m02,
@@ -3294,8 +3252,8 @@ static const dj_tests_arg_define_fn MACRO_STEPS[] =
 };
 
 // MACRO_COUNT
-//   constant: how many cases MACRO_STEPS holds.
-static const size_t MACRO_COUNT = sizeof(MACRO_STEPS) / sizeof(MACRO_STEPS[0]);
+//   constant: how many cases dj_internal_macro_steps holds.
+static const size_t MACRO_COUNT = D_ARRAY_COUNT(dj_internal_macro_steps);
 
 /*
 d_tests_arg_parser_macro
@@ -3311,9 +3269,9 @@ bool
 d_tests_arg_parser_macro(void)
 {
     return d_tests_arg_steps("MACRO",
-                             MACRO_STEPS,
+                             dj_internal_macro_steps,
                              MACRO_COUNT,
-                             MACRO);
+                             dj_internal_macro);
 }
 
 
@@ -3381,18 +3339,18 @@ d_internal_parser_q14(
     return;
 }
 
-// ARGUMENT_STEPS
+// dj_internal_argument_steps
 //   constant: the cases of d_tests_arg_parser_arguments.
-static const dj_tests_arg_define_fn ARGUMENT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_argument_steps[] =
 {
     d_internal_parser_q13,
     d_internal_parser_q14
 };
 
 // ARGUMENT_COUNT
-//   constant: how many cases ARGUMENT_STEPS holds.
+//   constant: how many cases dj_internal_argument_steps holds.
 static const size_t ARGUMENT_COUNT =
-    sizeof(ARGUMENT_STEPS) / sizeof(ARGUMENT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_argument_steps);
 
 /*
 d_tests_arg_parser_arguments
@@ -3408,9 +3366,9 @@ bool
 d_tests_arg_parser_arguments(void)
 {
     return d_tests_arg_steps("ARGUMENTS",
-                             ARGUMENT_STEPS,
+                             dj_internal_argument_steps,
                              ARGUMENT_COUNT,
-                             ARGUMENTS);
+                             dj_internal_arguments);
 }
 
 
@@ -3775,9 +3733,9 @@ d_internal_parser_l14(
     return;
 }
 
-// LINE_STEPS
+// dj_internal_line_steps
 //   constant: the cases of d_tests_arg_parser_lines.
-static const dj_tests_arg_define_fn LINE_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_line_steps[] =
 {
     d_internal_parser_l01,
     d_internal_parser_l02,
@@ -3796,8 +3754,8 @@ static const dj_tests_arg_define_fn LINE_STEPS[] =
 };
 
 // LINE_COUNT
-//   constant: how many cases LINE_STEPS holds.
-static const size_t LINE_COUNT = sizeof(LINE_STEPS) / sizeof(LINE_STEPS[0]);
+//   constant: how many cases dj_internal_line_steps holds.
+static const size_t LINE_COUNT = D_ARRAY_COUNT(dj_internal_line_steps);
 
 /*
 d_tests_arg_parser_lines
@@ -3817,9 +3775,9 @@ bool
 d_tests_arg_parser_lines(void)
 {
     return d_tests_arg_steps("LINES",
-                             LINE_STEPS,
+                             dj_internal_line_steps,
                              LINE_COUNT,
-                             LINES);
+                             dj_internal_lines);
 }
 
 
@@ -4006,7 +3964,7 @@ d_internal_parser_n07(
     (void)d_arg_command_set_name(_app,
                                  NULL);
     d_arg_command_set_final_callback(_app,
-                                     d_internal_parser_final,
+                                     d_tests_arg_final,
                                      _run,
                                      NULL);
     d_internal_parser_named_vector(_run,
@@ -4037,9 +3995,9 @@ d_internal_parser_n08(
     return;
 }
 
-// NAME_STEPS
+// dj_internal_name_steps
 //   constant: the cases of d_tests_arg_parser_names.
-static const dj_tests_arg_define_fn NAME_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_name_steps[] =
 {
     d_internal_parser_n01,
     d_internal_parser_n02,
@@ -4052,8 +4010,8 @@ static const dj_tests_arg_define_fn NAME_STEPS[] =
 };
 
 // NAME_COUNT
-//   constant: how many cases NAME_STEPS holds.
-static const size_t NAME_COUNT = sizeof(NAME_STEPS) / sizeof(NAME_STEPS[0]);
+//   constant: how many cases dj_internal_name_steps holds.
+static const size_t NAME_COUNT = D_ARRAY_COUNT(dj_internal_name_steps);
 
 /*
 d_tests_arg_parser_names
@@ -4071,9 +4029,9 @@ bool
 d_tests_arg_parser_names(void)
 {
     return d_tests_arg_steps("NAMES",
-                             NAME_STEPS,
+                             dj_internal_name_steps,
                              NAME_COUNT,
-                             NAMES);
+                             dj_internal_names);
 }
 
 
@@ -4167,9 +4125,9 @@ d_internal_parser_t03(
     return;
 }
 
-// STATE_STEPS
+// dj_internal_state_steps
 //   constant: the cases of d_tests_arg_parser_state.
-static const dj_tests_arg_define_fn STATE_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_state_steps[] =
 {
     d_internal_parser_t01,
     d_internal_parser_t02,
@@ -4177,8 +4135,8 @@ static const dj_tests_arg_define_fn STATE_STEPS[] =
 };
 
 // STATE_COUNT
-//   constant: how many cases STATE_STEPS holds.
-static const size_t STATE_COUNT = sizeof(STATE_STEPS) / sizeof(STATE_STEPS[0]);
+//   constant: how many cases dj_internal_state_steps holds.
+static const size_t STATE_COUNT = D_ARRAY_COUNT(dj_internal_state_steps);
 
 /*
 d_tests_arg_parser_state
@@ -4193,9 +4151,9 @@ bool
 d_tests_arg_parser_state(void)
 {
     return d_tests_arg_steps("STATE",
-                             STATE_STEPS,
+                             dj_internal_state_steps,
                              STATE_COUNT,
-                             STATE);
+                             dj_internal_state);
 }
 
 
@@ -4288,9 +4246,9 @@ d_internal_parser_x04(
     return;
 }
 
-// STATUS_STEPS
+// dj_internal_status_steps
 //   constant: the cases of d_tests_arg_parser_statuses.
-static const dj_tests_arg_define_fn STATUS_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_status_steps[] =
 {
     d_internal_parser_x01,
     d_internal_parser_x02,
@@ -4299,9 +4257,9 @@ static const dj_tests_arg_define_fn STATUS_STEPS[] =
 };
 
 // STATUS_COUNT
-//   constant: how many cases STATUS_STEPS holds.
+//   constant: how many cases dj_internal_status_steps holds.
 static const size_t STATUS_COUNT =
-    sizeof(STATUS_STEPS) / sizeof(STATUS_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_status_steps);
 
 /*
 d_tests_arg_parser_statuses
@@ -4318,9 +4276,9 @@ bool
 d_tests_arg_parser_statuses(void)
 {
     return d_tests_arg_steps("STATUSES",
-                             STATUS_STEPS,
+                             dj_internal_status_steps,
                              STATUS_COUNT,
-                             STATUSES);
+                             dj_internal_statuses);
 }
 
 
@@ -4368,7 +4326,7 @@ d_internal_parser_nulls_ended(void)
     bool                         held    = !run.failed;
 
     // each call's code
-    for (size_t index = 0u; index < (sizeof(codes) / sizeof(codes[0])); ++index)
+    for (size_t index = 0u; index < (D_ARRAY_COUNT(codes)); ++index)
     {
         // a code other than BaseClass's
         if (codes[index] != (int)D_ARG_EXIT_BASE_CLASS)
@@ -4471,7 +4429,7 @@ d_internal_parser_nulls_argv(
     };
 
     return d_internal_parser_nulls_check(codes,
-                                         sizeof(codes) / sizeof(codes[0]),
+                                         D_ARRAY_COUNT(codes),
                                          "d_arg_parser_parse refusal");
 }
 
@@ -4520,7 +4478,7 @@ d_internal_parser_nulls_spans(
     };
 
     return d_internal_parser_nulls_check(codes,
-                                         sizeof(codes) / sizeof(codes[0]),
+                                         D_ARRAY_COUNT(codes),
                                          "span parse refusal");
 }
 
@@ -4793,9 +4751,9 @@ d_internal_parser_v03(
     return;
 }
 
-// EMPTY_VALUES_STEPS
+// dj_internal_empty_values_steps
 //   constant: the cases of d_tests_arg_parser_empty_values.
-static const dj_tests_arg_define_fn EMPTY_VALUES_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_empty_values_steps[] =
 {
     d_internal_parser_v01,
     d_internal_parser_v02,
@@ -4803,9 +4761,9 @@ static const dj_tests_arg_define_fn EMPTY_VALUES_STEPS[] =
 };
 
 // EMPTY_VALUES_COUNT
-//   constant: how many cases EMPTY_VALUES_STEPS holds.
+//   constant: how many cases dj_internal_empty_values_steps holds.
 static const size_t EMPTY_VALUES_COUNT =
-    sizeof(EMPTY_VALUES_STEPS) / sizeof(EMPTY_VALUES_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_empty_values_steps);
 
 /*
 d_tests_arg_parser_empty_values
@@ -4826,9 +4784,9 @@ bool
 d_tests_arg_parser_empty_values(void)
 {
     return d_tests_arg_steps("EMPTY_VALUES",
-                             EMPTY_VALUES_STEPS,
+                             dj_internal_empty_values_steps,
                              EMPTY_VALUES_COUNT,
-                             EMPTY_VALUES);
+                             dj_internal_empty_values);
 }
 
 
@@ -5011,9 +4969,9 @@ d_internal_parser_y03(
     return;
 }
 
-// ABBREVIATIONS_STEPS
+// dj_internal_abbreviations_steps
 //   constant: the cases of d_tests_arg_parser_abbreviations.
-static const dj_tests_arg_define_fn ABBREVIATIONS_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_abbreviations_steps[] =
 {
     d_internal_parser_y01,
     d_internal_parser_y02,
@@ -5021,9 +4979,9 @@ static const dj_tests_arg_define_fn ABBREVIATIONS_STEPS[] =
 };
 
 // ABBREVIATIONS_COUNT
-//   constant: how many cases ABBREVIATIONS_STEPS holds.
+//   constant: how many cases dj_internal_abbreviations_steps holds.
 static const size_t ABBREVIATIONS_COUNT =
-    sizeof(ABBREVIATIONS_STEPS) / sizeof(ABBREVIATIONS_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_abbreviations_steps);
 
 /*
 d_tests_arg_parser_abbreviations
@@ -5044,9 +5002,9 @@ bool
 d_tests_arg_parser_abbreviations(void)
 {
     return d_tests_arg_steps("ABBREVIATIONS",
-                             ABBREVIATIONS_STEPS,
+                             dj_internal_abbreviations_steps,
                              ABBREVIATIONS_COUNT,
-                             ABBREVIATIONS);
+                             dj_internal_abbreviations);
 }
 
 
@@ -5091,4 +5049,4 @@ const struct dj_tests_section d_tests_arg_parser[] =
 // d_tests_arg_parser_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_parser_count =
-    sizeof(d_tests_arg_parser) / sizeof(d_tests_arg_parser[0]);
+    D_ARRAY_COUNT(d_tests_arg_parser);

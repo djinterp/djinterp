@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_validator_tests.h"  // corresponding header
 // std
@@ -36,10 +36,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// NUMBERS
+// dj_internal_numbers
 //   constant: the values the numeric validators are run over, as CLI11's
 // were.
-static const char* const NUMBERS[] =
+static const char* const dj_internal_numbers[] =
 {
     "5", "0", "10", "11", "-1", "abc", "", "5.5", " 5", "0x5", "010", "1e0",
     "2.5", "2.6", "nan", "inf", "-0", "1e-320", "-1e-300", "c", "99", "z",
@@ -47,13 +47,13 @@ static const char* const NUMBERS[] =
 };
 
 // NUMBER_COUNT
-//   constant: how many values NUMBERS holds.
-static const size_t NUMBER_COUNT = sizeof(NUMBERS) / sizeof(NUMBERS[0]);
+//   constant: how many values dj_internal_numbers holds.
+static const size_t NUMBER_COUNT = D_ARRAY_COUNT(dj_internal_numbers);
 
-// ESCAPES
+// dj_internal_escapes
 //   constant: the values EscapedString is run over, as CLI11's was: quotes
 // of each kind, each escape, binary strings, and malformed ones.
-static const char* const ESCAPES[] =
+static const char* const dj_internal_escapes[] =
 {
     "plain", "\"quoted\"", "\"a\\tb\"", "'single'", "`back`", "a\\nb",
     "\"bad\\q\"", "bad\\", "\\u0041", "\\u00", "\\U0001F600",
@@ -63,12 +63,12 @@ static const char* const ESCAPES[] =
 };
 
 // ESCAPE_COUNT
-//   constant: how many values ESCAPES holds.
-static const size_t ESCAPE_COUNT = sizeof(ESCAPES) / sizeof(ESCAPES[0]);
+//   constant: how many values dj_internal_escapes holds.
+static const size_t ESCAPE_COUNT = D_ARRAY_COUNT(dj_internal_escapes);
 
-// RANGE_INT
+// dj_internal_range_int
 //   constant: CLI11's Range(0, 10) over `int`.
-static const char RANGE_INT[] =
+static const char dj_internal_range_int[] =
     "desc <INT in [0 - 10]>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -99,9 +99,9 @@ static const char RANGE_INT[] =
     "[\"5\"] -> fail <Value \"5\" not in range [0 - 10]>\n"
     "[1_000] -> fail <Value 1_000 not in range [0 - 10]>\n";
 
-// RANGE_UINT
+// dj_internal_range_uint
 //   constant: CLI11's Range(0u, 10u) over `unsigned int`.
-static const char RANGE_UINT[] =
+static const char dj_internal_range_uint[] =
     "desc <UINT in [0 - 10]>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -132,9 +132,9 @@ static const char RANGE_UINT[] =
     "[\"5\"] -> fail <Value \"5\" not in range [0 - 10]>\n"
     "[1_000] -> fail <Value 1_000 not in range [0 - 10]>\n";
 
-// RANGE_DOUBLE
+// dj_internal_range_double
 //   constant: CLI11's Range(0.5, 2.5) over `double`.
-static const char RANGE_DOUBLE[] =
+static const char dj_internal_range_double[] =
     "desc <FLOAT in [0.5 - 2.5]>\n"
     "[5] -> fail <Value 5 not in range [0.5 - 2.5]>\n"
     "[0] -> fail <Value 0 not in range [0.5 - 2.5]>\n"
@@ -165,9 +165,9 @@ static const char RANGE_DOUBLE[] =
     "[\"5\"] -> fail <Value \"5\" not in range [0.5 - 2.5]>\n"
     "[1_000] -> fail <Value 1_000 not in range [0.5 - 2.5]>\n";
 
-// RANGE_CHAR
+// dj_internal_range_char
 //   constant: CLI11's Range('a', 'f') over `char`.
-static const char RANGE_CHAR[] =
+static const char dj_internal_range_char[] =
     "desc <CHAR in [a - f]>\n"
     "[5] -> fail <Value 5 not in range [a - f]>\n"
     "[0] -> fail <Value 0 not in range [a - f]>\n"
@@ -198,9 +198,9 @@ static const char RANGE_CHAR[] =
     "[\"5\"] -> fail <Value \"5\" not in range [a - f]>\n"
     "[1_000] -> fail <Value 1_000 not in range [a - f]>\n";
 
-// POSITIVE
+// dj_internal_positive
 //   constant: CLI11's PositiveNumber.
-static const char POSITIVE[] =
+static const char dj_internal_positive[] =
     "desc <POSITIVE>\n"
     "[5] -> pass <5>\n"
     "[0] -> fail <Value 0 not in range [4.94066e-324 - 1.79769e+308]>\n"
@@ -232,9 +232,9 @@ static const char POSITIVE[] =
     "[\"5\"] -> fail <Value \"5\" not in range [4.94066e-324 - 1.79769e+308]>\n"
     "[1_000] -> pass <1_000>\n";
 
-// NON_NEGATIVE
+// dj_internal_non_negative
 //   constant: CLI11's NonNegativeNumber.
-static const char NON_NEGATIVE[] =
+static const char dj_internal_non_negative[] =
     "desc <NONNEGATIVE>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -265,9 +265,9 @@ static const char NON_NEGATIVE[] =
     "[\"5\"] -> fail <Value \"5\" not in range [0 - 1.79769e+308]>\n"
     "[1_000] -> pass <1_000>\n";
 
-// ESCAPED
+// dj_internal_escaped
 //   constant: CLI11's EscapedString.
-static const char ESCAPED[] =
+static const char dj_internal_escaped[] =
     "desc <>\n"
     "[plain] -> pass <plain>\n"
     "[\"quoted\"] -> pass <quoted>\n"
@@ -292,9 +292,9 @@ static const char ESCAPED[] =
     "[\\U00110000] -> fail <values above 0x10FFFF are not valid code points.>\n"
     "[\"\\u00e9\"] -> pass <\xc3\xa9>\n";
 
-// NON_MODIFYING
+// dj_internal_non_modifying
 //   constant: CLI11's EscapedString made non_modifying().
-static const char NON_MODIFYING[] =
+static const char dj_internal_non_modifying[] =
     "desc <>\n"
     "[plain] -> pass <plain>\n"
     "[\"quoted\"] -> pass <\"quoted\">\n"
@@ -319,9 +319,9 @@ static const char NON_MODIFYING[] =
     "[\\U00110000] -> fail <values above 0x10FFFF are not valid code points.>\n"
     "[\"\\u00e9\"] -> pass <\"\\u00e9\">\n";
 
-// AND
+// dj_internal_and
 //   constant: CLI11's Range(0, 10) & Range(5, 20).
-static const char AND[] =
+static const char dj_internal_and[] =
     "desc <(INT in [0 - 10]) AND (INT in [5 - 20])>\n"
     "[5] -> pass <5>\n"
     "[0] -> fail <Value 0 not in range [5 - 20]>\n"
@@ -369,9 +369,9 @@ static const char AND[] =
     "[1_000] -> fail <(Value 1_000 not in range [0 - 10]) AND (Value 1_000 not "
     "in range [5 - 20])>\n";
 
-// OR
+// dj_internal_or
 //   constant: CLI11's Range(0, 5) | Range(10, 15).
-static const char OR[] =
+static const char dj_internal_or[] =
     "desc <(INT in [0 - 5]) OR (INT in [10 - 15])>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -421,9 +421,9 @@ static const char OR[] =
     "[1_000] -> fail <(Value 1_000 not in range [0 - 5]) OR (Value 1_000 not in"
     " range [10 - 15])>\n";
 
-// NOT
+// dj_internal_not
 //   constant: CLI11's !Range(0, 5).
-static const char NOT[] =
+static const char dj_internal_not[] =
     "desc <NOT INT in [0 - 5]>\n"
     "[5] -> fail <check INT in [0 - 5] succeeded improperly>\n"
     "[0] -> fail <check INT in [0 - 5] succeeded improperly>\n"
@@ -454,9 +454,9 @@ static const char NOT[] =
     "[\"5\"] -> pass <\"5\">\n"
     "[1_000] -> pass <1_000>\n";
 
-// NOT_OR
+// dj_internal_not_or
 //   constant: CLI11's !(Range(0, 5) | Range(10, 15)).
-static const char NOT_OR[] =
+static const char dj_internal_not_or[] =
     "desc <NOT (INT in [0 - 5]) OR (INT in [10 - 15])>\n"
     "[5] -> fail <check (INT in [0 - 5]) OR (INT in [10 - 15]) succeeded improp"
     "erly>\n"
@@ -496,9 +496,9 @@ static const char NOT_OR[] =
     "[\"5\"] -> pass <\"5\">\n"
     "[1_000] -> pass <1_000>\n";
 
-// ESCAPED_AND
+// dj_internal_escaped_and
 //   constant: CLI11's EscapedString & Range(0, 10).
-static const char ESCAPED_AND[] =
+static const char dj_internal_escaped_and[] =
     "desc <INT in [0 - 10]>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -529,9 +529,9 @@ static const char ESCAPED_AND[] =
     "[\"5\"] -> pass <5>\n"
     "[1_000] -> fail <Value 1_000 not in range [0 - 10]>\n";
 
-// INACTIVE
+// dj_internal_inactive
 //   constant: CLI11's Range(0, 5).active(false).
-static const char INACTIVE[] =
+static const char dj_internal_inactive[] =
     "desc <>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -562,9 +562,9 @@ static const char INACTIVE[] =
     "[\"5\"] -> pass <\"5\">\n"
     "[1_000] -> pass <1_000>\n";
 
-// HALF_ACTIVE
+// dj_internal_half_active
 //   constant: CLI11's Range(0, 5).active(false) & Range(0, 10).
-static const char HALF_ACTIVE[] =
+static const char dj_internal_half_active[] =
     "desc <>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -595,9 +595,9 @@ static const char HALF_ACTIVE[] =
     "[\"5\"] -> pass <\"5\">\n"
     "[1_000] -> pass <1_000>\n";
 
-// DESCRIBED
+// dj_internal_described
 //   constant: CLI11's Range(1, 3, "MYRANGE").
-static const char DESCRIBED[] =
+static const char dj_internal_described[] =
     "desc <MYRANGE>\n"
     "[5] -> fail <Value 5 not in range [1 - 3]>\n"
     "[0] -> fail <Value 0 not in range [1 - 3]>\n"
@@ -644,26 +644,6 @@ struct dj_tests_arg_validator_context
 {
     struct dj_tests_arg_validator_counts* counts;
 };
-
-/**
- * @brief Makes CLI11's Range over `int`, as the composites use it.
- *
- * @param[in] _low   the least value.
- * @param[in] _high  the greatest value.
- * @return the check.
- *
- * CLI11's Range over `int`, as the composites use it.
- */
-static struct dj_arg_validator
-d_internal_validator_int_range(
-    int _low,
-    int _high
-)
-{
-    return d_arg_validator_range(d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                 &_low,
-                                 &_high);
-}
 
 /**
  * @brief Raises a value's letters to upper case.
@@ -845,53 +825,6 @@ d_internal_validator_list(
 }
 
 /**
- * @brief Appends a choice and a `|` to a buffer.
- *
- * @param[in] _choice   the choice.
- * @param[in] _context  the dj_arg_buffer.
- * @return D_ARG_OK, or the buffer's status.
- *
- * A dj_arg_choice_fn that appends each choice and a `|` to a buffer.
- */
-static int
-d_internal_validator_collect(
-    struct dj_pack_text _choice,
-    void*               _context
-)
-{
-    struct dj_arg_buffer* const out = _context;
-
-    (void)d_arg_buffer_append_text(out,
-                                   _choice);
-
-    return d_arg_buffer_append_char(out,
-                                    '|');
-}
-
-/**
- * @brief Stops a listing at `b`.
- *
- * @param[in] _choice   the choice.
- * @param[in] _context  unused.
- * @return D_ARG_ERROR_HORRIBLE for `b`; D_ARG_OK otherwise.
- *
- * A dj_arg_choice_fn that stops the listing at `b`.
- */
-static int
-d_internal_validator_stop_at_b(
-    struct dj_pack_text _choice,
-    void*               _context
-)
-{
-    (void)_context;
-
-    return ( (_choice.length == 1u) &&
-             (_choice.data[0] == 'b') )
-           ? D_ARG_ERROR_HORRIBLE
-           : D_ARG_OK;
-}
-
-/**
  * @brief Makes a validator that lists the letters of its description as its
  *        choices.
  *
@@ -935,7 +868,7 @@ d_internal_validator_listed(
     struct dj_arg_buffer listed = D_ARG_BUFFER_INIT;
     const int            status =
         d_arg_validator_each_choice(&_validator,
-                                    d_internal_validator_collect,
+                                    d_tests_arg_collect,
                                     &listed);
     const bool           same   = d_tests_arg_same("choices",
                                                    d_arg_buffer_text(&listed),
@@ -946,30 +879,6 @@ d_internal_validator_listed(
 
     return ( (status == D_ARG_OK) &&
              (same) );
-}
-
-/**
- * @brief Makes a validator of the caller's that completes as the kind given.
- *
- * @param[in] _kind  the kind: 0, D_ARG_VALIDATOR_PATH,
- *                   D_ARG_VALIDATOR_DIRECTORY, or D_ARG_VALIDATOR_NUMBER.
- * @return the validator.
- *
- * A validator of the caller's that completes as the kind given.
- */
-static struct dj_arg_validator
-d_internal_validator_kinded(
-    uint32_t _kind
-)
-{
-    struct dj_arg_validator validator = d_arg_validator_custom(NULL,
-                                                               NULL,
-                                                               NULL);
-
-    d_arg_validator_set_value_kind(&validator,
-                                   _kind);
-
-    return validator;
 }
 
 
@@ -1070,7 +979,7 @@ d_tests_arg_validator_defaults(void)
                         (validator.status == D_ARG_OK) );
     const bool used = d_tests_arg_holds("default",
                                         validator,
-                                        NUMBERS,
+                                        dj_internal_numbers,
                                         3u,
                                         "desc <>\n"
                                         "[5] -> pass <5>\n"
@@ -1099,8 +1008,8 @@ d_tests_arg_validator_copy
 bool
 d_tests_arg_validator_copy(void)
 {
-    struct dj_arg_validator source = d_internal_validator_int_range(0,
-                                                                    10);
+    struct dj_arg_validator source = d_tests_arg_int_range(0,
+                                                           10);
 
     (void)d_arg_validator_set_name(&source,
                                    "bounded");
@@ -1117,7 +1026,7 @@ d_tests_arg_validator_copy(void)
     const bool              outlives =
         d_tests_arg_holds("copy",
                           copy,
-                          NUMBERS,
+                          dj_internal_numbers,
                           4u,
                           "desc <INT in [0 - 10]>\n"
                           "[5] -> pass <5>\n"
@@ -1161,8 +1070,8 @@ application_index().
 bool
 d_tests_arg_validator_settings(void)
 {
-    struct dj_arg_validator validator = d_internal_validator_int_range(0,
-                                                                       5);
+    struct dj_arg_validator validator = d_tests_arg_int_range(0,
+                                                              5);
     char                    name[8]   = "first";
 
     const bool set = ( (d_arg_validator_set_name(&validator,
@@ -1186,7 +1095,7 @@ d_tests_arg_validator_settings(void)
                              D_ARG_VALIDATOR_ACTIVE) == 0u) );
     const bool passive = d_tests_arg_holds("inactive",
                                            validator,
-                                           NUMBERS + 3u,
+                                           dj_internal_numbers + 3u,
                                            1u,
                                            "desc <>\n"
                                            "[11] -> pass <11>\n");
@@ -1225,7 +1134,7 @@ d_tests_arg_validator_choices(void)
 
     const int stopped =
         d_arg_validator_each_choice(&stopping,
-                                    d_internal_validator_stop_at_b,
+                                    d_tests_arg_stop_at_b,
                                     NULL);
 
     d_arg_validator_release(&stopping);
@@ -1238,8 +1147,8 @@ d_tests_arg_validator_choices(void)
                                      d_internal_validator_lister("c")),
                   "a|b|c|"))                    &&
              (d_internal_validator_listed(
-                  d_arg_validator_and(d_internal_validator_int_range(0,
-                                                                     9),
+                  d_arg_validator_and(d_tests_arg_int_range(0,
+                                                            9),
                                       d_internal_validator_lister("d")),
                   "d|"))                        &&
              (d_internal_validator_listed(
@@ -1248,8 +1157,8 @@ d_tests_arg_validator_choices(void)
              (d_internal_validator_listed(inactive,
                                           ""))  &&
              (d_internal_validator_listed(
-                  d_internal_validator_int_range(0,
-                                                 9),
+                  d_tests_arg_int_range(0,
+                                        9),
                   ""))                          &&
              (stopped == D_ARG_ERROR_HORRIBLE) );
 }
@@ -1273,27 +1182,27 @@ d_tests_arg_validator_value_kinds(void)
     const unsigned int number    = D_ARG_VALIDATOR_NUMBER;
 
     return ( (d_tests_arg_kind_of(
-                  d_internal_validator_int_range(0,
-                                                 9)) == number)         &&
+                  d_tests_arg_int_range(0,
+                                        9)) == number)           &&
              (d_tests_arg_kind_of(
-                  d_internal_validator_kinded(
-                      D_ARG_VALIDATOR_DIRECTORY)) == directory)         &&
+                  d_tests_arg_kind(
+                      D_ARG_VALIDATOR_DIRECTORY)) == directory)  &&
              (d_tests_arg_kind_of(
                   d_arg_validator_and(
-                      d_internal_validator_kinded(path),
-                      d_internal_validator_kinded(number))) == number)  &&
+                      d_tests_arg_kind(path),
+                      d_tests_arg_kind(number))) == number)      &&
              (d_tests_arg_kind_of(
                   d_arg_validator_or(
-                      d_internal_validator_kinded(path),
-                      d_internal_validator_kinded(number))) == path)    &&
+                      d_tests_arg_kind(path),
+                      d_tests_arg_kind(number))) == path)        &&
              (d_tests_arg_kind_of(
-                  d_arg_validator_or(d_internal_validator_kinded(directory),
-                                     d_internal_validator_kinded(directory)))
-              == directory)                                             &&
+                  d_arg_validator_or(d_tests_arg_kind(directory),
+                                     d_tests_arg_kind(directory)))
+              == directory)                                      &&
              (d_tests_arg_kind_of(
                   d_arg_validator_or(
-                      d_internal_validator_kinded(directory),
-                      d_internal_validator_kinded(path))) == path) );
+                      d_tests_arg_kind(directory),
+                      d_tests_arg_kind(path))) == path) );
 }
 
 
@@ -1314,13 +1223,13 @@ d_tests_arg_validator_and(void)
 {
     return d_tests_arg_holds(
                "AND",
-               d_arg_validator_and(d_internal_validator_int_range(0,
-                                                                  10),
-                                   d_internal_validator_int_range(5,
-                                                                  20)),
-               NUMBERS,
+               d_arg_validator_and(d_tests_arg_int_range(0,
+                                                         10),
+                                   d_tests_arg_int_range(5,
+                                                         20)),
+               dj_internal_numbers,
                NUMBER_COUNT,
-               AND);
+               dj_internal_and);
 }
 
 /*
@@ -1335,13 +1244,13 @@ d_tests_arg_validator_or(void)
 {
     return d_tests_arg_holds(
                "OR",
-               d_arg_validator_or(d_internal_validator_int_range(0,
-                                                                 5),
-                                  d_internal_validator_int_range(10,
-                                                                 15)),
-               NUMBERS,
+               d_arg_validator_or(d_tests_arg_int_range(0,
+                                                        5),
+                                  d_tests_arg_int_range(10,
+                                                        15)),
+               dj_internal_numbers,
                NUMBER_COUNT,
-               OR);
+               dj_internal_or);
 }
 
 /*
@@ -1357,11 +1266,11 @@ d_tests_arg_validator_not(void)
 {
     return d_tests_arg_holds(
                "NOT",
-               d_arg_validator_not(d_internal_validator_int_range(0,
-                                                                  5)),
-               NUMBERS,
+               d_arg_validator_not(d_tests_arg_int_range(0,
+                                                         5)),
+               dj_internal_numbers,
                NUMBER_COUNT,
-               NOT);
+               dj_internal_not);
 }
 
 /*
@@ -1376,13 +1285,13 @@ d_tests_arg_validator_not_or(void)
     return d_tests_arg_holds(
                "NOT_OR",
                d_arg_validator_not(
-                   d_arg_validator_or(d_internal_validator_int_range(0,
-                                                                     5),
-                                      d_internal_validator_int_range(10,
-                                                                     15))),
-               NUMBERS,
+                   d_arg_validator_or(d_tests_arg_int_range(0,
+                                                            5),
+                                      d_tests_arg_int_range(10,
+                                                            15))),
+               dj_internal_numbers,
                NUMBER_COUNT,
-               NOT_OR);
+               dj_internal_not_or);
 }
 
 /*
@@ -1399,11 +1308,11 @@ d_tests_arg_validator_escaped_and(void)
     return d_tests_arg_holds(
                "ESCAPED_AND",
                d_arg_validator_and(d_arg_validator_escaped_string(),
-                                   d_internal_validator_int_range(0,
-                                                                  10)),
-               NUMBERS,
+                                   d_tests_arg_int_range(0,
+                                                         10)),
+               dj_internal_numbers,
                NUMBER_COUNT,
-               ESCAPED_AND);
+               dj_internal_escaped_and);
 }
 
 /*
@@ -1415,17 +1324,17 @@ d_tests_arg_validator_inactive
 bool
 d_tests_arg_validator_inactive(void)
 {
-    struct dj_arg_validator range = d_internal_validator_int_range(0,
-                                                                   5);
+    struct dj_arg_validator range = d_tests_arg_int_range(0,
+                                                          5);
 
     d_arg_validator_set_active(&range,
                                false);
 
     return d_tests_arg_holds("INACTIVE",
                              range,
-                             NUMBERS,
+                             dj_internal_numbers,
                              NUMBER_COUNT,
-                             INACTIVE);
+                             dj_internal_inactive);
 }
 
 /*
@@ -1438,8 +1347,8 @@ d_tests_arg_validator_half_active
 bool
 d_tests_arg_validator_half_active(void)
 {
-    struct dj_arg_validator range = d_internal_validator_int_range(0,
-                                                                   5);
+    struct dj_arg_validator range = d_tests_arg_int_range(0,
+                                                          5);
 
     d_arg_validator_set_active(&range,
                                false);
@@ -1447,11 +1356,11 @@ d_tests_arg_validator_half_active(void)
     return d_tests_arg_holds(
                "HALF_ACTIVE",
                d_arg_validator_and(range,
-                                   d_internal_validator_int_range(0,
-                                                                  10)),
-               NUMBERS,
+                                   d_tests_arg_int_range(0,
+                                                         10)),
+               dj_internal_numbers,
                NUMBER_COUNT,
-               HALF_ACTIVE);
+               dj_internal_half_active);
 }
 
 /*
@@ -1526,8 +1435,8 @@ d_tests_arg_validator_failed(void)
                                                             &validation);
     struct dj_arg_validator composite =
         d_arg_validator_or(copy,
-                           d_internal_validator_int_range(0,
-                                                          9));
+                           d_tests_arg_int_range(0,
+                                                 9));
     const bool              spread    =
         (composite.status == D_ARG_ERROR_BAD_ARGUMENT);
 
@@ -1649,17 +1558,17 @@ d_tests_arg_validator_described
 bool
 d_tests_arg_validator_described(void)
 {
-    struct dj_arg_validator range = d_internal_validator_int_range(1,
-                                                                   3);
+    struct dj_arg_validator range = d_tests_arg_int_range(1,
+                                                          3);
 
     (void)d_arg_validator_set_description(&range,
                                           "MYRANGE");
 
     return d_tests_arg_holds("DESCRIBED",
                              range,
-                             NUMBERS,
+                             dj_internal_numbers,
                              NUMBER_COUNT,
-                             DESCRIBED);
+                             dj_internal_described);
 }
 
 
@@ -1679,11 +1588,11 @@ bool
 d_tests_arg_validator_range_int(void)
 {
     return d_tests_arg_holds("RANGE_INT",
-                             d_internal_validator_int_range(0,
-                                                            10),
-                             NUMBERS,
+                             d_tests_arg_int_range(0,
+                                                   10),
+                             dj_internal_numbers,
                              NUMBER_COUNT,
-                             RANGE_INT);
+                             dj_internal_range_int);
 }
 
 /*
@@ -1703,9 +1612,9 @@ d_tests_arg_validator_range_uint(void)
                                  d_arg_type_builtin(D_ARG_BUILTIN_UNSIGNED_INT),
                                  &low,
                                  &high),
-                             NUMBERS,
+                             dj_internal_numbers,
                              NUMBER_COUNT,
-                             RANGE_UINT);
+                             dj_internal_range_uint);
 }
 
 /*
@@ -1721,9 +1630,9 @@ d_tests_arg_validator_range_double(void)
     return d_tests_arg_holds("RANGE_DOUBLE",
                              d_arg_validator_range_double(0.5,
                                                           2.5),
-                             NUMBERS,
+                             dj_internal_numbers,
                              NUMBER_COUNT,
-                             RANGE_DOUBLE);
+                             dj_internal_range_double);
 }
 
 /*
@@ -1744,9 +1653,9 @@ d_tests_arg_validator_range_char(void)
                d_arg_validator_range(d_arg_type_builtin(D_ARG_BUILTIN_CHAR),
                                      &low,
                                      &high),
-               NUMBERS,
+               dj_internal_numbers,
                NUMBER_COUNT,
-               RANGE_CHAR);
+               dj_internal_range_char);
 }
 
 /*
@@ -1760,9 +1669,9 @@ d_tests_arg_validator_positive(void)
 {
     return d_tests_arg_holds("POSITIVE",
                              d_arg_validator_positive_number(),
-                             NUMBERS,
+                             dj_internal_numbers,
                              NUMBER_COUNT,
-                             POSITIVE);
+                             dj_internal_positive);
 }
 
 /*
@@ -1776,9 +1685,9 @@ d_tests_arg_validator_non_negative(void)
 {
     return d_tests_arg_holds("NON_NEGATIVE",
                              d_arg_validator_non_negative_number(),
-                             NUMBERS,
+                             dj_internal_numbers,
                              NUMBER_COUNT,
-                             NON_NEGATIVE);
+                             dj_internal_non_negative);
 }
 
 /*
@@ -1795,9 +1704,9 @@ d_tests_arg_validator_escaped(void)
 {
     return d_tests_arg_holds("ESCAPED",
                              d_arg_validator_escaped_string(),
-                             ESCAPES,
+                             dj_internal_escapes,
                              ESCAPE_COUNT,
-                             ESCAPED);
+                             dj_internal_escaped);
 }
 
 /*
@@ -1816,9 +1725,9 @@ d_tests_arg_validator_non_modifying(void)
 
     return d_tests_arg_holds("NON_MODIFYING",
                              escaped,
-                             ESCAPES,
+                             dj_internal_escapes,
                              ESCAPE_COUNT,
-                             NON_MODIFYING);
+                             dj_internal_non_modifying);
 }
 
 
@@ -1887,4 +1796,4 @@ const struct dj_tests_section d_tests_arg_validator[] =
 // d_tests_arg_validator_count
 //   constant: how many sections the table above holds in this build.
 const size_t d_tests_arg_validator_count =
-    sizeof(d_tests_arg_validator) / sizeof(d_tests_arg_validator[0]);
+    D_ARRAY_COUNT(d_tests_arg_validator);

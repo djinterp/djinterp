@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_setting_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_setting_tests.h"  // corresponding header
 // std
@@ -42,10 +42,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// SETTING_KNOWN
+// dj_internal_setting_known
 //   constant: the one setting the stand-in hook knows, as the probe's kit
 // knew the plugin search path.
-static const char SETTING_KNOWN[] = "cli.plugin_search";
+static const char dj_internal_setting_known[] = "cli.plugin_search";
 
 // refusals
 //   the reasons the stand-in hook gives for a refusal: a name it
@@ -65,10 +65,10 @@ static const char SETTING_KNOWN[] = "cli.plugin_search";
 //   constant: the refusal that returns another count.
 #define SETTING_OTHER    5
 
-// PROBE
+// dj_internal_probe
 //   constant: what the probe's cases come to, the hook's calls before each
 // report.
-static const char PROBE[] =
+static const char dj_internal_probe[] =
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
     "P01 [@rf show]\n"
     "hook 1 [|--cli.plugin_search=/rf|show] -> 1\n"
@@ -174,9 +174,9 @@ static const char PROBE[] =
     "opt word n=0 res=[]\n"
     "opt settings n=0 res=[]\n";
 
-// OFFERED
+// dj_internal_offered
 //   constant: what the cases of d_tests_arg_setting_offered come to.
-static const char OFFERED[] =
+static const char dj_internal_offered[] =
     "N01 [--LE_VEL 3 show]\n"
     "cmd app n=1 miss=[] subs=[show] order=[--level]\n"
     "cmd show n=1 miss=[] subs=[] order=[]\n"
@@ -286,9 +286,9 @@ static const char OFFERED[] =
 #endif  // D_INTERNAL_ARG_PARSER_SUGGESTIONS
     "";
 
-// OFFERED_PLACE
+// dj_internal_offered_place
 //   constant: what the cases of d_tests_arg_setting_offered_place come to.
-static const char OFFERED_PLACE[] =
+static const char dj_internal_offered_place[] =
     "W01 [-- --cli.plugin_search=/t]\n"
     "ERR ExtrasError 109: prog: The following arguments were not expected: -- "
     "--cli.plugin_search=/t\n"
@@ -387,9 +387,9 @@ static const char OFFERED_PLACE[] =
     "opt word n=0 res=[]\n"
     "opt item n=0 res=[]\n";
 
-// SEES
+// dj_internal_sees
 //   constant: what the cases of d_tests_arg_setting_sees come to.
-static const char SEES[] =
+static const char dj_internal_sees[] =
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
     "S01 [@a.rsp show --cli.plugin_search=/c]\n"
     "hook 3 [|--level|2|--cli.plugin_search=/b|show|--cli.plugin_search=/c] -> "
@@ -432,9 +432,9 @@ static const char SEES[] =
     "opt mode n=0 res=[]\n"
     "opt word n=0 res=[]\n";
 
-// SEES_STEPS
+// dj_internal_sees_steps
 //   constant: what the steps of d_tests_arg_setting_sees write.
-static const char SEES_STEPS[] =
+static const char dj_internal_sees_steps[] =
     "S04 main [probe show --cli.plugin_search=/m]\n"
     "hook 2 [probe|show|--cli.plugin_search=/m] -> 1\n"
     "set cli.plugin_search=/m\n"
@@ -495,9 +495,9 @@ static const char SEES_STEPS[] =
     "S06 hook kept=4 status=0\n"
     "S06 cleared kept=0 status=0\n";
 
-// TAKES
+// dj_internal_takes
 //   constant: what the cases of d_tests_arg_setting_takes come to.
-static const char TAKES[] =
+static const char dj_internal_takes[] =
     "T01 [--set cli.plugin_search=/a show]\n"
     "hook 1 [|--set|cli.plugin_search=/a|show] -> 2\n"
     "set cli.plugin_search=/a\n"
@@ -588,9 +588,9 @@ static const char TAKES[] =
     "opt mode n=0 res=[]\n"
     "opt word n=0 res=[]\n";
 
-// REFUSALS
+// dj_internal_refusals
 //   constant: what the steps of d_tests_arg_setting_refusals write.
-static const char REFUSALS[] =
+static const char dj_internal_refusals[] =
     "R01 main [probe --cli.nope=1 show]\n"
     "hook 1 [probe|--cli.nope=1|show] -> -1 status=7\n"
     "ERR SettingError 2: --cli.nope=1\n"
@@ -683,10 +683,10 @@ d_internal_setting_binds(
     }
 
     // the setting known, and no other
-    if ( ((size_t)(equals - _text) != strlen(SETTING_KNOWN)) ||
+    if ( ((size_t)(equals - _text) != strlen(dj_internal_setting_known)) ||
          (strncmp(_text,
-                  SETTING_KNOWN,
-                  strlen(SETTING_KNOWN)) != 0) )
+                  dj_internal_setting_known,
+                  strlen(dj_internal_setting_known)) != 0) )
     {
         *_status = SETTING_UNKNOWN;
 
@@ -1424,9 +1424,9 @@ d_internal_setting_exit(
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// P01_FILES
+// dj_internal_p01_files
 //   constant: the response file P01 parses with.
-static const struct dj_tests_arg_file P01_FILES[] =
+static const struct dj_tests_arg_file dj_internal_p01_files[] =
 {
     { "rf", "--cli.plugin_search=/rf\n" },
     { NULL, NULL }
@@ -1434,18 +1434,18 @@ static const struct dj_tests_arg_file P01_FILES[] =
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
-// PROBE_CASES
+// dj_internal_probe_cases
 //   constant: the cases of d_tests_arg_setting_probe: P01 to P04 the gaps
 // in the kit's own walk, P05 to P09 what it got right, P10 the hook before
 // an abbreviation.
-static const struct dj_tests_arg_case PROBE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_probe_cases[] =
 {
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
     { "P01",
       d_internal_setting_probe_app,
       { "@rf", "show" },
       NULL,
-      P01_FILES },
+      dj_internal_p01_files },
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
     { "P02",
       d_internal_setting_probe_app,
@@ -1495,8 +1495,8 @@ static const struct dj_tests_arg_case PROBE_CASES[] =
 };
 
 // PROBE_COUNT
-//   constant: how many cases PROBE_CASES holds.
-static const size_t PROBE_COUNT = sizeof(PROBE_CASES) / sizeof(PROBE_CASES[0]);
+//   constant: how many cases dj_internal_probe_cases holds.
+static const size_t PROBE_COUNT = D_ARRAY_COUNT(dj_internal_probe_cases);
 
 /*
 d_tests_arg_setting_probe
@@ -1515,9 +1515,9 @@ bool
 d_tests_arg_setting_probe(void)
 {
     return d_tests_arg_cases("PROBE",
-                             PROBE_CASES,
+                             dj_internal_probe_cases,
                              PROBE_COUNT,
-                             PROBE);
+                             dj_internal_probe);
 }
 
 
@@ -1525,9 +1525,9 @@ d_tests_arg_setting_probe(void)
 // 2.  WHEN IT IS OFFERED
 //==============================================================================
 
-// OFFERED_CASES
+// dj_internal_offered_cases
 //   constant: the cases of d_tests_arg_setting_offered.
-static const struct dj_tests_arg_case OFFERED_CASES[] =
+static const struct dj_tests_arg_case dj_internal_offered_cases[] =
 {
     { "N01",
       d_internal_setting_reach_app,
@@ -1574,9 +1574,9 @@ static const struct dj_tests_arg_case OFFERED_CASES[] =
 };
 
 // OFFERED_COUNT
-//   constant: how many cases OFFERED_CASES holds.
+//   constant: how many cases dj_internal_offered_cases holds.
 static const size_t OFFERED_COUNT =
-    sizeof(OFFERED_CASES) / sizeof(OFFERED_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_offered_cases);
 
 /*
 d_tests_arg_setting_offered
@@ -1595,14 +1595,14 @@ bool
 d_tests_arg_setting_offered(void)
 {
     return d_tests_arg_cases("OFFERED",
-                             OFFERED_CASES,
+                             dj_internal_offered_cases,
                              OFFERED_COUNT,
-                             OFFERED);
+                             dj_internal_offered);
 }
 
-// OFFERED_PLACE_CASES
+// dj_internal_offered_place_cases
 //   constant: the cases of d_tests_arg_setting_offered_place.
-static const struct dj_tests_arg_case OFFERED_PLACE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_offered_place_cases[] =
 {
     { "W01",
       d_internal_setting_reach_app,
@@ -1662,9 +1662,9 @@ static const struct dj_tests_arg_case OFFERED_PLACE_CASES[] =
 };
 
 // OFFERED_PLACE_COUNT
-//   constant: how many cases OFFERED_PLACE_CASES holds.
+//   constant: how many cases dj_internal_offered_place_cases holds.
 static const size_t OFFERED_PLACE_COUNT =
-    sizeof(OFFERED_PLACE_CASES) / sizeof(OFFERED_PLACE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_offered_place_cases);
 
 /*
 d_tests_arg_setting_offered_place
@@ -1684,9 +1684,9 @@ bool
 d_tests_arg_setting_offered_place(void)
 {
     return d_tests_arg_cases("OFFERED_PLACE",
-                             OFFERED_PLACE_CASES,
+                             dj_internal_offered_place_cases,
                              OFFERED_PLACE_COUNT,
-                             OFFERED_PLACE);
+                             dj_internal_offered_place);
 }
 
 
@@ -1696,9 +1696,9 @@ d_tests_arg_setting_offered_place(void)
 
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
 
-// S01_FILES
+// dj_internal_s01_files
 //   constant: the response files S01 parses with, one inside the other.
-static const struct dj_tests_arg_file S01_FILES[] =
+static const struct dj_tests_arg_file dj_internal_s01_files[] =
 {
     { "a.rsp", "--level 2 @b.rsp\n" },
     { "b.rsp", "--cli.plugin_search=/b\n" },
@@ -1707,16 +1707,16 @@ static const struct dj_tests_arg_file S01_FILES[] =
 
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
 
-// SEES_CASES
+// dj_internal_sees_cases
 //   constant: the cases of d_tests_arg_setting_sees.
-static const struct dj_tests_arg_case SEES_CASES[] =
+static const struct dj_tests_arg_case dj_internal_sees_cases[] =
 {
 #if (D_INTERNAL_ARG_PARSER_RESPONSE_FILES == 1)
     { "S01",
       d_internal_setting_probe_app,
       { "@a.rsp", "show", "--cli.plugin_search=/c" },
       NULL,
-      S01_FILES },
+      dj_internal_s01_files },
 #endif  // D_INTERNAL_ARG_PARSER_RESPONSE_FILES
     { "S02",
       d_internal_setting_probe_app,
@@ -1731,8 +1731,8 @@ static const struct dj_tests_arg_case SEES_CASES[] =
 };
 
 // SEES_COUNT
-//   constant: how many cases SEES_CASES holds.
-static const size_t SEES_COUNT = sizeof(SEES_CASES) / sizeof(SEES_CASES[0]);
+//   constant: how many cases dj_internal_sees_cases holds.
+static const size_t SEES_COUNT = D_ARRAY_COUNT(dj_internal_sees_cases);
 
 /**
  * @brief S04: main's arguments, the program's name `argv[0]`.
@@ -1819,9 +1819,9 @@ d_internal_setting_s06(
     return;
 }
 
-// SEES_STEP_TABLE
+// dj_internal_sees_step_table
 //   constant: the steps of d_tests_arg_setting_sees.
-static const dj_tests_arg_define_fn SEES_STEP_TABLE[] =
+static const dj_tests_arg_define_fn dj_internal_sees_step_table[] =
 {
     d_internal_setting_s04,
     d_internal_setting_s05,
@@ -1829,9 +1829,9 @@ static const dj_tests_arg_define_fn SEES_STEP_TABLE[] =
 };
 
 // SEES_STEP_COUNT
-//   constant: how many steps SEES_STEP_TABLE holds.
+//   constant: how many steps dj_internal_sees_step_table holds.
 static const size_t SEES_STEP_COUNT =
-    sizeof(SEES_STEP_TABLE) / sizeof(SEES_STEP_TABLE[0]);
+    D_ARRAY_COUNT(dj_internal_sees_step_table);
 
 /*
 d_tests_arg_setting_sees
@@ -1848,14 +1848,14 @@ bool
 d_tests_arg_setting_sees(void)
 {
     bool held = d_tests_arg_cases("SEES",
-                                  SEES_CASES,
+                                  dj_internal_sees_cases,
                                   SEES_COUNT,
-                                  SEES);
+                                  dj_internal_sees);
 
     held = ( (d_tests_arg_steps("SEES_STEPS",
-                                SEES_STEP_TABLE,
+                                dj_internal_sees_step_table,
                                 SEES_STEP_COUNT,
-                                SEES_STEPS)) &&
+                                dj_internal_sees_steps)) &&
              (held) );
 
     return held;
@@ -1866,9 +1866,9 @@ d_tests_arg_setting_sees(void)
 // 4.  WHAT IT TAKES
 //==============================================================================
 
-// TAKES_CASES
+// dj_internal_takes_cases
 //   constant: the cases of d_tests_arg_setting_takes.
-static const struct dj_tests_arg_case TAKES_CASES[] =
+static const struct dj_tests_arg_case dj_internal_takes_cases[] =
 {
     { "T01",
       d_internal_setting_probe_app,
@@ -1913,8 +1913,8 @@ static const struct dj_tests_arg_case TAKES_CASES[] =
 };
 
 // TAKES_COUNT
-//   constant: how many cases TAKES_CASES holds.
-static const size_t TAKES_COUNT = sizeof(TAKES_CASES) / sizeof(TAKES_CASES[0]);
+//   constant: how many cases dj_internal_takes_cases holds.
+static const size_t TAKES_COUNT = D_ARRAY_COUNT(dj_internal_takes_cases);
 
 /*
 d_tests_arg_setting_takes
@@ -1931,9 +1931,9 @@ bool
 d_tests_arg_setting_takes(void)
 {
     return d_tests_arg_cases("TAKES",
-                             TAKES_CASES,
+                             dj_internal_takes_cases,
                              TAKES_COUNT,
-                             TAKES);
+                             dj_internal_takes);
 }
 
 
@@ -2049,9 +2049,9 @@ d_internal_setting_r03(
     return;
 }
 
-// REFUSAL_STEPS
+// dj_internal_refusal_steps
 //   constant: the steps of d_tests_arg_setting_refusals.
-static const dj_tests_arg_define_fn REFUSAL_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_refusal_steps[] =
 {
     d_internal_setting_r01,
     d_internal_setting_r02,
@@ -2059,9 +2059,9 @@ static const dj_tests_arg_define_fn REFUSAL_STEPS[] =
 };
 
 // REFUSAL_COUNT
-//   constant: how many steps REFUSAL_STEPS holds.
+//   constant: how many steps dj_internal_refusal_steps holds.
 static const size_t REFUSAL_COUNT =
-    sizeof(REFUSAL_STEPS) / sizeof(REFUSAL_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_refusal_steps);
 
 /*
 d_tests_arg_setting_refusals
@@ -2077,9 +2077,9 @@ bool
 d_tests_arg_setting_refusals(void)
 {
     return d_tests_arg_steps("REFUSALS",
-                             REFUSAL_STEPS,
+                             dj_internal_refusal_steps,
                              REFUSAL_COUNT,
-                             REFUSALS);
+                             dj_internal_refusals);
 }
 
 
@@ -2108,4 +2108,4 @@ const struct dj_tests_section d_tests_arg_setting[] =
 // d_tests_arg_setting_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_setting_count =
-    sizeof(d_tests_arg_setting) / sizeof(d_tests_arg_setting[0]);
+    D_ARRAY_COUNT(d_tests_arg_setting);

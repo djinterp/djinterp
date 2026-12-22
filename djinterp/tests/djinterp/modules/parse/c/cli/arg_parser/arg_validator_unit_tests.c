@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_unit_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_validator_unit_tests.h"  // corresponding header
 // std
@@ -44,12 +44,12 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// UNITS
+// dj_internal_units
 //   constant: the values the numbers with units are run over, as CLI11's
 // were: numbers with and without units, units alone, spaces around and
 // between, every spelling of a number the types read, overflow, and units
 // no validator knows.
-static const char* const UNITS[] =
+static const char* const dj_internal_units[] =
 {
     "10", "10 kb", "10KB", "5 mb", "kb", "  7  ", "", "   ", "abc", "10x",
     "10 xb", "-2 kb", "1.5 kb", "2000000 mb", "0x10 kb", "+3kb", "1e3 kb",
@@ -59,14 +59,14 @@ static const char* const UNITS[] =
 };
 
 // UNIT_COUNT
-//   constant: how many values UNITS holds.
-static const size_t UNIT_COUNT = sizeof(UNITS) / sizeof(UNITS[0]);
+//   constant: how many values dj_internal_units holds.
+static const size_t UNIT_COUNT = D_ARRAY_COUNT(dj_internal_units);
 
-// SIZES
+// dj_internal_sizes
 //   constant: the values the sizes are run over, as CLI11's were: every
 // prefix in both cases, with and without `b`, `i` and `ib`, the largest
 // 64-bit size and one past it, and units no size has.
-static const char* const SIZES[] =
+static const char* const dj_internal_sizes[] =
 {
     "1", "1b", "1kb", "1KB", "1kib", "1 KiB", "2 MB", "2 Mi", "1eib",
     "16 eib", "15 eib", "1xb", "kb", "", "-1", "1.5k", "0x10k", "1 k",
@@ -76,102 +76,102 @@ static const char* const SIZES[] =
 };
 
 // SIZE_COUNT
-//   constant: how many values SIZES holds.
-static const size_t SIZE_COUNT = sizeof(SIZES) / sizeof(SIZES[0]);
+//   constant: how many values dj_internal_sizes holds.
+static const size_t SIZE_COUNT = D_ARRAY_COUNT(dj_internal_sizes);
 
-// CASES
+// dj_internal_cases
 //   constant: the values the units that differ only in case are run over,
 // as CLI11's were.
-static const char* const CASES[] =
+static const char* const dj_internal_cases[] =
 {
     "1 kb", "1 KB", "1 Kb", "kb", "KB", "1"
 };
 
 // CASE_COUNT
-//   constant: how many values CASES holds.
-static const size_t CASE_COUNT = sizeof(CASES) / sizeof(CASES[0]);
+//   constant: how many values dj_internal_cases holds.
+static const size_t CASE_COUNT = D_ARRAY_COUNT(dj_internal_cases);
 
-// TWICE
+// dj_internal_twice
 //   constant: the values a unit given twice is run over: each unit, one
 // alone, one no unit is, one in another case, and a number alone.
-static const char* const TWICE[] =
+static const char* const dj_internal_twice[] =
 {
     "1 z", "2 b", "z", "1 q", "3Z", "4"
 };
 
 // TWICE_COUNT
-//   constant: how many values TWICE holds.
-static const size_t TWICE_COUNT = sizeof(TWICE) / sizeof(TWICE[0]);
+//   constant: how many values dj_internal_twice holds.
+static const size_t TWICE_COUNT = D_ARRAY_COUNT(dj_internal_twice);
 
-// FLOAT_UNITS
+// dj_internal_float_units
 //   constant: the values the `float` unit that departs from CLI11 is run
 // over.
-static const char* const FLOAT_UNITS[] =
+static const char* const dj_internal_float_units[] =
 {
     "0.1 x", "1 x", "x"
 };
 
-// BYTES
+// dj_internal_bytes
 //   constant: CLI11's std::map<std::string, int> {{"b", 1}, {"kb", 1024},
 // {"MB", 1048576}}.
-static const struct dj_arg_mapping BYTES[] =
+static const struct dj_arg_mapping dj_internal_bytes[] =
 {
     { "b",  "1"       },
     { "kb", "1024"    },
     { "MB", "1048576" }
 };
 
-// TIMES
+// dj_internal_times
 //   constant: CLI11's std::map<std::string, double> {{"s", 1.0},
 // {"ms", 0.5}, {"min", 60.0}}.
-static const struct dj_arg_mapping TIMES[] =
+static const struct dj_arg_mapping dj_internal_times[] =
 {
     { "s",   "1"   },
     { "ms",  "0.5" },
     { "min", "60"  }
 };
 
-// SCALES
+// dj_internal_scales
 //   constant: CLI11's std::map<std::string, unsigned> {{"x", 3u},
 // {"k", 1000u}}, given out of the map's order.
-static const struct dj_arg_mapping SCALES[] =
+static const struct dj_arg_mapping dj_internal_scales[] =
 {
     { "x", "3"    },
     { "k", "1000" }
 };
 
-// SHORT_SCALES
+// dj_internal_short_scales
 //   constant: CLI11's std::map<std::string, short> {{"k", 1000},
 // {"h", 100}, {"min", -1}}.
-static const struct dj_arg_mapping SHORT_SCALES[] =
+static const struct dj_arg_mapping dj_internal_short_scales[] =
 {
     { "k",   "1000" },
     { "h",   "100"  },
     { "min", "-1"   }
 };
 
-// WIDE_SCALES
+// dj_internal_wide_scales
 //   constant: CLI11's std::map<std::string, int64_t> {{"kb", 1024},
 // {"x", -2}, {"eb", 1152921504606846976}}.
-static const struct dj_arg_mapping WIDE_SCALES[] =
+static const struct dj_arg_mapping dj_internal_wide_scales[] =
 {
     { "kb", "1024"                },
     { "x",  "-2"                  },
     { "eb", "1152921504606846976" }
 };
 
-// CASED
+// dj_internal_cased
 //   constant: CLI11's std::map<std::string, int> {{"kb", 1}, {"KB", 2}}:
 // two units that differ only in case.
-static const struct dj_arg_mapping CASED[] =
+static const struct dj_arg_mapping dj_internal_cased[] =
 {
     { "kb", "1" },
     { "KB", "2" }
 };
 
-// U_INT
-//   constant: CLI11's AsNumberWithUnit of BYTES, DEFAULT.
-static const char U_INT[] =
+// dj_internal_u_int
+//   constant: CLI11's AsNumberWithUnit of dj_internal_bytes, DEFAULT.
+static const char dj_internal_u_int[] =
     "desc <INT [UNIT]>\n"
     "[10] -> pass <10>\n"
     "[10 kb] -> pass <10240>\n"
@@ -212,10 +212,10 @@ static const char U_INT[] =
     "[4 hours] -> status <hours unit not recognized. Allowed values: "
     "{b,kb,mb}>\n";
 
-// U_REQ
-//   constant: CLI11's AsNumberWithUnit of BYTES, CASE_SENSITIVE |
+// dj_internal_u_req
+//   constant: CLI11's AsNumberWithUnit of dj_internal_bytes, CASE_SENSITIVE |
 // UNIT_REQUIRED, named "SIZE".
-static const char U_REQ[] =
+static const char dj_internal_u_req[] =
     "desc <INT SIZE>\n"
     "[10] -> status <Missing mandatory unit>\n"
     "[10 kb] -> pass <10240>\n"
@@ -256,10 +256,10 @@ static const char U_REQ[] =
     "[4 hours] -> status <hours unit not recognized. Allowed values: "
     "{MB,b,kb}>\n";
 
-// U_UINT
-//   constant: CLI11's AsNumberWithUnit of SCALES, CASE_INSENSITIVE, named
-// "N".
-static const char U_UINT[] =
+// dj_internal_u_uint
+//   constant: CLI11's AsNumberWithUnit of dj_internal_scales, CASE_INSENSITIVE,
+// named "N".
+static const char dj_internal_u_uint[] =
     "desc <UINT [N]>\n"
     "[10] -> pass <10>\n"
     "[10 kb] -> status <kb unit not recognized. Allowed values: {k,x}>\n"
@@ -296,9 +296,9 @@ static const char U_UINT[] =
     "[x min] -> status <min unit not recognized. Allowed values: {k,x}>\n"
     "[4 hours] -> status <hours unit not recognized. Allowed values: {k,x}>\n";
 
-// U_DBL
-//   constant: CLI11's AsNumberWithUnit of TIMES, DEFAULT.
-static const char U_DBL[] =
+// dj_internal_u_dbl
+//   constant: CLI11's AsNumberWithUnit of dj_internal_times, DEFAULT.
+static const char dj_internal_u_dbl[] =
     "desc <FLOAT [UNIT]>\n"
     "[10] -> pass <10>\n"
     "[10 kb] -> status <kb unit not recognized. Allowed values: {min,ms,s}>\n"
@@ -339,9 +339,9 @@ static const char U_DBL[] =
     "[4 hours] -> status <hours unit not recognized. Allowed values: "
     "{min,ms,s}>\n";
 
-// U_SHORT
-//   constant: CLI11's AsNumberWithUnit of SHORT_SCALES, DEFAULT.
-static const char U_SHORT[] =
+// dj_internal_u_short
+//   constant: CLI11's AsNumberWithUnit of dj_internal_short_scales, DEFAULT.
+static const char dj_internal_u_short[] =
     "desc <INT [UNIT]>\n"
     "[10] -> pass <10>\n"
     "[10 kb] -> status <kb unit not recognized. Allowed values: {h,k,min}>\n"
@@ -380,9 +380,9 @@ static const char U_SHORT[] =
     "[4 hours] -> status <hours unit not recognized. Allowed values: "
     "{h,k,min}>\n";
 
-// U_I64
-//   constant: CLI11's AsNumberWithUnit of WIDE_SCALES, DEFAULT.
-static const char U_I64[] =
+// dj_internal_u_i64
+//   constant: CLI11's AsNumberWithUnit of dj_internal_wide_scales, DEFAULT.
+static const char dj_internal_u_i64[] =
     "desc <INT [UNIT]>\n"
     "[10] -> pass <10>\n"
     "[10 kb] -> pass <10240>\n"
@@ -423,10 +423,10 @@ static const char U_I64[] =
     "[4 hours] -> status <hours unit not recognized. Allowed values: "
     "{eb,kb,x}>\n";
 
-// U_CS
-//   constant: CLI11's AsNumberWithUnit of CASED, CASE_SENSITIVE, run over
-// CASES.
-static const char U_CS[] =
+// dj_internal_u_cs
+//   constant: CLI11's AsNumberWithUnit of dj_internal_cased, CASE_SENSITIVE,
+// run over dj_internal_cases.
+static const char dj_internal_u_cs[] =
     "desc <INT [UNIT]>\n"
     "[1 kb] -> pass <1>\n"
     "[1 KB] -> pass <2>\n"
@@ -435,10 +435,10 @@ static const char U_CS[] =
     "[KB] -> pass <2>\n"
     "[1] -> pass <1>\n";
 
-// U_NONE
+// dj_internal_u_none
 //   constant: CLI11's AsNumberWithUnit of an empty std::map<std::string,
 // int>, DEFAULT.
-static const char U_NONE[] =
+static const char dj_internal_u_none[] =
     "desc <INT [UNIT]>\n"
     "[10] -> pass <10>\n"
     "[10 kb] -> status <kb unit not recognized. Allowed values: {}>\n"
@@ -475,11 +475,11 @@ static const char U_NONE[] =
     "[x min] -> status <min unit not recognized. Allowed values: {}>\n"
     "[4 hours] -> status <hours unit not recognized. Allowed values: {}>\n";
 
-// U_TWICE
-//   constant: CLI11's AsNumberWithUnit of std::map<std::string, int>
-// {{"z", 1}, {"b", 2}, {"z", 3}}, DEFAULT, run over TWICE: the map keeps
-// the first `z`.
-static const char U_TWICE[] =
+// dj_internal_u_twice
+//   constant: CLI11's AsNumberWithUnit of std::map<std::string, int> {{"z", 1},
+// {"b", 2}, {"z", 3}}, DEFAULT, run over dj_internal_twice: the map keeps the
+// first `z`.
+static const char dj_internal_u_twice[] =
     "desc <INT [UNIT]>\n"
     "[1 z] -> pass <1>\n"
     "[2 b] -> pass <4>\n"
@@ -488,10 +488,10 @@ static const char U_TWICE[] =
     "[3Z] -> pass <3>\n"
     "[4] -> pass <4>\n";
 
-// U_KB
+// dj_internal_u_kb
 //   constant: CLI11's AsNumberWithUnit of std::map<std::string, int>
-// {{"Kb", 1}}, UNIT_REQUIRED, run over CASES.
-static const char U_KB[] =
+// {{"Kb", 1}}, UNIT_REQUIRED, run over dj_internal_cases.
+static const char dj_internal_u_kb[] =
     "desc <INT UNIT>\n"
     "[1 kb] -> status <kb unit not recognized. Allowed values: {Kb}>\n"
     "[1 KB] -> status <KB unit not recognized. Allowed values: {Kb}>\n"
@@ -500,9 +500,9 @@ static const char U_KB[] =
     "[KB] -> status <KB unit not recognized. Allowed values: {Kb}>\n"
     "[1] -> status <Missing mandatory unit>\n";
 
-// S_1000
+// dj_internal_s_1000
 //   constant: CLI11's AsSizeValue(true).
-static const char S_1000[] =
+static const char dj_internal_s_1000[] =
     "desc <SIZE [b, kb(=1000b), kib(=1024b), ...]>\n"
     "[1] -> pass <1>\n"
     "[1b] -> pass <1>\n"
@@ -548,9 +548,9 @@ static const char S_1000[] =
     "{b,e,eb,ei,eib,g,gb,gi,gib,k,kb,ki,kib,m,mb,mi,mib,p,pb,pi,pib,t,tb,ti,tib"
     "}>\n";
 
-// S_1024
+// dj_internal_s_1024
 //   constant: CLI11's AsSizeValue(false).
-static const char S_1024[] =
+static const char dj_internal_s_1024[] =
     "desc <SIZE [b, kb(=1024b), ...]>\n"
     "[1] -> pass <1>\n"
     "[1b] -> pass <1>\n"
@@ -598,9 +598,10 @@ static const char S_1024[] =
     "{b,e,eb,ei,eib,g,gb,gi,gib,k,kb,ki,kib,m,mb,mi,mib,p,pb,pi,pib,t,tb,ti,tib"
     "}>\n";
 
-// K_OR
-//   constant: CLI11's AsSizeValue(false) | Range(0, 5), run over SIZES.
-static const char K_OR[] =
+// dj_internal_k_or
+//   constant: CLI11's AsSizeValue(false) | Range(0, 5), run over
+// dj_internal_sizes.
+static const char dj_internal_k_or[] =
     "desc <(SIZE [b, kb(=1024b), ...]) OR (INT in [0 - 5])>\n"
     "[1] -> pass <1>\n"
     "[1b] -> pass <1>\n"
@@ -648,10 +649,10 @@ static const char K_OR[] =
     "{b,e,eb,ei,eib,g,gb,gi,gib,k,kb,ki,kib,m,mb,mi,mib,p,pb,pi,pib,t,tb,ti,tib"
     "}>\n";
 
-// K_UNIT_OR
-//   constant: CLI11's AsNumberWithUnit of BYTES | IsMember({"alpha",
-// "Beta", "gamma_ray"}), run over UNITS.
-static const char K_UNIT_OR[] =
+// dj_internal_k_unit_or
+//   constant: CLI11's AsNumberWithUnit of dj_internal_bytes |
+// IsMember({"alpha", "Beta", "gamma_ray"}), run over dj_internal_units.
+static const char dj_internal_k_unit_or[] =
     "desc <(INT [UNIT]) OR ({alpha,Beta,gamma_ray})>\n"
     "[10] -> pass <10>\n"
     "[10 kb] -> pass <10240>\n"
@@ -692,41 +693,41 @@ static const char K_UNIT_OR[] =
     "[4 hours] -> status <hours unit not recognized. Allowed values: "
     "{b,kb,mb}>\n";
 
-// DEPARTED_UFLT
-//   constant: CLI11's AsNumberWithUnit of std::map<std::string, float>
-// {{"x", 3.0f}}, run over FLOAT_UNITS. The product of `0.1 x` is written
-// as the `float` writes values, the shortest text that reads back as the
-// same number, `0.3`, where CLI11 writes every digit a `float` holds,
-// `0.300000012`. The two texts read back as the same `float`.
-static const char DEPARTED_UFLT[] =
+// dj_internal_departed_uflt
+//   constant: CLI11's AsNumberWithUnit of std::map<std::string, float> {{"x",
+// 3.0f}}, run over dj_internal_float_units. The product of `0.1 x` is written
+// as the `float` writes values, the shortest text that reads back as the same
+// number, `0.3`, where CLI11 writes every digit a `float` holds, `0.300000012`.
+// The two texts read back as the same `float`.
+static const char dj_internal_departed_uflt[] =
     "desc <FLOAT [UNIT]>\n"
     "[0.1 x] -> pass <0.3>\n"
     "[1 x] -> pass <3>\n"
     "[x] -> pass <3>\n";
 
-// P_SIZE
+// dj_internal_p_size
 //   constant: CLI11's `--size 10kb`, the option bound to text and
 // transformed by AsSizeValue(false).
-static const char P_SIZE[] =
+static const char dj_internal_p_size[] =
     "cmd app n=1 miss=[] subs=[] order=[--size]\n"
     "opt --size n=1 res=[10240]\n"
     "value [10240]\n";
 
-// P_SIZE_EMPTY
+// dj_internal_p_size_empty
 //   constant: CLI11's `--size ""`, to the same option.
-static const char P_SIZE_EMPTY[] =
+static const char dj_internal_p_size_empty[] =
     "ERR ValidationError 105: --size: Input is empty\n"
     "cmd app n=1 miss=[] subs=[] order=[--size]\n"
     "opt --size n=1 res=[]\n"
     "value []\n";
 
-// P_SIZE_UNKNOWN
+// dj_internal_p_size_unknown
 //   constant: CLI11's `--size 1zb`, to the same option. The parse fails as
 // CLI11's does, with its message; the option's results keep the value as
 // it was given, `1zb`, where CLI11 leaves `1`: its validator cuts the unit
 // off the value before it looks the unit up, and the cut stays when the
 // lookup fails. Here a validator changes a value only when it passes it.
-static const char P_SIZE_UNKNOWN[] =
+static const char dj_internal_p_size_unknown[] =
     "ERR ValidationError 105: --size: zb unit not recognized. Allowed values: "
     "{b,e,eb,ei,eib,g,gb,gi,gib,k,kb,ki,kib,m,mb,mi,mib,p,pb,pi,pib,t,tb,ti,tib"
     "}\n"
@@ -771,8 +772,8 @@ d_internal_unit_of(
 }
 
 /**
- * @brief Runs a validator over UNITS and compares its transcript with the
- *        one expected.
+ * @brief Runs a validator over dj_internal_units and compares its transcript
+ *        with the one expected.
  *
  * @param[in] _what       what the transcript is, for a printed mismatch.
  * @param[in] _validator  the validator, consumed.
@@ -788,14 +789,14 @@ d_internal_unit_units(
 {
     return d_tests_arg_holds(_what,
                              _validator,
-                             UNITS,
+                             dj_internal_units,
                              UNIT_COUNT,
                              _expected);
 }
 
 /**
- * @brief Runs a validator over SIZES and compares its transcript with the
- *        one expected.
+ * @brief Runs a validator over dj_internal_sizes and compares its transcript
+ *        with the one expected.
  *
  * @param[in] _what       what the transcript is, for a printed mismatch.
  * @param[in] _validator  the validator, consumed.
@@ -811,46 +812,9 @@ d_internal_unit_sized(
 {
     return d_tests_arg_holds(_what,
                              _validator,
-                             SIZES,
+                             dj_internal_sizes,
                              SIZE_COUNT,
                              _expected);
-}
-
-/**
- * @brief Whether running a validator over a value stops with the status
- *        expected.
- *
- * @param[in] _validator  the validator, consumed.
- * @param[in] _value      the value.
- * @param[in] _status     the status expected.
- * @return whether d_arg_validator_run returned it.
- */
-static bool
-d_internal_unit_runs_as(
-    struct dj_arg_validator _validator,
-    const char*             _value,
-    int                     _status
-)
-{
-    struct dj_arg_validation validation =
-    {
-        { NULL, 0u },
-        D_ARG_BUFFER_INIT,
-        D_ARG_BUFFER_INIT,
-        NULL,
-        0
-    };
-
-    d_arg_validation_init(&validation,
-                          d_pack_text_from_cstr(_value));
-
-    const int status = d_arg_validator_run(&_validator,
-                                           &validation);
-
-    d_arg_validation_release(&validation);
-    d_arg_validator_release(&_validator);
-
-    return (status == _status);
 }
 
 /**
@@ -878,10 +842,10 @@ d_internal_unit_refused(
                         : (_validator.description == NULL);
     const bool held   = (_validator.status == _status);
 
-    return ( (d_internal_unit_runs_as(_validator,
-                                      "1 kb",
-                                      _status))  &&
-             (held)                              &&
+    return ( (d_tests_arg_runs_as(_validator,
+                                  "1 kb",
+                                  _status))  &&
+             (held)                          &&
              (reason) );
 }
 
@@ -948,7 +912,7 @@ d_internal_unit_unmade_cli11(void)
              (d_internal_unit_thrown(SPACED,
                                      1u,
                                      "Unit must contain only letters."))  &&
-             (d_internal_unit_thrown(CASED,
+             (d_internal_unit_thrown(dj_internal_cased,
                                      2u,
                                      "Several matching lowercase unit "
                                      "representations are found: kb"))    &&
@@ -1005,10 +969,10 @@ d_internal_unit_unmade_c(void)
     static const struct dj_arg_mapping TOO_BIG[] = { { "k", "70000" } };
 
     return ( (d_internal_unit_bad(-1,
-                                  BYTES,
+                                  dj_internal_bytes,
                                   3u))  &&
              (d_internal_unit_bad(D_ARG_BUILTIN_STRING,
-                                  BYTES,
+                                  dj_internal_bytes,
                                   3u))  &&
              (d_internal_unit_bad(D_ARG_BUILTIN_INT,
                                   NULL,
@@ -1150,28 +1114,28 @@ d_tests_arg_unit_integers(void)
     const bool plain    =
         d_internal_unit_units("U_INT",
                               d_internal_unit_of(D_ARG_BUILTIN_INT,
-                                                 BYTES,
+                                                 dj_internal_bytes,
                                                  3u,
                                                  D_ARG_UNIT_DEFAULT,
                                                  NULL),
-                              U_INT);
+                              dj_internal_u_int);
     const bool required =
         d_internal_unit_units("U_REQ",
                               d_internal_unit_of(D_ARG_BUILTIN_INT,
-                                                 BYTES,
+                                                 dj_internal_bytes,
                                                  3u,
                                                  ( D_ARG_UNIT_CASE_SENSITIVE |
                                                    D_ARG_UNIT_REQUIRED ),
                                                  "SIZE"),
-                              U_REQ);
+                              dj_internal_u_req);
     const bool natural  =
         d_internal_unit_units("U_UINT",
                               d_internal_unit_of(D_ARG_BUILTIN_UNSIGNED_INT,
-                                                 SCALES,
+                                                 dj_internal_scales,
                                                  2u,
                                                  D_ARG_UNIT_CASE_INSENSITIVE,
                                                  "N"),
-                              U_UINT);
+                              dj_internal_u_uint);
 
     return ( (plain)     &&
              (required)  &&
@@ -1193,27 +1157,27 @@ d_tests_arg_unit_others(void)
     const bool real  =
         d_internal_unit_units("U_DBL",
                               d_internal_unit_of(D_ARG_BUILTIN_DOUBLE,
-                                                 TIMES,
+                                                 dj_internal_times,
                                                  3u,
                                                  D_ARG_UNIT_DEFAULT,
                                                  NULL),
-                              U_DBL);
+                              dj_internal_u_dbl);
     const bool small =
         d_internal_unit_units("U_SHORT",
                               d_internal_unit_of(D_ARG_BUILTIN_SHORT,
-                                                 SHORT_SCALES,
+                                                 dj_internal_short_scales,
                                                  3u,
                                                  D_ARG_UNIT_DEFAULT,
                                                  NULL),
-                              U_SHORT);
+                              dj_internal_u_short);
     const bool wide  =
         d_internal_unit_units("U_I64",
                               d_internal_unit_of(D_ARG_BUILTIN_INT64,
-                                                 WIDE_SCALES,
+                                                 dj_internal_wide_scales,
                                                  3u,
                                                  D_ARG_UNIT_DEFAULT,
                                                  NULL),
-                              U_I64);
+                              dj_internal_u_i64);
 
     return ( (real)   &&
              (small)  &&
@@ -1236,13 +1200,13 @@ d_tests_arg_unit_case(void)
     const bool exact    =
         d_tests_arg_holds("U_CS",
                           d_internal_unit_of(D_ARG_BUILTIN_INT,
-                                             CASED,
+                                             dj_internal_cased,
                                              2u,
                                              D_ARG_UNIT_CASE_SENSITIVE,
                                              NULL),
-                          CASES,
+                          dj_internal_cases,
                           CASE_COUNT,
-                          U_CS);
+                          dj_internal_u_cs);
     const bool required =
         d_tests_arg_holds("U_KB",
                           d_internal_unit_of(D_ARG_BUILTIN_INT,
@@ -1250,9 +1214,9 @@ d_tests_arg_unit_case(void)
                                              1u,
                                              D_ARG_UNIT_REQUIRED,
                                              NULL),
-                          CASES,
+                          dj_internal_cases,
                           CASE_COUNT,
-                          U_KB);
+                          dj_internal_u_kb);
 
     return ( (exact) &&
              (required) );
@@ -1283,16 +1247,16 @@ d_tests_arg_unit_maps(void)
                                                  0u,
                                                  D_ARG_UNIT_DEFAULT,
                                                  NULL),
-                              U_NONE);
+                              dj_internal_u_none);
     const bool twice = d_tests_arg_holds("U_TWICE",
                                          d_internal_unit_of(D_ARG_BUILTIN_INT,
                                                             REPEATED,
                                                             3u,
                                                             D_ARG_UNIT_DEFAULT,
                                                             NULL),
-                                         TWICE,
+                                         dj_internal_twice,
                                          TWICE_COUNT,
-                                         U_TWICE);
+                                         dj_internal_u_twice);
 
     return ( (none) &&
              (twice) );
@@ -1320,11 +1284,11 @@ d_tests_arg_unit_sizes(void)
     const bool decimal =
         d_internal_unit_sized("S_1000",
                               d_arg_validator_as_size_value(true),
-                              S_1000);
+                              dj_internal_s_1000);
     const bool binary  =
         d_internal_unit_sized("S_1024",
                               d_arg_validator_as_size_value(false),
-                              S_1024);
+                              dj_internal_s_1024);
 
     return ( (decimal) &&
              (binary) );
@@ -1358,12 +1322,12 @@ d_tests_arg_unit_composites(void)
                                       d_arg_type_builtin(D_ARG_BUILTIN_INT),
                                       &low,
                                       &high)),
-                              K_OR);
+                              dj_internal_k_or);
     const bool units =
         d_internal_unit_units("K_UNIT_OR",
                               d_arg_validator_or(
                                   d_internal_unit_of(D_ARG_BUILTIN_INT,
-                                                     BYTES,
+                                                     dj_internal_bytes,
                                                      3u,
                                                      D_ARG_UNIT_DEFAULT,
                                                      NULL),
@@ -1371,7 +1335,7 @@ d_tests_arg_unit_composites(void)
                                                             MEMBERS,
                                                             3u,
                                                             NULL)),
-                              K_UNIT_OR);
+                              dj_internal_k_unit_or);
 
     return ( (size) &&
              (units) );
@@ -1400,9 +1364,9 @@ d_tests_arg_unit_departures(void)
                                                 1u,
                                                 D_ARG_UNIT_DEFAULT,
                                                 NULL),
-                             FLOAT_UNITS,
-                             sizeof(FLOAT_UNITS) / sizeof(FLOAT_UNITS[0]),
-                             DEPARTED_UFLT);
+                             dj_internal_float_units,
+                             D_ARRAY_COUNT(dj_internal_float_units),
+                             dj_internal_departed_uflt);
 }
 
 
@@ -1447,7 +1411,7 @@ d_tests_arg_unit_value_kinds(void)
 {
     const bool units =
         d_internal_unit_numeric(d_internal_unit_of(D_ARG_BUILTIN_INT,
-                                                   BYTES,
+                                                   dj_internal_bytes,
                                                    3u,
                                                    D_ARG_UNIT_DEFAULT,
                                                    NULL));
@@ -1456,19 +1420,19 @@ d_tests_arg_unit_value_kinds(void)
     const bool kept  =
         d_internal_unit_copied("U_INT",
                                d_internal_unit_of(D_ARG_BUILTIN_INT,
-                                                  BYTES,
+                                                  dj_internal_bytes,
                                                   3u,
                                                   D_ARG_UNIT_DEFAULT,
                                                   NULL),
-                               UNITS,
+                               dj_internal_units,
                                UNIT_COUNT,
-                               U_INT);
+                               dj_internal_u_int);
     const bool sized =
         d_internal_unit_copied("S_1024",
                                d_arg_validator_as_size_value(false),
-                               SIZES,
+                               dj_internal_sizes,
                                SIZE_COUNT,
-                               S_1024);
+                               dj_internal_s_1024);
 
     return ( (units)  &&
              (size)   &&
@@ -1494,11 +1458,11 @@ bool
 d_tests_arg_unit_in_a_parse(void)
 {
     const bool size    = d_internal_unit_size("10kb",
-                                              P_SIZE);
+                                              dj_internal_p_size);
     const bool empty   = d_internal_unit_size("",
-                                              P_SIZE_EMPTY);
+                                              dj_internal_p_size_empty);
     const bool unknown = d_internal_unit_size("1zb",
-                                              P_SIZE_UNKNOWN);
+                                              dj_internal_p_size_unknown);
 
     return ( (size)   &&
              (empty)  &&
@@ -1539,7 +1503,7 @@ const struct dj_tests_section d_tests_arg_unit[] =
 // d_tests_arg_unit_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_unit_count =
-    sizeof(d_tests_arg_unit) / sizeof(d_tests_arg_unit[0]);
+    D_ARRAY_COUNT(d_tests_arg_unit);
 
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS

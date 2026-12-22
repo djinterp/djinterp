@@ -37,7 +37,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/man/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-#                                                            revised: 2026.12.20
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -107,7 +107,14 @@ else()
         "${_root}/src/djinterp/c/memory/dmemory.c"
         "${_root}/src/djinterp/c/util/timer/timer.c"
         "${_root}/src/djinterp/c/filesys/file_common.c"
-        "${_root}/src/djinterp/c/filesys/file_desc.c")
+        "${_root}/src/djinterp/c/filesys/file_desc.c"
+        # the core units the stream's format, DTest's face and filesys call:
+        # float text for the locale's point, dio for a format's measure, and
+        # text's codec with the sinks it writes through
+        "${_root}/src/djinterp/c/text/float_text.c"
+        "${_root}/src/djinterp/c/dio.c"
+        "${_root}/src/djinterp/c/text/unicode/utf.c"
+        "${_root}/src/djinterp/c/util/sink_common.c")
 endif()
 
 # the data: each file under data/, by its name there

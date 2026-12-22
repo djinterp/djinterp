@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_tests_support.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_tests_support.h"  // corresponding header
 // std
@@ -1006,40 +1006,6 @@ d_internal_case_count(
 }
 
 /**
- * @brief Appends a case's line: its tag, then its arguments in brackets,
- *        separated by spaces, each escaped.
- *
- * @param[in,out] _out    the transcript.
- * @param[in]     _case   the case.
- * @param[in]     _count  how many arguments it gives.
- */
-static void
-d_internal_case_line(
-    struct dj_arg_buffer*           _out,
-    const struct dj_tests_arg_case* _case,
-    size_t                          _count
-)
-{
-    (void)d_arg_buffer_printf(_out,
-                              "%s [",
-                              _case->tag);
-
-    // each argument, after a space when one comes before it
-    for (size_t index = 0u; index < _count; ++index)
-    {
-        (void)d_arg_buffer_append_cstr(_out,
-                                       (index > 0u) ? " " : "");
-        d_tests_arg_escape(_out,
-                           d_pack_text_from_cstr(_case->args[index]));
-    }
-
-    (void)d_arg_buffer_append_cstr(_out,
-                                   "]\n");
-
-    return;
-}
-
-/**
  * @brief Sets a case's environment variables, or removes them.
  *
  * @param[in] _variables  the variables, ending at a NULL name; NULL for
@@ -1143,9 +1109,9 @@ d_internal_case_run(
                       app);
     }
 
-    d_internal_case_line(_out,
-                         _case,
-                         count);
+    d_tests_arg_case_line(_out,
+                          _case,
+                          count);
 
     const bool set = d_internal_case_variables(_case->variables,
                                                true);
@@ -1771,4 +1737,250 @@ d_tests_arg_kind_of(
     d_arg_validator_release(&_validator);
 
     return kind;
+}
+
+
+//==============================================================================
+// 6.  SHARED CALLBACKS
+//==============================================================================
+
+/*
+d_tests_arg_held
+  Prints what a check was about when it did not hold.
+*/
+bool
+d_tests_arg_held(
+    bool        _held,
+    const char* _what
+)
+{
+    // a check that did not hold says what it was
+    if (!_held)
+    {
+        printf("    did not hold: %s\n",
+               _what);
+    }
+
+    return _held;
+}
+
+/*
+d_tests_arg_write_words
+  Writes the text a usage, footer or version function of USAGE_TEXT gives:
+  its context's.
+*/
+int
+d_tests_arg_write_words(
+    const struct dj_arg_command* _command,
+    struct dj_pack_sink          _sink,
+    void*                        _context
+)
+{
+    (void)_command;
+
+    return d_arg_sink_cstr(_sink,
+                           (const char*)_context);
+}
+
+/*
+d_tests_arg_do_nothing
+  A command's callback that does nothing, for DEPARTED_CONTEXTS.
+*/
+int
+d_tests_arg_do_nothing(
+    struct dj_arg_command* _command,
+    void*                  _context
+)
+{
+    (void)_command;
+    (void)_context;
+
+    return D_ARG_OK;
+}
+
+/*
+d_tests_arg_refuse
+  Writes nothing.
+*/
+size_t
+d_tests_arg_refuse(
+    void*       _context,
+    const void* _data,
+    size_t      _size
+)
+{
+    (void)_context;
+    (void)_data;
+    (void)_size;
+
+    return 0u;
+}
+
+/*
+d_tests_arg_kind
+  Makes a validator that passes every value and completes as a kind of value.
+*/
+struct dj_arg_validator
+d_tests_arg_kind(
+    uint32_t _kind
+)
+{
+    struct dj_arg_validator validator = d_arg_validator_custom(NULL,
+                                                               NULL,
+                                                               NULL);
+
+    d_arg_validator_set_value_kind(&validator,
+                                   _kind);
+
+    return validator;
+}
+
+/*
+d_tests_arg_command_help
+  A final callback asking for help, as CLI11's CallForHelp thrown from one.
+*/
+int
+d_tests_arg_command_help(
+    struct dj_arg_command* _command,
+    void*                  _context
+)
+{
+    (void)_command;
+    (void)_context;
+
+    return D_ARG_CALL_FOR_HELP;
+}
+
+/*
+d_tests_arg_final
+  A final callback that notes `final <label>`, the label the one the run
+  reports the command under.
+*/
+int
+d_tests_arg_final(
+    struct dj_arg_command* _command,
+    void*                  _context
+)
+{
+    d_tests_arg_note(_context,
+                     "final %s",
+                     d_tests_arg_command_label(_context,
+                                               _command));
+
+    return D_ARG_OK;
+}
+
+/*
+d_tests_arg_case_line
+  Appends a case's line: its tag, then its arguments in brackets, separated
+  by spaces, each escaped.
+*/
+void
+d_tests_arg_case_line(
+    struct dj_arg_buffer*           _out,
+    const struct dj_tests_arg_case* _case,
+    size_t                          _count
+)
+{
+    (void)d_arg_buffer_printf(_out,
+                              "%s [",
+                              _case->tag);
+
+    // each argument, after a space when one comes before it
+    for (size_t index = 0u; index < _count; ++index)
+    {
+        (void)d_arg_buffer_append_cstr(_out,
+                                       (index > 0u) ? " " : "");
+        d_tests_arg_escape(_out,
+                           d_pack_text_from_cstr(_case->args[index]));
+    }
+
+    (void)d_arg_buffer_append_cstr(_out,
+                                   "]\n");
+
+    return;
+}
+
+/*
+d_tests_arg_int_range
+  Makes CLI11's Range over `int`.
+*/
+struct dj_arg_validator
+d_tests_arg_int_range(
+    int _low,
+    int _high
+)
+{
+    return d_arg_validator_range(d_arg_type_builtin(D_ARG_BUILTIN_INT),
+                                 &_low,
+                                 &_high);
+}
+
+/*
+d_tests_arg_collect
+  A dj_arg_choice_fn that appends each choice and a `|` to a buffer.
+*/
+int
+d_tests_arg_collect(
+    struct dj_pack_text _choice,
+    void*               _context
+)
+{
+    struct dj_arg_buffer* const out = _context;
+
+    (void)d_arg_buffer_append_text(out,
+                                   _choice);
+
+    return d_arg_buffer_append_char(out,
+                                    '|');
+}
+
+/*
+d_tests_arg_stop_at_b
+  A dj_arg_choice_fn that stops a listing at `b`.
+*/
+int
+d_tests_arg_stop_at_b(
+    struct dj_pack_text _choice,
+    void*               _context
+)
+{
+    (void)_context;
+
+    return ( (_choice.length == 1u) &&
+             (_choice.data[0] == 'b') )
+           ? D_ARG_ERROR_HORRIBLE
+           : D_ARG_OK;
+}
+
+/*
+d_tests_arg_runs_as
+  Whether running a validator over a value stops with the status expected.
+*/
+bool
+d_tests_arg_runs_as(
+    struct dj_arg_validator _validator,
+    const char*             _value,
+    int                     _status
+)
+{
+    struct dj_arg_validation validation =
+    {
+        { NULL, 0u },
+        D_ARG_BUFFER_INIT,
+        D_ARG_BUFFER_INIT,
+        NULL,
+        0
+    };
+
+    d_arg_validation_init(&validation,
+                          d_pack_text_from_cstr(_value));
+
+    const int status = d_arg_validator_run(&_validator,
+                                           &validation);
+
+    d_arg_validation_release(&validation);
+    d_arg_validator_release(&_validator);
+
+    return (status == _status);
 }

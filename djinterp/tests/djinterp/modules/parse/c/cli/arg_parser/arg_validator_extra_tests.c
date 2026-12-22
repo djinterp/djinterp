@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_validator_extra_tests.h"  // corresponding header
 // std
@@ -41,11 +41,11 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// NUMBERS
+// dj_internal_numbers
 //   constant: the values the checks of numbers are run over, as CLI11's
 // were: integers in and out of every range here, fractions, words, spaces,
 // signs, overflow, and the separators and prefixes the readers know.
-static const char* const NUMBERS[] =
+static const char* const dj_internal_numbers[] =
 {
     "5", "0", "10", "11", "-1", "abc", "", "5.5", " 5", "0x5", "010", "08",
     "1e0", "2.5", "2.6", "nan", "inf", "-0", "1e-320", "-1e-300", "c", "99",
@@ -55,12 +55,12 @@ static const char* const NUMBERS[] =
 };
 
 // NUMBER_COUNT
-//   constant: how many values NUMBERS holds.
-static const size_t NUMBER_COUNT = sizeof(NUMBERS) / sizeof(NUMBERS[0]);
+//   constant: how many values dj_internal_numbers holds.
+static const size_t NUMBER_COUNT = D_ARRAY_COUNT(dj_internal_numbers);
 
-// ADDRESSES
+// dj_internal_addresses
 //   constant: the values ValidIPV4 is run over, as CLI11's was.
-static const char* const ADDRESSES[] =
+static const char* const dj_internal_addresses[] =
 {
     "1.2.3.4", "255.255.255.255", "256.1.1.1", "1.2.3", "1.2.3.4.5",
     "a.b.c.d", "1..2.3", ".1.2.3", "-1.2.3.4", "0x7f.0.0.1", "010.1.1.1",
@@ -70,37 +70,37 @@ static const char* const ADDRESSES[] =
 };
 
 // ADDRESS_COUNT
-//   constant: how many values ADDRESSES holds.
-static const size_t ADDRESS_COUNT = sizeof(ADDRESSES) / sizeof(ADDRESSES[0]);
+//   constant: how many values dj_internal_addresses holds.
+static const size_t ADDRESS_COUNT = D_ARRAY_COUNT(dj_internal_addresses);
 
-// TRUE_ADDRESSES
+// dj_internal_true_addresses
 //   constant: addresses with the word `true` for a part, which CLI11's
 // ValidIPV4 takes, beside two with a dot too many, which it does not.
-static const char* const TRUE_ADDRESSES[] =
+static const char* const dj_internal_true_addresses[] =
 {
     "1.2.3.", "true.0.0.1", "true.1.1.1", "1.2.3.4.", "0.0.0.true"
 };
 
 // TRUE_ADDRESS_COUNT
-//   constant: how many values TRUE_ADDRESSES holds.
+//   constant: how many values dj_internal_true_addresses holds.
 static const size_t TRUE_ADDRESS_COUNT =
-    sizeof(TRUE_ADDRESSES) / sizeof(TRUE_ADDRESSES[0]);
+    D_ARRAY_COUNT(dj_internal_true_addresses);
 
-// CLAMPED
+// dj_internal_clamped
 //   constant: the values the bounds that depart from CLI11 are run over:
 // below, inside and above bounds from 0.1 to 0.3, and from 65 to 100.
-static const char* const CLAMPED[] =
+static const char* const dj_internal_clamped[] =
 {
     "0.05", "0.5", "0.2", "-1", "120", "50"
 };
 
 // CLAMPED_COUNT
-//   constant: how many values CLAMPED holds.
-static const size_t CLAMPED_COUNT = sizeof(CLAMPED) / sizeof(CLAMPED[0]);
+//   constant: how many values dj_internal_clamped holds.
+static const size_t CLAMPED_COUNT = D_ARRAY_COUNT(dj_internal_clamped);
 
-// T_INT
+// dj_internal_t_int
 //   constant: CLI11's TypeValidator<int>.
-static const char T_INT[] =
+static const char dj_internal_t_int[] =
     "desc <INT>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -152,9 +152,9 @@ static const char T_INT[] =
     "[-0b1] -> pass <-0b1>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_UINT
+// dj_internal_t_uint
 //   constant: CLI11's TypeValidator<unsigned int>.
-static const char T_UINT[] =
+static const char dj_internal_t_uint[] =
     "desc <UINT>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -206,9 +206,9 @@ static const char T_UINT[] =
     "[-0b1] -> fail <Failed parsing -0b1 as a UINT>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_I8
+// dj_internal_t_i8
 //   constant: CLI11's TypeValidator<int8_t>.
-static const char T_I8[] =
+static const char dj_internal_t_i8[] =
     "desc <INT>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -260,9 +260,9 @@ static const char T_I8[] =
     "[-0b1] -> pass <-0b1>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_U64
+// dj_internal_t_u64
 //   constant: CLI11's TypeValidator<uint64_t>.
-static const char T_U64[] =
+static const char dj_internal_t_u64[] =
     "desc <UINT>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -314,9 +314,9 @@ static const char T_U64[] =
     "[-0b1] -> fail <Failed parsing -0b1 as a UINT>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_DBL
+// dj_internal_t_dbl
 //   constant: CLI11's TypeValidator<double>.
-static const char T_DBL[] =
+static const char dj_internal_t_dbl[] =
     "desc <FLOAT>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -367,9 +367,9 @@ static const char T_DBL[] =
     "[-0b1] -> fail <Failed parsing -0b1 as a FLOAT>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_FLT
+// dj_internal_t_flt
 //   constant: CLI11's TypeValidator<float>.
-static const char T_FLT[] =
+static const char dj_internal_t_flt[] =
     "desc <FLOAT>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -420,9 +420,9 @@ static const char T_FLT[] =
     "[-0b1] -> fail <Failed parsing -0b1 as a FLOAT>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_CHR
+// dj_internal_t_chr
 //   constant: CLI11's TypeValidator<char>.
-static const char T_CHR[] =
+static const char dj_internal_t_chr[] =
     "desc <CHAR>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -474,9 +474,9 @@ static const char T_CHR[] =
     "[-0b1] -> pass <-0b1>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_BOOL
+// dj_internal_t_bool
 //   constant: CLI11's TypeValidator<bool>.
-static const char T_BOOL[] =
+static const char dj_internal_t_bool[] =
     "desc <BOOLEAN>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -527,9 +527,9 @@ static const char T_BOOL[] =
     "[-0b1] -> pass <-0b1>\n"
     "[0x1_0] -> fail <Failed parsing 0x1_0 as a BOOLEAN>\n";
 
-// T_STR
+// dj_internal_t_str
 //   constant: CLI11's TypeValidator<std::string>.
-static const char T_STR[] =
+static const char dj_internal_t_str[] =
     "desc <TEXT>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -580,9 +580,9 @@ static const char T_STR[] =
     "[-0b1] -> pass <-0b1>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_NUMBER
+// dj_internal_t_number
 //   constant: CLI11's Number.
-static const char T_NUMBER[] =
+static const char dj_internal_t_number[] =
     "desc <NUMBER>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -633,11 +633,11 @@ static const char T_NUMBER[] =
     "[-0b1] -> fail <Failed parsing -0b1 as a FLOAT>\n"
     "[0x1_0] -> pass <0x1_0>\n";
 
-// T_WORD
+// dj_internal_t_word
 //   constant: the type check of WORD, a type of the caller's: its name
 // describes the check and ends its message, and a conversion that runs out
 // of memory stops the check with that error.
-static const char T_WORD[] =
+static const char dj_internal_t_word[] =
     "desc <WORD>\n"
     "[abc] -> pass <abc>\n"
     "[ABC] -> fail <Failed parsing ABC as a WORD>\n"
@@ -645,9 +645,9 @@ static const char T_WORD[] =
     "[a b] -> fail <Failed parsing a b as a WORD>\n"
     "[full] -> status <>\n";
 
-// B_INT
+// dj_internal_b_int
 //   constant: CLI11's Bound(0, 10) over `int`.
-static const char B_INT[] =
+static const char dj_internal_b_int[] =
     "desc <INT bounded to [0 - 10]>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -699,9 +699,9 @@ static const char B_INT[] =
     "[-0b1] -> pass <0>\n"
     "[0x1_0] -> pass <10>\n";
 
-// B_UINT
+// dj_internal_b_uint
 //   constant: CLI11's Bound(0u, 10u) over `unsigned int`.
-static const char B_UINT[] =
+static const char dj_internal_b_uint[] =
     "desc <UINT bounded to [0 - 10]>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -753,10 +753,10 @@ static const char B_UINT[] =
     "[-0b1] -> fail <Value -0b1 could not be converted>\n"
     "[0x1_0] -> pass <10>\n";
 
-// B_LONG
+// dj_internal_b_long
 //   constant: CLI11's Bound(-5L, 5L) over `long`, where 2147483648 is a
 // `long` only when `long` is wider than 32 bits.
-static const char B_LONG[] =
+static const char dj_internal_b_long[] =
     "desc <INT bounded to [-5 - 5]>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -812,9 +812,9 @@ static const char B_LONG[] =
     "[-0b1] -> pass <-0b1>\n"
     "[0x1_0] -> pass <5>\n";
 
-// B_LL
+// dj_internal_b_ll
 //   constant: CLI11's Bound(-5LL, 5LL) over `long long`.
-static const char B_LL[] =
+static const char dj_internal_b_ll[] =
     "desc <INT bounded to [-5 - 5]>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -866,10 +866,10 @@ static const char B_LL[] =
     "[-0b1] -> pass <-0b1>\n"
     "[0x1_0] -> pass <5>\n";
 
-// B_ONE
+// dj_internal_b_one
 //   constant: CLI11's Bound(7), its one-bound form, which bounds an `int`
 // from 0.
-static const char B_ONE[] =
+static const char dj_internal_b_one[] =
     "desc <INT bounded to [0 - 7]>\n"
     "[5] -> pass <5>\n"
     "[0] -> pass <0>\n"
@@ -921,9 +921,9 @@ static const char B_ONE[] =
     "[-0b1] -> pass <0>\n"
     "[0x1_0] -> pass <7>\n";
 
-// B_DBL
+// dj_internal_b_dbl
 //   constant: CLI11's Bound(0.5, 2.5) over `double`.
-static const char B_DBL[] =
+static const char dj_internal_b_dbl[] =
     "desc <FLOAT bounded to [0.5 - 2.5]>\n"
     "[5] -> pass <2.5>\n"
     "[0] -> pass <0.5>\n"
@@ -974,9 +974,9 @@ static const char B_DBL[] =
     "[-0b1] -> fail <Value -0b1 could not be converted>\n"
     "[0x1_0] -> pass <2.5>\n";
 
-// B_CHR
+// dj_internal_b_chr
 //   constant: CLI11's Bound('a', 'f') over `char`.
-static const char B_CHR[] =
+static const char dj_internal_b_chr[] =
     "desc <CHAR bounded to [a - f]>\n"
     "[5] -> pass <a>\n"
     "[0] -> pass <a>\n"
@@ -1028,9 +1028,9 @@ static const char B_CHR[] =
     "[-0b1] -> pass <a>\n"
     "[0x1_0] -> pass <a>\n";
 
-// B_NEG
+// dj_internal_b_neg
 //   constant: CLI11's Bound(-1.5, -0.5) over `double`.
-static const char B_NEG[] =
+static const char dj_internal_b_neg[] =
     "desc <FLOAT bounded to [-1.5 - -0.5]>\n"
     "[5] -> pass <-0.5>\n"
     "[0] -> pass <-0.5>\n"
@@ -1081,9 +1081,9 @@ static const char B_NEG[] =
     "[-0b1] -> fail <Value -0b1 could not be converted>\n"
     "[0x1_0] -> pass <-0.5>\n";
 
-// IPV4
+// dj_internal_ipv4
 //   constant: CLI11's ValidIPV4.
-static const char IPV4[] =
+static const char dj_internal_ipv4[] =
     "desc <IPV4>\n"
     "[1.2.3.4] -> pass <1.2.3.4>\n"
     "[255.255.255.255] -> pass <255.255.255.255>\n"
@@ -1112,9 +1112,9 @@ static const char IPV4[] =
     "[1.2.3.-1] -> fail <Each IP number must be between 0 and 255 -1>\n"
     "[999.0.0.0] -> fail <Each IP number must be between 0 and 255 999>\n";
 
-// K_NOT
+// dj_internal_k_not
 //   constant: CLI11's !ValidIPV4.
-static const char K_NOT[] =
+static const char dj_internal_k_not[] =
     "desc <NOT IPV4>\n"
     "[1.2.3.4] -> fail <check IPV4 succeeded improperly>\n"
     "[255.255.255.255] -> fail <check IPV4 succeeded improperly>\n"
@@ -1143,9 +1143,9 @@ static const char K_NOT[] =
     "[1.2.3.-1] -> pass <1.2.3.-1>\n"
     "[999.0.0.0] -> pass <999.0.0.0>\n";
 
-// K_BOUND
+// dj_internal_k_bound
 //   constant: CLI11's Bound(0, 10) & Range(5, 7).
-static const char K_BOUND[] =
+static const char dj_internal_k_bound[] =
     "desc <(INT bounded to [0 - 10]) AND (INT in [5 - 7])>\n"
     "[5] -> pass <5>\n"
     "[0] -> fail <Value 0 not in range [5 - 7]>\n"
@@ -1217,13 +1217,13 @@ static const char K_BOUND[] =
     "[-0b1] -> fail <Value 0 not in range [5 - 7]>\n"
     "[0x1_0] -> fail <Value 10 not in range [5 - 7]>\n";
 
-// DEPARTED_IPV4
-//   constant: ValidIPV4 over TRUE_ADDRESSES. CLI11 reads each part with its
-// conversion to `int`, which takes `true` as 1 for the sake of flags, so it
-// passes `true.0.0.1`, `true.1.1.1` and `0.0.0.true`; here a part is an
-// integer or nothing, and the word is refused as a number that did not
-// parse. The two lines with a dot too many are CLI11's.
-static const char DEPARTED_IPV4[] =
+// dj_internal_departed_ipv4
+//   constant: ValidIPV4 over dj_internal_true_addresses. CLI11 reads each part
+// with its conversion to `int`, which takes `true` as 1 for the sake of flags,
+// so it passes `true.0.0.1`, `true.1.1.1` and `0.0.0.true`; here a part is an
+// integer or nothing, and the word is refused as a number that did not parse.
+// The two lines with a dot too many are CLI11's.
+static const char dj_internal_departed_ipv4[] =
     "desc <IPV4>\n"
     "[1.2.3.] -> fail <Failed parsing number ()>\n"
     "[true.0.0.1] -> fail <Failed parsing number (true)>\n"
@@ -1231,13 +1231,13 @@ static const char DEPARTED_IPV4[] =
     "[1.2.3.4.] -> fail <Invalid IPV4 address: must have 3 separators>\n"
     "[0.0.0.true] -> fail <Failed parsing number (true)>\n";
 
-// DEPARTED_BDBL
-//   constant: CLI11's Bound(0.1, 0.3) over `double`, run over CLAMPED. A
-// clamped value is written as the type writes values, the shortest text
-// that reads back as the same number - `0.1`, `0.3` - where CLI11 writes
-// every digit a `double` holds: `0.10000000000000001`,
+// dj_internal_departed_bdbl
+//   constant: CLI11's Bound(0.1, 0.3) over `double`, run over
+// dj_internal_clamped. A clamped value is written as the type writes values,
+// the shortest text that reads back as the same number - `0.1`, `0.3` - where
+// CLI11 writes every digit a `double` holds: `0.10000000000000001`,
 // `0.29999999999999999`. Each text reads back as the same value.
-static const char DEPARTED_BDBL[] =
+static const char dj_internal_departed_bdbl[] =
     "desc <FLOAT bounded to [0.1 - 0.3]>\n"
     "[0.05] -> pass <0.1>\n"
     "[0.5] -> pass <0.3>\n"
@@ -1246,10 +1246,11 @@ static const char DEPARTED_BDBL[] =
     "[120] -> pass <0.3>\n"
     "[50] -> pass <0.3>\n";
 
-// DEPARTED_BFLT
-//   constant: CLI11's Bound(0.1f, 0.3f) over `float`, run over CLAMPED: the
-// same, where CLI11 writes `0.100000001` and `0.300000012`.
-static const char DEPARTED_BFLT[] =
+// dj_internal_departed_bflt
+//   constant: CLI11's Bound(0.1f, 0.3f) over `float`, run over
+// dj_internal_clamped: the same, where CLI11 writes `0.100000001` and
+// `0.300000012`.
+static const char dj_internal_departed_bflt[] =
     "desc <FLOAT bounded to [0.1 - 0.3]>\n"
     "[0.05] -> pass <0.1>\n"
     "[0.5] -> pass <0.3>\n"
@@ -1258,13 +1259,13 @@ static const char DEPARTED_BFLT[] =
     "[120] -> pass <0.3>\n"
     "[50] -> pass <0.3>\n";
 
-// DEPARTED_BU8
-//   constant: CLI11's Bound over `uint8_t` from 65 to 100, run over CLAMPED.
-// The bounds and a clamped value are written in decimal, where CLI11 streams
-// an 8-bit integer as a character: its description is `UINT bounded to [A -
-// d]`, and it clamps 120 to `d`, which an option of the type then fails to
-// convert.
-static const char DEPARTED_BU8[] =
+// dj_internal_departed_bu8
+//   constant: CLI11's Bound over `uint8_t` from 65 to 100, run over
+// dj_internal_clamped. The bounds and a clamped value are written in decimal,
+// where CLI11 streams an 8-bit integer as a character: its description is `UINT
+// bounded to [A - d]`, and it clamps 120 to `d`, which an option of the type
+// then fails to convert.
+static const char dj_internal_departed_bu8[] =
     "desc <UINT bounded to [65 - 100]>\n"
     "[0.05] -> fail <Value 0.05 could not be converted>\n"
     "[0.5] -> fail <Value 0.5 could not be converted>\n"
@@ -1273,57 +1274,57 @@ static const char DEPARTED_BU8[] =
     "[120] -> pass <100>\n"
     "[50] -> pass <65>\n";
 
-// P_ADDRESS_SHORT
+// dj_internal_p_address_short
 //   constant: CLI11's `--ip 1.2.3`, the option bound to text and checked by
 // ValidIPV4.
-static const char P_ADDRESS_SHORT[] =
+static const char dj_internal_p_address_short[] =
     "ERR ValidationError 105: --ip: Invalid IPV4 address: must have 3 "
     "separators\n"
     "cmd app n=1 miss=[] subs=[] order=[--ip]\n"
     "opt --ip n=1 res=[1.2.3]\n"
     "value []\n";
 
-// P_ADDRESS
+// dj_internal_p_address
 //   constant: CLI11's `--ip 1.2.3.4`, to the same option.
-static const char P_ADDRESS[] =
+static const char dj_internal_p_address[] =
     "cmd app n=1 miss=[] subs=[] order=[--ip]\n"
     "opt --ip n=1 res=[1.2.3.4]\n"
     "value [1.2.3.4]\n";
 
-// P_RATIO_WORD
+// dj_internal_p_ratio_word
 //   constant: CLI11's `--ratio abc`, the option bound to a `double` and
 // checked by Number.
-static const char P_RATIO_WORD[] =
+static const char dj_internal_p_ratio_word[] =
     "ERR ValidationError 105: --ratio: Failed parsing abc as a FLOAT\n"
     "cmd app n=1 miss=[] subs=[] order=[--ratio]\n"
     "opt --ratio n=1 res=[abc]\n"
     "value [0]\n";
 
-// P_RATIO
+// dj_internal_p_ratio
 //   constant: CLI11's `--ratio 2.5`, to the same option.
-static const char P_RATIO[] =
+static const char dj_internal_p_ratio[] =
     "cmd app n=1 miss=[] subs=[] order=[--ratio]\n"
     "opt --ratio n=1 res=[2.5]\n"
     "value [2.5]\n";
 
-// P_COUNT_HIGH
+// dj_internal_p_count_high
 //   constant: CLI11's `--count 20`, the option bound to an `int` and
 // transformed by Bound(0, 10).
-static const char P_COUNT_HIGH[] =
+static const char dj_internal_p_count_high[] =
     "cmd app n=1 miss=[] subs=[] order=[--count]\n"
     "opt --count n=1 res=[10]\n"
     "value [10]\n";
 
-// P_COUNT_LOW
+// dj_internal_p_count_low
 //   constant: CLI11's `--count -3`, to the same option.
-static const char P_COUNT_LOW[] =
+static const char dj_internal_p_count_low[] =
     "cmd app n=1 miss=[] subs=[] order=[--count]\n"
     "opt --count n=1 res=[0]\n"
     "value [0]\n";
 
-// P_COUNT_WORD
+// dj_internal_p_count_word
 //   constant: CLI11's `--count x`, to the same option.
-static const char P_COUNT_WORD[] =
+static const char dj_internal_p_count_word[] =
     "ERR ValidationError 105: --count: Value x could not be converted\n"
     "cmd app n=1 miss=[] subs=[] order=[--count]\n"
     "opt --count n=1 res=[x]\n"
@@ -1457,15 +1458,15 @@ static const struct dj_arg_type WORD_TYPE =
 };
 
 /**
- * @brief Runs a check over NUMBERS and compares its transcript.
+ * @brief Runs a check over dj_internal_numbers and compares its transcript.
  *
  * @param[in] _what       the check's name, for the report.
  * @param[in] _validator  the check, consumed.
  * @param[in] _expected   the transcript expected.
  * @return `true` when the transcript is the one expected; `false` otherwise.
  *
- * Runs a check over NUMBERS and compares its transcript with the one
- * expected.
+ * Runs a check over dj_internal_numbers and compares its transcript with the
+ * one expected.
  */
 static bool
 d_internal_extra_numbers(
@@ -1476,20 +1477,21 @@ d_internal_extra_numbers(
 {
     return d_tests_arg_holds(_what,
                              _validator,
-                             NUMBERS,
+                             dj_internal_numbers,
                              NUMBER_COUNT,
                              _expected);
 }
 
 /**
- * @brief Runs CLI11's TypeValidator of a built-in type over NUMBERS.
+ * @brief Runs CLI11's TypeValidator of a built-in type over
+ *        dj_internal_numbers.
  *
  * @param[in] _what      the check's name, for the report.
  * @param[in] _builtin   the built-in type, a D_ARG_BUILTIN_*.
  * @param[in] _expected  the transcript expected.
  * @return `true` when the transcript is the one expected; `false` otherwise.
  *
- * CLI11's TypeValidator of a built-in type, run over NUMBERS.
+ * CLI11's TypeValidator of a built-in type, run over dj_internal_numbers.
  */
 static bool
 d_internal_extra_typed(
@@ -1520,26 +1522,6 @@ d_internal_extra_int_bound(
 )
 {
     return d_arg_validator_bound(d_arg_type_builtin(D_ARG_BUILTIN_INT),
-                                 &_low,
-                                 &_high);
-}
-
-/**
- * @brief Makes CLI11's Range over `int`.
- *
- * @param[in] _low   the least value.
- * @param[in] _high  the greatest value.
- * @return the check.
- *
- * CLI11's Range over `int`.
- */
-static struct dj_arg_validator
-d_internal_extra_int_range(
-    int _low,
-    int _high
-)
-{
-    return d_arg_validator_range(d_arg_type_builtin(D_ARG_BUILTIN_INT),
                                  &_low,
                                  &_high);
 }
@@ -1604,16 +1586,16 @@ d_tests_arg_extra_type_integers(void)
 {
     const bool whole   = d_internal_extra_typed("T_INT",
                                                 D_ARG_BUILTIN_INT,
-                                                T_INT);
+                                                dj_internal_t_int);
     const bool natural = d_internal_extra_typed("T_UINT",
                                                 D_ARG_BUILTIN_UNSIGNED_INT,
-                                                T_UINT);
+                                                dj_internal_t_uint);
     const bool small   = d_internal_extra_typed("T_I8",
                                                 D_ARG_BUILTIN_INT8,
-                                                T_I8);
+                                                dj_internal_t_i8);
     const bool wide    = d_internal_extra_typed("T_U64",
                                                 D_ARG_BUILTIN_UINT64,
-                                                T_U64);
+                                                dj_internal_t_u64);
 
     return ( (whole)    &&
              (natural)  &&
@@ -1638,22 +1620,22 @@ d_tests_arg_extra_type_others(void)
 {
     const bool real   = d_internal_extra_typed("T_DBL",
                                                D_ARG_BUILTIN_DOUBLE,
-                                               T_DBL);
+                                               dj_internal_t_dbl);
     const bool single = d_internal_extra_typed("T_FLT",
                                                D_ARG_BUILTIN_FLOAT,
-                                               T_FLT);
+                                               dj_internal_t_flt);
     const bool letter = d_internal_extra_typed("T_CHR",
                                                D_ARG_BUILTIN_CHAR,
-                                               T_CHR);
+                                               dj_internal_t_chr);
     const bool truth  = d_internal_extra_typed("T_BOOL",
                                                D_ARG_BUILTIN_BOOL,
-                                               T_BOOL);
+                                               dj_internal_t_bool);
     const bool text   = d_internal_extra_typed("T_STR",
                                                D_ARG_BUILTIN_STRING,
-                                               T_STR);
+                                               dj_internal_t_str);
     const bool number = d_internal_extra_numbers("T_NUMBER",
                                                  d_arg_validator_number(),
-                                                 T_NUMBER);
+                                                 dj_internal_t_number);
 
     return ( (real)    &&
              (single)  &&
@@ -1683,8 +1665,8 @@ d_tests_arg_extra_type_custom(void)
     return d_tests_arg_holds("T_WORD",
                              d_arg_validator_type(&WORD_TYPE),
                              WORDS,
-                             sizeof(WORDS) / sizeof(WORDS[0]),
-                             T_WORD);
+                             D_ARRAY_COUNT(WORDS),
+                             dj_internal_t_word);
 }
 
 
@@ -1718,29 +1700,29 @@ d_tests_arg_extra_bound_integers(void)
         d_internal_extra_numbers("B_INT",
                                  d_internal_extra_int_bound(0,
                                                             10),
-                                 B_INT);
+                                 dj_internal_b_int);
     const bool                      natural      =
         d_internal_extra_numbers("B_UINT",
                                  d_arg_validator_bound(natural_type,
                                                        &u_low,
                                                        &u_high),
-                                 B_UINT);
+                                 dj_internal_b_uint);
     const bool                      longer       =
         d_internal_extra_numbers("B_LONG",
                                  d_arg_validator_bound_long(-5L,
                                                             5L),
-                                 B_LONG);
+                                 dj_internal_b_long);
     const bool                      wide         =
         d_internal_extra_numbers("B_LL",
                                  d_arg_validator_bound(wide_type,
                                                        &w_low,
                                                        &w_high),
-                                 B_LL);
+                                 dj_internal_b_ll);
     const bool                      one          =
         d_internal_extra_numbers("B_ONE",
                                  d_internal_extra_int_bound(0,
                                                             7),
-                                 B_ONE);
+                                 dj_internal_b_one);
 
     return ( (whole)    &&
              (natural)  &&
@@ -1766,19 +1748,19 @@ d_tests_arg_extra_bound_others(void)
         d_internal_extra_numbers("B_DBL",
                                  d_arg_validator_bound_double(0.5,
                                                               2.5),
-                                 B_DBL);
+                                 dj_internal_b_dbl);
     const bool letter =
         d_internal_extra_numbers("B_CHR",
                                  d_arg_validator_bound(
                                      d_arg_type_builtin(D_ARG_BUILTIN_CHAR),
                                      &c_low,
                                      &c_high),
-                                 B_CHR);
+                                 dj_internal_b_chr);
     const bool below  =
         d_internal_extra_numbers("B_NEG",
                                  d_arg_validator_bound_double(-1.5,
                                                               -0.5),
-                                 B_NEG);
+                                 dj_internal_b_neg);
 
     return ( (real)    &&
              (letter)  &&
@@ -1807,9 +1789,9 @@ d_tests_arg_extra_ipv4(void)
 {
     return d_tests_arg_holds("IPV4",
                              d_arg_validator_valid_ipv4(),
-                             ADDRESSES,
+                             dj_internal_addresses,
                              ADDRESS_COUNT,
-                             IPV4);
+                             dj_internal_ipv4);
 }
 
 
@@ -1831,17 +1813,17 @@ d_tests_arg_extra_composites(void)
     const bool negated = d_tests_arg_holds("K_NOT",
                                            d_arg_validator_not(
                                                d_arg_validator_valid_ipv4()),
-                                           ADDRESSES,
+                                           dj_internal_addresses,
                                            ADDRESS_COUNT,
-                                           K_NOT);
+                                           dj_internal_k_not);
     const bool bounded =
         d_internal_extra_numbers("K_BOUND",
                                  d_arg_validator_and(
                                      d_internal_extra_int_bound(0,
                                                                 10),
-                                     d_internal_extra_int_range(5,
-                                                                7)),
-                                 K_BOUND);
+                                     d_tests_arg_int_range(5,
+                                                           7)),
+                                 dj_internal_k_bound);
 
     return ( (negated) &&
              (bounded) );
@@ -1872,34 +1854,34 @@ d_tests_arg_extra_departures(void)
     const bool          address =
         d_tests_arg_holds("DEPARTED_IPV4",
                           d_arg_validator_valid_ipv4(),
-                          TRUE_ADDRESSES,
+                          dj_internal_true_addresses,
                           TRUE_ADDRESS_COUNT,
-                          DEPARTED_IPV4);
+                          dj_internal_departed_ipv4);
     const bool          real    =
         d_tests_arg_holds("DEPARTED_BDBL",
                           d_arg_validator_bound_double(0.1,
                                                        0.3),
-                          CLAMPED,
+                          dj_internal_clamped,
                           CLAMPED_COUNT,
-                          DEPARTED_BDBL);
+                          dj_internal_departed_bdbl);
     const bool          single  =
         d_tests_arg_holds("DEPARTED_BFLT",
                           d_arg_validator_bound(d_arg_type_builtin(
                                                     D_ARG_BUILTIN_FLOAT),
                                                 &f_low,
                                                 &f_high),
-                          CLAMPED,
+                          dj_internal_clamped,
                           CLAMPED_COUNT,
-                          DEPARTED_BFLT);
+                          dj_internal_departed_bflt);
     const bool          byte    =
         d_tests_arg_holds("DEPARTED_BU8",
                           d_arg_validator_bound(d_arg_type_builtin(
                                                     D_ARG_BUILTIN_UINT8),
                                                 &b_low,
                                                 &b_high),
-                          CLAMPED,
+                          dj_internal_clamped,
                           CLAMPED_COUNT,
-                          DEPARTED_BU8);
+                          dj_internal_departed_bu8);
 
     return ( (address)  &&
              (real)     &&
@@ -2017,34 +1999,34 @@ d_tests_arg_extra_in_a_parse(void)
     const bool bare  = d_tests_arg_validates(&ADDRESS_OPTION,
                                              d_arg_validator_valid_ipv4(),
                                              "1.2.3",
-                                             P_ADDRESS_SHORT);
+                                             dj_internal_p_address_short);
     const bool whole = d_tests_arg_validates(&ADDRESS_OPTION,
                                              d_arg_validator_valid_ipv4(),
                                              "1.2.3.4",
-                                             P_ADDRESS);
+                                             dj_internal_p_address);
     const bool word  = d_tests_arg_validates(&RATIO_OPTION,
                                              d_arg_validator_number(),
                                              "abc",
-                                             P_RATIO_WORD);
+                                             dj_internal_p_ratio_word);
     const bool real  = d_tests_arg_validates(&RATIO_OPTION,
                                              d_arg_validator_number(),
                                              "2.5",
-                                             P_RATIO);
+                                             dj_internal_p_ratio);
     const bool high  = d_tests_arg_validates(&COUNT_OPTION,
                                              d_internal_extra_int_bound(0,
                                                                         10),
                                              "20",
-                                             P_COUNT_HIGH);
+                                             dj_internal_p_count_high);
     const bool low   = d_tests_arg_validates(&COUNT_OPTION,
                                              d_internal_extra_int_bound(0,
                                                                         10),
                                              "-3",
-                                             P_COUNT_LOW);
+                                             dj_internal_p_count_low);
     const bool bad   = d_tests_arg_validates(&COUNT_OPTION,
                                              d_internal_extra_int_bound(0,
                                                                         10),
                                              "x",
-                                             P_COUNT_WORD);
+                                             dj_internal_p_count_word);
 
     return ( (bare)   &&
              (whole)  &&
@@ -2091,7 +2073,7 @@ const struct dj_tests_section d_tests_arg_extra[] =
 // d_tests_arg_extra_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_extra_count =
-    sizeof(d_tests_arg_extra) / sizeof(d_tests_arg_extra[0]);
+    D_ARRAY_COUNT(d_tests_arg_extra);
 
 
 #endif  // D_INTERNAL_ARG_PARSER_EXTRA_VALIDATORS

@@ -89,25 +89,25 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_tests.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PARSE_TESTS_
 #define DJINTERP_TESTS_PARSE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdint>
-#include <cstdio>
-#include <string>
-#include <type_traits>
+#include <cstddef>      // std::size_t
+#include <cstdint>      // std::int32_t, SIZE_MAX
+#include <cstdio>       // std::printf
+#include <string>       // std::string
+#include <type_traits>  // std::is_same, std::decay, std::integral_constant
 // djinterp
 // - (part 1) mode-gated includes -------------------------------------------
 //   djinterp core is always first and unconditional (NS_*, D_* qualifiers,
 // language gates), so both faces have it.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/modules/parse/cpp/parse.hpp"                        // the header under test (normal)
+#include "../../../../../inc/djinterp/modules/parse/cpp/parse.hpp"  // the header under test (normal)
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec + run_module (spec)

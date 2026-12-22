@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_type_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_type_tests.h"  // corresponding header
 // std
@@ -65,10 +65,10 @@ struct dj_tests_arg_type_long_row
     long        value;
 };
 
-// LONG_C_ROWS
+// dj_internal_long_c_rows
 //   constant: d_arg_parse_long under the C rule. Every row is CLI11's but
 // the last five, where the comment says what CLI11 does.
-static const struct dj_tests_arg_type_long_row LONG_C_ROWS[] =
+static const struct dj_tests_arg_type_long_row dj_internal_long_c_rows[] =
 {
     { "0",           true,  0L },
     { "1",           true,  1L },
@@ -129,10 +129,10 @@ static const struct dj_tests_arg_type_long_row LONG_C_ROWS[] =
     { "+0o17",       true,  15L }   // CLI11: refused
 };
 
-// LONG_DECIMAL_ROWS
+// dj_internal_long_decimal_rows
 //   constant: d_arg_parse_long under the decimal rule, the module's default:
 // leading zeros are decimal, and the prefixes name the other bases.
-static const struct dj_tests_arg_type_long_row LONG_DECIMAL_ROWS[] =
+static const struct dj_tests_arg_type_long_row dj_internal_long_decimal_rows[] =
 {
     { "010",   true,  10L },
     { "08",    true,  8L },
@@ -158,10 +158,10 @@ struct dj_tests_arg_type_ulong_row
     unsigned long value;
 };
 
-// ULONG_ROWS
+// dj_internal_ulong_rows
 //   constant: d_arg_parse_ulong under the C rule, every row CLI11's: a minus
 // sign anywhere before the digits is refused, and so is `true`.
-static const struct dj_tests_arg_type_ulong_row ULONG_ROWS[] =
+static const struct dj_tests_arg_type_ulong_row dj_internal_ulong_rows[] =
 {
     { "0",          true,  0UL },
     { "42",         true,  42UL },
@@ -231,11 +231,11 @@ struct dj_tests_arg_type_signed_row
     long long   value;
 };
 
-// SIGNED_ROWS
+// dj_internal_signed_rows
 //   constant: each signed integer type at its limits, CLI11's results. A
 // type whose width differs by platform - `long`, ptrdiff_t - is held to
 // the 32-bit limits every platform has.
-static const struct dj_tests_arg_type_signed_row SIGNED_ROWS[] =
+static const struct dj_tests_arg_type_signed_row dj_internal_signed_rows[] =
 {
     { D_ARG_BUILTIN_SIGNED_CHAR, "127",                   true,  127LL },
     { D_ARG_BUILTIN_SIGNED_CHAR, "128",                   false, 0LL },
@@ -293,10 +293,10 @@ struct dj_tests_arg_type_unsigned_row
     unsigned long long value;
 };
 
-// UNSIGNED_ROWS
+// dj_internal_unsigned_rows
 //   constant: each unsigned integer type at its limits, CLI11's results,
 // with the same care for the types whose width differs by platform.
-static const struct dj_tests_arg_type_unsigned_row UNSIGNED_ROWS[] =
+static const struct dj_tests_arg_type_unsigned_row dj_internal_unsigned_rows[] =
 {
     { D_ARG_BUILTIN_UNSIGNED_CHAR,      "255",          true,  255ULL },
     { D_ARG_BUILTIN_UNSIGNED_CHAR,      "256",          false, 0ULL },
@@ -341,11 +341,11 @@ struct dj_tests_arg_type_char_row
     int         value;
 };
 
-// CHAR_ROWS
+// dj_internal_char_rows
 //   constant: the character types, CLI11's results: `char` takes one
 // character as itself and longer text as a small integer; `signed char` and
 // `unsigned char` are integers only.
-static const struct dj_tests_arg_type_char_row CHAR_ROWS[] =
+static const struct dj_tests_arg_type_char_row dj_internal_char_rows[] =
 {
     { D_ARG_BUILTIN_CHAR,          " ",     true,  32 },
     { D_ARG_BUILTIN_CHAR,          "a",     true,  97 },
@@ -377,10 +377,10 @@ struct dj_tests_arg_type_double_row
     double      value;
 };
 
-// DOUBLE_ROWS
+// dj_internal_double_rows
 //   constant: d_arg_parse_double, CLI11's results but for the last four,
 // where the comment says what CLI11 does. Leading zeros never make octal.
-static const struct dj_tests_arg_type_double_row DOUBLE_ROWS[] =
+static const struct dj_tests_arg_type_double_row dj_internal_double_rows[] =
 {
     { "0",       true,  0.0 },
     { "1.5",     true,  1.5 },
@@ -443,11 +443,11 @@ struct dj_tests_arg_type_bool_row
     bool        value;
 };
 
-// BOOL_ROWS
+// dj_internal_bool_rows
 //   constant: d_arg_parse_bool under the C rule, every row CLI11's: words in
 // any case, numbers by their sign, numbers too large for any type by their
 // sign too, whitespace only before a number.
-static const struct dj_tests_arg_type_bool_row BOOL_ROWS[] =
+static const struct dj_tests_arg_type_bool_row dj_internal_bool_rows[] =
 {
     { "",                      true,  false },
     { "0",                     true,  false },
@@ -501,11 +501,11 @@ static const struct dj_tests_arg_type_bool_row BOOL_ROWS[] =
     { "1 2",                   false, false }
 };
 
-// FLAG_ROWS
+// dj_internal_flag_rows
 //   constant: d_arg_flag_value under the C rule, every row CLI11's
 // to_flag_value: a true word is 1, a false word or `0` is -1, any other
 // number is itself - `-0` being 0 - and the empty text is 0.
-static const struct dj_tests_arg_type_long_row FLAG_ROWS[] =
+static const struct dj_tests_arg_type_long_row dj_internal_flag_rows[] =
 {
     { "",            true,  0L },
     { "0",           true,  -1L },
@@ -561,12 +561,12 @@ struct dj_tests_arg_type_wide_row
     long long   value;
 };
 
-// FLAG_WIDE_ROWS
+// dj_internal_flag_wide_rows
 //   constant: d_arg_flag_value_intmax under the C rule, every row CLI11's
 // to_flag_value over the 64 bits it reads into: the limits, decimal and
 // hexadecimal, one past each, numbers past 32 bits, and the readings
 // d_arg_flag_value shares.
-static const struct dj_tests_arg_type_wide_row FLAG_WIDE_ROWS[] =
+static const struct dj_tests_arg_type_wide_row dj_internal_flag_wide_rows[] =
 {
     { "9223372036854775807",   true,  LLONG_MAX },
     { "-9223372036854775808",  true,  LLONG_MIN },
@@ -596,13 +596,13 @@ struct dj_tests_arg_type_sum_row
     const char* sum;
 };
 
-// SUM_ROWS
+// dj_internal_sum_rows
 //   constant: d_arg_sum_values under the C rule, every row CLI11's
 // sum_string_vector: exact for integers, sixteen significant digits for
 // floating point, flag words as their values, text concatenated. The last
 // is rounded to a double at every step, as CLI11's `val` is: summed in more
 // precision, as the x87 unit can, and rounded once, it is 9007199254740994.
-static const struct dj_tests_arg_type_sum_row SUM_ROWS[] =
+static const struct dj_tests_arg_type_sum_row dj_internal_sum_rows[] =
 {
     { { "1", "2" },                            2u, "3" },
     { { "0.1", "0.2" },                        2u, "0.3" },
@@ -641,9 +641,9 @@ enum dj_tests_arg_type_color
     COLOR_BLUE  = 2
 };
 
-// COLOR_NAMES
+// dj_internal_color_names
 //   constant: each color's name, in the enumeration's order.
-static const char* const COLOR_NAMES[] =
+static const char* const dj_internal_color_names[] =
 {
     "red",
     "green",
@@ -685,8 +685,9 @@ d_internal_type_convert_color(
     // a name among the colors' names
     for (int color = 0; color < 3; ++color)
     {
-        if (d_pack_text_equal(_values[0],
-                              d_pack_text_from_cstr(COLOR_NAMES[color])))
+        if (d_pack_text_equal(
+                _values[0],
+                d_pack_text_from_cstr(dj_internal_color_names[color])))
         {
             *(int*)_target = color;
 
@@ -730,7 +731,9 @@ d_internal_type_format_color(
 
     return d_arg_sink_cstr(_sink,
                            ( (color >= 0) &&
-                             (color < 3) ) ? COLOR_NAMES[color] : "?");
+                             (color < 3) )
+                           ? dj_internal_color_names[color]
+                           : "?");
 }
 
 // COLOR
@@ -827,12 +830,12 @@ struct dj_tests_arg_type_format_row
     const char* text;
 };
 
-// FORMAT_ROWS
+// dj_internal_format_rows
 //   constant: what each built-in type writes: floating point as the
 // shortest text that reads back, fixed while the type's digits allow it,
 // with a two-digit exponent otherwise; integers, characters, truth values
 // and text as themselves, a NULL string as nothing.
-static const struct dj_tests_arg_type_format_row FORMAT_ROWS[] =
+static const struct dj_tests_arg_type_format_row dj_internal_format_rows[] =
 {
     { D_ARG_BUILTIN_DOUBLE,        &SAMPLES.tenth,         "0.1" },
     { D_ARG_BUILTIN_DOUBLE,        &SAMPLES.third,
@@ -1158,9 +1161,8 @@ d_tests_arg_type_long_c_rule
 bool
 d_tests_arg_type_long_c_rule(void)
 {
-    return d_internal_type_long_rows(LONG_C_ROWS,
-                                     sizeof(LONG_C_ROWS) /
-                                     sizeof(LONG_C_ROWS[0]),
+    return d_internal_type_long_rows(dj_internal_long_c_rows,
+                                     D_ARRAY_COUNT(dj_internal_long_c_rows),
                                      D_ARG_INTEGER_C);
 }
 
@@ -1174,10 +1176,10 @@ d_tests_arg_type_long_decimal_rule
 bool
 d_tests_arg_type_long_decimal_rule(void)
 {
-    return d_internal_type_long_rows(LONG_DECIMAL_ROWS,
-                                     sizeof(LONG_DECIMAL_ROWS) /
-                                     sizeof(LONG_DECIMAL_ROWS[0]),
-                                     D_ARG_INTEGER_DECIMAL);
+    return d_internal_type_long_rows(
+               dj_internal_long_decimal_rows,
+               D_ARRAY_COUNT(dj_internal_long_decimal_rows),
+               D_ARG_INTEGER_DECIMAL);
 }
 
 /*
@@ -1196,19 +1198,19 @@ d_tests_arg_type_ulong(void)
 
     // each row
     for (size_t index = 0u;
-         index < sizeof(ULONG_ROWS) / sizeof(ULONG_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_ulong_rows);
          ++index)
     {
         unsigned long value  = 999UL;
-        const int     status = d_arg_parse_ulong(d_pack_text_from_cstr(
-                                                     ULONG_ROWS[index].text),
-                                                 D_ARG_INTEGER_C,
-                                                 &value);
+        const int     status = d_arg_parse_ulong(
+            d_pack_text_from_cstr(dj_internal_ulong_rows[index].text),
+            D_ARG_INTEGER_C,
+            &value);
 
         held = ( (held) &&
-                 (( (ULONG_ROWS[index].converts)
+                 (( (dj_internal_ulong_rows[index].converts)
                     ? ( (status == D_ARG_OK) &&
-                        (value == ULONG_ROWS[index].value) )
+                        (value == dj_internal_ulong_rows[index].value) )
                     : ( (status == D_ARG_ERROR_CONVERSION) &&
                         (value == 999UL) ) )) );
     }
@@ -1294,11 +1296,11 @@ d_tests_arg_type_integer_widths(void)
 
     // each signed row
     for (size_t index = 0u;
-         index < sizeof(SIGNED_ROWS) / sizeof(SIGNED_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_signed_rows);
          ++index)
     {
         const struct dj_tests_arg_type_signed_row* const row    =
-            &SIGNED_ROWS[index];
+            &dj_internal_signed_rows[index];
         union dj_tests_arg_type_value                    value  = { false };
         const int                                        status =
             d_internal_type_convert(row->builtin,
@@ -1315,11 +1317,11 @@ d_tests_arg_type_integer_widths(void)
 
     // each unsigned row
     for (size_t index = 0u;
-         index < sizeof(UNSIGNED_ROWS) / sizeof(UNSIGNED_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_unsigned_rows);
          ++index)
     {
         const struct dj_tests_arg_type_unsigned_row* const row    =
-            &UNSIGNED_ROWS[index];
+            &dj_internal_unsigned_rows[index];
         union dj_tests_arg_type_value                      value  = { false };
         const int                                          status =
             d_internal_type_convert(row->builtin,
@@ -1352,11 +1354,11 @@ d_tests_arg_type_characters(void)
 
     // each row
     for (size_t index = 0u;
-         index < sizeof(CHAR_ROWS) / sizeof(CHAR_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_char_rows);
          ++index)
     {
         const struct dj_tests_arg_type_char_row* const row    =
-            &CHAR_ROWS[index];
+            &dj_internal_char_rows[index];
         union dj_tests_arg_type_value                  value  = { false };
         const int                                      status =
             d_internal_type_convert(row->builtin,
@@ -1401,18 +1403,19 @@ d_tests_arg_type_floating(void)
 
     // each row
     for (size_t index = 0u;
-         index < sizeof(DOUBLE_ROWS) / sizeof(DOUBLE_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_double_rows);
          ++index)
     {
         double    value  = -999.0;
         const int status =
-            d_arg_parse_double(d_pack_text_from_cstr(DOUBLE_ROWS[index].text),
+            d_arg_parse_double(d_pack_text_from_cstr(
+                                   dj_internal_double_rows[index].text),
                                &value);
 
         held = ( (held) &&
-                 (( (DOUBLE_ROWS[index].converts)
+                 (( (dj_internal_double_rows[index].converts)
                     ? ( (status == D_ARG_OK) &&
-                        (value == DOUBLE_ROWS[index].value) )
+                        (value == dj_internal_double_rows[index].value) )
                     : ( (status == D_ARG_ERROR_CONVERSION) &&
                         (value == -999.0) ) )) );
     }
@@ -1516,7 +1519,7 @@ d_tests_arg_type_floating_locale(void)
     // the first locale with a decimal comma
     for (size_t index = 0u;
          ( (found == NULL) &&
-           (index < sizeof(NAMES) / sizeof(NAMES[0])) );
+           (index < D_ARRAY_COUNT(NAMES)) );
          ++index)
     {
         if ( (setlocale(LC_NUMERIC,
@@ -1577,24 +1580,25 @@ d_tests_arg_type_bool(void)
 
     // each row
     for (size_t index = 0u;
-         index < sizeof(BOOL_ROWS) / sizeof(BOOL_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_bool_rows);
          ++index)
     {
-        bool       value  = !BOOL_ROWS[index].value;
+        bool       value  = !dj_internal_bool_rows[index].value;
         const int  status =
-            d_arg_parse_bool(d_pack_text_from_cstr(BOOL_ROWS[index].text),
+            d_arg_parse_bool(d_pack_text_from_cstr(
+                                 dj_internal_bool_rows[index].text),
                              D_ARG_INTEGER_C,
                              &value);
-        const bool row    = (BOOL_ROWS[index].converts)
+        const bool row    = (dj_internal_bool_rows[index].converts)
                             ? ( (status == D_ARG_OK) &&
-                                (value == BOOL_ROWS[index].value) )
+                                (value == dj_internal_bool_rows[index].value) )
                             : (status == D_ARG_ERROR_CONVERSION);
 
         // a row that did not hold is shown
         if (!row)
         {
             printf("    [%s]: status %d, value %d\n",
-                   BOOL_ROWS[index].text,
+                   dj_internal_bool_rows[index].text,
                    status,
                    (int)value);
         }
@@ -1620,17 +1624,18 @@ d_tests_arg_type_flag_value(void)
 
     // each row
     for (size_t index = 0u;
-         index < sizeof(FLAG_ROWS) / sizeof(FLAG_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_flag_rows);
          ++index)
     {
         long       value  = 999L;
         const int  status =
-            d_arg_flag_value(d_pack_text_from_cstr(FLAG_ROWS[index].text),
+            d_arg_flag_value(d_pack_text_from_cstr(
+                                 dj_internal_flag_rows[index].text),
                              D_ARG_INTEGER_C,
                              &value);
-        const bool row    = (FLAG_ROWS[index].converts)
+        const bool row    = (dj_internal_flag_rows[index].converts)
                             ? ( (status == D_ARG_OK) &&
-                                (value == FLAG_ROWS[index].value) )
+                                (value == dj_internal_flag_rows[index].value) )
                             : ( (status == D_ARG_ERROR_CONVERSION) &&
                                 (value == 999L) );
 
@@ -1638,7 +1643,7 @@ d_tests_arg_type_flag_value(void)
         if (!row)
         {
             printf("    [%s]: status %d, value %ld\n",
-                   FLAG_ROWS[index].text,
+                   dj_internal_flag_rows[index].text,
                    status,
                    value);
         }
@@ -1669,11 +1674,11 @@ d_tests_arg_type_flag_value_intmax(void)
 
     // each row
     for (size_t index = 0u;
-         index < sizeof(FLAG_WIDE_ROWS) / sizeof(FLAG_WIDE_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_flag_wide_rows);
          ++index)
     {
         const struct dj_tests_arg_type_wide_row* const wide   =
-            &FLAG_WIDE_ROWS[index];
+            &dj_internal_flag_wide_rows[index];
         intmax_t                                       value  = 999;
         const int                                      status =
             d_arg_flag_value_intmax(d_pack_text_from_cstr(wide->text),
@@ -1852,7 +1857,7 @@ d_tests_arg_type_text_types(void)
 d_tests_arg_type_format
   The text each built-in type writes for a value.
   Tests the following:
-  - every row of FORMAT_ROWS
+  - every row of dj_internal_format_rows
   - the infinities and NaN in one spelling on every system
 */
 bool
@@ -1862,13 +1867,14 @@ d_tests_arg_type_format(void)
 
     // each row
     for (size_t index = 0u;
-         index < sizeof(FORMAT_ROWS) / sizeof(FORMAT_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_format_rows);
          ++index)
     {
         held = ( (held) &&
-                 (d_internal_type_writes(FORMAT_ROWS[index].builtin,
-                                         FORMAT_ROWS[index].value,
-                                         FORMAT_ROWS[index].text)) );
+                 (d_internal_type_writes(
+                      dj_internal_format_rows[index].builtin,
+                      dj_internal_format_rows[index].value,
+                      dj_internal_format_rows[index].text)) );
     }
 
     const double infinite = HUGE_VAL;
@@ -2056,26 +2062,27 @@ d_tests_arg_type_sums(void)
 
     // each row
     for (size_t index = 0u;
-         index < sizeof(SUM_ROWS) / sizeof(SUM_ROWS[0]);
+         index < D_ARRAY_COUNT(dj_internal_sum_rows);
          ++index)
     {
         struct dj_pack_text values[4] = { { NULL, 0u } };
 
         // the row's values as spans
-        for (size_t at = 0u; at < SUM_ROWS[index].count; ++at)
+        for (size_t at = 0u; at < dj_internal_sum_rows[index].count; ++at)
         {
-            values[at] = d_pack_text_from_cstr(SUM_ROWS[index].values[at]);
+            values[at] =
+                d_pack_text_from_cstr(dj_internal_sum_rows[index].values[at]);
         }
 
         d_arg_buffer_clear(&buffer);
         held = ( (held)                                   &&
                  (d_arg_sum_values(values,
-                                   SUM_ROWS[index].count,
+                                   dj_internal_sum_rows[index].count,
                                    D_ARG_INTEGER_C,
                                    &buffer) == D_ARG_OK)  &&
                  (d_tests_arg_same("sum",
                                    d_arg_buffer_text(&buffer),
-                                   SUM_ROWS[index].sum)) );
+                                   dj_internal_sum_rows[index].sum)) );
     }
 
     const struct dj_pack_text decimal[2] = { { "010", 3u }, { "1", 1u } };
@@ -2152,4 +2159,4 @@ const struct dj_tests_section d_tests_arg_type[] =
 // d_tests_arg_type_count
 //   constant: how many sections the table above holds in this build.
 const size_t d_tests_arg_type_count =
-    sizeof(d_tests_arg_type) / sizeof(d_tests_arg_type[0]);
+    D_ARRAY_COUNT(d_tests_arg_type);

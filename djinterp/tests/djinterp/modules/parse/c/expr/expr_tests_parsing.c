@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_parsing.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -36,7 +36,7 @@ struct dj_tests_expr_code_row
                               _template, _facts)                              \
     { #_module, (_number), #_name, #_class, #_grade, (_template), #_facts },
 
-static const struct dj_tests_expr_code_row D_TESTS_EXPR_CODE_ROWS[] =
+static const struct dj_tests_expr_code_row dj_internal_code_rows[] =
 {
     D_PARSE_EXPR_CODES(D_TESTS_EXPR_CODE_ROW,
                        parse_expr)
@@ -92,8 +92,7 @@ d_tests_expr_code_table(void)
         "SYNTAX_AMBIGUOUS",    "SYNTAX_ARITY",   "QUANTITY_DEPTH",
         "CONSTRAINT_VIOLATED", "ARGUMENT_INVALID"
     };
-    const size_t count   = sizeof(D_TESTS_EXPR_CODE_ROWS) /
-                           sizeof(D_TESTS_EXPR_CODE_ROWS[0]);
+    const size_t count   = D_ARRAY_COUNT(dj_internal_code_rows);
     bool         ordered = (count == (size_t)D_PARSE_EXPR_DIAG_BAD_SIGNATURE +
                                      1u);
     bool         named   = true;
@@ -103,7 +102,7 @@ d_tests_expr_code_table(void)
     // each row: its name, class and grade, and its template
     for (size_t i = 0u; i < count; ++i)
     {
-        const struct dj_tests_expr_code_row* row   = &D_TESTS_EXPR_CODE_ROWS[i];
+        const struct dj_tests_expr_code_row* row   = &dj_internal_code_rows[i];
         bool                                 known = false;
 
         ordered = ( (ordered) &&
@@ -117,11 +116,11 @@ d_tests_expr_code_table(void)
         {
             named = ( (named) &&
                       (strcmp(row->name,
-                              D_TESTS_EXPR_CODE_ROWS[k].name) != 0) );
+                              dj_internal_code_rows[k].name) != 0) );
         }
 
         // a class among those the table knows
-        for (size_t k = 0u; k < sizeof(CLASSES) / sizeof(CLASSES[0]); ++k)
+        for (size_t k = 0u; k < D_ARRAY_COUNT(CLASSES); ++k)
         {
             known = ( (known) ||
                       (strcmp(row->cls,
@@ -137,11 +136,11 @@ d_tests_expr_code_table(void)
     }
 
     named = ( (named)                               &&
-              (strcmp(D_TESTS_EXPR_CODE_ROWS[D_PARSE_EXPR_DIAG_MISMATCHED].name,
+              (strcmp(dj_internal_code_rows[D_PARSE_EXPR_DIAG_MISMATCHED].name,
                       "mismatched") == 0)           &&
-              (strcmp(D_TESTS_EXPR_CODE_ROWS[D_PARSE_EXPR_DIAG_REFUSED].cls,
+              (strcmp(dj_internal_code_rows[D_PARSE_EXPR_DIAG_REFUSED].cls,
                       "CONSTRAINT_VIOLATED") == 0)  &&
-              (strcmp(D_TESTS_EXPR_CODE_ROWS[D_PARSE_EXPR_DIAG_REFUSED].facts,
+              (strcmp(dj_internal_code_rows[D_PARSE_EXPR_DIAG_REFUSED].facts,
                       "()") == 0) );
 
     // each check is reported, whatever the one before it found
@@ -210,7 +209,7 @@ d_tests_expr_stop(void)
     bool                           ok = d_tests_expr_dawk(&s);
 
     // each case that stops early, with where it stopped
-    for (size_t i = 0u; i < sizeof(STOPS) / sizeof(STOPS[0]); ++i)
+    for (size_t i = 0u; i < D_ARRAY_COUNT(STOPS); ++i)
     {
         static struct dj_tests_expr_run run;
         struct dj_tests_expr_text       b = {0};
@@ -445,7 +444,7 @@ d_tests_expr_subparse(void)
     bool                           ok = d_tests_expr_dawk(&s);
 
     // each case, every one run
-    for (size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
+    for (size_t i = 0u; i < D_ARRAY_COUNT(CASES); ++i)
     {
         ok = ( (d_internal_subparse_one(&s,
                                         &CASES[i])) &&
@@ -927,7 +926,7 @@ d_tests_expr_diagnostics(void)
                                (d_tests_expr_errors(
                                     &math,
                                     MATH,
-                                    sizeof(MATH) / sizeof(MATH[0]),
+                                    D_ARRAY_COUNT(MATH),
                                     D_PARSE_EXPR_ORDER_DEFAULT)) ),
                              "math's errors, leftmost first",
                              __LINE__);
@@ -943,7 +942,7 @@ d_tests_expr_diagnostics(void)
                                (d_tests_expr_errors(
                                     &cli,
                                     CLI,
-                                    sizeof(CLI) / sizeof(CLI[0]),
+                                    D_ARRAY_COUNT(CLI),
                                     D_PARSE_EXPR_ORDER_DEFAULT)) ),
                              "non-associative pairs are refused",
                              __LINE__);

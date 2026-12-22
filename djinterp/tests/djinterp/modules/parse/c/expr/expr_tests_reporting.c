@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_reporting.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
 
@@ -43,7 +43,7 @@ struct dj_tests_expr_core_row
                               _template, _facts)                              \
     { #_module, (_number), #_name, #_class, #_grade, (_template), #_facts },
 
-static const struct dj_tests_expr_core_row D_TESTS_EXPR_CORE_ROWS[] =
+static const struct dj_tests_expr_core_row dj_internal_core_rows[] =
 {
     D_PARSE_CORE_CODES(D_TESTS_EXPR_CORE_ROW,
                        parse_core)
@@ -76,8 +76,7 @@ d_tests_expr_core_table(void)
         "REJECTED", "FAILED",   "REJECTED", "REJECTED", "FAILED",
         "REJECTED", "REJECTED", "REJECTED", "REJECTED", "FAILED"
     };
-    const size_t count   = sizeof(D_TESTS_EXPR_CORE_ROWS) /
-                           sizeof(D_TESTS_EXPR_CORE_ROWS[0]);
+    const size_t count   = D_ARRAY_COUNT(dj_internal_core_rows);
     bool         ordered = (count == (size_t)D_PARSE_DIAG_CAPACITY + 1u);
     bool         named   = true;
     bool         classed = true;
@@ -88,7 +87,7 @@ d_tests_expr_core_table(void)
     for (size_t i = 0u; ( (ordered) &&
                           (i < count) ); ++i)
     {
-        const struct dj_tests_expr_core_row* row = &D_TESTS_EXPR_CORE_ROWS[i];
+        const struct dj_tests_expr_core_row* row = &dj_internal_core_rows[i];
         const int32_t                        at  =
             d_parse_diag_template_check(row->text,
                                         row->facts);
@@ -103,7 +102,7 @@ d_tests_expr_core_table(void)
         {
             named = ( (named) &&
                       (strcmp(row->name,
-                              D_TESTS_EXPR_CORE_ROWS[k].name) != 0) );
+                              dj_internal_core_rows[k].name) != 0) );
         }
 
         classed = ( (classed)                  &&
@@ -123,9 +122,9 @@ d_tests_expr_core_table(void)
     }
 
     named = ( (named)                    &&
-              (strcmp(D_TESTS_EXPR_CORE_ROWS[D_PARSE_DIAG_CAPACITY].name,
+              (strcmp(dj_internal_core_rows[D_PARSE_DIAG_CAPACITY].name,
                       "capacity") == 0)  &&
-              (strcmp(D_TESTS_EXPR_CORE_ROWS[D_PARSE_DIAG_TRUNCATED].name,
+              (strcmp(dj_internal_core_rows[D_PARSE_DIAG_TRUNCATED].name,
                       "truncated") == 0) );
 
     // each check is reported, whatever the one before it found
@@ -440,7 +439,7 @@ d_tests_expr_diag_check(void)
     bool ok = true;
 
     // each template, checked for where it fails, if anywhere
-    for (size_t i = 0u; i < sizeof(CASES) / sizeof(CASES[0]); ++i)
+    for (size_t i = 0u; i < D_ARRAY_COUNT(CASES); ++i)
     {
         const int32_t at = d_parse_diag_template_check(CASES[i].pattern,
                                                        CASES[i].facts);
@@ -1351,7 +1350,7 @@ d_tests_expr_one_source(void)
 
     // each mathematics case
     for (size_t i = 0u; ( (ok) &&
-                          (i < sizeof(MATH) / sizeof(MATH[0])) );
+                          (i < D_ARRAY_COUNT(MATH)) );
          ++i)
     {
         memset(&run,
@@ -1368,7 +1367,7 @@ d_tests_expr_one_source(void)
 
     // each command-line case
     for (size_t i = 0u; ( (ok) &&
-                          (i < sizeof(CLI) / sizeof(CLI[0])) ); ++i)
+                          (i < D_ARRAY_COUNT(CLI)) ); ++i)
     {
         memset(&run,
                0,

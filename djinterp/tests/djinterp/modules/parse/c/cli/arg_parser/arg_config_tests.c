@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_config_tests.h"  // corresponding header
 // std
@@ -49,10 +49,10 @@
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// VALUES
+// dj_internal_values
 //   constant: what the cases of d_tests_arg_config_values come to, as the
 // reference writes them with CLI11.
-static const char VALUES[] =
+static const char dj_internal_values[] =
     "T01 [a=1\\nb = 2\\nc= three\\n]\n"
     "toml OK 3\n"
     "  P#0= N=a M=0 I#1=1\n"
@@ -120,10 +120,10 @@ static const char VALUES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// SECTIONS
+// dj_internal_sections
 //   constant: what the cases of d_tests_arg_config_sections come to, as the
 // reference writes them with CLI11.
-static const char SECTIONS[] =
+static const char dj_internal_sections[] =
     "T08 [[sub]\\nx=1\\n[sub.deeper]\\ny=2\\n[other]\\nz=3\\n]\n"
     "toml OK 9\n"
     "  P#1=sub N=++ M=0 I#0=\n"
@@ -258,10 +258,10 @@ static const char SECTIONS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// HEADERS
+// dj_internal_headers
 //   constant: what the cases of d_tests_arg_config_headers come to, as the
 // reference writes them with CLI11.
-static const char HEADERS[] =
+static const char dj_internal_headers[] =
     "T14 [[sub # not closed\\nx=1\\n]\n"
     "toml OK 2\n"
     "  P#0= N=[sub M=0 I#1=true\n"
@@ -347,10 +347,10 @@ static const char HEADERS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// CHOSEN
+// dj_internal_chosen
 //   constant: what the cases of d_tests_arg_config_chosen come to, as the
 // reference writes them with CLI11.
-static const char CHOSEN[] =
+static const char dj_internal_chosen[] =
     "T01 [a=1\\nb = 2\\nc= three\\n]\n"
     "toml section sub OK 0\n"
     "T08 [[sub]\\nx=1\\n[sub.deeper]\\ny=2\\n[other]\\nz=3\\n]\n"
@@ -428,10 +428,10 @@ static const char CHOSEN[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// LAYERS
+// dj_internal_layers
 //   constant: what the cases of d_tests_arg_config_layers come to, as the
 // reference writes them with CLI11.
-static const char LAYERS[] =
+static const char dj_internal_layers[] =
     "T08 [[sub]\\nx=1\\n[sub.deeper]\\ny=2\\n[other]\\nz=3\\n]\n"
     "toml layers 0 OK 6\n"
     "  P#1=sub N=++ M=0 I#0=\n"
@@ -545,10 +545,10 @@ static const char LAYERS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// NAMES
+// dj_internal_names
 //   constant: what the cases of d_tests_arg_config_names come to, as the
 // reference writes them with CLI11.
-static const char NAMES[] =
+static const char dj_internal_names[] =
     "T20 [a.b = 1\\na.b.c = 2\\n\"a.b\".c = 3\\n'x.y' = 4\\n]\n"
     "toml OK 4\n"
     "  P#1=a N=b M=0 I#1=1\n"
@@ -642,10 +642,10 @@ static const char NAMES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// MULTILINE
+// dj_internal_multiline
 //   constant: what the cases of d_tests_arg_config_multiline come to, as the
 // reference writes them with CLI11.
-static const char MULTILINE[] =
+static const char dj_internal_multiline[] =
     "T24 [m = '''one\\ntwo\\nthree'''\\n]\n"
     "toml OK 1\n"
     "  P#0= N=m M=0 I#1=one\\ntwo\\nthree\n"
@@ -743,10 +743,10 @@ static const char MULTILINE[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// COMMENTS
+// dj_internal_comments
 //   constant: what the cases of d_tests_arg_config_comments come to, as the
 // reference writes them with CLI11.
-static const char COMMENTS[] =
+static const char dj_internal_comments[] =
     "T41 ['''\\ncomment\\n'''\\na=1\\n]\n"
     "toml OK 1\n"
     "  P#0= N=a M=0 I#1=1\n"
@@ -896,10 +896,10 @@ static const char COMMENTS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// ARRAYS
+// dj_internal_arrays
 //   constant: what the cases of d_tests_arg_config_arrays come to, as the
 // reference writes them with CLI11.
-static const char ARRAYS[] =
+static const char dj_internal_arrays[] =
     "T46 [a = [1, 2, 3]\\nb = [\"x\", 'y']\\nc = []\\nd = [ ]\\n]\n"
     "toml OK 4\n"
     "  P#0= N=a M=0 I#3=1|2|3\n"
@@ -1038,10 +1038,10 @@ static const char ARRAYS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// ESCAPES
+// dj_internal_escapes
 //   constant: what the cases of d_tests_arg_config_escapes come to, as the
 // reference writes them with CLI11.
-static const char ESCAPES[] =
+static const char dj_internal_escapes[] =
     "T52 [b = B\"(\\\\x01\\\\x02\\\\xff)\"\\nc = 'B\"(\\\\x41)\"'\\n]\n"
     "toml OK 2\n"
     "  P#0= N=b M=0 I#1=\\x01\\x02\xff\n"
@@ -1098,10 +1098,10 @@ static const char ESCAPES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// DUPLICATES
+// dj_internal_duplicates
 //   constant: what the cases of d_tests_arg_config_duplicates come to, as the
 // reference writes them with CLI11.
-static const char DUPLICATES[] =
+static const char dj_internal_duplicates[] =
     "T11 [[[arr]]\\nx=1\\n[[arr]]\\nx=2\\n]\n"
     "toml OK 6\n"
     "  P#1=arr N=++ M=0 I#0=\n"
@@ -1202,10 +1202,10 @@ static const char DUPLICATES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// ODD_LINES
+// dj_internal_odd_lines
 //   constant: what the cases of d_tests_arg_config_odd_lines come to, as the
 // reference writes them with CLI11.
-static const char ODD_LINES[] =
+static const char dj_internal_odd_lines[] =
     "T65 [-- = 1\\n++ = 2\\n[s]\\n-- = 3\\n]\n"
     "toml OK 5\n"
     "  P#0= N=-- M=0 I#1=1\n"
@@ -1293,10 +1293,10 @@ static const char ODD_LINES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// DELIMITERS
+// dj_internal_delimiters
 //   constant: what the cases of d_tests_arg_config_delimiters come to, as the
 // reference writes them with CLI11.
-static const char DELIMITERS[] =
+static const char dj_internal_delimiters[] =
     "T88 [a: 1\\nb : 2 ; c\\n[x/y]\\nz: 3\\nw/v: 4\\n\"q/r\": 5\\nt = 6\\n]\n"
     "toml OK 8\n"
     "  P#0= N=a: 1 M=0 I#1=true\n"
@@ -1385,10 +1385,10 @@ static const char DELIMITERS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// BYTES
+// dj_internal_bytes
 //   constant: what the cases of d_tests_arg_config_bytes come to, as the
 // reference writes them with CLI11.
-static const char BYTES[] =
+static const char dj_internal_bytes[] =
     "T79 [a=x\\x00y\\nn\\x00m=1\\n\"q\\x00r\"=2\\n]\n"
     "toml OK 3\n"
     "  P#0= N=a M=0 I#1=x\\x00y\n"
@@ -1526,10 +1526,10 @@ static const char BYTES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// ENTERED
+// dj_internal_entered
 //   constant: what the cases of d_tests_arg_config_entered come to, as the
 // reference writes them with CLI11.
-static const char ENTERED[] =
+static const char dj_internal_entered[] =
     "T92 [[sub]\\na=1\\nb.c=2\\nd=3\\n[other]\\ne=4\\n[sub]\\nf=5\\n]\n"
     "toml section sub OK 10\n"
     "  P#1=sub N=++ M=0 I#0=\n"
@@ -1576,10 +1576,10 @@ static const char ENTERED[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// TRANSITIONS
+// dj_internal_transitions
 //   constant: what the cases of d_tests_arg_config_transitions come to, as the
 // reference writes them with CLI11.
-static const char TRANSITIONS[] =
+static const char dj_internal_transitions[] =
     "T95 [[a]\\nx=1\\n[a.b.c]\\ny=2\\n]\n"
     "toml OK 8\n"
     "  P#1=a N=++ M=0 I#0=\n"
@@ -1688,10 +1688,10 @@ static const char TRANSITIONS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// HEADER_EDGES
+// dj_internal_header_edges
 //   constant: what the cases of d_tests_arg_config_header_edges come to, as the
 // reference writes them with CLI11.
-static const char HEADER_EDGES[] =
+static const char dj_internal_header_edges[] =
     "T100 [[.a]\\nb=1\\n[c]\\n.d = 2\\n]\n"
     "toml OK 8\n"
     "  P#1= N=++ M=0 I#0=\n"
@@ -1768,10 +1768,10 @@ static const char HEADER_EDGES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// MULTILINE_EDGES
+// dj_internal_multiline_edges
 //   constant: what the cases of d_tests_arg_config_multiline_edges come to, as
 // the reference writes them with CLI11.
-static const char MULTILINE_EDGES[] =
+static const char dj_internal_multiline_edges[] =
     "T105 [m = \"\"\"a\\\\\"\"\"\\nb\"\"\"\\nn = \"\"\"c\\\\\\\\\"\"\"\\no = "
     "\"\"\"d\\\\\\\\\\\\\"\"\"\\ne\"\"\"\\np = '''f\\\\'''\\nq = 1\\n]\n"
     "toml OK 5\n"
@@ -1812,10 +1812,10 @@ static const char MULTILINE_EDGES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// QUOTE_EDGES
+// dj_internal_quote_edges
 //   constant: what the cases of d_tests_arg_config_quote_edges come to, as the
 // reference writes them with CLI11.
-static const char QUOTE_EDGES[] =
+static const char dj_internal_quote_edges[] =
     "T107 [a = \"\\nb = '\\nc = `\\nd = x\\n]\n"
     "toml OK 4\n"
     "  P#0= N=a M=0 I#1=\"\n"
@@ -1887,10 +1887,10 @@ static const char QUOTE_EDGES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// LIST_EDGES
+// dj_internal_list_edges
 //   constant: what the cases of d_tests_arg_config_list_edges come to, as the
 // reference writes them with CLI11.
-static const char LIST_EDGES[] =
+static const char dj_internal_list_edges[] =
     "T114 [a = |\\nb = ||\\nc = |x|\\n]\n"
     "toml | , | OK 3\n"
     "  P#0= N=a M=0 I#0=\n"
@@ -1919,10 +1919,10 @@ static const char LIST_EDGES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// MERGES
+// dj_internal_merges
 //   constant: what the cases of d_tests_arg_config_merges come to, as the
 // reference writes them with CLI11.
-static const char MERGES[] =
+static const char dj_internal_merges[] =
     "T117 [a.x = 1\\nb.x = 2\\n]\n"
     "toml OK 2\n"
     "  P#1=a N=x M=0 I#1=1\n"
@@ -1960,13 +1960,13 @@ static const char MERGES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// DEPARTED_READS
+// dj_internal_departed_reads
 //   constant: what the reads of d_tests_arg_config_departed_reads come to,
 // the module's own (ISSUES 14): a value that is not there is the empty
 // value, and no `%%` goes between a side with no values and the other.
 // CLI11 takes the first or last element of an empty list on each of these
 // texts - undefined behaviour, which in the probes is a crash.
-static const char DEPARTED_READS[] =
+static const char dj_internal_departed_reads[] =
     "T05 [e = \"\"\\nf = ''\\ng =\\nh = \\n]\n"
     "toml comment = OK 4\n"
     "  P#0= N=e M=0 I#1=\n"
@@ -2005,10 +2005,10 @@ static const char DEPARTED_READS[] =
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
 
-// ITEMS
+// dj_internal_items
 //   constant: what the cases of d_tests_arg_config_items come to, as the
 // reference writes them with CLI11.
-static const char ITEMS[] =
+static const char dj_internal_items[] =
     "I01 P#0= N=a M=0 I#0=\n"
     "  fullname a\n"
     "  flag {}\n"
@@ -2033,10 +2033,10 @@ static const char ITEMS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_OPTIONS
+// dj_internal_file_options
 //   constant: what the cases of d_tests_arg_config_file_options come to, as the
 // reference writes them with CLI11.
-static const char FILE_OPTIONS[] =
+static const char dj_internal_file_options[] =
     "E01 [--config E01.cfg]\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
     "opt config n=1 res=[E01.cfg]\n"
@@ -2117,10 +2117,10 @@ static const char FILE_OPTIONS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_VALUES
+// dj_internal_file_values
 //   constant: what the cases of d_tests_arg_config_file_values come to, as the
 // reference writes them with CLI11.
-static const char FILE_VALUES[] =
+static const char dj_internal_file_values[] =
     "E20 [--config E20.cfg]\n"
     "ERR ArgumentMismatch 114: d was given a disallowed flag override\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
@@ -2175,10 +2175,10 @@ static const char FILE_VALUES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_COMMANDS
+// dj_internal_file_commands
 //   constant: what the cases of d_tests_arg_config_file_commands come to, as
 // the reference writes them with CLI11.
-static const char FILE_COMMANDS[] =
+static const char dj_internal_file_commands[] =
     "E05 [--config E05.cfg]\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
     "cmd sub n=0 miss=[] subs=[] order=[]\n"
@@ -2261,10 +2261,10 @@ static const char FILE_COMMANDS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_NAMES
+// dj_internal_file_names
 //   constant: what the cases of d_tests_arg_config_file_names come to, as the
 // reference writes them with CLI11.
-static const char FILE_NAMES[] =
+static const char dj_internal_file_names[] =
     "E60 [--config E60.cfg]\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
     "cmd sub n=0 miss=[] subs=[] order=[]\n"
@@ -2298,10 +2298,10 @@ static const char FILE_NAMES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_SUBCOMMANDS
+// dj_internal_file_subcommands
 //   constant: what the cases of d_tests_arg_config_file_subcommands come to, as
 // the reference writes them with CLI11.
-static const char FILE_SUBCOMMANDS[] =
+static const char dj_internal_file_subcommands[] =
     "E35 [--config E35.cfg]\n"
     "cb-a 1\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
@@ -2355,10 +2355,10 @@ static const char FILE_SUBCOMMANDS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_EXTRAS
+// dj_internal_file_extras
 //   constant: what the cases of d_tests_arg_config_file_extras come to, as the
 // reference writes them with CLI11.
-static const char FILE_EXTRAS[] =
+static const char dj_internal_file_extras[] =
     "E08 [--config E08.cfg]\n"
     "ERR ConfigError 110: a: This option is not allowed in a configuration "
     "file\n"
@@ -2408,10 +2408,10 @@ static const char FILE_EXTRAS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_SOURCES
+// dj_internal_file_sources
 //   constant: what the cases of d_tests_arg_config_file_sources come to, as the
 // reference writes them with CLI11.
-static const char FILE_SOURCES[] =
+static const char dj_internal_file_sources[] =
     "E17 []\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
     "opt config n=1 res=[E17.cfg]\n"
@@ -2440,10 +2440,10 @@ static const char FILE_SOURCES[] =
 #if ( (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1) &&                             \
       (D_INTERNAL_ARG_PARSER_ENVIRONMENT == 1) )
 
-// FILE_ENVIRONMENT
+// dj_internal_file_environment
 //   constant: what the cases of d_tests_arg_config_file_environment come to, as
 // the reference writes them with CLI11.
-static const char FILE_ENVIRONMENT[] =
+static const char dj_internal_file_environment[] =
     "E16 []\n"
     "cmd app n=1 miss=[] subs=[] order=[]\n"
     "opt config n=1 res=[E16.cfg]\n"
@@ -2462,10 +2462,10 @@ static const char FILE_ENVIRONMENT[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_FLAGS
+// dj_internal_file_flags
 //   constant: what the cases of d_tests_arg_config_file_flags come to, as the
 // reference writes them with CLI11.
-static const char FILE_FLAGS[] =
+static const char dj_internal_file_flags[] =
     "E74 [--config E74.cfg]\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
     "opt config n=1 res=[E74.cfg]\n"
@@ -2513,10 +2513,10 @@ static const char FILE_FLAGS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_LOOKUPS
+// dj_internal_file_lookups
 //   constant: what the cases of d_tests_arg_config_file_lookups come to, as the
 // reference writes them with CLI11.
-static const char FILE_LOOKUPS[] =
+static const char dj_internal_file_lookups[] =
     "E82 [--config E82.cfg]\n"
     "ERR ConfigError 110: x: This option is not allowed in a configuration "
     "file\n"
@@ -2583,10 +2583,10 @@ static const char FILE_LOOKUPS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_MARKS
+// dj_internal_file_marks
 //   constant: what the cases of d_tests_arg_config_file_marks come to, as the
 // reference writes them with CLI11.
-static const char FILE_MARKS[] =
+static const char dj_internal_file_marks[] =
     "E88 [--config E88.cfg]\n"
     "cmd app n=2 miss=[] subs=[] order=[--config]\n"
     "opt config n=1 res=[E88.cfg]\n"
@@ -2603,10 +2603,10 @@ static const char FILE_MARKS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_NAMED
+// dj_internal_file_named
 //   constant: what the cases of d_tests_arg_config_file_named come to, as the
 // reference writes them with CLI11.
-static const char FILE_NAMED[] =
+static const char dj_internal_file_named[] =
     "E91 [--config {}]\n"
     "ERR FileError 103: {} was not readable (missing?)\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
@@ -2660,10 +2660,10 @@ static const char FILE_NAMED[] =
 #if ( (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1) &&                             \
       (D_INTERNAL_ARG_PARSER_ENVIRONMENT == 1) )
 
-// FILE_VARIABLES
+// dj_internal_file_variables
 //   constant: what the cases of d_tests_arg_config_file_variables come to, as
 // the reference writes them with CLI11.
-static const char FILE_VARIABLES[] =
+static const char dj_internal_file_variables[] =
     "E89 [--config E89.cfg]\n"
     "complete-sub\n"
     "cmd app n=1 miss=[] subs=[sub] order=[--config]\n"
@@ -2688,11 +2688,11 @@ static const char FILE_VARIABLES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// FILE_PERMISSIONS
+// dj_internal_file_permissions
 //   constant: what the cases of d_tests_arg_config_file_permissions come to
 // where the files can be read, as by root or on Windows; the reference run
 // so.
-static const char FILE_PERMISSIONS[] =
+static const char dj_internal_file_permissions[] =
     "E107 [--config E107.cfg]\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
     "opt config n=1 res=[E107.cfg]\n"
@@ -2702,10 +2702,10 @@ static const char FILE_PERMISSIONS[] =
     "opt config n=1 res=[E108.cfg]\n"
     "opt a n=1 res=[2]\n";
 
-// FILE_PERMISSIONS_DENIED
-//   constant: FILE_PERMISSIONS where the files cannot be read; the
+// dj_internal_file_permissions_denied
+//   constant: dj_internal_file_permissions where the files cannot be read; the
 // reference run by a user who cannot read them.
-static const char FILE_PERMISSIONS_DENIED[] =
+static const char dj_internal_file_permissions_denied[] =
     "E107 [--config E107.cfg]\n"
     "ERR FileError 103: E107.cfg was not readable (missing?)\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
@@ -2720,10 +2720,10 @@ static const char FILE_PERMISSIONS_DENIED[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// STREAMS
+// dj_internal_streams
 //   constant: what the cases of d_tests_arg_config_streams come to, as the
 // reference writes them with CLI11.
-static const char STREAMS[] =
+static const char dj_internal_streams[] =
     "E28 [--a 1]\n"
     "cmd app n=1 miss=[] subs=[] order=[--a]\n"
     "opt a n=1 res=[1]\n"
@@ -2790,10 +2790,10 @@ static const char STREAMS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// TEXT_MODE
+// dj_internal_text_mode
 //   constant: what the cases of d_tests_arg_config_text_mode come to, as the
 // reference writes them with CLI11.
-static const char TEXT_MODE[] =
+static const char dj_internal_text_mode[] =
     "E37 [--config E37.cfg]\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
     "opt config n=1 res=[E37.cfg]\n"
@@ -2817,12 +2817,12 @@ static const char TEXT_MODE[] =
     "opt a n=1 res=[1]\n"
     "opt b n=0 res=[]\n";
 
-// TEXT_MODE_WINDOWS
-//   constant: TEXT_MODE where a file is read as text, as on Windows, where
-// CLI11's std::ifstream and the module's fopen drop a carriage return
-// before a line feed and end the text at a Ctrl-Z; the reference built for
-// Windows and run under Wine.
-static const char TEXT_MODE_WINDOWS[] =
+// dj_internal_text_mode_windows
+//   constant: dj_internal_text_mode where a file is read as text, as on
+// Windows, where CLI11's std::ifstream and the module's fopen drop a carriage
+// return before a line feed and end the text at a Ctrl-Z; the reference built
+// for Windows and run under Wine.
+static const char dj_internal_text_mode_windows[] =
     "E37 [--config E37.cfg]\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
     "opt config n=1 res=[E37.cfg]\n"
@@ -2848,10 +2848,10 @@ static const char TEXT_MODE_WINDOWS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_BASICS
+// dj_internal_write_basics
 //   constant: what the cases of d_tests_arg_config_write_basics come to, as the
 // reference writes them with CLI11.
-static const char WRITE_BASICS[] =
+static const char dj_internal_write_basics[] =
     "W01 [--a 1 --b --v 1 2 3 p]\n"
     "--- m0 d0\n"
     "a=1$\n"
@@ -3109,10 +3109,10 @@ static const char WRITE_BASICS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_TEXT
+// dj_internal_write_text
 //   constant: what the cases of d_tests_arg_config_write_text come to, as the
 // reference writes them with CLI11.
-static const char WRITE_TEXT[] =
+static const char dj_internal_write_text[] =
     "W03 [--s hello world a\"b tab\\there  x ' 0x1F \xc3\xa9 line\\nbreak --o1 "
     "hello world --o2 a\"b --o3 tab\\there --o4  --o5 x --o6 ' --o7 0x1F --o8 "
     "0X1F --o9 0o17 --o10 0b101 --o11 0b102 --o12 1e5 --o13 nan --o14 true "
@@ -3322,10 +3322,10 @@ static const char WRITE_TEXT[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_LONG
+// dj_internal_write_long
 //   constant: what the cases of d_tests_arg_config_write_long come to, as the
 // reference writes them with CLI11.
-static const char WRITE_LONG[] =
+static const char dj_internal_write_long[] =
     "W04 [--l1 "
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\\naaaaaaaaaaa"
     "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa --l2 "
@@ -3413,10 +3413,10 @@ static const char WRITE_LONG[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_LONGER
+// dj_internal_write_longer
 //   constant: what the cases of d_tests_arg_config_write_longer come to, as the
 // reference writes them with CLI11.
-static const char WRITE_LONGER[] =
+static const char dj_internal_write_longer[] =
     "W26 [--l4 "
     "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
     "cccccccccccccccccccccccccccccccccccccccccccccccccccccccc --l5 "
@@ -3474,10 +3474,10 @@ static const char WRITE_LONGER[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_POLICIES
+// dj_internal_write_policies
 //   constant: what the cases of d_tests_arg_config_write_policies come to, as
 // the reference writes them with CLI11.
-static const char WRITE_POLICIES[] =
+static const char dj_internal_write_policies[] =
     "W09 [--rev 1 2 3 --sum 1 2 3 --join a --join b --join0 a --join0 b "
     "--joinbad a, --joinbad b --first f1 --first f2 --last l1 --last l2]\n"
     "--- m0 d0\n"
@@ -3570,10 +3570,10 @@ static const char WRITE_POLICIES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_COMMANDS
+// dj_internal_write_commands
 //   constant: what the cases of d_tests_arg_config_write_commands come to, as
 // the reference writes them with CLI11.
-static const char WRITE_COMMANDS[] =
+static const char dj_internal_write_commands[] =
     "W06 [--a 0 sub --x 1 deep --y 2]\n"
     "--- m0 d0\n"
     "a=0$\n"
@@ -3732,10 +3732,10 @@ static const char WRITE_COMMANDS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_GROUPS
+// dj_internal_write_groups
 //   constant: what the cases of d_tests_arg_config_write_groups come to, as the
 // reference writes them with CLI11.
-static const char WRITE_GROUPS[] =
+static const char dj_internal_write_groups[] =
     "W08 [--gx 1 --hx 2 --top 3 --hid 4 --top3 5]\n"
     "--- m0 d0\n"
     "hid=4$\n"
@@ -3886,10 +3886,10 @@ static const char WRITE_GROUPS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_FORMATS
+// dj_internal_write_formats
 //   constant: what the cases of d_tests_arg_config_write_formats come to, as
 // the reference writes them with CLI11.
-static const char WRITE_FORMATS[] =
+static const char dj_internal_write_formats[] =
     "W12 [--v 1 2 3 --s a b sub --x y]\n"
     "--- m0 d0\n"
     "v=1 2 3$\n"
@@ -3999,10 +3999,10 @@ static const char WRITE_FORMATS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_PREFIX
+// dj_internal_write_prefix
 //   constant: what the cases of d_tests_arg_config_write_prefix come to, as the
 // reference writes them with CLI11.
-static const char WRITE_PREFIX[] =
+static const char dj_internal_write_prefix[] =
     "W24 [--a 1 sub --x 2 plain --p 3]\n"
     "--- m0 d0\n"
     "pre.a=1$\n"
@@ -4103,10 +4103,10 @@ static const char WRITE_PREFIX[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_VALUES
+// dj_internal_write_values
 //   constant: what the cases of d_tests_arg_config_write_values come to, as the
 // reference writes them with CLI11.
-static const char WRITE_VALUES[] =
+static const char dj_internal_write_values[] =
     "W28 [--v1 ~ --v2 a~b --v3 -5 --v4 +5 --v5 1e+5 --v6 1e-5 --v7 . --v8 + "
     "--v9 e5 --v10 0x10 --v11 0x0 --v12 0o10 --v13 0o9 --v14 0xg --v15 0b2 "
     "--v16 \\x01x --v17 \" --v18 \\\\]\n"
@@ -4232,10 +4232,10 @@ static const char WRITE_VALUES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_QUOTING
+// dj_internal_write_quoting
 //   constant: what the cases of d_tests_arg_config_write_quoting come to, as
 // the reference writes them with CLI11.
-static const char WRITE_QUOTING[] =
+static const char dj_internal_write_quoting[] =
     "W29 [--e100 "
     "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"
     "eeeeeeeeeeeeeeeeeeeeeeeee\\n --q a 'x' b "
@@ -4285,10 +4285,10 @@ static const char WRITE_QUOTING[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_TRIPLES
+// dj_internal_write_triples
 //   constant: what the cases of d_tests_arg_config_write_triples come to, as
 // the reference writes them with CLI11.
-static const char WRITE_TRIPLES[] =
+static const char dj_internal_write_triples[] =
     "W44 [--st "
     "'''sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"
     "sssssssssssssssssssssssssssss\\n --en "
@@ -4346,10 +4346,10 @@ static const char WRITE_TRIPLES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_NAMES
+// dj_internal_write_names
 //   constant: what the cases of d_tests_arg_config_write_names come to, as the
 // reference writes them with CLI11.
-static const char WRITE_NAMES[] =
+static const char dj_internal_write_names[] =
     "W30 [--.a 1 --`b 2 --\\\\c 3]\n"
     "--- m0 d0\n"
     "'.a'=1$\n"
@@ -4411,10 +4411,10 @@ static const char WRITE_NAMES[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_FLAGS
+// dj_internal_write_flags
 //   constant: what the cases of d_tests_arg_config_write_flags come to, as the
 // reference writes them with CLI11.
-static const char WRITE_FLAGS[] =
+static const char dj_internal_write_flags[] =
     "W32 [--no-f --f1 --g2 --f3 --g3 --f4 --g4 --f5 --o a --o b]\n"
     "--- m0 d0\n"
     "no-f=true$\n"
@@ -4472,10 +4472,10 @@ static const char WRITE_FLAGS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_ORDERS
+// dj_internal_write_orders
 //   constant: what the cases of d_tests_arg_config_write_orders come to, as the
 // reference writes them with CLI11.
-static const char WRITE_ORDERS[] =
+static const char dj_internal_write_orders[] =
     "W33 [--r1 1 2 3 --r2 1 2]\n"
     "--- m0 d0\n"
     "r1=[1, 2, 3]$\n"
@@ -4503,10 +4503,10 @@ static const char WRITE_ORDERS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_SUMS
+// dj_internal_write_sums
 //   constant: what the cases of d_tests_arg_config_write_sums come to, as the
 // reference writes them with CLI11.
-static const char WRITE_SUMS[] =
+static const char dj_internal_write_sums[] =
     "W34 [--s1 3 4 --s2 3 4 --s3 3 4 --s4 3]\n"
     "--- m0 d0\n"
     "s1=[3, 4]$\n"
@@ -4546,10 +4546,10 @@ static const char WRITE_SUMS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_JOINS
+// dj_internal_write_joins
 //   constant: what the cases of d_tests_arg_config_write_joins come to, as the
 // reference writes them with CLI11.
-static const char WRITE_JOINS[] =
+static const char dj_internal_write_joins[] =
     "W35 [--j1 a --j1  --j2 a --j2  --j2 b --j3  --j3  --j3 a --j4  --j4  --j5 "
     "one --j6  --j6  --j6 ]\n"
     "--- m0 d0\n"
@@ -4630,10 +4630,10 @@ static const char WRITE_JOINS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_DEFAULTS
+// dj_internal_write_defaults
 //   constant: what the cases of d_tests_arg_config_write_defaults come to, as
 // the reference writes them with CLI11.
-static const char WRITE_DEFAULTS[] =
+static const char dj_internal_write_defaults[] =
     "W37 []\n"
     "--- m0 d0\n"
     "--- m0 d1\n"
@@ -4697,10 +4697,10 @@ static const char WRITE_DEFAULTS[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// WRITE_LAYOUT
+// dj_internal_write_layout
 //   constant: what the cases of d_tests_arg_config_write_layout come to, as the
 // reference writes them with CLI11.
-static const char WRITE_LAYOUT[] =
+static const char dj_internal_write_layout[] =
     "W39 [--a 1 --b 2]\n"
     "--- m0 d0\n"
     "a=1$\n"
@@ -4886,7 +4886,7 @@ static const char WRITE_LAYOUT[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// DEPARTED_MOVED
+// dj_internal_departed_moved
 //   constant: what the cases of d_tests_arg_config_departed_moved come to,
 // the module's own (ISSUES 6): an option moved into an option group is the
 // group's, and each group writes its own - `moved=1`, then `moved2=2` -
@@ -4896,7 +4896,7 @@ static const char WRITE_LAYOUT[] =
 // in `grp`, is written by neither the group nor the root, and --moved2, in
 // `+pg`, whose options the root's pass takes, is written there, before the
 // groups. A file it writes and reads back loses --moved.
-static const char DEPARTED_MOVED[] =
+static const char dj_internal_departed_moved[] =
     "W20 [--moved 1 --moved2 2]\n"
     "--- m0 d0\n"
     "moved=1$\n"
@@ -4936,13 +4936,13 @@ static const char DEPARTED_MOVED[] =
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 0)
 
-// UNBUILT
+// dj_internal_unbuilt
 //   constant: what the cases of d_tests_arg_config_unbuilt come to, the
 // module's own: without configuration files built in, a file the
 // configuration option names that is there is refused as a ConfigError;
 // one that is not there is CLI11's FileError, and a default that is not
 // there is skipped, as with them.
-static const char UNBUILT[] =
+static const char dj_internal_unbuilt[] =
     "U01 [--config there.cfg]\n"
     "ERR ConfigError 110: there.cfg: configuration files are not built in\n"
     "cmd app n=1 miss=[] subs=[] order=[--config]\n"
@@ -4981,10 +4981,10 @@ struct dj_tests_arg_config_made
     struct dj_pack_text inputs[MADE_PARTS_MAX];
 };
 
-// MADE_ITEMS
+// dj_internal_made_items
 //   constant: the items of d_tests_arg_config_items, as the reference makes
 // them.
-static const struct dj_tests_arg_config_made MADE_ITEMS[] =
+static const struct dj_tests_arg_config_made dj_internal_made_items[] =
 {
     { "I01",
       { { NULL, 0u } },
@@ -5017,8 +5017,8 @@ static const struct dj_tests_arg_config_made MADE_ITEMS[] =
 };
 
 // MADE_COUNT
-//   constant: how many items MADE_ITEMS holds.
-static const size_t MADE_COUNT = sizeof(MADE_ITEMS) / sizeof(MADE_ITEMS[0]);
+//   constant: how many items dj_internal_made_items holds.
+static const size_t MADE_COUNT = D_ARRAY_COUNT(dj_internal_made_items);
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
@@ -5316,29 +5316,6 @@ static const struct dj_tests_arg_config_settings TOML_BRACKET =
 //==============================================================================
 // HELPERS
 //==============================================================================
-
-/**
- * @brief Prints what a check was about when it did not hold.
- *
- * @param[in] _held  whether it held.
- * @param[in] _what  what it was about.
- * @return `_held`.
- */
-static bool
-d_internal_config_held(
-    bool        _held,
-    const char* _what
-)
-{
-    // a check that did not hold says what it was
-    if (!_held)
-    {
-        printf("    did not hold: %s\n",
-               _what);
-    }
-
-    return _held;
-}
 
 /**
  * @brief Appends one part of an item - a section, its name or a value -
@@ -6279,10 +6256,10 @@ d_internal_config_write_one(
 
     _run->failed = ( (_run->failed)      ||
                      (text.failed != 0)  ||
-                     (!d_internal_config_held(left,
-                                              "writing left the "
-                                              "parser's report as it "
-                                              "was")) );
+                     (!d_tests_arg_held(left,
+                                        "writing left the "
+                                        "parser's report as it "
+                                        "was")) );
     d_arg_buffer_release(&text);
     d_arg_buffer_release(&before);
     d_arg_buffer_release(&after);
@@ -6389,10 +6366,10 @@ d_internal_config_written(
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// VALUE_READS
+// dj_internal_value_reads
 //   constant: the texts of d_tests_arg_config_values, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read VALUE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_value_reads[] =
 {
     { "T01",
       "a=1\nb = 2\nc= three\n",
@@ -6425,8 +6402,8 @@ static const struct dj_tests_arg_config_read VALUE_READS[] =
 };
 
 // VALUE_COUNT
-//   constant: how many cases VALUE_READS holds.
-static const size_t VALUE_COUNT = sizeof(VALUE_READS) / sizeof(VALUE_READS[0]);
+//   constant: how many cases dj_internal_value_reads holds.
+static const size_t VALUE_COUNT = D_ARRAY_COUNT(dj_internal_value_reads);
 
 /*
 d_tests_arg_config_values
@@ -6442,9 +6419,9 @@ bool
 d_tests_arg_config_values(void)
 {
     return d_internal_config_reads("VALUES",
-                                   VALUE_READS,
+                                   dj_internal_value_reads,
                                    VALUE_COUNT,
-                                   VALUES);
+                                   dj_internal_values);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6456,10 +6433,10 @@ d_tests_arg_config_values(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// SECTION_READS
+// dj_internal_section_reads
 //   constant: the texts of d_tests_arg_config_sections, and the settings each
 // is read under.
-static const struct dj_tests_arg_config_read SECTION_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_section_reads[] =
 {
     { "T08",
       "[sub]\nx=1\n[sub.deeper]\ny=2\n[other]\nz=3\n",
@@ -6488,9 +6465,9 @@ static const struct dj_tests_arg_config_read SECTION_READS[] =
 };
 
 // SECTION_COUNT
-//   constant: how many cases SECTION_READS holds.
+//   constant: how many cases dj_internal_section_reads holds.
 static const size_t SECTION_COUNT =
-    sizeof(SECTION_READS) / sizeof(SECTION_READS[0]);
+    D_ARRAY_COUNT(dj_internal_section_reads);
 
 /*
 d_tests_arg_config_sections
@@ -6507,9 +6484,9 @@ bool
 d_tests_arg_config_sections(void)
 {
     return d_internal_config_reads("SECTIONS",
-                                   SECTION_READS,
+                                   dj_internal_section_reads,
                                    SECTION_COUNT,
-                                   SECTIONS);
+                                   dj_internal_sections);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6521,10 +6498,10 @@ d_tests_arg_config_sections(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// HEADER_READS
+// dj_internal_header_reads
 //   constant: the texts of d_tests_arg_config_headers, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read HEADER_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_header_reads[] =
 {
     { "T14",
       "[sub # not closed\nx=1\n",
@@ -6553,9 +6530,9 @@ static const struct dj_tests_arg_config_read HEADER_READS[] =
 };
 
 // HEADER_COUNT
-//   constant: how many cases HEADER_READS holds.
+//   constant: how many cases dj_internal_header_reads holds.
 static const size_t HEADER_COUNT =
-    sizeof(HEADER_READS) / sizeof(HEADER_READS[0]);
+    D_ARRAY_COUNT(dj_internal_header_reads);
 
 /*
 d_tests_arg_config_headers
@@ -6571,9 +6548,9 @@ bool
 d_tests_arg_config_headers(void)
 {
     return d_internal_config_reads("HEADERS",
-                                   HEADER_READS,
+                                   dj_internal_header_reads,
                                    HEADER_COUNT,
-                                   HEADERS);
+                                   dj_internal_headers);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6585,10 +6562,10 @@ d_tests_arg_config_headers(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// CHOSEN_READS
+// dj_internal_chosen_reads
 //   constant: the texts of d_tests_arg_config_chosen, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read CHOSEN_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_chosen_reads[] =
 {
     { "T01",
       "a=1\nb = 2\nc= three\n",
@@ -6625,9 +6602,9 @@ static const struct dj_tests_arg_config_read CHOSEN_READS[] =
 };
 
 // CHOSEN_COUNT
-//   constant: how many cases CHOSEN_READS holds.
+//   constant: how many cases dj_internal_chosen_reads holds.
 static const size_t CHOSEN_COUNT =
-    sizeof(CHOSEN_READS) / sizeof(CHOSEN_READS[0]);
+    D_ARRAY_COUNT(dj_internal_chosen_reads);
 
 /*
 d_tests_arg_config_chosen
@@ -6642,9 +6619,9 @@ bool
 d_tests_arg_config_chosen(void)
 {
     return d_internal_config_reads("CHOSEN",
-                                   CHOSEN_READS,
+                                   dj_internal_chosen_reads,
                                    CHOSEN_COUNT,
-                                   CHOSEN);
+                                   dj_internal_chosen);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6656,10 +6633,10 @@ d_tests_arg_config_chosen(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// LAYER_READS
+// dj_internal_layer_reads
 //   constant: the texts of d_tests_arg_config_layers, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read LAYER_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_layer_reads[] =
 {
     { "T08",
       "[sub]\nx=1\n[sub.deeper]\ny=2\n[other]\nz=3\n",
@@ -6692,8 +6669,8 @@ static const struct dj_tests_arg_config_read LAYER_READS[] =
 };
 
 // LAYER_COUNT
-//   constant: how many cases LAYER_READS holds.
-static const size_t LAYER_COUNT = sizeof(LAYER_READS) / sizeof(LAYER_READS[0]);
+//   constant: how many cases dj_internal_layer_reads holds.
+static const size_t LAYER_COUNT = D_ARRAY_COUNT(dj_internal_layer_reads);
 
 /*
 d_tests_arg_config_layers
@@ -6707,9 +6684,9 @@ bool
 d_tests_arg_config_layers(void)
 {
     return d_internal_config_reads("LAYERS",
-                                   LAYER_READS,
+                                   dj_internal_layer_reads,
                                    LAYER_COUNT,
-                                   LAYERS);
+                                   dj_internal_layers);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6721,10 +6698,10 @@ d_tests_arg_config_layers(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// NAME_READS
+// dj_internal_name_reads
 //   constant: the texts of d_tests_arg_config_names, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read NAME_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_name_reads[] =
 {
     { "T20",
       "a.b = 1\na.b.c = 2\n\"a.b\".c = 3\n'x.y' = 4\n",
@@ -6777,8 +6754,8 @@ static const struct dj_tests_arg_config_read NAME_READS[] =
 };
 
 // NAME_COUNT
-//   constant: how many cases NAME_READS holds.
-static const size_t NAME_COUNT = sizeof(NAME_READS) / sizeof(NAME_READS[0]);
+//   constant: how many cases dj_internal_name_reads holds.
+static const size_t NAME_COUNT = D_ARRAY_COUNT(dj_internal_name_reads);
 
 /*
 d_tests_arg_config_names
@@ -6793,9 +6770,9 @@ bool
 d_tests_arg_config_names(void)
 {
     return d_internal_config_reads("NAMES",
-                                   NAME_READS,
+                                   dj_internal_name_reads,
                                    NAME_COUNT,
-                                   NAMES);
+                                   dj_internal_names);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6807,10 +6784,10 @@ d_tests_arg_config_names(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// MULTILINE_READS
+// dj_internal_multiline_reads
 //   constant: the texts of d_tests_arg_config_multiline, and the settings each
 // is read under.
-static const struct dj_tests_arg_config_read MULTILINE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_multiline_reads[] =
 {
     { "T24",
       "m = '''one\ntwo\nthree'''\n",
@@ -6883,9 +6860,9 @@ static const struct dj_tests_arg_config_read MULTILINE_READS[] =
 };
 
 // MULTILINE_COUNT
-//   constant: how many cases MULTILINE_READS holds.
+//   constant: how many cases dj_internal_multiline_reads holds.
 static const size_t MULTILINE_COUNT =
-    sizeof(MULTILINE_READS) / sizeof(MULTILINE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_multiline_reads);
 
 /*
 d_tests_arg_config_multiline
@@ -6901,9 +6878,9 @@ bool
 d_tests_arg_config_multiline(void)
 {
     return d_internal_config_reads("MULTILINE",
-                                   MULTILINE_READS,
+                                   dj_internal_multiline_reads,
                                    MULTILINE_COUNT,
-                                   MULTILINE);
+                                   dj_internal_multiline);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -6915,10 +6892,10 @@ d_tests_arg_config_multiline(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// COMMENT_READS
+// dj_internal_comment_reads
 //   constant: the texts of d_tests_arg_config_comments, and the settings each
 // is read under.
-static const struct dj_tests_arg_config_read COMMENT_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_comment_reads[] =
 {
     { "T41",
       "'''\ncomment\n'''\na=1\n",
@@ -7035,9 +7012,9 @@ static const struct dj_tests_arg_config_read COMMENT_READS[] =
 };
 
 // COMMENT_COUNT
-//   constant: how many cases COMMENT_READS holds.
+//   constant: how many cases dj_internal_comment_reads holds.
 static const size_t COMMENT_COUNT =
-    sizeof(COMMENT_READS) / sizeof(COMMENT_READS[0]);
+    D_ARRAY_COUNT(dj_internal_comment_reads);
 
 /*
 d_tests_arg_config_comments
@@ -7051,9 +7028,9 @@ bool
 d_tests_arg_config_comments(void)
 {
     return d_internal_config_reads("COMMENTS",
-                                   COMMENT_READS,
+                                   dj_internal_comment_reads,
                                    COMMENT_COUNT,
-                                   COMMENTS);
+                                   dj_internal_comments);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7065,10 +7042,10 @@ d_tests_arg_config_comments(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// ARRAY_READS
+// dj_internal_array_reads
 //   constant: the texts of d_tests_arg_config_arrays, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read ARRAY_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_array_reads[] =
 {
     { "T46",
       "a = [1, 2, 3]\nb = [\"x\", 'y']\nc = []\nd = [ ]\n",
@@ -7125,8 +7102,8 @@ static const struct dj_tests_arg_config_read ARRAY_READS[] =
 };
 
 // ARRAY_COUNT
-//   constant: how many cases ARRAY_READS holds.
-static const size_t ARRAY_COUNT = sizeof(ARRAY_READS) / sizeof(ARRAY_READS[0]);
+//   constant: how many cases dj_internal_array_reads holds.
+static const size_t ARRAY_COUNT = D_ARRAY_COUNT(dj_internal_array_reads);
 
 /*
 d_tests_arg_config_arrays
@@ -7142,9 +7119,9 @@ bool
 d_tests_arg_config_arrays(void)
 {
     return d_internal_config_reads("ARRAYS",
-                                   ARRAY_READS,
+                                   dj_internal_array_reads,
                                    ARRAY_COUNT,
-                                   ARRAYS);
+                                   dj_internal_arrays);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7156,10 +7133,10 @@ d_tests_arg_config_arrays(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// ESCAPE_READS
+// dj_internal_escape_reads
 //   constant: the texts of d_tests_arg_config_escapes, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read ESCAPE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_escape_reads[] =
 {
     { "T52",
       "b = B\"(\\x01\\x02\\xff)\"\nc = 'B\"(\\x41)\"'\n",
@@ -7188,9 +7165,9 @@ static const struct dj_tests_arg_config_read ESCAPE_READS[] =
 };
 
 // ESCAPE_COUNT
-//   constant: how many cases ESCAPE_READS holds.
+//   constant: how many cases dj_internal_escape_reads holds.
 static const size_t ESCAPE_COUNT =
-    sizeof(ESCAPE_READS) / sizeof(ESCAPE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_escape_reads);
 
 /*
 d_tests_arg_config_escapes
@@ -7206,9 +7183,9 @@ bool
 d_tests_arg_config_escapes(void)
 {
     return d_internal_config_reads("ESCAPES",
-                                   ESCAPE_READS,
+                                   dj_internal_escape_reads,
                                    ESCAPE_COUNT,
-                                   ESCAPES);
+                                   dj_internal_escapes);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7220,10 +7197,10 @@ d_tests_arg_config_escapes(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// DUPLICATE_READS
+// dj_internal_duplicate_reads
 //   constant: the texts of d_tests_arg_config_duplicates, and the settings each
 // is read under.
-static const struct dj_tests_arg_config_read DUPLICATE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_duplicate_reads[] =
 {
     { "T11",
       "[[arr]]\nx=1\n[[arr]]\nx=2\n",
@@ -7264,9 +7241,9 @@ static const struct dj_tests_arg_config_read DUPLICATE_READS[] =
 };
 
 // DUPLICATE_COUNT
-//   constant: how many cases DUPLICATE_READS holds.
+//   constant: how many cases dj_internal_duplicate_reads holds.
 static const size_t DUPLICATE_COUNT =
-    sizeof(DUPLICATE_READS) / sizeof(DUPLICATE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_duplicate_reads);
 
 /*
 d_tests_arg_config_duplicates
@@ -7282,9 +7259,9 @@ bool
 d_tests_arg_config_duplicates(void)
 {
     return d_internal_config_reads("DUPLICATES",
-                                   DUPLICATE_READS,
+                                   dj_internal_duplicate_reads,
                                    DUPLICATE_COUNT,
-                                   DUPLICATES);
+                                   dj_internal_duplicates);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7296,10 +7273,10 @@ d_tests_arg_config_duplicates(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// ODD_LINE_READS
+// dj_internal_odd_line_reads
 //   constant: the texts of d_tests_arg_config_odd_lines, and the settings each
 // is read under.
-static const struct dj_tests_arg_config_read ODD_LINE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_odd_line_reads[] =
 {
     { "T65",
       "-- = 1\n++ = 2\n[s]\n-- = 3\n",
@@ -7352,9 +7329,9 @@ static const struct dj_tests_arg_config_read ODD_LINE_READS[] =
 };
 
 // ODD_LINE_COUNT
-//   constant: how many cases ODD_LINE_READS holds.
+//   constant: how many cases dj_internal_odd_line_reads holds.
 static const size_t ODD_LINE_COUNT =
-    sizeof(ODD_LINE_READS) / sizeof(ODD_LINE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_odd_line_reads);
 
 /*
 d_tests_arg_config_odd_lines
@@ -7371,9 +7348,9 @@ bool
 d_tests_arg_config_odd_lines(void)
 {
     return d_internal_config_reads("ODD_LINES",
-                                   ODD_LINE_READS,
+                                   dj_internal_odd_line_reads,
                                    ODD_LINE_COUNT,
-                                   ODD_LINES);
+                                   dj_internal_odd_lines);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7385,10 +7362,10 @@ d_tests_arg_config_odd_lines(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// DELIMITER_READS
+// dj_internal_delimiter_reads
 //   constant: the texts of d_tests_arg_config_delimiters, and the settings each
 // is read under.
-static const struct dj_tests_arg_config_read DELIMITER_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_delimiter_reads[] =
 {
     { "T88",
       "a: 1\nb : 2 ; c\n[x/y]\nz: 3\nw/v: 4\n\"q/r\": 5\nt = 6\n",
@@ -7433,9 +7410,9 @@ static const struct dj_tests_arg_config_read DELIMITER_READS[] =
 };
 
 // DELIMITER_COUNT
-//   constant: how many cases DELIMITER_READS holds.
+//   constant: how many cases dj_internal_delimiter_reads holds.
 static const size_t DELIMITER_COUNT =
-    sizeof(DELIMITER_READS) / sizeof(DELIMITER_READS[0]);
+    D_ARRAY_COUNT(dj_internal_delimiter_reads);
 
 /*
 d_tests_arg_config_delimiters
@@ -7448,9 +7425,9 @@ bool
 d_tests_arg_config_delimiters(void)
 {
     return d_internal_config_reads("DELIMITERS",
-                                   DELIMITER_READS,
+                                   dj_internal_delimiter_reads,
                                    DELIMITER_COUNT,
-                                   DELIMITERS);
+                                   dj_internal_delimiters);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7462,10 +7439,10 @@ d_tests_arg_config_delimiters(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// BYTE_READS
+// dj_internal_byte_reads
 //   constant: the texts of d_tests_arg_config_bytes, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read BYTE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_byte_reads[] =
 {
     { "T79",
       "a=x\x00y\nn\x00m=1\n\"q\x00r\"=2\n",
@@ -7511,8 +7488,8 @@ static const struct dj_tests_arg_config_read BYTE_READS[] =
 };
 
 // BYTE_COUNT
-//   constant: how many cases BYTE_READS holds.
-static const size_t BYTE_COUNT = sizeof(BYTE_READS) / sizeof(BYTE_READS[0]);
+//   constant: how many cases dj_internal_byte_reads holds.
+static const size_t BYTE_COUNT = D_ARRAY_COUNT(dj_internal_byte_reads);
 
 /*
 d_tests_arg_config_bytes
@@ -7529,9 +7506,9 @@ bool
 d_tests_arg_config_bytes(void)
 {
     return d_internal_config_reads("BYTES",
-                                   BYTE_READS,
+                                   dj_internal_byte_reads,
                                    BYTE_COUNT,
-                                   BYTES);
+                                   dj_internal_bytes);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7543,10 +7520,10 @@ d_tests_arg_config_bytes(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// ENTERED_READS
+// dj_internal_entered_reads
 //   constant: the texts of d_tests_arg_config_entered, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read ENTERED_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_entered_reads[] =
 {
     { "T92",
       "[sub]\na=1\nb.c=2\nd=3\n[other]\ne=4\n[sub]\nf=5\n",
@@ -7563,9 +7540,9 @@ static const struct dj_tests_arg_config_read ENTERED_READS[] =
 };
 
 // ENTERED_COUNT
-//   constant: how many cases ENTERED_READS holds.
+//   constant: how many cases dj_internal_entered_reads holds.
 static const size_t ENTERED_COUNT =
-    sizeof(ENTERED_READS) / sizeof(ENTERED_READS[0]);
+    D_ARRAY_COUNT(dj_internal_entered_reads);
 
 /*
 d_tests_arg_config_entered
@@ -7582,9 +7559,9 @@ bool
 d_tests_arg_config_entered(void)
 {
     return d_internal_config_reads("ENTERED",
-                                   ENTERED_READS,
+                                   dj_internal_entered_reads,
                                    ENTERED_COUNT,
-                                   ENTERED);
+                                   dj_internal_entered);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7596,10 +7573,10 @@ d_tests_arg_config_entered(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// TRANSITION_READS
+// dj_internal_transition_reads
 //   constant: the texts of d_tests_arg_config_transitions, and the settings
 // each is read under.
-static const struct dj_tests_arg_config_read TRANSITION_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_transition_reads[] =
 {
     { "T95",
       "[a]\nx=1\n[a.b.c]\ny=2\n",
@@ -7624,9 +7601,9 @@ static const struct dj_tests_arg_config_read TRANSITION_READS[] =
 };
 
 // TRANSITION_COUNT
-//   constant: how many cases TRANSITION_READS holds.
+//   constant: how many cases dj_internal_transition_reads holds.
 static const size_t TRANSITION_COUNT =
-    sizeof(TRANSITION_READS) / sizeof(TRANSITION_READS[0]);
+    D_ARRAY_COUNT(dj_internal_transition_reads);
 
 /*
 d_tests_arg_config_transitions
@@ -7643,9 +7620,9 @@ bool
 d_tests_arg_config_transitions(void)
 {
     return d_internal_config_reads("TRANSITIONS",
-                                   TRANSITION_READS,
+                                   dj_internal_transition_reads,
                                    TRANSITION_COUNT,
-                                   TRANSITIONS);
+                                   dj_internal_transitions);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7657,10 +7634,10 @@ d_tests_arg_config_transitions(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// HEADER_EDGE_READS
+// dj_internal_header_edge_reads
 //   constant: the texts of d_tests_arg_config_header_edges, and the settings
 // each is read under.
-static const struct dj_tests_arg_config_read HEADER_EDGE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_header_edge_reads[] =
 {
     { "T100",
       "[.a]\nb=1\n[c]\n.d = 2\n",
@@ -7689,9 +7666,9 @@ static const struct dj_tests_arg_config_read HEADER_EDGE_READS[] =
 };
 
 // HEADER_EDGE_COUNT
-//   constant: how many cases HEADER_EDGE_READS holds.
+//   constant: how many cases dj_internal_header_edge_reads holds.
 static const size_t HEADER_EDGE_COUNT =
-    sizeof(HEADER_EDGE_READS) / sizeof(HEADER_EDGE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_header_edge_reads);
 
 /*
 d_tests_arg_config_header_edges
@@ -7710,9 +7687,9 @@ bool
 d_tests_arg_config_header_edges(void)
 {
     return d_internal_config_reads("HEADER_EDGES",
-                                   HEADER_EDGE_READS,
+                                   dj_internal_header_edge_reads,
                                    HEADER_EDGE_COUNT,
-                                   HEADER_EDGES);
+                                   dj_internal_header_edges);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7724,10 +7701,11 @@ d_tests_arg_config_header_edges(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// MULTILINE_EDGE_READS
+// dj_internal_multiline_edge_reads
 //   constant: the texts of d_tests_arg_config_multiline_edges, and the settings
 // each is read under.
-static const struct dj_tests_arg_config_read MULTILINE_EDGE_READS[] =
+static const struct dj_tests_arg_config_read
+dj_internal_multiline_edge_reads[] =
 {
     { "T105",
       "m = \"\"\"a\\\"\"\"\nb\"\"\"\nn = \"\"\"c\\\\\"\"\"\no = "
@@ -7743,9 +7721,9 @@ static const struct dj_tests_arg_config_read MULTILINE_EDGE_READS[] =
 };
 
 // MULTILINE_EDGE_COUNT
-//   constant: how many cases MULTILINE_EDGE_READS holds.
+//   constant: how many cases dj_internal_multiline_edge_reads holds.
 static const size_t MULTILINE_EDGE_COUNT =
-    sizeof(MULTILINE_EDGE_READS) / sizeof(MULTILINE_EDGE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_multiline_edge_reads);
 
 /*
 d_tests_arg_config_multiline_edges
@@ -7761,9 +7739,9 @@ bool
 d_tests_arg_config_multiline_edges(void)
 {
     return d_internal_config_reads("MULTILINE_EDGES",
-                                   MULTILINE_EDGE_READS,
+                                   dj_internal_multiline_edge_reads,
                                    MULTILINE_EDGE_COUNT,
-                                   MULTILINE_EDGES);
+                                   dj_internal_multiline_edges);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7775,10 +7753,10 @@ d_tests_arg_config_multiline_edges(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// QUOTE_EDGE_READS
+// dj_internal_quote_edge_reads
 //   constant: the texts of d_tests_arg_config_quote_edges, and the settings
 // each is read under.
-static const struct dj_tests_arg_config_read QUOTE_EDGE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_quote_edge_reads[] =
 {
     { "T107",
       "a = \"\nb = '\nc = `\nd = x\n",
@@ -7815,9 +7793,9 @@ static const struct dj_tests_arg_config_read QUOTE_EDGE_READS[] =
 };
 
 // QUOTE_EDGE_COUNT
-//   constant: how many cases QUOTE_EDGE_READS holds.
+//   constant: how many cases dj_internal_quote_edge_reads holds.
 static const size_t QUOTE_EDGE_COUNT =
-    sizeof(QUOTE_EDGE_READS) / sizeof(QUOTE_EDGE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_quote_edge_reads);
 
 /*
 d_tests_arg_config_quote_edges
@@ -7836,9 +7814,9 @@ bool
 d_tests_arg_config_quote_edges(void)
 {
     return d_internal_config_reads("QUOTE_EDGES",
-                                   QUOTE_EDGE_READS,
+                                   dj_internal_quote_edge_reads,
                                    QUOTE_EDGE_COUNT,
-                                   QUOTE_EDGES);
+                                   dj_internal_quote_edges);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7850,10 +7828,10 @@ d_tests_arg_config_quote_edges(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// LIST_EDGE_READS
+// dj_internal_list_edge_reads
 //   constant: the texts of d_tests_arg_config_list_edges, and the settings each
 // is read under.
-static const struct dj_tests_arg_config_read LIST_EDGE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_list_edge_reads[] =
 {
     { "T114",
       "a = |\nb = ||\nc = |x|\n",
@@ -7870,9 +7848,9 @@ static const struct dj_tests_arg_config_read LIST_EDGE_READS[] =
 };
 
 // LIST_EDGE_COUNT
-//   constant: how many cases LIST_EDGE_READS holds.
+//   constant: how many cases dj_internal_list_edge_reads holds.
 static const size_t LIST_EDGE_COUNT =
-    sizeof(LIST_EDGE_READS) / sizeof(LIST_EDGE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_list_edge_reads);
 
 /*
 d_tests_arg_config_list_edges
@@ -7887,9 +7865,9 @@ bool
 d_tests_arg_config_list_edges(void)
 {
     return d_internal_config_reads("LIST_EDGES",
-                                   LIST_EDGE_READS,
+                                   dj_internal_list_edge_reads,
                                    LIST_EDGE_COUNT,
-                                   LIST_EDGES);
+                                   dj_internal_list_edges);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7901,10 +7879,10 @@ d_tests_arg_config_list_edges(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// MERGE_READS
+// dj_internal_merge_reads
 //   constant: the texts of d_tests_arg_config_merges, and the settings each is
 // read under.
-static const struct dj_tests_arg_config_read MERGE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_merge_reads[] =
 {
     { "T117",
       "a.x = 1\nb.x = 2\n",
@@ -7921,8 +7899,8 @@ static const struct dj_tests_arg_config_read MERGE_READS[] =
 };
 
 // MERGE_COUNT
-//   constant: how many cases MERGE_READS holds.
-static const size_t MERGE_COUNT = sizeof(MERGE_READS) / sizeof(MERGE_READS[0]);
+//   constant: how many cases dj_internal_merge_reads holds.
+static const size_t MERGE_COUNT = D_ARRAY_COUNT(dj_internal_merge_reads);
 
 /*
 d_tests_arg_config_merges
@@ -7936,9 +7914,9 @@ bool
 d_tests_arg_config_merges(void)
 {
     return d_internal_config_reads("MERGES",
-                                   MERGE_READS,
+                                   dj_internal_merge_reads,
                                    MERGE_COUNT,
-                                   MERGES);
+                                   dj_internal_merges);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -7950,10 +7928,10 @@ d_tests_arg_config_merges(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// DEPARTURE_READS
+// dj_internal_departure_reads
 //   constant: the texts of d_tests_arg_config_departed_reads, and the settings
 // each is read under.
-static const struct dj_tests_arg_config_read DEPARTURE_READS[] =
+static const struct dj_tests_arg_config_read dj_internal_departure_reads[] =
 {
     { "T05",
       "e = \"\"\nf = ''\ng =\nh = \n",
@@ -7982,9 +7960,9 @@ static const struct dj_tests_arg_config_read DEPARTURE_READS[] =
 };
 
 // DEPARTURE_COUNT
-//   constant: how many cases DEPARTURE_READS holds.
+//   constant: how many cases dj_internal_departure_reads holds.
 static const size_t DEPARTURE_COUNT =
-    sizeof(DEPARTURE_READS) / sizeof(DEPARTURE_READS[0]);
+    D_ARRAY_COUNT(dj_internal_departure_reads);
 
 /*
 d_tests_arg_config_departed_reads
@@ -8000,9 +7978,9 @@ bool
 d_tests_arg_config_departed_reads(void)
 {
     return d_internal_config_reads("DEPARTED_READS",
-                                   DEPARTURE_READS,
+                                   dj_internal_departure_reads,
                                    DEPARTURE_COUNT,
-                                   DEPARTED_READS);
+                                   dj_internal_departed_reads);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -8146,13 +8124,13 @@ d_tests_arg_config_items(void)
     {
         held = ( (d_internal_config_flagged(&written,
                                             &format,
-                                            &MADE_ITEMS[index])) &&
+                                            &dj_internal_made_items[index])) &&
                  (held) );
     }
 
     const bool same = d_tests_arg_same("ITEMS",
                                        d_arg_buffer_text(&written),
-                                       ITEMS);
+                                       dj_internal_items);
     const bool kept = (written.failed == 0);
 
     d_arg_buffer_release(&written);
@@ -8600,200 +8578,200 @@ d_internal_config_e49(
     return;
 }
 
-// E01_FILES
+// dj_internal_e01_files
 //   constant: the files E01 parses with.
-static const struct dj_tests_arg_file E01_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e01_files[] =
 {
     { "E01.cfg", "a=1\nb=true\nv=[1,2,3]\n" },
     { NULL,      NULL }
 };
 
-// E02_FILES
+// dj_internal_e02_files
 //   constant: the files E02 parses with.
-static const struct dj_tests_arg_file E02_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e02_files[] =
 {
     { "E02.cfg", "b=false\nc=2\nd=true\ne=[true,false,3]\n" },
     { NULL,      NULL }
 };
 
-// E03_FILES
+// dj_internal_e03_files
 //   constant: the files E03 parses with.
-static const struct dj_tests_arg_file E03_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e03_files[] =
 {
     { "E03.cfg", "x=5\ny=3\nw=4\n" },
     { NULL,      NULL }
 };
 
-// E04_FILES
+// dj_internal_e04_files
 //   constant: the files E04 parses with.
-static const struct dj_tests_arg_file E04_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e04_files[] =
 {
     { "E04.cfg", "pos=7\nopt=8\n" },
     { NULL,      NULL }
 };
 
-// E13_FILES
+// dj_internal_e13_files
 //   constant: the files E13 parses with.
-static const struct dj_tests_arg_file E13_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e13_files[] =
 {
     { "E13.cfg", "a=1\nb=2\n" },
     { NULL,      NULL }
 };
 
-// E14_FILES
+// dj_internal_e14_files
 //   constant: the files E14 parses with.
-static const struct dj_tests_arg_file E14_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e14_files[] =
 {
     { "E14.cfg", "v=[1,2]\nv=[3,4]\nw=[1,2]\nw=[3,4]\n" },
     { NULL,      NULL }
 };
 
-// E18_FILES
+// dj_internal_e18_files
 //   constant: the files E18 parses with.
-static const struct dj_tests_arg_file E18_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e18_files[] =
 {
     { "E18a.cfg", "a=1\nc=x\n" },
     { "E18b.cfg", "a=2\nb=3\nc=y\n" },
     { NULL,       NULL }
 };
 
-// E32_FILES
+// dj_internal_e32_files
 //   constant: the files E32 parses with.
-static const struct dj_tests_arg_file E32_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e32_files[] =
 {
     { "E32.cfg", "v={}\nw=[a,%%,b]\n" },
     { NULL,      NULL }
 };
 
-// E34_FILES
+// dj_internal_e34_files
 //   constant: the files E34 parses with.
-static const struct dj_tests_arg_file E34_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e34_files[] =
 {
     { "E34.cfg", "p=[1,2,3]\n" },
     { NULL,      NULL }
 };
 
-// E36_FILES
+// dj_internal_e36_files
 //   constant: the files E36 parses with.
-static const struct dj_tests_arg_file E36_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e36_files[] =
 {
     { "E36.cfg", "a = \"\"\"line\\tone\nline two\"\"\"\nb = '''raw\\t\n  "
                  "two'''\n" },
     { NULL,      NULL }
 };
 
-// E43_FILES
+// dj_internal_e43_files
 //   constant: the files E43 parses with.
-static const struct dj_tests_arg_file E43_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e43_files[] =
 {
     { "E43.cfg", "a=1\nb\n" },
     { NULL,      NULL }
 };
 
-// E44_FILES
+// dj_internal_e44_files
 //   constant: the files E44 parses with.
-static const struct dj_tests_arg_file E44_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e44_files[] =
 {
     { "E44.cfg", "a\nf\n" },
     { NULL,      NULL }
 };
 
-// E49_FILES
+// dj_internal_e49_files
 //   constant: the files E49 parses with.
-static const struct dj_tests_arg_file E49_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e49_files[] =
 {
     { "E49.cfg", "a=\"x,y\"\nj=[p,q]\n" },
     { NULL,      NULL }
 };
 
-// E50_FILES
+// dj_internal_e50_files
 //   constant: the files E50 parses with.
-static const struct dj_tests_arg_file E50_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e50_files[] =
 {
     { "E50.cfg", "  a  =  1  \n\tb\t=\t\"2 3\"\t# c\n" },
     { NULL,      NULL }
 };
 
-// FILE_OPTION_CASES
+// dj_internal_file_option_cases
 //   constant: the cases of d_tests_arg_config_file_options.
-static const struct dj_tests_arg_case FILE_OPTION_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_option_cases[] =
 {
     { "E01",
       d_internal_config_e01,
       { "--config", "E01.cfg" },
       NULL,
-      E01_FILES },
+      dj_internal_e01_files },
     { "E02",
       d_internal_config_e02,
       { "--config", "E02.cfg" },
       NULL,
-      E02_FILES },
+      dj_internal_e02_files },
     { "E03",
       d_internal_config_e03,
       { "--config", "E03.cfg" },
       NULL,
-      E03_FILES },
+      dj_internal_e03_files },
     { "E04",
       d_internal_config_e04,
       { "--config", "E04.cfg" },
       NULL,
-      E04_FILES },
+      dj_internal_e04_files },
     { "E13",
       d_internal_config_e13,
       { "--a", "5", "--config", "E13.cfg" },
       NULL,
-      E13_FILES },
+      dj_internal_e13_files },
     { "E14",
       d_internal_config_e14,
       { "--config", "E14.cfg" },
       NULL,
-      E14_FILES },
+      dj_internal_e14_files },
     { "E18",
       d_internal_config_e18,
       { "--config", "E18a.cfg", "--config", "E18b.cfg" },
       NULL,
-      E18_FILES },
+      dj_internal_e18_files },
     { "E32",
       d_internal_config_e32,
       { "--config", "E32.cfg" },
       NULL,
-      E32_FILES },
+      dj_internal_e32_files },
     { "E34",
       d_internal_config_e34,
       { "--config", "E34.cfg" },
       NULL,
-      E34_FILES },
+      dj_internal_e34_files },
     { "E36",
       d_internal_config_e13,
       { "--config", "E36.cfg" },
       NULL,
-      E36_FILES },
+      dj_internal_e36_files },
     { "E43",
       d_internal_config_e13,
       { "--config", "E43.cfg" },
       NULL,
-      E43_FILES },
+      dj_internal_e43_files },
     { "E44",
       d_internal_config_e44,
       { "--config", "E44.cfg" },
       NULL,
-      E44_FILES },
+      dj_internal_e44_files },
     { "E49",
       d_internal_config_e49,
       { "--config", "E49.cfg" },
       NULL,
-      E49_FILES },
+      dj_internal_e49_files },
     { "E50",
       d_internal_config_e13,
       { "--config", "E50.cfg" },
       NULL,
-      E50_FILES }
+      dj_internal_e50_files }
 };
 
 // FILE_OPTION_COUNT
-//   constant: how many cases FILE_OPTION_CASES holds.
+//   constant: how many cases dj_internal_file_option_cases holds.
 static const size_t FILE_OPTION_COUNT =
-    sizeof(FILE_OPTION_CASES) / sizeof(FILE_OPTION_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_option_cases);
 
 /*
 d_tests_arg_config_file_options
@@ -8810,9 +8788,9 @@ bool
 d_tests_arg_config_file_options(void)
 {
     return d_tests_arg_cases("FILE_OPTIONS",
-                             FILE_OPTION_CASES,
+                             dj_internal_file_option_cases,
                              FILE_OPTION_COUNT,
-                             FILE_OPTIONS);
+                             dj_internal_file_options);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -9161,133 +9139,133 @@ d_internal_config_e59(
     return;
 }
 
-// E20_FILES
+// dj_internal_e20_files
 //   constant: the files E20 parses with.
-static const struct dj_tests_arg_file E20_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e20_files[] =
 {
     { "E20.cfg", "b=1\nc=true\nd=false\n" },
     { NULL,      NULL }
 };
 
-// E21_FILES
+// dj_internal_e21_files
 //   constant: the files E21 parses with.
-static const struct dj_tests_arg_file E21_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e21_files[] =
 {
     { "E21.cfg", "b=yes\n" },
     { NULL,      NULL }
 };
 
-// E22_FILES
+// dj_internal_e22_files
 //   constant: the files E22 parses with.
-static const struct dj_tests_arg_file E22_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e22_files[] =
 {
     { "E22.cfg", "b=[1,1,true]\nc=[1,1]\n" },
     { NULL,      NULL }
 };
 
-// E23_FILES
+// dj_internal_e23_files
 //   constant: the files E23 parses with.
-static const struct dj_tests_arg_file E23_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e23_files[] =
 {
     { "E23.cfg", "f=true\ng=false\nh=7\nnok=true\n" },
     { NULL,      NULL }
 };
 
-// E30_FILES
+// dj_internal_e30_files
 //   constant: the files E30 parses with.
-static const struct dj_tests_arg_file E30_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e30_files[] =
 {
     { "E30.cfg", "a=\"bad\\q\"\n" },
     { NULL,      NULL }
 };
 
-// E38_FILES
+// dj_internal_e38_files
 //   constant: the files E38 parses with.
-static const struct dj_tests_arg_file E38_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e38_files[] =
 {
     { "E38.cfg", "b=[true,false]\n" },
     { NULL,      NULL }
 };
 
-// E40_FILES
+// dj_internal_e40_files
 //   constant: the files E40 parses with.
-static const struct dj_tests_arg_file E40_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e40_files[] =
 {
     { "E40.cfg", "name=\"tab\\there\\u00e9\"\nbin=B\"(\\x41\\x00\\x42)\"\n" },
     { NULL,      NULL }
 };
 
-// E46_FILES
+// dj_internal_e46_files
 //   constant: the files E46 parses with.
-static const struct dj_tests_arg_file E46_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e46_files[] =
 {
     { "E46.cfg", "a=9\n" },
     { NULL,      NULL }
 };
 
-// E59_FILES
+// dj_internal_e59_files
 //   constant: the files E59 parses with.
-static const struct dj_tests_arg_file E59_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e59_files[] =
 {
     { "E59.cfg", "a=\nb=\nv=[]\n" },
     { NULL,      NULL }
 };
 
-// FILE_VALUE_CASES
+// dj_internal_file_value_cases
 //   constant: the cases of d_tests_arg_config_file_values.
-static const struct dj_tests_arg_case FILE_VALUE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_value_cases[] =
 {
     { "E20",
       d_internal_config_e20,
       { "--config", "E20.cfg" },
       NULL,
-      E20_FILES },
+      dj_internal_e20_files },
     { "E21",
       d_internal_config_e21,
       { "--config", "E21.cfg" },
       NULL,
-      E21_FILES },
+      dj_internal_e21_files },
     { "E22",
       d_internal_config_e22,
       { "--config", "E22.cfg" },
       NULL,
-      E22_FILES },
+      dj_internal_e22_files },
     { "E23",
       d_internal_config_e23,
       { "--config", "E23.cfg" },
       NULL,
-      E23_FILES },
+      dj_internal_e23_files },
     { "E30",
       d_internal_config_e30,
       { "--config", "E30.cfg" },
       NULL,
-      E30_FILES },
+      dj_internal_e30_files },
     { "E38",
       d_internal_config_e38,
       { "--config", "E38.cfg" },
       NULL,
-      E38_FILES },
+      dj_internal_e38_files },
     { "E40",
       d_internal_config_e40,
       { "--config", "E40.cfg" },
       NULL,
-      E40_FILES },
+      dj_internal_e40_files },
     { "E46",
       d_internal_config_e46,
       { "--config", "E46.cfg" },
       NULL,
-      E46_FILES },
+      dj_internal_e46_files },
     { "E59",
       d_internal_config_e59,
       { "--config", "E59.cfg" },
       NULL,
-      E59_FILES }
+      dj_internal_e59_files }
 };
 
 // FILE_VALUE_COUNT
-//   constant: how many cases FILE_VALUE_CASES holds.
+//   constant: how many cases dj_internal_file_value_cases holds.
 static const size_t FILE_VALUE_COUNT =
-    sizeof(FILE_VALUE_CASES) / sizeof(FILE_VALUE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_value_cases);
 
 /*
 d_tests_arg_config_file_values
@@ -9303,9 +9281,9 @@ bool
 d_tests_arg_config_file_values(void)
 {
     return d_tests_arg_cases("FILE_VALUES",
-                             FILE_VALUE_CASES,
+                             dj_internal_file_value_cases,
                              FILE_VALUE_COUNT,
-                             FILE_VALUES);
+                             dj_internal_file_values);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -9802,172 +9780,172 @@ d_internal_config_e48(
     return;
 }
 
-// E05_FILES
+// dj_internal_e05_files
 //   constant: the files E05 parses with.
-static const struct dj_tests_arg_file E05_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e05_files[] =
 {
     { "E05.cfg", "a=0\n[sub]\nx=1\n" },
     { NULL,      NULL }
 };
 
-// E06_FILES
+// dj_internal_e06_files
 //   constant: the files E06 parses with.
-static const struct dj_tests_arg_file E06_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e06_files[] =
 {
     { "E06.cfg", "[sub]\nx=1\n[sub.deep]\ny=2\n" },
     { NULL,      NULL }
 };
 
-// E07_FILES
+// dj_internal_e07_files
 //   constant: the files E07 parses with.
-static const struct dj_tests_arg_file E07_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e07_files[] =
 {
     { "E07.cfg", "sub.x=2\nsub.deep.y=3\n" },
     { NULL,      NULL }
 };
 
-// E19_FILES
+// dj_internal_e19_files
 //   constant: the files E19 parses with.
-static const struct dj_tests_arg_file E19_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e19_files[] =
 {
     { "E19.cfg", "; comment\na = 1 ; tail\n[sub]\nx = 1\nv = 1 2 3\n" },
     { NULL,      NULL }
 };
 
-// E24_FILES
+// dj_internal_e24_files
 //   constant: the files E24 parses with.
-static const struct dj_tests_arg_file E24_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e24_files[] =
 {
     { "E24.cfg", "gx=1\nhx=2\n" },
     { NULL,      NULL }
 };
 
-// E25_FILES
+// dj_internal_e25_files
 //   constant: the files E25 parses with.
-static const struct dj_tests_arg_file E25_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e25_files[] =
 {
     { "E25.cfg", "[sub]\na=1\nx=2\n" },
     { NULL,      NULL }
 };
 
-// E26_FILES
+// dj_internal_e26_files
 //   constant: the files E26 parses with.
-static const struct dj_tests_arg_file E26_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e26_files[] =
 {
     { "E26.cfg", "[sub]\nx=1\n[default]\na=2\n[DEFAULT]\nb=3\n" },
     { NULL,      NULL }
 };
 
-// E27_FILES
+// dj_internal_e27_files
 //   constant: the files E27 parses with.
-static const struct dj_tests_arg_file E27_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e27_files[] =
 {
     { "E27.cfg", "[sub]\nx=1\n" },
     { NULL,      NULL }
 };
 
-// E33_FILES
+// dj_internal_e33_files
 //   constant: the files E33 parses with.
-static const struct dj_tests_arg_file E33_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e33_files[] =
 {
     { "E33.cfg", "[[sub]]\nx=1\n[[sub]]\nx=2\n" },
     { NULL,      NULL }
 };
 
-// E39_FILES
+// dj_internal_e39_files
 //   constant: the files E39 parses with.
-static const struct dj_tests_arg_file E39_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e39_files[] =
 {
     { "E39.cfg", "[sub]\ngx=4\n" },
     { NULL,      NULL }
 };
 
-// E42_FILES
+// dj_internal_e42_files
 //   constant: the files E42 parses with.
-static const struct dj_tests_arg_file E42_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e42_files[] =
 {
     { "E42.cfg", "x=0\n[sub]\nx=1\n[other]\nx=2\n" },
     { NULL,      NULL }
 };
 
-// E48_FILES
+// dj_internal_e48_files
 //   constant: the files E48 parses with.
-static const struct dj_tests_arg_file E48_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e48_files[] =
 {
     { "E48.cfg", "a=1\n[sub]\nx=2\n" },
     { NULL,      NULL }
 };
 
-// FILE_COMMAND_CASES
+// dj_internal_file_command_cases
 //   constant: the cases of d_tests_arg_config_file_commands.
-static const struct dj_tests_arg_case FILE_COMMAND_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_command_cases[] =
 {
     { "E05",
       d_internal_config_e05,
       { "--config", "E05.cfg" },
       NULL,
-      E05_FILES },
+      dj_internal_e05_files },
     { "E06",
       d_internal_config_e06,
       { "--config", "E06.cfg" },
       NULL,
-      E06_FILES },
+      dj_internal_e06_files },
     { "E07",
       d_internal_config_e07,
       { "--config", "E07.cfg" },
       NULL,
-      E07_FILES },
+      dj_internal_e07_files },
     { "E19",
       d_internal_config_e19,
       { "--config", "E19.cfg" },
       NULL,
-      E19_FILES },
+      dj_internal_e19_files },
     { "E24",
       d_internal_config_e24,
       { "--config", "E24.cfg" },
       NULL,
-      E24_FILES },
+      dj_internal_e24_files },
     { "E25",
       d_internal_config_e25,
       { "--config", "E25.cfg" },
       NULL,
-      E25_FILES },
+      dj_internal_e25_files },
     { "E26",
       d_internal_config_e26,
       { "--config", "E26.cfg" },
       NULL,
-      E26_FILES },
+      dj_internal_e26_files },
     { "E27",
       d_internal_config_e27,
       { "--config", "E27.cfg" },
       NULL,
-      E27_FILES },
+      dj_internal_e27_files },
     { "E33",
       d_internal_config_e33,
       { "--config", "E33.cfg" },
       NULL,
-      E33_FILES },
+      dj_internal_e33_files },
     { "E39",
       d_internal_config_e39,
       { "--config", "E39.cfg" },
       NULL,
-      E39_FILES },
+      dj_internal_e39_files },
     { "E42",
       d_internal_config_e42,
       { "--config", "E42.cfg" },
       NULL,
-      E42_FILES },
+      dj_internal_e42_files },
     { "E48",
       d_internal_config_e48,
       { "sub", "--x", "9", "--config", "E48.cfg" },
       NULL,
-      E48_FILES }
+      dj_internal_e48_files }
 };
 
 // FILE_COMMAND_COUNT
-//   constant: how many cases FILE_COMMAND_CASES holds.
+//   constant: how many cases dj_internal_file_command_cases holds.
 static const size_t FILE_COMMAND_COUNT =
-    sizeof(FILE_COMMAND_CASES) / sizeof(FILE_COMMAND_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_command_cases);
 
 /*
 d_tests_arg_config_file_commands
@@ -9985,9 +9963,9 @@ bool
 d_tests_arg_config_file_commands(void)
 {
     return d_tests_arg_cases("FILE_COMMANDS",
-                             FILE_COMMAND_CASES,
+                             dj_internal_file_command_cases,
                              FILE_COMMAND_COUNT,
-                             FILE_COMMANDS);
+                             dj_internal_file_commands);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -10186,81 +10164,81 @@ d_internal_config_e64(
     return;
 }
 
-// E60_FILES
+// dj_internal_e60_files
 //   constant: the files E60 parses with.
-static const struct dj_tests_arg_file E60_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e60_files[] =
 {
     { "E60.cfg", "[s]\nx=1\ns.x=2\n" },
     { NULL,      NULL }
 };
 
-// E61_FILES
+// dj_internal_e61_files
 //   constant: the files E61 parses with.
-static const struct dj_tests_arg_file E61_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e61_files[] =
 {
     { "E61.cfg", "[SUB]\nx=1\n" },
     { NULL,      NULL }
 };
 
-// E62_FILES
+// dj_internal_e62_files
 //   constant: the files E62 parses with.
-static const struct dj_tests_arg_file E62_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e62_files[] =
 {
     { "E62.cfg", "[insub]\nx=1\n" },
     { NULL,      NULL }
 };
 
-// E63_FILES
+// dj_internal_e63_files
 //   constant: the files E63 parses with.
-static const struct dj_tests_arg_file E63_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e63_files[] =
 {
     { "E63.cfg", "a=1\nb=2\n" },
     { NULL,      NULL }
 };
 
-// E64_FILES
+// dj_internal_e64_files
 //   constant: the files E64 parses with.
-static const struct dj_tests_arg_file E64_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e64_files[] =
 {
     { "E64.cfg", "x=3\n" },
     { NULL,      NULL }
 };
 
-// FILE_NAME_CASES
+// dj_internal_file_name_cases
 //   constant: the cases of d_tests_arg_config_file_names.
-static const struct dj_tests_arg_case FILE_NAME_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_name_cases[] =
 {
     { "E60",
       d_internal_config_e60,
       { "--config", "E60.cfg" },
       NULL,
-      E60_FILES },
+      dj_internal_e60_files },
     { "E61",
       d_internal_config_e61,
       { "--config", "E61.cfg" },
       NULL,
-      E61_FILES },
+      dj_internal_e61_files },
     { "E62",
       d_internal_config_e62,
       { "--config", "E62.cfg" },
       NULL,
-      E62_FILES },
+      dj_internal_e62_files },
     { "E63",
       d_internal_config_e63,
       { "--config", "E63.cfg" },
       NULL,
-      E63_FILES },
+      dj_internal_e63_files },
     { "E64",
       d_internal_config_e64,
       { "sub", "--config", "E64.cfg" },
       NULL,
-      E64_FILES }
+      dj_internal_e64_files }
 };
 
 // FILE_NAME_COUNT
-//   constant: how many cases FILE_NAME_CASES holds.
+//   constant: how many cases dj_internal_file_name_cases holds.
 static const size_t FILE_NAME_COUNT =
-    sizeof(FILE_NAME_CASES) / sizeof(FILE_NAME_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_name_cases);
 
 /*
 d_tests_arg_config_file_names
@@ -10274,9 +10252,9 @@ bool
 d_tests_arg_config_file_names(void)
 {
     return d_tests_arg_cases("FILE_NAMES",
-                             FILE_NAME_CASES,
+                             dj_internal_file_name_cases,
                              FILE_NAME_COUNT,
-                             FILE_NAMES);
+                             dj_internal_file_names);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -10609,107 +10587,107 @@ d_internal_config_e56(
     return;
 }
 
-// E35_FILES
+// dj_internal_e35_files
 //   constant: the files E35 parses with.
-static const struct dj_tests_arg_file E35_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e35_files[] =
 {
     { "E35.cfg", "a=1\n[sub]\nx=2\n" },
     { NULL,      NULL }
 };
 
-// E51_FILES
+// dj_internal_e51_files
 //   constant: the files E51 parses with.
-static const struct dj_tests_arg_file E51_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e51_files[] =
 {
     { "E51.cfg", "[sub]\nx=1\n" },
     { NULL,      NULL }
 };
 
-// E52_FILES
+// dj_internal_e52_files
 //   constant: the files E52 parses with.
-static const struct dj_tests_arg_file E52_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e52_files[] =
 {
     { "E52.cfg", "[sub.deep]\ny=2\n[sub]\nx=1\n" },
     { NULL,      NULL }
 };
 
-// E53_FILES
+// dj_internal_e53_files
 //   constant: the files E53 parses with.
-static const struct dj_tests_arg_file E53_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e53_files[] =
 {
     { "E53.cfg", "[sub]\nx=1\n[default]\na=2\n" },
     { NULL,      NULL }
 };
 
-// E54_FILES
+// dj_internal_e54_files
 //   constant: the files E54 parses with.
-static const struct dj_tests_arg_file E54_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e54_files[] =
 {
     { "E54.cfg", "[[sub]]\nx=1\n[[sub]]\nx=2\n" },
     { NULL,      NULL }
 };
 
-// E55_FILES
+// dj_internal_e55_files
 //   constant: the files E55 parses with.
-static const struct dj_tests_arg_file E55_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e55_files[] =
 {
     { "E55.cfg", "[sub]\nx=1\n[other]\ny=2\n" },
     { NULL,      NULL }
 };
 
-// E56_FILES
+// dj_internal_e56_files
 //   constant: the files E56 parses with.
-static const struct dj_tests_arg_file E56_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e56_files[] =
 {
     { "E56.cfg", "[sub]\nx=1\n" },
     { NULL,      NULL }
 };
 
-// FILE_SUBCOMMAND_CASES
+// dj_internal_file_subcommand_cases
 //   constant: the cases of d_tests_arg_config_file_subcommands.
-static const struct dj_tests_arg_case FILE_SUBCOMMAND_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_subcommand_cases[] =
 {
     { "E35",
       d_internal_config_e35,
       { "--config", "E35.cfg" },
       NULL,
-      E35_FILES },
+      dj_internal_e35_files },
     { "E51",
       d_internal_config_e51,
       { "--config", "E51.cfg" },
       NULL,
-      E51_FILES },
+      dj_internal_e51_files },
     { "E52",
       d_internal_config_e52,
       { "--config", "E52.cfg" },
       NULL,
-      E52_FILES },
+      dj_internal_e52_files },
     { "E53",
       d_internal_config_e53,
       { "--config", "E53.cfg" },
       NULL,
-      E53_FILES },
+      dj_internal_e53_files },
     { "E54",
       d_internal_config_e54,
       { "--config", "E54.cfg" },
       NULL,
-      E54_FILES },
+      dj_internal_e54_files },
     { "E55",
       d_internal_config_e55,
       { "--config", "E55.cfg" },
       NULL,
-      E55_FILES },
+      dj_internal_e55_files },
     { "E56",
       d_internal_config_e56,
       { "--config", "E56.cfg" },
       NULL,
-      E56_FILES }
+      dj_internal_e56_files }
 };
 
 // FILE_SUBCOMMAND_COUNT
-//   constant: how many cases FILE_SUBCOMMAND_CASES holds.
+//   constant: how many cases dj_internal_file_subcommand_cases holds.
 static const size_t FILE_SUBCOMMAND_COUNT =
-    sizeof(FILE_SUBCOMMAND_CASES) / sizeof(FILE_SUBCOMMAND_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_subcommand_cases);
 
 /*
 d_tests_arg_config_file_subcommands
@@ -10724,9 +10702,9 @@ bool
 d_tests_arg_config_file_subcommands(void)
 {
     return d_tests_arg_cases("FILE_SUBCOMMANDS",
-                             FILE_SUBCOMMAND_CASES,
+                             dj_internal_file_subcommand_cases,
                              FILE_SUBCOMMAND_COUNT,
-                             FILE_SUBCOMMANDS);
+                             dj_internal_file_subcommands);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -10986,120 +10964,120 @@ d_internal_config_e65(
     return;
 }
 
-// E08_FILES
+// dj_internal_e08_files
 //   constant: the files E08 parses with.
-static const struct dj_tests_arg_file E08_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e08_files[] =
 {
     { "E08.cfg", "a=1\n" },
     { NULL,      NULL }
 };
 
-// E09_FILES
+// dj_internal_e09_files
 //   constant: the files E09 parses with.
-static const struct dj_tests_arg_file E09_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e09_files[] =
 {
     { "E09.cfg", "a=1\nunknown=2\n[nosub]\nq=3\n" },
     { NULL,      NULL }
 };
 
-// E10_FILES
+// dj_internal_e10_files
 //   constant: the files E10 parses with.
-static const struct dj_tests_arg_file E10_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e10_files[] =
 {
     { "E10.cfg", "a=1\nunknown=2\n" },
     { NULL,      NULL }
 };
 
-// E11_FILES
+// dj_internal_e11_files
 //   constant: the files E11 parses with.
-static const struct dj_tests_arg_file E11_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e11_files[] =
 {
     { "E11.cfg", "a=1\nunknown=2\nlist=[3,4]\n[sec]\nq=5\n" },
     { NULL,      NULL }
 };
 
-// E12_FILES
+// dj_internal_e12_files
 //   constant: the files E12 parses with.
-static const struct dj_tests_arg_file E12_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e12_files[] =
 {
     { "E12.cfg", "a=1\nunknown=2\n" },
     { NULL,      NULL }
 };
 
-// E15_FILES
+// dj_internal_e15_files
 //   constant: the files E15 parses with.
-static const struct dj_tests_arg_file E15_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e15_files[] =
 {
     { "E15.cfg", "a=1\n" },
     { NULL,      NULL }
 };
 
-// E45_FILES
+// dj_internal_e45_files
 //   constant: the files E45 parses with.
-static const struct dj_tests_arg_file E45_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e45_files[] =
 {
     { "E45.cfg", "[sub]\nx=1\ny=2\n" },
     { NULL,      NULL }
 };
 
-// E65_FILES
+// dj_internal_e65_files
 //   constant: the files E65 parses with.
-static const struct dj_tests_arg_file E65_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e65_files[] =
 {
     { "E65.cfg", "unknown=1\na=2\n" },
     { NULL,      NULL }
 };
 
-// FILE_EXTRA_CASES
+// dj_internal_file_extra_cases
 //   constant: the cases of d_tests_arg_config_file_extras.
-static const struct dj_tests_arg_case FILE_EXTRA_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_extra_cases[] =
 {
     { "E08",
       d_internal_config_e08,
       { "--config", "E08.cfg" },
       NULL,
-      E08_FILES },
+      dj_internal_e08_files },
     { "E09",
       d_internal_config_e30,
       { "--config", "E09.cfg" },
       NULL,
-      E09_FILES },
+      dj_internal_e09_files },
     { "E10",
       d_internal_config_e10,
       { "--config", "E10.cfg" },
       NULL,
-      E10_FILES },
+      dj_internal_e10_files },
     { "E11",
       d_internal_config_e11,
       { "--config", "E11.cfg" },
       NULL,
-      E11_FILES },
+      dj_internal_e11_files },
     { "E12",
       d_internal_config_e12,
       { "--config", "E12.cfg" },
       NULL,
-      E12_FILES },
+      dj_internal_e12_files },
     { "E15",
       d_internal_config_e15,
       { "--config", "E15.cfg" },
       NULL,
-      E15_FILES },
+      dj_internal_e15_files },
     { "E45",
       d_internal_config_e45,
       { "--config", "E45.cfg" },
       NULL,
-      E45_FILES },
+      dj_internal_e45_files },
     { "E65",
       d_internal_config_e65,
       { "--config", "E65.cfg" },
       NULL,
-      E65_FILES }
+      dj_internal_e65_files }
 };
 
 // FILE_EXTRA_COUNT
-//   constant: how many cases FILE_EXTRA_CASES holds.
+//   constant: how many cases dj_internal_file_extra_cases holds.
 static const size_t FILE_EXTRA_COUNT =
-    sizeof(FILE_EXTRA_CASES) / sizeof(FILE_EXTRA_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_extra_cases);
 
 /*
 d_tests_arg_config_file_extras
@@ -11115,9 +11093,9 @@ bool
 d_tests_arg_config_file_extras(void)
 {
     return d_tests_arg_cases("FILE_EXTRAS",
-                             FILE_EXTRA_CASES,
+                             dj_internal_file_extra_cases,
                              FILE_EXTRA_COUNT,
-                             FILE_EXTRAS);
+                             dj_internal_file_extras);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -11253,82 +11231,82 @@ d_internal_config_e67(
     return;
 }
 
-// E17_FILES
+// dj_internal_e17_files
 //   constant: the files E17 parses with.
-static const struct dj_tests_arg_file E17_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e17_files[] =
 {
     { "E17.cfg", "a=7\n" },
     { NULL,      NULL }
 };
 
-// E41_FILES
+// dj_internal_e41_files
 //   constant: the files E41 parses with.
-static const struct dj_tests_arg_file E41_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e41_files[] =
 {
     { "E41.cfg", "a=1\nb=0\na=2\n" },
     { NULL,      NULL }
 };
 
-// E47_FILES
+// dj_internal_e47_files
 //   constant: the files E47 parses with.
-static const struct dj_tests_arg_file E47_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e47_files[] =
 {
     { "E47.cfg", "a=3\n" },
     { NULL,      NULL }
 };
 
-// E66_FILES
+// dj_internal_e66_files
 //   constant: the files E66 parses with.
-static const struct dj_tests_arg_file E66_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e66_files[] =
 {
     { "E66.cfg", "a=1\n" },
     { NULL,      NULL }
 };
 
-// E67_FILES
+// dj_internal_e67_files
 //   constant: the files E67 parses with.
-static const struct dj_tests_arg_file E67_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e67_files[] =
 {
     { "E67a.cfg", "a=1\n" },
     { "E67b.cfg", "b=2\n" },
     { NULL,       NULL }
 };
 
-// FILE_SOURCE_CASES
+// dj_internal_file_source_cases
 //   constant: the cases of d_tests_arg_config_file_sources.
-static const struct dj_tests_arg_case FILE_SOURCE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_source_cases[] =
 {
     { "E17",
       d_internal_config_e17,
       { NULL },
       NULL,
-      E17_FILES },
+      dj_internal_e17_files },
     { "E41",
       d_internal_config_e41,
       { "--config", "E41.cfg" },
       NULL,
-      E41_FILES },
+      dj_internal_e41_files },
     { "E47",
       d_internal_config_e47,
       { "--config", "E47.cfg" },
       NULL,
-      E47_FILES },
+      dj_internal_e47_files },
     { "E66",
       d_internal_config_e30,
       { "--config", "E66.cfg", "--config", "E66x.cfg" },
       NULL,
-      E66_FILES },
+      dj_internal_e66_files },
     { "E67",
       d_internal_config_e67,
       { "--config", "E67b.cfg" },
       NULL,
-      E67_FILES }
+      dj_internal_e67_files }
 };
 
 // FILE_SOURCE_COUNT
-//   constant: how many cases FILE_SOURCE_CASES holds.
+//   constant: how many cases dj_internal_file_source_cases holds.
 static const size_t FILE_SOURCE_COUNT =
-    sizeof(FILE_SOURCE_CASES) / sizeof(FILE_SOURCE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_source_cases);
 
 /*
 d_tests_arg_config_file_sources
@@ -11344,9 +11322,9 @@ bool
 d_tests_arg_config_file_sources(void)
 {
     return d_tests_arg_cases("FILE_SOURCES",
-                             FILE_SOURCE_CASES,
+                             dj_internal_file_source_cases,
                              FILE_SOURCE_COUNT,
-                             FILE_SOURCES);
+                             dj_internal_file_sources);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -11458,80 +11436,80 @@ d_internal_config_e58(
     return;
 }
 
-// E16_VARIABLES
+// dj_internal_e16_variables
 //   constant: the environment variables E16 parses with.
-static const struct dj_tests_arg_env_var E16_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_e16_variables[] =
 {
     { "DJ_CFG_E16", "E16.cfg" },
     { NULL,         NULL }
 };
 
-// E16_FILES
+// dj_internal_e16_files
 //   constant: the files E16 parses with.
-static const struct dj_tests_arg_file E16_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e16_files[] =
 {
     { "E16.cfg", "a=6\n" },
     { NULL,      NULL }
 };
 
-// E68_VARIABLES
+// dj_internal_e68_variables
 //   constant: the environment variables E68 parses with.
-static const struct dj_tests_arg_env_var E68_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_e68_variables[] =
 {
     { "DJ_CFG_E68", "E68a.cfg" },
     { NULL,         NULL }
 };
 
-// E68_FILES
+// dj_internal_e68_files
 //   constant: the files E68 parses with.
-static const struct dj_tests_arg_file E68_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e68_files[] =
 {
     { "E68a.cfg", "a=1\n" },
     { "E68b.cfg", "b=2\n" },
     { NULL,       NULL }
 };
 
-// E58_VARIABLES
+// dj_internal_e58_variables
 //   constant: the environment variables E58 parses with.
-static const struct dj_tests_arg_env_var E58_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_e58_variables[] =
 {
     { "DJ_CFG_E58", "5" },
     { NULL,         NULL }
 };
 
-// E58_FILES
+// dj_internal_e58_files
 //   constant: the files E58 parses with.
-static const struct dj_tests_arg_file E58_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e58_files[] =
 {
     { "E58.cfg", "a=1\n" },
     { NULL,      NULL }
 };
 
-// FILE_ENVIRONMENT_CASES
+// dj_internal_file_environment_cases
 //   constant: the cases of d_tests_arg_config_file_environment.
-static const struct dj_tests_arg_case FILE_ENVIRONMENT_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_environment_cases[] =
 {
     { "E16",
       d_internal_config_e16,
       { NULL },
-      E16_VARIABLES,
-      E16_FILES },
+      dj_internal_e16_variables,
+      dj_internal_e16_files },
     { "E68",
       d_internal_config_e68,
       { "--config", "E68b.cfg" },
-      E68_VARIABLES,
-      E68_FILES },
+      dj_internal_e68_variables,
+      dj_internal_e68_files },
     { "E58",
       d_internal_config_e58,
       { "--config", "E58.cfg" },
-      E58_VARIABLES,
-      E58_FILES }
+      dj_internal_e58_variables,
+      dj_internal_e58_files }
 };
 
 // FILE_ENVIRONMENT_COUNT
-//   constant: how many cases FILE_ENVIRONMENT_CASES holds.
+//   constant: how many cases dj_internal_file_environment_cases holds.
 static const size_t FILE_ENVIRONMENT_COUNT =
-    sizeof(FILE_ENVIRONMENT_CASES) / sizeof(FILE_ENVIRONMENT_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_environment_cases);
 
 /*
 d_tests_arg_config_file_environment
@@ -11545,9 +11523,9 @@ bool
 d_tests_arg_config_file_environment(void)
 {
     return d_tests_arg_cases("FILE_ENVIRONMENT",
-                             FILE_ENVIRONMENT_CASES,
+                             dj_internal_file_environment_cases,
                              FILE_ENVIRONMENT_COUNT,
-                             FILE_ENVIRONMENT);
+                             dj_internal_file_environment);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES, D_INTERNAL_ARG_PARSER_ENVIRONMENT
@@ -11844,120 +11822,120 @@ d_internal_config_e81(
     return;
 }
 
-// E74_FILES
+// dj_internal_e74_files
 //   constant: the files E74 parses with.
-static const struct dj_tests_arg_file E74_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e74_files[] =
 {
     { "E74.cfg", "o = []\np = []\nq =\nr =\n" },
     { NULL,      NULL }
 };
 
-// E75_FILES
+// dj_internal_e75_files
 //   constant: the files E75 parses with.
-static const struct dj_tests_arg_file E75_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e75_files[] =
 {
     { "E75.cfg", "f = [true, false]\ng = [1, 2]\n" },
     { NULL,      NULL }
 };
 
-// E76_FILES
+// dj_internal_e76_files
 //   constant: the files E76 parses with.
-static const struct dj_tests_arg_file E76_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e76_files[] =
 {
     { "E76.cfg", "g = [1, 3]\n" },
     { NULL,      NULL }
 };
 
-// E77_FILES
+// dj_internal_e77_files
 //   constant: the files E77 parses with.
-static const struct dj_tests_arg_file E77_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e77_files[] =
 {
     { "E77.cfg", "a = [1, 2]\n" },
     { NULL,      NULL }
 };
 
-// E78_FILES
+// dj_internal_e78_files
 //   constant: the files E78 parses with.
-static const struct dj_tests_arg_file E78_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e78_files[] =
 {
     { "E78.cfg", "b = [1, 2, 3]\n" },
     { NULL,      NULL }
 };
 
-// E79_FILES
+// dj_internal_e79_files
 //   constant: the files E79 parses with.
-static const struct dj_tests_arg_file E79_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e79_files[] =
 {
     { "E79.cfg", "b = [1, 2]\n" },
     { NULL,      NULL }
 };
 
-// E80_FILES
+// dj_internal_e80_files
 //   constant: the files E80 parses with.
-static const struct dj_tests_arg_file E80_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e80_files[] =
 {
     { "E80.cfg", "c = [true, 1]\n" },
     { NULL,      NULL }
 };
 
-// E81_FILES
+// dj_internal_e81_files
 //   constant: the files E81 parses with.
-static const struct dj_tests_arg_file E81_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e81_files[] =
 {
     { "E81.cfg", "d = [1, 2, 3]\n" },
     { NULL,      NULL }
 };
 
-// FILE_FLAG_CASES
+// dj_internal_file_flag_cases
 //   constant: the cases of d_tests_arg_config_file_flags.
-static const struct dj_tests_arg_case FILE_FLAG_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_flag_cases[] =
 {
     { "E74",
       d_internal_config_e74,
       { "--config", "E74.cfg" },
       NULL,
-      E74_FILES },
+      dj_internal_e74_files },
     { "E75",
       d_internal_config_e75,
       { "--config", "E75.cfg" },
       NULL,
-      E75_FILES },
+      dj_internal_e75_files },
     { "E76",
       d_internal_config_e76,
       { "--config", "E76.cfg" },
       NULL,
-      E76_FILES },
+      dj_internal_e76_files },
     { "E77",
       d_internal_config_e77,
       { "--config", "E77.cfg" },
       NULL,
-      E77_FILES },
+      dj_internal_e77_files },
     { "E78",
       d_internal_config_e78,
       { "--config", "E78.cfg" },
       NULL,
-      E78_FILES },
+      dj_internal_e78_files },
     { "E79",
       d_internal_config_e78,
       { "--config", "E79.cfg" },
       NULL,
-      E79_FILES },
+      dj_internal_e79_files },
     { "E80",
       d_internal_config_e80,
       { "--config", "E80.cfg" },
       NULL,
-      E80_FILES },
+      dj_internal_e80_files },
     { "E81",
       d_internal_config_e81,
       { "--config", "E81.cfg" },
       NULL,
-      E81_FILES }
+      dj_internal_e81_files }
 };
 
 // FILE_FLAG_COUNT
-//   constant: how many cases FILE_FLAG_CASES holds.
+//   constant: how many cases dj_internal_file_flag_cases holds.
 static const size_t FILE_FLAG_COUNT =
-    sizeof(FILE_FLAG_CASES) / sizeof(FILE_FLAG_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_flag_cases);
 
 /*
 d_tests_arg_config_file_flags
@@ -11976,9 +11954,9 @@ bool
 d_tests_arg_config_file_flags(void)
 {
     return d_tests_arg_cases("FILE_FLAGS",
-                             FILE_FLAG_CASES,
+                             dj_internal_file_flag_cases,
                              FILE_FLAG_COUNT,
-                             FILE_FLAGS);
+                             dj_internal_file_flags);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -12348,146 +12326,146 @@ d_internal_config_e102(
     return;
 }
 
-// E82_FILES
+// dj_internal_e82_files
 //   constant: the files E82 parses with.
-static const struct dj_tests_arg_file E82_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e82_files[] =
 {
     { "E82.cfg", "x=1\n" },
     { NULL,      NULL }
 };
 
-// E83_FILES
+// dj_internal_e83_files
 //   constant: the files E83 parses with.
-static const struct dj_tests_arg_file E83_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e83_files[] =
 {
     { "E83.cfg", "pos=1\n" },
     { NULL,      NULL }
 };
 
-// E84_FILES
+// dj_internal_e84_files
 //   constant: the files E84 parses with.
-static const struct dj_tests_arg_file E84_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e84_files[] =
 {
     { "E84.cfg", "name=1\n" },
     { NULL,      NULL }
 };
 
-// E85_FILES
+// dj_internal_e85_files
 //   constant: the files E85 parses with.
-static const struct dj_tests_arg_file E85_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e85_files[] =
 {
     { "E85.cfg", "z=1\n" },
     { NULL,      NULL }
 };
 
-// E86_FILES
+// dj_internal_e86_files
 //   constant: the files E86 parses with.
-static const struct dj_tests_arg_file E86_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e86_files[] =
 {
     { "E86.cfg", "[s]\na=5\n" },
     { NULL,      NULL }
 };
 
-// E87_FILES
+// dj_internal_e87_files
 //   constant: the files E87 parses with.
-static const struct dj_tests_arg_file E87_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e87_files[] =
 {
     { "E87.cfg", "[s]\na=5\n" },
     { NULL,      NULL }
 };
 
-// E100_FILES
+// dj_internal_e100_files
 //   constant: the files E100 parses with.
-static const struct dj_tests_arg_file E100_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e100_files[] =
 {
     { "E100.cfg", "[s]\nx=1\n" },
     { NULL,       NULL }
 };
 
-// E101_FILES
+// dj_internal_e101_files
 //   constant: the files E101 parses with.
-static const struct dj_tests_arg_file E101_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e101_files[] =
 {
     { "E101.cfg", "x=1\n" },
     { NULL,       NULL }
 };
 
-// E102_FILES
+// dj_internal_e102_files
 //   constant: the files E102 parses with.
-static const struct dj_tests_arg_file E102_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e102_files[] =
 {
     { "E102.cfg", "[sub]\nx=1\n" },
     { NULL,       NULL }
 };
 
-// E103_FILES
+// dj_internal_e103_files
 //   constant: the files E103 parses with.
-static const struct dj_tests_arg_file E103_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e103_files[] =
 {
     { "E103.cfg", "a=1\n[nosub]\nq=3\n" },
     { NULL,       NULL }
 };
 
-// FILE_LOOKUP_CASES
+// dj_internal_file_lookup_cases
 //   constant: the cases of d_tests_arg_config_file_lookups.
-static const struct dj_tests_arg_case FILE_LOOKUP_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_lookup_cases[] =
 {
     { "E82",
       d_internal_config_e82,
       { "--config", "E82.cfg" },
       NULL,
-      E82_FILES },
+      dj_internal_e82_files },
     { "E83",
       d_internal_config_e83,
       { "--config", "E83.cfg" },
       NULL,
-      E83_FILES },
+      dj_internal_e83_files },
     { "E84",
       d_internal_config_e84,
       { "--config", "E84.cfg" },
       NULL,
-      E84_FILES },
+      dj_internal_e84_files },
     { "E85",
       d_internal_config_e85,
       { "--config", "E85.cfg" },
       NULL,
-      E85_FILES },
+      dj_internal_e85_files },
     { "E86",
       d_internal_config_e86,
       { "--config", "E86.cfg" },
       NULL,
-      E86_FILES },
+      dj_internal_e86_files },
     { "E87",
       d_internal_config_e87,
       { "--config", "E87.cfg" },
       NULL,
-      E87_FILES },
+      dj_internal_e87_files },
     { "E100",
       d_internal_config_e100,
       { "--config", "E100.cfg" },
       NULL,
-      E100_FILES },
+      dj_internal_e100_files },
     { "E101",
       d_internal_config_e101,
       { "--config", "E101.cfg" },
       NULL,
-      E101_FILES },
+      dj_internal_e101_files },
     { "E102",
       d_internal_config_e102,
       { "--config", "E102.cfg" },
       NULL,
-      E102_FILES },
+      dj_internal_e102_files },
     { "E103",
       d_internal_config_e10,
       { "--config", "E103.cfg" },
       NULL,
-      E103_FILES }
+      dj_internal_e103_files }
 };
 
 // FILE_LOOKUP_COUNT
-//   constant: how many cases FILE_LOOKUP_CASES holds.
+//   constant: how many cases dj_internal_file_lookup_cases holds.
 static const size_t FILE_LOOKUP_COUNT =
-    sizeof(FILE_LOOKUP_CASES) / sizeof(FILE_LOOKUP_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_lookup_cases);
 
 /*
 d_tests_arg_config_file_lookups
@@ -12507,9 +12485,9 @@ bool
 d_tests_arg_config_file_lookups(void)
 {
     return d_tests_arg_cases("FILE_LOOKUPS",
-                             FILE_LOOKUP_CASES,
+                             dj_internal_file_lookup_cases,
                              FILE_LOOKUP_COUNT,
-                             FILE_LOOKUPS);
+                             dj_internal_file_lookups);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -12602,42 +12580,42 @@ d_internal_config_e90(
     return;
 }
 
-// E88_FILES
+// dj_internal_e88_files
 //   constant: the files E88 parses with.
-static const struct dj_tests_arg_file E88_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e88_files[] =
 {
     { "E88.cfg", "++ = 1\na = 2\n-- = 3\n" },
     { NULL,      NULL }
 };
 
-// E90_FILES
+// dj_internal_e90_files
 //   constant: the files E90 parses with.
-static const struct dj_tests_arg_file E90_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e90_files[] =
 {
     { "E90.cfg", "a=1\n" },
     { NULL,      NULL }
 };
 
-// FILE_MARK_CASES
+// dj_internal_file_mark_cases
 //   constant: the cases of d_tests_arg_config_file_marks.
-static const struct dj_tests_arg_case FILE_MARK_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_mark_cases[] =
 {
     { "E88",
       d_internal_config_e88,
       { "--config", "E88.cfg" },
       NULL,
-      E88_FILES },
+      dj_internal_e88_files },
     { "E90",
       d_internal_config_e90,
       { "--b", "2", "--config", "E90.cfg" },
       NULL,
-      E90_FILES }
+      dj_internal_e90_files }
 };
 
 // FILE_MARK_COUNT
-//   constant: how many cases FILE_MARK_CASES holds.
+//   constant: how many cases dj_internal_file_mark_cases holds.
 static const size_t FILE_MARK_COUNT =
-    sizeof(FILE_MARK_CASES) / sizeof(FILE_MARK_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_mark_cases);
 
 /*
 d_tests_arg_config_file_marks
@@ -12652,9 +12630,9 @@ bool
 d_tests_arg_config_file_marks(void)
 {
     return d_tests_arg_cases("FILE_MARKS",
-                             FILE_MARK_CASES,
+                             dj_internal_file_mark_cases,
                              FILE_MARK_COUNT,
-                             FILE_MARKS);
+                             dj_internal_file_marks);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -12818,74 +12796,74 @@ d_internal_config_e110(
     return;
 }
 
-// E92_FILES
+// dj_internal_e92_files
 //   constant: the files E92 parses with.
-static const struct dj_tests_arg_file E92_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e92_files[] =
 {
     { "{}", "a=1\n" },
     { NULL, NULL }
 };
 
-// E93_FILES
+// dj_internal_e93_files
 //   constant: the files E93 parses with.
-static const struct dj_tests_arg_file E93_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e93_files[] =
 {
     { "{}", "a=1\n" },
     { NULL, NULL }
 };
 
-// E94_FILES
+// dj_internal_e94_files
 //   constant: the files E94 parses with.
-static const struct dj_tests_arg_file E94_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e94_files[] =
 {
     { "{}", "a=1\n" },
     { "x",  "a=2\n" },
     { NULL, NULL }
 };
 
-// E104_FILES
+// dj_internal_e104_files
 //   constant: the files E104 parses with.
-static const struct dj_tests_arg_file E104_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e104_files[] =
 {
     { "{}", "a=1\n" },
     { NULL, NULL }
 };
 
-// E105_FILES
+// dj_internal_e105_files
 //   constant: the files E105 parses with.
-static const struct dj_tests_arg_file E105_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e105_files[] =
 {
     { "{}", "a=1\n" },
     { NULL, NULL }
 };
 
-// E99_FILES
+// dj_internal_e99_files
 //   constant: the files E99 parses with.
-static const struct dj_tests_arg_file E99_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e99_files[] =
 {
     { "E99.cfg", "a=\"bad\\q\"\n" },
     { NULL,      NULL }
 };
 
-// E109_FILES
+// dj_internal_e109_files
 //   constant: the files E109 parses with.
-static const struct dj_tests_arg_file E109_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e109_files[] =
 {
     { "{}", "a=1\n" },
     { NULL, NULL }
 };
 
-// E110_FILES
+// dj_internal_e110_files
 //   constant: the files E110 parses with.
-static const struct dj_tests_arg_file E110_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e110_files[] =
 {
     { "{}", "a=1\n" },
     { NULL, NULL }
 };
 
-// FILE_NAMED_CASES
+// dj_internal_file_named_cases
 //   constant: the cases of d_tests_arg_config_file_named.
-static const struct dj_tests_arg_case FILE_NAMED_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_named_cases[] =
 {
     { "E91",
       d_internal_config_e30,
@@ -12896,17 +12874,17 @@ static const struct dj_tests_arg_case FILE_NAMED_CASES[] =
       d_internal_config_e30,
       { "--config", "%%", "--config", "{}" },
       NULL,
-      E92_FILES },
+      dj_internal_e92_files },
     { "E93",
       d_internal_config_e30,
       { "--config", "{}", "--config", "%%" },
       NULL,
-      E93_FILES },
+      dj_internal_e93_files },
     { "E94",
       d_internal_config_e30,
       { "--config", "x", "--config", "{}" },
       NULL,
-      E94_FILES },
+      dj_internal_e94_files },
     { "E95",
       d_internal_config_e30,
       { "--config", "" },
@@ -12916,12 +12894,12 @@ static const struct dj_tests_arg_case FILE_NAMED_CASES[] =
       d_internal_config_e30,
       { "--config", "", "--config", "{}" },
       NULL,
-      E104_FILES },
+      dj_internal_e104_files },
     { "E105",
       d_internal_config_e105,
       { NULL },
       NULL,
-      E105_FILES },
+      dj_internal_e105_files },
     { "E98",
       d_internal_config_e98,
       { NULL },
@@ -12931,23 +12909,23 @@ static const struct dj_tests_arg_case FILE_NAMED_CASES[] =
       d_internal_config_e99,
       { NULL },
       NULL,
-      E99_FILES },
+      dj_internal_e99_files },
     { "E109",
       d_internal_config_e109,
       { "--config", "{}" },
       NULL,
-      E109_FILES },
+      dj_internal_e109_files },
     { "E110",
       d_internal_config_e110,
       { "--config", "", "--config", "{}" },
       NULL,
-      E110_FILES }
+      dj_internal_e110_files }
 };
 
 // FILE_NAMED_COUNT
-//   constant: how many cases FILE_NAMED_CASES holds.
+//   constant: how many cases dj_internal_file_named_cases holds.
 static const size_t FILE_NAMED_COUNT =
-    sizeof(FILE_NAMED_CASES) / sizeof(FILE_NAMED_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_named_cases);
 
 /*
 d_tests_arg_config_file_named
@@ -12969,9 +12947,9 @@ bool
 d_tests_arg_config_file_named(void)
 {
     return d_tests_arg_cases("FILE_NAMED",
-                             FILE_NAMED_CASES,
+                             dj_internal_file_named_cases,
                              FILE_NAMED_COUNT,
-                             FILE_NAMED);
+                             dj_internal_file_named);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -13126,92 +13104,92 @@ d_internal_config_e106(
     return;
 }
 
-// E89_VARIABLES
+// dj_internal_e89_variables
 //   constant: the environment variables E89 parses with.
-static const struct dj_tests_arg_env_var E89_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_e89_variables[] =
 {
     { "DJ_CFG_E89", "7" },
     { NULL,         NULL }
 };
 
-// E89_FILES
+// dj_internal_e89_files
 //   constant: the files E89 parses with.
-static const struct dj_tests_arg_file E89_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e89_files[] =
 {
     { "E89.cfg", "[sub]\nx=1\n" },
     { NULL,      NULL }
 };
 
-// E96_VARIABLES
+// dj_internal_e96_variables
 //   constant: the environment variables E96 parses with.
-static const struct dj_tests_arg_env_var E96_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_e96_variables[] =
 {
     { "E", "c" },
     { NULL, NULL }
 };
 
-// E96_FILES
+// dj_internal_e96_files
 //   constant: the files E96 parses with.
-static const struct dj_tests_arg_file E96_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e96_files[] =
 {
     { "c", "a=3\n" },
     { NULL, NULL }
 };
 
-// E97_VARIABLES
+// dj_internal_e97_variables
 //   constant: the environment variables E97 parses with.
-static const struct dj_tests_arg_env_var E97_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_e97_variables[] =
 {
     { "DJ_CFG_E97", "" },
     { NULL,         NULL }
 };
 
-// E106_VARIABLES
+// dj_internal_e106_variables
 //   constant: the environment variables E106 parses with.
-static const struct dj_tests_arg_env_var E106_VARIABLES[] =
+static const struct dj_tests_arg_env_var dj_internal_e106_variables[] =
 {
     { "DJ_CFG_E106", "{}" },
     { NULL,          NULL }
 };
 
-// E106_FILES
+// dj_internal_e106_files
 //   constant: the files E106 parses with.
-static const struct dj_tests_arg_file E106_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e106_files[] =
 {
     { "{}", "a=1\n" },
     { NULL, NULL }
 };
 
-// FILE_VARIABLE_CASES
+// dj_internal_file_variable_cases
 //   constant: the cases of d_tests_arg_config_file_variables.
-static const struct dj_tests_arg_case FILE_VARIABLE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_file_variable_cases[] =
 {
     { "E89",
       d_internal_config_e89,
       { "--config", "E89.cfg" },
-      E89_VARIABLES,
-      E89_FILES },
+      dj_internal_e89_variables,
+      dj_internal_e89_files },
     { "E96",
       d_internal_config_e96,
       { NULL },
-      E96_VARIABLES,
-      E96_FILES },
+      dj_internal_e96_variables,
+      dj_internal_e96_files },
     { "E97",
       d_internal_config_e97,
       { NULL },
-      E97_VARIABLES,
+      dj_internal_e97_variables,
       NULL },
     { "E106",
       d_internal_config_e106,
       { NULL },
-      E106_VARIABLES,
-      E106_FILES }
+      dj_internal_e106_variables,
+      dj_internal_e106_files }
 };
 
 // FILE_VARIABLE_COUNT
-//   constant: how many cases FILE_VARIABLE_CASES holds.
+//   constant: how many cases dj_internal_file_variable_cases holds.
 static const size_t FILE_VARIABLE_COUNT =
-    sizeof(FILE_VARIABLE_CASES) / sizeof(FILE_VARIABLE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_file_variable_cases);
 
 /*
 d_tests_arg_config_file_variables
@@ -13227,9 +13205,9 @@ bool
 d_tests_arg_config_file_variables(void)
 {
     return d_tests_arg_cases("FILE_VARIABLES",
-                             FILE_VARIABLE_CASES,
+                             dj_internal_file_variable_cases,
                              FILE_VARIABLE_COUNT,
-                             FILE_VARIABLES);
+                             dj_internal_file_variables);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES, D_INTERNAL_ARG_PARSER_ENVIRONMENT
@@ -13347,12 +13325,12 @@ d_internal_config_permitted(
 
 /*
 d_tests_arg_config_file_permissions
-  Configuration files that are there but cannot be read: no permission at
-all, given, which CLI11 refuses as a FileError, and as a default, which it
-skips, leaving the configuration option unused. Root reads them, and
-Windows reads a file that is only read-only, so the transcript expected is
-chosen by whether the process can read one: FILE_PERMISSIONS, CLI11's run as
-root, or FILE_PERMISSIONS_DENIED, its run by a user who cannot.
+  Configuration files that are there but cannot be read: no permission at all,
+given, which CLI11 refuses as a FileError, and as a default, which it skips,
+leaving the configuration option unused. Root reads them, and Windows reads a
+file that is only read-only, so the transcript expected is chosen by whether the
+process can read one: dj_internal_file_permissions, CLI11's run as root, or
+dj_internal_file_permissions_denied, its run by a user who cannot.
   Tests the following:
   - a file given that cannot be read, refused
   - a default file that cannot be read, skipped
@@ -13382,12 +13360,12 @@ d_tests_arg_config_file_permissions(void)
         ( (made) &&
           (!d_internal_config_readable("E107.cfg")) );
     const bool                ran     =
-        ( (made)                                                           &&
+        ( (made)                                               &&
           (d_internal_config_permitted(&written,
                                        "E107",
                                        NULL,
                                        GIVEN,
-                                       sizeof(GIVEN) / sizeof(GIVEN[0])))  &&
+                                       D_ARRAY_COUNT(GIVEN)))  &&
           (d_internal_config_permitted(&written,
                                        "E108",
                                        "E108.cfg",
@@ -13397,8 +13375,8 @@ d_tests_arg_config_file_permissions(void)
         d_tests_arg_same("FILE_PERMISSIONS",
                          d_arg_buffer_text(&written),
                          (denied)
-                         ? FILE_PERMISSIONS_DENIED
-                         : FILE_PERMISSIONS);
+                         ? dj_internal_file_permissions_denied
+                         : dj_internal_file_permissions);
     const bool                kept    = ( (written.failed == 0) &&
                                           (!scratch.failed) );
 
@@ -13461,7 +13439,7 @@ d_internal_config_e28(
     (void)d_internal_config_parsed(_run,
                                    "E28",
                                    ARGS,
-                                   sizeof(ARGS) / sizeof(ARGS[0]));
+                                   D_ARRAY_COUNT(ARGS));
     (void)d_internal_config_streamed(_run,
                                      "E28",
                                      "b=true\na=2\nc=3\n");
@@ -13561,7 +13539,7 @@ d_internal_config_e57(
     (void)d_internal_config_parsed(_run,
                                    "E57",
                                    ARGS,
-                                   sizeof(ARGS) / sizeof(ARGS[0]));
+                                   D_ARRAY_COUNT(ARGS));
     (void)d_internal_config_streamed(_run,
                                      "E57",
                                      "[sub]\nx=5\n");
@@ -13756,9 +13734,9 @@ d_internal_config_e114(
     return;
 }
 
-// STREAM_STEPS
+// dj_internal_stream_steps
 //   constant: the cases of d_tests_arg_config_streams.
-static const dj_tests_arg_define_fn STREAM_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_stream_steps[] =
 {
     d_internal_config_e28,
     d_internal_config_e29,
@@ -13773,9 +13751,9 @@ static const dj_tests_arg_define_fn STREAM_STEPS[] =
 };
 
 // STREAM_COUNT
-//   constant: how many cases STREAM_STEPS holds.
+//   constant: how many cases dj_internal_stream_steps holds.
 static const size_t STREAM_COUNT =
-    sizeof(STREAM_STEPS) / sizeof(STREAM_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_stream_steps);
 
 /*
 d_tests_arg_config_streams
@@ -13794,9 +13772,9 @@ bool
 d_tests_arg_config_streams(void)
 {
     return d_tests_arg_steps("STREAMS",
-                             STREAM_STEPS,
+                             dj_internal_stream_steps,
                              STREAM_COUNT,
-                             STREAMS);
+                             dj_internal_streams);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -13808,68 +13786,68 @@ d_tests_arg_config_streams(void)
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
-// E37_FILES
+// dj_internal_e37_files
 //   constant: the files E37 parses with.
-static const struct dj_tests_arg_file E37_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e37_files[] =
 {
     { "E37.cfg", "a = '''x\r\ny'''\r\nb = 2\r\n" },
     { NULL,      NULL }
 };
 
-// E71_FILES
+// dj_internal_e71_files
 //   constant: the files E71 parses with.
-static const struct dj_tests_arg_file E71_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e71_files[] =
 {
     { "E71.cfg", "a = \"\"\"x \\\r\n  y\"\"\"\r\nb = 2\r\n" },
     { NULL,      NULL }
 };
 
-// E72_FILES
+// dj_internal_e72_files
 //   constant: the files E72 parses with.
-static const struct dj_tests_arg_file E72_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e72_files[] =
 {
     { "E72.cfg", "a=1\n\x1a\nb=2\n" },
     { NULL,      NULL }
 };
 
-// E73_FILES
+// dj_internal_e73_files
 //   constant: the files E73 parses with.
-static const struct dj_tests_arg_file E73_FILES[] =
+static const struct dj_tests_arg_file dj_internal_e73_files[] =
 {
     { "E73.cfg", "a=1\r\n[sub]\r\nb=2\r\n" },
     { NULL,      NULL }
 };
 
-// TEXT_MODE_CASES
+// dj_internal_text_mode_cases
 //   constant: the cases of d_tests_arg_config_text_mode.
-static const struct dj_tests_arg_case TEXT_MODE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_text_mode_cases[] =
 {
     { "E37",
       d_internal_config_e13,
       { "--config", "E37.cfg" },
       NULL,
-      E37_FILES },
+      dj_internal_e37_files },
     { "E71",
       d_internal_config_e13,
       { "--config", "E71.cfg" },
       NULL,
-      E71_FILES },
+      dj_internal_e71_files },
     { "E72",
       d_internal_config_e13,
       { "--config", "E72.cfg" },
       NULL,
-      E72_FILES },
+      dj_internal_e72_files },
     { "E73",
       d_internal_config_e13,
       { "--config", "E73.cfg" },
       NULL,
-      E73_FILES }
+      dj_internal_e73_files }
 };
 
 // TEXT_MODE_COUNT
-//   constant: how many cases TEXT_MODE_CASES holds.
+//   constant: how many cases dj_internal_text_mode_cases holds.
 static const size_t TEXT_MODE_COUNT =
-    sizeof(TEXT_MODE_CASES) / sizeof(TEXT_MODE_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_text_mode_cases);
 
 /*
 d_tests_arg_config_text_mode
@@ -13887,11 +13865,11 @@ d_tests_arg_config_text_mode(void)
 {
     // the transcript of the system: a file read as text on Windows
     const char* const expected = (D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID))
-                                 ? TEXT_MODE_WINDOWS
-                                 : TEXT_MODE;
+                                 ? dj_internal_text_mode_windows
+                                 : dj_internal_text_mode;
 
     return d_tests_arg_cases("TEXT_MODE",
-                             TEXT_MODE_CASES,
+                             dj_internal_text_mode_cases,
                              TEXT_MODE_COUNT,
                              expected);
 }
@@ -13951,7 +13929,7 @@ d_internal_config_w01(
     (void)d_internal_config_written(_run,
                                     "W01",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14036,7 +14014,7 @@ d_internal_config_w02(
     (void)d_internal_config_written(_run,
                                     "W02",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14093,7 +14071,7 @@ d_internal_config_w10(
     (void)d_internal_config_written(_run,
                                     "W10",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14154,7 +14132,7 @@ d_internal_config_w11(
     (void)d_internal_config_written(_run,
                                     "W11",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14199,7 +14177,7 @@ d_internal_config_w14(
     (void)d_internal_config_written(_run,
                                     "W14",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14248,7 +14226,7 @@ d_internal_config_w15(
     (void)d_internal_config_written(_run,
                                     "W15",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14290,7 +14268,7 @@ d_internal_config_w16(
     (void)d_internal_config_written(_run,
                                     "W16",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14336,7 +14314,7 @@ d_internal_config_w17(
     (void)d_internal_config_written(_run,
                                     "W17",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14376,9 +14354,9 @@ d_internal_config_w19(
     return;
 }
 
-// WRITE_BASIC_STEPS
+// dj_internal_write_basic_steps
 //   constant: the cases of d_tests_arg_config_write_basics.
-static const dj_tests_arg_define_fn WRITE_BASIC_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_basic_steps[] =
 {
     d_internal_config_w01,
     d_internal_config_w02,
@@ -14392,9 +14370,9 @@ static const dj_tests_arg_define_fn WRITE_BASIC_STEPS[] =
 };
 
 // WRITE_BASIC_COUNT
-//   constant: how many cases WRITE_BASIC_STEPS holds.
+//   constant: how many cases dj_internal_write_basic_steps holds.
 static const size_t WRITE_BASIC_COUNT =
-    sizeof(WRITE_BASIC_STEPS) / sizeof(WRITE_BASIC_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_basic_steps);
 
 /*
 d_tests_arg_config_write_basics
@@ -14412,9 +14390,9 @@ bool
 d_tests_arg_config_write_basics(void)
 {
     return d_tests_arg_steps("WRITE_BASICS",
-                             WRITE_BASIC_STEPS,
+                             dj_internal_write_basic_steps,
                              WRITE_BASIC_COUNT,
-                             WRITE_BASICS);
+                             dj_internal_write_basics);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -14542,7 +14520,7 @@ d_internal_config_w03(
     (void)d_internal_config_written(_run,
                                     "W03",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14604,24 +14582,24 @@ d_internal_config_w05(
     (void)d_internal_config_written(_run,
                                     "W05",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_TEXT_STEPS
+// dj_internal_write_text_steps
 //   constant: the cases of d_tests_arg_config_write_text.
-static const dj_tests_arg_define_fn WRITE_TEXT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_text_steps[] =
 {
     d_internal_config_w03,
     d_internal_config_w05
 };
 
 // WRITE_TEXT_COUNT
-//   constant: how many cases WRITE_TEXT_STEPS holds.
+//   constant: how many cases dj_internal_write_text_steps holds.
 static const size_t WRITE_TEXT_COUNT =
-    sizeof(WRITE_TEXT_STEPS) / sizeof(WRITE_TEXT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_text_steps);
 
 /*
 d_tests_arg_config_write_text
@@ -14637,9 +14615,9 @@ bool
 d_tests_arg_config_write_text(void)
 {
     return d_tests_arg_steps("WRITE_TEXT",
-                             WRITE_TEXT_STEPS,
+                             dj_internal_write_text_steps,
                              WRITE_TEXT_COUNT,
-                             WRITE_TEXT);
+                             dj_internal_write_text);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -14692,23 +14670,23 @@ d_internal_config_w04(
     (void)d_internal_config_written(_run,
                                     "W04",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_LONG_STEPS
+// dj_internal_write_long_steps
 //   constant: the cases of d_tests_arg_config_write_long.
-static const dj_tests_arg_define_fn WRITE_LONG_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_long_steps[] =
 {
     d_internal_config_w04
 };
 
 // WRITE_LONG_COUNT
-//   constant: how many cases WRITE_LONG_STEPS holds.
+//   constant: how many cases dj_internal_write_long_steps holds.
 static const size_t WRITE_LONG_COUNT =
-    sizeof(WRITE_LONG_STEPS) / sizeof(WRITE_LONG_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_long_steps);
 
 /*
 d_tests_arg_config_write_long
@@ -14722,9 +14700,9 @@ bool
 d_tests_arg_config_write_long(void)
 {
     return d_tests_arg_steps("WRITE_LONG",
-                             WRITE_LONG_STEPS,
+                             dj_internal_write_long_steps,
                              WRITE_LONG_COUNT,
-                             WRITE_LONG);
+                             dj_internal_write_long);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -14781,23 +14759,23 @@ d_internal_config_w26(
     (void)d_internal_config_written(_run,
                                     "W26",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_LONGER_STEPS
+// dj_internal_write_longer_steps
 //   constant: the cases of d_tests_arg_config_write_longer.
-static const dj_tests_arg_define_fn WRITE_LONGER_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_longer_steps[] =
 {
     d_internal_config_w26
 };
 
 // WRITE_LONGER_COUNT
-//   constant: how many cases WRITE_LONGER_STEPS holds.
+//   constant: how many cases dj_internal_write_longer_steps holds.
 static const size_t WRITE_LONGER_COUNT =
-    sizeof(WRITE_LONGER_STEPS) / sizeof(WRITE_LONGER_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_longer_steps);
 
 /*
 d_tests_arg_config_write_longer
@@ -14810,9 +14788,9 @@ bool
 d_tests_arg_config_write_longer(void)
 {
     return d_tests_arg_steps("WRITE_LONGER",
-                             WRITE_LONGER_STEPS,
+                             dj_internal_write_longer_steps,
                              WRITE_LONGER_COUNT,
-                             WRITE_LONGER);
+                             dj_internal_write_longer);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -14912,7 +14890,7 @@ d_internal_config_w09(
     (void)d_internal_config_written(_run,
                                     "W09",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -14981,24 +14959,24 @@ d_internal_config_w23(
     (void)d_internal_config_written(_run,
                                     "W23",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_POLICY_STEPS
+// dj_internal_write_policy_steps
 //   constant: the cases of d_tests_arg_config_write_policies.
-static const dj_tests_arg_define_fn WRITE_POLICY_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_policy_steps[] =
 {
     d_internal_config_w09,
     d_internal_config_w23
 };
 
 // WRITE_POLICY_COUNT
-//   constant: how many cases WRITE_POLICY_STEPS holds.
+//   constant: how many cases dj_internal_write_policy_steps holds.
 static const size_t WRITE_POLICY_COUNT =
-    sizeof(WRITE_POLICY_STEPS) / sizeof(WRITE_POLICY_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_policy_steps);
 
 /*
 d_tests_arg_config_write_policies
@@ -15013,9 +14991,9 @@ bool
 d_tests_arg_config_write_policies(void)
 {
     return d_tests_arg_steps("WRITE_POLICIES",
-                             WRITE_POLICY_STEPS,
+                             dj_internal_write_policy_steps,
                              WRITE_POLICY_COUNT,
-                             WRITE_POLICIES);
+                             dj_internal_write_policies);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -15086,7 +15064,7 @@ d_internal_config_w06(
     (void)d_internal_config_written(_run,
                                     "W06",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -15157,7 +15135,7 @@ d_internal_config_w07(
     (void)d_internal_config_written(_run,
                                     "W07",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -15211,7 +15189,7 @@ d_internal_config_w18(
     (void)d_internal_config_written(_run,
                                     "W18",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -15253,15 +15231,15 @@ d_internal_config_w21(
     (void)d_internal_config_written(_run,
                                     "W21",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_COMMAND_STEPS
+// dj_internal_write_command_steps
 //   constant: the cases of d_tests_arg_config_write_commands.
-static const dj_tests_arg_define_fn WRITE_COMMAND_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_command_steps[] =
 {
     d_internal_config_w06,
     d_internal_config_w07,
@@ -15270,9 +15248,9 @@ static const dj_tests_arg_define_fn WRITE_COMMAND_STEPS[] =
 };
 
 // WRITE_COMMAND_COUNT
-//   constant: how many cases WRITE_COMMAND_STEPS holds.
+//   constant: how many cases dj_internal_write_command_steps holds.
 static const size_t WRITE_COMMAND_COUNT =
-    sizeof(WRITE_COMMAND_STEPS) / sizeof(WRITE_COMMAND_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_command_steps);
 
 /*
 d_tests_arg_config_write_commands
@@ -15287,9 +15265,9 @@ bool
 d_tests_arg_config_write_commands(void)
 {
     return d_tests_arg_steps("WRITE_COMMANDS",
-                             WRITE_COMMAND_STEPS,
+                             dj_internal_write_command_steps,
                              WRITE_COMMAND_COUNT,
-                             WRITE_COMMANDS);
+                             dj_internal_write_commands);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -15372,7 +15350,7 @@ d_internal_config_w08(
     (void)d_internal_config_written(_run,
                                     "W08",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -15423,7 +15401,7 @@ d_internal_config_w13(
     (void)d_internal_config_written(_run,
                                     "W13",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -15466,15 +15444,15 @@ d_internal_config_w22(
     (void)d_internal_config_written(_run,
                                     "W22",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_GROUP_STEPS
+// dj_internal_write_group_steps
 //   constant: the cases of d_tests_arg_config_write_groups.
-static const dj_tests_arg_define_fn WRITE_GROUP_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_group_steps[] =
 {
     d_internal_config_w08,
     d_internal_config_w13,
@@ -15482,9 +15460,9 @@ static const dj_tests_arg_define_fn WRITE_GROUP_STEPS[] =
 };
 
 // WRITE_GROUP_COUNT
-//   constant: how many cases WRITE_GROUP_STEPS holds.
+//   constant: how many cases dj_internal_write_group_steps holds.
 static const size_t WRITE_GROUP_COUNT =
-    sizeof(WRITE_GROUP_STEPS) / sizeof(WRITE_GROUP_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_group_steps);
 
 /*
 d_tests_arg_config_write_groups
@@ -15500,9 +15478,9 @@ bool
 d_tests_arg_config_write_groups(void)
 {
     return d_tests_arg_steps("WRITE_GROUPS",
-                             WRITE_GROUP_STEPS,
+                             dj_internal_write_group_steps,
                              WRITE_GROUP_COUNT,
-                             WRITE_GROUPS);
+                             dj_internal_write_groups);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -15564,7 +15542,7 @@ d_internal_config_w12(
     (void)d_internal_config_written(_run,
                                     "W12",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -15647,24 +15625,24 @@ d_internal_config_w25(
     (void)d_internal_config_written(_run,
                                     "W25",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_FORMAT_STEPS
+// dj_internal_write_format_steps
 //   constant: the cases of d_tests_arg_config_write_formats.
-static const dj_tests_arg_define_fn WRITE_FORMAT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_format_steps[] =
 {
     d_internal_config_w12,
     d_internal_config_w25
 };
 
 // WRITE_FORMAT_COUNT
-//   constant: how many cases WRITE_FORMAT_STEPS holds.
+//   constant: how many cases dj_internal_write_format_steps holds.
 static const size_t WRITE_FORMAT_COUNT =
-    sizeof(WRITE_FORMAT_STEPS) / sizeof(WRITE_FORMAT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_format_steps);
 
 /*
 d_tests_arg_config_write_formats
@@ -15678,9 +15656,9 @@ bool
 d_tests_arg_config_write_formats(void)
 {
     return d_tests_arg_steps("WRITE_FORMATS",
-                             WRITE_FORMAT_STEPS,
+                             dj_internal_write_format_steps,
                              WRITE_FORMAT_COUNT,
-                             WRITE_FORMATS);
+                             dj_internal_write_formats);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -15739,7 +15717,7 @@ d_internal_config_w24(
     (void)d_internal_config_written(_run,
                                     "W24",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "pre.");
 
     return;
@@ -15799,24 +15777,24 @@ d_internal_config_w27(
     (void)d_internal_config_written(_run,
                                     "W27",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "pre.");
 
     return;
 }
 
-// WRITE_PREFIX_STEPS
+// dj_internal_write_prefix_steps
 //   constant: the cases of d_tests_arg_config_write_prefix.
-static const dj_tests_arg_define_fn WRITE_PREFIX_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_prefix_steps[] =
 {
     d_internal_config_w24,
     d_internal_config_w27
 };
 
 // WRITE_PREFIX_COUNT
-//   constant: how many cases WRITE_PREFIX_STEPS holds.
+//   constant: how many cases dj_internal_write_prefix_steps holds.
 static const size_t WRITE_PREFIX_COUNT =
-    sizeof(WRITE_PREFIX_STEPS) / sizeof(WRITE_PREFIX_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_prefix_steps);
 
 /*
 d_tests_arg_config_write_prefix
@@ -15832,9 +15810,9 @@ bool
 d_tests_arg_config_write_prefix(void)
 {
     return d_tests_arg_steps("WRITE_PREFIX",
-                             WRITE_PREFIX_STEPS,
+                             dj_internal_write_prefix_steps,
                              WRITE_PREFIX_COUNT,
-                             WRITE_PREFIX);
+                             dj_internal_write_prefix);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -15944,23 +15922,23 @@ d_internal_config_w28(
     (void)d_internal_config_written(_run,
                                     "W28",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_VALUE_STEPS
+// dj_internal_write_value_steps
 //   constant: the cases of d_tests_arg_config_write_values.
-static const dj_tests_arg_define_fn WRITE_VALUE_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_value_steps[] =
 {
     d_internal_config_w28
 };
 
 // WRITE_VALUE_COUNT
-//   constant: how many cases WRITE_VALUE_STEPS holds.
+//   constant: how many cases dj_internal_write_value_steps holds.
 static const size_t WRITE_VALUE_COUNT =
-    sizeof(WRITE_VALUE_STEPS) / sizeof(WRITE_VALUE_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_value_steps);
 
 /*
 d_tests_arg_config_write_values
@@ -15976,9 +15954,9 @@ bool
 d_tests_arg_config_write_values(void)
 {
     return d_tests_arg_steps("WRITE_VALUES",
-                             WRITE_VALUE_STEPS,
+                             dj_internal_write_value_steps,
                              WRITE_VALUE_COUNT,
-                             WRITE_VALUES);
+                             dj_internal_write_values);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -16025,23 +16003,23 @@ d_internal_config_w29(
     (void)d_internal_config_written(_run,
                                     "W29",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_QUOTING_STEPS
+// dj_internal_write_quoting_steps
 //   constant: the cases of d_tests_arg_config_write_quoting.
-static const dj_tests_arg_define_fn WRITE_QUOTING_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_quoting_steps[] =
 {
     d_internal_config_w29
 };
 
 // WRITE_QUOTING_COUNT
-//   constant: how many cases WRITE_QUOTING_STEPS holds.
+//   constant: how many cases dj_internal_write_quoting_steps holds.
 static const size_t WRITE_QUOTING_COUNT =
-    sizeof(WRITE_QUOTING_STEPS) / sizeof(WRITE_QUOTING_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_quoting_steps);
 
 /*
 d_tests_arg_config_write_quoting
@@ -16055,9 +16033,9 @@ bool
 d_tests_arg_config_write_quoting(void)
 {
     return d_tests_arg_steps("WRITE_QUOTING",
-                             WRITE_QUOTING_STEPS,
+                             dj_internal_write_quoting_steps,
                              WRITE_QUOTING_COUNT,
-                             WRITE_QUOTING);
+                             dj_internal_write_quoting);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -16110,23 +16088,23 @@ d_internal_config_w44(
     (void)d_internal_config_written(_run,
                                     "W44",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_TRIPLE_STEPS
+// dj_internal_write_triple_steps
 //   constant: the cases of d_tests_arg_config_write_triples.
-static const dj_tests_arg_define_fn WRITE_TRIPLE_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_triple_steps[] =
 {
     d_internal_config_w44
 };
 
 // WRITE_TRIPLE_COUNT
-//   constant: how many cases WRITE_TRIPLE_STEPS holds.
+//   constant: how many cases dj_internal_write_triple_steps holds.
 static const size_t WRITE_TRIPLE_COUNT =
-    sizeof(WRITE_TRIPLE_STEPS) / sizeof(WRITE_TRIPLE_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_triple_steps);
 
 /*
 d_tests_arg_config_write_triples
@@ -16140,9 +16118,9 @@ bool
 d_tests_arg_config_write_triples(void)
 {
     return d_tests_arg_steps("WRITE_TRIPLES",
-                             WRITE_TRIPLE_STEPS,
+                             dj_internal_write_triple_steps,
                              WRITE_TRIPLE_COUNT,
-                             WRITE_TRIPLES);
+                             dj_internal_write_triples);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -16189,7 +16167,7 @@ d_internal_config_w30(
     (void)d_internal_config_written(_run,
                                     "W30",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -16232,24 +16210,24 @@ d_internal_config_w31(
     (void)d_internal_config_written(_run,
                                     "W31",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_NAME_STEPS
+// dj_internal_write_name_steps
 //   constant: the cases of d_tests_arg_config_write_names.
-static const dj_tests_arg_define_fn WRITE_NAME_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_name_steps[] =
 {
     d_internal_config_w30,
     d_internal_config_w31
 };
 
 // WRITE_NAME_COUNT
-//   constant: how many cases WRITE_NAME_STEPS holds.
+//   constant: how many cases dj_internal_write_name_steps holds.
 static const size_t WRITE_NAME_COUNT =
-    sizeof(WRITE_NAME_STEPS) / sizeof(WRITE_NAME_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_name_steps);
 
 /*
 d_tests_arg_config_write_names
@@ -16264,9 +16242,9 @@ bool
 d_tests_arg_config_write_names(void)
 {
     return d_tests_arg_steps("WRITE_NAMES",
-                             WRITE_NAME_STEPS,
+                             dj_internal_write_name_steps,
                              WRITE_NAME_COUNT,
-                             WRITE_NAMES);
+                             dj_internal_write_names);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -16364,23 +16342,23 @@ d_internal_config_w32(
     (void)d_internal_config_written(_run,
                                     "W32",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_FLAG_STEPS
+// dj_internal_write_flag_steps
 //   constant: the cases of d_tests_arg_config_write_flags.
-static const dj_tests_arg_define_fn WRITE_FLAG_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_flag_steps[] =
 {
     d_internal_config_w32
 };
 
 // WRITE_FLAG_COUNT
-//   constant: how many cases WRITE_FLAG_STEPS holds.
+//   constant: how many cases dj_internal_write_flag_steps holds.
 static const size_t WRITE_FLAG_COUNT =
-    sizeof(WRITE_FLAG_STEPS) / sizeof(WRITE_FLAG_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_flag_steps);
 
 /*
 d_tests_arg_config_write_flags
@@ -16395,9 +16373,9 @@ bool
 d_tests_arg_config_write_flags(void)
 {
     return d_tests_arg_steps("WRITE_FLAGS",
-                             WRITE_FLAG_STEPS,
+                             dj_internal_write_flag_steps,
                              WRITE_FLAG_COUNT,
-                             WRITE_FLAGS);
+                             dj_internal_write_flags);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -16452,23 +16430,23 @@ d_internal_config_w33(
     (void)d_internal_config_written(_run,
                                     "W33",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_ORDER_STEPS
+// dj_internal_write_order_steps
 //   constant: the cases of d_tests_arg_config_write_orders.
-static const dj_tests_arg_define_fn WRITE_ORDER_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_order_steps[] =
 {
     d_internal_config_w33
 };
 
 // WRITE_ORDER_COUNT
-//   constant: how many cases WRITE_ORDER_STEPS holds.
+//   constant: how many cases dj_internal_write_order_steps holds.
 static const size_t WRITE_ORDER_COUNT =
-    sizeof(WRITE_ORDER_STEPS) / sizeof(WRITE_ORDER_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_order_steps);
 
 /*
 d_tests_arg_config_write_orders
@@ -16480,9 +16458,9 @@ bool
 d_tests_arg_config_write_orders(void)
 {
     return d_tests_arg_steps("WRITE_ORDERS",
-                             WRITE_ORDER_STEPS,
+                             dj_internal_write_order_steps,
                              WRITE_ORDER_COUNT,
-                             WRITE_ORDERS);
+                             dj_internal_write_orders);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -16594,23 +16572,23 @@ d_internal_config_w34(
     (void)d_internal_config_written(_run,
                                     "W34",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// WRITE_SUM_STEPS
+// dj_internal_write_sum_steps
 //   constant: the cases of d_tests_arg_config_write_sums.
-static const dj_tests_arg_define_fn WRITE_SUM_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_sum_steps[] =
 {
     d_internal_config_w34
 };
 
 // WRITE_SUM_COUNT
-//   constant: how many cases WRITE_SUM_STEPS holds.
+//   constant: how many cases dj_internal_write_sum_steps holds.
 static const size_t WRITE_SUM_COUNT =
-    sizeof(WRITE_SUM_STEPS) / sizeof(WRITE_SUM_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_sum_steps);
 
 /*
 d_tests_arg_config_write_sums
@@ -16624,9 +16602,9 @@ bool
 d_tests_arg_config_write_sums(void)
 {
     return d_tests_arg_steps("WRITE_SUMS",
-                             WRITE_SUM_STEPS,
+                             dj_internal_write_sum_steps,
                              WRITE_SUM_COUNT,
-                             WRITE_SUMS);
+                             dj_internal_write_sums);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -16729,7 +16707,7 @@ d_internal_config_w35(
     (void)d_internal_config_written(_run,
                                     "W35",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -16782,7 +16760,7 @@ d_internal_config_w36(
     (void)d_internal_config_given(_run,
                                   "W36",
                                   ARGS,
-                                  sizeof(ARGS) / sizeof(ARGS[0]));
+                                  D_ARRAY_COUNT(ARGS));
     d_arg_option_set_delimiter(j,
                                ',');
     d_arg_option_set_delimiter(j2,
@@ -16795,18 +16773,18 @@ d_internal_config_w36(
     return;
 }
 
-// WRITE_JOIN_STEPS
+// dj_internal_write_join_steps
 //   constant: the cases of d_tests_arg_config_write_joins.
-static const dj_tests_arg_define_fn WRITE_JOIN_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_join_steps[] =
 {
     d_internal_config_w35,
     d_internal_config_w36
 };
 
 // WRITE_JOIN_COUNT
-//   constant: how many cases WRITE_JOIN_STEPS holds.
+//   constant: how many cases dj_internal_write_join_steps holds.
 static const size_t WRITE_JOIN_COUNT =
-    sizeof(WRITE_JOIN_STEPS) / sizeof(WRITE_JOIN_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_join_steps);
 
 /*
 d_tests_arg_config_write_joins
@@ -16823,9 +16801,9 @@ bool
 d_tests_arg_config_write_joins(void)
 {
     return d_tests_arg_steps("WRITE_JOINS",
-                             WRITE_JOIN_STEPS,
+                             dj_internal_write_join_steps,
                              WRITE_JOIN_COUNT,
-                             WRITE_JOINS);
+                             dj_internal_write_joins);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -17009,9 +16987,9 @@ d_internal_config_w46(
     return;
 }
 
-// WRITE_DEFAULT_STEPS
+// dj_internal_write_default_steps
 //   constant: the cases of d_tests_arg_config_write_defaults.
-static const dj_tests_arg_define_fn WRITE_DEFAULT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_default_steps[] =
 {
     d_internal_config_w37,
     d_internal_config_w38,
@@ -17020,9 +16998,9 @@ static const dj_tests_arg_define_fn WRITE_DEFAULT_STEPS[] =
 };
 
 // WRITE_DEFAULT_COUNT
-//   constant: how many cases WRITE_DEFAULT_STEPS holds.
+//   constant: how many cases dj_internal_write_default_steps holds.
 static const size_t WRITE_DEFAULT_COUNT =
-    sizeof(WRITE_DEFAULT_STEPS) / sizeof(WRITE_DEFAULT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_default_steps);
 
 /*
 d_tests_arg_config_write_defaults
@@ -17041,9 +17019,9 @@ bool
 d_tests_arg_config_write_defaults(void)
 {
     return d_tests_arg_steps("WRITE_DEFAULTS",
-                             WRITE_DEFAULT_STEPS,
+                             dj_internal_write_default_steps,
                              WRITE_DEFAULT_COUNT,
-                             WRITE_DEFAULTS);
+                             dj_internal_write_defaults);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -17098,7 +17076,7 @@ d_internal_config_w39(
     (void)d_internal_config_written(_run,
                                     "W39",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -17150,7 +17128,7 @@ d_internal_config_w40(
     (void)d_internal_config_written(_run,
                                     "W40",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -17193,7 +17171,7 @@ d_internal_config_w41(
     (void)d_internal_config_written(_run,
                                     "W41",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
@@ -17239,7 +17217,7 @@ d_internal_config_w42(
     (void)d_internal_config_written(_run,
                                     "W42",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "p.");
 
     return;
@@ -17285,15 +17263,15 @@ d_internal_config_w43(
     (void)d_internal_config_written(_run,
                                     "W43",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "p");
 
     return;
 }
 
-// WRITE_LAYOUT_STEPS
+// dj_internal_write_layout_steps
 //   constant: the cases of d_tests_arg_config_write_layout.
-static const dj_tests_arg_define_fn WRITE_LAYOUT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_write_layout_steps[] =
 {
     d_internal_config_w39,
     d_internal_config_w40,
@@ -17303,9 +17281,9 @@ static const dj_tests_arg_define_fn WRITE_LAYOUT_STEPS[] =
 };
 
 // WRITE_LAYOUT_COUNT
-//   constant: how many cases WRITE_LAYOUT_STEPS holds.
+//   constant: how many cases dj_internal_write_layout_steps holds.
 static const size_t WRITE_LAYOUT_COUNT =
-    sizeof(WRITE_LAYOUT_STEPS) / sizeof(WRITE_LAYOUT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_write_layout_steps);
 
 /*
 d_tests_arg_config_write_layout
@@ -17323,9 +17301,9 @@ bool
 d_tests_arg_config_write_layout(void)
 {
     return d_tests_arg_steps("WRITE_LAYOUT",
-                             WRITE_LAYOUT_STEPS,
+                             dj_internal_write_layout_steps,
                              WRITE_LAYOUT_COUNT,
-                             WRITE_LAYOUT);
+                             dj_internal_write_layout);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -17381,23 +17359,23 @@ d_internal_config_w20(
     (void)d_internal_config_written(_run,
                                     "W20",
                                     ARGS,
-                                    sizeof(ARGS) / sizeof(ARGS[0]),
+                                    D_ARRAY_COUNT(ARGS),
                                     "");
 
     return;
 }
 
-// DEPARTED_MOVED_STEPS
+// dj_internal_departed_moved_steps
 //   constant: the cases of d_tests_arg_config_departed_moved.
-static const dj_tests_arg_define_fn DEPARTED_MOVED_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_departed_moved_steps[] =
 {
     d_internal_config_w20
 };
 
 // DEPARTED_MOVED_COUNT
-//   constant: how many cases DEPARTED_MOVED_STEPS holds.
+//   constant: how many cases dj_internal_departed_moved_steps holds.
 static const size_t DEPARTED_MOVED_COUNT =
-    sizeof(DEPARTED_MOVED_STEPS) / sizeof(DEPARTED_MOVED_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_departed_moved_steps);
 
 /*
 d_tests_arg_config_departed_moved
@@ -17409,9 +17387,9 @@ bool
 d_tests_arg_config_departed_moved(void)
 {
     return d_tests_arg_steps("DEPARTED_MOVED",
-                             DEPARTED_MOVED_STEPS,
+                             dj_internal_departed_moved_steps,
                              DEPARTED_MOVED_COUNT,
-                             DEPARTED_MOVED);
+                             dj_internal_departed_moved);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -17489,12 +17467,12 @@ d_internal_config_made_formats(void)
     d_arg_config_format_init(&toml);
     d_arg_config_format_init_ini(&ini);
 
-    const bool made = ( (d_internal_config_held(
+    const bool made = ( (d_tests_arg_held(
                              ( (d_internal_config_plain(&toml)) &&
                                (d_internal_config_marks(&toml,
                                                         "#[],=\"'.")) ),
                              "init: CLI11's ConfigTOML")) &&
-                        (d_internal_config_held(
+                        (d_tests_arg_held(
                              ( (d_internal_config_plain(&ini)) &&
                                (d_internal_config_marks(&ini,
                                                         ";\0\0 =\"'.")) ),
@@ -17508,12 +17486,12 @@ d_internal_config_made_formats(void)
     d_arg_config_format_release(&ini);
 
     const bool released =
-        d_internal_config_held(( (named == D_ARG_OK)              &&
-                                 (d_internal_config_plain(&ini))  &&
-                                 (d_internal_config_marks(&ini,
-                                                          "#[],=\"'.")) ),
-                               "release: ConfigTOML again, the section "
-                               "freed");
+        d_tests_arg_held(( (named == D_ARG_OK)              &&
+                           (d_internal_config_plain(&ini))  &&
+                           (d_internal_config_marks(&ini,
+                                                    "#[],=\"'.")) ),
+                         "release: ConfigTOML again, the section "
+                         "freed");
 
     d_arg_config_format_release(&toml);
 
@@ -17564,16 +17542,16 @@ d_internal_config_sections_set(void)
 
     d_arg_config_format_release(&format);
 
-    return ( (d_internal_config_held(copied,
-                                     "a section copied"))        &&
-             (d_internal_config_held(other,
-                                     "a section replaced"))      &&
-             (d_internal_config_held(none,
-                                     "\"\" for every section"))  &&
-             (d_internal_config_held(clear,
-                                     "NULL for every section"))  &&
-             (d_internal_config_held(nobody == D_ARG_ERROR_BAD_ARGUMENT,
-                                     "a section for no format")) );
+    return ( (d_tests_arg_held(copied,
+                               "a section copied"))        &&
+             (d_tests_arg_held(other,
+                               "a section replaced"))      &&
+             (d_tests_arg_held(none,
+                               "\"\" for every section"))  &&
+             (d_tests_arg_held(clear,
+                               "NULL for every section"))  &&
+             (d_tests_arg_held(nobody == D_ARG_ERROR_BAD_ARGUMENT,
+                               "a section for no format")) );
 }
 
 /**
@@ -17609,9 +17587,9 @@ d_internal_config_layers_set(void)
 
     d_arg_config_format_release(&format);
 
-    return d_internal_config_held(layered,
-                                  "layers held from 0 to 255, an index as "
-                                  "given");
+    return d_tests_arg_held(layered,
+                            "layers held from 0 to 255, an index as "
+                            "given");
 }
 
 /**
@@ -17660,8 +17638,8 @@ d_internal_config_switches_set(void)
     d_arg_config_format_release(NULL);
     d_arg_config_format_release(&format);
 
-    return d_internal_config_held(switched,
-                                  "the switches, other bits ignored");
+    return d_tests_arg_held(switched,
+                            "the switches, other bits ignored");
 }
 
 /**
@@ -17715,14 +17693,14 @@ d_internal_config_resolution(
     d_arg_command_set_config_format(after,
                                     NULL);
 
-    return ( (d_internal_config_held(own,
-                                     "the parser's, for the root and a "
-                                     "subcommand"))  &&
-             (d_internal_config_held(shared,
-                                     "the parent's, and one shared when "
-                                     "made"))        &&
-             (d_internal_config_held(nothing,
-                                     "no command's")) );
+    return ( (d_tests_arg_held(own,
+                               "the parser's, for the root and a "
+                               "subcommand"))  &&
+             (d_tests_arg_held(shared,
+                               "the parent's, and one shared when "
+                               "made"))        &&
+             (d_tests_arg_held(nothing,
+                               "no command's")) );
 }
 
 /*
@@ -17829,11 +17807,11 @@ d_internal_config_built(void)
                             (item.storage.count == 0u)  &&
                             (!item.multiline) );
 
-    return ( (d_internal_config_held(made,
-                                     "an item's name, sections and "
-                                     "values, NUL bytes kept")) &&
-             (d_internal_config_held(released,
-                                     "an item released")) );
+    return ( (d_tests_arg_held(made,
+                               "an item's name, sections and "
+                               "values, NUL bytes kept")) &&
+             (d_tests_arg_held(released,
+                               "an item released")) );
 }
 
 /**
@@ -17876,9 +17854,9 @@ d_internal_config_parts_refused(void)
 
     d_arg_config_item_release(&item);
 
-    return d_internal_config_held(held,
-                                  "a part of a length but no data, and no "
-                                  "item, refused");
+    return d_tests_arg_held(held,
+                            "a part of a length but no data, and no "
+                            "item, refused");
 }
 
 /**
@@ -17933,17 +17911,17 @@ d_internal_config_adopted(void)
     d_arg_config_item_list_release(&list);
     d_arg_config_item_list_release(NULL);
 
-    return ( (d_internal_config_held(( (adopted) &&
-                                       (kept) ),
-                                     "twenty items adopted, each left "
-                                     "empty"))  &&
-             (d_internal_config_held(refused,
-                                     "adoption without a list or an "
-                                     "item"))   &&
-             (d_internal_config_held(( (list.count == 0u)     &&
-                                       (list.capacity == 0u)  &&
-                                       (list.items == NULL) ),
-                                     "a list released")) );
+    return ( (d_tests_arg_held(( (adopted) &&
+                                 (kept) ),
+                               "twenty items adopted, each left "
+                               "empty"))  &&
+             (d_tests_arg_held(refused,
+                               "adoption without a list or an "
+                               "item"))   &&
+             (d_tests_arg_held(( (list.count == 0u)     &&
+                                 (list.capacity == 0u)  &&
+                                 (list.items == NULL) ),
+                               "a list released")) );
 }
 
 /**
@@ -18066,9 +18044,9 @@ d_internal_config_names_refused(void)
     d_arg_buffer_release(&text);
     d_arg_config_format_release(&format);
 
-    return d_internal_config_held(refused,
-                                  "a full name and a flag without an item, "
-                                  "a buffer or a format");
+    return d_tests_arg_held(refused,
+                            "a full name and a flag without an item, "
+                            "a buffer or a format");
 }
 
 /*
@@ -18093,8 +18071,8 @@ d_tests_arg_config_building(void)
     const bool parts    = d_internal_config_parts_refused();
     const bool adopted  = d_internal_config_adopted();
     const bool appended =
-        d_internal_config_held(d_internal_config_appended(),
-                               "a full name and flags, appended");
+        d_tests_arg_held(d_internal_config_appended(),
+                         "a full name and flags, appended");
     const bool refused  = d_internal_config_names_refused();
 
     return ( (built)     &&
@@ -18482,7 +18460,7 @@ d_internal_config_tables_refused(
     _table->refusal = _refusal;
     (void)d_tests_arg_parse(_run,
                             ARGS,
-                            sizeof(ARGS) / sizeof(ARGS[0]));
+                            D_ARRAY_COUNT(ARGS));
 
     return;
 }
@@ -18617,9 +18595,9 @@ d_internal_config_tables_unread(
     d_arg_config_item_list_release(&items);
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(held,
-                                  "what a table would read, refused before "
-                                  "it");
+    return d_tests_arg_held(held,
+                            "what a table would read, refused before "
+                            "it");
 }
 
 /**
@@ -18674,9 +18652,9 @@ d_internal_config_tables_unwritten(
 
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(held,
-                                  "what a table would write, refused before "
-                                  "it");
+    return d_tests_arg_held(held,
+                            "what a table would write, refused before "
+                            "it");
 }
 
 /**
@@ -18722,9 +18700,9 @@ d_internal_config_tables_passed(
     d_arg_config_item_list_release(&items);
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(passed,
-                                  "an empty text and a prefix of no data, "
-                                  "given to a table");
+    return d_tests_arg_held(passed,
+                            "an empty text and a prefix of no data, "
+                            "given to a table");
 }
 
 /*
@@ -18964,9 +18942,9 @@ d_internal_config_files_appended(
     d_arg_config_item_list_release(&items);
     d_arg_buffer_release(&error);
 
-    return d_internal_config_held(held,
-                                  "a UTF-8 name, then two files not there, "
-                                  "appended");
+    return d_tests_arg_held(held,
+                            "a UTF-8 name, then two files not there, "
+                            "appended");
 }
 
 /**
@@ -19021,9 +18999,9 @@ d_internal_config_files_refused(
           (items.count == 0u)                                           &&
           (error.length == 0u) );
 
-    return d_internal_config_held(held,
-                                  "reading without a format, text, items "
-                                  "or description");
+    return d_tests_arg_held(held,
+                            "reading without a format, text, items "
+                            "or description");
 }
 
 /*
@@ -19070,28 +19048,6 @@ d_tests_arg_config_files(void)
 //==============================================================================
 
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
-
-/**
- * @brief A sink that takes nothing it is given.
- *
- * @param[in] _context  unused.
- * @param[in] _data     unused.
- * @param[in] _size     unused.
- * @return 0, the bytes taken.
- */
-static size_t
-d_internal_config_refusing(
-    void*       _context,
-    const void* _data,
-    size_t      _size
-)
-{
-    (void)_context;
-    (void)_data;
-    (void)_size;
-
-    return 0u;
-}
 
 /**
  * @brief The root's configuration written to a sink, CLI11's
@@ -19180,8 +19136,8 @@ d_internal_config_sinks_appended(
 
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(after,
-                                  "a configuration appended");
+    return d_tests_arg_held(after,
+                            "a configuration appended");
 }
 
 /**
@@ -19201,7 +19157,7 @@ d_internal_config_sinks_unsent(
         d_arg_command_config_format(app);
     const struct dj_pack_sink                refusing =
     {
-        d_internal_config_refusing,
+        d_tests_arg_refuse,
         NULL
     };
     const struct dj_pack_text empty   = d_pack_text_from_cstr("");
@@ -19232,9 +19188,9 @@ d_internal_config_sinks_unsent(
 
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(refused,
-                                  "a sink that takes nothing, and modes "
-                                  "that are none");
+    return d_tests_arg_held(refused,
+                            "a sink that takes nothing, and modes "
+                            "that are none");
 }
 
 /**
@@ -19290,9 +19246,9 @@ d_internal_config_sinks_refused(
 
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(refused,
-                                  "no format, command or buffer, and a "
-                                  "prefix of no data");
+    return d_tests_arg_held(refused,
+                            "no format, command or buffer, and a "
+                            "prefix of no data");
 }
 
 /*
@@ -19343,8 +19299,7 @@ d_tests_arg_config_sinks(void)
 
     const int  parsed  = d_tests_arg_parse_quiet(&run,
                                                  ARGS,
-                                                 sizeof(ARGS) /
-                                                 sizeof(ARGS[0]));
+                                                 D_ARRAY_COUNT(ARGS));
     const bool sunk    = d_internal_config_sunk(&run);
     const bool refused = ( (d_internal_config_sinks_appended(&run))  &&
                            (d_internal_config_sinks_unsent(&run))    &&
@@ -19423,9 +19378,9 @@ d_internal_config_defaults_read(void)
     d_arg_buffer_release(&error);
     d_arg_config_format_release(&format);
 
-    return d_internal_config_held(held,
-                                  "CLI11's reading refusing what it cannot "
-                                  "read, and reading no data as nothing");
+    return d_tests_arg_held(held,
+                            "CLI11's reading refusing what it cannot "
+                            "read, and reading no data as nothing");
 }
 
 /**
@@ -19470,9 +19425,9 @@ d_internal_config_defaults_unwritten(
 
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(refused,
-                                  "CLI11's writing without a format, a "
-                                  "command or a buffer");
+    return d_tests_arg_held(refused,
+                            "CLI11's writing without a format, a "
+                            "command or a buffer");
 }
 
 /**
@@ -19519,9 +19474,9 @@ d_internal_config_defaults_unmoded(
 
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(refused,
-                                  "CLI11's writing in a mode that is none, "
-                                  "and with a prefix of no data");
+    return d_tests_arg_held(refused,
+                            "CLI11's writing in a mode that is none, "
+                            "and with a prefix of no data");
 }
 
 /**
@@ -19557,9 +19512,9 @@ d_internal_config_defaults_written(
 
     d_arg_buffer_release(&text);
 
-    return d_internal_config_held(same,
-                                  "CLI11's writing with a prefix of no "
-                                  "data");
+    return d_tests_arg_held(same,
+                            "CLI11's writing with a prefix of no "
+                            "data");
 }
 
 /*
@@ -19594,8 +19549,7 @@ d_tests_arg_config_defaults(void)
 
     const int  parsed = d_tests_arg_parse_quiet(&run,
                                                 ARGS,
-                                                sizeof(ARGS) /
-                                                sizeof(ARGS[0]));
+                                                D_ARRAY_COUNT(ARGS));
     const bool read   = d_internal_config_defaults_read();
     const bool wrote  = ( (parsed == D_ARG_OK)                          &&
                           (d_internal_config_defaults_unwritten(&run))  &&
@@ -19716,23 +19670,23 @@ d_internal_config_u03(
     return;
 }
 
-// U01_FILES
+// dj_internal_u01_files
 //   constant: the files U01 parses with.
-static const struct dj_tests_arg_file U01_FILES[] =
+static const struct dj_tests_arg_file dj_internal_u01_files[] =
 {
     { "there.cfg", "a=1\n" },
     { NULL,        NULL }
 };
 
-// UNBUILT_CASES
+// dj_internal_unbuilt_cases
 //   constant: the cases of d_tests_arg_config_unbuilt.
-static const struct dj_tests_arg_case UNBUILT_CASES[] =
+static const struct dj_tests_arg_case dj_internal_unbuilt_cases[] =
 {
     { "U01",
       d_internal_config_e30,
       { "--config", "there.cfg" },
       NULL,
-      U01_FILES },
+      dj_internal_u01_files },
     { "U02",
       d_internal_config_e30,
       { "--config", "gone.cfg" },
@@ -19746,9 +19700,9 @@ static const struct dj_tests_arg_case UNBUILT_CASES[] =
 };
 
 // UNBUILT_COUNT
-//   constant: how many cases UNBUILT_CASES holds.
+//   constant: how many cases dj_internal_unbuilt_cases holds.
 static const size_t UNBUILT_COUNT =
-    sizeof(UNBUILT_CASES) / sizeof(UNBUILT_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_unbuilt_cases);
 
 /*
 d_tests_arg_config_unbuilt
@@ -19763,9 +19717,9 @@ bool
 d_tests_arg_config_unbuilt(void)
 {
     return d_tests_arg_cases("UNBUILT",
-                             UNBUILT_CASES,
+                             dj_internal_unbuilt_cases,
                              UNBUILT_COUNT,
-                             UNBUILT);
+                             dj_internal_unbuilt);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -20048,4 +20002,4 @@ const struct dj_tests_section d_tests_arg_config[] =
 // d_tests_arg_config_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_config_count =
-    sizeof(d_tests_arg_config) / sizeof(d_tests_arg_config[0]);
+    D_ARRAY_COUNT(d_tests_arg_config);

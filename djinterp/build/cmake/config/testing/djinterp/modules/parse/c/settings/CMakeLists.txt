@@ -34,7 +34,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/settings/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.04
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -100,7 +100,16 @@ else()
         "${_root}/src/djinterp/c/memory/dmemory.c"
         "${_root}/src/djinterp/c/util/timer/timer.c"
         "${_root}/src/djinterp/c/filesys/file_common.c"
-        "${_root}/src/djinterp/c/filesys/file_desc.c")
+        "${_root}/src/djinterp/c/filesys/file_desc.c"
+        # the core units the stream's format, DTest's face, filesys and the
+        # option reader call: float text for reals and the locale's point, dio
+        # for a format's measure, text's codec with the sinks it writes
+        # through, and text_distance for the nearest name
+        "${_root}/src/djinterp/c/text/float_text.c"
+        "${_root}/src/djinterp/c/dio.c"
+        "${_root}/src/djinterp/c/text/unicode/utf.c"
+        "${_root}/src/djinterp/c/util/sink_common.c"
+        "${_root}/src/djinterp/c/text/text_distance.c")
 endif()
 # the runtime's portable environment, dstdlib.c, which option_env.c reads
 # through (d_getenv_copy): the framework's runtime, which DTest's C face

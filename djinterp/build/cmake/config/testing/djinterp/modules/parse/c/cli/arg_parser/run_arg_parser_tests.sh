@@ -59,7 +59,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parse/c/cli/arg_parser/run_arg_parser_tests.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-#                                                            revised: 2026.11.20
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 set -uo pipefail
 export LC_ALL=C
@@ -139,9 +139,22 @@ case "$("${CC}" -dumpmachine 2>/dev/null)" in
     *mingw*|*windows*|*cygwin*|*msys*) CXX_STATIC=( -static ) ;;
 esac
 
-# the parser's sources, the sinks it writes through, and re_std's one C
-# source, which is what the fixed-width integer header declares
+# the parser's sources; the core it stands on, as the leaf's CMakeLists.txt
+# lists it: formatting onto the heap, the terminal's width and the
+# environment it falls back to, ASCII classes, command-line rules, text
+# distance and wrapping, floating-point text, and UTF-8; the sinks it writes
+# through; and re_std's one C source, which is what the fixed-width integer
+# header declares
 C_SOURCES=( "${ROOT}"/src/djinterp/modules/parse/c/cli/arg_parser/*.c
+            "${ROOT}/src/djinterp/c/dio.c"
+            "${ROOT}/src/djinterp/c/dstdlib.c"
+            "${ROOT}/src/djinterp/c/filesys/file_desc.c"
+            "${ROOT}/src/djinterp/c/text/command_line.c"
+            "${ROOT}/src/djinterp/c/text/float_text.c"
+            "${ROOT}/src/djinterp/c/text/symbol/ascii.c"
+            "${ROOT}/src/djinterp/c/text/text_distance.c"
+            "${ROOT}/src/djinterp/c/text/text_wrap.c"
+            "${ROOT}/src/djinterp/c/text/unicode/utf.c"
             "${ROOT}/src/djinterp/c/util/sink_common.c"
             "${ROOT}/src/re_std/c/cstdint/dstdint.c" )
 

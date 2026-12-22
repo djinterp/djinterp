@@ -16,8 +16,9 @@
 * Contents:
 *   - style_target_attribute     name/value pair attached to a target
 *   - style_target_view          host-supplied read-only view
-*   - style_pseudo_callback      hook for functional / unregistered pseudos
-*   - style_match_options        bitmask registry + extension hook
+*   - style_pseudo_callback      hook for functional / unregistered pseudos,
+*                                in css_match_options.hpp
+*   - style_match_options        bitmask registry + extension hook, there too
 *   - match_simple   /  match_compound  /  match_complex
 *   - match_selector_list        with optional specificity capture
 *
@@ -31,8 +32,9 @@
 *
 * OPTIONS
 * -------
-*   style_match_options: the state bits the host registers (:hover and the like)
-* and the pseudo callback with its user pointer. match_selector_list can also
+*   style_match_options, in css_match_options.hpp, which this header includes:
+* the state bits the host registers (:hover and the like) and the pseudo
+* callback with its user pointer. match_selector_list can also
 * give the matching selector's specificity.
 *
 * CONFIGURATION
@@ -44,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_MATCH_HPP
@@ -65,6 +67,7 @@
 // djinterp
 #include "../../../../../cpp/djinterp.hpp"  // framework root
 #include "./css_ast.hpp"                    // NS_CSS, DCssAttributeOp
+#include "./css_match_options.hpp"          // DStyleMatchOptions
 // re_std
 #include "../../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint64_t,
                                                              // uint32_t
@@ -160,93 +163,6 @@ struct DStyleTargetView
         , m_parent_child_count  (0u)
         , m_state_flags         (0u)
     {}
-};
-
-// ================================================================
-//  DStylePseudoCallback
-// ================================================================
-
-// DStylePseudoCallback
-//   typedef: callback signature for evaluating functional and
-// otherwise-unregistered pseudo-class selectors.  Returning true
-// means the pseudo matched the target.
-//
-//   _name is the pseudo-class identifier (no leading colon).
-//   _arg is the raw text between the parens, or "" if argless.
-//   _target is the target being tested.
-//   _user is the opaque pointer provided in style_match_options.
-typedef bool (*DStylePseudoCallback)
-(
-    const char*                 _name,
-    const char*                 _arg,
-    const DStyleTargetView&    _target,
-    void*                       _user
-);
-
-// ================================================================
-//  DStyleMatchOptions
-// ================================================================
-
-// DStyleMatchOptions
-//   struct: configuration for selector matching.  Hosts register
-// the bit position of each pseudo-state they care about (e.g.
-// "hover" -> bit 0, "focus" -> bit 1) and may install a callback
-// that handles any pseudo-class not in the bit registry.
-//
-//   The struct is intentionally trivial - no virtual dispatch.
-// Pass it by const reference into match_* functions.
-struct DStyleMatchOptions
-{
-    // state_bits
-    //   map from pseudo-class name -> bit index in
-    // style_target_view::state_flags.  Linear scan; intended for
-    // small (~16) registries.  Hosts with many states should
-    // build their own faster lookup and bypass this struct.
-    std::vector<std::pair<std::string, unsigned> >  m_state_bits;
-
-    DStylePseudoCallback                            m_pseudo_callback;
-    void*                                            m_pseudo_user;
-
-    DStyleMatchOptions()
-        : m_state_bits      ()
-        , m_pseudo_callback (nullptr)
-        , m_pseudo_user     (nullptr)
-    {}
-
-    // register_state
-    //   member: convenience for adding a state-bit mapping.
-    void register_state(
-        const std::string& _name,
-        unsigned           _bit
-    )
-    {
-        m_state_bits.push_back(std::make_pair(_name, _bit));
-
-        return;
-    }
-
-    // find_state_bit
-    //   member: returns true and writes the bit index to _out if
-    // _name is registered, false otherwise.
-    bool find_state_bit(
-        const std::string& _name,
-        unsigned&          _out
-    ) const
-    {
-        std::size_t i;
-
-        for (i = 0u; i < m_state_bits.size(); ++i)
-        {
-            if (m_state_bits[i].first == _name)
-            {
-                _out = m_state_bits[i].second;
-
-                return true;
-            }
-        }
-
-        return false;
-    }
 };
 
 // ================================================================

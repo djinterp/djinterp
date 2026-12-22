@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_formatter_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_formatter_tests.h"  // corresponding header
 // std
@@ -46,10 +46,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// BASICS
+// dj_internal_basics
 //   constant: what the cases of d_tests_arg_formatter_basics come to, as the
 // reference writes them with CLI11.
-static const char BASICS[] =
+static const char dj_internal_basics[] =
     "=== H01\n"
     "My prog$\n"
     "$\n"
@@ -150,10 +150,10 @@ static const char BASICS[] =
     "                              Delta$\n"
     "|end\n";
 
-// OPTION_TEXT
+// dj_internal_option_text
 //   constant: what the cases of d_tests_arg_formatter_option_text come to, as
 // the reference writes them with CLI11.
-static const char OPTION_TEXT[] =
+static const char dj_internal_option_text[] =
     "=== H06\n"
     "Text$\n"
     "$\n"
@@ -271,10 +271,10 @@ static const char OPTION_TEXT[] =
     "          --zero              Of no size$\n"
     "|end\n";
 
-// LABELS
+// dj_internal_labels
 //   constant: what the cases of d_tests_arg_formatter_labels come to, as the
 // reference writes them with CLI11.
-static const char LABELS[] =
+static const char dj_internal_labels[] =
     "=== H08\n"
     "Labels$\n"
     "$\n"
@@ -320,10 +320,10 @@ static const char LABELS[] =
     "  sub (MUST)                  A sub$\n"
     "|end\n";
 
-// WIDTHS
+// dj_internal_widths
 //   constant: what the cases of d_tests_arg_formatter_widths come to, as the
 // reference writes them with CLI11.
-static const char WIDTHS[] =
+static const char dj_internal_widths[] =
     "=== H09\n"
     "Widths$\n"
     "$\n"
@@ -447,10 +447,10 @@ static const char WIDTHS[] =
     "      flag$\n"
     "|end\n";
 
-// ALIGNMENT
+// dj_internal_alignment
 //   constant: what the cases of d_tests_arg_formatter_alignment come to, as the
 // reference writes them with CLI11.
-static const char ALIGNMENT[] =
+static const char dj_internal_alignment[] =
     "=== H10a\n"
     "Ratio$\n"
     "$\n"
@@ -571,10 +571,10 @@ static const char ALIGNMENT[] =
     "                              Two of each$\n"
     "|end\n";
 
-// PARAGRAPHS
+// dj_internal_paragraphs
 //   constant: what the cases of d_tests_arg_formatter_paragraphs come to, as
 // the reference writes them with CLI11.
-static const char PARAGRAPHS[] =
+static const char dj_internal_paragraphs[] =
     "=== H11a\n"
     "This is a test of the description$\n"
     "systemsssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss$"
@@ -725,10 +725,10 @@ static const char PARAGRAPHS[] =
     "3\\xa9\\xc3\\xa9\\xc3\\xa9$\n"
     "|end\n";
 
-// REQUIREMENTS
+// dj_internal_requirements
 //   constant: what the cases of d_tests_arg_formatter_requirements come to, as
 // the reference writes them with CLI11.
-static const char REQUIREMENTS[] =
+static const char dj_internal_requirements[] =
     "=== H13a\n"
     "Req REQUIRED$\n"
     "$\n"
@@ -853,10 +853,10 @@ static const char REQUIREMENTS[] =
     "  one                         One$\n"
     "|end\n";
 
-// SUBCOMMANDS
+// dj_internal_subcommands
 //   constant: what the cases of d_tests_arg_formatter_subcommands come to, as
 // the reference writes them with CLI11.
-static const char SUBCOMMANDS[] =
+static const char dj_internal_subcommands[] =
     "=== H14\n"
     "Subs$\n"
     "$\n"
@@ -1018,10 +1018,10 @@ static const char SUBCOMMANDS[] =
     "  beta                        $\n"
     "|end\n";
 
-// EXPANDED
+// dj_internal_expanded
 //   constant: what the cases of d_tests_arg_formatter_expanded come to, as the
 // reference writes them with CLI11.
-static const char EXPANDED[] =
+static const char dj_internal_expanded[] =
     "=== H15a\n"
     "All$\n"
     "$\n"
@@ -1167,10 +1167,10 @@ static const char EXPANDED[] =
     "Two footer$\n"
     "|end\n";
 
-// OPTION_GROUPS
+// dj_internal_option_groups
 //   constant: what the cases of d_tests_arg_formatter_option_groups come to, as
 // the reference writes them with CLI11.
-static const char OPTION_GROUPS[] =
+static const char dj_internal_option_groups[] =
     "=== H16a\n"
     "OptGroups$\n"
     "$\n"
@@ -1314,10 +1314,10 @@ static const char OPTION_GROUPS[] =
     "            --r2                $\n"
     "|end\n";
 
-// PARSED
+// dj_internal_parsed
 //   constant: what the cases of d_tests_arg_formatter_parsed come to, as the
 // reference writes them with CLI11.
-static const char PARSED[] =
+static const char dj_internal_parsed[] =
     "=== H18a\n"
     "The sub$\n"
     "$\n"
@@ -1413,10 +1413,10 @@ static const char PARSED[] =
     "  deeper                      Deeper$\n"
     "|end\n";
 
-// FALLTHROUGH
+// dj_internal_fallthrough
 //   constant: what the cases of d_tests_arg_formatter_fallthrough come to, as
 // the reference writes them with CLI11.
-static const char FALLTHROUGH[] =
+static const char dj_internal_fallthrough[] =
     "=== H19\n"
     "Sub$\n"
     "$\n"
@@ -1448,10 +1448,10 @@ static const char FALLTHROUGH[] =
     "          --pf                parent other$\n"
     "|end\n";
 
-// USAGE_AND_FOOTER
+// dj_internal_usage_and_footer
 //   constant: what the cases of d_tests_arg_formatter_usage_and_footer come to,
 // as the reference writes them with CLI11.
-static const char USAGE_AND_FOOTER[] =
+static const char dj_internal_usage_and_footer[] =
     "=== H20a\n"
     "Use$\n"
     "$\n"
@@ -1518,10 +1518,10 @@ static const char USAGE_AND_FOOTER[] =
     "  -h,     --help              Print this help message and exit$\n"
     "|end\n";
 
-// SPECIAL_OPTIONS
+// dj_internal_special_options
 //   constant: what the cases of d_tests_arg_formatter_special_options come to,
 // as the reference writes them with CLI11.
-static const char SPECIAL_OPTIONS[] =
+static const char dj_internal_special_options[] =
     "=== H21\n"
     "Ver$\n"
     "$\n"
@@ -1591,10 +1591,10 @@ static const char SPECIAL_OPTIONS[] =
     "                              option has been retired and has no effect$\n"
     "|end\n";
 
-// REPLACED
+// dj_internal_replaced
 //   constant: what the cases of d_tests_arg_formatter_replaced come to, as the
 // reference writes them with CLI11.
-static const char REPLACED[] =
+static const char dj_internal_replaced[] =
     "=== H30a\n"
     "Custom$\n"
     "$\n"
@@ -1694,12 +1694,12 @@ static const char REPLACED[] =
     "          --sf                <sub flag>$\n"
     "FOOT(sub)|end\n";
 
-// LINE_WIDTH
+// dj_internal_line_width
 //   constant: what the cases of d_tests_arg_formatter_line_width come to,
 // the module's own: CLI11 has no line width. At 40 the right column
 // narrows to what the line leaves it, and a long name keeps its line
 // whole; at 20, narrower than the left column, a word goes to a line.
-static const char LINE_WIDTH[] =
+static const char dj_internal_line_width[] =
     "=== L01\n"
     "alpha beta gamma delta epsilon zeta eta$\n"
     "theta$\n"
@@ -1774,10 +1774,10 @@ struct dj_tests_arg_formatter_columns
 
 #if (D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH == 1)
 
-// COLUMNS_CASES
+// dj_internal_columns_cases
 //   constant: values of COLUMNS, each with the width read from it: digits
 // alone from 1 to 10000, and 0 for anything else.
-static const struct dj_tests_arg_formatter_columns COLUMNS_CASES[] =
+static const struct dj_tests_arg_formatter_columns dj_internal_columns_cases[] =
 {
     { "1",     1u     },
     { "007",   7u     },
@@ -1790,9 +1790,9 @@ static const struct dj_tests_arg_formatter_columns COLUMNS_CASES[] =
 };
 
 // COLUMNS_COUNT
-//   constant: how many values COLUMNS_CASES holds.
+//   constant: how many values dj_internal_columns_cases holds.
 static const size_t COLUMNS_COUNT =
-    sizeof(COLUMNS_CASES) / sizeof(COLUMNS_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_columns_cases);
 
 #endif  // D_INTERNAL_ARG_PARSER_TERMINAL_WIDTH
 
@@ -2014,28 +2014,6 @@ d_internal_formatter_vector(
                               D_ARG_EXPECTED_UNLIMITED);
 
     return option;
-}
-
-/**
- * @brief Writes the text it is given as a usage or a footer, as the help
- *        probe's functions return theirs.
- *
- * @param[in] _command  the command; unused.
- * @param[in] _sink     where the text goes.
- * @param[in] _context  the text.
- * @return the sink's status.
- */
-static int
-d_internal_formatter_text(
-    const struct dj_arg_command* _command,
-    struct dj_pack_sink          _sink,
-    void*                        _context
-)
-{
-    (void)_command;
-
-    return d_arg_sink_cstr(_sink,
-                           (const char*)_context);
 }
 
 /**
@@ -2618,29 +2596,6 @@ d_internal_formatter_unusable(
 }
 
 /**
- * @brief A sink's write that takes nothing, as a full disk or a closed pipe
- *        would.
- *
- * @param[in] _context  unused.
- * @param[in] _data     unused.
- * @param[in] _size     unused.
- * @return 0.
- */
-static size_t
-d_internal_formatter_refuse(
-    void*       _context,
-    const void* _data,
-    size_t      _size
-)
-{
-    (void)_context;
-    (void)_data;
-    (void)_size;
-
-    return 0u;
-}
-
-/**
  * @brief Says what did not hold.
  *
  * @param[in] _held  whether it held.
@@ -2974,9 +2929,9 @@ d_internal_formatter_h05(
     return;
 }
 
-// BASIC_STEPS
+// dj_internal_basic_steps
 //   constant: the cases of d_tests_arg_formatter_basics.
-static const dj_tests_arg_define_fn BASIC_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_basic_steps[] =
 {
     d_internal_formatter_h01,
     d_internal_formatter_h02,
@@ -2986,8 +2941,8 @@ static const dj_tests_arg_define_fn BASIC_STEPS[] =
 };
 
 // BASIC_COUNT
-//   constant: how many cases BASIC_STEPS holds.
-static const size_t BASIC_COUNT = sizeof(BASIC_STEPS) / sizeof(BASIC_STEPS[0]);
+//   constant: how many cases dj_internal_basic_steps holds.
+static const size_t BASIC_COUNT = D_ARRAY_COUNT(dj_internal_basic_steps);
 
 /*
 d_tests_arg_formatter_basics
@@ -3003,9 +2958,9 @@ bool
 d_tests_arg_formatter_basics(void)
 {
     return d_tests_arg_steps("BASICS",
-                             BASIC_STEPS,
+                             dj_internal_basic_steps,
                              BASIC_COUNT,
-                             BASICS);
+                             dj_internal_basics);
 }
 
 
@@ -3344,9 +3299,9 @@ d_internal_formatter_h34(
     return;
 }
 
-// OPTION_TEXT_STEPS
+// dj_internal_option_text_steps
 //   constant: the cases of d_tests_arg_formatter_option_text.
-static const dj_tests_arg_define_fn OPTION_TEXT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_option_text_steps[] =
 {
     d_internal_formatter_h06,
     d_internal_formatter_h07,
@@ -3355,9 +3310,9 @@ static const dj_tests_arg_define_fn OPTION_TEXT_STEPS[] =
 };
 
 // OPTION_TEXT_COUNT
-//   constant: how many cases OPTION_TEXT_STEPS holds.
+//   constant: how many cases dj_internal_option_text_steps holds.
 static const size_t OPTION_TEXT_COUNT =
-    sizeof(OPTION_TEXT_STEPS) / sizeof(OPTION_TEXT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_option_text_steps);
 
 /*
 d_tests_arg_formatter_option_text
@@ -3374,9 +3329,9 @@ bool
 d_tests_arg_formatter_option_text(void)
 {
     return d_tests_arg_steps("OPTION_TEXT",
-                             OPTION_TEXT_STEPS,
+                             dj_internal_option_text_steps,
                              OPTION_TEXT_COUNT,
-                             OPTION_TEXT);
+                             dj_internal_option_text);
 }
 
 
@@ -3499,16 +3454,16 @@ d_internal_formatter_h08(
     return;
 }
 
-// LABEL_STEPS
+// dj_internal_label_steps
 //   constant: the cases of d_tests_arg_formatter_labels.
-static const dj_tests_arg_define_fn LABEL_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_label_steps[] =
 {
     d_internal_formatter_h08
 };
 
 // LABEL_COUNT
-//   constant: how many cases LABEL_STEPS holds.
-static const size_t LABEL_COUNT = sizeof(LABEL_STEPS) / sizeof(LABEL_STEPS[0]);
+//   constant: how many cases dj_internal_label_steps holds.
+static const size_t LABEL_COUNT = D_ARRAY_COUNT(dj_internal_label_steps);
 
 /*
 d_tests_arg_formatter_labels
@@ -3521,9 +3476,9 @@ bool
 d_tests_arg_formatter_labels(void)
 {
     return d_tests_arg_steps("LABELS",
-                             LABEL_STEPS,
+                             dj_internal_label_steps,
                              LABEL_COUNT,
-                             LABELS);
+                             dj_internal_labels);
 }
 
 
@@ -3709,9 +3664,9 @@ d_internal_formatter_h29(
     return;
 }
 
-// WIDTH_STEPS
+// dj_internal_width_steps
 //   constant: the cases of d_tests_arg_formatter_widths.
-static const dj_tests_arg_define_fn WIDTH_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_width_steps[] =
 {
     d_internal_formatter_h09,
     d_internal_formatter_h25,
@@ -3720,8 +3675,8 @@ static const dj_tests_arg_define_fn WIDTH_STEPS[] =
 };
 
 // WIDTH_COUNT
-//   constant: how many cases WIDTH_STEPS holds.
-static const size_t WIDTH_COUNT = sizeof(WIDTH_STEPS) / sizeof(WIDTH_STEPS[0]);
+//   constant: how many cases dj_internal_width_steps holds.
+static const size_t WIDTH_COUNT = D_ARRAY_COUNT(dj_internal_width_steps);
 
 /*
 d_tests_arg_formatter_widths
@@ -3737,9 +3692,9 @@ bool
 d_tests_arg_formatter_widths(void)
 {
     return d_tests_arg_steps("WIDTHS",
-                             WIDTH_STEPS,
+                             dj_internal_width_steps,
                              WIDTH_COUNT,
-                             WIDTHS);
+                             dj_internal_widths);
 }
 
 
@@ -3907,9 +3862,9 @@ d_internal_formatter_h10h(
     return;
 }
 
-// ALIGNMENT_STEPS
+// dj_internal_alignment_steps
 //   constant: the cases of d_tests_arg_formatter_alignment.
-static const dj_tests_arg_define_fn ALIGNMENT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_alignment_steps[] =
 {
     d_internal_formatter_h10a,
     d_internal_formatter_h10b,
@@ -3922,9 +3877,9 @@ static const dj_tests_arg_define_fn ALIGNMENT_STEPS[] =
 };
 
 // ALIGNMENT_COUNT
-//   constant: how many cases ALIGNMENT_STEPS holds.
+//   constant: how many cases dj_internal_alignment_steps holds.
 static const size_t ALIGNMENT_COUNT =
-    sizeof(ALIGNMENT_STEPS) / sizeof(ALIGNMENT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_alignment_steps);
 
 /*
 d_tests_arg_formatter_alignment
@@ -3939,9 +3894,9 @@ bool
 d_tests_arg_formatter_alignment(void)
 {
     return d_tests_arg_steps("ALIGNMENT",
-                             ALIGNMENT_STEPS,
+                             dj_internal_alignment_steps,
                              ALIGNMENT_COUNT,
-                             ALIGNMENT);
+                             dj_internal_alignment);
 }
 
 
@@ -4098,9 +4053,9 @@ d_internal_formatter_h24(
     return;
 }
 
-// PARAGRAPH_STEPS
+// dj_internal_paragraph_steps
 //   constant: the cases of d_tests_arg_formatter_paragraphs.
-static const dj_tests_arg_define_fn PARAGRAPH_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_paragraph_steps[] =
 {
     d_internal_formatter_h11a,
     d_internal_formatter_h12,
@@ -4108,9 +4063,9 @@ static const dj_tests_arg_define_fn PARAGRAPH_STEPS[] =
 };
 
 // PARAGRAPH_COUNT
-//   constant: how many cases PARAGRAPH_STEPS holds.
+//   constant: how many cases dj_internal_paragraph_steps holds.
 static const size_t PARAGRAPH_COUNT =
-    sizeof(PARAGRAPH_STEPS) / sizeof(PARAGRAPH_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_paragraph_steps);
 
 /*
 d_tests_arg_formatter_paragraphs
@@ -4127,9 +4082,9 @@ bool
 d_tests_arg_formatter_paragraphs(void)
 {
     return d_tests_arg_steps("PARAGRAPHS",
-                             PARAGRAPH_STEPS,
+                             dj_internal_paragraph_steps,
                              PARAGRAPH_COUNT,
-                             PARAGRAPHS);
+                             dj_internal_paragraphs);
 }
 
 
@@ -4426,9 +4381,9 @@ d_internal_formatter_h14d(
     return;
 }
 
-// REQUIREMENT_STEPS
+// dj_internal_requirement_steps
 //   constant: the cases of d_tests_arg_formatter_requirements.
-static const dj_tests_arg_define_fn REQUIREMENT_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_requirement_steps[] =
 {
     d_internal_formatter_h13a,
     d_internal_formatter_h13b,
@@ -4444,9 +4399,9 @@ static const dj_tests_arg_define_fn REQUIREMENT_STEPS[] =
 };
 
 // REQUIREMENT_COUNT
-//   constant: how many cases REQUIREMENT_STEPS holds.
+//   constant: how many cases dj_internal_requirement_steps holds.
 static const size_t REQUIREMENT_COUNT =
-    sizeof(REQUIREMENT_STEPS) / sizeof(REQUIREMENT_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_requirement_steps);
 
 /*
 d_tests_arg_formatter_requirements
@@ -4460,9 +4415,9 @@ bool
 d_tests_arg_formatter_requirements(void)
 {
     return d_tests_arg_steps("REQUIREMENTS",
-                             REQUIREMENT_STEPS,
+                             dj_internal_requirement_steps,
                              REQUIREMENT_COUNT,
-                             REQUIREMENTS);
+                             dj_internal_requirements);
 }
 
 
@@ -4771,9 +4726,9 @@ d_internal_formatter_h28a(
     return;
 }
 
-// SUBCOMMAND_STEPS
+// dj_internal_subcommand_steps
 //   constant: the cases of d_tests_arg_formatter_subcommands.
-static const dj_tests_arg_define_fn SUBCOMMAND_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_subcommand_steps[] =
 {
     d_internal_formatter_h14,
     d_internal_formatter_h14e,
@@ -4784,9 +4739,9 @@ static const dj_tests_arg_define_fn SUBCOMMAND_STEPS[] =
 };
 
 // SUBCOMMAND_COUNT
-//   constant: how many cases SUBCOMMAND_STEPS holds.
+//   constant: how many cases dj_internal_subcommand_steps holds.
 static const size_t SUBCOMMAND_COUNT =
-    sizeof(SUBCOMMAND_STEPS) / sizeof(SUBCOMMAND_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_subcommand_steps);
 
 /*
 d_tests_arg_formatter_subcommands
@@ -4803,9 +4758,9 @@ bool
 d_tests_arg_formatter_subcommands(void)
 {
     return d_tests_arg_steps("SUBCOMMANDS",
-                             SUBCOMMAND_STEPS,
+                             dj_internal_subcommand_steps,
                              SUBCOMMAND_COUNT,
-                             SUBCOMMANDS);
+                             dj_internal_subcommands);
 }
 
 
@@ -4919,17 +4874,17 @@ d_internal_formatter_h15a(
     return;
 }
 
-// EXPANDED_STEPS
+// dj_internal_expanded_steps
 //   constant: the cases of d_tests_arg_formatter_expanded.
-static const dj_tests_arg_define_fn EXPANDED_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_expanded_steps[] =
 {
     d_internal_formatter_h15a
 };
 
 // EXPANDED_COUNT
-//   constant: how many cases EXPANDED_STEPS holds.
+//   constant: how many cases dj_internal_expanded_steps holds.
 static const size_t EXPANDED_COUNT =
-    sizeof(EXPANDED_STEPS) / sizeof(EXPANDED_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_expanded_steps);
 
 /*
 d_tests_arg_formatter_expanded
@@ -4945,9 +4900,9 @@ bool
 d_tests_arg_formatter_expanded(void)
 {
     return d_tests_arg_steps("EXPANDED",
-                             EXPANDED_STEPS,
+                             dj_internal_expanded_steps,
                              EXPANDED_COUNT,
-                             EXPANDED);
+                             dj_internal_expanded);
 }
 
 
@@ -5082,17 +5037,17 @@ d_internal_formatter_h16a(
     return;
 }
 
-// OPTION_GROUP_STEPS
+// dj_internal_option_group_steps
 //   constant: the cases of d_tests_arg_formatter_option_groups.
-static const dj_tests_arg_define_fn OPTION_GROUP_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_option_group_steps[] =
 {
     d_internal_formatter_h16a
 };
 
 // OPTION_GROUP_COUNT
-//   constant: how many cases OPTION_GROUP_STEPS holds.
+//   constant: how many cases dj_internal_option_group_steps holds.
 static const size_t OPTION_GROUP_COUNT =
-    sizeof(OPTION_GROUP_STEPS) / sizeof(OPTION_GROUP_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_option_group_steps);
 
 /*
 d_tests_arg_formatter_option_groups
@@ -5106,9 +5061,9 @@ bool
 d_tests_arg_formatter_option_groups(void)
 {
     return d_tests_arg_steps("OPTION_GROUPS",
-                             OPTION_GROUP_STEPS,
+                             dj_internal_option_group_steps,
                              OPTION_GROUP_COUNT,
-                             OPTION_GROUPS);
+                             dj_internal_option_groups);
 }
 
 
@@ -5196,17 +5151,17 @@ d_internal_formatter_h18a(
     return;
 }
 
-// PARSED_STEPS
+// dj_internal_parsed_steps
 //   constant: the cases of d_tests_arg_formatter_parsed.
-static const dj_tests_arg_define_fn PARSED_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_parsed_steps[] =
 {
     d_internal_formatter_h18a
 };
 
 // PARSED_COUNT
-//   constant: how many cases PARSED_STEPS holds.
+//   constant: how many cases dj_internal_parsed_steps holds.
 static const size_t PARSED_COUNT =
-    sizeof(PARSED_STEPS) / sizeof(PARSED_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_parsed_steps);
 
 /*
 d_tests_arg_formatter_parsed
@@ -5222,9 +5177,9 @@ bool
 d_tests_arg_formatter_parsed(void)
 {
     return d_tests_arg_steps("PARSED",
-                             PARSED_STEPS,
+                             dj_internal_parsed_steps,
                              PARSED_COUNT,
-                             PARSED);
+                             dj_internal_parsed);
 }
 
 
@@ -5340,18 +5295,18 @@ d_internal_formatter_h33(
     return;
 }
 
-// FALLTHROUGH_STEPS
+// dj_internal_fallthrough_steps
 //   constant: the cases of d_tests_arg_formatter_fallthrough.
-static const dj_tests_arg_define_fn FALLTHROUGH_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_fallthrough_steps[] =
 {
     d_internal_formatter_h19,
     d_internal_formatter_h33
 };
 
 // FALLTHROUGH_COUNT
-//   constant: how many cases FALLTHROUGH_STEPS holds.
+//   constant: how many cases dj_internal_fallthrough_steps holds.
 static const size_t FALLTHROUGH_COUNT =
-    sizeof(FALLTHROUGH_STEPS) / sizeof(FALLTHROUGH_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_fallthrough_steps);
 
 /*
 d_tests_arg_formatter_fallthrough
@@ -5365,9 +5320,9 @@ bool
 d_tests_arg_formatter_fallthrough(void)
 {
     return d_tests_arg_steps("FALLTHROUGH",
-                             FALLTHROUGH_STEPS,
+                             dj_internal_fallthrough_steps,
                              FALLTHROUGH_COUNT,
-                             FALLTHROUGH);
+                             dj_internal_fallthrough);
 }
 
 
@@ -5415,7 +5370,7 @@ d_internal_formatter_h20b(
     (void)d_arg_command_set_description(_app,
                                         "Use");
     d_arg_command_set_usage_fn(_app,
-                               d_internal_formatter_text,
+                               d_tests_arg_write_words,
                                (void*)"use: from a function",
                                NULL);
     d_internal_formatter_help(_run,
@@ -5442,7 +5397,7 @@ d_internal_formatter_h20c(
     (void)d_arg_command_set_description(_app,
                                         "Use");
     d_arg_command_set_usage_fn(_app,
-                               d_internal_formatter_text,
+                               d_tests_arg_write_words,
                                (void*)"use: first",
                                NULL);
     (void)d_arg_command_set_usage(_app,
@@ -5471,7 +5426,7 @@ d_internal_formatter_h20d(
     (void)d_arg_command_set_description(_app,
                                         "Use");
     d_arg_command_set_footer_fn(_app,
-                                d_internal_formatter_text,
+                                d_tests_arg_write_words,
                                 (void*)"footer from a function",
                                 NULL);
     d_internal_formatter_help(_run,
@@ -5498,7 +5453,7 @@ d_internal_formatter_h20e(
     (void)d_arg_command_set_description(_app,
                                         "Use");
     d_arg_command_set_footer_fn(_app,
-                                d_internal_formatter_text,
+                                d_tests_arg_write_words,
                                 (void*)"first",
                                 NULL);
     (void)d_arg_command_set_footer(_app,
@@ -5527,7 +5482,7 @@ d_internal_formatter_h20f(
     (void)d_arg_command_set_description(_app,
                                         "Use");
     d_arg_command_set_usage_fn(_app,
-                               d_internal_formatter_text,
+                               d_tests_arg_write_words,
                                (void*)"",
                                NULL);
     d_internal_formatter_help(_run,
@@ -5539,9 +5494,9 @@ d_internal_formatter_h20f(
     return;
 }
 
-// USAGE_STEPS
+// dj_internal_usage_steps
 //   constant: the cases of d_tests_arg_formatter_usage_and_footer.
-static const dj_tests_arg_define_fn USAGE_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_usage_steps[] =
 {
     d_internal_formatter_h20a,
     d_internal_formatter_h20b,
@@ -5552,8 +5507,8 @@ static const dj_tests_arg_define_fn USAGE_STEPS[] =
 };
 
 // USAGE_COUNT
-//   constant: how many cases USAGE_STEPS holds.
-static const size_t USAGE_COUNT = sizeof(USAGE_STEPS) / sizeof(USAGE_STEPS[0]);
+//   constant: how many cases dj_internal_usage_steps holds.
+static const size_t USAGE_COUNT = D_ARRAY_COUNT(dj_internal_usage_steps);
 
 /*
 d_tests_arg_formatter_usage_and_footer
@@ -5568,9 +5523,9 @@ bool
 d_tests_arg_formatter_usage_and_footer(void)
 {
     return d_tests_arg_steps("USAGE_AND_FOOTER",
-                             USAGE_STEPS,
+                             dj_internal_usage_steps,
                              USAGE_COUNT,
-                             USAGE_AND_FOOTER);
+                             dj_internal_usage_and_footer);
 }
 
 
@@ -5778,9 +5733,9 @@ d_internal_formatter_h23(
     return;
 }
 
-// SPECIAL_STEPS
+// dj_internal_special_steps
 //   constant: the cases of d_tests_arg_formatter_special_options.
-static const dj_tests_arg_define_fn SPECIAL_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_special_steps[] =
 {
     d_internal_formatter_h21,
     d_internal_formatter_h21b,
@@ -5791,9 +5746,9 @@ static const dj_tests_arg_define_fn SPECIAL_STEPS[] =
 };
 
 // SPECIAL_COUNT
-//   constant: how many cases SPECIAL_STEPS holds.
+//   constant: how many cases dj_internal_special_steps holds.
 static const size_t SPECIAL_COUNT =
-    sizeof(SPECIAL_STEPS) / sizeof(SPECIAL_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_special_steps);
 
 /*
 d_tests_arg_formatter_special_options
@@ -5808,9 +5763,9 @@ bool
 d_tests_arg_formatter_special_options(void)
 {
     return d_tests_arg_steps("SPECIAL_OPTIONS",
-                             SPECIAL_STEPS,
+                             dj_internal_special_steps,
                              SPECIAL_COUNT,
-                             SPECIAL_OPTIONS);
+                             dj_internal_special_options);
 }
 
 
@@ -5974,9 +5929,9 @@ d_internal_formatter_h32a(
     return;
 }
 
-// REPLACED_STEPS
+// dj_internal_replaced_steps
 //   constant: the cases of d_tests_arg_formatter_replaced.
-static const dj_tests_arg_define_fn REPLACED_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_replaced_steps[] =
 {
     d_internal_formatter_h30a,
     d_internal_formatter_h31a,
@@ -5984,9 +5939,9 @@ static const dj_tests_arg_define_fn REPLACED_STEPS[] =
 };
 
 // REPLACED_COUNT
-//   constant: how many cases REPLACED_STEPS holds.
+//   constant: how many cases dj_internal_replaced_steps holds.
 static const size_t REPLACED_COUNT =
-    sizeof(REPLACED_STEPS) / sizeof(REPLACED_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_replaced_steps);
 
 /*
 d_tests_arg_formatter_replaced
@@ -6002,9 +5957,9 @@ bool
 d_tests_arg_formatter_replaced(void)
 {
     return d_tests_arg_steps("REPLACED",
-                             REPLACED_STEPS,
+                             dj_internal_replaced_steps,
                              REPLACED_COUNT,
-                             REPLACED);
+                             dj_internal_replaced);
 }
 
 
@@ -6078,18 +6033,18 @@ d_internal_formatter_l02(
     return;
 }
 
-// LINE_WIDTH_STEPS
+// dj_internal_line_width_steps
 //   constant: the cases of d_tests_arg_formatter_line_width.
-static const dj_tests_arg_define_fn LINE_WIDTH_STEPS[] =
+static const dj_tests_arg_define_fn dj_internal_line_width_steps[] =
 {
     d_internal_formatter_l01,
     d_internal_formatter_l02
 };
 
 // LINE_WIDTH_COUNT
-//   constant: how many cases LINE_WIDTH_STEPS holds.
+//   constant: how many cases dj_internal_line_width_steps holds.
 static const size_t LINE_WIDTH_COUNT =
-    sizeof(LINE_WIDTH_STEPS) / sizeof(LINE_WIDTH_STEPS[0]);
+    D_ARRAY_COUNT(dj_internal_line_width_steps);
 
 /*
 d_tests_arg_formatter_line_width
@@ -6103,9 +6058,9 @@ bool
 d_tests_arg_formatter_line_width(void)
 {
     return d_tests_arg_steps("LINE_WIDTH",
-                             LINE_WIDTH_STEPS,
+                             dj_internal_line_width_steps,
                              LINE_WIDTH_COUNT,
-                             LINE_WIDTH);
+                             dj_internal_line_width);
 }
 
 
@@ -6397,16 +6352,17 @@ d_internal_formatter_columns(void)
     // each value, and the width read from it
     for (size_t index = 0u; index < COLUMNS_COUNT; ++index)
     {
-        const bool   set   = d_tests_arg_setenv("COLUMNS",
-                                                COLUMNS_CASES[index].value);
+        const bool   set   =
+            d_tests_arg_setenv("COLUMNS",
+                               dj_internal_columns_cases[index].value);
         const size_t width = d_arg_terminal_width();
 
         // a value not read as it should be
         if ( (!set) ||
-             (width != COLUMNS_CASES[index].width) )
+             (width != dj_internal_columns_cases[index].width) )
         {
             printf("    COLUMNS=%s: %lu\n",
-                   COLUMNS_CASES[index].value,
+                   dj_internal_columns_cases[index].value,
                    (unsigned long)width);
             held = false;
         }
@@ -6539,7 +6495,7 @@ d_internal_formatter_help_refusals(
                    sink)
     };
 
-    const size_t count = sizeof(refusals) / sizeof(refusals[0]);
+    const size_t count = D_ARRAY_COUNT(refusals);
 
     return d_internal_formatter_refused("help's refusal",
                                         refusals,
@@ -6592,7 +6548,7 @@ d_internal_formatter_step_refusals(
                            NULL)
     };
 
-    const size_t count = sizeof(refusals) / sizeof(refusals[0]);
+    const size_t count = D_ARRAY_COUNT(refusals);
 
     return d_internal_formatter_refused("a step's refusal",
                                         refusals,
@@ -6643,7 +6599,7 @@ d_tests_arg_formatter_refusals(void)
                                NULL,
                                NULL);
 
-    const struct dj_pack_sink refusing = { d_internal_formatter_refuse,
+    const struct dj_pack_sink refusing = { d_tests_arg_refuse,
                                            NULL };
     const int                 refused  = d_arg_help(app,
                                                     empty,
@@ -7001,4 +6957,4 @@ const struct dj_tests_section d_tests_arg_formatter[] =
 // d_tests_arg_formatter_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_formatter_count =
-    sizeof(d_tests_arg_formatter) / sizeof(d_tests_arg_formatter[0]);
+    D_ARRAY_COUNT(d_tests_arg_formatter);

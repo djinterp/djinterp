@@ -20,8 +20,9 @@
 *
 * OPTIONS
 * -------
-*   DRenderOptions, the C render options: the atom writer, the source text, a
-* hole's spelling and the flags.
+*   DRenderOptions, in render_options.hpp, which this header includes: the C
+* render options, zeroed: the atom writer, the source text, a hole's spelling
+* and the flags.
 *
 * CONFIGURATION
 * -------------
@@ -29,37 +30,21 @@
 * (cfg_parse.h). Built only with D_CFG_PARSE_EXPR_RENDER on. What a writer or
 * an atom writer throws stops at the face, and the render fails.
 *
-* TABLE OF CONTENTS
-* =================
-* 1.  OPTIONS
-*     -------
-*     1.  DRenderOptions
-* 2.  THUNKS
-*     ------
-*     1.  DRenderThunks, DStringWriter, DNoAtomWriter
-* 3.  RENDERING
-*     ---------
-*     1.  Through a writer
-*     2.  Into a string
-*
 *
 * requires:  C++98 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expr/render.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  OPTIONS
-    -------
-    1.  DRenderOptions
-2.  THUNKS
+1.  THUNKS
     ------
     1.  DRenderThunks
-3.  RENDERING
+2.  RENDERING
     ---------
     1.  Through a writer
     2.  Into a string
@@ -71,6 +56,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "./term.hpp"             // DTerm, DNodeView
 #include "./signature.hpp"        // DSignature
+#include "./render_options.hpp"   // DRenderOptions
 #include "../../c/expr/render.h"  // the C renderer
 // std
 #include <cstddef>  // std::size_t
@@ -86,36 +72,10 @@ NS_EXPR
 
 
 //==============================================================================
-// 1.  OPTIONS
+// 1.  THUNKS
 //==============================================================================
 
-// 1.1    DRenderOptions
-//------------------------------------------------------------------------------
-// DRenderOptions
-//   class: the render's options (render.h 1.2.2), zeroed: leaves as their
-// spans' text where `DText` is given, holes as "?", the author's groups not
-// kept.
-class DRenderOptions : public ::dj_parse_expr_render_options
-{
-public:
-    DRenderOptions()
-    {
-        std::memset(static_cast< ::dj_parse_expr_render_options* >(this), 0,
-                    sizeof(::dj_parse_expr_render_options));
-    }
-};
-
-// a DRenderOptions is the C options, and is passed as them
-D_STATIC_ASSERT(sizeof(DRenderOptions) ==
-                    sizeof(::dj_parse_expr_render_options),
-                "DRenderOptions must add nothing to the C options");
-
-
-//==============================================================================
-// 2.  THUNKS
-//==============================================================================
-
-// 2.1    DRenderThunks
+// 1.1    DRenderThunks
 //------------------------------------------------------------------------------
 // DRenderThunks
 //   class: the C writer and atom writer for C++ ones, each given as its
@@ -219,10 +179,10 @@ public:
 
 
 //==============================================================================
-// 3.  RENDERING
+// 2.  RENDERING
 //==============================================================================
 
-// 3.1    Through a writer
+// 2.1    Through a writer
 //------------------------------------------------------------------------------
 // render_to
 //   function: writes a subtree through a writer, leaves as the options say.
@@ -274,7 +234,7 @@ render_to(
                                &_writer);
 }
 
-// 3.2    Into a string
+// 2.2    Into a string
 //------------------------------------------------------------------------------
 // render
 //   function: a subtree's text, appended to `_out`. Returns true when the

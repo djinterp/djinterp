@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_parse_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_parse_tests.h"  // corresponding header
 // std
@@ -36,10 +36,10 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// TOKENS
+// dj_internal_tokens
 //   constant: what the cases of d_tests_arg_parsing_tokens come to, as CLI11
 // parses them.
-static const char TOKENS[] =
+static const char dj_internal_tokens[] =
     "P01 [--flag -o val a b -- -c --flag]\n"
     "cmd app n=1 miss=[--] subs=[] order=[--flag|--opt|pos|pos|pos|pos]\n"
     "opt flag n=1 res=[true]\n"
@@ -91,10 +91,10 @@ static const char TOKENS[] =
     "opt one n=2 res=[true|true]\n"
     "opt n n=3 res=[-2|-2|-.1]\n";
 
-// EXTRAS
+// dj_internal_extras
 //   constant: what the cases of d_tests_arg_parsing_extras come to, as CLI11
 // parses them.
-static const char EXTRAS[] =
+static const char dj_internal_extras[] =
     "P08 [--zzz 1 2 --flag 3 -q 4]\n"
     "cmd app n=1 miss=[--zzz|1|2|3|-q|4] subs=[] order=[--flag]\n"
     "opt flag n=1 res=[true]\n"
@@ -138,10 +138,10 @@ static const char EXTRAS[] =
     "cmd app n=1 miss=[--zz|1] subs=[] order=[pos|pos]\n"
     "opt pos n=2 res=[2|3]\n";
 
-// STYLES
+// dj_internal_styles
 //   constant: what the cases of d_tests_arg_parsing_styles come to, as CLI11
 // parses them.
-static const char STYLES[] =
+static const char dj_internal_styles[] =
     "P10 [/opt:val /opt val2 /o:3 /f /unk]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: /unk\n"
     "cmd app n=1 miss=[/unk] subs=[] order=[--opt|--opt|--opt|-f]\n"
@@ -170,10 +170,10 @@ static const char STYLES[] =
     "opt x n=2 res=[true|true]\n"
     "opt y n=2 res=[true|true]\n";
 
-// SUBCOMMANDS
+// dj_internal_subcommands
 //   constant: what the cases of d_tests_arg_parsing_subcommands come to, as
 // CLI11 parses them.
-static const char SUBCOMMANDS[] =
+static const char dj_internal_subcommands[] =
     "P03 [sub1 --x 1 ++ --flag sub1 --x 2]\n"
     "cmd app n=1 miss=[] subs=[sub1] order=[--flag]\n"
     "cmd sub1 n=2 miss=[] subs=[] order=[--x|--x]\n"
@@ -238,10 +238,10 @@ static const char SUBCOMMANDS[] =
     "cmd sub n=1 miss=[y] subs=[] order=[]\n"
     "opt pos n=2 res=[x|sub]\n";
 
-// DOTS
+// dj_internal_dots
 //   constant: what the cases of d_tests_arg_parsing_dots come to, as CLI11
 // parses them.
-static const char DOTS[] =
+static const char dj_internal_dots[] =
     "P04 [--sub1.x=5 --sub1.v 6 sub1.sub2 --y 7]\n"
     "ERR ExtrasError 109: prog: The following argument was not expected: "
     "--sub1.x=5\n"
@@ -289,10 +289,10 @@ static const char DOTS[] =
     "opt vv n=2 res=[1|3]\n"
     "opt ww n=0 res=[]\n";
 
-// GROUPS
+// dj_internal_groups
 //   constant: what the cases of d_tests_arg_parsing_groups come to, as CLI11
 // parses them.
-static const char GROUPS[] =
+static const char dj_internal_groups[] =
     "P05 [--g 3 rest --zz --f]\n"
     "cmd app n=1 miss=[] subs=[] order=[--f]\n"
     "cmd G n=1 miss=[] subs=[] order=[--g]\n"
@@ -330,10 +330,10 @@ static const char GROUPS[] =
     "opt gf n=1 res=[true]\n"
     "opt sf n=1 res=[true]\n";
 
-// PREFIX_COMMANDS
+// dj_internal_prefix_commands
 //   constant: what the cases of d_tests_arg_parsing_prefix_commands come to, as
 // CLI11 parses them.
-static const char PREFIX_COMMANDS[] =
+static const char dj_internal_prefix_commands[] =
     "P07 [--flag x --unknown y -- z]\n"
     "cmd app n=1 miss=[x|--unknown|y|--|z] subs=[] order=[--flag]\n"
     "opt flag n=1 res=[true]\n"
@@ -363,10 +363,10 @@ static const char PREFIX_COMMANDS[] =
     "cmd app n=1 miss=[--unknown|--flag|x] subs=[] order=[]\n"
     "opt flag n=0 res=[]\n";
 
-// VALUES
+// dj_internal_values
 //   constant: what the cases of d_tests_arg_parsing_values come to, as CLI11
 // parses them.
-static const char VALUES[] =
+static const char dj_internal_values[] =
     "P13 [--v a b --v c --f]\n"
     "cmd app n=1 miss=[] subs=[] order=[--v|--v|--v|--f]\n"
     "opt v n=4 res=[a|b||c]\n"
@@ -424,10 +424,10 @@ static const char VALUES[] =
     "opt one n=1 res=[3]\n"
     "opt pos n=2 res=[2|4]\n";
 
-// POSITIONALS
+// dj_internal_positionals
 //   constant: what the cases of d_tests_arg_parsing_positionals come to, as
 // CLI11 parses them.
-static const char POSITIONALS[] =
+static const char dj_internal_positionals[] =
     "P14 [x]\n"
     "cmd app n=1 miss=[] subs=[] order=[b]\n"
     "opt a n=0 res=[]\n"
@@ -467,10 +467,10 @@ static const char POSITIONALS[] =
     "opt a n=0 res=[]\n"
     "opt b n=2 res=[x|y]\n";
 
-// CHECKS
+// dj_internal_checks
 //   constant: what the cases of d_tests_arg_parsing_checks come to, as CLI11
 // parses them.
-static const char CHECKS[] =
+static const char dj_internal_checks[] =
     "V01 [x]\n"
     "ERR InvalidError 111: prog: Too many positional arguments with unlimited "
     "expected args\n"
@@ -505,10 +505,10 @@ static const char CHECKS[] =
     "opt gf n=1 res=[true]\n"
     "opt f n=1 res=[true]\n";
 
-// CALLBACKS
+// dj_internal_callbacks
 //   constant: what the cases of d_tests_arg_parsing_callbacks come to, as CLI11
 // parses them.
-static const char CALLBACKS[] =
+static const char dj_internal_callbacks[] =
     "P12 [--t 1 --t 2]\n"
     "T:1\n"
     "T:2\n"
@@ -650,26 +650,6 @@ d_internal_parsing_final(
                      "FINAL %s",
                      d_tests_arg_command_label(_context,
                                                _command));
-
-    return D_ARG_OK;
-}
-
-/**
- * @brief A parse-complete callback that does nothing, as the reference's
- *        empty lambda.
- *
- * @param[in] _command  the command; unused.
- * @param[in] _context  unused.
- * @return D_ARG_OK.
- */
-static int
-d_internal_parsing_nothing(
-    struct dj_arg_command* _command,
-    void*                  _context
-)
-{
-    (void)_command;
-    (void)_context;
 
     return D_ARG_OK;
 }
@@ -998,9 +978,9 @@ d_internal_parsing_p42(
     return;
 }
 
-// TOKEN_CASES
+// dj_internal_token_cases
 //   constant: the cases of d_tests_arg_parsing_tokens.
-static const struct dj_tests_arg_case TOKEN_CASES[] =
+static const struct dj_tests_arg_case dj_internal_token_cases[] =
 {
     { "P01",
       d_internal_parsing_p01,
@@ -1065,8 +1045,8 @@ static const struct dj_tests_arg_case TOKEN_CASES[] =
 };
 
 // TOKEN_COUNT
-//   constant: how many cases TOKEN_CASES holds.
-static const size_t TOKEN_COUNT = sizeof(TOKEN_CASES) / sizeof(TOKEN_CASES[0]);
+//   constant: how many cases dj_internal_token_cases holds.
+static const size_t TOKEN_COUNT = D_ARRAY_COUNT(dj_internal_token_cases);
 
 /*
 d_tests_arg_parsing_tokens
@@ -1084,9 +1064,9 @@ bool
 d_tests_arg_parsing_tokens(void)
 {
     return d_tests_arg_cases("TOKENS",
-                             TOKEN_CASES,
+                             dj_internal_token_cases,
                              TOKEN_COUNT,
-                             TOKENS);
+                             dj_internal_tokens);
 }
 
 
@@ -1379,9 +1359,9 @@ d_internal_parsing_p71(
     return;
 }
 
-// EXTRAS_CASES
+// dj_internal_extras_cases
 //   constant: the cases of d_tests_arg_parsing_extras.
-static const struct dj_tests_arg_case EXTRAS_CASES[] =
+static const struct dj_tests_arg_case dj_internal_extras_cases[] =
 {
     { "P08",
       d_internal_parsing_p08,
@@ -1441,9 +1421,9 @@ static const struct dj_tests_arg_case EXTRAS_CASES[] =
 };
 
 // EXTRAS_COUNT
-//   constant: how many cases EXTRAS_CASES holds.
+//   constant: how many cases dj_internal_extras_cases holds.
 static const size_t EXTRAS_COUNT =
-    sizeof(EXTRAS_CASES) / sizeof(EXTRAS_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_extras_cases);
 
 /*
 d_tests_arg_parsing_extras
@@ -1461,9 +1441,9 @@ bool
 d_tests_arg_parsing_extras(void)
 {
     return d_tests_arg_cases("EXTRAS",
-                             EXTRAS_CASES,
+                             dj_internal_extras_cases,
                              EXTRAS_COUNT,
-                             EXTRAS);
+                             dj_internal_extras);
 }
 
 
@@ -1619,9 +1599,9 @@ d_internal_parsing_p47(
     return;
 }
 
-// STYLE_CASES
+// dj_internal_style_cases
 //   constant: the cases of d_tests_arg_parsing_styles.
-static const struct dj_tests_arg_case STYLE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_style_cases[] =
 {
     { "P10",
       d_internal_parsing_p10,
@@ -1651,8 +1631,8 @@ static const struct dj_tests_arg_case STYLE_CASES[] =
 };
 
 // STYLE_COUNT
-//   constant: how many cases STYLE_CASES holds.
-static const size_t STYLE_COUNT = sizeof(STYLE_CASES) / sizeof(STYLE_CASES[0]);
+//   constant: how many cases dj_internal_style_cases holds.
+static const size_t STYLE_COUNT = D_ARRAY_COUNT(dj_internal_style_cases);
 
 /*
 d_tests_arg_parsing_styles
@@ -1668,9 +1648,9 @@ bool
 d_tests_arg_parsing_styles(void)
 {
     return d_tests_arg_cases("STYLES",
-                             STYLE_CASES,
+                             dj_internal_style_cases,
                              STYLE_COUNT,
-                             STYLES);
+                             dj_internal_styles);
 }
 
 
@@ -1908,7 +1888,7 @@ d_internal_parsing_q06(
     d_arg_command_set_fallthrough(a,
                                   true);
     d_arg_command_set_parse_complete_callback(a,
-                                              d_internal_parsing_nothing,
+                                              d_tests_arg_do_nothing,
                                               NULL,
                                               NULL);
     (void)d_tests_arg_make_subcommand(_run,
@@ -2098,9 +2078,9 @@ d_internal_parsing_p50(
     return;
 }
 
-// SUBCOMMAND_CASES
+// dj_internal_subcommand_cases
 //   constant: the cases of d_tests_arg_parsing_subcommands.
-static const struct dj_tests_arg_case SUBCOMMAND_CASES[] =
+static const struct dj_tests_arg_case dj_internal_subcommand_cases[] =
 {
     { "P03",
       d_internal_parsing_p03,
@@ -2175,9 +2155,9 @@ static const struct dj_tests_arg_case SUBCOMMAND_CASES[] =
 };
 
 // SUBCOMMAND_COUNT
-//   constant: how many cases SUBCOMMAND_CASES holds.
+//   constant: how many cases dj_internal_subcommand_cases holds.
 static const size_t SUBCOMMAND_COUNT =
-    sizeof(SUBCOMMAND_CASES) / sizeof(SUBCOMMAND_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_subcommand_cases);
 
 /*
 d_tests_arg_parsing_subcommands
@@ -2193,9 +2173,9 @@ bool
 d_tests_arg_parsing_subcommands(void)
 {
     return d_tests_arg_cases("SUBCOMMANDS",
-                             SUBCOMMAND_CASES,
+                             dj_internal_subcommand_cases,
                              SUBCOMMAND_COUNT,
-                             SUBCOMMANDS);
+                             dj_internal_subcommands);
 }
 
 
@@ -2474,9 +2454,9 @@ d_internal_parsing_p70(
     return;
 }
 
-// DOT_CASES
+// dj_internal_dot_cases
 //   constant: the cases of d_tests_arg_parsing_dots.
-static const struct dj_tests_arg_case DOT_CASES[] =
+static const struct dj_tests_arg_case dj_internal_dot_cases[] =
 {
     { "P04",
       d_internal_parsing_p04,
@@ -2521,8 +2501,8 @@ static const struct dj_tests_arg_case DOT_CASES[] =
 };
 
 // DOT_COUNT
-//   constant: how many cases DOT_CASES holds.
-static const size_t DOT_COUNT = sizeof(DOT_CASES) / sizeof(DOT_CASES[0]);
+//   constant: how many cases dj_internal_dot_cases holds.
+static const size_t DOT_COUNT = D_ARRAY_COUNT(dj_internal_dot_cases);
 
 /*
 d_tests_arg_parsing_dots
@@ -2538,9 +2518,9 @@ bool
 d_tests_arg_parsing_dots(void)
 {
     return d_tests_arg_cases("DOTS",
-                             DOT_CASES,
+                             dj_internal_dot_cases,
                              DOT_COUNT,
-                             DOTS);
+                             dj_internal_dots);
 }
 
 
@@ -2742,9 +2722,9 @@ d_internal_parsing_p55(
     return;
 }
 
-// GROUP_CASES
+// dj_internal_group_cases
 //   constant: the cases of d_tests_arg_parsing_groups.
-static const struct dj_tests_arg_case GROUP_CASES[] =
+static const struct dj_tests_arg_case dj_internal_group_cases[] =
 {
     { "P05",
       d_internal_parsing_p05,
@@ -2779,8 +2759,8 @@ static const struct dj_tests_arg_case GROUP_CASES[] =
 };
 
 // GROUP_COUNT
-//   constant: how many cases GROUP_CASES holds.
-static const size_t GROUP_COUNT = sizeof(GROUP_CASES) / sizeof(GROUP_CASES[0]);
+//   constant: how many cases dj_internal_group_cases holds.
+static const size_t GROUP_COUNT = D_ARRAY_COUNT(dj_internal_group_cases);
 
 /*
 d_tests_arg_parsing_groups
@@ -2795,9 +2775,9 @@ bool
 d_tests_arg_parsing_groups(void)
 {
     return d_tests_arg_cases("GROUPS",
-                             GROUP_CASES,
+                             dj_internal_group_cases,
                              GROUP_COUNT,
-                             GROUPS);
+                             dj_internal_groups);
 }
 
 
@@ -2960,9 +2940,9 @@ d_internal_parsing_p58(
     return;
 }
 
-// PREFIX_CASES
+// dj_internal_prefix_cases
 //   constant: the cases of d_tests_arg_parsing_prefix_commands.
-static const struct dj_tests_arg_case PREFIX_CASES[] =
+static const struct dj_tests_arg_case dj_internal_prefix_cases[] =
 {
     { "P07",
       d_internal_parsing_p07,
@@ -3002,9 +2982,9 @@ static const struct dj_tests_arg_case PREFIX_CASES[] =
 };
 
 // PREFIX_COUNT
-//   constant: how many cases PREFIX_CASES holds.
+//   constant: how many cases dj_internal_prefix_cases holds.
 static const size_t PREFIX_COUNT =
-    sizeof(PREFIX_CASES) / sizeof(PREFIX_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_prefix_cases);
 
 /*
 d_tests_arg_parsing_prefix_commands
@@ -3020,9 +3000,9 @@ bool
 d_tests_arg_parsing_prefix_commands(void)
 {
     return d_tests_arg_cases("PREFIX_COMMANDS",
-                             PREFIX_CASES,
+                             dj_internal_prefix_cases,
                              PREFIX_COUNT,
-                             PREFIX_COMMANDS);
+                             dj_internal_prefix_commands);
 }
 
 
@@ -3445,9 +3425,9 @@ d_internal_parsing_p74(
     return;
 }
 
-// VALUE_CASES
+// dj_internal_value_cases
 //   constant: the cases of d_tests_arg_parsing_values.
-static const struct dj_tests_arg_case VALUE_CASES[] =
+static const struct dj_tests_arg_case dj_internal_value_cases[] =
 {
     { "P13",
       d_internal_parsing_p13,
@@ -3512,8 +3492,8 @@ static const struct dj_tests_arg_case VALUE_CASES[] =
 };
 
 // VALUE_COUNT
-//   constant: how many cases VALUE_CASES holds.
-static const size_t VALUE_COUNT = sizeof(VALUE_CASES) / sizeof(VALUE_CASES[0]);
+//   constant: how many cases dj_internal_value_cases holds.
+static const size_t VALUE_COUNT = D_ARRAY_COUNT(dj_internal_value_cases);
 
 /*
 d_tests_arg_parsing_values
@@ -3532,9 +3512,9 @@ bool
 d_tests_arg_parsing_values(void)
 {
     return d_tests_arg_cases("VALUES",
-                             VALUE_CASES,
+                             dj_internal_value_cases,
                              VALUE_COUNT,
-                             VALUES);
+                             dj_internal_values);
 }
 
 
@@ -3785,9 +3765,9 @@ d_internal_parsing_p65(
     return;
 }
 
-// POSITIONAL_CASES
+// dj_internal_positional_cases
 //   constant: the cases of d_tests_arg_parsing_positionals.
-static const struct dj_tests_arg_case POSITIONAL_CASES[] =
+static const struct dj_tests_arg_case dj_internal_positional_cases[] =
 {
     { "P14",
       d_internal_parsing_p14,
@@ -3837,9 +3817,9 @@ static const struct dj_tests_arg_case POSITIONAL_CASES[] =
 };
 
 // POSITIONAL_COUNT
-//   constant: how many cases POSITIONAL_CASES holds.
+//   constant: how many cases dj_internal_positional_cases holds.
 static const size_t POSITIONAL_COUNT =
-    sizeof(POSITIONAL_CASES) / sizeof(POSITIONAL_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_positional_cases);
 
 /*
 d_tests_arg_parsing_positionals
@@ -3853,9 +3833,9 @@ bool
 d_tests_arg_parsing_positionals(void)
 {
     return d_tests_arg_cases("POSITIONALS",
-                             POSITIONAL_CASES,
+                             dj_internal_positional_cases,
                              POSITIONAL_COUNT,
-                             POSITIONALS);
+                             dj_internal_positionals);
 }
 
 
@@ -4047,9 +4027,9 @@ d_internal_parsing_v06(
     return;
 }
 
-// CHECK_CASES
+// dj_internal_check_cases
 //   constant: the cases of d_tests_arg_parsing_checks.
-static const struct dj_tests_arg_case CHECK_CASES[] =
+static const struct dj_tests_arg_case dj_internal_check_cases[] =
 {
     { "V01",
       d_internal_parsing_v01,
@@ -4084,8 +4064,8 @@ static const struct dj_tests_arg_case CHECK_CASES[] =
 };
 
 // CHECK_COUNT
-//   constant: how many cases CHECK_CASES holds.
-static const size_t CHECK_COUNT = sizeof(CHECK_CASES) / sizeof(CHECK_CASES[0]);
+//   constant: how many cases dj_internal_check_cases holds.
+static const size_t CHECK_COUNT = D_ARRAY_COUNT(dj_internal_check_cases);
 
 /*
 d_tests_arg_parsing_checks
@@ -4098,9 +4078,9 @@ bool
 d_tests_arg_parsing_checks(void)
 {
     return d_tests_arg_cases("CHECKS",
-                             CHECK_CASES,
+                             dj_internal_check_cases,
                              CHECK_COUNT,
-                             CHECKS);
+                             dj_internal_checks);
 }
 
 
@@ -4294,9 +4274,9 @@ d_internal_parsing_p67(
     return;
 }
 
-// CALLBACK_CASES
+// dj_internal_callback_cases
 //   constant: the cases of d_tests_arg_parsing_callbacks.
-static const struct dj_tests_arg_case CALLBACK_CASES[] =
+static const struct dj_tests_arg_case dj_internal_callback_cases[] =
 {
     { "P12",
       d_internal_parsing_p12,
@@ -4326,9 +4306,9 @@ static const struct dj_tests_arg_case CALLBACK_CASES[] =
 };
 
 // CALLBACK_COUNT
-//   constant: how many cases CALLBACK_CASES holds.
+//   constant: how many cases dj_internal_callback_cases holds.
 static const size_t CALLBACK_COUNT =
-    sizeof(CALLBACK_CASES) / sizeof(CALLBACK_CASES[0]);
+    D_ARRAY_COUNT(dj_internal_callback_cases);
 
 /*
 d_tests_arg_parsing_callbacks
@@ -4342,9 +4322,9 @@ bool
 d_tests_arg_parsing_callbacks(void)
 {
     return d_tests_arg_cases("CALLBACKS",
-                             CALLBACK_CASES,
+                             dj_internal_callback_cases,
                              CALLBACK_COUNT,
-                             CALLBACKS);
+                             dj_internal_callbacks);
 }
 
 
@@ -4383,4 +4363,4 @@ const struct dj_tests_section d_tests_arg_parsing[] =
 // d_tests_arg_parsing_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_parsing_count =
-    sizeof(d_tests_arg_parsing) / sizeof(d_tests_arg_parsing[0]);
+    D_ARRAY_COUNT(d_tests_arg_parsing);

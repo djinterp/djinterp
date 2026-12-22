@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_path_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./arg_validator_path_tests.h"  // corresponding header
 // std
@@ -46,12 +46,12 @@
 // FILE-LOCAL DEFINITIONS
 //==============================================================================
 
-// PORTABLE
+// dj_internal_portable
 //   constant: the names the validators are run over on every system, as
 // CLI11's were: each kind of thing in the tree, a name nothing has, the
 // empty name, a name found only under the default path, a directory with a
 // final separator, and a doubled separator.
-static const char* const PORTABLE[] =
+static const char* const dj_internal_portable[] =
 {
     "tree/file0", "tree/file10", "tree/dir", "tree/exec", "tree/ro",
     "tree/missing", "", "inner.txt", "tree/dir/inner.txt", "tree/dir/",
@@ -59,40 +59,40 @@ static const char* const PORTABLE[] =
 };
 
 // PORTABLE_COUNT
-//   constant: how many names PORTABLE holds.
-static const size_t PORTABLE_COUNT = sizeof(PORTABLE) / sizeof(PORTABLE[0]);
+//   constant: how many names dj_internal_portable holds.
+static const size_t PORTABLE_COUNT = D_ARRAY_COUNT(dj_internal_portable);
 
-// POSIX_NAMES
+// dj_internal_posix_names
 //   constant: the names only POSIX has - the links, the FIFO, the file of
 // mode 000, the null device - as CLI11's validators were run over them,
 // then names with a backslash, which POSIX reads as part of the name.
-static const char* const POSIX_NAMES[] =
+static const char* const dj_internal_posix_names[] =
 {
     "tree/link_file", "tree/link_dir", "tree/broken", "tree/fifo",
     "tree/noperm", "/dev/null", "tree\\file10", "tree\\dir",
     "tree\\dir\\inner.txt", "tree\\dir\\", "tree\\missing"
 };
 
-// WINDOWS_NAMES
+// dj_internal_windows_names
 //   constant: the names whose answer is Windows' own: the same names with a
 // backslash, which separates there, and names in another case, which
 // Windows matches without regard to it.
-static const char* const WINDOWS_NAMES[] =
+static const char* const dj_internal_windows_names[] =
 {
     "tree\\file10", "tree\\dir", "tree\\dir\\inner.txt", "tree\\dir\\",
     "tree\\missing", "TREE/FILE10", "tree/DIR", "Tree/Dir/Inner.TXT"
 };
 
-// UTF8_NAMES
+// dj_internal_utf8_names
 //   constant: the name of the tree's file whose name is UTF-8, "été.txt".
-static const char* const UTF8_NAMES[] =
+static const char* const dj_internal_utf8_names[] =
 {
     "tree/\xc3\xa9t\xc3\xa9.txt"
 };
 
-// E_FILE
-//   constant: CLI11's ExistingFile over PORTABLE.
-static const char E_FILE[] =
+// dj_internal_e_file
+//   constant: CLI11's ExistingFile over dj_internal_portable.
+static const char dj_internal_e_file[] =
     "desc <FILE>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -107,9 +107,9 @@ static const char E_FILE[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <File does not exist: missing.txt>\n";
 
-// E_DIR
-//   constant: CLI11's ExistingDirectory over PORTABLE.
-static const char E_DIR[] =
+// dj_internal_e_dir
+//   constant: CLI11's ExistingDirectory over dj_internal_portable.
+static const char dj_internal_e_dir[] =
     "desc <DIR>\n"
     "[tree/file0] -> fail <Directory is actually a file: tree/file0>\n"
     "[tree/file10] -> fail <Directory is actually a file: tree/file10>\n"
@@ -125,9 +125,9 @@ static const char E_DIR[] =
     "[tree//file10] -> fail <Directory is actually a file: tree//file10>\n"
     "[missing.txt] -> fail <Directory does not exist: missing.txt>\n";
 
-// E_PATH
-//   constant: CLI11's ExistingPath over PORTABLE.
-static const char E_PATH[] =
+// dj_internal_e_path
+//   constant: CLI11's ExistingPath over dj_internal_portable.
+static const char dj_internal_e_path[] =
     "desc <PATH(existing)>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -142,9 +142,9 @@ static const char E_PATH[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <Path does not exist: missing.txt>\n";
 
-// E_NONE
-//   constant: CLI11's NonexistentPath over PORTABLE.
-static const char E_NONE[] =
+// dj_internal_e_none
+//   constant: CLI11's NonexistentPath over dj_internal_portable.
+static const char dj_internal_e_none[] =
     "desc <PATH(non-existing)>\n"
     "[tree/file0] -> fail <Path already exists: tree/file0>\n"
     "[tree/file10] -> fail <Path already exists: tree/file10>\n"
@@ -159,9 +159,9 @@ static const char E_NONE[] =
     "[tree//file10] -> fail <Path already exists: tree//file10>\n"
     "[missing.txt] -> pass <missing.txt>\n";
 
-// S_DEF
-//   constant: CLI11's FileOnDefaultPath("tree/dir") over PORTABLE.
-static const char S_DEF[] =
+// dj_internal_s_def
+//   constant: CLI11's FileOnDefaultPath("tree/dir") over dj_internal_portable.
+static const char dj_internal_s_def[] =
     "desc <FILE>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -176,9 +176,10 @@ static const char S_DEF[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <File does not exist: missing.txt>\n";
 
-// S_DEF2
-//   constant: CLI11's FileOnDefaultPath("tree/dir/", false) over PORTABLE.
-static const char S_DEF2[] =
+// dj_internal_s_def2
+//   constant: CLI11's FileOnDefaultPath("tree/dir/", false) over
+// dj_internal_portable.
+static const char dj_internal_s_def2[] =
     "desc <FILE>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -193,9 +194,9 @@ static const char S_DEF2[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> pass <missing.txt>\n";
 
-// S_DEF3
-//   constant: CLI11's FileOnDefaultPath("") over PORTABLE.
-static const char S_DEF3[] =
+// dj_internal_s_def3
+//   constant: CLI11's FileOnDefaultPath("") over dj_internal_portable.
+static const char dj_internal_s_def3[] =
     "desc <FILE>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -210,9 +211,9 @@ static const char S_DEF3[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <File does not exist: missing.txt>\n";
 
-// S_DEF4
-//   constant: CLI11's FileOnDefaultPath("tree\\") over PORTABLE.
-static const char S_DEF4[] =
+// dj_internal_s_def4
+//   constant: CLI11's FileOnDefaultPath("tree\\") over dj_internal_portable.
+static const char dj_internal_s_def4[] =
     "desc <FILE>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -227,9 +228,9 @@ static const char S_DEF4[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <File does not exist: missing.txt>\n";
 
-// R_READ
-//   constant: CLI11's ReadPermissions over PORTABLE.
-static const char R_READ[] =
+// dj_internal_r_read
+//   constant: CLI11's ReadPermissions over dj_internal_portable.
+static const char dj_internal_r_read[] =
     "desc <Path with read permission>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -244,9 +245,9 @@ static const char R_READ[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <Path does not exist: missing.txt>\n";
 
-// R_WRITE
-//   constant: CLI11's WritePermissions over PORTABLE.
-static const char R_WRITE[] =
+// dj_internal_r_write
+//   constant: CLI11's WritePermissions over dj_internal_portable.
+static const char dj_internal_r_write[] =
     "desc <Path with write permission>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -261,9 +262,9 @@ static const char R_WRITE[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <Path does not exist: missing.txt>\n";
 
-// R_EXEC
-//   constant: CLI11's ExecPermissions over PORTABLE, on POSIX.
-static const char R_EXEC[] =
+// dj_internal_r_exec
+//   constant: CLI11's ExecPermissions over dj_internal_portable, on POSIX.
+static const char dj_internal_r_exec[] =
     "desc <Path with exec permission>\n"
     "[tree/file0] -> fail <Path does not have required permissions: "
     "tree/file0>\n"
@@ -282,10 +283,10 @@ static const char R_EXEC[] =
     "tree//file10>\n"
     "[missing.txt] -> fail <Path does not exist: missing.txt>\n";
 
-// R_EXEC_WINDOWS
-//   constant: CLI11's ExecPermissions over PORTABLE, on Windows, which
-// grants execution to everything that exists.
-static const char R_EXEC_WINDOWS[] =
+// dj_internal_r_exec_windows
+//   constant: CLI11's ExecPermissions over dj_internal_portable, on Windows,
+// which grants execution to everything that exists.
+static const char dj_internal_r_exec_windows[] =
     "desc <Path with exec permission>\n"
     "[tree/file0] -> pass <tree/file0>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -300,9 +301,9 @@ static const char R_EXEC_WINDOWS[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <Path does not exist: missing.txt>\n";
 
-// Z_SIZE
-//   constant: CLI11's FileSizeValidator(5) over PORTABLE.
-static const char Z_SIZE[] =
+// dj_internal_z_size
+//   constant: CLI11's FileSizeValidator(5) over dj_internal_portable.
+static const char dj_internal_z_size[] =
     "desc <File size at least 5 bytes>\n"
     "[tree/file0] -> fail <File size 0 bytes is less than minimum 5 bytes>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -318,9 +319,9 @@ static const char Z_SIZE[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <File does not exist: missing.txt>\n";
 
-// Z_SIZE2
-//   constant: CLI11's FileSizeValidator(1, 9) over PORTABLE.
-static const char Z_SIZE2[] =
+// dj_internal_z_size2
+//   constant: CLI11's FileSizeValidator(1, 9) over dj_internal_portable.
+static const char dj_internal_z_size2[] =
     "desc <File size between 1 and 9 bytes>\n"
     "[tree/file0] -> fail <File size 0 bytes is less than minimum 1 bytes>\n"
     "[tree/file10] -> fail <File size 10 bytes exceeds maximum 9 bytes>\n"
@@ -335,9 +336,9 @@ static const char Z_SIZE2[] =
     "[tree//file10] -> fail <File size 10 bytes exceeds maximum 9 bytes>\n"
     "[missing.txt] -> fail <File does not exist: missing.txt>\n";
 
-// Z_NONEMPTY
-//   constant: CLI11's NonEmptyFile over PORTABLE.
-static const char Z_NONEMPTY[] =
+// dj_internal_z_nonempty
+//   constant: CLI11's NonEmptyFile over dj_internal_portable.
+static const char dj_internal_z_nonempty[] =
     "desc <File size at least 1 bytes>\n"
     "[tree/file0] -> fail <File size 0 bytes is less than minimum 1 bytes>\n"
     "[tree/file10] -> pass <tree/file10>\n"
@@ -352,9 +353,9 @@ static const char Z_NONEMPTY[] =
     "[tree//file10] -> pass <tree//file10>\n"
     "[missing.txt] -> fail <File does not exist: missing.txt>\n";
 
-// POSIX_FILE
-//   constant: CLI11's ExistingFile over POSIX_NAMES, on POSIX.
-static const char POSIX_FILE[] =
+// dj_internal_posix_file
+//   constant: CLI11's ExistingFile over dj_internal_posix_names, on POSIX.
+static const char dj_internal_posix_file[] =
     "desc <FILE>\n"
     "[tree/link_file] -> pass <tree/link_file>\n"
     "[tree/link_dir] -> fail <File is actually a directory: tree/link_dir>\n"
@@ -369,9 +370,9 @@ static const char POSIX_FILE[] =
     "[tree\\dir\\] -> fail <File does not exist: tree\\dir\\>\n"
     "[tree\\missing] -> fail <File does not exist: tree\\missing>\n";
 
-// POSIX_DIR
-//   constant: CLI11's ExistingDirectory over POSIX_NAMES, on POSIX.
-static const char POSIX_DIR[] =
+// dj_internal_posix_dir
+//   constant: CLI11's ExistingDirectory over dj_internal_posix_names, on POSIX.
+static const char dj_internal_posix_dir[] =
     "desc <DIR>\n"
     "[tree/link_file] -> fail <Directory is actually a file: tree/link_file>\n"
     "[tree/link_dir] -> pass <tree/link_dir>\n"
@@ -386,9 +387,9 @@ static const char POSIX_DIR[] =
     "[tree\\dir\\] -> fail <Directory does not exist: tree\\dir\\>\n"
     "[tree\\missing] -> fail <Directory does not exist: tree\\missing>\n";
 
-// POSIX_PATH
-//   constant: CLI11's ExistingPath over POSIX_NAMES, on POSIX.
-static const char POSIX_PATH[] =
+// dj_internal_posix_path
+//   constant: CLI11's ExistingPath over dj_internal_posix_names, on POSIX.
+static const char dj_internal_posix_path[] =
     "desc <PATH(existing)>\n"
     "[tree/link_file] -> pass <tree/link_file>\n"
     "[tree/link_dir] -> pass <tree/link_dir>\n"
@@ -403,9 +404,9 @@ static const char POSIX_PATH[] =
     "[tree\\dir\\] -> fail <Path does not exist: tree\\dir\\>\n"
     "[tree\\missing] -> fail <Path does not exist: tree\\missing>\n";
 
-// POSIX_NONE
-//   constant: CLI11's NonexistentPath over POSIX_NAMES, on POSIX.
-static const char POSIX_NONE[] =
+// dj_internal_posix_none
+//   constant: CLI11's NonexistentPath over dj_internal_posix_names, on POSIX.
+static const char dj_internal_posix_none[] =
     "desc <PATH(non-existing)>\n"
     "[tree/link_file] -> fail <Path already exists: tree/link_file>\n"
     "[tree/link_dir] -> fail <Path already exists: tree/link_dir>\n"
@@ -419,9 +420,10 @@ static const char POSIX_NONE[] =
     "[tree\\dir\\] -> pass <tree\\dir\\>\n"
     "[tree\\missing] -> pass <tree\\missing>\n";
 
-// POSIX_DEF
-//   constant: CLI11's FileOnDefaultPath("tree/dir") over POSIX_NAMES, on POSIX.
-static const char POSIX_DEF[] =
+// dj_internal_posix_def
+//   constant: CLI11's FileOnDefaultPath("tree/dir") over
+// dj_internal_posix_names, on POSIX.
+static const char dj_internal_posix_def[] =
     "desc <FILE>\n"
     "[tree/link_file] -> pass <tree/link_file>\n"
     "[tree/link_dir] -> pass <tree/link_dir>\n"
@@ -436,9 +438,9 @@ static const char POSIX_DEF[] =
     "[tree\\dir\\] -> fail <File does not exist: tree\\dir\\>\n"
     "[tree\\missing] -> fail <File does not exist: tree\\missing>\n";
 
-// POSIX_READ
-//   constant: CLI11's ReadPermissions over POSIX_NAMES, on POSIX.
-static const char POSIX_READ[] =
+// dj_internal_posix_read
+//   constant: CLI11's ReadPermissions over dj_internal_posix_names, on POSIX.
+static const char dj_internal_posix_read[] =
     "desc <Path with read permission>\n"
     "[tree/link_file] -> pass <tree/link_file>\n"
     "[tree/link_dir] -> pass <tree/link_dir>\n"
@@ -454,9 +456,9 @@ static const char POSIX_READ[] =
     "[tree\\dir\\] -> fail <Path does not exist: tree\\dir\\>\n"
     "[tree\\missing] -> fail <Path does not exist: tree\\missing>\n";
 
-// POSIX_WRITE
-//   constant: CLI11's WritePermissions over POSIX_NAMES, on POSIX.
-static const char POSIX_WRITE[] =
+// dj_internal_posix_write
+//   constant: CLI11's WritePermissions over dj_internal_posix_names, on POSIX.
+static const char dj_internal_posix_write[] =
     "desc <Path with write permission>\n"
     "[tree/link_file] -> pass <tree/link_file>\n"
     "[tree/link_dir] -> pass <tree/link_dir>\n"
@@ -472,9 +474,9 @@ static const char POSIX_WRITE[] =
     "[tree\\dir\\] -> fail <Path does not exist: tree\\dir\\>\n"
     "[tree\\missing] -> fail <Path does not exist: tree\\missing>\n";
 
-// POSIX_EXEC
-//   constant: CLI11's ExecPermissions over POSIX_NAMES, on POSIX.
-static const char POSIX_EXEC[] =
+// dj_internal_posix_exec
+//   constant: CLI11's ExecPermissions over dj_internal_posix_names, on POSIX.
+static const char dj_internal_posix_exec[] =
     "desc <Path with exec permission>\n"
     "[tree/link_file] -> fail <Path does not have required permissions: "
     "tree/link_file>\n"
@@ -491,9 +493,10 @@ static const char POSIX_EXEC[] =
     "[tree\\dir\\] -> fail <Path does not exist: tree\\dir\\>\n"
     "[tree\\missing] -> fail <Path does not exist: tree\\missing>\n";
 
-// POSIX_SIZE
-//   constant: CLI11's FileSizeValidator(5) over POSIX_NAMES, on POSIX.
-static const char POSIX_SIZE[] =
+// dj_internal_posix_size
+//   constant: CLI11's FileSizeValidator(5) over dj_internal_posix_names, on
+// POSIX.
+static const char dj_internal_posix_size[] =
     "desc <File size at least 5 bytes>\n"
     "[tree/link_file] -> pass <tree/link_file>\n"
     "[tree/link_dir] -> fail <Error getting file size: Is a directory>\n"
@@ -508,9 +511,9 @@ static const char POSIX_SIZE[] =
     "[tree\\dir\\] -> fail <File does not exist: tree\\dir\\>\n"
     "[tree\\missing] -> fail <File does not exist: tree\\missing>\n";
 
-// WINDOWS_FILE
-//   constant: CLI11's ExistingFile over WINDOWS_NAMES, on Windows.
-static const char WINDOWS_FILE[] =
+// dj_internal_windows_file
+//   constant: CLI11's ExistingFile over dj_internal_windows_names, on Windows.
+static const char dj_internal_windows_file[] =
     "desc <FILE>\n"
     "[tree\\file10] -> pass <tree\\file10>\n"
     "[tree\\dir] -> fail <File is actually a directory: tree\\dir>\n"
@@ -521,9 +524,10 @@ static const char WINDOWS_FILE[] =
     "[tree/DIR] -> fail <File is actually a directory: tree/DIR>\n"
     "[Tree/Dir/Inner.TXT] -> pass <Tree/Dir/Inner.TXT>\n";
 
-// WINDOWS_DIR
-//   constant: CLI11's ExistingDirectory over WINDOWS_NAMES, on Windows.
-static const char WINDOWS_DIR[] =
+// dj_internal_windows_dir
+//   constant: CLI11's ExistingDirectory over dj_internal_windows_names, on
+// Windows.
+static const char dj_internal_windows_dir[] =
     "desc <DIR>\n"
     "[tree\\file10] -> fail <Directory is actually a file: tree\\file10>\n"
     "[tree\\dir] -> pass <tree\\dir>\n"
@@ -536,9 +540,9 @@ static const char WINDOWS_DIR[] =
     "[Tree/Dir/Inner.TXT] -> fail <Directory is actually a file: "
     "Tree/Dir/Inner.TXT>\n";
 
-// WINDOWS_PATH
-//   constant: CLI11's ExistingPath over WINDOWS_NAMES, on Windows.
-static const char WINDOWS_PATH[] =
+// dj_internal_windows_path
+//   constant: CLI11's ExistingPath over dj_internal_windows_names, on Windows.
+static const char dj_internal_windows_path[] =
     "desc <PATH(existing)>\n"
     "[tree\\file10] -> pass <tree\\file10>\n"
     "[tree\\dir] -> pass <tree\\dir>\n"
@@ -549,9 +553,10 @@ static const char WINDOWS_PATH[] =
     "[tree/DIR] -> pass <tree/DIR>\n"
     "[Tree/Dir/Inner.TXT] -> pass <Tree/Dir/Inner.TXT>\n";
 
-// WINDOWS_NONE
-//   constant: CLI11's NonexistentPath over WINDOWS_NAMES, on Windows.
-static const char WINDOWS_NONE[] =
+// dj_internal_windows_none
+//   constant: CLI11's NonexistentPath over dj_internal_windows_names, on
+// Windows.
+static const char dj_internal_windows_none[] =
     "desc <PATH(non-existing)>\n"
     "[tree\\file10] -> fail <Path already exists: tree\\file10>\n"
     "[tree\\dir] -> fail <Path already exists: tree\\dir>\n"
@@ -563,10 +568,10 @@ static const char WINDOWS_NONE[] =
     "[tree/DIR] -> fail <Path already exists: tree/DIR>\n"
     "[Tree/Dir/Inner.TXT] -> fail <Path already exists: Tree/Dir/Inner.TXT>\n";
 
-// WINDOWS_DEF
-//   constant: CLI11's FileOnDefaultPath("tree/dir") over WINDOWS_NAMES, on
-// Windows.
-static const char WINDOWS_DEF[] =
+// dj_internal_windows_def
+//   constant: CLI11's FileOnDefaultPath("tree/dir") over
+// dj_internal_windows_names, on Windows.
+static const char dj_internal_windows_def[] =
     "desc <FILE>\n"
     "[tree\\file10] -> pass <tree\\file10>\n"
     "[tree\\dir] -> pass <tree\\dir>\n"
@@ -577,9 +582,10 @@ static const char WINDOWS_DEF[] =
     "[tree/DIR] -> pass <tree/DIR>\n"
     "[Tree/Dir/Inner.TXT] -> pass <Tree/Dir/Inner.TXT>\n";
 
-// WINDOWS_READ
-//   constant: CLI11's ReadPermissions over WINDOWS_NAMES, on Windows.
-static const char WINDOWS_READ[] =
+// dj_internal_windows_read
+//   constant: CLI11's ReadPermissions over dj_internal_windows_names, on
+// Windows.
+static const char dj_internal_windows_read[] =
     "desc <Path with read permission>\n"
     "[tree\\file10] -> pass <tree\\file10>\n"
     "[tree\\dir] -> pass <tree\\dir>\n"
@@ -590,9 +596,10 @@ static const char WINDOWS_READ[] =
     "[tree/DIR] -> pass <tree/DIR>\n"
     "[Tree/Dir/Inner.TXT] -> pass <Tree/Dir/Inner.TXT>\n";
 
-// WINDOWS_WRITE
-//   constant: CLI11's WritePermissions over WINDOWS_NAMES, on Windows.
-static const char WINDOWS_WRITE[] =
+// dj_internal_windows_write
+//   constant: CLI11's WritePermissions over dj_internal_windows_names, on
+// Windows.
+static const char dj_internal_windows_write[] =
     "desc <Path with write permission>\n"
     "[tree\\file10] -> pass <tree\\file10>\n"
     "[tree\\dir] -> pass <tree\\dir>\n"
@@ -603,9 +610,10 @@ static const char WINDOWS_WRITE[] =
     "[tree/DIR] -> pass <tree/DIR>\n"
     "[Tree/Dir/Inner.TXT] -> pass <Tree/Dir/Inner.TXT>\n";
 
-// WINDOWS_EXEC
-//   constant: CLI11's ExecPermissions over WINDOWS_NAMES, on Windows.
-static const char WINDOWS_EXEC[] =
+// dj_internal_windows_exec
+//   constant: CLI11's ExecPermissions over dj_internal_windows_names, on
+// Windows.
+static const char dj_internal_windows_exec[] =
     "desc <Path with exec permission>\n"
     "[tree\\file10] -> pass <tree\\file10>\n"
     "[tree\\dir] -> pass <tree\\dir>\n"
@@ -616,9 +624,10 @@ static const char WINDOWS_EXEC[] =
     "[tree/DIR] -> pass <tree/DIR>\n"
     "[Tree/Dir/Inner.TXT] -> pass <Tree/Dir/Inner.TXT>\n";
 
-// WINDOWS_SIZE
-//   constant: CLI11's FileSizeValidator(5) over WINDOWS_NAMES, on Windows.
-static const char WINDOWS_SIZE[] =
+// dj_internal_windows_size
+//   constant: CLI11's FileSizeValidator(5) over dj_internal_windows_names, on
+// Windows.
+static const char dj_internal_windows_size[] =
     "desc <File size at least 5 bytes>\n"
     "[tree\\file10] -> pass <tree\\file10>\n"
     "[tree\\dir] -> fail <Error getting file size: Is a directory>\n"
@@ -631,59 +640,61 @@ static const char WINDOWS_SIZE[] =
     "[Tree/Dir/Inner.TXT] -> fail <File size 1 bytes is less than minimum 5 "
     "bytes>\n";
 
-// NAMED_FILE
-//   constant: CLI11's ExistingFile over UTF8_NAMES, on POSIX.
-static const char NAMED_FILE[] =
+// dj_internal_named_file
+//   constant: CLI11's ExistingFile over dj_internal_utf8_names, on POSIX.
+static const char dj_internal_named_file[] =
     "desc <FILE>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> pass <tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
-// NAMED_DIR
-//   constant: CLI11's ExistingDirectory over UTF8_NAMES, on POSIX.
-static const char NAMED_DIR[] =
+// dj_internal_named_dir
+//   constant: CLI11's ExistingDirectory over dj_internal_utf8_names, on POSIX.
+static const char dj_internal_named_dir[] =
     "desc <DIR>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> fail <Directory is actually a file: "
     "tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
-// NAMED_PATH
-//   constant: CLI11's ExistingPath over UTF8_NAMES, on POSIX.
-static const char NAMED_PATH[] =
+// dj_internal_named_path
+//   constant: CLI11's ExistingPath over dj_internal_utf8_names, on POSIX.
+static const char dj_internal_named_path[] =
     "desc <PATH(existing)>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> pass <tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
-// NAMED_NONE
-//   constant: CLI11's NonexistentPath over UTF8_NAMES, on POSIX.
-static const char NAMED_NONE[] =
+// dj_internal_named_none
+//   constant: CLI11's NonexistentPath over dj_internal_utf8_names, on POSIX.
+static const char dj_internal_named_none[] =
     "desc <PATH(non-existing)>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> fail <Path already exists: "
     "tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
-// NAMED_DEF
-//   constant: CLI11's FileOnDefaultPath("tree/dir") over UTF8_NAMES, on POSIX.
-static const char NAMED_DEF[] =
+// dj_internal_named_def
+//   constant: CLI11's FileOnDefaultPath("tree/dir") over
+// dj_internal_utf8_names, on POSIX.
+static const char dj_internal_named_def[] =
     "desc <FILE>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> pass <tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
-// NAMED_READ
-//   constant: CLI11's ReadPermissions over UTF8_NAMES, on POSIX.
-static const char NAMED_READ[] =
+// dj_internal_named_read
+//   constant: CLI11's ReadPermissions over dj_internal_utf8_names, on POSIX.
+static const char dj_internal_named_read[] =
     "desc <Path with read permission>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> pass <tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
-// NAMED_WRITE
-//   constant: CLI11's WritePermissions over UTF8_NAMES, on POSIX.
-static const char NAMED_WRITE[] =
+// dj_internal_named_write
+//   constant: CLI11's WritePermissions over dj_internal_utf8_names, on POSIX.
+static const char dj_internal_named_write[] =
     "desc <Path with write permission>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> pass <tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
-// NAMED_EXEC
-//   constant: CLI11's ExecPermissions over UTF8_NAMES, on POSIX.
-static const char NAMED_EXEC[] =
+// dj_internal_named_exec
+//   constant: CLI11's ExecPermissions over dj_internal_utf8_names, on POSIX.
+static const char dj_internal_named_exec[] =
     "desc <Path with exec permission>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> pass <tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
-// NAMED_SIZE
-//   constant: CLI11's FileSizeValidator(5) over UTF8_NAMES, on POSIX.
-static const char NAMED_SIZE[] =
+// dj_internal_named_size
+//   constant: CLI11's FileSizeValidator(5) over dj_internal_utf8_names, on
+// POSIX.
+static const char dj_internal_named_size[] =
     "desc <File size at least 5 bytes>\n"
     "[tree/\xc3\xa9t\xc3\xa9.txt] -> pass <tree/\xc3\xa9t\xc3\xa9.txt>\n";
 
@@ -696,104 +707,105 @@ struct dj_tests_arg_path_expected
     const char* text;
 };
 
-// SYSTEM_POSIX
-//   constant: the transcripts over POSIX_NAMES, in the order
+// dj_internal_system_posix
+//   constant: the transcripts over dj_internal_posix_names, in the order
 // d_internal_path_every runs the validators: a link followed to what it
 // names, a broken one nothing, a FIFO and a device files without a size, a
 // file of mode 000 without any permission, and a backslash part of a name.
-static const struct dj_tests_arg_path_expected SYSTEM_POSIX[] =
+static const struct dj_tests_arg_path_expected dj_internal_system_posix[] =
 {
-    { "POSIX_FILE",  POSIX_FILE  },
-    { "POSIX_DIR",   POSIX_DIR   },
-    { "POSIX_PATH",  POSIX_PATH  },
-    { "POSIX_NONE",  POSIX_NONE  },
-    { "POSIX_DEF",   POSIX_DEF   },
-    { "POSIX_READ",  POSIX_READ  },
-    { "POSIX_WRITE", POSIX_WRITE },
-    { "POSIX_EXEC",  POSIX_EXEC  },
-    { "POSIX_SIZE",  POSIX_SIZE  }
+    { "POSIX_FILE",  dj_internal_posix_file  },
+    { "POSIX_DIR",   dj_internal_posix_dir   },
+    { "POSIX_PATH",  dj_internal_posix_path  },
+    { "POSIX_NONE",  dj_internal_posix_none  },
+    { "POSIX_DEF",   dj_internal_posix_def   },
+    { "POSIX_READ",  dj_internal_posix_read  },
+    { "POSIX_WRITE", dj_internal_posix_write },
+    { "POSIX_EXEC",  dj_internal_posix_exec  },
+    { "POSIX_SIZE",  dj_internal_posix_size  }
 };
 
-// SYSTEM_WINDOWS
-//   constant: the transcripts over WINDOWS_NAMES, in the same order, as
-// CLI11 for Windows answers: a backslash separates, and case is ignored.
-static const struct dj_tests_arg_path_expected SYSTEM_WINDOWS[] =
+// dj_internal_system_windows
+//   constant: the transcripts over dj_internal_windows_names, in the same
+// order, as CLI11 for Windows answers: a backslash separates, and case is
+// ignored.
+static const struct dj_tests_arg_path_expected dj_internal_system_windows[] =
 {
-    { "WINDOWS_FILE",  WINDOWS_FILE  },
-    { "WINDOWS_DIR",   WINDOWS_DIR   },
-    { "WINDOWS_PATH",  WINDOWS_PATH  },
-    { "WINDOWS_NONE",  WINDOWS_NONE  },
-    { "WINDOWS_DEF",   WINDOWS_DEF   },
-    { "WINDOWS_READ",  WINDOWS_READ  },
-    { "WINDOWS_WRITE", WINDOWS_WRITE },
-    { "WINDOWS_EXEC",  WINDOWS_EXEC  },
-    { "WINDOWS_SIZE",  WINDOWS_SIZE  }
+    { "WINDOWS_FILE",  dj_internal_windows_file  },
+    { "WINDOWS_DIR",   dj_internal_windows_dir   },
+    { "WINDOWS_PATH",  dj_internal_windows_path  },
+    { "WINDOWS_NONE",  dj_internal_windows_none  },
+    { "WINDOWS_DEF",   dj_internal_windows_def   },
+    { "WINDOWS_READ",  dj_internal_windows_read  },
+    { "WINDOWS_WRITE", dj_internal_windows_write },
+    { "WINDOWS_EXEC",  dj_internal_windows_exec  },
+    { "WINDOWS_SIZE",  dj_internal_windows_size  }
 };
 
-// NAMED
-//   constant: the transcripts over UTF8_NAMES, in the same order, as CLI11
-// answers on POSIX, and as every validator here answers on every system.
-// CLI11 built for Windows finds the file in its existence checks, which
-// widen the name from UTF-8, but not in its permission and size checks,
-// which hand std::filesystem the name narrow, to be read in the ANSI code
-// page: there those four say "Path does not exist: tree/été.txt" and "File
-// does not exist: tree/été.txt" (ISSUES 26).
-static const struct dj_tests_arg_path_expected NAMED[] =
+// dj_internal_named
+//   constant: the transcripts over dj_internal_utf8_names, in the same order,
+// as CLI11 answers on POSIX, and as every validator here answers on every
+// system. CLI11 built for Windows finds the file in its existence checks, which
+// widen the name from UTF-8, but not in its permission and size checks, which
+// hand std::filesystem the name narrow, to be read in the ANSI code page: there
+// those four say "Path does not exist: tree/été.txt" and "File does not exist:
+// tree/été.txt" (ISSUES 26).
+static const struct dj_tests_arg_path_expected dj_internal_named[] =
 {
-    { "NAMED_FILE",  NAMED_FILE  },
-    { "NAMED_DIR",   NAMED_DIR   },
-    { "NAMED_PATH",  NAMED_PATH  },
-    { "NAMED_NONE",  NAMED_NONE  },
-    { "NAMED_DEF",   NAMED_DEF   },
-    { "NAMED_READ",  NAMED_READ  },
-    { "NAMED_WRITE", NAMED_WRITE },
-    { "NAMED_EXEC",  NAMED_EXEC  },
-    { "NAMED_SIZE",  NAMED_SIZE  }
+    { "NAMED_FILE",  dj_internal_named_file  },
+    { "NAMED_DIR",   dj_internal_named_dir   },
+    { "NAMED_PATH",  dj_internal_named_path  },
+    { "NAMED_NONE",  dj_internal_named_none  },
+    { "NAMED_DEF",   dj_internal_named_def   },
+    { "NAMED_READ",  dj_internal_named_read  },
+    { "NAMED_WRITE", dj_internal_named_write },
+    { "NAMED_EXEC",  dj_internal_named_exec  },
+    { "NAMED_SIZE",  dj_internal_named_size  }
 };
 
-// P_FILE_DIR
+// dj_internal_p_file_dir
 //   constant: CLI11's `--f tree/dir`, the option bound to text and checked
 // by ExistingFile.
-static const char P_FILE_DIR[] =
+static const char dj_internal_p_file_dir[] =
     "ERR ValidationError 105: --f: File is actually a directory: tree/dir\n"
     "cmd app n=1 miss=[] subs=[] order=[--f]\n"
     "opt --f n=1 res=[tree/dir]\n"
     "value []\n";
 
-// P_FILE
+// dj_internal_p_file
 //   constant: CLI11's `--f tree/file10`, to the same option.
-static const char P_FILE[] =
+static const char dj_internal_p_file[] =
     "cmd app n=1 miss=[] subs=[] order=[--f]\n"
     "opt --f n=1 res=[tree/file10]\n"
     "value [tree/file10]\n";
 
-// P_DEFAULT
+// dj_internal_p_default
 //   constant: CLI11's `--d inner.txt`, the option bound to text and
 // transformed by FileOnDefaultPath("tree/dir").
-static const char P_DEFAULT[] =
+static const char dj_internal_p_default[] =
     "cmd app n=1 miss=[] subs=[] order=[--d]\n"
     "opt --d n=1 res=[tree/dir/inner.txt]\n"
     "value [tree/dir/inner.txt]\n";
 
-// P_DEFAULT_MISSING
+// dj_internal_p_default_missing
 //   constant: CLI11's `--d nope.txt`, to the same option.
-static const char P_DEFAULT_MISSING[] =
+static const char dj_internal_p_default_missing[] =
     "ERR ValidationError 105: --d: File does not exist: nope.txt\n"
     "cmd app n=1 miss=[] subs=[] order=[--d]\n"
     "opt --d n=1 res=[nope.txt]\n"
     "value []\n";
 
-// P_DIRECTORY
+// dj_internal_p_directory
 //   constant: CLI11's `--o tree/dir`, the option bound to text and checked
 // by ExistingDirectory.
-static const char P_DIRECTORY[] =
+static const char dj_internal_p_directory[] =
     "cmd app n=1 miss=[] subs=[] order=[--o]\n"
     "opt --o n=1 res=[tree/dir]\n"
     "value [tree/dir]\n";
 
-// P_DIRECTORY_FILE
+// dj_internal_p_directory_file
 //   constant: CLI11's `--o tree/file10`, to the same option.
-static const char P_DIRECTORY_FILE[] =
+static const char dj_internal_p_directory_file[] =
     "ERR ValidationError 105: --o: Directory is actually a file: tree/file10\n"
     "cmd app n=1 miss=[] subs=[] order=[--o]\n"
     "opt --o n=1 res=[tree/file10]\n"
@@ -948,8 +960,8 @@ d_internal_path_enter(
 }
 
 /**
- * @brief Runs a validator over PORTABLE and compares its transcript with
- *        the one expected.
+ * @brief Runs a validator over dj_internal_portable and compares its transcript
+ *        with the one expected.
  *
  * @param[in] _what       what the transcript is, for a printed mismatch.
  * @param[in] _validator  the validator, consumed.
@@ -965,7 +977,7 @@ d_internal_path_portable(
 {
     return d_tests_arg_holds(_what,
                              _validator,
-                             PORTABLE,
+                             dj_internal_portable,
                              PORTABLE_COUNT,
                              _expected);
 }
@@ -1006,8 +1018,7 @@ d_internal_path_every(
         d_arg_validator_file_size(5u,
                                   0u)
     };
-    const size_t count = sizeof(validators) /
-                         sizeof(validators[0]);
+    const size_t count = D_ARRAY_COUNT(validators);
     bool         all   = true;
 
     // each validator against its own transcript
@@ -1042,48 +1053,11 @@ d_internal_path_kind(
 }
 
 /**
- * @brief Whether running a validator over a value stops with the status
- *        expected.
- *
- * @param[in] _validator  the validator, consumed.
- * @param[in] _value      the value.
- * @param[in] _status     the status expected.
- * @return whether d_arg_validator_run returned it.
- */
-static bool
-d_internal_path_runs_as(
-    struct dj_arg_validator _validator,
-    const char*             _value,
-    int                     _status
-)
-{
-    struct dj_arg_validation validation =
-    {
-        { NULL, 0u },
-        D_ARG_BUFFER_INIT,
-        D_ARG_BUFFER_INIT,
-        NULL,
-        0
-    };
-
-    d_arg_validation_init(&validation,
-                          d_pack_text_from_cstr(_value));
-
-    const int status = d_arg_validator_run(&_validator,
-                                           &validation);
-
-    d_arg_validation_release(&validation);
-    d_arg_validator_release(&_validator);
-
-    return (status == _status);
-}
-
-/**
  * @brief Whether a copy of FileOnDefaultPath("tree/dir") judges as the
  *        original once the original is gone.
  *
- * @return whether the copy was made and its transcript over PORTABLE is
- *         S_DEF.
+ * @return whether the copy was made and its transcript over
+ *         dj_internal_portable is dj_internal_s_def.
  */
 static bool
 d_internal_path_copied(void)
@@ -1098,7 +1072,7 @@ d_internal_path_copied(void)
 
     return ( (d_internal_path_portable("S_DEF",
                                        copy,
-                                       S_DEF)) &&
+                                       dj_internal_s_def)) &&
              (made) );
 }
 
@@ -1125,7 +1099,7 @@ d_internal_path_in_tree(
 }
 
 /**
- * @brief The existence checks over PORTABLE.
+ * @brief The existence checks over dj_internal_portable.
  *
  * @return whether each transcript was CLI11's.
  */
@@ -1135,19 +1109,19 @@ d_internal_path_check_existence(void)
     const bool file   =
         d_internal_path_portable("E_FILE",
                                  d_arg_validator_existing_file(),
-                                 E_FILE);
+                                 dj_internal_e_file);
     const bool folder =
         d_internal_path_portable("E_DIR",
                                  d_arg_validator_existing_directory(),
-                                 E_DIR);
+                                 dj_internal_e_dir);
     const bool path   =
         d_internal_path_portable("E_PATH",
                                  d_arg_validator_existing_path(),
-                                 E_PATH);
+                                 dj_internal_e_path);
     const bool none   =
         d_internal_path_portable("E_NONE",
                                  d_arg_validator_nonexistent_path(),
-                                 E_NONE);
+                                 dj_internal_e_none);
 
     return ( (file)    &&
              (folder)  &&
@@ -1156,7 +1130,8 @@ d_internal_path_check_existence(void)
 }
 
 /**
- * @brief FileOnDefaultPath under its four default paths, over PORTABLE.
+ * @brief FileOnDefaultPath under its four default paths, over
+ *        dj_internal_portable.
  *
  * @return whether each transcript was CLI11's.
  */
@@ -1167,22 +1142,22 @@ d_internal_path_check_search(void)
                            "S_DEF",
                            d_arg_validator_file_on_default_path("tree/dir",
                                                                 true),
-                           S_DEF);
+                           dj_internal_s_def);
     const bool quiet = d_internal_path_portable(
                            "S_DEF2",
                            d_arg_validator_file_on_default_path("tree/dir/",
                                                                 false),
-                           S_DEF2);
+                           dj_internal_s_def2);
     const bool empty =
         d_internal_path_portable("S_DEF3",
                                  d_arg_validator_file_on_default_path("",
                                                                       true),
-                                 S_DEF3);
+                                 dj_internal_s_def3);
     const bool back  =
         d_internal_path_portable("S_DEF4",
                                  d_arg_validator_file_on_default_path("tree\\",
                                                                       true),
-                                 S_DEF4);
+                                 dj_internal_s_def4);
 
     return ( (plain)  &&
              (quiet)  &&
@@ -1191,8 +1166,8 @@ d_internal_path_check_search(void)
 }
 
 /**
- * @brief The permission checks over PORTABLE, execution as the system
- *        grants it.
+ * @brief The permission checks over dj_internal_portable, execution as the
+ *        system grants it.
  *
  * @return whether each transcript was CLI11's on this system.
  */
@@ -1200,16 +1175,16 @@ static bool
 d_internal_path_check_permissions(void)
 {
     const char* const exec  = (D_TESTS_ARG_FILES_WINDOWS == 1)
-                              ? R_EXEC_WINDOWS
-                              : R_EXEC;
+                              ? dj_internal_r_exec_windows
+                              : dj_internal_r_exec;
     const bool        read  =
         d_internal_path_portable("R_READ",
                                  d_arg_validator_read_permissions(),
-                                 R_READ);
+                                 dj_internal_r_read);
     const bool        write =
         d_internal_path_portable("R_WRITE",
                                  d_arg_validator_write_permissions(),
-                                 R_WRITE);
+                                 dj_internal_r_write);
     const bool        run   =
         d_internal_path_portable("R_EXEC",
                                  d_arg_validator_exec_permissions(),
@@ -1221,7 +1196,7 @@ d_internal_path_check_permissions(void)
 }
 
 /**
- * @brief The size checks over PORTABLE.
+ * @brief The size checks over dj_internal_portable.
  *
  * @return whether each transcript was CLI11's.
  */
@@ -1231,15 +1206,15 @@ d_internal_path_check_size(void)
     const bool least   = d_internal_path_portable("Z_SIZE",
                                                   d_arg_validator_file_size(5u,
                                                                             0u),
-                                                  Z_SIZE);
+                                                  dj_internal_z_size);
     const bool between = d_internal_path_portable("Z_SIZE2",
                                                   d_arg_validator_file_size(1u,
                                                                             9u),
-                                                  Z_SIZE2);
+                                                  dj_internal_z_size2);
     const bool filled  =
         d_internal_path_portable("Z_NONEMPTY",
                                  d_arg_validator_non_empty_file(),
-                                 Z_NONEMPTY);
+                                 dj_internal_z_nonempty);
 
     return ( (least)    &&
              (between)  &&
@@ -1256,18 +1231,18 @@ d_internal_path_check_system(void)
 {
     const bool               windows = (D_TESTS_ARG_FILES_WINDOWS == 1);
     const char* const* const names   = (windows)
-                                       ? WINDOWS_NAMES
-                                       : POSIX_NAMES;
+                                       ? dj_internal_windows_names
+                                       : dj_internal_posix_names;
     const size_t             count   = (windows)
-                                       ? (sizeof(WINDOWS_NAMES) /
-                                          sizeof(WINDOWS_NAMES[0]))
-                                       : (sizeof(POSIX_NAMES) /
-                                          sizeof(POSIX_NAMES[0]));
+                                       ? (D_ARRAY_COUNT(
+                                              dj_internal_windows_names))
+                                       : (D_ARRAY_COUNT(
+                                              dj_internal_posix_names));
 
     const struct dj_tests_arg_path_expected* const expected =
         (windows)
-        ? SYSTEM_WINDOWS
-        : SYSTEM_POSIX;
+        ? dj_internal_system_windows
+        : dj_internal_system_posix;
 
     return d_internal_path_every(names,
                                  count,
@@ -1282,9 +1257,9 @@ d_internal_path_check_system(void)
 static bool
 d_internal_path_check_utf8(void)
 {
-    return d_internal_path_every(UTF8_NAMES,
-                                 sizeof(UTF8_NAMES) / sizeof(UTF8_NAMES[0]),
-                                 NAMED);
+    return d_internal_path_every(dj_internal_utf8_names,
+                                 D_ARRAY_COUNT(dj_internal_utf8_names),
+                                 dj_internal_named);
 }
 
 /**
@@ -1298,33 +1273,33 @@ d_internal_path_check_parses(void)
     const bool dir     = d_tests_arg_validates(&FILE_OPTION,
                                                d_arg_validator_existing_file(),
                                                "tree/dir",
-                                               P_FILE_DIR);
+                                               dj_internal_p_file_dir);
     const bool file    = d_tests_arg_validates(&FILE_OPTION,
                                                d_arg_validator_existing_file(),
                                                "tree/file10",
-                                               P_FILE);
+                                               dj_internal_p_file);
     const bool found   =
         d_tests_arg_validates(&DEFAULT_OPTION,
                               d_arg_validator_file_on_default_path("tree/dir",
                                                                    true),
                               "inner.txt",
-                              P_DEFAULT);
+                              dj_internal_p_default);
     const bool missing =
         d_tests_arg_validates(&DEFAULT_OPTION,
                               d_arg_validator_file_on_default_path("tree/dir",
                                                                    true),
                               "nope.txt",
-                              P_DEFAULT_MISSING);
+                              dj_internal_p_default_missing);
     const bool folder  =
         d_tests_arg_validates(&DIRECTORY_OPTION,
                               d_arg_validator_existing_directory(),
                               "tree/dir",
-                              P_DIRECTORY);
+                              dj_internal_p_directory);
     const bool other   =
         d_tests_arg_validates(&DIRECTORY_OPTION,
                               d_arg_validator_existing_directory(),
                               "tree/file10",
-                              P_DIRECTORY_FILE);
+                              dj_internal_p_directory_file);
 
     return ( (dir)      &&
              (file)     &&
@@ -1474,7 +1449,7 @@ d_tests_arg_path_construction(void)
     const bool         copied = d_internal_path_in_tree(d_internal_path_copied);
 
     return ( (copied)                                                  &&
-             (d_internal_path_runs_as(
+             (d_tests_arg_runs_as(
                   d_arg_validator_file_on_default_path(NULL,
                                                        true),
                   "x",
@@ -1552,7 +1527,7 @@ const struct dj_tests_section d_tests_arg_path[] =
 // d_tests_arg_path_count
 //   constant: how many sections the table above holds.
 const size_t d_tests_arg_path_count =
-    sizeof(d_tests_arg_path) / sizeof(d_tests_arg_path[0]);
+    D_ARRAY_COUNT(d_tests_arg_path);
 
 
 #endif  // D_INTERNAL_ARG_PARSER_PATH_VALIDATORS

@@ -36,22 +36,12 @@
 * -------------
 *   Compiles from C++11, as v1's term does; below it this file is empty.
 *
-* TABLE OF CONTENTS
-* =================
-* 1.  TO V1
-*     -----
-*     1.  DBridgeAlgebra
-*     2.  to_expression
-* 2.  FROM V1
-*     -------
-*     1.  from_operator_signature
-*
 *
 * requires:  C++11 <--> C++26
 * path:      /inc/djinterp/modules/parse/cpp/expr/bridge.hpp
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
