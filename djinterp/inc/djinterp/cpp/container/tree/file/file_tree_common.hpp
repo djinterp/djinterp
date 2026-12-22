@@ -114,7 +114,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -184,6 +184,7 @@ TABLE OF CONTENTS
 #include "../../../meta/hierarchical.hpp"           // structure_category
 #include "../../../meta/type_traits.hpp"            // clean_t, void_t
 #include "../../../functional/function_traits.hpp"  // is_invocable_with
+#include "../../../../c/util/dhash.h"               // d_hash_fnv1a64_*
 // config
 #include "../../../../config/cpp/container/tree/file/cfg_filesys.h"  // D_FILESYS_ENABLE_*
 // re_std
@@ -1865,21 +1866,15 @@ private:
     )
     {
         // the parent used to be a dense index; it is a pointer now, so the
-        // seed is its address.
-        re_std::uint64_t h = static_cast<re_std::uint64_t>(
-            reinterpret_cast<re_std::uintptr_t>(_parent));
+        // seed is its address, folded into the basis whole.
+        const re_std::uint64_t seed = d_hash_fnv1a64_fold(
+            D_HASH_FNV1A64_BASIS,
+            static_cast<re_std::uint64_t>(
+                reinterpret_cast<re_std::uintptr_t>(_parent)));
 
-        h ^= UINT64_C(0xcbf29ce484222325);
-        h *= UINT64_C(0x100000001b3);
-
-        for (std::size_t i = 0; i < _len; ++i)
-        {
-            h ^= static_cast<re_std::uint64_t>(
-                static_cast<unsigned char>(_name[i]));
-            h *= UINT64_C(0x100000001b3);
-        }
-
-        return h;
+        return d_hash_fnv1a64_bytes(seed,
+                                    _name,
+                                    _len);
     }
 
     // 6.16   Members

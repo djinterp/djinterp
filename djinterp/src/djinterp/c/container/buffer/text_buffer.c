@@ -12,12 +12,14 @@
 * path:      /src/djinterp/c/container/buffer/text_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
 // djinterp
-#include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_sub,
-                                                    // d_ckd_mul
+#include "../../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_sub,
+                                                       // d_ckd_mul
+#include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
+#include "../../../../../inc/djinterp/c/dio.h"         // d_vformat_length
 
 
 //==============================================================================
@@ -480,15 +482,8 @@ d_text_buffer_new_formatted(
     va_start(args,
              _out);
 
-    va_list args_copy;
-
-    va_copy(args_copy,
-            args);
-    int required_size = vsnprintf(NULL,
-                                  0,
-                                  _format,
-                                  args_copy);
-    va_end(args_copy);
+    int required_size = d_vformat_length(_format,
+                                         args);
 
     if (required_size < 0)
     {
@@ -885,15 +880,8 @@ d_text_buffer_append_formatted(
     va_start(args,
              _format);
 
-    va_list args_copy;
-
-    va_copy(args_copy,
-            args);
-    int required_size = vsnprintf(NULL,
-                                  0,
-                                  _format,
-                                  args_copy);
-    va_end(args_copy);
+    int required_size = d_vformat_length(_format,
+                                         args);
 
     if (required_size < 0)
     {
@@ -1373,15 +1361,8 @@ d_text_buffer_append_formatted_chunked(
     va_start(args,
              _format);
 
-    va_list args_copy;
-
-    va_copy(args_copy,
-            args);
-    int required_size = vsnprintf(NULL,
-                                  0,
-                                  _format,
-                                  args_copy);
-    va_end(args_copy);
+    int required_size = d_vformat_length(_format,
+                                         args);
 
     if (required_size < 0)
     {
@@ -1616,17 +1597,8 @@ d_text_buffer_set_formatted(
     va_start(args,
              _format);
 
-    va_list args_copy;
-
-    va_copy(args_copy,
-            args);
-
-    int required_size = vsnprintf(NULL,
-                                  0,
-                                  _format,
-                                  args_copy);
-
-    va_end(args_copy);
+    int required_size = d_vformat_length(_format,
+                                         args);
 
     if (required_size < 0)
     {
@@ -3713,18 +3685,9 @@ d_text_buffer_hash(
         return 0;
     }
 
-    // FNV-1a
-    size_t               hash = 14695981039346656037ULL;
-    const unsigned char* p    = (const unsigned char*)_buffer->data;
-    const unsigned char* end  = (p + _buffer->count);
-
-    while (p < end)
-    {
-        hash ^= (size_t)*p++;
-        hash *= 1099511628211ULL;
-    }
-
-    return hash;
+    return (size_t)d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                        _buffer->data,
+                                        _buffer->count);
 }
 
 // 1.12   conversion

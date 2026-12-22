@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -118,6 +118,7 @@ TABLE OF CONTENTS
 #include "../../../meta/hierarchical.hpp"  // the structure_category tag
 #include "./radix_tree_common.hpp"         // DContainerOption, DRadixTerminal
 #include "../../container_failure.hpp"     // internal::container_fail
+#include "../../../../c/dbit.h"            // d_bit_count_ones64
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t,
                                                           // uint64_t
@@ -130,34 +131,6 @@ NS_DJINTERP
 // 1.  radix_child_map
 //==============================================================================
 // SEPARATION, AS A CHARACTERISTIC FUNCTION.
-
-NS_INTERNAL
-
-    // popcount64
-    //   the number of set bits. rank() is built on it, and rank is what turns
-    // a sparse bitmap back into a dense index.
-    D_CONSTEXPR_INLINE
-    std::size_t
-    popcount64(
-        re_std::uint64_t _v
-    ) D_NOEXCEPT
-    {
-#if defined(__GNUC__) || defined(__clang__)
-        return static_cast<std::size_t>(__builtin_popcountll(_v));
-#else
-        std::size_t n = 0u;
-
-        while (_v != 0u)
-        {
-            _v = (_v & (_v - 1u));
-            ++n;
-        }
-
-        return n;
-#endif
-    }
-
-NS_END  // internal
 
 // DRadixChildMap
 //   struct: the child slots of a text node - 256 possible labels, stored as a
@@ -277,7 +250,7 @@ struct DRadixChildMap
 
         for (std::size_t i = 0u; i < w; ++i)
         {
-            r += internal::popcount64(m_bits[i]);
+            r += d_bit_count_ones64(m_bits[i]);
         }
 
         unsigned b = static_cast<unsigned>(_c & 63u);
@@ -288,7 +261,7 @@ struct DRadixChildMap
                   ? static_cast<re_std::uint64_t>(0)
                   : ( (~static_cast<re_std::uint64_t>(0)) >> (64u - b) ) );
 
-        r += internal::popcount64(m_bits[w] & mask);
+        r += d_bit_count_ones64(m_bits[w] & mask);
 
         return r;
     }
