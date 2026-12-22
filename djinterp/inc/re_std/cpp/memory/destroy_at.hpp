@@ -54,11 +54,14 @@ namespace re_std
 // destroy_at  -  scalar overload
 // =============================================================================
 
-// destroy_at(_p)
-//   function: calls _p->~T(). For non-array T. constexpr from C++20, as
-// the banner says and as std's is: a constexpr body that is a statement
-// returning void needs C++14, and a destructor call in a constant
-// expression needs C++20.
+/**
+ * @brief Destroys the non-array T at _p.
+ *
+ * @note    constexpr from C++20, as std's is: a void constexpr body needs
+ *          C++14, and a destructor call in a constant expression C++20.
+ *
+ * @param[in] _p  the object.
+ */
 template<typename T>
 RE_STD_CONSTEXPR_CPP20
 typename enable_if<!is_array<T>::value, void>::type
@@ -73,10 +76,12 @@ destroy_at(
 // destroy_at  -  array overload (C++20+)
 // =============================================================================
 
-// on C++20+ the standard adds an array overload that destroys each
-// element of *_p, in some order. The implementation is a forward loop;
-// element-wise destruction by `addressof(elem)->~U()` is itself a
-// `destroy_at` call, so this is recursive on remove_extent<T>.
+/**
+ * @brief Destroys each element of the array at _p, in order, each by destroy_at
+ *        in turn, so arrays of arrays work (C++20).
+ *
+ * @param[in] _p  the array.
+ */
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
     template<typename T>

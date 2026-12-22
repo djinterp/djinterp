@@ -68,6 +68,16 @@
 namespace re_std
 {
 
+/**
+ * @brief Default-initializes objects in the uninitialized storage [_first,
+ *        _last).
+ *
+ * @note    If a constructor throws, the elements already built are destroyed,
+ *          in order, and the exception goes on.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ */
 template<typename ForwardIt>
 void
 uninitialized_default_construct(

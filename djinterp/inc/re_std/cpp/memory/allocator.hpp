@@ -170,20 +170,25 @@ public:
     // construction / destruction
     // -------------------------------------------------------------------------
 
-    // default ctor.
+    /**
+     * @brief Makes an allocator; it has no state.
+     */
     allocator() RE_STD_NOEXCEPT
     {
     }
 
-    // copy ctor.
+    /**
+     * @brief Copies an allocator; it has no state.
+     */
     allocator(
         const allocator&
     ) RE_STD_NOEXCEPT
     {
     }
 
-    // converting ctor: build allocator<T> from allocator<U>. Stateless
-    // so the body is empty.
+    /**
+     * @brief Makes an allocator<T> from an allocator<U>; both have no state.
+     */
     template<typename U>
     allocator(
         const allocator<U>&
@@ -191,7 +196,9 @@ public:
     {
     }
 
-    // dtor.
+    /**
+     * @brief Destroys the allocator.
+     */
     ~allocator()
     {
     }
@@ -201,6 +208,14 @@ public:
     //           removed in std C++20)
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Returns the real address of _r.
+     *
+     * @note    Kept from C++98: deprecated in C++17 and removed in C++20.
+     *
+     * @param[in] _r  the object.
+     * @return addressof(_r).
+     */
     pointer address(
         reference _r
     ) const RE_STD_NOEXCEPT
@@ -208,6 +223,12 @@ public:
         return re_std::addressof(_r);
     }
 
+    /**
+     * @brief Returns the real address of a const _r.
+     *
+     * @param[in] _r  the object.
+     * @return addressof(_r).
+     */
     const_pointer address(
         const_reference _r
     ) const RE_STD_NOEXCEPT
@@ -219,13 +240,18 @@ public:
     // allocate / deallocate
     // -------------------------------------------------------------------------
 
-    // allocate
-    //   function: obtain raw uninitialised storage for _n objects of T.
-    // Throws bad_alloc on failure (or returns 0 when <new> is
-    // unavailable, since bad_alloc is then unavailable too).
-    //
-    //   Constexpr from C++20+: matches std and supports constexpr-new
-    //   contexts.
+    /**
+     * @brief Gets raw, uninitialized storage for _n objects of T, from
+     *        ::operator new; constexpr from C++20.
+     *
+     * @warning Without <new> it cannot allocate and returns null, the only
+     *          signal it has there; with exceptions off it aborts where it
+     *          would throw.
+     *
+     * @param[in] _n  how many objects.
+     * @return the storage; throws bad_alloc when _n * sizeof(T) would overflow
+     *         or the allocation fails.
+     */
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr pointer allocate(size_type _n)
     #else
@@ -263,10 +289,14 @@ public:
         #endif
     }
 
-    // deallocate
-    //   function: release storage previously obtained from allocate().
-    // _n should match the original allocate(_n); ignored on this
-    // implementation, present for sized-deallocation interop.
+    /**
+     * @brief Gives back storage from allocate(); constexpr from C++20.
+     *
+     * @param[in] _p  the storage.
+     * @param[in] _n  the count given to allocate; ignored here, kept for sized
+     *                deallocation.
+     * @pre    _p came from allocate(_n) on an equal allocator.
+     */
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr void deallocate(pointer _p, size_type _n) RE_STD_NOEXCEPT
     #else
@@ -288,10 +318,11 @@ public:
     //   (retained from C++98; deprecated in std C++17, removed in C++20)
     // -------------------------------------------------------------------------
 
-    // max_size
-    //   function: largest _n for which allocate(_n) is well-formed.
-    //             size_type is required by the standard to be unsigned,
-    //             so static_cast<size_type>(-1) is its max value.
+    /**
+     * @brief Returns the largest _n that allocate(_n) accepts.
+     *
+     * @return size_type(-1) / sizeof(T), size_type being unsigned.
+     */
     size_type max_size() const RE_STD_NOEXCEPT
     {
         return static_cast<size_type>(-1) / sizeof(T);
@@ -304,7 +335,13 @@ public:
 
     #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-        // C++11+ form: variadic, with perfect forwarding.
+        /**
+         * @brief Builds a U at _p from _args, by placement new (C++11 and
+         *        later).
+         *
+         * @param[in] _p     the storage.
+         * @param[in] _args  U's constructor's arguments, forwarded.
+         */
         template<typename U,
                  typename... Args>
         void construct(
@@ -318,6 +355,11 @@ public:
             return;
         }
 
+        /**
+         * @brief Destroys the U at _p (C++11 and later).
+         *
+         * @param[in] _p  the object.
+         */
         template<typename U>
         void destroy(
             U* _p
@@ -330,8 +372,13 @@ public:
 
     #else
 
-        // C++98/03 form: single-arg construct, scalar destroy. The
-        // signature matches std::allocator<T>::construct from C++98.
+        /**
+         * @brief Builds a T at _p from a copy of _val, as C++98's
+         *        std::allocator does.
+         *
+         * @param[in] _p    the storage.
+         * @param[in] _val  the value.
+         */
         void construct(
             pointer         _p,
             const_reference _val
@@ -342,6 +389,11 @@ public:
             return;
         }
 
+        /**
+         * @brief Destroys the T at _p (C++98/03).
+         *
+         * @param[in] _p  the object.
+         */
         void destroy(
             pointer _p
         )
@@ -402,16 +454,25 @@ public:
         typedef true_type is_always_equal;
     #endif
 
+    /**
+     * @brief Makes an allocator<void>.
+     */
     allocator() RE_STD_NOEXCEPT
     {
     }
 
+    /**
+     * @brief Copies an allocator<void>.
+     */
     allocator(
         const allocator&
     ) RE_STD_NOEXCEPT
     {
     }
 
+    /**
+     * @brief Makes an allocator<void> from an allocator<U>.
+     */
     template<typename U>
     allocator(
         const allocator<U>&
@@ -429,6 +490,11 @@ public:
 // stateless allocators that share the same value-type pattern compare
 // equal regardless of T).
 
+/**
+ * @brief Compares two allocators: always equal, as they have no state.
+ *
+ * @return true.
+ */
 template<typename T1,
          typename T2>
 RE_STD_CONSTEXPR_INLINE
@@ -441,6 +507,11 @@ operator==(
     return true;
 }
 
+/**
+ * @brief Compares two allocators for inequality: never, as they have no state.
+ *
+ * @return false.
+ */
 template<typename T1,
          typename T2>
 RE_STD_CONSTEXPR_INLINE

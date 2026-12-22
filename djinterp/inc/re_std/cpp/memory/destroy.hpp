@@ -60,9 +60,13 @@ namespace re_std
 // destroy
 // =============================================================================
 
-// destroy(_first, _last)
-//   function: destroys every element in the half-open range
-//             [_first, _last) by calling destroy_at on its address.
+/**
+ * @brief Destroys every element of [_first, _last), by destroy_at on each
+ *        address; constexpr from C++20.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ */
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
     template<typename ForwardIt>
@@ -83,6 +87,13 @@ namespace re_std
 
 #else
 
+    /**
+     * @brief Destroys every element of [_first, _last), by destroy_at on each
+     *        address (before C++20).
+     *
+     * @param[in] _first  the first element.
+     * @param[in] _last   one past the last element.
+     */
     template<typename ForwardIt>
     void
     destroy(
@@ -104,9 +115,13 @@ namespace re_std
 // destroy_n
 // =============================================================================
 
-// destroy_n(_first, _n)
-//   function: destroys _n elements starting at _first. Returns the
-//             iterator just past the last destroyed element.
+/**
+ * @brief Destroys _n elements from _first; constexpr from C++20.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _n      how many.
+ * @return one past the last element destroyed.
+ */
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
     template<typename ForwardIt,
@@ -128,6 +143,13 @@ namespace re_std
 
 #else
 
+    /**
+     * @brief Destroys _n elements from _first (before C++20).
+     *
+     * @param[in] _first  the first element.
+     * @param[in] _n      how many.
+     * @return one past the last element destroyed.
+     */
     template<typename ForwardIt,
              typename Size>
     ForwardIt

@@ -65,15 +65,20 @@ namespace re_std
 //           construction from `{}` in some contexts.
 struct allocator_arg_t
 {
+    /**
+     * @brief Makes the tag; explicit from C++11, so {} cannot become one by
+     *        accident.
+     */
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         RE_STD_CONSTEXPR explicit
         allocator_arg_t() RE_STD_NOEXCEPT
         {
         }
     #else
-        // C++98/03: no `explicit` on default ctor (C++11 refinement).
-        // Code value-initialises this with `allocator_arg_t()`, which
-        // works on every tier.
+        /**
+         * @brief Makes the tag (C++98/03): not explicit there, and
+         *        allocator_arg_t() works at every standard.
+         */
         allocator_arg_t()
         {
         }

@@ -66,9 +66,13 @@ namespace re_std
 // make_unique  -  non-array form (value-initialised)
 // =============================================================================
 
-// make_unique<T>(_args...)
-//   function: build a unique_ptr<T> by forwarding _args to T's ctor.
-// T must NOT be an array type — array forms have their own overload.
+/**
+ * @brief Makes a unique_ptr<T> owning a T built from _args.
+ *
+ * @param[in] _args  T's constructor's arguments, forwarded.
+ * @pre    T is not an array type; arrays have their own overload.
+ * @return the unique_ptr.
+ */
 template<typename T,
          typename... Args>
 typename enable_if
@@ -87,11 +91,14 @@ make_unique(
 // make_unique  -  unbounded-array form (value-initialised)
 // =============================================================================
 
-// make_unique<T[]>(_n)
-//   function: allocate an array of _n elements with value-init
-//             (parenthesised new).
-// T must be an unbounded array type (e.g. int[]); the bounded-array
-// form (e.g. int[5]) has no overload.
+/**
+ * @brief Makes a unique_ptr<T[]> owning _n value-initialized elements.
+ *
+ * @param[in] _n  how many elements.
+ * @pre    T is an array of unknown bound, such as int[]; int[5] has no
+ *         overload.
+ * @return the unique_ptr.
+ */
 template<typename T>
 typename enable_if
 <
@@ -120,8 +127,12 @@ make_unique(
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER  // (already true here, kept for clarity)
 
-    // make_unique_for_overwrite<T>()
-    //   function: single T, default-initialised.
+    /**
+     * @brief Makes a unique_ptr<T> owning a default-initialized T: a scalar is
+     *        left uninitialized.
+     *
+     * @return the unique_ptr.
+     */
     template<typename T>
     typename enable_if
     <
@@ -133,8 +144,12 @@ make_unique(
         return unique_ptr<T>(new T);
     }
 
-    // make_unique_for_overwrite<T[]>(_n)
-    //   function: array of _n elements, default-initialised.
+    /**
+     * @brief Makes a unique_ptr<T[]> owning _n default-initialized elements.
+     *
+     * @param[in] _n  how many elements.
+     * @return the unique_ptr.
+     */
     template<typename T>
     typename enable_if
     <

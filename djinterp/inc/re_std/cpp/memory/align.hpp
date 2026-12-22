@@ -54,6 +54,19 @@ namespace re_std
 // provides uintptr_t where the target has one (INTPTR_MAX) - from C++11
 // today, and at C++98 once it rests on dstdint.h (decision 4.7) - and
 // align is absent where it does not.
+
+/**
+ * @brief Aligns *_ptr up to _alignment within _space bytes, if _size bytes
+ *        still fit there.
+ *
+ * @param[in]     _alignment  the alignment wanted.
+ * @param[in]     _size       the bytes needed.
+ * @param[in,out] _ptr        the pointer, moved up on success.
+ * @param[in,out] _space      the bytes available, reduced on success.
+ * @pre    _alignment is a power of two.
+ * @return the aligned pointer; null, with nothing changed, when it does not
+ *         fit.
+ */
 #ifdef INTPTR_MAX
 
 inline

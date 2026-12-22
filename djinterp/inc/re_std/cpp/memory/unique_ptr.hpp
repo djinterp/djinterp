@@ -187,7 +187,9 @@ private:
     pointer      m_ptr;
     deleter_type m_del;
 
-    // copy operations are deleted (unique ownership).
+    /**
+     * @brief Copying and copy assignment are deleted: ownership is unique.
+     */
     RE_STD_DELETED_FN(unique_ptr(const unique_ptr&))
     RE_STD_DELETED_FN(unique_ptr& operator=(const unique_ptr&))
 
@@ -196,17 +198,23 @@ public:
     // construction
     // -------------------------------------------------------------------------
 
-    // default ctor: empty pointer, default-constructed deleter.
-    // Disabled when D is a pointer or a reference, per the standard
-    // ([unique.ptr.single.ctor]/1), since those cannot be value-init'd
-    // into a usable state.
+    /**
+     * @brief Makes an empty unique_ptr with a value-initialized deleter.
+     *
+     * @note    std removes it for a pointer or reference D, which value
+     *          initialization cannot make usable ([unique.ptr.single.ctor]/1);
+     *          here it is not constrained.
+     */
     RE_STD_CONSTEXPR unique_ptr() RE_STD_NOEXCEPT
         : m_ptr()
         , m_del()
     {
     }
 
-    // ctor from nullptr: same as default.
+    /**
+     * @brief Makes an empty unique_ptr from nullptr, as the default constructor
+     *        does.
+     */
     RE_STD_CONSTEXPR
     unique_ptr(
         std::nullptr_t
@@ -216,7 +224,11 @@ public:
     {
     }
 
-    // ctor from raw pointer: takes ownership.
+    /**
+     * @brief Makes a unique_ptr owning _p, with a value-initialized deleter.
+     *
+     * @param[in] _p  the pointer to own.
+     */
     explicit
     unique_ptr(
         pointer _p
@@ -226,10 +238,15 @@ public:
     {
     }
 
-    // ctor from raw pointer + deleter (lvalue ref form).
-    // Note: when D is a reference type (D = X&), this is the form that
-    // binds the reference. Not exhaustively tested for reference D —
-    // see header documentation.
+    /**
+     * @brief Makes a unique_ptr owning _p, its deleter copied from _d, or bound
+     *        to it when D is a reference.
+     *
+     * @note    A reference D is not tested in every form; the header says so.
+     *
+     * @param[in] _p  the pointer to own.
+     * @param[in] _d  the deleter.
+     */
     unique_ptr(
         pointer                                      _p,
         typename add_lvalue_reference<const D>::type _d
@@ -239,8 +256,13 @@ public:
     {
     }
 
-    // ctor from raw pointer + deleter (rvalue ref form).
-    // For non-reference D, takes a true rvalue.
+    /**
+     * @brief Makes a unique_ptr owning _p, its deleter moved from _d; for a
+     *        non-reference D.
+     *
+     * @param[in] _p  the pointer to own.
+     * @param[in] _d  the deleter.
+     */
     unique_ptr(
         pointer                              _p,
         typename remove_reference<D>::type&& _d
@@ -250,7 +272,12 @@ public:
     {
     }
 
-    // move ctor.
+    /**
+     * @brief Moves from _other: its pointer and its deleter.
+     *
+     * @param[in] _other  the unique_ptr to move from.
+     * @post   _other is empty.
+     */
     unique_ptr(
         unique_ptr&& _other
     ) RE_STD_NOEXCEPT
@@ -259,12 +286,16 @@ public:
     {
     }
 
-    // converting move ctor: unique_ptr<U, E> -> unique_ptr<T, D>.
-    // Constraints (per [unique.ptr.single.ctor]/14):
-    //   - unique_ptr<U,E>::pointer is convertible to pointer
-    //   - U is not an array type
-    //   - D is a reference => E is the same type as D
-    //     OR D is not a reference => E is convertible to D
+    /**
+     * @brief Converts from a unique_ptr<U, E>, moving its pointer and deleter.
+     *
+     * @note    Only where U's pointer converts to pointer, U is not an array,
+     *          and E is D for a reference D, or converts to D otherwise
+     *          ([unique.ptr.single.ctor]/14).
+     *
+     * @param[in] _other  the unique_ptr to move from.
+     * @post   _other is empty.
+     */
     template<typename U,
              typename E,
              typename = typename enable_if
@@ -299,6 +330,9 @@ public:
     // destruction
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Destroys the object owned, if any, through the deleter.
+     */
     ~unique_ptr()
     {
         if (m_ptr != pointer())
@@ -311,6 +345,13 @@ public:
     // assignment
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Move-assigns: the object owned goes, then _other's pointer and
+     *        deleter come.
+     *
+     * @param[in] _other  the unique_ptr to move from.
+     * @return *this.
+     */
     unique_ptr& operator=(
         unique_ptr&& _other
     ) RE_STD_NOEXCEPT
@@ -321,6 +362,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns from a convertible unique_ptr<U, E>.
+     *
+     * @param[in] _other  the unique_ptr to move from.
+     * @return *this.
+     */
     template<typename U,
              typename E>
     typename enable_if
@@ -342,6 +389,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Empties the unique_ptr, destroying the object owned.
+     *
+     * @return *this.
+     */
     unique_ptr& operator=(
         std::nullptr_t
     ) RE_STD_NOEXCEPT
@@ -355,31 +407,63 @@ public:
     // observers
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Returns the object owned.
+     *
+     * @pre get() is not null.
+     * @return *get().
+     */
     typename add_lvalue_reference<T>::type operator*() const
     {
         return *m_ptr;
     }
 
+    /**
+     * @brief Returns the pointer owned, for member access.
+     *
+     * @pre get() is not null.
+     * @return get().
+     */
     pointer operator->() const RE_STD_NOEXCEPT
     {
         return m_ptr;
     }
 
+    /**
+     * @brief Returns the pointer owned, keeping it.
+     *
+     * @return the pointer; null when empty.
+     */
     pointer get() const RE_STD_NOEXCEPT
     {
         return m_ptr;
     }
 
+    /**
+     * @brief Returns the deleter.
+     *
+     * @return a reference to it.
+     */
     deleter_type& get_deleter() RE_STD_NOEXCEPT
     {
         return m_del;
     }
 
+    /**
+     * @brief Returns the deleter of a const unique_ptr.
+     *
+     * @return a const reference to it.
+     */
     const deleter_type& get_deleter() const RE_STD_NOEXCEPT
     {
         return m_del;
     }
 
+    /**
+     * @brief Tests whether it owns an object.
+     *
+     * @return get() != nullptr.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
@@ -390,6 +474,12 @@ public:
     // modifiers
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Gives up ownership without destroying the object.
+     *
+     * @post The unique_ptr is empty; the caller owns the object.
+     * @return the pointer it owned.
+     */
     pointer release() RE_STD_NOEXCEPT
     {
         pointer old = m_ptr;
@@ -398,6 +488,11 @@ public:
         return old;
     }
 
+    /**
+     * @brief Owns _p instead, then destroys the object owned before, if any.
+     *
+     * @param[in] _p  the new pointer; null by default.
+     */
     void reset(
         pointer _p = pointer()
     ) RE_STD_NOEXCEPT
@@ -412,6 +507,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the pointers and deleters of this unique_ptr and _other.
+     *
+     * @param[in,out] _other  the unique_ptr to exchange with.
+     */
     void swap(
         unique_ptr& _other
     ) RE_STD_NOEXCEPT
@@ -465,18 +565,28 @@ private:
     pointer      m_ptr;
     deleter_type m_del;
 
+    /**
+     * @brief Copying and copy assignment are deleted: ownership is unique.
+     */
     RE_STD_DELETED_FN(unique_ptr(const unique_ptr&))
     RE_STD_DELETED_FN(unique_ptr& operator=(const unique_ptr&))
 
 public:
     // ---- ctors ----
 
+    /**
+     * @brief Makes an empty unique_ptr<T[]> with a value-initialized
+     *        deleter.
+     */
     RE_STD_CONSTEXPR unique_ptr() RE_STD_NOEXCEPT
         : m_ptr()
         , m_del()
     {
     }
 
+    /**
+     * @brief Makes an empty unique_ptr<T[]> from nullptr.
+     */
     RE_STD_CONSTEXPR
     unique_ptr(
         std::nullptr_t
@@ -486,9 +596,15 @@ public:
     {
     }
 
-    // pointer-taking ctor. SFINAE-restricted to types that satisfy the
-    // qualification-conversion rule for arrays. A raw T* always
-    // qualifies trivially.
+    /**
+     * @brief Makes a unique_ptr<T[]> owning _p, with a value-initialized
+     *        deleter.
+     *
+     * @note    Only for a U that meets the array rule for qualification
+     *          conversions; a raw T* always does.
+     *
+     * @param[in] _p  the pointer to own.
+     */
     template<typename U,
              typename = typename enable_if
              <
@@ -508,6 +624,13 @@ public:
     {
     }
 
+    /**
+     * @brief Makes a unique_ptr<T[]> owning _p, its deleter copied from _d, or
+     *        bound to it when D is a reference.
+     *
+     * @param[in] _p  the pointer to own.
+     * @param[in] _d  the deleter.
+     */
     template<typename U,
              typename = typename enable_if
              <
@@ -527,6 +650,12 @@ public:
     {
     }
 
+    /**
+     * @brief Makes a unique_ptr<T[]> owning _p, its deleter moved from _d.
+     *
+     * @param[in] _p  the pointer to own.
+     * @param[in] _d  the deleter.
+     */
     template<typename U,
              typename = typename enable_if
              <
@@ -546,6 +675,12 @@ public:
     {
     }
 
+    /**
+     * @brief Moves from _other: its pointer and its deleter.
+     *
+     * @param[in] _other  the unique_ptr to move from.
+     * @post   _other is empty.
+     */
     unique_ptr(
         unique_ptr&& _other
     ) RE_STD_NOEXCEPT
@@ -554,7 +689,13 @@ public:
     {
     }
 
-    // converting move ctor: stricter rules than the single form.
+    /**
+     * @brief Converts from a unique_ptr<U[], E>, under rules stricter than the
+     *        single object's.
+     *
+     * @param[in] _other  the unique_ptr to move from.
+     * @post   _other is empty.
+     */
     template<typename U,
              typename E,
              typename = typename enable_if
@@ -593,6 +734,9 @@ public:
 
     // ---- dtor ----
 
+    /**
+     * @brief Destroys the array owned, if any, through the deleter.
+     */
     ~unique_ptr()
     {
         if (m_ptr != pointer())
@@ -603,6 +747,13 @@ public:
 
     // ---- assignment ----
 
+    /**
+     * @brief Move-assigns: the array owned goes, then _other's pointer and
+     *        deleter come.
+     *
+     * @param[in] _other  the unique_ptr to move from.
+     * @return *this.
+     */
     unique_ptr& operator=(
         unique_ptr&& _other
     ) RE_STD_NOEXCEPT
@@ -613,6 +764,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns from a convertible unique_ptr<U[], E>.
+     *
+     * @param[in] _other  the unique_ptr to move from.
+     * @return *this.
+     */
     template<typename U,
              typename E>
     typename enable_if
@@ -635,6 +792,11 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Empties the unique_ptr, destroying the array owned.
+     *
+     * @return *this.
+     */
     unique_ptr& operator=(
         std::nullptr_t
     ) RE_STD_NOEXCEPT
@@ -646,6 +808,13 @@ public:
 
     // ---- observers ----
 
+    /**
+     * @brief Returns element _i of the array owned.
+     *
+     * @param[in] _i  the index.
+     * @pre    get() is not null, and _i is within the array.
+     * @return get()[_i].
+     */
     typename add_lvalue_reference<T>::type operator[](
         std::size_t _i
     ) const
@@ -653,21 +822,41 @@ public:
         return m_ptr[_i];
     }
 
+    /**
+     * @brief Returns the pointer owned, keeping it.
+     *
+     * @return the pointer; null when empty.
+     */
     pointer get() const RE_STD_NOEXCEPT
     {
         return m_ptr;
     }
 
+    /**
+     * @brief Returns the deleter.
+     *
+     * @return a reference to it.
+     */
     deleter_type& get_deleter() RE_STD_NOEXCEPT
     {
         return m_del;
     }
 
+    /**
+     * @brief Returns the deleter of a const unique_ptr.
+     *
+     * @return a const reference to it.
+     */
     const deleter_type& get_deleter() const RE_STD_NOEXCEPT
     {
         return m_del;
     }
 
+    /**
+     * @brief Tests whether it owns an array.
+     *
+     * @return get() != nullptr.
+     */
     explicit
     operator bool() const RE_STD_NOEXCEPT
     {
@@ -676,6 +865,12 @@ public:
 
     // ---- modifiers ----
 
+    /**
+     * @brief Gives up ownership without destroying the array.
+     *
+     * @post The unique_ptr is empty; the caller owns the array.
+     * @return the pointer it owned.
+     */
     pointer release() RE_STD_NOEXCEPT
     {
         pointer old = m_ptr;
@@ -684,7 +879,10 @@ public:
         return old;
     }
 
-    // reset(nullptr) and reset() — explicit nullptr overload.
+    /**
+     * @brief Empties the unique_ptr, then destroys the array owned before;
+     *        reset() and reset(nullptr).
+     */
     void reset(
         std::nullptr_t = RE_STD_NULLPTR
     ) RE_STD_NOEXCEPT
@@ -699,7 +897,12 @@ public:
         return;
     }
 
-    // reset(pointer) — SFINAE-restricted like the ctors.
+    /**
+     * @brief Owns _p instead, then destroys the array owned before; for a U the
+     *        constructors would take.
+     *
+     * @param[in] _p  the new pointer.
+     */
     template<typename U>
     typename enable_if
     <
@@ -721,6 +924,11 @@ public:
         }
     }
 
+    /**
+     * @brief Exchanges the pointers and deleters of this unique_ptr and _other.
+     *
+     * @param[in,out] _other  the unique_ptr to exchange with.
+     */
     void swap(
         unique_ptr& _other
     ) RE_STD_NOEXCEPT
@@ -746,6 +954,13 @@ public:
 // here pending re_std::less; this gives the same result on every flat-
 // memory architecture in production today.
 
+/**
+ * @brief Compares the pointers two unique_ptrs own with ==.
+ *
+ * @param[in] _a  the left unique_ptr.
+ * @param[in] _b  the right unique_ptr.
+ * @return _a.get() == _b.get().
+ */
 template<typename T1,
          typename D1,
          typename T2,
@@ -760,6 +975,13 @@ operator==(
     return _a.get() == _b.get();
 }
 
+/**
+ * @brief Compares the pointers two unique_ptrs own with !=.
+ *
+ * @param[in] _a  the left unique_ptr.
+ * @param[in] _b  the right unique_ptr.
+ * @return _a.get() != _b.get().
+ */
 template<typename T1,
          typename D1,
          typename T2,
@@ -774,6 +996,13 @@ operator!=(
     return _a.get() != _b.get();
 }
 
+/**
+ * @brief Compares the pointers two unique_ptrs own with <.
+ *
+ * @param[in] _a  the left unique_ptr.
+ * @param[in] _b  the right unique_ptr.
+ * @return _a.get() < _b.get().
+ */
 template<typename T1,
          typename D1,
          typename T2,
@@ -788,6 +1017,13 @@ operator<(
     return _a.get() < _b.get();
 }
 
+/**
+ * @brief Compares the pointers two unique_ptrs own with <=.
+ *
+ * @param[in] _a  the left unique_ptr.
+ * @param[in] _b  the right unique_ptr.
+ * @return !(_b < _a).
+ */
 template<typename T1,
          typename D1,
          typename T2,
@@ -802,6 +1038,13 @@ operator<=(
     return !(_b < _a);
 }
 
+/**
+ * @brief Compares the pointers two unique_ptrs own with >.
+ *
+ * @param[in] _a  the left unique_ptr.
+ * @param[in] _b  the right unique_ptr.
+ * @return _b < _a.
+ */
 template<typename T1,
          typename D1,
          typename T2,
@@ -816,6 +1059,13 @@ operator>(
     return _b < _a;
 }
 
+/**
+ * @brief Compares the pointers two unique_ptrs own with >=.
+ *
+ * @param[in] _a  the left unique_ptr.
+ * @param[in] _b  the right unique_ptr.
+ * @return !(_a < _b).
+ */
 template<typename T1,
          typename D1,
          typename T2,
@@ -834,6 +1084,12 @@ operator>=(
 // comparison operators  (unique_ptr <=> nullptr)
 // =============================================================================
 
+/**
+ * @brief Compares a unique_ptr with nullptr: _a == nullptr.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return true when _a is empty.
+ */
 template<typename T,
          typename D>
 inline
@@ -846,6 +1102,12 @@ operator==(
     return !_a;
 }
 
+/**
+ * @brief Compares nullptr with a unique_ptr: nullptr == _a.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return true when _a is empty.
+ */
 template<typename T,
          typename D>
 inline
@@ -858,6 +1120,12 @@ operator==(
     return !_a;
 }
 
+/**
+ * @brief Compares a unique_ptr with nullptr: _a != nullptr.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return true when _a owns an object.
+ */
 template<typename T,
          typename D>
 inline
@@ -870,6 +1138,12 @@ operator!=(
     return static_cast<bool>(_a);
 }
 
+/**
+ * @brief Compares nullptr with a unique_ptr: nullptr != _a.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return true when _a owns an object.
+ */
 template<typename T,
          typename D>
 inline
@@ -882,6 +1156,12 @@ operator!=(
     return static_cast<bool>(_a);
 }
 
+/**
+ * @brief Compares a unique_ptr with nullptr: _a < nullptr.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return _a.get() < pointer().
+ */
 template<typename T,
          typename D>
 inline
@@ -894,6 +1174,12 @@ operator<(
     return _a.get() < typename unique_ptr<T, D>::pointer();
 }
 
+/**
+ * @brief Compares nullptr with a unique_ptr: nullptr < _a.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return pointer() < _a.get().
+ */
 template<typename T,
          typename D>
 inline
@@ -906,6 +1192,12 @@ operator<(
     return typename unique_ptr<T, D>::pointer() < _a.get();
 }
 
+/**
+ * @brief Compares a unique_ptr with nullptr: _a <= nullptr.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return !(nullptr < _a).
+ */
 template<typename T,
          typename D>
 inline
@@ -918,6 +1210,12 @@ operator<=(
     return !(RE_STD_NULLPTR < _a);
 }
 
+/**
+ * @brief Compares nullptr with a unique_ptr: nullptr <= _a.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return !(_a < nullptr).
+ */
 template<typename T,
          typename D>
 inline
@@ -930,6 +1228,12 @@ operator<=(
     return !(_a < RE_STD_NULLPTR);
 }
 
+/**
+ * @brief Compares a unique_ptr with nullptr: _a > nullptr.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return nullptr < _a.
+ */
 template<typename T,
          typename D>
 inline
@@ -942,6 +1246,12 @@ operator>(
     return RE_STD_NULLPTR < _a;
 }
 
+/**
+ * @brief Compares nullptr with a unique_ptr: nullptr > _a.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return _a < nullptr.
+ */
 template<typename T,
          typename D>
 inline
@@ -954,6 +1264,12 @@ operator>(
     return _a < RE_STD_NULLPTR;
 }
 
+/**
+ * @brief Compares a unique_ptr with nullptr: _a >= nullptr.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return !(_a < nullptr).
+ */
 template<typename T,
          typename D>
 inline
@@ -966,6 +1282,12 @@ operator>=(
     return !(_a < RE_STD_NULLPTR);
 }
 
+/**
+ * @brief Compares nullptr with a unique_ptr: nullptr >= _a.
+ *
+ * @param[in] _a  the unique_ptr.
+ * @return !(nullptr < _a).
+ */
 template<typename T,
          typename D>
 inline

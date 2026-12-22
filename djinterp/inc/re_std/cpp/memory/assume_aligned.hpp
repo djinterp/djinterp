@@ -59,6 +59,15 @@
 namespace re_std
 {
 
+/**
+ * @brief Tells the compiler that _p is aligned to N, by its builtin where it
+ *        has one, else a hint (C++20).
+ *
+ * @param[in] _p  the pointer.
+ * @pre    _p really is aligned to N, and N is a power of two; otherwise the
+ *         behaviour is undefined.
+ * @return _p.
+ */
 template<std::size_t N,
          typename T>
 RE_STD_CONSTEXPR

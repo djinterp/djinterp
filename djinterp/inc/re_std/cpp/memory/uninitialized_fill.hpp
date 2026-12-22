@@ -54,6 +54,17 @@
 namespace re_std
 {
 
+/**
+ * @brief Copy-constructs _value into each place of the uninitialized storage
+ *        [_first, _last).
+ *
+ * @note    If a constructor throws, the elements already built are destroyed,
+ *          in order, and the exception goes on.
+ *
+ * @param[in] _first  the first element.
+ * @param[in] _last   one past the last element.
+ * @param[in] _value  the value.
+ */
 template<typename ForwardIt,
          typename T>
 void

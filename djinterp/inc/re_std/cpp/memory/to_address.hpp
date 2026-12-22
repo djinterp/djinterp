@@ -59,10 +59,14 @@
 
 namespace re_std
 {
-// forward declaration - internal::to_address_impl names re_std::to_address in
-// a trailing return type, and that qualified-id is looked up where it is
-// written rather than at instantiation, so it must be declared first.  Only
-// the raw-pointer overload is needed: the impl applies it to p.operator->().
+/**
+ * @brief Declares the raw pointer overload ahead of its definition: the
+ *        implementation names re_std::to_address in a trailing return type,
+ *        looked up where it is written.
+ *
+ * @param[in] _p  the pointer.
+ * @return _p.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 T*
@@ -78,21 +82,37 @@ namespace internal
     // 2-overload tag-style approach via overload resolution works on
     // any C++11+ compiler.
 
-    // fallback path: use _p.operator->() recursively.
+    /**
+     * @brief Declares the fallback: the address through _p.operator->(),
+     *        followed recursively.
+     *
+     * @param[in] _p  the fancy pointer.
+     * @return the raw address.
+     */
     template<typename Ptr>
     auto to_address_impl(const Ptr& _p, long /*tag*/) RE_STD_NOEXCEPT
         -> decltype(re_std::to_address(_p.operator->()));
 
-    // preferred path: use pointer_traits::to_address when present.
-    // Detected via decltype substitution — if pointer_traits<Ptr>
-    // exposes to_address, this overload is viable; otherwise it
-    // SFINAEs out and the fallback wins.
+    /**
+     * @brief Declares the preferred way: pointer_traits<Ptr>::to_address, where
+     *        it exists; otherwise the overload drops out and the fallback is
+     *        taken.
+     *
+     * @param[in] _p  the fancy pointer.
+     * @return the raw address.
+     */
     template<typename Ptr>
     auto to_address_impl(const Ptr& _p, int /*tag*/) RE_STD_NOEXCEPT
         -> decltype(pointer_traits<Ptr>::to_address(_p));
 
 }  // internal
-// raw pointer overload.
+/**
+ * @brief Returns a raw pointer unchanged (C++20); a function pointer is
+ *        refused.
+ *
+ * @param[in] _p  the pointer.
+ * @return _p.
+ */
 template<typename T>
 RE_STD_CONSTEXPR
 T*
@@ -107,13 +127,14 @@ to_address(
     return _p;
 }
 
-// fancy pointer overload. Dispatches to pointer_traits::to_address
-// when available, else to operator->.
-//
-// NOTE: pointer_traits::to_address is itself a C++20+ member; on
-// pointer_traits implementations that lack it, the overload resolution
-// falls through to the operator->() path, which is the C++17 std
-// behaviour for fancy pointers.
+/**
+ * @brief Returns the raw address a fancy pointer holds: by
+ *        pointer_traits<Ptr>::to_address where it exists, else by operator->(),
+ *        as C++17's std does.
+ *
+ * @param[in] _p  the fancy pointer.
+ * @return the raw address.
+ */
 template<typename Ptr>
 auto
 to_address(
@@ -127,8 +148,13 @@ to_address(
 namespace internal
 {
 
-    // definitions of the implementation overloads (after to_address is
-    // declared, to permit recursion through the fallback path).
+    /**
+     * @brief Gets the raw address through _p.operator->(), recursively: defined
+     *        here, after to_address, so the recursion resolves.
+     *
+     * @param[in] _p  the fancy pointer.
+     * @return the raw address.
+     */
     template<typename Ptr>
     auto
     to_address_impl(
@@ -139,6 +165,12 @@ namespace internal
         return re_std::to_address(_p.operator->());
     }
 
+    /**
+     * @brief Gets the raw address by pointer_traits<Ptr>::to_address.
+     *
+     * @param[in] _p  the fancy pointer.
+     * @return the raw address.
+     */
     template<typename Ptr>
     auto
     to_address_impl(

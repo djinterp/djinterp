@@ -56,6 +56,18 @@
 namespace re_std
 {
 
+/**
+ * @brief Move-constructs [_first, _last) into the uninitialized storage at
+ *        _d_first.
+ *
+ * @note    If a constructor throws, the elements already built are destroyed,
+ *          in order, and the exception goes on.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _last     one past the last element.
+ * @param[in] _d_first  the storage.
+ * @return one past the last element built.
+ */
 template<typename InputIt,
          typename ForwardIt>
 ForwardIt

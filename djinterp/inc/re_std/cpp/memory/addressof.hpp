@@ -81,9 +81,13 @@ namespace re_std
 
 #if RE_STD_HAS_BUILTIN_ADDRESSOF
 
-    // addressof
-    //   function: returns the actual address of _v, ignoring any
-    //             operator& overload on Type. constexpr.
+    /**
+     * @brief Returns the real address of _v, whatever operator& Type has;
+     *        constexpr, by the compiler's builtin.
+     *
+     * @param[in,out] _v  the object.
+     * @return its address.
+     */
     template<typename Type>
     RE_STD_CONSTEXPR
     Type*
@@ -96,10 +100,15 @@ namespace re_std
 
 #else  // !RE_STD_HAS_BUILTIN_ADDRESSOF
 
-    // addressof
-    //   function: portable fallback. Casts through char& to defeat any
-    //             user operator&, then back to Type*. Not constexpr
-    //             (the reinterpret_cast forbids it).
+    /**
+     * @brief Returns the real address of _v where there is no builtin: a cast
+     *        through char& gets past any operator&.
+     *
+     * @note    Not constexpr, as the reinterpret_cast forbids it.
+     *
+     * @param[in,out] _v  the object.
+     * @return its address.
+     */
     template<typename Type>
     Type*
     addressof(
@@ -123,8 +132,11 @@ namespace re_std
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-    // addressof(const Type&&)
-    //   function: deleted. Catches addressof(temporary) at compile time.
+    /**
+     * @brief Declared deleted, so addressof(temporary) does not compile.
+     *
+     * @return nothing: deleted.
+     */
     template<typename Type>
     const Type*
     addressof(

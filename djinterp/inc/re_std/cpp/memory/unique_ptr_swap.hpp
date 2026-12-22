@@ -52,10 +52,16 @@
 namespace re_std
 {
 
-// swap
-//   function: ADL-friendly non-member swap for unique_ptr. Not constexpr:
-// it calls the member swap, which is not, and std's became constexpr only
-// in C++23; a constexpr void function is also ill-formed at C++11.
+/**
+ * @brief Exchanges two unique_ptrs, by the member swap; found by
+ *        argument-dependent lookup.
+ *
+ * @note    Not constexpr: the member swap is not, std's became so only in
+ *          C++23, and a constexpr void function is ill-formed at C++11.
+ *
+ * @param[in,out] _lhs  the first.
+ * @param[in,out] _rhs  the second.
+ */
 template<typename T,
          typename D>
 RE_STD_INLINE

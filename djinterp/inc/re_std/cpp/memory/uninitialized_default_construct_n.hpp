@@ -56,6 +56,16 @@
 namespace re_std
 {
 
+/**
+ * @brief Default-initializes _n objects in the uninitialized storage at _first.
+ *
+ * @note    If a constructor throws, the elements already built are destroyed,
+ *          in order, and the exception goes on.
+ *
+ * @param[in] _first  the storage.
+ * @param[in] _n      how many.
+ * @return one past the last object built.
+ */
 template<typename ForwardIt,
          typename Size>
 ForwardIt

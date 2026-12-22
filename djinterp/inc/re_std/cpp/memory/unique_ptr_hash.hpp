@@ -77,6 +77,12 @@ template<typename Type,
          typename Deleter>
 struct hash< unique_ptr<Type, Deleter> >
 {
+    /**
+     * @brief Hashes a unique_ptr by the pointer it owns.
+     *
+     * @param[in] _p  the unique_ptr.
+     * @return hash<pointer>()(_p.get()).
+     */
     std::size_t operator()(
         const unique_ptr<Type, Deleter>& _p
     ) const

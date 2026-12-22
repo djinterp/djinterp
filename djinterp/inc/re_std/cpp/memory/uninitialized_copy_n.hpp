@@ -62,6 +62,18 @@
 namespace re_std
 {
 
+/**
+ * @brief Copy-constructs _n elements from _first into the uninitialized storage
+ *        at _d_first.
+ *
+ * @note    If a constructor throws, the elements already built are destroyed,
+ *          in order, and the exception goes on.
+ *
+ * @param[in] _first    the first element.
+ * @param[in] _n        how many.
+ * @param[in] _d_first  the storage.
+ * @return one past the last element built.
+ */
 template<typename InputIt,
          typename Size,
          typename ForwardIt>

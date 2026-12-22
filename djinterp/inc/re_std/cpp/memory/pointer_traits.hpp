@@ -261,6 +261,12 @@ struct pointer_traits
         using rebind = typename internal::ptr_rebind<Ptr, U>::type;
     #endif
 
+    /**
+     * @brief Returns a fancy pointer to _r, by Ptr::pointer_to.
+     *
+     * @param[in,out] _r  the object.
+     * @return Ptr::pointer_to(_r).
+     */
     static
     pointer pointer_to(
         element_type& _r
@@ -296,6 +302,12 @@ struct pointer_traits<T*>
         using rebind = U*;
     #endif
 
+    /**
+     * @brief Returns a raw pointer to _r.
+     *
+     * @param[in,out] _r  the object.
+     * @return addressof(_r).
+     */
     static RE_STD_CONSTEXPR
     pointer pointer_to(
         element_type& _r

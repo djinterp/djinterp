@@ -68,7 +68,9 @@ namespace re_std
 template<typename T>
 struct default_delete
 {
-    // default ctor.
+    /**
+     * @brief Makes the deleter; it has no state.
+     */
     RE_STD_CONSTEXPR
     default_delete() RE_STD_NOEXCEPT
     {
@@ -76,9 +78,10 @@ struct default_delete
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-        // converting ctor: enabled when U* is convertible to T*.
-        // This is what lets you build a default_delete<Base> from a
-        // default_delete<Derived>.
+        /**
+         * @brief Converts a default_delete<U>, where U* converts to T*:
+         *        default_delete<Base> from default_delete<Derived>.
+         */
         template<typename U>
         default_delete(
             const default_delete<U>&,
@@ -89,8 +92,13 @@ struct default_delete
 
     #endif
 
-    // operator()
-    //   function: calls `delete _p`. T must be complete here.
+    /**
+     * @brief Deletes _p with delete.
+     *
+     * @param[in] _p  the pointer; null does nothing.
+     * @pre    T is complete: an incomplete T is a hard error here, not a silent
+     *         leak.
+     */
     void operator()(
         T* _p
     ) const
@@ -121,11 +129,17 @@ struct default_delete
 template<typename T>
 struct default_delete<T[]>
 {
+    /**
+     * @brief Makes the array deleter; it has no state.
+     */
     RE_STD_CONSTEXPR
     default_delete() RE_STD_NOEXCEPT
     {
     }
 
+    /**
+     * @brief Converts a default_delete<U[]>, where U(*)[] converts to T(*)[].
+     */
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
         template<typename U>
@@ -140,6 +154,13 @@ struct default_delete<T[]>
         {
         }
 
+        /**
+         * @brief Deletes the array _p with delete[], for a U* that converts as
+         *        an array's pointer may.
+         *
+         * @param[in] _p  the pointer; null does nothing.
+         * @pre    The element type is complete.
+         */
         template<typename U>
         typename enable_if
         <
@@ -157,8 +178,13 @@ struct default_delete<T[]>
 
     #else
 
-        // C++98/03 fallback: only the same-type operator() is provided.
-        // No covariant array delete.
+        /**
+         * @brief Deletes the array _p with delete[] (C++98/03: the same type
+         *        only, no converting delete).
+         *
+         * @param[in] _p  the pointer; null does nothing.
+         * @pre    T is complete.
+         */
         void operator()(
             T* _p
         ) const

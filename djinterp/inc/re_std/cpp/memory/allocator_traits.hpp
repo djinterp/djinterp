@@ -538,6 +538,14 @@ namespace internal
     struct has_member_construct
     {
     private:
+        /**
+         * @brief Chosen when a.construct(p, args...) is well-formed.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return true_type, by type only.
+         */
         template<typename A1,
                  typename P1,
                  typename... A1rgs>
@@ -554,6 +562,14 @@ namespace internal
                  true_type()
              );
 
+        /**
+         * @brief Chosen otherwise: the ellipsis loses to any match.
+         *
+         * @note    Declared, never defined: it appears only in unevaluated
+         *          operands.
+         *
+         * @return false_type, by type only.
+         */
         template<typename,
                  typename,
                  typename...>
@@ -668,6 +684,12 @@ namespace internal
 
     // ---------- max_size dispatch ----------
 
+    /**
+     * @brief Returns the allocator's own max_size(), where it has one.
+     *
+     * @param[in] _a  the allocator.
+     * @return _a.max_size().
+     */
     template<typename SizeType, typename ValueType, typename A>
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr
@@ -682,6 +704,12 @@ namespace internal
         return static_cast<SizeType>(_a.max_size());
     }
 
+    /**
+     * @brief Returns the largest count C++17's wording allows, where the
+     *        allocator has no max_size().
+     *
+     * @return SizeType(-1) / sizeof(ValueType), SizeType being unsigned.
+     */
     template<typename SizeType, typename ValueType, typename A>
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr
@@ -700,6 +728,13 @@ namespace internal
 
     // ---------- select_on_container_copy_construction dispatch ----------
 
+    /**
+     * @brief Asks the allocator what a copied container should use, where it
+     *        says.
+     *
+     * @param[in] _a  the allocator.
+     * @return _a.select_on_container_copy_construction().
+     */
     template<typename A>
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr
@@ -714,6 +749,13 @@ namespace internal
         return _a.select_on_container_copy_construction();
     }
 
+    /**
+     * @brief Copies the allocator, where it has no
+     *        select_on_container_copy_construction().
+     *
+     * @param[in] _a  the allocator.
+     * @return _a.
+     */
     template<typename A>
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr
@@ -824,6 +866,13 @@ struct allocator_traits
     // allocate
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Allocates storage for _n objects through _a.
+     *
+     * @param[in,out] _a  the allocator.
+     * @param[in]     _n  how many.
+     * @return _a.allocate(_n).
+     */
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr
@@ -835,6 +884,15 @@ struct allocator_traits
 
     // allocate(a, n, hint) — try a.allocate(n, hint), else a.allocate(n).
 
+    /**
+     * @brief Allocates storage for _n objects through _a, passing _hint where
+     *        the allocator takes one.
+     *
+     * @param[in,out] _a     the allocator.
+     * @param[in]     _n     how many.
+     * @param[in]     _hint  a nearby address.
+     * @return _a.allocate(_n, _hint).
+     */
     template<typename A>
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -851,6 +909,14 @@ struct allocator_traits
                            _hint);
     }
 
+    /**
+     * @brief Allocates storage for _n objects through _a, dropping the hint the
+     *        allocator cannot take.
+     *
+     * @param[in,out] _a  the allocator.
+     * @param[in]     _n  how many.
+     * @return _a.allocate(_n).
+     */
     template<typename A>
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -870,6 +936,13 @@ struct allocator_traits
     // deallocate
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Gives storage back through _a.
+     *
+     * @param[in,out] _a  the allocator.
+     * @param[in]     _p  the storage.
+     * @param[in]     _n  the count it was allocated for.
+     */
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr
@@ -892,6 +965,13 @@ struct allocator_traits
     // can trace through allocator_traits without hitting a non-
     // constexpr placement-new expression.
 
+    /**
+     * @brief Builds a U at _p through the allocator's own construct.
+     *
+     * @param[in,out] _a     the allocator.
+     * @param[in]     _p     the storage.
+     * @param[in]     _args  the arguments, forwarded.
+     */
     template<typename U, typename... Args>
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -908,6 +988,13 @@ struct allocator_traits
                      re_std::forward<Args>(_args)...);
     }
 
+    /**
+     * @brief Builds a U at _p where the allocator has no construct:
+     *        construct_at from C++20, placement new before.
+     *
+     * @param[in] _p     the storage.
+     * @param[in] _args  the arguments, forwarded.
+     */
     template<typename U, typename... Args>
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -933,6 +1020,12 @@ struct allocator_traits
     // destroy
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Destroys the U at _p through the allocator's own destroy.
+     *
+     * @param[in,out] _a  the allocator.
+     * @param[in]     _p  the object.
+     */
     template<typename U>
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -948,6 +1041,12 @@ struct allocator_traits
         _a.destroy(_p);
     }
 
+    /**
+     * @brief Destroys the U at _p where the allocator has no destroy:
+     *        destroy_at.
+     *
+     * @param[in] _p  the object.
+     */
     template<typename U>
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -971,6 +1070,13 @@ struct allocator_traits
     // of allocator_traits.
     // -------------------------------------------------------------------------
 
+    /**
+     * @brief Returns the largest count _a can allocate: its own max_size(),
+     *        else C++17's formula.
+     *
+     * @param[in] _a  the allocator.
+     * @return the count.
+     */
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr
@@ -981,6 +1087,13 @@ struct allocator_traits
                    (_a, 0);
     }
 
+    /**
+     * @brief Returns the allocator a copied container should use: the
+     *        allocator's choice, else a copy.
+     *
+     * @param[in] _a  the allocator.
+     * @return that allocator.
+     */
     static
     #if RE_STD_LANG_IS_CPP20_OR_HIGHER
         constexpr
