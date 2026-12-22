@@ -1636,7 +1636,7 @@ d_internal_namespace_indents(
  *
  * Parse holds the block's items on the block's own level. A block opened
  * outside any conditional is a body, and adds a level as any braced body
- * does (H30, ruled 2026.11.16). One opened inside a conditional is a C
+ * does (ruled 2026.11.16). One opened inside a conditional is a C
  * header's `#ifdef __cplusplus` guard: its closing brace stands in another
  * conditional, so what lies between is not its body, and it adds none.
  * `D_EXTERN_C_BEGIN` is a macro, never an `extern` token, so it adds none.

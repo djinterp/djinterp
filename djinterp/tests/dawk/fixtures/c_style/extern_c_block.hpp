@@ -1,6 +1,6 @@
 /* extern_c_block.hpp: an extern "C" block adds a level when it is opened
    outside any conditional, as any braced body does, and none when it is a
-   guard opened inside one (H30) */
+   guard opened inside one (ruled 2026.11.16) */
 
 extern "C"
 {
