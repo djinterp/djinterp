@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/modules/parsegen/cpp/vparse/lr.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_LR_HPP
@@ -63,12 +63,14 @@ namespace lr
 // opcodes
 //   enum: this family's private opcode space, numbered from zero like every
 // other family's - they never collide, because each family owns its op_set.
+// REJECT is what a state with no action for its lookahead runs; it is not
+// ERROR, which <windows.h> defines as a macro.
 enum
 {
     SHIFT = 0,
     REDUCE,
     ACCEPT,
-    ERROR
+    REJECT
 };
 
 // DAction

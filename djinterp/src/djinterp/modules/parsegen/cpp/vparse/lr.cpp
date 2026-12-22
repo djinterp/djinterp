@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/lr.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/lr.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -174,10 +174,10 @@ void op_accept(
     return;
 }
 
-// op_error
+// op_reject
 //   operator: halts the run as failed. The table routes every (state, token)
 // pair it has no action for here.
-void op_error(
+void op_reject(
     DMachine& _machine
 )
 {
@@ -227,7 +227,7 @@ make_ops
   Builds this family's operator registry.
 
 Return:
-  The registry, with SHIFT, REDUCE, ACCEPT and ERROR defined.
+  The registry, with SHIFT, REDUCE, ACCEPT and REJECT defined.
 */
 DOpSet make_ops()
 {
@@ -236,7 +236,7 @@ DOpSet make_ops()
     ops.def(SHIFT,  "SHIFT",  &op_shift);
     ops.def(REDUCE, "REDUCE", &op_reduce);
     ops.def(ACCEPT, "ACCEPT", &op_accept);
-    ops.def(ERROR,  "ERROR",  &op_error);
+    ops.def(REJECT, "REJECT", &op_reject);
 
     return ops;
 }
@@ -302,7 +302,7 @@ DResult run(
         const auto found   = _table.m_actions.find({ current, look });
 
         const DAction act = (found == _table.m_actions.end())
-                           ? DAction{ ERROR, 0 }
+                           ? DAction{ REJECT, 0 }
                            : found->second;
 
         if (_machine.m_trace)

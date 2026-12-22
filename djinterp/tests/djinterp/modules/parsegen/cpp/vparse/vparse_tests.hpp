@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSEGEN_VPARSE_VPARSE_TESTS_HPP
@@ -160,6 +160,7 @@ bool tests_rebase_handle();
 bool tests_rebase_compose();
 bool tests_lr_left_recursive();
 bool tests_lr_trace_and_limits();
+bool tests_lr_windows_names();
 bool tests_ebnf_arithmetic();
 bool tests_ebnf_grouping();
 bool tests_ebnf_errors();

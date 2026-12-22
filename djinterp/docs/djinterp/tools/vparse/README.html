@@ -733,15 +733,13 @@ so under <code>cl</code> they are read as external, at
 <code>/external:W0</code>: the GCC and Clang builds are the ones that
 check them.</p>
 <p><strong><code>&lt;windows.h&gt;</code>.</strong> This build defines
-no Windows macro. <code>wingdi.h</code> defines <code>ERROR</code>, and
-djinterp's LR family has an opcode called <code>ERROR</code>, so a unit
-that includes <code>&lt;windows.h&gt;</code> and then
-<code>lr.hpp</code> does not compile. None does today:
+no Windows macro, and a unit may include <code>&lt;windows.h&gt;</code>
+before any vparse header: <code>wingdi.h</code> defines
+<code>ERROR</code>, so djinterp's LR family calls its opcode for a state
+with no action <code>REJECT</code> (<code>ERROR</code> before 0.9.0).
 <code>host_win32.cpp</code> includes no vparse header, and the command
 line's <code>main.cpp</code> includes <code>&lt;io.h&gt;</code> and
-<code>&lt;fcntl.h&gt;</code> alone. The cure is the opcode's name, in
-djinterp: branch <code>vparse/lr-reject</code> renames it
-<code>REJECT</code>.</p>
+<code>&lt;fcntl.h&gt;</code> alone.</p>
 <h2 id="tests">Tests</h2>
 <p><code>ctest</code> runs every suite a build makes, the program, and
 djinterp's suites for the code the tool stands on, at every level the

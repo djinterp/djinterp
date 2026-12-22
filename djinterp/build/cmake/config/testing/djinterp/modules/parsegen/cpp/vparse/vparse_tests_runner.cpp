@@ -13,7 +13,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/parsegen/cpp/vparse/vparse_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf
@@ -58,6 +58,7 @@ int main()
     D_VP_RUN(tests_rebase_compose);
     D_VP_RUN(tests_lr_left_recursive);
     D_VP_RUN(tests_lr_trace_and_limits);
+    D_VP_RUN(tests_lr_windows_names);
     D_VP_RUN(tests_ebnf_arithmetic);
     D_VP_RUN(tests_ebnf_grouping);
     D_VP_RUN(tests_ebnf_errors);

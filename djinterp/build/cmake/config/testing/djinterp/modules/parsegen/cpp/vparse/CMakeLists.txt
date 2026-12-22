@@ -27,7 +27,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/parsegen/cpp/vparse/CMakeLists.txt
 # link(s):   TBA
 # author(s): TBA                                                    created: TBA
-#                                                            revised: 2026.11.23
+#                                                            revised: 2026.12.23
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -109,7 +109,7 @@ option(DJINTERP_VPARSE_STRICT
 
 # how many sections the suite has - every one of them at every level, so a
 # level that ran fewer has lost one. vparse-AGENTS.html states the same number
-set(_sections 32)
+set(_sections 33)
 
 foreach(_level IN LISTS DJINTERP_VPARSE_CXX_LEVELS)
     # a level the compiler cannot build as itself is left out

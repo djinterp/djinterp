@@ -265,7 +265,7 @@ units also <code>corpus</code>, <code>memo</code> and
 </tr>
 <tr class="even">
 <td>15 sections, <code>passed: 15</code></td>
-<td>32, the number the leaf holds each level to
+<td>33, the number the leaf holds each level to
 (<code>_sections</code>)</td>
 </tr>
 <tr class="odd">
@@ -343,7 +343,7 @@ powered by <code>gen</code> compiling a seed grammar (metacircular — see
 §4).</li>
 <li><strong><code>lr</code></strong> — a shift/reduce family: its own
 opcodes (<code>SHIFT</code>, <code>REDUCE</code>, <code>ACCEPT</code>,
-<code>ERROR</code>), table format and table-driven driver. Runs
+<code>REJECT</code>), table format and table-driven driver. Runs
 left-recursive grammars the PEG family cannot. Tables are
 <strong>supplied</strong>, not yet generated.</li>
 <li><strong><code>ebnf</code></strong> — a second frontend, not an
@@ -374,6 +374,7 @@ tests/djinterp/parsegen/vparse/
   vparse_tests_notation.cpp     grammar text -&gt; ruleset -&gt; parser
   vparse_tests_rebase.cpp       real carrier: handle + combinator composition
   vparse_tests_lr.cpp           LR family: left recursion, trace, step limit
+  vparse_tests_windows.cpp      the LR family's names after &lt;windows.h&gt;'s
   vparse_tests_ebnf.cpp         EBNF frontend: arithmetic, grouping, errors
 
 build/cmake/config/testing/djinterp/parsegen/vparse/
@@ -596,14 +597,13 @@ none and brace-initialize at every level.</li>
 returns an empty program when it fails - an undefined start rule, say -
 so check its <code>ok</code> rather than running what came back.</li>
 <li><strong><code>&lt;windows.h&gt;</code> and opcode names.</strong>
-<code>wingdi.h</code> defines <code>ERROR</code> as a macro, so a
-translation unit that includes <code>&lt;windows.h&gt;</code> and then
-<code>lr.hpp</code> fails at the LR family's opcode of that name
-("expected identifier before numeric constant"). <code>NOGDI</code>
-defined before <code>&lt;windows.h&gt;</code> avoids it;
-<code>WIN32_LEAN_AND_MEAN</code> does not. Open: the cure is the
-opcode's name, and branch <code>vparse/lr-reject</code> renames it.
-<code>CHAR</code> is a typedef there, so in such a unit
+<code>wingdi.h</code> defines <code>ERROR</code> as a macro, so the LR
+family's opcode for a state with no action is <code>REJECT</code>; it
+was <code>ERROR</code> before 0.9.0, and a translation unit that
+included <code>&lt;windows.h&gt;</code> and then <code>lr.hpp</code>
+failed at it. The suite's <code>vparse_tests_windows.cpp</code> defines
+<code>ERROR</code> as <code>wingdi.h</code> does before every vparse
+header, and builds. <code>CHAR</code> is a typedef there, so in such a unit
 <code>peg::CHAR</code> is written qualified: after
 <code>using namespace peg</code> the bare name is ambiguous. Every other
 vparse header, and every header of the parse/parsegen foundation,
