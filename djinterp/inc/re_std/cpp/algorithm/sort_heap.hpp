@@ -37,6 +37,17 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+0.  COMPATIBILITY MACROS
+    --------------------
+1.  INTERNAL: SIFT-DOWN
+    -------------------
+2.  SORT_HEAP
+    ---------
+*/
+
 #ifndef RE_STD_ALGORITHM_SORT_HEAP_HPP
 #define RE_STD_ALGORITHM_SORT_HEAP_HPP 1
 
@@ -105,7 +116,7 @@ _sort_heap_sift_down_(
 
 
 //==============================================================================
-// 1.  SORT_HEAP
+// 2.  SORT_HEAP
 //==============================================================================
 
 // sort_heap (comparator)

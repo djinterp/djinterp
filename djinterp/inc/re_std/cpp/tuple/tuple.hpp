@@ -68,6 +68,15 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+0.  COMPATIBILITY
+    -------------
+1.  TUPLE
+    -----
+*/
+
 #ifndef RE_STD_TUPLE_HPP
 #define RE_STD_TUPLE_HPP 1
 

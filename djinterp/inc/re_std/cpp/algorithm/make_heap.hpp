@@ -34,6 +34,17 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+0.  COMPATIBILITY MACROS
+    --------------------
+1.  INTERNAL: SIFT-DOWN
+    -------------------
+2.  MAKE_HEAP
+    ---------
+*/
+
 #ifndef RE_STD_ALGORITHM_MAKE_HEAP_HPP
 #define RE_STD_ALGORITHM_MAKE_HEAP_HPP 1
 
@@ -103,7 +114,7 @@ _make_heap_sift_down_(
 
 
 //==============================================================================
-// 1.  MAKE_HEAP
+// 2.  MAKE_HEAP
 //==============================================================================
 
 // make_heap (comparator)

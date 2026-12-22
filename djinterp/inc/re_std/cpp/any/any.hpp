@@ -77,23 +77,18 @@
 /*
 TABLE OF CONTENTS
 =================
-0.    COMPATIBILITY MACROS
-      --------------------
-
-I.    TYPE IDENTITY
-      -------------
-
-II.   STORAGE CATEGORY
-      ----------------
-
-III.  SBO STORAGE UNION
-      -----------------
-
-IV.   HEAP CONTROL BLOCK
-      ------------------
-
-V.    ANY CLASS
-      ---------
+0.  COMPATIBILITY MACROS
+    --------------------
+1.  TYPE IDENTITY
+    -------------
+2.  STORAGE CATEGORY
+    ----------------
+3.  SBO STORAGE UNION
+    -----------------
+4.  HEAP CONTROL BLOCK
+    ------------------
+5.  ANY CLASS
+    ---------
 */
 
 #ifndef RE_STD_ANY_HPP
@@ -143,9 +138,10 @@ RE_STD_LONG_LONG_DIAG_PUSH
 #include "../type_traits/remove_pointer.hpp"     // remove_pointer
 #include "../type_traits/underlying_type.hpp"    // underlying_type
 
-// ===========================================================================
-// 0.   COMPATIBILITY MACROS
-// ===========================================================================
+
+//==============================================================================
+// 0.  COMPATIBILITY MACROS
+//==============================================================================
 // null pointer constant for C++98/03 compatibility. On C++11+,
 // resolves to nullptr. On C++98/03, resolves to 0.
 // NOTE: should migrate to the core header in future.
@@ -153,9 +149,10 @@ RE_STD_LONG_LONG_DIAG_PUSH
 namespace re_std
 {
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   TYPE IDENTITY                                       ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  TYPE IDENTITY
+//==============================================================================
 // A unique identity per type, derived from the address of a
 // function template instantiation. No RTTI required. The address
 // of each instantiation is a constant expression (C++11+),
@@ -212,9 +209,10 @@ struct any_type_id_of
     RE_STD_CONSTEXPR any_type_id any_type_id_of_v = any_type_id_of<Type>::value;
 #endif
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  STORAGE CATEGORY                                    ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  STORAGE CATEGORY
+//==============================================================================
 
 // DAnyCategory
 //   enum: identifies which union member is active.
@@ -567,9 +565,10 @@ namespace internal
 
 }  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. SBO STORAGE UNION                                   ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  SBO STORAGE UNION
+//==============================================================================
 
 namespace internal
 {
@@ -684,9 +683,10 @@ namespace internal
 
 }  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///                IV.  HEAP CONTROL BLOCK                                  ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 4.  HEAP CONTROL BLOCK
+//==============================================================================
 
 #if RE_STD_HAS_HEADER_NEW
 
@@ -761,9 +761,10 @@ namespace internal
 
 #endif  // RE_STD_HAS_HEADER_NEW
 
-///////////////////////////////////////////////////////////////////////////////
-///                V.   ANY CLASS                                           ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 5.  ANY CLASS
+//==============================================================================
 
 // any
 //   class: type-erased value container. Constexpr for SBO

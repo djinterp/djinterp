@@ -64,6 +64,21 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+0.  COMPATIBILITY MACROS
+    --------------------
+1.  MINMAX (TWO ARGUMENTS, DEFAULT operator<)
+    -----------------------------------------
+2.  MINMAX (TWO ARGUMENTS, COMPARATOR)
+    ----------------------------------
+3.  MINMAX (INITIALIZER_LIST, DEFAULT operator<)
+    --------------------------------------------
+4.  MINMAX (INITIALIZER_LIST, COMPARATOR)
+    -------------------------------------
+*/
+
 #ifndef RE_STD_ALGORITHM_MINMAX_HPP
 #define RE_STD_ALGORITHM_MINMAX_HPP 1
 

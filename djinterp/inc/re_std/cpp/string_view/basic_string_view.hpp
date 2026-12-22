@@ -74,7 +74,7 @@
 TABLE OF CONTENTS
 =================
 1.  INTERNAL: ERROR PATH, STD'S TRAITS
-    ---------------------------------
+    ----------------------------------
 2.  BASIC_STRING_VIEW
     -----------------
 */

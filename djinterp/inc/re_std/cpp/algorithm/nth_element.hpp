@@ -55,6 +55,17 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+0.  INTERNAL HELPERS
+    ----------------
+1.  INTROSELECT DRIVER
+    ------------------
+2.  NTH_ELEMENT
+    -----------
+*/
+
 #ifndef RE_STD_ALGORITHM_NTH_ELEMENT_HPP
 #define RE_STD_ALGORITHM_NTH_ELEMENT_HPP 1
 
@@ -372,7 +383,7 @@ _nth_introselect_(
 
 
 //==============================================================================
-// 1.  NTH_ELEMENT
+// 2.  NTH_ELEMENT
 //==============================================================================
 
 // nth_element (comparator)

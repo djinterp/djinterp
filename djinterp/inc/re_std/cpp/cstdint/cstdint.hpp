@@ -69,6 +69,19 @@
 *                                                            revised: 2026.12.15
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  EXACT WIDTH
+    -----------
+2.  LEAST WIDTH
+    -----------
+3.  FAST WIDTH
+    ----------
+4.  GREATEST WIDTH AND POINTER-SIZED
+    --------------------------------
+*/
+
 #ifndef RE_STD_CSTDINT_HPP
 #define RE_STD_CSTDINT_HPP 1
 
@@ -86,9 +99,11 @@
 namespace re_std
 {
 
-// ===========================================================================
-// I.   EXACT WIDTH  (optional - gated per pair on its own limit macro)
-// ===========================================================================
+
+//==============================================================================
+// 1.  EXACT WIDTH
+//==============================================================================
+// optional in the standard: each pair is gated on its own limit macro.
 
 #ifdef INT8_MAX
     // int8_t / uint8_t
@@ -118,11 +133,12 @@ namespace re_std
     using ::uint64_t;
 #endif
 
-// ===========================================================================
-// II.  LEAST WIDTH  (mandatory in the standard; dstdint.h leaves a pair out
-//      where the build cannot spell its type, so each is gated on its limit
-//      macro)
-// ===========================================================================
+
+//==============================================================================
+// 2.  LEAST WIDTH
+//==============================================================================
+// mandatory in the standard; dstdint.h leaves a pair out where the build
+// cannot spell its type, so each is gated on its limit macro.
 
 #ifdef INT_LEAST8_MAX
     // int_least8_t / uint_least8_t
@@ -153,10 +169,12 @@ namespace re_std
     using ::uint_least64_t;
 #endif
 
-// ===========================================================================
-// III. FAST WIDTH  (mandatory in the standard; dstdint.h's own derivation
-//      leaves them out, so each pair is gated on its limit macro)
-// ===========================================================================
+
+//==============================================================================
+// 3.  FAST WIDTH
+//==============================================================================
+// mandatory in the standard; dstdint.h's own derivation leaves them out,
+// so each pair is gated on its limit macro.
 
 #ifdef INT_FAST8_MAX
     // int_fast8_t / uint_fast8_t
@@ -186,9 +204,10 @@ namespace re_std
     using ::uint_fast64_t;
 #endif
 
-// ===========================================================================
-// IV.  GREATEST WIDTH AND POINTER-SIZED
-// ===========================================================================
+
+//==============================================================================
+// 4.  GREATEST WIDTH AND POINTER-SIZED
+//==============================================================================
 
     // intmax_t / uintmax_t
     //   typedef: the widest integer types the implementation supports.

@@ -78,19 +78,14 @@
 /*
 TABLE OF CONTENTS
 =================
-0.    COMPATIBILITY MACROS
-      --------------------
-
-      0a.   CONDITIONAL INCLUDES
-
-I.    STORAGE HELPER (zero-size workaround)
-      -------------------------------------
-
-II.   ARRAY CLASS
-      -----------
-
-III.  DEDUCTION GUIDE (C++17+)
-      ------------------------
+0.  COMPATIBILITY MACROS
+    --------------------
+1.  STORAGE HELPER (zero-size workaround)
+    -------------------------------------
+2.  ARRAY CLASS
+    -----------
+3.  DEDUCTION GUIDE (C++17+)
+    ------------------------
 */
 
 #ifndef RE_STD_ARRAY_HPP
@@ -110,9 +105,6 @@ III.  DEDUCTION GUIDE (C++17+)
 #include "../type_traits/enable_if.hpp"      // enable_if
 
 
-// ===========================================================================
-// 0a.  CONDITIONAL INCLUDES
-// ===========================================================================
 // at() reports out-of-range via std::out_of_range when available,
 // falling back to std::exception, then to no-op (UB) when exceptions
 // are disabled.
@@ -125,9 +117,10 @@ III.  DEDUCTION GUIDE (C++17+)
     #include <exception>  // exception
 #endif
 
-// ===========================================================================
-// 0.   COMPATIBILITY MACROS
-// ===========================================================================
+
+//==============================================================================
+// 0.  COMPATIBILITY MACROS
+//==============================================================================
 // tier-specific constexpr qualifiers. Pending unification into the
 // core qualifier table (see roadmap meta entry); locally redefined
 // here, matching the convention currently used across <iterator>,
@@ -136,9 +129,10 @@ III.  DEDUCTION GUIDE (C++17+)
 namespace re_std
 {
 
-///////////////////////////////////////////////////////////////////////////////
-///                I.   STORAGE HELPER (zero-size workaround)               ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 1.  STORAGE HELPER (zero-size workaround)
+//==============================================================================
 // `Type m_elems[0]` is ill-formed in standard C++. The standard
 // nevertheless permits array<Type, 0> and specifies that data()
 // may return any pointer ([array.zero]/p2). We satisfy both rules
@@ -236,9 +230,10 @@ namespace internal
 
 }  // internal
 
-///////////////////////////////////////////////////////////////////////////////
-///                II.  ARRAY CLASS                                         ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 2.  ARRAY CLASS
+//==============================================================================
 
 // array
 //   class: fixed-size, contiguous, aggregate sequence container.
@@ -726,9 +721,10 @@ array<Type, Size>::m_throw_out_of_range()
 #endif
 }
 
-///////////////////////////////////////////////////////////////////////////////
-///                III. DEDUCTION GUIDE (C++17+)                            ///
-///////////////////////////////////////////////////////////////////////////////
+
+//==============================================================================
+// 3.  DEDUCTION GUIDE (C++17+)
+//==============================================================================
 // CTAD is a C++17 language feature; the deduction guide is
 // unavailable on earlier tiers (the language itself cannot deduce
 // class template arguments). The guide enables

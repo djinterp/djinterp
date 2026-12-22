@@ -36,52 +36,6 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
-/*
-TABLE OF CONTENTS
-=================
-I.    HELPER CLASSES
-      --------------
-
-II.   SFINAE / CONTROL PRIMITIVES
-      ---------------------------
-
-III.  CV / POINTER / REFERENCE MODIFICATION
-      -------------------------------------
-
-IV.   ARRAY MODIFICATION
-      ------------------
-
-V.    SIGN MODIFICATION
-      -----------------
-
-VI.   PRIMARY TYPE CATEGORIES
-      -----------------------
-
-VII.  COMPOSITE TYPE CATEGORIES
-      -------------------------
-
-VIII. TYPE PROPERTIES
-      ---------------
-
-IX.   TYPE-PROPERTY QUERIES (intrinsic-backed)
-      ----------------------------------------
-
-X.    SUPPORTED OPERATIONS (constructible / assignable / destructible)
-      ----------------------------------------------------------------
-
-XI.   TYPE RELATIONSHIPS
-      ------------------
-
-XII.  ENUM SUPPORT
-      ------------
-
-XIII. TRANSFORMATIONS
-      ---------------
-
-XIV.  LOGICAL OPERATORS
-      -----------------
-*/
-
 #ifndef RE_STD_TYPE_TRAITS_HPP
 #define RE_STD_TYPE_TRAITS_HPP 1
 

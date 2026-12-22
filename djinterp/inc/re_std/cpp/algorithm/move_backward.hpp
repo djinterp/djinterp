@@ -34,6 +34,17 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+0.  GATE: rvalue references required
+    --------------------------------
+1.  COMPATIBILITY MACROS
+    --------------------
+2.  MOVE_BACKWARD
+    -------------
+*/
+
 #ifndef RE_STD_ALGORITHM_MOVE_BACKWARD_HPP
 #define RE_STD_ALGORITHM_MOVE_BACKWARD_HPP 1
 
@@ -60,7 +71,7 @@ namespace re_std
 
 
 //==============================================================================
-// 1.  MOVE_BACKWARD
+// 2.  MOVE_BACKWARD
 //==============================================================================
 
 // move_backward

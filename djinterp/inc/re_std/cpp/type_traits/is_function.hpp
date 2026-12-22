@@ -48,6 +48,15 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
+/*
+TABLE OF CONTENTS
+=================
+1.  IS_FUNCTION
+    -----------
+2.  IS_FUNCTION_V (C++14+ variable)
+    -------------------------------
+*/
+
 #ifndef RE_STD_TYPE_TRAITS_IS_FUNCTION_HPP
 #define RE_STD_TYPE_TRAITS_IS_FUNCTION_HPP 1
 
