@@ -456,6 +456,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_shapes[] =
     { "tell me the size of the stack",
                                   "There are three numbers on the stack." },
     { "give me the stack's size", "There are three numbers on the stack." },
+    { "tell me the size",         "There are three numbers on the stack." },
+    { "give me the size",         "There are three numbers on the stack." },
     { "tell me how big the stack is",
                                   "There are three numbers on the stack." },
     { "tell me what is on top",   "7 is on top." },

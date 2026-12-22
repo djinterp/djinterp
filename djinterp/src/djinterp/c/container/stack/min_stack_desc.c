@@ -5337,9 +5337,11 @@ d_internal_min_stack_plain(
 
 /**
  * @brief A command to tell, show or give the speaker something, as the stack
- *        takes it (DS97 A): "tell me X", "give me X", "show me X" what X is;
- *        "show me the stack" the stack shown. "tell me Q", a question, comes
- *        as the question Q, which the session hands on (DS110 C).
+ *        takes it (DS97 A): "tell me X", "give me X", "show me X" what X is,
+ *        said plainly as "what is X?" is ("tell me the size", the stack's
+ *        size); "show me the stack" the stack shown. "tell me Q", a
+ *        question, comes as the question Q, which the session hands on
+ *        (DS110 C).
  *
  * @param[in,out] _s      the stack in words, for its session.
  * @param[in]     _plain  the command, in its plain form.
@@ -5407,6 +5409,16 @@ d_internal_min_stack_asked_me(
                                   NULL),
         d_internal_min_stack_read(session,
                                   "(comp (wh what))"));
+    const struct dj_desc_term* said = (what == NULL) ? NULL
+        : d_internal_min_stack_plain_said(_s,
+                                          what);
+
+    // what X is, said plainly as the stack takes it: "tell me the size",
+    // the stack's size, as "what is the size?" is
+    if (said != NULL)
+    {
+        what = said;
+    }
 
     return (what == NULL) ? _plain
         : d_internal_min_stack_make(session,
