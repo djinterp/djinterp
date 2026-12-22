@@ -1,6 +1,12 @@
 /*******************************************************************************
 * djinterp [parse]                                                 cross_ref.hpp
 *
+*   Not in the stable set of 0.9.0: this header declares DCrossRefEntry's
+* constructors and operators and every DCrossRef member but bind_arena, and
+* nothing in the tree defines them, so a program that calls one, bind_arena
+* included (it calls bind), does not link. It stays where it is, out of the
+* release's promises, until they are defined; it may change before then.
+*
 * Cross-reference index:
 *   This header defines a type-erased cross-reference index that maps
 * stable identity keys to (domain, node_id) pairs across multiple
@@ -43,7 +49,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cross_ref.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_CROSS_REF_HPP
