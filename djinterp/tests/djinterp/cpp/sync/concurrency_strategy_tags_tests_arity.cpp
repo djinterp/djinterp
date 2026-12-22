@@ -147,10 +147,10 @@ bool tests_arity_is_a_total_order()
           (arity::mwmr > arity::swmr) );
 
     D_CONSTEXPR bool reflexive =
-        ( (arity::swmr <= arity::swmr)  &&
-          (arity::mwmr <= arity::mwmr)  &&
-          !(arity::swmr < arity::swmr)  &&
-          !(arity::mwmr < arity::mwmr) );
+        ( (arity::swmr <= itself(arity::swmr))  &&
+          (arity::mwmr <= itself(arity::mwmr))  &&
+          !(arity::swmr < itself(arity::swmr))  &&
+          !(arity::mwmr < itself(arity::mwmr)) );
 
     static_assert(ordered, "swmr < mwmr");
 

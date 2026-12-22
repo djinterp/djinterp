@@ -191,19 +191,19 @@ bool tests_progress_is_a_total_order()
           !(progress::wait_free < progress::sequential) );
 
     D_CONSTEXPR bool irreflexive =
-        ( !(progress::sequential < progress::sequential)  &&
-          !(progress::wait_free  < progress::wait_free)   &&
-          (progress::lock_free  <= progress::lock_free) );
+        ( !(progress::sequential < itself(progress::sequential))  &&
+          !(progress::wait_free  < itself(progress::wait_free))   &&
+          (progress::lock_free  <= itself(progress::lock_free)) );
 
     D_CONSTEXPR bool bounded =
-        ( (progress::sequential <= progress::sequential)  &&
-          (progress::sequential <= progress::blocking)    &&
-          (progress::sequential <= progress::lock_free)   &&
-          (progress::sequential <= progress::wait_free)   &&
-          (progress::wait_free  >= progress::sequential)  &&
-          (progress::wait_free  >= progress::blocking)    &&
-          (progress::wait_free  >= progress::lock_free)   &&
-          (progress::wait_free  >= progress::wait_free) );
+        ( (progress::sequential <= itself(progress::sequential))  &&
+          (progress::sequential <= progress::blocking)            &&
+          (progress::sequential <= progress::lock_free)           &&
+          (progress::sequential <= progress::wait_free)           &&
+          (progress::wait_free  >= progress::sequential)          &&
+          (progress::wait_free  >= progress::blocking)            &&
+          (progress::wait_free  >= progress::lock_free)           &&
+          (progress::wait_free  >= itself(progress::wait_free)) );
 
     static_assert(chain, "sequential < blocking < lock_free < wait_free");
 
@@ -224,10 +224,10 @@ tests_progress_equality
 bool tests_progress_equality()
 {
     D_CONSTEXPR bool reflexive =
-        ( (progress::sequential == progress::sequential)  &&
-          (progress::blocking   == progress::blocking)    &&
-          (progress::lock_free  == progress::lock_free)   &&
-          (progress::wait_free  == progress::wait_free) );
+        ( (progress::sequential == itself(progress::sequential))  &&
+          (progress::blocking   == itself(progress::blocking))    &&
+          (progress::lock_free  == itself(progress::lock_free))   &&
+          (progress::wait_free  == itself(progress::wait_free)) );
 
     D_CONSTEXPR bool distinct =
         ( (progress::sequential != progress::blocking)   &&

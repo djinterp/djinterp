@@ -53,7 +53,7 @@
 * path:      /tests/djinterp/cpp/sync/sync_common_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.09.21
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -63,6 +63,7 @@ I.    SHARED TEST HELPERS
       -------------------
       a. probe types for the ownership bases and macros
       b. instrumented callable for the scope guard
+      c. itself
 
 II.   TEST DECLARATIONS
       -----------------
@@ -182,6 +183,23 @@ struct counting_action
         ++(*counter);
     }
 };
+
+// c.   itself
+//////////////////////////////////////////
+
+// itself
+//   function: its argument, unchanged. A reflexive check compares a value
+// with itself(value): the test means one value on both sides, and the call
+// keeps Clang from taking two names of one constant for a slip
+// (-Wtautological-compare's self-comparison warning).
+template<typename _Type>
+D_CONSTEXPR
+_Type itself(
+    _Type _value
+) D_NOEXCEPT
+{
+    return _value;
+}
 
 ///////////////////////////////////////////////////////////////////////////////
 ///                II.  TEST DECLARATIONS                                    ///

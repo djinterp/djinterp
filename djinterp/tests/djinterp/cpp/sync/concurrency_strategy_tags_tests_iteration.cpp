@@ -148,8 +148,8 @@ bool tests_iteration_orders_the_overlap_semantics()
           !(consistency::snapshot          < consistency::inconsistent) );
 
     D_CONSTEXPR bool reflexive =
-        ( (consistency::inconsistent <= consistency::inconsistent) &&
-          (consistency::snapshot     >= consistency::snapshot) );
+        ( (consistency::inconsistent <= itself(consistency::inconsistent)) &&
+          (consistency::snapshot     >= itself(consistency::snapshot)) );
 
     static_assert(ascending,
                   "inconsistent < weakly_consistent < snapshot");

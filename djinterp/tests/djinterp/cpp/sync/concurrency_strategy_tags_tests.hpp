@@ -53,6 +53,7 @@ I.    HELPERS
       b. self-tagging mock types
       c.    the tag-dispatch overload set
             d. the signature vocabulary (C++11+)
+            e. itself
 
 II.   TEST DECLARATIONS
       -----------------
@@ -316,6 +317,23 @@ struct is_scoped_enumeration
         ( std::is_enum<_Enum>::value &&
           !std::is_convertible<_Enum, int>::value );
 };
+
+// e.   itself
+//////////////////////////////////////////
+
+// itself
+//   function: its argument, unchanged. A reflexive check compares a value
+// with itself(value): the test means one value on both sides, and the call
+// keeps Clang from taking two names of one constant for a slip
+// (-Wtautological-compare's self-comparison warning).
+template<typename _Type>
+D_CONSTEXPR
+_Type itself(
+    _Type _value
+) D_NOEXCEPT
+{
+    return _value;
+}
 
 // progress_name
 //   function: the switch a consumer of the vocabulary writes.  Returns

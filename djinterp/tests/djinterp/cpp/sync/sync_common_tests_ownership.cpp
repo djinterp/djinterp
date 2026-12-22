@@ -133,13 +133,13 @@ bool tests_macro_noncopyable_matches_the_base()
 
     const bool agrees_with_base =
         ( (std::is_copy_constructible<macro_noncopyable>::value ==
-           std::is_copy_constructible<derived_noncopyable>::value)  &&
+           itself(std::is_copy_constructible<derived_noncopyable>::value))  &&
           (std::is_copy_assignable<macro_noncopyable>::value ==
-           std::is_copy_assignable<derived_noncopyable>::value)     &&
+           itself(std::is_copy_assignable<derived_noncopyable>::value))     &&
           (std::is_move_constructible<macro_noncopyable>::value ==
-           std::is_move_constructible<derived_noncopyable>::value)  &&
+           itself(std::is_move_constructible<derived_noncopyable>::value))  &&
           (std::is_move_assignable<macro_noncopyable>::value ==
-           std::is_move_assignable<derived_noncopyable>::value) );
+           itself(std::is_move_assignable<derived_noncopyable>::value)) );
 
     static_assert(std::is_move_constructible<macro_noncopyable>::value,
                   "D_NONCOPYABLE must preserve move, as the base does");
@@ -164,13 +164,13 @@ bool tests_macro_nonmovable_matches_the_base()
 
     const bool agrees_with_base =
         ( (std::is_copy_constructible<macro_nonmovable>::value ==
-           std::is_copy_constructible<derived_nonmovable>::value)  &&
+           itself(std::is_copy_constructible<derived_nonmovable>::value))  &&
           (std::is_copy_assignable<macro_nonmovable>::value ==
-           std::is_copy_assignable<derived_nonmovable>::value)     &&
+           itself(std::is_copy_assignable<derived_nonmovable>::value))     &&
           (std::is_move_constructible<macro_nonmovable>::value ==
-           std::is_move_constructible<derived_nonmovable>::value)  &&
+           itself(std::is_move_constructible<derived_nonmovable>::value))  &&
           (std::is_move_assignable<macro_nonmovable>::value ==
-           std::is_move_assignable<derived_nonmovable>::value) );
+           itself(std::is_move_assignable<derived_nonmovable>::value)) );
 
     static_assert(!std::is_move_constructible<macro_nonmovable>::value,
                   "D_NONMOVABLE must delete move, as the base does");
@@ -252,10 +252,10 @@ bool tests_derived_types_stay_constructible()
     const bool no_degradation =
         ( (std::is_nothrow_default_constructible<
                derived_noncopyable>::value ==
-           std::is_nothrow_default_constructible<plain_probe>::value) &&
+           itself(std::is_nothrow_default_constructible<plain_probe>::value)) &&
           (std::is_nothrow_default_constructible<
                derived_nonmovable>::value ==
-           std::is_nothrow_default_constructible<plain_probe>::value) );
+           itself(std::is_nothrow_default_constructible<plain_probe>::value)) );
 
     return (state_ok && no_degradation);
 }
