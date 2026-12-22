@@ -53,7 +53,7 @@
 # path:      /scripts/ci/check_filesys_platforms.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-#                                                            revised: 2026.12.18
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 # the flag lists below are split into words on purpose, everywhere
 # shellcheck disable=SC2086
@@ -76,6 +76,9 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 
 probe="tests/djinterp/c/filesys/t_file_gates.c"
+# linked_units
+#   the framework's units filesys's sources call, linked with them whole.
+linked_units=(src/djinterp/c/dstdlib.c)
 noplat="tests/djinterp/c/filesys/t_file_noplat.c"
 wasi="tests/djinterp/c/filesys/t_file_wasi.c"
 strict="-std=c99 -pedantic-errors -Werror=undef -Wall -Wextra -Werror"
@@ -202,6 +205,23 @@ build_all() {
     done
 }
 
+# build_deps <dir> <log> <compiler and flags...>
+#   the framework's units that filesys's sources call, compiled into the same
+# directory, so that linking "every object" links them too: dstdlib.c, for
+# file_desc.c's d_getenv_copy. They are not what this check checks, so each
+# is built at the POSIX level its own header asks for, not to filesys's
+# stricter rule of no feature-test macros; a call the libc lacks in them
+# still fails the link.
+build_deps() {
+    local dir="$1" log="$2" src
+    shift 2
+
+    for src in "${linked_units[@]}"; do
+        "$@" $posix -Iinc -c "$src" -o "$dir/dep_$(basename "$src" .c).o" \
+            >> "$log" 2>&1 || return 1
+    done
+}
+
 # zig_row <row>
 #   every source compiled for the row's target, and its gates.
 zig_row() {
@@ -247,6 +267,12 @@ wasi_row() {
         return
     fi
 
+    if ! build_deps "$obj" "$log" $zig cc -target wasm32-wasi $strict $flags
+    then
+        fail "$label: a unit filesys calls does not build" "$log"
+        return
+    fi
+
     # every object, with nothing dropped: a call the libc lacks fails here
     printf 'int main(void) { return 0; }\n' > "$whole"
     if ! $zig cc -target wasm32-wasi "$whole" "$obj"/*.o $libs \
@@ -288,6 +314,11 @@ native_row() {
     if ! build_all "$obj" "$log" gcc $machine $strict $posix $flags \
              $noplat_flag; then
         fail "$label: does not build" "$log"
+        return
+    fi
+
+    if ! build_deps "$obj" "$log" gcc $machine $strict $flags; then
+        fail "$label: a unit filesys calls does not build" "$log"
         return
     fi
 

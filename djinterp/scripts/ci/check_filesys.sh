@@ -55,7 +55,7 @@
 # path:      /scripts/ci/check_filesys.sh
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-#                                                            revised: 2026.12.18
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 # the flag lists below are split into words on purpose, everywhere
 # shellcheck disable=SC2086
@@ -75,9 +75,11 @@ trap 'rm -rf "$tmp"' EXIT
 c_harness="tests/djinterp/c/filesys/t_file_width.c"
 cpp_harness="tests/djinterp/cpp/filesys/t_file_width.cpp"
 shim="tests/djinterp/c/filesys/t_file_shim.c"
-# what the C++ layer links against, beyond c/filesys
+# what c/filesys and the C++ layer link against, beyond c/filesys:
+# dstdlib.c for file_desc.c's d_getenv_copy
 links="src/djinterp/c/dstring.c src/djinterp/c/djinterp.c
-       src/djinterp/c/memory/dmemory.c src/djinterp/c/string_fn.c"
+       src/djinterp/c/dstdlib.c src/djinterp/c/memory/dmemory.c
+       src/djinterp/c/string_fn.c"
 warn="-Wall -Wextra -Werror"
 posix="-D_XOPEN_SOURCE=700"
 gnu="-D_GNU_SOURCE"
