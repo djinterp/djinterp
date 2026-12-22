@@ -18,9 +18,11 @@
 * so that an adverb after it is the outer clause's. A verb with no frame
 * reads as it did, but takes no phrase in a relative clause (L32 A, until its
 * frames come). A mark with "+" lets what it marks be said first, as an object
-* ("give me the box", DS97 A), and a preposition alone after the object, a
-* particle ("take the top off"), is read only by a mark in its own role
-* ("off>off"); neither is ever an adjunct, nor read for a verb with no frames.
+* ("give me the box", DS97 A), in the mark's role: "to>to+", or "for>for+",
+* "get me a number", (for (pronoun I)) (DS117 A), written back as said where
+* it is a pronoun; and a preposition alone after the object, a particle
+* ("take the top off"), is read only by a mark in its own role ("off>off");
+* neither is ever an adjunct, nor read for a verb with no frames.
 * Frames are a lexicon line's: a word a lexicon's source gives
 * takes none and hides none, so the session keeps each lookup of a word as a
 * verb or a preposition while its layers stay as they were.
@@ -1106,6 +1108,52 @@ d_internal_desc_frames_lacking(
 }
 
 /**
+ * @brief The mark of a frame's for a phrase: the mark for its preposition;
+ *        for a receiver said first, its mark with "+", "to>to+", or another
+ *        with "+", "for>for+", where it has none for "to" (DS117 A): "get me
+ *        a number" in the role for.
+ *
+ * @param[in] _frame   the frame.
+ * @param[in] _phrase  the phrase.
+ * @return the mark's index, or the frame's count where it has none.
+ */
+static unsigned
+d_internal_desc_frames_mark(
+    const struct dj_desc_frame*           _frame,
+    const struct dj_internal_desc_phrase* _phrase
+)
+{
+    unsigned other = _frame->count;
+
+    // each mark, for the phrase's preposition, or another with "+"
+    for (unsigned m = 0; m < _frame->count; ++m)
+    {
+        const int same = ( (_frame->marks[m].marker_size ==
+                            _phrase->head_size)                &&
+                           (memcmp(_frame->marks[m].marker,
+                                   _phrase->head,
+                                   _phrase->head_size) == 0) );
+
+        // its preposition's: said first only with "+"
+        if (same)
+        {
+            return ( (!_phrase->dative) ||
+                     (_frame->marks[m].dative) ) ? m : _frame->count;
+        }
+
+        // another with "+", for a receiver said first
+        if ( (_phrase->dative)          &&
+             (_frame->marks[m].dative)  &&
+             (other == _frame->count) )
+        {
+            other = m;
+        }
+    }
+
+    return other;
+}
+
+/**
  * @brief Whether a clause is one a frame lets be: the complements it must
  *        take and no other, each phrase one it lists, in its role once, or an
  *        adjunct (not in a relative clause), at its cost, and each phrase it
@@ -1139,18 +1187,10 @@ d_internal_desc_frames_try(
     for (unsigned k = 0; k < _c->count; ++k)
     {
         struct dj_internal_desc_phrase* p = &_c->phrases[k];
-        unsigned                        m = 0u;
-
-        // the frame's mark for the phrase's preposition
-        for (m = 0;
-             ( (m < _frame->count) &&
-               ( (_frame->marks[m].marker_size != p->head_size) ||
-                 (memcmp(_frame->marks[m].marker,
-                         p->head,
-                         p->head_size) != 0) ) );
-             ++m)
-        {
-        }
+        // the frame's mark for the phrase (DS117 A)
+        const unsigned                  m = d_internal_desc_frames_mark(
+                                                _frame,
+                                                p);
 
         // a particle only by a mark in its own role ("off>off"), and a
         // receiver said first only by a mark with "+" (DS97 A): never an
@@ -1355,19 +1395,13 @@ d_internal_desc_frames_listed(
 {
     uint16_t listed = 0u;
 
-    // each phrase a mark of the frame lists
+    // each phrase a mark of the frame lists (DS117 A)
     for (unsigned k = 0; k < _c->count; ++k)
     {
-        for (unsigned m = 0; m < _frame->count; ++m)
+        if (d_internal_desc_frames_mark(_frame,
+                                        &_c->phrases[k]) < _frame->count)
         {
-            if ( (_frame->marks[m].marker_size ==
-                  _c->phrases[k].head_size) &&
-                 (memcmp(_frame->marks[m].marker,
-                         _c->phrases[k].head,
-                         _c->phrases[k].head_size) == 0) )
-            {
-                listed |= (uint16_t)(1u << k);
-            }
+            listed |= (uint16_t)(1u << k);
         }
     }
 
@@ -1428,7 +1462,8 @@ d_internal_desc_frames_short(
 
 /**
  * @brief The phrases of a clause said first, as an object, that a frame
- *        lets so: a mark for its preposition with "+" (DS109 C).
+ *        lets so: a mark for its preposition with "+" (DS109 C), or another
+ *        with "+" (DS117 A).
  *
  * @param[in] _frame  the frame.
  * @param[in] _c      the clause.
@@ -1442,24 +1477,14 @@ d_internal_desc_frames_dative_let(
 {
     uint16_t let = 0u;
 
-    // each phrase said first, for a mark with "+" for its preposition
+    // each phrase said first, for a mark with "+" (DS117 A)
     for (unsigned k = 0; k < _c->count; ++k)
     {
-        // each mark of the frame, where the phrase was said first
-        for (unsigned m = 0;
-             ( (_c->phrases[k].dative) &&
-               (m < _frame->count) );
-             ++m)
+        if ( (_c->phrases[k].dative) &&
+             (d_internal_desc_frames_mark(_frame,
+                                          &_c->phrases[k]) < _frame->count) )
         {
-            if ( (_frame->marks[m].dative)   &&
-                 (_frame->marks[m].marker_size ==
-                  _c->phrases[k].head_size)  &&
-                 (memcmp(_frame->marks[m].marker,
-                         _c->phrases[k].head,
-                         _c->phrases[k].head_size) == 0) )
-            {
-                let |= (uint16_t)(1u << k);
-            }
+            let |= (uint16_t)(1u << k);
         }
     }
 
@@ -1990,20 +2015,25 @@ d_internal_desc_frames_unmap_item(
 }
 
 /**
- * @brief Whether one of a verb's frames lets "to" be said first, as an
- *        object: a mark of "to" in its role "to" with "+" (DS109 C).
+ * @brief Where a clause has the phrase a frame of its verb's lets be said
+ *        first, as an object: a mark with "+" in the phrase's role, "to>to+"
+ *        (DS109 C) or "for>for+" (DS117 A).
  *
- * @param[in] _frames  the verb's frames, "|" between.
- * @return 1 when one does, else 0.
+ * @param[in] _session  the session: its symbols.
+ * @param[in] _frames   the verb's frames, "|" between.
+ * @param[in] _clause   the clause, its phrases in their roles.
+ * @return the phrase's index in the clause, or 0 where it has none.
  */
-static int
-d_internal_desc_frames_dative_to(
-    const char* _frames
+static size_t
+d_internal_desc_frames_dative_at(
+    const struct dj_desc*      _session,
+    const char*                _frames,
+    const struct dj_desc_term* _clause
 )
 {
     struct dj_desc_frame frame;  // filled before it is read
 
-    // each of the verb's frames, between bars, for "to" marked "+"
+    // each of the verb's frames, between bars, for a mark with "+"
     for (const char* at = _frames; at != NULL; )
     {
         const char*    bar    = strchr(at,
@@ -2016,23 +2046,118 @@ d_internal_desc_frames_dative_to(
                                     ? frame.count
                                     : 0u;
 
-        // each mark the frame lists, for "to" in its role, marked "+"
+        // each mark the frame lists with "+", for a phrase in its role
         for (unsigned m = 0; m < listed; ++m)
         {
-            if ( (frame.marks[m].dative)           &&
-                 (frame.marks[m].role_size == 2u)  &&
-                 (memcmp(frame.marks[m].role,
-                         "to",
-                         2u) == 0) )
+            // each of the clause's parts, where the mark has "+"
+            for (size_t i = 2;
+                 ( (frame.marks[m].dative) &&
+                   (i < _clause->count) );
+                 ++i)
             {
-                return 1;
+                const struct dj_desc_term* item = _clause->items[i];
+                const char*                role = NULL;
+
+                // a phrase: a role, and what it marks
+                if ( (item->kind != D_DESC_TERM_LIST)  ||
+                     (item->count < 2u)                ||
+                     (item->items[0]->kind != D_DESC_TERM_SYMBOL) )
+                {
+                    continue;
+                }
+
+                role = d_desc_symbol_text(_session,
+                                          item->items[0]->symbol);
+
+                // the mark's role
+                if ( (strlen(role) == frame.marks[m].role_size) &&
+                     (memcmp(role,
+                             frame.marks[m].role,
+                             frame.marks[m].role_size) == 0) )
+                {
+                    return i;
+                }
             }
         }
 
         at = (bar != NULL) ? bar + 1 : NULL;
     }
 
-    return 0;
+    return 0u;
+}
+
+/**
+ * @brief A receiver said first written as the grammar's receiver says it,
+ *        (to X), where its role is another, "for" (DS117 A): "Get me a
+ *        number." for (for (pronoun I)).
+ *
+ * @param[in,out] _session  the session: its symbols and scratch.
+ * @param[in]     _clause   the clause.
+ * @param[in]     _at       the receiver's index in it.
+ * @return the clause, copied or as it was; `NULL` when the scratch is spent.
+ */
+static const struct dj_desc_term*
+d_internal_desc_frames_dative_said(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _clause,
+    size_t                     _at
+)
+{
+    const struct dj_desc_term* item = _clause->items[_at];
+
+    // already "to"
+    if (strcmp(d_desc_symbol_text(_session,
+                                  item->items[0]->symbol),
+               "to") == 0)
+    {
+        return _clause;
+    }
+
+    const struct dj_desc_term* to     = d_desc_term_symbol(_session,
+                                                           "to");
+    const struct dj_desc_term* phrase = (to == NULL) ? NULL
+        : d_internal_desc_frames_with(_session,
+                                      item,
+                                      0u,
+                                      to);
+
+    return (phrase == NULL) ? NULL
+        : d_internal_desc_frames_with(_session,
+                                      _clause,
+                                      _at,
+                                      phrase);
+}
+
+/**
+ * @brief Where the receiver a construction says first is in a clause: the
+ *        phrase in the role a frame of its verb's marks with "+", "to>to+"
+ *        (DS109 C) or "for>for+" (DS117 A).
+ *
+ * @param[in] _session  the session: its symbols.
+ * @param[in] _x        the construction.
+ * @param[in] _verb     the clause's verb's entry, or `NULL`.
+ * @param[in] _clause   the clause.
+ * @return its index; 0 for a construction that says none first; (size_t)-1
+ *         where the clause has none such.
+ */
+static size_t
+d_internal_desc_frames_dative_of(
+    const struct dj_desc*              _session,
+    const struct dj_desc_construction* _x,
+    const struct dj_desc_entry*        _verb,
+    const struct dj_desc_term*         _clause
+)
+{
+    const size_t at = ( (_x->datives != 0u)  &&
+                        (_verb != NULL)      &&
+                        (_verb->frames != NULL) )
+        ? d_internal_desc_frames_dative_at(_session,
+                                           _verb->frames,
+                                           _clause)
+        : 0u;
+
+    return ( (_x->datives != 0u) &&
+             (at == 0u) ) ? (size_t)-1 : at;
 }
 
 /*
@@ -2078,12 +2203,14 @@ d_desc_internal_frames_unmap(
                            clause->items[1]->symbol),
         D_DESC_CATEGORY_VERB);
 
-    // a receiver said first only where a frame marks "to" with "+" (DS109
-    // C): another construction says the clause
-    if ( (_x->datives != 0u) &&
-         ( (verb == NULL)          ||
-           (verb->frames == NULL)  ||
-           (!d_internal_desc_frames_dative_to(verb->frames)) ) )
+    const size_t dative = d_internal_desc_frames_dative_of(_session,
+                                                           _x,
+                                                           verb,
+                                                           clause);
+
+    // a receiver said first only where a frame marks its role with "+":
+    // another construction says the clause
+    if (dative == (size_t)-1)
     {
         return NULL;
     }
@@ -2109,6 +2236,15 @@ d_desc_internal_frames_unmap(
                    said,
                    i,
                    (_x->clause & D_DESC_CLAUSE_PASSIVE) != 0u);
+    }
+
+    // a receiver said first, as the grammar's receiver says it (DS117 A)
+    if ( (said != NULL) &&
+         (dative != 0u) )
+    {
+        said = d_internal_desc_frames_dative_said(_session,
+                                                  said,
+                                                  dative);
     }
 
     // a spent arena: no term

@@ -716,6 +716,13 @@ pay me 5
 x push me 5
 I gave you the file
 you told me the answer
+## one a thing is for, said first (DS117 A): "for>for+" lets it, (for X),
+## written first where it is a pronoun, after its "for" else
+get me a number
+find me the box
+make me a box
+get a number for me => get me a number
+find the box for the stack
 ## a question said under a verb, a noun before a noun, a thing named by its
 ## value, a particle after its object
 tell me how big the stack is

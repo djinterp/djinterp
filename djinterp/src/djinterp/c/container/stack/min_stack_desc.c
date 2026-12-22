@@ -5336,8 +5336,9 @@ d_internal_min_stack_plain(
 }
 
 /**
- * @brief A command to tell, show or give the speaker something, as the stack
- *        takes it (DS97 A): "tell me X", "give me X", "show me X" what X is,
+ * @brief A command to tell, show or give the speaker something, or get or
+ *        find it for them, as the stack takes it (DS97 A, DS117 A): "tell me
+ *        X", "give me X", "show me X", "get me X", "find me X" what X is,
  *        said plainly as "what is X?" is ("tell me the size", the stack's
  *        size); "show me the stack" the stack shown. "tell me Q", a
  *        question, comes as the question Q, which the session hands on
@@ -5345,9 +5346,9 @@ d_internal_min_stack_plain(
  *
  * @param[in,out] _s      the stack in words, for its session.
  * @param[in]     _plain  the command, in its plain form.
- * @param[in]     _verb   its verb: tell, show or give.
+ * @param[in]     _verb   its verb: tell, show, give, get or find.
  * @param[in]     _obj    its object: (obj X).
- * @param[in]     _last   its last part: (to X).
+ * @param[in]     _last   its last part: (to X), or (for X).
  * @return what the stack takes it as; the command itself where it is no such
  *         request or the scratch is spent.
  */
@@ -5366,10 +5367,14 @@ d_internal_min_stack_asked_me(
     me = d_internal_min_stack_read(session,
                                    "(pronoun I)");
 
-    // tell me X, give me X, show me X: what X is; the stack shown, shown
-    if ( (!d_desc_term_is(session,
-                          _last,
-                          "to"))  ||
+    // tell me X, give me X, show me X, and get me X and find me X (DS117
+    // A): what X is; the stack shown, shown
+    if ( ( (!d_desc_term_is(session,
+                            _last,
+                            "to"))   &&
+           (!d_desc_term_is(session,
+                            _last,
+                            "for")) )                   ||
          (!d_desc_term_equal(d_desc_term_item(_last,
                                               1),
                              me)) )
@@ -5449,7 +5454,8 @@ d_internal_min_stack_plain_meaning(
 )
 {
     struct dj_desc*              session = _s->session;
-    static const char* const     verbs[] = { "tell", "show", "give", NULL };
+    static const char* const     verbs[] = { "tell", "show", "give", "get",
+                                             "find", NULL };
     const struct dj_desc_term*   plain = d_internal_min_stack_plain(_s,
                                                                     _meaning);
     const struct dj_desc_term*   clause = d_desc_term_item(plain,
