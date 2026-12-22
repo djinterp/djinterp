@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -29,7 +29,6 @@ TABLE OF CONTENTS
     1.  Terminals
          1.  d_cli_internal_is_terminal
          2.  d_cli_internal_take_sequences
-         3.  d_cli_internal_terminal_columns
     2.  The standard streams
          1.  d_cli_internal_binary_streams
          2.  d_cli_internal_write_stream
@@ -123,16 +122,6 @@ bool
 d_cli_internal_take_sequences(
     int _stream
 );
-
-// 1.1.3
-// d_cli_internal_terminal_columns
-/**
- * @brief Says how many columns the terminal standard output is has.
- *
- * @return the columns, or 0 when it is no terminal or cannot say.
- */
-size_t
-d_cli_internal_terminal_columns(void);
 
 // 1.2    The standard streams
 //------------------------------------------------------------------------------

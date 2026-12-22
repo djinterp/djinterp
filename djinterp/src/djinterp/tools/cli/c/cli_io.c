@@ -21,7 +21,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_io.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_io.h"  // corresponding header
 // std
@@ -31,7 +31,7 @@
 #include <stdbool.h>  // bool
 #include <stddef.h>   // size_t
 #include <stdio.h>    // stdin
-#include <stdlib.h>   // strtol, and the hooks' malloc, realloc and free
+#include <stdlib.h>   // the hooks' malloc, realloc and free
 #include <string.h>   // memcpy, strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
@@ -130,42 +130,13 @@ d_cli_is_terminal(
 
 /*
 d_cli_terminal_columns
-  The terminal's own width, else COLUMNS, as the argument parser measures.
+  Standard output's terminal measured, else COLUMNS, as the argument parser
+measures: filesys's d_file_terminal_columns on descriptor 1.
 */
 size_t
 d_cli_terminal_columns(void)
 {
-    const size_t columns = d_cli_internal_terminal_columns();
-
-    // the terminal said
-    if (columns > 0u)
-    {
-        return columns;
-    }
-
-    char* text = NULL;
-
-    // a width there was no room to read is no width
-    (void)d_cli_internal_getenv("COLUMNS",
-                                &text);
-
-    char*      end   = NULL;
-    const long value = (text != NULL)
-                       ? strtol(text,
-                                &end,
-                                10)
-                       : 0L;
-    const bool whole = ( (text != NULL)  &&
-                         (end != text)   &&
-                         (*end == '\0') );
-
-    D_INTERNAL_CLI_FREE(text);
-
-    return ( (whole)        &&
-             (value >= 1L)  &&
-             (value <= 10000L) )
-           ? (size_t)value
-           : 0u;
+    return d_file_terminal_columns(1);
 }
 
 #if (D_INTERNAL_CLI_COLOUR == 1)

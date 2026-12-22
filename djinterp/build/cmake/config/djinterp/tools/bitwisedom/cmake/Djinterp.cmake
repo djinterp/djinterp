@@ -32,7 +32,7 @@
 # path:      /build/cmake/config/djinterp/tools/bitwisedom/cmake/Djinterp.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-#                                                            revised: 2026.12.02
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -61,7 +61,13 @@ if(NOT TARGET djinterp::lex)
         "${_djinterp_parse}/lang/c/lex_c.c"
         "${_djinterp_parse}/lang/cpp/lex_cpp.c"
         "${_djinterp_parse}/source/source_reader.c"
-        "${_djinterp_parse}/diagnostic.c")
+        "${_djinterp_parse}/diagnostic.c"
+        # text's edit distance, for the names cenv matches
+        "${DJINTERP_ROOT}/src/djinterp/c/text/text_distance.c"
+        # text's UTF-8 codec, which the source reader decodes with, and the
+        # sinks it writes through
+        "${DJINTERP_ROOT}/src/djinterp/c/text/unicode/utf.c"
+        "${DJINTERP_ROOT}/src/djinterp/c/util/sink_common.c")
 
     set(_djinterp_lex_missing "")
 
@@ -77,7 +83,9 @@ if(NOT TARGET djinterp::lex)
                "${_djinterp_lex_missing}")
 
         message(FATAL_ERROR
-            "djinterp at ${DJINTERP_ROOT} has no C/C++ lexer; these are "
+            "djinterp at ${DJINTERP_ROOT} lacks sources bitwisedom builds "
+            "(its C/C++ lexer, and text's edit distance and UTF-8 codec); "
+            "these are "
             "missing:\n    ${_djinterp_lex_missing}\n"
             "bitwisedom reads C with djinterp's lexer. Extract the "
             "consolidated djinterp (2026.10.07 or later) over DJINTERP_ROOT, "

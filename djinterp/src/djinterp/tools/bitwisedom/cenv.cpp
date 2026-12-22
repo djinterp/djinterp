@@ -19,7 +19,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cenv.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/bitwisedom/cenv.hpp"  // corresponding header
 
@@ -37,6 +37,8 @@
 #include <string_view>  // std::string_view
 #include <utility>      // std::move
 #include <vector>       // std::vector
+// djinterp
+#include "../../../../inc/djinterp/c/text/text_distance.h"  // d_text_distance
 
 
 namespace bitwisedom
@@ -5219,67 +5221,6 @@ words_of(
 }
 
 /**
- * @brief Measures the edit distance between two names: Levenshtein's, a swap of
- *        two neighbours one edit.
- *
- * @param[in] _a  one.
- * @param[in] _b  the other.
- * @return the distance.
- *
- * Levenshtein's, with a swap of two neighbours counted as one edit.
- */
-int
-edit_distance(
-    const std::string& _a,
-    const std::string& _b
-)
-{
-    const std::size_t n = _a.size();
-    const std::size_t m = _b.size();
-    std::vector<std::vector<int>> d(n + 1,
-                                    std::vector<int>(m + 1,
-                                                     0));
-
-    // the first column
-    for (std::size_t i = 0; i <= n; ++i)
-    {
-        d[i][0] = static_cast<int>(i);
-    }
-
-    // the first row
-    for (std::size_t j = 0; j <= m; ++j)
-    {
-        d[0][j] = static_cast<int>(j);
-    }
-
-    // each row
-    for (std::size_t i = 1; i <= n; ++i)
-    {
-        // each cell
-        for (std::size_t j = 1; j <= m; ++j)
-        {
-            const int cost = (_a[i - 1] == _b[j - 1]) ? 0 : 1;
-
-            d[i][j] = std::min({ d[i - 1][j] + 1,
-                                 d[i][j - 1] + 1,
-                                 d[i - 1][j - 1] + cost });
-
-            // two neighbours swapped
-            if ( (i > 1)                   &&
-                 (j > 1)                   &&
-                 (_a[i - 1] == _b[j - 2])  &&
-                 (_a[i - 2] == _b[j - 1]) )
-            {
-                d[i][j] = std::min(d[i][j],
-                                   d[i - 2][j - 2] + 1);
-            }
-        }
-    }
-
-    return d[n][m];
-}
-
-/**
  * @brief Whether one word abbreviates another.
  *
  * @param[in] _short  the shorter word.
@@ -5352,8 +5293,12 @@ related(
     // one edit apart, in words of three letters or more
     if ( (std::min(_a.size(),
                    _b.size()) >= 3) &&
-         (edit_distance(_a,
-                        _b) == 1) )
+         (d_text_distance(_a.data(),
+                          _a.size(),
+                          _b.data(),
+                          _b.size(),
+                          0u,
+                          1u) == 1u) )
     {
         return 0.5;
     }

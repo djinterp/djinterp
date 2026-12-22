@@ -30,7 +30,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // corresponding header
 // std
@@ -57,6 +57,7 @@
 #include "../../../../../inc/djinterp/tools/cli/c/cli_help.h"  // d_cli_help_json
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // settings
 #include "./cli_internal.h"  // copies, the system
+#include "../../../../../inc/djinterp/c/dio.h"                     // d_vformat_length
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 
@@ -133,17 +134,8 @@ d_internal_cli_vappend(
     va_list               _arguments
 )
 {
-    va_list measured;
-
-    va_copy(measured,
-            _arguments);
-
-    const int length = vsnprintf(NULL,
-                                 0u,
-                                 _format,
-                                 measured);
-
-    va_end(measured);
+    const int length = d_vformat_length(_format,
+                                        _arguments);
 
     // a format that does not expand
     if (length < 0)

@@ -6,8 +6,8 @@
 *   The one source of the kit that includes a system header. Each question
 * is answered by the implementation env_cli.h's facts select, chosen whole, a
 * function at a time: a terminal through the console API or filesys's
-* d_file_is_terminal, its width through TIOCGWINSZ or the console's screen
-* buffer, the standard streams in binary mode on Windows and a console
+* d_file_is_terminal (its width is filesys's d_file_terminal_columns, which
+* cli_io.c asks), the standard streams in binary mode on Windows and a console
 * written through WriteConsoleW, the environment through _wgetenv on Windows
 * and dstdlib's d_getenv_copy elsewhere, the program's file through the
 * system's own way of saying it, modules through dlopen or LoadLibraryExW,
@@ -27,7 +27,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_system.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./cli_internal.h"  // corresponding header
 // std
@@ -67,7 +67,6 @@
     #include <sys/stat.h>   // S_ISREG, S_ISDIR
 #endif
 #if (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX)
-    #include <sys/ioctl.h>  // ioctl, TIOCGWINSZ, struct winsize
     #include <unistd.h>     // readlink, X_OK
 #elif !D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
     #include <unistd.h>     // readlink, X_OK
@@ -338,29 +337,6 @@ d_cli_internal_take_sequences(
                   != 0) );
 }
 
-/*
-d_cli_internal_terminal_columns
-  The console's window; 0 when standard output is no console, or the
-system will not say.
-*/
-size_t
-d_cli_internal_terminal_columns(void)
-{
-    const HANDLE               console =
-        d_internal_cli_console((int)D_CLI_STREAM_OUTPUT);
-    CONSOLE_SCREEN_BUFFER_INFO info;
-
-    // no console, or one that will not say
-    if ( (console == NULL) ||
-         (!GetConsoleScreenBufferInfo(console,
-                                      &info)) )
-    {
-        return 0u;
-    }
-
-    return (size_t)(info.srWindow.Right - info.srWindow.Left + 1);
-}
-
 #else
 
 /*
@@ -374,45 +350,6 @@ d_cli_internal_take_sequences(
 {
     return d_cli_internal_is_terminal(_stream);
 }
-
-#if ( (D_ENV_CLI_CONSOLE == D_ENV_CLI_CONSOLE_POSIX) &&                        \
-      defined(TIOCGWINSZ) )
-
-/*
-d_cli_internal_terminal_columns
-  TIOCGWINSZ's; 0 when standard output is no terminal, or the system will
-not say.
-*/
-size_t
-d_cli_internal_terminal_columns(void)
-{
-    struct winsize size = {0};
-
-    // no terminal, or one that will not say
-    if ( (d_file_is_terminal(STDOUT_FILENO) != 1) ||
-         (ioctl(STDOUT_FILENO,
-                TIOCGWINSZ,
-                &size) != 0) )
-    {
-        return 0u;
-    }
-
-    return (size_t)size.ws_col;
-}
-
-#else
-
-/*
-d_cli_internal_terminal_columns
-  0: the system has no way to say.
-*/
-size_t
-d_cli_internal_terminal_columns(void)
-{
-    return 0u;
-}
-
-#endif  // D_ENV_CLI_CONSOLE_POSIX && TIOCGWINSZ
 
 #endif  // D_ENV_IS_OS_WINDOWS
 
