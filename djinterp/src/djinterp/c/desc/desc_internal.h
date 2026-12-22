@@ -853,6 +853,11 @@ d_desc_internal_category_find(
 // takes phrases (L32 B).
 #define D_DESC_MODE_FRAMED      0x80u
 
+// D_DESC_MODE_STATE
+//   constant: a verb flagged state only: French's imparfait, written for a
+// state's past (DS121 B).
+#define D_DESC_MODE_STATE       0x100u
+
 // dj_desc_elem
 //   struct: one element of a pattern. A slot's number is 0-based; an OPT's or
 // ALT's words are elements lo to hi, an ALT's alternatives split at LIT

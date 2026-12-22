@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -346,6 +346,12 @@ struct dj_desc_layout
 //   constant: more: an adjective said with "more" and "most" where the rules
 // would give it -er and -est ("more real", not "realer"; DS61 A).
 #define D_DESC_FLAG_MORE          0x0800u
+
+// D_DESC_FLAG_STATE
+//   constant: state: a verb that says a state, not a doing, whose past a
+// language may say otherwise: French's imparfait, "la pile contenait 5",
+// where a doing takes the passé composé (a .state slot; DS121 B).
+#define D_DESC_FLAG_STATE         0x1000u
 
 // 1.5    The entry
 //------------------------------------------------------------------------------

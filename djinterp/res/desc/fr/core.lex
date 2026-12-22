@@ -174,8 +174,8 @@ aux avoir je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impn
 
 # ---- modals: pouvoir (can, and could in its conditional) and devoir (must,
 # and should), verbs that the grammar's MOD reads before an infinitive
-verb pouvoir je=peux tu=peux il=peut nous=pouvons vous=pouvez ils=peuvent fje=pourrai participle=pu ger=pouvant sense=can
-verb devoir je=dois tu=dois il=doit nous=devons vous=devez ils=doivent fje=devrai participle=dû participlef=due participles=dus participlefs=dues sense=must
+verb pouvoir state je=peux tu=peux il=peut nous=pouvons vous=pouvez ils=peuvent fje=pourrai participle=pu ger=pouvant sense=can
+verb devoir state je=dois tu=dois il=doit nous=devons vous=devez ils=doivent fje=devrai participle=dû participlef=due participles=dus participlefs=dues sense=must
 
 # ---- fillers: words a sentence can lose and mean the same
 filler juste sense=just
@@ -319,9 +319,9 @@ noun an m sense=year
 # lists its present, its future's je, its participle and what else the
 # rules cannot make
 
-verb penser sense=think
-verb savoir je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sense=know
-verb vouloir je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sense=want
+verb penser state sense=think
+verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sense=know
+verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sense=want
 verb sentir je=sens tu=sens il=sent nous=sentons vous=sentez ils=sentent participle=senti sense=feel
 verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see
 verb entendre sense=hear
@@ -332,8 +332,8 @@ verb déplacer sense=move
 verb vivre je=vis tu=vis il=vit nous=vivons vous=vivez ils=vivent participle=vécu sense=live
 verb mourir je=meurs tu=meurs il=meurt nous=mourons vous=mourez ils=meurent fje=mourrai participle=mort sense=die
 verb toucher sense=touch
-verb avoir je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sense=have
-verb posséder je=possède tu=possèdes il=possède ils=possèdent imptu=possède sense=possess
+verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sense=have
+verb posséder state je=possède tu=possèdes il=possède ils=possèdent imptu=possède sense=possess
 verb absorber sense=absorb
 verb accepter sense=accept
 verb ajouter sense=add
@@ -347,7 +347,7 @@ verb demander sense=ask
 verb supposer sense=assume
 verb devenir je=deviens tu=deviens il=devient nous=devenons vous=devenez ils=deviennent fje=deviendrai participle=devenu sense=become
 verb commencer sense=begin
-verb croire je=crois tu=crois il=croit nous=croyons vous=croyez ils=croient participle=cru sense=believe
+verb croire state je=crois tu=crois il=croit nous=croyons vous=croyez ils=croient participle=cru sense=believe
 verb casser sense=break
 verb apporter sense=bring
 verb construire je=construis tu=construis il=construit nous=construisons vous=construisez ils=construisent participle=construit sense=build
@@ -363,7 +363,7 @@ verb combiner sense=combine
 verb comparer sense=compare
 verb compléter je=complète tu=complètes il=complète ils=complètent imptu=complète sense=complete
 verb considérer je=considère tu=considères il=considère ils=considèrent imptu=considère sense=consider
-verb contenir je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=contain
+verb contenir state je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=contain
 verb continuer sense=continue
 verb maîtriser sense=control
 verb copier sense=copy
@@ -392,38 +392,38 @@ verb aller je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=v
 verb grandir sense=grow
 verb aider sense=help
 verb cacher sense=hide
-verb tenir je=tiens tu=tiens il=tient nous=tenons vous=tenez ils=tiennent fje=tiendrai participle=tenu sense=hold
-verb espérer je=espère tu=espères il=espère ils=espèrent imptu=espère sense=hope
+verb tenir state je=tiens tu=tiens il=tient nous=tenons vous=tenez ils=tiennent fje=tiendrai participle=tenu sense=hold
+verb espérer state je=espère tu=espères il=espère ils=espèrent imptu=espère sense=hope
 verb ignorer sense=ignore
-verb inclure je=inclus tu=inclus il=inclut nous=incluons vous=incluez ils=incluent participle=inclus participles=inclus participlef=incluse participlefs=incluses sense=include
+verb inclure state je=inclus tu=inclus il=inclut nous=incluons vous=incluez ils=incluent participle=inclus participles=inclus participlef=incluse participlefs=incluses sense=include
 verb augmenter sense=increase
 verb garder sense=keep
 verb apprendre je=apprends tu=apprends il=apprend nous=apprenons vous=apprenez ils=apprennent participle=appris participles=appris sense=learn
 verb quitter sense=leave
-verb aimer sense=like
+verb aimer state sense=like
 verb limiter sense=limit
 verb écouter sense=listen
 verb regarder sense=look
 verb perdre sense=lose
 verb fabriquer sense=make
-verb signifier sense=mean
+verb signifier state sense=mean
 verb mesurer sense=measure
 verb rencontrer sense=meet
 verb manquer sense=miss
-verb nécessiter sense=need
+verb nécessiter state sense=need
 verb noter sense=note
 verb remarquer sense=notice
 verb offrir je=offre tu=offres il=offre nous=offrons vous=offrez ils=offrent participle=offert imptu=offre sense=offer
 verb ouvrir je=ouvre tu=ouvres il=ouvre nous=ouvrons vous=ouvrez ils=ouvrent participle=ouvert imptu=ouvre sense=open
 verb commander sense=order
-verb détenir sense=own
+verb détenir state sense=own
 verb passer sense=pass
 verb payer sense=pay
 verb prendre je=prends tu=prends il=prend nous=prenons vous=prenez ils=prennent participle=pris participles=pris sense=pick
 verb placer sense=place
 verb prévoir sense=plan
 verb indiquer sense=point
-verb préférer je=préfère tu=préfères il=préfère ils=préfèrent imptu=préfère sense=prefer
+verb préférer state je=préfère tu=préfères il=préfère ils=préfèrent imptu=préfère sense=prefer
 verb préparer sense=prepare
 verb empêcher sense=prevent
 verb produire je=produis tu=produis il=produit nous=produisons vous=produisez ils=produisent participle=produit sense=produce
@@ -437,7 +437,7 @@ verb recevoir je=reçois tu=reçois il=reçoit nous=recevons vous=recevez ils=re
 verb enregistrer sense=record
 verb réduire je=réduis tu=réduis il=réduit nous=réduisons vous=réduisez ils=réduisent participle=réduit sense=reduce
 verb renvoyer sense=refer
-verb rester sense=remain
+verb rester state sense=remain
 verb rappeler je=rappelle tu=rappelles il=rappelle ils=rappellent fje=rappellerai imptu=rappelle sense=remember
 verb enlever je=enlève tu=enlèves il=enlève ils=enlèvent fje=enlèverai imptu=enlève sense=remove
 verb répéter je=répète tu=répètes il=répète ils=répètent imptu=répète sense=repeat
@@ -447,7 +447,7 @@ verb exiger sense=require
 verb rendre sense=return
 verb courir je=cours tu=cours il=court nous=courons vous=courez ils=courent fje=courrai participle=couru sense=run
 verb sauvegarder sense=save
-verb paraître je=parais tu=parais il=paraît nous=paraissons vous=paraissez ils=paraissent fje=paraîtrai participle=paru sense=seem
+verb paraître state je=parais tu=parais il=paraît nous=paraissons vous=paraissez ils=paraissent fje=paraîtrai participle=paru sense=seem
 verb envoyer je=envoie tu=envoies il=envoie ils=envoient fje=enverrai imptu=envoie sense=send
 verb servir je=sers tu=sers il=sert nous=servons vous=servez ils=servent participle=servi sense=serve
 verb régler je=règle tu=règles il=règle ils=règlent imptu=règle sense=set
@@ -456,7 +456,7 @@ verb parler sense=speak
 verb dépenser sense=spend
 verb figurer sense=stand
 verb démarrer sense=start
-verb demeurer sense=stay
+verb demeurer state sense=stay
 verb arrêter sense=stop
 verb subdiviser sense=subdivide
 verb suggérer sense=suggest
@@ -475,7 +475,7 @@ verb utiliser sense=use
 verb attendre sense=wait
 verb observer sense=watch
 verb gagner sense=win
-verb souhaiter sense=wish
+verb souhaiter state sense=wish
 verb travailler sense=work
 verb écrire je=écris tu=écris il=écrit nous=écrivons vous=écrivez ils=écrivent participle=écrit sense=write
 
@@ -828,7 +828,7 @@ verb lister sense=list
 verb charger sense=load
 verb verrouiller sense=lock
 verb journaliser sense=log
-verb correspondre sense=match
+verb correspondre state sense=match
 verb fusionner sense=merge
 verb modifier sense=modify
 verb nommer sense=name

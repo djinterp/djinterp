@@ -21,7 +21,7 @@
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -596,9 +596,9 @@ d_internal_desc_spec_head(
 }
 
 /**
- * @brief One of a slot's modes, .new, .base, .silent or .framed, or a feature
- *        it wants by the language's names (pl, acc, imp, 3.sg); English's
- *        three features are the modes they were as well.
+ * @brief One of a slot's modes, .new, .base, .silent, .framed or .state, or
+ *        a feature it wants by the language's names (pl, acc, imp, 3.sg);
+ *        English's three features are the modes they were as well.
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _text  the spec, for why.
@@ -620,7 +620,7 @@ d_internal_desc_spec_mode(
 {
     dj_desc_features features = 0u;
 
-    // a mode: new, base, silent or framed; else features
+    // a mode: new, base, silent, framed or state; else features
     if ( (_n == 3u) &&
          (memcmp(_mode,
                  "new",
@@ -648,6 +648,13 @@ d_internal_desc_spec_mode(
                       6) == 0) )
     {
         _e->mode |= D_DESC_MODE_FRAMED;
+    }
+    else if ( (_n == 5u) &&
+              (memcmp(_mode,
+                      "state",
+                      5) == 0) )
+    {
+        _e->mode |= D_DESC_MODE_STATE;
     }
     else if (d_desc_features_read(_c->session->language,
                                   _mode,
@@ -2466,6 +2473,10 @@ d_desc_internal_terminal_name(
                         _capacity,
                         &length,
                         (_e->mode & D_DESC_MODE_FRAMED) ? ".framed" : "");
+    d_internal_desc_put(_out,
+                        _capacity,
+                        &length,
+                        (_e->mode & D_DESC_MODE_STATE) ? ".state" : "");
 
     // the features it wants
     if ( (want != 0u) &&

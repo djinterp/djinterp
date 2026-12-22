@@ -888,6 +888,9 @@ d_tests_desc_french(
         "Qu'est-ce qui est au sommet ?",
         "Empilez 1,5.",
         "La pile était vide.",
+        "La pile contenait 5.",
+        "Je ne voulais pas un nombre.",
+        "Je l'aimais.",
         "La pile sera pleine.",
         "Vous empileriez 5.",
         "Nous empilerons 5.",
@@ -1055,19 +1058,73 @@ d_tests_desc_french(
     return;
 }
 
+/**
+ * @brief Whether each sentence, read in English, has its meaning written in
+ *        French as the pair's second says.
+ *
+ * @param[in,out] _en     an English session.
+ * @param[in,out] _fr     a French session.
+ * @param[in]     _pairs  an English sentence and its French, by twos, ended
+ *                        by NULL.
+ * @return 1 when every one is, else 0.
+ */
+static int
+d_internal_tests_desc_french_from(
+    struct dj_desc*          _en,
+    struct dj_desc*          _fr,
+    const char* const*       _pairs
+)
+{
+    char meant[1024] = { 0 };
+    char said[256] = { 0 };
+    int  writes = ( (_fr != NULL) &&
+                    (_en != NULL) );
+
+    // each pair: read in English, its meaning written in French
+    for (size_t i = 0;
+         ( (writes != 0) &&
+           (_pairs[i] != NULL) );
+         i += 2u)
+    {
+        const struct dj_desc_term* term = NULL;
+
+        (void)snprintf(meant,
+                       sizeof(meant),
+                       "%s",
+                       d_internal_tests_desc_meaning(_en,
+                                                     _pairs[i]));
+        term   = d_desc_term_read(_fr,
+                                  meant,
+                                  strlen(meant));
+        writes = (term != NULL)                   &&
+                 (d_desc_say(_fr,
+                             term,
+                             NULL,
+                             said,
+                             sizeof(said)) > 0u)  &&
+                 (strcmp(said,
+                         _pairs[i + 1u]) == 0);
+    }
+
+    return writes;
+}
+
 /*
-d_tests_desc_french_these
-  English's this, that, these and those, written in French (DS125 A).
+d_tests_desc_french_writes
+  English's this, that, these and those, written in French (DS125 A), and
+  its past, by the verb (DS121 B).
   Tests the following:
   - each read in English and its meaning written in French with ce, cet,
     cette or ces, in the noun's gender and number, French having no other
+  - a state's past, read in English, written in the imparfait, a doing's in
+    the passé composé, negated or not
 */
 static void
-d_tests_desc_french_these(
+d_tests_desc_french_writes(
     struct dj_test_suite* _suite
 )
 {
-    static const char* const pairs[] =
+    static const char* const these[] =
     {
         "this stack is empty",              "Cette pile est vide.",
         "that stack is empty",              "Cette pile est vide.",
@@ -1079,45 +1136,35 @@ d_tests_desc_french_these(
         "that idea is good",                "Cette idée est bonne.",
         NULL
     };
-    struct dj_desc* const fr     = d_desc_new(&dj_desc_fr);
-    struct dj_desc* const en     = d_desc_new(&dj_desc_en);
-    char                  meant[1024] = { 0 };
-    char                  said[256] = { 0 };
-    int                   writes = ( (fr != NULL) &&
-                                     (en != NULL) );
+    static const char* const past[] =
+    {
+        "I wanted a number",                "Je voulais un nombre.",
+        "I did not want a number",          "Je ne voulais pas un nombre.",
+        "I had three numbers",              "J'avais trois nombres.",
+        "the stack held 5",                 "La pile tenait 5.",
+        "I liked it",                       "Je l'aimais.",
+        "I moved the stack",                "J'ai déplacé la pile.",
+        "I did not see the stack",          "Je n'ai pas vu la pile.",
+        NULL
+    };
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
 
     (void)d_test_suite_test(_suite,
                             "this, that, these and those, read in English, "
                             "written with ce, cet, cette or ces");
-
-    // each pair: read in English, its meaning written in French
-    for (size_t i = 0;
-         ( (writes != 0) &&
-           (pairs[i] != NULL) );
-         i += 2u)
-    {
-        const struct dj_desc_term* term = NULL;
-
-        (void)snprintf(meant,
-                       sizeof(meant),
-                       "%s",
-                       d_internal_tests_desc_meaning(en,
-                                                     pairs[i]));
-        term   = d_desc_term_read(fr,
-                                  meant,
-                                  strlen(meant));
-        writes = (term != NULL)                   &&
-                 (d_desc_say(fr,
-                             term,
-                             NULL,
-                             said,
-                             sizeof(said)) > 0u)  &&
-                 (strcmp(said,
-                         pairs[i + 1u]) == 0);
-    }
-
     D_TEST_CHECK(_suite,
-                 writes);
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   these));
+
+    (void)d_test_suite_test(_suite,
+                            "a state's past written in the imparfait, a "
+                            "doing's in the passé composé");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   past));
 
     d_desc_free(en);
     d_desc_free(fr);
@@ -2668,7 +2715,7 @@ d_tests_desc(
     d_tests_desc_british(_suite);
     d_tests_desc_british_ize(_suite);
     d_tests_desc_french(_suite);
-    d_tests_desc_french_these(_suite);
+    d_tests_desc_french_writes(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

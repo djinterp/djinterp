@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -1569,7 +1569,8 @@ d_internal_desc_word_text(
  *        lexicon (d_internal_desc_word_text).
  *
  * @note A silent slot is bound and agreed with, and not written. A .framed
- *       slot says a verb with frames only, as it reads one.
+ *       slot says a verb with frames only, as it reads one; a .state slot a
+ *       verb flagged state only (DS121 B).
  *
  * @param[in,out] _w      the writer.
  * @param[in]     _x      the construction.
@@ -1627,6 +1628,15 @@ d_internal_desc_say_word(
                                                                   made.lemma,
                                                                   category,
                                                                   &lexicon);
+
+    // a .state slot says a verb flagged state only, as it reads one
+    if ( (_e->mode & D_DESC_MODE_STATE) &&
+         ( (entry == NULL) ||
+           ((entry->flags & D_DESC_FLAG_STATE) == 0u) ) )
+    {
+        return 0;
+    }
+
     unsigned form = d_internal_desc_word_form(_w,
                                               _x,
                                               _e,

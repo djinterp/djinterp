@@ -15,7 +15,7 @@ verb dépiler sense=pop frame="obj? from>from"
 verb vider sense=clear frame=obj?
 verb décrire je=décris tu=décris il=décrit nous=décrivons vous=décrivez ils=décrivent participle=décrit sense=describe frame="obj? to>to"
 verb montrer sense=show frame="obj? to>to"
-verb contenir je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=hold frame=obj
+verb contenir state je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=hold frame=obj
 verb appeler je=appelle tu=appelles il=appelle ils=appellent fje=appellerai imptu=appelle sense=call frame="obj? as?"
 verb nommer sense=name frame="obj? as?"
 adj vide sense=empty

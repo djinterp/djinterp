@@ -10,7 +10,7 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_rules.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
@@ -56,6 +56,7 @@ static const struct dj_internal_desc_gen_flag dj_internal_desc_gen_flags[] =
     { "aspirate",    0x0200L },
     { "ungraded",    0x0400L },
     { "more",        0x0800L },
+    { "state",       0x1000L },
     { NULL,          0L      }
 };
 

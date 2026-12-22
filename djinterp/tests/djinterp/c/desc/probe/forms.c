@@ -57,7 +57,7 @@ static const char* const dj_internal_category[D_PROBE_CATEGORIES] =
 static const char* const dj_internal_flag[D_PROBE_FLAGS] =
 {
     "an",   "a",    "invariant", "plural-only", "mass", "the", "double",
-    "function", "spelled", "aspirate", "ungraded", "more"
+    "function", "spelled", "aspirate", "ungraded", "more", "state"
 };
 
 

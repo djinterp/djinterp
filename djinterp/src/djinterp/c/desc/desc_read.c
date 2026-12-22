@@ -26,7 +26,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -2262,14 +2262,38 @@ d_internal_desc_lexeme_term(
 }
 
 /**
+ * @brief Whether a slot's modes take a word: a .framed slot takes a verb with
+ *        frames only (desc_frames.c), a .state slot one flagged state only
+ *        (DS121 B); any other slot any word.
+ *
+ * @param[in,out] _r      the reading.
+ * @param[in]     _e      the slot.
+ * @param[in]     _entry  the word's entry.
+ * @return nonzero when they do.
+ */
+static int
+d_internal_desc_mode_takes(
+    struct dj_internal_desc_reader* _r,
+    const struct dj_desc_elem*      _e,
+    const struct dj_desc_entry*     _entry
+)
+{
+    return ( ( ((_e->mode & D_DESC_MODE_FRAMED) == 0u) ||
+               (d_desc_internal_frames_has(_r->session,
+                                           _entry->lemma)) )  &&
+             ( ((_e->mode & D_DESC_MODE_STATE) == 0u) ||
+               ((_entry->flags & D_DESC_FLAG_STATE) != 0u) ) );
+}
+
+/**
  * @brief Adds what a slot of a word's category reads in one lexeme at a
  *        token: the lexeme, when it is of that category and in the form the
  *        slot asks for.
  *
  * @note A verb that wants nothing and agrees with nothing is its lemma; a
  *       verb's other forms, a participle or a gerund, only when wanted. A
- *       noun or a name is the third person. A .framed slot takes a verb with
- *       frames only.
+ *       noun or a name is the third person. A .framed or .state slot takes
+ *       the verbs d_internal_desc_mode_takes says.
  *       Long as it holds a lexeme to each of those in turn.
  *
  * @param[in,out] _r         the reading.
@@ -2296,11 +2320,11 @@ d_internal_desc_lexeme(
     const dj_desc_features           verbform = D_DESC_DIM(language,
                                                            VERBFORM);
 
-    // a .framed slot takes a verb with frames only (desc_frames.c)
+    // another category's, or one the slot's modes do not take
     if ( (entry->category != _category) ||
-         ( (_e->mode & D_DESC_MODE_FRAMED) &&
-           (!d_desc_internal_frames_has(_r->session,
-                                        entry->lemma)) ) )
+         (!d_internal_desc_mode_takes(_r,
+                                      _e,
+                                      entry)) )
     {
         return 0;
     }

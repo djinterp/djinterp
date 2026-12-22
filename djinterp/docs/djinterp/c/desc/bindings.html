@@ -759,7 +759,7 @@ field    = FLAG | FEATURES | KEY &quot;=&quot; VALUE
 CATEGORY = noun | name | pronoun | verb | aux | adj | adv | det | prep
          | conj | wh | filler | unit | particle | modal | op
 FLAG     = an | a | invariant | plural-only | mass | the | double
-         | function | spelled | aspirate
+         | function | spelled | aspirate | ungraded | more | state
 FEATURES = e.g. 3.sg, 2.pl                      ; person.number, from features.dims
 KEY      = s | past | participle | ing | plural | acc  ; a form the rules do not give
          | am | are | were                      ; an auxiliary&#39;s own forms
@@ -914,6 +914,11 @@ entry has frames (L11). The core's relative clauses that take phrases
 phrases with <code>{PP}</code>, a preposition and what it marks: a
 relative clause's verb takes the phrases its frames list, and an adverb
 after it is the outer clause's (L32 B).</li>
+<li><code>{verb.state.past.ind@1}</code> reads and writes a verb only
+when its lexicon entry is flagged <code>state</code>, a verb that says a
+state rather than a doing. French's say lines write a state's past in the
+imparfait with it, "la pile contenait 5", before the passé composé a
+doing's past takes, "j'ai empilé 5" (DS121 B).</li>
 <li>The writer prefers, in this order: the style's preference, then the
 construction whose meaning has the most fixed atoms, then echo, then
 tone, then file order.</li>
