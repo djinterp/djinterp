@@ -667,8 +667,8 @@ d_internal_awk_djin_go(
 }
 
 /**
- * @brief Defines `run`'s options and operands: -F, -v, which may be given
- *        again, -f, and the operands.
+ * @brief Defines `run`'s options and operands: -F FS, -v NAME=VALUE, which
+ *        may be given again, -f FILE, and the operands.
  *
  * @param[in]     _program  the program; unused.
  * @param[in,out] _command  the command.
@@ -684,16 +684,16 @@ d_internal_awk_djin_run_define(
     struct dj_arg_option* const fs       =
         d_arg_command_add_option(_command,
                                  D_INTERNAL_AWK_DJIN_FS,
-                                 "FS, the field separator, for this run");
+                                 "the field separator, FS, for this run");
     struct dj_arg_option* const assign   =
         d_arg_command_add_option(_command,
                                  D_INTERNAL_AWK_DJIN_ASSIGN,
-                                 "NAME=VALUE, a variable given before the "
-                                 "run starts; may be given again");
+                                 "a variable, given before the run starts; "
+                                 "may be given again");
     struct dj_arg_option* const file     =
         d_arg_command_add_option(_command,
                                  D_INTERNAL_AWK_DJIN_FILE,
-                                 "a file the program is read from");
+                                 "the file the program is read from");
     struct dj_arg_option* const operands =
         d_arg_command_add_option(_command,
                                  D_INTERNAL_AWK_DJIN_OPERANDS,
@@ -712,6 +712,12 @@ d_internal_awk_djin_run_define(
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
 
+    (void)d_arg_option_set_type_name(fs,
+                                     "FS");
+    (void)d_arg_option_set_type_name(assign,
+                                     "NAME=VALUE");
+    (void)d_arg_option_set_type_name(file,
+                                     "FILE");
     d_arg_option_set_multi_option_policy(assign,
                                          D_ARG_MULTI_TAKE_ALL);
     d_arg_option_set_expected_range(operands,

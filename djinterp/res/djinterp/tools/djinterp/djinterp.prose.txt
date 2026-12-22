@@ -1,0 +1,80 @@
+# DESCRIPTION
+
+`djinterp` is the djinterp language's command line. A djin is a named,
+versioned part of djinterp, with commands, settings, or both: desc, the
+natural language, and awk, its programs run by dawk, among them.
+`djinterp` lists the djins it was built with, describes each one, runs
+their commands, and reads and writes their settings.
+
+    $ djinterp list
+    $ djinterp describe awk
+    $ djinterp awk run '{ print $1 }' notes.txt
+
+Every command takes the standard options: `-h`, `--version`, `-q`, `-v`
+and `--color`. They are described once, in djinterp-cli(7); here only
+what is particular to `djinterp` is.
+
+## Djins and their commands
+
+A djin with commands is a command of `djinterp` itself, its own commands
+under it, as git's are: `djinterp awk run`. `djinterp describe` says
+what a djin has, given its name, and `djinterp help` gives one command's
+options and operands, given its words:
+
+    $ djinterp describe awk
+    $ djinterp help awk run
+
+A djin with settings and no commands is listed as "settings only", and
+is set and read as any other.
+
+## Settings
+
+A setting has a dotted name, its djin's and its own: `awk.fs`, or
+`cli.plugin_search`. Each is read in turn from four places, the last
+that sets it winning:
+
+1. its default, the build's;
+2. the user's settings file;
+3. the environment, as `DJINTERP_AWK_FS` is for `awk.fs`;
+4. the command line, before the command: `--awk.fs=:`{.lit}.
+
+`djinterp get` writes settings as statements the file reads back, every
+one where no name is given, and `djinterp get --show-origin awk.fs`
+says where the value came from and what lies under it. `djinterp set`
+checks each value as the setting takes it before anything is written,
+then writes the user's file:
+
+    $ djinterp set awk.ofs=-
+    $ djinterp get --show-origin awk.ofs
+    awk.ofs = -  (file)
+        default    " "   (default)
+
+The file is read in sections, one for each program on the kit, and one,
+`[*]`, for all of them; `djinterp set --section=PROGRAM` writes in
+PROGRAM's. `djinterp set --unchecked` writes a setting of a djin this
+build does not have, as given, for its own program to judge.
+
+## awk
+
+`djinterp awk run` runs an awk program. The program is its first
+operand, or the file `-f` names; the other operands are awk's, files
+and `NAME=VALUE` assignments, read in turn, and standard input is read
+where none names a file:
+
+    $ djinterp awk run -F: '{ print $1 }' /etc/passwd
+    $ printf 'a b\n' | djinterp awk run '{ print $2 }'
+    b
+
+The awk frame's four settings, `awk.fs`, `awk.ofs`, `awk.rs` and
+`awk.ors`, are FS, OFS, RS and ORS: each is given to every run before
+the program starts, and `-F` and each `-v` after them, so the command
+line's win. A program that sets FS sets its own variable, never the
+setting. Here `-v` is awk's, as POSIX has it, and `--verbose` still the
+program's.
+
+    $ djinterp --awk.ofs=- awk run '{ print $1, $2 }' notes.txt
+
+The run's status is the program's exit: 0, or 1 where it exits 1; any
+other exit, and a program that does not parse, is trouble. Only a build
+with dawk's interpreter, where the C library has popen, has `run`;
+another has awk's settings alone.

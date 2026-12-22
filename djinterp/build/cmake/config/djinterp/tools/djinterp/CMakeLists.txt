@@ -1,16 +1,22 @@
 #*******************************************************************************
 # djinterp [tools]                                              CMakeLists.txt
 #
-# The djinterp program's leaf: its 0.8 preview, on the command-line kit, and
-# the runs that test it (docs/djinterp/modules/interp/cpp/DESIGN.html, 6.4).
+# The djinterp program's leaf: its 0.8 preview, on the command-line kit, the
+# runs that test it (docs/djinterp/modules/interp/cpp/DESIGN.html, 6.4), and
+# its man page.
 #   The program is its two sources under src/djinterp/tools/djinterp/, the
 # djin records (modules/interp/c/djin.c) and the djins it is built with -
-# desc's, with its word form and the session the form reads through - linked
-# to the kit as DjinterpCli.cmake makes it: the argument parser, the kit,
-# filesys and the option core the run's settings are kept in. Each test runs
-# the program as a user would, through d_cli_add_test, with a home of its
-# own, so that no user's settings file is read or written: the `set` runs
-# write theirs and the runs after them read it.
+# desc's, with its word form and the session the form reads through, and
+# awk's where dawk's interpreter can be built - linked to the kit as
+# DjinterpCli.cmake makes it: the argument parser, the kit, filesys and the
+# option core the run's settings are kept in. Each test runs the program as
+# a user would, through d_cli_add_test, with a home of its own, so that no
+# user's settings file is read or written: the `set` runs write theirs and
+# the runs after them read it.
+#   djinterp(1) is the program's own description and its prose
+# (res/djinterp/tools/djinterp/djinterp.prose.txt), by djman, which the
+# leaf builds as djinterp_djman: the target djinterp_man writes it, and a
+# run checks the prose against the description.
 #   Configure it on its own, or add it from a project that has C enabled:
 #
 #     cmake -S build/cmake/config/djinterp/tools/djinterp -B build/djinterp
@@ -948,4 +954,83 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
                 MATCHES "^djinterp: error: cannot write standard output: No space left on device\n$")
         endforeach()
     endif()
+endif()
+
+
+#-------------------------------------------------------------------------------
+# the man page
+#-------------------------------------------------------------------------------
+
+# djinterp(1): the program's own description (help --format=json) and its
+# prose (res/djinterp/tools/djinterp/djinterp.prose.txt), by djman, built
+# here from its sources as its own leaf builds it
+# (build/cmake/config/djinterp/tools/djman), as djinterp_djman. The target
+# djinterp_man writes djinterp.1, mdoc, in the build's folder; with the
+# tests, a run checks the prose against the description, so that it names
+# no command, option or setting the program does not have. djman checks
+# the prose as it writes the page too, and the prose is a build's with
+# awk's djin, naming `djinterp awk run`: the page is made only where the
+# program has it
+if(NOT DJINTERP_PROGRAM_HAS_POPEN)
+    message(STATUS "djinterp: no man page; it describes awk's djin, which "
+                   "this build has not")
+
+    return()
+endif()
+
+set(_djman_parse "${DJINTERP_ROOT}/src/djinterp/modules/parse/c")
+file(GLOB _djman_readers
+     "${_djman_parse}/man/*.c"
+     "${_djman_parse}/json/*.c"
+     "${_djman_parse}/commonmark/*.c"
+     "${_djman_parse}/mdoc/*.c")
+
+add_executable(djinterp_djman
+    "${DJINTERP_ROOT}/src/djinterp/tools/djman/djman_main.c"
+    "${DJINTERP_ROOT}/src/djinterp/tools/djman/djman.c"
+    ${_djman_readers}
+    "${_djman_parse}/source/source_reader.c"
+    "${_djman_parse}/diagnostic.c"
+    "${_djman_parse}/storage.c")
+
+# built with the program only where the tests, which run it, are
+if(NOT DJINTERP_PROGRAM_BUILD_TESTS)
+    set_target_properties(djinterp_djman PROPERTIES EXCLUDE_FROM_ALL TRUE)
+endif()
+
+target_link_libraries(djinterp_djman PRIVATE djinterp::cli)
+set_target_properties(djinterp_djman PROPERTIES
+    C_STANDARD          99
+    C_STANDARD_REQUIRED ON
+    C_EXTENSIONS        OFF
+    FOLDER              "djinterp")
+
+if(MSVC)
+    target_compile_options(djinterp_djman PRIVATE /utf-8)
+    target_compile_definitions(djinterp_djman PRIVATE _CRT_SECURE_NO_WARNINGS)
+elseif(UNIX AND NOT APPLE)
+    target_compile_definitions(djinterp_djman PRIVATE _XOPEN_SOURCE=700)
+endif()
+
+set(_djinterp_man_run
+    "${CMAKE_COMMAND}"
+    "-DDJINTERP=$<TARGET_FILE:djinterp>"
+    "-DDJMAN=$<TARGET_FILE:djinterp_djman>"
+    "-DPROSE=${DJINTERP_ROOT}/res/djinterp/tools/djinterp/djinterp.prose.txt"
+    "-DDESCRIPTION=${CMAKE_CURRENT_BINARY_DIR}/djinterp.help.json")
+
+add_custom_target(djinterp_man
+    COMMAND ${_djinterp_man_run}
+            "-DPAGE=${CMAKE_CURRENT_BINARY_DIR}/djinterp.1"
+            -P "${CMAKE_CURRENT_LIST_DIR}/djinterp_man.cmake"
+    BYPRODUCTS "${CMAKE_CURRENT_BINARY_DIR}/djinterp.1"
+               "${CMAKE_CURRENT_BINARY_DIR}/djinterp.help.json"
+    DEPENDS    djinterp djinterp_djman
+    COMMENT    "djinterp(1)"
+    VERBATIM)
+
+if(DJINTERP_PROGRAM_BUILD_TESTS)
+    add_test(NAME djinterp_man_check
+             COMMAND ${_djinterp_man_run}
+                     -P "${CMAKE_CURRENT_LIST_DIR}/djinterp_man.cmake")
 endif()
