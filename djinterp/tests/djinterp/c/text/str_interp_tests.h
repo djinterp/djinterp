@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/text/str_interp_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_TEXT_STR_INTERP_TESTS_H
@@ -277,6 +277,48 @@ d_tests_str_interp_error_string(
  */
 bool
 d_tests_str_interp_utility_all(
+    struct dj_test_suite* _suite
+);
+
+/******************************************************************************
+ * LINKAGE TESTS
+ *****************************************************************************/
+
+/**
+ * @brief The linkage block's C++ half, defined in
+ *        str_interp_tests_linkage.cpp: interpolates "Hello, %who!" with %who
+ *        given "C++", calling the C library from a C++ unit.
+ *
+ * @param[out] _buffer  the text's destination.
+ * @param[in]  _size    the buffer's size in bytes.
+ * @return the call's error code, as an int.
+ */
+D_EXTERN_C
+int
+d_tests_str_interp_cpp_interp(
+    char*  _buffer,
+    size_t _size
+);
+
+/**
+ * @brief Tests str_interp.h's C linkage, from a C++ unit.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_linkage_cpp(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Runs all linkage tests.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_str_interp_linkage_all(
     struct dj_test_suite* _suite
 );
 

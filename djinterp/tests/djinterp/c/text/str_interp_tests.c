@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/text/str_interp_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./str_interp_tests.h"  // corresponding header
 // std
@@ -56,6 +56,7 @@ d_tests_str_interp_run_all
   - Interpolation functions (interp, alloc, length)
   - Convenience functions (quick)
   - Utility functions (error_string)
+  - Linkage (the C library called from C++)
 */
 bool
 d_tests_str_interp_run_all(
@@ -82,6 +83,7 @@ d_tests_str_interp_run_all(
     d_tests_str_interp_interp_all(_suite);
     d_tests_str_interp_convenience_all(_suite);
     d_tests_str_interp_utility_all(_suite);
+    d_tests_str_interp_linkage_all(_suite);
 
     // cleanup
     d_tests_str_interp_teardown();

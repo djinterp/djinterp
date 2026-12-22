@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/c/text/text_template.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -90,6 +90,9 @@ TABLE OF CONTENTS
 #include "./text_template_options.h"                // list options
 #include "../../config/c/text/cfg_text_template.h"  // D_CFG_TEXT_TEMPLATE_*
 
+
+//   C linkage for everything below, so that C and C++ see one set of names.
+D_EXTERN_C_BEGIN
 
 // forward declarations
 struct dj_text_template;  // the list callback names it before its definition
@@ -782,6 +785,8 @@ const char*
 d_text_template_error_string(
     enum dj_text_template_error _error
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_TEXT_TEMPLATE_H

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./text_template_tests.h"  // corresponding header
 // std
@@ -58,6 +58,7 @@ d_tests_text_template_run_all
   - Rendering (render, render_alloc, render_length, nested templates)
   - Key wrapping (wrap_keys, wrap_keys_alloc)
   - Utility functions (error_string)
+  - Linkage (the C library called from C++)
 */
 bool
 d_tests_text_template_run_all(
@@ -85,6 +86,7 @@ d_tests_text_template_run_all(
     d_tests_text_template_render_all(_suite);
     d_tests_text_template_wrap_all(_suite);
     d_tests_text_template_utility_all(_suite);
+    d_tests_text_template_linkage_all(_suite);
 
     // cleanup
     d_tests_text_template_teardown();

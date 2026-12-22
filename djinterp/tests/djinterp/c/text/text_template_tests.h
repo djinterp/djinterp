@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/c/text/text_template_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_TEXT_TEMPLATE_TESTS_H
@@ -404,6 +404,48 @@ d_tests_text_template_error_string(
  */
 bool
 d_tests_text_template_utility_all(
+    struct dj_test_suite* _suite
+);
+
+/******************************************************************************
+ * LINKAGE TESTS
+ *****************************************************************************/
+
+/**
+ * @brief The linkage block's C++ half, defined in
+ *        text_template_tests_linkage.cpp: renders "Hello, {name}!" with name
+ *        bound to "C++", calling the C library from a C++ unit.
+ *
+ * @param[out] _buffer  the text's destination.
+ * @param[in]  _size    the buffer's size in bytes.
+ * @return the call's error code, as an int.
+ */
+D_EXTERN_C
+int
+d_tests_text_template_cpp_render(
+    char*  _buffer,
+    size_t _size
+);
+
+/**
+ * @brief Tests text_template.h's C linkage, from a C++ unit.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_template_linkage_cpp(
+    struct dj_test_suite* _suite
+);
+
+/**
+ * @brief Runs all linkage tests.
+ *
+ * @param[in,out] _suite  the suite the checks are recorded in.
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_text_template_linkage_all(
     struct dj_test_suite* _suite
 );
 
