@@ -87,6 +87,14 @@ class function_ref<Result(Args...)>
     void*      m_target;
     thunk_type m_thunk;
 
+    /**
+     * @brief Calls the target behind _target, cast back to its type, through
+     *        invoke.
+     *
+     * @param[in] _target  the target, erased.
+     * @param[in] _args    the arguments, forwarded.
+     * @return what it returns, as Result.
+     */
     template<typename Func>
     static
     Result m_call(
@@ -99,6 +107,14 @@ class function_ref<Result(Args...)>
     }
 
 public:
+    /**
+     * @brief Refers to _func, which it does not own:
+     *        function_ref<Result(Args...)>.
+     *
+     * @warning _func must outlive the function_ref.
+     *
+     * @param[in,out] _func  the callable.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, function_ref>::value,
@@ -110,6 +126,12 @@ public:
           m_thunk(&m_call<Func>)
     {}
 
+    /**
+     * @brief Calls the callable referred to.
+     *
+     * @param[in] _args  the arguments.
+     * @return what it returns, as Result.
+     */
     Result operator()(
         Args... _args
     ) const
@@ -133,6 +155,14 @@ class function_ref<Result(Args...) const>
     const void* m_target;
     thunk_type  m_thunk;
 
+    /**
+     * @brief Calls the target behind _target, cast back to its type, through
+     *        invoke.
+     *
+     * @param[in] _target  the target, erased.
+     * @param[in] _args    the arguments, forwarded.
+     * @return what it returns, as Result.
+     */
     template<typename Func>
     static
     Result m_call(
@@ -146,6 +176,14 @@ class function_ref<Result(Args...) const>
     }
 
 public:
+    /**
+     * @brief Refers to _func, which it does not own:
+     *        function_ref<Result(Args...) const>.
+     *
+     * @warning _func must outlive the function_ref.
+     *
+     * @param[in] _func  the callable.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, function_ref>::value,
@@ -157,6 +195,12 @@ public:
           m_thunk(&m_call<Func>)
     {}
 
+    /**
+     * @brief Calls the callable referred to.
+     *
+     * @param[in] _args  the arguments.
+     * @return what it returns, as Result.
+     */
     Result operator()(
         Args... _args
     ) const
@@ -184,6 +228,14 @@ class function_ref<Result(Args...) noexcept>
     void*      m_target;
     thunk_type m_thunk;
 
+    /**
+     * @brief Calls the target behind _target, cast back to its type, through
+     *        invoke.
+     *
+     * @param[in] _target  the target, erased.
+     * @param[in] _args    the arguments, forwarded.
+     * @return what it returns, as Result.
+     */
     template<typename Func>
     static
     Result m_call(
@@ -196,6 +248,14 @@ class function_ref<Result(Args...) noexcept>
     }
 
 public:
+    /**
+     * @brief Refers to _func, which it does not own:
+     *        function_ref<Result(Args...) noexcept>.
+     *
+     * @warning _func must outlive the function_ref.
+     *
+     * @param[in,out] _func  the callable.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, function_ref>::value,
@@ -207,6 +267,12 @@ public:
           m_thunk(&m_call<Func>)
     {}
 
+    /**
+     * @brief Calls the callable referred to.
+     *
+     * @param[in] _args  the arguments.
+     * @return what it returns, as Result.
+     */
     Result operator()(
         Args... _args
     ) const RE_STD_NOEXCEPT
@@ -230,6 +296,14 @@ class function_ref<Result(Args...) const noexcept>
     const void* m_target;
     thunk_type  m_thunk;
 
+    /**
+     * @brief Calls the target behind _target, cast back to its type, through
+     *        invoke.
+     *
+     * @param[in] _target  the target, erased.
+     * @param[in] _args    the arguments, forwarded.
+     * @return what it returns, as Result.
+     */
     template<typename Func>
     static
     Result m_call(
@@ -243,6 +317,14 @@ class function_ref<Result(Args...) const noexcept>
     }
 
 public:
+    /**
+     * @brief Refers to _func, which it does not own:
+     *        function_ref<Result(Args...) const noexcept>.
+     *
+     * @warning _func must outlive the function_ref.
+     *
+     * @param[in] _func  the callable.
+     */
     template<typename Func,
              typename enable_if<
                  !is_same<typename decay<Func>::type, function_ref>::value,
@@ -254,6 +336,12 @@ public:
           m_thunk(&m_call<Func>)
     {}
 
+    /**
+     * @brief Calls the callable referred to.
+     *
+     * @param[in] _args  the arguments.
+     * @return what it returns, as Result.
+     */
     Result operator()(
         Args... _args
     ) const RE_STD_NOEXCEPT

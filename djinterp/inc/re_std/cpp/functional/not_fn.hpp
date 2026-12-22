@@ -66,6 +66,11 @@ namespace internal
         F m_f;
 
     public:
+        /**
+         * @brief Makes the wrapper, storing a decayed copy of the callable.
+         *
+         * @param[in] _g  the callable, forwarded.
+         */
         template<typename G>
         RE_STD_CONSTEXPR explicit
         not_fn_wrapper(
@@ -74,10 +79,16 @@ namespace internal
             : m_f(re_std::forward<G>(_g))
         {}
 
-        // call: lvalue this
-        //   constexpr from C++14 only: at C++11 constexpr on a member
-        // function implies const, which would make this a redeclaration of
-        // the const overload below.
+        /**
+         * @brief Calls the callable and negates the result.
+         *
+         * @note    constexpr from C++14 only: at C++11 constexpr on a member
+         *          function implies const, which would redeclare the const
+         *          overload.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return !invoke(f, args...).
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR_CPP14
         auto operator()(
@@ -88,7 +99,13 @@ namespace internal
                                    re_std::forward<Args>(_args)...);
         }
 
-        // call: const lvalue this
+        /**
+         * @brief Calls the callable through a const wrapper and negates the
+         *        result.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return !invoke(f, args...).
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR
         auto operator()(
@@ -104,8 +121,12 @@ namespace internal
 
 }  // internal
 
-// not_fn
-//   function: factory wrapping `F` so its negated result is returned.
+/**
+ * @brief Wraps _f so a call returns its negated result (C++17).
+ *
+ * @param[in] _f  the callable, forwarded.
+ * @return the wrapper.
+ */
 template<typename F>
 RE_STD_CONSTEXPR
 internal::not_fn_wrapper<typename decay<F>::type>

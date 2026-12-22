@@ -56,12 +56,18 @@ namespace re_std
 class bad_function_call : public std::exception
 {
 public:
+    /**
+     * @brief Makes the exception calling an empty function wrapper throws.
+     */
     bad_function_call()
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         noexcept
 #endif
     {}
 
+    /**
+     * @brief Destroys the exception.
+     */
     virtual ~bad_function_call()
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         noexcept
@@ -70,6 +76,11 @@ public:
 #endif
     {}
 
+    /**
+     * @brief Describes the error.
+     *
+     * @return a static string: "bad_function_call".
+     */
     virtual const char*
     what() const
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -90,12 +101,24 @@ public:
 class bad_function_call
 {
 public:
+    /**
+     * @brief Makes the exception calling an empty function wrapper throws,
+     *        where exceptions are off and it has no std::exception base.
+     */
     bad_function_call()
     {}
 
+    /**
+     * @brief Destroys the exception.
+     */
     ~bad_function_call()
     {}
 
+    /**
+     * @brief Describes the error.
+     *
+     * @return a static string: "bad_function_call".
+     */
     const char* what() const
     {
         return "bad_function_call";

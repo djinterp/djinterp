@@ -74,6 +74,15 @@ class default_searcher
     BinaryPred m_pred;
 
 public:
+    /**
+     * @brief Prepares a plain search for the pattern, compared by _pred.
+     *
+     * @note    The pattern is not copied: it must outlive the searcher.
+     *
+     * @param[in] _pat_first  the pattern's first element.
+     * @param[in] _pat_last   one past its last.
+     * @param[in] _pred       the equality predicate.
+     */
     RE_STD_CONSTEXPR
     default_searcher(
         ForwardIt  _pat_first,
@@ -85,9 +94,16 @@ public:
           m_pred(_pred)
     {}
 
-    //   returns [begin, end) of the first match, or [last, last) when there
-    // is none.  Note an EMPTY pattern matches at first, returning
-    // [first, first) - std specifies that and callers rely on it.
+    /**
+     * @brief Finds the first match of the pattern in [_first, _last), position
+     *        by position.
+     *
+     * @param[in] _first  the haystack's first element.
+     * @param[in] _last   one past its last.
+     * @return pair(start, end) of the match; pair(_last, _last) when there is
+     *         none, and pair(_first, _first) for an empty pattern, as std says
+     *         and callers rely on.
+     */
     template<typename ForwardIt2>
     RE_STD_CONSTEXPR_CPP14
     pair<ForwardIt2, ForwardIt2> operator()(

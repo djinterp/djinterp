@@ -115,6 +115,12 @@ template<typename Target,
          bool Small = func_fits<Target>::value>
 struct func_manager
 {
+    /**
+     * @brief Returns the target held in the buffer.
+     *
+     * @param[in,out] _b  the buffer.
+     * @return a reference to it.
+     */
     static
     Target& get(
         func_buffer& _b
@@ -123,6 +129,12 @@ struct func_manager
         return *static_cast<Target*>(static_cast<void*>(_b.m_data));
     }
 
+    /**
+     * @brief Returns the target held in the buffer, const.
+     *
+     * @param[in] _b  the buffer.
+     * @return a const reference to it.
+     */
     static
     const Target& get(
         const func_buffer& _b
@@ -131,6 +143,12 @@ struct func_manager
         return *static_cast<const Target*>(static_cast<const void*>(_b.m_data));
     }
 
+    /**
+     * @brief Builds the target in the buffer from _args.
+     *
+     * @param[in,out] _b     the buffer.
+     * @param[in]     _args  the target's constructor's arguments, forwarded.
+     */
     template<typename... Args>
     static
     void construct(
@@ -144,6 +162,11 @@ struct func_manager
         return;
     }
 
+    /**
+     * @brief Destroys the target held in the buffer.
+     *
+     * @param[in,out] _b  the buffer.
+     */
     static
     void destroy(
         func_buffer& _b
@@ -154,6 +177,13 @@ struct func_manager
         return;
     }
 
+    /**
+     * @brief Moves the target from _from's buffer into _to's, and destroys the
+     *        one left.
+     *
+     * @param[in,out] _to    the empty buffer.
+     * @param[in,out] _from  the buffer to move from.
+     */
     static
     void move(
         func_buffer& _to,
@@ -167,6 +197,12 @@ struct func_manager
         return;
     }
 
+    /**
+     * @brief Copies the target into _to's buffer.
+     *
+     * @param[in,out] _to    the empty buffer.
+     * @param[in]     _from  the buffer to copy.
+     */
     static
     void copy(
         func_buffer&       _to,
@@ -185,6 +221,13 @@ struct func_manager
 template<typename Target>
 struct func_manager<Target, false>
 {
+    /**
+     * @brief Returns the target held on the heap, the buffer holding its
+     *        pointer.
+     *
+     * @param[in,out] _b  the buffer.
+     * @return a reference to it.
+     */
     static
     Target& get(
         func_buffer& _b
@@ -193,6 +236,13 @@ struct func_manager<Target, false>
         return *static_cast<Target*>(_b.m_ptr);
     }
 
+    /**
+     * @brief Returns the target held on the heap, the buffer holding its
+     *        pointer, const.
+     *
+     * @param[in] _b  the buffer.
+     * @return a const reference to it.
+     */
     static
     const Target& get(
         const func_buffer& _b
@@ -201,6 +251,13 @@ struct func_manager<Target, false>
         return *static_cast<const Target*>(_b.m_ptr);
     }
 
+    /**
+     * @brief Builds the target on the heap, the buffer holding its pointer from
+     *        _args.
+     *
+     * @param[in,out] _b     the buffer.
+     * @param[in]     _args  the target's constructor's arguments, forwarded.
+     */
     template<typename... Args>
     static
     void construct(
@@ -213,6 +270,12 @@ struct func_manager<Target, false>
         return;
     }
 
+    /**
+     * @brief Destroys the target held on the heap, the buffer holding its
+     *        pointer.
+     *
+     * @param[in,out] _b  the buffer.
+     */
     static
     void destroy(
         func_buffer& _b
@@ -224,6 +287,12 @@ struct func_manager<Target, false>
         return;
     }
 
+    /**
+     * @brief Moves the target's pointer from _from to _to: no allocation.
+     *
+     * @param[in,out] _to    the empty buffer.
+     * @param[in,out] _from  the buffer to move from.
+     */
     static
     void move(
         func_buffer& _to,
@@ -236,6 +305,12 @@ struct func_manager<Target, false>
         return;
     }
 
+    /**
+     * @brief Copies the target into a new heap object, held by _to.
+     *
+     * @param[in,out] _to    the empty buffer.
+     * @param[in]     _from  the buffer to copy.
+     */
     static
     void copy(
         func_buffer&       _to,

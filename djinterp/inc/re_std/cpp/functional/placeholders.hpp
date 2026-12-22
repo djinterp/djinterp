@@ -84,6 +84,9 @@ namespace internal
     template<int Index>
     struct placeholder_type
     {
+        /**
+         * @brief Makes the placeholder _N.
+         */
         RE_STD_CONSTEXPR
         placeholder_type() RE_STD_NOEXCEPT
         {}
@@ -149,9 +152,13 @@ namespace internal
 
     // ---- resolution --------------------------------------------------
 
-    // bind_resolve (placeholder)
-    //   function: substitute the N-1'th call argument, forwarded with its
-    // original value category.  The bound object itself is not read.
+    /**
+     * @brief Resolves a placeholder _N: the call's Nth argument, forwarded with
+     *        its value category; the bound object is not read.
+     *
+     * @param[in] _call  the call's arguments.
+     * @return the argument.
+     */
     template<typename Bound,
              typename CallTuple>
     RE_STD_CONSTEXPR_CPP14
@@ -171,9 +178,14 @@ namespace internal
                     static_cast<CallTuple&&>(_call));
     }
 
-    // bind_resolve (nested bind expression)
-    //   function: invoke the nested expression with ALL the call arguments
-    // and substitute its result.
+    /**
+     * @brief Resolves a nested bind expression: called with all the call's
+     *        arguments, its result taking the place.
+     *
+     * @param[in,out] _bound  the nested expression.
+     * @param[in]     _call   the call's arguments.
+     * @return its result.
+     */
     template<typename Bound,
              typename CallTuple>
     RE_STD_CONSTEXPR_CPP14
@@ -188,9 +200,13 @@ namespace internal
                              static_cast<CallTuple&&>(_call));
     }
 
-    // bind_resolve (reference_wrapper)
-    //   function: unwrap.  This is how ref(x) escapes bind's decay-and-copy
-    // of bound arguments.
+    /**
+     * @brief Resolves a reference_wrapper: unwrapped, which is how ref(x) gets
+     *        past bind's copying.
+     *
+     * @param[in,out] _bound  the wrapper.
+     * @return the reference.
+     */
     template<typename Bound,
              typename CallTuple>
     RE_STD_CONSTEXPR
@@ -204,9 +220,13 @@ namespace internal
         return _bound.get();
     }
 
-    // bind_resolve (plain value)
-    //   function: pass the stored copy as an lvalue, const-qualified when the
-    // bind object is.
+    /**
+     * @brief Resolves a plain bound value: the stored copy as an lvalue, const
+     *        when the bind object is.
+     *
+     * @param[in,out] _bound  the copy.
+     * @return a reference to it.
+     */
     template<typename Bound,
              typename CallTuple>
     RE_STD_CONSTEXPR

@@ -55,6 +55,12 @@ struct identity
     // types.
     typedef int is_transparent;
 
+    /**
+     * @brief Returns its argument unchanged (C++20's identity).
+     *
+     * @param[in] _v  the value, forwarded.
+     * @return _v, forwarded.
+     */
     template<typename Type>
     RE_STD_CONSTEXPR Type&&
     operator()(

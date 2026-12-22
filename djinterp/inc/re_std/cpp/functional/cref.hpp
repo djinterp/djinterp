@@ -42,8 +42,12 @@
 namespace re_std
 {
 
-// cref
-//   function: build a reference_wrapper<const T> from an lvalue.
+/**
+ * @brief Wraps an lvalue in a reference_wrapper<const Type>.
+ *
+ * @param[in] _v  the object.
+ * @return reference_wrapper<const Type>(_v).
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 reference_wrapper<const Type>
@@ -54,16 +58,21 @@ cref(
     return reference_wrapper<const Type>(_v);
 }
 
-// cref (rvalue overload)
-//   function: deleted - would dangle.
+/**
+ * @brief Declared deleted: a reference to a temporary would dangle.
+ */
 template<typename Type>
 void
 cref(
     const Type&&
 ) = delete;
 
-// cref (idempotent overload)
-//   function: cref(reference_wrapper<T>) returns reference_wrapper<const T>.
+/**
+ * @brief Re-wraps a reference_wrapper<Type> as a reference_wrapper<const Type>.
+ *
+ * @param[in] _v  the wrapper.
+ * @return reference_wrapper<const Type>(_v.get()).
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 reference_wrapper<const Type>

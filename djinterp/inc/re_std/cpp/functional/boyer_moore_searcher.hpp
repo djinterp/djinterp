@@ -117,9 +117,10 @@ class boyer_moore_searcher
     table_type                           m_bad;
     internal::searcher_buffer<ptrdiff_t> m_good;
 
-    // m_build_good_suffix
-    //   function: fill m_good, the shift to apply when a mismatch occurs
-    // having already matched the pattern's last (m - 1 - j) characters.
+    /**
+     * @brief Fills the good-suffix table: the shift to make on a mismatch after
+     *        the pattern's last m - 1 - j characters matched.
+     */
     void m_build_good_suffix()
     {
         const ptrdiff_t m = m_size;
@@ -195,6 +196,17 @@ class boyer_moore_searcher
     }
 
 public:
+    /**
+     * @brief Prepares a Boyer-Moore search for the pattern: its bad-character
+     *        and good-suffix tables.
+     *
+     * @note    The pattern is not copied: it must outlive the searcher.
+     *
+     * @param[in] _pat_first  the pattern's first element.
+     * @param[in] _pat_last   one past its last.
+     * @param[in] _h          the hash for the elements.
+     * @param[in] _p          the equality predicate.
+     */
     boyer_moore_searcher(
         RandomIt _pat_first,
         RandomIt _pat_last,
@@ -218,6 +230,14 @@ public:
         return;
     }
 
+    /**
+     * @brief Finds the first match of the pattern in [_first, _last).
+     *
+     * @param[in] _first  the haystack's first element.
+     * @param[in] _last   one past its last.
+     * @return pair(start, end) of the match; pair(_last, _last) when there is
+     *         none, pair(_first, _first) for an empty pattern.
+     */
     template<typename RandomIt2>
     pair<RandomIt2, RandomIt2> operator()(
         RandomIt2 _first,

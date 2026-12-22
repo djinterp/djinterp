@@ -76,8 +76,17 @@ namespace internal
         Func m_func;
         tuple<Bound...> m_bound;
 
-        //   static so the const and non-const operator() overloads share one
-        // definition; Tup deduces as const when the object is.
+        /**
+         * @brief Invokes _f with the call's arguments, then the bound ones.
+         *
+         * @note    Static, so the const and non-const operator() share it: Tup
+         *          deduces as const when the object is.
+         *
+         * @param[in,out] _f      the function.
+         * @param[in,out] _bound  the bound arguments.
+         * @param[in]     _args   the call's arguments, forwarded.
+         * @return what _f returns.
+         */
         template<typename F,
                  typename Tup,
                  typename... Args,
@@ -98,6 +107,13 @@ namespace internal
         }
 
     public:
+        /**
+         * @brief Makes the object, storing decayed copies of the function and
+         *        the bound arguments.
+         *
+         * @param[in] _f  the function, forwarded.
+         * @param[in] _b  the bound arguments, forwarded.
+         */
         template<typename F2,
                  typename... B2>
         RE_STD_CONSTEXPR explicit
@@ -109,6 +125,13 @@ namespace internal
               m_bound(static_cast<B2&&>(_b)...)
         {}
 
+        /**
+         * @brief Calls the function with the call's arguments, then the bound
+         *        ones.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return what the function returns.
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR_CPP14
         auto operator()(
@@ -120,6 +143,12 @@ namespace internal
                             static_cast<Args&&>(_args)...);
         }
 
+        /**
+         * @brief Calls the function through a const object.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return what the function returns.
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR
         auto operator()(
@@ -138,8 +167,13 @@ namespace internal
 
 }  // internal
 
-// bind_back
-//   function: bind the trailing arguments of func.
+/**
+ * @brief Binds the trailing arguments of _func (C++23).
+ *
+ * @param[in] _func   the function, forwarded.
+ * @param[in] _bound  the arguments to bind, forwarded.
+ * @return the object.
+ */
 template<typename Func,
          typename... Bound>
 RE_STD_CONSTEXPR

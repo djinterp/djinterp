@@ -60,6 +60,12 @@ struct bit_not
     typedef Type result_type;
 #endif
 
+    /**
+     * @brief Returns ~_x.
+     *
+     * @param[in] _x  the operand.
+     * @return ~_x.
+     */
     RE_STD_CONSTEXPR
     Type operator()(
         const Type& _x
@@ -83,6 +89,13 @@ struct bit_not<void>
     // types.
     typedef int is_transparent;
 
+    /**
+     * @brief Returns ~_x for any operand type, forwarded: bit_not<void>
+     *        (C++14).
+     *
+     * @param[in] _x  the operand, forwarded.
+     * @return ~_x, its type deduced.
+     */
     template<typename T>
     RE_STD_CONSTEXPR
     auto operator()(

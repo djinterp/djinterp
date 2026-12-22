@@ -73,9 +73,15 @@ namespace re_std
 namespace internal
 {
 
-    // -------------------------------------------------------------------
-    // bullet 1: PMF, first arg derived from owning class - (a1.*f)(args)
-    // -------------------------------------------------------------------
+    /**
+     * @brief INVOKE's bullet 1: a pointer to member function on an object of
+     *        its class or a derived one, (a1.*f)(args...).
+     *
+     * @param[in] _f     the pointer to member function.
+     * @param[in] _a1    the object, forwarded.
+     * @param[in] _args  the arguments, forwarded.
+     * @return what the member function returns.
+     */
     template<typename F,
              typename Class,
              typename A1,
@@ -97,9 +103,15 @@ namespace internal
                    (re_std::forward<Args>(_args)...);
     }
 
-    // -------------------------------------------------------------------
-    // bullet 2: PMF, first arg is reference_wrapper - (a1.get().*f)(args)
-    // -------------------------------------------------------------------
+    /**
+     * @brief INVOKE's bullet 2: a pointer to member function through a
+     *        reference_wrapper, (a1.get().*f)(args...).
+     *
+     * @param[in] _f     the pointer to member function.
+     * @param[in] _a1    the object, forwarded.
+     * @param[in] _args  the arguments, forwarded.
+     * @return what the member function returns.
+     */
     template<typename F,
              typename Class,
              typename A1,
@@ -121,9 +133,15 @@ namespace internal
                    (re_std::forward<Args>(_args)...);
     }
 
-    // -------------------------------------------------------------------
-    // bullet 3: PMF, first arg is a pointer - ((*a1).*f)(args)
-    // -------------------------------------------------------------------
+    /**
+     * @brief INVOKE's bullet 3: a pointer to member function through a pointer,
+     *        ((*a1).*f)(args...).
+     *
+     * @param[in] _f     the pointer to member function.
+     * @param[in] _a1    the object, forwarded.
+     * @param[in] _args  the arguments, forwarded.
+     * @return what the member function returns.
+     */
     template<typename F,
              typename Class,
              typename A1,
@@ -146,9 +164,14 @@ namespace internal
                    (re_std::forward<Args>(_args)...);
     }
 
-    // -------------------------------------------------------------------
-    // bullet 4: PMD, first arg derived from owning class - a1.*f
-    // -------------------------------------------------------------------
+    /**
+     * @brief INVOKE's bullet 4: a pointer to data member on an object of its
+     *        class or a derived one, a1.*f.
+     *
+     * @param[in] _f   the pointer to data member.
+     * @param[in] _a1  the object, forwarded.
+     * @return the member.
+     */
     template<typename F,
              typename Class,
              typename A1>
@@ -166,9 +189,14 @@ namespace internal
         return re_std::forward<A1>(_a1).*_f;
     }
 
-    // -------------------------------------------------------------------
-    // bullet 5: PMD, first arg is reference_wrapper - a1.get().*f
-    // -------------------------------------------------------------------
+    /**
+     * @brief INVOKE's bullet 5: a pointer to data member through a
+     *        reference_wrapper, a1.get().*f.
+     *
+     * @param[in] _f   the pointer to data member.
+     * @param[in] _a1  the object, forwarded.
+     * @return the member.
+     */
     template<typename F,
              typename Class,
              typename A1>
@@ -186,9 +214,14 @@ namespace internal
         return _a1.get().*_f;
     }
 
-    // -------------------------------------------------------------------
-    // bullet 6: PMD, first arg is a pointer - (*a1).*f
-    // -------------------------------------------------------------------
+    /**
+     * @brief INVOKE's bullet 6: a pointer to data member through a pointer,
+     *        (*a1).*f.
+     *
+     * @param[in] _f   the pointer to data member.
+     * @param[in] _a1  the object, forwarded.
+     * @return the member.
+     */
     template<typename F,
              typename Class,
              typename A1>
@@ -207,14 +240,17 @@ namespace internal
         return (*re_std::forward<A1>(_a1)).*_f;
     }
 
-    // -------------------------------------------------------------------
-    // bullet 7: anything callable - f(args...)
-    //   When F is a pointer-to-member, `forward<F>(f)(args...)` is ill-
-    // formed (PMs cannot be called with `()`), so SFINAE on the return
-    // type discards this overload and one of bullets 1-6 wins. For
-    // ordinary callables the trailing return is well-formed and this
-    // overload is the only viable one.
-    // -------------------------------------------------------------------
+    /**
+     * @brief INVOKE's bullet 7: any other callable, f(args...).
+     *
+     * @note    For a pointer to member, f(args...) is ill-formed, so the
+     *          trailing return type drops this overload and one of bullets 1 to
+     *          6 wins.
+     *
+     * @param[in] _f     the callable, forwarded.
+     * @param[in] _args  the arguments, forwarded.
+     * @return what it returns.
+     */
     template<typename F,
              typename... Args>
     RE_STD_CONSTEXPR
@@ -231,9 +267,14 @@ namespace internal
 
 }  // internal
 
-// invoke
-//   function: public entry point. Forwards to the matching INVOKE
-// overload chosen by the rules above.
+/**
+ * @brief Calls _f with _args by the INVOKE rules: a function, a function
+ *        object, or a pointer to member with its object first.
+ *
+ * @param[in] _f     the callable, forwarded.
+ * @param[in] _args  the arguments, forwarded.
+ * @return what the call returns.
+ */
 template<typename F,
          typename... Args>
 RE_STD_CONSTEXPR

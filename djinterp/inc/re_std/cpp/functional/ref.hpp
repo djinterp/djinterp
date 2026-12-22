@@ -43,8 +43,12 @@
 namespace re_std
 {
 
-// ref
-//   function: build a reference_wrapper from an lvalue.
+/**
+ * @brief Wraps an lvalue in a reference_wrapper.
+ *
+ * @param[in,out] _v  the object.
+ * @return reference_wrapper<Type>(_v).
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 reference_wrapper<Type>
@@ -55,16 +59,21 @@ ref(
     return reference_wrapper<Type>(_v);
 }
 
-// ref (rvalue overload)
-//   function: deleted - forbidden, would dangle.
+/**
+ * @brief Declared deleted: a reference to a temporary would dangle.
+ */
 template<typename Type>
 void
 ref(
     const Type&&
 ) = delete;
 
-// ref (idempotent overload)
-//   function: ref(reference_wrapper<T>) returns a copy unchanged.
+/**
+ * @brief Returns a reference_wrapper unchanged.
+ *
+ * @param[in] _v  the wrapper.
+ * @return _v.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 reference_wrapper<Type>

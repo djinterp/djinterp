@@ -62,9 +62,12 @@ struct hash
 namespace internal
 {
 
-    // hash_integer_cast
-    //   function: identity-cast hash for integers. Branchless and
-    // trivially constexpr.
+    /**
+     * @brief Hashes an integer as itself, converted to size_t.
+     *
+     * @param[in] _v  the value.
+     * @return size_t(_v).
+     */
     template<typename Type>
     RE_STD_CONSTEXPR
     std::size_t
@@ -75,10 +78,15 @@ namespace internal
         return static_cast<std::size_t>(_v);
     }
 
-    // hash_floating
-    //   function: bytewise hash for floating-point values. Normalises
-    // -0.0 to +0.0 so that equal values hash equally. Not constexpr
-    // (memcpy is not constexpr until C++20).
+    /**
+     * @brief Hashes a floating-point value by its bytes, with -0.0 hashed as
+     *        +0.0 so equal values hash equally.
+     *
+     * @note    Not constexpr, as memcpy is not before C++20.
+     *
+     * @param[in] _v  the value.
+     * @return the hash.
+     */
     template<typename Type>
     inline
     std::size_t
@@ -135,69 +143,123 @@ namespace internal
         }                                                                     \
     }
 
+/**
+ * @brief Specializes hash for bool: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     bool
 );
 
+/**
+ * @brief Specializes hash for char: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     char
 );
 
+/**
+ * @brief Specializes hash for signed char: the value itself, converted to
+ *        size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     signed char
 );
 
+/**
+ * @brief Specializes hash for unsigned char: the value itself, converted to
+ *        size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     unsigned char
 );
 
+/**
+ * @brief Specializes hash for wchar_t: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     wchar_t
 );
 
+/**
+ * @brief Specializes hash for short: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     short
 );
 
+/**
+ * @brief Specializes hash for unsigned short: the value itself, converted to
+ *        size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     unsigned short
 );
 
+/**
+ * @brief Specializes hash for int: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     int
 );
 
+/**
+ * @brief Specializes hash for unsigned int: the value itself, converted to
+ *        size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     unsigned int
 );
 
+/**
+ * @brief Specializes hash for long: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     long
 );
 
+/**
+ * @brief Specializes hash for unsigned long: the value itself, converted to
+ *        size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     unsigned long
 );
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+/**
+ * @brief Specializes hash for long long: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     long long
 );
 
+/**
+ * @brief Specializes hash for unsigned long long: the value itself, converted
+ *        to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     unsigned long long
 );
 
+/**
+ * @brief Specializes hash for char16_t: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     char16_t
 );
 
+/**
+ * @brief Specializes hash for char32_t: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     char32_t
 );
 #endif
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+/**
+ * @brief Specializes hash for char8_t: the value itself, converted to size_t.
+ */
 RE_STD_HASH_INTEGER_SPEC(
     char8_t
 );
@@ -222,14 +284,23 @@ RE_STD_HASH_INTEGER_SPEC(
         }                                                                     \
     }
 
+/**
+ * @brief Specializes hash for float: by its bytes, -0.0 as +0.0.
+ */
 RE_STD_HASH_FLOAT_SPEC(
     float
 );
 
+/**
+ * @brief Specializes hash for double: by its bytes, -0.0 as +0.0.
+ */
 RE_STD_HASH_FLOAT_SPEC(
     double
 );
 
+/**
+ * @brief Specializes hash for long double: by its bytes, -0.0 as +0.0.
+ */
 RE_STD_HASH_FLOAT_SPEC(
     long double
 );
@@ -246,6 +317,12 @@ RE_STD_HASH_FLOAT_SPEC(
 template<typename Type>
 struct hash<Type*>
 {
+    /**
+     * @brief Hashes a pointer by its address.
+     *
+     * @param[in] _p  the pointer.
+     * @return the address as size_t.
+     */
     std::size_t operator()(
         Type* _p
     ) const
@@ -265,6 +342,11 @@ struct hash<Type*>
 template<>
 struct hash<std::nullptr_t>
 {
+    /**
+     * @brief Hashes nullptr.
+     *
+     * @return 0.
+     */
     RE_STD_CONSTEXPR std::size_t
     operator()(
         std::nullptr_t

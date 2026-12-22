@@ -77,11 +77,18 @@ namespace re_std
 namespace internal
 {
 
-    // bind_apply
-    //   function: expand the stored bound arguments, resolve each against the
-    // call arguments, and invoke.  Free rather than a member so that the const
-    // and non-const operator() overloads share one definition - BoundTuple
-    // deduces as const when the bind object is.
+    /**
+     * @brief Resolves each bound argument against the call's arguments, then
+     *        invokes the function with them.
+     *
+     * @note    Free, not a member, so the const and non-const operator() share
+     *          it: BoundTuple deduces as const when the bind object is.
+     *
+     * @param[in,out] _func   the function.
+     * @param[in,out] _bound  the bound arguments.
+     * @param[in]     _call   the call's arguments, as a tuple.
+     * @return what the function returns.
+     */
     template<typename Func,
              typename BoundTuple,
              typename CallTuple,
@@ -126,6 +133,13 @@ namespace internal
         BoundTuple m_bound;
 
     public:
+        /**
+         * @brief Makes the bind object, storing decayed copies of the function
+         *        and the bound arguments.
+         *
+         * @param[in] _f  the function, forwarded.
+         * @param[in] _b  the bound arguments, forwarded.
+         */
         template<typename F2,
                  typename... B2>
         RE_STD_CONSTEXPR explicit
@@ -137,6 +151,14 @@ namespace internal
               m_bound(static_cast<B2&&>(_b)...)
         {}
 
+        /**
+         * @brief Calls the function with the bound arguments resolved against
+         *        _args: placeholders replaced, nested binds called, ref()s
+         *        unwrapped.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return what the function returns.
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR_CPP14
         auto operator()(
@@ -152,6 +174,13 @@ namespace internal
                 indices());
         }
 
+        /**
+         * @brief Calls the function through a const bind object, the stored
+         *        values then const.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return what the function returns.
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR
         auto operator()(
@@ -194,6 +223,13 @@ namespace internal
         //   type: the return type of the signature.
         typedef Result result_type;
 
+        /**
+         * @brief Makes the bind object, storing decayed copies of the function
+         *        and the bound arguments.
+         *
+         * @param[in] _f  the function, forwarded.
+         * @param[in] _b  the bound arguments, forwarded.
+         */
         template<typename F2,
                  typename... B2>
         RE_STD_CONSTEXPR explicit
@@ -205,6 +241,14 @@ namespace internal
               m_bound(static_cast<B2&&>(_b)...)
         {}
 
+        /**
+         * @brief Calls the function with the bound arguments resolved against
+         *        _args: placeholders replaced, nested binds called, ref()s
+         *        unwrapped.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return what the function returns, converted to Result.
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR_CPP14
         Result operator()(
@@ -217,6 +261,13 @@ namespace internal
                 indices()));
         }
 
+        /**
+         * @brief Calls the function through a const bind object, the stored
+         *        values then const.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return what the function returns, converted to Result.
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR
         Result operator()(
@@ -251,8 +302,13 @@ struct is_bind_expression<internal::bind_expression_r<Result, Func, Bound...> >
     : true_type
 {};
 
-// bind
-//   function: partially apply func, deducing the return type at each call.
+/**
+ * @brief Binds arguments to _func, the return type deduced at each call.
+ *
+ * @param[in] _func   the function, forwarded.
+ * @param[in] _bound  the arguments and placeholders, forwarded.
+ * @return the bind object.
+ */
 template<typename Func,
          typename... Bound>
 RE_STD_CONSTEXPR
@@ -268,8 +324,13 @@ bind(
         static_cast<Func&&>(_func), static_cast<Bound&&>(_bound)...);
 }
 
-// bind
-//   function: partially apply func with a fixed return type Result.
+/**
+ * @brief Binds arguments to _func with the return type fixed as Result.
+ *
+ * @param[in] _func   the function, forwarded.
+ * @param[in] _bound  the arguments and placeholders, forwarded.
+ * @return the bind object.
+ */
 template<typename Result,
          typename Func,
          typename... Bound>

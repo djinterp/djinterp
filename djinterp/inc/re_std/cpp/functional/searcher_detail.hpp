@@ -83,11 +83,20 @@ class searcher_buffer
     size_t m_size;
 
 public:
+    /**
+     * @brief Makes an empty buffer.
+     */
     searcher_buffer() RE_STD_NOEXCEPT
         : m_data(0),
           m_size(0)
     {}
 
+    /**
+     * @brief Makes a buffer of _n copies of _fill.
+     *
+     * @param[in] _n     the size.
+     * @param[in] _fill  the value.
+     */
     explicit
     searcher_buffer(
         size_t      _n,
@@ -104,6 +113,11 @@ public:
         return;
     }
 
+    /**
+     * @brief Copies a buffer, element by element.
+     *
+     * @param[in] _other  the buffer to copy.
+     */
     searcher_buffer(
         const searcher_buffer& _other
     )
@@ -118,6 +132,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Copy-assigns, by copy and swap.
+     *
+     * @param[in] _other  the buffer to copy.
+     * @return *this.
+     */
     searcher_buffer& operator=(
         const searcher_buffer& _other
     )
@@ -131,6 +151,12 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Moves a buffer: its storage.
+     *
+     * @param[in] _other  the buffer to move from.
+     * @post   _other is empty.
+     */
     searcher_buffer(
         searcher_buffer&& _other
     ) RE_STD_NOEXCEPT
@@ -143,6 +169,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Move-assigns, freeing its own storage first.
+     *
+     * @param[in] _other  the buffer to move from.
+     * @return *this.
+     */
     searcher_buffer& operator=(
         searcher_buffer&& _other
     ) RE_STD_NOEXCEPT
@@ -159,11 +191,19 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Frees the storage.
+     */
     ~searcher_buffer()
     {
         delete[] m_data;
     }
 
+    /**
+     * @brief Exchanges two buffers' storage.
+     *
+     * @param[in,out] _other  the buffer to exchange with.
+     */
     void swap(
         searcher_buffer& _other
     ) RE_STD_NOEXCEPT
@@ -174,16 +214,33 @@ public:
         return;
     }
 
+    /**
+     * @brief Returns the number of elements.
+     *
+     * @return the size.
+     */
     size_t size() const RE_STD_NOEXCEPT
     {
         return m_size;
     }
 
+    /**
+     * @brief Tests whether the buffer is empty.
+     *
+     * @return size() == 0.
+     */
     bool empty() const RE_STD_NOEXCEPT
     {
         return m_size == 0;
     }
 
+    /**
+     * @brief Returns element _i.
+     *
+     * @param[in] _i  the index.
+     * @pre    _i < size().
+     * @return a reference to it.
+     */
     Type& operator[](
         size_t _i
     )
@@ -191,6 +248,13 @@ public:
         return m_data[_i];
     }
 
+    /**
+     * @brief Returns element _i, const.
+     *
+     * @param[in] _i  the index.
+     * @pre    _i < size().
+     * @return a const reference to it.
+     */
     const Type& operator[](
         size_t _i
     ) const
@@ -222,6 +286,12 @@ class bad_char_table
     Hash                       m_hash;
     Pred                       m_pred;
 
+    /**
+     * @brief Finds _key's slot by hashing and linear probing.
+     *
+     * @param[in] _key  the element.
+     * @return the slot holding it, or the empty one where it would go.
+     */
     size_t m_slot_for(
         const Value& _key
     ) const
@@ -236,6 +306,14 @@ class bad_char_table
     }
 
 public:
+    /**
+     * @brief Makes a hashed bad-character table, its capacity the next power of
+     *        two at least twice the pattern's length, so probing stays short.
+     *
+     * @param[in] _pattern_size  the pattern's length.
+     * @param[in] _h             the hash.
+     * @param[in] _p             the equality predicate.
+     */
     bad_char_table(
         size_t _pattern_size,
         Hash   _h,
@@ -267,6 +345,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Records _index as _key's last position in the pattern.
+     *
+     * @param[in] _key    the element.
+     * @param[in] _index  its position.
+     */
     void set(
         const Value& _key,
         ptrdiff_t    _index
@@ -280,6 +364,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Returns _key's last position in the pattern.
+     *
+     * @param[in] _key  the element.
+     * @return the position; -1 when it is not in the pattern.
+     */
     ptrdiff_t get(
         const Value& _key
     ) const
@@ -300,9 +390,14 @@ class bad_char_table<Value, Hash, Pred, true>
 {
     ptrdiff_t m_table[256];
 
-    //   index via unsigned char so that a negative signed char maps into
-    // [0,256) rather than out of bounds - the classic char-signedness bug in
-    // hand-written Boyer-Moore.
+    /**
+     * @brief Indexes a character through unsigned char, so a negative signed
+     *        char lands in [0, 256): the usual signedness bug of hand-written
+     *        Boyer-Moore.
+     *
+     * @param[in] _v  the character.
+     * @return the index.
+     */
     static
     size_t m_index_of(
         const Value& _v
@@ -313,6 +408,10 @@ class bad_char_table<Value, Hash, Pred, true>
     }
 
 public:
+    /**
+     * @brief Makes a direct 256-entry table, for single-byte elements, every
+     *        entry -1.
+     */
     bad_char_table(
         size_t,
         Hash,
@@ -327,6 +426,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Records _index as _key's last position in the pattern.
+     *
+     * @param[in] _key    the character.
+     * @param[in] _index  its position.
+     */
     void set(
         const Value& _key,
         ptrdiff_t    _index
@@ -337,6 +442,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Returns _key's last position in the pattern.
+     *
+     * @param[in] _key  the character.
+     * @return the position; -1 when it is not in the pattern.
+     */
     ptrdiff_t get(
         const Value& _key
     ) const

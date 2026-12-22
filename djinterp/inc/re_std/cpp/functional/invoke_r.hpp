@@ -48,9 +48,14 @@
 namespace re_std
 {
 
-// invoke_r
-//   function: non-void return - forwards through invoke and lets the
-// implicit conversion to R do the work.
+/**
+ * @brief Calls _f with _args by the INVOKE rules, the result converted to R
+ *        (C++23).
+ *
+ * @param[in] _f     the callable, forwarded.
+ * @param[in] _args  the arguments, forwarded.
+ * @return the result, as R.
+ */
 template<typename R,
          typename F,
          typename... Args>
@@ -65,8 +70,13 @@ invoke_r(
                          re_std::forward<Args>(_args)...);
 }
 
-// invoke_r
-//   function: void return - invokes for side effects and discards.
+/**
+ * @brief Calls _f with _args by the INVOKE rules and discards the result:
+ *        invoke_r<void>.
+ *
+ * @param[in] _f     the callable, forwarded.
+ * @param[in] _args  the arguments, forwarded.
+ */
 template<typename R,
          typename F,
          typename... Args>

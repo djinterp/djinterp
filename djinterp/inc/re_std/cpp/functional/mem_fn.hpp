@@ -66,6 +66,11 @@ namespace internal
         MemberPtr m_pm;
 
     public:
+        /**
+         * @brief Makes the wrapper around a pointer to member.
+         *
+         * @param[in] _pm  the pointer to member.
+         */
         RE_STD_CONSTEXPR
         mem_fn_wrapper(
             MemberPtr _pm
@@ -73,6 +78,12 @@ namespace internal
             : m_pm(_pm)
         {}
 
+        /**
+         * @brief Calls the member through invoke, the object first in _args.
+         *
+         * @param[in] _args  the call's arguments, forwarded.
+         * @return what invoke returns.
+         */
         template<typename... Args>
         RE_STD_CONSTEXPR
         auto operator()(
@@ -88,9 +99,12 @@ namespace internal
 
 }  // internal
 
-// mem_fn
-//   function: factory producing a callable wrapper around a pointer-
-// to-member.
+/**
+ * @brief Wraps a pointer to member as a callable: mem_fn(&T::f)(obj, args...).
+ *
+ * @param[in] _pm  the pointer to member.
+ * @return the wrapper.
+ */
 template<typename M,
          typename T>
 RE_STD_CONSTEXPR

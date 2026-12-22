@@ -76,7 +76,11 @@ public:
     //   type: the type referred to.
     typedef Type type;
 
-    // ctor from lvalue
+    /**
+     * @brief Makes a wrapper referring to _v.
+     *
+     * @param[in,out] _v  the object.
+     */
     RE_STD_CONSTEXPR
     reference_wrapper(
         Type& _v
@@ -84,14 +88,19 @@ public:
         : m_ptr(&_v)
     {}
 
-    // explicitly delete the rvalue ctor: storing a pointer to a
-    // soon-to-die temporary is never useful.
+    /**
+     * @brief Declared deleted: a pointer to a temporary about to die is never
+     *        useful.
+     */
     reference_wrapper(
         Type&&
     ) = delete;
 
-    // copy ctor / assign — defaulted via implicit rules; the
-    // C++98 fallback is also a trivial pointer copy.
+    /**
+     * @brief Copies the wrapper: it then refers to the same object.
+     *
+     * @param[in] _o  the wrapper to copy.
+     */
     RE_STD_CONSTEXPR
     reference_wrapper(
         const reference_wrapper& _o
@@ -99,6 +108,12 @@ public:
         : m_ptr(_o.m_ptr)
     {}
 
+    /**
+     * @brief Makes the wrapper refer to _o's object.
+     *
+     * @param[in] _o  the wrapper to copy.
+     * @return *this.
+     */
     reference_wrapper& operator=(
         const reference_wrapper& _o
     ) noexcept
@@ -108,20 +123,34 @@ public:
         return *this;
     }
 
-    // accessors
+    /**
+     * @brief Converts to the reference held.
+     *
+     * @return the object.
+     */
     RE_STD_CONSTEXPR
     operator Type&() const noexcept
     {
         return *m_ptr;
     }
 
+    /**
+     * @brief Returns the reference held.
+     *
+     * @return the object.
+     */
     RE_STD_CONSTEXPR
     Type& get() const noexcept
     {
         return *m_ptr;
     }
 
-    // call forwarder (delegates to re_std::invoke).
+/**
+ * @brief Calls the object referred to with _args, through invoke.
+ *
+ * @param[in] _args  the call's arguments, forwarded.
+ * @return what invoke returns.
+ */
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
     template<typename... Args>
     RE_STD_CONSTEXPR
@@ -141,7 +170,9 @@ private:
 // is_reference_wrapper now lives in is_reference_wrapper.hpp (included
 // above) so that invoke.hpp can use it without this class definition.
 
-// C++17 deduction guide
+/**
+ * @brief Deduces reference_wrapper<Type> from an lvalue (C++17).
+ */
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 template<typename Type>
 reference_wrapper(

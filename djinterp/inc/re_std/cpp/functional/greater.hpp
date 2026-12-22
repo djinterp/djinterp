@@ -65,6 +65,13 @@ struct greater
     typedef bool result_type;
 #endif
 
+    /**
+     * @brief Returns _x > _y.
+     *
+     * @param[in] _x  the left operand.
+     * @param[in] _y  the right operand.
+     * @return _x > _y.
+     */
     RE_STD_CONSTEXPR
     bool operator()(
         const Type& _x,
@@ -89,6 +96,14 @@ struct greater<void>
     // types.
     typedef int is_transparent;
 
+    /**
+     * @brief Returns _x > _y for any operand types, forwarded: greater<void>,
+     *        the transparent form (C++14).
+     *
+     * @param[in] _x  the left operand, forwarded.
+     * @param[in] _y  the right operand, forwarded.
+     * @return _x > _y, its type deduced.
+     */
     template<typename T,
              typename U>
     RE_STD_CONSTEXPR
