@@ -15,6 +15,14 @@
 * mask and lookup operation is DEventTable's. It succeeds the former
 * event_listener.hpp, whose listener_registry is DEventRegistry here.
 *
+*   Edits during a dispatch: a handler may bind, unbind, enable, disable,
+* merge and clear while it runs, as the C core's snapshot rule allows.
+* Dispatch copies the word before its first letter runs, so a letter bound
+* during the occurrence waits for the next one; a letter unbound during it
+* still runs, its copy kept alive until the occurrence ends; the mask is
+* read as each letter is reached. compile() takes the snapshot earlier, at
+* compile time.
+*
 *   In the companion note's terms: the registry rho in prod_e H_e* is
 * DEventRegistry, keyed by kappa; dispatch delta_rho is dispatch<Event>, the
 * inner fold of seq over mask_m(rho_e); run_rho is run<Event>(first, last),
@@ -43,7 +51,7 @@
 * path:      /inc/djinterp/cpp/event/event_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -74,6 +82,7 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <algorithm>    // std::lower_bound
 #include <cstddef>      // std::size_t
 #include <functional>   // std::function
 #include <memory>       // std::make_shared
@@ -255,7 +264,8 @@ private:
 //   class: typed handler subscription manager built on top of DEventTable.
 // Provides compile-time verified bind(), typed dispatch() and run(), the
 // registry merge, and the staging operation compile(). All storage operations
-// delegate to the underlying table.
+// delegate to the underlying table. A handler may edit the registry while it
+// runs: the edit reaches the next occurrence, as the banner sets out.
 class DEventRegistry
 {
 public:
@@ -321,6 +331,10 @@ public:
      *
      * @param[in] _args  the payload's values, forwarded.
      * @return the enriched (count, verdict) DDispatchResult.
+     *
+     * The word is the one in force when the occurrence begins: a handler
+     * bound during it waits for the next one, and one unbound during it
+     * still runs; the mask is read as each handler is reached.
      */
     template<typename    Event,
              typename... Args>
@@ -614,12 +628,58 @@ private:
     }
 
     /**
+     * @brief Whether a letter of a word copied when an occurrence began runs
+     *        when it is reached: by its mask now while it is still bound, and
+     *        by its mask when the occurrence began once it is unbound.
+     *
+     * @param[in] _key     the event's key, kappa.
+     * @param[in] _letter  the letter, from the copied word.
+     * @return true if the letter runs.
+     */
+    bool m_letter_on(
+        std::size_t                    _key,
+        const internal::DHandlerEntry& _letter
+    ) const
+    {
+        const auto* entries = m_table.entries_for(_key);
+
+        // still bound: ids rise in bind order, so a binary search finds it
+        if (entries)
+        {
+            const auto it = std::lower_bound(
+                entries->begin(),
+                entries->end(),
+                _letter.m_id.m_value,
+                [](const internal::DHandlerEntry& _entry,
+                   re_std::uint64_t               _id)
+                {
+                    return (_entry.m_id.m_value < _id);
+                });
+
+            if ( (it != entries->end()) &&
+                 (it->m_id == _letter.m_id) )
+            {
+                return it->m_enabled;
+            }
+        }
+
+        // unbound during the occurrence: it was in force when it began
+        return _letter.m_enabled;
+    }
+
+    /**
      * @brief Folds the effective word for Event over an already-built payload
      *        tuple: enabled entries are invoked in order; disabled entries are
      *        masked out (act as skip); a consume cuts off the remainder.
      *
      * @param[in,out] _payload  the occurrence's payload tuple.
      * @return the count of handlers invoked and the final verdict.
+     *
+     * The bucket is copied before the first letter runs, so the fold walks
+     * the word in force when the occurrence began, whatever its handlers do
+     * to the table: a letter bound meanwhile is not in the copy, and one
+     * unbound meanwhile runs from it. The copy also keeps each callable alive
+     * while it runs, though it unbinds itself.
      */
     template<typename Event>
     DDispatchResult m_dispatch_payload(
@@ -630,21 +690,28 @@ private:
         result.m_invoked = 0;
         result.m_outcome = DVerdict::pass;
 
-        auto* entries = m_table.entries_for(m_key<Event>());
+        const std::size_t key     = m_key<Event>();
+        const auto*       entries = m_table.entries_for(key);
 
         // no handler is bound for this event
-        if (!entries)
+        if ( (!entries) ||
+             (entries->empty()) )
         {
             return result;
         }
 
-        // inner fold: seq over the bucket's enabled entries
-        for (auto& entry : *entries)
+        // the word in force when the occurrence begins, copied: no edit a
+        // handler makes reaches what is being folded
+        const std::vector<internal::DHandlerEntry> word(*entries);
+
+        // inner fold: seq over the word's enabled letters
+        for (const auto& letter : word)
         {
-            if (entry.m_enabled)
+            if (m_letter_on(key,
+                            letter))
             {
                 result.m_outcome =
-                    entry.m_invoke(static_cast<void*>(&_payload));
+                    letter.m_invoke(static_cast<void*>(&_payload));
                 ++result.m_invoked;
 
                 // left zero: consume cuts off the remainder for this

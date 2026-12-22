@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEDIATOR_TESTS_
@@ -190,6 +190,18 @@ bool tests_static_colleague_send_no_mediator();
 bool tests_broadcast_policy();
 bool tests_targeted_policy();
 bool tests_filtered_policy();
+
+// - section: edits during a dispatch (mediator_tests_reentrant.cpp)
+bool tests_reentrant_mediator_remove_later_skipped();
+bool tests_reentrant_mediator_destroy_later_not_touched();
+bool tests_reentrant_mediator_add_waits();
+bool tests_reentrant_event_bus_unsubscribe_self();
+bool tests_reentrant_event_bus_subscribe_waits();
+bool tests_reentrant_event_bus_unsubscribe_later_skipped();
+bool tests_reentrant_variant_bus_unsubscribe_self();
+bool tests_reentrant_variant_bus_subscribe_waits();
+bool tests_reentrant_signal_hub_disconnect_self();
+bool tests_reentrant_signal_hub_connect_waits();
 
 // - section: factories + concept-constrained interfaces
 //   (mediator_tests_factory_concepts.cpp)
@@ -409,6 +421,41 @@ inline
                             { "filtered_policy",
                               "delivers only if the event passes.",
                               &tests_filtered_policy } } },
+        dt::DBlockSpec{
+            "edits during a dispatch",
+            "a colleague, handler or slot that edits its mediator: the list "
+            "in force when the dispatch began is walked.",
+            std::vector<dt::DTestSpec>{
+                { "mediator remove later",
+                  "a colleague removed before its turn is skipped.",
+                  &tests_reentrant_mediator_remove_later_skipped },
+                { "mediator destroy later",
+                  "a colleague destroyed before its turn is not touched.",
+                  &tests_reentrant_mediator_destroy_later_not_touched },
+                { "mediator add waits",
+                  "a colleague added mid-broadcast waits for the next.",
+                  &tests_reentrant_mediator_add_waits },
+                { "event bus unsubscribe self",
+                  "a handler may unsubscribe itself; it lives on.",
+                  &tests_reentrant_event_bus_unsubscribe_self },
+                { "event bus subscribe waits",
+                  "a handler subscribed mid-publish waits for the next.",
+                  &tests_reentrant_event_bus_subscribe_waits },
+                { "event bus unsubscribe later",
+                  "a handler unsubscribed before its turn is skipped.",
+                  &tests_reentrant_event_bus_unsubscribe_later_skipped },
+                { "variant bus unsubscribe self",
+                  "a handler may unsubscribe itself; it lives on.",
+                  &tests_reentrant_variant_bus_unsubscribe_self },
+                { "variant bus subscribe waits",
+                  "a handler subscribed mid-publish waits for the next.",
+                  &tests_reentrant_variant_bus_subscribe_waits },
+                { "signal hub disconnect self",
+                  "a slot may disconnect itself; it lives on.",
+                  &tests_reentrant_signal_hub_disconnect_self },
+                { "signal hub connect waits",
+                  "a slot connected mid-emit waits for the next.",
+                  &tests_reentrant_signal_hub_connect_waits } } },
         dt::DBlockSpec{
             "factories & concept-constrained interfaces",
             "make_* helpers (C++14+) and the C++20 concept surface.",

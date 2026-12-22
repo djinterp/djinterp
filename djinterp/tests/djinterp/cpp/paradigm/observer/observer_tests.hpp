@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_OBSERVER_TESTS_
@@ -120,6 +120,19 @@ bool tests_observer_scoped_raii();
 bool tests_observer_connection_outlives_safe();
 bool tests_observer_fn_ptr_override();
 bool tests_observer_multi_arg();
+
+// - section: edits during a notify (observer_tests_reentrant.cpp)
+bool tests_reentrant_delegate_replace_self();
+bool tests_reentrant_delegate_clear_self();
+bool tests_reentrant_event_connect_waits();
+bool tests_reentrant_event_disconnect_self();
+bool tests_reentrant_event_disconnect_later_skipped();
+bool tests_reentrant_event_reused_slot_waits();
+bool tests_reentrant_event_compact_during();
+bool tests_reentrant_observer_connect_waits();
+bool tests_reentrant_observer_disconnect_all_during();
+bool tests_reentrant_observer_scoped_guard_mid_notify();
+bool tests_reentrant_observer_compact_during();
 
 // - section: capability traits (observer_tests_traits.cpp)
 bool tests_trait_has_connect();
@@ -337,6 +350,44 @@ inline
                             { "multi-arg",
                               "forwards multiple arguments.",
                               &tests_observer_multi_arg } } },
+        dt::DBlockSpec{
+            "edits during a notify",
+            "a callable that edits its observable: the slots in force when "
+            "the notify began run.",
+            std::vector<dt::DTestSpec>{
+                { "delegate replace self",
+                  "a delegate's callable may replace itself.",
+                  &tests_reentrant_delegate_replace_self },
+                { "delegate clear self",
+                  "a delegate's callable may disconnect itself.",
+                  &tests_reentrant_delegate_clear_self },
+                { "event connect waits",
+                  "a slot connected mid-notify waits for the next.",
+                  &tests_reentrant_event_connect_waits },
+                { "event disconnect self",
+                  "an event's slot may disconnect itself.",
+                  &tests_reentrant_event_disconnect_self },
+                { "event disconnect later",
+                  "a slot disconnected before its turn is skipped.",
+                  &tests_reentrant_event_disconnect_later_skipped },
+                { "event reused slot waits",
+                  "a slot refilled mid-notify waits for the next.",
+                  &tests_reentrant_event_reused_slot_waits },
+                { "event compact during",
+                  "a compact moves no slot out of its turn.",
+                  &tests_reentrant_event_compact_during },
+                { "observer connect waits",
+                  "a slot connected mid-notify waits for the next.",
+                  &tests_reentrant_observer_connect_waits },
+                { "observer disconnect_all during",
+                  "the rest are skipped; the runner lives.",
+                  &tests_reentrant_observer_disconnect_all_during },
+                { "observer scoped guard",
+                  "an object destroyed mid-notify is not called.",
+                  &tests_reentrant_observer_scoped_guard_mid_notify },
+                { "observer compact during",
+                  "a compact moves no slot out of its turn.",
+                  &tests_reentrant_observer_compact_during } } },
         dt::DBlockSpec{
             "capability traits",
             "SFINAE detectors and composite identity traits.",

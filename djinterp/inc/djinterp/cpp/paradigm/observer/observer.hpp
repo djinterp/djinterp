@@ -9,7 +9,7 @@
 *     │ Tier        Class             sizeof         Heap    Captures     │
 *     ├────────────────────────────────────────────────────────────────────┤
 *     │ 0  minimal  delegate<Sig>     8  (fn_ptr)    no      no *         │
-*     │ 1  fixed    event<Sig,N>      8N (fn_ptrs)   no      no *         │
+*     │ 1  fixed    event<Sig,N>      16N+8 (fn_ptr) no      no *         │
 *     │ 2  dynamic  observer<Sig>     ~24 (vector)   yes     yes          │
 *     └────────────────────────────────────────────────────────────────────┘
 *     * unless Callable is overridden to std::function or similar
@@ -24,6 +24,14 @@
 *     - delegate:  single slot. connect() replaces. no connection handle.
 *     - event:     N slots. connect() returns slot_id. no heap.
 *     - observer:  unlimited. connect() returns connection handle. RAII.
+*   Edits during a notify: a callable may connect and disconnect, on its
+* own observable or another, while it runs. Each notify walks the slots in
+* force when it began, so a slot connected meanwhile waits for the next
+* notify, and a slot disconnected before its turn is skipped, so a scoped
+* connection still guards an object destroyed during a notify. What runs
+* is a copy of the callable, which lives until it returns though its own
+* slot is cleared. (The event registry, as the C core, still runs a handler
+* unbound during an occurrence; its handlers own their state.)
 *   The Callable template parameter on each class controls what gets stored.
 * Default for delegate/event is a raw function pointer (zero overhead,
 * stateless lambdas decay to it). Default for observer is std::function
@@ -52,7 +60,7 @@
 * path:      /inc/djinterp/cpp/paradigm/observer/observer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -400,6 +408,8 @@ private:
 //   Heap:       never (unless Callable itself allocates).
 //   Captures:   no (with fn_ptr default).  Override Callable for captures.
 //   Lifetime:   no connection handle.  connect() replaces.  disconnect() nulls.
+//   Edits:      the callable may connect or disconnect while it runs: a copy
+//               of it runs, and the change reaches the next notify.
 //
 //   Stateless lambdas decay to function pointers and work out of the box:
 //     DDelegate<void(int)> d;
@@ -519,6 +529,9 @@ public:
      * @param[in] _args  the arguments, passed to the callable.
      * @return the callable's result; `Ret{}` when none is attached and `Ret`
      *         is not void.
+     *
+     * A copy of the callable runs, so it may replace or clear the delegate
+     * while it runs; the change reaches the next notify.
      */
     Ret notify(
         Args... _args
@@ -544,9 +557,12 @@ public:
         Args... _args
     ) const
     {
-        if (m_fn)
+        // a copy runs: the callable may replace or clear the delegate
+        const Callable fn = m_fn;
+
+        if (fn)
         {
-            m_fn(_args...);
+            fn(_args...);
         }
 
         return;
@@ -565,9 +581,12 @@ public:
         Args... _args
     ) const
     {
-        if (m_fn)
+        // a copy runs: the callable may replace or clear the delegate
+        const Callable fn = m_fn;
+
+        if (fn)
         {
-            return m_fn(_args...);
+            return fn(_args...);
         }
 
         return Ret{};
@@ -621,12 +640,19 @@ private:
 //==============================================================================
 //   Fixed-capacity inline array of callables.  No heap.  No connection handles.
 //
-//   Cost:       Capacity x sizeof(Callable) + sizeof(size_t).
-//               e.g. event<void(int), 4> ~ 40 bytes with fn_ptr.
+//   Cost:       Capacity x (sizeof(Callable) + sizeof(size_t))
+//               + sizeof(size_t): each slot's callable and its stamp, the
+//               connect that filled it, and the count of connects.
+//               e.g. event<void(int), 4> ~ 72 bytes with fn_ptr.
 //   Heap:       never (unless Callable itself allocates).
 //   Captures:   no (with fn_ptr default).  Override Callable for captures.
 //   Lifetime:   connect() returns a slot_id (std::size_t).  disconnect(id)
 //               nulls that slot.  Slots are reused on next connect().
+//   Edits:      a callable may connect, disconnect and compact while it
+//               runs.  A notify walks the slots filled when it began, by
+//               their stamps: a slot connected meanwhile waits for the next
+//               notify, even in a slot freed meanwhile; one disconnected
+//               before its turn is skipped; a copy of each callable runs.
 //
 //   Intended for scenarios where the observer count is known at compile time:
 //     event<void(int, int), 4>  on_resize;
@@ -671,8 +697,10 @@ public:
      * @brief Constructs an event with every slot null.
      */
     event()
+        : m_connects(0)
     {
         m_slots.fill(Callable{});
+        m_stamps.fill(0);
     }
 
     // ---- connect / disconnect -----------------------------------------------
@@ -692,7 +720,8 @@ public:
         {
             if (!static_cast<bool>(m_slots[i]))
             {
-                m_slots[i] = std::move(_fn);
+                m_slots[i]  = std::move(_fn);
+                m_stamps[i] = ++m_connects;
 
                 return i;
             }
@@ -804,17 +833,44 @@ public:
      * @brief Invokes every slot holding a callable, from slot 0 up.
      *
      * @param[in] _args  the arguments, passed to each callable.
+     *
+     * It walks the slots filled when it began: a callable connected while it
+     * runs waits for the next notify, one disconnected before its turn is
+     * skipped, and each runs as a copy, so it may clear its own slot.
      */
     void notify(
         Args... _args
     ) const
     {
-        for (auto& slot : m_slots)
+        std::array<std::size_t, Capacity> word{};
+        std::size_t                       letters = 0;
+        std::size_t                       from    = 0;
+
+        // the slots in force: the stamps of those holding a callable now
+        for (std::size_t i = 0; i < Capacity; ++i)
         {
-            if (static_cast<bool>(slot))
+            if (static_cast<bool>(m_slots[i]))
             {
-                slot(_args...);
+                word[letters++] = m_stamps[i];
             }
+        }
+
+        for (std::size_t k = 0; k < letters; ++k)
+        {
+            const DSlotId id = m_find_stamp(word[k],
+                                            from);
+
+            // disconnected before its turn: skipped
+            if (id == no_slot)
+            {
+                continue;
+            }
+
+            // a copy runs: the callable may clear or refill its own slot
+            const Callable slot = m_slots[id];
+
+            from = id + 1;
+            slot(_args...);
         }
 
         return;
@@ -843,6 +899,9 @@ public:
      *
      * @param[in] _id  the slot's id; must be below the capacity.
      * @return a reference to it.
+     *
+     * A callable stored through it takes the slot's stamp, not a new one,
+     * so a notify under way treats it as the slot's own.
      */
     Callable& at(
         DSlotId _id
@@ -882,8 +941,10 @@ public:
             {
                 if (write != read)
                 {
-                    m_slots[write] = std::move(m_slots[read]);
-                    m_slots[read]  = Callable{};
+                    m_slots[write]  = std::move(m_slots[read]);
+                    m_slots[read]   = Callable{};
+                    m_stamps[write] = m_stamps[read];
+                    m_stamps[read]  = 0;
                 }
 
                 ++write;
@@ -894,7 +955,37 @@ public:
     }
 
 private:
-    std::array<Callable, Capacity> m_slots;
+    // m_find_stamp
+    /**
+     * @brief The slot holding the callable a connect stamped, searched from a
+     *        slot onward and round.
+     *
+     * @param[in] _stamp  the stamp, as connect() gave it.
+     * @param[in] _from   the slot to search from; the capacity means slot 0.
+     * @return its slot's id, or `no_slot` once it is disconnected.
+     */
+    DSlotId m_find_stamp(
+        std::size_t _stamp,
+        std::size_t _from
+    ) const noexcept
+    {
+        for (std::size_t n = 0; n < Capacity; ++n)
+        {
+            const std::size_t i = ( (_from + n) % Capacity );
+
+            if ( (m_stamps[i] == _stamp) &&
+                 (static_cast<bool>(m_slots[i])) )
+            {
+                return i;
+            }
+        }
+
+        return no_slot;
+    }
+
+    std::array<Callable, Capacity>    m_slots;
+    std::array<std::size_t, Capacity> m_stamps;
+    std::size_t                       m_connects;
 };
 
 
@@ -912,6 +1003,12 @@ private:
 //               stored in a scoped_connection for RAII, or disconnected
 //               manually.  Destroying the observer invalidates all handles
 //               (they become no-ops, not dangling).
+//   Edits:      a callable may connect, disconnect, disconnect_all and
+//               compact while it runs.  A notify copies the live slots
+//               first: a slot connected meanwhile waits for the next notify,
+//               one disconnected before its turn is skipped, so a scoped
+//               connection still guards an object destroyed mid-notify, and
+//               each copy lives while it runs.
 //
 //   This is the "batteries included" tier.  Use it when:
 //     - You don't know how many observers you'll have
@@ -1045,13 +1142,31 @@ public:
      * @brief Invokes every live slot; dead slots are skipped.
      *
      * @param[in] _args  the arguments, passed to each callable.
+     *
+     * It walks a copy of the slots live when it began: a callable connected
+     * while it runs waits for the next notify, one disconnected before its
+     * turn is skipped, and each copy lives while it runs.
      */
     void notify(
         Args... _args
     ) const
     {
-        for (auto& slot : m_slots)
+        std::vector<slot_entry> word;
+
+        // the slots in force, copied: edits reach the next notify
+        word.reserve(m_slots.size());
+
+        for (const auto& slot : m_slots)
         {
+            if (*slot.m_alive)
+            {
+                word.push_back(slot);
+            }
+        }
+
+        for (const auto& slot : word)
+        {
+            // disconnected before its turn: skipped
             if (*slot.m_alive)
             {
                 slot.m_fn(_args...);

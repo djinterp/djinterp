@@ -13,6 +13,7 @@
 *   - event_registry_tests_run.cpp           -> III. run (the outer fold)
 *   - event_registry_tests_compile.cpp       -> III. compile (the fused path)
 *   - event_registry_tests_management.cpp    -> III. management/merge/queries
+*   - event_registry_tests_reentrant.cpp     -> III. edits during a dispatch
 *
 *   The lone shared check helper, event_registry_check, reports a failing
 * check (with its stringized expression and source location) and forwards the
@@ -43,7 +44,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_REGISTRY_TESTS_
@@ -296,6 +297,15 @@ bool tests_typed_queries();
 bool tests_aggregate_queries();
 bool tests_table_access();
 
+// III. edits during a dispatch
+bool tests_dispatch_bind_during_waits();
+bool tests_dispatch_unbind_self();
+bool tests_dispatch_unbind_later_still_runs();
+bool tests_dispatch_disable_later_masked();
+bool tests_dispatch_clear_during();
+bool tests_dispatch_nested_snapshots();
+bool tests_run_bind_reaches_next_occurrence();
+
 #ifdef DTEST_SPEC_MODE
 
 // =========================================================================
@@ -451,6 +461,34 @@ dt::DModuleSpec event_registry_spec()
                     { "table_access",
                       "the registry exposes its underlying table",
                       &tests_table_access },
+                }
+            },
+            dt::DBlockSpec{
+                "edits during a dispatch",
+                "A handler that edits its registry: the word in force when "
+                "the occurrence began is folded.",
+                {
+                    { "bind_during_waits",
+                      "a handler bound during an occurrence joins the next",
+                      &tests_dispatch_bind_during_waits },
+                    { "unbind_self",
+                      "a handler may unbind itself; its state stays alive",
+                      &tests_dispatch_unbind_self },
+                    { "unbind_later_still_runs",
+                      "a handler unbound before its turn still runs",
+                      &tests_dispatch_unbind_later_still_runs },
+                    { "disable_later_masked",
+                      "the mask is read as each handler is reached",
+                      &tests_dispatch_disable_later_masked },
+                    { "clear_during",
+                      "a clear leaves the running word whole",
+                      &tests_dispatch_clear_during },
+                    { "nested_snapshots",
+                      "each nested dispatch folds its own word",
+                      &tests_dispatch_nested_snapshots },
+                    { "run_bind_reaches_next_occurrence",
+                      "an edit in one occurrence reaches the next",
+                      &tests_run_bind_reaches_next_occurrence },
                 }
             },
         }

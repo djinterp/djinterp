@@ -18,6 +18,14 @@
 *        named channels with multi-cast notification.
 *     5. static - CRTP-based compile-time mediator with zero virtual
 *        overhead; the colleague set is fixed at compile time.
+*   Edits during a dispatch: a colleague, handler or slot may add, remove,
+* subscribe, unsubscribe, connect and disconnect while it runs, on its own
+* mediator or another. Each broadcast, publish and emit walks a copy of the
+* list in force when it began, so one added meanwhile waits for the next
+* dispatch, and one removed before its turn is skipped: a colleague is held
+* by a raw pointer, and its removal may mean it is being destroyed. A
+* handler or slot runs from the copy, so it lives until it returns though
+* it unsubscribes itself.
 *   Portability:
 *   - C++11  : classic mediator/colleague, event_bus (via re_std::any),
 *              signal_hub, colleague_base, SFINAE traits
@@ -47,7 +55,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -130,10 +138,10 @@ TABLE OF CONTENTS
 
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
     // std
-    #include <algorithm>  // std::remove_if
-    #include <memory>     // std::unique_ptr
+    #include <algorithm>  // std::lower_bound, std::remove_if
+    #include <memory>     // std::shared_ptr
     #include <string>     // std::string
-    #include <utility>    // std::move, std::forward
+    #include <utility>    // std::move, std::forward, std::pair
 #endif
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -494,7 +502,9 @@ private:
 // DConcreteMediator
 //   class: a generic concrete mediator that manages a dynamic set
 // of colleagues. receive() broadcasts the event to all registered
-// colleagues except the sender.
+// colleagues except the sender. A colleague may add and remove colleagues
+// while it handles a broadcast: one added waits for the next broadcast, and
+// one removed before its turn is skipped.
 class DConcreteMediator : public DMediatorBase
 {
 public:
@@ -513,7 +523,8 @@ public:
         DColleagueId cid = m_next_id++;
         _colleague->set_mediator(this,
                                  cid);
-        m_colleagues.push_back(_colleague);
+        m_colleagues.push_back({ cid,
+                                 _colleague });
 
         return cid;
     }
@@ -531,9 +542,9 @@ public:
         m_colleagues.erase(
             std::remove_if(m_colleagues.begin(),
                            m_colleagues.end(),
-                           [_id](DColleagueBase* c)
+                           [_id](const colleague_entry& _entry)
                            {
-                               return (c->id() == _id);
+                               return (_entry.m_id == _id);
                            }),
             m_colleagues.end());
 
@@ -546,18 +557,27 @@ public:
      *
      * @param[in] _sender  the originator's id.
      * @param[in] _event   the type-erased payload.
+     *
+     * It walks the colleagues registered when it began: one added while it
+     * runs waits for the next broadcast, and one removed before its turn is
+     * skipped and never touched.
      */
     void receive(
         DColleagueId       _sender,
         const re_std::any& _event
     ) override
     {
-        for (auto* colleague : m_colleagues)
+        // the colleagues in force, copied: edits reach the next broadcast
+        const std::vector<colleague_entry> word(m_colleagues);
+
+        for (const auto& entry : word)
         {
-            if (colleague->id() != _sender)
+            // the sender is skipped, and so is one removed before its turn
+            if ( (entry.m_id != _sender) &&
+                 (m_registered(entry.m_id)) )
             {
-                colleague->on_event(_sender,
-                                    _event);
+                entry.m_colleague->on_event(_sender,
+                                            _event);
             }
         }
 
@@ -576,7 +596,42 @@ public:
     }
 
 private:
-    std::vector<DColleagueBase*> m_colleagues;
+    // colleague_entry
+    //   struct: a registered colleague and the id this mediator gave it,
+    // kept here so a lookup never reads a colleague that may be gone.
+    struct colleague_entry
+    {
+        DColleagueId    m_id;
+        DColleagueBase* m_colleague;
+    };
+
+    // m_registered
+    /**
+     * @brief Whether a colleague is still registered; ids rise in the order
+     *        colleagues are added, so a binary search finds it.
+     *
+     * @param[in] _id  the colleague's id.
+     * @return `true` if it is still registered.
+     */
+    bool m_registered(
+        DColleagueId _id
+    ) const
+    {
+        const auto it = std::lower_bound(
+            m_colleagues.begin(),
+            m_colleagues.end(),
+            _id,
+            [](const colleague_entry& _entry,
+               DColleagueId           _key)
+            {
+                return (_entry.m_id < _key);
+            });
+
+        return ( (it != m_colleagues.end()) &&
+                 (it->m_id == _id) );
+    }
+
+    std::vector<colleague_entry> m_colleagues;
     DColleagueId                 m_next_id = 0;
 };
 
@@ -692,7 +747,9 @@ using DSubscriptionId = std::size_t;
 // DEventBus
 //   class: type-indexed publish/subscribe mediator. Handlers
 // subscribe to specific event types and are invoked when an event
-// of that type is published.
+// of that type is published. A handler may subscribe and unsubscribe while
+// it runs: one subscribed waits for the next publish, and one unsubscribed
+// before its turn is skipped.
 //
 // Usage:
 //   event_bus bus;
@@ -720,7 +777,7 @@ public:
 
         m_handlers.push_back(
             { tok,
-              std::unique_ptr<internal::event_handler_base>(
+              std::shared_ptr<internal::event_handler_base>(
                   new internal::typed_event_handler<Event, Fn>(
                       std::move(_fn))) });
 
@@ -754,6 +811,10 @@ public:
      * @brief Dispatches an event to all handlers registered for type Event.
      *
      * @param[in] _event  the event.
+     *
+     * It walks the handlers subscribed when it began: one subscribed while it
+     * runs waits for the next publish, and one unsubscribed before its turn
+     * is skipped.
      */
     template<typename Event>
     void publish(
@@ -764,13 +825,8 @@ public:
         re_std::any_type_id target_id =
             re_std::any_type_id_of<Event>::value;
 
-        for (auto& entry : m_handlers)
-        {
-            if (entry.m_handler->event_type() == target_id)
-            {
-                entry.m_handler->invoke(wrapped);
-            }
-        }
+        m_deliver(target_id,
+                  wrapped);
 
         return;
     }
@@ -791,13 +847,8 @@ public:
             re_std::any_type_id_of<
                 typename std::remove_reference<Event>::type>::value;
 
-        for (auto& entry : m_handlers)
-        {
-            if (entry.m_handler->event_type() == target_id)
-            {
-                entry.m_handler->invoke(wrapped);
-            }
-        }
+        m_deliver(target_id,
+                  wrapped);
 
         return;
     }
@@ -817,13 +868,8 @@ public:
     {
         re_std::any_type_id source_id = _event.type();
 
-        for (auto& entry : m_handlers)
-        {
-            if (entry.m_handler->event_type() == source_id)
-            {
-                entry.m_handler->invoke(_event);
-            }
-        }
+        m_deliver(source_id,
+                  _event);
 
         return;
     }
@@ -875,11 +921,76 @@ public:
     }
 
 private:
+    // DHandlerEntry
+    //   struct: a subscription; the handler is shared, so a publish's copy
+    // keeps it alive while it runs.
     struct DHandlerEntry
     {
         DSubscriptionId                               m_token;
-        std::unique_ptr<internal::event_handler_base> m_handler;
+        std::shared_ptr<internal::event_handler_base> m_handler;
     };
+
+    // m_subscribed
+    /**
+     * @brief Whether a subscription is still live; tokens rise in the order
+     *        handlers subscribe, so a binary search finds it.
+     *
+     * @param[in] _token  the subscription's token.
+     * @return `true` if it is still live.
+     */
+    bool m_subscribed(
+        DSubscriptionId _token
+    ) const
+    {
+        const auto it = std::lower_bound(
+            m_handlers.begin(),
+            m_handlers.end(),
+            _token,
+            [](const DHandlerEntry& _entry,
+               DSubscriptionId      _key)
+            {
+                return (_entry.m_token < _key);
+            });
+
+        return ( (it != m_handlers.end()) &&
+                 (it->m_token == _token) );
+    }
+
+    // m_deliver
+    /**
+     * @brief Invokes the handlers for an event type, as they stood when the
+     *        delivery began.
+     *
+     * @param[in] _type   the event's type id.
+     * @param[in] _event  the event, wrapped.
+     */
+    void m_deliver(
+        re_std::any_type_id _type,
+        const re_std::any&  _event
+    )
+    {
+        std::vector<DHandlerEntry> word;
+
+        // the handlers in force, copied: edits reach the next publish
+        for (const auto& entry : m_handlers)
+        {
+            if (entry.m_handler->event_type() == _type)
+            {
+                word.push_back(entry);
+            }
+        }
+
+        for (const auto& entry : word)
+        {
+            // unsubscribed before its turn: skipped
+            if (m_subscribed(entry.m_token))
+            {
+                entry.m_handler->invoke(_event);
+            }
+        }
+
+        return;
+    }
 
     std::vector<DHandlerEntry> m_handlers;
     DSubscriptionId            m_next_token = 0;
@@ -897,7 +1008,8 @@ private:
 // DVariantEventBus
 //   class: closed-set event bus parameterised on a fixed list of event
 // types. Uses std::variant internally, enabling exhaustive handling and
-// compile-time verification that all events are covered.
+// compile-time verification that all events are covered. A handler may
+// subscribe and unsubscribe while it runs, with the event bus's rule.
 //
 // Usage:
 //   using bus = variant_event_bus<click, keypress, resize>;
@@ -999,6 +1111,10 @@ public:
      * @brief Wraps the event in a variant and dispatches to all handlers.
      *
      * @param[in] _event  the event.
+     *
+     * It walks the handlers subscribed when it began: one subscribed while it
+     * runs waits for the next publish, and one unsubscribed before its turn
+     * is skipped.
      */
     template<typename Event>
     void publish(
@@ -1011,9 +1127,16 @@ public:
 
         event_variant v(_event);
 
-        for (auto& entry : m_handlers)
+        // the handlers in force, copied: edits reach the next publish
+        const std::vector<DHandlerEntry> word(m_handlers);
+
+        for (const auto& entry : word)
         {
-            entry.m_handler(v);
+            // unsubscribed before its turn: skipped
+            if (m_subscribed(entry.m_token))
+            {
+                entry.m_handler(v);
+            }
         }
 
         return;
@@ -1048,6 +1171,32 @@ private:
         std::function<void(const event_variant&)> m_handler;
     };
 
+    // m_subscribed
+    /**
+     * @brief Whether a subscription is still live; tokens rise in the order
+     *        handlers subscribe, so a binary search finds it.
+     *
+     * @param[in] _token  the subscription's token.
+     * @return `true` if it is still live.
+     */
+    bool m_subscribed(
+        DSubscriptionId _token
+    ) const
+    {
+        const auto it = std::lower_bound(
+            m_handlers.begin(),
+            m_handlers.end(),
+            _token,
+            [](const DHandlerEntry& _entry,
+               DSubscriptionId      _key)
+            {
+                return (_entry.m_token < _key);
+            });
+
+        return ( (it != m_handlers.end()) &&
+                 (it->m_token == _token) );
+    }
+
     std::vector<DHandlerEntry> m_handlers;
     DSubscriptionId            m_next_token = 0;
 };
@@ -1074,7 +1223,9 @@ using DSignalId = std::string;
 //------------------------------------------------------------------------------
 // DSignalHub
 //   class: named-signal multicast mediator. Callbacks are registered
-// under string keys and invoked when that signal is emitted.
+// under string keys and invoked when that signal is emitted. A slot may
+// connect and disconnect while it runs: one connected waits for the next
+// emit, and one disconnected before its turn is skipped.
 //
 // Usage:
 //   signal_hub hub;
@@ -1249,17 +1400,34 @@ public:
      *
      * @param[in] _channel  the channel's name.
      * @param[in] _event    the type-erased payload.
+     *
+     * It walks the slots connected when it began: one connected while it runs
+     * waits for the next emit, and one disconnected before its turn is
+     * skipped.
      */
     void emit(
         const DSignalId&   _channel,
         const re_std::any& _event
     )
     {
-        for (auto& slot : m_slots)
+        std::vector<std::pair<DSubscriptionId, handler_fn>> word;
+
+        // the channel's slots in force, copied: edits reach the next emit
+        for (const auto& slot : m_slots)
         {
             if (slot.m_channel == _channel)
             {
-                slot.m_handler(_event);
+                word.emplace_back(slot.m_token,
+                                  slot.m_handler);
+            }
+        }
+
+        for (const auto& slot : word)
+        {
+            // disconnected before its turn: skipped
+            if (m_connected(slot.first))
+            {
+                slot.second(_event);
             }
         }
 
@@ -1357,9 +1525,35 @@ private:
     struct slot_entry
     {
         DSubscriptionId m_token;
-        DSignalId          m_channel;
-        handler_fn         m_handler;
+        DSignalId       m_channel;
+        handler_fn      m_handler;
     };
+
+    // m_connected
+    /**
+     * @brief Whether a slot is still connected; tokens rise in the order
+     *        slots connect, so a binary search finds it.
+     *
+     * @param[in] _token  the slot's token.
+     * @return `true` if it is still connected.
+     */
+    bool m_connected(
+        DSubscriptionId _token
+    ) const
+    {
+        const auto it = std::lower_bound(
+            m_slots.begin(),
+            m_slots.end(),
+            _token,
+            [](const slot_entry& _entry,
+               DSubscriptionId   _key)
+            {
+                return (_entry.m_token < _key);
+            });
+
+        return ( (it != m_slots.end()) &&
+                 (it->m_token == _token) );
+    }
 
     std::vector<slot_entry> m_slots;
     DSubscriptionId         m_next_token = 0;
