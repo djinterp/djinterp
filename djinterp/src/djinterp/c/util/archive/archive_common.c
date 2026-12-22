@@ -4955,6 +4955,45 @@ d_internal_zip_unpack(
 }
 
 /**
+ * @brief Fills one entry from a ZIP member's record: the name copied into the
+ *        arena, the data unpacked just after it.
+ *
+ * @param[in]  _p      the archive bytes.
+ * @param[in]  _rec    the member's central record.
+ * @param[out] _slot   the arena's free space, at least name_len + usize bytes.
+ * @param[out] _entry  the entry filled.
+ * @return D_PACK_STATUS_OK, or the unpacker's failure.
+ */
+static
+enum dj_pack_status
+d_internal_zip_fill_entry(
+    const unsigned char*                 _p,
+    const struct dj_internal_zip_record* _rec,
+    unsigned char*                       _slot,
+    struct dj_archive_entry*             _entry
+)
+{
+    memcpy(_slot,
+           _rec->name,
+           _rec->name_len);
+    _entry->name.data    = (const char*)_slot;
+    _entry->name.length  = _rec->name_len;
+    _entry->data.data    = (_rec->usize != 0u)
+                         ? (_slot + _rec->name_len) : NULL;
+    _entry->data.size    = _rec->usize;
+    // a name ending in '/' is the format's way of saying "directory"; there
+    // is no type flag in a ZIP record.
+    _entry->is_directory = ( (_rec->name_len != 0u) &&
+                             (_rec->name[_rec->name_len - 1u] == '/') );
+    _entry->mode         = (_rec->attr >> 16) & 07777u;
+    _entry->mtime        = 0;
+
+    return d_internal_zip_unpack(_p,
+                                 _rec,
+                                 _slot + _rec->name_len);
+}
+
+/**
  * @brief Walk a ZIP's central directory, reporting each member.
  *
  * @param[in]  _in          the archive bytes.
@@ -5039,26 +5078,10 @@ d_internal_zip_walk(
 
         if (writing)
         {
-            struct dj_archive_entry* e = &_entries[i];
-
-            memcpy(arena + used,
-                   rec.name,
-                   rec.name_len);
-            e->name.data    = (const char*)(arena + used);
-            e->name.length  = rec.name_len;
-            e->data.data    = (rec.usize != 0u)
-                            ? (arena + used + rec.name_len) : NULL;
-            e->data.size    = rec.usize;
-            // a name ending in '/' is the format's way of saying
-            // "directory"; there is no type flag in a ZIP record.
-            e->is_directory = ( (rec.name_len != 0u) &&
-                                (rec.name[rec.name_len - 1u] == '/') );
-            e->mode         = (rec.attr >> 16) & 07777u;
-            e->mtime        = 0;
-            status          =
-                d_internal_zip_unpack(p,
-                                      &rec,
-                                      arena + used + rec.name_len);
+            status = d_internal_zip_fill_entry(p,
+                                               &rec,
+                                               arena + used,
+                                               &_entries[i]);
         }
 
         used += rec.name_len + rec.usize;
