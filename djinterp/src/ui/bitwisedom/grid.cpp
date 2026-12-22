@@ -175,11 +175,12 @@ struct resize
 };
 
 // header_drag
-//   Reorder the pinned Symbols and Value columns by dragging a heading.
+//   struct: a drag of the pinned symbols or value column's heading, which
+// swaps the two columns where it is let go over the other's.
 struct header_drag
 {
-    bool active = false;
-    bool names = false;
+    bool  active  = false;
+    bool  names   = false;
     float start_x = 0.0f;
 };
 
@@ -1791,7 +1792,8 @@ lay_out(
         {
             // wide enough for the ruler's "31:28" and for the digest
             const int         digits = (each.msb - each.lsb + 4) / 4;
-            const std::string widest(static_cast<std::size_t>(digits), 'F');
+            const std::string widest(static_cast<std::size_t>(digits),
+                                     'F');
             const std::string span   =
                 format_dec(static_cast<DU64>(each.msb)) + ":" +
                 format_dec(static_cast<DU64>(each.lsb));
@@ -3317,8 +3319,10 @@ void painter::row_cells(
     for (std::size_t i = first_column; i < last_column; ++i)
     {
         const column& each = l.columns[i];
-        const ImVec2  min(cells_x(each.x) + gap, top + gap);
-        const ImVec2  max(cells_x(each.x + each.w) - gap, bottom - gap);
+        const ImVec2  min(cells_x(each.x) + gap,
+                          top + gap);
+        const ImVec2  max(cells_x(each.x + each.w) - gap,
+                          bottom - gap);
 
         if (_row.kind == shown::usage)
         {
@@ -3786,7 +3790,8 @@ void painter::row_label(
     if (can_contain(*_row.source))
     {
         const float  size = ImGui::GetTextLineHeight() * 0.32f;
-        const ImVec2 centre(indent + size, top + l.row_h * 0.5f);
+        const ImVec2 centre(indent + size,
+                            top + l.row_h * 0.5f);
         const bool   open = !_row.source->collapsed;
 
         const float lean = size * 0.6f;
@@ -4068,7 +4073,8 @@ void painter::lines()
         for (std::size_t i = 0; i < runs.size(); ++i)
         {
             const float  from = (i == 0) ? rows_top : runs[i].first;
-            const ImVec2 min(cells_x(0.0f), from);
+            const ImVec2 min(cells_x(0.0f),
+                             from);
             const ImVec2 max(right, std::min(runs[i].second,
                                              view_max.y));
 
@@ -4295,7 +4301,8 @@ void painter::header()
             const band&  each = l.bands[static_cast<std::size_t>(which)];
             const DRgba  tone = (each.colour != 0) ? each.colour
                                                    : colours.accent;
-            const ImVec2 min(cells_x(l.columns[i].x) + 1.0f, top + 2.0f);
+            const ImVec2 min(cells_x(l.columns[i].x) + 1.0f,
+                             top + 2.0f);
             const ImVec2 max(cells_x(l.columns[end - 1].x +
                                      l.columns[end - 1].w) - 1.0f,
                              top + l.band_h - 2.0f);
@@ -4366,8 +4373,10 @@ void painter::header()
         for (std::size_t i = first_column; i < last_column; ++i)
         {
             const column& each = l.columns[i];
-            const ImVec2  min(cells_x(each.x), rtop);
-            const ImVec2  max(cells_x(each.x + each.w), rtop + l.ruler_h);
+            const ImVec2  min(cells_x(each.x),
+                              rtop);
+            const ImVec2  max(cells_x(each.x + each.w),
+                              rtop + l.ruler_h);
 
             const bool hovered = ( (m.ui.hover_bit >= each.lsb) &&
                                    (m.ui.hover_bit <= each.msb) );
@@ -7803,9 +7812,12 @@ void painter::cursor_mark()
     }
 
     const int id       = m.ui.cursor_column;
-    ImVec2    min(0.0f, top);
-    ImVec2    max(0.0f, top + l.row_h);
-    ImVec2    clip_min(cells_left, rows_top);
+    ImVec2    min(0.0f,
+                  top);
+    ImVec2    max(0.0f,
+                  top + l.row_h);
+    ImVec2    clip_min(cells_left,
+                       rows_top);
     ImVec2    clip_max = view_max;
 
     if ( (id == CURSOR_NAME) ||
@@ -8237,7 +8249,9 @@ draw_grid(
         const float  room  = ImGui::GetCurrentWindow()->InnerRect.GetWidth();
         const layout shape = lay_out(_model,
                                      room);
-        painter      paint(_model, _frame, shape);
+        painter      paint(_model,
+                           _frame,
+                           shape);
 
         paint.run();
     }
@@ -8282,6 +8296,12 @@ grid_spot(
                      _bit);
 }
 
+/*
+grid_spot
+  Read from the sighting the document's grid kept when it was last drawn: the
+row's index and the column its bit is shown in are found first, then the part's
+point within them.
+*/
 grid_point
 grid_spot(
     int                _document,
@@ -8471,6 +8491,12 @@ grid_written(
                         _row);
 }
 
+/*
+grid_columns
+  From the sighting the document's grid kept when it was last drawn: the symbols
+and value columns in the order shown, and the bits from after them to where the
+columns end, within the room.
+*/
 grid_columns_seen
 grid_columns(
     int _document
@@ -8535,6 +8561,11 @@ grid_special(
     return out;
 }
 
+/*
+grid_written
+  From the sighting the document's grid kept when it was last drawn: the row's
+label, where it ends, its note and how its cells were painted.
+*/
 grid_text
 grid_written(
     int _document,

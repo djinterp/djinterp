@@ -38,8 +38,17 @@ namespace gui
 namespace
 {
 
-// owner_colour
-//   the colour of the first target whose value, before, holds a bit.
+/**
+ * @brief The colour the flow view draws a bit's line in: the first target whose
+ *        value, before the operation, holds the bit.
+ *
+ * @param[in]  _model  the document, its preview worked out.
+ * @param[in]  _bit    the bit.
+ * @param[out] _owned  whether a target, or the probe, holds the bit.
+ * @return the target's colour - 0, none, for a transparent row, and the accent
+ *         for a target the resolution lacks - else the probe's colour, where
+ *         the probe holds the bit, else a middle grey.
+ */
 DRgba
 owner_colour(
     const model& _model,
@@ -88,6 +97,13 @@ owner_colour(
 
 }  // anonymous namespace
 
+/*
+draw_flow
+  The cells are as wide as the room allows, between 6 and 22 pixels, so a sheet
+of any width fits. Each bit an operation moves is drawn from where it came to
+where it goes, coloured by the row that owns it; a collision, before or after,
+is marked where it falls.
+*/
 void
 draw_flow(
     model&                        _model,
@@ -339,7 +355,8 @@ draw_flow(
         if (source < 0)
         {
             // a zero filled in
-            const ImVec2 at(x_of(bit) + cell * 0.5f, bottom - 6.0f);
+            const ImVec2 at(x_of(bit) + cell * 0.5f,
+                            bottom - 6.0f);
             list->AddCircle(at,
                             2.5f,
                             muted,

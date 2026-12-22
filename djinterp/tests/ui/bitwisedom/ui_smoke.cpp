@@ -4117,7 +4117,8 @@ the_next_run(
         ImGuiContext* const first = an_imgui();
 
         {
-            app run(settings, session);
+            app run(settings,
+                    session);
 
             frames(run,
                    3);
@@ -4171,7 +4172,8 @@ the_next_run(
         ImGuiContext* const second = an_imgui();
 
         {
-            app run(settings, session);
+            app run(settings,
+                    session);
 
             frames(run,
                    6);

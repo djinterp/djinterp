@@ -126,15 +126,27 @@ const char* const ENVIRONMENT = "environment.";
 // value in a range, a literal, an expression, a macro, and a group.
 const int ADD_KINDS = 7;
 
-// add_kind_name / add_kind_of
-//   a kind to add, by its place among ADD_KINDS: its name, and the kind
-// "edit.add" takes - a DDefKind's number, or -1 for a group.
+/**
+ * @brief A kind to add's name, by its place among ADD_KINDS.
+ *
+ * @param[in] _index  its place, from 0; one outside them is taken as the
+ *                    nearest end.
+ * @return the name, as the add menus show it.
+ */
 D_NODISCARD
 const char*
 add_kind_name(
     int _index
 );
 
+/**
+ * @brief The kind "edit.add" takes for a kind to add, by its place among
+ *        ADD_KINDS.
+ *
+ * @param[in] _index  its place, from 0; one outside them is taken as the
+ *                    nearest end.
+ * @return a DDefKind's number, or -1 for a group.
+ */
 D_NODISCARD
 int
 add_kind_of(
@@ -150,18 +162,26 @@ find_env_setting(
     const std::string& _path
 );
 
-// is_environment
-//   whether a path names one of the window's own settings.
+/**
+ * @brief Whether a path names one of the window's own settings.
+ *
+ * @param[in] _path  a setting's path.
+ * @return `true` if it begins with ENVIRONMENT.
+ */
 D_NODISCARD
 bool
 is_environment(
     const std::string& _path
 );
 
-// is_preference
-//   whether a sheet's setting is a preference a settings file carries -
-// how the sheet is drawn and written - rather than its content: its
-// title, width, affixes and names are its own.
+/**
+ * @brief Whether a sheet's setting is a preference a settings file
+ *        carries - how the sheet is drawn and written - rather than its
+ *        content: its title, width, affixes and names are its own.
+ *
+ * @param[in] _setting  one of the sheet's settings.
+ * @return `true` if a settings file carries it.
+ */
 D_NODISCARD
 bool
 is_preference(

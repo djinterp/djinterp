@@ -81,9 +81,12 @@ using uxoxo::option_set;
 using uxoxo::platform::imgui_blueprint;
 using uxoxo::platform::imgui_frame;
 
-// drafts
-//   what is typed in each "Add child..." field, by the field's ImGui ID,
-// while there is any.
+/**
+ * @brief What is typed in each "Add child..." field, by the field's ImGui ID,
+ *        while there is any.
+ *
+ * @return the drafts, a function-local static.
+ */
 std::unordered_map<ImGuiID, std::string>&
 drafts()
 {
@@ -92,8 +95,13 @@ drafts()
     return held;
 }
 
-// blank
-//   whether a text is nothing but spaces.
+/**
+ * @brief Whether a text is nothing but spaces.
+ *
+ * @param[in] _text  the text.
+ * @return `true` if it holds nothing but spaces, tabs and line breaks, or
+ *         nothing.
+ */
 bool
 blank(
     const std::string& _text
@@ -112,8 +120,11 @@ struct spotted
     ImVec2              middle;
 };
 
-// spots
-//   each control's last spot, by its key and part.
+/**
+ * @brief Each control's last spot, by its key and part.
+ *
+ * @return the spots, a function-local static.
+ */
 std::unordered_map<std::string, spotted>&
 spots()
 {
@@ -122,8 +133,12 @@ spots()
     return held;
 }
 
-// spot
-//   the last item drawn, kept as where the control with a key was.
+/**
+ * @brief Keeps the last item drawn as where the control with a key was, in this
+ *        context and frame.
+ *
+ * @param[in] _key  the control's key, and its part.
+ */
 void
 spot(
     const std::string& _key
@@ -140,8 +155,12 @@ spot(
     return;
 }
 
-// tip
-//   the element's "tooltip", under a mouse that has rested on the last item.
+/**
+ * @brief The element's "tooltip", under a mouse that has rested on the last
+ *        item.
+ *
+ * @param[in] _attrs  the element's attributes.
+ */
 void
 tip(
     const option_set& _attrs
@@ -160,9 +179,15 @@ tip(
     return;
 }
 
-// draw_children
-//   children drawn in [_from, _to), each under its key, or its index, as
-// uxoxo's containers draw theirs.
+/**
+ * @brief Draws some of an element's children, each under its key, or its index,
+ *        as uxoxo's containers draw theirs.
+ *
+ * @param[in]     _children  the children.
+ * @param[in]     _from      the first to draw.
+ * @param[in]     _to        one past the last.
+ * @param[in,out] _frame     the frame they draw in.
+ */
 void
 draw_children(
     const blueprint_list& _children,
@@ -197,8 +222,12 @@ draw_children(
     return;
 }
 
-// lines
-//   a text's lines, without their breaks.
+/**
+ * @brief A text's lines.
+ *
+ * @param[in] _text  the text.
+ * @return each line, without its break.
+ */
 std::vector<std::string>
 lines(
     const std::string& _text
@@ -229,10 +258,16 @@ lines(
     return out;
 }
 
-// central
-//   the central node of a dock space's tree: where its documents go. Found
-// by walking the tree, not from the root's record of it, which a merge
-// earlier in the frame can leave behind.
+/**
+ * @brief The central node of a dock space's tree: where its documents go.
+ *
+ * @param[in,out] _node  the tree's root, or a node within it; `nullptr` for
+ *                       none.
+ * @return the central node, or `nullptr` where the tree has none.
+ *
+ * Found by walking the tree, not from the root's record of it, which a merge
+ * earlier in the frame can leave behind.
+ */
 ImGuiDockNode*
 central(
     ImGuiDockNode* _node
@@ -259,8 +294,14 @@ central(
     return nullptr;
 }
 
-// leaves_with_windows
-//   how many of a tree's leaves hold windows, the last found kept.
+/**
+ * @brief How many of a tree's leaves hold windows.
+ *
+ * @param[in,out] _node  the tree's root; `nullptr` for none.
+ * @param[out]    _last  the last such leaf found; left as it was where there is
+ *                       none.
+ * @return the count.
+ */
 int
 leaves_with_windows(
     ImGuiDockNode*  _node,
@@ -290,10 +331,15 @@ leaves_with_windows(
                                  _last) );
 }
 
-// refresh_root
-//   a root's record of its middle, and of its one node with windows, made
-// true again after a merge. ImGui makes it so once a frame; a split later
-// in the same frame reads it, and would follow a node the merge freed.
+/**
+ * @brief Makes a root's record of its middle, and of its one node with windows,
+ *        true again after a merge.
+ *
+ * @param[in,out] _root  the dock space's root node.
+ *
+ * ImGui makes it so once a frame; a split later in the same frame reads it, and
+ * would follow a node the merge freed.
+ */
 void
 refresh_root(
     ImGuiDockNode* _root
@@ -310,10 +356,16 @@ refresh_root(
     return;
 }
 
-// repoint
-//   every window docked by reference to a node - not in it this frame, or
-// never shown at all - docked by reference to another: a node split has
-// none of its own, and a window that points at one would float.
+/**
+ * @brief Docks every window docked by reference to one node - not in it this
+ *        frame, or never shown at all - by reference to another instead.
+ *
+ * @param[in] _from  the node they point at.
+ * @param[in] _to    the node they are to point at.
+ *
+ * A node split has no windows of its own, and a window that points at one would
+ * float.
+ */
 void
 repoint(
     ImGuiID _from,
@@ -344,15 +396,19 @@ repoint(
     return;
 }
 
-/*
-lay_out
-  A dock space laid out as a new workspace's: the inspector down the right
-the whole height, the tool windows below the rest, the symbols tree on the
-left above them, and the documents in the middle, the central node. Each
-line of the layout names a window and its place - "left", "right", "top"
-or "bottom"; "top" is the middle - and every window named is docked there,
-open or not, so one opened later opens in its place.
-*/
+/**
+ * @brief Lays a dock space out as a new workspace's.
+ *
+ * @param[in] _space   the dock space's id.
+ * @param[in] _size    its size.
+ * @param[in] _layout  a line for each window: its name and its place - "left",
+ *                     "right", "top" or "bottom"; "top" is the middle.
+ *
+ * The inspector goes down the right the whole height, the tool windows below
+ * the rest, the symbols tree on the left above them, and the documents in the
+ * middle, the central node. Every window named is docked in its place, open or
+ * not, so one opened later opens there.
+ */
 void
 lay_out(
     ImGuiID            _space,
@@ -408,16 +464,22 @@ lay_out(
     return;
 }
 
-/*
-arrange
-  The documents laid out afresh in the dock space's middle: each taken from
-wherever it is docked and pointed at the middle, then - for columns, rows
-or a grid - the middle split into a cell for each, the grid's rows as even
-as their number allows and its last row the shortest. The windows that
-shared the middle with them, the macros and the templates, stay in its
-first cell. It waits until every document has been shown once, and says
-whether it has laid them out.
-*/
+/**
+ * @brief Lays the documents out afresh in the dock space's middle.
+ *
+ * @param[in] _space      the dock space's id.
+ * @param[in] _documents  the documents' window keys, a line each.
+ * @param[in] _way        how: 0 as tabs, all in the middle; 1 in columns; 2 in
+ *                        rows; 3 in a grid.
+ * @return `true` if it has laid them out; `false` while a document has not yet
+ *         been shown once, for it to wait until each has.
+ *
+ * Each document is taken from wherever it is docked and pointed at the middle;
+ * then, for columns, rows or a grid, the middle is split into a cell for each,
+ * the grid's rows as even as their number allows and its last row the shortest.
+ * The windows that shared the middle with them, the macros and the templates,
+ * stay in its first cell.
+ */
 bool
 arrange(
     ImGuiID            _space,
@@ -560,8 +622,12 @@ arrange(
     return true;
 }
 
-// choose_tab
-//   a docked window's tab chosen in its dock, from the next frame.
+/**
+ * @brief Chooses a docked window's tab in its dock, from the next frame.
+ *
+ * @param[in,out] _window  the window; `nullptr`, or one not docked with a tab
+ *                         bar, chooses nothing.
+ */
 void
 choose_tab(
     ImGuiWindow* _window
@@ -587,8 +653,13 @@ choose_tab(
     return;
 }
 
-// dock_of
-//   a dock space's id, as an attribute carries it: decimal text.
+/**
+ * @brief A dock space's id, as an attribute carries it: decimal text.
+ *
+ * @param[in] _attrs  the attributes.
+ * @param[in] _key    the attribute's name.
+ * @return the id; 0 for none.
+ */
 ImGuiID
 dock_of(
     const option_set& _attrs,
@@ -613,8 +684,11 @@ struct space_times
     int laid  = -1;
 };
 
-// spaces
-//   each dock space's times, by its id, in the ImGui drawing it.
+/**
+ * @brief Each dock space's times, by its id, in the ImGui drawing it.
+ *
+ * @return the times, kept for each ImGui context.
+ */
 std::unordered_map<ImGuiID, space_times>&
 spaces()
 {
@@ -630,9 +704,13 @@ spaces()
 // frames size its nodes before the windows docked in them are drawn.
 const int SETTLING = 2;
 
-// settled
-//   whether a dock space's nodes have their sizes: shown long enough since
-// it appeared and since it was laid out.
+/**
+ * @brief Whether a dock space's nodes have their sizes.
+ *
+ * @param[in] _space  the dock space's id.
+ * @return `true` once it has been shown for SETTLING frames since it appeared
+ *         and since it was laid out.
+ */
 bool
 settled(
     ImGuiID _space
@@ -655,8 +733,11 @@ struct sighting
     int                 frame   = -1;
 };
 
-// seen
-//   each dock window's last sighting, by its key.
+/**
+ * @brief Each dock window's last sighting, by its key.
+ *
+ * @return the sightings, a function-local static.
+ */
 std::unordered_map<std::string, sighting>&
 seen()
 {
@@ -665,9 +746,11 @@ seen()
     return held;
 }
 
-// in_front
-//   the key of the dock window that last took the keyboard, by the ImGui it
-// took it in.
+/**
+ * @brief The key of the dock window that last took the keyboard.
+ *
+ * @return the key, kept for each ImGui context.
+ */
 std::string&
 in_front()
 {
@@ -683,6 +766,12 @@ struct zoomed
 {
     bool pushed = false;
 
+    /**
+     * @brief Pushes a window's font size and spacings at its zoom, for its
+     *        content.
+     *
+     * @param[in] _zoom  the zoom; at 1, nothing is pushed.
+     */
     explicit
     zoomed(
         float _zoom
@@ -719,6 +808,9 @@ struct zoomed
         pushed = true;
     }
 
+    /**
+     * @brief Pops what was pushed, if anything was.
+     */
     ~zoomed()
     {
         if (pushed)
@@ -1508,6 +1600,11 @@ draw_menu_bar_rest(
     return;
 }
 
+/*
+control_spot
+  A spot counts only when it was seen in this context in this frame or the last:
+a spot from a window since closed, or from another test's context, is not found.
+*/
 grid_point
 control_spot(
     const std::string& _key
@@ -1527,6 +1624,10 @@ control_spot(
                        found->second.middle.y };
 }
 
+/*
+window_seen
+  Seen in this context in this frame or the last, as control_spot counts a spot.
+*/
 bool
 window_seen(
     const std::string& _key
@@ -1543,9 +1644,12 @@ window_seen(
 //   what a pinned tab's name begins with: room for its pin.
 const char* const PIN_ROOM = "      ";
 
-// tab_drafts
-//   what is being typed over a window's tab, renaming it, by the window's
-// key.
+/**
+ * @brief What is being typed over a window's tab, renaming it, by the window's
+ *        key.
+ *
+ * @return the drafts, a function-local static.
+ */
 std::map<std::string, std::string>&
 tab_drafts()
 {
@@ -1582,9 +1686,13 @@ struct tab_place
     bool  in_view = false;
 };
 
-// tab_places
-//   each dock node's tab bar, by the node's id, as the documents docked
-// there asked in the frame before, kept until the dock space is next drawn.
+/**
+ * @brief Each dock node's tab bar, by the node's id, as the documents docked
+ *        there asked in the frame before, kept until the dock space is next
+ *        drawn.
+ *
+ * @return the places, a function-local static.
+ */
 std::map<ImGuiID, tab_place>&
 tab_places()
 {
@@ -1593,11 +1701,14 @@ tab_places()
     return held;
 }
 
-// set_tab_places
-//   every dock node's tab bar where its documents asked, and the tabs of a
-// node no document asked for across its width, at its left; the requests
-// then let go, for the next frame's. And each node's pinned tabs before
-// the rest: one moved a frame, as ImGui moves tabs.
+/**
+ * @brief Puts every dock node's tab bar where its documents asked, and the tabs
+ *        of a node no document asked for across its width, at its left; then
+ *        lets the requests go, for the next frame's.
+ *
+ * @param[in] _pinned  the keys of the pinned tabs, which go before the rest:
+ *                     one moved a frame, as ImGui moves tabs.
+ */
 void
 set_tab_places(
     const std::vector<std::string>& _pinned
@@ -1694,9 +1805,13 @@ tab_row_places()
     return BITWISEDOM_TAB_PLACES;
 }
 
-// tab_keys
-//   the keys of the windows a dock node's tabs show, in the order the tabs
-// are in: what follows "###" in each window's name.
+/**
+ * @brief The keys of the windows a dock node's tabs show, in the order the tabs
+ *        are in.
+ *
+ * @param[in] _node  the node; one without a tab bar has none.
+ * @return what follows "###" in each window's name.
+ */
 std::vector<std::string>
 tab_keys(
     const ImGuiDockNode* _node
@@ -1726,9 +1841,15 @@ tab_keys(
     return out;
 }
 
-// draw_pin
-//   a pushpin, its head up and to the right, its point down and to the
-// left, centred at _at.
+/**
+ * @brief Draws a pushpin, its head up and to the right, its point down and to
+ *        the left.
+ *
+ * @param[in,out] _list    the draw list to draw it in.
+ * @param[in]     _at      its centre.
+ * @param[in]     _size    its size.
+ * @param[in]     _colour  its colour.
+ */
 void
 draw_pin(
     ImDrawList* _list,
@@ -1738,9 +1859,12 @@ draw_pin(
 )
 {
     const float  r = _size * 0.24f;
-    const ImVec2 head(_at.x + _size * 0.18f, _at.y - _size * 0.18f);
-    const ImVec2 base(_at.x - _size * 0.02f, _at.y + _size * 0.02f);
-    const ImVec2 tip(_at.x - _size * 0.36f, _at.y + _size * 0.36f);
+    const ImVec2 head(_at.x + _size * 0.18f,
+                      _at.y - _size * 0.18f);
+    const ImVec2 base(_at.x - _size * 0.02f,
+                      _at.y + _size * 0.02f);
+    const ImVec2 tip(_at.x - _size * 0.36f,
+                     _at.y + _size * 0.36f);
 
     _list->AddCircleFilled(head,
                            r,
@@ -1846,12 +1970,17 @@ namespace
 
 #if BITWISEDOM_TAB_PLACES >= 1
 
-/*
-paint_tab_row_ground
-  The grid's ground up through a tab row, and an edge, either side of the
-tabs, from the row's _left to _from and from _to to its _right, where the
-tabs do not reach.
-*/
+/**
+ * @brief Paints the grid's ground up through a tab row, and an edge, either
+ *        side of the tabs, where they do not reach.
+ *
+ * @param[in,out] _window  the window whose draw list it is painted in.
+ * @param[in]     _node    the window's dock node, whose top the row is.
+ * @param[in]     _left    the row's left end.
+ * @param[in]     _right   its right end.
+ * @param[in]     _from    where the tabs begin.
+ * @param[in]     _to      where they end.
+ */
 void
 paint_tab_row_ground(
     ImGuiWindow*         _window,
@@ -1912,16 +2041,25 @@ paint_tab_row_ground(
     return;
 }
 
-/*
-place_tab_row
-  A document's tab row: its node's tabs over the grid's columns the
-preferences name - every one, the bits, the symbols column or the value
-column - at their left or their right, from the next frame; the grid's
-ground up through the row either side of them, while the window is _shown.
-The document in view has the say, where a node holds several. Where the
-tab bar can only begin inset, it runs on to the node's right edge, its tabs
-at its left.
-*/
+/**
+ * @brief Places a document's tab row over the grid's columns the preferences
+ *        name.
+ *
+ * @param[in]     _attrs     the document's window's attributes: "tabs_over" and
+ *                           "tabs_right".
+ * @param[in]     _key       the window's key, under which the row's ends are
+ *                           kept for the tests.
+ * @param[in,out] _window    the window, docked with a tab bar.
+ * @param[in]     _document  the document's id.
+ * @param[in]     _shown     whether the window is in view this frame.
+ *
+ * Its node's tabs go over every column, the bits, the symbols column or the
+ * value column, at their left or their right, from the next frame; the
+ * grid's ground goes up through the row either side of them, while the
+ * window is shown. The document in view has the say, where a node holds
+ * several. Where the tab bar can only begin inset, it runs on to the node's
+ * right edge, its tabs at its left.
+ */
 void
 place_tab_row(
     const option_set&  _attrs,
@@ -2019,11 +2157,21 @@ place_tab_row(
 
 #else
 
-/*
-place_tab_row
-  Nothing, where uxoxo's Dear ImGui cannot place a tab bar: the tabs stay
-at the left of the whole row.
-*/
+/**
+ * @brief Places a document's tab row over the grid's columns the preferences
+ *        name.
+ *
+ * @param[in]     _attrs     the document's window's attributes: "tabs_over" and
+ *                           "tabs_right".
+ * @param[in]     _key       the window's key, under which the row's ends are
+ *                           kept for the tests.
+ * @param[in,out] _window    the window, docked with a tab bar.
+ * @param[in]     _document  the document's id.
+ * @param[in]     _shown     whether the window is in view this frame.
+ *
+ * Nothing, where uxoxo's Dear ImGui cannot place a tab bar: the tabs stay at
+ * the left of the whole row.
+ */
 void
 place_tab_row(
     const option_set&  _attrs,

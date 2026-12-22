@@ -62,8 +62,13 @@ const tool_info TOOLS[TOOL_COUNT] = {
     { "Display",    "display",    dock_slot::bottom, false },
     { "Console",    "console",    dock_slot::bottom, false } };
 
-// info
-//   a tool's row, held to the table.
+/**
+ * @brief A tool window's row of the tool windows' table.
+ *
+ * @param[in] _tool  the tool window; one outside the table is taken as its
+ *                   nearest end.
+ * @return the row.
+ */
 const tool_info&
 info(
     tool _tool
@@ -78,6 +83,10 @@ info(
 
 }  // anonymous namespace
 
+/*
+tool_title
+  From the tool windows' table.
+*/
 const char*
 tool_title(
     tool _tool
@@ -86,6 +95,10 @@ tool_title(
     return info(_tool).title;
 }
 
+/*
+tool_key
+  From the tool windows' table.
+*/
 const char*
 tool_key(
     tool _tool
@@ -94,6 +107,10 @@ tool_key(
     return info(_tool).key;
 }
 
+/*
+tool_slot
+  From the tool windows' table.
+*/
 dock_slot
 tool_slot(
     tool _tool
@@ -102,6 +119,10 @@ tool_slot(
     return info(_tool).slot;
 }
 
+/*
+tool_open
+  From the tool windows' table.
+*/
 bool
 tool_open(
     tool _tool
@@ -110,6 +131,11 @@ tool_open(
     return info(_tool).open;
 }
 
+/*
+tool_for_page
+  The bottom panel's pages in their old order; a page outside them is clamped to
+its nearest end.
+*/
 tool
 tool_for_page(
     int _page
@@ -128,6 +154,10 @@ tool_for_page(
                             count - 1)];
 }
 
+/*
+document_key
+  "doc" and the document's id.
+*/
 std::string
 document_key(
     int _document
@@ -136,6 +166,10 @@ document_key(
     return "doc" + std::to_string(_document);
 }
 
+/*
+tool_window_key
+  "w", the workspace's number, a dot and the tool window's key.
+*/
 std::string
 tool_window_key(
     int  _workspace,
@@ -145,6 +179,11 @@ tool_window_key(
     return "w" + std::to_string(_workspace) + "." + tool_key(_tool);
 }
 
+/*
+dock_id
+  ImGui's hash of a name the workspace's number makes, so the id is the same in
+every run and the layout ImGui saved finds its dock space again.
+*/
 unsigned int
 dock_id(
     int _workspace
@@ -155,6 +194,10 @@ dock_id(
     return static_cast<unsigned int>(ImHashStr(name.c_str()));
 }
 
+/*
+zoom_of
+  A window the shell holds no zoom for is at 1.
+*/
 float
 zoom_of(
     const shell_state& _shell,

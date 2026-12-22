@@ -84,6 +84,12 @@ struct glfw_voice
     std::string          last;
 };
 
+/**
+ * @brief What GLFW said last, and the program that says the rest, for GLFW's
+ *        error callback, which has no other way to reach them.
+ *
+ * @return the voice, a function-local static.
+ */
 glfw_voice&
 voice()
 {
@@ -92,11 +98,15 @@ voice()
     return held;
 }
 
-/*
-report_glfw_error
-  GLFW's error callback: its words kept, for an error that keeps the window
-from opening; said as a warning once the window is open.
-*/
+/**
+ * @brief GLFW's error callback.
+ *
+ * @param[in] _code     GLFW's error code.
+ * @param[in] _message  its words; `nullptr` for none.
+ *
+ * Its words are kept, for an error that keeps the window from opening; once the
+ * window is open, they are said as a warning.
+ */
 void
 report_glfw_error(
     int         _code,
@@ -117,10 +127,12 @@ report_glfw_error(
     return;
 }
 
-/*
-cannot_open
-  The window could not be opened: said, with what GLFW said last; trouble.
-*/
+/**
+ * @brief Says that the window could not be opened, with what GLFW said last.
+ *
+ * @param[in] _program  the program, which says it.
+ * @return D_CLI_EXIT_TROUBLE.
+ */
 int
 cannot_open(
     const kit::DProgram& _program
@@ -135,12 +147,15 @@ cannot_open(
     return D_CLI_EXIT_TROUBLE;
 }
 
-/*
-write_ppm
-  The framebuffer as a binary PPM, top row first, written as the kit writes
-a file - whole or not at all, `-` standard output: 0, or the errno value
-the write failed with.
-*/
+/**
+ * @brief Writes the framebuffer as a binary PPM, top row first, as the kit
+ *        writes a file: whole or not at all.
+ *
+ * @param[in] _path    the file; "-" is standard output.
+ * @param[in] _width   the framebuffer's width, in pixels.
+ * @param[in] _height  its height, in pixels.
+ * @return 0, or the errno value the write failed with.
+ */
 int
 write_ppm(
     const std::string& _path,
@@ -180,9 +195,12 @@ write_ppm(
                            image);
 }
 
-// dropped
-//   the files dropped on the window since the last frame: GLFW gives their
-// paths as UTF-8.
+/**
+ * @brief The files dropped on the window since the last frame, as GLFW gives
+ *        their paths: in UTF-8.
+ *
+ * @return the list, a function-local static.
+ */
 std::vector<std::string>&
 dropped()
 {
@@ -191,6 +209,14 @@ dropped()
     return held;
 }
 
+/**
+ * @brief GLFW's drop callback: the paths dropped added to dropped(), for the
+ *        next frame to post.
+ *
+ * @param[in,out] _window  the window; not read.
+ * @param[in]     _count   how many paths.
+ * @param[in]     _paths   the paths, in UTF-8.
+ */
 void
 take_drop(
     GLFWwindow*  _window,
@@ -208,12 +234,17 @@ take_drop(
     return;
 }
 
-/*
-open_window
-  GLFW, then the window and its GL context, CONTEXT_MAJOR.CONTEXT_MINOR -
-core and forward-compatible on macOS - `_glsl` the shaders' version to
-match; hidden for a screenshot. NULL, GLFW let go, when either fails.
-*/
+/**
+ * @brief Starts GLFW, then opens the window and its GL context.
+ *
+ * @param[in]  _options  the window's options: its size, and whether it is
+ *                       hidden, for a screenshot.
+ * @param[out] _glsl     the shaders' version, to match the context.
+ * @return the window, or `nullptr`, GLFW let go, when either fails.
+ *
+ * The context is CONTEXT_MAJOR.CONTEXT_MINOR, core and forward-compatible on
+ * macOS.
+ */
 GLFWwindow*
 open_window(
     const window_options& _options,
@@ -262,12 +293,17 @@ open_window(
     return window;
 }
 
-/*
-start_imgui
-  The display's scale - the one asked for, else the window's content scale
--- then ImGui's context and backends, and the fonts at that scale. The
-window keeps its own settings file, so ImGui keeps none.
-*/
+/**
+ * @brief Starts ImGui over the window: its context and backends, and the fonts
+ *        at the display's scale.
+ *
+ * @param[in,out] _window   the window, its GL context current.
+ * @param[in]     _options  the window's options: the scale asked for, or 0 for
+ *                          the window's content scale.
+ * @param[in]     _glsl     the shaders' version, as open_window gave it.
+ *
+ * The window keeps its own settings file, so ImGui keeps none.
+ */
 void
 start_imgui(
     GLFWwindow*           _window,
@@ -306,12 +342,16 @@ start_imgui(
     return;
 }
 
-/*
-draw_frame
-  One frame: the files dropped since the last posted to the app, then the
-app between NewFrame and Render, drawn over the theme's background. The
-framebuffer's size, for a screenshot.
-*/
+/**
+ * @brief Draws one frame: the files dropped since the last posted to the
+ *        window, then the window between NewFrame and Render, over the theme's
+ *        background.
+ *
+ * @param[in,out] _window  the GLFW window.
+ * @param[in,out] _app     the window's state.
+ * @param[out]    _width   the framebuffer's width, for a screenshot.
+ * @param[out]    _height  its height.
+ */
 void
 draw_frame(
     GLFWwindow* _window,
@@ -360,11 +400,16 @@ draw_frame(
     return;
 }
 
-/*
-photograph
-  The screenshot, taken before the buffers swap: written, and said with -v;
-or not, and said as the kit says a file it could not write.
-*/
+/**
+ * @brief Takes the screenshot, before the buffers swap: written, and said with
+ *        -v; or not, and said as the kit says a file it could not write.
+ *
+ * @param[in] _program  the program, which says it.
+ * @param[in] _options  the window's options: the screenshot's path.
+ * @param[in] _width    the framebuffer's width.
+ * @param[in] _height   its height.
+ * @return D_CLI_EXIT_OK, or the kit's status for a file it could not write.
+ */
 int
 photograph(
     const kit::DProgram&  _program,
@@ -392,12 +437,19 @@ photograph(
     return D_CLI_EXIT_OK;
 }
 
-/*
-run_frames
-  The app, its events posted, and its frames until the window is closed -
-by the user, by the app quitting, or by the screenshot, the last frame. The
-app's session and settings are kept unless a screenshot is taken.
-*/
+/**
+ * @brief Runs the window: its events posted, then its frames until it is closed
+ *        - by the user, by the window quitting, or by the screenshot, the last
+ *        frame.
+ *
+ * @param[in]     _program  the program, which says what goes wrong.
+ * @param[in,out] _window   the GLFW window, ImGui started over it.
+ * @param[in]     _options  the window's options: its events, and the
+ *                          screenshot's path.
+ * @return D_CLI_EXIT_OK, or the screenshot's status.
+ *
+ * The window's session and settings are kept unless a screenshot is taken.
+ */
 int
 run_frames(
     const kit::DProgram&  _program,

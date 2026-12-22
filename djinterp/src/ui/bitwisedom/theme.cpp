@@ -57,8 +57,14 @@ const float READABLE = 4.5f;
 // picture that must be seen.
 const float MIN_CONTRAST = 3.0f;
 
-// channel_of
-//   one 8-bit channel of an ImGui colour, by its shift.
+/**
+ * @brief One 8-bit channel of a colour as ImGui packs one.
+ *
+ * @param[in] _colour  the colour.
+ * @param[in] _shift   the channel's shift: IM_COL32_R_SHIFT, IM_COL32_G_SHIFT,
+ *                     IM_COL32_B_SHIFT or IM_COL32_A_SHIFT.
+ * @return the channel, from 0 to 1.
+ */
 float
 channel_of(
     ImU32 _colour,
@@ -68,8 +74,14 @@ channel_of(
     return static_cast<float>((_colour >> _shift) & 0xFFu) / 255.0f;
 }
 
-// linear
-//   one sRGB channel, in [0, 1], as linear light.
+/**
+ * @brief One sRGB channel as linear light.
+ *
+ * @param[in] _channel  the channel, from 0 to 1.
+ * @return the light, from 0 to 1.
+ *
+ * sRGB's own curve: a straight line near black, a 2.4 power above it.
+ */
 float
 linear(
     float _channel
@@ -84,8 +96,13 @@ linear(
                     2.4f);
 }
 
-// luminance
-//   an opaque colour's relative luminance, in [0, 1]; its alpha is not read.
+/**
+ * @brief An opaque colour's relative luminance, as WCAG defines it; its alpha
+ *        is not read.
+ *
+ * @param[in] _colour  the colour.
+ * @return the luminance, from 0 to 1.
+ */
 float
 luminance(
     ImU32 _colour
@@ -99,8 +116,12 @@ luminance(
                                          IM_COL32_B_SHIFT)) );
 }
 
-// opaque
-//   a colour with its alpha full.
+/**
+ * @brief A colour with its alpha full.
+ *
+ * @param[in] _colour  the colour.
+ * @return the colour, opaque.
+ */
 ImU32
 opaque(
     ImU32 _colour
@@ -109,8 +130,15 @@ opaque(
     return (_colour | IM_COL32_A_MASK);
 }
 
-// shade
-//   a colour lighter (positive) or darker (negative) by an amount.
+/**
+ * @brief A colour made lighter or darker, its alpha kept.
+ *
+ * @param[in] _colour  the colour.
+ * @param[in] _amount  how much, added to each of its channels: positive is
+ *                     lighter, negative darker; each channel is then held to 0
+ *                     to 1.
+ * @return the colour shaded.
+ */
 ImVec4
 shade(
     const ImVec4& _colour,
@@ -130,6 +158,13 @@ shade(
                   _colour.w);
 }
 
+/**
+ * @brief A colour with its alpha replaced.
+ *
+ * @param[in] _colour  the colour.
+ * @param[in] _alpha   the alpha, from 0 to 1.
+ * @return the colour.
+ */
 ImVec4
 alpha(
     const ImVec4& _colour,
@@ -144,6 +179,11 @@ alpha(
 
 }  // anonymous namespace
 
+/*
+to_u32
+  DRgba holds red in its top byte, ImGui's packed colour in its bottom one: each
+channel moved across.
+*/
 ImU32
 to_u32(
     DRgba _colour
@@ -155,6 +195,10 @@ to_u32(
                     _colour & 0xFFu);
 }
 
+/*
+to_vec4
+  Each channel as a float from 0 to 1.
+*/
 ImVec4
 to_vec4(
     DRgba _colour
@@ -170,6 +214,10 @@ to_vec4(
                           3));
 }
 
+/*
+mix
+  Linear in each channel, alpha included, in ImGui's float form.
+*/
 ImU32
 mix(
     ImU32 _a,
@@ -187,6 +235,10 @@ mix(
                a.w + (b.w - a.w) * _t));
 }
 
+/*
+is_light
+  The light theme is the second.
+*/
 bool
 is_light(
     const DColourSettings& _colours
@@ -229,6 +281,11 @@ composite(
                     255);
 }
 
+/*
+contrast
+  WCAG's contrast ratio: the lighter's relative luminance plus 0.05 over the
+darker's plus 0.05, from 1 to 21.
+*/
 float
 contrast(
     ImU32 _a,
@@ -324,6 +381,11 @@ legible(
     return ink;
 }
 
+/*
+faint
+  The ink's colour kept and its alpha replaced: _alpha clamped to 0 to 1 and
+rounded to a byte.
+*/
 ImU32
 faint(
     ImU32 _ink,
@@ -339,6 +401,11 @@ faint(
              (alpha << IM_COL32_A_SHIFT) );
 }
 
+/*
+mono_font
+  A function-local static, so its first use, not the order of static
+initialization, makes it; load_fonts sets it.
+*/
 ImFont*&
 mono_font()
 {
@@ -347,12 +414,20 @@ mono_font()
     return font;
 }
 
+/*
+font_base
+  ImGui's base font size, before any window's zoom scales it.
+*/
 float
 font_base()
 {
     return GImGui->FontSizeBase;
 }
 
+/*
+dpi_scale
+  A function-local static, 1 until the host sets it from the monitor's scale.
+*/
 float&
 dpi_scale()
 {
@@ -361,6 +436,10 @@ dpi_scale()
     return scale;
 }
 
+/*
+zoom_now
+  A function-local static, set to each window's zoom while it is drawn.
+*/
 float&
 zoom_now()
 {
@@ -369,6 +448,10 @@ zoom_now()
     return zoom;
 }
 
+/*
+ui_scale
+  The monitor's scale times the window's zoom.
+*/
 float
 ui_scale()
 {

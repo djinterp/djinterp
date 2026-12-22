@@ -78,10 +78,13 @@ const int CURSOR_NAME  = -1;
 const int CURSOR_VALUE = -2;
 const int CURSOR_NONE  = -9;
 
-// special_cursor / cursor_special
-//   a probe or usage row as the cursor names its row - by its id among the
-// special rows, below zero, where a row of the sheet's is its id, above -
-// and back again: -1 for a row of the sheet's, or none.
+/**
+ * @brief A probe or usage row as the cursor names its row: below zero,
+ *        where a row of the sheet's is its id, above it.
+ *
+ * @param[in] _id  the row's id among the special rows, from 0.
+ * @return the cursor's row for it, -1 - _id.
+ */
 inline
 int
 special_cursor(
@@ -91,6 +94,13 @@ special_cursor(
     return (-1 - _id);
 }
 
+/**
+ * @brief The special row the cursor's row names, as special_cursor made it.
+ *
+ * @param[in] _row  the cursor's row.
+ * @return the special row's id, from 0; -1 for a row of the sheet's, or
+ *         none.
+ */
 inline
 int
 cursor_special(
@@ -262,9 +272,13 @@ struct model
     std::string today         = "2026.10.04";
 };
 
-// sort_rows
-//   the order the grid and the tree show a model's rows in, worked out
-// again: after every resolution.
+/**
+ * @brief The order the grid and the tree show a model's rows in, worked out
+ *        again: after every resolution.
+ *
+ * @param[in,out] _model  the document: its order and each row's place in
+ *                        it are set from its sheet and its resolution.
+ */
 inline
 void
 sort_rows(
@@ -284,9 +298,14 @@ sort_rows(
     return;
 }
 
-// shown_rows
-//   a model's rows, in the order the grid and the tree show them - the
-// sheet's own, while the order is out of step with the resolution.
+/**
+ * @brief A model's rows, in the order the grid and the tree show them.
+ *
+ * @param[in] _model  the document.
+ * @return each resolved row, in the shown order; in the sheet's own order
+ *         while the shown order is out of step with the resolution. The
+ *         pointers last until the next resolution.
+ */
 inline
 std::vector<const DResolvedRow*>
 shown_rows(
@@ -316,9 +335,16 @@ shown_rows(
     return out;
 }
 
-// place_of
-//   where a row comes among those the grid and the tree show, by its id:
-// for sorting a group's children as they are shown.
+/**
+ * @brief Where a row comes among those the grid and the tree show: for
+ *        sorting a group's children as they are shown.
+ *
+ * @param[in] _model  the document.
+ * @param[in] _id     the row's id.
+ * @return its place in the shown order (in the resolution's, while the
+ *         shown order is out of step), or the count of rows for an id
+ *         that names none.
+ */
 inline
 std::size_t
 place_of(
@@ -338,8 +364,12 @@ place_of(
                : found->second;
 }
 
-// inspected
-//   the row the inspector shows, or nullptr.
+/**
+ * @brief The row the inspector shows: the selection's first.
+ *
+ * @param[in] _model  the document.
+ * @return the row, or `nullptr` when nothing is selected.
+ */
 inline
 const DRow*
 inspected(
@@ -355,8 +385,13 @@ inspected(
                     _model.ui.selection.front());
 }
 
-// is_selected
-//   whether a row is part of the selection.
+/**
+ * @brief Whether a row is part of the selection.
+ *
+ * @param[in] _model  the document.
+ * @param[in] _id     the row's id.
+ * @return `true` if the selection holds it.
+ */
 inline
 bool
 is_selected(
@@ -375,12 +410,17 @@ is_selected(
     return false;
 }
 
-// active_row
-//   the row the grid's cursor is on: its own, while the selection holds it
-// - a probe or usage row, while the selection is the one it chose - and
-// otherwise the selection's first, so the cursor follows a selection made
-// elsewhere; 0 for none. While it is the cursor's own, the range selected
-// from it holds.
+/**
+ * @brief The row the grid's cursor is on.
+ *
+ * @param[in] _model  the document.
+ * @return the cursor's own row while the selection holds it - a probe or
+ *         usage row while the selection is the one it chose - and
+ *         otherwise the selection's first, so the cursor follows a
+ *         selection made elsewhere; 0 for none.
+ *
+ * While the row is the cursor's own, the range selected from it holds.
+ */
 inline
 int
 active_row(

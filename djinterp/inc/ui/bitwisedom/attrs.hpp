@@ -51,24 +51,77 @@ struct attr_value
 {
     ::djinterp::DOptionValue value;
 
+    /**
+     * @brief A flag's value.
+     *
+     * @param[in] _value  the flag.
+     */
     attr_value(
         bool _value
-    )        : value(_value) {}
+    )
+        : value(_value)
+    {}
+
+    /**
+     * @brief A number's value, held as a long.
+     *
+     * @param[in] _value  the number.
+     */
     attr_value(
         int _value
-    )         : value(static_cast<long>(_value)) {}
+    )
+        : value(static_cast<long>(_value))
+    {}
+
+    /**
+     * @brief A number's value.
+     *
+     * @param[in] _value  the number.
+     */
     attr_value(
         long _value
-    )        : value(_value) {}
+    )
+        : value(_value)
+    {}
+
+    /**
+     * @brief A real number's value.
+     *
+     * @param[in] _value  the number.
+     */
     attr_value(
         double _value
-    )      : value(_value) {}
+    )
+        : value(_value)
+    {}
+
+    /**
+     * @brief A real number's value, held as a double.
+     *
+     * @param[in] _value  the number.
+     */
     attr_value(
         float _value
-    )       : value(static_cast<double>(_value)) {}
+    )
+        : value(static_cast<double>(_value))
+    {}
+
+    /**
+     * @brief A text's value, copied.
+     *
+     * @param[in] _value  the text: not nullptr.
+     */
     attr_value(
         const char* _value
-    ) : value(std::string(_value)) {}
+    )
+        : value(std::string(_value))
+    {}
+
+    /**
+     * @brief A text's value, copied.
+     *
+     * @param[in] _value  the text.
+     */
     attr_value(
         const std::string& _value
     )
@@ -76,8 +129,13 @@ struct attr_value
     {}
 };
 
-// attrs
-//   an attribute record from a list of names and values.
+/**
+ * @brief An attribute record from a list of names and values.
+ *
+ * @param[in] _entries  each attribute's name and value, in order; a name
+ *                      given twice keeps its last value.
+ * @return the record.
+ */
 inline
 uxoxo::option_set
 attrs(

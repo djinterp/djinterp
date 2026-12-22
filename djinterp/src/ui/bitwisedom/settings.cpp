@@ -42,13 +42,17 @@ namespace
 
 using uxoxo::option_set;
 
-/*
-windowed
-  The model's setting, given the write the window posts to: the payload's
-"value" - or, for a colour, its "r", "g", "b" and "a" - in the form the
-model's write takes, each part the payload leaves out the setting's own,
-as it was.
-*/
+/**
+ * @brief The window's setting for one of the sheet model's settings.
+ *
+ * @param[in] _model  the model's setting, which lives as long as the program,
+ *                    so the setting's write may keep a reference to it.
+ * @return the setting.
+ *
+ * Given the write the window posts to: the payload's "value" - or, for a
+ * colour, its "r", "g", "b" and "a" - in the form the model's write takes, each
+ * part the payload leaves out the setting's own, as it was.
+ */
 setting
 windowed(
     const DSheetSetting& _model
@@ -142,8 +146,12 @@ windowed(
     return made;
 }
 
-// make_settings
-//   the window's table: the model's, entry for entry, in its order.
+/**
+ * @brief The window's table of the sheet's settings: the model's, entry for
+ *        entry, in its order.
+ *
+ * @return the table.
+ */
 std::vector<setting>
 make_settings()
 {
@@ -161,6 +169,10 @@ make_settings()
 
 }  // anonymous namespace
 
+/*
+settings
+  Made once, on first use, and kept for the program's life.
+*/
 const std::vector<setting>&
 settings()
 {
@@ -169,6 +181,10 @@ settings()
     return table;
 }
 
+/*
+find_setting
+  A search over the table, which is short.
+*/
 const setting*
 find_setting(
     const std::string& _path
@@ -198,8 +214,16 @@ const char* const ADD_KIND_NAMES[ADD_KINDS] = {
     "Group" };
 const int ADD_KIND_OF[ADD_KINDS] = { 0, 1, 2, 3, 4, 5, -1 };
 
-// env_flag
-//   one of the window's settings over a bool.
+/**
+ * @brief One of the window's own settings, over a bool.
+ *
+ * @param[in] _path   its path, under ENVIRONMENT.
+ * @param[in] _label  its label in the Options window.
+ * @param[in] _help   its help, under the label.
+ * @param[in] _reach  a callable that, given the window's state, returns a
+ *                    reference to the bool.
+ * @return the setting.
+ */
 template<typename Reach>
 env_setting
 env_flag(
@@ -228,9 +252,21 @@ env_flag(
     return made;
 }
 
-// env_choice
-//   one of the window's settings over a small whole number, held to its
-// choices: _get reads it as the choice's index, and _set writes one.
+/**
+ * @brief One of the window's own settings, over a small whole number held to
+ *        its choices.
+ *
+ * @param[in] _path     its path, under ENVIRONMENT.
+ * @param[in] _label    its label in the Options window.
+ * @param[in] _choices  each choice's label, in order.
+ * @param[in] _help     its help, under the label.
+ * @param[in] _get      a callable that reads the setting from the window's
+ *                      state, as its choice's index.
+ * @param[in] _set      a callable that writes a choice's index to the window's
+ *                      state; an index outside the choices is first taken as
+ *                      the nearest end.
+ * @return the setting.
+ */
 template<typename Get,
          typename Set>
 env_setting
@@ -270,9 +306,13 @@ env_choice(
     return made;
 }
 
-// make_environment
-//   the window's own settings, in the order the Options window lists them.
-//   Long on purpose: a table of the settings, an entry each.
+/**
+ * @brief The window's own settings, in the order the Options window lists them.
+ *
+ * @return the table.
+ *
+ * Long on purpose: a table of the settings, an entry each.
+ */
 std::vector<env_setting>
 make_environment()
 {
@@ -539,8 +579,12 @@ make_environment()
     return out;
 }
 
-// colour_payload
-//   a packed colour as the payload a color_field posts.
+/**
+ * @brief A packed colour as the payload a colour field posts.
+ *
+ * @param[in] _colour  the colour.
+ * @return its "r", "g", "b" and "a", each from 0 to 1.
+ */
 option_set
 colour_payload(
     DRgba _colour
@@ -564,8 +608,15 @@ colour_payload(
     return made;
 }
 
-// json_of
-//   a setting's value, read as a number, as a settings file writes it.
+/**
+ * @brief A setting's value, read as a number, as a settings file writes it.
+ *
+ * @param[in] _kind   the setting's kind.
+ * @param[in] _value  its value, as the setting's read returns it.
+ * @return a boolean for a flag; a whole number for an integer or a choice; a
+ *         number for a real; a colour's text for a colour; null for text, which
+ *         a setting's read cannot give as a number.
+ */
 DJsonValue
 json_of(
     DSettingKind _kind,
@@ -594,9 +645,17 @@ json_of(
     return DJsonValue();
 }
 
-// payload_of
-//   a value a settings file holds as the payload a "set" of a setting of
-// that kind posts; false for a value of another kind.
+/**
+ * @brief A value a settings file holds, as the payload a "set" of a setting of
+ *        that kind posts.
+ *
+ * @param[in]  _kind     the setting's kind.
+ * @param[in]  _value    the file's value.
+ * @param[out] _payload  the payload, its "value" - or, for a colour, its "r",
+ *                       "g", "b" and "a"; left as it was when the value is of
+ *                       another kind.
+ * @return `true` if the value is of the setting's kind.
+ */
 bool
 payload_of(
     DSettingKind      _kind,
@@ -673,6 +732,10 @@ payload_of(
 
 }  // anonymous namespace
 
+/*
+add_kind_name
+  An index outside ADD_KINDS is clamped to its nearest end.
+*/
 const char*
 add_kind_name(
     int _index
@@ -683,6 +746,10 @@ add_kind_name(
                                      ADD_KINDS - 1)];
 }
 
+/*
+add_kind_of
+  An index outside ADD_KINDS is clamped to its nearest end.
+*/
 int
 add_kind_of(
     int _index
@@ -693,6 +760,10 @@ add_kind_of(
                                   ADD_KINDS - 1)];
 }
 
+/*
+environment_settings
+  Made once, on first use, and kept for the program's life.
+*/
 const std::vector<env_setting>&
 environment_settings()
 {
@@ -701,6 +772,10 @@ environment_settings()
     return table;
 }
 
+/*
+find_env_setting
+  A search over the table, which is short.
+*/
 const env_setting*
 find_env_setting(
     const std::string& _path
@@ -717,6 +792,10 @@ find_env_setting(
     return nullptr;
 }
 
+/*
+is_environment
+  By the path's first part, ENVIRONMENT.
+*/
 bool
 is_environment(
     const std::string& _path
@@ -729,6 +808,10 @@ is_environment(
                           head) == 0);
 }
 
+/*
+is_preference
+  By the setting's path, as the sheet's own settings decide it.
+*/
 bool
 is_preference(
     const setting& _setting
@@ -737,6 +820,12 @@ is_preference(
     return bitwisedom::is_preference(_setting.path);
 }
 
+/*
+write_settings
+  The window's own settings, each by its path under "environment", and the
+sheet's preferences under "sheet": what the sheet holds that is its content is
+left out.
+*/
 std::string
 write_settings(
     const shell_state& _shell,
@@ -781,6 +870,12 @@ write_settings(
     return write_json(root) + "\n";
 }
 
+/*
+read_settings
+  A file that is not JSON, that does not call itself a settings file, or that a
+newer bitwisedom wrote, is refused with why. Each value is returned by its path,
+for the caller to apply.
+*/
 bool
 read_settings(
     const std::string&          _text,

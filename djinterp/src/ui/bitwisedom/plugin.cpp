@@ -125,11 +125,13 @@ struct window_request
     window_options           options;
 };
 
-/*
-value_of
-  A --do field as the payload value it means: true or false; a whole
-number; a real one; else the text.
-*/
+/**
+ * @brief A --do field as the payload value it means.
+ *
+ * @param[in] _text  the field.
+ * @return `true` or `false` for those words; a whole number; a real one; else
+ *         the text.
+ */
 ::djinterp::DOptionValue
 value_of(
     const std::string& _text
@@ -168,11 +170,14 @@ value_of(
     return ::djinterp::DOptionValue(_text);
 }
 
-/*
-event_of
-  A --do argument as the event it posts: KIND, then VALUE and TARGET where
-the colons give them.
-*/
+/**
+ * @brief A --do argument as the event it posts.
+ *
+ * @param[in] _text  the argument: KIND, then :VALUE and :TARGET where it gives
+ *                   them.
+ * @return the event, its payload's "value" and "target" where the argument
+ *         gives them, each as value_of reads it.
+ */
 uxoxo::event
 event_of(
     const std::string& _text
@@ -204,11 +209,14 @@ event_of(
     return made;
 }
 
-/*
-side_of
-  One side of WxH: digits alone, from 1 to SIZE_LARGEST; -1 otherwise.
-`_end` is where it stopped.
-*/
+/**
+ * @brief One side of a WxH size.
+ *
+ * @param[in]  _text  where the side begins.
+ * @param[out] _end   where it stopped.
+ * @return the side - digits alone, from 1 to SIZE_LARGEST - or -1 for anything
+ *         else.
+ */
 long
 side_of(
     const char*  _text,
@@ -234,11 +242,15 @@ side_of(
            : -1L;
 }
 
-/*
-size_of
-  WxH as two sides, `x` between them and nothing after: false, the sizes
-untouched, for anything else.
-*/
+/**
+ * @brief A WxH size as its two sides: each as side_of takes one, an x between
+ *        them and nothing after.
+ *
+ * @param[in]  _text    the size, as typed.
+ * @param[out] _width   its width.
+ * @param[out] _height  its height.
+ * @return `true` for a size; `false`, the sides untouched, for anything else.
+ */
 bool
 size_of(
     const std::string& _text,
@@ -271,10 +283,12 @@ size_of(
     return true;
 }
 
-/*
-size_problem
-  --size's check: nothing for a size, else what one is.
-*/
+/**
+ * @brief --size's check.
+ *
+ * @param[in] _text  the size, as typed.
+ * @return nothing for a size, else what one is.
+ */
 std::string
 size_problem(
     const std::string& _text
@@ -292,11 +306,13 @@ size_problem(
                  ", as 1600x960";
 }
 
-/*
-scale_problem
-  --scale's check: nothing for a number from SCALE_LEAST to SCALE_MOST,
-else what a scale is.
-*/
+/**
+ * @brief --scale's check.
+ *
+ * @param[in] _text  the scale, as typed.
+ * @return nothing for a number from SCALE_LEAST to SCALE_MOST, else what a
+ *         scale is.
+ */
 std::string
 scale_problem(
     const std::string& _text
@@ -325,10 +341,12 @@ scale_problem(
     return "'" + _text + "' is not a scale: " + what;
 }
 
-/*
-sheets_problem
-  --sheets' check: nothing for one of its words, else what they are.
-*/
+/**
+ * @brief --sheets' check.
+ *
+ * @param[in] _text  the word, as typed.
+ * @return nothing for one of SHEETS_WORDS, else what they are.
+ */
 std::string
 sheets_problem(
     const std::string& _text
@@ -341,10 +359,13 @@ sheets_problem(
                  SHEETS_WORDS[1];
 }
 
-/*
-event_problem
-  --do's check: nothing for an event with a kind, else that it needs one.
-*/
+/**
+ * @brief --do's check.
+ *
+ * @param[in] _text  the event, as typed.
+ * @return nothing for an event that begins with its kind, else that it needs
+ *         one.
+ */
 std::string
 event_problem(
     const std::string& _text
@@ -356,11 +377,15 @@ event_problem(
                : std::string();
 }
 
-/*
-add_options
-  The operands and the options every host acts on; then the testing options
-the host linked acts on, under their heading.
-*/
+/**
+ * @brief Adds the operands and the options every host acts on to the command,
+ *        then, under their heading, the testing options the host linked acts
+ *        on.
+ *
+ * @param[in]  _root     the command; a handle, so the options go on the
+ *                       program's own.
+ * @param[out] _request  what the options bind to.
+ */
 void
 add_options(
     kit::DCommand   _root,
@@ -435,14 +460,22 @@ add_options(
     return;
 }
 
-/*
-post_sheets
-  Each SHEET posted as the window opens it: an example as the Examples menu
-posts one, by its place; a file as File > Open posts one, by its path.
-Reporting, every one is posted, and what the window will not open is said
-as it is met, `_unopened` set; refusing, by the commands' rules, false,
-having said why, at the first the window could not open.
-*/
+/**
+ * @brief Posts each SHEET as the window opens it: an example as the Examples
+ *        menu posts one, by its place; a file as File > Open posts one, by its
+ *        path.
+ *
+ * @param[in,out] _program   the program, which says what the window will not
+ *                           open.
+ * @param[in]     _sheets    the sheets, as given.
+ * @param[in]     _report    whether a sheet the window will not open is
+ *                           reported, the rest opened, rather than refused.
+ * @param[in,out] _options   the window's options, whose events the sheets join.
+ * @param[out]    _unopened  whether, reporting, a sheet was met that the window
+ *                           will not open.
+ * @return `true`, reporting; refusing, `false` at the first sheet the window
+ *         could not open, having said why.
+ */
 bool
 post_sheets(
     kit::DProgram&                  _program,
@@ -487,13 +520,14 @@ post_sheets(
 
 #if defined(_WIN32)
 
-/*
-leave_console
-  On Windows, a console this run alone holds - made for it, as a shortcut
-starts a console program - let go, so that no empty console stands behind
-the window; one shared with the terminal that started the run is kept, to
-be heard.
-*/
+/**
+ * @brief Lets go of a console this run alone holds, so that no empty
+ *        console stands behind the window.
+ *
+ * On Windows: a console made for the run, as a shortcut starts a console
+ * program, is let go; one shared with the terminal that started the run is
+ * kept, to be heard.
+ */
 void
 leave_console()
 {
@@ -511,10 +545,12 @@ leave_console()
 
 #else
 
-/*
-leave_console
-  Nothing, beyond Windows: a terminal's console is the terminal's own.
-*/
+/**
+ * @brief Lets go of a console this run alone holds, so that no empty console
+ *        stands behind the window.
+ *
+ * Nothing, beyond Windows: a terminal's console is the terminal's own.
+ */
 void
 leave_console()
 {
@@ -523,11 +559,15 @@ leave_console()
 
 #endif  // _WIN32
 
-/*
-reporting
-  Whether a SHEET the window cannot open is reported, the rest opened: as
---sheets says, or where it was not given, as `bitwisedom.sheets` does.
-*/
+/**
+ * @brief Whether a SHEET the window cannot open is reported, the rest opened,
+ *        rather than refused.
+ *
+ * @param[in] _root     the command, parsed.
+ * @param[in] _request  what it was given: its --sheets.
+ * @return as --sheets says, or where it was not given, as `bitwisedom.sheets`
+ *         does.
+ */
 bool
 reporting(
     kit::DCommand         _root,
@@ -546,12 +586,16 @@ reporting(
     return (_request.unopened == SHEETS_WORDS[1]);
 }
 
-/*
-open_window
-  The module's work: the sheets named, then each --do, as the events the
-window posts first; the size asked; and the window, run - its status, or
-trouble where a sheet it was handed could not be opened.
-*/
+/**
+ * @brief The module's work: the sheets named, then each --do, as the events the
+ *        window posts first; the size asked; and the window, run.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _root     the command, parsed.
+ * @param[in,out] _request  what it was given; its options are completed here.
+ * @return the window's status, or D_CLI_EXIT_TROUBLE where a sheet it was
+ *         handed could not be opened.
+ */
 int
 open_window(
     kit::DProgram&  _program,
@@ -594,12 +638,14 @@ open_window(
     return (unopened) ? D_CLI_EXIT_TROUBLE : status;
 }
 
-/*
-add_window_build
-  The host as it names itself, and Dear ImGui - its docking branch, where
-it is that - each a line; a want of memory is kept in the program, which
-its run says.
-*/
+/**
+ * @brief Adds the window's lines to the program's version: the host as it names
+ *        itself, and Dear ImGui - its docking branch, where it is that - each a
+ *        line.
+ *
+ * @param[in,out] _window  the program; a want of memory is kept in it, which
+ *                         its run says.
+ */
 void
 add_window_build(
     kit::DProgram& _window
@@ -619,13 +665,20 @@ add_window_build(
     return;
 }
 
-/*
-run_gui
-  The module's run function: its program, made from the host; the operands
-and options, the window's lines in its version, and the work, the window.
-What making them throws is said, and the run is trouble: nothing crosses
-into the program that loaded it.
-*/
+/**
+ * @brief The module's run function.
+ *
+ * @param[in] _host  the host that loaded the module.
+ * @param[in] _argc  the count of arguments.
+ * @param[in] _argv  the arguments.
+ * @return the run's status: D_CLI_EXIT_TROUBLE where making the program's
+ *         options threw.
+ *
+ * Its program is made from the host; then the operands and options, the
+ * window's lines in its version, and the work, the window. What making them
+ * throws is said, and the run is trouble: nothing crosses into the program that
+ * loaded it.
+ */
 int
 run_gui(
     const dj_cli_plugin_host* _host,

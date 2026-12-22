@@ -113,39 +113,65 @@ enum class arrangement : int
 //   constant: how many arrangements there are.
 const int ARRANGEMENT_COUNT = 4;
 
-// tool_title / tool_key / tool_slot / tool_open
-//   a tool window's title on its tab and on View's list; the name its
-// window is known by, within its workspace; where it is first docked; and
-// whether it is open in a workspace never laid out before.
+/**
+ * @brief A tool window's title, on its tab and on View's list.
+ *
+ * @param[in] _tool  the tool window.
+ * @return the title.
+ */
 D_NODISCARD
 const char*
 tool_title(
     tool _tool
 );
 
+/**
+ * @brief The name a tool window is known by, within its workspace.
+ *
+ * @param[in] _tool  the tool window.
+ * @return the name.
+ */
 D_NODISCARD
 const char*
 tool_key(
     tool _tool
 );
 
+/**
+ * @brief Where a tool window is first docked.
+ *
+ * @param[in] _tool  the tool window.
+ * @return its slot.
+ */
 D_NODISCARD
 dock_slot
 tool_slot(
     tool _tool
 );
 
+/**
+ * @brief Whether a tool window is open in a workspace never laid out
+ *        before.
+ *
+ * @param[in] _tool  the tool window.
+ * @return `true` if it opens there.
+ */
 D_NODISCARD
 bool
 tool_open(
     tool _tool
 );
 
-// tool_for_page
-//   the tool window an old page number names - the bottom panel's, as
-// "tab.show" has always numbered them: 0 operations, 1 macros, 2
-// templates, 3 issues, 4 grid lines, 5 colours, 6 columns, 7 naming, 8
-// the sheet.
+/**
+ * @brief The tool window an old page number names: the bottom panel's, as
+ *        "tab.show" has always numbered them.
+ *
+ * @param[in] _page  the page: 0 operations, 1 macros, 2 templates, 3
+ *                   issues, 4 grid lines, 5 colours, 6 columns, 7 naming,
+ *                   8 the sheet; one outside them is taken as the nearest
+ *                   end.
+ * @return the tool window.
+ */
 D_NODISCARD
 tool
 tool_for_page(
@@ -306,15 +332,26 @@ const float ZOOM_LEAST = 0.5f;
 const float ZOOM_MOST  = 3.0f;
 const float ZOOM_STEP  = 0.1f;
 
-// document_key / tool_window_key
-//   the key a document's window carries - its zoom's, and the name ImGui
-// knows it by - and a tool window's, within its workspace.
+/**
+ * @brief The key a document's window carries: its zoom's, and the name
+ *        ImGui knows it by.
+ *
+ * @param[in] _document  the document's id.
+ * @return the key.
+ */
 D_NODISCARD
 std::string
 document_key(
     int _document
 );
 
+/**
+ * @brief The key a tool window carries, within its workspace.
+ *
+ * @param[in] _workspace  the workspace's number.
+ * @param[in] _tool       the tool window.
+ * @return the key.
+ */
 D_NODISCARD
 std::string
 tool_window_key(
@@ -322,16 +359,25 @@ tool_window_key(
     tool _tool
 );
 
-// dock_id
-//   the dock space a workspace's windows are laid out in.
+/**
+ * @brief The dock space a workspace's windows are laid out in.
+ *
+ * @param[in] _workspace  the workspace's number.
+ * @return the dock space's id.
+ */
 D_NODISCARD
 unsigned int
 dock_id(
     int _workspace
 );
 
-// zoom_of
-//   a window's zoom, by its key: 1 until it is zoomed.
+/**
+ * @brief A window's zoom.
+ *
+ * @param[in] _shell  the window's state.
+ * @param[in] _key    the window's key.
+ * @return its zoom: 1 until it is zoomed.
+ */
 D_NODISCARD
 float
 zoom_of(

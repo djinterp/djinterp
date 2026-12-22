@@ -60,9 +60,15 @@ using uxoxo::platform::imgui_blueprint;
 using uxoxo::platform::imgui_frame;
 using uxoxo::platform::imgui_platform;
 
-// descriptor
-//   an application element's type: its archetype no backend knows, and how
-// many children it takes - none, or any number (-1).
+/**
+ * @brief An application element's type: an archetype no backend knows, so only
+ *        the window's own renderer draws it.
+ *
+ * @param[in] _name  the type's name, and its archetype's.
+ * @param[in] _most  how many children it takes: 0, or -1 for any number.
+ * @return the type, made on first use and kept for the program's life, so its
+ *         address may be held.
+ */
 const element_type*
 descriptor(
     const char* _name,
@@ -108,6 +114,11 @@ struct code_cache
     std::map<std::string, ImU32> names;
 };
 
+/**
+ * @brief The generated code's lines and coloured names, as last worked out.
+ *
+ * @return the cache, a function-local static.
+ */
 code_cache&
 cache()
 {
@@ -116,6 +127,17 @@ cache()
     return state;
 }
 
+/**
+ * @brief The code cache worked out again from a document's header, unless it
+ *        was already worked out from this document at this version.
+ *
+ * @param[in] _model  the document, its header generated.
+ *
+ * Each line is kept as where it starts, how long it is, and whether it begins
+ * inside a comment, so a line drawn alone is coloured as its context colours
+ * it. Each name is kept in its row's colour, as far as that reads on the view's
+ * ground; a theme or scheme changed is a version changed.
+ */
 void
 refresh(
     const model& _model
@@ -198,8 +220,13 @@ refresh(
     return;
 }
 
-// piece
-//   draws one run of a line in a colour, on the same line as the last.
+/**
+ * @brief Draws one run of a line in a colour, on the same line as the run
+ *        before it.
+ *
+ * @param[in] _text    the run; an empty one draws nothing.
+ * @param[in] _colour  its colour.
+ */
 void
 piece(
     const std::string& _text,
@@ -222,8 +249,15 @@ piece(
     return;
 }
 
-// paint_line
-//   one line, tokenized just enough to colour it.
+/**
+ * @brief Draws one line of the generated code, tokenized just enough to colour
+ *        it: directives, numbers, comments and the sheet's names each in their
+ *        own colour.
+ *
+ * @param[in] _model    the document, for its colours.
+ * @param[in] _line     the line's text.
+ * @param[in] _comment  whether the line begins inside a comment.
+ */
 void
 paint_line(
     const model&       _model,
@@ -383,6 +417,12 @@ paint_line(
 
 }  // anonymous namespace
 
+/*
+draw_code
+  The generated code, from a cache refreshed when the sheet has changed, drawn
+through a list clipper: only the lines in view are laid out, however long the
+header.
+*/
 void
 draw_code(
     model&       _model,
@@ -448,9 +488,16 @@ struct line_note
     std::string text;
 };
 
-// line_notes
-//   a definition file's notes, by the line each names - "line N: ..." -
-// counting from 1; a note that names no line is left out.
+/**
+ * @brief A definition file's notes, by the line each names.
+ *
+ * @param[in] _model  the document, resolved.
+ * @param[in] _index  the definition file's place among the sheet's.
+ * @return each line's notes, by its number from 1: a note's text after "line
+ *         N:", and whether it is one the preprocessor could not read; a note
+ *         that names no line is left out, and an index past the files gives
+ *         none.
+ */
 std::map<int, std::vector<line_note>>
 line_notes(
     const model& _model,
@@ -497,9 +544,16 @@ line_notes(
     return out;
 }
 
-// squiggle
-//   a wavy line under text, from _from to _to along _y: red where the line
-// does nothing, amber where something was only assumed of it.
+/**
+ * @brief Draws a wavy line under text.
+ *
+ * @param[in,out] _list    the draw list to draw it in.
+ * @param[in]     _from    where it begins, across.
+ * @param[in]     _to      where it ends, across.
+ * @param[in]     _y       the height it waves about.
+ * @param[in]     _broken  red where the line does nothing, else amber, where
+ *                         something was only assumed of it.
+ */
 void
 squiggle(
     ImDrawList* _list,
@@ -542,8 +596,12 @@ squiggle(
     return;
 }
 
-// noted_tip
-//   the notes of a line the mouse is on, as its tooltip.
+/**
+ * @brief The notes of the line the mouse is on, as its tooltip: each one "not
+ *        read: " or "assumed: " and its text.
+ *
+ * @param[in] _notes  the line's notes.
+ */
 void
 noted_tip(
     const std::vector<line_note>& _notes
@@ -566,15 +624,22 @@ noted_tip(
 
 }  // anonymous namespace
 
-/*
-draw_definitions
-  An imported definition file: its directives in the text's own ink, and
-the rest - code, comments - behind a small expander, faded when shown.
-What the preprocessor could not read is underlined in red, and does
-nothing; what it only assumed, in amber; the mouse on one says what. Edit
-turns the view into an editor of the whole text, each change a step to
-undo, the underlines kept over it; Done turns it back.
-*/
+/**
+ * @brief Draws an imported definition file: read, or as an editor of its whole
+ *        text.
+ *
+ * @param[in,out] _model  the document.
+ * @param[in,out] _frame  the frame, to post the view's events to.
+ * @param[in]     _index  the file's place among the sheet's; one past them
+ *                        draws nothing.
+ *
+ * Its directives are drawn in the text's own ink, and the rest - code, comments
+ * - behind a small expander, faded when shown. What the preprocessor could not
+ * read is underlined in red, and does nothing; what it only assumed, in amber;
+ * the mouse on one says what. Edit turns the view into an editor of the whole
+ * text, each change a step to undo, the underlines kept over it; Done turns it
+ * back.
+ */
 void
 draw_definitions(
     model&       _model,
@@ -657,7 +722,8 @@ draw_definitions(
             ImVec2(-FLT_MIN,
                    -FLT_MIN),
             ImGuiInputTextFlags_AllowTabInput);
-        const ImRect  frame(ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
+        const ImRect  frame(ImGui::GetItemRectMin(),
+                            ImGui::GetItemRectMax());
         const ImGuiID field   = ImGui::GetItemID();
 
         if (changed)
@@ -939,6 +1005,11 @@ draw_definitions(
     return;
 }
 
+/*
+definition_view
+  An element of the descriptor its renderer is registered under, for an imported
+definition file's view; it has no children.
+*/
 uxoxo::element_template
 definition_view(
     option_set _attrs
@@ -949,6 +1020,11 @@ definition_view(
                                {});
 }
 
+/*
+bit_grid
+  An element of the descriptor its renderer is registered under, for the bit
+grid; it has no children.
+*/
 uxoxo::element_template
 bit_grid(
     option_set _attrs
@@ -959,6 +1035,11 @@ bit_grid(
                                {});
 }
 
+/*
+flow_view
+  An element of the descriptor its renderer is registered under, for the flow
+view; it has no children.
+*/
 uxoxo::element_template
 flow_view(
     option_set _attrs
@@ -969,6 +1050,11 @@ flow_view(
                                {});
 }
 
+/*
+code_view
+  An element of the descriptor its renderer is registered under, for the
+generated code's view; it has no children.
+*/
 uxoxo::element_template
 code_view(
     option_set _attrs
@@ -979,6 +1065,11 @@ code_view(
                                {});
 }
 
+/*
+add_new_button
+  An element of the descriptor its renderer is registered under, for the Add new
+button; it has no children.
+*/
 uxoxo::element_template
 add_new_button(
     option_set _attrs
@@ -989,6 +1080,11 @@ add_new_button(
                                {});
 }
 
+/*
+add_child_field
+  The parent's id goes into the attributes as their value, which the renderer
+posts with what is typed.
+*/
 uxoxo::element_template
 add_child_field(
     long       _parent,
@@ -1003,6 +1099,11 @@ add_child_field(
                                {});
 }
 
+/*
+action_list
+  An element of the descriptor its renderer is registered under, for the action
+list; it has no children.
+*/
 uxoxo::element_template
 action_list(
     option_set _attrs
@@ -1013,6 +1114,11 @@ action_list(
                                {});
 }
 
+/*
+status_bar
+  An element of the descriptor its renderer is registered under, for the status
+bar; it has no children.
+*/
 uxoxo::element_template
 status_bar(
     option_set _attrs
@@ -1023,6 +1129,11 @@ status_bar(
                                {});
 }
 
+/*
+add_control
+  An element of the descriptor its renderer is registered under, for the add
+control; it has no children.
+*/
 uxoxo::element_template
 add_control(
     option_set _attrs
@@ -1033,6 +1144,11 @@ add_control(
                                {});
 }
 
+/*
+dock_space
+  An element of the descriptor its renderer is registered under, for the dock
+space; it has no children.
+*/
 uxoxo::element_template
 dock_space(
     option_set _attrs
@@ -1043,6 +1159,11 @@ dock_space(
                                {});
 }
 
+/*
+dock_window
+  The key and title go into the attributes; the descriptor takes any number of
+children, the window's items.
+*/
 uxoxo::element_template
 dock_window(
     const std::string& _key,
@@ -1062,6 +1183,11 @@ dock_window(
                                std::move(_items));
 }
 
+/*
+menu_bar_rest
+  The trailing items follow the leading ones as one list of children; the
+attributes count the trailing ones, which the renderer right-aligns.
+*/
 uxoxo::element_template
 menu_bar_rest(
     element_list _leading,

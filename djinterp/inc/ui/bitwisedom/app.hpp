@@ -105,6 +105,11 @@ public:
         std::string _session = std::string()
     );
 
+    /**
+     * @brief The window closed: its preferences and its session written to
+     *        their files, where it has them, and its renderers no longer
+     *        drawing it.
+     */
     ~app();
 
     app(
@@ -526,8 +531,12 @@ session_path();
 extern const char* const NODE_KINDS[];
 const int NODE_KIND_COUNT = 7;
 
-// op_targets
-//   what an operation acts on: the selected rows.
+/**
+ * @brief What an operation acts on: the selected rows.
+ *
+ * @param[in] _model  the document.
+ * @return the ids of the selected rows, the inspected row first.
+ */
 std::vector<int>
 op_targets(
     const model& _model

@@ -322,10 +322,17 @@ grid_spot(
     int                _bit
 );
 
-// grid_spot
-//   the same, in the grid of the document named by its id - for a test
-// with more than one grid in view; the one above reads the grid drawn
-// last.
+/**
+ * @brief Where the last frame drew a part of a document's grid, on the
+ *        screen: for a test with more than one grid in view, where the
+ *        grid_spot above reads the grid drawn last.
+ *
+ * @param[in] _document  the document's id.
+ * @param[in] _part      the part, as for the grid_spot above.
+ * @param[in] _row       the row's id, for "name" and "cell".
+ * @param[in] _bit       the bit, for "cell", "band" and "boundary".
+ * @return the point, found or not.
+ */
 grid_point
 grid_spot(
     int                _document,

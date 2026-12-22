@@ -90,9 +90,13 @@ namespace
 using uxoxo::event;
 using uxoxo::option_set;
 
-// today
-//   the local date, as the generator's banner wants it, through dtime's
-// d_localtime.
+/**
+ * @brief The local date, as the generator's banner wants it, through dtime's
+ *        d_localtime.
+ *
+ * @return the date as YYYY.MM.DD; 2026.01.01 where the local time cannot be
+ *         had.
+ */
 std::string
 today()
 {
@@ -118,8 +122,12 @@ today()
     return text;
 }
 
-// directory_of
-//   the directory part of a path, with its separator; empty for none.
+/**
+ * @brief The directory part of a path.
+ *
+ * @param[in] _path  the path; / and \ both separate its parts.
+ * @return the directory, with its separator; empty for a path with none.
+ */
 std::string
 directory_of(
     const std::string& _path
@@ -132,8 +140,14 @@ directory_of(
                                                        slash + 1);
 }
 
-// as_number
-//   a payload's number, posted as a long or as a double.
+/**
+ * @brief A payload's number, whether it was posted as a long or as a double.
+ *
+ * @param[in] _payload   the payload.
+ * @param[in] _key       the number's key.
+ * @param[in] _fallback  what a key not there, or holding neither, gives.
+ * @return the number.
+ */
 double
 as_number(
     const option_set&  _payload,
@@ -161,8 +175,13 @@ as_number(
     return _fallback;
 }
 
-// visible_order
-//   the rows the grid and the tree show, in the order they show them.
+/**
+ * @brief The rows the grid and the tree show, in the order they show them: a
+ *        row inside a closed group is not one of them.
+ *
+ * @param[in] _model  the document.
+ * @return the rows' ids.
+ */
 std::vector<int>
 visible_order(
     const model& _model
@@ -181,8 +200,15 @@ visible_order(
     return out;
 }
 
-// byte_bits
-//   the bits one byte covers, by the sheet's byte numbering.
+/**
+ * @brief The bits one byte covers, by the sheet's byte numbering, held to its
+ *        width.
+ *
+ * @param[in]  _sheet  the sheet.
+ * @param[in]  _byte   the byte's number.
+ * @param[out] _low    its lowest bit.
+ * @param[out] _high   its highest bit.
+ */
 void
 byte_bits(
     const DSheet& _sheet,
@@ -211,9 +237,16 @@ byte_bits(
     return;
 }
 
-// sheet_number
-//   a number typed for a sheet - an operand, the probe - as the sheet's
-// bits: a negative one is its two's complement in the sheet's width.
+/**
+ * @brief A number typed for a sheet - an operand, the probe - as the sheet's
+ *        bits.
+ *
+ * @param[in]  _text   the number, as typed.
+ * @param[in]  _width  the sheet's width.
+ * @param[out] _bits   the bits; a negative number is its two's complement in
+ *                     the width.
+ * @return `true` if the text is a number.
+ */
 bool
 sheet_number(
     const std::string& _text,
@@ -250,6 +283,12 @@ struct remembered
     bool        read   = false;   // the file said something of it
 };
 
+/**
+ * @brief What the settings file holds of the window, apart from the window,
+ *        which ImGui's context may outlive.
+ *
+ * @return the record, a function-local static.
+ */
 remembered&
 memory()
 {
@@ -258,9 +297,16 @@ memory()
     return held;
 }
 
-// ini_open / ini_line / ini_write
-//   the settings handler's three parts: the section it owns, one of its
-// lines read, and all of it written.
+/**
+ * @brief The settings handler's ReadOpenFn: the entry a section of the window's
+ *        own is read into.
+ *
+ * @param[in,out] _context  ImGui's context; not read.
+ * @param[in,out] _handler  the handler; not read.
+ * @param[in]     _name     the section's name.
+ * @return memory() for the window's section, "window"; `nullptr` for any other,
+ *         whose lines ImGui then skips.
+ */
 void*
 ini_open(
     ImGuiContext*         _context,
@@ -275,6 +321,15 @@ ini_open(
                         "window") == 0) ? &memory() : nullptr;
 }
 
+/**
+ * @brief The settings handler's ReadLineFn: one line of the window's section,
+ *        KEY=VALUE, read into memory(); a line without an = is skipped.
+ *
+ * @param[in,out] _context  ImGui's context; not read.
+ * @param[in,out] _handler  the handler; not read.
+ * @param[in,out] _entry    what ini_open gave; not read: it is always memory().
+ * @param[in]     _line     the line.
+ */
 void
 ini_line(
     ImGuiContext*         _context,
@@ -296,7 +351,8 @@ ini_line(
         return;
     }
 
-    const std::string key(_line, static_cast<std::size_t>(at - _line));
+    const std::string key(_line,
+                          static_cast<std::size_t>(at - _line));
     const std::string value(at + 1);
     const long        number = std::strtol(value.c_str(),
                                            nullptr,
@@ -373,6 +429,15 @@ ini_line(
     return;
 }
 
+/**
+ * @brief The settings handler's WriteAllFn: the window's section written from
+ *        memory() - its theme, scheme and preferences, and each settings file
+ *        on the list.
+ *
+ * @param[in,out] _context  ImGui's context; not read.
+ * @param[in,out] _handler  the handler, whose type names the section.
+ * @param[in,out] _out      the settings file's text, which the section joins.
+ */
 void
 ini_write(
     ImGuiContext*         _context,
@@ -408,9 +473,12 @@ ini_write(
     return;
 }
 
-// remember
-//   the theme and scheme and the preferences, to be written to the
-// settings file.
+/**
+ * @brief Keeps the window's theme, scheme and preferences in memory(), to be
+ *        written to the settings file.
+ *
+ * @param[in] _shell  the window.
+ */
 void
 remember(
     const shell_state& _shell
@@ -429,9 +497,16 @@ remember(
     return;
 }
 
-// file_parts
-//   a path's file name, the name without its extension, and the
-// extension, lower-cased, without its dot.
+/**
+ * @brief A path's file name, that name without its extension, and the
+ *        extension.
+ *
+ * @param[in]  _path       the path.
+ * @param[out] _name       the file name.
+ * @param[out] _stem       the name without its extension.
+ * @param[out] _extension  the extension, lower-cased, without its dot; empty
+ *                         for none.
+ */
 void
 file_parts(
     const std::string& _path,
@@ -460,11 +535,13 @@ file_parts(
     return;
 }
 
-/*
-json_stem
-  A JSON file's name with what says its shape taken off: uart_cr for
-uart_cr.bitwisedom.json, uart_cr.bitfield.json or uart_cr.export.json.
-*/
+/**
+ * @brief A JSON file's name with what says its shape taken off.
+ *
+ * @param[in] _path  the file's path.
+ * @return the stem: uart_cr for uart_cr.bitwisedom.json, uart_cr.bitfield.json
+ *         or uart_cr.export.json.
+ */
 std::string
 json_stem(
     const std::string& _path
@@ -498,13 +575,17 @@ json_stem(
     return stem;
 }
 
-/*
-readable
-  A settings file's text without the lines ImGui would read back wrongly: a
-number that is no number - the weight of a table's column, saved before
-the table had laid itself out, is "nan" - would leave the column no width
-at all. The column, without its line, takes its default.
-*/
+/**
+ * @brief A settings file's text without the lines ImGui would read back
+ *        wrongly.
+ *
+ * @param[in] _text  the file's text.
+ * @return the text, those lines left out.
+ *
+ * A number that is no number - the weight of a table's column, saved before the
+ * table had laid itself out, is "nan" - would leave the column no width at all.
+ * The column, without its line, takes its default.
+ */
 std::string
 readable(
     const std::string& _text
@@ -551,11 +632,15 @@ readable(
     return out;
 }
 
-/*
-utf8_path
-  A file's name as the system means it: names travel through the window as
-UTF-8, and a path made from UTF-8 says so, on every platform.
-*/
+/**
+ * @brief A file's name as the system means it.
+ *
+ * @param[in] _utf8  the name, in UTF-8.
+ * @return the path.
+ *
+ * Names travel through the window as UTF-8, and a path made from UTF-8 says so,
+ * on every platform.
+ */
 std::filesystem::path
 utf8_path(
     const std::string& _utf8
@@ -569,12 +654,15 @@ utf8_path(
 #endif
 }
 
-/*
-new_row
-  A row as the user adds it: in the colour the preferences give new rows -
-none of its own, its bits drawn plain; the palette's, each its own, as a
-row left to the palette is; or the one colour, every new row alike.
-*/
+/**
+ * @brief A row as the user adds it, in the colour the preferences give new
+ *        rows.
+ *
+ * @param[in] _prefs  the preferences.
+ * @return the row: of no colour of its own, its bits drawn plain; the
+ *         palette's, each its own, as a row left to the palette is; or the one
+ *         colour, every new row alike.
+ */
 DRow
 new_row(
     const preferences& _prefs
@@ -599,10 +687,15 @@ new_row(
     return made;
 }
 
-// drawing
-//   the window the renderers draw for: the one whose frame registered them
-// last. A second window - a test's, in an ImGui of its own - registers
-// its own, and each frame puts back those of the window it draws.
+/**
+ * @brief The window the renderers draw for: the one whose frame registered them
+ *        last.
+ *
+ * @return the window, a function-local static; `nullptr` for none.
+ *
+ * A second window - a test's, in an ImGui of its own - registers its own, and
+ * each frame puts back those of the window it draws.
+ */
 const void*&
 drawing()
 {
@@ -626,9 +719,14 @@ const double      SESSION_PAUSE   = 2.0;
 // column has no edge to drag it back by.
 const float VALUE_FLOOR = 32.0f;
 
-// within_setting
-//   a width held to the bounds its setting has, so a drag in the grid and
-// the settings panel agree on how wide a column may be.
+/**
+ * @brief A width held to the bounds its setting has, so a drag in the grid and
+ *        the settings panel agree on how wide a column may be.
+ *
+ * @param[in] _path   the setting's path.
+ * @param[in] _width  the width.
+ * @return the width, held; as it was, where no setting has the path.
+ */
 float
 within_setting(
     const char* _path,
@@ -654,12 +752,14 @@ namespace
 
 #if defined(_WIN32)
 
-/*
-config_root
-  The directory the window keeps what it remembers in, on Windows:
-%APPDATA%\bitwisedom, read wide, so a user name outside the code page
-still names the folder; empty when APPDATA is not set.
-*/
+/**
+ * @brief The directory the window keeps what it remembers in.
+ *
+ * @return the directory; empty where there is nowhere to keep one.
+ *
+ * On Windows: %APPDATA%\bitwisedom, read wide, so a user name outside the
+ * code page still names the folder; empty when APPDATA is not set.
+ */
 std::filesystem::path
 config_root()
 {
@@ -675,10 +775,13 @@ config_root()
     return std::filesystem::path(appdata) / "bitwisedom";
 }
 
-/*
-utf8_text
-  A wide string as UTF-8; empty when it is empty, or cannot be converted.
-*/
+/**
+ * @brief A wide string as UTF-8.
+ *
+ * @param[in] _wide  the string.
+ * @return the string in UTF-8; empty when it is empty, or cannot be
+ *         converted.
+ */
 std::string
 utf8_text(
     const std::wstring& _wide
@@ -719,12 +822,15 @@ utf8_text(
     return out;
 }
 
-/*
-browse_sheet
-  A Browse... button beside the item before it, on Windows: Explorer's
-picker, for one sheet, bitfield or header, whose path, absolute and in
-UTF-8, replaces _path's; a picker cancelled leaves it as it was.
-*/
+/**
+ * @brief A Browse... button beside the item before it, for one sheet,
+ *        bitfield or header.
+ *
+ * @param[in,out] _path  the path, which the file chosen replaces.
+ *
+ * On Windows: Explorer's picker, whose path, absolute and in UTF-8,
+ * replaces _path's; a picker cancelled leaves it as it was.
+ */
 void
 browse_sheet(
     std::string& _path
@@ -762,14 +868,18 @@ browse_sheet(
     return;
 }
 
-/*
-browse_definitions
-  A Browse files... button, on Windows: Explorer's picker, which takes
-several files at once, whose paths, absolute and in UTF-8, join _paths,
-one a line. The picker's buffer holds the folder, then each file's name
-after it, every one ending in a 0, and a second 0 after the last; one file
-chosen is the folder's entry alone, as a full path.
-*/
+/**
+ * @brief A Browse files... button, for definition files.
+ *
+ * @param[in,out] _paths  the paths, one a line, which the files chosen
+ *                        join.
+ *
+ * On Windows: Explorer's picker, which takes several files at once, whose
+ * paths, absolute and in UTF-8, join _paths. The picker's buffer holds the
+ * folder, then each file's name after it, every one ending in a 0, and a
+ * second 0 after the last; one file chosen is the folder's entry alone, as
+ * a full path.
+ */
 void
 browse_definitions(
     std::string& _paths
@@ -837,12 +947,14 @@ browse_definitions(
 
 #else
 
-/*
-config_root
-  The directory the window keeps what it remembers in, beyond Windows:
-$XDG_CONFIG_HOME/bitwisedom, or ~/.config/bitwisedom; empty when neither
-variable is set.
-*/
+/**
+ * @brief The directory the window keeps what it remembers in.
+ *
+ * @return the directory; empty where there is nowhere to keep one.
+ *
+ * Beyond Windows: $XDG_CONFIG_HOME/bitwisedom, or ~/.config/bitwisedom; empty
+ * when neither variable is set.
+ */
 std::filesystem::path
 config_root()
 {
@@ -866,10 +978,14 @@ config_root()
     return std::filesystem::path();
 }
 
-/*
-browse_sheet
-  Nothing, beyond Windows: a path is typed.
-*/
+/**
+ * @brief A Browse... button beside the item before it, for one sheet, bitfield
+ *        or header.
+ *
+ * @param[in,out] _path  the path, which the file chosen replaces.
+ *
+ * Nothing, beyond Windows: a path is typed.
+ */
 void
 browse_sheet(
     std::string& _path
@@ -880,10 +996,13 @@ browse_sheet(
     return;
 }
 
-/*
-browse_definitions
-  Nothing, beyond Windows: paths are typed.
-*/
+/**
+ * @brief A Browse files... button, for definition files.
+ *
+ * @param[in,out] _paths  the paths, one a line, which the files chosen join.
+ *
+ * Nothing, beyond Windows: paths are typed.
+ */
 void
 browse_definitions(
     std::string& _paths
@@ -896,13 +1015,15 @@ browse_definitions(
 
 #endif  // _WIN32
 
-/*
-read_definitions
-  The definition files _paths names, one a line - each path trimmed of
-spaces and quotes, an empty line naming none - each read whole. A file
-that cannot be read is left out, its path and why added to _errors, a
-line each.
-*/
+/**
+ * @brief Reads the definition files a list of paths names.
+ *
+ * @param[in]     _paths   the paths, one a line, each trimmed of spaces and
+ *                         quotes; an empty line names none.
+ * @param[in,out] _errors  each path that could not be read, and why, a line
+ *                         each, joins it.
+ * @return each file read, whole, in the order named.
+ */
 std::vector<DDefinitionSource>
 read_definitions(
     const std::string& _paths,
@@ -954,12 +1075,14 @@ read_definitions(
     return files;
 }
 
-/*
-config_file
-  A file in the directory the window keeps what it remembers in, made if
-it is not there: config_root's. The path is UTF-8, which is how ImGui and
-read_file open a file by name; empty when there is nowhere to keep one.
-*/
+/**
+ * @brief A file in the directory the window keeps what it remembers in, the
+ *        directory made if it is not there.
+ *
+ * @param[in] _name  the file's name.
+ * @return its path, in UTF-8, which is how ImGui and read_file open a file by
+ *         name; empty when there is nowhere to keep one.
+ */
 std::string
 config_file(
     const char* _name
@@ -994,12 +1117,21 @@ config_file(
 
 }  // anonymous namespace
 
+/*
+preferences_path
+  In the folder config_file makes: bitwisedom.ini, which ImGui reads and writes
+itself.
+*/
 std::string
 preferences_path()
 {
     return config_file("bitwisedom.ini");
 }
 
+/*
+session_path
+  Beside the settings file: session.json.
+*/
 std::string
 session_path()
 {
@@ -1012,6 +1144,10 @@ const char* const NODE_KINDS[NODE_KIND_COUNT] = {
     "Bit", "Range", "Value in a range", "Literal", "Expression", "Macro",
     "Group" };
 
+/*
+op_targets
+  The selection itself, copied: an operation acts on every selected row.
+*/
 std::vector<int>
 op_targets(
     const model& _model
@@ -1022,6 +1158,16 @@ op_targets(
 
 // ------------------------------------------------------------------- the app
 
+/*
+app::app
+  Docking is turned on, and the window's own section of ImGui's settings file
+registered once, only while there is a context. The settings file is read before
+the first frame, so the window's theme, scheme and preferences are in place when
+it is first drawn; a settings file on the list that is no longer where it was is
+dropped from it. The renderers find their document, and the console its actions,
+through lambdas over this window. The session, where there is one, is restored;
+otherwise an example is shown.
+*/
 app::app(
     std::string _preferences,
     std::string _session
@@ -1115,6 +1261,11 @@ app::app(
     }
 }
 
+/*
+app::~app
+  The settings file and the session are written while the documents still exist;
+a renderer still drawing this window is told it is gone.
+*/
 app::~app()
 {
     keep_preferences();
@@ -1734,6 +1885,12 @@ bool app::restore_session()
     return true;
 }
 
+/*
+app::load_fonts
+  Both fonts from their compressed copies in the program, at one size: the
+interface's first, so it is ImGui's default, then the monospace font for values
+and code.
+*/
 void app::load_fonts(
     float _size
 )
@@ -1750,21 +1907,37 @@ void app::load_fonts(
     return;
 }
 
+/*
+app::quitting
+  File > Exit, or the window's close, sets the shell's quit.
+*/
 bool app::quitting() const
 {
     return m_shell.quit;
 }
 
+/*
+app::state
+  The document in front: m_doc always names one.
+*/
 const model& app::state() const
 {
     return *m_doc;
 }
 
+/*
+app::shell
+  The window around the documents, as it stands.
+*/
 const shell_state& app::shell() const
 {
     return m_shell;
 }
 
+/*
+app::documents
+  Each open document, in the order they were opened, read only.
+*/
 std::vector<const model*> app::documents() const
 {
     std::vector<const model*> out;
@@ -1777,6 +1950,10 @@ std::vector<const model*> app::documents() const
     return out;
 }
 
+/*
+app::document
+  A search over the open documents, which are few.
+*/
 const model* app::document(
     int _id
 ) const
@@ -1792,6 +1969,12 @@ const model* app::document(
     return nullptr;
 }
 
+/*
+app::post
+  Queued, not applied: the next frame applies the queue first, in the order the
+events came. It is how events from outside a frame - the host's, a test's -
+reach the window.
+*/
 void app::post(
     const event& _event
 )
@@ -1803,16 +1986,28 @@ void app::post(
 
 // ------------------------------------------------- documents and workspaces
 
+/*
+app::doc
+  The document in front: m_doc always names one.
+*/
 model& app::doc()
 {
     return *m_doc;
 }
 
+/*
+app::doc
+  The document in front, read only.
+*/
 const model& app::doc() const
 {
     return *m_doc;
 }
 
+/*
+app::find_document
+  A search over the open documents, which are few.
+*/
 model* app::find_document(
     int _id
 )
@@ -1900,11 +2095,20 @@ void app::activate(
     return;
 }
 
+/*
+app::current
+  The workspace in front: the shell's current always names one.
+*/
 workspace& app::current()
 {
     return m_shell.workspaces[m_shell.current];
 }
 
+/*
+app::holding
+  A search over each workspace's documents; a document is in one workspace at
+most.
+*/
 workspace* app::holding(
     int _document
 )
@@ -2152,6 +2356,10 @@ void app::tool_to(
     return;
 }
 
+/*
+app::shell_changed
+  The shell's version moves on, so the next frame realizes the interface again.
+*/
 void app::shell_changed()
 {
     ++m_shell.version;
@@ -2206,6 +2414,11 @@ void app::zoom(
     return;
 }
 
+/*
+app::status
+  The status bar's text and whether it is an error, kept in the document in
+front; its version moves on so the bar is drawn again.
+*/
 void app::status(
     const std::string& _text,
     bool               _error
@@ -2218,6 +2431,13 @@ void app::status(
     return;
 }
 
+/*
+app::changed
+  After any change to the sheet: its look and its resolution worked out again,
+its rows sorted, its preview and header marked stale and its version moved on;
+the Add node window's row tried again on the sheet as it now is; and the
+selection rid of rows that no longer exist.
+*/
 void app::changed()
 {
     doc().ui.theme  = m_shell.theme;
@@ -2253,6 +2473,13 @@ void app::changed()
     return;
 }
 
+/*
+app::edit
+  The sheet as it was is recorded as a step first, under _key: a step whose key
+the last one shares merges with it, so typing into one field is one step to
+undo. Then the change, the sheet marked unsaved, and everything worked out
+again; the window's title is told only when the sheet first becomes unsaved.
+*/
 template<typename Change>
 void app::edit(
     const std::string& _key,
@@ -2278,6 +2505,11 @@ void app::edit(
     return;
 }
 
+/*
+app::quietly
+  As edit, without recording a step: for a change that belongs to one already
+recorded.
+*/
 template<typename Change>
 void app::quietly(
     Change _change
@@ -2357,6 +2589,13 @@ void app::open_all(
     return;
 }
 
+/*
+app::load_sheet_into
+  The document's sheet replaced whole, and with it everything that belonged to
+the old one: its steps, its selection and rectangle, its paths, its definition
+in front and its import notes. The sheet arrives clean, and its window comes to
+the front.
+*/
 void app::load_sheet_into(
     DSheet             _sheet,
     const std::string& _path
@@ -2620,6 +2859,12 @@ void app::frame()
     return;
 }
 
+/*
+app::shortcuts
+  The window's own key chords, tested every frame while no field takes text.
+Each posts the event its menu item posts, so a shortcut and its item always do
+the same thing.
+*/
 void app::shortcuts(
     uxoxo::platform::imgui_frame& _frame
 )
@@ -5032,6 +5277,11 @@ void app::add_child(
     return;
 }
 
+/*
+app::delete_rows
+  The selection's rows removed as one step; the selection is then empty, and the
+status bar counts them.
+*/
 void app::delete_rows()
 {
     const std::vector<int> doomed = doc().ui.selection;
@@ -5055,6 +5305,11 @@ void app::delete_rows()
     return;
 }
 
+/*
+app::duplicate_rows
+  The selection's rows copied as one step, and the copies selected in their
+place.
+*/
 void app::duplicate_rows()
 {
     const std::vector<int> originals = doc().ui.selection;
@@ -5078,6 +5333,12 @@ void app::duplicate_rows()
     return;
 }
 
+/*
+app::move_row_by
+  The inspected row moved _step places among its siblings as one step; the
+status bar says when the rows are sorted, since a sorted grid does not show the
+move.
+*/
 void app::move_row_by(
     int _step
 )
@@ -5387,6 +5648,13 @@ write_field(
 
 }  // anonymous namespace
 
+/*
+app::row_edit
+  One of a row's fields, by the event's kind after "row.", written by
+write_field as a step keyed by the row and the field: typing into one field is
+one step to undo. Its range or byte is worked out in the sheet as resolved
+before the change.
+*/
 void app::row_edit(
     const event& _event
 )
@@ -5526,6 +5794,12 @@ void app::grid_toggle(
     return;
 }
 
+/*
+app::grid_span
+  A run of bits a stroke across the grid's cells covers: for a range, its bits
+become the run; for a literal, the run is set or cleared in the value as it is
+shown. The step is keyed by the row, so a stroke dragged on is one step.
+*/
 void app::grid_span(
     int  _id,
     int  _low,
@@ -5630,9 +5904,13 @@ namespace
 // console lists none of it.
 const char* const QUIET[] = { "window.focus", "window.arranged" };
 
-// value_text
-//   one of an action's values, as the console writes it: a text quoted,
-// and cut short.
+/**
+ * @brief One of an action's values, as the console writes it.
+ *
+ * @param[in] _value  the value.
+ * @return a flag's word, a number's digits, or a text quoted and cut to 48
+ *         characters, its line breaks made spaces.
+ */
 std::string
 value_text(
     const ::djinterp::DOptionValue& _value
@@ -6434,6 +6712,11 @@ void app::keep_sorted()
 
 // ------------------------------------------------- segments and templates
 
+/*
+app::segment_edit
+  The column segments' events: one added over the selected range's bits, or the
+low byte; one removed; or one of a segment's fields written, each a step.
+*/
 void app::segment_edit(
     const event& _event
 )
@@ -6554,6 +6837,12 @@ void app::segment_edit(
     return;
 }
 
+/*
+app::template_edit
+  The macro templates' events: one added - over an array, on a wide sheet - one
+removed, or the defaults put back; or one of a template's fields written, each a
+step.
+*/
 void app::template_edit(
     const event& _event
 )
@@ -8017,6 +8306,11 @@ void app::begin_segment_rename(
     return;
 }
 
+/*
+app::finish_segment_rename
+  The rename ends either way; the name typed is kept as a step unless it is the
+segment's own, or the segment has gone.
+*/
 void app::finish_segment_rename(
     const std::string& _text
 )
@@ -8218,9 +8512,12 @@ void app::import_code_text(
     return;
 }
 
-// grid_width
-//   a column of the grid set to a width: the name or value column fitted
-// to its text, or the bits' cells.
+/*
+app::grid_width
+  A column of the grid set to a width: the name or value column fitted to its
+text, or the bits' cells. A fit made as a sheet arrives is part of its arriving:
+the sheet is left no more changed than it was, nor any less new.
+*/
 void app::grid_width(
     const uxoxo::option_set& _payload
 )
@@ -8287,6 +8584,13 @@ void app::grid_width(
 
 // -------------------------------------------------------------- operations
 
+/*
+app::apply_operation
+  The operation chosen, applied to its targets as one step: its operand read at
+the sheet's width, and refused, with why, where the operation takes one and it
+is not a number. The resolution before the change is what each target's value is
+read from; the status bar counts the rows changed.
+*/
 void app::apply_operation()
 {
     const DOpKind op   = static_cast<DOpKind>(

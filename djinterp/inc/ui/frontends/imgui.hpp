@@ -419,7 +419,8 @@ void draw_scene(
                          active);
 
     // the canvas, clipped, over a dark backdrop
-    ImVec2 canvas_end(origin.x + size.x, origin.y + size.y);
+    ImVec2 canvas_end(origin.x + size.x,
+                      origin.y + size.y);
 
     ImDrawList* dl = ImGui::GetWindowDrawList();
     dl->PushClipRect(origin,

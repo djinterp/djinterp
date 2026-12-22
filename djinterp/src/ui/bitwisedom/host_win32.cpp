@@ -61,7 +61,9 @@
 
 // the backend's message handler, which its header declares commented out
 extern
-IMGUI_IMPL_API LRESULT ImGui_ImplWin32_WndProcHandler(
+IMGUI_IMPL_API
+LRESULT
+ImGui_ImplWin32_WndProcHandler(
     HWND   _window,
     UINT   _message,
     WPARAM _w,
@@ -93,6 +95,11 @@ struct device
     UINT                    resize_h  = 0;
 };
 
+/**
+ * @brief The Direct3D objects the window draws with.
+ *
+ * @return the objects, a function-local static.
+ */
 device&
 the_device()
 {
@@ -101,6 +108,10 @@ the_device()
     return state;
 }
 
+/**
+ * @brief Makes the render target over the swap chain's back buffer; none
+ *        where the buffer cannot be had.
+ */
 void
 create_target()
 {
@@ -121,6 +132,9 @@ create_target()
     return;
 }
 
+/**
+ * @brief Lets the render target go, if there is one.
+ */
 void
 release_target()
 {
@@ -135,11 +149,17 @@ release_target()
     return;
 }
 
-/*
-create_device
-  The device and its swap chain on the GPU - or, asked for or with no
-hardware device, on WARP: S_OK, or the HRESULT that stopped it.
-*/
+/**
+ * @brief Makes the device and its swap chain, and the render target over
+ *        it.
+ *
+ * @param[in] _window  the window the swap chain presents to.
+ * @param[in] _warp    whether to make them on WARP, Direct3D's software
+ *                     renderer, rather than the GPU.
+ * @return S_OK, or the HRESULT that stopped it.
+ *
+ * Where no hardware device can be made, WARP is tried instead.
+ */
 HRESULT
 create_device(
     HWND _window,
@@ -197,6 +217,10 @@ create_device(
     return result;
 }
 
+/**
+ * @brief Lets the render target, the swap chain, the context and the device
+ *        go, each that there is.
+ */
 void
 destroy_device()
 {
@@ -225,8 +249,11 @@ destroy_device()
     return;
 }
 
-// dropped
-//   the files dropped on the window since the last frame, as UTF-8 paths.
+/**
+ * @brief The files dropped on the window since the last frame.
+ *
+ * @return their paths, in UTF-8: a function-local static.
+ */
 std::vector<std::string>&
 dropped()
 {
@@ -235,8 +262,13 @@ dropped()
     return held;
 }
 
-// utf8_of
-//   a wide string as UTF-8.
+/**
+ * @brief A wide string as UTF-8.
+ *
+ * @param[in] _wide  the string.
+ * @return the string in UTF-8; empty when it is empty, or cannot be
+ *         converted.
+ */
 std::string
 utf8_of(
     const std::wstring& _wide
@@ -256,7 +288,8 @@ utf8_of(
                                                0,
                                                nullptr,
                                                nullptr);
-    std::string out(static_cast<std::size_t>((size > 0) ? size : 0), '\0');
+    std::string out(static_cast<std::size_t>((size > 0) ? size : 0),
+                    '\0');
 
     if (size > 0)
     {
@@ -273,10 +306,12 @@ utf8_of(
     return out;
 }
 
-/*
-take_drop
-  Each file dropped, its path kept for the loop to open.
-*/
+/**
+ * @brief Keeps the path of each file dropped, for the loop to open, and lets
+ *        the drop go.
+ *
+ * @param[in] _drop  the drop, as WM_DROPFILES gives it.
+ */
 void
 take_drop(
     HDROP _drop
@@ -293,7 +328,8 @@ take_drop(
                                                i,
                                                nullptr,
                                                0);
-        std::wstring wide(static_cast<std::size_t>(length) + 1u, L'\0');
+        std::wstring wide(static_cast<std::size_t>(length) + 1u,
+                          L'\0');
 
         ::DragQueryFileW(_drop,
                          i,
@@ -308,7 +344,23 @@ take_drop(
     return;
 }
 
-LRESULT WINAPI window_procedure(
+/**
+ * @brief The window class's procedure: ImGui's backend first, then the
+ *        messages the window answers itself.
+ *
+ * @param[in] _window   the window.
+ * @param[in] _message  the message.
+ * @param[in] _w        its WPARAM.
+ * @param[in] _l        its LPARAM.
+ * @return what the message's handler returns; DefWindowProcW's for one the
+ *         window does not answer.
+ *
+ * A resize is kept for the loop, which makes it between frames; Alt opens
+ * no menu, since it belongs to the shortcuts; a drop keeps its files' paths;
+ * closing the window ends the loop.
+ */
+LRESULT WINAPI
+window_procedure(
     HWND   _window,
     UINT   _message,
     WPARAM _w,
@@ -364,12 +416,14 @@ LRESULT WINAPI window_procedure(
                             _l);
 }
 
-/*
-this_module
-  The module this code is in - the window's, not the program's - found by
-an address inside it, as a window class whose procedure it holds is
-registered under it.
-*/
+/**
+ * @brief The module this code is in: the window's, not the program's.
+ *
+ * @return the module's handle.
+ *
+ * Found by an address inside it, as a window class whose procedure it holds
+ * is registered under it.
+ */
 HINSTANCE
 this_module()
 {
@@ -386,11 +440,15 @@ this_module()
     return found;
 }
 
-/*
-cannot_open
-  The window could not be opened: said, with the code that says why;
-trouble.
-*/
+/**
+ * @brief Says that the window could not be opened, with the code that says
+ *        why.
+ *
+ * @param[in] _program  the program, which says it.
+ * @param[in] _what     what could not be made.
+ * @param[in] _code     the code that says why.
+ * @return D_CLI_EXIT_TROUBLE.
+ */
 int
 cannot_open(
     const kit::DProgram& _program,
@@ -411,12 +469,16 @@ cannot_open(
     return D_CLI_EXIT_TROUBLE;
 }
 
-/*
-open_window
-  The window, its size the one asked in points at the display's scale, and
-its device: shown, taking dropped files. NULL, everything let go, and
-said, when either cannot be made.
-*/
+/**
+ * @brief Opens the window, and makes its device.
+ *
+ * @param[in] _program  the program, which says what cannot be made.
+ * @param[in] _options  the window's options: its size, in points.
+ * @param[in] _module   the module its class is registered under.
+ * @param[in] _scale    the display's scale, which the size is taken at.
+ * @return the window, shown and taking dropped files; `nullptr`, everything
+ *         let go, and said, when either cannot be made.
+ */
 HWND
 open_window(
     const kit::DProgram&  _program,
@@ -475,11 +537,15 @@ open_window(
     return window;
 }
 
-/*
-start_imgui
-  ImGui's context and backends, and the fonts at the display's scale. The
-window keeps its own settings file, so ImGui keeps none.
-*/
+/**
+ * @brief Starts ImGui over the window: its context and backends, and the
+ *        fonts at the display's scale.
+ *
+ * @param[in] _window  the window, its device made.
+ * @param[in] _scale   the display's scale.
+ *
+ * The window keeps its own settings file, so ImGui keeps none.
+ */
 void
 start_imgui(
     HWND  _window,
@@ -502,10 +568,11 @@ start_imgui(
     return;
 }
 
-/*
-take_messages
-  The messages waiting, dispatched: false once the window has gone.
-*/
+/**
+ * @brief Dispatches the messages waiting.
+ *
+ * @return `false` once the window has gone.
+ */
 bool
 take_messages()
 {
@@ -530,13 +597,17 @@ take_messages()
     return running;
 }
 
-/*
-draw_frame
-  One frame: the files dropped since the last posted to the app; nothing
-drawn while the window is hidden, but a short sleep; the swap chain resized
-to the window first if it changed; then the app between NewFrame and
-Render, drawn over the theme's background and presented.
-*/
+/**
+ * @brief Draws one frame.
+ *
+ * @param[in,out] _app  the window's state.
+ *
+ * The files dropped since the last frame are posted to the window first.
+ * Nothing is drawn while the window is hidden, but a short sleep; the swap
+ * chain is resized to the window first if it changed; then the window is
+ * drawn between NewFrame and Render, over the theme's background, and
+ * presented.
+ */
 void
 draw_frame(
     app& _app
@@ -603,12 +674,14 @@ draw_frame(
     return;
 }
 
-/*
-run_frames
-  The app, with its settings and its session, its events posted, and its
-frames until the window has gone - closed by the user, or by the app
-quitting.
-*/
+/**
+ * @brief Runs the window, with its settings and its session: its events
+ *        posted, then its frames until it has gone - closed by the user, or
+ *        by the window quitting.
+ *
+ * @param[in] _window   the window, ImGui started over it.
+ * @param[in] _options  the window's options: its events.
+ */
 void
 run_frames(
     HWND                  _window,
