@@ -67,11 +67,14 @@ namespace re_std
 // 1.  OPERATOR==(expected, expected)
 //==============================================================================
 
-// two expecteds compare equal iff:
-//   - both have values and the values compare equal, OR
-//   - both have errors and the errors compare equal.
-// Cross-type comparison (different T/U or E/G) is permitted iff the
-// relevant cross-type op== exists.
+/**
+ * @brief Tests two expecteds for equality: both values and equal, or both
+ *        errors and equal.
+ *
+ * @param[in] _lhs  the left expected.
+ * @param[in] _rhs  the right expected.
+ * @return true when they are equal.
+ */
 template<typename T1,
          typename E1,
          typename T2,
@@ -89,7 +92,14 @@ operator==(
                  : (_lhs.error() == _rhs.error()) );
 }
 
-// expected<void, E1> vs expected<void, E2>
+/**
+ * @brief Tests two expected<void, ...> for equality: both in success, or both
+ *        errors and equal.
+ *
+ * @param[in] _lhs  the left expected.
+ * @param[in] _rhs  the right expected.
+ * @return true when they are equal.
+ */
 template<typename E1,
          typename E2>
 RE_STD_CONSTEXPR_CPP20
@@ -110,8 +120,14 @@ operator==(
 // 2.  OPERATOR==(expected, value)
 //==============================================================================
 
-// an expected compares equal to a bare value iff it has a value
-// and that value compares equal to the bare one.
+/**
+ * @brief Tests an expected against a bare value: it holds a value, and the
+ *        value equals _rhs.
+ *
+ * @param[in] _lhs  the expected.
+ * @param[in] _rhs  the value.
+ * @return true when it does.
+ */
 template<typename T,
          typename E,
          typename U>
@@ -130,8 +146,14 @@ operator==(
 // 3.  OPERATOR==(expected, unexpected)
 //==============================================================================
 
-// an expected compares equal to an unexpected iff it does not have
-// a value and the errors compare equal.
+/**
+ * @brief Tests an expected against an unexpected: it holds an error, and the
+ *        errors are equal.
+ *
+ * @param[in] _lhs  the expected.
+ * @param[in] _rhs  the unexpected.
+ * @return true when they are.
+ */
 template<typename T,
          typename E,
          typename G>
@@ -145,7 +167,14 @@ operator==(
     return !_lhs.has_value() && (_lhs.error() == _rhs.error());
 }
 
-// expected<void, E> vs unexpected<G>
+/**
+ * @brief Tests an expected<void, E> against an unexpected: it holds an error,
+ *        and the errors are equal.
+ *
+ * @param[in] _lhs  the expected.
+ * @param[in] _rhs  the unexpected.
+ * @return true when they are.
+ */
 template<typename E,
          typename G>
 RE_STD_CONSTEXPR_CPP20
@@ -167,6 +196,13 @@ operator==(
 
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
 
+/**
+ * @brief Tests two expecteds for inequality.
+ *
+ * @param[in] _lhs  the left expected.
+ * @param[in] _rhs  the right expected.
+ * @return !(_lhs == _rhs).
+ */
 template<typename T1,
          typename E1,
          typename T2,
@@ -181,6 +217,13 @@ operator!=(
     return !(_lhs == _rhs);
 }
 
+/**
+ * @brief Tests two expected<void, ...> for inequality.
+ *
+ * @param[in] _lhs  the left expected.
+ * @param[in] _rhs  the right expected.
+ * @return !(_lhs == _rhs).
+ */
 template<typename E1,
          typename E2>
 RE_STD_CONSTEXPR_CPP20
@@ -193,6 +236,13 @@ operator!=(
     return !(_lhs == _rhs);
 }
 
+/**
+ * @brief Tests an expected against a bare value for inequality.
+ *
+ * @param[in] _lhs  the expected.
+ * @param[in] _rhs  the value.
+ * @return !(_lhs == _rhs).
+ */
 template<typename T,
          typename E,
          typename U>
@@ -206,6 +256,13 @@ operator!=(
     return !(_lhs == _rhs);
 }
 
+/**
+ * @brief Tests an expected against an unexpected for inequality.
+ *
+ * @param[in] _lhs  the expected.
+ * @param[in] _rhs  the unexpected.
+ * @return !(_lhs == _rhs).
+ */
 template<typename T,
          typename E,
          typename G>
@@ -219,6 +276,13 @@ operator!=(
     return !(_lhs == _rhs);
 }
 
+/**
+ * @brief Tests an expected<void, E> against an unexpected for inequality.
+ *
+ * @param[in] _lhs  the expected.
+ * @param[in] _rhs  the unexpected.
+ * @return !(_lhs == _rhs).
+ */
 template<typename E,
          typename G>
 RE_STD_CONSTEXPR_CPP20

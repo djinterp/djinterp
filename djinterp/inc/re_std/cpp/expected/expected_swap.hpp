@@ -57,7 +57,12 @@ namespace re_std
 // 1.  swap (expected)
 //==============================================================================
 
-// swap (expected<T, E>)
+/**
+ * @brief Exchanges two expecteds, by the member swap.
+ *
+ * @param[in,out] _lhs  the first.
+ * @param[in,out] _rhs  the second.
+ */
 template<typename T,
          typename E>
 RE_STD_CONSTEXPR_CPP20
@@ -72,7 +77,12 @@ swap(
     return;
 }
 
-// swap (expected<void, E>)
+/**
+ * @brief Exchanges two expected<void, E>, by the member swap.
+ *
+ * @param[in,out] _lhs  the first.
+ * @param[in,out] _rhs  the second.
+ */
 template<typename E>
 RE_STD_CONSTEXPR_CPP20
 void
@@ -91,7 +101,12 @@ swap(
 // 2.  swap (unexpected)
 //==============================================================================
 
-// swap (unexpected<E>)
+/**
+ * @brief Exchanges two unexpecteds, by the member swap.
+ *
+ * @param[in,out] _lhs  the first.
+ * @param[in,out] _rhs  the second.
+ */
 template<typename E>
 RE_STD_CONSTEXPR_CPP20
 void

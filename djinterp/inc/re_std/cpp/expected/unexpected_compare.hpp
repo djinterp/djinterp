@@ -59,9 +59,13 @@ namespace re_std
 // 1.  OPERATOR==
 //==============================================================================
 
-// operator==
-//   function: two unexpected<E> values compare equal iff their stored
-// errors compare equal.
+/**
+ * @brief Tests two unexpecteds for equality, by their errors.
+ *
+ * @param[in] _lhs  the left one.
+ * @param[in] _rhs  the right one.
+ * @return _lhs.error() == _rhs.error().
+ */
 template<typename E1,
          typename E2>
 RE_STD_CONSTEXPR_CPP20
@@ -81,8 +85,13 @@ operator==(
 
 #if !RE_STD_LANG_IS_CPP20_OR_HIGHER
 
-// operator!=
-//   function: defined as !(lhs == rhs).
+/**
+ * @brief Tests two unexpecteds for inequality.
+ *
+ * @param[in] _lhs  the left one.
+ * @param[in] _rhs  the right one.
+ * @return !(_lhs == _rhs).
+ */
 template<typename E1,
          typename E2>
 RE_STD_CONSTEXPR_CPP20

@@ -107,18 +107,28 @@ public:
     // CTORS
     // =================================================================
 
-    // copy / move — defaulted; transitively defaulted on E.
+    /**
+     * @brief Copies an unexpected; defaulted, so as trivial as E's.
+     */
     unexpected(
         unexpected const&
     ) = default;
 
+    /**
+     * @brief Moves an unexpected; defaulted.
+     */
     unexpected(
         unexpected&&
     ) = default;
 
-    // (1) forwarding-from-Err ctor
-    //   Selected when Err is something other than unexpected itself
-    // and in_place_t, and E is constructible from Err.
+    /**
+     * @brief Makes an unexpected holding an E built from _err.
+     *
+     * @note    Not for an unexpected or in_place_t, and only where E is
+     *          constructible from Err.
+     *
+     * @param[in] _err  the error, forwarded.
+     */
     template<typename Err = E,
              typename = typename re_std::enable_if<
                  !re_std::is_same<typename re_std::decay<Err>::type, unexpected>::value &&
@@ -132,7 +142,11 @@ public:
         : m_error(static_cast<Err&&>(_err))
     {}
 
-    // (2) in_place ctor — emplaces E from forwarded args.
+    /**
+     * @brief Makes an unexpected holding an E built in place from _args.
+     *
+     * @param[in] _args  E's constructor's arguments, forwarded.
+     */
     template<typename... Args,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, Args...>::value
@@ -145,8 +159,13 @@ public:
         : m_error(static_cast<Args&&>(_args)...)
     {}
 
-    // (3) in_place + initializer_list ctor — for E types built from
-    // an initializer_list plus optional extra args (e.g. std::vector).
+    /**
+     * @brief Makes an unexpected holding an E built in place from an
+     *        initializer list and _args, for an E such as std::vector.
+     *
+     * @param[in] _il    the initializer list.
+     * @param[in] _args  the rest, forwarded.
+     */
     template<typename U,
              typename... Args,
              typename = typename re_std::enable_if<
@@ -165,10 +184,20 @@ public:
     // ASSIGNMENT
     // =================================================================
 
+    /**
+     * @brief Copy-assigns; defaulted.
+     *
+     * @return *this.
+     */
     unexpected& operator=(
         unexpected const&
     ) = default;
 
+    /**
+     * @brief Move-assigns; defaulted.
+     *
+     * @return *this.
+     */
     unexpected& operator=(
         unexpected&&
     ) = default;
@@ -177,28 +206,44 @@ public:
     // ACCESSORS
     // =================================================================
 
-    // error (lvalue mutable)
+    /**
+     * @brief Returns the error.
+     *
+     * @return a reference to it.
+     */
     RE_STD_CONSTEXPR_CPP20
     E& error() & RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
-    // error (lvalue const)
+    /**
+     * @brief Returns the error of a const unexpected.
+     *
+     * @return a const reference to it.
+     */
     RE_STD_CONSTEXPR
     E const& error() const & RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
-    // error (rvalue mutable)
+    /**
+     * @brief Returns the error to move out of an rvalue unexpected.
+     *
+     * @return an rvalue reference to it.
+     */
     RE_STD_CONSTEXPR_CPP20
     E&& error() && RE_STD_NOEXCEPT
     {
         return static_cast<E&&>(m_error);
     }
 
-    // error (rvalue const)
+    /**
+     * @brief Returns the error of a const rvalue unexpected.
+     *
+     * @return a const rvalue reference to it.
+     */
     RE_STD_CONSTEXPR
     E const&& error() const && RE_STD_NOEXCEPT
     {
@@ -209,9 +254,12 @@ public:
     // SWAP
     // =================================================================
 
-    // swap
-    //   function: exchanges this->m_error with _other.m_error via
-    // ADL swap (or std::swap fallback).
+    /**
+     * @brief Exchanges the errors of two unexpecteds, by an unqualified swap,
+     *        std::swap the fallback.
+     *
+     * @param[in,out] _other  the unexpected to exchange with.
+     */
     RE_STD_CONSTEXPR_CPP20
     void swap(
         unexpected& _other
@@ -236,6 +284,9 @@ private:
 
 #if RE_STD_LANG_IS_CPP17_OR_HIGHER
 
+/**
+ * @brief Deduces unexpected<E> from the argument's type (C++17).
+ */
 template<typename E>
 unexpected(
     E
@@ -275,9 +326,12 @@ public:
     //   type: E, the error type.
     typedef E error_type;
 
-    // unexpected(const Err&)
-    //   function: an unexpected holding an E made from _err; explicit, as
-    // std's is.
+    /**
+     * @brief Makes an unexpected holding an E made from _err; explicit, as
+     *        std's is (C++98/03).
+     *
+     * @param[in] _err  the error.
+     */
     template<typename Err>
     explicit
     unexpected(
@@ -286,29 +340,44 @@ public:
         : m_error(_err)
     {}
 
-    // unexpected(const unexpected&)
-    //   function: copy; preferred to the template above for an unexpected.
+    /**
+     * @brief Copies an unexpected; preferred to the template above for one
+     *        (C++98/03).
+     *
+     * @param[in] _other  the unexpected to copy.
+     */
     unexpected(
         const unexpected& _other
     )
         : m_error(_other.m_error)
     {}
 
-    // error
-    //   function: the error held.
+    /**
+     * @brief Returns the error held (C++98/03).
+     *
+     * @return a reference to it.
+     */
     E& error() RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
+    /**
+     * @brief Returns the error held, through a const unexpected (C++98/03).
+     *
+     * @return a const reference to it.
+     */
     const E& error() const RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
-    // swap
-    //   function: exchanges this->m_error with _other.m_error via
-    // ADL swap (or std::swap fallback).
+    /**
+     * @brief Exchanges the errors of two unexpecteds, by an unqualified swap,
+     *        std::swap the fallback (C++98/03).
+     *
+     * @param[in,out] _other  the unexpected to exchange with.
+     */
     void swap(
         unexpected& _other
     )

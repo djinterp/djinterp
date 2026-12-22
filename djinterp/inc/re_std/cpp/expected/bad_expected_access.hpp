@@ -91,14 +91,26 @@ template<>
 class bad_expected_access<void> : public std::exception
 {
 protected:
+    /**
+     * @brief Makes the base; protected, as only bad_expected_access<E> is
+     *        thrown.
+     */
     bad_expected_access()
     {}
 
+    /**
+     * @brief Copies the base; protected.
+     */
     bad_expected_access(
         bad_expected_access const&
     )
     {}
 
+    /**
+     * @brief Copy-assigns the base; protected.
+     *
+     * @return *this.
+     */
     bad_expected_access& operator=(
         bad_expected_access const&
     )
@@ -106,13 +118,26 @@ protected:
         return *this;
     }
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    /**
+     * @brief Destroys the base: noexcept, overriding std::exception's
+     *        destructor (C++11 and later).
+     */
     ~bad_expected_access() RE_STD_NOEXCEPT override
     {}
 #else
+    /**
+     * @brief Destroys the base: throw(), as std::exception's destructor is at
+     *        C++98.
+     */
     ~bad_expected_access() throw()
     {}
 #endif
 public:
+    /**
+     * @brief Describes the error.
+     *
+     * @return a static string: "bad expected access".
+     */
     const char*
     what() const RE_STD_NOEXCEPT
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -137,14 +162,26 @@ template<>
 class bad_expected_access<void>
 {
 protected:
+    /**
+     * @brief Makes the base; protected, as only bad_expected_access<E> is
+     *        thrown.
+     */
     bad_expected_access()
     {}
 
+    /**
+     * @brief Copies the base; protected.
+     */
     bad_expected_access(
         bad_expected_access const&
     )
     {}
 
+    /**
+     * @brief Copy-assigns the base; protected.
+     *
+     * @return *this.
+     */
     bad_expected_access& operator=(
         bad_expected_access const&
     )
@@ -152,9 +189,18 @@ protected:
         return *this;
     }
 
+    /**
+     * @brief Destroys the base.
+     */
     ~bad_expected_access()
     {}
 public:
+    /**
+     * @brief Describes the error. This form, where exceptions are off, has no
+     *        std::exception base.
+     *
+     * @return a static string: "bad expected access".
+     */
     const char* what() const RE_STD_NOEXCEPT
     {
         return "bad expected access";
@@ -178,7 +224,11 @@ class bad_expected_access : public bad_expected_access<void>
 {
 public:
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    // ctor (forwarding) — store the error.
+    /**
+     * @brief Makes the exception, holding the error _e, moved in.
+     *
+     * @param[in] _e  the error.
+     */
     explicit
     bad_expected_access(
         E _e
@@ -186,31 +236,52 @@ public:
         : m_error(static_cast<E&&>(_e))
     {}
 
-    // error (lvalue mutable) — access the stored error.
+    /**
+     * @brief Returns the error held.
+     *
+     * @return a reference to it.
+     */
     E& error() & RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
-    // error (lvalue const)
+    /**
+     * @brief Returns the error held, through a const exception.
+     *
+     * @return a const reference to it.
+     */
     E const& error() const & RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
-    // error (rvalue) — move the stored error out.
+    /**
+     * @brief Returns the error held, to move out of an rvalue exception.
+     *
+     * @return an rvalue reference to it.
+     */
     E&& error() && RE_STD_NOEXCEPT
     {
         return static_cast<E&&>(m_error);
     }
 
-    // error (const rvalue) — rarely useful but standardised.
+    /**
+     * @brief Returns the error held, through a const rvalue exception; seldom
+     *        useful, but standard.
+     *
+     * @return a const rvalue reference to it.
+     */
     E const&& error() const && RE_STD_NOEXCEPT
     {
         return static_cast<E const&&>(m_error);
     }
 #else
-    // ctor — store a copy of the error.
+    /**
+     * @brief Makes the exception, holding a copy of the error _e (C++98/03).
+     *
+     * @param[in] _e  the error.
+     */
     explicit
     bad_expected_access(
         const E& _e
@@ -218,17 +289,29 @@ public:
         : m_error(_e)
     {}
 
-    // dtor — as no-throw as the base's, which C++98 checks: an implicit
-    // destructor would take E's looser specification.
+    /**
+     * @brief Destroys the exception, throw() as its base's is, which C++98
+     *        checks: an implicit destructor would take E's looser
+     *        specification.
+     */
     ~bad_expected_access() throw()
     {}
 
-    // error — access the stored error.
+    /**
+     * @brief Returns the error held (C++98/03).
+     *
+     * @return a reference to it.
+     */
     E& error() RE_STD_NOEXCEPT
     {
         return m_error;
     }
 
+    /**
+     * @brief Returns the error held, through a const exception (C++98/03).
+     *
+     * @return a const reference to it.
+     */
     E const& error() const RE_STD_NOEXCEPT
     {
         return m_error;

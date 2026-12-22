@@ -69,10 +69,11 @@ namespace re_std
 // the unexpected-construction overload.
 struct unexpect_t
 {
-    // explicit default ctor — prevents accidental implicit construction
-    // from {} in contexts where a default-constructible parameter is
-    // also valid (matches std::in_place_t's defensive design). constexpr
-    // so the type is a literal, eligible for inline constexpr instance.
+    /**
+     * @brief Makes the tag; explicit, so {} cannot become one where a
+     *        default-constructible parameter would also fit, as with
+     *        in_place_t.
+     */
     RE_STD_CONSTEXPR explicit
     unexpect_t()
     {}

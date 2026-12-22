@@ -168,8 +168,11 @@ public:
     // CTORS
     // =================================================================
 
-    // (1) default ctor — value-initialises T.
-    //   Requires T to be default-constructible.
+    /**
+     * @brief Makes an expected holding a value-initialized T.
+     *
+     * @pre T is default-constructible.
+     */
     template<typename U = T,
              typename = typename re_std::enable_if<
                  re_std::is_default_constructible<U>::value
@@ -182,7 +185,11 @@ public:
         new (static_cast<void*>(&m_storage.m_val)) T();
     }
 
-    // (2) copy ctor
+    /**
+     * @brief Copies _other: its value or its error.
+     *
+     * @param[in] _other  the expected to copy.
+     */
     RE_STD_CONSTEXPR_CPP20
     expected(
         expected const& _other
@@ -200,7 +207,11 @@ public:
         }
     }
 
-    // (3) move ctor
+    /**
+     * @brief Moves from _other: its value or its error.
+     *
+     * @param[in] _other  the expected to move from.
+     */
     RE_STD_CONSTEXPR_CPP20
     expected(
         expected&& _other
@@ -221,9 +232,14 @@ public:
         }
     }
 
-    // (4) forwarding-from-U ctor
-    //   Constructs the value from a forwarded U; gated to avoid
-    // hijacking the copy/move ctors and the unexpected/in_place ctors.
+    /**
+     * @brief Makes an expected holding a T built from _v.
+     *
+     * @note    Not for an expected, an unexpected, in_place_t or unexpect_t, so
+     *          it never takes their constructors' place.
+     *
+     * @param[in] _v  the value, forwarded.
+     */
     template<typename U = T,
              typename = typename re_std::enable_if<
                  !re_std::is_same<typename re_std::decay<U>::type, expected>::value &&
@@ -242,7 +258,11 @@ public:
             T(static_cast<U&&>(_v));
     }
 
-    // (5) unexpected copy ctor — wrap an error.
+    /**
+     * @brief Makes an expected holding an error copied from _u's.
+     *
+     * @param[in] _u  the unexpected.
+     */
     template<typename G,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, G const&>::value
@@ -257,7 +277,11 @@ public:
         new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
     }
 
-    // (6) unexpected move ctor
+    /**
+     * @brief Makes an expected holding an error moved from _u's.
+     *
+     * @param[in] _u  the unexpected.
+     */
     template<typename G,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, G>::value
@@ -273,7 +297,11 @@ public:
             E(static_cast<G&&>(_u.error()));
     }
 
-    // (7) in_place ctor — emplaces value from forwarded args.
+    /**
+     * @brief Makes an expected holding a T built in place from _args.
+     *
+     * @param[in] _args  T's constructor's arguments, forwarded.
+     */
     template<typename... Args,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<T, Args...>::value
@@ -290,7 +318,13 @@ public:
             T(static_cast<Args&&>(_args)...);
     }
 
-    // (8) in_place + initializer_list ctor
+    /**
+     * @brief Makes an expected holding a T built in place from an initializer
+     *        list and _args.
+     *
+     * @param[in] _il    the initializer list.
+     * @param[in] _args  the rest, forwarded.
+     */
     template<typename U,
              typename... Args,
              typename = typename re_std::enable_if<
@@ -309,7 +343,11 @@ public:
             T(_il, static_cast<Args&&>(_args)...);
     }
 
-    // (9) unexpect ctor — emplaces error from forwarded args.
+    /**
+     * @brief Makes an expected holding an E built in place from _args.
+     *
+     * @param[in] _args  E's constructor's arguments, forwarded.
+     */
     template<typename... Args,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, Args...>::value
@@ -326,7 +364,13 @@ public:
             E(static_cast<Args&&>(_args)...);
     }
 
-    // (10) unexpect + initializer_list ctor
+    /**
+     * @brief Makes an expected holding an E built in place from an initializer
+     *        list and _args.
+     *
+     * @param[in] _il    the initializer list.
+     * @param[in] _args  the rest, forwarded.
+     */
     template<typename U,
              typename... Args,
              typename = typename re_std::enable_if<
@@ -349,8 +393,9 @@ public:
     // DESTRUCTOR
     // =================================================================
 
-    // ~expected
-    //   function: destroys whichever union member is active.
+    /**
+     * @brief Destroys the value or the error, whichever it holds.
+     */
     RE_STD_CONSTEXPR_CPP20
     ~expected()
     {
@@ -361,7 +406,17 @@ public:
     // ASSIGNMENT
     // =================================================================
 
-    // copy assignment
+    /**
+     * @brief Copy-assigns: destroys what it holds, then copies _other's value
+     *        or error.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _other  the expected to copy.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         expected const& _other
@@ -386,7 +441,17 @@ public:
         return *this;
     }
 
-    // move assignment
+    /**
+     * @brief Move-assigns: destroys what it holds, then moves _other's value or
+     *        error.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _other  the expected to move from.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         expected&& _other
@@ -412,7 +477,16 @@ public:
         return *this;
     }
 
-    // forwarding-from-U assignment
+    /**
+     * @brief Assigns a value: destroys what it holds, then builds a T from _v.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _v  the value, forwarded.
+     * @return *this.
+     */
     template<typename U = T,
              typename = typename re_std::enable_if<
                  !re_std::is_same<typename re_std::decay<U>::type, expected>::value &&
@@ -431,7 +505,16 @@ public:
         return *this;
     }
 
-    // unexpected copy assignment
+    /**
+     * @brief Assigns an error: destroys what it holds, then copies _u's error.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _u  the unexpected.
+     * @return *this.
+     */
     template<typename G,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, G const&>::value
@@ -448,7 +531,16 @@ public:
         return *this;
     }
 
-    // unexpected move assignment
+    /**
+     * @brief Assigns an error: destroys what it holds, then moves _u's error.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _u  the unexpected.
+     * @return *this.
+     */
     template<typename G,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, G>::value
@@ -470,9 +562,16 @@ public:
     // EMPLACE
     // =================================================================
 
-    // emplace
-    //   function: destroys the current state and constructs a new
-    // value in place. Returns a reference to the constructed value.
+    /**
+     * @brief Destroys what it holds and builds a T in place from _args.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _args  T's constructor's arguments, forwarded.
+     * @return a reference to the new value.
+     */
     template<typename... Args>
     RE_STD_CONSTEXPR_CPP20
     T& emplace(
@@ -487,7 +586,18 @@ public:
         return m_storage.m_val;
     }
 
-    // emplace (initializer_list)
+    /**
+     * @brief Destroys what it holds and builds a T in place from an initializer
+     *        list and _args.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _il    the initializer list.
+     * @param[in] _args  the rest, forwarded.
+     * @return a reference to the new value.
+     */
     template<typename U,
              typename... Args>
     RE_STD_CONSTEXPR_CPP20
@@ -508,6 +618,15 @@ public:
     // SWAP
     // =================================================================
 
+    /**
+     * @brief Exchanges the states of this expected and _other: two values or
+     *        two errors by swap, a value and an error by moves.
+     *
+     * @warning In the mixed case a move that throws leaves the two broken; std
+     *          requires one of the moves not to throw.
+     *
+     * @param[in,out] _other  the expected to exchange with.
+     */
     RE_STD_CONSTEXPR_CPP20
     void swap(
         expected& _other
@@ -549,63 +668,121 @@ public:
     // OBSERVERS
     // =================================================================
 
-    // operator-> (mutable)
+    /**
+     * @brief Returns a pointer to the value.
+     *
+     * @note    Unchecked: value() is the checked way.
+     *
+     * @pre has_value().
+     * @return the pointer.
+     */
     RE_STD_CONSTEXPR_CPP20
     T* operator->() RE_STD_NOEXCEPT
     {
         return &m_storage.m_val;
     }
 
-    // operator-> (const)
+    /**
+     * @brief Returns a pointer to the value of a const expected.
+     *
+     * @note    Unchecked: value() is the checked way.
+     *
+     * @pre has_value().
+     * @return the pointer.
+     */
     RE_STD_CONSTEXPR
     T const* operator->() const RE_STD_NOEXCEPT
     {
         return &m_storage.m_val;
     }
 
-    // operator* (lvalue mutable)
+    /**
+     * @brief Returns the value.
+     *
+     * @note    Unchecked: value() is the checked way.
+     *
+     * @pre has_value().
+     * @return a reference to it.
+     */
     RE_STD_CONSTEXPR_CPP20
     T& operator*() & RE_STD_NOEXCEPT
     {
         return m_storage.m_val;
     }
 
-    // operator* (lvalue const)
+    /**
+     * @brief Returns the value of a const expected.
+     *
+     * @note    Unchecked: value() is the checked way.
+     *
+     * @pre has_value().
+     * @return a const reference to it.
+     */
     RE_STD_CONSTEXPR
     T const& operator*() const & RE_STD_NOEXCEPT
     {
         return m_storage.m_val;
     }
 
-    // operator* (rvalue mutable)
+    /**
+     * @brief Returns the value to move out of an rvalue expected.
+     *
+     * @note    Unchecked: value() is the checked way.
+     *
+     * @pre has_value().
+     * @return an rvalue reference to it.
+     */
     RE_STD_CONSTEXPR_CPP20
     T&& operator*() && RE_STD_NOEXCEPT
     {
         return static_cast<T&&>(m_storage.m_val);
     }
 
-    // operator* (rvalue const)
+    /**
+     * @brief Returns the value of a const rvalue expected.
+     *
+     * @note    Unchecked: value() is the checked way.
+     *
+     * @pre has_value().
+     * @return a const rvalue reference to it.
+     */
     RE_STD_CONSTEXPR
     T const&& operator*() const && RE_STD_NOEXCEPT
     {
         return static_cast<T const&&>(m_storage.m_val);
     }
 
-    // operator bool / has_value
+    /**
+     * @brief Tests whether it holds a value.
+     *
+     * @return has_value().
+     */
     RE_STD_CONSTEXPR explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
+    /**
+     * @brief Tests whether it holds a value, not an error.
+     *
+     * @return true when it does.
+     */
     RE_STD_CONSTEXPR
     bool has_value() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
-    // value (lvalue mutable)
-    //   throws: bad_expected_access<E> if !has_value().
+    /**
+     * @brief Returns the value, checked.
+     *
+     * @warning With exceptions off, value() without a value is undefined, as
+     *          with libstdc++'s -fno-exceptions.
+     *
+     * @return a reference to it; throws bad_expected_access<E> with the error
+     *         when there is none.
+     */
     RE_STD_CONSTEXPR_CPP20
     T& value() &
     {
@@ -617,6 +794,15 @@ public:
         return m_storage.m_val;
     }
 
+    /**
+     * @brief Returns the value of a const expected, checked.
+     *
+     * @warning With exceptions off, value() without a value is undefined, as
+     *          with libstdc++'s -fno-exceptions.
+     *
+     * @return a const reference to it; throws bad_expected_access<E> with the
+     *         error when there is none.
+     */
     RE_STD_CONSTEXPR_CPP14
     T const& value() const &
     {
@@ -628,6 +814,15 @@ public:
         return m_storage.m_val;
     }
 
+    /**
+     * @brief Returns the value to move out of an rvalue expected, checked.
+     *
+     * @warning With exceptions off, value() without a value is undefined, as
+     *          with libstdc++'s -fno-exceptions.
+     *
+     * @return an rvalue reference to it; throws bad_expected_access<E> with the
+     *         error when there is none.
+     */
     RE_STD_CONSTEXPR_CPP20
     T&& value() &&
     {
@@ -639,6 +834,15 @@ public:
         return static_cast<T&&>(m_storage.m_val);
     }
 
+    /**
+     * @brief Returns the value of a const rvalue expected, checked.
+     *
+     * @warning With exceptions off, value() without a value is undefined, as
+     *          with libstdc++'s -fno-exceptions.
+     *
+     * @return a const rvalue reference to it; throws bad_expected_access<E>
+     *         with the error when there is none.
+     */
     RE_STD_CONSTEXPR_CPP14
     T const&& value() const &&
     {
@@ -650,34 +854,61 @@ public:
         return static_cast<T const&&>(m_storage.m_val);
     }
 
-    // error
+    /**
+     * @brief Returns the error.
+     *
+     * @pre !has_value().
+     * @return a reference to it.
+     */
     RE_STD_CONSTEXPR_CPP20
     E& error() & RE_STD_NOEXCEPT
     {
         return m_storage.m_err;
     }
 
+    /**
+     * @brief Returns the error of a const expected.
+     *
+     * @pre !has_value().
+     * @return a const reference to it.
+     */
     RE_STD_CONSTEXPR
     E const& error() const & RE_STD_NOEXCEPT
     {
         return m_storage.m_err;
     }
 
+    /**
+     * @brief Returns the error to move out of an rvalue expected.
+     *
+     * @pre !has_value().
+     * @return an rvalue reference to it.
+     */
     RE_STD_CONSTEXPR_CPP20
     E&& error() && RE_STD_NOEXCEPT
     {
         return static_cast<E&&>(m_storage.m_err);
     }
 
+    /**
+     * @brief Returns the error of a const rvalue expected.
+     *
+     * @pre !has_value().
+     * @return a const rvalue reference to it.
+     */
     RE_STD_CONSTEXPR
     E const&& error() const && RE_STD_NOEXCEPT
     {
         return static_cast<E const&&>(m_storage.m_err);
     }
 
-    // value_or
-    //   function: return the value if has_value(), otherwise return
-    // a T constructed from the forwarded default.
+    /**
+     * @brief Returns the value, or a T made from _default when it holds an
+     *        error.
+     *
+     * @param[in] _default  the fallback, forwarded.
+     * @return a copy of the value, or T(_default).
+     */
     template<typename U>
     RE_STD_CONSTEXPR
     T value_or(
@@ -689,6 +920,13 @@ public:
             : static_cast<T>(static_cast<U&&>(_default));
     }
 
+    /**
+     * @brief Returns the value moved out of an rvalue expected, or a T made
+     *        from _default.
+     *
+     * @param[in] _default  the fallback, forwarded.
+     * @return the value, moved, or T(_default).
+     */
     template<typename U>
     RE_STD_CONSTEXPR_CPP20
     T value_or(
@@ -704,10 +942,14 @@ public:
     // MONADIC OPERATIONS
     // =================================================================
 
-    // and_then(F)
-    //   If has_value: returns f(value) which must itself be an
-    // expected with the same E. Otherwise: returns an expected of
-    // f's return type carrying *this's error.
+    /**
+     * @brief With a value, calls _f on it and returns what _f returns, an
+     *        expected with the same E; with an error, returns that type holding
+     *        the error.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one holding the error.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto and_then(
@@ -721,6 +963,12 @@ public:
             : _ret_t(unexpect, m_storage.m_err);
     }
 
+    /**
+     * @brief and_then for a const lvalue expected.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one holding the error.
+     */
     template<typename F>
     RE_STD_CONSTEXPR
     auto and_then(
@@ -734,6 +982,12 @@ public:
             : _ret_t(unexpect, m_storage.m_err);
     }
 
+    /**
+     * @brief and_then for a rvalue expected.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one holding the error.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto and_then(
@@ -747,9 +1001,14 @@ public:
             : _ret_t(unexpect, static_cast<E&&>(m_storage.m_err));
     }
 
-    // or_else(F)
-    //   If has_value: returns *this packaged as the same expected
-    // type as f's return. Otherwise: returns f(error).
+    /**
+     * @brief With an error, calls _f on it and returns what _f returns, an
+     *        expected with the same T; with a value, returns that type holding
+     *        the value.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one holding the value.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto or_else(
@@ -763,6 +1022,12 @@ public:
             : static_cast<F&&>(_f)(m_storage.m_err);
     }
 
+    /**
+     * @brief or_else for a const lvalue expected.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one holding the value.
+     */
     template<typename F>
     RE_STD_CONSTEXPR
     auto or_else(
@@ -776,6 +1041,12 @@ public:
             : static_cast<F&&>(_f)(m_storage.m_err);
     }
 
+    /**
+     * @brief or_else for a rvalue expected.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one holding the value.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto or_else(
@@ -789,10 +1060,14 @@ public:
             : static_cast<F&&>(_f)(static_cast<E&&>(m_storage.m_err));
     }
 
-    // transform(F)
-    //   If has_value: returns expected<U, E>(in_place, f(value))
-    // where U = decay<decltype(f(value))>. Otherwise: returns
-    // expected<U, E>(unexpect, error).
+    /**
+     * @brief With a value, returns expected<U, E> holding _f(value), U being
+     *        its decayed type; with an error, returns expected<U, E> holding
+     *        the error.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the new expected.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto transform(
@@ -810,6 +1085,12 @@ public:
             : ret_t(unexpect, m_storage.m_err);
     }
 
+    /**
+     * @brief transform for an rvalue expected: the value goes to _f moved.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the new expected.
+     */
     template<typename F>
     RE_STD_CONSTEXPR
     auto transform(
@@ -827,10 +1108,14 @@ public:
             : ret_t(unexpect, m_storage.m_err);
     }
 
-    // transform_error(F)
-    //   If has_value: returns expected<T, G>(in_place, value) where
-    // G = decay<decltype(f(error))>. Otherwise: returns
-    // expected<T, G>(unexpect, f(error)).
+    /**
+     * @brief With an error, returns expected<T, G> holding _f(error), G being
+     *        its decayed type; with a value, returns expected<T, G> holding the
+     *        value.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the new expected.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto transform_error(
@@ -848,6 +1133,13 @@ public:
             : ret_t(unexpect, static_cast<F&&>(_f)(m_storage.m_err));
     }
 
+    /**
+     * @brief transform_error for an rvalue expected: the error goes to _f
+     *        moved.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the new expected.
+     */
     template<typename F>
     RE_STD_CONSTEXPR
     auto transform_error(
@@ -878,15 +1170,18 @@ private:
         T m_val;
         E m_err;
 
-        // empty ctor leaves union with no active member; the
-        // surrounding expected ctor immediately placement-news the
-        // right one.
+        /**
+         * @brief Makes the union with no member alive: the expected's
+         *        constructor builds the right one at once.
+         */
         storage_type()
         {}
 
-        // user-provided dtor — required when T or E is non-trivially
-        // destructible. Body is empty; expected's dtor destroys the
-        // active member manually before the union's dtor runs.
+        /**
+         * @brief Destroys nothing: declared because T or E may have a
+         *        non-trivial destructor; the expected destroys the member alive
+         *        first.
+         */
         ~storage_type()
         {}
     };
@@ -898,9 +1193,10 @@ private:
     // INTERNAL HELPERS
     // =================================================================
 
-    // m_destroy
-    //   function: destroys whichever union member is active.
-    // Called by dtor, op=, and emplace.
+    /**
+     * @brief Destroys the member alive, value or error: for the destructor, the
+     *        assignments and emplace.
+     */
     RE_STD_CONSTEXPR_CPP20
     void m_destroy() RE_STD_NOEXCEPT
     {
@@ -916,10 +1212,13 @@ private:
         return;
     }
 
-    // m_throw_bad_access
-    //   function: throws bad_expected_access<E> carrying a copy of
-    // the error. Out-of-line to keep the constexpr value() bodies
-    // happy on tiers where exception machinery isn't constexpr.
+    /**
+     * @brief Throws bad_expected_access<E> with a copy of the error: apart, so
+     *        the constexpr value() bodies hold no throw.
+     *
+     * @warning With exceptions off it does nothing, and value() goes on to
+     *          undefined behaviour.
+     */
     void m_throw_bad_access() const
     {
 #if RE_STD_HAS_EXCEPTIONS
@@ -974,14 +1273,20 @@ public:
     // CTORS
     // =================================================================
 
-    // (1) default ctor — no-value, in success state.
+    /**
+     * @brief Makes an expected<void, E> in the success state.
+     */
     RE_STD_CONSTEXPR
     expected()
         : m_storage(),
           m_has_value(true)
     {}
 
-    // (2) copy ctor
+    /**
+     * @brief Copies _other: success, or its error.
+     *
+     * @param[in] _other  the expected to copy.
+     */
     RE_STD_CONSTEXPR_CPP20
     expected(
         expected const& _other
@@ -995,7 +1300,11 @@ public:
         }
     }
 
-    // (3) move ctor
+    /**
+     * @brief Moves from _other: success, or its error.
+     *
+     * @param[in] _other  the expected to move from.
+     */
     RE_STD_CONSTEXPR_CPP20
     expected(
         expected&& _other
@@ -1010,7 +1319,11 @@ public:
         }
     }
 
-    // (5) unexpected copy ctor
+    /**
+     * @brief Makes an expected<void, E> holding an error copied from _u's.
+     *
+     * @param[in] _u  the unexpected.
+     */
     template<typename G,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, G const&>::value
@@ -1025,7 +1338,11 @@ public:
         new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
     }
 
-    // (6) unexpected move ctor
+    /**
+     * @brief Makes an expected<void, E> holding an error moved from _u's.
+     *
+     * @param[in] _u  the unexpected.
+     */
     template<typename G,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, G>::value
@@ -1041,7 +1358,10 @@ public:
             E(static_cast<G&&>(_u.error()));
     }
 
-    // (7) in_place ctor — for void value type, takes no args.
+    /**
+     * @brief Makes an expected<void, E> in the success state: in_place takes no
+     *        arguments for void.
+     */
     RE_STD_CONSTEXPR explicit
     expected(
         in_place_t
@@ -1050,7 +1370,11 @@ public:
           m_has_value(true)
     {}
 
-    // (9) unexpect ctor
+    /**
+     * @brief Makes an expected<void, E> holding an E built in place from _args.
+     *
+     * @param[in] _args  E's constructor's arguments, forwarded.
+     */
     template<typename... Args,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, Args...>::value
@@ -1067,7 +1391,13 @@ public:
             E(static_cast<Args&&>(_args)...);
     }
 
-    // (10) unexpect + initializer_list ctor
+    /**
+     * @brief Makes an expected<void, E> holding an E built in place from an
+     *        initializer list and _args.
+     *
+     * @param[in] _il    the initializer list.
+     * @param[in] _args  the rest, forwarded.
+     */
     template<typename U,
              typename... Args,
              typename = typename re_std::enable_if<
@@ -1090,6 +1420,9 @@ public:
     // DESTRUCTOR
     // =================================================================
 
+    /**
+     * @brief Destroys the error, if it holds one.
+     */
     RE_STD_CONSTEXPR_CPP20
     ~expected()
     {
@@ -1100,6 +1433,16 @@ public:
     // ASSIGNMENT
     // =================================================================
 
+    /**
+     * @brief Copy-assigns: drops any error, then copies _other's state.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _other  the expected to copy.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         expected const& _other
@@ -1119,6 +1462,16 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Move-assigns: drops any error, then moves _other's state.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _other  the expected to move from.
+     * @return *this.
+     */
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         expected&& _other
@@ -1138,6 +1491,16 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Assigns an error copied from _u's.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _u  the unexpected.
+     * @return *this.
+     */
     template<typename G,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, G const&>::value
@@ -1154,6 +1517,16 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Assigns an error moved from _u's.
+     *
+     * @warning Not exception-safe: the old member is destroyed first, so a
+     *          constructor that throws leaves the expected broken, which std's
+     *          rules prevent.
+     *
+     * @param[in] _u  the unexpected.
+     * @return *this.
+     */
     template<typename G,
              typename = typename re_std::enable_if<
                  re_std::is_constructible<E, G>::value
@@ -1175,7 +1548,9 @@ public:
     // EMPLACE
     // =================================================================
 
-    // emplace — for void, just resets to success state.
+    /**
+     * @brief Returns to the success state, dropping any error.
+     */
     RE_STD_CONSTEXPR_CPP20
     void emplace() RE_STD_NOEXCEPT
     {
@@ -1189,6 +1564,12 @@ public:
     // SWAP
     // =================================================================
 
+    /**
+     * @brief Exchanges the states of two expected<void, E>: two errors by swap,
+     *        an error and a success by a move.
+     *
+     * @param[in,out] _other  the expected to exchange with.
+     */
     RE_STD_CONSTEXPR_CPP20
     void swap(
         expected& _other
@@ -1224,27 +1605,46 @@ public:
     // OBSERVERS
     // =================================================================
 
+    /**
+     * @brief Tests whether it is in the success state.
+     *
+     * @return has_value().
+     */
     RE_STD_CONSTEXPR explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
+    /**
+     * @brief Tests whether it is in the success state, not an error.
+     *
+     * @return true when it is.
+     */
     RE_STD_CONSTEXPR
     bool has_value() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
-    // operator* — for void, no value to return; provided for
-    // generic-code symmetry, body asserts has_value (UB otherwise).
+    /**
+     * @brief Does nothing: there is no value; it is there so generic code can
+     *        write *e.
+     *
+     * @pre has_value(); it is not checked.
+     */
     RE_STD_CONSTEXPR_CPP14
     void operator*() const RE_STD_NOEXCEPT
     {
         return;
     }
 
-    // value — for void; throws if !has_value().
+    /**
+     * @brief Checks for success: throws bad_expected_access<E> with the error
+     *        when there is none.
+     *
+     * @warning With exceptions off it does not stop.
+     */
     RE_STD_CONSTEXPR_CPP20
     void value() const &
     {
@@ -1256,6 +1656,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Checks for success on an rvalue expected, throwing
+     *        bad_expected_access<E> with the error moved.
+     *
+     * @warning With exceptions off it does not stop.
+     */
     RE_STD_CONSTEXPR_CPP20
     void value() &&
     {
@@ -1267,24 +1673,48 @@ public:
         return;
     }
 
+    /**
+     * @brief Returns the error.
+     *
+     * @pre !has_value().
+     * @return a reference to it.
+     */
     RE_STD_CONSTEXPR_CPP20
     E& error() & RE_STD_NOEXCEPT
     {
         return m_storage.m_err;
     }
 
+    /**
+     * @brief Returns the error of a const expected.
+     *
+     * @pre !has_value().
+     * @return a const reference to it.
+     */
     RE_STD_CONSTEXPR
     E const& error() const & RE_STD_NOEXCEPT
     {
         return m_storage.m_err;
     }
 
+    /**
+     * @brief Returns the error to move out of an rvalue expected.
+     *
+     * @pre !has_value().
+     * @return an rvalue reference to it.
+     */
     RE_STD_CONSTEXPR_CPP20
     E&& error() && RE_STD_NOEXCEPT
     {
         return static_cast<E&&>(m_storage.m_err);
     }
 
+    /**
+     * @brief Returns the error of a const rvalue expected.
+     *
+     * @pre !has_value().
+     * @return a const rvalue reference to it.
+     */
     RE_STD_CONSTEXPR
     E const&& error() const && RE_STD_NOEXCEPT
     {
@@ -1295,7 +1725,14 @@ public:
     // MONADIC OPERATIONS  (void specialisation)
     // =================================================================
 
-    // and_then(F) — callable takes no args.
+    /**
+     * @brief In the success state, calls _f with no arguments and returns what
+     *        it returns, an expected with the same E; with an error, returns
+     *        that type holding it.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one holding the error.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto and_then(
@@ -1309,6 +1746,12 @@ public:
             : _ret_t(unexpect, m_storage.m_err);
     }
 
+    /**
+     * @brief and_then for an rvalue expected<void, E>.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one holding the error.
+     */
     template<typename F>
     RE_STD_CONSTEXPR
     auto and_then(
@@ -1322,7 +1765,14 @@ public:
             : _ret_t(unexpect, m_storage.m_err);
     }
 
-    // or_else(F)
+    /**
+     * @brief With an error, calls _f on it and returns what it returns, an
+     *        expected<void, ...>; in the success state, returns that type in
+     *        success.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one in success.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto or_else(
@@ -1336,6 +1786,13 @@ public:
             : static_cast<F&&>(_f)(m_storage.m_err);
     }
 
+    /**
+     * @brief or_else for an rvalue expected<void, E>: the error goes to _f
+     *        moved.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the expected _f returns, or one in success.
+     */
     template<typename F>
     RE_STD_CONSTEXPR
     auto or_else(
@@ -1349,7 +1806,13 @@ public:
             : static_cast<F&&>(_f)(m_storage.m_err);
     }
 
-    // transform(F) — callable takes no args.
+    /**
+     * @brief In the success state, returns expected<U, E> holding _f(), U being
+     *        its decayed type; with an error, holding the error.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the new expected.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto transform(
@@ -1367,7 +1830,13 @@ public:
             : ret_t(unexpect, m_storage.m_err);
     }
 
-    // transform_error(F)
+    /**
+     * @brief With an error, returns expected<void, G> holding _f(error); in the
+     *        success state, returns it in success.
+     *
+     * @param[in] _f  the callable, forwarded.
+     * @return the new expected.
+     */
     template<typename F>
     RE_STD_CONSTEXPR_CPP20
     auto transform_error(
@@ -1394,10 +1863,17 @@ private:
         char m_dummy;
         E    m_err;
 
+        /**
+         * @brief Makes the union with no member alive.
+         */
         storage_type()
             : m_dummy()
         {}
 
+        /**
+         * @brief Destroys nothing; the expected destroys the error first, if
+         *        there is one.
+         */
         ~storage_type()
         {}
     };
@@ -1405,6 +1881,9 @@ private:
     storage_type m_storage;
     bool         m_has_value;
 
+    /**
+     * @brief Destroys the error, if there is one.
+     */
     RE_STD_CONSTEXPR_CPP20
     void m_destroy() RE_STD_NOEXCEPT
     {
@@ -1416,6 +1895,11 @@ private:
         return;
     }
 
+    /**
+     * @brief Throws bad_expected_access<E> with a copy of the error.
+     *
+     * @warning With exceptions off it does nothing.
+     */
     void m_throw_bad_access() const
     {
 #if RE_STD_HAS_EXCEPTIONS
@@ -1522,10 +2006,13 @@ namespace internal
                       alignment_of<B>::value>::value>::type m_align;
     };
 
-    // exp98_bad_access
-    //   function: what value() does without a value: throws
-    // bad_expected_access<E> carrying the error, or, where exceptions are
-    // off, stops the program.
+    /**
+     * @brief Does what value() does without a value at C++98: throws
+     *        bad_expected_access<E> with the error, or, with exceptions off,
+     *        aborts.
+     *
+     * @param[in] _error  the error.
+     */
     template<typename E>
     void
     exp98_bad_access(
@@ -1564,14 +2051,20 @@ public:
     //   type: unexpected<E>.
     typedef unexpected<E> unexpected_type;
 
-    // expected()
-    //   function: holds a value-initialized T.
+    /**
+     * @brief Makes an expected holding a value-initialized T (C++98/03).
+     */
     expected()
         : m_has_value(true)
     {
         new (m_raw()) T();
     }
 
+    /**
+     * @brief Copies _other: its value or its error (C++98/03).
+     *
+     * @param[in] _other  the expected to copy.
+     */
     expected(
         const expected& _other
     )
@@ -1580,8 +2073,12 @@ public:
         m_copy_from(_other);
     }
 
-    // expected(const T&)
-    //   function: holds a copy of the value; implicit, as std's is for a T.
+    /**
+     * @brief Makes an expected holding a copy of _value; implicit, as std's is
+     *        for a T (C++98/03).
+     *
+     * @param[in] _value  the value.
+     */
     expected(
         const T& _value
     )
@@ -1590,8 +2087,12 @@ public:
         new (m_raw()) T(_value);
     }
 
-    // expected(const unexpected<G>&)
-    //   function: holds an E made from the unexpected's error.
+    /**
+     * @brief Makes an expected holding an E made from _unexpected's error
+     *        (C++98/03).
+     *
+     * @param[in] _unexpected  the unexpected.
+     */
     template<typename G>
     expected(
         const unexpected<G>& _unexpected
@@ -1601,8 +2102,11 @@ public:
         new (m_raw()) E(_unexpected.error());
     }
 
-    // expected(unexpect_t, const G&)
-    //   function: holds an E made from _error.
+    /**
+     * @brief Makes an expected holding an E made from _error (C++98/03).
+     *
+     * @param[in] _error  the error.
+     */
     template<typename G>
     expected(
         unexpect_t,
@@ -1613,11 +2117,24 @@ public:
         new (m_raw()) E(_error);
     }
 
+    /**
+     * @brief Destroys the value or the error (C++98/03).
+     */
     ~expected()
     {
         m_destroy();
     }
 
+    /**
+     * @brief Copy-assigns: the same member on both sides is assigned in place;
+     *        otherwise the old one goes and _other's is copied (C++98/03).
+     *
+     * @warning When the member changes, the old one is destroyed first, so a
+     *          constructor that throws leaves the expected broken.
+     *
+     * @param[in] _other  the expected to copy.
+     * @return *this; assigning to itself keeps what it holds.
+     */
     expected& operator=(
         const expected& _other
     )
@@ -1650,6 +2167,16 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Assigns a value: in place over a value, else in place of the error
+     *        (C++98/03).
+     *
+     * @warning When the member changes, the old one is destroyed first, so a
+     *          constructor that throws leaves the expected broken.
+     *
+     * @param[in] _value  the value.
+     * @return *this.
+     */
     expected& operator=(
         const T& _value
     )
@@ -1669,6 +2196,16 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Assigns an error: in place over an error, else in place of the
+     *        value (C++98/03).
+     *
+     * @warning When the member changes, the old one is destroyed first, so a
+     *          constructor that throws leaves the expected broken.
+     *
+     * @param[in] _unexpected  the unexpected.
+     * @return *this.
+     */
     template<typename G>
     expected& operator=(
         const unexpected<G>& _unexpected
@@ -1689,9 +2226,16 @@ public:
         return *this;
     }
 
-    // emplace
-    //   function: destroys what is held and builds a T from the arguments;
-    // C++98 takes up to two, by const reference.
+    /**
+     * @brief Destroys what it holds and builds a value-initialized T
+     *        (C++98/03).
+     *
+     * @note    C++98 takes up to two arguments, by const reference.
+     * @warning When the member changes, the old one is destroyed first, so a
+     *          constructor that throws leaves the expected broken.
+     *
+     * @return a reference to the new value.
+     */
     T& emplace()
     {
         m_destroy();
@@ -1701,6 +2245,15 @@ public:
         return *m_value();
     }
 
+    /**
+     * @brief Destroys what it holds and builds a T from _a1 (C++98/03).
+     *
+     * @warning When the member changes, the old one is destroyed first, so a
+     *          constructor that throws leaves the expected broken.
+     *
+     * @param[in] _a1  the argument.
+     * @return a reference to the new value.
+     */
     template<typename A1>
     T& emplace(
         const A1& _a1
@@ -1713,6 +2266,16 @@ public:
         return *m_value();
     }
 
+    /**
+     * @brief Destroys what it holds and builds a T from _a1 and _a2 (C++98/03).
+     *
+     * @warning When the member changes, the old one is destroyed first, so a
+     *          constructor that throws leaves the expected broken.
+     *
+     * @param[in] _a1  the first argument.
+     * @param[in] _a2  the second.
+     * @return a reference to the new value.
+     */
     template<typename A1,
              typename A2>
     T& emplace(
@@ -1728,6 +2291,14 @@ public:
         return *m_value();
     }
 
+    /**
+     * @brief Exchanges the states of two expecteds: like members by swap, a
+     *        value and an error by copies (C++98/03).
+     *
+     * @warning In the mixed case a copy that throws leaves the two broken.
+     *
+     * @param[in,out] _other  the expected to exchange with.
+     */
     void swap(
         expected& _other
     )
@@ -1765,34 +2336,68 @@ public:
         return;
     }
 
-    // the value, unchecked
+    /**
+     * @brief Returns a pointer to the value (C++98/03).
+     *
+     * @note    Unchecked: value() is the checked way.
+     *
+     * @pre has_value().
+     * @return the pointer.
+     */
     const T* operator->() const RE_STD_NOEXCEPT
     {
         return m_value();
     }
 
+    /**
+     * @brief Returns a pointer to the value of a const expected (C++98/03).
+     *
+     * @pre has_value().
+     * @return the pointer.
+     */
     T* operator->() RE_STD_NOEXCEPT
     {
         return m_value();
     }
 
+    /**
+     * @brief Returns the value (C++98/03).
+     *
+     * @pre has_value().
+     * @return a reference to it.
+     */
     const T& operator*() const RE_STD_NOEXCEPT
     {
         return *m_value();
     }
 
+    /**
+     * @brief Returns the value of a const expected (C++98/03).
+     *
+     * @pre has_value().
+     * @return a const reference to it.
+     */
     T& operator*() RE_STD_NOEXCEPT
     {
         return *m_value();
     }
 
-    // has_value -- whether a value is held, not an error
+    /**
+     * @brief Tests whether it holds a value, not an error (C++98/03).
+     *
+     * @return true when it does.
+     */
     bool has_value() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
-    // value -- the value, checked: without one, bad_expected_access<E>
+    /**
+     * @brief Returns the value, checked (C++98/03).
+     *
+     * @return a reference to it; without one, throws bad_expected_access<E>
+     *         with the error, or aborts with exceptions off.
+     */
     const T& value() const
     {
         // no value: the error goes out as the exception
@@ -1804,6 +2409,12 @@ public:
         return *m_value();
     }
 
+    /**
+     * @brief Returns the value of a const expected, checked (C++98/03).
+     *
+     * @return a const reference to it; without one, throws
+     *         bad_expected_access<E>, or aborts with exceptions off.
+     */
     T& value()
     {
         // no value: the error goes out as the exception
@@ -1815,18 +2426,34 @@ public:
         return *m_value();
     }
 
-    // the error, unchecked
+    /**
+     * @brief Returns the error (C++98/03).
+     *
+     * @pre !has_value(); it is not checked.
+     * @return a reference to it.
+     */
     const E& error() const RE_STD_NOEXCEPT
     {
         return *m_error();
     }
 
+    /**
+     * @brief Returns the error of a const expected (C++98/03).
+     *
+     * @pre !has_value().
+     * @return a const reference to it.
+     */
     E& error() RE_STD_NOEXCEPT
     {
         return *m_error();
     }
 
-    // value_or -- the value, or the fallback converted
+    /**
+     * @brief Returns the value, or _fallback converted to T (C++98/03).
+     *
+     * @param[in] _fallback  the fallback.
+     * @return a copy of the value, or T(_fallback).
+     */
     template<typename U>
     T value_or(
         const U& _fallback
@@ -1837,37 +2464,76 @@ public:
     }
 
 private:
+    /**
+     * @brief Returns the storage's bytes.
+     *
+     * @return a pointer to them.
+     */
     void* m_raw() RE_STD_NOEXCEPT
     {
         return static_cast<void*>(m_storage.m_bytes);
     }
 
+    /**
+     * @brief Returns the storage's bytes, const.
+     *
+     * @return a pointer to them.
+     */
     const void* m_raw() const RE_STD_NOEXCEPT
     {
         return static_cast<const void*>(m_storage.m_bytes);
     }
 
+    /**
+     * @brief Returns the storage as the value.
+     *
+     * @pre A value lives there.
+     * @return a pointer to it.
+     */
     T* m_value() RE_STD_NOEXCEPT
     {
         return static_cast<T*>(m_raw());
     }
 
+    /**
+     * @brief Returns the storage as the value, const.
+     *
+     * @pre A value lives there.
+     * @return a pointer to it.
+     */
     const T* m_value() const RE_STD_NOEXCEPT
     {
         return static_cast<const T*>(m_raw());
     }
 
+    /**
+     * @brief Returns the storage as the error.
+     *
+     * @pre An error lives there.
+     * @return a pointer to it.
+     */
     E* m_error() RE_STD_NOEXCEPT
     {
         return static_cast<E*>(m_raw());
     }
 
+    /**
+     * @brief Returns the storage as the error, const.
+     *
+     * @pre An error lives there.
+     * @return a pointer to it.
+     */
     const E* m_error() const RE_STD_NOEXCEPT
     {
         return static_cast<const E*>(m_raw());
     }
 
-    // m_copy_from -- builds the member _other holds; m_has_value is set
+    /**
+     * @brief Builds, in the storage, a copy of the member _other holds.
+     *
+     * @param[in] _other  the expected to copy.
+     * @pre    Nothing lives in the storage; m_has_value is already set.
+     */
     void m_copy_from(
         const expected& _other
     )
@@ -1885,7 +2551,10 @@ private:
         return;
     }
 
-    // m_destroy -- ends the member's lifetime; the bytes stay
+    /**
+     * @brief Ends the life of the member that lives in the storage; the bytes
+     *        stay.
+     */
     void m_destroy() RE_STD_NOEXCEPT
     {
         // the value or the error, whichever lives
@@ -1924,10 +2593,18 @@ public:
     //   type: unexpected<E>.
     typedef unexpected<E> unexpected_type;
 
+    /**
+     * @brief Makes an expected<void, E> in the success state (C++98/03).
+     */
     expected()
         : m_has_value(true)
     {}
 
+    /**
+     * @brief Copies _other: only an error has anything to copy (C++98/03).
+     *
+     * @param[in] _other  the expected to copy.
+     */
     expected(
         const expected& _other
     )
@@ -1940,6 +2617,12 @@ public:
         }
     }
 
+    /**
+     * @brief Makes an expected<void, E> holding an E made from _unexpected's
+     *        error (C++98/03).
+     *
+     * @param[in] _unexpected  the unexpected.
+     */
     template<typename G>
     expected(
         const unexpected<G>& _unexpected
@@ -1949,6 +2632,12 @@ public:
         new (m_raw()) E(_unexpected.error());
     }
 
+    /**
+     * @brief Makes an expected<void, E> holding an E made from _error
+     *        (C++98/03).
+     *
+     * @param[in] _error  the error.
+     */
     template<typename G>
     expected(
         unexpect_t,
@@ -1959,11 +2648,24 @@ public:
         new (m_raw()) E(_error);
     }
 
+    /**
+     * @brief Destroys the error, if there is one (C++98/03).
+     */
     ~expected()
     {
         m_destroy();
     }
 
+    /**
+     * @brief Copy-assigns: an error over an error in place; otherwise the state
+     *        changes (C++98/03).
+     *
+     * @warning When the member changes, the old one is destroyed first, so a
+     *          constructor that throws leaves the expected broken.
+     *
+     * @param[in] _other  the expected to copy.
+     * @return *this; assigning to itself keeps what it holds.
+     */
     expected& operator=(
         const expected& _other
     )
@@ -1995,6 +2697,13 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Assigns an error: in place over an error, else made new
+     *        (C++98/03).
+     *
+     * @param[in] _unexpected  the unexpected.
+     * @return *this.
+     */
     template<typename G>
     expected& operator=(
         const unexpected<G>& _unexpected
@@ -2014,7 +2723,9 @@ public:
         return *this;
     }
 
-    // emplace -- success, dropping any error
+    /**
+     * @brief Returns to the success state, dropping any error (C++98/03).
+     */
     void emplace()
     {
         m_destroy();
@@ -2023,6 +2734,12 @@ public:
         return;
     }
 
+    /**
+     * @brief Exchanges the states of two expected<void, E>: two errors swap;
+     *        two successes have nothing to swap (C++98/03).
+     *
+     * @param[in,out] _other  the expected to exchange with.
+     */
     void swap(
         expected& _other
     )
@@ -2051,17 +2768,30 @@ public:
         return;
     }
 
+    /**
+     * @brief Does nothing: there is no value (C++98/03).
+     *
+     * @pre has_value(); it is not checked.
+     */
     void operator*() const RE_STD_NOEXCEPT
     {
         return;
     }
 
+    /**
+     * @brief Tests whether it is in the success state (C++98/03).
+     *
+     * @return true when it is.
+     */
     bool has_value() const RE_STD_NOEXCEPT
     {
         return m_has_value;
     }
 
-    // value -- nothing, checked: without it, bad_expected_access<E>
+    /**
+     * @brief Checks for success: without it, throws bad_expected_access<E> with
+     *        the error, or aborts with exceptions off (C++98/03).
+     */
     void value() const
     {
         // no value: the error goes out as the exception
@@ -2073,34 +2803,65 @@ public:
         return;
     }
 
+    /**
+     * @brief Returns the error (C++98/03).
+     *
+     * @pre !has_value().
+     * @return a reference to it.
+     */
     const E& error() const RE_STD_NOEXCEPT
     {
         return *m_error();
     }
 
+    /**
+     * @brief Returns the error of a const expected (C++98/03).
+     *
+     * @pre !has_value().
+     * @return a const reference to it.
+     */
     E& error() RE_STD_NOEXCEPT
     {
         return *m_error();
     }
 
 private:
+    /**
+     * @brief Returns the storage's bytes.
+     *
+     * @return a pointer to them.
+     */
     void* m_raw() RE_STD_NOEXCEPT
     {
         return static_cast<void*>(m_storage.m_bytes);
     }
 
+    /**
+     * @brief Returns the storage as the error.
+     *
+     * @pre An error lives there.
+     * @return a pointer to it.
+     */
     E* m_error() RE_STD_NOEXCEPT
     {
         return static_cast<E*>(m_raw());
     }
 
+    /**
+     * @brief Returns the storage as the error, const.
+     *
+     * @pre An error lives there.
+     * @return a pointer to it.
+     */
     const E* m_error() const RE_STD_NOEXCEPT
     {
         return static_cast<const E*>(
                    static_cast<const void*>(m_storage.m_bytes));
     }
 
-    // m_destroy -- ends the error's lifetime, if one lives
+    /**
+     * @brief Ends the error's life, if one lives; a success holds nothing.
+     */
     void m_destroy() RE_STD_NOEXCEPT
     {
         // a success holds nothing
