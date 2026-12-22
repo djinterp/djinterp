@@ -55,11 +55,11 @@
 // uxoxo
 #include <uxoxo/cpp/templates/element.hpp>  // option_set
 // bitwisedom
-#include <djinterp/tools/bitwisedom/settings.hpp>  // DSheetSetting,
-                                                   // DSettingKind,
-                                                   // NAMES_BY_VALUE
-#include <djinterp/tools/bitwisedom/sheet.hpp>     // DSheet, DRgba
-#include "./shell.hpp"                             // shell_state
+#include "../../djinterp/tools/bitwisedom/settings.hpp"  // DSheetSetting,
+                                                         // DSettingKind,
+                                                         // NAMES_BY_VALUE
+#include "../../djinterp/tools/bitwisedom/sheet.hpp"     // DSheet, DRgba
+#include "./shell.hpp"                                   // shell_state
 
 
 namespace bitwisedom
@@ -90,8 +90,11 @@ struct setting
 
 // registry - the table, made from the model's, and one entry by path
 // (nullptr when unknown)
-const std::vector<setting>& settings();
-const setting* find_setting(
+const std::vector<setting>&
+settings();
+
+const setting*
+find_setting(
     const std::string& _path
 );
 
@@ -126,22 +129,32 @@ const int ADD_KINDS = 7;
 // add_kind_name / add_kind_of
 //   a kind to add, by its place among ADD_KINDS: its name, and the kind
 // "edit.add" takes - a DDefKind's number, or -1 for a group.
-D_NODISCARD const char* add_kind_name(
+D_NODISCARD
+const char*
+add_kind_name(
     int _index
 );
-D_NODISCARD int add_kind_of(
+
+D_NODISCARD
+int
+add_kind_of(
     int _index
 );
 
 // registry - the window's own table, and one entry by path
-const std::vector<env_setting>& environment_settings();
-const env_setting* find_env_setting(
+const std::vector<env_setting>&
+environment_settings();
+
+const env_setting*
+find_env_setting(
     const std::string& _path
 );
 
 // is_environment
 //   whether a path names one of the window's own settings.
-D_NODISCARD bool is_environment(
+D_NODISCARD
+bool
+is_environment(
     const std::string& _path
 );
 
@@ -149,7 +162,9 @@ D_NODISCARD bool is_environment(
 //   whether a sheet's setting is a preference a settings file carries -
 // how the sheet is drawn and written - rather than its content: its
 // title, width, affixes and names are its own.
-D_NODISCARD bool is_preference(
+D_NODISCARD
+bool
+is_preference(
     const setting& _setting
 );
 
@@ -176,7 +191,9 @@ struct setting_value
  * @param[in] _sheet  the sheet whose preferences are written.
  * @return the file's text: JSON, its settings by path.
  */
-D_NODISCARD std::string write_settings(
+D_NODISCARD
+std::string
+write_settings(
     const shell_state& _shell,
     const DSheet&      _sheet
 );
@@ -191,7 +208,9 @@ D_NODISCARD std::string write_settings(
  * @param[out] _error   why the text is not a settings file, when it is not.
  * @return `true` if the text is a settings file.
  */
-D_NODISCARD bool read_settings(
+D_NODISCARD
+bool
+read_settings(
     const std::string&          _text,
     std::vector<setting_value>& _values,
     std::string&                _error

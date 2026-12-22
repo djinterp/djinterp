@@ -34,6 +34,9 @@
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/host.hpp"  // corresponding header
 // windows
+// NOMINMAX
+//   constant: windows.h without its min and max macros, which would
+// replace std::min and std::max, unless the build already asks for that.
 #ifndef NOMINMAX
     #define NOMINMAX 1
 #endif  // NOMINMAX
@@ -50,7 +53,8 @@
 #include <imgui_impl_dx11.h>   // the Direct3D 11 renderer backend
 #include <imgui_impl_win32.h>  // the Win32 platform backend
 // djinterp
-#include <djinterp/tools/cli/cli.hpp>  // DProgram, DSeverity, exit statuses
+#include "../../../inc/djinterp/tools/cli/cli.hpp"  // DProgram, DSeverity,
+                                                    // exit statuses
 // bitwisedom
 #include "../../../inc/ui/bitwisedom/app.hpp"    // app, preferences_path
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // dpi_scale
@@ -89,30 +93,36 @@ struct device
     UINT                    resize_h  = 0;
 };
 
-device& the_device()
+device&
+the_device()
 {
     static device state;
 
     return state;
 }
 
-void create_target()
+void
+create_target()
 {
     device&          d    = the_device();
     ID3D11Texture2D* back = nullptr;
 
-    d.chain->GetBuffer(0, IID_PPV_ARGS(&back));
+    d.chain->GetBuffer(0,
+                       IID_PPV_ARGS(&back));
 
     if (back != nullptr)
     {
-        d.d3d->CreateRenderTargetView(back, nullptr, &d.target);
+        d.d3d->CreateRenderTargetView(back,
+                                      nullptr,
+                                      &d.target);
         back->Release();
     }
 
     return;
 }
 
-void release_target()
+void
+release_target()
 {
     device& d = the_device();
 
@@ -160,7 +170,8 @@ create_device(
 
     // no hardware device: Microsoft's software rasterizer will do
     for (int attempt = 0;
-         ( (attempt < 2) && (result == DXGI_ERROR_UNSUPPORTED) );
+         ( (attempt < 2) &&
+           (result == DXGI_ERROR_UNSUPPORTED) );
          ++attempt)
     {
         result = D3D11CreateDeviceAndSwapChain(nullptr,
@@ -186,7 +197,8 @@ create_device(
     return result;
 }
 
-void destroy_device()
+void
+destroy_device()
 {
     device& d = the_device();
 
@@ -215,7 +227,8 @@ void destroy_device()
 
 // dropped
 //   the files dropped on the window since the last frame, as UTF-8 paths.
-std::vector<std::string>& dropped()
+std::vector<std::string>&
+dropped()
 {
     static std::vector<std::string> held;
 
@@ -224,7 +237,8 @@ std::vector<std::string>& dropped()
 
 // utf8_of
 //   a wide string as UTF-8.
-std::string utf8_of(
+std::string
+utf8_of(
     const std::wstring& _wide
 )
 {
@@ -234,15 +248,26 @@ std::string utf8_of(
     }
 
     const int   length = static_cast<int>(_wide.size());
-    const int   size   = ::WideCharToMultiByte(CP_UTF8, 0, _wide.data(),
-                                               length, nullptr, 0, nullptr,
+    const int   size   = ::WideCharToMultiByte(CP_UTF8,
+                                               0,
+                                               _wide.data(),
+                                               length,
+                                               nullptr,
+                                               0,
+                                               nullptr,
                                                nullptr);
     std::string out(static_cast<std::size_t>((size > 0) ? size : 0), '\0');
 
     if (size > 0)
     {
-        ::WideCharToMultiByte(CP_UTF8, 0, _wide.data(), length, &out[0],
-                              size, nullptr, nullptr);
+        ::WideCharToMultiByte(CP_UTF8,
+                              0,
+                              _wide.data(),
+                              length,
+                              &out[0],
+                              size,
+                              nullptr,
+                              nullptr);
     }
 
     return out;
@@ -252,18 +277,28 @@ std::string utf8_of(
 take_drop
   Each file dropped, its path kept for the loop to open.
 */
-void take_drop(
+void
+take_drop(
     HDROP _drop
 )
 {
-    const UINT count = ::DragQueryFileW(_drop, 0xFFFFFFFFu, nullptr, 0);
+    const UINT count = ::DragQueryFileW(_drop,
+                                        0xFFFFFFFFu,
+                                        nullptr,
+                                        0);
 
     for (UINT i = 0; i < count; ++i)
     {
-        const UINT   length = ::DragQueryFileW(_drop, i, nullptr, 0);
+        const UINT   length = ::DragQueryFileW(_drop,
+                                               i,
+                                               nullptr,
+                                               0);
         std::wstring wide(static_cast<std::size_t>(length) + 1u, L'\0');
 
-        ::DragQueryFileW(_drop, i, &wide[0], length + 1u);
+        ::DragQueryFileW(_drop,
+                         i,
+                         &wide[0],
+                         length + 1u);
         wide.resize(length);
         dropped().push_back(utf8_of(wide));
     }
@@ -280,7 +315,10 @@ LRESULT WINAPI window_procedure(
     LPARAM _l
 )
 {
-    if (ImGui_ImplWin32_WndProcHandler(_window, _message, _w, _l))
+    if (ImGui_ImplWin32_WndProcHandler(_window,
+                                       _message,
+                                       _w,
+                                       _l))
     {
         return 1;
     }
@@ -320,7 +358,10 @@ LRESULT WINAPI window_procedure(
             break;
     }
 
-    return ::DefWindowProcW(_window, _message, _w, _l);
+    return ::DefWindowProcW(_window,
+                            _message,
+                            _w,
+                            _l);
 }
 
 /*
@@ -350,7 +391,8 @@ cannot_open
   The window could not be opened: said, with the code that says why;
 trouble.
 */
-int cannot_open(
+int
+cannot_open(
     const kit::DProgram& _program,
     const char*          _what,
     unsigned long        _code
@@ -424,8 +466,10 @@ open_window(
         return nullptr;
     }
 
-    ::DragAcceptFiles(window, TRUE);
-    ::ShowWindow(window, SW_SHOWDEFAULT);
+    ::DragAcceptFiles(window,
+                      TRUE);
+    ::ShowWindow(window,
+                 SW_SHOWDEFAULT);
     ::UpdateWindow(window);
 
     return window;
@@ -436,7 +480,8 @@ start_imgui
   ImGui's context and backends, and the fonts at the display's scale. The
 window keeps its own settings file, so ImGui keeps none.
 */
-void start_imgui(
+void
+start_imgui(
     HWND  _window,
     float _scale
 )
@@ -450,7 +495,8 @@ void start_imgui(
     ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
     ImGui_ImplWin32_Init(_window);
-    ImGui_ImplDX11_Init(the_device().d3d, the_device().context);
+    ImGui_ImplDX11_Init(the_device().d3d,
+                        the_device().context);
     bitwisedom::gui::app::load_fonts(16.0f * _scale);
 
     return;
@@ -460,12 +506,17 @@ void start_imgui(
 take_messages
   The messages waiting, dispatched: false once the window has gone.
 */
-bool take_messages()
+bool
+take_messages()
 {
     bool running = true;
     MSG  message;
 
-    while (::PeekMessage(&message, nullptr, 0U, 0U, PM_REMOVE))
+    while (::PeekMessage(&message,
+                         nullptr,
+                         0U,
+                         0U,
+                         PM_REMOVE))
     {
         ::TranslateMessage(&message);
         ::DispatchMessage(&message);
@@ -486,7 +537,8 @@ drawn while the window is hidden, but a short sleep; the swap chain resized
 to the window first if it changed; then the app between NewFrame and
 Render, drawn over the theme's background and presented.
 */
-void draw_frame(
+void
+draw_frame(
     app& _app
 )
 {
@@ -495,7 +547,8 @@ void draw_frame(
         uxoxo::event made;
 
         made.kind = "file.drop";
-        made.payload.set("value", each);
+        made.payload.set("value",
+                         each);
         _app.post(made);
     }
 
@@ -504,7 +557,8 @@ void draw_frame(
     device& d = the_device();
 
     if ( (d.occluded) &&
-         (d.chain->Present(0, DXGI_PRESENT_TEST) == DXGI_STATUS_OCCLUDED) )
+         (d.chain->Present(0,
+                           DXGI_PRESENT_TEST) == DXGI_STATUS_OCCLUDED) )
     {
         ::Sleep(10);
 
@@ -517,8 +571,11 @@ void draw_frame(
          (d.resize_h != 0) )
     {
         release_target();
-        d.chain->ResizeBuffers(0, d.resize_w, d.resize_h,
-                               DXGI_FORMAT_UNKNOWN, 0);
+        d.chain->ResizeBuffers(0,
+                               d.resize_w,
+                               d.resize_h,
+                               DXGI_FORMAT_UNKNOWN,
+                               0);
         d.resize_w = 0;
         d.resize_h = 0;
         create_target();
@@ -533,11 +590,15 @@ void draw_frame(
     const ImVec4 clear   = ImGui::GetStyleColorVec4(ImGuiCol_WindowBg);
     const float  rgba[4] = { clear.x, clear.y, clear.z, 1.0f };
 
-    d.context->OMSetRenderTargets(1, &d.target, nullptr);
-    d.context->ClearRenderTargetView(d.target, rgba);
+    d.context->OMSetRenderTargets(1,
+                                  &d.target,
+                                  nullptr);
+    d.context->ClearRenderTargetView(d.target,
+                                     rgba);
     ImGui_ImplDX11_RenderDrawData(ImGui::GetDrawData());
 
-    d.occluded = (d.chain->Present(1, 0) == DXGI_STATUS_OCCLUDED);
+    d.occluded = (d.chain->Present(1,
+                                   0) == DXGI_STATUS_OCCLUDED);
 
     return;
 }
@@ -548,7 +609,8 @@ run_frames
 frames until the window has gone - closed by the user, or by the app
 quitting.
 */
-void run_frames(
+void
+run_frames(
     HWND                  _window,
     const window_options& _options
 )
@@ -567,7 +629,10 @@ void run_frames(
 
         if (bitwisedom.quitting())
         {
-            ::PostMessage(_window, WM_CLOSE, 0, 0);
+            ::PostMessage(_window,
+                          WM_CLOSE,
+                          0,
+                          0);
         }
     }
 
@@ -581,7 +646,8 @@ window_features
   WARP is Direct3D's; a screenshot would read Direct3D's back buffer, which
 this host does not.
 */
-int bitwisedom::gui::window_features()
+int
+bitwisedom::gui::window_features()
 {
     return static_cast<int>(window_feature_warp);
 }
@@ -591,7 +657,8 @@ window_host
   The window system and the API; the device, and so its feature level, is
 made only when the window opens.
 */
-std::string bitwisedom::gui::window_host()
+std::string
+bitwisedom::gui::window_host()
 {
     return "Win32, Direct3D 11";
 }
@@ -602,7 +669,8 @@ run_window
 primary monitor's - the class registered, the window opened and run, and
 everything let go in the order it was made.
 */
-int bitwisedom::gui::run_window(
+int
+bitwisedom::gui::run_window(
     kit::DProgram&        _program,
     const window_options& _options
 )

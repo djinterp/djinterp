@@ -142,7 +142,9 @@ void render_draw_list(
         ImVec2 p1(_origin.x + static_cast<float>(r.max[0]),
                   _origin.y + static_cast<float>(r.max[1]));
 
-        _dl->AddRectFilled(p0, p1, to_imu32(r.color));
+        _dl->AddRectFilled(p0,
+                           p1,
+                           to_imu32(r.color));
     }
 
     // translucent filled quads (shape faces), back to front
@@ -159,7 +161,11 @@ void render_draw_list(
         ImVec2 p3(_origin.x + static_cast<float>(q.d[0]),
                   _origin.y + static_cast<float>(q.d[1]));
 
-        _dl->AddQuadFilled(p0, p1, p2, p3, to_imu32(q.color));
+        _dl->AddQuadFilled(p0,
+                           p1,
+                           p2,
+                           p3,
+                           to_imu32(q.color));
     }
 
     // stroked segments over them
@@ -186,7 +192,9 @@ void render_draw_list(
         ImVec2 p(_origin.x + static_cast<float>(lab.position[0]),
                  _origin.y + static_cast<float>(lab.position[1]));
 
-        _dl->AddText(p, to_imu32(lab.color), lab.text.c_str());
+        _dl->AddText(p,
+                     to_imu32(lab.color),
+                     lab.text.c_str());
     }
 
     return;
@@ -244,16 +252,19 @@ NS_INTERNAL
             if (io.MouseDown[0])
             {
                 // drag to orbit
-                _view.cam.orbit(-dx * orbit_rate, -dy * orbit_rate);
+                _view.cam.orbit(-dx * orbit_rate,
+                                -dy * orbit_rate);
             }
             else if (io.MouseDown[1])
             {
                 // right-drag to pan
-                _view.cam.pan(-dx * pan_rate, dy * pan_rate);
+                _view.cam.pan(-dx * pan_rate,
+                              dy * pan_rate);
             }
         }
 
-        if (_hovered && (io.MouseWheel != 0.0f))
+        if ( (_hovered) &&
+             (io.MouseWheel != 0.0f) )
         {
             _view.cam.zoom((io.MouseWheel > 0.0f) ? zoom_in : zoom_out);
         }
@@ -279,13 +290,17 @@ NS_INTERNAL
 
         _view.hovered = no_cell;
 
-        if (_hovered && !_active)
+        if ( (_hovered) &&
+             (!_active) )
         {
             DVec<2, DScalar> screen(
                 static_cast<DScalar>(io.MousePos.x - _origin.x),
                 static_cast<DScalar>(io.MousePos.y - _origin.y));
 
-            _view.hovered = pick_cell(_scene, _view.cam, _vp, screen);
+            _view.hovered = pick_cell(_scene,
+                                      _view.cam,
+                                      _vp,
+                                      screen);
         }
 
         // the drag delta stays zero until the mouse passes the threshold, so
@@ -293,9 +308,10 @@ NS_INTERNAL
         const ImVec2 drag = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left,
                                                      click_eps);
 
-        if (_hovered                                       &&
-            ImGui::IsMouseReleased(ImGuiMouseButton_Left)  &&
-            (drag.x == 0.0f) && (drag.y == 0.0f))
+        if ( (_hovered)                                       &&
+             (ImGui::IsMouseReleased(ImGuiMouseButton_Left))  &&
+             (drag.x == 0.0f)                                 &&
+             (drag.y == 0.0f) )
         {
             _view.selected = _view.hovered;
         }
@@ -333,12 +349,15 @@ NS_INTERNAL
         index += "]";
 
         ImGui::BeginTooltip();
-        ImGui::Text("level %u", static_cast<unsigned>(hc.level));
-        ImGui::Text("cell  %s", index.c_str());
+        ImGui::Text("level %u",
+                    static_cast<unsigned>(hc.level));
+        ImGui::Text("cell  %s",
+                    index.c_str());
 
         if (hc.value.has_value())
         {
-            ImGui::Text("value %.6g", static_cast<double>(hc.value.value()));
+            ImGui::Text("value %.6g",
+                        static_cast<double>(hc.value.value()));
         }
         else
         {
@@ -389,23 +408,44 @@ void draw_scene(
         _view.framed = true;
     }
 
-    internal::scene_input(_view, hovered, active);
-    internal::scene_pick(_scene, _view, vp, origin, hovered, active);
+    internal::scene_input(_view,
+                          hovered,
+                          active);
+    internal::scene_pick(_scene,
+                         _view,
+                         vp,
+                         origin,
+                         hovered,
+                         active);
 
     // the canvas, clipped, over a dark backdrop
     ImVec2 canvas_end(origin.x + size.x, origin.y + size.y);
 
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->PushClipRect(origin, canvas_end, true);
-    dl->AddRectFilled(origin, canvas_end, IM_COL32(20, 22, 28, 255));
+    dl->PushClipRect(origin,
+                     canvas_end,
+                     true);
+    dl->AddRectFilled(origin,
+                      canvas_end,
+                      IM_COL32(20,
+                               22,
+                               28,
+                               255));
 
-    DDrawList list = project_scene(_scene, _view.cam, vp, _config,
-                                   _view.hovered, _view.selected);
-    render_draw_list(list, dl, origin);
+    DDrawList list = project_scene(_scene,
+                                   _view.cam,
+                                   vp,
+                                   _config,
+                                   _view.hovered,
+                                   _view.selected);
+    render_draw_list(list,
+                     dl,
+                     origin);
 
     dl->PopClipRect();
 
-    internal::scene_tooltip(_scene, _view.hovered);
+    internal::scene_tooltip(_scene,
+                            _view.hovered);
 
     return;
 }
@@ -421,7 +461,9 @@ void show_scene(
 )
 {
     ImGui::Begin(_label);
-    draw_scene(_scene, _view, _config);
+    draw_scene(_scene,
+               _view,
+               _config);
     ImGui::End();
 
     return;
@@ -453,15 +495,17 @@ field_hit draw_field(
     const ImVec2 origin = ImGui::GetCursorScreenPos();
     const ImVec2 size   = internal::canvas(32.0f);
 
-    ImGui::InvisibleButton("##djinterp_field", size);
+    ImGui::InvisibleButton("##djinterp_field",
+                           size);
 
     const bool hovered = ImGui::IsItemHovered();
     const bool clicked = ImGui::IsItemClicked();
 
     const DFieldLayout layout =
         layout_field(_scene,
-                     DVec<2, DScalar>(static_cast<DScalar>(size.x),
-                                      static_cast<DScalar>(size.y)),
+                     DVec<2,
+                     DScalar>(static_cast<DScalar>(size.x),
+                              static_cast<DScalar>(size.y)),
                      _scale,
                      _style,
                      imgui_text_metrics(),
@@ -469,9 +513,12 @@ field_hit draw_field(
 
     ImDrawList* dl = ImGui::GetWindowDrawList();
     dl->PushClipRect(origin,
-                     ImVec2(origin.x + size.x, origin.y + size.y),
+                     ImVec2(origin.x + size.x,
+                            origin.y + size.y),
                      true);
-    render_draw_list(layout.list, dl, origin);
+    render_draw_list(layout.list,
+                     dl,
+                     origin);
 
     field_hit hit;
 
@@ -482,18 +529,20 @@ field_hit draw_field(
         const DScalarField& field = _scene.field.value();
         const ImVec2        mouse = ImGui::GetIO().MousePos;
 
-        hit.hovered = pick_field(
-            field,
-            layout.grid_size,
-            DVec<2, DScalar>(static_cast<DScalar>(mouse.x - origin.x) -
-                               layout.grid_min[0],
-                             static_cast<DScalar>(mouse.y - origin.y) -
-                               layout.grid_min[1]));
+        hit.hovered =
+            pick_field(field,
+                       layout.grid_size,
+                       DVec<2,
+                       DScalar>(static_cast<DScalar>(mouse.x - origin.x) -
+                                  layout.grid_min[0],
+                                static_cast<DScalar>(mouse.y - origin.y) -
+                                  layout.grid_min[1]));
 
         if (hit.hovered.has_value())
         {
             const DFieldCell cell = hit.hovered.value();
-            const DDrawRect  r    = field_cell_rect(field, layout.grid_size,
+            const DDrawRect  r    = field_cell_rect(field,
+                                                    layout.grid_size,
                                                     cell);
             const ImVec2 lo(origin.x + static_cast<float>(layout.grid_min[0] +
                                                           r.min[0]),
@@ -504,7 +553,12 @@ field_hit draw_field(
                             origin.y + static_cast<float>(layout.grid_min[1] +
                                                           r.max[1]));
 
-            dl->AddRect(lo, hi, to_imu32(_style.highlight), 0.0f, 0, 2.0f);
+            dl->AddRect(lo,
+                        hi,
+                        to_imu32(_style.highlight),
+                        0.0f,
+                        0,
+                        2.0f);
             hit.clicked = clicked;
 
             if (_style.tooltip)
@@ -522,12 +576,15 @@ field_hit draw_field(
 
                 ImGui::BeginTooltip();
                 ImGui::Text("x %s   y %s",
-                            tick(0, cell.col).c_str(),
-                            tick(1, cell.row).c_str());
+                            tick(0,
+                                 cell.col).c_str(),
+                            tick(1,
+                                 cell.row).c_str());
 
                 if (v == v)
                 {
-                    ImGui::Text("value %.6g", static_cast<double>(v));
+                    ImGui::Text("value %.6g",
+                                static_cast<double>(v));
                 }
                 else
                 {
@@ -557,7 +614,8 @@ void show_field(
 
     if (_scene.field.has_value())
     {
-        (void)draw_field(_scene, scale_of(_scene.field.value()));
+        (void)draw_field(_scene,
+                         scale_of(_scene.field.value()));
     }
     else
     {

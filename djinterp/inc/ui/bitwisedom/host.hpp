@@ -126,7 +126,8 @@ enum window_feature
  *
  * @return window_feature values, or'd.
  */
-int window_features();
+int
+window_features();
 
 // 1.1.4
 // window_host
@@ -140,7 +141,8 @@ int window_features();
  * @return the name; std::bad_alloc, as std::string throws it, when it
  *         cannot be made.
  */
-std::string window_host();
+std::string
+window_host();
 
 // 1.2    Running it
 //------------------------------------------------------------------------------
@@ -159,7 +161,8 @@ std::string window_host();
  *         the window closed, or the screenshot was written; 2 when the
  *         window could not be opened or the screenshot not written.
  */
-int run_window(
+int
+run_window(
     ::djinterp::cli::DProgram& _program,
     const window_options&      _options
 );

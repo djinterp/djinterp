@@ -88,10 +88,25 @@ using blueprint_list = std::vector<uxoxo::platform::imgui_blueprint>;
 // the elements - templates whose look the registered renderers supply;
 // each draws the document its "document" attribute names by id, or the
 // one in front for none
-uxoxo::element_template  bit_grid(uxoxo::option_set _attrs = {});
-uxoxo::element_template  flow_view(uxoxo::option_set _attrs = {});
-uxoxo::element_template  code_view(uxoxo::option_set _attrs = {});
-uxoxo::element_template  definition_view(uxoxo::option_set _attrs = {});
+uxoxo::element_template
+bit_grid(
+    uxoxo::option_set _attrs = {}
+);
+
+uxoxo::element_template
+flow_view(
+    uxoxo::option_set _attrs = {}
+);
+
+uxoxo::element_template
+code_view(
+    uxoxo::option_set _attrs = {}
+);
+
+uxoxo::element_template
+definition_view(
+    uxoxo::option_set _attrs = {}
+);
 
 // the docking - a workspace's dock space: its "id", its default "layout"
 // (a line per window, "name<TAB>place"), a "reset" of it, and an "arrange"
@@ -101,34 +116,58 @@ uxoxo::element_template  definition_view(uxoxo::option_set _attrs = {});
 // "close_action", "focus_action" and "value", "document", "unsaved",
 // "scroll", "flush", and - for a window of its own, which does not dock -
 // "dockable" false, "width" and "height"
-uxoxo::element_template  dock_space(uxoxo::option_set _attrs = {});
-uxoxo::element_template  dock_window(const std::string& _key,
-                                     const std::string& _title,
-                                     element_list       _items,
-                                     uxoxo::option_set  _attrs = {});
+uxoxo::element_template
+dock_space(
+    uxoxo::option_set _attrs = {}
+);
+
+uxoxo::element_template
+dock_window(
+    const std::string& _key,
+    const std::string& _title,
+    element_list       _items,
+    uxoxo::option_set  _attrs = {}
+);
 
 // the controls - an add button, posting "action" (by default
 // "context.add") from its "+" or its label; a field that adds a child to
 // the row _parent names, posting "tree.add_child" with the text typed;
 // and the menu bar's rest: _leading after an "indent", cut short of
 // _trailing, the menus at the bar's right end
-uxoxo::element_template  add_new_button(uxoxo::option_set _attrs = {});
-uxoxo::element_template  add_child_field(long              _parent,
-                                         uxoxo::option_set _attrs = {});
-uxoxo::element_template  menu_bar_rest(element_list      _leading,
-                                       element_list      _trailing,
-                                       uxoxo::option_set _attrs = {});
+uxoxo::element_template
+add_new_button(
+    uxoxo::option_set _attrs = {}
+);
+
+uxoxo::element_template
+add_child_field(
+    long              _parent,
+    uxoxo::option_set _attrs = {}
+);
+
+uxoxo::element_template
+menu_bar_rest(
+    element_list      _leading,
+    element_list      _trailing,
+    uxoxo::option_set _attrs = {}
+);
 
 // the status bar - along the window's foot: "left", what the sheet in
 // front is, and at the right end "right", what the window last said -
 // "error" when it went wrong - after a "*" while the sheet has changes
 // ("dirty"); a click on it posts "action" with "value"
-uxoxo::element_template  status_bar(uxoxo::option_set _attrs = {});
+uxoxo::element_template
+status_bar(
+    uxoxo::option_set _attrs = {}
+);
 
 // the console's list - every action so far, the latest first, read as
 // each frame is drawn: a table that draws only the lines in view, however
 // many there are
-uxoxo::element_template  action_list(uxoxo::option_set _attrs = {});
+uxoxo::element_template
+action_list(
+    uxoxo::option_set _attrs = {}
+);
 
 // the add control - the one way a panel offers to add a row, as the user
 // prefers it: a "+ Add" button opening the menu of what to add ("style"
@@ -137,7 +176,10 @@ uxoxo::element_template  action_list(uxoxo::option_set _attrs = {});
 // Its menu sets the colour new rows take too ("colour", the new_colour
 // now; "rgba", the one colour). It posts "edit.add" with the kind, and
 // "set" of the window's own settings.
-uxoxo::element_template  add_control(uxoxo::option_set _attrs = {});
+uxoxo::element_template
+add_control(
+    uxoxo::option_set _attrs = {}
+);
 
 // document_source
 //   type: how a renderer finds the document it draws, by its id - 0 for
@@ -158,7 +200,8 @@ using actions_source = std::function<const std::vector<action_entry>*()>;
  * @param[in] _actions    how the console finds the actions it lists, the
  *                        same.
  */
-void register_renderers(
+void
+register_renderers(
     document_source _documents,
     actions_source  _actions = actions_source()
 );
@@ -171,7 +214,8 @@ void register_renderers(
  * @param[in] _key  the dock window's key.
  * @return true if it was drawn, open and in view.
  */
-bool window_seen(
+bool
+window_seen(
     const std::string& _key
 );
 
@@ -184,42 +228,60 @@ bool window_seen(
  *
  * @return true if a grid drawn this frame had the keyboard.
  */
-bool grid_keyboard();
+bool
+grid_keyboard();
 
 // the drawings - called by the renderers inside a frame
-void draw_grid(
+void
+draw_grid(
     model&                        _model,
     uxoxo::platform::imgui_frame& _frame
 );
-void draw_add_new(
+
+void
+draw_add_new(
     const uxoxo::option_set&      _attrs,
     uxoxo::platform::imgui_frame& _frame
 );
-void draw_add_child(
+
+void
+draw_add_child(
     const uxoxo::option_set&      _attrs,
     uxoxo::platform::imgui_frame& _frame
 );
-void draw_menu_bar_rest(
+
+void
+draw_menu_bar_rest(
     const uxoxo::option_set&      _attrs,
     const blueprint_list&         _children,
     uxoxo::platform::imgui_frame& _frame
 );
-void draw_add_control(
+
+void
+draw_add_control(
     const uxoxo::option_set&      _attrs,
     uxoxo::platform::imgui_frame& _frame
 );
-void draw_status_bar(
+
+void
+draw_status_bar(
     const uxoxo::option_set&      _attrs,
     uxoxo::platform::imgui_frame& _frame
 );
-void draw_action_list(
+
+void
+draw_action_list(
     const std::vector<action_entry>& _actions
 );
-void draw_dock_space(
+
+void
+draw_dock_space(
     const uxoxo::option_set&      _attrs,
     uxoxo::platform::imgui_frame& _frame
 );
-void draw_dock_window(
+
+void
+draw_dock_window(
     const uxoxo::option_set&      _attrs,
     const blueprint_list&         _children,
     uxoxo::platform::imgui_frame& _frame
@@ -253,7 +315,8 @@ struct grid_point
  * @param[in] _bit   the bit, for "cell", "band" and "boundary".
  * @return the point, found or not.
  */
-grid_point grid_spot(
+grid_point
+grid_spot(
     const std::string& _part,
     int                _row,
     int                _bit
@@ -263,7 +326,8 @@ grid_point grid_spot(
 //   the same, in the grid of the document named by its id - for a test
 // with more than one grid in view; the one above reads the grid drawn
 // last.
-grid_point grid_spot(
+grid_point
+grid_spot(
     int                _document,
     const std::string& _part,
     int                _row,
@@ -282,7 +346,8 @@ grid_point grid_spot(
  *                  coloured, and ".rgba", the swatch of the one colour.
  * @return the middle of the part, found or not.
  */
-grid_point control_spot(
+grid_point
+control_spot(
     const std::string& _key
 );
 
@@ -313,10 +378,13 @@ struct grid_text
  *         sheet lists values in - where it ended, and what a row with no
  *         bits wrote over its cells; not found for a row not drawn.
  */
-grid_text grid_written(
+grid_text
+grid_written(
     int _row
 );
-grid_text grid_written(
+
+grid_text
+grid_written(
     int _document,
     int _row
 );
@@ -329,7 +397,8 @@ grid_text grid_written(
  *         its group - and its value, in note: the probe's, or "N of W",
  *         the bits it counts allocated; not found for a row not drawn.
  */
-grid_text grid_special(
+grid_text
+grid_special(
     int _special
 );
 
@@ -356,7 +425,8 @@ struct grid_columns_seen
  * @param[in] _document  the document's id.
  * @return each column's span; not found for a grid not drawn.
  */
-grid_columns_seen grid_columns(
+grid_columns_seen
+grid_columns(
     int _document
 );
 
@@ -370,13 +440,18 @@ grid_columns_seen grid_columns(
  *         at its left; 2, it may end over the column too, and keep its
  *         tabs at its right.
  */
-int tab_row_places();
-void draw_flow(
+int
+tab_row_places();
+
+void
+draw_flow(
     model&                        _model,
     uxoxo::platform::imgui_frame& _frame,
     float                         _height
 );
-void draw_code(
+
+void
+draw_code(
     model&                        _model,
     uxoxo::platform::imgui_frame& _frame
 );

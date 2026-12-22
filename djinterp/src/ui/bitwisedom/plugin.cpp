@@ -48,26 +48,33 @@
 #include <vector>     // std::vector
 // windows
 #if defined(_WIN32)
+    // NOMINMAX
+    //   constant: windows.h without its min and max macros, which would
+    // replace std::min and std::max, unless the build already asks for that.
     #ifndef NOMINMAX
         #define NOMINMAX 1
     #endif  // NOMINMAX
+    // WIN32_LEAN_AND_MEAN
+    //   constant: windows.h without the parts of the API the window does not
+    // use, unless the build already asks for that.
     #ifndef WIN32_LEAN_AND_MEAN
         #define WIN32_LEAN_AND_MEAN 1
     #endif  // WIN32_LEAN_AND_MEAN
     #include <windows.h>  // GetConsoleProcessList, FreeConsole
 #endif  // _WIN32
 // djinterp
-#include <djinterp/tools/cli/cli.hpp>  // DProgram, command, D_CLI_PLUGIN
-#include <djinterp/config/tools/bitwisedom/cfg_bitwisedom.h>  // D_INTERNAL_ BITWISEDOM_GUI_SHEETS
+#include "../../../inc/djinterp/tools/cli/cli.hpp"  // DProgram, command,
+                                                    // D_CLI_PLUGIN
+#include "../../../inc/djinterp/config/tools/bitwisedom/cfg_bitwisedom.h"  // D_INTERNAL_BITWISEDOM_GUI_SHEETS
 // bitwisedom
-#include <djinterp/tools/bitwisedom/cli.hpp>      // window_sheet_of,
-                                                  // window_sheet_opens,
-                                                  // register_djin
-#include <djinterp/tools/bitwisedom/version.hpp>  // BITWISEDOM_PROGRAM,
-                                                  // BITWISEDOM_VERSION
-#include "../../../inc/ui/bitwisedom/host.hpp"    // run_window,
-                                                  // window_options,
-                                                  // window_host
+#include "../../../inc/djinterp/tools/bitwisedom/cli.hpp"  // window_sheet_of,
+                                                           // window_sheet_opens,
+                                                           // register_djin
+#include "../../../inc/djinterp/tools/bitwisedom/version.hpp"  // BITWISEDOM_PROGRAM,
+                                                               // BITWISEDOM_VERSION
+#include "../../../inc/ui/bitwisedom/host.hpp"  // run_window,
+                                                // window_options,
+                                                // window_host
 // imgui
 #include <imgui.h>  // IMGUI_VERSION, IMGUI_HAS_DOCK
 
@@ -123,7 +130,8 @@ value_of
   A --do field as the payload value it means: true or false; a whole
 number; a real one; else the text.
 */
-::djinterp::DOptionValue value_of(
+::djinterp::DOptionValue
+value_of(
     const std::string& _text
 )
 {
@@ -138,7 +146,9 @@ number; a real one; else the text.
     }
 
     char*      end   = nullptr;
-    const long whole = std::strtol(_text.c_str(), &end, 10);
+    const long whole = std::strtol(_text.c_str(),
+                                   &end,
+                                   10);
 
     if ( (!_text.empty()) &&
          (*end == '\0') )
@@ -146,7 +156,8 @@ number; a real one; else the text.
         return ::djinterp::DOptionValue(whole);
     }
 
-    const double real = std::strtod(_text.c_str(), &end);
+    const double real = std::strtod(_text.c_str(),
+                                    &end);
 
     if ( (!_text.empty()) &&
          (*end == '\0') )
@@ -162,7 +173,8 @@ event_of
   A --do argument as the event it posts: KIND, then VALUE and TARGET where
 the colons give them.
 */
-uxoxo::event event_of(
+uxoxo::event
+event_of(
     const std::string& _text
 )
 {
@@ -170,9 +182,11 @@ uxoxo::event event_of(
     const std::size_t first  = _text.find(':');
     const std::size_t second = (first == std::string::npos)
                                    ? std::string::npos
-                                   : _text.find(':', first + 1);
+                                   : _text.find(':',
+                                                first + 1);
 
-    made.kind = _text.substr(0, first);
+    made.kind = _text.substr(0,
+                             first);
 
     if (first != std::string::npos)
     {
@@ -195,7 +209,8 @@ side_of
   One side of WxH: digits alone, from 1 to SIZE_LARGEST; -1 otherwise.
 `_end` is where it stopped.
 */
-long side_of(
+long
+side_of(
     const char*  _text,
     const char*& _end
 )
@@ -224,14 +239,16 @@ size_of
   WxH as two sides, `x` between them and nothing after: false, the sizes
 untouched, for anything else.
 */
-bool size_of(
+bool
+size_of(
     const std::string& _text,
     int&               _width,
     int&               _height
 )
 {
-    const char* end    = nullptr;
-    const long  width  = side_of(_text.c_str(), end);
+    const char* end   = nullptr;
+    const long  width = side_of(_text.c_str(),
+                                end);
 
     if ( (width < 0L) ||
          (*end != 'x') )
@@ -239,7 +256,8 @@ bool size_of(
         return false;
     }
 
-    const long height = side_of(end + 1, end);
+    const long height = side_of(end + 1,
+                                end);
 
     if ( (height < 0L) ||
          (*end != '\0') )
@@ -257,14 +275,17 @@ bool size_of(
 size_problem
   --size's check: nothing for a size, else what one is.
 */
-std::string size_problem(
+std::string
+size_problem(
     const std::string& _text
 )
 {
     int width  = 0;
     int height = 0;
 
-    return size_of(_text, width, height)
+    return size_of(_text,
+                   width,
+                   height)
                ? std::string()
                : "'" + _text + "' is not WxH: two whole numbers of points, "
                  "from 1 to " + std::to_string(SIZE_LARGEST) +
@@ -276,13 +297,14 @@ scale_problem
   --scale's check: nothing for a number from SCALE_LEAST to SCALE_MOST,
 else what a scale is.
 */
-std::string scale_problem(
+std::string
+scale_problem(
     const std::string& _text
 )
 {
     char*        end   = nullptr;
-    const double scale = std::strtod(_text.c_str(), &end);
-    char         what[64];
+    const double scale = std::strtod(_text.c_str(),
+                                     &end);
 
     if ( (!_text.empty())        &&
          (*end == '\0')          &&
@@ -291,6 +313,8 @@ std::string scale_problem(
     {
         return std::string();
     }
+
+    char what[64];  // filled before it is read
 
     (void)std::snprintf(what,
                         sizeof(what),
@@ -305,7 +329,8 @@ std::string scale_problem(
 sheets_problem
   --sheets' check: nothing for one of its words, else what they are.
 */
-std::string sheets_problem(
+std::string
+sheets_problem(
     const std::string& _text
 )
 {
@@ -320,7 +345,8 @@ std::string sheets_problem(
 event_problem
   --do's check: nothing for an event with a kind, else that it needs one.
 */
-std::string event_problem(
+std::string
+event_problem(
     const std::string& _text
 )
 {
@@ -335,8 +361,9 @@ add_options
   The operands and the options every host acts on; then the testing options
 the host linked acts on, under their heading.
 */
-void add_options(
-    kit::DCommand    _root,
+void
+add_options(
+    kit::DCommand   _root,
     window_request& _request
 )
 {
@@ -389,7 +416,8 @@ void add_options(
                          _request.options.frames,
                          "the frames a screenshot draws (default 6)")
              .type_name("N")
-             .check(kit::range(1, 100000))
+             .check(kit::range(1,
+                               100000))
              .needs("--screenshot")
              .group(TESTING);
     }
@@ -415,7 +443,8 @@ Reporting, every one is posted, and what the window will not open is said
 as it is met, `_unopened` set; refusing, by the commands' rules, false,
 having said why, at the first the window could not open.
 */
-bool post_sheets(
+bool
+post_sheets(
     kit::DProgram&                  _program,
     const std::vector<std::string>& _sheets,
     bool                            _report,
@@ -432,11 +461,14 @@ bool post_sheets(
 
         if (_report)
         {
-            _unopened = (!bitwisedom::window_sheet_opens(_program, each,
-                                                         sheet)) ||
-                        _unopened;
+            _unopened = ( (!bitwisedom::window_sheet_opens(_program,
+                                                          each,
+                                                          sheet)) ||
+                          (_unopened) );
         }
-        else if (!bitwisedom::window_sheet_of(_program, each, sheet))
+        else if (!bitwisedom::window_sheet_of(_program,
+                                              each,
+                                              sheet))
         {
             return false;
         }
@@ -453,34 +485,52 @@ bool post_sheets(
     return true;
 }
 
+#if defined(_WIN32)
+
 /*
 leave_console
   On Windows, a console this run alone holds - made for it, as a shortcut
 starts a console program - let go, so that no empty console stands behind
 the window; one shared with the terminal that started the run is kept, to
-be heard. Nothing elsewhere.
+be heard.
 */
-void leave_console()
+void
+leave_console()
 {
-#if defined(_WIN32)
     DWORD holders[2] = { 0, 0 };
 
-    if (::GetConsoleProcessList(holders, 2) == 1)
+    // this run the console's only holder: it was made for the run
+    if (::GetConsoleProcessList(holders,
+                                2) == 1)
     {
         (void)::FreeConsole();
     }
-#endif  // _WIN32
 
     return;
 }
+
+#else
+
+/*
+leave_console
+  Nothing, beyond Windows: a terminal's console is the terminal's own.
+*/
+void
+leave_console()
+{
+    return;
+}
+
+#endif  // _WIN32
 
 /*
 reporting
   Whether a SHEET the window cannot open is reported, the rest opened: as
 --sheets says, or where it was not given, as `bitwisedom.sheets` does.
 */
-bool reporting(
-    kit::DCommand          _root,
+bool
+reporting(
+    kit::DCommand         _root,
     const window_request& _request
 )
 {
@@ -502,17 +552,23 @@ open_window
 window posts first; the size asked; and the window, run - its status, or
 trouble where a sheet it was handed could not be opened.
 */
-int open_window(
+int
+open_window(
     kit::DProgram&  _program,
-    kit::DCommand    _root,
+    kit::DCommand   _root,
     window_request& _request
 )
 {
     window_options& options  = _request.options;
-    const bool      report   = reporting(_root, _request);
+    const bool      report   = reporting(_root,
+                                         _request);
     bool            unopened = false;
 
-    if (!post_sheets(_program, _request.sheets, report, options, unopened))
+    if (!post_sheets(_program,
+                     _request.sheets,
+                     report,
+                     options,
+                     unopened))
     {
         return D_CLI_EXIT_TROUBLE;
     }
@@ -544,7 +600,8 @@ add_window_build
 it is that - each a line; a want of memory is kept in the program, which
 its run says.
 */
-void add_window_build(
+void
+add_window_build(
     kit::DProgram& _window
 )
 {
@@ -569,7 +626,8 @@ and options, the window's lines in its version, and the work, the window.
 What making them throws is said, and the run is trouble: nothing crosses
 into the program that loaded it.
 */
-int run_gui(
+int
+run_gui(
     const dj_cli_plugin_host* _host,
     int                       _argc,
     const char* const*        _argv
@@ -582,7 +640,7 @@ int run_gui(
     {
         const std::shared_ptr<window_request> request =
             std::make_shared<window_request>();
-        kit::DCommand root(window);
+        kit::DCommand                         root(window);
 
         add_options(root,
                     *request);

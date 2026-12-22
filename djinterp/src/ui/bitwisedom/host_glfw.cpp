@@ -43,7 +43,8 @@
 // glfw
 #include <GLFW/glfw3.h>  // glfw*, and the system's GL 1.1 header
 // djinterp
-#include <djinterp/tools/cli/cli.hpp>  // DProgram, DSeverity, exit statuses
+#include "../../../inc/djinterp/tools/cli/cli.hpp"  // DProgram, DSeverity,
+                                                    // exit statuses
 // bitwisedom
 #include "../../../inc/ui/bitwisedom/app.hpp"    // app, preferences_path
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // dpi_scale
@@ -83,7 +84,8 @@ struct glfw_voice
     std::string          last;
 };
 
-glfw_voice& voice()
+glfw_voice&
+voice()
 {
     static glfw_voice held;
 
@@ -95,7 +97,8 @@ report_glfw_error
   GLFW's error callback: its words kept, for an error that keeps the window
 from opening; said as a warning once the window is open.
 */
-void report_glfw_error(
+void
+report_glfw_error(
     int         _code,
     const char* _message
 )
@@ -118,7 +121,8 @@ void report_glfw_error(
 cannot_open
   The window could not be opened: said, with what GLFW said last; trouble.
 */
-int cannot_open(
+int
+cannot_open(
     const kit::DProgram& _program
 )
 {
@@ -137,7 +141,8 @@ write_ppm
 a file - whole or not at all, `-` standard output: 0, or the errno value
 the write failed with.
 */
-int write_ppm(
+int
+write_ppm(
     const std::string& _path,
     int                _width,
     int                _height
@@ -150,8 +155,14 @@ int write_ppm(
                                        " " + std::to_string(_height) +
                                        "\n255\n";
 
-    glPixelStorei(GL_PACK_ALIGNMENT, 1);
-    glReadPixels(0, 0, _width, _height, GL_RGB, GL_UNSIGNED_BYTE,
+    glPixelStorei(GL_PACK_ALIGNMENT,
+                  1);
+    glReadPixels(0,
+                 0,
+                 _width,
+                 _height,
+                 GL_RGB,
+                 GL_UNSIGNED_BYTE,
                  pixels.data());
     image.reserve(image.size() + pixels.size());
 
@@ -172,14 +183,16 @@ int write_ppm(
 // dropped
 //   the files dropped on the window since the last frame: GLFW gives their
 // paths as UTF-8.
-std::vector<std::string>& dropped()
+std::vector<std::string>&
+dropped()
 {
     static std::vector<std::string> held;
 
     return held;
 }
 
-void take_drop(
+void
+take_drop(
     GLFWwindow*  _window,
     int          _count,
     const char** _paths
@@ -201,7 +214,8 @@ open_window
 core and forward-compatible on macOS - `_glsl` the shaders' version to
 match; hidden for a screenshot. NULL, GLFW let go, when either fails.
 */
-GLFWwindow* open_window(
+GLFWwindow*
+open_window(
     const window_options& _options,
     const char*&          _glsl
 )
@@ -212,23 +226,28 @@ GLFWwindow* open_window(
     }
 
     _glsl = SHADER_VERSION;
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, CONTEXT_MAJOR);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, CONTEXT_MINOR);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR,
+                   CONTEXT_MAJOR);
+    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR,
+                   CONTEXT_MINOR);
 #if defined(__APPLE__)
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
+    glfwWindowHint(GLFW_OPENGL_PROFILE,
+                   GLFW_OPENGL_CORE_PROFILE);
+    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT,
+                   GL_TRUE);
 #endif
 
     if (!_options.screenshot.empty())
     {
-        glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+        glfwWindowHint(GLFW_VISIBLE,
+                       GLFW_FALSE);
     }
 
-    GLFWwindow* window = glfwCreateWindow(_options.width,
-                                          _options.height,
-                                          "bitwis(e)dom",
-                                          nullptr,
-                                          nullptr);
+    GLFWwindow* const window = glfwCreateWindow(_options.width,
+                                                _options.height,
+                                                "bitwis(e)dom",
+                                                nullptr,
+                                                nullptr);
 
     if (window == nullptr)
     {
@@ -249,7 +268,8 @@ start_imgui
 -- then ImGui's context and backends, and the fonts at that scale. The
 window keeps its own settings file, so ImGui keeps none.
 */
-void start_imgui(
+void
+start_imgui(
     GLFWwindow*           _window,
     const window_options& _options,
     const char*           _glsl
@@ -262,7 +282,9 @@ void start_imgui(
         float x = 1.0f;
         float y = 1.0f;
 
-        glfwGetWindowContentScale(_window, &x, &y);
+        glfwGetWindowContentScale(_window,
+                                  &x,
+                                  &y);
         scale = (x > 0.0f) ? x : 1.0f;
     }
 
@@ -274,9 +296,11 @@ void start_imgui(
     ImGui::GetIO().IniFilename = nullptr;
     ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
 
-    ImGui_ImplGlfw_InitForOpenGL(_window, true);
+    ImGui_ImplGlfw_InitForOpenGL(_window,
+                                 true);
     ImGui_ImplOpenGL3_Init(_glsl);
-    glfwSetDropCallback(_window, take_drop);
+    glfwSetDropCallback(_window,
+                        take_drop);
     app::load_fonts(16.0f * scale);
 
     return;
@@ -288,7 +312,8 @@ draw_frame
 app between NewFrame and Render, drawn over the theme's background. The
 framebuffer's size, for a screenshot.
 */
-void draw_frame(
+void
+draw_frame(
     GLFWwindow* _window,
     app&        _app,
     int&        _width,
@@ -302,7 +327,8 @@ void draw_frame(
         uxoxo::event made;
 
         made.kind = "file.drop";
-        made.payload.set("value", each);
+        made.payload.set("value",
+                         each);
         _app.post(made);
     }
 
@@ -314,12 +340,20 @@ void draw_frame(
     _app.frame();
     ImGui::Render();
 
-    glfwGetFramebufferSize(_window, &_width, &_height);
-    glViewport(0, 0, _width, _height);
+    glfwGetFramebufferSize(_window,
+                           &_width,
+                           &_height);
+    glViewport(0,
+               0,
+               _width,
+               _height);
 
     const ImVec4 clear = ImGui::GetStyleColorVec4(ImGuiCol_WindowBg);
 
-    glClearColor(clear.x, clear.y, clear.z, 1.0f);
+    glClearColor(clear.x,
+                 clear.y,
+                 clear.z,
+                 1.0f);
     glClear(GL_COLOR_BUFFER_BIT);
     ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 
@@ -331,7 +365,8 @@ photograph
   The screenshot, taken before the buffers swap: written, and said with -v;
 or not, and said as the kit says a file it could not write.
 */
-int photograph(
+int
+photograph(
     const kit::DProgram&  _program,
     const window_options& _options,
     int                   _width,
@@ -363,7 +398,8 @@ run_frames
 by the user, by the app quitting, or by the screenshot, the last frame. The
 app's session and settings are kept unless a screenshot is taken.
 */
-int run_frames(
+int
+run_frames(
     const kit::DProgram&  _program,
     GLFWwindow*           _window,
     const window_options& _options
@@ -399,14 +435,16 @@ int run_frames(
                                 _options,
                                 width,
                                 height);
-            glfwSetWindowShouldClose(_window, GLFW_TRUE);
+            glfwSetWindowShouldClose(_window,
+                                     GLFW_TRUE);
         }
 
         glfwSwapBuffers(_window);
 
         if (bitwisedom.quitting())
         {
-            glfwSetWindowShouldClose(_window, GLFW_TRUE);
+            glfwSetWindowShouldClose(_window,
+                                     GLFW_TRUE);
         }
     }
 
@@ -419,7 +457,8 @@ int run_frames(
 window_features
   A screenshot reads GL's framebuffer; WARP is Direct3D's.
 */
-int bitwisedom::gui::window_features()
+int
+bitwisedom::gui::window_features()
 {
     return static_cast<int>(window_feature_screenshot);
 }
@@ -429,7 +468,8 @@ window_host
   GLFW as the window runs it - glfwGetVersion may be asked before
 glfwInit - the headers' too where they differ, and the context asked for.
 */
-std::string bitwisedom::gui::window_host()
+std::string
+bitwisedom::gui::window_host()
 {
     int major    = 0;
     int minor    = 0;
@@ -461,7 +501,8 @@ run_window
   GLFW's errors said through the program, the window opened, the frames
 run, and everything let go in the order it was made.
 */
-int bitwisedom::gui::run_window(
+int
+bitwisedom::gui::run_window(
     kit::DProgram&        _program,
     const window_options& _options
 )
@@ -471,8 +512,8 @@ int bitwisedom::gui::run_window(
     voice() = glfw_voice();
     glfwSetErrorCallback(report_glfw_error);
 
-    GLFWwindow* window = open_window(_options,
-                                     glsl);
+    GLFWwindow* const window = open_window(_options,
+                                           glsl);
 
     if (window == nullptr)
     {

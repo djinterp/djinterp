@@ -28,8 +28,8 @@
 #include <cmath>      // std::lround
 #include <utility>    // std::move
 // bitwisedom
-#include <djinterp/tools/bitwisedom/json.hpp>      // DJsonValue
-#include "../../../inc/ui/bitwisedom/elements.hpp"  // tab_row_places
+#include "../../../inc/djinterp/tools/bitwisedom/json.hpp"  // DJsonValue
+#include "../../../inc/ui/bitwisedom/elements.hpp"          // tab_row_places
 
 
 namespace bitwisedom
@@ -49,7 +49,8 @@ windowed
 model's write takes, each part the payload leaves out the setting's own,
 as it was.
 */
-setting windowed(
+setting
+windowed(
     const DSheetSetting& _model
 )
 {
@@ -73,7 +74,8 @@ setting windowed(
                 const bool held = (_model.read(_sheet) != 0.0);
 
                 _model.write(_sheet,
-                             _payload.as_bool("value", held) ? 1.0 : 0.0);
+                             _payload.as_bool("value",
+                                              held) ? 1.0 : 0.0);
             };
             break;
 
@@ -85,7 +87,8 @@ setting windowed(
 
                 _model.write(_sheet,
                              static_cast<double>(
-                                 _payload.as_long("value", held)));
+                                 _payload.as_long("value",
+                                                  held)));
             };
             break;
 
@@ -102,15 +105,23 @@ setting windowed(
             made.write = [&_model](DSheet& _sheet, const option_set& _payload)
             {
                 const DRgba held = static_cast<DRgba>(_model.read(_sheet));
-                const DRgba made_colour = make_rgba(
-                    static_cast<float>(_payload.as_double("r",
-                                                          channel(held, 0))),
-                    static_cast<float>(_payload.as_double("g",
-                                                          channel(held, 1))),
-                    static_cast<float>(_payload.as_double("b",
-                                                          channel(held, 2))),
-                    static_cast<float>(_payload.as_double("a",
-                                                          channel(held, 3))));
+                const DRgba made_colour =
+                    make_rgba(static_cast<float>(_payload.as_double("r",
+                                                                    channel(
+                                                                        held,
+                                                                        0))),
+                              static_cast<float>(_payload.as_double("g",
+                                                                    channel(
+                                                                        held,
+                                                                        1))),
+                              static_cast<float>(_payload.as_double("b",
+                                                                    channel(
+                                                                        held,
+                                                                        2))),
+                              static_cast<float>(_payload.as_double("a",
+                                                                    channel(
+                                                                        held,
+                                                                        3))));
 
                 _model.write(_sheet,
                              static_cast<double>(made_colour));
@@ -133,7 +144,8 @@ setting windowed(
 
 // make_settings
 //   the window's table: the model's, entry for entry, in its order.
-std::vector<setting> make_settings()
+std::vector<setting>
+make_settings()
 {
     std::vector<setting> out;
 
@@ -149,14 +161,16 @@ std::vector<setting> make_settings()
 
 }  // anonymous namespace
 
-const std::vector<setting>& settings()
+const std::vector<setting>&
+settings()
 {
     static const std::vector<setting> table = make_settings();
 
     return table;
 }
 
-const setting* find_setting(
+const setting*
+find_setting(
     const std::string& _path
 )
 {
@@ -187,7 +201,8 @@ const int ADD_KIND_OF[ADD_KINDS] = { 0, 1, 2, 3, 4, 5, -1 };
 // env_flag
 //   one of the window's settings over a bool.
 template<typename Reach>
-env_setting env_flag(
+env_setting
+env_flag(
     const char* _path,
     const char* _label,
     const char* _help,
@@ -206,7 +221,8 @@ env_setting env_flag(
     made.write = [_reach](shell_state& _shell, const option_set& _payload)
     {
         bool& field = _reach(_shell);
-        field = _payload.as_bool("value", field);
+        field = _payload.as_bool("value",
+                                 field);
     };
 
     return made;
@@ -217,7 +233,8 @@ env_setting env_flag(
 // choices: _get reads it as the choice's index, and _set writes one.
 template<typename Get,
          typename Set>
-env_setting env_choice(
+env_setting
+env_choice(
     const char*              _path,
     const char*              _label,
     std::vector<std::string> _choices,
@@ -241,157 +258,235 @@ env_setting env_choice(
                        shell_state&      _shell,
                        const option_set& _payload)
     {
-        const long index = std::clamp<long>(_payload.as_long("value", 0),
+        const long index = std::clamp<long>(_payload.as_long("value",
+                                                             0),
                                             0,
                                             static_cast<long>(count) - 1);
 
-        _set(_shell, static_cast<int>(index));
+        _set(_shell,
+             static_cast<int>(index));
     };
 
     return made;
 }
 
-std::vector<env_setting> make_environment()
+// make_environment
+//   the window's own settings, in the order the Options window lists them.
+//   Long on purpose: a table of the settings, an entry each.
+std::vector<env_setting>
+make_environment()
 {
     std::vector<env_setting> out;
     std::vector<std::string> themes;
     std::vector<std::string> schemes;
     std::vector<std::string> kinds;
 
+    // each theme's name
     for (int i = 0; i < THEME_COUNT; ++i)
     {
         themes.emplace_back(theme_name(i));
     }
 
+    // each colour scheme's name
     for (int i = 0; i < SCHEME_COUNT; ++i)
     {
         schemes.emplace_back(scheme_name(i));
     }
 
+    // each kind of row the split button can add
     for (const char* each : ADD_KIND_NAMES)
     {
         kinds.emplace_back(each);
     }
 
     out.push_back(env_choice(
-        "environment.theme", "Theme", themes,
+        "environment.theme",
+        "Theme",
+        themes,
         "the window's theme: every sheet is drawn in it",
-        [](const shell_state& _s) { return _s.theme; },
-        [](shell_state& _s, int _index) { _s.theme = _index; }));
+        [](const shell_state& _shell)
+        {
+            return _shell.theme;
+        },
+        [](shell_state& _shell,
+           int          _index)
+        {
+            _shell.theme = _index;
+        }));
     out.push_back(env_choice(
-        "environment.scheme", "Colour scheme", schemes,
-        "the window's colours, and the palette rows take theirs from "
-        "when they leave it to the scheme",
-        [](const shell_state& _s) { return _s.scheme; },
-        [](shell_state& _s, int _index) { _s.scheme = _index; }));
+        "environment.scheme",
+        "Colour scheme",
+        schemes,
+        "the window's colours, and the palette rows take theirs from when "
+        "they leave it to the scheme",
+        [](const shell_state& _shell)
+        {
+            return _shell.scheme;
+        },
+        [](shell_state& _shell,
+           int          _index)
+        {
+            _shell.scheme = _index;
+        }));
     out.push_back(env_flag(
-        "environment.restore", "Open where I left off",
-        "the window opens as it was closed: its workspaces, every sheet "
-        "in them - unsaved changes too - and how they were laid out",
-        [](shell_state& _s) -> bool& { return _s.prefs.restore; }));
+        "environment.restore",
+        "Open where I left off",
+        "the window opens as it was closed: its workspaces, every sheet in "
+        "them - unsaved changes too - and how they were laid out",
+        [](shell_state& _shell) -> bool&
+        {
+            return _shell.prefs.restore;
+        }));
     out.push_back(env_choice(
-        "environment.merged", "The symbols tree",
-        { "in the grid's symbols column", "in a window of its own" },
+        "environment.merged",
+        "The symbols tree",
+        { "in the grid's symbols column",
+          "in a window of its own" },
         "the grid's symbols column is the tree: its groups open and close, "
         "and its rows drag and take children there. Its own window shows "
         "the tree beside the grid as well",
-        [](const shell_state& _s) { return _s.prefs.merged ? 0 : 1; },
-        [](shell_state& _s, int _index) { _s.prefs.merged = (_index == 0); }));
-    out.push_back(env_choice(
-        "environment.add", "Add rows with",
-        { "one button, and a menu of what to add",
-          "a split button: what it shows, or another kind" },
-        "how the window offers to add a row: a button whose menu lists "
-        "what to add, or a button that adds the kind it shows beside an "
-        "arrow that chooses another",
-        [](const shell_state& _s) { return static_cast<int>(_s.prefs.add); },
-        [](shell_state& _s, int _index)
+        [](const shell_state& _shell)
         {
-            _s.prefs.add = static_cast<add_style>(_index);
+            return _shell.prefs.merged ? 0 : 1;
+        },
+        [](shell_state& _shell,
+           int          _index)
+        {
+            _shell.prefs.merged = (_index == 0);
         }));
     out.push_back(env_choice(
-        "environment.add_kind", "The split button adds", kinds,
-        "what the split button adds until its arrow chooses another kind",
-        [](const shell_state& _s) { return _s.prefs.add_kind; },
-        [](shell_state& _s, int _index) { _s.prefs.add_kind = _index; }));
+        "environment.add",
+        "Add rows with",
+        { "one button, and a menu of what to add",
+          "a split button: what it shows, or another kind" },
+        "how the window offers to add a row: a button whose menu lists what "
+        "to add, or a button that adds the kind it shows beside an arrow "
+        "that chooses another",
+        [](const shell_state& _shell)
+        {
+            return static_cast<int>(_shell.prefs.add);
+        },
+        [](shell_state& _shell,
+           int          _index)
+        {
+            _shell.prefs.add = static_cast<add_style>(_index);
+        }));
     out.push_back(env_choice(
-        "environment.child", "Under a group's rows",
+        "environment.add_kind",
+        "The split button adds",
+        kinds,
+        "what the split button adds until its arrow chooses another kind",
+        [](const shell_state& _shell)
+        {
+            return _shell.prefs.add_kind;
+        },
+        [](shell_state& _shell,
+           int          _index)
+        {
+            _shell.prefs.add_kind = _index;
+        }));
+    out.push_back(env_choice(
+        "environment.child",
+        "Under a group's rows",
         { "the Add child field, and a + for the Add node window",
           "the Add child field",
           "a + for the Add node window" },
         "what ends a group's or a range's rows, to add one more: a field "
         "where a name typed is a bit, and a + that opens the Add node "
         "window, where any kind of row is made in full",
-        [](const shell_state& _s) { return static_cast<int>(_s.prefs.child); },
-        [](shell_state& _s, int _index)
+        [](const shell_state& _shell)
         {
-            _s.prefs.child = static_cast<child_offer>(_index);
+            return static_cast<int>(_shell.prefs.child);
+        },
+        [](shell_state& _shell,
+           int          _index)
+        {
+            _shell.prefs.child = static_cast<child_offer>(_index);
         }));
     out.push_back(env_flag(
-        "environment.child_fill", "The Add child field fills its column",
+        "environment.child_fill",
+        "The Add child field fills its column",
         "the field reaches the column's right edge; off, it is as wide as "
         "what it holds",
-        [](shell_state& _s) -> bool& { return _s.prefs.child_fill; }));
+        [](shell_state& _shell) -> bool&
+        {
+            return _shell.prefs.child_fill;
+        }));
     out.push_back(env_choice(
-        "environment.tabs_over", "The sheets' tabs run over",
-        { "every column", "the bits", "the symbols column",
+        "environment.tabs_over",
+        "The sheets' tabs run over",
+        { "every column",
+          "the bits",
+          "the symbols column",
           "the value column" },
         (tab_row_places() >= 1)
             ? "the row of a sheet's tabs: across the whole width, as it "
               "always was; or over one of the sheet's columns, as Visual "
               "Studio's code tabs run over the code - the rest of the row "
-              "the grid's, up to the window's top. A column hidden is every "
-              "column"
+              "the grid's, up to the window's top. A column hidden is "
+              "every column"
             : "the row of a sheet's tabs: across the whole width, whatever "
               "this says, with the Dear ImGui this window was built with",
-        [](const shell_state& _s)
+        [](const shell_state& _shell)
         {
-            return static_cast<int>(_s.prefs.tabs_over);
+            return static_cast<int>(_shell.prefs.tabs_over);
         },
-        [](shell_state& _s, int _index)
+        [](shell_state& _shell,
+           int          _index)
         {
-            _s.prefs.tabs_over = static_cast<tab_row>(_index);
+            _shell.prefs.tabs_over = static_cast<tab_row>(_index);
         }));
     out.push_back(env_choice(
-        "environment.tabs_align", "The sheets' tabs keep to",
-        { "the left", "the right" },
+        "environment.tabs_align",
+        "The sheets' tabs keep to",
+        { "the left",
+          "the right" },
         (tab_row_places() >= 2)
             ? "which end of what they run over the sheets' tabs keep to"
             : "which end of what they run over the sheets' tabs keep to: "
               "the left, whatever this says, with the Dear ImGui this "
               "window was built with",
-        [](const shell_state& _s) { return _s.prefs.tabs_right ? 1 : 0; },
-        [](shell_state& _s, int _index)
+        [](const shell_state& _shell)
         {
-            _s.prefs.tabs_right = (_index == 1);
+            return _shell.prefs.tabs_right ? 1 : 0;
+        },
+        [](shell_state& _shell,
+           int          _index)
+        {
+            _shell.prefs.tabs_right = (_index == 1);
         }));
     out.push_back(env_choice(
-        "environment.node_as", "The Add node window opens",
-        { "as a tab, among the sheets", "as a window of its own" },
+        "environment.node_as",
+        "The Add node window opens",
+        { "as a tab, among the sheets",
+          "as a window of its own" },
         "where the + under a group's rows, and Edit > Add node, open the "
         "Add node window",
-        [](const shell_state& _s)
+        [](const shell_state& _shell)
         {
-            return static_cast<int>(_s.prefs.node_as);
+            return static_cast<int>(_shell.prefs.node_as);
         },
-        [](shell_state& _s, int _index)
+        [](shell_state& _shell,
+           int          _index)
         {
-            _s.prefs.node_as = static_cast<node_window>(_index);
+            _shell.prefs.node_as = static_cast<node_window>(_index);
         }));
     out.push_back(env_choice(
-        "environment.new_colour", "New rows' colour",
+        "environment.new_colour",
+        "New rows' colour",
         { "none: their bits drawn plain",
           "each its own, from the palette",
           "the colour below, every one alike" },
-        "the colour a row takes when it is added, until the inspector "
-        "gives it another",
-        [](const shell_state& _s)
+        "the colour a row takes when it is added, until the inspector gives "
+        "it another",
+        [](const shell_state& _shell)
         {
-            return static_cast<int>(_s.prefs.colour);
+            return static_cast<int>(_shell.prefs.colour);
         },
-        [](shell_state& _s, int _index)
+        [](shell_state& _shell,
+           int          _index)
         {
-            _s.prefs.colour = static_cast<new_colour>(_index);
+            _shell.prefs.colour = static_cast<new_colour>(_index);
         }));
 
     env_setting rgba_setting;
@@ -400,26 +495,45 @@ std::vector<env_setting> make_environment()
     rgba_setting.kind  = DSettingKind::colour;
     rgba_setting.help  = "the colour every new row takes, when new rows "
                          "take the colour below";
-    rgba_setting.read  = [](const shell_state& _s)
+    rgba_setting.read  = [](const shell_state& _shell)
     {
-        return static_cast<double>(_s.prefs.colour_rgba);
+        return static_cast<double>(_shell.prefs.colour_rgba);
     };
-    rgba_setting.write = [](shell_state& _s, const option_set& _payload)
+    rgba_setting.write = [](shell_state&      _shell,
+                            const option_set& _payload)
     {
-        DRgba& field = _s.prefs.colour_rgba;
+        DRgba&      field = _shell.prefs.colour_rgba;
+        const float red   =
+            static_cast<float>(_payload.as_double("r",
+                                                  channel(field,
+                                                          0)));
+        const float green =
+            static_cast<float>(_payload.as_double("g",
+                                                  channel(field,
+                                                          1)));
+        const float blue  =
+            static_cast<float>(_payload.as_double("b",
+                                                  channel(field,
+                                                          2)));
+        const float alpha =
+            static_cast<float>(_payload.as_double("a",
+                                                  channel(field,
+                                                          3)));
 
-        field = make_rgba(
-            static_cast<float>(_payload.as_double("r", channel(field, 0))),
-            static_cast<float>(_payload.as_double("g", channel(field, 1))),
-            static_cast<float>(_payload.as_double("b", channel(field, 2))),
-            static_cast<float>(_payload.as_double("a", channel(field, 3))));
+        field = make_rgba(red,
+                          green,
+                          blue,
+                          alpha);
 
         // a colour with no alpha would be no colour at all
-        if (channel(field, 3) <= 0.0f)
+        if (channel(field,
+                    3) <= 0.0f)
         {
-            field = with_alpha(field, 1.0f);
+            field = with_alpha(field,
+                               1.0f);
         }
     };
+
     out.push_back(std::move(rgba_setting));
 
     return out;
@@ -427,23 +541,33 @@ std::vector<env_setting> make_environment()
 
 // colour_payload
 //   a packed colour as the payload a color_field posts.
-option_set colour_payload(
+option_set
+colour_payload(
     DRgba _colour
 )
 {
     option_set made;
 
-    made.set("r", static_cast<double>(channel(_colour, 0)));
-    made.set("g", static_cast<double>(channel(_colour, 1)));
-    made.set("b", static_cast<double>(channel(_colour, 2)));
-    made.set("a", static_cast<double>(channel(_colour, 3)));
+    made.set("r",
+             static_cast<double>(channel(_colour,
+                                         0)));
+    made.set("g",
+             static_cast<double>(channel(_colour,
+                                         1)));
+    made.set("b",
+             static_cast<double>(channel(_colour,
+                                         2)));
+    made.set("a",
+             static_cast<double>(channel(_colour,
+                                         3)));
 
     return made;
 }
 
 // json_of
 //   a setting's value, read as a number, as a settings file writes it.
-DJsonValue json_of(
+DJsonValue
+json_of(
     DSettingKind _kind,
     double       _value
 )
@@ -473,7 +597,8 @@ DJsonValue json_of(
 // payload_of
 //   a value a settings file holds as the payload a "set" of a setting of
 // that kind posts; false for a value of another kind.
-bool payload_of(
+bool
+payload_of(
     DSettingKind      _kind,
     const DJsonValue& _value,
     option_set&       _payload
@@ -487,7 +612,8 @@ bool payload_of(
                 return false;
             }
 
-            _payload.set("value", _value.flag);
+            _payload.set("value",
+                         _value.flag);
 
             return true;
 
@@ -498,7 +624,8 @@ bool payload_of(
                 return false;
             }
 
-            _payload.set("value", static_cast<long>(_value.as_int(0)));
+            _payload.set("value",
+                         static_cast<long>(_value.as_int(0)));
 
             return true;
 
@@ -508,7 +635,8 @@ bool payload_of(
                 return false;
             }
 
-            _payload.set("value", _value.as_real(0.0));
+            _payload.set("value",
+                         _value.as_real(0.0));
 
             return true;
 
@@ -517,7 +645,8 @@ bool payload_of(
             DRgba colour = 0;
 
             if ( (_value.type != DJsonType::string) ||
-                 (!parse_rgba(_value.as_string(""), colour)) )
+                 (!parse_rgba(_value.as_string(""),
+                              colour)) )
             {
                 return false;
             }
@@ -533,7 +662,8 @@ bool payload_of(
                 return false;
             }
 
-            _payload.set("value", _value.as_string(""));
+            _payload.set("value",
+                         _value.as_string(""));
 
             return true;
     }
@@ -543,28 +673,36 @@ bool payload_of(
 
 }  // anonymous namespace
 
-const char* add_kind_name(
+const char*
+add_kind_name(
     int _index
 )
 {
-    return ADD_KIND_NAMES[std::clamp(_index, 0, ADD_KINDS - 1)];
+    return ADD_KIND_NAMES[std::clamp(_index,
+                                     0,
+                                     ADD_KINDS - 1)];
 }
 
-int add_kind_of(
+int
+add_kind_of(
     int _index
 )
 {
-    return ADD_KIND_OF[std::clamp(_index, 0, ADD_KINDS - 1)];
+    return ADD_KIND_OF[std::clamp(_index,
+                                  0,
+                                  ADD_KINDS - 1)];
 }
 
-const std::vector<env_setting>& environment_settings()
+const std::vector<env_setting>&
+environment_settings()
 {
     static const std::vector<env_setting> table = make_environment();
 
     return table;
 }
 
-const env_setting* find_env_setting(
+const env_setting*
+find_env_setting(
     const std::string& _path
 )
 {
@@ -579,23 +717,28 @@ const env_setting* find_env_setting(
     return nullptr;
 }
 
-bool is_environment(
+bool
+is_environment(
     const std::string& _path
 )
 {
     const std::string head = ENVIRONMENT;
 
-    return (_path.compare(0, head.size(), head) == 0);
+    return (_path.compare(0,
+                          head.size(),
+                          head) == 0);
 }
 
-bool is_preference(
+bool
+is_preference(
     const setting& _setting
 )
 {
     return bitwisedom::is_preference(_setting.path);
 }
 
-std::string write_settings(
+std::string
+write_settings(
     const shell_state& _shell,
     const DSheet&      _sheet
 )
@@ -604,12 +747,16 @@ std::string write_settings(
     DJsonValue environment = DJsonValue::object();
     DJsonValue own         = DJsonValue::object();
 
-    root.set("format", DJsonValue::string(SETTINGS_FORMAT));
-    root.set("version", DJsonValue::number(SETTINGS_VERSION));
+    root.set("format",
+             DJsonValue::string(SETTINGS_FORMAT));
+    root.set("version",
+             DJsonValue::number(SETTINGS_VERSION));
 
     for (const env_setting& each : environment_settings())
     {
-        environment.set(each.path, json_of(each.kind, each.read(_shell)));
+        environment.set(each.path,
+                        json_of(each.kind,
+                                each.read(_shell)));
     }
 
     for (const setting& each : settings())
@@ -622,16 +769,20 @@ std::string write_settings(
         own.set(each.path,
                 (each.kind == DSettingKind::text)
                     ? DJsonValue::string(each.read_text(_sheet))
-                    : json_of(each.kind, each.read(_sheet)));
+                    : json_of(each.kind,
+                              each.read(_sheet)));
     }
 
-    root.set("environment", std::move(environment));
-    root.set("sheet", std::move(own));
+    root.set("environment",
+             std::move(environment));
+    root.set("sheet",
+             std::move(own));
 
     return write_json(root) + "\n";
 }
 
-bool read_settings(
+bool
+read_settings(
     const std::string&          _text,
     std::vector<setting_value>& _values,
     std::string&                _error
@@ -641,7 +792,9 @@ bool read_settings(
 
     _values.clear();
 
-    if (!parse_json(_text, root, _error))
+    if (!parse_json(_text,
+                    root,
+                    _error))
     {
         return false;
     }
@@ -679,7 +832,9 @@ bool read_settings(
             made.path = each.key;
 
             if ( (found != nullptr) &&
-                 (payload_of(found->kind, each.value, made.payload)) )
+                 (payload_of(found->kind,
+                             each.value,
+                             made.payload)) )
             {
                 _values.push_back(std::move(made));
             }
@@ -698,7 +853,9 @@ bool read_settings(
 
             if ( (found != nullptr)       &&
                  (is_preference(*found))  &&
-                 (payload_of(found->kind, each.value, made.payload)) )
+                 (payload_of(found->kind,
+                             each.value,
+                             made.payload)) )
             {
                 _values.push_back(std::move(made));
             }

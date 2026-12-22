@@ -84,7 +84,8 @@ using uxoxo::platform::imgui_frame;
 // drafts
 //   what is typed in each "Add child..." field, by the field's ImGui ID,
 // while there is any.
-std::unordered_map<ImGuiID, std::string>& drafts()
+std::unordered_map<ImGuiID, std::string>&
+drafts()
 {
     static std::unordered_map<ImGuiID, std::string> held;
 
@@ -93,7 +94,8 @@ std::unordered_map<ImGuiID, std::string>& drafts()
 
 // blank
 //   whether a text is nothing but spaces.
-bool blank(
+bool
+blank(
     const std::string& _text
 )
 {
@@ -112,7 +114,8 @@ struct spotted
 
 // spots
 //   each control's last spot, by its key and part.
-std::unordered_map<std::string, spotted>& spots()
+std::unordered_map<std::string, spotted>&
+spots()
 {
     static std::unordered_map<std::string, spotted> held;
 
@@ -121,7 +124,8 @@ std::unordered_map<std::string, spotted>& spots()
 
 // spot
 //   the last item drawn, kept as where the control with a key was.
-void spot(
+void
+spot(
     const std::string& _key
 )
 {
@@ -130,24 +134,27 @@ void spot(
 
     spots()[_key] = spotted{ ImGui::GetCurrentContext(),
                              ImGui::GetFrameCount(),
-                             ImVec2( (low.x + high.x) * 0.5f,
-                                     (low.y + high.y) * 0.5f ) };
+                             ImVec2((low.x + high.x) * 0.5f,
+                                    (low.y + high.y) * 0.5f) };
 
     return;
 }
 
 // tip
 //   the element's "tooltip", under a mouse that has rested on the last item.
-void tip(
+void
+tip(
     const option_set& _attrs
 )
 {
-    const std::string text = _attrs.as_string("tooltip", "");
+    const std::string text = _attrs.as_string("tooltip",
+                                              "");
 
     if ( (!text.empty()) &&
          (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) )
     {
-        ImGui::SetTooltip("%s", text.c_str());
+        ImGui::SetTooltip("%s",
+                          text.c_str());
     }
 
     return;
@@ -156,7 +163,8 @@ void tip(
 // draw_children
 //   children drawn in [_from, _to), each under its key, or its index, as
 // uxoxo's containers draw theirs.
-void draw_children(
+void
+draw_children(
     const blueprint_list& _children,
     std::size_t           _from,
     std::size_t           _to,
@@ -191,7 +199,8 @@ void draw_children(
 
 // lines
 //   a text's lines, without their breaks.
-std::vector<std::string> lines(
+std::vector<std::string>
+lines(
     const std::string& _text
 )
 {
@@ -200,7 +209,8 @@ std::vector<std::string> lines(
 
     while (at < _text.size())
     {
-        std::size_t end = _text.find('\n', at);
+        std::size_t end = _text.find('\n',
+                                     at);
 
         if (end == std::string::npos)
         {
@@ -209,7 +219,8 @@ std::vector<std::string> lines(
 
         if (end > at)
         {
-            out.push_back(_text.substr(at, end - at));
+            out.push_back(_text.substr(at,
+                                       end - at));
         }
 
         at = end + 1;
@@ -222,7 +233,8 @@ std::vector<std::string> lines(
 //   the central node of a dock space's tree: where its documents go. Found
 // by walking the tree, not from the root's record of it, which a merge
 // earlier in the frame can leave behind.
-ImGuiDockNode* central(
+ImGuiDockNode*
+central(
     ImGuiDockNode* _node
 )
 {
@@ -238,7 +250,7 @@ ImGuiDockNode* central(
 
     for (ImGuiDockNode* child : _node->ChildNodes)
     {
-        if (ImGuiDockNode* found = central(child))
+        if (ImGuiDockNode* const found = central(child))
         {
             return found;
         }
@@ -249,7 +261,8 @@ ImGuiDockNode* central(
 
 // leaves_with_windows
 //   how many of a tree's leaves hold windows, the last found kept.
-int leaves_with_windows(
+int
+leaves_with_windows(
     ImGuiDockNode*  _node,
     ImGuiDockNode*& _last
 )
@@ -271,20 +284,24 @@ int leaves_with_windows(
         return 0;
     }
 
-    return ( leaves_with_windows(_node->ChildNodes[0], _last) +
-             leaves_with_windows(_node->ChildNodes[1], _last) );
+    return ( leaves_with_windows(_node->ChildNodes[0],
+                                 _last) +
+             leaves_with_windows(_node->ChildNodes[1],
+                                 _last) );
 }
 
 // refresh_root
 //   a root's record of its middle, and of its one node with windows, made
 // true again after a merge. ImGui makes it so once a frame; a split later
 // in the same frame reads it, and would follow a node the merge freed.
-void refresh_root(
+void
+refresh_root(
     ImGuiDockNode* _root
 )
 {
     ImGuiDockNode* last  = nullptr;
-    const int      count = leaves_with_windows(_root, last);
+    const int      count = leaves_with_windows(_root,
+                                               last);
 
     _root->CentralNode          = central(_root);
     _root->CountNodeWithWindows = count;
@@ -297,7 +314,8 @@ void refresh_root(
 //   every window docked by reference to a node - not in it this frame, or
 // never shown at all - docked by reference to another: a node split has
 // none of its own, and a window that points at one would float.
-void repoint(
+void
+repoint(
     ImGuiID _from,
     ImGuiID _to
 )
@@ -335,30 +353,44 @@ line of the layout names a window and its place - "left", "right", "top"
 or "bottom"; "top" is the middle - and every window named is docked there,
 open or not, so one opened later opens in its place.
 */
-void lay_out(
+void
+lay_out(
     ImGuiID            _space,
     const ImVec2&      _size,
     const std::string& _layout
 )
 {
     ImGui::DockBuilderRemoveNode(_space);
-    ImGui::DockBuilderAddNode(_space, ImGuiDockNodeFlags_DockSpace);
+    ImGui::DockBuilderAddNode(_space,
+                              ImGuiDockNodeFlags_DockSpace);
     ImGui::DockBuilderSetNodeSize(_space,
-                                  ImVec2(std::max(_size.x, 64.0f),
-                                         std::max(_size.y, 64.0f)));
+                                  ImVec2(std::max(_size.x,
+                                                  64.0f),
+                                         std::max(_size.y,
+                                                  64.0f)));
 
-    ImGuiID middle = _space;
-    ImGuiID right  = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Right,
-                                                 0.24f, nullptr, &middle);
-    ImGuiID bottom = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Down,
-                                                 0.34f, nullptr, &middle);
-    ImGuiID left   = ImGui::DockBuilderSplitNode(middle, ImGuiDir_Left,
-                                                 0.22f, nullptr, &middle);
+    ImGuiID       middle = _space;
+    const ImGuiID right  = ImGui::DockBuilderSplitNode(middle,
+                                                       ImGuiDir_Right,
+                                                       0.24f,
+                                                       nullptr,
+                                                       &middle);
+    const ImGuiID bottom = ImGui::DockBuilderSplitNode(middle,
+                                                       ImGuiDir_Down,
+                                                       0.34f,
+                                                       nullptr,
+                                                       &middle);
+    const ImGuiID left   = ImGui::DockBuilderSplitNode(middle,
+                                                       ImGuiDir_Left,
+                                                       0.22f,
+                                                       nullptr,
+                                                       &middle);
 
     for (const std::string& line : lines(_layout))
     {
         const std::size_t tab   = line.find('\t');
-        const std::string name  = line.substr(0, tab);
+        const std::string name  = line.substr(0,
+                                              tab);
         const std::string place = (tab == std::string::npos)
                                       ? std::string("top")
                                       : line.substr(tab + 1);
@@ -367,7 +399,8 @@ void lay_out(
                                 : (place == "bottom") ? bottom
                                                       : middle;
 
-        ImGui::DockBuilderDockWindow(name.c_str(), node);
+        ImGui::DockBuilderDockWindow(name.c_str(),
+                                     node);
     }
 
     ImGui::DockBuilderFinish(_space);
@@ -385,7 +418,8 @@ shared the middle with them, the macros and the templates, stay in its
 first cell. It waits until every document has been shown once, and says
 whether it has laid them out.
 */
-bool arrange(
+bool
+arrange(
     ImGuiID            _space,
     const std::string& _documents,
     int                _way
@@ -402,7 +436,7 @@ bool arrange(
 
     for (const std::string& name : lines(_documents))
     {
-        ImGuiWindow* found = ImGui::FindWindowByName(name.c_str());
+        ImGuiWindow* const found = ImGui::FindWindowByName(name.c_str());
 
         // a document not shown yet: the arrangement waits for it
         if (found == nullptr)
@@ -430,13 +464,17 @@ bool arrange(
             continue;
         }
 
-        ImGui::DockContextProcessUndockWindow(&context, each, true);
+        ImGui::DockContextProcessUndockWindow(&context,
+                                              each,
+                                              true);
         refresh_root(root);
         middle = root->CentralNode;
 
         if (middle != nullptr)
         {
-            ImGui::SetWindowDock(each, middle->ID, ImGuiCond_Always);
+            ImGui::SetWindowDock(each,
+                                 middle->ID,
+                                 ImGuiCond_Always);
         }
     }
 
@@ -452,16 +490,16 @@ bool arrange(
     }
 
     // the cells: the first, top left, keeps what the middle held
-    const int count   = static_cast<int>(windows.size());
-    const int columns =
+    const int            count   = static_cast<int>(windows.size());
+    const int            columns =
         (_way == 1) ? count
       : (_way == 2) ? 1
                     : static_cast<int>(std::ceil(std::sqrt(
                           static_cast<double>(count))));
-    const int rows    = (count + columns - 1) / columns;
-    const ImGuiID was = middle->ID;
+    const int            rows    = (count + columns - 1) / columns;
+    const ImGuiID        was     = middle->ID;
     std::vector<ImGuiID> cells;
-    ImGuiID              rest = was;
+    ImGuiID              rest    = was;
 
     for (int r = 0; r < rows; ++r)
     {
@@ -471,15 +509,17 @@ bool arrange(
         {
             ImGuiID below = 0;
 
-            ImGui::DockBuilderSplitNode(
-                rest, ImGuiDir_Down,
-                static_cast<float>(rows - r - 1) /
-                    static_cast<float>(rows - r),
-                &below, &line);
+            ImGui::DockBuilderSplitNode(rest,
+                                        ImGuiDir_Down,
+                                        static_cast<float>(rows - r - 1) /
+                                            static_cast<float>(rows - r),
+                                        &below,
+                                        &line);
             rest = below;
         }
 
-        const int across = std::min(columns, count - r * columns);
+        const int across = std::min(columns,
+                                    count - r * columns);
         ImGuiID   left   = line;
 
         for (int c = 0; c < across; ++c)
@@ -490,11 +530,12 @@ bool arrange(
             {
                 ImGuiID right = 0;
 
-                ImGui::DockBuilderSplitNode(
-                    left, ImGuiDir_Right,
-                    static_cast<float>(across - c - 1) /
-                        static_cast<float>(across - c),
-                    &right, &cell);
+                ImGui::DockBuilderSplitNode(left,
+                                            ImGuiDir_Right,
+                                            static_cast<float>(across - c - 1) /
+                                                static_cast<float>(across - c),
+                                            &right,
+                                            &cell);
                 left = right;
             }
 
@@ -504,11 +545,14 @@ bool arrange(
 
     // what pointed at the middle points at its first cell; each document
     // goes to its own
-    repoint(was, cells.front());
+    repoint(was,
+            cells.front());
 
     for (std::size_t i = 0; i < windows.size(); ++i)
     {
-        ImGui::SetWindowDock(windows[i], cells[i], ImGuiCond_Always);
+        ImGui::SetWindowDock(windows[i],
+                             cells[i],
+                             ImGuiCond_Always);
     }
 
     ImGui::DockBuilderFinish(_space);
@@ -518,7 +562,8 @@ bool arrange(
 
 // choose_tab
 //   a docked window's tab chosen in its dock, from the next frame.
-void choose_tab(
+void
+choose_tab(
     ImGuiWindow* _window
 )
 {
@@ -529,12 +574,14 @@ void choose_tab(
         return;
     }
 
-    ImGuiTabBar*  bar = _window->DockNode->TabBar;
-    ImGuiTabItem* tab = ImGui::TabBarFindTabByID(bar, _window->TabId);
+    ImGuiTabBar* const  bar = _window->DockNode->TabBar;
+    ImGuiTabItem* const tab = ImGui::TabBarFindTabByID(bar,
+                                                       _window->TabId);
 
     if (tab != nullptr)
     {
-        ImGui::TabBarQueueFocus(bar, tab);
+        ImGui::TabBarQueueFocus(bar,
+                                tab);
     }
 
     return;
@@ -542,14 +589,18 @@ void choose_tab(
 
 // dock_of
 //   a dock space's id, as an attribute carries it: decimal text.
-ImGuiID dock_of(
+ImGuiID
+dock_of(
     const option_set& _attrs,
     const char*       _key
 )
 {
-    const std::string text = _attrs.as_string(_key, "0");
+    const std::string text = _attrs.as_string(_key,
+                                              "0");
 
-    return static_cast<ImGuiID>(std::strtoul(text.c_str(), nullptr, 10));
+    return static_cast<ImGuiID>(std::strtoul(text.c_str(),
+                                             nullptr,
+                                             10));
 }
 
 // space_times
@@ -564,7 +615,8 @@ struct space_times
 
 // spaces
 //   each dock space's times, by its id, in the ImGui drawing it.
-std::unordered_map<ImGuiID, space_times>& spaces()
+std::unordered_map<ImGuiID, space_times>&
+spaces()
 {
     static std::unordered_map<const ImGuiContext*,
                               std::unordered_map<ImGuiID, space_times>> held;
@@ -581,7 +633,8 @@ const int SETTLING = 2;
 // settled
 //   whether a dock space's nodes have their sizes: shown long enough since
 // it appeared and since it was laid out.
-bool settled(
+bool
+settled(
     ImGuiID _space
 )
 {
@@ -604,7 +657,8 @@ struct sighting
 
 // seen
 //   each dock window's last sighting, by its key.
-std::unordered_map<std::string, sighting>& seen()
+std::unordered_map<std::string, sighting>&
+seen()
 {
     static std::unordered_map<std::string, sighting> held;
 
@@ -614,7 +668,8 @@ std::unordered_map<std::string, sighting>& seen()
 // in_front
 //   the key of the dock window that last took the keyboard, by the ImGui it
 // took it in.
-std::string& in_front()
+std::string&
+in_front()
 {
     static std::unordered_map<const ImGuiContext*, std::string> held;
 
@@ -640,7 +695,8 @@ struct zoomed
 
         const ImGuiStyle& style = ImGui::GetStyle();
 
-        ImGui::PushFont(nullptr, font_base() * _zoom);
+        ImGui::PushFont(nullptr,
+                        font_base() * _zoom);
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
                             ImVec2(style.FramePadding.x * _zoom,
                                    style.FramePadding.y * _zoom));
@@ -675,6 +731,7 @@ struct zoomed
     zoomed(
         const zoomed&
     ) = delete;
+
     zoomed& operator=(
         const zoomed&
     ) = delete;
@@ -689,21 +746,25 @@ words beside it are an invisible button of their size with the words drawn
 over it, so a press on them is a press of the "+" too. They are the
 theme's text, faded, and whole under the mouse.
 */
-void draw_add_new(
+void
+draw_add_new(
     const option_set& _attrs,
     imgui_frame&      _frame
 )
 {
-    const std::string action = _attrs.as_string("action", "context.add");
+    const std::string action = _attrs.as_string("action",
+                                                "context.add");
     bool              chosen = ImGui::SmallButton("+");
 
     tip(_attrs);
-    ImGui::SameLine(0.0f, ADD_NEW_GAP * ui_scale());
+    ImGui::SameLine(0.0f,
+                    ADD_NEW_GAP * ui_scale());
 
     const ImVec2 at   = ImGui::GetCursorScreenPos();
     const ImVec2 size = ImGui::CalcTextSize(ADD_NEW_LABEL);
 
-    chosen = ( (ImGui::InvisibleButton("##add_new", size)) ||
+    chosen = ( (ImGui::InvisibleButton("##add_new",
+                                       size)) ||
                (chosen) );
 
     const bool hovered = ImGui::IsItemHovered();
@@ -726,15 +787,17 @@ void draw_add_new(
     if ( (chosen) &&
          (!action.empty()) )
     {
-        option_set                      payload;
-        const ::djinterp::DOptionValue* value = _attrs.find("value");
+        option_set                            payload;
+        const ::djinterp::DOptionValue* const value = _attrs.find("value");
 
         if (value != nullptr)
         {
-            payload.set("value", *value);
+            payload.set("value",
+                        *value);
         }
 
-        _frame.post(action, std::move(payload));
+        _frame.post(action,
+                    std::move(payload));
     }
 
     return;
@@ -751,16 +814,21 @@ every new row, which a swatch there chooses.
   Each part is kept where it was drawn, under the control's key - for a
 test that drives it.
 */
-void draw_add_control(
+void
+draw_add_control(
     const option_set& _attrs,
     imgui_frame&      _frame
 )
 {
-    const bool        split  = (_attrs.as_string("style", "menu") ==
+    const bool        split  = (_attrs.as_string("style",
+                                                 "menu") ==
                                 "split");
-    const int         kind   = static_cast<int>(_attrs.as_long("kind", 0));
-    const long        colour = _attrs.as_long("colour", 0);
-    const std::string key    = _attrs.as_string("key", "add");
+    const int         kind   = static_cast<int>(_attrs.as_long("kind",
+                                                               0));
+    const long        colour = _attrs.as_long("colour",
+                                              0);
+    const std::string key    = _attrs.as_string("key",
+                                                "add");
     bool              open   = false;
 
     if (split)
@@ -771,15 +839,19 @@ void draw_add_control(
         {
             option_set payload;
 
-            payload.set("value", static_cast<long>(add_kind_of(kind)));
-            _frame.post("edit.add", std::move(payload));
+            payload.set("value",
+                        static_cast<long>(add_kind_of(kind)));
+            _frame.post("edit.add",
+                        std::move(payload));
         }
 
         spot(key);
         tip(_attrs);
-        ImGui::SameLine(0.0f, 1.0f);
+        ImGui::SameLine(0.0f,
+                        1.0f);
         ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
-                            ImVec2(ImGui::GetStyle().FramePadding.x, 0.0f));
+                            ImVec2(ImGui::GetStyle().FramePadding.x,
+                                   0.0f));
         open = ImGui::ArrowButtonEx("##add.more",
                                     ImGuiDir_Down,
                                     ImVec2(ImGui::GetFontSize(),
@@ -822,7 +894,8 @@ void draw_add_control(
 
         const bool chosen = ImGui::MenuItem(add_kind_name(i),
                                             nullptr,
-                                            (split) && (i == kind));
+                                            ( (split) &&
+                                              (i == kind) ));
 
         spot(key + ".kind." + std::to_string(i));
 
@@ -830,8 +903,10 @@ void draw_add_control(
         {
             option_set payload;
 
-            payload.set("value", static_cast<long>(made));
-            _frame.post("edit.add", std::move(payload));
+            payload.set("value",
+                        static_cast<long>(made));
+            _frame.post("edit.add",
+                        std::move(payload));
 
             // the split button adds this kind from now on
             if ( (split) &&
@@ -839,9 +914,12 @@ void draw_add_control(
             {
                 option_set choice;
 
-                choice.set("target", std::string("environment.add_kind"));
-                choice.set("value", static_cast<long>(i));
-                _frame.post("set", std::move(choice));
+                choice.set("target",
+                           std::string("environment.add_kind"));
+                choice.set("value",
+                           static_cast<long>(i));
+                _frame.post("set",
+                            std::move(choice));
             }
         }
     }
@@ -860,7 +938,9 @@ void draw_add_control(
 
         for (long i = 0; i < 3; ++i)
         {
-            const bool chosen = ImGui::MenuItem(WAYS[i], nullptr, colour == i);
+            const bool chosen = ImGui::MenuItem(WAYS[i],
+                                                nullptr,
+                                                colour == i);
 
             spot(key + ".colour." + std::to_string(i));
 
@@ -869,17 +949,24 @@ void draw_add_control(
             {
                 option_set choice;
 
-                choice.set("target", std::string("environment.new_colour"));
-                choice.set("value", i);
-                _frame.post("set", std::move(choice));
+                choice.set("target",
+                           std::string("environment.new_colour"));
+                choice.set("value",
+                           i);
+                _frame.post("set",
+                            std::move(choice));
             }
         }
 
         // the one colour: chosen here, it is what every new row takes
-        const DRgba packed = static_cast<DRgba>(_attrs.as_long("rgba",
-                                                               0x4C8DFFFFL));
-        float      shade[4] = { channel(packed, 0), channel(packed, 1),
-                                channel(packed, 2), channel(packed, 3) };
+        const DRgba packed   = static_cast<DRgba>(_attrs.as_long("rgba",
+                                                                 0x4C8DFFFFL));
+        float       shade[4] = { channel(packed,
+                                         0), channel(packed,
+                                                     1),
+                                 channel(packed,
+                                         2), channel(packed,
+                                                     3) };
 
         ImGui::Separator();
 
@@ -894,20 +981,29 @@ void draw_add_control(
         {
             option_set choice;
 
-            choice.set("target", std::string("environment.new_rgba"));
-            choice.set("r", static_cast<double>(shade[0]));
-            choice.set("g", static_cast<double>(shade[1]));
-            choice.set("b", static_cast<double>(shade[2]));
-            choice.set("a", static_cast<double>(shade[3]));
-            _frame.post("set", std::move(choice));
+            choice.set("target",
+                       std::string("environment.new_rgba"));
+            choice.set("r",
+                       static_cast<double>(shade[0]));
+            choice.set("g",
+                       static_cast<double>(shade[1]));
+            choice.set("b",
+                       static_cast<double>(shade[2]));
+            choice.set("a",
+                       static_cast<double>(shade[3]));
+            _frame.post("set",
+                        std::move(choice));
 
             if (colour != 2)
             {
                 option_set way;
 
-                way.set("target", std::string("environment.new_colour"));
-                way.set("value", 2L);
-                _frame.post("set", std::move(way));
+                way.set("target",
+                        std::string("environment.new_colour"));
+                way.set("value",
+                        2L);
+                _frame.post("set",
+                            std::move(way));
             }
         }
 
@@ -933,17 +1029,24 @@ the window asks for the keyboard back, through "focus", with "text" to
 start from. Escape clears what was typed, and leaves the field when there
 is nothing to clear.
 */
-void draw_add_child(
+void
+draw_add_child(
     const option_set& _attrs,
     imgui_frame&      _frame
 )
 {
-    const long        parent = _attrs.as_long("value", 0);
-    const std::string action = _attrs.as_string("action", "tree.add_child");
-    const std::string where  = _attrs.as_string("where", "tree");
-    const bool        plus   = _attrs.as_bool("plus", false);
-    const bool        field  = _attrs.as_bool("field", true);
-    const bool        fill   = _attrs.as_bool("fill", true);
+    const long        parent = _attrs.as_long("value",
+                                              0);
+    const std::string action = _attrs.as_string("action",
+                                                "tree.add_child");
+    const std::string where  = _attrs.as_string("where",
+                                                "tree");
+    const bool        plus   = _attrs.as_bool("plus",
+                                              false);
+    const bool        field  = _attrs.as_bool("field",
+                                              true);
+    const bool        fill   = _attrs.as_bool("fill",
+                                              true);
     const ImGuiID     id     = ImGui::GetID("##add_child");
     const auto        found  = drafts().find(id);
     std::string       text   = (found != drafts().end()) ? found->second
@@ -951,40 +1054,50 @@ void draw_add_child(
 
     // the window gives the field the keyboard, and the text to start from
     if ( (field) &&
-         (_attrs.as_bool("focus", false)) )
+         (_attrs.as_bool("focus",
+                         false)) )
     {
-        text = _attrs.as_string("text", "");
+        text = _attrs.as_string("text",
+                                "");
         ImGui::SetKeyboardFocusHere(plus ? 1 : 0);
     }
 
     // in line with the rows above it: where their swatches and names begin
     // - in the tree; the grid places the field itself
-    if (_attrs.as_bool("indent", true))
+    if (_attrs.as_bool("indent",
+                       true))
     {
         ImGui::SetCursorPosX(ImGui::GetCursorPosX() +
                              ImGui::GetTreeNodeToLabelSpacing());
     }
 
     const ImGuiStyle& style = ImGui::GetStyle();
-    const float       pad_y = std::max(0.0f, ui_scale());
+    const float       pad_y = std::max(0.0f,
+                                       ui_scale());
     const float       tall  = ImGui::GetTextLineHeight() + 2.0f * pad_y;
-    const double      given = _attrs.as_double("width", -1.0);
+    const double      given = _attrs.as_double("width",
+                                               -1.0);
     float             room  = (given > 0.0)
                                   ? static_cast<float>(given)
                                   : ImGui::GetContentRegionAvail().x;
 
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
-                        ImVec2(style.FramePadding.x, pad_y));
+                        ImVec2(style.FramePadding.x,
+                               pad_y));
 
     // the +: the Add node window, for this group or range
     if (plus)
     {
-        if (ImGui::Button("+##add_node", ImVec2(tall, tall)))
+        if (ImGui::Button("+##add_node",
+                          ImVec2(tall,
+                                 tall)))
         {
             option_set payload;
 
-            payload.set("value", parent);
-            _frame.post(_attrs.as_string("node_action", "node.open"),
+            payload.set("value",
+                        parent);
+            _frame.post(_attrs.as_string("node_action",
+                                         "node.open"),
                         std::move(payload));
         }
 
@@ -999,7 +1112,8 @@ void draw_add_child(
 
         if (field)
         {
-            ImGui::SameLine(0.0f, style.ItemSpacing.x * 0.5f);
+            ImGui::SameLine(0.0f,
+                            style.ItemSpacing.x * 0.5f);
         }
     }
 
@@ -1017,8 +1131,10 @@ void draw_add_child(
                                       ImGui::CalcTextSize("M").x) +
                          style.FramePadding.x * 2.0f;
 
-    ImGui::SetNextItemWidth(std::max(1.0f, fill ? room
-                                                : std::min(room, fitted)));
+    ImGui::SetNextItemWidth(std::max(1.0f,
+                                     fill ? room
+                                          : std::min(room,
+                                                     fitted)));
 
     const bool entered = ImGui::InputTextWithHint(
         "##add_child",
@@ -1049,10 +1165,14 @@ void draw_add_child(
     {
         option_set payload;
 
-        payload.set("value", parent);
-        payload.set("text", text);
-        payload.set("where", where);
-        _frame.post(action, std::move(payload));
+        payload.set("value",
+                    parent);
+        payload.set("text",
+                    text);
+        payload.set("where",
+                    where);
+        _frame.post(action,
+                    std::move(payload));
         text.clear();
     }
 
@@ -1076,13 +1196,15 @@ view, and only the lines in view drawn, so two thousand cost what thirty
 do. The time, the sheet and the times over are faded; the action and what
 it carried are not.
 */
-void draw_action_list(
+void
+draw_action_list(
     const std::vector<action_entry>& _actions
 )
 {
     const ImVec4 faded = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
 
-    ImGui::PushStyleColor(ImGuiCol_Text, faded);
+    ImGui::PushStyleColor(ImGuiCol_Text,
+                          faded);
 
     if (_actions.empty())
     {
@@ -1105,22 +1227,32 @@ void draw_action_list(
                                   ImGuiTableFlags_Resizable      |
                                   ImGuiTableFlags_SizingFixedFit;
 
-    if (!ImGui::BeginTable("##actions", 5, flags, ImVec2(0.0f, 0.0f)))
+    if (!ImGui::BeginTable("##actions",
+                           5,
+                           flags,
+                           ImVec2(0.0f,
+                                  0.0f)))
     {
         return;
     }
 
     const float scale = ui_scale();
 
-    ImGui::TableSetupScrollFreeze(0, 1);
-    ImGui::TableSetupColumn("time", ImGuiTableColumnFlags_WidthFixed,
+    ImGui::TableSetupScrollFreeze(0,
+                                  1);
+    ImGui::TableSetupColumn("time",
+                            ImGuiTableColumnFlags_WidthFixed,
                             70.0f * scale);
-    ImGui::TableSetupColumn("action", ImGuiTableColumnFlags_WidthFixed,
+    ImGui::TableSetupColumn("action",
+                            ImGuiTableColumnFlags_WidthFixed,
                             150.0f * scale);
-    ImGui::TableSetupColumn("details", ImGuiTableColumnFlags_WidthStretch);
-    ImGui::TableSetupColumn("sheet", ImGuiTableColumnFlags_WidthFixed,
+    ImGui::TableSetupColumn("details",
+                            ImGuiTableColumnFlags_WidthStretch);
+    ImGui::TableSetupColumn("sheet",
+                            ImGuiTableColumnFlags_WidthFixed,
                             190.0f * scale);
-    ImGui::TableSetupColumn("##times", ImGuiTableColumnFlags_WidthFixed,
+    ImGui::TableSetupColumn("##times",
+                            ImGuiTableColumnFlags_WidthFixed,
                             44.0f * scale);
     ImGui::TableHeadersRow();
 
@@ -1137,19 +1269,25 @@ void draw_action_list(
 
             ImGui::TableNextRow();
             ImGui::TableSetColumnIndex(0);
-            ImGui::TextColored(faded, "%s", each.when.c_str());
+            ImGui::TextColored(faded,
+                               "%s",
+                               each.when.c_str());
             ImGui::TableSetColumnIndex(1);
             ImGui::TextUnformatted(each.kind.c_str());
             ImGui::TableSetColumnIndex(2);
             ImGui::TextUnformatted(each.detail.empty() ? "--"
                                                        : each.detail.c_str());
             ImGui::TableSetColumnIndex(3);
-            ImGui::TextColored(faded, "%s", each.sheet.c_str());
+            ImGui::TextColored(faded,
+                               "%s",
+                               each.sheet.c_str());
             ImGui::TableSetColumnIndex(4);
 
             if (each.times > 1)
             {
-                ImGui::TextColored(faded, "x%d", each.times);
+                ImGui::TextColored(faded,
+                                   "x%d",
+                                   each.times);
             }
         }
     }
@@ -1168,12 +1306,13 @@ last said at the right end, after a "*" while the sheet has changes: a
 click there opens the console; and before the sheet, the grid's End mode
 and Extend mode while they are on. What is on the left is cut short of it.
 */
-void draw_status_bar(
+void
+draw_status_bar(
     const option_set& _attrs,
     imgui_frame&      _frame
 )
 {
-    ImGuiViewport*         viewport = ImGui::GetMainViewport();
+    ImGuiViewport* const   viewport = ImGui::GetMainViewport();
     const ImGuiWindowFlags flags    = ImGuiWindowFlags_NoScrollbar      |
                                       ImGuiWindowFlags_NoSavedSettings  |
                                       ImGuiWindowFlags_MenuBar;
@@ -1186,10 +1325,14 @@ void draw_status_bar(
          (ImGui::BeginMenuBar()) )
     {
         const ImGuiStyle& style   = ImGui::GetStyle();
-        const bool        dirty   = _attrs.as_bool("dirty", false);
-        const bool        failed  = _attrs.as_bool("error", false);
-        std::string       message = _attrs.as_string("right", "");
-        const std::string summary = _attrs.as_string("left", "");
+        const bool        dirty   = _attrs.as_bool("dirty",
+                                                   false);
+        const bool        failed  = _attrs.as_bool("error",
+                                                   false);
+        std::string       message = _attrs.as_string("right",
+                                                     "");
+        const std::string summary = _attrs.as_string("left",
+                                                     "");
 
         if (message.empty())
         {
@@ -1205,9 +1348,9 @@ void draw_status_bar(
                                             ending - wide);
 
         // what the sheet is, cut short of the message
-        std::string left  = summary;
-        const float room  = starts - ImGui::GetCursorPosX() -
-                            style.ItemSpacing.x * 2.0f;
+        std::string left = summary;
+        const float room = starts - ImGui::GetCursorPosX() -
+                           style.ItemSpacing.x * 2.0f;
 
         while ( (!left.empty()) &&
                 (ImGui::CalcTextSize(left.c_str()).x > room) )
@@ -1217,12 +1360,14 @@ void draw_status_bar(
 
         // the grid's modes first, as Excel's status bar shows them: End
         // Mode, Extend Selection
-        const std::string mode = _attrs.as_string("mode", "");
+        const std::string mode = _attrs.as_string("mode",
+                                                  "");
 
         if (!mode.empty())
         {
             ImGui::TextUnformatted(mode.c_str());
-            ImGui::SameLine(0.0f, style.ItemSpacing.x * 3.0f);
+            ImGui::SameLine(0.0f,
+                            style.ItemSpacing.x * 3.0f);
 
             const float used = ImGui::CalcTextSize(mode.c_str()).x +
                                style.ItemSpacing.x * 3.0f;
@@ -1243,19 +1388,26 @@ void draw_status_bar(
         // the message, at the right end: the console, on a click
         ImGui::SameLine(starts);
         ImGui::PushStyleColor(ImGuiCol_Text,
-                              failed ? ImVec4(0.94f, 0.36f, 0.33f, 1.0f)
+                              failed ? ImVec4(0.94f,
+                                              0.36f,
+                                              0.33f,
+                                              1.0f)
                                      : ImGui::GetStyleColorVec4(
                                            ImGuiCol_Text));
 
         if (ImGui::Selectable((right + "##status.message").c_str(),
                               false,
                               ImGuiSelectableFlags_None,
-                              ImVec2(wide, 0.0f)))
+                              ImVec2(wide,
+                                     0.0f)))
         {
             option_set payload;
 
-            payload.set("value", _attrs.as_long("value", 0));
-            _frame.post(_attrs.as_string("action", "tool.open"),
+            payload.set("value",
+                        _attrs.as_long("value",
+                                       0));
+            _frame.post(_attrs.as_string("action",
+                                         "tool.open"),
                         std::move(payload));
         }
 
@@ -1283,7 +1435,8 @@ indent, clipped a spacing short of the first trailing menu; the trailing
 menus, where the room begins. The cursor is moved only when something is
 drawn after it, as ImGui asks.
 */
-void draw_menu_bar_rest(
+void
+draw_menu_bar_rest(
     const option_set&     _attrs,
     const blueprint_list& _children,
     imgui_frame&          _frame
@@ -1291,7 +1444,9 @@ void draw_menu_bar_rest(
 {
     const ImGuiStyle& style    = ImGui::GetStyle();
     const float       spacing  = style.ItemSpacing.x;
-    const long        asked    = std::max(0L, _attrs.as_long("trailing", 0));
+    const long        asked    = std::max(0L,
+                                          _attrs.as_long("trailing",
+                                                         0));
     const std::size_t trailing = std::min(static_cast<std::size_t>(asked),
                                           _children.size());
     const std::size_t leading  = _children.size() - trailing;
@@ -1320,29 +1475,41 @@ void draw_menu_bar_rest(
     if (leading > 0)
     {
         const float indent = static_cast<float>(
-                                 _attrs.as_double("indent", 0.0)) *
+                                 _attrs.as_double("indent",
+                                                  0.0)) *
                              ui_scale();
 
-        ImGui::SetCursorScreenPos(ImVec2(cursor.x + indent, cursor.y));
-        ImGui::PushClipRect(ImVec2(-FLT_MAX, -FLT_MAX),
-                            ImVec2(start - spacing, FLT_MAX),
+        ImGui::SetCursorScreenPos(ImVec2(cursor.x + indent,
+                                         cursor.y));
+        ImGui::PushClipRect(ImVec2(-FLT_MAX,
+                                   -FLT_MAX),
+                            ImVec2(start - spacing,
+                                   FLT_MAX),
                             true);
-        draw_children(_children, 0, leading, _frame);
+        draw_children(_children,
+                      0,
+                      leading,
+                      _frame);
         ImGui::PopClipRect();
     }
 
     // the trailing menus, at the bar's right end
     if (trailing > 0)
     {
-        ImGui::SetCursorScreenPos(ImVec2(std::max(start, cursor.x),
+        ImGui::SetCursorScreenPos(ImVec2(std::max(start,
+                                                  cursor.x),
                                          cursor.y));
-        draw_children(_children, leading, _children.size(), _frame);
+        draw_children(_children,
+                      leading,
+                      _children.size(),
+                      _frame);
     }
 
     return;
 }
 
-grid_point control_spot(
+grid_point
+control_spot(
     const std::string& _key
 )
 {
@@ -1360,7 +1527,8 @@ grid_point control_spot(
                        found->second.middle.y };
 }
 
-bool window_seen(
+bool
+window_seen(
     const std::string& _key
 )
 {
@@ -1378,7 +1546,8 @@ const char* const PIN_ROOM = "      ";
 // tab_drafts
 //   what is being typed over a window's tab, renaming it, by the window's
 // key.
-std::map<std::string, std::string>& tab_drafts()
+std::map<std::string, std::string>&
+tab_drafts()
 {
     static std::map<std::string, std::string> held;
 
@@ -1386,16 +1555,18 @@ std::map<std::string, std::string>& tab_drafts()
 }
 
 // BITWISEDOM_TAB_PLACES
-//   how far uxoxo's Dear ImGui lets a dock node's tab bar be placed: 0, not
-// at all; 1, its start inset (IMGUI_DOCK_TAB_BAR_INSET 1, uxoxo's own, which
-// ruling cli e takes for 0.9); 2, its end inset too, and its tabs kept at
-// its right end (the overlay of 2026.10.20).
-#if defined(IMGUI_DOCK_TAB_BAR_INSET) && (IMGUI_DOCK_TAB_BAR_INSET >= 2)
-#define BITWISEDOM_TAB_PLACES 2
-#elif defined(IMGUI_DOCK_TAB_BAR_INSET) && (IMGUI_DOCK_TAB_BAR_INSET >= 1)
-#define BITWISEDOM_TAB_PLACES 1
+//   constant: how far uxoxo's Dear ImGui lets a dock node's tab bar be
+// placed: 0, not at all; 1, its start inset (IMGUI_DOCK_TAB_BAR_INSET 1,
+// uxoxo's own, which ruling cli e takes for 0.9); 2, its end inset too, and
+// its tabs kept at its right end (the overlay of 2026.10.20).
+#if ( defined(IMGUI_DOCK_TAB_BAR_INSET) &&                                     \
+      (IMGUI_DOCK_TAB_BAR_INSET >= 2) )
+    #define BITWISEDOM_TAB_PLACES 2
+#elif ( defined(IMGUI_DOCK_TAB_BAR_INSET) &&                                   \
+        (IMGUI_DOCK_TAB_BAR_INSET >= 1) )
+    #define BITWISEDOM_TAB_PLACES 1
 #else
-#define BITWISEDOM_TAB_PLACES 0
+    #define BITWISEDOM_TAB_PLACES 0
 #endif
 
 // tab_place
@@ -1414,7 +1585,8 @@ struct tab_place
 // tab_places
 //   each dock node's tab bar, by the node's id, as the documents docked
 // there asked in the frame before, kept until the dock space is next drawn.
-std::map<ImGuiID, tab_place>& tab_places()
+std::map<ImGuiID, tab_place>&
+tab_places()
 {
     static std::map<ImGuiID, tab_place> held;
 
@@ -1426,7 +1598,8 @@ std::map<ImGuiID, tab_place>& tab_places()
 // node no document asked for across its width, at its left; the requests
 // then let go, for the next frame's. And each node's pinned tabs before
 // the rest: one moved a frame, as ImGui moves tabs.
-void set_tab_places(
+void
+set_tab_places(
     const std::vector<std::string>& _pinned
 )
 {
@@ -1449,7 +1622,8 @@ void set_tab_places(
 #endif
 #if BITWISEDOM_TAB_PLACES >= 2
         node->TabBarInsetRight = asked ? found->second.to : 0.0f;
-        node->TabBarAlignRight = ( (asked) && (found->second.right) );
+        node->TabBarAlignRight = ( (asked) &&
+                                   (found->second.right) );
 #endif
 
         // the pinned before the rest: the first pinned tab after a tab not
@@ -1472,10 +1646,12 @@ void set_tab_places(
                 return false;
             }
 
-            const char* name = std::strstr(_tab.Window->Name, "###");
+            const char* const name = std::strstr(_tab.Window->Name,
+                                                 "###");
 
             return ( (name != nullptr) &&
-                     (std::find(_pinned.begin(), _pinned.end(),
+                     (std::find(_pinned.begin(),
+                                _pinned.end(),
                                 std::string(name + 3)) != _pinned.end()) );
         };
 
@@ -1493,7 +1669,9 @@ void set_tab_places(
             else if ( (held) &&
                       (loose >= 0) )
             {
-                ImGui::TabBarQueueReorder(bar, &bar->Tabs[i], loose - i);
+                ImGui::TabBarQueueReorder(bar,
+                                          &bar->Tabs[i],
+                                          loose - i);
 
                 break;
             }
@@ -1510,7 +1688,8 @@ tab_row_places
   BITWISEDOM_TAB_PLACES, for the menus and the Options, which see no ImGui
 internals.
 */
-int tab_row_places()
+int
+tab_row_places()
 {
     return BITWISEDOM_TAB_PLACES;
 }
@@ -1518,7 +1697,8 @@ int tab_row_places()
 // tab_keys
 //   the keys of the windows a dock node's tabs show, in the order the tabs
 // are in: what follows "###" in each window's name.
-std::vector<std::string> tab_keys(
+std::vector<std::string>
+tab_keys(
     const ImGuiDockNode* _node
 )
 {
@@ -1532,8 +1712,9 @@ std::vector<std::string> tab_keys(
 
     for (const ImGuiTabItem& each : _node->TabBar->Tabs)
     {
-        const char* name = (each.Window != nullptr)
-                               ? std::strstr(each.Window->Name, "###")
+        const char* const name = (each.Window != nullptr)
+                               ? std::strstr(each.Window->Name,
+                                             "###")
                                : nullptr;
 
         if (name != nullptr)
@@ -1548,23 +1729,34 @@ std::vector<std::string> tab_keys(
 // draw_pin
 //   a pushpin, its head up and to the right, its point down and to the
 // left, centred at _at.
-void draw_pin(
+void
+draw_pin(
     ImDrawList* _list,
     ImVec2      _at,
     float       _size,
     ImU32       _colour
 )
 {
-    const float  r    = _size * 0.24f;
+    const float  r = _size * 0.24f;
     const ImVec2 head(_at.x + _size * 0.18f, _at.y - _size * 0.18f);
     const ImVec2 base(_at.x - _size * 0.02f, _at.y + _size * 0.02f);
     const ImVec2 tip(_at.x - _size * 0.36f, _at.y + _size * 0.36f);
 
-    _list->AddCircleFilled(head, r, _colour);
-    _list->AddLine(ImVec2(head.x - r * 1.3f, head.y - r * 0.2f),
-                   ImVec2(head.x + r * 0.2f, head.y + r * 1.3f),
-                   _colour, std::max(1.5f, _size * 0.12f));
-    _list->AddLine(base, tip, _colour, std::max(1.0f, _size * 0.08f));
+    _list->AddCircleFilled(head,
+                           r,
+                           _colour);
+    _list->AddLine(ImVec2(head.x - r * 1.3f,
+                          head.y - r * 0.2f),
+                   ImVec2(head.x + r * 0.2f,
+                          head.y + r * 1.3f),
+                   _colour,
+                   std::max(1.5f,
+                            _size * 0.12f));
+    _list->AddLine(base,
+                   tip,
+                   _colour,
+                   std::max(1.0f,
+                            _size * 0.08f));
 
     return;
 }
@@ -1578,12 +1770,14 @@ of its dock builder. Each node's tabs are over the columns its documents
 asked for the frame before, and its pinned tabs - "pinned", their keys a
 line each - before the rest. It fills what is left of the window.
 */
-void draw_dock_space(
+void
+draw_dock_space(
     const option_set& _attrs,
     imgui_frame&      _frame
 )
 {
-    const ImGuiID space = dock_of(_attrs, "id");
+    const ImGuiID space = dock_of(_attrs,
+                                  "id");
 
     if (space == 0)
     {
@@ -1603,7 +1797,8 @@ void draw_dock_space(
     {
         std::vector<std::string> pinned;
 
-        for (const std::string& each : lines(_attrs.as_string("pinned", "")))
+        for (const std::string& each : lines(_attrs.as_string("pinned",
+                                                              "")))
         {
             pinned.push_back(each);
         }
@@ -1612,31 +1807,244 @@ void draw_dock_space(
     }
 
     if ( (ImGui::DockBuilderGetNode(space) == nullptr) ||
-         (_attrs.as_bool("reset", false)) )
+         (_attrs.as_bool("reset",
+                         false)) )
     {
         lay_out(space,
                 ImGui::GetContentRegionAvail(),
-                _attrs.as_string("layout", ""));
+                _attrs.as_string("layout",
+                                 ""));
         times.laid = now;
     }
 
-    const long way = _attrs.as_long("arrange", -1);
+    const long way = _attrs.as_long("arrange",
+                                    -1);
 
     // laid out, once the nodes have their sizes, it says so: the request
     // lasts until then
     if ( (way >= 0)        &&
          (settled(space))  &&
          (arrange(space,
-                  _attrs.as_string("documents", ""),
+                  _attrs.as_string("documents",
+                                   ""),
                   static_cast<int>(way))) )
     {
-        _frame.post("window.arranged", option_set{});
+        _frame.post("window.arranged",
+                    option_set{});
     }
 
-    ImGui::DockSpace(space, ImVec2(0.0f, 0.0f), ImGuiDockNodeFlags_None);
+    ImGui::DockSpace(space,
+                     ImVec2(0.0f,
+                            0.0f),
+                     ImGuiDockNodeFlags_None);
 
     return;
 }
+
+namespace
+{
+
+#if BITWISEDOM_TAB_PLACES >= 1
+
+/*
+paint_tab_row_ground
+  The grid's ground up through a tab row, and an edge, either side of the
+tabs, from the row's _left to _from and from _to to its _right, where the
+tabs do not reach.
+*/
+void
+paint_tab_row_ground(
+    ImGuiWindow*         _window,
+    const ImGuiDockNode* _node,
+    float                _left,
+    float                _right,
+    float                _from,
+    float                _to
+)
+{
+    const ImGuiStyle& style  = ImGui::GetStyle();
+    const float       top    = _node->Pos.y;
+    const float       foot   = top + ImGui::GetFontSize() +
+                               style.FramePadding.y * 2.0f;
+    const ImU32       ground = ImGui::GetColorU32(ImGuiCol_ChildBg) |
+                               IM_COL32_A_MASK;
+    const ImU32       edge   = ImGui::GetColorU32(ImGuiCol_Separator);
+    ImDrawList* const list   = _window->DrawList;
+
+    list->PushClipRect(ImVec2(_left,
+                              top),
+                       ImVec2(_right,
+                              foot),
+                       false);
+
+    // the ground left of the tabs, and its edge
+    if (_from > _left + 0.5f)
+    {
+        list->AddRectFilled(ImVec2(_left,
+                                   top),
+                            ImVec2(_from,
+                                   foot),
+                            ground);
+        list->AddLine(ImVec2(_from - 1.0f,
+                             top),
+                      ImVec2(_from - 1.0f,
+                             foot),
+                      edge);
+    }
+
+    // the ground right of them, and its edge
+    if (_to < _right - 0.5f)
+    {
+        list->AddRectFilled(ImVec2(_to,
+                                   top),
+                            ImVec2(_right,
+                                   foot),
+                            ground);
+        list->AddLine(ImVec2(_to,
+                             top),
+                      ImVec2(_to,
+                             foot),
+                      edge);
+    }
+
+    list->PopClipRect();
+
+    return;
+}
+
+/*
+place_tab_row
+  A document's tab row: its node's tabs over the grid's columns the
+preferences name - every one, the bits, the symbols column or the value
+column - at their left or their right, from the next frame; the grid's
+ground up through the row either side of them, while the window is _shown.
+The document in view has the say, where a node holds several. Where the
+tab bar can only begin inset, it runs on to the node's right edge, its tabs
+at its left.
+*/
+void
+place_tab_row(
+    const option_set&  _attrs,
+    const std::string& _key,
+    ImGuiWindow*       _window,
+    long               _document,
+    bool               _shown
+)
+{
+    ImGuiDockNode* const    node  = _window->DockNode;
+    const grid_columns_seen seen  = grid_columns(static_cast<int>(_document));
+    const long              over  = _attrs.as_long("tabs_over",
+                                                   0);
+    const float             left  = node->Pos.x;
+    const float             right = node->Pos.x + node->Size.x;
+    float                   from  = left;
+    float                   to    = right;
+
+    // the columns the preferences name, where the grid shows them
+    if ( (seen.found)  &&
+         (over == 1)   &&
+         (seen.bits_to > seen.bits_from) )
+    {
+        from = seen.bits_from;
+        to   = seen.bits_to;
+    }
+    else if ( (seen.found)  &&
+              (over == 2)   &&
+              (seen.symbols_to > seen.symbols_from) )
+    {
+        from = seen.symbols_from;
+        to   = seen.symbols_to;
+    }
+    else if ( (seen.found)  &&
+              (over == 3)   &&
+              (seen.values_to > seen.values_from) )
+    {
+        from = seen.values_from;
+        to   = seen.values_to;
+    }
+
+    from = std::clamp(from,
+                      left,
+                      right);
+    to   = std::clamp(to,
+                      from,
+                      right);
+#if BITWISEDOM_TAB_PLACES < 2
+    to   = right;
+#endif
+
+    tab_place& asked = tab_places()[node->ID];
+
+    // the place asked for, from the next frame: the document in view has
+    // the say over one only hidden behind it
+    if ( (_shown) ||
+         (!asked.in_view) )
+    {
+        asked.from    = (from > left + 0.5f) ? from - left : 0.0f;
+        asked.to      = (to < right - 0.5f) ? to - left : 0.0f;
+        asked.right   = ( (BITWISEDOM_TAB_PLACES >= 2) &&
+                          (_attrs.as_bool("tabs_right",
+                                          false)) );
+        asked.in_view = _shown;
+    }
+
+    // the grid's ground either side of tabs that do not span the row
+    if ( (_shown) &&
+         ( (from > left + 0.5f) ||
+           (to < right - 0.5f) ) )
+    {
+        paint_tab_row_ground(_window,
+                             node,
+                             left,
+                             right,
+                             from,
+                             to);
+    }
+
+    // where the row's tabs begin and end, for the tests to find
+    if (_shown)
+    {
+        spots()[_key + ".tab_row.from"] =
+            spotted{ ImGui::GetCurrentContext(), ImGui::GetFrameCount(),
+                     ImVec2(from,
+                            node->Pos.y) };
+        spots()[_key + ".tab_row.to"] =
+            spotted{ ImGui::GetCurrentContext(), ImGui::GetFrameCount(),
+                     ImVec2(to,
+                            node->Pos.y) };
+    }
+
+    return;
+}
+
+#else
+
+/*
+place_tab_row
+  Nothing, where uxoxo's Dear ImGui cannot place a tab bar: the tabs stay
+at the left of the whole row.
+*/
+void
+place_tab_row(
+    const option_set&  _attrs,
+    const std::string& _key,
+    ImGuiWindow*       _window,
+    long               _document,
+    bool               _shown
+)
+{
+    (void)_attrs;
+    (void)_key;
+    (void)_window;
+    (void)_document;
+    (void)_shown;
+
+    return;
+}
+
+#endif  // BITWISEDOM_TAB_PLACES >= 1
+
+}  // anonymous namespace
 
 /*
 draw_dock_window
@@ -1648,25 +2056,38 @@ its tab - while its sheet has changes. Its content is drawn at its zoom,
 into a frame of its own whose events - and the window's own - are passed
 on with its document's id.
 */
-void draw_dock_window(
+void
+draw_dock_window(
     const option_set&     _attrs,
     const blueprint_list& _children,
     imgui_frame&          _frame
 )
 {
-    const std::string key      = _attrs.as_string("key", "window");
-    const bool        pinned   = _attrs.as_bool("pinned", false);
-    const std::string title    = _attrs.as_string("title", key);
+    const std::string key      = _attrs.as_string("key",
+                                                  "window");
+    const bool        pinned   = _attrs.as_bool("pinned",
+                                                false);
+    const std::string title    = _attrs.as_string("title",
+                                                  key);
     const std::string name     = (pinned ? std::string(PIN_ROOM)
                                          : std::string()) +
                                  title + "###" + key;
-    const ImGuiID     space    = dock_of(_attrs, "dockspace");
-    const long        document = _attrs.as_long("document", 0);
-    const bool        dockable = _attrs.as_bool("dockable", true);
-    const bool        placed   = _attrs.as_bool("place", false);
+    const ImGuiID     space    = dock_of(_attrs,
+                                         "dockspace");
+    const long        document = _attrs.as_long("document",
+                                                0);
+    const bool        dockable = _attrs.as_bool("dockable",
+                                                true);
+    const bool        placed   = _attrs.as_bool("place",
+                                                false);
     const float       zoom     = std::clamp(
-        static_cast<float>(_attrs.as_double("zoom", 1.0)), 0.25f, 4.0f);
-    const std::string closing  = _attrs.as_string("close_action", "");
+                                          static_cast<float>(_attrs.as_double(
+                                                                        "zoom",
+                                                                        1.0)),
+                                          0.25f,
+                                          4.0f);
+    const std::string closing  = _attrs.as_string("close_action",
+                                                  "");
     imgui_frame       inner;
 
     // where it docks when it is first shown, or has just been moved here
@@ -1675,7 +2096,8 @@ void draw_dock_window(
          ( (placed) ||
            (ImGui::FindWindowByName(name.c_str()) == nullptr) ) )
     {
-        const std::string with   = _attrs.as_string("dock_with", "");
+        const std::string with   = _attrs.as_string("dock_with",
+                                                    "");
         ImGuiID           target = 0;
 
         if (!with.empty())
@@ -1697,8 +2119,9 @@ void draw_dock_window(
             target = (middle != nullptr) ? middle->ID : space;
         }
 
-        ImGui::SetNextWindowDockID(target, placed ? ImGuiCond_Always
-                                                  : ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowDockID(target,
+                                   placed ? ImGuiCond_Always
+                                          : ImGuiCond_FirstUseEver);
     }
 
     // a window of its own: the middle of the window, at the size asked
@@ -1709,11 +2132,14 @@ void draw_dock_window(
 
         ImGui::SetNextWindowPos(viewport->GetCenter(),
                                 ImGuiCond_FirstUseEver,
-                                ImVec2(0.5f, 0.5f));
+                                ImVec2(0.5f,
+                                       0.5f));
         ImGui::SetNextWindowSize(
-            ImVec2(static_cast<float>(_attrs.as_double("width", 760.0)) *
+            ImVec2(static_cast<float>(_attrs.as_double("width",
+                                                       760.0)) *
                        scale,
-                   static_cast<float>(_attrs.as_double("height", 520.0)) *
+                   static_cast<float>(_attrs.as_double("height",
+                                                       520.0)) *
                        scale),
             ImGuiCond_FirstUseEver);
     }
@@ -1721,7 +2147,8 @@ void draw_dock_window(
     // brought to the front: the keyboard given it, and its tab chosen in
     // its dock - ImGui chooses a docked window's tab by the keyboard only
     // while nothing else takes it in the same frame
-    const bool raised = _attrs.as_bool("focus", false);
+    const bool raised = _attrs.as_bool("focus",
+                                       false);
 
     if (raised)
     {
@@ -1731,13 +2158,15 @@ void draw_dock_window(
 
     ImGuiWindowFlags flags = ImGuiWindowFlags_NoFocusOnAppearing;
 
-    if (!_attrs.as_bool("scroll", true))
+    if (!_attrs.as_bool("scroll",
+                        true))
     {
         flags |= ImGuiWindowFlags_NoScrollbar |
                  ImGuiWindowFlags_NoScrollWithMouse;
     }
 
-    if (_attrs.as_bool("hscroll", false))
+    if (_attrs.as_bool("hscroll",
+                       false))
     {
         flags |= ImGuiWindowFlags_HorizontalScrollbar;
     }
@@ -1748,17 +2177,21 @@ void draw_dock_window(
         flags &= ~ImGuiWindowFlags_NoFocusOnAppearing;
     }
 
-    if (_attrs.as_bool("unsaved", false))
+    if (_attrs.as_bool("unsaved",
+                       false))
     {
         flags |= ImGuiWindowFlags_UnsavedDocument;
     }
 
-    const bool flush = _attrs.as_bool("flush", false);
+    const bool flush = _attrs.as_bool("flush",
+                                      false);
     bool       open  = true;
 
     if (flush)
     {
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,
+                            ImVec2(0.0f,
+                                   0.0f));
     }
 
     // a window of its own stands out from the docked ones beneath it, as a
@@ -1767,12 +2200,14 @@ void draw_dock_window(
     {
         ImGui::PushStyleColor(ImGuiCol_WindowBg,
                               ImGui::GetStyleColorVec4(ImGuiCol_PopupBg));
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 1.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,
+                            1.0f);
     }
 
     // pinned, it has no x: it is closed from its menu
     const bool shown = ImGui::Begin(name.c_str(),
-                                    ( (closing.empty()) || (pinned) )
+                                    ( (closing.empty()) ||
+                                      (pinned) )
                                         ? nullptr
                                         : &open,
                                     flags);
@@ -1788,8 +2223,10 @@ void draw_dock_window(
                                   (!window->DockNode->IsNoTabBar()) );
     const ImRect      tab     = window->DC.DockTabItemRect;
     const ImGuiIO&    io      = ImGui::GetIO();
-    const std::string renames = _attrs.as_string("rename_action", "");
-    const std::string menus   = _attrs.as_string("tab_menu_action", "");
+    const std::string renames = _attrs.as_string("rename_action",
+                                                 "");
+    const std::string menus   = _attrs.as_string("tab_menu_action",
+                                                 "");
 
     if ( (docked)                                              &&
          (!renames.empty())                                    &&
@@ -1798,8 +2235,11 @@ void draw_dock_window(
     {
         option_set payload;
 
-        payload.set("value", _attrs.as_long("value", 0));
-        inner.post(renames, std::move(payload));
+        payload.set("value",
+                    _attrs.as_long("value",
+                                   0));
+        inner.post(renames,
+                   std::move(payload));
     }
 
     if ( (docked)                                         &&
@@ -1816,11 +2256,17 @@ void draw_dock_window(
 
         option_set payload;
 
-        payload.set("value", _attrs.as_long("value", 0));
-        payload.set("key", key);
-        payload.set("title", title);
-        payload.set("tabs", every);
-        inner.post(menus, std::move(payload));
+        payload.set("value",
+                    _attrs.as_long("value",
+                                   0));
+        payload.set("key",
+                    key);
+        payload.set("title",
+                    title);
+        payload.set("tabs",
+                    every);
+        inner.post(menus,
+                   std::move(payload));
     }
 
     if (docked)
@@ -1841,7 +2287,9 @@ void draw_dock_window(
         const float size = std::min(ImGui::GetFontSize() * 0.85f,
                                     room * 0.85f);
 
-        list->PushClipRect(tab.Min, tab.Max, false);
+        list->PushClipRect(tab.Min,
+                           tab.Max,
+                           false);
         draw_pin(list,
                  ImVec2(tab.Min.x + ImGui::GetStyle().FramePadding.x +
                             room * 0.45f,
@@ -1868,128 +2316,42 @@ void draw_dock_window(
         choose_tab(ImGui::GetCurrentWindow());
     }
 
-    // a document's tab row: its node's tabs over the grid's columns the
-    // preferences name - every one, the bits, the symbols column or the
-    // value column - at their left or their right, from the next frame;
-    // the grid's ground up through the row either side of them. The
-    // document in view has the say, where a node holds several. Where the
-    // tab bar can only begin inset, it runs on to the node's right edge,
-    // its tabs at its left
-#if BITWISEDOM_TAB_PLACES >= 1
+    // a document's tab row, over the grid's columns the preferences name
     if ( (docked) &&
-         (_attrs.as_bool("tab_row", false)) )
+         (_attrs.as_bool("tab_row",
+                         false)) )
     {
-        ImGuiDockNode*          node  = window->DockNode;
-        const grid_columns_seen seen  =
-            grid_columns(static_cast<int>(document));
-        const long              over  = _attrs.as_long("tabs_over", 0);
-        const float             left  = node->Pos.x;
-        const float             right = node->Pos.x + node->Size.x;
-        float                   from  = left;
-        float                   to    = right;
-
-        if ( (seen.found)  &&
-             (over == 1)   &&
-             (seen.bits_to > seen.bits_from) )
-        {
-            from = seen.bits_from;
-            to   = seen.bits_to;
-        }
-        else if ( (seen.found)  &&
-                  (over == 2)   &&
-                  (seen.symbols_to > seen.symbols_from) )
-        {
-            from = seen.symbols_from;
-            to   = seen.symbols_to;
-        }
-        else if ( (seen.found)  &&
-                  (over == 3)   &&
-                  (seen.values_to > seen.values_from) )
-        {
-            from = seen.values_from;
-            to   = seen.values_to;
-        }
-
-        from = std::clamp(from, left, right);
-        to   = std::clamp(to, from, right);
-#if BITWISEDOM_TAB_PLACES < 2
-        to   = right;
-#endif
-
-        tab_place& asked = tab_places()[node->ID];
-
-        if ( (shown) ||
-             (!asked.in_view) )
-        {
-            asked.from    = (from > left + 0.5f) ? from - left : 0.0f;
-            asked.to      = (to < right - 0.5f) ? to - left : 0.0f;
-            asked.right   = ( (BITWISEDOM_TAB_PLACES >= 2) &&
-                              (_attrs.as_bool("tabs_right", false)) );
-            asked.in_view = shown;
-        }
-
-        if ( (shown) &&
-             ( (from > left + 0.5f) || (to < right - 0.5f) ) )
-        {
-            const ImGuiStyle& style  = ImGui::GetStyle();
-            const float       top    = node->Pos.y;
-            const float       foot   = top + ImGui::GetFontSize() +
-                                       style.FramePadding.y * 2.0f;
-            const ImU32       ground = ImGui::GetColorU32(ImGuiCol_ChildBg) |
-                                       IM_COL32_A_MASK;
-            const ImU32       edge   = ImGui::GetColorU32(ImGuiCol_Separator);
-            ImDrawList*       list   = window->DrawList;
-
-            list->PushClipRect(ImVec2(left, top), ImVec2(right, foot), false);
-
-            if (from > left + 0.5f)
-            {
-                list->AddRectFilled(ImVec2(left, top), ImVec2(from, foot),
-                                    ground);
-                list->AddLine(ImVec2(from - 1.0f, top),
-                              ImVec2(from - 1.0f, foot), edge);
-            }
-
-            if (to < right - 0.5f)
-            {
-                list->AddRectFilled(ImVec2(to, top), ImVec2(right, foot),
-                                    ground);
-                list->AddLine(ImVec2(to, top), ImVec2(to, foot), edge);
-            }
-
-            list->PopClipRect();
-        }
-
-        if (shown)
-        {
-            spots()[key + ".tab_row.from"] =
-                spotted{ ImGui::GetCurrentContext(), ImGui::GetFrameCount(),
-                         ImVec2(from, node->Pos.y) };
-            spots()[key + ".tab_row.to"] =
-                spotted{ ImGui::GetCurrentContext(), ImGui::GetFrameCount(),
-                         ImVec2(to, node->Pos.y) };
-        }
+        place_tab_row(_attrs,
+                      key,
+                      window,
+                      document,
+                      shown);
     }
-#endif
 
     // its name typed over its tab, while it is renamed: Enter or a click
     // away keeps it, Escape does not
     if ( (shown)   &&
          (docked)  &&
-         (_attrs.as_bool("renaming", false)) )
+         (_attrs.as_bool("renaming",
+                         false)) )
     {
         std::string& typed = tab_drafts()[key];
         const ImVec2 back  = ImGui::GetCursorScreenPos();
-        const float  wide  = std::max(tab.GetWidth(), 220.0f * ui_scale());
-        const bool   first = _attrs.as_bool("rename_focus", false);
+        const float  wide  = std::max(tab.GetWidth(),
+                                      220.0f * ui_scale());
+        const bool   first = _attrs.as_bool("rename_focus",
+                                            false);
 
         if (first)
         {
-            typed = _attrs.as_string("rename_text", "");
+            typed = _attrs.as_string("rename_text",
+                                     "");
             ImGui::SetKeyboardFocusHere();
         }
 
-        ImGui::PushClipRect(tab.Min, ImVec2(tab.Min.x + wide, tab.Max.y),
+        ImGui::PushClipRect(tab.Min,
+                            ImVec2(tab.Min.x + wide,
+                                   tab.Max.y),
                             false);
         ImGui::SetCursorScreenPos(tab.Min);
         ImGui::SetNextItemWidth(wide);
@@ -2012,21 +2374,29 @@ void draw_dock_window(
         ImGui::SetCursorScreenPos(back);
 
         if ( (entered) ||
-             ( (left) && (!escaped) ) )
+             ( (left) &&
+               (!escaped) ) )
         {
             option_set payload;
 
-            payload.set("value", _attrs.as_long("value", 0));
-            payload.set("text", typed);
-            inner.post(_attrs.as_string("rename_commit", ""),
+            payload.set("value",
+                        _attrs.as_long("value",
+                                       0));
+            payload.set("text",
+                        typed);
+            inner.post(_attrs.as_string("rename_commit",
+                                        ""),
                        std::move(payload));
         }
         else if (escaped)
         {
             option_set payload;
 
-            payload.set("value", _attrs.as_long("value", 0));
-            inner.post(_attrs.as_string("rename_cancel", ""),
+            payload.set("value",
+                        _attrs.as_long("value",
+                                       0));
+            inner.post(_attrs.as_string("rename_cancel",
+                                        ""),
                        std::move(payload));
         }
     }
@@ -2045,14 +2415,18 @@ void draw_dock_window(
             {
                 const zoomed scope(zoom);
 
-                draw_children(_children, 0, _children.size(), inner);
+                draw_children(_children,
+                              0,
+                              _children.size(),
+                              inner);
             }
 
             zoom_now() = was;
         }
 
         // Ctrl and the wheel over it: a step of zoom, in or out
-        const std::string zooms = _attrs.as_string("zoom_action", "");
+        const std::string zooms = _attrs.as_string("zoom_action",
+                                                   "");
 
         if ( (!zooms.empty())         &&
              (io.KeyCtrl)             &&
@@ -2061,9 +2435,12 @@ void draw_dock_window(
         {
             option_set payload;
 
-            payload.set("target", key);
-            payload.set("value", (io.MouseWheel > 0.0f) ? 1L : -1L);
-            inner.post(zooms, std::move(payload));
+            payload.set("target",
+                        key);
+            payload.set("value",
+                        (io.MouseWheel > 0.0f) ? 1L : -1L);
+            inner.post(zooms,
+                       std::move(payload));
         }
 
         // the keyboard taken - by a click in it, or by its coming to the
@@ -2071,20 +2448,27 @@ void draw_dock_window(
         if ( (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows)) &&
              (in_front() != key) )
         {
-            const std::string action = _attrs.as_string("focus_action", "");
+            const std::string action = _attrs.as_string("focus_action",
+                                                        "");
             option_set        where;
 
             in_front() = key;
-            where.set("target", key);
-            inner.post("window.focus", std::move(where));
+            where.set("target",
+                      key);
+            inner.post("window.focus",
+                       std::move(where));
 
             if (!action.empty())
             {
                 option_set payload;
 
-                payload.set("value", _attrs.as_long("value", 0));
-                payload.set("clicked", true);
-                inner.post(action, std::move(payload));
+                payload.set("value",
+                            _attrs.as_long("value",
+                                           0));
+                payload.set("clicked",
+                            true);
+                inner.post(action,
+                           std::move(payload));
             }
         }
     }
@@ -2096,8 +2480,11 @@ void draw_dock_window(
     {
         option_set payload;
 
-        payload.set("value", _attrs.as_long("value", 0));
-        inner.post(closing, std::move(payload));
+        payload.set("value",
+                    _attrs.as_long("value",
+                                   0));
+        inner.post(closing,
+                   std::move(payload));
     }
 
     // passed on, each with the window's document
@@ -2106,7 +2493,8 @@ void draw_dock_window(
         if ( (document != 0) &&
              (!each.payload.has("document")) )
         {
-            each.payload.set("document", document);
+            each.payload.set("document",
+                             document);
         }
 
         _frame.events.push_back(std::move(each));

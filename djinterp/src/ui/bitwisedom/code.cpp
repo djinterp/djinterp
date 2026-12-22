@@ -63,7 +63,8 @@ using uxoxo::platform::imgui_platform;
 // descriptor
 //   an application element's type: its archetype no backend knows, and how
 // many children it takes - none, or any number (-1).
-const element_type* descriptor(
+const element_type*
+descriptor(
     const char* _name,
     int         _most = 0
 )
@@ -107,14 +108,16 @@ struct code_cache
     std::map<std::string, ImU32> names;
 };
 
-code_cache& cache()
+code_cache&
+cache()
 {
     static code_cache state;
 
     return state;
 }
 
-void refresh(
+void
+refresh(
     const model& _model
 )
 {
@@ -137,7 +140,8 @@ void refresh(
 
     while (start < text.size())
     {
-        std::size_t end = text.find('\n', start);
+        std::size_t end = text.find('\n',
+                                    start);
 
         if (end == std::string::npos)
         {
@@ -185,7 +189,9 @@ void refresh(
     {
         if (each.kind == DRowKind::symbol)
         {
-            state.names[each.full] = legible(each.colour, ground, plain);
+            state.names[each.full] = legible(each.colour,
+                                             ground,
+                                             plain);
         }
     }
 
@@ -194,7 +200,8 @@ void refresh(
 
 // piece
 //   draws one run of a line in a colour, on the same line as the last.
-void piece(
+void
+piece(
     const std::string& _text,
     ImU32              _colour
 )
@@ -204,17 +211,21 @@ void piece(
         return;
     }
 
-    ImGui::PushStyleColor(ImGuiCol_Text, _colour);
-    ImGui::TextUnformatted(_text.c_str(), _text.c_str() + _text.size());
+    ImGui::PushStyleColor(ImGuiCol_Text,
+                          _colour);
+    ImGui::TextUnformatted(_text.c_str(),
+                           _text.c_str() + _text.size());
     ImGui::PopStyleColor();
-    ImGui::SameLine(0.0f, 0.0f);
+    ImGui::SameLine(0.0f,
+                    0.0f);
 
     return;
 }
 
 // paint_line
 //   one line, tokenized just enough to colour it.
-void paint_line(
+void
+paint_line(
     const model&       _model,
     const std::string& _line,
     bool               _comment
@@ -225,8 +236,14 @@ void paint_line(
     const ImU32       muted     = ImGui::GetColorU32(ImGuiCol_TextDisabled);
     const ImU32       directive = to_u32(_model.shown.colours.accent);
     const ImU32       number    = is_light(_model.shown.colours)
-                                      ? IM_COL32(176, 96, 16, 255)
-                                      : IM_COL32(242, 165, 65, 255);
+                                      ? IM_COL32(176,
+                                                 96,
+                                                 16,
+                                                 255)
+                                      : IM_COL32(242,
+                                                 165,
+                                                 65,
+                                                 255);
     bool              inside    = _comment;
     std::size_t       at        = 0;
     std::string       run;
@@ -235,7 +252,8 @@ void paint_line(
     //   draws the plain text gathered so far.
     auto flush = [&run, plain]()
     {
-        piece(run, plain);
+        piece(run,
+              plain);
         run.clear();
     };
 
@@ -243,12 +261,15 @@ void paint_line(
     {
         if (inside)
         {
-            const std::size_t close = _line.find("*/", at);
+            const std::size_t close = _line.find("*/",
+                                                 at);
             const std::size_t end   = (close == std::string::npos)
                                           ? _line.size()
                                           : close + 2;
 
-            piece(_line.substr(at, end - at), muted);
+            piece(_line.substr(at,
+                               end - at),
+                  muted);
             inside = (close == std::string::npos);
             at     = end;
 
@@ -262,7 +283,8 @@ void paint_line(
              (_line[at + 1] == '/') )
         {
             flush();
-            piece(_line.substr(at), muted);
+            piece(_line.substr(at),
+                  muted);
 
             break;
         }
@@ -290,7 +312,9 @@ void paint_line(
                 ++end;
             }
 
-            piece(_line.substr(at, end - at), directive);
+            piece(_line.substr(at,
+                               end - at),
+                  directive);
             at = end;
 
             continue;
@@ -308,13 +332,15 @@ void paint_line(
                 ++end;
             }
 
-            const std::string word  = _line.substr(at, end - at);
+            const std::string word  = _line.substr(at,
+                                                   end - at);
             const auto        found = state.names.find(word);
 
             if (found != state.names.end())
             {
                 flush();
-                piece(word, found->second);
+                piece(word,
+                      found->second);
             }
             else
             {
@@ -337,7 +363,9 @@ void paint_line(
             }
 
             flush();
-            piece(_line.substr(at, end - at), number);
+            piece(_line.substr(at,
+                               end - at),
+                  number);
             at = end;
 
             continue;
@@ -369,12 +397,16 @@ draw_code(
                           ImGui::GetStyleColorVec4(ImGuiCol_FrameBg));
 
     if (ImGui::BeginChild("##code",
-                          ImVec2(0.0f, 0.0f),
+                          ImVec2(0.0f,
+                                 0.0f),
                           ImGuiChildFlags_Borders,
                           ImGuiWindowFlags_HorizontalScrollbar))
     {
-        ImGui::PushFont(mono_font(), 0.0f);
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 1.0f));
+        ImGui::PushFont(mono_font(),
+                        0.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
+                            ImVec2(0.0f,
+                                   1.0f));
 
         ImGuiListClipper clipper;
         clipper.Begin(static_cast<int>(state.lines.size()));
@@ -387,7 +419,8 @@ draw_code(
                     state.lines[static_cast<std::size_t>(i)];
 
                 paint_line(_model,
-                           _model.header.text.substr(each.start, each.length),
+                           _model.header.text.substr(each.start,
+                                                     each.length),
                            each.comment);
             }
         }
@@ -418,7 +451,8 @@ struct line_note
 // line_notes
 //   a definition file's notes, by the line each names - "line N: ..." -
 // counting from 1; a note that names no line is left out.
-std::map<int, std::vector<line_note>> line_notes(
+std::map<int, std::vector<line_note>>
+line_notes(
     const model& _model,
     std::size_t  _index
 )
@@ -432,7 +466,9 @@ std::map<int, std::vector<line_note>> line_notes(
 
     for (const std::string& each : _model.res.definition_notes[_index])
     {
-        if (each.compare(0, 5, "line ") != 0)
+        if (each.compare(0,
+                         5,
+                         "line ") != 0)
         {
             continue;
         }
@@ -444,14 +480,16 @@ std::map<int, std::vector<line_note>> line_notes(
             continue;
         }
 
-        const std::size_t colon = each.find(':');
+        const std::size_t colon  = each.find(':');
+        const bool        spaced = ( (colon != std::string::npos)  &&
+                                     (colon + 1 < each.size())     &&
+                                     (each[colon + 1] == ' ') );
         line_note         made;
 
+        // what follows the colon, less the space after it
         made.text   = (colon == std::string::npos)
                           ? each
-                          : each.substr(colon + 1 +
-                                        ( (colon + 1 < each.size()) &&
-                                          (each[colon + 1] == ' ') ? 1 : 0));
+                          : each.substr(colon + 1 + (spaced ? 1 : 0));
         made.broken = (each.find("read as taken") == std::string::npos);
         out[number].push_back(std::move(made));
     }
@@ -462,7 +500,8 @@ std::map<int, std::vector<line_note>> line_notes(
 // squiggle
 //   a wavy line under text, from _from to _to along _y: red where the line
 // does nothing, amber where something was only assumed of it.
-void squiggle(
+void
+squiggle(
     ImDrawList* _list,
     float       _from,
     float       _to,
@@ -470,22 +509,34 @@ void squiggle(
     bool        _broken
 )
 {
-    const ImU32 colour = _broken ? IM_COL32(240, 80, 72, 255)
-                                 : IM_COL32(232, 170, 60, 220);
-    const float step   = 3.0f * std::max(1.0f, ui_scale());
-    const float rise   = 1.5f * std::max(1.0f, ui_scale());
+    const ImU32      colour = _broken ? IM_COL32(240,
+                                                 80,
+                                                 72,
+                                                 255)
+                                      : IM_COL32(232,
+                                                 170,
+                                                 60,
+                                                 220);
+    const float      step   = 3.0f * std::max(1.0f,
+                                              ui_scale());
+    const float      rise   = 1.5f * std::max(1.0f,
+                                              ui_scale());
     ImVector<ImVec2> points;
 
     for (float x = _from; x <= _to; x += step)
     {
-        points.push_back(ImVec2(x, _y + ( ((points.Size % 2) == 0) ? rise
-                                                                   : -rise)));
+        points.push_back(ImVec2(x,
+                                _y + ( ((points.Size % 2) == 0) ? rise
+                                                                : -rise)));
     }
 
     if (points.Size >= 2)
     {
-        _list->AddPolyline(points.Data, points.Size, colour,
-                           ImDrawFlags_None, 1.0f);
+        _list->AddPolyline(points.Data,
+                           points.Size,
+                           colour,
+                           ImDrawFlags_None,
+                           1.0f);
     }
 
     return;
@@ -493,7 +544,8 @@ void squiggle(
 
 // noted_tip
 //   the notes of a line the mouse is on, as its tooltip.
-void noted_tip(
+void
+noted_tip(
     const std::vector<line_note>& _notes
 )
 {
@@ -506,7 +558,8 @@ void noted_tip(
                 each.text;
     }
 
-    ImGui::SetTooltip("%s", text.c_str());
+    ImGui::SetTooltip("%s",
+                      text.c_str());
 
     return;
 }
@@ -522,15 +575,21 @@ nothing; what it only assumed, in amber; the mouse on one says what. Edit
 turns the view into an editor of the whole text, each change a step to
 undo, the underlines kept over it; Done turns it back.
 */
-void draw_definitions(
+void
+draw_definitions(
     model&       _model,
     imgui_frame& _frame,
     std::size_t  _index
 )
 {
-    if (_index >= _model.doc.definitions.size()) return;
+    if (_index >= _model.doc.definitions.size())
+    {
+        return;
+    }
+
     const DDefinitionSource& source  = _model.doc.definitions[_index];
-    const auto               notes   = line_notes(_model, _index);
+    const auto               notes   = line_notes(_model,
+                                                  _index);
     const bool               editing =
         (_model.ui.definition_editing == static_cast<int>(_index));
     int                      broken  = 0;
@@ -544,21 +603,27 @@ void draw_definitions(
     }
 
     ImGui::PushID(static_cast<int>(_index));
-    ImGui::TextDisabled("Imported: %s", source.path.c_str());
+    ImGui::TextDisabled("Imported: %s",
+                        source.path.c_str());
     ImGui::SameLine();
 
     if (ImGui::SmallButton(editing ? "Done##edit" : "Edit##edit"))
     {
         option_set request;
-        request.set("value", static_cast<long>(_index));
-        _frame.post("definitions.edit", std::move(request));
+        request.set("value",
+                    static_cast<long>(_index));
+        _frame.post("definitions.edit",
+                    std::move(request));
     }
 
     ImGui::SameLine();
 
     if (broken > 0)
     {
-        ImGui::TextColored(ImVec4(0.94f, 0.36f, 0.33f, 1.0f),
+        ImGui::TextColored(ImVec4(0.94f,
+                                  0.36f,
+                                  0.33f,
+                                  1.0f),
                            "%d line(s) the preprocessor cannot read, "
                            "underlined: they do nothing",
                            broken);
@@ -583,34 +648,44 @@ void draw_definitions(
     {
         std::string text = source.text;
 
-        ImGui::PushFont(mono_font(), 0.0f);
+        ImGui::PushFont(mono_font(),
+                        0.0f);
 
-        const bool changed = ImGui::InputTextMultiline(
+        const bool    changed = ImGui::InputTextMultiline(
             "##definition.text",
             &text,
-            ImVec2(-FLT_MIN, -FLT_MIN),
+            ImVec2(-FLT_MIN,
+                   -FLT_MIN),
             ImGuiInputTextFlags_AllowTabInput);
-        const ImRect frame(ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
-        const ImGuiID field = ImGui::GetItemID();
+        const ImRect  frame(ImGui::GetItemRectMin(), ImGui::GetItemRectMax());
+        const ImGuiID field   = ImGui::GetItemID();
 
         if (changed)
         {
             option_set request;
-            request.set("value", static_cast<long>(_index));
-            request.set("text", text);
-            _frame.post("definitions.text", std::move(request));
+            request.set("value",
+                        static_cast<long>(_index));
+            request.set("text",
+                        text);
+            _frame.post("definitions.text",
+                        std::move(request));
         }
 
         // the field's own window, scrolled as it is
         ImGuiWindow* parent = ImGui::GetCurrentWindow();
-        char         named[512];
+        char         named[512];  // filled before it is read
 
-        ImFormatString(named, IM_ARRAYSIZE(named), "%s/%s_%08X",
-                       parent->Name, "##definition.text", field);
+        ImFormatString(named,
+                       IM_ARRAYSIZE(named),
+                       "%s/%s_%08X",
+                       parent->Name,
+                       "##definition.text",
+                       field);
 
         const ImGuiWindow* inside = ImGui::FindWindowByName(named);
         const ImVec2       scroll = (inside != nullptr) ? inside->Scroll
-                                                        : ImVec2(0.0f, 0.0f);
+                                                        : ImVec2(0.0f,
+                                                                 0.0f);
         const ImGuiStyle&  style  = ImGui::GetStyle();
         const float        line   = ImGui::GetFontSize();
         ImDrawList*        list   = ImGui::GetWindowDrawList();
@@ -618,11 +693,14 @@ void draw_definitions(
         std::size_t        at     = 0;
         int                number = 1;
 
-        list->PushClipRect(frame.Min, frame.Max, true);
+        list->PushClipRect(frame.Min,
+                           frame.Max,
+                           true);
 
         while (at <= text.size())
         {
-            std::size_t end = text.find('\n', at);
+            std::size_t end = text.find('\n',
+                                        at);
 
             if (end == std::string::npos)
             {
@@ -633,7 +711,8 @@ void draw_definitions(
 
             if (found != notes.end())
             {
-                const std::string row   = text.substr(at, end - at);
+                const std::string row   = text.substr(at,
+                                                      end - at);
                 const std::size_t first = row.find_first_not_of(" \t\r");
                 const float       left  = frame.Min.x + style.FramePadding.x -
                                           scroll.x;
@@ -653,11 +732,15 @@ void draw_definitions(
 
                 for (const line_note& one : found->second)
                 {
-                    red = ( (red) || (one.broken) );
+                    red = ( (red) ||
+                            (one.broken) );
                 }
 
-                squiggle(list, from, to,
-                         top + line - 2.0f * std::max(1.0f, ui_scale()),
+                squiggle(list,
+                         from,
+                         to,
+                         top + line - 2.0f * std::max(1.0f,
+                                                      ui_scale()),
                          red);
 
                 if ( (mouse.y >= top)         &&
@@ -685,88 +768,132 @@ void draw_definitions(
         return;
     }
 
-    if (ImGui::BeginChild("##imported_code", ImVec2(0, 0),
+    if (ImGui::BeginChild("##imported_code",
+                          ImVec2(0,
+                                 0),
                           ImGuiChildFlags_None,
                           ImGuiWindowFlags_HorizontalScrollbar))
     {
-        ImGui::PushFont(mono_font(), 0.0f);
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 1.0f));
-        const std::string& text = source.text;
-        std::size_t at = 0;
-        std::size_t hidden = 0;
-        int number = 0;
-        bool continuation = false;
-        bool block_comment = false;
-        bool shown_expander = false;
+        ImGui::PushFont(mono_font(),
+                        0.0f);
+        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
+                            ImVec2(0.0f,
+                                   1.0f));
+        const std::string& text           = source.text;
+        std::size_t        at             = 0;
+        std::size_t        hidden         = 0;
+        int                number         = 0;
+        bool               continuation   = false;
+        bool               block_comment  = false;
+        bool               shown_expander = false;
         while (at < text.size())
         {
-            std::size_t end = text.find('\n', at);
-            if (end == std::string::npos) end = text.size();
-            const std::string line = text.substr(at, end - at);
+            std::size_t end = text.find('\n',
+                                        at);
+            if (end == std::string::npos)
+            {
+                end = text.size();
+            }
+
+            const std::string line = text.substr(at,
+                                                 end - at);
             at = (end == text.size()) ? end : end + 1;
             ++number;
             const std::size_t first = line.find_first_not_of(" \t\r");
             // A '#' inside a block comment is not a directive.
-            const bool directive = !block_comment  &&
-                ((first != std::string::npos && line[first] == '#') ||
-                 continuation);
-            continuation = directive && line.find_last_not_of(" \t\r") !=
-                           std::string::npos       &&
-                           line[line.find_last_not_of(" \t\r")] == '\\';
-            const bool comment = block_comment     ||
-                (first != std::string::npos &&
-                  (line.compare(first, 2, "//") == 0  ||
-                   line.compare(first, 2, "/*") == 0  ||
-                   line.compare(first, 1, "*") == 0));
-            if (line.find("/*") != std::string::npos) block_comment = true;
-            if (line.find("*/") != std::string::npos) block_comment = false;
+            const bool directive = ( (!block_comment) &&
+                                     ( ( (first != std::string::npos) &&
+                                         (line[first] == '#') ) ||
+                                       (continuation) ) );
+            continuation = ( (directive)         &&
+                             (line.find_last_not_of(" \t\r") !=
+                             std::string::npos)  &&
+                             (line[line.find_last_not_of(" \t\r")] == '\\') );
+            const bool comment = ( (block_comment) ||
+                                   ( (first != std::string::npos) &&
+                                     ( (line.compare(first,
+                                                    2,
+                                                    "//") == 0)  ||
+                                       (line.compare(first,
+                                                    2,
+                                                    "/*") == 0)  ||
+                                       (line.compare(first,
+                                                    1,
+                                                    "*") == 0) ) ) );
+            if (line.find("/*") != std::string::npos)
+            {
+                block_comment = true;
+            }
+
+            if (line.find("*/") != std::string::npos)
+            {
+                block_comment = false;
+            }
+
             const auto noted = notes.find(number);
 
-            if (!directive && !source.show_other && noted == notes.end())
+            if ( (!directive)          &&
+                 (!source.show_other)  &&
+                 (noted == notes.end()) )
             {
                 ++hidden;
                 if (!shown_expander)
                 {
                     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
-                                        ImVec2(1.0f, 0.0f));
+                                        ImVec2(1.0f,
+                                               0.0f));
                     ImGui::PushFont(nullptr,
                                     font_base() * 0.70f);
                     if (ImGui::SmallButton("+##other"))
                     {
                         option_set request;
-                        request.set("value", static_cast<long>(_index));
-                        _frame.post("definitions.toggle", std::move(request));
+                        request.set("value",
+                                    static_cast<long>(_index));
+                        _frame.post("definitions.toggle",
+                                    std::move(request));
                     }
+
                     ImGui::PopFont();
                     ImGui::PopStyleVar();
                     ImGui::SameLine();
                     ImGui::TextDisabled("other code/comments (collapsed)");
                     shown_expander = true;
                 }
+
                 continue;
             }
-            if (!directive && source.show_other && !shown_expander)
+
+            if ( (!directive)         &&
+                 (source.show_other)  &&
+                 (!shown_expander) )
             {
                 ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
-                                    ImVec2(1.0f, 0.0f));
+                                    ImVec2(1.0f,
+                                           0.0f));
                 ImGui::PushFont(nullptr,
                                 font_base() * 0.70f);
                 if (ImGui::SmallButton("-##other"))
                 {
                     option_set request;
-                    request.set("value", static_cast<long>(_index));
-                    _frame.post("definitions.toggle", std::move(request));
+                    request.set("value",
+                                static_cast<long>(_index));
+                    _frame.post("definitions.toggle",
+                                std::move(request));
                 }
+
                 ImGui::PopFont();
                 ImGui::PopStyleVar();
                 ImGui::SameLine();
                 ImGui::TextDisabled("other code/comments (expanded)");
                 shown_expander = true;
             }
-            const ImVec4 tone = (!directive || comment)
+
+            const ImVec4 tone = ( (!directive) ||
+                                  (comment) )
                 ? ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)
                 : ImGui::GetStyleColorVec4(ImGuiCol_Text);
-            ImGui::PushStyleColor(ImGuiCol_Text, tone);
+            ImGui::PushStyleColor(ImGuiCol_Text,
+                                  tone);
             ImGui::TextUnformatted(line.c_str());
             ImGui::PopStyleColor();
 
@@ -784,12 +911,16 @@ void draw_definitions(
 
                 for (const line_note& one : noted->second)
                 {
-                    red = ( (red) || (one.broken) );
+                    red = ( (red) ||
+                            (one.broken) );
                 }
 
-                squiggle(ImGui::GetWindowDrawList(), from,
-                         std::max(high.x, from + ImGui::GetFontSize()),
-                         high.y - 1.0f, red);
+                squiggle(ImGui::GetWindowDrawList(),
+                         from,
+                         std::max(high.x,
+                                  from + ImGui::GetFontSize()),
+                         high.y - 1.0f,
+                         red);
 
                 if (ImGui::IsItemHovered())
                 {
@@ -801,11 +932,15 @@ void draw_definitions(
         ImGui::PopStyleVar();
         ImGui::PopFont();
     }
+
     ImGui::EndChild();
     ImGui::PopID();
+
+    return;
 }
 
-uxoxo::element_template definition_view(
+uxoxo::element_template
+definition_view(
     option_set _attrs
 )
 {
@@ -814,47 +949,62 @@ uxoxo::element_template definition_view(
                                {});
 }
 
-uxoxo::element_template bit_grid(
+uxoxo::element_template
+bit_grid(
     option_set _attrs
 )
 {
-    return uxoxo::make_element(descriptor("bitwisedom.bit_grid"), _attrs, {});
+    return uxoxo::make_element(descriptor("bitwisedom.bit_grid"),
+                               _attrs,
+                               {});
 }
 
-uxoxo::element_template flow_view(
+uxoxo::element_template
+flow_view(
     option_set _attrs
 )
 {
-    return uxoxo::make_element(descriptor("bitwisedom.flow_view"), _attrs, {});
+    return uxoxo::make_element(descriptor("bitwisedom.flow_view"),
+                               _attrs,
+                               {});
 }
 
-uxoxo::element_template code_view(
+uxoxo::element_template
+code_view(
     option_set _attrs
 )
 {
-    return uxoxo::make_element(descriptor("bitwisedom.code_view"), _attrs, {});
+    return uxoxo::make_element(descriptor("bitwisedom.code_view"),
+                               _attrs,
+                               {});
 }
 
-uxoxo::element_template add_new_button(
+uxoxo::element_template
+add_new_button(
     option_set _attrs
 )
 {
-    return uxoxo::make_element(descriptor("bitwisedom.add_new"), _attrs, {});
+    return uxoxo::make_element(descriptor("bitwisedom.add_new"),
+                               _attrs,
+                               {});
 }
 
-uxoxo::element_template add_child_field(
+uxoxo::element_template
+add_child_field(
     long       _parent,
     option_set _attrs
 )
 {
-    _attrs.set("value", _parent);
+    _attrs.set("value",
+               _parent);
 
     return uxoxo::make_element(descriptor("bitwisedom.add_child"),
                                _attrs,
                                {});
 }
 
-uxoxo::element_template action_list(
+uxoxo::element_template
+action_list(
     option_set _attrs
 )
 {
@@ -863,7 +1013,8 @@ uxoxo::element_template action_list(
                                {});
 }
 
-uxoxo::element_template status_bar(
+uxoxo::element_template
+status_bar(
     option_set _attrs
 )
 {
@@ -872,7 +1023,8 @@ uxoxo::element_template status_bar(
                                {});
 }
 
-uxoxo::element_template add_control(
+uxoxo::element_template
+add_control(
     option_set _attrs
 )
 {
@@ -881,7 +1033,8 @@ uxoxo::element_template add_control(
                                {});
 }
 
-uxoxo::element_template dock_space(
+uxoxo::element_template
+dock_space(
     option_set _attrs
 )
 {
@@ -890,35 +1043,42 @@ uxoxo::element_template dock_space(
                                {});
 }
 
-uxoxo::element_template dock_window(
+uxoxo::element_template
+dock_window(
     const std::string& _key,
     const std::string& _title,
     element_list       _items,
     option_set         _attrs
 )
 {
-    _attrs.set("key", _key);
-    _attrs.set("title", _title);
+    _attrs.set("key",
+               _key);
+    _attrs.set("title",
+               _title);
 
-    return uxoxo::make_element(descriptor("bitwisedom.dock_window", -1),
+    return uxoxo::make_element(descriptor("bitwisedom.dock_window",
+                                          -1),
                                _attrs,
                                std::move(_items));
 }
 
-uxoxo::element_template menu_bar_rest(
+uxoxo::element_template
+menu_bar_rest(
     element_list _leading,
     element_list _trailing,
     option_set   _attrs
 )
 {
-    _attrs.set("trailing", static_cast<long>(_trailing.size()));
+    _attrs.set("trailing",
+               static_cast<long>(_trailing.size()));
 
     for (uxoxo::element_template& each : _trailing)
     {
         _leading.push_back(std::move(each));
     }
 
-    return uxoxo::make_element(descriptor("bitwisedom.menu_bar_rest", -1),
+    return uxoxo::make_element(descriptor("bitwisedom.menu_bar_rest",
+                                          -1),
                                _attrs,
                                std::move(_leading));
 }
@@ -929,8 +1089,10 @@ register_renderers
 its element carries - the one in front, for none - so the blueprint it
 returns, rebuilt with the rest of the interface, always draws a document
 as it is now, and nothing for one closed since.
+  Long on purpose: a table of the renderers, an entry each.
 */
-void register_renderers(
+void
+register_renderers(
     document_source _documents,
     actions_source  _actions
 )
@@ -939,7 +1101,8 @@ void register_renderers(
     //   the document an element's attributes name.
     auto which = [](const option_set& _attrs)
     {
-        return static_cast<int>(_attrs.as_long("document", 0));
+        return static_cast<int>(_attrs.as_long("document",
+                                               0));
     };
 
     uxoxo::set_renderer<imgui_platform>(
@@ -948,8 +1111,10 @@ void register_renderers(
         {
             const int         id     = which(_node.attrs);
             const std::string window =
-                _node.attrs.as_string("preview_window", "");
-            const bool        front  = _node.attrs.as_bool("front", true);
+                _node.attrs.as_string("preview_window",
+                                      "");
+            const bool        front  = _node.attrs.as_bool("front",
+                                                           true);
 
             return imgui_blueprint{
                 [_documents, id, window, front](imgui_frame& _frame)
@@ -966,10 +1131,12 @@ void register_renderers(
                     state->ui.preview_shown = ( (!window.empty()) &&
                                                 (window_seen(window)) );
                     state->ui.in_front      = front;
-                    draw_grid(*state, _frame);
+                    draw_grid(*state,
+                              _frame);
                 },
                 std::string(),
-                _node.attrs.as_string("key", "grid") };
+                _node.attrs.as_string("key",
+                                      "grid") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
@@ -978,18 +1145,22 @@ void register_renderers(
         {
             const int   id     = which(_node.attrs);
             const float height =
-                static_cast<float>(_node.attrs.as_double("height", 120.0));
+                static_cast<float>(_node.attrs.as_double("height",
+                                                         120.0));
 
             return imgui_blueprint{
                 [_documents, id, height](imgui_frame& _frame)
                 {
-                    if (model* state = _documents(id))
+                    if (model* const state = _documents(id))
                     {
-                        draw_flow(*state, _frame, height);
+                        draw_flow(*state,
+                                  _frame,
+                                  height);
                     }
                 },
                 std::string(),
-                _node.attrs.as_string("key", "flow") };
+                _node.attrs.as_string("key",
+                                      "flow") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
@@ -1001,13 +1172,15 @@ void register_renderers(
             return imgui_blueprint{
                 [_documents, id](imgui_frame& _frame)
                 {
-                    if (model* state = _documents(id))
+                    if (model* const state = _documents(id))
                     {
-                        draw_code(*state, _frame);
+                        draw_code(*state,
+                                  _frame);
                     }
                 },
                 std::string(),
-                _node.attrs.as_string("key", "code") };
+                _node.attrs.as_string("key",
+                                      "code") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
@@ -1016,18 +1189,22 @@ void register_renderers(
         {
             const int         id    = which(_node.attrs);
             const std::size_t index = static_cast<std::size_t>(
-                _node.attrs.as_long("value", 0));
+                _node.attrs.as_long("value",
+                                    0));
 
             return imgui_blueprint{
                 [_documents, id, index](imgui_frame& _frame)
                 {
-                    if (model* state = _documents(id))
+                    if (model* const state = _documents(id))
                     {
-                        draw_definitions(*state, _frame, index);
+                        draw_definitions(*state,
+                                         _frame,
+                                         index);
                     }
                 },
                 std::string(),
-                _node.attrs.as_string("key", "definition") };
+                _node.attrs.as_string("key",
+                                      "definition") };
         });
 
     // the docking draws from its attributes, and a window from its
@@ -1041,14 +1218,17 @@ void register_renderers(
             return imgui_blueprint{
                 [attrs](imgui_frame& _frame)
                 {
-                    draw_dock_space(attrs, _frame);
+                    draw_dock_space(attrs,
+                                    _frame);
                 },
                 std::string(),
-                attrs.as_string("key", "") };
+                attrs.as_string("key",
+                                "") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
-        descriptor("bitwisedom.dock_window", -1),
+        descriptor("bitwisedom.dock_window",
+                   -1),
         [](const element_node<imgui_blueprint>& _node)
         {
             const option_set     attrs    = _node.attrs;
@@ -1057,10 +1237,14 @@ void register_renderers(
             return imgui_blueprint{
                 [attrs, children](imgui_frame& _frame)
                 {
-                    draw_dock_window(attrs, children, _frame);
+                    draw_dock_window(attrs,
+                                     children,
+                                     _frame);
                 },
-                attrs.as_string("title", ""),
-                attrs.as_string("key", "") };
+                attrs.as_string("title",
+                                ""),
+                attrs.as_string("key",
+                                "") };
         });
 
     // the controls draw from their attributes alone, and the menu bar's
@@ -1074,10 +1258,12 @@ void register_renderers(
             return imgui_blueprint{
                 [attrs](imgui_frame& _frame)
                 {
-                    draw_add_new(attrs, _frame);
+                    draw_add_new(attrs,
+                                 _frame);
                 },
                 std::string(ADD_NEW_LABEL),
-                attrs.as_string("key", "") };
+                attrs.as_string("key",
+                                "") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
@@ -1089,10 +1275,12 @@ void register_renderers(
             return imgui_blueprint{
                 [attrs](imgui_frame& _frame)
                 {
-                    draw_add_control(attrs, _frame);
+                    draw_add_control(attrs,
+                                     _frame);
                 },
                 std::string("Add"),
-                attrs.as_string("key", "") };
+                attrs.as_string("key",
+                                "") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
@@ -1102,7 +1290,7 @@ void register_renderers(
             return imgui_blueprint{
                 [_actions](imgui_frame&)
                 {
-                    const std::vector<action_entry>* actions =
+                    const std::vector<action_entry>* const actions =
                         _actions ? _actions() : nullptr;
 
                     if (actions != nullptr)
@@ -1111,7 +1299,8 @@ void register_renderers(
                     }
                 },
                 std::string(),
-                _node.attrs.as_string("key", "") };
+                _node.attrs.as_string("key",
+                                      "") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
@@ -1123,10 +1312,12 @@ void register_renderers(
             return imgui_blueprint{
                 [attrs](imgui_frame& _frame)
                 {
-                    draw_status_bar(attrs, _frame);
+                    draw_status_bar(attrs,
+                                    _frame);
                 },
                 std::string(),
-                attrs.as_string("key", "") };
+                attrs.as_string("key",
+                                "") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
@@ -1138,14 +1329,17 @@ void register_renderers(
             return imgui_blueprint{
                 [attrs](imgui_frame& _frame)
                 {
-                    draw_add_child(attrs, _frame);
+                    draw_add_child(attrs,
+                                   _frame);
                 },
                 std::string(),
-                attrs.as_string("key", "") };
+                attrs.as_string("key",
+                                "") };
         });
 
     uxoxo::set_renderer<imgui_platform>(
-        descriptor("bitwisedom.menu_bar_rest", -1),
+        descriptor("bitwisedom.menu_bar_rest",
+                   -1),
         [](const element_node<imgui_blueprint>& _node)
         {
             const option_set     attrs    = _node.attrs;
@@ -1154,10 +1348,13 @@ void register_renderers(
             return imgui_blueprint{
                 [attrs, children](imgui_frame& _frame)
                 {
-                    draw_menu_bar_rest(attrs, children, _frame);
+                    draw_menu_bar_rest(attrs,
+                                       children,
+                                       _frame);
                 },
                 std::string(),
-                attrs.as_string("key", "") };
+                attrs.as_string("key",
+                                "") };
         });
 
     return;

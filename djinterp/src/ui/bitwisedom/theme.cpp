@@ -37,8 +37,14 @@ namespace
 //   constants: the inks text takes where its theme's own text would not
 // read: black, and white. One of the two contrasts at least 4.58:1 with any
 // ground there is.
-const ImU32 DARK_INK  = IM_COL32(0, 0, 0, 255);
-const ImU32 LIGHT_INK = IM_COL32(255, 255, 255, 255);
+const ImU32 DARK_INK  = IM_COL32(0,
+                                 0,
+                                 0,
+                                 255);
+const ImU32 LIGHT_INK = IM_COL32(255,
+                                 255,
+                                 255,
+                                 255);
 
 // READABLE
 //   constant: the contrast text keeps with what it is drawn on before it
@@ -53,7 +59,8 @@ const float MIN_CONTRAST = 3.0f;
 
 // channel_of
 //   one 8-bit channel of an ImGui colour, by its shift.
-float channel_of(
+float
+channel_of(
     ImU32 _colour,
     int   _shift
 )
@@ -63,7 +70,8 @@ float channel_of(
 
 // linear
 //   one sRGB channel, in [0, 1], as linear light.
-float linear(
+float
+linear(
     float _channel
 )
 {
@@ -72,23 +80,29 @@ float linear(
         return _channel / 12.92f;
     }
 
-    return std::pow((_channel + 0.055f) / 1.055f, 2.4f);
+    return std::pow((_channel + 0.055f) / 1.055f,
+                    2.4f);
 }
 
 // luminance
 //   an opaque colour's relative luminance, in [0, 1]; its alpha is not read.
-float luminance(
+float
+luminance(
     ImU32 _colour
 )
 {
-    return ( 0.2126f * linear(channel_of(_colour, IM_COL32_R_SHIFT)) +
-             0.7152f * linear(channel_of(_colour, IM_COL32_G_SHIFT)) +
-             0.0722f * linear(channel_of(_colour, IM_COL32_B_SHIFT)) );
+    return ( 0.2126f * linear(channel_of(_colour,
+                                         IM_COL32_R_SHIFT)) +
+             0.7152f * linear(channel_of(_colour,
+                                         IM_COL32_G_SHIFT)) +
+             0.0722f * linear(channel_of(_colour,
+                                         IM_COL32_B_SHIFT)) );
 }
 
 // opaque
 //   a colour with its alpha full.
-ImU32 opaque(
+ImU32
+opaque(
     ImU32 _colour
 )
 {
@@ -97,7 +111,8 @@ ImU32 opaque(
 
 // shade
 //   a colour lighter (positive) or darker (negative) by an amount.
-ImVec4 shade(
+ImVec4
+shade(
     const ImVec4& _colour,
     float         _amount
 )
@@ -115,17 +130,22 @@ ImVec4 shade(
                   _colour.w);
 }
 
-ImVec4 alpha(
+ImVec4
+alpha(
     const ImVec4& _colour,
     float         _alpha
 )
 {
-    return ImVec4(_colour.x, _colour.y, _colour.z, _alpha);
+    return ImVec4(_colour.x,
+                  _colour.y,
+                  _colour.z,
+                  _alpha);
 }
 
 }  // anonymous namespace
 
-ImU32 to_u32(
+ImU32
+to_u32(
     DRgba _colour
 )
 {
@@ -135,17 +155,23 @@ ImU32 to_u32(
                     _colour & 0xFFu);
 }
 
-ImVec4 to_vec4(
+ImVec4
+to_vec4(
     DRgba _colour
 )
 {
-    return ImVec4(channel(_colour, 0),
-                  channel(_colour, 1),
-                  channel(_colour, 2),
-                  channel(_colour, 3));
+    return ImVec4(channel(_colour,
+                          0),
+                  channel(_colour,
+                          1),
+                  channel(_colour,
+                          2),
+                  channel(_colour,
+                          3));
 }
 
-ImU32 mix(
+ImU32
+mix(
     ImU32 _a,
     ImU32 _b,
     float _t
@@ -161,7 +187,8 @@ ImU32 mix(
                a.w + (b.w - a.w) * _t));
 }
 
-bool is_light(
+bool
+is_light(
     const DColourSettings& _colours
 )
 {
@@ -174,19 +201,23 @@ composite
 rest. The ground is taken as opaque - what text is drawn on is the window
 at the bottom of every stack of fills - and so is the result.
 */
-ImU32 composite(
+ImU32
+composite(
     ImU32 _top,
     ImU32 _ground
 )
 {
-    const float alpha = channel_of(_top, IM_COL32_A_SHIFT);
+    const float alpha = channel_of(_top,
+                                   IM_COL32_A_SHIFT);
 
     // blend
     //   one channel of the composite, as a byte.
     auto blend = [&](int _shift)
     {
-        const float top    = channel_of(_top, _shift);
-        const float ground = channel_of(_ground, _shift);
+        const float top    = channel_of(_top,
+                                        _shift);
+        const float ground = channel_of(_ground,
+                                        _shift);
         const float mixed  = top * alpha + ground * (1.0f - alpha);
 
         return static_cast<ImU32>(mixed * 255.0f + 0.5f);
@@ -198,7 +229,8 @@ ImU32 composite(
                     255);
 }
 
-float contrast(
+float
+contrast(
     ImU32 _a,
     ImU32 _b
 )
@@ -206,7 +238,9 @@ float contrast(
     const float a = luminance(_a);
     const float b = luminance(_b);
 
-    return (std::max(a, b) + 0.05f) / (std::min(a, b) + 0.05f);
+    return (std::max(a,
+                     b) + 0.05f) / (std::min(a,
+                                             b) + 0.05f);
 }
 
 /*
@@ -217,7 +251,8 @@ ground. Black and white contrast alike with a ground of luminance 0.179,
 and there each manages 4.58:1, so whatever the ground the ink reads at
 least as well as WCAG asks of body text.
 */
-ImU32 ink_on(
+ImU32
+ink_on(
     ImU32 _ground,
     ImU32 _text
 )
@@ -226,12 +261,15 @@ ImU32 ink_on(
     const ImU32 text   = opaque(_text);
 
     // the theme's own text, while it reads
-    if (contrast(text, ground) >= READABLE)
+    if (contrast(text,
+                 ground) >= READABLE)
     {
         return text;
     }
 
-    return (contrast(DARK_INK, ground) >= contrast(LIGHT_INK, ground))
+    return (contrast(DARK_INK,
+                     ground) >= contrast(LIGHT_INK,
+                                         ground))
                ? DARK_INK
                : LIGHT_INK;
 }
@@ -243,7 +281,8 @@ not opaque - if that reads; else the colour moved a tenth at a time toward
 the ink the ground takes, which keeps its hue as long as it can. No colour,
 as a row with no fill has, is the theme's text.
 */
-ImU32 legible(
+ImU32
+legible(
     DRgba _colour,
     ImU32 _ground,
     ImU32 _text
@@ -257,20 +296,26 @@ ImU32 legible(
         return opaque(_text);
     }
 
-    const ImU32 own = composite(to_u32(_colour), ground);
+    const ImU32 own = composite(to_u32(_colour),
+                                ground);
 
-    if (contrast(own, ground) >= MIN_CONTRAST)
+    if (contrast(own,
+                 ground) >= MIN_CONTRAST)
     {
         return own;
     }
 
-    const ImU32 ink = ink_on(ground, _text);
+    const ImU32 ink = ink_on(ground,
+                             _text);
 
     for (int step = 1; step < 10; ++step)
     {
-        const ImU32 moved = mix(own, ink, static_cast<float>(step) * 0.1f);
+        const ImU32 moved = mix(own,
+                                ink,
+                                static_cast<float>(step) * 0.1f);
 
-        if (contrast(moved, ground) >= MIN_CONTRAST)
+        if (contrast(moved,
+                     ground) >= MIN_CONTRAST)
         {
             return moved;
         }
@@ -279,45 +324,53 @@ ImU32 legible(
     return ink;
 }
 
-ImU32 faint(
+ImU32
+faint(
     ImU32 _ink,
     float _alpha
 )
 {
-    const float  clamped = std::max(0.0f, std::min(1.0f, _alpha));
-    const ImU32  alpha   = static_cast<ImU32>(clamped * 255.0f + 0.5f);
+    const float clamped = std::max(0.0f,
+                                   std::min(1.0f,
+                                            _alpha));
+    const ImU32 alpha   = static_cast<ImU32>(clamped * 255.0f + 0.5f);
 
     return ( (_ink & ~IM_COL32_A_MASK) |
              (alpha << IM_COL32_A_SHIFT) );
 }
 
-ImFont*& mono_font()
+ImFont*&
+mono_font()
 {
     static ImFont* font = nullptr;
 
     return font;
 }
 
-float font_base()
+float
+font_base()
 {
     return GImGui->FontSizeBase;
 }
 
-float& dpi_scale()
+float&
+dpi_scale()
 {
     static float scale = 1.0f;
 
     return scale;
 }
 
-float& zoom_now()
+float&
+zoom_now()
 {
     static float zoom = 1.0f;
 
     return zoom;
 }
 
-float ui_scale()
+float
+ui_scale()
 {
     return dpi_scale() * zoom_now();
 }
@@ -327,14 +380,17 @@ apply_style
   The surfaces are the scheme's for the theme; everything interactive is
 derived from the accent, so changing the accent recolours the whole window
 consistently.
+  Long on purpose: a table of the style's colours, an entry each.
 */
-void apply_style(
+void
+apply_style(
     const DLook& _look,
     int          _scheme
 )
 {
     const DColourSettings& colours  = _look.colours;
-    const DSchemeColours   surfaces = scheme_for(colours.theme, _scheme);
+    const DSchemeColours   surfaces = scheme_for(colours.theme,
+                                                 _scheme);
     ImGuiStyle&            style    = ImGui::GetStyle();
     const bool             light    = is_light(colours);
     const ImVec4           accent   = to_vec4(colours.accent);
@@ -355,10 +411,14 @@ void apply_style(
     style.GrabRounding      = 3.0f;
     style.TabRounding       = 4.0f;
     style.ScrollbarRounding = 6.0f;
-    style.FramePadding      = ImVec2(7.0f, 4.0f);
-    style.ItemSpacing       = ImVec2(8.0f, 5.0f);
-    style.ItemInnerSpacing  = ImVec2(6.0f, 4.0f);
-    style.WindowPadding     = ImVec2(8.0f, 8.0f);
+    style.FramePadding      = ImVec2(7.0f,
+                                     4.0f);
+    style.ItemSpacing       = ImVec2(8.0f,
+                                     5.0f);
+    style.ItemInnerSpacing  = ImVec2(6.0f,
+                                     4.0f);
+    style.WindowPadding     = ImVec2(8.0f,
+                                     8.0f);
     style.IndentSpacing     = 16.0f;
     style.ScrollbarSize     = 12.0f;
     style.ChildBorderSize   = 1.0f;
@@ -368,10 +428,10 @@ void apply_style(
     // the metrics follow the display's scale - a window's zoom scales its
     // own, as it is drawn; the borders stay hairlines
     style.ScaleAllSizes(dpi_scale());
-    style.ChildBorderSize   = 1.0f;
-    style.FrameBorderSize   = light ? 1.0f : 0.0f;
+    style.ChildBorderSize = 1.0f;
+    style.FrameBorderSize = light ? 1.0f : 0.0f;
 
-    ImVec4* c = style.Colors;
+    ImVec4* const c = style.Colors;
 
     const ImVec4 window = to_vec4(surfaces.window);
     const ImVec4 child  = to_vec4(surfaces.panel);
@@ -381,49 +441,84 @@ void apply_style(
     const float lift = light ? -0.05f : 0.06f;
 
     c[ImGuiCol_Text]                 = text;
-    c[ImGuiCol_TextDisabled]         = alpha(text, 0.45f);
+    c[ImGuiCol_TextDisabled]         = alpha(text,
+                                             0.45f);
     c[ImGuiCol_WindowBg]             = window;
     c[ImGuiCol_ChildBg]              = child;
-    c[ImGuiCol_PopupBg]              = shade(child, light ? 0.0f : 0.03f);
-    c[ImGuiCol_MenuBarBg]            = shade(window, lift * 0.6f);
-    c[ImGuiCol_Border]               = shade(frame, lift);
+    c[ImGuiCol_PopupBg]              = shade(child,
+                                             light ? 0.0f : 0.03f);
+    c[ImGuiCol_MenuBarBg]            = shade(window,
+                                             lift * 0.6f);
+    c[ImGuiCol_Border]               = shade(frame,
+                                             lift);
     c[ImGuiCol_FrameBg]              = frame;
-    c[ImGuiCol_FrameBgHovered]       = shade(frame, lift);
-    c[ImGuiCol_FrameBgActive]        = shade(frame, lift * 2.0f);
+    c[ImGuiCol_FrameBgHovered]       = shade(frame,
+                                             lift);
+    c[ImGuiCol_FrameBgActive]        = shade(frame,
+                                             lift * 2.0f);
     c[ImGuiCol_TitleBg]              = window;
-    c[ImGuiCol_TitleBgActive]        = shade(window, lift);
-    c[ImGuiCol_ScrollbarBg]          = alpha(child, 0.0f);
-    c[ImGuiCol_ScrollbarGrab]        = shade(frame, lift * 2.0f);
-    c[ImGuiCol_ScrollbarGrabHovered] = shade(frame, lift * 3.0f);
+    c[ImGuiCol_TitleBgActive]        = shade(window,
+                                             lift);
+    c[ImGuiCol_ScrollbarBg]          = alpha(child,
+                                             0.0f);
+    c[ImGuiCol_ScrollbarGrab]        = shade(frame,
+                                             lift * 2.0f);
+    c[ImGuiCol_ScrollbarGrabHovered] = shade(frame,
+                                             lift * 3.0f);
     c[ImGuiCol_ScrollbarGrabActive]  = accent;
     c[ImGuiCol_CheckMark]            = accent;
-    c[ImGuiCol_SliderGrab]           = alpha(accent, 0.85f);
+    c[ImGuiCol_SliderGrab]           = alpha(accent,
+                                             0.85f);
     c[ImGuiCol_SliderGrabActive]     = accent;
-    c[ImGuiCol_Button]               = shade(frame, lift * 0.5f);
-    c[ImGuiCol_ButtonHovered]        = alpha(accent, 0.55f);
-    c[ImGuiCol_ButtonActive]         = alpha(accent, 0.80f);
-    c[ImGuiCol_Header]               = alpha(accent, 0.30f);
-    c[ImGuiCol_HeaderHovered]        = alpha(accent, 0.42f);
-    c[ImGuiCol_HeaderActive]         = alpha(accent, 0.60f);
-    c[ImGuiCol_Separator]            = light ? ImVec4(0, 0, 0, 1)
-                                             : ImVec4(1, 1, 1, 1);
-    c[ImGuiCol_SeparatorHovered]     = alpha(accent, 0.70f);
+    c[ImGuiCol_Button]               = shade(frame,
+                                             lift * 0.5f);
+    c[ImGuiCol_ButtonHovered]        = alpha(accent,
+                                             0.55f);
+    c[ImGuiCol_ButtonActive]         = alpha(accent,
+                                             0.80f);
+    c[ImGuiCol_Header]               = alpha(accent,
+                                             0.30f);
+    c[ImGuiCol_HeaderHovered]        = alpha(accent,
+                                             0.42f);
+    c[ImGuiCol_HeaderActive]         = alpha(accent,
+                                             0.60f);
+    c[ImGuiCol_Separator]            = light ? ImVec4(0,
+                                                      0,
+                                                      0,
+                                                      1)
+                                             : ImVec4(1,
+                                                      1,
+                                                      1,
+                                                      1);
+    c[ImGuiCol_SeparatorHovered]     = alpha(accent,
+                                             0.70f);
     c[ImGuiCol_SeparatorActive]      = accent;
-    c[ImGuiCol_ResizeGrip]           = alpha(accent, 0.20f);
-    c[ImGuiCol_ResizeGripHovered]    = alpha(accent, 0.60f);
+    c[ImGuiCol_ResizeGrip]           = alpha(accent,
+                                             0.20f);
+    c[ImGuiCol_ResizeGripHovered]    = alpha(accent,
+                                             0.60f);
     c[ImGuiCol_ResizeGripActive]     = accent;
-    c[ImGuiCol_Tab]                  = shade(window, lift * 0.8f);
-    c[ImGuiCol_TabHovered]           = alpha(accent, 0.55f);
-    c[ImGuiCol_TabSelected]          = alpha(accent, 0.35f);
+    c[ImGuiCol_Tab]                  = shade(window,
+                                             lift * 0.8f);
+    c[ImGuiCol_TabHovered]           = alpha(accent,
+                                             0.55f);
+    c[ImGuiCol_TabSelected]          = alpha(accent,
+                                             0.35f);
     c[ImGuiCol_TabSelectedOverline]  = accent;
     c[ImGuiCol_TabDimmed]            = c[ImGuiCol_Tab];
     c[ImGuiCol_TabDimmedSelected]    = c[ImGuiCol_TabSelected];
-    c[ImGuiCol_TableHeaderBg]        = shade(frame, lift * 0.5f);
-    c[ImGuiCol_TableBorderStrong]    = shade(frame, lift * 2.0f);
-    c[ImGuiCol_TableBorderLight]     = shade(frame, lift);
-    c[ImGuiCol_TableRowBg]           = alpha(frame, 0.0f);
-    c[ImGuiCol_TableRowBgAlt]        = alpha(frame, light ? 0.35f : 0.30f);
-    c[ImGuiCol_TextSelectedBg]       = alpha(accent, 0.35f);
+    c[ImGuiCol_TableHeaderBg]        = shade(frame,
+                                             lift * 0.5f);
+    c[ImGuiCol_TableBorderStrong]    = shade(frame,
+                                             lift * 2.0f);
+    c[ImGuiCol_TableBorderLight]     = shade(frame,
+                                             lift);
+    c[ImGuiCol_TableRowBg]           = alpha(frame,
+                                             0.0f);
+    c[ImGuiCol_TableRowBgAlt]        = alpha(frame,
+                                             light ? 0.35f : 0.30f);
+    c[ImGuiCol_TextSelectedBg]       = alpha(accent,
+                                             0.35f);
     c[ImGuiCol_DragDropTarget]       = accent;
     c[ImGuiCol_NavCursor]            = accent;
 

@@ -51,13 +51,27 @@ struct attr_value
 {
     ::djinterp::DOptionValue value;
 
-    attr_value(bool _value)        : value(_value) {}
-    attr_value(int _value)         : value(static_cast<long>(_value)) {}
-    attr_value(long _value)        : value(_value) {}
-    attr_value(double _value)      : value(_value) {}
-    attr_value(float _value)       : value(static_cast<double>(_value)) {}
-    attr_value(const char* _value) : value(std::string(_value)) {}
-    attr_value(const std::string& _value)
+    attr_value(
+        bool _value
+    )        : value(_value) {}
+    attr_value(
+        int _value
+    )         : value(static_cast<long>(_value)) {}
+    attr_value(
+        long _value
+    )        : value(_value) {}
+    attr_value(
+        double _value
+    )      : value(_value) {}
+    attr_value(
+        float _value
+    )       : value(static_cast<double>(_value)) {}
+    attr_value(
+        const char* _value
+    ) : value(std::string(_value)) {}
+    attr_value(
+        const std::string& _value
+    )
         : value(_value)
     {}
 };
@@ -65,7 +79,8 @@ struct attr_value
 // attrs
 //   an attribute record from a list of names and values.
 inline
-uxoxo::option_set attrs(
+uxoxo::option_set
+attrs(
     std::initializer_list<std::pair<const char*, attr_value>> _entries
 )
 {
@@ -73,7 +88,8 @@ uxoxo::option_set attrs(
 
     for (const std::pair<const char*, attr_value>& each : _entries)
     {
-        made.set(each.first, each.second.value);
+        made.set(each.first,
+                 each.second.value);
     }
 
     return made;

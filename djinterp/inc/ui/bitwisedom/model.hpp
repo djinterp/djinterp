@@ -59,11 +59,11 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // bitwisedom
-#include <djinterp/tools/bitwisedom/codegen.hpp>  // DGenerated
-#include <djinterp/tools/bitwisedom/history.hpp>  // DHistory
-#include <djinterp/tools/bitwisedom/ops.hpp>      // DOpPreview
-#include <djinterp/tools/bitwisedom/resolve.hpp>  // DResolution
-#include <djinterp/tools/bitwisedom/sheet.hpp>    // DSheet
+#include "../../djinterp/tools/bitwisedom/codegen.hpp"  // DGenerated
+#include "../../djinterp/tools/bitwisedom/history.hpp"  // DHistory
+#include "../../djinterp/tools/bitwisedom/ops.hpp"      // DOpPreview
+#include "../../djinterp/tools/bitwisedom/resolve.hpp"  // DResolution
+#include "../../djinterp/tools/bitwisedom/sheet.hpp"    // DSheet
 
 
 namespace bitwisedom
@@ -83,7 +83,8 @@ const int CURSOR_NONE  = -9;
 // special rows, below zero, where a row of the sheet's is its id, above -
 // and back again: -1 for a row of the sheet's, or none.
 inline
-int special_cursor(
+int
+special_cursor(
     int _id
 )
 {
@@ -91,7 +92,8 @@ int special_cursor(
 }
 
 inline
-int cursor_special(
+int
+cursor_special(
     int _row
 )
 {
@@ -264,12 +266,15 @@ struct model
 //   the order the grid and the tree show a model's rows in, worked out
 // again: after every resolution.
 inline
-void sort_rows(
+void
+sort_rows(
     model& _model
 )
 {
-    _model.order = display_order(_model.doc, _model.res);
-    _model.place.assign(_model.order.size(), 0);
+    _model.order = display_order(_model.doc,
+                                 _model.res);
+    _model.place.assign(_model.order.size(),
+                        0);
 
     for (std::size_t i = 0; i < _model.order.size(); ++i)
     {
@@ -283,7 +288,8 @@ void sort_rows(
 //   a model's rows, in the order the grid and the tree show them - the
 // sheet's own, while the order is out of step with the resolution.
 inline
-std::vector<const DResolvedRow*> shown_rows(
+std::vector<const DResolvedRow*>
+shown_rows(
     const model& _model
 )
 {
@@ -314,7 +320,8 @@ std::vector<const DResolvedRow*> shown_rows(
 //   where a row comes among those the grid and the tree show, by its id:
 // for sorting a group's children as they are shown.
 inline
-std::size_t place_of(
+std::size_t
+place_of(
     const model& _model,
     int          _id
 )
@@ -334,7 +341,8 @@ std::size_t place_of(
 // inspected
 //   the row the inspector shows, or nullptr.
 inline
-const DRow* inspected(
+const DRow*
+inspected(
     const model& _model
 )
 {
@@ -343,13 +351,15 @@ const DRow* inspected(
         return nullptr;
     }
 
-    return find_row(_model.doc, _model.ui.selection.front());
+    return find_row(_model.doc,
+                    _model.ui.selection.front());
 }
 
 // is_selected
 //   whether a row is part of the selection.
 inline
-bool is_selected(
+bool
+is_selected(
     const model& _model,
     int          _id
 )
@@ -369,9 +379,11 @@ bool is_selected(
 //   the row the grid's cursor is on: its own, while the selection holds it
 // - a probe or usage row, while the selection is the one it chose - and
 // otherwise the selection's first, so the cursor follows a selection made
-// elsewhere; 0 for none. While it is the cursor's own, the range selected from it holds.
+// elsewhere; 0 for none. While it is the cursor's own, the range selected
+// from it holds.
 inline
-int active_row(
+int
+active_row(
     const model& _model
 )
 {
@@ -388,7 +400,8 @@ int active_row(
     }
 
     if ( (ui.cursor_row > 0) &&
-         (is_selected(_model, ui.cursor_row)) )
+         (is_selected(_model,
+                      ui.cursor_row)) )
     {
         return ui.cursor_row;
     }
