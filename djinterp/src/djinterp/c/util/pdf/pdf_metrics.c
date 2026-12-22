@@ -812,6 +812,96 @@ d_internal_pdf_emit_last(
     return;
 }
 
+// dj_internal_pdf_wrap
+//   struct: one wrap's face, size and width, the text, the lines recorded so
+// far, and the line being built: text[line_begin, line_end) while has_line
+// is set.
+struct dj_internal_pdf_wrap
+{
+    int32_t                  font;
+    double                   size;
+    double                   max_width;
+    const char*              text;
+    struct dj_pdf_wrap_line* out;
+    size_t                   out_capacity;
+    size_t                   count;
+    size_t                   line_begin;
+    size_t                   line_end;
+    int                      has_line;
+};
+
+/**
+ * @brief Places one word, text[_pos, _end): broken into lines of its own when
+ *        wider than any line, else starting the line, joining it while the
+ *        line still fits, or starting the next.
+ *
+ * @param[in,out] _w    the wrap.
+ * @param[in]     _pos  where the word starts.
+ * @param[in]     _end  where it ends.
+ */
+static
+void
+d_internal_pdf_wrap_word(
+    struct dj_internal_pdf_wrap* _w,
+    size_t                       _pos,
+    size_t                       _end
+)
+{
+    // a word too wide for any line is broken into pieces of its own
+    if (d_pdf_text_width(_w->font,
+                         _w->text + _pos,
+                         _end - _pos,
+                         _w->size) > _w->max_width)
+    {
+        if (_w->has_line)
+        {
+            d_internal_pdf_emit(_w->out,
+                                _w->out_capacity,
+                                &_w->count,
+                                _w->text + _w->line_begin,
+                                _w->line_end - _w->line_begin);
+            _w->has_line = 0;
+        }
+
+        d_internal_pdf_emit_pieces(_w->font,
+                                   _w->text + _pos,
+                                   _end - _pos,
+                                   _w->size,
+                                   _w->max_width,
+                                   _w->out,
+                                   _w->out_capacity,
+                                   &_w->count);
+    }
+
+    // otherwise it starts the line, or joins it while the line still fits
+    else if (!_w->has_line)
+    {
+        _w->line_begin = _pos;
+        _w->line_end   = _end;
+        _w->has_line   = (_end > _pos);
+    }
+    else if (d_pdf_text_width(_w->font,
+                              _w->text + _w->line_begin,
+                              _end - _w->line_begin,
+                              _w->size) > _w->max_width)
+    {
+        d_internal_pdf_emit(_w->out,
+                            _w->out_capacity,
+                            &_w->count,
+                            _w->text + _w->line_begin,
+                            _w->line_end - _w->line_begin);
+        _w->line_begin = _pos;
+        _w->line_end   = _end;
+        _w->has_line   = (_end > _pos);
+    }
+    else
+    {
+        _w->line_end = _end;
+    }
+
+    return;
+}
+
 /*
 d_pdf_wrap_to_width
   The C++ wrap, producing spans instead of strings. Words are split at each
@@ -838,85 +928,36 @@ d_pdf_wrap_to_width(
     size_t                   _out_capacity
 )
 {
-    const char* const text       = (_text != NULL) ? _text : "";
-    const size_t      length     = (_text != NULL) ? _length : 0u;
-    size_t            count      = 0u;
-    size_t            pos        = 0u;
-    size_t            line_begin = 0u;
-    size_t            line_end   = 0u;
-    int               has_line   = 0;
+    const size_t                length = (_text != NULL) ? _length : 0u;
+    struct dj_internal_pdf_wrap w      = { .font         = _font,
+                                           .size         = _size,
+                                           .max_width    = _max_width,
+                                           .text         = (_text != NULL)
+                                                         ? _text : "",
+                                           .out          = _out,
+                                           .out_capacity = _out_capacity };
 
     // one word per pass: text[pos, end), ended by a space, newline or end
-    for (;;)
+    for (size_t pos = 0u;;)
     {
-        const size_t end = d_internal_pdf_word_end(text,
+        const size_t end = d_internal_pdf_word_end(w.text,
                                                    length,
                                                    pos);
 
-        const int at_newline = ( (end < length) &&
-                                 (text[end] == '\n') );
-
-        // a word too wide for any line is broken into pieces of its own
-        if (d_pdf_text_width(_font,
-                             text + pos,
-                             end - pos,
-                             _size) > _max_width)
-        {
-            if (has_line)
-            {
-                d_internal_pdf_emit(_out,
-                                    _out_capacity,
-                                    &count,
-                                    text + line_begin,
-                                    line_end - line_begin);
-                has_line = 0;
-            }
-
-            d_internal_pdf_emit_pieces(_font,
-                                       text + pos,
-                                       end - pos,
-                                       _size,
-                                       _max_width,
-                                       _out,
-                                       _out_capacity,
-                                       &count);
-        }
-
-        // otherwise it starts the line, or joins it while the line still fits
-        else if (!has_line)
-        {
-            line_begin = pos;
-            line_end   = end;
-            has_line   = (end > pos);
-        }
-        else if (d_pdf_text_width(_font,
-                                  text + line_begin,
-                                  end - line_begin,
-                                  _size) > _max_width)
-        {
-            d_internal_pdf_emit(_out,
-                                _out_capacity,
-                                &count,
-                                text + line_begin,
-                                line_end - line_begin);
-            line_begin = pos;
-            line_end   = end;
-            has_line   = (end > pos);
-        }
-        else
-        {
-            line_end = end;
-        }
+        d_internal_pdf_wrap_word(&w,
+                                 pos,
+                                 end);
 
         // a newline ends the line, even an empty one
-        if (at_newline)
+        if ( (end < length) &&
+             (w.text[end] == '\n') )
         {
-            d_internal_pdf_emit(_out,
-                                _out_capacity,
-                                &count,
-                                text + (has_line ? line_begin : pos),
-                                has_line ? (line_end - line_begin) : 0u);
-            has_line = 0;
+            d_internal_pdf_emit(w.out,
+                                w.out_capacity,
+                                &w.count,
+                                w.text + (w.has_line ? w.line_begin : pos),
+                                w.has_line ? (w.line_end - w.line_begin) : 0u);
+            w.has_line = 0;
         }
 
         if (end >= length)
@@ -927,13 +968,13 @@ d_pdf_wrap_to_width(
         pos = end + 1u;
     }
 
-    d_internal_pdf_emit_last(_out,
-                             _out_capacity,
-                             &count,
-                             text,
-                             has_line,
-                             line_begin,
-                             line_end);
+    d_internal_pdf_emit_last(w.out,
+                             w.out_capacity,
+                             &w.count,
+                             w.text,
+                             w.has_line,
+                             w.line_begin,
+                             w.line_end);
 
-    return count;
+    return w.count;
 }
