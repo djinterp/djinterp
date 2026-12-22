@@ -1112,6 +1112,258 @@ static const char* const dj_internal_desc_fr_messages[D_DESC_MESSAGES] =
     "deux compl\xC3\xA9ments",
 };
 
+// each message's line for an address (DS140 B): a row for each D_DESC_ADDRESS_*,
+// NULL where the plain line is said
+static const char* const dj_internal_desc_fr_message_ways[D_DESC_ADDRESSES * D_DESC_MESSAGES] =
+{
+    // unknown-word.formal
+    NULL,
+    // stopped.formal
+    NULL,
+    // ended.formal
+    NULL,
+    // expected.formal
+    NULL,
+    // or.formal
+    NULL,
+    // did-you-mean.formal
+    NULL,
+    // question.formal
+    NULL,
+    // ambiguous.formal
+    NULL,
+    // not-for.formal
+    NULL,
+    // no-receiver.formal
+    NULL,
+    // could-not.formal
+    NULL,
+    // failed.formal
+    NULL,
+    // noun.formal
+    NULL,
+    // name.formal
+    NULL,
+    // pronoun.formal
+    NULL,
+    // verb.formal
+    NULL,
+    // aux.formal
+    NULL,
+    // adj.formal
+    NULL,
+    // adv.formal
+    NULL,
+    // det.formal
+    NULL,
+    // prep.formal
+    NULL,
+    // conj.formal
+    NULL,
+    // wh.formal
+    NULL,
+    // filler.formal
+    NULL,
+    // unit.formal
+    NULL,
+    // particle.formal
+    NULL,
+    // modal.formal
+    NULL,
+    // number.formal
+    NULL,
+    // text.formal
+    NULL,
+    // word.formal
+    NULL,
+    // read-as.formal
+    NULL,
+    // frame-not.formal
+    NULL,
+    // frame-needs.formal
+    NULL,
+    // frame-takes.formal
+    NULL,
+    // frame-obj.formal
+    NULL,
+    // frame-that.formal
+    NULL,
+    // frame-to.formal
+    NULL,
+    // frame-as.formal
+    NULL,
+    // about-ones.formal
+    NULL,
+    // say-which.formal
+    NULL,
+    // frame-two.formal
+    NULL,
+    // unknown-word.familiar
+    NULL,
+    // stopped.familiar
+    NULL,
+    // ended.familiar
+    NULL,
+    // expected.familiar
+    NULL,
+    // or.familiar
+    NULL,
+    // did-you-mean.familiar
+    "Voulais-tu dire\xE2\x80\xAF: ",
+    // question.familiar
+    NULL,
+    // ambiguous.familiar
+    NULL,
+    // not-for.familiar
+    NULL,
+    // no-receiver.familiar
+    NULL,
+    // could-not.familiar
+    NULL,
+    // failed.familiar
+    NULL,
+    // noun.familiar
+    NULL,
+    // name.familiar
+    NULL,
+    // pronoun.familiar
+    NULL,
+    // verb.familiar
+    NULL,
+    // aux.familiar
+    NULL,
+    // adj.familiar
+    NULL,
+    // adv.familiar
+    NULL,
+    // det.familiar
+    NULL,
+    // prep.familiar
+    NULL,
+    // conj.familiar
+    NULL,
+    // wh.familiar
+    NULL,
+    // filler.familiar
+    NULL,
+    // unit.familiar
+    NULL,
+    // particle.familiar
+    NULL,
+    // modal.familiar
+    NULL,
+    // number.familiar
+    NULL,
+    // text.familiar
+    NULL,
+    // word.familiar
+    NULL,
+    // read-as.familiar
+    NULL,
+    // frame-not.familiar
+    NULL,
+    // frame-needs.familiar
+    NULL,
+    // frame-takes.familiar
+    NULL,
+    // frame-obj.familiar
+    NULL,
+    // frame-that.familiar
+    NULL,
+    // frame-to.familiar
+    NULL,
+    // frame-as.familiar
+    NULL,
+    // about-ones.familiar
+    "Cela pourrait concerner %s\xE2\x80\xAF; dis lequel.",
+    // say-which.familiar
+    "Je le fais \xC3\xA0 un seul \xC3\xA0 la fois\xE2\x80\xAF; dis lequel.",
+    // frame-two.familiar
+    NULL,
+    // unknown-word.infinitive
+    NULL,
+    // stopped.infinitive
+    NULL,
+    // ended.infinitive
+    NULL,
+    // expected.infinitive
+    NULL,
+    // or.infinitive
+    NULL,
+    // did-you-mean.infinitive
+    NULL,
+    // question.infinitive
+    NULL,
+    // ambiguous.infinitive
+    NULL,
+    // not-for.infinitive
+    NULL,
+    // no-receiver.infinitive
+    NULL,
+    // could-not.infinitive
+    NULL,
+    // failed.infinitive
+    NULL,
+    // noun.infinitive
+    NULL,
+    // name.infinitive
+    NULL,
+    // pronoun.infinitive
+    NULL,
+    // verb.infinitive
+    NULL,
+    // aux.infinitive
+    NULL,
+    // adj.infinitive
+    NULL,
+    // adv.infinitive
+    NULL,
+    // det.infinitive
+    NULL,
+    // prep.infinitive
+    NULL,
+    // conj.infinitive
+    NULL,
+    // wh.infinitive
+    NULL,
+    // filler.infinitive
+    NULL,
+    // unit.infinitive
+    NULL,
+    // particle.infinitive
+    NULL,
+    // modal.infinitive
+    NULL,
+    // number.infinitive
+    NULL,
+    // text.infinitive
+    NULL,
+    // word.infinitive
+    NULL,
+    // read-as.infinitive
+    NULL,
+    // frame-not.infinitive
+    NULL,
+    // frame-needs.infinitive
+    NULL,
+    // frame-takes.infinitive
+    NULL,
+    // frame-obj.infinitive
+    NULL,
+    // frame-that.infinitive
+    NULL,
+    // frame-to.infinitive
+    NULL,
+    // frame-as.infinitive
+    NULL,
+    // about-ones.infinitive
+    "Cela pourrait concerner %s\xE2\x80\xAF; dire lequel.",
+    // say-which.infinitive
+    "Je le fais \xC3\xA0 un seul \xC3\xA0 la fois\xE2\x80\xAF; dire lequel.",
+    // frame-two.infinitive
+    NULL,
+};
+
 
 //==============================================================================
 // 5.  ITS CORE LEXICON AND GRAMMAR, AS LINES
@@ -2455,7 +2707,8 @@ const struct dj_desc_language dj_desc_fr =
     dj_internal_desc_fr_number_words,
     dj_internal_desc_fr_lexicon,
     dj_internal_desc_fr_grammar,
-    NULL  // none in C; a C++ language's object (DLanguage)
+    NULL,  // none in C; a C++ language's object (DLanguage)
+    dj_internal_desc_fr_message_ways
 };
 
 #endif  // D_CFG_DESC_FRENCH

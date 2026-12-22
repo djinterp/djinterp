@@ -46,8 +46,9 @@
 * ----------
 *   d_desc_pack_load reads a pack into a session and gives its handle;
 * d_desc_pack_unload takes it out again. d_desc_pack_say gives a message by
-* its key, for a native receiver to say. d_desc_digest and d_desc_check
-* are desc_pack's (the probe that checks and stamps a pack).
+* its key, for a native receiver to say, and d_desc_pack_say_as its line for
+* a style's address where the pack has one (DS140 B). d_desc_digest and
+* d_desc_check are desc_pack's (the probe that checks and stamps a pack).
 *
 * OPTIONS
 * -------
@@ -67,7 +68,7 @@
 * path:      /inc/djinterp/c/desc/desc_pack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.16
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -93,6 +94,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.h"     // framework root
 #include "./desc_lexicon.h"  // lexicons
+#include "./desc_style.h"    // styles
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint64_t
 
@@ -258,6 +260,26 @@ const char*
 d_desc_pack_say(
     const struct dj_desc_pack* _pack,
     const char*                _key
+);
+
+/**
+ * @brief A pack's message by its key, in a style's address (DS140 B): its
+ *        line for that address, "push-what.familiar", where the pack has one,
+ *        else its plain line, "push-what". A receiver passes the style it
+ *        replies in (d_desc_replying).
+ *
+ * @param[in] _pack   the pack.
+ * @param[in] _key    the key.
+ * @param[in] _style  the style, or `NULL` for the knob's address,
+ *                    D_CFG_DESC_STYLE_ADDRESS.
+ * @return the message, lasting as long as the pack, or `NULL` for a key it has
+ *         not.
+ */
+const char*
+d_desc_pack_say_as(
+    const struct dj_desc_pack*  _pack,
+    const char*                 _key,
+    const struct dj_desc_style* _style
 );
 
 /**

@@ -970,6 +970,46 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_fr[] =
     { NULL, NULL }
 };
 
+// two stacks in French, a style familiar: each reply, the stack's messages
+// and the session's question to tu (DS123 B, DS140 B)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_fr_tu[] =
+{
+    { "@1 empilez",               "Empiler quoi ? Dis un nombre : empile 5." },
+    { "@1 appelez la pile",       "L'appeler comment ? Dis un nom : appelle "
+                                  "la pile todo." },
+    { "@1 empilez 3 ou 4",        "Dis lequel : je fais une chose, pas l'une "
+                                  "de deux." },
+    { "@1 dépilez 3 de la pile ou 4",
+                                  "Je connais une seule pile : dis la pile." },
+    { "@1 empilez 3 et 4",        "J'ai empilé 3 et 4 ; 4 est au sommet." },
+    { "@2 empilez 5",             "J'ai empilé 5 ; 5 est au sommet." },
+    { "dépilez",                  "Est-ce que tu veux dire la première pile "
+                                  "ou la seconde pile ?" },
+    { "la seconde",               "J'ai dépilé 5 ; la seconde pile est vide." },
+    { NULL, NULL }
+};
+
+// the same in the infinitive: the stack's messages as instructions are
+// written, and the session's question to vous, which has no line for it
+// (DS140 B)
+static const struct dj_tests_desc_exchange dj_internal_tests_desc_fr_inf[] =
+{
+    { "@1 empilez",               "Empiler quoi ? Dire un nombre : "
+                                  "empiler 5." },
+    { "@1 appelez la pile",       "L'appeler comment ? Dire un nom : appeler "
+                                  "la pile todo." },
+    { "@1 empilez 3 ou 4",        "Dire lequel : je fais une chose, pas "
+                                  "l'une de deux." },
+    { "@1 dépilez 3 de la pile ou 4",
+                                  "Je connais une seule pile : dire la pile." },
+    { "@1 empilez 3 et 4",        "J'ai empilé 3 et 4 ; 4 est au sommet." },
+    { "@2 empilez 5",             "J'ai empilé 5 ; 5 est au sommet." },
+    { "dépilez",                  "Est-ce que vous voulez dire la première "
+                                  "pile ou la seconde pile ?" },
+    { "la seconde",               "J'ai dépilé 5 ; la seconde pile est vide." },
+    { NULL, NULL }
+};
+
 // a style that leaves out the fold of "there are N numbers on the stack":
 // that said as its variant, the rest as their facts (DS137 C, DS138 C)
 static const struct dj_tests_desc_exchange dj_internal_tests_desc_unfolded[] =
@@ -1942,6 +1982,26 @@ d_tests_desc_min_stack(
                               D_DESC_CLARIFY_ASK,
                               0u,
                               NULL);
+
+    (void)d_test_suite_test(_suite,
+                            "two stacks in French, familiar and in the "
+                            "infinitive: the stack's messages in the reply's "
+                            "address (DS140 B)");
+    d_desc_style_init(&placed);
+    placed.address = (uint8_t)D_DESC_ADDRESS_FAMILIAR;
+    d_tests_desc_converse_two(_suite,
+                              &dj_desc_fr,
+                              dj_internal_tests_desc_fr_tu,
+                              D_DESC_CLARIFY_ASK,
+                              0u,
+                              &placed);
+    placed.address = (uint8_t)D_DESC_ADDRESS_INFINITIVE;
+    d_tests_desc_converse_two(_suite,
+                              &dj_desc_fr,
+                              dj_internal_tests_desc_fr_inf,
+                              D_DESC_CLARIFY_ASK,
+                              0u,
+                              &placed);
     d_tests_desc_clarify_set(_suite);
 
     (void)d_test_suite_test(_suite,

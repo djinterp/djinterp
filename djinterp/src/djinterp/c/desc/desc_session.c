@@ -40,7 +40,9 @@
 /*
 d_desc_message
   One of the engine's sentences, in the session's language; "" for one its pack
-does not give, past D_DESC_MESSAGES, and with no session.
+does not give, past D_DESC_MESSAGES, and with no session. Its line for the
+address of the style the session replies in, where the language has one
+(DS140 B): with no such style, the knob's address.
 */
 const char*
 d_desc_message(
@@ -56,9 +58,34 @@ d_desc_message(
         return "";
     }
 
-    const char* text = _session->language->messages[_message];
+    const char*        text = _session->language->messages[_message];
+    const char* const* ways = _session->language->message_ways;
+    const unsigned     address = (_session->replying != NULL)
+                                     ? _session->replying->address
+                                     : (unsigned)D_CFG_DESC_STYLE_ADDRESS;
+
+    // the reply's address's own line, where the language has one
+    if ( (ways != NULL)                &&
+         (address < D_DESC_ADDRESSES)  &&
+         (ways[address * D_DESC_MESSAGES +
+               _message] != NULL) )
+    {
+        text = ways[address * D_DESC_MESSAGES + _message];
+    }
 
     return (text != NULL) ? text : "";
+}
+
+/*
+d_desc_replying
+  The style the session replies in now, set by d_desc_internal_converse.
+*/
+const struct dj_desc_style*
+d_desc_replying(
+    const struct dj_desc* _session
+)
+{
+    return (_session != NULL) ? _session->replying : NULL;
 }
 
 /**
@@ -291,6 +318,7 @@ d_internal_desc_knobs(
     _session->clarify      = (uint8_t)D_CFG_DESC_CLARIFY;
     _session->clarify_list = (uint8_t)D_CFG_DESC_CLARIFY_LIST;
     _session->fold         = (uint8_t)D_CFG_DESC_FOLD;
+    _session->replying     = NULL;
 
     return;
 }
@@ -5314,15 +5342,24 @@ d_internal_desc_offer_to_one(
                         _reply);
 }
 
-/*
-d_desc_internal_converse
-  Line by line, a blank line or a comment passed by, sentence by sentence
-(d_internal_desc_sentence_end): each read and offered, and what it says put
-(d_internal_desc_converse_one). A put that asks to stop ends it. It answers how
-many sentences failed.
-*/
-int
-d_desc_internal_converse(
+/**
+ * @brief Line by line, a blank line or a comment passed by, sentence by
+ *        sentence (d_internal_desc_sentence_end): each read and offered, and
+ *        what it says put (d_internal_desc_converse_one). A put that asks to
+ *        stop ends it.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _text     the text.
+ * @param[in]     _size     its size in bytes.
+ * @param[in]     _offer    how a reading is offered.
+ * @param[in]     _with     to whom.
+ * @param[in]     _style    the style replies are written in, or `NULL`.
+ * @param[in]     _put      where each line goes.
+ * @param[in,out] _context  _put's.
+ * @return how many sentences failed; -1 for a missing argument.
+ */
+static int
+d_internal_desc_converse_lines(
     struct dj_desc*             _session,
     const char*                 _text,
     size_t                      _size,
@@ -5412,6 +5449,47 @@ d_desc_internal_converse(
             }
         }
     }
+
+    return failed;
+}
+
+/*
+d_desc_internal_converse
+  d_internal_desc_converse_lines, the style given the one the session replies
+in while it runs (d_desc_replying; DS140 B), and the one before it again
+after; with no style, the one before it.
+*/
+int
+d_desc_internal_converse(
+    struct dj_desc*             _session,
+    const char*                 _text,
+    size_t                      _size,
+    fn_desc_internal_offer      _offer,
+    const void*                 _with,
+    const struct dj_desc_style* _style,
+    fn_desc_put                 _put,
+    void*                       _context
+)
+{
+    const struct dj_desc_style* was = NULL;
+
+    // no session
+    if (_session == NULL)
+    {
+        return -1;
+    }
+
+    was                = _session->replying;
+    _session->replying = (_style != NULL) ? _style : was;
+    int failed         = d_internal_desc_converse_lines(_session,
+                                                        _text,
+                                                        _size,
+                                                        _offer,
+                                                        _with,
+                                                        _style,
+                                                        _put,
+                                                        _context);
+    _session->replying = was;
 
     return failed;
 }

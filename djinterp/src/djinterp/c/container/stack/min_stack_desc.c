@@ -53,9 +53,11 @@ struct dj_min_stack_desc
     struct dj_desc_pack*      pack;      // its pack in the session's language
                                          // (desc_pack.h), which a second
                                          // stack in the session shares
-    const char*               says[D_INTERNAL_MIN_STACK_SAYS];
+    const char*               says[D_DESC_ADDRESSES]
+                                  [D_INTERNAL_MIN_STACK_SAYS];
                                          // what it says, by its sentences'
-                                         // constants
+                                         // constants, in each address
+                                         // (DS140 B)
     struct dj_min_stack*      stack;     // the stack
     struct dj_desc_lexicon*   words;     // its live words, a lexicon of its
                                          // own: its name while it has one
@@ -493,18 +495,50 @@ d_internal_min_stack_load(
                                   0u);
     free(text);
 
-    // each of the pack's messages the stack says
+    // each of the pack's messages the stack says, in each address: its
+    // line for the address, else its plain line (DS140 B)
     for (size_t i = 0;
          (status == D_DESC_OK) &&
-         (i < D_INTERNAL_MIN_STACK_SAYS);
+         (i < D_DESC_ADDRESSES * D_INTERNAL_MIN_STACK_SAYS);
          ++i)
     {
-        _s->says[i] = d_desc_pack_say(_s->pack,
-                                      dj_internal_min_stack_keys[i]);
-        status      = (_s->says[i] != NULL) ? D_DESC_OK : D_DESC_BAD_TEXT;
+        struct dj_desc_style style;
+
+        d_desc_style_init(&style);
+        style.address = (uint8_t)(i / D_INTERNAL_MIN_STACK_SAYS);
+        const char* said = d_desc_pack_say_as(
+                               _s->pack,
+                               dj_internal_min_stack_keys
+                                   [i % D_INTERNAL_MIN_STACK_SAYS],
+                               &style);
+        _s->says[style.address][i % D_INTERNAL_MIN_STACK_SAYS] = said;
+        status = (said != NULL) ? D_DESC_OK : D_DESC_BAD_TEXT;
     }
 
     return (status == D_DESC_OK) ? 0 : -1;
+}
+
+/**
+ * @brief One of the stack's messages, in the address of the style its session
+ *        replies in (d_desc_replying; DS140 B), else the knob's.
+ *
+ * @param[in] _s     the stack.
+ * @param[in] _says  D_INTERNAL_MIN_STACK_SAY_*.
+ * @return the message.
+ */
+static const char*
+d_internal_min_stack_says(
+    const struct dj_min_stack_desc* _s,
+    unsigned                        _says
+)
+{
+    const struct dj_desc_style* style   = d_desc_replying(_s->session);
+    const unsigned              address = (style != NULL)
+                                              ? style->address
+                                              : (unsigned)
+                                                D_CFG_DESC_STYLE_ADDRESS;
+
+    return _s->says[(address < D_DESC_ADDRESSES) ? address : 0u][_says];
 }
 
 /*
@@ -1071,7 +1105,8 @@ d_internal_min_stack_no(
                                        _reply,
                                        _about,
                                        _said,
-                                       _s->says[_says]);
+                                       d_internal_min_stack_says(_s,
+                                                                 _says));
 }
 
 /**
@@ -1562,7 +1597,9 @@ d_internal_min_stack_as_said_with(
         category = D_DESC_CATEGORY_PREP;
     }
 
-    d_internal_min_stack_fill(_s->says[D_INTERNAL_MIN_STACK_SAY_ONCE_NOW],
+    d_internal_min_stack_fill(d_internal_min_stack_says(
+                                  _s,
+                                  D_INTERNAL_MIN_STACK_SAY_ONCE_NOW),
                               d_desc_word_of(_s->session,
                                              word,
                                              category),
@@ -2838,7 +2875,9 @@ d_internal_min_stack_new_name(
                      written,
                      n))
     {
-        d_internal_min_stack_fill(_s->says[D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD],
+        d_internal_min_stack_fill(d_internal_min_stack_says(
+                                      _s,
+                                      D_INTERNAL_MIN_STACK_SAY_KNOWN_WORD),
                                   written,
                                   why,
                                   sizeof(why));
@@ -3517,7 +3556,8 @@ d_internal_min_stack_none(
              sizeof(_reply->why) - n,
              "%s%s",
              (n != 0u) ? " " : "",
-             _s->says[D_INTERNAL_MIN_STACK_SAY_NONE_DONE]);
+             d_internal_min_stack_says(_s,
+                                       D_INTERNAL_MIN_STACK_SAY_NONE_DONE));
 
     return D_DESC_REFUSED;
 }
@@ -3676,7 +3716,9 @@ d_internal_min_stack_sequence(
                  sizeof(most),
                  "%u",
                  (unsigned)D_DESC_REPLY_TERMS);
-        d_internal_min_stack_fill(_s->says[D_INTERNAL_MIN_STACK_SAY_AT_MOST_DO],
+        d_internal_min_stack_fill(d_internal_min_stack_says(
+                                      _s,
+                                      D_INTERNAL_MIN_STACK_SAY_AT_MOST_DO),
                                   most,
                                   why,
                                   sizeof(why));

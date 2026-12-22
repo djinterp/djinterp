@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -34,7 +34,8 @@
 // D_TESTS_DESC_LAMP_HEAD
 //   constant: a lamp's head. The lamp: words, one with a sense; a
 // construction of its own, in a category the core opens, with a slot of a
-// category the pack defines; a message; and a corpus.
+// category the pack defines; a message, with a line for one address
+// (DS140 B); and a corpus.
 #define D_TESTS_DESC_LAMP_HEAD                                                \
     "# a lamp, named as it is dubbed\n"                                       \
     "pack test.lamp\n"                                                        \
@@ -57,7 +58,9 @@
     "(command (clause dub (obj $1) (as $2)))\n"                               \
     "DUBBED dubbed  : {name.new} => $1\n"                                     \
     "== messages\n"                                                           \
-    "dub-what = Dub it what? Say a name: dub the lamp sparky.\n"
+    "dub-what = Dub it what? Say a name: dub the lamp sparky.\n"              \
+    "dub-what.infinitive = Dub it what? Say a name: dub the lamp sparky, "    \
+    "or such.\n"
 
 static const char dj_internal_tests_desc_lamp[] =
     D_TESTS_DESC_LAMP_HEAD
@@ -190,6 +193,8 @@ d_tests_desc_pack_load
   A pack loaded, read, held and unloaded.
   Tests the following:
   - a pack loaded, read, held twice and unloaded
+  - a message's line for an address said where a style's address is its,
+    else its plain line (DS140 B)
 */
 static void
 d_tests_desc_pack_load(
@@ -202,6 +207,7 @@ d_tests_desc_pack_load(
     const struct dj_desc_pack*   held[2] = { 0 };
     char                         why[512] = { 0 };
     char                         out[256] = { 0 };
+    struct dj_desc_style         style;
 
     (void)d_test_suite_test(_suite,
                             "a pack loaded, read, held twice and "
@@ -250,6 +256,32 @@ d_tests_desc_pack_load(
                            "sparky.") == 0) &&
                    (d_desc_pack_say(pack,
                                     "dub") == NULL) ));
+
+    // a message's line for an address where the style's is one it has, else
+    // its plain line (DS140 B)
+    d_desc_style_init(&style);
+    style.address = (uint8_t)D_DESC_ADDRESS_INFINITIVE;
+    D_TEST_CHECK(_suite,
+                 ( (strcmp(d_desc_pack_say_as(pack,
+                                              "dub-what",
+                                              &style),
+                           "Dub it what? Say a name: dub the lamp sparky, "
+                           "or such.") == 0)                   &&
+                   (strcmp(d_desc_pack_say_as(pack,
+                                              "dub-what",
+                                              NULL),
+                           d_desc_pack_say(pack,
+                                           "dub-what")) == 0)  &&
+                   (d_desc_pack_say_as(pack,
+                                       "dub",
+                                       &style) == NULL) ));
+    style.address = (uint8_t)D_DESC_ADDRESS_FAMILIAR;
+    D_TEST_CHECK(_suite,
+                 (strcmp(d_desc_pack_say_as(pack,
+                                            "dub-what",
+                                            &style),
+                         d_desc_pack_say(pack,
+                                         "dub-what")) == 0));
     D_TEST_CHECK(_suite,
                  ( (d_desc_packs(session,
                                  held,
@@ -630,12 +662,13 @@ d_tests_desc_pack_limits(
     D_TEST_CHECK(_suite,
                  all);
 
-    // at its limits, it loads
+    // at its limits, it loads: its two messages are its plain line and its
+    // line for an address (DS140 B)
     d_desc_pack_limits_default(&limits);
     limits.bytes         = size;
     limits.entries       = 3u;
     limits.constructions = 2u;
-    limits.messages      = 1u;
+    limits.messages      = 2u;
     limits.sentences     = 1u;
     D_TEST_CHECK(_suite,
                  d_desc_pack_load(session,

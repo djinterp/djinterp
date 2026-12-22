@@ -2070,6 +2070,87 @@ d_internal_desc_gen_pack_words(
 }
 
 /**
+ * @brief A language's messages' lines for each address (DS140 B), where it
+ *        has any: one row of D_DESC_MESSAGES for each D_DESC_ADDRESS_*, NULL
+ *        where the plain line is said.
+ *
+ * @param[in,out] _pack  the writing.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_message_ways(
+    struct dj_internal_desc_gen_pack* _pack
+)
+{
+    static const char* const ways[3] = { "formal", "familiar", "infinitive" };
+    struct dj_desc_gen* const            gen  = _pack->gen;
+    const struct dj_desc_gen_lang* const lang = _pack->lang;
+    size_t                               a    = 0u;
+    size_t                               i    = 0u;
+    size_t                               k    = 0u;
+    int                                  held = 0;
+
+    // none: the plain lines for each address
+    if (lang->message_ways.count == 0u)
+    {
+        return 0;
+    }
+
+    held = d_desc_gen_line(gen,
+                           _pack->out,
+                           "// each message's line for an address "
+                           "(DS140 B): a row for each D_DESC_ADDRESS_*,\n"
+                           "// NULL where the plain line is said\n"
+                           "static const char* const "
+                           "%s_message_ways[D_DESC_ADDRESSES * "
+                           "D_DESC_MESSAGES] =\n{",
+                           _pack->p);
+
+    // each address, each message: its line, or NULL
+    for (a = 0u; (held == 0) && (a < 3u); ++a)
+    {
+        // each message
+        for (i = 0u; (held == 0) && (i < lang->messages.count); ++i)
+        {
+            const struct dj_desc_gen_message* const plain =
+                (const struct dj_desc_gen_message*)d_desc_gen_at(
+                    &lang->messages,
+                    i);
+            const char* text = NULL;
+
+            // its line for this address, where it has one
+            for (k = 0u; k < lang->message_ways.count; ++k)
+            {
+                const struct dj_desc_gen_message* const way =
+                    (const struct dj_desc_gen_message*)d_desc_gen_at(
+                        &lang->message_ways,
+                        k);
+
+                text = ( (way->way == a + 1u) &&
+                         (strcmp(way->key,
+                                 plain->key) == 0) ) ? way->text : text;
+            }
+
+            held = d_desc_gen_line(gen,
+                                   _pack->out,
+                                   "    // %s.%s\n    %s,",
+                                   plain->key,
+                                   ways[a],
+                                   (text != NULL)
+                                       ? d_desc_gen_c_string(gen,
+                                                             text)
+                                       : "NULL");
+        }
+    }
+
+    return (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "};\n")
+                       : -1;
+}
+
+/**
  * @brief The pack's fourth and fifth sections: its messages, and its core
  *        lexicon and grammar, as lines.
  *
@@ -2121,7 +2202,12 @@ d_internal_desc_gen_pack_lines(
 
     held = (held == 0) ? d_desc_gen_line(gen,
                                          _pack->out,
-                                         "};\n\n")
+                                         "};\n")
+                       : -1;
+    held = (held == 0) ? d_internal_desc_gen_message_ways(_pack) : -1;
+    held = (held == 0) ? d_desc_gen_line(gen,
+                                         _pack->out,
+                                         "")
                        : -1;
     held = (held == 0) ? d_desc_gen_rule_line(gen,
                                               _pack->out,
@@ -2531,7 +2617,7 @@ d_internal_desc_gen_variant_language(
                            "    %s_forms,\n    %s\n      "
                            "%s_readings,\n      %s },\n    %s_messages,\n"
                            "    %s%s,\n    %s_lexicon,\n"
-                           "    %s_grammar,\n    NULL\n};",
+                           "    %s_grammar,\n    NULL,\n    %s%s\n};",
                            _id,
                            _id,
                            d_desc_gen_c_string(gen,
@@ -2574,7 +2660,11 @@ d_internal_desc_gen_variant_language(
                            words ? _pack->p : "NULL",
                            words ? "_number_words" : "",
                            _p,
-                           _pack->p);
+                           _pack->p,
+                           (lang->message_ways.count > 0u) ? _pack->p
+                                                           : "NULL",
+                           (lang->message_ways.count > 0u) ? "_message_ways"
+                                                           : "");
 }
 
 /**
@@ -2715,6 +2805,7 @@ d_internal_desc_gen_pack_language(
                                                     NULL) &&
                                                    (lang->number_words->count
                                                     > 0u) );
+    const int                            ways  = (lang->message_ways.count > 0);
     struct dj_desc_gen_text              flags = { NULL, 0u, 0u, 0u };
     const char*                          hooks[D_DESC_GEN_HOOKS] = { NULL };
     size_t                               i     = 0u;
@@ -2781,12 +2872,15 @@ d_internal_desc_gen_pack_language(
                ? d_desc_gen_line(gen,
                                  _pack->out,
                                  "    %s%s,\n    %s_lexicon,\n"
-                                 "    %s_grammar,\n    NULL  // none in C; "
-                                 "a C++ language's object (DLanguage)\n};",
+                                 "    %s_grammar,\n    NULL,  // none in C; "
+                                 "a C++ language's object (DLanguage)\n"
+                                 "    %s%s\n};",
                                  words ? _pack->p : "NULL",
                                  words ? "_number_words" : "",
                                  _pack->p,
-                                 _pack->p)
+                                 _pack->p,
+                                 ways ? _pack->p : "NULL",
+                                 ways ? "_message_ways" : "")
                : -1;
 
     // each variant (L34 B)

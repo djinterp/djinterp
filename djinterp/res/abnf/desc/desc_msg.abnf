@@ -18,14 +18,17 @@
 ; backslash. An unquoted sentence holds no quote, and no # after a space.
 ;   What ABNF does not say: a key comes once in a file; every language's file
 ; for the same messages has the same keys in the same order (S1); the
-; engine's own are the names desc_language.h gives them.
+; engine's own are the names desc_language.h gives them. A key with an
+; address, "push-what.familiar", is that message's line for the address
+; (DS140 B): it comes after the key's plain line, once for each address,
+; and is the file's own, not counted among its keys.
 ;   Where the reader takes more: a quote in an unquoted sentence.
 ;
 ;
 ; path:      /res/abnf/desc/desc_msg.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.11
+;                                                            revised: 2026.12.22
 ;*******************************************************************************
 
 msg-file     = *( skip-line / msg-line )
@@ -33,7 +36,10 @@ msg-line     = msg-item line-end
 
 ; key = text; %s in it is a word or a name, %lu a count
 msg-item     = msg-key [ fsp ] "=" [ [ fsp ] msg-text ]
-msg-key      = LCALPHA *( LCALPHA / DIGIT / "-" )
+msg-key      = msg-name [ "." msg-way ]
+msg-name     = LCALPHA *( LCALPHA / DIGIT / "-" )
+; the address a line is for (DS140 B)
+msg-way      = %s"formal" / %s"familiar" / %s"infinitive"
 msg-text     = gen-quoted / msg-plain
 msg-plain    = msg-first *( msg-char / fsp msg-first )
 msg-first    = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF

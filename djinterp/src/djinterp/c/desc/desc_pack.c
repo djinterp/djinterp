@@ -2698,6 +2698,51 @@ d_desc_pack_say(
     return NULL;
 }
 
+// dj_internal_desc_pack_ways
+//   constant: each address's name, by its D_DESC_ADDRESS_*, as a message's
+// line for it is keyed: "push-what.familiar" (DS140 B).
+static const char* const dj_internal_desc_pack_ways[D_DESC_ADDRESSES] =
+{
+    "formal", "familiar", "infinitive"
+};
+
+/*
+d_desc_pack_say_as
+  The key's line for the style's address, "KEY.ADDRESS", where the pack has
+one; else its plain line. A key too long to name with its address has its
+plain line.
+*/
+const char*
+d_desc_pack_say_as(
+    const struct dj_desc_pack*  _pack,
+    const char*                 _key,
+    const struct dj_desc_style* _style
+)
+{
+    char           key[D_CFG_DESC_LINE] = { 0 };
+    const unsigned address = (_style != NULL)
+                                 ? _style->address
+                                 : (unsigned)D_CFG_DESC_STYLE_ADDRESS;
+    const char*    text = NULL;
+
+    // the address's own line, where it is named and the pack has it
+    if ( (_key != NULL)                &&
+         (address < D_DESC_ADDRESSES)  &&
+         (strlen(_key) + 12u < sizeof(key)) )
+    {
+        (void)snprintf(key,
+                       sizeof(key),
+                       "%s.%s",
+                       _key,
+                       dj_internal_desc_pack_ways[address]);
+        text = d_desc_pack_say(_pack,
+                               key);
+    }
+
+    return (text != NULL) ? text : d_desc_pack_say(_pack,
+                                                   _key);
+}
+
 /*
 d_desc_pack_words
   The pack's lexicon, which may be changed; `NULL` with no pack or none.

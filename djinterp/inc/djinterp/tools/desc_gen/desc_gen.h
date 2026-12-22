@@ -271,6 +271,8 @@ struct dj_desc_gen_message
 {
     const char* key;
     const char* text;
+    unsigned    way;   // 0 its plain line; else 1 + the D_DESC_ADDRESS_* of
+                       // its line for that address, "key.familiar" (DS140 B)
 };
 
 // dj_desc_gen_gram
@@ -333,6 +335,8 @@ struct dj_desc_gen_lang
     struct dj_desc_gen_rules  rules;
     struct dj_desc_gen_array  lists;
     struct dj_desc_gen_array  messages;
+    struct dj_desc_gen_array  message_ways;  // its messages' lines for an
+                                             // address (DS140 B)
     struct dj_desc_gen_array  lex;
     struct dj_desc_gen_array  gram;
     struct dj_desc_gen_array* number_words;
@@ -880,6 +884,27 @@ d_desc_gen_read_messages(
     struct dj_desc_gen*       _gen,
     const char*               _path,
     struct dj_desc_gen_array* _messages
+);
+
+/**
+ * @brief Reads a messages file (.msg) as d_desc_gen_read_messages does, and
+ *        its lines for an address, "key.familiar = text" (DS140 B), each
+ *        after its plain line and once, put in _ways where it is given.
+ *
+ * @param[in,out] _gen       the run.
+ * @param[in]     _path      the file.
+ * @param[out]    _messages  the plain lines (dj_desc_gen_message), put at
+ *                           its end.
+ * @param[out]    _ways      the lines for an address, or `NULL` to check them
+ *                           and keep none.
+ * @return 0, or -1, said.
+ */
+int
+d_desc_gen_read_message_ways(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _messages,
+    struct dj_desc_gen_array* _ways
 );
 
 /**

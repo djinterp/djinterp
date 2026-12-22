@@ -2824,7 +2824,8 @@ const struct dj_desc_language dj_desc_en =
     dj_internal_desc_en_number_words,
     dj_internal_desc_en_lexicon,
     dj_internal_desc_en_grammar,
-    NULL  // none in C; a C++ language's object (DLanguage)
+    NULL,  // none in C; a C++ language's object (DLanguage)
+    NULL
 };
 
 // dj_desc_en_gb_meta
@@ -3808,6 +3809,7 @@ const struct dj_desc_language dj_desc_en_gb =
     dj_internal_desc_en_number_words,
     dj_internal_desc_en_gb_lexicon,
     dj_internal_desc_en_grammar,
+    NULL,
     NULL
 };
 

@@ -298,7 +298,9 @@ d_desc_evidence_fold(
 
 /*
 d_desc_internal_style_default
-  d_desc_style_init, then the language's serial comma; with no session, the
+  The style the session replies in now (d_desc_replying; DS140 B), so that
+what a receiver writes in its reply is in the reply's style; else
+d_desc_style_init, then the language's serial comma; with no session, the
 knobs' alone.
 */
 void
@@ -307,6 +309,15 @@ d_desc_internal_style_default(
     struct dj_desc_style* _style
 )
 {
+    // the style the session replies in now
+    if ( (_session != NULL) &&
+         (_session->replying != NULL) )
+    {
+        *_style = *_session->replying;
+
+        return;
+    }
+
     d_desc_style_init(_style);
 
     // the language's serial comma and grouping, where there is a session

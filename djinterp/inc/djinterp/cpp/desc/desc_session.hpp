@@ -2388,6 +2388,28 @@ public:
     }
 
     /**
+     * @brief One of the pack's messages, by its key, in a style's address
+     *        (DS140 B): its line for the address where the pack has one, else
+     *        its plain line.
+     *
+     * @param[in] _key    the key.
+     * @param[in] _style  the style.
+     * @return the message; "" for a key it has not.
+     */
+    std::string
+    say(
+        const std::string& _key,
+        const DStyle&      _style
+    ) const
+    {
+        const char* message = ::d_desc_pack_say_as(m_pack,
+                                                   _key.c_str(),
+                                                   &_style.core());
+
+        return (message != D_NULLPTR) ? std::string(message) : std::string();
+    }
+
+    /**
      * @brief The C pack.
      *
      * @return the pack; NULL when it is not loaded.

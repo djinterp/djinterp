@@ -537,6 +537,8 @@ d_internal_desc_gen_language(
 
     d_desc_gen_array_init(&_lang->messages,
                           sizeof(struct dj_desc_gen_message));
+    d_desc_gen_array_init(&_lang->message_ways,
+                          sizeof(struct dj_desc_gen_message));
     d_desc_gen_array_init(&_lang->lex,
                           sizeof(const char*));
     d_desc_gen_array_init(&_lang->gram,
@@ -559,9 +561,10 @@ d_internal_desc_gen_language(
                               path,
                               folder,
                               "messages.msg") == 0) )
-               ? d_desc_gen_read_messages(_gen,
-                                          path,
-                                          &_lang->messages)
+               ? d_desc_gen_read_message_ways(_gen,
+                                              path,
+                                              &_lang->messages,
+                                              &_lang->message_ways)
                : -1;
     held = (held == 0) ? d_internal_desc_gen_check_messages(_gen,
                                                             _lang,

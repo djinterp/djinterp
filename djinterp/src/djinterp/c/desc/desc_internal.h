@@ -2400,6 +2400,10 @@ struct dj_desc
     uint16_t                         asked_size;
     char                             asked_text[D_CFG_DESC_REPORT_TEXT];
     const struct dj_desc_receiver*   about[D_CFG_DESC_GROUP];
+    // the style a conversation writes its replies in while it offers a
+    // sentence and writes what is said back, or NULL (d_desc_replying), so
+    // that a message is in the reply's address (DS140 B)
+    const struct dj_desc_style*      replying;
 };
 
 // D_INTERNAL_DESC_ASKED_NONE

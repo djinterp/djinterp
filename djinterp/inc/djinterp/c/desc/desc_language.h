@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/c/desc/desc_language.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -368,6 +368,11 @@ struct dj_desc_orthography
 //   constant: how many messages a language gives.
 #define D_DESC_MESSAGES                41u
 
+// D_DESC_ADDRESSES
+//   constant: how many ways a command addresses (desc_style.h's
+// D_DESC_ADDRESS_*): a message may have a line for each (DS140 B).
+#define D_DESC_ADDRESSES               3u
+
 
 //==============================================================================
 // 2.  THE LANGUAGE
@@ -635,6 +640,14 @@ struct dj_desc_language
                                                       // language; the object
                                                       // of one made at run
                                                       // time
+    const char* const*                 message_ways;  // a message's line for
+                                                      // each address
+                                                      // (DS140 B), one row of
+                                                      // D_DESC_MESSAGES for
+                                                      // each D_DESC_ADDRESS_*,
+                                                      // NULL where the plain
+                                                      // line is said; NULL
+                                                      // for none
 };
 
 

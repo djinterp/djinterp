@@ -2511,8 +2511,70 @@ d_desc_gen_read_lists(
     return held;
 }
 
+// dj_internal_desc_gen_ways
+//   constant: each address's name, by its D_DESC_ADDRESS_*, as a message's
+// line for it is keyed (DS140 B).
+static const char* const dj_internal_desc_gen_ways[3] =
+{
+    "formal", "familiar", "infinitive"
+};
+
 /**
- * @brief Reads a messages line: "key = text", the text quoted or not.
+ * @brief Reads the address of a message's line for one: ".formal",
+ *        ".familiar" or ".infinitive" after its key (DS140 B).
+ *
+ * @param[in,out] _gen      the run.
+ * @param[in]     _line     the line.
+ * @param[in]     _size     its bytes.
+ * @param[in]     _where    its place, for a fault.
+ * @param[in,out] _at       at the ".", then past the address.
+ * @param[out]    _message  the message: its way.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_message_way(
+    struct dj_desc_gen*         _gen,
+    const char*                 _line,
+    size_t                      _size,
+    const char*                 _where,
+    size_t*                     _at,
+    struct dj_desc_gen_message* _message
+)
+{
+    size_t       way  = 0u;
+    const size_t from = ++*_at;
+
+    (void)d_internal_desc_gen_run(_line,
+                                  _size,
+                                  _at,
+                                  "",
+                                  "a");
+
+    // the address's name
+    for (way = 0u; way < 3u; ++way)
+    {
+        // this one
+        if ( (strlen(dj_internal_desc_gen_ways[way]) == *_at - from) &&
+             (strncmp(_line + from,
+                      dj_internal_desc_gen_ways[way],
+                      *_at - from) == 0) )
+        {
+            _message->way = (unsigned)way + 1u;
+
+            return 0;
+        }
+    }
+
+    return d_desc_gen_fail(_gen,
+                           "%s: a message's line for an address is "
+                           "key.formal, key.familiar or key.infinitive",
+                           _where);
+}
+
+/**
+ * @brief Reads a messages line: "key = text", the text quoted or not; or
+ *        "key.familiar = text", a line for an address (DS140 B).
  *
  * @param[in,out] _gen      the run.
  * @param[in]     _line     the line.
@@ -2549,10 +2611,24 @@ d_internal_desc_gen_message(
                                       "-",
                                       "a0");
         key = at;
-        (void)d_internal_desc_gen_spaces(_line,
-                                         size,
-                                         &at);
     }
+
+    // a line for an address after the key (DS140 B)
+    if ( (key != 0u)         &&
+         (_line[at] == '.')  &&
+         (d_internal_desc_gen_message_way(_gen,
+                                          _line,
+                                          size,
+                                          _where,
+                                          &at,
+                                          _message) != 0) )
+    {
+        return -1;
+    }
+
+    (void)d_internal_desc_gen_spaces(_line,
+                                     size,
+                                     &at);
 
     // no key, or no "=" after it: said
     if ( (key == 0u) ||
@@ -2604,10 +2680,42 @@ d_internal_desc_gen_message(
              (text != NULL) ) ? 0 : -1;
 }
 
+/**
+ * @brief Whether messages have a key.
+ *
+ * @param[in] _messages  the messages (dj_desc_gen_message).
+ * @param[in] _key       the key.
+ * @return 1 when one has it, else 0.
+ */
+static
+int
+d_internal_desc_gen_has_key(
+    const struct dj_desc_gen_array* _messages,
+    const char*                     _key
+)
+{
+    size_t k = 0u;
+
+    // each message
+    for (k = 0u; k < _messages->count; ++k)
+    {
+        // this one
+        if (strcmp(((const struct dj_desc_gen_message*)d_desc_gen_at(
+                                                           _messages,
+                                                           k))->key,
+                   _key) == 0)
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
 /*
 d_desc_gen_read_messages
   Reads a messages file (.msg): each line a key and its text, each key once, in
-order.
+order; its lines for an address checked and not kept.
 */
 int
 d_desc_gen_read_messages(
@@ -2616,11 +2724,35 @@ d_desc_gen_read_messages(
     struct dj_desc_gen_array* _messages
 )
 {
-    struct dj_desc_gen_array lines;  // filled before it is read
-    size_t                   i    = 0u;
-    size_t                   k    = 0u;
-    int                      held = 0;
+    return d_desc_gen_read_message_ways(_gen,
+                                        _path,
+                                        _messages,
+                                        NULL);
+}
 
+/*
+d_desc_gen_read_message_ways
+  Each line a key and its text, each key once, in order; a line for an address
+after its key's plain line, once for each address, kept in _ways where given.
+*/
+int
+d_desc_gen_read_message_ways(
+    struct dj_desc_gen*       _gen,
+    const char*               _path,
+    struct dj_desc_gen_array* _messages,
+    struct dj_desc_gen_array* _ways
+)
+{
+    struct dj_desc_gen_array  none;  // the lines for an address, where
+                                     // _ways is NULL
+    struct dj_desc_gen_array  lines;  // filled before it is read
+    struct dj_desc_gen_array* ways = (_ways != NULL) ? _ways : &none;
+    size_t                    i    = 0u;
+    size_t                    k    = 0u;
+    int                       held = 0;
+
+    d_desc_gen_array_init(&none,
+                          sizeof(struct dj_desc_gen_message));
     d_desc_gen_array_init(&lines,
                           sizeof(struct dj_desc_gen_line));
     held = d_desc_gen_logical(_gen,
@@ -2639,8 +2771,9 @@ d_desc_gen_read_messages(
         const char* const where = d_internal_desc_gen_where(_gen,
                                                             _path,
                                                             line->number);
-        struct dj_desc_gen_message message = { NULL, NULL };
-        struct dj_desc_gen_message* slot   = NULL;
+        struct dj_desc_gen_message  message = { NULL, NULL, 0u };
+        struct dj_desc_gen_message* slot    = NULL;
+        struct dj_desc_gen_array*   into    = NULL;
 
         held = (where != NULL) ? d_internal_desc_gen_message(_gen,
                                                              line->text,
@@ -2648,18 +2781,21 @@ d_desc_gen_read_messages(
                                                              &message)
                                : -1;
 
-        // a key twice: said
+        into = (message.way == 0u) ? _messages : ways;
+
+        // a key twice, or for an address twice: said
         for (k = 0u;
              ( (held == 0) &&
-               (k < _messages->count) );
+               (k < into->count) );
              ++k)
         {
             const struct dj_desc_gen_message* const other =
-                (const struct dj_desc_gen_message*)d_desc_gen_at(_messages,
+                (const struct dj_desc_gen_message*)d_desc_gen_at(into,
                                                                  k);
 
-            held = (strcmp(other->key,
-                           message.key) == 0)
+            held = ( (strcmp(other->key,
+                             message.key) == 0) &&
+                     (other->way == message.way) )
                        ? d_desc_gen_fail(_gen,
                                          "%s: %s twice",
                                          where,
@@ -2667,9 +2803,20 @@ d_desc_gen_read_messages(
                        : 0;
         }
 
+        // a line for an address: after its key's plain line
+        held = ( (held == 0)          &&
+                 (message.way != 0u)  &&
+                 (!d_internal_desc_gen_has_key(_messages,
+                                               message.key)) )
+                   ? d_desc_gen_fail(_gen,
+                                     "%s: %s's line for an address before "
+                                     "its plain line, or with none",
+                                     where,
+                                     message.key)
+                   : held;
         slot = (held == 0) ? (struct dj_desc_gen_message*)d_desc_gen_push(
                                                               _gen,
-                                                              _messages)
+                                                              into)
                            : NULL;
         held = (slot != NULL) ? 0 : -1;
 

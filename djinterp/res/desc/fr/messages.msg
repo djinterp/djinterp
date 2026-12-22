@@ -3,6 +3,10 @@
 # them. %s is a word or a name, %lu a count. A value is the rest of its line;
 # a quoted one ("...") keeps its spaces. A mark that French spaces (; : ? !)
 # has its narrow no-break space before it, as the writer puts one.
+#   A sentence that speaks to the one told has a line for each address
+# after its plain one, vous's (DS140 B): "say-which.familiar" for tu,
+# "say-which.infinitive" as instructions are written. "Vouliez-vous dire"
+# asks, and an instruction does not, so it has no infinitive line.
 
 unknown-word = Je ne connais pas le mot « %s ».
 stopped      = Je n'ai pas pu lire au-delà de « %s »
@@ -10,6 +14,7 @@ ended        = La phrase s'est arrêtée trop tôt
 expected     = " : j'attendais "
 or           = " ou "
 did-you-mean = "Vouliez-vous dire : "
+did-you-mean.familiar = "Voulais-tu dire : "
 question     = " ?"
 ambiguous    = Cela se lit de %lu façons qui ne veulent pas dire la même chose ; dites-le autrement.
 not-for      = Rien ici n'est pour la %s.
@@ -43,5 +48,9 @@ frame-that   = "une proposition avec « que »"
 frame-to     = "un verbe à l'infinitif"
 frame-as     = "un nom avec « comme »"
 about-ones   = Cela pourrait concerner %s ; dites lequel.
+about-ones.familiar = Cela pourrait concerner %s ; dis lequel.
+about-ones.infinitive = Cela pourrait concerner %s ; dire lequel.
 say-which    = Je le fais à un seul à la fois ; dites lequel.
+say-which.familiar = Je le fais à un seul à la fois ; dis lequel.
+say-which.infinitive = Je le fais à un seul à la fois ; dire lequel.
 frame-two    = deux compléments

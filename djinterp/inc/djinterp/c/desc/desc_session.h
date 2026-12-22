@@ -633,7 +633,9 @@ d_desc_reader(
 );
 
 /**
- * @brief One of the engine's sentences, in the session's language.
+ * @brief One of the engine's sentences, in the session's language, and in
+ *        the address of the style it replies in (d_desc_replying; DS140 B)
+ *        where the language has a line for that address.
  *
  * @param[in] _session  the session.
  * @param[in] _message  D_DESC_MESSAGE_*.
@@ -666,6 +668,23 @@ d_desc_message_fill(
     size_t                _word_size,
     char*                 _out,
     size_t                _capacity
+);
+
+/**
+ * @brief The style a session writes its replies in now (DS140 B): the one
+ *        d_desc_converse or d_desc_converse_group was given, while it reads
+ *        and offers a sentence and writes what is said back. A receiver
+ *        finds its messages with it (d_desc_pack_say_as), as the engine finds
+ *        its own (d_desc_message), so a message is in the reply's address;
+ *        and d_desc_say writes in it when given no style.
+ *
+ * @param[in] _session  the session.
+ * @return the style, or `NULL` outside a conversation, or for one given no
+ *         style: the knobs' style then.
+ */
+const struct dj_desc_style*
+d_desc_replying(
+    const struct dj_desc* _session
 );
 
 /**
@@ -766,7 +785,9 @@ d_desc_scope_meaning(
  *
  * @param[in,out] _session   the session.
  * @param[in]     _term      the term.
- * @param[in]     _style     the style, or `NULL` for the defaults.
+ * @param[in]     _style     the style, or `NULL` for the one the session
+ *                           replies in now (d_desc_replying), else the
+ *                           defaults.
  * @param[out]    _out       where to write; may be `NULL` when _capacity is 0.
  * @param[in]     _capacity  _out's size, in bytes.
  * @return the length, as d_desc_term_write gives it; 0 when no construction

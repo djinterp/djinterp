@@ -1135,8 +1135,9 @@ nothing to stand for: French's &quot;cela est vide&quot; for
 </table>
 <h3 id="63-msg-one-sentence-a-line">6.3 <code>.msg</code>: one sentence
 a line</h3>
-<pre><code>line  = KEY SP* &quot;=&quot; SP* VALUE | comment | blank
+<pre><code>line  = KEY [&quot;.&quot; WAY] SP* &quot;=&quot; SP* VALUE | comment | blank
 KEY   = lower-case words joined by &quot;-&quot;       ; becomes {SAYS}_KEY
+WAY   = formal | familiar | infinitive      ; the line for an address
 VALUE = the rest of the line; &quot;...&quot; keeps its spaces; %s is a word, %lu a count</code></pre>
 <ul>
 <li><strong>S1.</strong> Every language's <code>.msg</code> for a module
@@ -1144,6 +1145,18 @@ MUST have the same keys in the same order. The generator refuses a file
 that does not.</li>
 <li><strong>S2.</strong> Messages are for refusals and for help, never
 for answers. An answer is a term (M4).</li>
+<li><strong>S12.</strong> A message that speaks to the one told may have a
+line for each address after its plain line, <code>KEY.WAY</code>, once for
+each (DS140 B): French's <code>push-what.familiar = Empiler quoi ? Dis un
+nombre : empile 5.</code> and <code>push-what.infinitive = Empiler quoi ?
+Dire un nombre : empiler 5.</code>. A line for an address is the file's own,
+not one of the keys S1 counts; a pack's limit counts it among its messages. While a conversation offers a sentence, the
+session knows the style it replies in (<code>d_desc_replying</code>):
+<code>d_desc_message</code> says the engine's message in that style's
+address, and a receiver finds its own with <code>d_desc_pack_say_as</code>
+(C++: <code>DPack::say(key, style)</code>), so a message is in the reply's
+address; where a message has no line for it, its plain one. A receiver's
+<code>d_desc_say</code> given no style writes in the reply's style too.</li>
 </ul>
 <h3 id="64-elicit-the-word-forms-questions">6.4 <code>elicit.def</code>:
 the word form's questions</h3>
@@ -1852,7 +1865,8 @@ words glued ("l'élément", "j'ai") or spaced ("cet élément", "mon
 idée"), contractions ("du", "des", "au"), a narrow no-break space before
 ";", ":", "?" and "!", a decimal comma, and a participle agreeing with
 its subject ("la pile a été vidée"). How a command addresses and a
-question asks is the style's (DS123 B, built 2026-12-22): its
+question asks is the style's (DS123 B, built 2026-12-22), and the engine's
+and the stack's messages too (DS140 B): its
 <code>address</code>, formal ("Empilez 5."), familiar ("Empile 5.",
 "Montre-les-moi.") or the infinitive ("Empiler 5.", "Ne pas le
 dépiler."), and its <code>asking</code>, marked ("Est-ce que la pile est

@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_receiver.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -365,7 +365,8 @@ const char* const SLED_PACK =
     "verb push sense=shove\n"
     "noun sled\n"
     "== messages\n"
-    "whoa = The sled is heavy.\n";
+    "whoa = The sled is heavy.\n"
+    "whoa.familiar = The sled's heavy.\n";
 
 /**
  * @brief A sentence read and offered to a receiver.
@@ -746,6 +747,16 @@ d_tests_desc_receiver_pack(
         check_text(_suite,
                    "a message",
                    pack.say("whoa"),
+                   "The sled is heavy.");
+        check_text(_suite,
+                   "a message's line for an address (DS140 B)",
+                   pack.say("whoa",
+                            DStyle().address(DAddress::familiar)),
+                   "The sled's heavy.");
+        check_text(_suite,
+                   "a message's plain line, for an address it has none for",
+                   pack.say("whoa",
+                            DStyle().address(DAddress::infinitive)),
                    "The sled is heavy.");
         D_TEST_CHECK(_suite,
                      ( (pack.version() == 1ul)  &&
