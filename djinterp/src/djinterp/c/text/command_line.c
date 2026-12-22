@@ -1095,9 +1095,9 @@ d_command_line_split(
         return D_COMMAND_LINE_BAD_ARGUMENT;
     }
 
-    const struct dj_pack_text            line = d_pack_text_from_span(
-                                                    (_line != NULL) ? _line : "",
-                                                    _length);
+    const struct dj_pack_text            line =
+        d_pack_text_from_span((_line != NULL) ? _line : "",
+                              _length);
     struct dj_internal_command_line_word word = { _words,
                                                   false,
                                                   false };

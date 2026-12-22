@@ -83,9 +83,10 @@ d_internal_float_text_digits(
     int _kind
 )
 {
-    const int mantissa = (_kind == D_INTERNAL_FLOAT_TEXT_FLOAT)  ? FLT_MANT_DIG
-                       : (_kind == D_INTERNAL_FLOAT_TEXT_DOUBLE) ? DBL_MANT_DIG
-                       :                                           LDBL_MANT_DIG;
+    const int mantissa =
+        (_kind == D_INTERNAL_FLOAT_TEXT_FLOAT)    ? FLT_MANT_DIG
+        : (_kind == D_INTERNAL_FLOAT_TEXT_DOUBLE) ? DBL_MANT_DIG
+        :                                           LDBL_MANT_DIG;
 
     return 1 + (((mantissa * 30103) + 99999) / 100000);
 }
@@ -239,7 +240,7 @@ d_internal_float_text_read(
     union dj_internal_float_text_value* _value
 )
 {
-    char         point[D_FLOAT_TEXT_POINT_MAX];
+    char         point[D_FLOAT_TEXT_POINT_MAX];  // filled before it is read
     const size_t point_length = d_float_text_point(point);
 
     // no text, or more than a copy could hold
@@ -250,6 +251,7 @@ d_internal_float_text_read(
         return D_FLOAT_TEXT_INVALID;
     }
 
+    // filled before it is read
     char         stack[D_INTERNAL_FLOAT_TEXT_STACK];
     const size_t room  = (_length * point_length) + 1u;
     char* const  input = (room <= sizeof(stack))
@@ -391,7 +393,7 @@ d_internal_float_text_normalize(
     size_t _length
 )
 {
-    char         point[D_FLOAT_TEXT_POINT_MAX];
+    char         point[D_FLOAT_TEXT_POINT_MAX];  // filled before it is read
     const size_t point_length = d_float_text_point(point);
     char* const  found        = strstr(_text,
                                        point);
@@ -541,7 +543,7 @@ d_internal_float_text_write(
          digits <= last;
          ++digits)
     {
-        union dj_internal_float_text_value back;
+        union dj_internal_float_text_value back;  // filled before it is read
         char*                              end   = NULL;
         const int                          saved = errno;
 
@@ -614,7 +616,7 @@ d_float_text_point(
     char _out[D_FLOAT_TEXT_POINT_MAX]
 )
 {
-    char      probe[2u * D_FLOAT_TEXT_POINT_MAX];
+    char      probe[2u * D_FLOAT_TEXT_POINT_MAX];  // filled before it is read
     const int written = snprintf(probe,
                                  sizeof(probe),
                                  "%.1f",
@@ -658,7 +660,7 @@ d_float_text_read_float(
     float*      _out
 )
 {
-    union dj_internal_float_text_value value;
+    union dj_internal_float_text_value value;  // filled before it is read
     const int                          status =
         d_internal_float_text_read(D_INTERNAL_FLOAT_TEXT_FLOAT,
                                    _text,
@@ -685,7 +687,7 @@ d_float_text_read_double(
     double*     _out
 )
 {
-    union dj_internal_float_text_value value;
+    union dj_internal_float_text_value value;  // filled before it is read
     const int                          status =
         d_internal_float_text_read(D_INTERNAL_FLOAT_TEXT_DOUBLE,
                                    _text,
@@ -712,7 +714,7 @@ d_float_text_read_long_double(
     long double* _out
 )
 {
-    union dj_internal_float_text_value value;
+    union dj_internal_float_text_value value;  // filled before it is read
     const int                          status =
         d_internal_float_text_read(D_INTERNAL_FLOAT_TEXT_LONG_DOUBLE,
                                    _text,
@@ -745,7 +747,7 @@ d_float_text_write_float(
     char  _out[D_FLOAT_TEXT_MAX]
 )
 {
-    union dj_internal_float_text_value value;
+    union dj_internal_float_text_value value;  // filled before it is read
 
     value.f = _value;
 
@@ -766,7 +768,7 @@ d_float_text_write_double(
     char   _out[D_FLOAT_TEXT_MAX]
 )
 {
-    union dj_internal_float_text_value value;
+    union dj_internal_float_text_value value;  // filled before it is read
 
     value.d = _value;
 
@@ -787,7 +789,7 @@ d_float_text_write_long_double(
     char        _out[D_FLOAT_TEXT_MAX]
 )
 {
-    union dj_internal_float_text_value value;
+    union dj_internal_float_text_value value;  // filled before it is read
 
     value.r = _value;
 

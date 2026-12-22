@@ -354,8 +354,8 @@ d_text_distance(
     size_t      _limit
 )
 {
-    char  a_stack[D_INTERNAL_DISTANCE_STACK_TEXT];
-    char  b_stack[D_INTERNAL_DISTANCE_STACK_TEXT];
+    char  a_stack[D_INTERNAL_DISTANCE_STACK_TEXT];  // filled before it is read
+    char  b_stack[D_INTERNAL_DISTANCE_STACK_TEXT];  // filled before it is read
     char* a_copy = NULL;
     char* b_copy = NULL;
 
