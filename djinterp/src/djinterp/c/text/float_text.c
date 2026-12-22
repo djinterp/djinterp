@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/text/float_text.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/text/float_text.h"  // corresponding header
 
@@ -23,6 +23,12 @@
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // strtof, strtod, strtold, malloc, free
 #include <string.h>  // memcpy, memmove, memcmp, strchr, strlen, strstr
+
+// djinterp
+#include "../../../../inc/djinterp/env/env.h"  // D_ENV_OS_ID, D_ENV_IS_OS_*
+#if D_ENV_IS_OS_WINDOWS(D_ENV_OS_ID)
+#include "../../../../inc/djinterp/env/os/env_windows.h"  // D_ENV_WIN_IS_MINGW
+#endif
 
 
 //==============================================================================
