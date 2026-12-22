@@ -26,30 +26,29 @@
 *
 *   Text is read in the C locale's form. Integers are read here, digit by
 * digit, so a value means the same everywhere; a real is checked to be in C's
-* form and then read by strtod with the locale's decimal point put in, and
-* written by snprintf with it taken out.
+* form and then read, and written, by text's float_text.h, whatever the
+* locale's decimal point.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/option/option_env.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env.h"  // corresponding header
 // std
-#include <errno.h>   // errno, ENOENT, ERANGE
-#include <locale.h>  // localeconv, struct lconv
-#include <math.h>    // HUGE_VAL
+#include <errno.h>   // ENOENT, ERANGE
 #include <stdio.h>   // snprintf
-#include <stdlib.h>  // strtod
-#include <string.h>  // memchr, memcpy, memmove, strcmp, strlen, strncmp
+#include <string.h>  // memchr, memcpy, memmove, strcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"              // framework root
 #include "../../../../inc/djinterp/c/dstdlib.h"               // d_getenv_copy
 #include "../../../../inc/djinterp/c/meta/type_info.h"        // D_TYPE_*
 #include "../../../../inc/djinterp/c/option/option_common.h"  // d_option_*
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // the set
+#include "../../../../inc/djinterp/c/text/text_distance.h"    // d_text_distance
+#include "../../../../inc/djinterp/c/text/float_text.h"       // reals read and written in C's form
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t,
                                                        // uintptr_t, INT64_MAX
@@ -2950,8 +2949,9 @@ d_option_env_resolve(
  * @param[in] _size  its length.
  * @return the distance; 9 for either longer than 63 characters.
  *
- * The optimal string alignment distance, over three rows of a table rather
- * than all of it.
+ * The optimal string alignment distance, text's d_text_distance with ASCII
+ * case folded; no limit, as both lengths are at most
+ * D_INTERNAL_OPTION_ENV_NAME_MAX.
  */
 static
 uint32_t
@@ -2962,7 +2962,6 @@ d_internal_option_env_distance(
 )
 {
     const size_t length = strlen(_name);
-    uint32_t     rows[3][D_INTERNAL_OPTION_ENV_NAME_MAX + 2u] = { 0 };
 
     // names too long to measure are far apart
     if ( (length > D_INTERNAL_OPTION_ENV_NAME_MAX) ||
@@ -2971,47 +2970,12 @@ d_internal_option_env_distance(
         return 9u;
     }
 
-    // the first row: the cost of inserting each character
-    for (size_t j = 0u; j <= _size; ++j)
-    {
-        rows[1][j] = (uint32_t)j;
-    }
-
-    // each row from the last two
-    for (size_t i = 1u; i <= length; ++i)
-    {
-        uint32_t* const two  = rows[(i + 2u) % 3u];
-        uint32_t* const one  = rows[i % 3u];
-        uint32_t* const here = rows[(i + 1u) % 3u];
-        const char      a    = d_internal_option_env_lower(_name[i - 1u]);
-
-        here[0] = (uint32_t)i;
-
-        // each column, the cheapest edit
-        for (size_t j = 1u; j <= _size; ++j)
-        {
-            const char     b    = d_internal_option_env_lower(_text[j - 1u]);
-            const uint32_t cost = (a == b) ? 0u : 1u;
-            uint32_t       best = one[j - 1u] + cost;
-
-            best = (one[j] + 1u < best) ? (one[j] + 1u) : best;
-            best = (here[j - 1u] + 1u < best) ? (here[j - 1u] + 1u) : best;
-
-            // a swap of the two last characters of each
-            if ( (i > 1u)                                           &&
-                 (j > 1u)                                           &&
-                 (a == d_internal_option_env_lower(_text[j - 2u]))  &&
-                 (d_internal_option_env_lower(_name[i - 2u]) == b)  &&
-                 (two[j - 2u] + 1u < best) )
-            {
-                best = two[j - 2u] + 1u;
-            }
-
-            here[j] = best;
-        }
-    }
-
-    return rows[(length + 1u) % 3u][_size];
+    return (uint32_t)d_text_distance(_name,
+                                     length,
+                                     _text,
+                                     _size,
+                                     D_TEXT_DISTANCE_FOLD_CASE,
+                                     (length > _size) ? length : _size);
 }
 
 /**
@@ -5089,8 +5053,8 @@ d_internal_option_env_read_int(
  * @return 1, or 0 for text that is not one, or one that overflows.
  *
  * The text is held to C's alphabet - digits, a sign, '.', an exponent -
- * or to inf, infinity and nan, so a locale's own form ("1,5") is refused, and
- * then copied with the locale's decimal point in place of '.' for strtod.
+ * or to inf, infinity and nan, so a locale's own form ("1,5") and a hex float
+ * are refused; text's float reader reads it whatever the locale.
  */
 static
 int
@@ -5100,24 +5064,17 @@ d_internal_option_env_read_real(
     double*     _value
 )
 {
-    char                buffer[D_INTERNAL_OPTION_ENV_SCRATCH] = { 0 };
-    const struct lconv* locale = localeconv();
-    const char*         point  = ( (locale != NULL)                 &&
-                                   (locale->decimal_point != NULL)  &&
-                                   (locale->decimal_point[0] != '\0') )
-                                     ? locale->decimal_point
-                                     : ".";
-    const size_t        point_size = strlen(point);
-    const char*         body       = _text;
-    size_t              body_size  = _size;
-    size_t              at         = 0u;
+    const char* body      = _text;
+    size_t      body_size = _size;
 
+    // nothing, or more than a real needs
     if ( (_size == 0u) ||
          (_size >= 64u) )
     {
         return 0;
     }
 
+    // a sign before a special word
     if ( (body[0] == '+') ||
          (body[0] == '-') )
     {
@@ -5139,60 +5096,30 @@ d_internal_option_env_read_real(
                                        body_size,
                                        1) != 0) );
 
-    // copy the text, its point made the locale's
-    for (size_t i = 0u; i < _size; ++i)
+    // C's alphabet, or a special word as a whole
+    for (size_t i = 0u; ( (special == 0) && (i < _size) ); ++i)
     {
         const char c = _text[i];
 
-        // C's alphabet, or a special word as a whole
-        if ( (special == 0) &&
-             (!( ( (c >= '0') &&
-                   (c <= '9') )  ||
-                 (c == '+')      ||
-                 (c == '-')      ||
-                 (c == '.')      ||
-                 (c == 'e')      ||
-                 (c == 'E') )) )
+        // a character outside it
+        if (!( ( (c >= '0') &&
+                 (c <= '9') )  ||
+               (c == '+')      ||
+               (c == '-')      ||
+               (c == '.')      ||
+               (c == 'e')      ||
+               (c == 'E') ))
         {
             return 0;
         }
-
-        if (c == '.')
-        {
-            if (at + point_size >= sizeof(buffer))
-            {
-                return 0;
-            }
-
-            memcpy(buffer + at,
-                   point,
-                   point_size);
-            at += point_size;
-        }
-        else
-        {
-            buffer[at++] = c;
-        }
     }
 
-    buffer[at] = '\0';
-
-    char*     end   = NULL;
-    const int saved = errno;
-
-    errno = 0;
-
-    const double value = strtod(buffer,
-                                &end);
-    const int    range = ( (errno == ERANGE) &&
-                           ( (value == HUGE_VAL) ||
-                             (value == -HUGE_VAL) ) );
-
-    errno = saved;
+    double value = 0.0;
 
     // a number not read whole, or out of range
-    if ( (end != buffer + at) ||
-         (range != 0) )
+    if (d_float_text_read_double(_text,
+                                 _size,
+                                 &value) != D_FLOAT_TEXT_OK)
     {
         return 0;
     }
@@ -7492,14 +7419,14 @@ d_internal_option_env_format_flags(
 /**
  * @brief Writes a double so strtod reads it back exactly, in the fewest
  *        digits that do - "0.1", not "0.10000000000000001", as JSON's
- *        reals are written (the log's decision 51) - with '.' for the
- *        locale's decimal point.
+ *        reals are written (the log's decision 51) - with '.' whatever the
+ *        locale: text's float writer.
  *
  * @param[in]     _real      the value.
  * @param[out]    _buffer    as d_option_env_format.
  * @param[in]     _capacity  its size.
  * @param[in,out] _length    the text's length so far.
- * @return 1, or 0 when snprintf failed.
+ * @return 1, or 0 when the runtime could not write it.
  */
 static
 int
@@ -7510,67 +7437,22 @@ d_internal_option_env_format_real(
     size_t* _length
 )
 {
-    char                number[64] = { 0 };
-    const struct lconv* locale = localeconv();
-    const char*         point  = ( (locale != NULL)                 &&
-                                   (locale->decimal_point != NULL)  &&
-                                   (locale->decimal_point[0] != '\0') )
-                                     ? locale->decimal_point
-                                     : ".";
-    const size_t        point_size = strlen(point);
-    int                 written    = -1;
-    size_t              i          = 0u;
-
-    // 15 digits read back most doubles; 17 reads back every one
-    for (int digits = 15; digits <= 17; ++digits)
-    {
-        written = snprintf(number,
-                           sizeof(number),
-                           "%.*g",
-                           digits,
-                           _real);
-
-        // stop at the fewest digits that read back, or on failure
-        if ( (written < 0)                        ||
-             ((size_t)written >= sizeof(number))  ||
-             (strtod(number,
-                     NULL) == _real) )
-        {
-            break;
-        }
-    }
+    char         number[D_FLOAT_TEXT_MAX] = { 0 };
+    const size_t written = d_float_text_write_double(_real,
+                                                     0,
+                                                     number);
 
     // a value that will not format
-    if ( (written < 0) ||
-         ((size_t)written >= sizeof(number)) )
+    if (written == 0u)
     {
         return 0;
     }
 
-    while (i < (size_t)written)
-    {
-        // the locale's point, written as C's
-        if (strncmp(number + i,
-                    point,
-                    point_size) == 0)
-        {
-            d_internal_option_env_append(_buffer,
-                                         _capacity,
-                                         _length,
-                                         ".",
-                                         1u);
-            i += point_size;
-        }
-        else
-        {
-            d_internal_option_env_append(_buffer,
-                                         _capacity,
-                                         _length,
-                                         number + i,
-                                         1u);
-            ++i;
-        }
-    }
+    d_internal_option_env_append(_buffer,
+                                 _capacity,
+                                 _length,
+                                 number,
+                                 written);
 
     return 1;
 }

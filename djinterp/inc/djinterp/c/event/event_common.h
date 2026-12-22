@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/c/event/event_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -91,6 +91,7 @@ TABLE OF CONTENTS
 #include "../djinterp.h"                            // framework root
 #include "../dmacro.h"                              // D_FOR_EACH_INDEXED
 #include "../../config/c/event/cfg_event_common.h"  // the knobs, resolved
+#include "../util/dhash.h"                          // d_hash_*
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t, uint64_t
 
@@ -280,25 +281,15 @@ d_event_occurrence_make(
 // address-of-static form is not. Collision-bearing, which is the acknowledged
 // cost of question 3 in AGENT_README.md section 9.
 
-// D_INTERNAL_EVENT_U64
-//   macro (internal): the uint64_t whose high and low 32-bit halves are _hi
-// and _lo. A 64-bit literal is `long long` wherever `long` has 32 bits, and
-// ISO C++98 has no `long long`; two unsigned long halves are the same value
-// at every level.
-#define D_INTERNAL_EVENT_U64(_hi, _lo)                                         \
-    ( ((uint64_t)(_hi) << 32) | (uint64_t)(_lo) )
-
 // D_EVENT_FNV1A64_OFFSET
-//   constant: the FNV-1a 64-bit basis (14695981039346656037).
-#define D_EVENT_FNV1A64_OFFSET                                                 \
-    D_INTERNAL_EVENT_U64(0xcbf29ce4UL,                                         \
-                         0x84222325UL)
+//   alias: dhash.h's D_HASH_FNV1A64_BASIS, the FNV-1a 64-bit basis, under the
+// name programs outside the framework already use.
+#define D_EVENT_FNV1A64_OFFSET  D_HASH_FNV1A64_BASIS
 
 // D_EVENT_FNV1A64_PRIME
-//   constant: the FNV-1a 64-bit prime (1099511628211).
-#define D_EVENT_FNV1A64_PRIME                                                  \
-    D_INTERNAL_EVENT_U64(0x00000100UL,                                         \
-                         0x000001b3UL)
+//   alias: dhash.h's D_HASH_FNV1A64_PRIME, the FNV-1a 64-bit prime, under the
+// name programs outside the framework already use.
+#define D_EVENT_FNV1A64_PRIME  D_HASH_FNV1A64_PRIME
 
 /**
  * @brief Kappa for a named event summand: FNV-1a-64 over the name's bytes.
@@ -321,17 +312,8 @@ d_event_key_of_name(
         return D_EVENT_KEY_NONE;
     }
 
-    uint64_t hash = D_EVENT_FNV1A64_OFFSET;
-    size_t i = 0u;
-
-    // fold each byte of the name into the hash
-    while (_name[i] != '\0')
-    {
-        hash ^= (uint64_t)(unsigned char)_name[i];
-        hash *= D_EVENT_FNV1A64_PRIME;
-
-        ++i;
-    }
+    const uint64_t hash = d_hash_fnv1a64_text(D_HASH_FNV1A64_BASIS,
+                                              _name);
 
     return (dj_event_key)((hash == 0u) ? 1u : hash);
 }
@@ -361,18 +343,10 @@ d_event_key_hash(
         return 0u;
     }
 
-    // splitmix64 finalizer: full avalanche, endian independent, no table
-    uint64_t mixed = _key + D_INTERNAL_EVENT_U64(0x9E3779B9UL,
-                                                 0x7F4A7C15UL);
-    mixed = (mixed ^ (mixed >> 30))
-            * D_INTERNAL_EVENT_U64(0xBF58476DUL,
-                                   0x1CE4E5B9UL);
-    mixed = (mixed ^ (mixed >> 27))
-            * D_INTERNAL_EVENT_U64(0x94D049BBUL,
-                                   0x133111EBUL);
-    mixed =  mixed ^ (mixed >> 31);
+    // splitmix64, one step from the key: full avalanche, endian independent
+    uint64_t state = (uint64_t)_key;
 
-    return (size_t)(mixed % (uint64_t)_bucket_count);
+    return (size_t)(d_hash_splitmix64_next(&state) % (uint64_t)_bucket_count);
 }
 
 /**

@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/log/log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -35,6 +35,7 @@
 #include "../../../../inc/djinterp/c/util/ostream/ostream_console.h"  // stderr
 #include "../../../../inc/djinterp/c/util/ostream/ostream_file.h"  // files
 #include "../../../../inc/djinterp/config/c/text/cfg_ostream_template.h"  // UTF-8
+#include "../../../../inc/djinterp/c/util/dhash.h"                 // d_hash_fnv1a64_text
 #if D_CFG_LOG_THREADSAFE
     #include "../../../../inc/djinterp/c/sync/dmutex.h"            // the lock
 #endif
@@ -383,7 +384,7 @@ d_log_code_key(
     char        digits[13] = { 0 };
     const char* parts[3] = { 0 };
     size_t      at = 0u;
-    uint64_t    hash = D_EVENT_FNV1A64_OFFSET;
+    uint64_t    hash = D_HASH_FNV1A64_BASIS;
     uint32_t    number = 0u;
 
     if ( (_code == NULL) ||
@@ -424,14 +425,8 @@ d_log_code_key(
     // an FNV-1a hash of the module, the separator and the name or number
     for (size_t part = 0u; part < 3u; ++part)
     {
-        for (at = 0u;
-             ( (parts[part] != NULL) &&
-               (parts[part][at] != '\0') );
-             ++at)
-        {
-            hash ^= (uint64_t)(unsigned char)parts[part][at];
-            hash *= D_EVENT_FNV1A64_PRIME;
-        }
+        hash = d_hash_fnv1a64_text(hash,
+                                   parts[part]);
     }
 
     return (hash != 0u) ? hash : 1u;
