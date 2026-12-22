@@ -495,6 +495,24 @@ d_desc_known(
     size_t                _size
 );
 
+/**
+ * @brief The word the session's language says a lemma with, in a category:
+ *        an entry of that lemma's, else the first whose sense it is, so that
+ *        a receiver names in French what a meaning names in English ("à
+ *        travers" for through, "contre" for against; DS129 B).
+ *
+ * @param[in] _session   the session.
+ * @param[in] _lemma     the lemma, as a meaning names it.
+ * @param[in] _category  a D_DESC_CATEGORY_*, or 0 for any.
+ * @return the entry's lemma; _lemma itself where the language has none.
+ */
+const char*
+d_desc_word_of(
+    const struct dj_desc* _session,
+    const char*           _lemma,
+    unsigned              _category
+);
+
 // 3.3    Reading
 //------------------------------------------------------------------------------
 /**

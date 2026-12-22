@@ -32,7 +32,7 @@
 * path:      /src/djinterp/c/desc/desc_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"  // the engine
 // std
@@ -1815,10 +1815,12 @@ d_desc_internal_frames_fit(
 
 /**
  * @brief The preposition to write a role with, as a verb's frames mark it:
- *        none where a frame marks it with itself ("onto>onto"), else the first
- *        a frame marks it with ("on>surface"), else an adjunct line's, as
- *        reading finds it: a passive line's first in a passive clause, and
- *        none in an active one; last given first.
+ *        none where a frame marks it with itself ("onto>onto") and the
+ *        language has a preposition for it, else the first a frame marks it
+ *        with that it has ("on>surface"; French's "in>into", dans, as it has
+ *        no into; DS129 B), else an adjunct line's, as reading finds it: a
+ *        passive line's first in a passive clause, and none in an active
+ *        one; last given first.
  *
  * @param[in,out] _session  the session: its symbols.
  * @param[in]     _frames   the verb's frames, "|" between.
@@ -1840,6 +1842,12 @@ d_internal_desc_frames_marker(
     const struct dj_desc_grammar* g = &_session->grammar;
     struct dj_desc_frame          frame;  // filled before it is read
     uint32_t                      first = 0u;
+    const struct dj_desc_lexicon* layer = NULL;
+    const int                     own = (d_desc_internal_find_word(
+                                             _session,
+                                             role,
+                                             D_DESC_CATEGORY_PREP,
+                                             &layer) != NULL);
 
     // each of the verb's frames, between bars, for the role's marker
     for (const char* at = _frames; at != NULL; )
@@ -1865,13 +1873,22 @@ d_internal_desc_frames_marker(
                 continue;
             }
 
-            // marked with itself: written as it is
-            if ( (frame.marks[m].marker_size == size) &&
-                 (memcmp(frame.marks[m].marker,
-                         role,
-                         size) == 0) )
+            const int itself = (frame.marks[m].marker_size == size) &&
+                               (memcmp(frame.marks[m].marker,
+                                       role,
+                                       size) == 0);
+
+            // marked with itself, and a word of the language's: as it is
+            if ( (itself) &&
+                 (own) )
             {
                 return 0u;
+            }
+
+            // marked with itself, a word the language lacks: the next mark
+            if (itself)
+            {
+                continue;
             }
 
             first = (first != 0u) ? first

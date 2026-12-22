@@ -36,14 +36,15 @@
 * path:      /src/djinterp/tools/desc_gen/desc_gen_main.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/desc_gen/desc_gen.h"  // corresponding header
 
 // std
 #include <stdio.h>   // printf
 #include <stdlib.h>  // qsort
-#include <string.h>  // memcmp, memset, strcmp, strlen, strncmp, strrchr
+#include <string.h>  // memcmp, memset, strcmp, strlen, strncmp, strrchr,
+                     // strstr
 // djinterp
 #include "../../../../inc/djinterp/c/filesys/file_dir.h"   // d_path_resolve
 #include "../../../../inc/djinterp/c/filesys/file_io.h"    // d_file_write_all
@@ -382,6 +383,130 @@ d_internal_desc_gen_check_messages(
 }
 
 /**
+ * @brief Whether each verb line of a lexicon names its frames (DS129 B).
+ *
+ * @param[in,out] _gen    the run.
+ * @param[in]     _lang   the language.
+ * @param[in]     _name   the file's name, for why.
+ * @param[in]     _lines  its lines (const char*).
+ * @return 0, or -1 for a verb with none, said.
+ */
+static
+int
+d_internal_desc_gen_own_frames_in(
+    struct dj_desc_gen*             _gen,
+    const struct dj_desc_gen_lang*  _lang,
+    const char*                     _name,
+    const struct dj_desc_gen_array* _lines
+)
+{
+    size_t k = 0u;
+
+    // each line: a verb's names its frames
+    for (k = 0u; k < _lines->count; ++k)
+    {
+        const char* const line = d_desc_gen_str(_lines,
+                                                k);
+
+        // a verb that names none: refused
+        if ( (strncmp(line,
+                      "verb ",
+                      5u) == 0) &&
+             (strstr(line,
+                     " frame=") == NULL) )
+        {
+            return d_desc_gen_fail(_gen,
+                                   D_DESC_GEN_RES "/%s/%s: '%.48s': a verb "
+                                   "of a language other than English names "
+                                   "its own frames (DS129 B)",
+                                   _lang->tag,
+                                   _name,
+                                   line);
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether each verb of a language other than English, in each of its
+ *        lexicons, names its own frames, rather than any taken by its sense
+ *        (DS129 B); English's, and its variants', are as their lines are.
+ *
+ * @param[in,out] _gen     the run.
+ * @param[in]     _folder  the language's folder.
+ * @param[in]     _lang    the language.
+ * @return 0, or -1, said.
+ */
+static
+int
+d_internal_desc_gen_own_frames(
+    struct dj_desc_gen*            _gen,
+    const char*                    _folder,
+    const struct dj_desc_gen_lang* _lang
+)
+{
+    struct dj_desc_gen_array names;  // filled before it is read
+    size_t                   i    = 0u;
+    int                      held = 0;
+
+    // English, or a variant of it: none asked
+    if ( (strncmp(_lang->tag,
+                  "en",
+                  2u) == 0)          &&
+         ( (_lang->tag[2] == '\0') ||
+           (_lang->tag[2] == '-') ) )
+    {
+        return 0;
+    }
+
+    d_desc_gen_array_init(&names,
+                          sizeof(const char*));
+    held = d_desc_gen_listdir(_gen,
+                              _folder,
+                              &names);
+
+    // each of its lexicons
+    for (i = 0u;
+         ( (held == 0) &&
+           (i < names.count) );
+         ++i)
+    {
+        const char* const        name = d_desc_gen_str(&names,
+                                                       i);
+        const size_t             size = strlen(name);
+        char                     path[D_DESC_GEN_PATH];  // filled before read
+        struct dj_desc_gen_array lines;  // filled before it is read
+
+        // a file of another kind
+        if ( (size < 4u) ||
+             (strcmp(name + size - 4u,
+                     ".lex") != 0) )
+        {
+            continue;
+        }
+
+        d_desc_gen_array_init(&lines,
+                              sizeof(const char*));
+        held = (d_desc_gen_path(_gen,
+                                path,
+                                _folder,
+                                name) == 0)
+                   ? d_desc_gen_text_lines(_gen,
+                                           path,
+                                           &lines)
+                   : -1;
+        held = (held == 0) ? d_internal_desc_gen_own_frames_in(_gen,
+                                                               _lang,
+                                                               name,
+                                                               &lines)
+                           : -1;
+    }
+
+    return held;
+}
+
+/**
  * @brief Reads the rest of a language - its morphology, lists, messages,
  *        core lexicon and grammar - and makes its pack, its tables'
  *        header, and its constructions' header.
@@ -451,6 +576,10 @@ d_internal_desc_gen_language(
                                        path,
                                        &_lang->lex)
                : -1;
+    held = (held == 0) ? d_internal_desc_gen_own_frames(_gen,
+                                                        folder,
+                                                        _lang)
+                       : -1;
     held = ( (held == 0) &&
              (d_desc_gen_path(_gen,
                               path,

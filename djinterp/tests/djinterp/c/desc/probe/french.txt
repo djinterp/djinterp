@@ -25,6 +25,8 @@ pouvez-vous empiler 6 ?
 empilez 7, s'il vous plaît
 montrez-moi la pile
 empilez 5 de la pile
+insérez 8 dans la pile
+mettez 9 à travers la pile
 dépilez -1 nombres
 n'empilez pas 5
 empilez psh

@@ -1756,7 +1756,13 @@ word for word (<code>empiler sense=push</code>), so a receiver reads it
 as it reads English and answers in it; its stack pack is its own, and
 its frames name phrases by the English roles they mean
 (<code>on&gt;onto</code>), their prepositions said in French in a
-refusal (DS126). The engine writes French as French is written: elided
+refusal (DS126). Each French verb names its own frames, first made from
+those of English's verb of its sense, and <code>desc_gen --check</code>
+refuses one that names none (DS129 B): "insérez 5 dans la pile" is
+<code>(into ...)</code>, as "insert 5 into the stack" is, and written
+back with "dans", French having no preposition for into. A receiver
+names a part in the session's language with <code>d_desc_word_of</code>
+("à travers" for through). The engine writes French as French is written: elided
 words glued ("l'élément", "j'ai") or spaced ("cet élément", "mon
 idée"), contractions ("du", "des", "au"), a narrow no-break space before
 ";", ":", "?" and "!", a decimal comma, and a participle agreeing with

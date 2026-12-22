@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -931,6 +931,36 @@ d_desc_known(
 }
 
 /*
+d_desc_word_of
+  The entry d_desc_internal_find_word finds for the lemma, and its lemma; the
+lemma itself where there is none.
+*/
+const char*
+d_desc_word_of(
+    const struct dj_desc* _session,
+    const char*           _lemma,
+    unsigned              _category
+)
+{
+    const struct dj_desc_lexicon* lexicon = NULL;
+    const struct dj_desc_entry*   entry   = NULL;
+
+    // no session or no lemma: the lemma as it is
+    if ( (_session == NULL) ||
+         (_lemma == NULL) )
+    {
+        return _lemma;
+    }
+
+    entry = d_desc_internal_find_word(_session,
+                                      _lemma,
+                                      _category,
+                                      &lexicon);
+
+    return (entry != NULL) ? entry->lemma : _lemma;
+}
+
+/*
 d_desc_internal_find_word
   The entry a word names in a category, through the layers in order: by lemma
 first, where the entry means itself; then by sense, so a writer finds "keeper"
@@ -1347,6 +1377,43 @@ d_internal_desc_marker_said(
 }
 
 /**
+ * @brief Whether the session's language has a preposition a frame's marker
+ *        means: French has none for "into" or "onto", which a frame copied
+ *        from English's may list beside the one it has ("in>into", dans;
+ *        DS129 B).
+ *
+ * @param[in] _session  the session.
+ * @param[in] _marker   the preposition.
+ * @param[in] _size     its size in bytes.
+ * @return 1 when it has, else 0.
+ */
+static int
+d_internal_desc_marker_has(
+    const struct dj_desc* _session,
+    const char*           _marker,
+    size_t                _size
+)
+{
+    const struct dj_desc_lexicon* lexicon = NULL;
+    char                          word[D_DESC_FRAME_TEXT + 1u] = { 0 };
+
+    // a marker too long to be a word
+    if (_size >= sizeof(word))
+    {
+        return 0;
+    }
+
+    memcpy(word,
+           _marker,
+           _size);
+
+    return (d_desc_internal_find_word(_session,
+                                      word,
+                                      D_DESC_CATEGORY_PREP,
+                                      &lexicon) != NULL);
+}
+
+/**
  * @brief Whether a phrase's preposition is the first of its spelling in a
  *        verb's frames: no phrase of a frame before it, or before it in its
  *        own, is marked by the same.
@@ -1429,12 +1496,16 @@ d_internal_desc_refused_list(
                                     : 0u;
 
         // each marker the frame lists, if it reads: the first of each
-        // spelling counted, and written where asked
+        // spelling counted, and written where asked; one the language has
+        // no preposition for, none
         for (unsigned m = 0; m < listed; ++m)
         {
-            if (!d_internal_desc_refused_first(_frames,
-                                               frame.marks[m].marker,
-                                               frame.marks[m].marker_size))
+            if ( (!d_internal_desc_refused_first(_frames,
+                                                 frame.marks[m].marker,
+                                                 frame.marks[m].marker_size)) ||
+                 (!d_internal_desc_marker_has(_session,
+                                              frame.marks[m].marker,
+                                              frame.marks[m].marker_size)) )
             {
                 continue;
             }

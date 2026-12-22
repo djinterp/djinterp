@@ -52,6 +52,10 @@
    La pile contient quatre nombres : 7, 6, 4 et 21 ; 7 est au sommet.
 > empilez 5 de la pile
    « empiler » ne prend pas « de » ; il prend « sur », « à » ou « dans ».
+> insérez 8 dans la pile
+   J'ai empilé 8 ; 8 est au sommet.
+> mettez 9 à travers la pile
+   Je le fais une fois, maintenant ; dites-le sans « à travers ».
 > dépilez -1 nombres
    Je dépile un nombre entier de nombres, au moins un.
 > n'empilez pas 5

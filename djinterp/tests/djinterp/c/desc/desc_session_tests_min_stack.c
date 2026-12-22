@@ -757,7 +757,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_also[] =
 // the stack spoken to in French (DS120): the transcript probe/french.txt
 // holds, its replies French's, its meanings English's; a command in vous's
 // imperative, and in tu's; a question with "est-ce que", inverted and with its
-// mark alone; a frame's prepositions said in French (DS126)
+// mark alone; a frame's prepositions said in French (DS126), a French verb's
+// own frames read ("dans", into), and a part refused named in French (DS129 B)
 static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
 {
     { "décrivez la pile",         "La pile est vide." },
@@ -802,6 +803,10 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_in_french[] =
                                   "4 et 21 ; 7 est au sommet." },
     { "empilez 5 de la pile",     "« empiler » ne prend pas « de » ; il "
                                   "prend « sur », « à » ou « dans »." },
+    { "insérez 8 dans la pile",   "J'ai empilé 8 ; 8 est au sommet." },
+    { "mettez 9 à travers la pile",
+                                  "Je le fais une fois, maintenant ; dites-le "
+                                  "sans « à travers »." },
     { "dépilez -1 nombres",       "Je dépile un nombre entier de nombres, "
                                   "au moins un." },
     { "n'empilez pas 5",          "Je ne garde aucune règle de ne pas faire "

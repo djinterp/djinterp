@@ -891,6 +891,7 @@ d_tests_desc_french(
         "La pile contenait 5.",
         "Je ne voulais pas un nombre.",
         "Je l'aimais.",
+        "Insérez 5 dans la pile.",
         "La pile sera pleine.",
         "Vous empileriez 5.",
         "Nous empilerons 5.",
@@ -1118,6 +1119,8 @@ d_tests_desc_french_writes
     cette or ces, in the noun's gender and number, French having no other
   - a state's past, read in English, written in the imparfait, a doing's in
     the passé composé, negated or not
+  - a role a French verb's own frames mark ("dans", into), written so, and
+    d_desc_word_of naming English's prepositions in French (DS129 B)
 */
 static void
 d_tests_desc_french_writes(
@@ -1147,6 +1150,13 @@ d_tests_desc_french_writes(
         "I did not see the stack",          "Je n'ai pas vu la pile.",
         NULL
     };
+    static const char* const frames[] =
+    {
+        "insert 5 into the stack",          "Insérez 5 dans la pile.",
+        "put 5 into the stack",             "Mettez 5 dans la pile.",
+        "move the stack onto the table",    "Déplacez la pile sur la table.",
+        NULL
+    };
     struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
     struct dj_desc* const en = d_desc_new(&dj_desc_en);
 
@@ -1165,6 +1175,30 @@ d_tests_desc_french_writes(
                  d_internal_tests_desc_french_from(en,
                                                    fr,
                                                    past));
+
+    (void)d_test_suite_test(_suite,
+                            "a role a French verb's frames mark, written so; "
+                            "English's prepositions named in French");
+    D_TEST_CHECK(_suite,
+                 ( (d_internal_tests_desc_french_from(en,
+                                                      fr,
+                                                      frames))  &&
+                   (strcmp(d_desc_word_of(fr,
+                                          "through",
+                                          D_DESC_CATEGORY_PREP),
+                           "à travers") == 0)                   &&
+                   (strcmp(d_desc_word_of(fr,
+                                          "on",
+                                          D_DESC_CATEGORY_PREP),
+                           "sur") == 0)                         &&
+                   (strcmp(d_desc_word_of(en,
+                                          "on",
+                                          D_DESC_CATEGORY_PREP),
+                           "on") == 0)                          &&
+                   (strcmp(d_desc_word_of(fr,
+                                          "into",
+                                          D_DESC_CATEGORY_PREP),
+                           "into") == 0) ));
 
     d_desc_free(en);
     d_desc_free(fr);

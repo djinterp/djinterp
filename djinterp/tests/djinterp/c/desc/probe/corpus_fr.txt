@@ -51,6 +51,10 @@ des nombres sont sur la pile
 merci
 d'accord
 
+insérez 5 dans la pile
+placez 5 dans la pile
+déplacez la pile sur la table
+
 ## clauses in each tense and mood, done to, joined and said under another;
 ## what is said before and after a noun; comparisons, bounds, counts; how
 ## many, which, what; greetings

@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -1530,6 +1530,7 @@ d_internal_min_stack_as_said_with(
     static const char* const     words[] = { "adv", "freq", NULL };
     const struct dj_desc_term*   other = NULL;
     const char*                  word = NULL;
+    unsigned                     category = D_DESC_CATEGORY_ADV;
     char                         why[160];  // filled before it is read
 
     other = d_internal_min_stack_other(_s->session,
@@ -1556,12 +1557,15 @@ d_internal_min_stack_as_said_with(
                                             other),
              words) )
     {
-        word = d_internal_min_stack_part_name(_s->session,
-                                              other);
+        word     = d_internal_min_stack_part_name(_s->session,
+                                                  other);
+        category = D_DESC_CATEGORY_PREP;
     }
 
     d_internal_min_stack_fill(_s->says[D_INTERNAL_MIN_STACK_SAY_ONCE_NOW],
-                              word,
+                              d_desc_word_of(_s->session,
+                                             word,
+                                             category),
                               why,
                               sizeof(why));
 

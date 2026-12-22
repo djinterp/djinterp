@@ -174,8 +174,8 @@ aux avoir je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impn
 
 # ---- modals: pouvoir (can, and could in its conditional) and devoir (must,
 # and should), verbs that the grammar's MOD reads before an infinitive
-verb pouvoir state je=peux tu=peux il=peut nous=pouvons vous=pouvez ils=peuvent fje=pourrai participle=pu ger=pouvant sense=can
-verb devoir state je=dois tu=dois il=doit nous=devons vous=devez ils=doivent fje=devrai participle=dû participlef=due participles=dus participlefs=dues sense=must
+verb pouvoir state je=peux tu=peux il=peut nous=pouvons vous=pouvez ils=peuvent fje=pourrai participle=pu ger=pouvant sense=can frame="obj?"
+verb devoir state je=dois tu=dois il=doit nous=devons vous=devez ils=doivent fje=devrai participle=dû participlef=due participles=dus participlefs=dues sense=must frame="obj? to>to"
 
 # ---- fillers: words a sentence can lose and mean the same
 filler juste sense=just
@@ -319,165 +319,165 @@ noun an m sense=year
 # lists its present, its future's je, its participle and what else the
 # rules cannot make
 
-verb penser state sense=think
-verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sense=know
-verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sense=want
-verb sentir je=sens tu=sens il=sent nous=sentons vous=sentez ils=sentent participle=senti sense=feel
-verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see
-verb entendre sense=hear
-verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=say
-verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sense=do
-verb arriver sense=happen
-verb déplacer sense=move
-verb vivre je=vis tu=vis il=vit nous=vivons vous=vivez ils=vivent participle=vécu sense=live
-verb mourir je=meurs tu=meurs il=meurt nous=mourons vous=mourez ils=meurent fje=mourrai participle=mort sense=die
-verb toucher sense=touch
-verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sense=have
-verb posséder state je=possède tu=possèdes il=possède ils=possèdent imptu=possède sense=possess
-verb absorber sense=absorb
-verb accepter sense=accept
-verb ajouter sense=add
-verb convenir sense=agree
-verb permettre je=permets tu=permets il=permet nous=permettons vous=permettez ils=permettent participle=permis participles=permis sense=allow
-verb répondre sense=answer
-verb apparaître je=apparais tu=apparais il=apparaît nous=apparaissons vous=apparaissez ils=apparaissent fje=apparaîtrai participle=apparu sense=appear
-verb arranger sense=arrange
-verb appliquer sense=apply
-verb demander sense=ask
-verb supposer sense=assume
-verb devenir je=deviens tu=deviens il=devient nous=devenons vous=devenez ils=deviennent fje=deviendrai participle=devenu sense=become
-verb commencer sense=begin
-verb croire state je=crois tu=crois il=croit nous=croyons vous=croyez ils=croient participle=cru sense=believe
-verb casser sense=break
-verb apporter sense=bring
-verb construire je=construis tu=construis il=construit nous=construisons vous=construisez ils=construisent participle=construit sense=build
-verb porter sense=carry
-verb causer sense=cause
-verb changer sense=change
-verb vérifier sense=check
-verb choisir sense=choose
-verb fermer sense=close
-verb collationner sense=collate
-verb venir je=viens tu=viens il=vient nous=venons vous=venez ils=viennent fje=viendrai participle=venu sense=come
-verb combiner sense=combine
-verb comparer sense=compare
-verb compléter je=complète tu=complètes il=complète ils=complètent imptu=complète sense=complete
-verb considérer je=considère tu=considères il=considère ils=considèrent imptu=considère sense=consider
-verb contenir state je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=contain
-verb continuer sense=continue
-verb maîtriser sense=control
-verb copier sense=copy
-verb compter sense=count
-verb créer sense=create
-verb couper sense=cut
-verb décider sense=decide
-verb délimiter sense=delineate
-verb décrire je=décris tu=décris il=décrit nous=décrivons vous=décrivez ils=décrivent participle=décrit sense=describe
-verb diviser sense=divide
-verb dessiner sense=draw
-verb lâcher sense=drop
-verb terminer sense=end
-verb entrer sense=enter
-verb expliquer sense=explain
-verb échouer sense=fail
-verb tomber sense=fall
-verb remplir sense=fill
-verb trouver sense=find
-verb finir sense=finish
-verb réparer sense=fix
-verb suivre je=suis tu=suis il=suit nous=suivons vous=suivez ils=suivent participle=suivi sense=follow
-verb oublier sense=forget
-verb donner sense=give
-verb aller je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=va sense=go
-verb grandir sense=grow
-verb aider sense=help
-verb cacher sense=hide
-verb tenir state je=tiens tu=tiens il=tient nous=tenons vous=tenez ils=tiennent fje=tiendrai participle=tenu sense=hold
-verb espérer state je=espère tu=espères il=espère ils=espèrent imptu=espère sense=hope
-verb ignorer sense=ignore
-verb inclure state je=inclus tu=inclus il=inclut nous=incluons vous=incluez ils=incluent participle=inclus participles=inclus participlef=incluse participlefs=incluses sense=include
-verb augmenter sense=increase
-verb garder sense=keep
-verb apprendre je=apprends tu=apprends il=apprend nous=apprenons vous=apprenez ils=apprennent participle=appris participles=appris sense=learn
-verb quitter sense=leave
-verb aimer state sense=like
-verb limiter sense=limit
-verb écouter sense=listen
-verb regarder sense=look
-verb perdre sense=lose
-verb fabriquer sense=make
-verb signifier state sense=mean
-verb mesurer sense=measure
-verb rencontrer sense=meet
-verb manquer sense=miss
-verb nécessiter state sense=need
-verb noter sense=note
-verb remarquer sense=notice
-verb offrir je=offre tu=offres il=offre nous=offrons vous=offrez ils=offrent participle=offert imptu=offre sense=offer
-verb ouvrir je=ouvre tu=ouvres il=ouvre nous=ouvrons vous=ouvrez ils=ouvrent participle=ouvert imptu=ouvre sense=open
-verb commander sense=order
-verb détenir state sense=own
-verb passer sense=pass
-verb payer sense=pay
-verb prendre je=prends tu=prends il=prend nous=prenons vous=prenez ils=prennent participle=pris participles=pris sense=pick
-verb placer sense=place
-verb prévoir sense=plan
-verb indiquer sense=point
-verb préférer state je=préfère tu=préfères il=préfère ils=préfèrent imptu=préfère sense=prefer
-verb préparer sense=prepare
-verb empêcher sense=prevent
-verb produire je=produis tu=produis il=produit nous=produisons vous=produisez ils=produisent participle=produit sense=produce
-verb protéger je=protège tu=protèges il=protège ils=protègent imptu=protège sense=protect
-verb fournir sense=provide
-verb tirer sense=pull
-verb mettre je=mets tu=mets il=met nous=mettons vous=mettez ils=mettent participle=mis participles=mis sense=put
-verb atteindre je=atteins tu=atteins il=atteint nous=atteignons vous=atteignez ils=atteignent participle=atteint sense=reach
-verb lire je=lis tu=lis il=lit nous=lisons vous=lisez ils=lisent participle=lu sense=read
-verb recevoir je=reçois tu=reçois il=reçoit nous=recevons vous=recevez ils=reçoivent fje=recevrai participle=reçu sense=receive
-verb enregistrer sense=record
-verb réduire je=réduis tu=réduis il=réduit nous=réduisons vous=réduisez ils=réduisent participle=réduit sense=reduce
-verb renvoyer sense=refer
-verb rester state sense=remain
-verb rappeler je=rappelle tu=rappelles il=rappelle ils=rappellent fje=rappellerai imptu=rappelle sense=remember
-verb enlever je=enlève tu=enlèves il=enlève ils=enlèvent fje=enlèverai imptu=enlève sense=remove
-verb répéter je=répète tu=répètes il=répète ils=répètent imptu=répète sense=repeat
-verb remplacer sense=replace
-verb signaler sense=report
-verb exiger sense=require
-verb rendre sense=return
-verb courir je=cours tu=cours il=court nous=courons vous=courez ils=courent fje=courrai participle=couru sense=run
-verb sauvegarder sense=save
-verb paraître state je=parais tu=parais il=paraît nous=paraissons vous=paraissez ils=paraissent fje=paraîtrai participle=paru sense=seem
-verb envoyer je=envoie tu=envoies il=envoie ils=envoient fje=enverrai imptu=envoie sense=send
-verb servir je=sers tu=sers il=sert nous=servons vous=servez ils=servent participle=servi sense=serve
-verb régler je=règle tu=règles il=règle ils=règlent imptu=règle sense=set
-verb montrer sense=show
-verb parler sense=speak
-verb dépenser sense=spend
-verb figurer sense=stand
-verb démarrer sense=start
-verb demeurer state sense=stay
-verb arrêter sense=stop
-verb subdiviser sense=subdivide
-verb suggérer sense=suggest
-verb soutenir sense=support
-verb présumer sense=suppose
-verb emporter sense=take
-verb discuter sense=talk
-verb enseigner sense=teach
-verb raconter sense=tell
-verb tester sense=test
-verb jeter je=jette tu=jettes il=jette ils=jettent fje=jetterai imptu=jette sense=throw
-verb essayer sense=try
-verb tourner sense=turn
-verb comprendre je=comprends tu=comprends il=comprend nous=comprenons vous=comprenez ils=comprennent participle=compris participles=compris sense=understand
-verb utiliser sense=use
-verb attendre sense=wait
-verb observer sense=watch
-verb gagner sense=win
-verb souhaiter state sense=wish
-verb travailler sense=work
-verb écrire je=écris tu=écris il=écrit nous=écrivons vous=écrivez ils=écrivent participle=écrit sense=write
+verb penser state sense=think frame="that? about>about like>like"
+verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sense=know frame="that? from>from" frame="to? from>from" frame="obj as? from>from"
+verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sense=want frame="obj to? from>from" frame="obj? to from>from"
+verb sentir je=sens tu=sens il=sent nous=sentons vous=sentez ils=sentent participle=senti sense=feel frame="obj? against>against through>through" frame="that? against>against through>through"
+verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see frame="that? from>from" frame="obj as? from>from"
+verb entendre sense=hear frame="obj? from>from" frame="that? from>from"
+verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=say frame="obj about>about to>to" frame="that about>about to>to" frame="to about>about to>to"
+verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sense=do frame="obj about>about to>to"
+verb arriver sense=happen frame="to? to>to"
+verb déplacer sense=move frame="obj? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
+verb vivre je=vis tu=vis il=vit nous=vivons vous=vivez ils=vivent participle=vécu sense=live frame="beyond>beyond like>like off>off through>through"
+verb mourir je=meurs tu=meurs il=meurt nous=mourons vous=mourez ils=meurent fje=mourrai participle=mort sense=die frame=from>from
+verb toucher sense=touch frame="obj against>against to>to"
+verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sense=have frame=obj frame=to
+verb posséder state je=possède tu=possèdes il=possède ils=possèdent imptu=possède sense=possess frame=obj
+verb absorber sense=absorb frame="obj from>from into>into through>through in>into"
+verb accepter sense=accept frame="obj as? from>from" frame="that from>from"
+verb ajouter sense=add frame="that? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto"
+verb convenir sense=agree frame="that? about>about to>to" frame="to? about>about to>to"
+verb permettre je=permets tu=permets il=permet nous=permettons vous=permettez ils=permettent participle=permis participles=permis sense=allow frame="obj to? into>into through>through in>into" frame="that into>into through>through in>into"
+verb répondre sense=answer frame=obj? frame=that?
+verb apparaître je=apparais tu=apparais il=apparaît nous=apparaissons vous=apparaissez ils=apparaissent fje=apparaîtrai participle=apparu sense=appear frame="to? from>from to>to" frame="as? from>from to>to"
+verb arranger sense=arrange frame="obj along>along into>into" frame="that along>along into>into" frame="to along>along into>into"
+verb appliquer sense=apply frame="obj? onto>onto to>to on>onto"
+verb demander sense=ask frame="that? about>about" frame="obj? to? about>about"
+verb supposer sense=assume frame=obj frame=that
+verb devenir je=deviens tu=deviens il=devient nous=devenons vous=devenez ils=deviennent fje=deviendrai participle=devenu sense=become frame=obj
+verb commencer sense=begin frame=obj? frame=to?
+verb croire state je=crois tu=crois il=croit nous=croyons vous=croyez ils=croient participle=cru sense=believe frame="obj? about>about" frame="that? about>about"
+verb casser sense=break frame="obj? into>into off>off in>into"
+verb apporter sense=bring frame="obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
+verb construire je=construis tu=construis il=construit nous=construisons vous=construisez ils=construisent participle=construit sense=build frame="obj? for>for from>from into>into in>into"
+verb porter sense=carry frame="obj across>across along>along down>down from>from into>into onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
+verb causer sense=cause frame="obj to?"
+verb changer sense=change frame="obj? from>from into>into to>to"
+verb vérifier sense=check frame="obj? against>against" frame="that? against>against"
+verb choisir sense=choose frame="to? from>from over>over" frame="obj as? for>for from>from over>over"
+verb fermer sense=close frame=obj?
+verb collationner sense=collate frame="obj from>from into>into"
+verb venir je=viens tu=viens il=vient nous=venons vous=venez ils=viennent fje=viendrai participle=venu sense=come frame="to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into"
+verb combiner sense=combine frame="obj? into>into"
+verb comparer sense=compare frame="obj? against>against to>to"
+verb compléter je=complète tu=complètes il=complète ils=complètent imptu=complète sense=complete frame=obj?
+verb considérer je=considère tu=considères il=considère ils=considèrent imptu=considère sense=consider frame="obj as?" frame=that
+verb contenir state je=contiens tu=contiens il=contient nous=contenons vous=contenez ils=contiennent fje=contiendrai participle=contenu sense=contain frame=obj
+verb continuer sense=continue frame="obj? along>along beyond>beyond into>into past>past through>through" frame="to? along>along beyond>beyond into>into past>past through>through"
+verb maîtriser sense=control frame="obj from>from"
+verb copier sense=copy frame="obj from>from into>into onto>onto over>over to>to in>into on>onto"
+verb compter sense=count frame="obj? as? against>against toward>toward"
+verb créer sense=create frame="obj from>from"
+verb couper sense=cut frame="obj? from>from into>into off>off in>into"
+verb décider sense=decide frame=obj? frame=that? frame=to?
+verb délimiter sense=delineate frame=obj
+verb décrire je=décris tu=décris il=décrit nous=décrivons vous=décrivez ils=décrivent participle=décrit sense=describe frame="obj as? to>to"
+verb diviser sense=divide frame="obj? from>from into>into in>into"
+verb dessiner sense=draw frame="obj? across>across along>along down>down from>from into>into onto>onto through>through to>to toward>toward up>up"
+verb lâcher sense=drop frame="obj? down>down from>from into>into off>off onto>onto over>over through>through to>to in>into on>onto"
+verb terminer sense=end frame=obj?
+verb entrer sense=enter frame="obj? into>into in>into" frame="obj as? into>into in>into"
+verb expliquer sense=explain frame="obj? to>to" frame="that? to>to"
+verb échouer sense=fail frame=obj? frame=to?
+verb tomber sense=fall frame="against>against down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward in>into on>onto"
+verb remplir sense=fill frame=obj?
+verb trouver sense=find frame="obj for>for" frame=that
+verb finir sense=finish frame=obj?
+verb réparer sense=fix frame="obj onto>onto to>to on>onto"
+verb suivre je=suis tu=suis il=suit nous=suivons vous=suivez ils=suivent participle=suivi sense=follow frame="obj? across>across along>along down>down into>into through>through to>to toward>toward up>up"
+verb oublier sense=forget frame=obj? frame=that? frame=to?
+verb donner sense=give frame="obj as? to>to"
+verb aller je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=va sense=go frame="to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" frame="as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
+verb grandir sense=grow frame="obj? from>from into>into"
+verb aider sense=help frame="obj? to?"
+verb cacher sense=hide frame="obj? from>from"
+verb tenir state je=tiens tu=tiens il=tient nous=tenons vous=tenez ils=tiennent fje=tiendrai participle=tenu sense=hold frame="obj? against>against over>over to>to"
+verb espérer state je=espère tu=espères il=espère ils=espèrent imptu=espère sense=hope frame=that? frame=to?
+verb ignorer sense=ignore frame=obj
+verb inclure state je=inclus tu=inclus il=inclut nous=incluons vous=incluez ils=incluent participle=inclus participles=inclus participlef=incluse participlefs=incluses sense=include frame="obj as?"
+verb augmenter sense=increase frame="obj? from>from to>to"
+verb garder sense=keep frame="obj? for>for from>from off>off" frame="obj as? from>from off>off"
+verb apprendre je=apprends tu=apprends il=apprend nous=apprenons vous=apprenez ils=apprennent participle=appris participles=appris sense=learn frame="obj? from>from" frame="that? from>from" frame="to? from>from"
+verb quitter sense=leave frame="obj? off>off to>to" frame="obj as? off>off to>to"
+verb aimer state sense=like frame="obj to?" frame=that frame="obj? to"
+verb limiter sense=limit frame="obj to>to"
+verb écouter sense=listen frame=to>to
+verb regarder sense=look frame="across>across along>along beyond>beyond down>down from>from into>into like>like out>out over>over past>past through>through to>to toward>toward up>up at>to"
+verb perdre sense=lose frame="obj? from>from to>to"
+verb fabriquer sense=make frame="obj for>for from>from into>into"
+verb signifier state sense=mean frame="obj as? to>to" frame="that to>to" frame="obj? to to>to"
+verb mesurer sense=measure frame="obj? against>against from>from to>to"
+verb rencontrer sense=meet frame=obj?
+verb manquer sense=miss frame=obj?
+verb nécessiter state sense=need frame="obj to? from>from" frame="obj? to from>from"
+verb noter sense=note frame=obj frame=that
+verb remarquer sense=notice frame=obj? frame=that?
+verb offrir je=offre tu=offres il=offre nous=offrons vous=offrez ils=offrent participle=offert imptu=offre sense=offer frame="obj as? to>to" frame="to to>to"
+verb ouvrir je=ouvre tu=ouvres il=ouvre nous=ouvrons vous=ouvrez ils=ouvrent participle=ouvert imptu=ouvre sense=open frame="obj? to>to"
+verb commander sense=order frame="that? from>from" frame="obj to? from>from"
+verb détenir state sense=own frame=obj
+verb passer sense=pass frame="obj? as? across>across along>along down>down from>from over>over past>past through>through to>to up>up"
+verb payer sense=pay frame="obj? to? from>from into>into to>to"
+verb prendre je=prends tu=prends il=prend nous=prenons vous=prenez ils=prennent participle=pris participles=pris sense=pick frame="obj? for>for from>from off>off over>over" frame="obj as? from>from off>off over>over"
+verb placer sense=place frame="obj across>across against>against along>along into>into onto>onto over>over in>into on>onto"
+verb prévoir sense=plan frame=obj? frame=to?
+verb indiquer sense=point frame="obj? down>down to>to toward>toward up>up at>to"
+verb préférer state je=préfère tu=préfères il=préfère ils=préfèrent imptu=préfère sense=prefer frame="obj to? to>to" frame="obj? to to>to"
+verb préparer sense=prepare frame="obj? to?"
+verb empêcher sense=prevent frame=obj
+verb produire je=produis tu=produis il=produit nous=produisons vous=produisez ils=produisent participle=produit sense=produce frame="obj from>from"
+verb protéger je=protège tu=protèges il=protège ils=protègent imptu=protège sense=protect frame="obj against>against from>from"
+verb fournir sense=provide frame="obj as? to>to"
+verb tirer sense=pull frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
+verb mettre je=mets tu=mets il=met nous=mettons vous=mettez ils=mettent participle=mis participles=mis sense=put frame="obj across>across against>against along>along down>down into>into onto>onto over>over through>through to>to in>into on>onto"
+verb atteindre je=atteins tu=atteins il=atteint nous=atteignons vous=atteignez ils=atteignent participle=atteint sense=reach frame=obj?
+verb lire je=lis tu=lis il=lit nous=lisons vous=lisez ils=lisent participle=lu sense=read frame="that? from>from into>into to>to" frame="obj as? from>from into>into to>to"
+verb recevoir je=reçois tu=reçois il=reçoit nous=recevons vous=recevez ils=reçoivent fje=recevrai participle=reçu sense=receive frame="obj from>from"
+verb enregistrer sense=record frame="that? from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto"
+verb réduire je=réduis tu=réduis il=réduit nous=réduisons vous=réduisez ils=réduisent participle=réduit sense=reduce frame="obj? from>from to>to"
+verb renvoyer sense=refer frame="obj? to>to"
+verb rester state sense=remain frame=as?
+verb rappeler je=rappelle tu=rappelles il=rappelle ils=rappellent fje=rappellerai imptu=rappelle sense=remember frame="that? from>from" frame="to? from>from" frame="obj as? from>from"
+verb enlever je=enlève tu=enlèves il=enlève ils=enlèvent fje=enlèverai imptu=enlève sense=remove frame="obj from>from"
+verb répéter je=répète tu=répètes il=répète ils=répètent imptu=répète sense=repeat frame="obj? to>to" frame="that? to>to"
+verb remplacer sense=replace frame=obj
+verb signaler sense=report frame="that? to>to" frame="obj as? to>to"
+verb exiger sense=require frame="obj to? from>from" frame="that from>from"
+verb rendre sense=return frame="obj? from>from to>to" frame="obj as? from>from to>to"
+verb courir je=cours tu=cours il=court nous=courons vous=courez ils=courent fje=courrai participle=couru sense=run frame="obj? as? across>across along>along down>down from>from into>into off>off over>over past>past through>through to>to toward>toward up>up"
+verb sauvegarder sense=save frame="obj? for>for from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto"
+verb paraître state je=parais tu=parais il=paraît nous=paraissons vous=paraissez ils=paraissent fje=paraîtrai participle=paru sense=seem frame="to like>like" frame=like>like!
+verb envoyer je=envoie tu=envoies il=envoie ils=envoient fje=enverrai imptu=envoie sense=send frame="obj as? across>across along>along down>down from>from into>into onto>onto out>out over>over through>through to>to toward>toward up>up in>into on>onto"
+verb servir je=sers tu=sers il=sert nous=servons vous=servez ils=servent participle=servi sense=serve frame="obj? as? from>from to>to"
+verb régler je=règle tu=règles il=règle ils=règlent imptu=règle sense=set frame="obj to? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto"
+verb montrer sense=show frame="obj? that? to>to" frame="obj as? to>to"
+verb parler sense=speak frame="obj? to>to"
+verb dépenser sense=spend frame="obj? from>from"
+verb figurer sense=stand frame="obj? against>against" frame="as? against>against"
+verb démarrer sense=start frame="obj? from>from" frame="to? from>from"
+verb demeurer state sense=stay frame="to? beyond>beyond off>off past>past" frame="as? beyond>beyond off>off past>past"
+verb arrêter sense=stop frame=obj? frame=to?
+verb subdiviser sense=subdivide frame="obj? into>into in>into"
+verb suggérer sense=suggest frame="obj as? to>to" frame="that to>to"
+verb soutenir sense=support frame=obj
+verb présumer sense=suppose frame=obj frame=that
+verb emporter sense=take frame="obj as? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
+verb discuter sense=talk frame="about>about like>like through>through to>to"
+verb enseigner sense=teach frame="obj? that? about>about to>to" frame="obj to? about>about to>to"
+verb raconter sense=tell frame="obj? about>about from>from to>to" frame="obj that? about>about from>from to>to" frame="obj to? about>about from>from to>to"
+verb tester sense=test frame="obj? against>against" frame="that? against>against"
+verb jeter je=jette tu=jettes il=jette ils=jettent fje=jetterai imptu=jette sense=throw frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up at>to in>into on>onto"
+verb essayer sense=try frame=obj? frame=to?
+verb tourner sense=turn frame="obj? from>from into>into to>to toward>toward"
+verb comprendre je=comprends tu=comprends il=comprend nous=comprenons vous=comprenez ils=comprennent participle=compris participles=compris sense=understand frame=that? frame="obj as?"
+verb utiliser sense=use frame="obj to?" frame="obj as?"
+verb attendre sense=wait frame=to?
+verb observer sense=watch frame="obj? from>from"
+verb gagner sense=win frame="obj? from>from"
+verb souhaiter state sense=wish frame=that? frame="obj? to?"
+verb travailler sense=work frame="obj? down>down like>like past>past through>through toward>toward up>up" frame="as? down>down like>like past>past through>through toward>toward up>up"
+verb écrire je=écris tu=écris il=écrit nous=écrivons vous=écrivez ils=écrivent participle=écrit sense=write frame="that? from>from into>into onto>onto over>over to>to in>into on>onto" frame="obj as? from>from into>into onto>onto over>over to>to in>into on>onto"
 
 # ---- qualities
 
@@ -777,99 +777,99 @@ noun fenêtre f sense=window
 
 # ---- doings
 
-verb allouer sense=allocate
-verb adjoindre sense=append
-verb assigner sense=assign
-verb lier sense=bind
-verb calculer sense=calculate
-verb annuler sense=cancel
-verb vider sense=clear
-verb compiler sense=compile
-verb chiffrer sense=compute
-verb configurer sense=configure
-verb connecter sense=connect
-verb convertir sense=convert
-verb déboguer sense=debug
-verb déclarer sense=declare
-verb décoder sense=decode
-verb définir sense=define
-verb supprimer sense=delete
-verb détecter sense=detect
-verb désactiver sense=disable
-verb afficher sense=display
-verb éditer sense=edit
-verb vidanger sense=empty
-verb activer sense=enable
-verb encoder sense=encode
-verb évaluer sense=evaluate
-verb exécuter sense=execute
-verb sortir je=sors tu=sors il=sort nous=sortons vous=sortez ils=sortent participle=sorti sense=exit
-verb exporter sense=export
-verb étendre sense=extend
-verb extraire sense=extract
-verb récupérer je=récupère tu=récupères il=récupère ils=récupèrent imptu=récupère sense=fetch
-verb filtrer sense=filter
-verb purger sense=flush
-verb replier sense=fold
-verb formater sense=format
-verb libérer je=libère tu=libères il=libère ils=libèrent imptu=libère sense=free
-verb générer je=génère tu=génères il=génère ils=génèrent imptu=génère sense=generate
-verb gérer sense=handle
-verb hacher sense=hash
-verb importer sense=import
-verb initialiser sense=initialize
-verb insérer je=insère tu=insères il=insère ils=insèrent imptu=insère sense=insert
-verb installer sense=install
-verb itérer je=itère tu=itères il=itère ils=itèrent imptu=itère sense=iterate
-verb tuer sense=kill
-verb joindre je=joins tu=joins il=joint nous=joignons vous=joignez ils=joignent participle=joint sense=join
-verb relier sense=link
-verb lister sense=list
-verb charger sense=load
-verb verrouiller sense=lock
-verb journaliser sense=log
-verb correspondre state sense=match
-verb fusionner sense=merge
-verb modifier sense=modify
-verb nommer sense=name
-verb analyser sense=parse
-verb consulter sense=peek
-verb dépiler sense=pop
-verb préfixer sense=prepend
-verb imprimer sense=print
-verb traiter sense=process
-verb empiler sense=push
-verb interroger sense=query
-verb rafraîchir sense=refresh
-verb relâcher sense=release
-verb recharger sense=reload
-verb renommer sense=rename
-verb réinitialiser sense=reset
-verb redimensionner sense=resize
-verb résoudre je=résous tu=résous il=résout nous=résolvons vous=résolvez ils=résolvent participle=résolu sense=resolve
-verb redémarrer sense=restart
-verb restaurer sense=restore
-verb réessayer sense=retry
-verb inverser sense=reverse
-verb réécrire je=réécris tu=réécris il=réécrit nous=réécrivons vous=réécrivez ils=réécrivent participle=réécrit sense=rewrite
-verb parcourir sense=scan
-verb chercher sense=search
-verb sélectionner sense=select
-verb décaler sense=shift
-verb sauter sense=skip
-verb trier sense=sort
-verb scinder sense=split
-verb stocker sense=store
-verb soumettre je=soumets tu=soumets il=soumet nous=soumettons vous=soumettez ils=soumettent participle=soumis participles=soumis sense=submit
-verb échanger sense=swap
-verb tracer sense=trace
-verb transformer sense=transform
-verb traduire je=traduis tu=traduis il=traduit nous=traduisons vous=traduisez ils=traduisent participle=traduit sense=translate
-verb rogner sense=trim
-verb tronquer sense=truncate
-verb défaire je=défais tu=défais il=défait nous=défaisons vous=défaites ils=défont fje=déferai participle=défait sense=undo
-verb déverrouiller sense=unlock
-verb actualiser sense=update
-verb valider sense=validate
-verb contrôler sense=verify
-verb envelopper sense=wrap
+verb allouer sense=allocate frame="obj from>from to>to"
+verb adjoindre sense=append frame="obj onto>onto to>to on>onto"
+verb assigner sense=assign frame="obj to? to>to" frame="obj as? to>to"
+verb lier sense=bind frame="obj to>to"
+verb calculer sense=calculate frame="obj? from>from" frame="that? from>from"
+verb annuler sense=cancel frame=obj?
+verb vider sense=clear frame="obj? from>from off>off"
+verb compiler sense=compile frame="obj? from>from into>into to>to" frame="obj as? from>from into>into to>to"
+verb chiffrer sense=compute frame="obj? from>from" frame="that? from>from"
+verb configurer sense=configure frame="obj to?" frame="obj as?"
+verb connecter sense=connect frame="obj? to>to"
+verb convertir sense=convert frame="obj? from>from into>into to>to"
+verb déboguer sense=debug frame=obj?
+verb déclarer sense=declare frame="obj as?" frame=that
+verb décoder sense=decode frame="obj? from>from into>into to>to" frame="obj as? from>from into>into to>to"
+verb définir sense=define frame="obj as?"
+verb supprimer sense=delete frame="obj from>from"
+verb détecter sense=detect frame=obj frame=that
+verb désactiver sense=disable frame=obj
+verb afficher sense=display frame="obj as? to>to"
+verb éditer sense=edit frame=obj?
+verb vidanger sense=empty frame="obj? into>into onto>onto in>into on>onto"
+verb activer sense=enable frame="obj to?"
+verb encoder sense=encode frame="obj? into>into to>to" frame="obj as? into>into to>to"
+verb évaluer sense=evaluate frame="obj? to>to" frame="obj as? to>to"
+verb exécuter sense=execute frame=obj? frame="obj as?"
+verb sortir je=sors tu=sors il=sort nous=sortons vous=sortez ils=sortent participle=sorti sense=exit frame=obj?
+verb exporter sense=export frame="obj? from>from into>into to>to" frame="obj as? from>from into>into to>to"
+verb étendre sense=extend frame="obj? beyond>beyond past>past to>to"
+verb extraire sense=extract frame="obj from>from into>into in>into"
+verb récupérer je=récupère tu=récupères il=récupère ils=récupèrent imptu=récupère sense=fetch frame="obj for>for from>from into>into in>into"
+verb filtrer sense=filter frame="obj? from>from into>into through>through"
+verb purger sense=flush frame="obj? from>from into>into to>to"
+verb replier sense=fold frame="obj? into>into over>over in>into"
+verb formater sense=format frame="obj as?"
+verb libérer je=libère tu=libères il=libère ils=libèrent imptu=libère sense=free frame="obj from>from"
+verb générer je=génère tu=génères il=génère ils=génèrent imptu=génère sense=generate frame="obj? from>from"
+verb gérer sense=handle frame="obj as?"
+verb hacher sense=hash frame="obj? into>into to>to"
+verb importer sense=import frame="obj? from>from into>into in>into" frame="obj as? from>from into>into in>into"
+verb initialiser sense=initialize frame="obj? to>to" frame="obj to? to>to" frame="obj as? to>to"
+verb insérer je=insère tu=insères il=insère ils=insèrent imptu=insère sense=insert frame="obj into>into in>into"
+verb installer sense=install frame="obj? from>from into>into onto>onto to>to in>into on>onto" frame="obj as? from>from into>into onto>onto to>to in>into on>onto"
+verb itérer je=itère tu=itères il=itère ils=itèrent imptu=itère sense=iterate frame="obj? over>over through>through"
+verb tuer sense=kill frame=obj?
+verb joindre je=joins tu=joins il=joint nous=joignons vous=joignez ils=joignent participle=joint sense=join frame="obj? onto>onto to>to"
+verb relier sense=link frame="obj? into>into to>to"
+verb lister sense=list frame="obj as?"
+verb charger sense=load frame="obj? from>from into>into onto>onto in>into on>onto" frame="obj as? from>from into>into onto>onto in>into on>onto"
+verb verrouiller sense=lock frame=obj?
+verb journaliser sense=log frame="obj as? into>into to>to"
+verb correspondre state sense=match frame="obj? against>against to>to"
+verb fusionner sense=merge frame="obj? into>into in>into"
+verb modifier sense=modify frame=obj
+verb nommer sense=name frame="obj as?"
+verb analyser sense=parse frame="obj? into>into" frame="obj as? into>into"
+verb consulter sense=peek frame="into>into over>over through>through at>to"
+verb dépiler sense=pop frame="obj? from>from off>off"
+verb préfixer sense=prepend frame="obj onto>onto to>to"
+verb imprimer sense=print frame="obj? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto"
+verb traiter sense=process frame="obj as?"
+verb empiler sense=push frame="obj? across>across along>along down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
+verb interroger sense=query frame="obj about>about"
+verb rafraîchir sense=refresh frame=obj?
+verb relâcher sense=release frame="obj as? from>from into>into to>to"
+verb recharger sense=reload frame="obj? from>from into>into onto>onto in>into on>onto"
+verb renommer sense=rename frame="obj to>to"
+verb réinitialiser sense=reset frame="obj? to>to" frame="obj to? to>to"
+verb redimensionner sense=resize frame="obj? to>to"
+verb résoudre je=résous tu=résous il=résout nous=résolvons vous=résolvez ils=résolvent participle=résolu sense=resolve frame="obj? into>into to>to" frame="that? into>into to>to" frame="to? into>into to>to"
+verb redémarrer sense=restart frame=obj?
+verb restaurer sense=restore frame="obj from>from to>to"
+verb réessayer sense=retry frame=obj?
+verb inverser sense=reverse frame=obj?
+verb réécrire je=réécris tu=réécris il=réécrit nous=réécrivons vous=réécrivez ils=réécrivent participle=réécrit sense=rewrite frame="obj? into>into to>to" frame="obj as? into>into to>to"
+verb parcourir sense=scan frame="obj? from>from"
+verb chercher sense=search frame=obj?
+verb sélectionner sense=select frame="obj as? from>from"
+verb décaler sense=shift frame="obj? across>across along>along down>down from>from into>into onto>onto to>to up>up in>into on>onto"
+verb sauter sense=skip frame=obj?
+verb trier sense=sort frame="obj? into>into"
+verb scinder sense=split frame="obj? into>into in>into"
+verb stocker sense=store frame="obj as? into>into"
+verb soumettre je=soumets tu=soumets il=soumet nous=soumettons vous=soumettez ils=soumettent participle=soumis participles=soumis sense=submit frame="obj? to>to" frame="obj as? to>to"
+verb échanger sense=swap frame=obj?
+verb tracer sense=trace frame="obj? from>from through>through to>to"
+verb transformer sense=transform frame="obj? from>from into>into"
+verb traduire je=traduis tu=traduis il=traduit nous=traduisons vous=traduisez ils=traduisent participle=traduit sense=translate frame="obj? from>from into>into to>to"
+verb rogner sense=trim frame="obj from>from off>off to>to"
+verb tronquer sense=truncate frame="obj to>to"
+verb défaire je=défais tu=défais il=défait nous=défaisons vous=défaites ils=défont fje=déferai participle=défait sense=undo frame=obj
+verb déverrouiller sense=unlock frame=obj?
+verb actualiser sense=update frame="obj? from>from to>to"
+verb valider sense=validate frame="obj against>against" frame="that against>against"
+verb contrôler sense=verify frame="obj against>against" frame="that against>against"
+verb envelopper sense=wrap frame=obj?
