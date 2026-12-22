@@ -34,31 +34,31 @@ tests_css_selector_simple_kinds
 bool
 tests_css_selector_simple_kinds()
 {
-    dc::DCssSelectorList list;
+    dc::ast::DCssSelectorList list;
 
     D_CS_CHECK(cs_selectors("*", list));
     D_CS_CHECK(list.m_selectors.size() == 1u);
     D_CS_CHECK(list.m_selectors[0].m_head.m_simples.size() == 1u);
     D_CS_CHECK(list.m_selectors[0].m_head.m_simples[0].m_kind ==
-               dc::DCssSimpleKindUniversal);
+               dc::ast::DCssSimpleKindUniversal);
 
     D_CS_CHECK(cs_selectors("DIV#Go.b[c]:hover::before", list));
 
-    const std::vector<dc::DCssSimpleSelector>& simples =
+    const std::vector<dc::ast::DCssSimpleSelector>& simples =
         list.m_selectors[0].m_head.m_simples;
 
     D_CS_CHECK(simples.size() == 6u);
-    D_CS_CHECK(simples[0].m_kind == dc::DCssSimpleKindType);
+    D_CS_CHECK(simples[0].m_kind == dc::ast::DCssSimpleKindType);
     D_CS_CHECK(simples[0].m_name == "DIV");
-    D_CS_CHECK(simples[1].m_kind == dc::DCssSimpleKindId);
+    D_CS_CHECK(simples[1].m_kind == dc::ast::DCssSimpleKindId);
     D_CS_CHECK(simples[1].m_name == "Go");
-    D_CS_CHECK(simples[2].m_kind == dc::DCssSimpleKindClass);
+    D_CS_CHECK(simples[2].m_kind == dc::ast::DCssSimpleKindClass);
     D_CS_CHECK(simples[2].m_name == "b");
-    D_CS_CHECK(simples[3].m_kind == dc::DCssSimpleKindAttribute);
-    D_CS_CHECK(simples[3].m_attribute_op == dc::DCssAttributeOpPresence);
-    D_CS_CHECK(simples[4].m_kind == dc::DCssSimpleKindPseudoClass);
+    D_CS_CHECK(simples[3].m_kind == dc::ast::DCssSimpleKindAttribute);
+    D_CS_CHECK(simples[3].m_attribute_op == dc::ast::DCssAttributeOpPresence);
+    D_CS_CHECK(simples[4].m_kind == dc::ast::DCssSimpleKindPseudoClass);
     D_CS_CHECK(simples[4].m_name == "hover");
-    D_CS_CHECK(simples[5].m_kind == dc::DCssSimpleKindPseudoElement);
+    D_CS_CHECK(simples[5].m_kind == dc::ast::DCssSimpleKindPseudoElement);
     D_CS_CHECK(simples[5].m_name == "before");
 
     D_CS_CHECK(cs_selectors("li:nth-child(2n+1)", list));
@@ -67,10 +67,10 @@ tests_css_selector_simple_kinds()
 
     D_CS_CHECK(cs_selectors(":not(.x)", list));
 
-    const dc::DCssSimpleSelector& negation =
+    const dc::ast::DCssSimpleSelector& negation =
         list.m_selectors[0].m_head.m_simples[0];
 
-    D_CS_CHECK(negation.m_kind == dc::DCssSimpleKindNegation);
+    D_CS_CHECK(negation.m_kind == dc::ast::DCssSimpleKindNegation);
     D_CS_CHECK(negation.m_negated != nullptr);
     D_CS_CHECK(negation.m_negated->m_simples.size() == 1u);
     D_CS_CHECK(negation.m_negated->m_simples[0].m_name == "x");
@@ -92,26 +92,26 @@ tests_css_selector_attributes()
 {
     struct
     {
-        const char*         m_text;
-        dc::DCssAttributeOp m_op;
-        const char*         m_value;
+        const char*              m_text;
+        dc::ast::DCssAttributeOp m_op;
+        const char*              m_value;
     } const rows[] =
     {
-        { "[x=\"1 2\"]", dc::DCssAttributeOpExact,     "1 2" },
-        { "[x~=y]",      dc::DCssAttributeOpWord,      "y"   },
-        { "[x|=en]",     dc::DCssAttributeOpLang,      "en"  },
-        { "[x^='p']",    dc::DCssAttributeOpPrefix,    "p"   },
-        { "[x$=q]",      dc::DCssAttributeOpSuffix,    "q"   },
-        { "[x*=r]",      dc::DCssAttributeOpSubstring, "r"   }
+        { "[x=\"1 2\"]", dc::ast::DCssAttributeOpExact,     "1 2" },
+        { "[x~=y]",      dc::ast::DCssAttributeOpWord,      "y"   },
+        { "[x|=en]",     dc::ast::DCssAttributeOpLang,      "en"  },
+        { "[x^='p']",    dc::ast::DCssAttributeOpPrefix,    "p"   },
+        { "[x$=q]",      dc::ast::DCssAttributeOpSuffix,    "q"   },
+        { "[x*=r]",      dc::ast::DCssAttributeOpSubstring, "r"   }
     };
-    dc::DCssSelectorList list;
+    dc::ast::DCssSelectorList list;
 
     // each operator
     for (const auto& row : rows)
     {
         D_CS_CHECK(cs_selectors(row.m_text, list));
 
-        const dc::DCssSimpleSelector& attribute =
+        const dc::ast::DCssSimpleSelector& attribute =
             list.m_selectors[0].m_head.m_simples[0];
 
         D_CS_CHECK(attribute.m_name == "x");
@@ -142,28 +142,28 @@ tests_css_selector_combinators
 bool
 tests_css_selector_combinators()
 {
-    dc::DCssSelectorList list;
+    dc::ast::DCssSelectorList list;
 
     D_CS_CHECK(cs_selectors("a > b + c ~ d e", list));
 
-    const dc::DCssComplexSelector& chain = list.m_selectors[0];
+    const dc::ast::DCssComplexSelector& chain = list.m_selectors[0];
 
     D_CS_CHECK(chain.m_head.m_simples[0].m_name == "a");
     D_CS_CHECK(chain.m_tail.size() == 4u);
-    D_CS_CHECK(chain.m_tail[0].m_combinator == dc::DCssCombinatorChild);
+    D_CS_CHECK(chain.m_tail[0].m_combinator == dc::ast::DCssCombinatorChild);
     D_CS_CHECK(chain.m_tail[0].m_compound.m_simples[0].m_name == "b");
     D_CS_CHECK(chain.m_tail[1].m_combinator ==
-               dc::DCssCombinatorAdjacentSibling);
+               dc::ast::DCssCombinatorAdjacentSibling);
     D_CS_CHECK(chain.m_tail[2].m_combinator ==
-               dc::DCssCombinatorGeneralSibling);
+               dc::ast::DCssCombinatorGeneralSibling);
     D_CS_CHECK(chain.m_tail[3].m_combinator ==
-               dc::DCssCombinatorDescendant);
+               dc::ast::DCssCombinatorDescendant);
     D_CS_CHECK(chain.m_tail[3].m_compound.m_simples[0].m_name == "e");
 
     D_CS_CHECK(cs_selectors("a>b", list));
     D_CS_CHECK(list.m_selectors[0].m_tail.size() == 1u);
     D_CS_CHECK(list.m_selectors[0].m_tail[0].m_combinator ==
-               dc::DCssCombinatorChild);
+               dc::ast::DCssCombinatorChild);
 
     return true;
 }
@@ -197,7 +197,7 @@ tests_css_selector_specificity()
         { "#a #b",                0x020000u },
         { "a > b + c ~ d e",      0x000005u }
     };
-    dc::DCssSelectorList list;
+    dc::ast::DCssSelectorList list;
 
     // each selector's packed specificity
     for (const auto& row : rows)
@@ -220,7 +220,7 @@ tests_css_selector_lists
 bool
 tests_css_selector_lists()
 {
-    dc::DCssSelectorList list;
+    dc::ast::DCssSelectorList list;
 
     D_CS_CHECK(cs_selectors("a, #b", list));
     D_CS_CHECK(list.m_selectors.size() == 2u);
@@ -260,7 +260,7 @@ tests_css_selector_malformed()
         "a[",
         "a b["
     };
-    dc::DCssSelectorList list;
+    dc::ast::DCssSelectorList list;
 
     // each fails, with nothing kept
     for (const char* text : bad)

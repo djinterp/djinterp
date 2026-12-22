@@ -7,15 +7,16 @@
 * a test per group of checks. Every header's floor is C++17, and below it a
 * group is skipped, saying why.
 *   The groups live in the section files: css_tests_vocabulary.cpp (css.hpp),
-* css_tests_sheet.cpp and css_tests_detached.cpp (css_template.hpp), and
-* css_tests_printer.cpp (css_printer.hpp).
+* css_tests_sheet.cpp and css_tests_detached.cpp (css_template.hpp),
+* css_tests_printer.cpp (css_printer.hpp), and css_tests_beside.cpp (the
+* template beside the CSS parser's records).
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/text/css_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -28,6 +29,7 @@ TABLE OF CONTENTS
     1.  css.hpp (css_tests_vocabulary.cpp)
     2.  css_template.hpp (css_tests_sheet.cpp, css_tests_detached.cpp)
     3.  css_printer.hpp (css_tests_printer.cpp)
+    4.  Beside the parser (css_tests_beside.cpp)
 */
 
 #ifndef DJINTERP_TESTS_CPP_TEXT_CSS_TESTS_HPP
@@ -93,6 +95,11 @@ d_tests_css_detached_adopt(void);
 //------------------------------------------------------------------------------
 void
 d_tests_css_printer(void);
+
+// 2.4    Beside the parser (css_tests_beside.cpp)
+//------------------------------------------------------------------------------
+void
+d_tests_css_beside_parser(void);
 
 #endif  // C++17
 

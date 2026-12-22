@@ -26,7 +26,7 @@ NS_TESTING
 static
 std::string
 cs_rule_name(
-    const dc::DCssStyleRule& _rule
+    const dc::ast::DCssStyleRule& _rule
 )
 {
     return _rule.m_selectors.m_selectors[0].m_head.m_simples[0].m_name;
@@ -44,7 +44,7 @@ tests_css_sheet_rules
 bool
 tests_css_sheet_rules()
 {
-    const dc::DCssStylesheet sheet =
+    const dc::ast::DCssStylesheet sheet =
         cs_sheet("\xEF\xBB\xBF/* c */ a { /* d */ b : c /* e */ ; f: g }\n"
                  "h, i { j: k }");
 
@@ -56,7 +56,7 @@ tests_css_sheet_rules()
     D_CS_CHECK(sheet.m_rules[0].m_declarations[1].m_property == "f");
     D_CS_CHECK(sheet.m_rules[1].m_selectors.m_selectors.size() == 2u);
 
-    const dc::DCssStylesheet empty = cs_sheet("");
+    const dc::ast::DCssStylesheet empty = cs_sheet("");
 
     D_CS_CHECK(empty.m_rules.empty());
     D_CS_CHECK(empty.m_at_rules.empty());
@@ -78,7 +78,7 @@ a colon lost the whole at-rule before.
 bool
 tests_css_sheet_at_rules()
 {
-    const dc::DCssStylesheet sheet =
+    const dc::ast::DCssStylesheet sheet =
         cs_sheet("@charset \"utf-8\";\n"
                  "@import \"x.css\";\n"
                  "@media screen and (min-width: 600px) { a { b: c } "
@@ -91,23 +91,23 @@ tests_css_sheet_at_rules()
     D_CS_CHECK(sheet.m_rules.empty());
     D_CS_CHECK(sheet.m_at_rules.size() == 7u);
 
-    const dc::DCssAtRule& charset = sheet.m_at_rules[0];
+    const dc::ast::DCssAtRule& charset = sheet.m_at_rules[0];
 
     D_CS_CHECK(charset.m_name == "charset");
     D_CS_CHECK(!charset.m_has_block);
     D_CS_CHECK(charset.m_prelude[0].m_text == "utf-8");
     D_CS_CHECK(sheet.m_at_rules[1].m_name == "import");
 
-    const dc::DCssAtRule& media = sheet.m_at_rules[2];
+    const dc::ast::DCssAtRule& media = sheet.m_at_rules[2];
 
     D_CS_CHECK(media.m_name == "media");
     D_CS_CHECK(media.m_has_block);
     D_CS_CHECK(media.m_prelude.size() == 3u);
     D_CS_CHECK(media.m_prelude[1].m_text == "and");
 
-    const dc::DCssValue& condition = media.m_prelude[2];
+    const dc::ast::DCssValue& condition = media.m_prelude[2];
 
-    D_CS_CHECK(condition.m_kind == dc::DCssValueKindFunction);
+    D_CS_CHECK(condition.m_kind == dc::ast::DCssValueKindFunction);
     D_CS_CHECK(condition.m_text.empty());
     D_CS_CHECK(condition.m_args.size() == 3u);
     D_CS_CHECK(condition.m_args[0].m_text == "min-width");
@@ -119,7 +119,7 @@ tests_css_sheet_at_rules()
     D_CS_CHECK(sheet.m_at_rules[3].m_name == "supports");
     D_CS_CHECK(sheet.m_at_rules[3].m_rules.size() == 1u);
 
-    const dc::DCssAtRule& page = sheet.m_at_rules[4];
+    const dc::ast::DCssAtRule& page = sheet.m_at_rules[4];
 
     D_CS_CHECK(page.m_prelude.size() == 2u);
     D_CS_CHECK(page.m_prelude[0].m_text == ":");
@@ -127,7 +127,7 @@ tests_css_sheet_at_rules()
     D_CS_CHECK(page.m_declarations.size() == 1u);
     D_CS_CHECK(sheet.m_at_rules[5].m_rules.size() == 2u);
 
-    const dc::DCssAtRule& font = sheet.m_at_rules[6];
+    const dc::ast::DCssAtRule& font = sheet.m_at_rules[6];
 
     D_CS_CHECK(font.m_declarations.size() == 2u);
     D_CS_CHECK(font.m_declarations[1].m_property == "src");
@@ -150,7 +150,7 @@ at-rule its neighbours left the at-rule's block before.
 bool
 tests_css_sheet_recovery()
 {
-    const dc::DCssStylesheet top =
+    const dc::ast::DCssStylesheet top =
         cs_sheet("a[x=] { b: c; d: e } f { g: h; i: ; : j; k: l }");
 
     D_CS_CHECK(top.m_rules.size() == 1u);
@@ -158,7 +158,7 @@ tests_css_sheet_recovery()
     D_CS_CHECK(top.m_rules[0].m_declarations.size() == 3u);
     D_CS_CHECK(top.m_rules[0].m_declarations[2].m_property == "k");
 
-    const dc::DCssStylesheet nested =
+    const dc::ast::DCssStylesheet nested =
         cs_sheet("@media print { a[x=] { b: c } d { e: f } "
                  "g:not( { h: i } j { k: l } } m { n: o }");
 
@@ -169,7 +169,7 @@ tests_css_sheet_recovery()
     D_CS_CHECK(nested.m_rules.size() == 1u);
     D_CS_CHECK(cs_rule_name(nested.m_rules[0]) == "m");
 
-    const dc::DCssStylesheet stray =
+    const dc::ast::DCssStylesheet stray =
         cs_sheet("@media print { garbage } p { q: r }");
 
     D_CS_CHECK(stray.m_at_rules.size() == 1u);
@@ -191,13 +191,13 @@ closes it; such a rule was dropped before.
 bool
 tests_css_sheet_end_of_input()
 {
-    const dc::DCssStylesheet rule = cs_sheet("a { b: c");
+    const dc::ast::DCssStylesheet rule = cs_sheet("a { b: c");
 
     D_CS_CHECK(rule.m_rules.size() == 1u);
     D_CS_CHECK(rule.m_rules[0].m_declarations.size() == 1u);
     D_CS_CHECK(rule.m_rules[0].m_declarations[0].m_value[0].m_text == "c");
 
-    const dc::DCssStylesheet media =
+    const dc::ast::DCssStylesheet media =
         cs_sheet("a { b: c } @media print { d { e: f } ");
 
     D_CS_CHECK(media.m_rules.size() == 1u);

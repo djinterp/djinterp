@@ -463,7 +463,7 @@ NS_INTERNAL
     // strtod so we know exactly which input bytes were consumed,
     // and so we never overrun the bounded buffer.
     inline
-    DParseResult<DCssValue> parse_number_value(
+    DParseResult<ast::DCssValue> parse_number_value(
         DTextParseState& _s
     )
     {
@@ -473,7 +473,7 @@ NS_INTERNAL
 
         if (_s.at_end())
         {
-            return DParseResult<DCssValue>::make_error(
+            return DParseResult<ast::DCssValue>::make_error(
                 parse::DParseStatusEndOfInput,
                 _s.m_offset,
                 "expected number"
@@ -521,7 +521,7 @@ NS_INTERNAL
         {
             _s.m_offset = start; // best-effort rollback (line/col
                                // unchanged because no '\n' seen)
-            return DParseResult<DCssValue>::make_error(
+            return DParseResult<ast::DCssValue>::make_error(
                 parse::DParseStatusFailure,
                 start,
                 "expected number"
@@ -563,8 +563,8 @@ NS_INTERNAL
         // materialise the numeric value via std::strtod on a
         // temporary copy.  The byte range is bounded so this is
         // safe and constant-time in practice.
-        DCssValue   v;
-        std::string num_text(_s.m_data + start, _s.m_offset - start);
+        ast::DCssValue v;
+        std::string    num_text(_s.m_data + start, _s.m_offset - start);
 
         v.m_number = std::strtod(num_text.c_str(), nullptr);
 
@@ -573,7 +573,7 @@ NS_INTERNAL
              (_s.peek() == '%') )
         {
             _s.advance_tracking(1);
-            v.m_kind = DCssValueKindPercentage;
+            v.m_kind = ast::DCssValueKindPercentage;
         }
         else if ( (!_s.at_end()) &&
                   (is_ident_start(_s.peek())) )
@@ -588,20 +588,20 @@ NS_INTERNAL
 
             v.m_unit = std::string(_s.m_data + unit_start,
                                  _s.m_offset - unit_start);
-            v.m_kind = DCssValueKindNumber;
+            v.m_kind = ast::DCssValueKindNumber;
         }
         else
         {
-            v.m_kind = DCssValueKindNumber;
+            v.m_kind = ast::DCssValueKindNumber;
         }
 
-        return DParseResult<DCssValue>(v);
+        return DParseResult<ast::DCssValue>(v);
     }
 
     // ---- value component (forward-declared for recursion) ----
 
     inline
-    DParseResult<DCssValue> parse_value_component(
+    DParseResult<ast::DCssValue> parse_value_component(
         DTextParseState& _s,
         int              _depth
     );
@@ -611,19 +611,19 @@ NS_INTERNAL
     // (but not including) one of the supplied delimiter chars,
     // ';', '}', '!', or end-of-input.
     inline
-    DParseResult<DCssValueList> parse_value_list_until(
+    DParseResult<ast::DCssValueList> parse_value_list_until(
         DTextParseState& _s,
         char              _stop_a,
         char              _stop_b,
         int               _depth
     )
     {
-        DCssValueList out;
+        ast::DCssValueList out;
 
         // bound recursion depth
         if (_depth > D_CSS_MAX_VALUE_DEPTH)
         {
-            return DParseResult<DCssValueList>::make_error(
+            return DParseResult<ast::DCssValueList>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "value-list nesting too deep"
@@ -655,20 +655,20 @@ NS_INTERNAL
 
             if (!comp.ok())
             {
-                return DParseResult<DCssValueList>(comp.error());
+                return DParseResult<ast::DCssValueList>(comp.error());
             }
 
             out.push_back(comp.value());
         }
 
-        return DParseResult<DCssValueList>(out);
+        return DParseResult<ast::DCssValueList>(out);
     }
 
     // parse_string_value
     //   function: consumes a quoted string as a string component,
     // its quotes removed and its escapes read.
     inline
-    DParseResult<DCssValue> parse_string_value(
+    DParseResult<ast::DCssValue> parse_string_value(
         DTextParseState& _s
     )
     {
@@ -677,15 +677,15 @@ NS_INTERNAL
         // a string that does not close
         if (!text.ok())
         {
-            return DParseResult<DCssValue>(text.error());
+            return DParseResult<ast::DCssValue>(text.error());
         }
 
-        DCssValue value;
+        ast::DCssValue value;
 
-        value.m_kind = DCssValueKindString;
+        value.m_kind = ast::DCssValueKindString;
         value.m_text = text.value();
 
-        return DParseResult<DCssValue>(value);
+        return DParseResult<ast::DCssValue>(value);
     }
 
     // parse_hash_value
@@ -693,7 +693,7 @@ NS_INTERNAL
     // after it (a colour such as #fff), as a hash component holding
     // the characters.
     inline
-    DParseResult<DCssValue> parse_hash_value(
+    DParseResult<ast::DCssValue> parse_hash_value(
         DTextParseState& _s
     )
     {
@@ -711,20 +711,20 @@ NS_INTERNAL
         // a `#` with nothing after it
         if (_s.m_offset == (start + 1u))
         {
-            return DParseResult<DCssValue>::make_error(
+            return DParseResult<ast::DCssValue>::make_error(
                 parse::DParseStatusFailure,
                 start,
                 "empty hash token"
             );
         }
 
-        DCssValue value;
+        ast::DCssValue value;
 
-        value.m_kind = DCssValueKindHash;
+        value.m_kind = ast::DCssValueKindHash;
         value.m_text = std::string(_s.m_data + start + 1u,
                                    _s.m_offset - start - 1u);
 
-        return DParseResult<DCssValue>(value);
+        return DParseResult<ast::DCssValue>(value);
     }
 
     // parse_call_value
@@ -733,7 +733,7 @@ NS_INTERNAL
     // named _name: a function's name, or empty for a parenthesised
     // group such as a media query's `(min-width: 600px)`.
     inline
-    DParseResult<DCssValue> parse_call_value(
+    DParseResult<ast::DCssValue> parse_call_value(
         DTextParseState&   _s,
         const std::string& _name,
         int                _depth
@@ -747,7 +747,7 @@ NS_INTERNAL
         // an argument that does not read
         if (!args.ok())
         {
-            return DParseResult<DCssValue>(args.error());
+            return DParseResult<ast::DCssValue>(args.error());
         }
 
         skip_ws_and_comments(_s);
@@ -756,7 +756,7 @@ NS_INTERNAL
         if ( (_s.at_end())          ||
              (_s.peek() != ')') )
         {
-            return DParseResult<DCssValue>::make_error(
+            return DParseResult<ast::DCssValue>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "expected ')' in function call"
@@ -765,13 +765,13 @@ NS_INTERNAL
 
         _s.advance_tracking(1);
 
-        DCssValue value;
+        ast::DCssValue value;
 
-        value.m_kind = DCssValueKindFunction;
+        value.m_kind = ast::DCssValueKindFunction;
         value.m_text = _name;
         value.m_args = args.value();
 
-        return DParseResult<DCssValue>(value);
+        return DParseResult<ast::DCssValue>(value);
     }
 
     // parse_url_value
@@ -782,7 +782,7 @@ NS_INTERNAL
     // around the URL but not inside it, and it holds no quote, `(`
     // or `\`, as CSS reads an unquoted URL.
     inline
-    DParseResult<DCssValue> parse_url_value(
+    DParseResult<ast::DCssValue> parse_url_value(
         DTextParseState&   _s,
         const std::string& _name
     )
@@ -802,7 +802,7 @@ NS_INTERNAL
                  (c == '(')   ||
                  (c == '\\') )
             {
-                return DParseResult<DCssValue>::make_error(
+                return DParseResult<ast::DCssValue>::make_error(
                     parse::DParseStatusFailure,
                     _s.m_offset,
                     "unexpected character in an unquoted URL"
@@ -812,9 +812,9 @@ NS_INTERNAL
             _s.advance_tracking(1);
         }
 
-        DCssValue url;
+        ast::DCssValue url;
 
-        url.m_kind = DCssValueKindString;
+        url.m_kind = ast::DCssValueKindString;
         url.m_text = std::string(_s.m_data + start,
                                  _s.m_offset - start);
 
@@ -824,7 +824,7 @@ NS_INTERNAL
         if ( (_s.at_end())          ||
              (_s.peek() != ')') )
         {
-            return DParseResult<DCssValue>::make_error(
+            return DParseResult<ast::DCssValue>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "expected ')' after an unquoted URL"
@@ -833,13 +833,13 @@ NS_INTERNAL
 
         _s.advance_tracking(1);
 
-        DCssValue value;
+        ast::DCssValue value;
 
-        value.m_kind = DCssValueKindFunction;
+        value.m_kind = ast::DCssValueKindFunction;
         value.m_text = _name;
         value.m_args.push_back(url);
 
-        return DParseResult<DCssValue>(value);
+        return DParseResult<ast::DCssValue>(value);
     }
 
     // parse_ident_value
@@ -848,7 +848,7 @@ NS_INTERNAL
     // function component holding its name and arguments. A `url(`
     // whose argument is not quoted reads its URL whole.
     inline
-    DParseResult<DCssValue> parse_ident_value(
+    DParseResult<ast::DCssValue> parse_ident_value(
         DTextParseState& _s,
         int              _depth
     )
@@ -858,19 +858,19 @@ NS_INTERNAL
         // no identifier starts here
         if (!name.ok())
         {
-            return DParseResult<DCssValue>(name.error());
+            return DParseResult<ast::DCssValue>(name.error());
         }
 
         // an identifier alone
         if ( (_s.at_end())          ||
              (_s.peek() != '(') )
         {
-            DCssValue value;
+            ast::DCssValue value;
 
-            value.m_kind = DCssValueKindIdent;
+            value.m_kind = ast::DCssValueKindIdent;
             value.m_text = name.value();
 
-            return DParseResult<DCssValue>(value);
+            return DParseResult<ast::DCssValue>(value);
         }
 
         _s.advance_tracking(1);
@@ -900,7 +900,7 @@ NS_INTERNAL
     // a string, a hash, an identifier or function call, a
     // parenthesised group, or a delimiter.
     inline
-    DParseResult<DCssValue> parse_value_component(
+    DParseResult<ast::DCssValue> parse_value_component(
         DTextParseState& _s,
         int              _depth
     )
@@ -908,7 +908,7 @@ NS_INTERNAL
         // the input ends where a component was expected
         if (_s.at_end())
         {
-            return DParseResult<DCssValue>::make_error(
+            return DParseResult<ast::DCssValue>::make_error(
                 parse::DParseStatusEndOfInput,
                 _s.m_offset,
                 "expected value component"
@@ -962,16 +962,16 @@ NS_INTERNAL
         {
             _s.advance_tracking(1);
 
-            DCssValue value;
+            ast::DCssValue value;
 
-            value.m_kind = DCssValueKindDelim;
+            value.m_kind = ast::DCssValueKindDelim;
             value.m_text = std::string(1u,
                                        c);
 
-            return DParseResult<DCssValue>(value);
+            return DParseResult<ast::DCssValue>(value);
         }
 
-        return DParseResult<DCssValue>::make_error(
+        return DParseResult<ast::DCssValue>::make_error(
             parse::DParseStatusFailure,
             _s.m_offset,
             "unexpected character in value"
@@ -985,11 +985,11 @@ NS_INTERNAL
     // optionally suffixed by `!important`.  The trailing `;` is
     // NOT consumed - the caller handles it as a separator.
     inline
-    DParseResult<DCssDeclaration> parse_declaration(
+    DParseResult<ast::DCssDeclaration> parse_declaration(
         DTextParseState& _s
     )
     {
-        DCssDeclaration decl;
+        ast::DCssDeclaration decl;
 
         skip_ws_and_comments(_s);
 
@@ -998,7 +998,7 @@ NS_INTERNAL
 
         if (!name.ok())
         {
-            return DParseResult<DCssDeclaration>(name.error());
+            return DParseResult<ast::DCssDeclaration>(name.error());
         }
 
         decl.m_property = name.value();
@@ -1009,7 +1009,7 @@ NS_INTERNAL
         if ( (_s.at_end()) ||
              (_s.peek() != ':') )
         {
-            return DParseResult<DCssDeclaration>::make_error(
+            return DParseResult<ast::DCssDeclaration>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "expected ':' after property name"
@@ -1023,7 +1023,7 @@ NS_INTERNAL
 
         if (!vl.ok())
         {
-            return DParseResult<DCssDeclaration>(vl.error());
+            return DParseResult<ast::DCssDeclaration>(vl.error());
         }
 
         decl.m_value = vl.value();
@@ -1044,7 +1044,7 @@ NS_INTERNAL
                  (!ascii_iequals(kw.value(),
                                  "important")) )
             {
-                return DParseResult<DCssDeclaration>::make_error(
+                return DParseResult<ast::DCssDeclaration>::make_error(
                     parse::DParseStatusFailure,
                     _s.m_offset,
                     "expected 'important' after '!'"
@@ -1056,14 +1056,14 @@ NS_INTERNAL
             skip_ws_and_comments(_s);
         }
 
-        return DParseResult<DCssDeclaration>(decl);
+        return DParseResult<ast::DCssDeclaration>(decl);
     }
 
     // ---- selector pieces -------------------------------------
 
     // forward declarations for selector recursion (:not(...))
     inline
-    DParseResult<DCssCompoundSelector> parse_compound(
+    DParseResult<ast::DCssCompoundSelector> parse_compound(
         DTextParseState& _s
     );
 
@@ -1071,13 +1071,13 @@ NS_INTERNAL
     //   function: consumes a `[attr op value i?]` block, with the
     // opening `[` already consumed by the caller.
     inline
-    DParseResult<DCssSimpleSelector> parse_attribute_selector(
+    DParseResult<ast::DCssSimpleSelector> parse_attribute_selector(
         DTextParseState& _s
     )
     {
-        DCssSimpleSelector ss;
+        ast::DCssSimpleSelector ss;
 
-        ss.m_kind = DCssSimpleKindAttribute;
+        ss.m_kind = ast::DCssSimpleKindAttribute;
 
         skip_ws_and_comments(_s);
 
@@ -1085,7 +1085,7 @@ NS_INTERNAL
 
         if (!name.ok())
         {
-            return DParseResult<DCssSimpleSelector>(name.error());
+            return DParseResult<ast::DCssSimpleSelector>(name.error());
         }
 
         ss.m_name = name.value();
@@ -1094,7 +1094,7 @@ NS_INTERNAL
 
         if (_s.at_end())
         {
-            return DParseResult<DCssSimpleSelector>::make_error(
+            return DParseResult<ast::DCssSimpleSelector>::make_error(
                 parse::DParseStatusEndOfInput,
                 _s.m_offset,
                 "unterminated attribute selector"
@@ -1108,31 +1108,31 @@ NS_INTERNAL
         {
             _s.advance_tracking(1);
 
-            ss.m_attribute_op = DCssAttributeOpPresence;
+            ss.m_attribute_op = ast::DCssAttributeOpPresence;
 
-            return DParseResult<DCssSimpleSelector>(ss);
+            return DParseResult<ast::DCssSimpleSelector>(ss);
         }
 
         // recognise the operator
-        DCssAttributeOp op = DCssAttributeOpExact;
+        ast::DCssAttributeOp op = ast::DCssAttributeOpExact;
 
         if (c == '=')
         {
             _s.advance_tracking(1);
-            op = DCssAttributeOpExact;
+            op = ast::DCssAttributeOpExact;
         }
         else if ( (_s.remaining() >= 2u) &&
                   (_s.peek_at(1) == '=') )
         {
             switch (c)
             {
-                case '~': op = DCssAttributeOpWord;      break;
-                case '|': op = DCssAttributeOpLang;      break;
-                case '^': op = DCssAttributeOpPrefix;    break;
-                case '$': op = DCssAttributeOpSuffix;    break;
-                case '*': op = DCssAttributeOpSubstring; break;
+                case '~': op = ast::DCssAttributeOpWord;      break;
+                case '|': op = ast::DCssAttributeOpLang;      break;
+                case '^': op = ast::DCssAttributeOpPrefix;    break;
+                case '$': op = ast::DCssAttributeOpSuffix;    break;
+                case '*': op = ast::DCssAttributeOpSubstring; break;
                 default:
-                    return DParseResult<DCssSimpleSelector>::make_error(
+                    return DParseResult<ast::DCssSimpleSelector>::make_error(
                         parse::DParseStatusFailure,
                         _s.m_offset,
                         "unknown attribute selector operator"
@@ -1143,7 +1143,7 @@ NS_INTERNAL
         }
         else
         {
-            return DParseResult<DCssSimpleSelector>::make_error(
+            return DParseResult<ast::DCssSimpleSelector>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "expected attribute selector operator"
@@ -1157,7 +1157,7 @@ NS_INTERNAL
         // value is either a string or an ident
         if (_s.at_end())
         {
-            return DParseResult<DCssSimpleSelector>::make_error(
+            return DParseResult<ast::DCssSimpleSelector>::make_error(
                 parse::DParseStatusEndOfInput,
                 _s.m_offset,
                 "expected attribute value"
@@ -1173,7 +1173,7 @@ NS_INTERNAL
 
             if (!str.ok())
             {
-                return DParseResult<DCssSimpleSelector>(str.error());
+                return DParseResult<ast::DCssSimpleSelector>(str.error());
             }
 
             ss.m_attribute_value = str.value();
@@ -1184,7 +1184,7 @@ NS_INTERNAL
 
             if (!id.ok())
             {
-                return DParseResult<DCssSimpleSelector>(id.error());
+                return DParseResult<ast::DCssSimpleSelector>(id.error());
             }
 
             ss.m_attribute_value = id.value();
@@ -1205,7 +1205,7 @@ NS_INTERNAL
         if ( (_s.at_end()) ||
              (_s.peek() != ']') )
         {
-            return DParseResult<DCssSimpleSelector>::make_error(
+            return DParseResult<ast::DCssSimpleSelector>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "expected ']' to close attribute selector"
@@ -1214,7 +1214,7 @@ NS_INTERNAL
 
         _s.advance_tracking(1);
 
-        return DParseResult<DCssSimpleSelector>(ss);
+        return DParseResult<ast::DCssSimpleSelector>(ss);
     }
 
     // parse_simple
@@ -1223,13 +1223,13 @@ NS_INTERNAL
     // :not(...).  Returns an error (with state unchanged) if no
     // simple selector starts at the current position.
     inline
-    DParseResult<DCssSimpleSelector> parse_simple(
+    DParseResult<ast::DCssSimpleSelector> parse_simple(
         DTextParseState& _s
     )
     {
         if (_s.at_end())
         {
-            return DParseResult<DCssSimpleSelector>::make_error(
+            return DParseResult<ast::DCssSimpleSelector>::make_error(
                 parse::DParseStatusEndOfInput,
                 _s.m_offset,
                 "expected simple selector"
@@ -1243,10 +1243,10 @@ NS_INTERNAL
         {
             _s.advance_tracking(1);
 
-            DCssSimpleSelector ss;
-            ss.m_kind = DCssSimpleKindUniversal;
+            ast::DCssSimpleSelector ss;
+            ss.m_kind = ast::DCssSimpleKindUniversal;
 
-            return DParseResult<DCssSimpleSelector>(ss);
+            return DParseResult<ast::DCssSimpleSelector>(ss);
         }
 
         // id
@@ -1258,14 +1258,14 @@ NS_INTERNAL
 
             if (!id.ok())
             {
-                return DParseResult<DCssSimpleSelector>(id.error());
+                return DParseResult<ast::DCssSimpleSelector>(id.error());
             }
 
-            DCssSimpleSelector ss;
-            ss.m_kind = DCssSimpleKindId;
+            ast::DCssSimpleSelector ss;
+            ss.m_kind = ast::DCssSimpleKindId;
             ss.m_name = id.value();
 
-            return DParseResult<DCssSimpleSelector>(ss);
+            return DParseResult<ast::DCssSimpleSelector>(ss);
         }
 
         // class
@@ -1277,14 +1277,14 @@ NS_INTERNAL
 
             if (!id.ok())
             {
-                return DParseResult<DCssSimpleSelector>(id.error());
+                return DParseResult<ast::DCssSimpleSelector>(id.error());
             }
 
-            DCssSimpleSelector ss;
-            ss.m_kind = DCssSimpleKindClass;
+            ast::DCssSimpleSelector ss;
+            ss.m_kind = ast::DCssSimpleKindClass;
             ss.m_name = id.value();
 
-            return DParseResult<DCssSimpleSelector>(ss);
+            return DParseResult<ast::DCssSimpleSelector>(ss);
         }
 
         // attribute
@@ -1313,10 +1313,10 @@ NS_INTERNAL
 
             if (!id.ok())
             {
-                return DParseResult<DCssSimpleSelector>(id.error());
+                return DParseResult<ast::DCssSimpleSelector>(id.error());
             }
 
-            DCssSimpleSelector ss;
+            ast::DCssSimpleSelector ss;
             ss.m_name = id.value();
 
             // :not(...) is a special-cased pseudo-class that
@@ -1334,7 +1334,7 @@ NS_INTERNAL
 
                 if (!inner.ok())
                 {
-                    return DParseResult<DCssSimpleSelector>(
+                    return DParseResult<ast::DCssSimpleSelector>(
                         inner.error()
                     );
                 }
@@ -1344,7 +1344,7 @@ NS_INTERNAL
                 if ( (_s.at_end()) ||
                      (_s.peek() != ')') )
                 {
-                    return DParseResult<DCssSimpleSelector>::make_error(
+                    return DParseResult<ast::DCssSimpleSelector>::make_error(
                         parse::DParseStatusFailure,
                         _s.m_offset,
                         "expected ')' to close :not()"
@@ -1353,12 +1353,12 @@ NS_INTERNAL
 
                 _s.advance_tracking(1);
 
-                ss.m_kind    = DCssSimpleKindNegation;
-                ss.m_negated = std::make_shared<DCssCompoundSelector>(
+                ss.m_kind    = ast::DCssSimpleKindNegation;
+                ss.m_negated = std::make_shared<ast::DCssCompoundSelector>(
                     inner.value()
                 );
 
-                return DParseResult<DCssSimpleSelector>(ss);
+                return DParseResult<ast::DCssSimpleSelector>(ss);
             }
 
             // generic functional pseudo: capture argument as a
@@ -1402,7 +1402,7 @@ NS_INTERNAL
                 if ( (_s.at_end()) ||
                      (_s.peek() != ')') )
                 {
-                    return DParseResult<DCssSimpleSelector>::make_error(
+                    return DParseResult<ast::DCssSimpleSelector>::make_error(
                         parse::DParseStatusFailure,
                         _s.m_offset,
                         "unterminated pseudo-class argument"
@@ -1418,10 +1418,10 @@ NS_INTERNAL
             }
 
             ss.m_kind = is_element
-                          ? DCssSimpleKindPseudoElement
-                          : DCssSimpleKindPseudoClass;
+                          ? ast::DCssSimpleKindPseudoElement
+                          : ast::DCssSimpleKindPseudoClass;
 
-            return DParseResult<DCssSimpleSelector>(ss);
+            return DParseResult<ast::DCssSimpleSelector>(ss);
         }
 
         // type selector (bare ident, possibly leading hyphen)
@@ -1432,17 +1432,17 @@ NS_INTERNAL
 
             if (!id.ok())
             {
-                return DParseResult<DCssSimpleSelector>(id.error());
+                return DParseResult<ast::DCssSimpleSelector>(id.error());
             }
 
-            DCssSimpleSelector ss;
-            ss.m_kind = DCssSimpleKindType;
+            ast::DCssSimpleSelector ss;
+            ss.m_kind = ast::DCssSimpleKindType;
             ss.m_name = id.value();
 
-            return DParseResult<DCssSimpleSelector>(ss);
+            return DParseResult<ast::DCssSimpleSelector>(ss);
         }
 
-        return DParseResult<DCssSimpleSelector>::make_error(
+        return DParseResult<ast::DCssSimpleSelector>::make_error(
             parse::DParseStatusFailure,
             _s.m_offset,
             "no simple selector at position"
@@ -1454,18 +1454,18 @@ NS_INTERNAL
     // whitespace between them.  Fails if no simple selector is
     // present at the current position.
     inline
-    DParseResult<DCssCompoundSelector> parse_compound(
+    DParseResult<ast::DCssCompoundSelector> parse_compound(
         DTextParseState& _s
     )
     {
-        DCssCompoundSelector cs;
+        ast::DCssCompoundSelector cs;
 
         // first simple is mandatory
         auto first = parse_simple(_s);
 
         if (!first.ok())
         {
-            return DParseResult<DCssCompoundSelector>(first.error());
+            return DParseResult<ast::DCssCompoundSelector>(first.error());
         }
 
         cs.m_simples.push_back(first.value());
@@ -1499,24 +1499,24 @@ NS_INTERNAL
             // neither a boundary nor a simple selector: no selector
             if (!next.ok())
             {
-                return DParseResult<DCssCompoundSelector>(next.error());
+                return DParseResult<ast::DCssCompoundSelector>(next.error());
             }
 
             cs.m_simples.push_back(next.value());
         }
 
-        return DParseResult<DCssCompoundSelector>(cs);
+        return DParseResult<ast::DCssCompoundSelector>(cs);
     }
 
     // parse_complex
     //   function: consumes a chain of compounds joined by
     // combinators.  Stops at ',', '{', or end-of-input.
     inline
-    DParseResult<DCssComplexSelector> parse_complex(
+    DParseResult<ast::DCssComplexSelector> parse_complex(
         DTextParseState& _s
     )
     {
-        DCssComplexSelector cx;
+        ast::DCssComplexSelector cx;
 
         skip_ws_and_comments(_s);
 
@@ -1525,7 +1525,7 @@ NS_INTERNAL
 
         if (!head.ok())
         {
-            return DParseResult<DCssComplexSelector>(head.error());
+            return DParseResult<ast::DCssComplexSelector>(head.error());
         }
 
         cx.m_head = head.value();
@@ -1570,8 +1570,8 @@ NS_INTERNAL
                 break;
             }
 
-            DCssCombinator       combinator = DCssCombinatorDescendant;
-            DCssComplexStep    step;
+            ast::DCssCombinator  combinator = ast::DCssCombinatorDescendant;
+            ast::DCssComplexStep step;
 
             if ( (c == '>')  ||
                  (c == '+')  ||
@@ -1579,15 +1579,15 @@ NS_INTERNAL
             {
                 _s.advance_tracking(1);
 
-                combinator = (c == '>') ? DCssCombinatorChild
-                           : (c == '+') ? DCssCombinatorAdjacentSibling
-                                        : DCssCombinatorGeneralSibling;
+                combinator = (c == '>') ? ast::DCssCombinatorChild
+                           : (c == '+') ? ast::DCssCombinatorAdjacentSibling
+                                        : ast::DCssCombinatorGeneralSibling;
 
                 skip_ws_and_comments(_s);
             }
             else if (had_ws)
             {
-                combinator = DCssCombinatorDescendant;
+                combinator = ast::DCssCombinatorDescendant;
             }
             else
             {
@@ -1602,7 +1602,7 @@ NS_INTERNAL
 
             if (!comp.ok())
             {
-                return DParseResult<DCssComplexSelector>(comp.error());
+                return DParseResult<ast::DCssComplexSelector>(comp.error());
             }
 
             step.m_combinator = combinator;
@@ -1611,7 +1611,7 @@ NS_INTERNAL
             cx.m_tail.push_back(step);
         }
 
-        return DParseResult<DCssComplexSelector>(cx);
+        return DParseResult<ast::DCssComplexSelector>(cx);
     }
 
     // ---- specificity -----------------------------------------
@@ -1636,40 +1636,40 @@ NS_INTERNAL
     // appropriate specificity component counters.
     inline
     void accumulate_compound_specificity(
-        const DCssCompoundSelector& _cs,
-        unsigned&                    _a,
-        unsigned&                    _b,
-        unsigned&                    _c
+        const ast::DCssCompoundSelector& _cs,
+        unsigned&                        _a,
+        unsigned&                        _b,
+        unsigned&                        _c
     )
     {
         std::size_t i;
 
         for (i = 0u; i < _cs.m_simples.size(); ++i)
         {
-            const DCssSimpleSelector& s = _cs.m_simples[i];
+            const ast::DCssSimpleSelector& s = _cs.m_simples[i];
 
             switch (s.m_kind)
             {
-                case DCssSimpleKindUniversal:
+                case ast::DCssSimpleKindUniversal:
                     // universal contributes 0
                     break;
 
-                case DCssSimpleKindType:
-                case DCssSimpleKindPseudoElement:
+                case ast::DCssSimpleKindType:
+                case ast::DCssSimpleKindPseudoElement:
                     _c += 1u;
                     break;
 
-                case DCssSimpleKindClass:
-                case DCssSimpleKindAttribute:
-                case DCssSimpleKindPseudoClass:
+                case ast::DCssSimpleKindClass:
+                case ast::DCssSimpleKindAttribute:
+                case ast::DCssSimpleKindPseudoClass:
                     _b += 1u;
                     break;
 
-                case DCssSimpleKindId:
+                case ast::DCssSimpleKindId:
                     _a += 1u;
                     break;
 
-                case DCssSimpleKindNegation:
+                case ast::DCssSimpleKindNegation:
                     // :not() contributes the specificity of its
                     // argument, with the wrapper itself adding 0.
                     if (s.m_negated)
@@ -1691,7 +1691,7 @@ NS_INTERNAL
     // a complex selector.
     inline
     void compute_specificity(
-        DCssComplexSelector& _cx
+        ast::DCssComplexSelector& _cx
     )
     {
         unsigned a = 0u;
@@ -1720,11 +1720,11 @@ NS_INTERNAL
     //   function: consumes a comma-separated list of complex
     // selectors.  Stops at '{' or end-of-input.
     inline
-    DParseResult<DCssSelectorList> parse_selector_list(
+    DParseResult<ast::DCssSelectorList> parse_selector_list(
         DTextParseState& _s
     )
     {
-        DCssSelectorList list;
+        ast::DCssSelectorList list;
 
         for (;;)
         {
@@ -1732,10 +1732,10 @@ NS_INTERNAL
 
             if (!cx.ok())
             {
-                return DParseResult<DCssSelectorList>(cx.error());
+                return DParseResult<ast::DCssSelectorList>(cx.error());
             }
 
-            DCssComplexSelector resolved = cx.value();
+            ast::DCssComplexSelector resolved = cx.value();
             compute_specificity(resolved);
 
             list.m_selectors.push_back(resolved);
@@ -1757,7 +1757,7 @@ NS_INTERNAL
             skip_ws_and_comments(_s);
         }
 
-        return DParseResult<DCssSelectorList>(list);
+        return DParseResult<ast::DCssSelectorList>(list);
     }
 
     // ---- declaration block -----------------------------------
@@ -1807,18 +1807,18 @@ NS_INTERNAL
     //   function: consumes `{ decl ; decl ; ... }` and returns
     // the decls.  The opening `{` must be the next non-ws char.
     inline
-    DParseResult<std::vector<DCssDeclaration>> parse_declaration_block(
+    DParseResult<std::vector<ast::DCssDeclaration>> parse_declaration_block(
         DTextParseState& _s
     )
     {
-        std::vector<DCssDeclaration> decls;
+        std::vector<ast::DCssDeclaration> decls;
 
         skip_ws_and_comments(_s);
 
         if ( (_s.at_end()) ||
              (_s.peek() != '{') )
         {
-            return DParseResult<std::vector<DCssDeclaration>>::make_error(
+            return DParseResult<std::vector<ast::DCssDeclaration>>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "expected '{'"
@@ -1872,7 +1872,7 @@ NS_INTERNAL
             }
         }
 
-        return DParseResult<std::vector<DCssDeclaration>>(decls);
+        return DParseResult<std::vector<ast::DCssDeclaration>>(decls);
     }
 
     // ---- style rule ------------------------------------------
@@ -1880,17 +1880,17 @@ NS_INTERNAL
     // parse_style_rule
     //   function: consumes a `selector_list { declarations }`.
     inline
-    DParseResult<DCssStyleRule> parse_style_rule(
+    DParseResult<ast::DCssStyleRule> parse_style_rule(
         DTextParseState& _s
     )
     {
-        DCssStyleRule rule;
+        ast::DCssStyleRule rule;
 
         auto sels = parse_selector_list(_s);
 
         if (!sels.ok())
         {
-            return DParseResult<DCssStyleRule>(sels.error());
+            return DParseResult<ast::DCssStyleRule>(sels.error());
         }
 
         rule.m_selectors = sels.value();
@@ -1899,12 +1899,12 @@ NS_INTERNAL
 
         if (!block.ok())
         {
-            return DParseResult<DCssStyleRule>(block.error());
+            return DParseResult<ast::DCssStyleRule>(block.error());
         }
 
         rule.m_declarations = block.value();
 
-        return DParseResult<DCssStyleRule>(rule);
+        return DParseResult<ast::DCssStyleRule>(rule);
     }
 
     // skip_bad_rule
@@ -1984,16 +1984,16 @@ NS_INTERNAL
     // declarations (if its first non-ws content looks like a
     // property:value pair).
     inline
-    DParseResult<DCssAtRule> parse_at_rule(
+    DParseResult<ast::DCssAtRule> parse_at_rule(
         DTextParseState& _s
     )
     {
-        DCssAtRule at;
+        ast::DCssAtRule at;
 
         if ( (_s.at_end()) ||
              (_s.peek() != '@') )
         {
-            return DParseResult<DCssAtRule>::make_error(
+            return DParseResult<ast::DCssAtRule>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "expected '@'"
@@ -2006,7 +2006,7 @@ NS_INTERNAL
 
         if (!name.ok())
         {
-            return DParseResult<DCssAtRule>(name.error());
+            return DParseResult<ast::DCssAtRule>(name.error());
         }
 
         at.m_name = name.value();
@@ -2016,7 +2016,7 @@ NS_INTERNAL
 
         if (!prelude.ok())
         {
-            return DParseResult<DCssAtRule>(prelude.error());
+            return DParseResult<ast::DCssAtRule>(prelude.error());
         }
 
         at.m_prelude = prelude.value();
@@ -2025,7 +2025,7 @@ NS_INTERNAL
 
         if (_s.at_end())
         {
-            return DParseResult<DCssAtRule>(at);
+            return DParseResult<ast::DCssAtRule>(at);
         }
 
         // statement form: @name prelude ;
@@ -2034,13 +2034,13 @@ NS_INTERNAL
             _s.advance_tracking(1);
             at.m_has_block = false;
 
-            return DParseResult<DCssAtRule>(at);
+            return DParseResult<ast::DCssAtRule>(at);
         }
 
         // block form: @name prelude { ... }
         if (_s.peek() != '{')
         {
-            return DParseResult<DCssAtRule>::make_error(
+            return DParseResult<ast::DCssAtRule>::make_error(
                 parse::DParseStatusFailure,
                 _s.m_offset,
                 "expected ';' or '{' after at-rule prelude"
@@ -2170,13 +2170,13 @@ NS_INTERNAL
 
             if (!block.ok())
             {
-                return DParseResult<DCssAtRule>(block.error());
+                return DParseResult<ast::DCssAtRule>(block.error());
             }
 
             at.m_declarations = block.value();
         }
 
-        return DParseResult<DCssAtRule>(at);
+        return DParseResult<ast::DCssAtRule>(at);
     }
 
     // ---- stylesheet ------------------------------------------
@@ -2186,11 +2186,11 @@ NS_INTERNAL
     // rules and at-rules, performing block-level error recovery
     // so that one malformed rule does not poison the whole input.
     inline
-    DParseResult<DCssStylesheet> parse_stylesheet(
+    DParseResult<ast::DCssStylesheet> parse_stylesheet(
         DTextParseState& _s
     )
     {
-        DCssStylesheet             sheet;
+        ast::DCssStylesheet sheet;
         const unsigned char* const bom =
             reinterpret_cast<const unsigned char*>(_s.m_data + _s.m_offset);
 
@@ -2260,7 +2260,7 @@ NS_INTERNAL
             }
         }
 
-        return DParseResult<DCssStylesheet>(sheet);
+        return DParseResult<ast::DCssStylesheet>(sheet);
     }
 
 NS_END  // internal
@@ -2278,13 +2278,13 @@ class DCssSelectorParser
     : public parse::DTextParserBase<DCssSelectorParser>
 {
 public:
-    using result_type = DCssSelectorList;
+    using result_type = ast::DCssSelectorList;
 
     // do_parse
     //   member: parses a selector list and returns it; trailing
     // whitespace is consumed but trailing non-selector text is
     // NOT.
-    parse::DParseResult<DCssSelectorList> do_parse(
+    parse::DParseResult<ast::DCssSelectorList> do_parse(
         parse::DTextParseState& _state
     )
     {
@@ -2306,16 +2306,16 @@ class DCssDeclarationParser
     : public parse::DTextParserBase<DCssDeclarationParser>
 {
 public:
-    using result_type = std::vector<DCssDeclaration>;
+    using result_type = std::vector<ast::DCssDeclaration>;
 
     // do_parse
     //   member: parses zero or more declarations.  Malformed
     // declarations are skipped via local error recovery.
-    parse::DParseResult<std::vector<DCssDeclaration>> do_parse(
+    parse::DParseResult<std::vector<ast::DCssDeclaration>> do_parse(
         parse::DTextParseState& _state
     )
     {
-        std::vector<DCssDeclaration> decls;
+        std::vector<ast::DCssDeclaration> decls;
 
         for (;;)
         {
@@ -2352,7 +2352,7 @@ public:
             }
         }
 
-        return parse::DParseResult<std::vector<DCssDeclaration>>(
+        return parse::DParseResult<std::vector<ast::DCssDeclaration>>(
             decls
         );
     }
@@ -2371,12 +2371,12 @@ class DCssStylesheetParser
     : public parse::DTextParserBase<DCssStylesheetParser>
 {
 public:
-    using result_type = DCssStylesheet;
+    using result_type = ast::DCssStylesheet;
 
     // do_parse
     //   member: parses a full stylesheet using error recovery
     // so that the entire input is always consumed.
-    parse::DParseResult<DCssStylesheet> do_parse(
+    parse::DParseResult<ast::DCssStylesheet> do_parse(
         parse::DTextParseState& _state
     )
     {

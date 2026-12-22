@@ -266,10 +266,10 @@ NS_INTERNAL
     // case-insensitive flag from the selector.
     inline
     bool attr_value_compare(
-        const char*     _attr_value,
-        DCssAttributeOp _op,
-        const char*     _sel_value,
-        bool            _case_insensitive
+        const char*          _attr_value,
+        ast::DCssAttributeOp _op,
+        const char*          _sel_value,
+        bool                 _case_insensitive
     )
     {
         const char* av;
@@ -280,15 +280,15 @@ NS_INTERNAL
 
         switch (_op)
         {
-            case DCssAttributeOpPresence:
+            case ast::DCssAttributeOpPresence:
                 return true;
 
-            case DCssAttributeOpExact:
+            case ast::DCssAttributeOpExact:
                 return _case_insensitive
                             ? ascii_streq_ci(av, sv)
                             : ascii_streq(av, sv);
 
-            case DCssAttributeOpPrefix:
+            case ast::DCssAttributeOpPrefix:
             {
                 std::size_t sl = std::strlen(sv);
 
@@ -333,7 +333,7 @@ NS_INTERNAL
                 return (std::strncmp(av, sv, sl) == 0);
             }
 
-            case DCssAttributeOpSuffix:
+            case ast::DCssAttributeOpSuffix:
             {
                 std::size_t al = std::strlen(av);
                 std::size_t sl = std::strlen(sv);
@@ -356,7 +356,7 @@ NS_INTERNAL
                 return (std::strcmp(av + (al - sl), sv) == 0);
             }
 
-            case DCssAttributeOpSubstring:
+            case ast::DCssAttributeOpSubstring:
             {
                 if (*sv == '\0')
                 {
@@ -416,7 +416,7 @@ NS_INTERNAL
                 return (std::strstr(av, sv) != nullptr);
             }
 
-            case DCssAttributeOpWord:
+            case ast::DCssAttributeOpWord:
             {
                 // any whitespace-delimited token equal to sv
                 std::size_t sl = std::strlen(sv);
@@ -507,7 +507,7 @@ NS_INTERNAL
                 return false;
             }
 
-            case DCssAttributeOpLang:
+            case ast::DCssAttributeOpLang:
             {
                 // exact match, OR av startswith sv "-"
                 std::size_t sl = std::strlen(sv);
@@ -598,9 +598,9 @@ NS_INTERNAL
     // its callback.
     inline
     bool match_pseudo_class(
-        const DCssSimpleSelector& _s,
-        const DStyleTargetView&   _t,
-        const DStyleMatchOptions& _opt
+        const ast::DCssSimpleSelector& _s,
+        const DStyleTargetView&        _t,
+        const DStyleMatchOptions&      _opt
     )
     {
         unsigned bit;
@@ -655,9 +655,9 @@ NS_INTERNAL
     // target itself, so only the host's callback can answer.
     inline
     bool match_pseudo_element(
-        const DCssSimpleSelector& _s,
-        const DStyleTargetView&   _t,
-        const DStyleMatchOptions& _opt
+        const ast::DCssSimpleSelector& _s,
+        const DStyleTargetView&        _t,
+        const DStyleMatchOptions&      _opt
     )
     {
         if (_opt.m_pseudo_callback)
@@ -682,9 +682,9 @@ NS_END  // internal
 // forward decl for negation recursion
 inline
 bool match_compound(
-    const DCssCompoundSelector& _c,
-    const DStyleTargetView&     _t,
-    const DStyleMatchOptions&   _opt
+    const ast::DCssCompoundSelector& _c,
+    const DStyleTargetView&          _t,
+    const DStyleMatchOptions&        _opt
 );
 
 // match_simple
@@ -692,27 +692,27 @@ bool match_compound(
 // given target.  Pure - no allocation, no globals.
 inline
 bool match_simple(
-    const DCssSimpleSelector& _s,
-    const DStyleTargetView&   _t,
-    const DStyleMatchOptions& _opt
+    const ast::DCssSimpleSelector& _s,
+    const DStyleTargetView&        _t,
+    const DStyleMatchOptions&      _opt
 )
 {
     switch (_s.m_kind)
     {
-        case DCssSimpleKindUniversal:
+        case ast::DCssSimpleKindUniversal:
             return true;
 
-        case DCssSimpleKindType:
+        case ast::DCssSimpleKindType:
             return internal::ascii_streq(_t.m_type_name,
                                          _s.m_name.c_str());
 
-        case DCssSimpleKindId:
+        case ast::DCssSimpleKindId:
             return internal::ascii_streq(_t.m_id, _s.m_name.c_str());
 
-        case DCssSimpleKindClass:
+        case ast::DCssSimpleKindClass:
             return internal::has_class(_t, _s.m_name.c_str());
 
-        case DCssSimpleKindAttribute:
+        case ast::DCssSimpleKindAttribute:
         {
             const DStyleTargetAttribute* a;
 
@@ -731,13 +731,13 @@ bool match_simple(
             );
         }
 
-        case DCssSimpleKindPseudoClass:
+        case ast::DCssSimpleKindPseudoClass:
             return internal::match_pseudo_class(_s, _t, _opt);
 
-        case DCssSimpleKindPseudoElement:
+        case ast::DCssSimpleKindPseudoElement:
             return internal::match_pseudo_element(_s, _t, _opt);
 
-        case DCssSimpleKindNegation:
+        case ast::DCssSimpleKindNegation:
         {
             if (!_s.m_negated)
             {
@@ -762,9 +762,9 @@ bool match_simple(
 // the natural answer for it).
 inline
 bool match_compound(
-    const DCssCompoundSelector& _c,
-    const DStyleTargetView&     _t,
-    const DStyleMatchOptions&   _opt
+    const ast::DCssCompoundSelector& _c,
+    const DStyleTargetView&          _t,
+    const DStyleMatchOptions&        _opt
 )
 {
     std::size_t i;
@@ -790,9 +790,9 @@ NS_INTERNAL
     //   function: the compound at position `_i` of a complex
     // selector's chain: the head at 0, then the tail's compounds.
     inline
-    const DCssCompoundSelector& compound_at(
-        const DCssComplexSelector& _c,
-        std::size_t                 _i
+    const ast::DCssCompoundSelector& compound_at(
+        const ast::DCssComplexSelector& _c,
+        std::size_t                     _i
     )
     {
         return (_i == 0u) ? _c.m_head : _c.m_tail[_i - 1u].m_compound;
@@ -808,10 +808,10 @@ NS_INTERNAL
     // choice of targets satisfies it, as Selectors Level 4 defines.
     inline
     bool match_leftward(
-        const DCssComplexSelector& _c,
-        std::size_t                 _i,
-        const DStyleTargetView&    _t,
-        const DStyleMatchOptions&  _opt
+        const ast::DCssComplexSelector& _c,
+        std::size_t                     _i,
+        const DStyleTargetView&         _t,
+        const DStyleMatchOptions&       _opt
     )
     {
         const DStyleTargetView* next = nullptr;
@@ -825,21 +825,21 @@ NS_INTERNAL
 
         switch (_c.m_tail[_i - 1u].m_combinator)
         {
-            case DCssCombinatorChild:
+            case ast::DCssCombinatorChild:
                 next = _t.m_parent;
                 break;
 
-            case DCssCombinatorDescendant:
+            case ast::DCssCombinatorDescendant:
                 next = _t.m_parent;
                 many = true;
                 break;
 
-            case DCssCombinatorAdjacentSibling:
+            case ast::DCssCombinatorAdjacentSibling:
                 next = _t.m_prev_sibling;
                 up   = false;
                 break;
 
-            case DCssCombinatorGeneralSibling:
+            case ast::DCssCombinatorGeneralSibling:
                 next = _t.m_prev_sibling;
                 up   = false;
                 many = true;
@@ -885,9 +885,9 @@ NS_END  // internal
 // has.
 inline
 bool match_complex(
-    const DCssComplexSelector& _c,
-    const DStyleTargetView&    _t,
-    const DStyleMatchOptions&  _opt
+    const ast::DCssComplexSelector& _c,
+    const DStyleTargetView&         _t,
+    const DStyleMatchOptions&       _opt
 )
 {
     const std::size_t last = _c.m_tail.size();
@@ -910,10 +910,10 @@ bool match_complex(
 // the pointee is left unmodified.
 inline
 bool match_selector_list(
-    const DCssSelectorList&   _list,
-    const DStyleTargetView&   _t,
-    const DStyleMatchOptions& _opt,
-    re_std::uint32_t*          _matched_specificity
+    const ast::DCssSelectorList& _list,
+    const DStyleTargetView&      _t,
+    const DStyleMatchOptions&    _opt,
+    re_std::uint32_t*            _matched_specificity
 )
 {
     bool          any  = false;

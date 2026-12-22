@@ -105,8 +105,8 @@ namespace dc = ::djinterp::css;
 inline
 bool
 cs_selectors(
-    const char*           _text,
-    dc::DCssSelectorList& _out
+    const char*                _text,
+    dc::ast::DCssSelectorList& _out
 )
 {
     dc::DCssSelectorParser parser;
@@ -129,7 +129,7 @@ cs_selectors(
 // cs_sheet
 //   function: parses _text as a stylesheet, which always yields one.
 inline
-dc::DCssStylesheet
+dc::ast::DCssStylesheet
 cs_sheet(
     const char* _text
 )
@@ -141,15 +141,15 @@ cs_sheet(
 //   function: the declarations of _sheet's one rule, or none when it has
 // another number of rules.
 inline
-std::vector<dc::DCssDeclaration>
+std::vector<dc::ast::DCssDeclaration>
 cs_declarations(
-    const dc::DCssStylesheet& _sheet
+    const dc::ast::DCssStylesheet& _sheet
 )
 {
     // a sheet of exactly one rule
     if (_sheet.m_rules.size() != 1u)
     {
-        return std::vector<dc::DCssDeclaration>();
+        return std::vector<dc::ast::DCssDeclaration>();
     }
 
     return _sheet.m_rules[0].m_declarations;
@@ -166,7 +166,7 @@ cs_matches(
     const dc::DStyleMatchOptions& _options
 )
 {
-    dc::DCssSelectorList list;
+    dc::ast::DCssSelectorList list;
 
     // a selector that does not parse matches nothing
     if (!cs_selectors(_selector,

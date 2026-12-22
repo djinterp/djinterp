@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/text/css_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./css_tests.hpp"  // corresponding header
 
@@ -108,6 +108,16 @@ d_tests_css_all(
         "the printer's sink, the string and stream helpers, and a file, in "
         "each render mode",
         D_TESTS_TEXT_AT_CPP17(d_tests_css_printer),
+        below17);
+
+    (void)d_test_suite_block(_suite,
+                             "beside the parser");
+    d_tests_text_run(
+        _suite,
+        "beside",
+        "the template's facades and the parser's records in one unit, each "
+        "name its own header's",
+        D_TESTS_TEXT_AT_CPP17(d_tests_css_beside_parser),
         below17);
 
     d_tests_text_bind(NULL);

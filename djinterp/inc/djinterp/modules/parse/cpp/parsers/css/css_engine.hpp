@@ -92,9 +92,9 @@ NS_CSS
 // and is valid for the lifetime of the engine.
 struct DMatchedDeclaration
 {
-    const DCssDeclaration*  m_declaration;
-    re_std::uint32_t           m_specificity;
-    re_std::uint32_t           m_source_order;
+    const ast::DCssDeclaration* m_declaration;
+    re_std::uint32_t            m_specificity;
+    re_std::uint32_t            m_source_order;
 
     DMatchedDeclaration()
         : m_declaration  (nullptr)
@@ -112,7 +112,7 @@ struct DMatchedDeclaration
 // std::map is chosen for stable iteration order; hosts can
 // substitute their own container by using the `matched_rules`
 // API directly.
-typedef std::map<std::string, DCssValueList>      DResolvedPropertyMap;
+typedef std::map<std::string, ast::DCssValueList>      DResolvedPropertyMap;
 
 // ================================================================
 //  DCssEngine
@@ -161,7 +161,7 @@ public:
     // the copy and all pointers handed out by `matched_rules`
     // and `resolve` reference the copy.
     void compile(
-        const DCssStylesheet& _sheet
+        const ast::DCssStylesheet& _sheet
     );
 
     // matched_rules
@@ -188,7 +188,7 @@ public:
     // sheet
     //   member: returns the engine's owned stylesheet (e.g. for
     // walking @media at-rules, dumping for diagnostics, etc.).
-    const DCssStylesheet& sheet() const;
+    const ast::DCssStylesheet& sheet() const;
 
     // rule_count
     //   member: total number of style rules indexed.
@@ -199,10 +199,10 @@ private:
     //   member: walks _cx's rightmost compound and adds a
     // rule_record to the most appropriate bucket.
     void m_classify_and_index(
-        const DCssComplexSelector& _cx,
-        std::size_t                 _rule_index,
-        std::size_t                 _sel_index,
-        re_std::uint32_t            _order
+        const ast::DCssComplexSelector& _cx,
+        std::size_t                     _rule_index,
+        std::size_t                     _sel_index,
+        re_std::uint32_t                _order
     );
 
     // m_collect_from_bucket
@@ -225,7 +225,7 @@ private:
         std::vector<DMatchedDeclaration>& _out
     ) const;
 
-    DCssStylesheet      m_sheet;
+    ast::DCssStylesheet m_sheet;
     bucket_map          m_id_bucket;
     bucket_map          m_class_bucket;
     bucket_map          m_type_bucket;
@@ -250,7 +250,7 @@ DCssEngine::~DCssEngine()
 {}
 
 inline
-const DCssStylesheet& DCssEngine::sheet() const
+const ast::DCssStylesheet& DCssEngine::sheet() const
 {
     return m_sheet;
 }
@@ -263,14 +263,14 @@ std::size_t DCssEngine::rule_count() const
 
 inline
 void DCssEngine::m_classify_and_index(
-    const DCssComplexSelector& _cx,
-    std::size_t                 _rule_index,
-    std::size_t                 _sel_index,
-    re_std::uint32_t            _order
+    const ast::DCssComplexSelector& _cx,
+    std::size_t                     _rule_index,
+    std::size_t                     _sel_index,
+    re_std::uint32_t                _order
 )
 {
-    DRuleRecord                     rec;
-    const DCssCompoundSelector*    rightmost;
+    DRuleRecord                      rec;
+    const ast::DCssCompoundSelector* rightmost;
 
     rec.m_rule_index     = _rule_index;
     rec.m_selector_index = _sel_index;
@@ -285,7 +285,7 @@ void DCssEngine::m_classify_and_index(
 
     for (i = 0u; i < rightmost->m_simples.size(); ++i)
     {
-        if (rightmost->m_simples[i].m_kind == DCssSimpleKindId)
+        if (rightmost->m_simples[i].m_kind == ast::DCssSimpleKindId)
         {
             m_id_bucket[rightmost->m_simples[i].m_name].push_back(rec);
 
@@ -295,7 +295,7 @@ void DCssEngine::m_classify_and_index(
 
     for (i = 0u; i < rightmost->m_simples.size(); ++i)
     {
-        if (rightmost->m_simples[i].m_kind == DCssSimpleKindClass)
+        if (rightmost->m_simples[i].m_kind == ast::DCssSimpleKindClass)
         {
             m_class_bucket[rightmost->m_simples[i].m_name].push_back(rec);
 
@@ -305,7 +305,7 @@ void DCssEngine::m_classify_and_index(
 
     for (i = 0u; i < rightmost->m_simples.size(); ++i)
     {
-        if (rightmost->m_simples[i].m_kind == DCssSimpleKindType)
+        if (rightmost->m_simples[i].m_kind == ast::DCssSimpleKindType)
         {
             m_type_bucket[rightmost->m_simples[i].m_name].push_back(rec);
 
@@ -322,7 +322,7 @@ void DCssEngine::m_classify_and_index(
 
 inline
 void DCssEngine::compile(
-    const DCssStylesheet& _sheet
+    const ast::DCssStylesheet& _sheet
 )
 {
     std::size_t   r;
@@ -338,8 +338,8 @@ void DCssEngine::compile(
 
     for (r = 0u; r < m_sheet.m_rules.size(); ++r)
     {
-        const DCssStyleRule& rule = m_sheet.m_rules[r];
-        std::size_t           s;
+        const ast::DCssStyleRule& rule = m_sheet.m_rules[r];
+        std::size_t               s;
 
         for (s = 0u; s < rule.m_selectors.m_selectors.size(); ++s)
         {
@@ -368,9 +368,10 @@ void DCssEngine::m_evaluate_records(
 
     for (i = 0u; i < _records.size(); ++i)
     {
-        const DRuleRecord&              rec = _records[i];
-        const DCssStyleRule&           rule = m_sheet.m_rules[rec.m_rule_index];
-        const DCssComplexSelector&     sel  =
+        const DRuleRecord&        rec = _records[i];
+        const ast::DCssStyleRule& rule =
+            m_sheet.m_rules[rec.m_rule_index];
+        const ast::DCssComplexSelector& sel  =
             rule.m_selectors.m_selectors[rec.m_selector_index];
 
         if (!match_complex(sel, _target, _opt))
@@ -550,7 +551,7 @@ void DCssEngine::resolve(
 // completion, even if individual rules were recovered from -
 // the parser is forgiving by design, matching real CSS.
 inline
-parse::DParseResult<DCssStylesheet> parse_stylesheet(
+parse::DParseResult<ast::DCssStylesheet> parse_stylesheet(
     const char* _source,
     std::size_t _length
 )
@@ -564,7 +565,7 @@ parse::DParseResult<DCssStylesheet> parse_stylesheet(
 // parse_stylesheet
 //   function: overload taking a std::string.
 inline
-parse::DParseResult<DCssStylesheet> parse_stylesheet(
+parse::DParseResult<ast::DCssStylesheet> parse_stylesheet(
     const std::string& _source
 )
 {

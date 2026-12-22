@@ -329,7 +329,7 @@ tests_css_match_list_specificity()
     const char* const            classes[] = { "x" };
     dc::DStyleTargetView         target;
     const dc::DStyleMatchOptions none;
-    dc::DCssSelectorList         list;
+    dc::ast::DCssSelectorList    list;
     re_std::uint32_t             specificity = 0xFFFFFFFFu;
 
     target.m_type_name     = "p";
