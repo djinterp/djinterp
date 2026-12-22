@@ -65,9 +65,14 @@ namespace re_std
 namespace chrono
 {
 
-    // abs
-    //   function: the magnitude of a duration. Signed representations
-    // only; undefined for duration::min().
+    /**
+     * @brief Returns the magnitude of a duration.
+     *
+     * @param[in] _d  the duration.
+     * @pre    Rep is signed, and _d is not duration::min(), whose magnitude
+     *         does not fit.
+     * @return _d, or -_d when negative.
+     */
     template<typename Rep,
              typename Period>
     RE_STD_CONSTEXPR

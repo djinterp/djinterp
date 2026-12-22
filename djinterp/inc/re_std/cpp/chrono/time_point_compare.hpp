@@ -59,8 +59,14 @@ namespace re_std
 namespace chrono
 {
 
-    // operator==
-    //   function: the same instant, whatever the precisions.
+    /**
+     * @brief Tests whether two points of one clock are the same instant,
+     *        whatever their precisions.
+     *
+     * @param[in] _lhs  the left time point.
+     * @param[in] _rhs  the right time point.
+     * @return true when they are.
+     */
     template<typename Clock,
              typename Duration1,
              typename Duration2>
@@ -74,8 +80,13 @@ namespace chrono
         return _lhs.time_since_epoch() == _rhs.time_since_epoch();
     }
 
-    // operator<
-    //   function: earlier.
+    /**
+     * @brief Tests whether _lhs is the earlier point.
+     *
+     * @param[in] _lhs  the left time point.
+     * @param[in] _rhs  the right time point.
+     * @return true when it is.
+     */
     template<typename Clock,
              typename Duration1,
              typename Duration2>
@@ -89,8 +100,13 @@ namespace chrono
         return _lhs.time_since_epoch() < _rhs.time_since_epoch();
     }
 
-    // operator!=
-    //   function: reflected through ==.
+    /**
+     * @brief Tests two time points for inequality, by ==.
+     *
+     * @param[in] _lhs  the left time point.
+     * @param[in] _rhs  the right time point.
+     * @return !(_lhs == _rhs).
+     */
     template<typename Clock,
              typename Duration1,
              typename Duration2>
@@ -104,8 +120,13 @@ namespace chrono
         return !(_lhs == _rhs);
     }
 
-    // operator<=
-    //   function: reflected through <.
+    /**
+     * @brief Compares two time points with <=, by <.
+     *
+     * @param[in] _lhs  the left time point.
+     * @param[in] _rhs  the right time point.
+     * @return !(_rhs < _lhs).
+     */
     template<typename Clock,
              typename Duration1,
              typename Duration2>
@@ -119,8 +140,13 @@ namespace chrono
         return !(_rhs < _lhs);
     }
 
-    // operator>
-    //   function: reflected through <.
+    /**
+     * @brief Compares two time points with >, by <.
+     *
+     * @param[in] _lhs  the left time point.
+     * @param[in] _rhs  the right time point.
+     * @return _rhs < _lhs.
+     */
     template<typename Clock,
              typename Duration1,
              typename Duration2>
@@ -134,8 +160,13 @@ namespace chrono
         return _rhs < _lhs;
     }
 
-    // operator>=
-    //   function: reflected through <.
+    /**
+     * @brief Compares two time points with >=, by <.
+     *
+     * @param[in] _lhs  the left time point.
+     * @param[in] _rhs  the right time point.
+     * @return !(_lhs < _rhs).
+     */
     template<typename Clock,
              typename Duration1,
              typename Duration2>

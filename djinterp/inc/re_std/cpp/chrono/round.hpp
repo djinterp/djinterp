@@ -80,8 +80,13 @@ namespace chrono
 namespace internal
 {
 
-    // round_tie
-    //   function: resolve an exact tie toward the EVEN tick count.
+    /**
+     * @brief Settles an exact tie toward the even tick count.
+     *
+     * @param[in] _lower  the lower neighbour.
+     * @param[in] _upper  the upper neighbour.
+     * @return the one with the even count.
+     */
     template<typename To>
     RE_STD_CONSTEXPR
     To
@@ -93,9 +98,15 @@ namespace internal
         return ((_lower.count() & 1) == 0) ? _lower : _upper;
     }
 
-    // round_pick
-    //   function: choose the nearer neighbour, deferring an exact tie to
-    // round_tie.
+    /**
+     * @brief Chooses the nearer neighbour, leaving an exact tie to round_tie.
+     *
+     * @param[in] _lower  the lower neighbour.
+     * @param[in] _upper  the upper neighbour.
+     * @param[in] _below  the distance to the lower.
+     * @param[in] _above  the distance to the upper.
+     * @return the nearer neighbour.
+     */
     template<typename To,
              typename Diff>
     RE_STD_CONSTEXPR
@@ -111,9 +122,14 @@ namespace internal
                                   : ((_below < _above) ? _lower : _upper);
     }
 
-    // round_from_floor
-    //   function: given the lower neighbour, measure both distances and
-    // pick. Split out so floor is evaluated once.
+    /**
+     * @brief Measures the distances to the lower neighbour and the next one up,
+     *        and picks; apart, so floor runs once.
+     *
+     * @param[in] _lower  the lower neighbour, floor<To>(_d).
+     * @param[in] _d      the true value.
+     * @return the nearer neighbour, ties to even.
+     */
     template<typename To,
              typename Rep,
              typename Period>
@@ -132,9 +148,14 @@ namespace internal
 
 }  // internal
 
-    // round
-    //   function: coarsen a duration to the nearest tick, ties to even.
-    // Excluded for floating-point target representations.
+    /**
+     * @brief Coarsens a duration to the nearest To, ties to even.
+     *
+     * @note    Not for a floating-point To, which needs no rounding.
+     *
+     * @param[in] _d  the duration.
+     * @return the nearest To.
+     */
     template<typename To,
              typename Rep,
              typename Period>
@@ -151,8 +172,13 @@ namespace internal
                                           _d);
     }
 
-    // round
-    //   function: coarsen a time_point to the nearest tick, ties to even.
+    /**
+     * @brief Coarsens a time point to the nearest point in duration To, ties to
+     *        even.
+     *
+     * @param[in] _t  the time point.
+     * @return the nearest point.
+     */
     template<typename To,
              typename Clock,
              typename Duration>

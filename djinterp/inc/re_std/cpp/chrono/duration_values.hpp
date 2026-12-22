@@ -71,25 +71,34 @@ namespace chrono
     template<typename Rep>
     struct duration_values
     {
-        // zero
-        //   function: the additive identity, Rep(0).
+        /**
+         * @brief Returns the representation's zero.
+         *
+         * @return Rep(0).
+         */
         static RE_STD_CONSTEXPR
         Rep zero() RE_STD_NOEXCEPT
         {
             return Rep(0);
         }
 
-        // min
-        //   function: the LOWEST representable value - lowest(), not
-        // min(). See the header comment.
+        /**
+         * @brief Returns the representation's lowest value: lowest(), not
+         *        min(), as the header says.
+         *
+         * @return numeric_limits<Rep>::lowest().
+         */
         static RE_STD_CONSTEXPR
         Rep min() RE_STD_NOEXCEPT
         {
             return numeric_limits<Rep>::lowest();
         }
 
-        // max
-        //   function: the highest representable value.
+        /**
+         * @brief Returns the representation's highest value.
+         *
+         * @return numeric_limits<Rep>::max().
+         */
         static RE_STD_CONSTEXPR
         Rep max() RE_STD_NOEXCEPT
         {

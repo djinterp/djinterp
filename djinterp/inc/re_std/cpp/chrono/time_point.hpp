@@ -107,19 +107,24 @@ namespace chrono
 
     public:
 
-        // time_point
-        //   function: default constructor - the clock's epoch. Unlike
-        // duration, this DOES initialise. See the header comment.
+        /**
+         * @brief Makes the clock's epoch: unlike duration's, this constructor
+         *        does initialize, as the header says.
+         */
         RE_STD_CONSTEXPR
         time_point()
             : m_d(duration::zero())
         {}
 
-        // time_point
-        //   function: construct at a given offset from the epoch.
-        // Explicit, because a duration is a length and a time_point is a
-        // position, and conflating them is the error this type exists to
-        // prevent.
+        /**
+         * @brief Makes the point _d after the clock's epoch.
+         *
+         * @note    Explicit: a duration is a length and a time point a
+         *          position, and mixing them up is the error the type exists to
+         *          prevent.
+         *
+         * @param[in] _d  the duration.
+         */
         RE_STD_CONSTEXPR explicit
         time_point(
             const duration& _d
@@ -127,10 +132,14 @@ namespace chrono
             : m_d(_d)
         {}
 
-        // time_point
-        //   function: converting constructor, SAME CLOCK ONLY. Allowed
-        // exactly when the underlying duration conversion is allowed, so
-        // a coarsening conversion is refused here too.
+        /**
+         * @brief Converts a time point of the same clock and another duration.
+         *
+         * @note    Same clock only, and only where the duration's conversion is
+         *          allowed, so a coarsening one is refused here too.
+         *
+         * @param[in] _t  the time point.
+         */
         template<typename Duration2,
                  typename = typename enable_if<
                      is_convertible<Duration2, duration>::value >::type>
@@ -141,17 +150,24 @@ namespace chrono
             : m_d(_t.time_since_epoch())
         {}
 
-        // time_since_epoch
-        //   function: the offset from the clock's epoch. Meaningful only
-        // in combination with the clock - see the header comment.
+        /**
+         * @brief Returns the offset from the clock's epoch: meaningful only
+         *        with the clock, as the header says.
+         *
+         * @return the duration.
+         */
         RE_STD_CONSTEXPR
         duration time_since_epoch() const
         {
             return m_d;
         }
 
-        // operator+= / operator-=
-        //   function: move the point along its timeline.
+        /**
+         * @brief Moves the point forward along its timeline by _d.
+         *
+         * @param[in] _d  the duration.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         time_point& operator+=(
             const duration& _d
@@ -162,6 +178,12 @@ namespace chrono
             return *this;
         }
 
+        /**
+         * @brief Moves the point back along its timeline by _d.
+         *
+         * @param[in] _d  the duration.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         time_point& operator-=(
             const duration& _d
@@ -172,16 +194,22 @@ namespace chrono
             return *this;
         }
 
-        // min
-        //   function: the earliest representable point.
+        /**
+         * @brief Returns the earliest point the duration can hold.
+         *
+         * @return time_point(duration::min()).
+         */
         static RE_STD_CONSTEXPR
         time_point min() RE_STD_NOEXCEPT
         {
             return time_point(duration::min());
         }
 
-        // max
-        //   function: the latest representable point.
+        /**
+         * @brief Returns the latest point the duration can hold.
+         *
+         * @return time_point(duration::max()).
+         */
         static RE_STD_CONSTEXPR
         time_point max() RE_STD_NOEXCEPT
         {

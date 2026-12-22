@@ -72,8 +72,14 @@ namespace re_std
 namespace chrono
 {
 
-    // operator==
-    //   function: same length of time, whatever the periods.
+    /**
+     * @brief Tests whether two durations are the same length of time, whatever
+     *        their periods.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return true when they are, compared in the common type.
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -92,8 +98,13 @@ namespace chrono
         return common_duration(_lhs).count() == common_duration(_rhs).count();
     }
 
-    // operator<
-    //   function: shorter length of time.
+    /**
+     * @brief Tests whether _lhs is the shorter length of time.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return true when it is, compared in the common type.
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -112,8 +123,13 @@ namespace chrono
         return common_duration(_lhs).count() < common_duration(_rhs).count();
     }
 
-    // operator!=
-    //   function: reflected through ==.
+    /**
+     * @brief Tests two durations for inequality, by ==.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return !(_lhs == _rhs).
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -128,8 +144,13 @@ namespace chrono
         return !(_lhs == _rhs);
     }
 
-    // operator<=
-    //   function: reflected through <.
+    /**
+     * @brief Compares two durations with <=, by <.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return !(_rhs < _lhs).
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -144,8 +165,13 @@ namespace chrono
         return !(_rhs < _lhs);
     }
 
-    // operator>
-    //   function: reflected through <.
+    /**
+     * @brief Compares two durations with >, by <.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return _rhs < _lhs.
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -160,8 +186,13 @@ namespace chrono
         return _rhs < _lhs;
     }
 
-    // operator>=
-    //   function: reflected through <.
+    /**
+     * @brief Compares two durations with >=, by <.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return !(_lhs < _rhs).
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,

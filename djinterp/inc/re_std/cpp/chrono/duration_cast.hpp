@@ -68,9 +68,15 @@ namespace re_std
 namespace chrono
 {
 
-    // duration_cast
-    //   function: convert between durations of any periods, truncating
-    // toward zero. Participates only when ToDur is a duration.
+    /**
+     * @brief Converts a duration to ToDur, of any period, truncating toward
+     *        zero.
+     *
+     * @note    Only where ToDur is a duration.
+     *
+     * @param[in] _d  the duration.
+     * @return the converted duration.
+     */
     template<typename ToDur,
              typename Rep,
              typename Period>

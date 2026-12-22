@@ -73,9 +73,14 @@ namespace chrono
 namespace internal
 {
 
-    // floor_adjust
-    //   function: step back one tick if the truncating cast landed above
-    // the true value. Exists so the C++11 form needs no local variable.
+    /**
+     * @brief Steps a truncated cast one tick down when it landed above the true
+     *        value; a function, so C++11's form needs no local variable.
+     *
+     * @param[in] _t  the truncated result.
+     * @param[in] _d  the true value.
+     * @return _t, or _t minus one tick.
+     */
     template<typename To,
              typename Rep,
              typename Period>
@@ -91,8 +96,12 @@ namespace internal
 
 }  // internal
 
-    // floor
-    //   function: coarsen a duration, rounding toward negative infinity.
+    /**
+     * @brief Coarsens a duration to To, rounding toward negative infinity.
+     *
+     * @param[in] _d  the duration.
+     * @return the largest To not greater than _d.
+     */
     template<typename To,
              typename Rep,
              typename Period>
@@ -106,10 +115,13 @@ namespace internal
                                       _d);
     }
 
-    // floor
-    //   function: coarsen a time_point, rounding toward the past. Unlike
-    // time_point_cast, the direction does not depend on which side of the
-    // epoch the point falls.
+    /**
+     * @brief Coarsens a time point to duration To, rounding toward the past,
+     *        whichever side of the epoch it falls, unlike time_point_cast.
+     *
+     * @param[in] _t  the time point.
+     * @return the latest point in To not after _t.
+     */
     template<typename To,
              typename Clock,
              typename Duration>

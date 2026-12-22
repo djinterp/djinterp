@@ -70,8 +70,13 @@ namespace re_std
 namespace chrono
 {
 
-    // operator+
-    //   function: advance a point by a length.
+    /**
+     * @brief Moves a time point forward by a duration.
+     *
+     * @param[in] _t  the time point.
+     * @param[in] _d  the duration.
+     * @return the new point, in the common duration.
+     */
     template<typename Clock,
              typename Duration1,
              typename Rep2,
@@ -92,8 +97,14 @@ namespace chrono
         return time_point<Clock, common_duration>(_t.time_since_epoch() + _d);
     }
 
-    // operator+
-    //   function: the same, with the length on the left.
+    /**
+     * @brief Moves a time point forward by a duration, the duration on the
+     *        left.
+     *
+     * @param[in] _d  the duration.
+     * @param[in] _t  the time point.
+     * @return _t + _d.
+     */
     template<typename Rep1,
              typename Period1,
              typename Clock,
@@ -110,8 +121,13 @@ namespace chrono
         return _t + _d;
     }
 
-    // operator-
-    //   function: move a point back by a length.
+    /**
+     * @brief Moves a time point back by a duration.
+     *
+     * @param[in] _t  the time point.
+     * @param[in] _d  the duration.
+     * @return the new point, in the common duration.
+     */
     template<typename Clock,
              typename Duration1,
              typename Rep2,
@@ -132,9 +148,13 @@ namespace chrono
         return time_point<Clock, common_duration>(_t.time_since_epoch() - _d);
     }
 
-    // operator-
-    //   function: the distance between two points on the same clock.
-    // Returns a duration, not a time_point.
+    /**
+     * @brief Measures the distance between two points of one clock.
+     *
+     * @param[in] _lhs  the left time point.
+     * @param[in] _rhs  the right time point.
+     * @return a duration, not a time point.
+     */
     template<typename Clock,
              typename Duration1,
              typename Duration2>

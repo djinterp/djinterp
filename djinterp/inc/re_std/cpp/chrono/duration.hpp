@@ -129,32 +129,39 @@ namespace chrono
     // construction
     // -----------------------------------------------------------------------
 
-        // duration
-        //   function: default constructor. The tick count is left
-        // UNINITIALISED, exactly as std specifies - `duration<int> d;`
-        // holds garbage, and `duration<int> d{};` holds zero. Defaulting
-        // rather than zero-initialising is what keeps duration trivially
-        // default constructible and therefore free to place in an
-        // uninitialised buffer.
+        /**
+         * @brief Makes a duration with its tick count uninitialized, exactly as
+         *        std does: duration<int> d; holds garbage, and duration<int>
+         *        d{}; holds zero.
+         *
+         * @note    Defaulted, not zeroed, so duration stays trivially
+         *          default-constructible and can live in an uninitialized
+         *          buffer.
+         */
         duration() = default;
 
-        // duration
-        //   function: copy constructor. Defaulted, and named explicitly
-        // because the converting constructor below is a template that
-        // would otherwise be a candidate for copying too.
+        /**
+         * @brief Copies a duration; defaulted.
+         *
+         * @note    Declared so the converting constructor, a template, is never
+         *          the copy constructor.
+         */
         duration(
             const duration&
         ) = default;
 
-        // duration
-        //   function: construct from a tick count. Explicit - a bare
-        // integer is not a duration, and allowing the implicit conversion
-        // would let a raw 5 pass where a timeout was expected without
-        // stating its units.
-        //
-        //   Constrained on the rep being convertible, and on not
-        // narrowing a floating-point count into an integral duration:
-        // duration<int>(2.5) would silently become 2, so it is refused.
+        /**
+         * @brief Makes a duration of _r ticks.
+         *
+         * @note    Explicit: a bare number is not a duration, and an implicit
+         *          conversion would let a raw 5 pass as a timeout with no
+         *          units.
+         * @note    Only for a Rep2 that converts to Rep, and never a
+         *          floating-point count into an integral duration:
+         *          duration<int>(2.5) would become 2, so it is refused.
+         *
+         * @param[in] _r  the tick count.
+         */
         template<typename Rep2,
                  typename = typename enable_if<
                      is_convertible<const Rep2&, rep>::value  &&
@@ -167,11 +174,15 @@ namespace chrono
             : m_rep(static_cast<rep>(_r))
         {}
 
-        // duration
-        //   function: converting constructor. Participates only when the
-        // conversion is exact, or when the target rep is floating point.
-        // See the header comment - this constraint is the type's whole
-        // reason for existing.
+        /**
+         * @brief Converts a duration of another period or representation.
+         *
+         * @note    Only where the conversion is exact, or Rep is floating
+         *          point: that rule is the type's reason to exist, as the
+         *          header says. Use duration_cast to truncate.
+         *
+         * @param[in] _d  the duration.
+         */
         template<typename Rep2,
                  typename Period2,
                  typename = typename enable_if<
@@ -191,22 +202,32 @@ namespace chrono
                     >::cast(_d).count())
         {}
 
-        // operator=
-        //   function: copy assignment. Defaulted.
+        /**
+         * @brief Copy-assigns a duration; defaulted.
+         *
+         * @return *this.
+         */
         duration& operator=(
             const duration&
         ) = default;
 
+        /**
+         * @brief Destroys the duration; defaulted.
+         */
         ~duration() = default;
 
     // -----------------------------------------------------------------------
     // observer
     // -----------------------------------------------------------------------
 
-        // count
-        //   function: the raw tick count, with no scaling applied. The
-        // period is not part of the value, so this number is meaningless
-        // without the type.
+        /**
+         * @brief Returns the raw tick count, unscaled.
+         *
+         * @note    The period is not in the number, so the count means nothing
+         *          without the type.
+         *
+         * @return the count.
+         */
         RE_STD_CONSTEXPR
         rep count() const
         {
@@ -217,26 +238,36 @@ namespace chrono
     // arithmetic
     // -----------------------------------------------------------------------
 
-        // operator+ (unary)
-        //   function: the duration unchanged.
+        /**
+         * @brief Returns the duration unchanged (unary +).
+         *
+         * @return *this, by value.
+         */
         RE_STD_CONSTEXPR
         duration operator+() const
         {
             return *this;
         }
 
-        // operator- (unary)
-        //   function: the negated duration.
+        /**
+         * @brief Returns the duration negated (unary -).
+         *
+         * @return a duration of -count().
+         */
         RE_STD_CONSTEXPR
         duration operator-() const
         {
             return duration(-m_rep);
         }
 
-        // operator++ / operator--
-        //   function: step the tick count by one tick - which is one
-        // PERIOD, not one second. ++ on a duration<int, milli> advances
-        // by a millisecond.
+        /**
+         * @brief Adds one tick.
+         *
+         * @note    One tick is one period, not one second: ++ on a
+         *          duration<int, milli> moves a millisecond.
+         *
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration& operator++()
         {
@@ -245,6 +276,11 @@ namespace chrono
             return *this;
         }
 
+        /**
+         * @brief Adds one tick (postfix).
+         *
+         * @return the duration before.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration operator++(
             int
@@ -253,6 +289,14 @@ namespace chrono
             return duration(m_rep++);
         }
 
+        /**
+         * @brief Subtracts one tick.
+         *
+         * @note    One tick is one period, not one second: ++ on a
+         *          duration<int, milli> moves a millisecond.
+         *
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration& operator--()
         {
@@ -261,6 +305,11 @@ namespace chrono
             return *this;
         }
 
+        /**
+         * @brief Subtracts one tick (postfix).
+         *
+         * @return the duration before.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration operator--(
             int
@@ -269,10 +318,16 @@ namespace chrono
             return duration(m_rep--);
         }
 
-        // operator+= / operator-=
-        //   function: add or subtract a duration of the SAME type. Mixed
-        // periods go through the free operators, which compute a common
-        // type - there is no common type to assign back into here.
+        /**
+         * @brief Adds _d, a duration of the same type.
+         *
+         * @note    Same type only: mixed periods go through the free operators,
+         *          which find a common type there is no way to assign back
+         *          here.
+         *
+         * @param[in] _d  the duration.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration& operator+=(
             const duration& _d
@@ -283,6 +338,16 @@ namespace chrono
             return *this;
         }
 
+        /**
+         * @brief Subtracts _d, a duration of the same type.
+         *
+         * @note    Same type only: mixed periods go through the free operators,
+         *          which find a common type there is no way to assign back
+         *          here.
+         *
+         * @param[in] _d  the duration.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration& operator-=(
             const duration& _d
@@ -293,8 +358,12 @@ namespace chrono
             return *this;
         }
 
-        // operator*= / operator/= / operator%=
-        //   function: scale by a scalar of the representation type.
+        /**
+         * @brief Multiplies the tick count by _r.
+         *
+         * @param[in] _r  the scalar.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration& operator*=(
             const rep& _r
@@ -305,6 +374,12 @@ namespace chrono
             return *this;
         }
 
+        /**
+         * @brief Divides the tick count by _r.
+         *
+         * @param[in] _r  the scalar.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration& operator/=(
             const rep& _r
@@ -315,6 +390,12 @@ namespace chrono
             return *this;
         }
 
+        /**
+         * @brief Takes the tick count's remainder by _r.
+         *
+         * @param[in] _r  the scalar.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration& operator%=(
             const rep& _r
@@ -325,9 +406,13 @@ namespace chrono
             return *this;
         }
 
-        // operator%=
-        //   function: remainder against another duration of the same
-        // type.
+        /**
+         * @brief Takes the tick count's remainder by _d's, a duration of the
+         *        same type.
+         *
+         * @param[in] _d  the duration.
+         * @return *this.
+         */
         RE_STD_CONSTEXPR_CPP14
         duration& operator%=(
             const duration& _d
@@ -342,25 +427,34 @@ namespace chrono
     // special values
     // -----------------------------------------------------------------------
 
-        // zero
-        //   function: a duration of no length.
+        /**
+         * @brief Returns a duration of no length.
+         *
+         * @return duration(duration_values<rep>::zero()).
+         */
         static RE_STD_CONSTEXPR
         duration zero() RE_STD_NOEXCEPT
         {
             return duration(duration_values<rep>::zero());
         }
 
-        // min
-        //   function: the most negative representable duration - not the
-        // shortest positive one. See duration_values.hpp.
+        /**
+         * @brief Returns the most negative duration, not the shortest positive
+         *        one; duration_values.hpp says why.
+         *
+         * @return duration(duration_values<rep>::min()).
+         */
         static RE_STD_CONSTEXPR
         duration min() RE_STD_NOEXCEPT
         {
             return duration(duration_values<rep>::min());
         }
 
-        // max
-        //   function: the longest representable duration.
+        /**
+         * @brief Returns the longest duration.
+         *
+         * @return duration(duration_values<rep>::max()).
+         */
         static RE_STD_CONSTEXPR
         duration max() RE_STD_NOEXCEPT
         {

@@ -90,8 +90,14 @@ namespace chrono
 // 1.  DURATION AGAINST DURATION
 //==============================================================================
 
-    // operator+
-    //   function: sum, in the finest period that represents both operands.
+    /**
+     * @brief Adds two durations, in the common type of the two, the finest
+     *        period that holds both.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return the sum.
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -112,8 +118,14 @@ namespace chrono
                                common_duration(_rhs).count());
     }
 
-    // operator-
-    //   function: difference, in the finest period that represents both.
+    /**
+     * @brief Subtracts two durations, in the common type of the two, the finest
+     *        period that holds both.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return the difference.
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -134,9 +146,14 @@ namespace chrono
                                common_duration(_rhs).count());
     }
 
-    // operator/
-    //   function: how many times _rhs fits into _lhs. Returns the common
-    // REPRESENTATION - a dimensionless number, not a duration.
+    /**
+     * @brief Counts how many times _rhs fits into _lhs.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return the quotient in the common representation: a number, not a
+     *         duration.
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -155,8 +172,14 @@ namespace chrono
         return common_duration(_lhs).count() / common_duration(_rhs).count();
     }
 
-    // operator%
-    //   function: remainder, in the finest period that represents both.
+    /**
+     * @brief Takes the remainder of _lhs by _rhs, in the common type of the
+     *        two, the finest period that holds both.
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return the remainder.
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
@@ -182,8 +205,13 @@ namespace chrono
 // 2.  DURATION AGAINST A SCALAR
 //==============================================================================
 
-    // operator*
-    //   function: scale up. The period is unchanged; only the count moves.
+    /**
+     * @brief Scales a duration up: the count moves, the period stays.
+     *
+     * @param[in] _d  the duration.
+     * @param[in] _s  the scalar.
+     * @return the product.
+     */
     template<typename Rep1,
              typename Period,
              typename Rep2>
@@ -201,9 +229,14 @@ namespace chrono
                                static_cast<typename common_duration::rep>(_s));
     }
 
-    // operator*
-    //   function: scale up, scalar on the left. Same operation - offered
-    // because `3 * d` reads naturally and refusing it would be arbitrary.
+    /**
+     * @brief Scales a duration up, the scalar on the left, as 3 * d reads
+     *        naturally.
+     *
+     * @param[in] _s  the scalar.
+     * @param[in] _d  the duration.
+     * @return _d * _s.
+     */
     template<typename Rep1,
              typename Rep2,
              typename Period>
@@ -217,10 +250,16 @@ namespace chrono
         return _d * _s;
     }
 
-    // operator/
-    //   function: scale down. Constrained on Rep2 NOT being a duration,
-    // which is what keeps duration / duration reaching the dimensional
-    // overload above.
+    /**
+     * @brief Scales a duration down by a scalar.
+     *
+     * @note    Only for a Rep2 that is not a duration, so duration / duration
+     *          reaches the overload that gives a number.
+     *
+     * @param[in] _d  the duration.
+     * @param[in] _s  the scalar.
+     * @return the quotient.
+     */
     template<typename Rep1,
              typename Period,
              typename Rep2>
@@ -240,9 +279,14 @@ namespace chrono
                                static_cast<typename common_duration::rep>(_s));
     }
 
-    // operator%
-    //   function: remainder against a scalar. Constrained for the same
-    // reason as the scalar operator/.
+    /**
+     * @brief Takes the remainder of a duration by a scalar; constrained as the
+     *        scalar operator/ is.
+     *
+     * @param[in] _d  the duration.
+     * @param[in] _s  the scalar.
+     * @return the remainder.
+     */
     template<typename Rep1,
              typename Period,
              typename Rep2>

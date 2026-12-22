@@ -66,9 +66,13 @@ namespace re_std
 namespace chrono
 {
 
-    // time_point_cast
-    //   function: re-express a time_point at a different precision on the
-    // same clock. Truncates toward the epoch.
+    /**
+     * @brief Re-expresses a time point at duration ToDur on the same clock,
+     *        truncating toward the epoch.
+     *
+     * @param[in] _t  the time point.
+     * @return the new point.
+     */
     template<typename ToDur,
              typename Clock,
              typename Duration>

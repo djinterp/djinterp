@@ -58,8 +58,13 @@ namespace re_std
 namespace chrono
 {
 
-    // operator<=>
-    //   function: three-way comparison of two points on one clock.
+    /**
+     * @brief Orders two points of one clock (C++20).
+     *
+     * @param[in] _lhs  the left time point.
+     * @param[in] _rhs  the right time point.
+     * @return their offsets' ordering.
+     */
     template<typename Clock,
              typename Duration1,
              typename Duration2>

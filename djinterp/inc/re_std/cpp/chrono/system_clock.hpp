@@ -195,9 +195,13 @@ namespace internal
         //   type: a point on this clock.
         typedef chrono::time_point<system_clock> time_point;
 
-        // now
-        //   function: the current wall-clock time. Resolution depends on
-        // which source compiled in - see RE_STD_CLOCK_SOURCE.
+        /**
+         * @brief Reads the wall clock; its resolution depends on the source
+         *        RE_STD_CLOCK_SOURCE picked.
+         *
+         * @return the current time; from time(), to the second, where a finer
+         *         source fails.
+         */
         static
         time_point now() RE_STD_NOEXCEPT
         {
@@ -235,9 +239,14 @@ namespace internal
 #endif
         }
 
-        // to_time_t
-        //   function: convert to a C time_t, truncating to whole seconds
-        // toward the epoch. Exact because the epochs agree.
+        /**
+         * @brief Converts a time point to a C time_t, truncating to whole
+         *        seconds toward the epoch; exact otherwise, as the epochs
+         *        agree.
+         *
+         * @param[in] _t  the time point.
+         * @return the time_t.
+         */
         static
         ::std::time_t to_time_t(
             const time_point& _t
@@ -247,9 +256,13 @@ namespace internal
                 duration_cast<seconds>(_t.time_since_epoch()).count());
         }
 
-        // from_time_t
-        //   function: convert from a C time_t. Exact; time_t carries no
-        // sub-second part to lose.
+        /**
+         * @brief Converts a C time_t to a time point; exact, as time_t has no
+         *        fraction of a second to lose.
+         *
+         * @param[in] _t  the time_t.
+         * @return the time point.
+         */
         static
         time_point from_time_t(
             ::std::time_t _t

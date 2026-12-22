@@ -70,9 +70,14 @@ namespace chrono
 namespace internal
 {
 
-    // ceil_adjust
-    //   function: step forward one tick if the truncating cast landed
-    // below the true value.
+    /**
+     * @brief Steps a truncated cast one tick up when it landed below the true
+     *        value.
+     *
+     * @param[in] _t  the truncated result.
+     * @param[in] _d  the true value.
+     * @return _t, or _t plus one tick.
+     */
     template<typename To,
              typename Rep,
              typename Period>
@@ -88,8 +93,12 @@ namespace internal
 
 }  // internal
 
-    // ceil
-    //   function: coarsen a duration, rounding toward positive infinity.
+    /**
+     * @brief Coarsens a duration to To, rounding toward positive infinity.
+     *
+     * @param[in] _d  the duration.
+     * @return the smallest To not less than _d.
+     */
     template<typename To,
              typename Rep,
              typename Period>
@@ -103,8 +112,12 @@ namespace internal
                                      _d);
     }
 
-    // ceil
-    //   function: coarsen a time_point, rounding toward the future.
+    /**
+     * @brief Coarsens a time point to duration To, rounding toward the future.
+     *
+     * @param[in] _t  the time point.
+     * @return the earliest point in To not before _t.
+     */
     template<typename To,
              typename Clock,
              typename Duration>

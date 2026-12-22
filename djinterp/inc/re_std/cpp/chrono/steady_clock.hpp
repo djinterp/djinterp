@@ -123,9 +123,15 @@ namespace chrono
         //   type: a point on this clock.
         typedef chrono::time_point<steady_clock> time_point;
 
-        // now
-        //   function: the current reading. Meaningful only as a
-        // difference against another reading.
+        /**
+         * @brief Reads the monotonic clock: meaningful only as a difference
+         *        from another reading.
+         *
+         * @note    Without a monotonic source it reads the wall clock, and
+         *          is_steady is false to say so.
+         *
+         * @return the reading; the epoch if clock_gettime fails.
+         */
         static
         time_point now() RE_STD_NOEXCEPT
         {

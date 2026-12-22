@@ -98,6 +98,13 @@ namespace internal
              bool DenIsOne = false>
     struct duration_cast_helper
     {
+        /**
+         * @brief Converts a duration, multiplying by the ratio's numerator and
+         *        dividing by its denominator, in the common representation.
+         *
+         * @param[in] _d  the duration.
+         * @return the converted duration.
+         */
         template<typename Rep,
                  typename Period>
         static RE_STD_CONSTEXPR
@@ -120,6 +127,13 @@ namespace internal
              typename CR>
     struct duration_cast_helper<ToDur, CF, CR, true, true>
     {
+        /**
+         * @brief Converts a duration whose period ratio is 1: only the
+         *        representation changes.
+         *
+         * @param[in] _d  the duration.
+         * @return the converted duration.
+         */
         template<typename Rep,
                  typename Period>
         static RE_STD_CONSTEXPR
@@ -140,6 +154,13 @@ namespace internal
              typename CR>
     struct duration_cast_helper<ToDur, CF, CR, true, false>
     {
+        /**
+         * @brief Converts a duration whose period ratio has numerator 1: one
+         *        division.
+         *
+         * @param[in] _d  the duration.
+         * @return the converted duration.
+         */
         template<typename Rep,
                  typename Period>
         static RE_STD_CONSTEXPR
@@ -161,6 +182,13 @@ namespace internal
              typename CR>
     struct duration_cast_helper<ToDur, CF, CR, false, true>
     {
+        /**
+         * @brief Converts a duration whose period ratio has denominator 1: one
+         *        multiplication.
+         *
+         * @param[in] _d  the duration.
+         * @return the converted duration.
+         */
         template<typename Rep,
                  typename Period>
         static RE_STD_CONSTEXPR

@@ -103,9 +103,15 @@ inline namespace chrono_literals
     #pragma GCC diagnostic ignored "-Wliteral-suffix"
 #endif
 
-    // operator""h
-    //   function: hours. `2h` is hours(2); `1.5h` is a floating-point
-    // duration of ninety minutes.
+    /**
+     * @brief Makes a duration of hours from an integer literal: hours(_v).
+     *
+     * @note    2h is hours(2); 1.5h is a floating-point duration of ninety
+     *          minutes.
+     *
+     * @param[in] _v  the literal's value.
+     * @return chrono::hours(_v).
+     */
     RE_STD_CONSTEXPR
     chrono::hours
     operator"" h(
@@ -115,6 +121,12 @@ inline namespace chrono_literals
         return chrono::hours(static_cast<chrono::hours::rep>(_v));
     }
 
+    /**
+     * @brief Makes a floating-point duration of hours from a floating literal.
+     *
+     * @param[in] _v  the literal's value.
+     * @return a duration<long double, ratio<3600>> of _v.
+     */
     RE_STD_CONSTEXPR
     chrono::duration<long double, ratio<3600> >
     operator"" h(
@@ -124,9 +136,15 @@ inline namespace chrono_literals
         return chrono::duration<long double, ratio<3600> >(_v);
     }
 
-    // operator""min
-    //   function: minutes. Spelled `min` rather than `m` because `m`
-    // would collide with a metres suffix in any program that has one.
+    /**
+     * @brief Makes a duration of minutes from an integer literal: minutes(_v).
+     *
+     * @note    Spelled min, not m, which would collide with a program's own
+     *          metres suffix.
+     *
+     * @param[in] _v  the literal's value.
+     * @return chrono::minutes(_v).
+     */
     RE_STD_CONSTEXPR
     chrono::minutes
     operator"" min(
@@ -136,6 +154,13 @@ inline namespace chrono_literals
         return chrono::minutes(static_cast<chrono::minutes::rep>(_v));
     }
 
+    /**
+     * @brief Makes a floating-point duration of minutes from a floating
+     *        literal.
+     *
+     * @param[in] _v  the literal's value.
+     * @return a duration<long double, ratio<60>> of _v.
+     */
     RE_STD_CONSTEXPR
     chrono::duration<long double, ratio<60> >
     operator"" min(
@@ -145,10 +170,15 @@ inline namespace chrono_literals
         return chrono::duration<long double, ratio<60> >(_v);
     }
 
-    // operator""s
-    //   function: seconds. Note this suffix is also used by
-    // basic_string's literal in std; the two live in different nested
-    // namespaces and are distinguished by the operand type.
+    /**
+     * @brief Makes a duration of seconds from an integer literal: seconds(_v).
+     *
+     * @note    std's string literal uses s too; the two live in different
+     *          nested namespaces, and the operand's type tells them apart.
+     *
+     * @param[in] _v  the literal's value.
+     * @return chrono::seconds(_v).
+     */
     RE_STD_CONSTEXPR
     chrono::seconds
     operator"" s(
@@ -158,6 +188,13 @@ inline namespace chrono_literals
         return chrono::seconds(static_cast<chrono::seconds::rep>(_v));
     }
 
+    /**
+     * @brief Makes a floating-point duration of seconds from a floating
+     *        literal.
+     *
+     * @param[in] _v  the literal's value.
+     * @return a duration<long double, ratio<1>> of _v.
+     */
     RE_STD_CONSTEXPR
     chrono::duration<long double>
     operator"" s(
@@ -167,8 +204,13 @@ inline namespace chrono_literals
         return chrono::duration<long double>(_v);
     }
 
-    // operator""ms
-    //   function: milliseconds.
+    /**
+     * @brief Makes a duration of milliseconds from an integer literal:
+     *        milliseconds(_v).
+     *
+     * @param[in] _v  the literal's value.
+     * @return chrono::milliseconds(_v).
+     */
     RE_STD_CONSTEXPR
     chrono::milliseconds
     operator"" ms(
@@ -178,6 +220,13 @@ inline namespace chrono_literals
         return chrono::milliseconds(static_cast<chrono::milliseconds::rep>(_v));
     }
 
+    /**
+     * @brief Makes a floating-point duration of milliseconds from a floating
+     *        literal.
+     *
+     * @param[in] _v  the literal's value.
+     * @return a duration<long double, milli> of _v.
+     */
     RE_STD_CONSTEXPR
     chrono::duration<long double, milli>
     operator"" ms(
@@ -187,8 +236,13 @@ inline namespace chrono_literals
         return chrono::duration<long double, milli>(_v);
     }
 
-    // operator""us
-    //   function: microseconds.
+    /**
+     * @brief Makes a duration of microseconds from an integer literal:
+     *        microseconds(_v).
+     *
+     * @param[in] _v  the literal's value.
+     * @return chrono::microseconds(_v).
+     */
     RE_STD_CONSTEXPR
     chrono::microseconds
     operator"" us(
@@ -198,6 +252,13 @@ inline namespace chrono_literals
         return chrono::microseconds(static_cast<chrono::microseconds::rep>(_v));
     }
 
+    /**
+     * @brief Makes a floating-point duration of microseconds from a floating
+     *        literal.
+     *
+     * @param[in] _v  the literal's value.
+     * @return a duration<long double, micro> of _v.
+     */
     RE_STD_CONSTEXPR
     chrono::duration<long double, micro>
     operator"" us(
@@ -207,8 +268,13 @@ inline namespace chrono_literals
         return chrono::duration<long double, micro>(_v);
     }
 
-    // operator""ns
-    //   function: nanoseconds.
+    /**
+     * @brief Makes a duration of nanoseconds from an integer literal:
+     *        nanoseconds(_v).
+     *
+     * @param[in] _v  the literal's value.
+     * @return chrono::nanoseconds(_v).
+     */
     RE_STD_CONSTEXPR
     chrono::nanoseconds
     operator"" ns(
@@ -218,6 +284,13 @@ inline namespace chrono_literals
         return chrono::nanoseconds(static_cast<chrono::nanoseconds::rep>(_v));
     }
 
+    /**
+     * @brief Makes a floating-point duration of nanoseconds from a floating
+     *        literal.
+     *
+     * @param[in] _v  the literal's value.
+     * @return a duration<long double, nano> of _v.
+     */
     RE_STD_CONSTEXPR
     chrono::duration<long double, nano>
     operator"" ns(
@@ -227,10 +300,15 @@ inline namespace chrono_literals
         return chrono::duration<long double, nano>(_v);
     }
 
-    // operator""d
-    //   function: days, the DURATION. See the header comment - in C++20
-    // this suffix also has a calendar meaning re_std does not yet
-    // implement.
+    /**
+     * @brief Makes a duration of days from an integer literal: days(_v).
+     *
+     * @note    The duration, not C++20's calendar day, which re_std does not
+     *          have yet; the header says what changes when it does.
+     *
+     * @param[in] _v  the literal's value.
+     * @return chrono::days(_v).
+     */
     RE_STD_CONSTEXPR
     chrono::days
     operator"" d(
@@ -240,6 +318,15 @@ inline namespace chrono_literals
         return chrono::days(static_cast<chrono::days::rep>(_v));
     }
 
+    /**
+     * @brief Makes a floating-point duration of days from a floating literal.
+     *
+     * @note    GCC reads 1.5d as its own double literal and says so, so under
+     *          GCC this form is reached only by name.
+     *
+     * @param[in] _v  the literal's value.
+     * @return a duration<long double, ratio<86400>> of _v.
+     */
     RE_STD_CONSTEXPR
     chrono::duration<long double, ratio<86400> >
     operator"" d(
@@ -249,9 +336,15 @@ inline namespace chrono_literals
         return chrono::duration<long double, ratio<86400> >(_v);
     }
 
-    // operator""y
-    //   function: years, the DURATION - the average Gregorian year, not
-    // a calendar year. Same caveat as `d`.
+    /**
+     * @brief Makes a duration of years from an integer literal: years(_v).
+     *
+     * @note    The average Gregorian year as a duration, not a calendar year;
+     *          the header's caveat for d holds.
+     *
+     * @param[in] _v  the literal's value.
+     * @return chrono::years(_v).
+     */
     RE_STD_CONSTEXPR
     chrono::years
     operator"" y(
@@ -261,6 +354,12 @@ inline namespace chrono_literals
         return chrono::years(static_cast<chrono::years::rep>(_v));
     }
 
+    /**
+     * @brief Makes a floating-point duration of years from a floating literal.
+     *
+     * @param[in] _v  the literal's value.
+     * @return a duration<long double, ratio<31556952>> of _v.
+     */
     RE_STD_CONSTEXPR
     chrono::duration<long double, ratio<31556952> >
     operator"" y(

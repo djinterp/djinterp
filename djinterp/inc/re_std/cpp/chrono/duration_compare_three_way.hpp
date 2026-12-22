@@ -69,9 +69,14 @@ namespace re_std
 namespace chrono
 {
 
-    // operator<=>
-    //   function: three-way comparison across periods. The result is the
-    // representation's own ordering category.
+    /**
+     * @brief Orders two durations across periods (C++20).
+     *
+     * @param[in] _lhs  the left duration.
+     * @param[in] _rhs  the right duration.
+     * @return the counts' ordering in the common type, in the representation's
+     *         own category.
+     */
     template<typename Rep1,
              typename Period1,
              typename Rep2,
