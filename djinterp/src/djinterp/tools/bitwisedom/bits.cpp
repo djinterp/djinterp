@@ -12,7 +12,7 @@
 * which every compiler has.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/bits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

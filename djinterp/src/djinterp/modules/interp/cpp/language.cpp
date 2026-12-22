@@ -11,7 +11,7 @@
 * core v2 does the rest.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++11 <--> C++26
 * path:      /src/djinterp/modules/interp/cpp/language.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22

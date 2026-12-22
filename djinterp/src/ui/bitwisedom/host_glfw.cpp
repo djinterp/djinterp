@@ -25,7 +25,7 @@
 * the GL context it asks for.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /src/ui/bitwisedom/host_glfw.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

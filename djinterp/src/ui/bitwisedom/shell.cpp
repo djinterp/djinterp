@@ -8,7 +8,7 @@
 * workspace never laid out before opens it.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /src/ui/bitwisedom/shell.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18

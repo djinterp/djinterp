@@ -16,10 +16,11 @@
 * renames it where it is, and the sheet's references follow; the columns'
 * edges and the ruler's boundaries resize; and code is pasted, copied,
 * dropped and imported - through a clipboard of the test's own, in memory,
-* never the system's, which another program may hold open on Windows. Every frame is checked for ImGui's own errors too:
-* the misuses a release build recovers from and a debug build asserts on -
-* and for vertices a GPU may draw as stray pixels: not a number, far past
-* the window, or outside the font atlas.
+* never the system's, which another program may hold open on Windows. Every
+* frame is checked for ImGui's own errors too: the misuses a release build
+* recovers from and a debug build asserts on - and for vertices a GPU may draw
+* as stray pixels: not a number, far past the window, or outside the font
+* atlas.
 *   And the window's own choices: the grid fills its width as the sheet
 * says; the tool windows open, close with their x, dock and come back; the
 * theme and the colour scheme recolour the window and are kept for the next
@@ -54,11 +55,11 @@
 * and deleted.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++23
 * path:      /tests/ui/bitwisedom/ui_smoke.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.02
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
 #include <cmath>    // std::fabs
@@ -79,7 +80,7 @@
 #include <djinterp/tools/bitwisedom/examples.hpp>  // example_names
 #include <djinterp/tools/bitwisedom/persist.hpp>   // read_file, write_file
 // the attachment
-#include "../../djinterp/tools/bitwisedom/attachment.inc"
+#include "../../djinterp/tools/bitwisedom/attachment.inc"  // ATTACHMENT
 
 
 namespace
@@ -2430,10 +2431,10 @@ values_every_way
 them another way at each press: as the header writes them, following the
 tree; then every row alike, lined up at the column's right - in hex,
 decimal and binary, as a shifted run, as the bits set - and round again,
-the run of presses one step of undo. A right-click on a button lists every way, and
-a way chosen from it lists the rows so. A sheet wider than an integer
-passes over decimal and binary. And a macro with no bits has its cells,
-with its definition written over them as the header writes it.
+the run of presses one step of undo. A right-click on a button lists every
+way, and a way chosen from it lists the rows so. A sheet wider than an
+integer passes over decimal and binary. And a macro with no bits has its
+cells, with its definition written over them as the header writes it.
 */
 void values_every_way(
     app& _window
@@ -3829,7 +3830,8 @@ void tabs_over_the_bits(
 
     const int          id     = _window.state().id;
     const std::string  named  = bitwisedom::gui::document_key(id);
-    const ImGuiWindow* window = ImGui::FindWindowByName(("###" + named).c_str());
+    const ImGuiWindow* window =
+        ImGui::FindWindowByName(("###" + named).c_str());
     const float        edge   = grid_spot("edge.name", 0, 0).x;
 
     expect( (window != nullptr)     &&

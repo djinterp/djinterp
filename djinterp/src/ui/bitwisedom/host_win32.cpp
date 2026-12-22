@@ -26,7 +26,7 @@
 * and Direct3D 11, whose feature level is chosen only when the window opens.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /src/ui/bitwisedom/host_win32.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

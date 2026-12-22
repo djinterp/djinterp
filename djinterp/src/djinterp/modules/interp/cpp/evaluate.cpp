@@ -14,7 +14,7 @@
 * its own, from its sequence, the item its seed.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++11 <--> C++26
 * path:      /src/djinterp/modules/interp/cpp/evaluate.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.22

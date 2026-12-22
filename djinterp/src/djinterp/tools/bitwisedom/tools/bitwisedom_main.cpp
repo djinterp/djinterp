@@ -6,7 +6,7 @@
 * that make or change one, and `gui`, which loads the window's module.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/tools/bitwisedom_main.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22

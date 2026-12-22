@@ -19,7 +19,7 @@
 * wrote when it did not.
 *
 *
-* requires:  C99 <--> C23
+* requires:  C99
 * path:      /tests/djinterp/tools/bitwisedom/checks_builds.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06

@@ -15,7 +15,7 @@
 * is a date that is not one, never today's.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_read.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22

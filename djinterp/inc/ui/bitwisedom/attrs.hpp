@@ -22,7 +22,7 @@
 *   None: no knob of its own changes it.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /inc/ui/bitwisedom/attrs.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

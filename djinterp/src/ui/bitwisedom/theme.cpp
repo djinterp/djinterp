@@ -10,7 +10,7 @@
 * two luminances, each lifted by 0.05 for the glare a screen adds.
 *
 *
-* requires:  C++98 <--> C++26
+* requires:  C++17 <--> C++26
 * path:      /src/ui/bitwisedom/theme.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04

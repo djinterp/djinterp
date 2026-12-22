@@ -6,7 +6,7 @@
 * given - by fork and execvp on POSIX, by CreateProcessW on Windows.
 *
 *
-* requires:  C99 <--> C23
+* requires:  C99
 * path:      /tests/djinterp/tools/bitwisedom/checks.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
