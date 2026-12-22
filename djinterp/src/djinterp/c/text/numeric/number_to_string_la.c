@@ -548,6 +548,66 @@ d_internal_hundred_cardinal(
 }
 
 /**
+ * @brief Appends a cardinal from 20 to 99, in a gender: "viginti", or
+ *        "viginti unus", or with D_NTS_LA_FLAG_ET "viginti et unus".
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the number, 20 to 99.
+ * @param[in]     _gender   NTS_LA_GENDER_MASC or NTS_LA_GENDER_NEUTER.
+ * @param[in]     _flags    the call's flags.
+ */
+static
+void
+d_internal_format_tens_cardinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value,
+    unsigned _gender,
+    unsigned _flags
+)
+{
+    const unsigned tens = _value / 10u;
+    const unsigned ones = _value % 10u;
+
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_tens[tens]);
+
+    if (ones == 0u)
+    {
+        return;
+    }
+
+    if (_flags & D_NTS_LA_FLAG_ET)
+    {
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           " et ",
+                           4u);
+    }
+    else
+    {
+        d_internal_put_space(_dst,
+                             _dst_cap,
+                             _total);
+    }
+
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        d_internal_unit_cardinal(ones,
+                                                 _gender));
+
+    return;
+}
+
+/**
  * @brief Appends the cardinal of a number under 1000, in a gender.
  *
  * @param[out]    _dst      the buffer, or NULL to measure only.
@@ -597,36 +657,12 @@ d_internal_format_cardinal_lt1000(
 
     if (_value < 100u)
     {
-        unsigned tens = _value / 10u;
-        unsigned ones = _value % 10u;
-
-        d_internal_put_word(_dst,
-                            _dst_cap,
-                            _total,
-                            dj_internal_tens[tens]);
-        if (ones != 0u)
-        {
-            if (_flags & D_NTS_LA_FLAG_ET)
-            {
-                d_internal_put_mem(_dst,
-                                   _dst_cap,
-                                   _total,
-                                   " et ",
-                                   4u);
-            }
-            else
-            {
-                d_internal_put_space(_dst,
-                                     _dst_cap,
-                                     _total);
-            }
-
-            d_internal_put_word(_dst,
-                                _dst_cap,
-                                _total,
-                                d_internal_unit_cardinal(ones,
-                                                         _gender));
-        }
+        d_internal_format_tens_cardinal(_dst,
+                                        _dst_cap,
+                                        _total,
+                                        _value,
+                                        _gender,
+                                        _flags);
 
         return;
     }

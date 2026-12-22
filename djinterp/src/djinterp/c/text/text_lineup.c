@@ -936,6 +936,33 @@ d_internal_lineup_lines(
     return ok;
 }
 
+/**
+ * @brief Ends a lineup: where it failed, takes back what it appended, so the
+ *        buffer is as it was before the call.
+ *
+ * @param[in,out] _text_buffer  the buffer the lineup appended to.
+ * @param[in]     _start        the buffer's length before the call.
+ * @param[in]     _ok           whether the lineup succeeded.
+ * @return _ok.
+ */
+static
+bool
+d_internal_lineup_settle(
+    struct dj_text_buffer* _text_buffer,
+    size_t                 _start,
+    bool                   _ok
+)
+{
+    if (!_ok)
+    {
+        (void)d_text_buffer_consume_back(
+                  _text_buffer,
+                  d_text_buffer_length(_text_buffer) - _start);
+    }
+
+    return _ok;
+}
+
 /*
 d_text_lineup
   Measures, then writes the first line and each line after it; on any
@@ -952,8 +979,6 @@ d_text_lineup(
     bool                                  _outdent_suffix
 )
 {
-    size_t index = 0u;
-
     if ( (!_template)                      ||
          (!_template->tokens)              ||
          (_template->tokens->count == 0u)  ||
@@ -964,22 +989,16 @@ d_text_lineup(
 
     size_t start = d_text_buffer_length(_text_buffer);
 
-    bool ok = false;
     if (_line_width == 0u)
     {
-        ok = d_internal_lineup_unwrapped(_template,
-                                         _text_buffer,
-                                         _prefix,
-                                         _suffix);
+        const bool unwrapped = d_internal_lineup_unwrapped(_template,
+                                                           _text_buffer,
+                                                           _prefix,
+                                                           _suffix);
 
-        if (!ok)
-        {
-            (void)d_text_buffer_consume_back(
-                      _text_buffer,
-                      d_text_buffer_length(_text_buffer) - start);
-        }
-
-        return ok;
+        return d_internal_lineup_settle(_text_buffer,
+                                        start,
+                                        unwrapped);
     }
 
     size_t bytes;  // filled before it is read
@@ -1022,25 +1041,21 @@ d_text_lineup(
                               line_prefix_length,
                               &content_width);
 
-    ok = ( (d_internal_lineup_first_line(&l,
-                                         &index,
-                                         _prefix,
-                                         _suffix,
-                                         _indent_prefix,
-                                         line_prefix_length)) &&
-           (d_internal_lineup_lines(&l,
-                                    &index,
-                                    content_width,
-                                    _suffix)) );
+    size_t     index = 0u;
+    const bool ok    = ( (d_internal_lineup_first_line(&l,
+                                                       &index,
+                                                       _prefix,
+                                                       _suffix,
+                                                       _indent_prefix,
+                                                       line_prefix_length)) &&
+                         (d_internal_lineup_lines(&l,
+                                                  &index,
+                                                  content_width,
+                                                  _suffix)) );
 
     free(lengths);
 
-    if (!ok)
-    {
-        (void)d_text_buffer_consume_back(
-                  _text_buffer,
-                  d_text_buffer_length(_text_buffer) - start);
-    }
-
-    return ok;
+    return d_internal_lineup_settle(_text_buffer,
+                                    start,
+                                    ok);
 }

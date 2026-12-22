@@ -522,6 +522,56 @@ d_internal_parse_triplet_cardinal(
 }
 
 /**
+ * @brief Appends an ordinal from 20 to 99: "twentieth", or "twenty-first"
+ *        with its tens' cardinal and its unit's ordinal.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _value    the number, 20 to 99.
+ * @param[in]     _flags    the call's flags.
+ */
+static
+void
+d_internal_parse_tens_ordinal(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _value,
+    unsigned _flags
+)
+{
+    const unsigned tens = _value / 10u;
+    const unsigned ones = _value % 10u;
+
+    if (ones == 0u)
+    {
+        d_internal_put_word(_dst,
+                            _dst_cap,
+                            _total,
+                            dj_internal_tens_ordinals[tens]);
+
+        return;
+    }
+
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_tens[tens]);
+    d_internal_put_dash(_dst,
+                        _dst_cap,
+                        _total,
+                        _flags);
+    d_internal_put_word(_dst,
+                        _dst_cap,
+                        _total,
+                        dj_internal_unit_ordinals[ones]);
+
+    return;
+}
+
+/**
  * @brief Appends the ordinal of a group of three digits, 0 to 999: only its
  *        last word takes the ordinal's form.
  *
@@ -568,31 +618,11 @@ d_internal_parse_triplet_ordinal(
 
     if (_value < 100u)
     {
-        unsigned tens = _value / 10u;
-        unsigned ones = _value % 10u;
-
-        if (ones == 0u)
-        {
-            d_internal_put_word(_dst,
-                                _dst_cap,
-                                _total,
-                                dj_internal_tens_ordinals[tens]);
-
-            return;
-        }
-
-        d_internal_put_word(_dst,
-                            _dst_cap,
-                            _total,
-                            dj_internal_tens[tens]);
-        d_internal_put_dash(_dst,
-                            _dst_cap,
-                            _total,
-                            _flags);
-        d_internal_put_word(_dst,
-                            _dst_cap,
-                            _total,
-                            dj_internal_unit_ordinals[ones]);
+        d_internal_parse_tens_ordinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      _value,
+                                      _flags);
 
         return;
     }

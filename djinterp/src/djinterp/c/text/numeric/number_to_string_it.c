@@ -1000,6 +1000,51 @@ d_internal_put_big_group(
 }
 
 /**
+ * @brief Appends the thousands of an Italian cardinal: "mille" for one, else
+ *        the group's cardinal joined to "mila": "duemila".
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _group    the thousands, 1 to 999.
+ */
+static
+void
+d_internal_put_thousands(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    unsigned _group
+)
+{
+    if (_group == 1u)
+    {
+        d_internal_put_mem(_dst,
+                           _dst_cap,
+                           _total,
+                           "mille",
+                           5u);
+
+        return;
+    }
+
+    d_internal_write_triplet_cardinal(_dst,
+                                      _dst_cap,
+                                      _total,
+                                      _group,
+                                      0,
+                                      0);
+    d_internal_put_mem(_dst,
+                       _dst_cap,
+                       _total,
+                       "mila",
+                       4u);
+
+    return;
+}
+
+/**
  * @brief Appends the cardinal of a magnitude.
  *
  * @param[out]    _dst      the buffer, or NULL to measure only.
@@ -1071,29 +1116,10 @@ d_internal_write_positive_cardinal(
         }
 
         first = 0;
-
-        if (groups[1] == 1u)
-        {
-            d_internal_put_mem(_dst,
-                               _dst_cap,
-                               _total,
-                               "mille",
-                               5u);
-        }
-        else
-        {
-            d_internal_write_triplet_cardinal(_dst,
-                                              _dst_cap,
-                                              _total,
-                                              groups[1],
-                                              0,
-                                              0);
-            d_internal_put_mem(_dst,
-                               _dst_cap,
-                               _total,
-                               "mila",
-                               4u);
-        }
+        d_internal_put_thousands(_dst,
+                                 _dst_cap,
+                                 _total,
+                                 groups[1]);
     }
 
     if ( (groups[0] != 0u) ||

@@ -1353,6 +1353,81 @@ d_internal_cardinal_i64_raw(
 }
 
 /**
+ * @brief Appends a magnitude past 1 as a French ordinal: each group a
+ *        cardinal but the lowest, which takes the ordinal ending.
+ *
+ * @param[out]    _dst      the buffer, or NULL to measure only.
+ * @param[in]     _dst_cap  its size in bytes.
+ * @param[in,out] _total    the text's length so far, advanced by every byte
+ *                          appended, whether it fit or not.
+ * @param[in]     _mag      the magnitude, more than 1.
+ * @param[in]     _flags    the call's flags.
+ */
+static
+void
+d_internal_put_ordinal_groups(
+    char*    _dst,
+    size_t   _dst_cap,
+    size_t*  _total,
+    uint64_t _mag,
+    unsigned _flags
+)
+{
+    unsigned  triplets[7];  // filled before it is read
+    const int hi     = d_internal_split_triplets(_mag,
+                                                 triplets);
+    int       target = 0;
+    int       wrote  = 0;
+
+    for (target = 0;
+         ( (target < 7) &&
+           (triplets[target] == 0u) );
+         ++target)
+    {
+    }
+
+    for (int i = hi; i >= 0; --i)
+    {
+        unsigned part = triplets[i];
+        if (part == 0u)
+        {
+            continue;
+        }
+
+        if (wrote)
+        {
+            d_internal_put_group_connector(_dst,
+                                           _dst_cap,
+                                           _total,
+                                           _flags);
+        }
+
+        if (i == target)
+        {
+            d_internal_put_ordinal_group(_dst,
+                                         _dst_cap,
+                                         _total,
+                                         part,
+                                         i,
+                                         _flags);
+        }
+        else
+        {
+            d_internal_put_cardinal_group(_dst,
+                                          _dst_cap,
+                                          _total,
+                                          part,
+                                          i,
+                                          _flags);
+        }
+
+        wrote = 1;
+    }
+
+    return;
+}
+
+/**
  * @brief Writes the French ordinal word of a value, with its flags resolved.
  *
  * @param[out] _dst      the buffer, or NULL to measure only.
@@ -1371,10 +1446,7 @@ d_internal_ordinal_i64_raw(
     unsigned _flags
 )
 {
-    size_t total  = 0u;
-    int    hi     = 0;
-    int    target = 0;
-    int    wrote  = 0;
+    size_t total = 0u;
 
     if (_value == 0)
     {
@@ -1414,54 +1486,11 @@ d_internal_ordinal_i64_raw(
         return total;
     }
 
-    unsigned triplets[7];  // filled before it is read
-    hi = d_internal_split_triplets(mag,
-                                   triplets);
-
-    for (target = 0;
-         ( (target < 7) &&
-           (triplets[target] == 0u) );
-         ++target)
-    {
-    }
-
-    for (int i = hi; i >= 0; --i)
-    {
-        unsigned part = triplets[i];
-        if (part == 0u)
-        {
-            continue;
-        }
-
-        if (wrote)
-        {
-            d_internal_put_group_connector(_dst,
-                                           _dst_cap,
-                                           &total,
-                                           _flags);
-        }
-
-        if (i == target)
-        {
-            d_internal_put_ordinal_group(_dst,
-                                         _dst_cap,
-                                         &total,
-                                         part,
-                                         i,
-                                         _flags);
-        }
-        else
-        {
-            d_internal_put_cardinal_group(_dst,
-                                          _dst_cap,
-                                          &total,
-                                          part,
-                                          i,
-                                          _flags);
-        }
-
-        wrote = 1;
-    }
+    d_internal_put_ordinal_groups(_dst,
+                                  _dst_cap,
+                                  &total,
+                                  mag,
+                                  _flags);
 
     d_internal_term(_dst,
                     _dst_cap,
