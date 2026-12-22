@@ -6520,9 +6520,11 @@ d_internal_min_stack_question_or(
     memset(&noes,
            0,
            sizeof(noes));
-    memcpy(items,
-           _clause->items,
-           sizeof(*items) * _clause->count);
+    // the clause's items; the one with "or" is changed for each choice
+    for (size_t k = 0u; k < _clause->count; ++k)
+    {
+        items[k] = _clause->items[k];
+    }
 
     // each one: the question asked of it
     for (size_t k = 1; k < ones->count; ++k)
