@@ -53,7 +53,7 @@
 # path:      /build/cmake/config/testing/djinterp/tools/dawk/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-#                                                            revised: 2026.12.15
+#                                                            revised: 2026.12.22
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -97,6 +97,7 @@ set(_ext   "${_tool}/ext")
 set(_parse "${DJINTERP_DAWK_ROOT}/src/djinterp/modules/parse/c")
 set(_text  "${DJINTERP_DAWK_ROOT}/src/djinterp/c/text")
 set(_files "${DJINTERP_DAWK_ROOT}/src/djinterp/c/filesys")
+set(_util  "${DJINTERP_DAWK_ROOT}/src/djinterp/c/util")
 set(_mine  "${DJINTERP_DAWK_ROOT}/tests/dawk")
 set(_unit  "${DJINTERP_DAWK_ROOT}/tests/djinterp/tools/dawk")
 
@@ -251,6 +252,10 @@ add_library(djinterp_dawk_checker STATIC
     "${_text}/text_edit.c"
     "${_text}/text_intern.c"
     "${_text}/text_source.c"
+    # text's UTF-8 codec, which dxml writes a character reference with and
+    # filesys converts names with, and the sinks it writes through
+    "${_text}/unicode/utf.c"
+    "${_util}/sink_common.c"
     ${_extensions}
     ${_lexer}
     "${_parse}/diagnostic.c"
@@ -271,7 +276,11 @@ add_library(djinterp_dawk_wiki STATIC
     "${_ext}/wiki/dwiki_markdown.c"
     "${_ext}/wiki/dwiki_mediawiki.c"
     "${_ext}/wiki/dwiki_doc.c"
-    "${_text}/text_region.c")
+    "${_text}/text_region.c"
+    # text's UTF-8 codec, which the reader reads and writes characters with,
+    # and the sinks it writes through
+    "${_text}/unicode/utf.c"
+    "${_util}/sink_common.c")
 
 djinterp_dawk_flags(djinterp_dawk_wiki)
 
@@ -293,7 +302,11 @@ add_library(djinterp_dawk_ninja STATIC
     "${_files}/file_open.c"
     "${_text}/text_edit.c"
     "${_text}/text_source.c"
-    "${_tool}/dfs.c")
+    "${_tool}/dfs.c"
+    # text's codec, which filesys converts names with, and the sinks it
+    # writes through
+    "${_text}/unicode/utf.c"
+    "${_util}/sink_common.c")
 
 djinterp_dawk_flags(djinterp_dawk_ninja)
 

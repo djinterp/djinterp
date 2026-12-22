@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/db/c/db_internal.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./db_internal.h"  // corresponding header
 // std
@@ -34,6 +34,8 @@
 #include <string.h>  // memcpy, memmove, strchr, strcmp, strlen, strstr
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, *_MAX
+// djinterp
+#include "../../../../../inc/djinterp/c/text/float_text.h"  // d_float_text_point
 
 
 //==============================================================================
@@ -287,11 +289,6 @@ enum dj_internal_db_length
     D_INTERNAL_DB_LENGTH_SIZE        // z: size_t
 };
 
-// D_INTERNAL_DB_POINT_ROOM
-//   constant: room for the C locale's decimal point and its terminator. The
-// point is one character in most locales, and a few bytes of UTF-8 in some.
-#define D_INTERNAL_DB_POINT_ROOM 8u
-
 // D_INTERNAL_DB_REAL_ROOM
 //   constant: room on the stack for a number read under a locale whose point
 // is not `.`; a longer one is copied to the heap. No server writes one this
@@ -346,44 +343,6 @@ bool d_internal_db_append_integer(
 }
 
 /**
- * @brief Finds the decimal point the C locale has printf write.
- *
- * @param[out] _point  receives the point, terminated, in
- *                     D_INTERNAL_DB_POINT_ROOM bytes.
- * @return the point's length in bytes, at least 1.
- *
- * printf is asked to write 0.5, and whatever stands between the 0 and the 5
- * is the point. Unlike localeconv, this is safe to call from any thread. A
- * point that would not fit, which no locale has, reads as `.`.
- */
-static
-size_t d_internal_db_locale_point(
-    char* _point
-)
-{
-    char      probe[2u * D_INTERNAL_DB_POINT_ROOM] = "";
-    const int written = snprintf(probe, sizeof(probe), "%.1f", 0.5);
-
-    // "0", the point, "5": any other shape keeps SQL's point
-    if ( (written < 3)                                        ||
-         ((size_t)written > (D_INTERNAL_DB_POINT_ROOM + 1u))  ||
-         (probe[0] != '0')                                    ||
-         (probe[written - 1] != '5') )
-    {
-        memcpy(_point, ".", 2u);
-
-        return 1u;
-    }
-
-    const size_t length = (size_t)written - 2u;
-
-    memcpy(_point, probe + 1, length);
-    _point[length] = '\0';
-
-    return length;
-}
-
-/**
  * @brief Appends a number printf wrote, with SQL's point in place of the
  *        C locale's.
  *
@@ -399,8 +358,8 @@ bool d_internal_db_append_number(
     size_t                        _length
 )
 {
-    char              point[D_INTERNAL_DB_POINT_ROOM] = "";
-    const size_t      point_length = d_internal_db_locale_point(point);
+    char              point[D_FLOAT_TEXT_POINT_MAX] = "";
+    const size_t      point_length = d_float_text_point(point);
     const char* const found        = strstr(_text, point);
 
     // SQL's point already, or no point at all: as written
@@ -1786,10 +1745,10 @@ bool d_internal_db_parse_real(
         return false;
     }
 
-    char              point[D_INTERNAL_DB_POINT_ROOM] = "";
+    char              point[D_FLOAT_TEXT_POINT_MAX] = "";
     const char* const dot = strchr(_text, '.');
 
-    d_internal_db_locale_point(point);
+    (void)d_float_text_point(point);
 
     // a point the locale spells another way
     if ( (dot) &&

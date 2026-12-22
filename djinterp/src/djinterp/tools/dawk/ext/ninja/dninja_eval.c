@@ -18,7 +18,7 @@
 * path:      /src/djinterp/tools/dawk/ext/ninja/dninja_eval.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/ninja/dninja_eval.h"  // corresponding header
 // std
@@ -27,6 +27,8 @@
 #include <stdio.h>   // FILE, fopen, fread, fclose, snprintf
 #include <stdlib.h>  // malloc, calloc, realloc, free, atoi, atol
 #include <string.h>  // memcmp, memcpy, memset, strcmp, strerror, strlen
+// djinterp
+#include "../../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a32_bytes
 
 
 //==============================================================================
@@ -985,32 +987,6 @@ d_internal_add_pool(
 //==============================================================================
 
 /**
- * @brief FNV-1a over a path's bytes.
- *
- * @param[in] _text    the text.
- * @param[in] _length  the length of `_text`, in bytes.
- * @return the hash.
- */
-static
-size_t
-d_internal_hash(
-    const char* _text,
-    size_t      _length
-)
-{
-    unsigned long hash = 2166136261ul;
-
-    // each byte
-    for (size_t at = 0; at < _length; ++at)
-    {
-        hash ^= (unsigned char)_text[at];
-        hash *= 16777619ul;
-    }
-
-    return (size_t)hash;
-}
-
-/**
  * @brief Where a path stands in the table, or the empty slot it would take.
  *
  * @param[in] _graph   the build.
@@ -1027,8 +1003,9 @@ d_internal_slot(
 )
 {
     const size_t mask = _graph->table_size - 1u;
-    size_t       slot = d_internal_hash(_path,
-                                        _length) & mask;
+    size_t       slot = d_hash_fnv1a32_bytes(D_HASH_FNV1A32_BASIS,
+                                             _path,
+                                             _length) & mask;
 
     // each slot from the path's, until its node or an empty one
     while (_graph->table[slot] != D_NINJA_NONE)

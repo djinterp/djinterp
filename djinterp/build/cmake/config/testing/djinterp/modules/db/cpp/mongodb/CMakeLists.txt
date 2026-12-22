@@ -17,7 +17,8 @@ set(_core_dir  "${DJINTERP_SRC_ROOT}/djinterp/modules/db/cpp")
 set(_core_test "${DJINTERP_TESTS_ROOT}/unintegrated/cpp/db/mongodb")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/mongodb/mongodb_*.c")
-set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c")
+set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c"
+            "${DJINTERP_SRC_ROOT}/djinterp/c/text/float_text.c")
 
 # the driver: 2.x's package, or 1.x's
 find_package(mongoc 2.0 CONFIG QUIET)

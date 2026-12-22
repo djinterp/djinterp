@@ -7,11 +7,12 @@
 # configurations' defaults, the utilities - are in
 # src/djinterp/modules/db/cpp/database.cpp, which reads values through the C
 # layers' common code, modules/db/c/db_common.c, and its private helpers,
-# modules/db/c/db_internal.c. The three are named explicitly rather than
-# globbed: core/db's other sources are the vendors', and need their client
-# libraries, which these tests do not. The executable links the runner (which
-# owns main()) against every `database_tests_*.cpp` section translation unit and
-# the three sources.
+# modules/db/c/db_internal.c, which asks text's c/text/float_text.c for the
+# locale's decimal point. The four are named explicitly rather than globbed:
+# core/db's other sources are the vendors', and need their client libraries,
+# which these tests do not. The executable links the runner (which owns main())
+# against every `database_tests_*.cpp` section translation unit and the four
+# sources.
 #
 #   Naming (per the test-authoring guide):
 #     - exe / CTest target : database_tests   (ctest -R database_tests)
@@ -42,7 +43,8 @@ list(FILTER _sources EXCLUDE REGEX "_main\\.cpp$")
 set(_prod
     "${_src_dir}/modules/db/cpp/database.cpp"
     "${_src_dir}/modules/db/c/db_common.c"
-    "${_src_dir}/modules/db/c/db_internal.c")
+    "${_src_dir}/modules/db/c/db_internal.c"
+    "${_src_dir}/c/text/float_text.c")
 
 djinterp_add_test_executable(database_tests
     SOURCES

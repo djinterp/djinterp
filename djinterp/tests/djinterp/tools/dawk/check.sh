@@ -40,8 +40,12 @@ W="$W ${CFLAGS:-}"
 # the source opens its files through c/filesys's portable streams, whose two
 # units go with it, as in dawk's CMake libraries
 E=$S/ext
+# text's codec and the sinks it writes through, which filesys, dxml and the
+# wiki call; a program takes them once, through TX or by name
+CODEC="src/djinterp/c/text/unicode/utf.c src/djinterp/c/util/sink_common.c"
 TX="src/djinterp/c/text/text_edit.c src/djinterp/c/text/text_source.c
-    src/djinterp/c/filesys/file_common.c src/djinterp/c/filesys/file_open.c"
+    src/djinterp/c/filesys/file_common.c src/djinterp/c/filesys/file_open.c
+    $CODEC"
 # the regular expressions are the library's, c/util/dregex, which dawk uses
 RX=src/djinterp/c/util/dregex.c
 CORE="$S/dinterp.c $S/dparse.c $S/dlex.c $RX $S/dvalue.c $S/dtree.c
@@ -84,7 +88,8 @@ DTEST="src/djinterp/modules/test/c/test_suite.c
        src/djinterp/c/util/timer/timer.c src/djinterp/c/dtime.c
        src/djinterp/c/string_fn.c src/djinterp/c/memory/dmemory.c
        src/djinterp/c/dstdlib.c src/djinterp/c/filesys/file_common.c
-       src/djinterp/c/filesys/file_desc.c"
+       src/djinterp/c/filesys/file_desc.c src/djinterp/c/dio.c
+       src/djinterp/c/text/float_text.c $CODEC"
 $CC $W -Itests/djinterp/c/util/dregex -o "$OUT/dregex_tests" \
     $RXT/dregex_tests_runner.c tests/djinterp/c/util/dregex/dregex_tests.c \
     $RX $DTEST
@@ -94,7 +99,7 @@ $CC $W -o "$OUT/test_dexplain" $T/test_dexplain.c $S/dexplain.c $S/dparse.c \
     $S/dlex.c $RX -lm
 $CC $W -o "$OUT/test_dzip" $T/test_dzip.c $S/dzip.c
 $CC $W -o "$OUT/test_dedit" $T/test_dedit.c $S/dedit.c
-$CC $W -o "$OUT/test_dxml" $T/test_dxml.c $S/dxml.c
+$CC $W -o "$OUT/test_dxml" $T/test_dxml.c $S/dxml.c $CODEC
 $CC $W -o "$OUT/test_dhost_story" $T/ext/story/test_dhost_story.c $CORE \
     $STORY $CMAKE -lm
 $CC $W -o "$OUT/test_dcmake" $T/ext/cmake/test_dcmake.c $DCMAKE $S/dfs.c
@@ -108,7 +113,8 @@ $CC $W -o "$OUT/test_dmake" $T/ext/make/test_dmake.c $DMAKE $TX \
 $CC $W -o "$OUT/test_dmsvs" $T/ext/msvs/test_dmsvs.c $E/msvs/dmsvs.c \
     $S/dxml.c $S/dfs.c $TX
 $CC $W -o "$OUT/test_dmsvs_doc" $T/ext/msvs/test_dmsvs_doc.c $DMSVS $S/dfs.c
-$CC $W -o "$OUT/test_dwiki" $T/ext/wiki/test_dwiki.c $DWIKI $S/dfs.c
+$CC $W -o "$OUT/test_dwiki" $T/ext/wiki/test_dwiki.c $DWIKI $S/dfs.c \
+    $CODEC
 $CC $W -o "$OUT/test_dgit" $T/ext/git/test_dgit.c $DGIT $S/dfs.c
 set +e
 

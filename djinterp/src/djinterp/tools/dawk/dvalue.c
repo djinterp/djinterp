@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // corresponding header
 // std
@@ -22,6 +22,8 @@
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, realloc, free, strtod
 #include <string.h>  // memcmp, memcpy, memset
+// djinterp
+#include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
 
 
 //==============================================================================
@@ -1081,31 +1083,6 @@ d_awk_value_compare(
 //==============================================================================
 
 /**
- * @brief Computes the FNV-1a hash of a key.
- *
- * @param[in] _key     the key bytes.
- * @param[in] _length  the number of bytes.
- * @return The hash.
- */
-static
-size_t
-d_internal_hash(
-    const char* _key,
-    size_t      _length
-)
-{
-    size_t hash = (size_t)1469598103934665603ULL;
-
-    for (size_t at = 0; at < _length; ++at)
-    {
-        hash ^= (size_t)(unsigned char)_key[at];
-        hash *= (size_t)1099511628211ULL;
-    }
-
-    return hash;
-}
-
-/**
  * @brief Rebuilds the bucket index at a new size.
  *
  * @param[in,out] _array  the array to rebuild.
@@ -1271,8 +1248,9 @@ d_awk_array_find(
         return NULL;
     }
 
-    const size_t hash   = d_internal_hash(_key,
-                                          _length);
+    const size_t hash   = (size_t)d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                                       _key,
+                                                       _length);
     size_t       cursor = _array->buckets[hash & (_array->bucket_count - 1u)];
 
     // walk the chain until the key is found or it ends
@@ -1374,8 +1352,9 @@ d_awk_array_lookup(
         return NULL;
     }
 
-    const size_t hash   = d_internal_hash(_key,
-                                          _length);
+    const size_t hash   = (size_t)d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                                       _key,
+                                                       _length);
     const size_t bucket = hash & (_array->bucket_count - 1u);
     const size_t index  = _array->entry_count++;
 
@@ -1416,8 +1395,9 @@ d_awk_array_delete(
         return false;
     }
 
-    const size_t hash    = d_internal_hash(_key,
-                                           _length);
+    const size_t hash    = (size_t)d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
+                                                        _key,
+                                                        _length);
     const size_t bucket  = hash & (_array->bucket_count - 1u);
     size_t       cursor  = _array->buckets[bucket];
     size_t       trailer = D_INTERNAL_NONE;

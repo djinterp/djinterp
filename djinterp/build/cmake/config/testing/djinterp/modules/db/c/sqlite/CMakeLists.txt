@@ -23,7 +23,8 @@ set(_c_dir     "${DJINTERP_SRC_ROOT}/djinterp/modules/db/c")
 set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/sqlite/sqlite_*.c")
-set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c")
+set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c"
+            "${DJINTERP_SRC_ROOT}/djinterp/c/text/float_text.c")
 
 # the stub build: the layer without its client
 djinterp_add_test_executable(c_sqlite_stubs_tests

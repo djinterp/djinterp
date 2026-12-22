@@ -25,7 +25,7 @@
 * path:      /src/djinterp/tools/dawk/ext/story/dhost_articulate.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/dhost_articulate.h"  // corresponding header
 // std
@@ -39,6 +39,7 @@
 #include "../../../../../../inc/djinterp/tools/dawk/dxml.h"  // d_xml_next
 #include "../../../../../../inc/djinterp/tools/dawk/dzip.h"  // d_zip_open
 #include "../../../../../../inc/djinterp/tools/dawk/ext/story/daudio.h"  // d_audio_facts
+#include "../../../../../../inc/djinterp/c/util/dhash.h"     // d_hash_splitmix64_next
 
 
 //==============================================================================
@@ -1552,12 +1553,12 @@ d_internal_random(
                        0x9E3779B97F4A7C15ull;
     }
 
-    unsigned long long z = (_state->seed += 0x9E3779B97F4A7C15ull);
+    uint64_t       state = (uint64_t)_state->seed;
+    const uint64_t next  = d_hash_splitmix64_next(&state);
 
-    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
-    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    _state->seed = (unsigned long long)state;
 
-    return z ^ (z >> 31);
+    return (unsigned long long)next;
 }
 
 /**

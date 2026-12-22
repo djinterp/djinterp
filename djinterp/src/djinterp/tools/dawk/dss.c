@@ -16,7 +16,7 @@
 * path:      /src/djinterp/tools/dawk/dss.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dss.h"  // corresponding header
 // std
@@ -24,6 +24,7 @@
 #include <string.h>  // memcpy, memcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/text/text_intern.h"  // dj_text_intern
+#include "../../../../inc/djinterp/c/util/dhash.h"        // d_hash_fnv1a32_bytes
 
 
 //==============================================================================
@@ -139,35 +140,6 @@ d_internal_vector_push(
 }
 
 /**
- * @brief FNV-1a over a counted string.
- *
- * @param[in] _text    the text.
- * @param[in] _length  the length of `_text`, in bytes.
- * @return the hash.
- *
- * The table is small and the keys are short identifiers, so a stronger hash
- * would buy nothing measurable.
- */
-static
-uint32_t
-d_internal_hash(
-    const char* _text,
-    size_t      _length
-)
-{
-    uint32_t hash = 2166136261u;
-
-    // FNV-1a, octet by octet
-    for (size_t at = 0; at < _length; ++at)
-    {
-        hash ^= (unsigned char)_text[at];
-        hash *= 16777619u;
-    }
-
-    return hash;
-}
-
-/**
  * @brief The stored text for an identifier.
  *
  * @param[in] _table  the table.
@@ -235,8 +207,9 @@ d_internal_intern_grow(
     for (uint32_t id = 0; id < (uint32_t)_table->count; ++id)
     {
         const char* const text = _table->text + _table->offsets[id];
-        size_t            slot = d_internal_hash(text,
-                                                 strlen(text))
+        size_t            slot = d_hash_fnv1a32_bytes(D_HASH_FNV1A32_BASIS,
+                                                      text,
+                                                      strlen(text))
                                  & _table->bucket_mask;
 
         // the next free bucket
@@ -290,8 +263,9 @@ d_internal_intern_add(
         }
     }
 
-    size_t slot = d_internal_hash(_text,
-                                  _length) & _table->bucket_mask;
+    size_t slot = d_hash_fnv1a32_bytes(D_HASH_FNV1A32_BASIS,
+                                       _text,
+                                       _length) & _table->bucket_mask;
 
     // the text's bucket, or the first free one
     while (_table->buckets[slot] != D_DSS_NO_INDEX)

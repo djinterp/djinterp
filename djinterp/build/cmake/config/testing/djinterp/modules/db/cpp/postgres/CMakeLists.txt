@@ -14,7 +14,8 @@ set(_core_dir  "${DJINTERP_SRC_ROOT}/djinterp/modules/db/cpp")
 set(_core_test "${DJINTERP_TESTS_ROOT}/unintegrated/cpp/db/postgres")
 
 file(GLOB _layer CONFIGURE_DEPENDS "${_c_dir}/postgres/postgres_*.c")
-set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c")
+set(_common "${_c_dir}/db_common.c" "${_c_dir}/db_internal.c"
+            "${DJINTERP_SRC_ROOT}/djinterp/c/text/float_text.c")
 
 find_package(PostgreSQL QUIET)
 

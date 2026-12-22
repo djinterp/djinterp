@@ -12,11 +12,13 @@
 * path:      /src/djinterp/tools/dawk/dxml.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dxml.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memset, strlen
+// djinterp
+#include "../../../../inc/djinterp/c/text/unicode/utf.h"  // d_utf8_encode
 
 
 /**
@@ -488,69 +490,6 @@ d_xml_attribute(
 }
 
 /**
- * @brief Writes a code point as UTF-8; a value no character has is written as
- *        nothing.
- *
- * @param[in]  _code  the code point.
- * @param[out] _out   receives the bytes; room for four.
- * @return how many bytes were written.
- */
-static
-size_t
-d_internal_utf8(
-    unsigned long _code,
-    char*         _out
-)
-{
-    // one byte for ASCII
-    if (_code < 0x80ul)
-    {
-        _out[0] = (char)_code;
-
-        return 1u;
-    }
-
-    // two for the rest of the first 2048
-    if (_code < 0x800ul)
-    {
-        _out[0] = (char)(0xC0ul | (_code >> 6));
-        _out[1] = (char)(0x80ul | (_code & 0x3Ful));
-
-        return 2u;
-    }
-
-    // three for the basic plane, surrogates excluded
-    if (_code < 0x10000ul)
-    {
-        // a surrogate is no character
-        if ( (_code >= 0xD800ul) &&
-             (_code <= 0xDFFFul) )
-        {
-            return 0u;
-        }
-
-        _out[0] = (char)(0xE0ul | (_code >> 12));
-        _out[1] = (char)(0x80ul | ((_code >> 6) & 0x3Ful));
-        _out[2] = (char)(0x80ul | (_code & 0x3Ful));
-
-        return 3u;
-    }
-
-    // four for the other planes, up to the last
-    if (_code <= 0x10FFFFul)
-    {
-        _out[0] = (char)(0xF0ul | (_code >> 18));
-        _out[1] = (char)(0x80ul | ((_code >> 12) & 0x3Ful));
-        _out[2] = (char)(0x80ul | ((_code >> 6) & 0x3Ful));
-        _out[3] = (char)(0x80ul | (_code & 0x3Ful));
-
-        return 4u;
-    }
-
-    return 0u;
-}
-
-/**
  * @brief Decodes the reference at `_raw[0]`, a `&`, into `_out`.
  *
  * @param[in]  _raw          the text, at the `&`.
@@ -660,8 +599,9 @@ d_internal_reference(
         return 0u;
     }
 
-    *_out_written = d_internal_utf8(code,
-                                    _out);
+    // the digits stop past U+10FFFF, so the value fits 32 bits
+    *_out_written = d_utf8_encode((uint32_t)code,
+                                  _out);
 
     // a reference to no character - a surrogate, a value past Unicode - is
     // no reference, and is copied as it stands

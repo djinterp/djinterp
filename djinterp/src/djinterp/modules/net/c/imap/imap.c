@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/imap/imap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // corresponding header
 // std
@@ -27,6 +27,7 @@
 #include "../../../../../../inc/djinterp/modules/net/env/imap/env_imap.h"  // D_ENV_IMAP_*
 #include "../../../../../../inc/djinterp/modules/net/c/net_common.h"  // d_net_ascii_*
 #include "../../../../../../inc/djinterp/modules/net/c/codec/codec_base64.h"  // d_net_base64_*
+#include "../../../../../../inc/djinterp/c/text/unicode/utf.h"  // the UTF-8 and UTF-16 codecs
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t,
                                                              // int64_t,
@@ -528,136 +529,6 @@ d_internal_writer_finish(
 
 // internal helpers: UTF-8
 
-// dj_imap_internal_utf8_row
-//   struct: one row of the strict UTF-8 decoding table (RFC 3629 section 4):
-// the lead octets it covers, the sequence length, and the range the SECOND
-// octet must fall in. Narrowing that range for the leads E0, ED, F0, and F4 is
-// what excludes overlong forms, surrogates, and values above U+10FFFF without
-// decoding first; every later octet is simply 80..BF.
-struct dj_imap_internal_utf8_row
-{
-    unsigned char first;   // the lowest lead octet of the row
-    unsigned char last;    // the highest lead octet of the row
-    unsigned char count;   // octets in the whole sequence
-    unsigned char low;     // the lowest permitted second octet
-    unsigned char high;    // the highest permitted second octet
-};
-
-// dj_internal_utf8_rows
-//   table: every valid multi-octet lead, in ascending order.
-static const struct dj_imap_internal_utf8_row dj_internal_utf8_rows[] =
-{
-    { 0xC2, 0xDF, 2, 0x80, 0xBF },
-    { 0xE0, 0xE0, 3, 0xA0, 0xBF },  // no overlong three-octet forms
-    { 0xE1, 0xEC, 3, 0x80, 0xBF },
-    { 0xED, 0xED, 3, 0x80, 0x9F },  // no surrogates
-    { 0xEE, 0xEF, 3, 0x80, 0xBF },
-    { 0xF0, 0xF0, 4, 0x90, 0xBF },  // no overlong four-octet forms
-    { 0xF1, 0xF3, 4, 0x80, 0xBF },
-    { 0xF4, 0xF4, 4, 0x80, 0x8F }   // nothing above U+10FFFF
-};
-
-/*
-d_internal_utf8_next
-  Decodes one scalar value from non-empty input, returning the octets it used,
-or 0 for an invalid or truncated sequence. The lead's row fixes the length and
-the second octet's range; the lead contributes its low (7 - count) bits.
-*/
-D_STATIC
-size_t
-d_internal_utf8_next(
-    const unsigned char* _data,
-    size_t               _length,
-    uint32_t*            _code_point
-)
-{
-    const size_t                            rows  =
-        D_ARRAY_COUNT(dj_internal_utf8_rows);
-    const struct dj_imap_internal_utf8_row* row   = NULL;
-    uint32_t                                value = 0;
-
-    // US-ASCII stands for itself
-    if (_data[0] < 0x80)
-    {
-        *_code_point = _data[0];
-
-        return 1;
-    }
-
-    // find the lead's row; an octet in none of them never begins a sequence
-    for (size_t i = 0; i < rows; ++i)
-    {
-        // the lead octet's row says how long the sequence is
-        if ( (_data[0] >= dj_internal_utf8_rows[i].first) &&
-             (_data[0] <= dj_internal_utf8_rows[i].last) )
-        {
-            row = &dj_internal_utf8_rows[i];
-
-            break;
-        }
-    }
-
-    if ( (!row)                  ||
-         (_length < row->count)  ||
-         (_data[1] < row->low)   ||
-         (_data[1] > row->high) )
-    {
-        return 0;
-    }
-
-    // accumulate six bits per continuation octet
-    value = (uint32_t)(_data[0] & (0x7Fu >> row->count));
-
-    for (size_t i = 1; i < row->count; ++i)
-    {
-        // each continuation octet is 10xxxxxx
-        if ( (_data[i] < 0x80) ||
-             (_data[i] > 0xBF) )
-        {
-            return 0;
-        }
-
-        value = (value << 6) | (uint32_t)(_data[i] & 0x3Fu);
-    }
-
-    *_code_point = value;
-
-    return row->count;
-}
-
-/*
-d_internal_utf8_is_valid
-  Whether a whole span is strict UTF-8, walking it one sequence at a time.
-*/
-D_STATIC
-bool
-d_internal_utf8_is_valid(
-    struct dj_pack_text _text
-)
-{
-    const unsigned char* data     = (const unsigned char*)_text.data;
-    size_t               position = 0;
-
-    // sequence by sequence, to the end of the text
-    while (position < _text.length)
-    {
-        uint32_t     code_point = 0;
-        const size_t used       = d_internal_utf8_next(data + position,
-                                                       _text.length - position,
-                                                       &code_point);
-
-        // an octet that starts no valid sequence
-        if (used == 0)
-        {
-            return false;
-        }
-
-        position += used;
-    }
-
-    return true;
-}
-
 /*
 d_internal_writer_utf8
   Appends one scalar value in UTF-8. Callers pass only scalar values: never a
@@ -670,36 +541,9 @@ d_internal_writer_utf8(
     uint32_t                        _code_point
 )
 {
-    char   octets[4];  // filled before it is read
-    size_t count = 0;
-
-    // ASCII is one octet; the rest as many as the code point needs
-    if (_code_point < 0x80u)
-    {
-        octets[0] = (char)_code_point;
-        count     = 1;
-    }
-    else if (_code_point < 0x800u)
-    {
-        octets[0] = (char)(0xC0u | (_code_point >> 6));
-        octets[1] = (char)(0x80u | (_code_point & 0x3Fu));
-        count     = 2;
-    }
-    else if (_code_point < 0x10000u)
-    {
-        octets[0] = (char)(0xE0u | (_code_point >> 12));
-        octets[1] = (char)(0x80u | ((_code_point >> 6) & 0x3Fu));
-        octets[2] = (char)(0x80u | (_code_point & 0x3Fu));
-        count     = 3;
-    }
-    else
-    {
-        octets[0] = (char)(0xF0u | (_code_point >> 18));
-        octets[1] = (char)(0x80u | ((_code_point >> 12) & 0x3Fu));
-        octets[2] = (char)(0x80u | ((_code_point >> 6) & 0x3Fu));
-        octets[3] = (char)(0x80u | (_code_point & 0x3Fu));
-        count     = 4;
-    }
+    char         octets[D_UTF8_MAX_BYTES];
+    const size_t count = d_utf8_encode(_code_point,
+                                       octets);
 
     d_internal_writer_write(_writer,
                             octets,
@@ -2823,7 +2667,8 @@ d_internal_classify(
 
     if ( (eight_bit) &&
          ( ((_flags & D_IMAP_STRING_UTF8) == 0u) ||
-           (!d_internal_utf8_is_valid(_value)) ) )
+           (!d_utf8_is_valid(_value.data,
+                             _value.length)) ) )
     {
         result.quotable = false;
     }
@@ -3341,8 +3186,7 @@ d_internal_mutf7_encode(
 {
     struct dj_imap_internal_mutf7_encoder encoder = { 0 };
 
-    const unsigned char* data     = (const unsigned char*)_utf8.data;
-    size_t               position = 0;
+    size_t position = 0;
 
     d_internal_writer_init(&encoder.writer,
                            _sink);
@@ -3356,9 +3200,9 @@ d_internal_mutf7_encode(
     {
         uint32_t code_point = 0;
 
-        position += d_internal_utf8_next(data + position,
-                                         _utf8.length - position,
-                                         &code_point);
+        position += d_utf8_decode(_utf8.data + position,
+                                  _utf8.length - position,
+                                  &code_point);
 
         // printable ASCII goes as itself; the rest joins a run
         if ( (code_point >= 0x20u) &&
@@ -3367,19 +3211,18 @@ d_internal_mutf7_encode(
             d_internal_mutf7_direct(&encoder,
                                     (char)code_point);
         }
-        else if (code_point < 0x10000u)
-        {
-            d_internal_mutf7_unit(&encoder,
-                                  code_point);
-        }
         else
         {
-            const uint32_t offset = code_point - 0x10000u;
+            uint16_t     units[2] = { 0u, 0u };
+            const size_t count    = d_utf16_encode(code_point,
+                                                   units);
 
-            d_internal_mutf7_unit(&encoder,
-                                  0xD800u | (offset >> 10));
-            d_internal_mutf7_unit(&encoder,
-                                  0xDC00u | (offset & 0x3FFu));
+            // its UTF-16 units: one, or a surrogate pair
+            for (size_t unit = 0u; unit < count; ++unit)
+            {
+                d_internal_mutf7_unit(&encoder,
+                                      units[unit]);
+            }
         }
     }
 
@@ -3408,7 +3251,8 @@ d_internal_name_is_encodable(
         return false;
     }
 
-    return d_internal_utf8_is_valid(_name);
+    return d_utf8_is_valid(_name.data,
+                           _name.length);
 }
 
 /*
@@ -3484,10 +3328,15 @@ d_internal_mutf7_accept(
             return D_IMAP_ERROR_ENCODING;
         }
 
+        const uint16_t pair[2]    = { (uint16_t)*_high, (uint16_t)_unit };
+        uint32_t       code_point = 0u;
+
+        (void)d_utf16_decode(pair,
+                             2u,
+                             0u,
+                             &code_point);
         d_internal_writer_utf8(_writer,
-                               0x10000u +
-                               ((*_high - 0xD800u) << 10) +
-                               (_unit - 0xDC00u));
+                               code_point);
         *_high = 0;
 
         return D_IMAP_OK;

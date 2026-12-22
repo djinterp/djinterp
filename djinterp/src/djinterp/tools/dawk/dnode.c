@@ -16,12 +16,14 @@
 * path:      /src/djinterp/tools/dawk/dnode.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dnode.h"  // corresponding header
 // std
 #include <stdlib.h>  // malloc, realloc, free, calloc
 #include <string.h>  // memcpy, memcmp, strlen
+// djinterp
+#include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a32_bytes
 
 
 // dj_node_tree
@@ -52,32 +54,6 @@ struct dj_node_tree
     struct dj_text_intern*    symbols;      // types and attribute names
     bool                      owns_symbols;
 };
-
-/**
- * @brief FNV-1a over a counted string.
- *
- * @param[in] _text    the text.
- * @param[in] _length  the length of `_text`, in bytes.
- * @return the hash.
- */
-static
-uint32_t
-d_internal_node_hash(
-    const char* _text,
-    size_t      _length
-)
-{
-    uint32_t hash = 2166136261u;
-
-    // FNV-1a, octet by octet
-    for (size_t at = 0; at < _length; ++at)
-    {
-        hash ^= (unsigned char)_text[at];
-        hash *= 16777619u;
-    }
-
-    return hash;
-}
 
 /**
  * @brief Doubles the bucket array and refiles every identifier.
@@ -120,7 +96,8 @@ d_internal_node_rehash(
     {
         const char* const text = _tree->text + _tree->offsets[id];
 
-        size_t slot = d_internal_node_hash(text,
+        size_t slot = d_hash_fnv1a32_bytes(D_HASH_FNV1A32_BASIS,
+                                           text,
                                            strlen(text))
                     & _tree->bucket_mask;
 
@@ -172,7 +149,8 @@ d_node_intern(
         }
     }
 
-    size_t slot = d_internal_node_hash(_text,
+    size_t slot = d_hash_fnv1a32_bytes(D_HASH_FNV1A32_BASIS,
+                                       _text,
                                        _length) & _tree->bucket_mask;
 
     // the text's bucket, or the first free one
@@ -740,7 +718,8 @@ d_node_find_text(
 
     const size_t length = strlen(_text);
 
-    size_t slot = d_internal_node_hash(_text,
+    size_t slot = d_hash_fnv1a32_bytes(D_HASH_FNV1A32_BASIS,
+                                       _text,
                                        length) & _tree->bucket_mask;
 
     while (_tree->buckets[slot] != D_DSS_NO_INDEX)

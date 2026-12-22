@@ -14,7 +14,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -25,6 +25,7 @@
 #include "../../../../../../inc/djinterp/c/text/text_region.h"  // markers
 #include "./dwiki_driver.h"  // dj_wiki_driver
 #include "./dwiki_tables.h"  // dj_internal_dwiki_entities
+#include "../../../../../../inc/djinterp/c/text/unicode/utf.h"  // the UTF-8 codec
 
 
 // D_INTERNAL_BEGIN
@@ -242,8 +243,9 @@ d_wiki_copy(
 
 /*
 d_wiki_utf8
-  ASCII is itself; a lead byte gives the length and its bits, and a character
-cut short, overlong or past U+10FFFF is U+FFFD.
+  text's strict d_utf8_decode; a byte that begins no well-formed character,
+one cut short, overlong, a surrogate or past U+10FFFF, is U+FFFD, one byte
+long, so that the next byte is read on its own.
 */
 uint32_t
 d_wiki_utf8(
@@ -252,69 +254,17 @@ d_wiki_utf8(
     size_t*     _out_bytes
 )
 {
-    const unsigned char* const at    = (const unsigned char*)_text;
-    uint32_t                   value = 0;
-    size_t                     bytes = 0;
+    uint32_t     value = 0u;
+    const size_t bytes = d_utf8_decode(_text,
+                                       _length,
+                                       &value);
 
-    *_out_bytes = 1u;
+    // a byte that begins no character stands, alone, for U+FFFD
+    if (bytes == 0u)
+    {
+        *_out_bytes = 1u;
 
-    // ASCII is itself
-    if (at[0] < 0x80u)
-    {
-        return at[0];
-    }
-
-    // the length a lead byte says, and its bits
-    if ((at[0] & 0xE0u) == 0xC0u)
-    {
-        bytes = 2u;
-        value = at[0] & 0x1Fu;
-    }
-    else if ((at[0] & 0xF0u) == 0xE0u)
-    {
-        bytes = 3u;
-        value = at[0] & 0x0Fu;
-    }
-    else if ((at[0] & 0xF8u) == 0xF0u)
-    {
-        bytes = 4u;
-        value = at[0] & 0x07u;
-    }
-    else
-    {
-        return 0xFFFDu;
-    }
-
-    // a character cut short is not one
-    if (bytes > _length)
-    {
-        return 0xFFFDu;
-    }
-
-    // each continuation byte adds six bits
-    for (size_t index = 1u; index < bytes; ++index)
-    {
-        // a byte that does not continue the character
-        if ((at[index] & 0xC0u) != 0x80u)
-        {
-            return 0xFFFDu;
-        }
-
-        value = (value << 6) | (at[index] & 0x3Fu);
-    }
-
-    // overlong forms, surrogates and values past Unicode are not characters
-    if ( ( (bytes == 2u)   &&
-           (value < 0x80u) )     ||
-         ( (bytes == 3u)    &&
-           (value < 0x800u) )    ||
-         ( (bytes == 4u)      &&
-           (value < 0x10000u) )  ||
-         ( (value >= 0xD800u) &&
-           (value <= 0xDFFFu) )  ||
-         (value > 0x10FFFFu) )
-    {
-        return 0xFFFDu;
+        return D_UTF_REPLACEMENT_CHARACTER;
     }
 
     *_out_bytes = bytes;
@@ -324,7 +274,8 @@ d_wiki_utf8(
 
 /*
 d_wiki_add_utf8
-  One byte to four, as the value needs.
+  One byte to four, as the value needs, by text's d_utf8_encode_ex: what is no
+character is written as U+FFFD.
 */
 bool
 d_wiki_add_utf8(
@@ -332,40 +283,10 @@ d_wiki_add_utf8(
     uint32_t               _character
 )
 {
-    char   bytes[4] = {0};
-    size_t length   = 0;
-
-    // what is not a character is written as U+FFFD
-    if ( (_character > 0x10FFFFu)    ||
-         ( (_character >= 0xD800u) &&
-           (_character <= 0xDFFFu) ) )
-    {
-        _character = 0xFFFDu;
-    }
-
-    // one byte to four, as the value needs
-    if (_character < 0x80u)
-    {
-        bytes[length++] = (char)_character;
-    }
-    else if (_character < 0x800u)
-    {
-        bytes[length++] = (char)(0xC0u | (_character >> 6));
-        bytes[length++] = (char)(0x80u | (_character & 0x3Fu));
-    }
-    else if (_character < 0x10000u)
-    {
-        bytes[length++] = (char)(0xE0u | (_character >> 12));
-        bytes[length++] = (char)(0x80u | ((_character >> 6) & 0x3Fu));
-        bytes[length++] = (char)(0x80u | (_character & 0x3Fu));
-    }
-    else
-    {
-        bytes[length++] = (char)(0xF0u | (_character >> 18));
-        bytes[length++] = (char)(0x80u | ((_character >> 12) & 0x3Fu));
-        bytes[length++] = (char)(0x80u | ((_character >> 6) & 0x3Fu));
-        bytes[length++] = (char)(0x80u | (_character & 0x3Fu));
-    }
+    char         bytes[D_UTF8_MAX_BYTES];
+    const size_t length = d_utf8_encode_ex(_character,
+                                           D_UTF_REPLACE,
+                                           bytes);
 
     return d_wiki_buffer_add(_out,
                              bytes,
