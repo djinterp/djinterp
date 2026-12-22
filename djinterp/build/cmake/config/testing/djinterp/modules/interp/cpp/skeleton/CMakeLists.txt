@@ -2,9 +2,10 @@
 # djinterp [test]                                                 CMakeLists.txt
 #
 # Test leaf for the interpreter's skeleton: language.hpp and evaluate.hpp,
-# on expression core v2's C API, and djins.hpp, which runs a djin's
-# commands. Its own leaf, and nothing of it is installed: the skeleton is a
-# preview (the interpreter's design, decision 1).
+# on expression core v2's C API; djins.hpp, which runs a djin's commands;
+# and awk's djin (interp/c/awk_djin.h), run through it. Its own leaf, and
+# nothing of it is installed: the skeleton is a preview (the interpreter's
+# design, decision 1).
 #   The core's C sources, with parse's diagnostics and storage, the
 # regular expressions `=~` matches with (c/util/dregex.c) and the tagged
 # value a value holds (c/util/dvalue.c), are compiled once as C at the C
@@ -13,8 +14,11 @@
 # alone, and the kit's test leaf's libraries of them in the tree. The
 # skeleton's sources, each suite and its runner are built at each C++
 # level from its floor, C++11: the skeleton's suite, each run held to its
-# 15 tests, and the djins' suite, to its 6, every one passed. It stands
-# alone, or below another project that enables C and C++.
+# 15 tests, the djins' suite, to its 6, and awk's, to its 5, every one
+# passed. awk's suite, with awk's djin and dawk's interpreter, is built
+# only where the C library declares popen, which the interpreter opens
+# pipes with. It stands alone, or below another project that enables C and
+# C++.
 #   The suite runs on DTest's C face, compiled into the core with the stream
 # it writes its report through and the timer, from the lists DTest keeps
 # beside its library (test_sources.cmake). The runtime's portable forms and
@@ -174,6 +178,63 @@ elseif(_gnu)
                            -Wall -Wextra -pedantic -Werror=undef)
 endif()
 
+# awk's suite's own: awk's djin (modules/interp/c/awk_djin.c), and dawk's
+# interpreter under it, its units by path as dawk's host leaf builds them
+# (testing/djinterp/tools/dawk_host). The interpreter opens pipes with
+# POSIX's popen, so the two are built where the C library declares it in a
+# strict ISO mode with _XOPEN_SOURCE=700, as dawk's units are compiled, and
+# left out elsewhere, with the suite: under MSVC, and MinGW's strict mode,
+# which name it _popen
+include(CheckSymbolExists)
+set(CMAKE_REQUIRED_DEFINITIONS -D_XOPEN_SOURCE=700)
+check_symbol_exists(popen "stdio.h" DJINTERP_INTERP_SKELETON_HAS_POPEN)
+unset(CMAKE_REQUIRED_DEFINITIONS)
+
+if(DJINTERP_INTERP_SKELETON_HAS_POPEN)
+    set(_dawk "${_root}/src/djinterp/tools/dawk")
+
+    add_library(djinterp_interp_skeleton_dawk STATIC
+        "${_dawk}/dframe.c"
+        "${_dawk}/dframe_apply.c"
+        "${_dawk}/dscan.c"
+        "${_dawk}/dinterp.c"
+        "${_dawk}/dparse.c"
+        "${_dawk}/dlex.c"
+        "${_dawk}/dvalue.c")
+    add_library(djinterp_interp_skeleton_awk STATIC
+        "${_root}/src/djinterp/modules/interp/c/awk_djin.c")
+
+    foreach(_part IN ITEMS djinterp_interp_skeleton_dawk
+                           djinterp_interp_skeleton_awk)
+        set_target_properties(${_part} PROPERTIES
+            C_STANDARD          99
+            C_STANDARD_REQUIRED ON
+            C_EXTENSIONS        OFF)
+        target_compile_definitions(${_part} PRIVATE _XOPEN_SOURCE=700)
+        target_link_libraries(${_part} PUBLIC djinterp_interp_skeleton_kit)
+    endforeach()
+
+    target_link_libraries(djinterp_interp_skeleton_awk PUBLIC
+                          djinterp_interp_skeleton_dawk)
+
+    # dawk's units use the C library's mathematics, its own library where
+    # it has one
+    if(UNIX)
+        target_link_libraries(djinterp_interp_skeleton_dawk PUBLIC m)
+    endif()
+
+    if(MSVC)
+        target_compile_options(djinterp_interp_skeleton_awk PRIVATE /utf-8)
+    elseif(_gnu)
+        target_compile_options(djinterp_interp_skeleton_awk PRIVATE
+                               -Wall -Wextra -pedantic -Werror=undef)
+    endif()
+else()
+    message(STATUS "djinterp interpreter skeleton: awk's suite left out - "
+                   "the C library declares no popen, which dawk's "
+                   "interpreter opens pipes with")
+endif()
+
 # djinterp_interp_skeleton_suite
 #   function: makes <target> at C++ <level> from <runner> and <suite> with
 # the interpreter's units and <units>, linking <library>; a test of it
@@ -235,4 +296,16 @@ foreach(_level IN LISTS DJINTERP_INTERP_SKELETON_CXX_LEVELS)
         6
         djinterp_interp_skeleton_kit
         "${_interp}/djins.cpp")
+
+    # awk's suite, where dawk's interpreter is built
+    if(DJINTERP_INTERP_SKELETON_HAS_POPEN)
+        djinterp_interp_skeleton_suite(
+            djinterp_interp_awk_tests_cxx${_level}
+            ${_level}
+            awk_tests_runner.cpp
+            awk_tests.cpp
+            5
+            djinterp_interp_skeleton_awk
+            "${_interp}/djins.cpp")
+    endif()
 endforeach()

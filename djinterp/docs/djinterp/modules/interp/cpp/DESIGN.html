@@ -1462,8 +1462,22 @@ raw block the text ends inside is incomplete where
 skeleton's suite has 15 tests, the djins' 6.</td>
 </tr>
 <tr class="odd">
+<td>Tue 12-22</td>
+<td>awk run by dawk: awk's djin record (<code>interp/c/awk_djin.h</code>),
+its settings the awk frame, its command <code>run</code>, which takes
+its program as a raw block, a rule with no pattern, as text or from
+<code>-f</code>, and <code>-F</code> and <code>-v</code>. A raw block's
+end is dawk's scanner's. The frame's rows are given to the run first, as
+<code>-v</code> gives them; a text goes to dawk whole, a list through a
+record source, an item a record; output comes back through the call's
+sink. Through dawk's hooks alone (decision 6). Its suite has 5 tests,
+built where the C library has <code>popen</code>.</td>
+</tr>
+<tr class="even">
 <td>After 12-22</td>
-<td>awk run by dawk; the man page. The language was frozen 12-11.</td>
+<td>awk's djin registered by the program; the man page; the 0.9
+interpreter in the program, <code>-c</code>, <code>FILE</code> and
+standard input. The language was frozen 12-11.</td>
 </tr>
 </tbody>
 </table>
