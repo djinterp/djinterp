@@ -136,9 +136,14 @@ struct pair
           second(_other.second)
     {}
 
-    // copy ctor - left implicit (compiler-generated, member-wise).
-
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
+
+    // pair(const pair&)
+    //   function: member-wise copy. Declared because the move constructor
+    // below would otherwise delete it; below C++11 the implicit one serves.
+    pair(
+        const pair& _other
+    ) = default;
 
     // pair(U1&&, U2&&)
     //   function: perfect-forwarding from arbitrary argument pair.
