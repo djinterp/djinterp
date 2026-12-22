@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/container/array/array_filter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -161,6 +161,8 @@ TABLE OF CONTENTS
 #include "../../memory/dmemory.h"     // d_memcpy_s, d_memdup
 #include "../../functional/filter.h"  // dj_filter_result_type, dj_filter_chain
 #include "../container_codes.h"       // dj_container_status_t
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -1129,6 +1131,8 @@ d_contiguous_filter_apply_builder(
     size_t                    _count,
     size_t                    _element_size
 );
+
+D_EXTERN_C_END
 
 #endif  // D_CFG_CONTAINER_ARRAY_FILTER
 

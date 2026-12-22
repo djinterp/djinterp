@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/container/map/min_enum_map.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -70,6 +70,9 @@ TABLE OF CONTENTS
 #include "../container.h"          // dj_merge_conflict_flag, dj_container_batch
 #include "./enum_map_entry.h"      // dj_enum_map_entry
 #include "../container_codes.h"    // dj_container_status_t
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -294,6 +297,8 @@ void
 d_min_enum_map_free(
     struct dj_min_enum_map* _map
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_MAP_MIN_ENUM_MAP_H

@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/container/vector/vector.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -112,6 +112,9 @@ TABLE OF CONTENTS
 #include "../container.h"          // dj_merge_conflict_flag, dj_container_batch
 #include "./vector_common.h"       // _Static_assert, d_vector_common_init
 #include "../container_codes.h"    // dj_container_status_t
+
+
+D_EXTERN_C_BEGIN
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
 D_ENV_PP_VARIADIC_QUIET_BEGIN
@@ -1049,6 +1052,8 @@ d_vector_free_deep(
     struct dj_vector* _vector,
     fn_free           _free_fn
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_VECTOR_H

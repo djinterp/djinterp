@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/c/container/registry/registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -216,6 +216,9 @@ TABLE OF CONTENTS
 #include "../container_codes.h"    // dj_container_status_t
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint8_t
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -1705,6 +1708,8 @@ d_internal_registry_row(
 
     return row;
 }
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_REGISTRY_H

@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/c/container/buffer/text_buffer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -169,8 +169,11 @@ TABLE OF CONTENTS
 #include "../container_codes.h"  // dj_container_status_t
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64: its
-                                                   // floor
 
+
+D_EXTERN_C_BEGIN
+
+                                                   // floor
 
 // 64-bit floor: this header needs a 64-bit integer type, which dstdint.h
 // declares only where the build can spell one. Below it - ISO strict C++98
@@ -1666,6 +1669,8 @@ d_text_buffer_free(
 );
 
 #endif  // RE_STD_HAS_INT64
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_BUFFER_TEXT_BUFFER_H

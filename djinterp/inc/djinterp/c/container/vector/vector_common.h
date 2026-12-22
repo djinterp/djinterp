@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/c/container/vector/vector_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -97,6 +97,9 @@ TABLE OF CONTENTS
 #include "../container.h"  // dj_merge_conflict_flag, dj_container_batch
 #include "../array/array_common.h"  // d_array_common_init_sized
 #include "../container_codes.h"  // dj_container_status_t
+
+
+D_EXTERN_C_BEGIN
 
 #ifndef D_VECTOR_DEFAULT_CAPACITY
     // D_VECTOR_DEFAULT_CAPACITY
@@ -1049,6 +1052,8 @@ void
 d_vector_common_free_elements(
     void* _elements
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_VECTOR_COMMON_H

@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/container/node/linked_node.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.04.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -54,6 +54,9 @@ TABLE OF CONTENTS
 #include "../../djinterp.h"      // framework root
 #include "../container.h"        // dj_merge_conflict_flag, dj_container_batch
 #include "../container_codes.h"  // dj_container_status_t
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -102,6 +105,8 @@ void
 d_linked_node_free(
     struct dj_linked_node* _node
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_NODE_LINKED_NODE_H

@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/c/container/array/circular_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -114,6 +114,9 @@ TABLE OF CONTENTS
 #include "../container.h"          // dj_merge_conflict_flag, dj_container_batch
 #include "./array_common.h"        // d_array_common_init_sized
 #include "../container_codes.h"    // dj_container_status_t
+
+
+D_EXTERN_C_BEGIN
 
 #ifndef D_CIRCULAR_ARRAY_DEFAULT_CAPACITY
     // D_CIRCULAR_ARRAY_DEFAULT_CAPACITY
@@ -1046,6 +1049,8 @@ d_circular_array_free_deep(
     struct dj_circular_array* _circular_array,
     fn_free                   _free_fn
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_ARRAY_CIRCULAR_ARRAY_H

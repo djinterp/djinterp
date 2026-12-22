@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.04.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -60,6 +60,9 @@ TABLE OF CONTENTS
 #include "../container.h"         // dj_merge_conflict_flag, dj_container_batch
 #include "../node/linked_node.h"  // dj_linked_node
 #include "../container_codes.h"   // dj_container_status_t
+
+
+D_EXTERN_C_BEGIN
 
 
 //==============================================================================
@@ -183,6 +186,8 @@ void
 d_min_stack_free(
     struct dj_min_stack* _min_stack
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_STACK_MIN_STACK_H

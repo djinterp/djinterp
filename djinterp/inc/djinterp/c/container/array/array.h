@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/c/container/array/array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -130,6 +130,9 @@ TABLE OF CONTENTS
 #include "../container.h"          // dj_merge_conflict_flag, dj_container_batch
 #include "./array_common.h"        // d_array_common_init_sized
 #include "../container_codes.h"    // dj_container_status_t
+
+
+D_EXTERN_C_BEGIN
 
 #if D_ENV_PP_HAS_VARIADIC_MACROS
 D_ENV_PP_VARIADIC_QUIET_BEGIN
@@ -1335,6 +1338,8 @@ void
 d_array_s_free(
     struct dj_array_s* _array
 );
+
+D_EXTERN_C_END
 
 
 #endif  // DJINTERP_C_CONTAINER_ARRAY_H
