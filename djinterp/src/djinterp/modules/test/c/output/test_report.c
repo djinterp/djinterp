@@ -22,7 +22,10 @@
 #include <string.h>  // memcpy, memset, strlen
 #include <time.h>    // time_t, time, struct tm, strftime
 // djinterp
-#include "../../../../../../inc/djinterp/c/dtime.h"  // d_localtime
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../../../inc/djinterp/c/dtime.h"     // d_localtime
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 //==============================================================================

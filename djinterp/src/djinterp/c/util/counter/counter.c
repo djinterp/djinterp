@@ -18,6 +18,8 @@
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL
+// djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t, INT64_MAX
 

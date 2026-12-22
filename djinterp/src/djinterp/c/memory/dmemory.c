@@ -15,6 +15,12 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/memory/dmemory.h"  // corresponding header
+// std
+#include <errno.h>   // EINVAL, ERANGE
+#include <stdlib.h>  // malloc, free
+#include <string.h>  // memcpy, memset
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 
 
 /*

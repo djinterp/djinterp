@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/c/memory/mem_source.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -91,7 +91,10 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_MEMORY_MEM_SOURCE_H
 #define DJINTERP_C_MEMORY_MEM_SOURCE_H 1
 
+// std
+#include <stddef.h>  // offsetof
 // djinterp
+#include "../djinterp.h"                           // framework root
 #include "./mem_common.h"                          // the vocabulary
 #include "../../config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_SOURCE_*
 

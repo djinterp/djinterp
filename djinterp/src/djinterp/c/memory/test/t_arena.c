@@ -32,6 +32,7 @@
 #include <stdio.h>   // printf
 #include <string.h>  // memset, strcmp
 // djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"           // framework root
 #include "../../../../../inc/djinterp/c/memory/arena.h"       // the arena
 #include "../../../../../inc/djinterp/c/memory/mem_common.h"  // d_mem_*
 #include "../../../../../inc/djinterp/c/memory/mem_source.h"  // sources

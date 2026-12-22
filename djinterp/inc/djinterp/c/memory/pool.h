@@ -71,7 +71,7 @@
 * path:      /inc/djinterp/c/memory/pool.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -114,10 +114,16 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_MEMORY_POOL_H
 #define DJINTERP_C_MEMORY_POOL_H 1
 
+// std
+#include <stddef.h>  // offsetof
 // djinterp
+#include "../djinterp.h"                     // framework root
 #include "./mem_common.h"                    // the vocabulary
 #include "./mem_source.h"                    // struct dj_mem_source
 #include "../../config/c/memory/cfg_pool.h"  // D_INTERNAL_POOL_*
+// re_std
+#include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t,
+                                                // UINT32_MAX
 
 
 D_EXTERN_C_BEGIN

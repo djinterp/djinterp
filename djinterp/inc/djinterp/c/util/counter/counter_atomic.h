@@ -86,6 +86,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_UTIL_COUNTER_ATOMIC_H
 #define DJINTERP_C_UTIL_COUNTER_ATOMIC_H 1
 
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "../../djinterp.h"                // framework root
 #include "../../../env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG

@@ -16,6 +16,7 @@
 // std
 #include <string.h>  // strlen
 // djinterp
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/document/document_attributes.h"  // dj_doc_attributes
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_content.h"  // the emitters
 

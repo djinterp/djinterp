@@ -20,6 +20,7 @@
 // std
 #include <stddef.h>  // NULL
 // djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // dj_mutex_t
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_ref
 // re_std

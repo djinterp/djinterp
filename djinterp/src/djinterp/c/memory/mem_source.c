@@ -15,6 +15,12 @@
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/mem_source.h"  // corresponding header
+// std
+#include <string.h>  // memcpy
+// djinterp
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 
 #if ( (D_INTERNAL_MEM_SOURCE_SYSTEM == 1) ||                                  \
       (D_INTERNAL_MEM_SOURCE_REALLOC == 1) )

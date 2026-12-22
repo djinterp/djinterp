@@ -23,6 +23,7 @@
 // std
 #include <stddef.h>  // NULL
 // djinterp
+#include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
 #include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_type

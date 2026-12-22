@@ -14,11 +14,16 @@
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/pool.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL, size_t
+#include <string.h>  // memcpy, strlen
+// djinterp
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uintptr_t
 
 // the abstract machine's, only when a build opts in (pool.h, section 9)
 #if (D_INTERNAL_POOL_MACHINE == 1)
-    // std
-    #include <string.h>  // strlen
     // djinterp
     #include "../../../../inc/djinterp/c/option/option_env.h"  // frames
 #endif  // D_INTERNAL_POOL_MACHINE

@@ -90,9 +90,13 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_UTIL_TIMER_H
 #define DJINTERP_C_UTIL_TIMER_H 1
 
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "../../djinterp.h"      // framework root
 #include "../counter/counter.h"  // the masters, enum dj_counter_type
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
 
 D_EXTERN_C_BEGIN

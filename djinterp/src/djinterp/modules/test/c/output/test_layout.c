@@ -16,9 +16,12 @@
 // std
 #include <string.h>  // memset
 // djinterp
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_interpret.h"  // d_layout_render_document
 #include "../../../../../../inc/djinterp/c/util/document/report_dialect.h"  // the report's constructs
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_content.h"  // the keys
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 //==============================================================================

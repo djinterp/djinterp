@@ -25,6 +25,7 @@
 #include <stdlib.h>  // calloc, free
 #include <string.h>  // memset, strcmp, strerror(_s), strlen
 // djinterp
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
 #include "../../../../../../inc/djinterp/c/util/document/document_bundle.h"  // dj_doc_bundle
 #include "../../../../../../inc/djinterp/c/util/document/document_format.h"  // D_DOC_FORMAT_PDF
@@ -32,6 +33,8 @@
 #include "../../../../../../inc/djinterp/env/env.h"  // D_ENV_COMPILER_*
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_packaging.h"  // d_test_report_packaging_init
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_pdf.h"  // d_test_report_render_pdf_table
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 //==============================================================================

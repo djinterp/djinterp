@@ -20,6 +20,7 @@
 // std
 #include <string.h>  // memcpy, strcmp, strlen, strncmp
 // djinterp
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/document/document_attributes.h"  // dj_doc_attributes
 
 

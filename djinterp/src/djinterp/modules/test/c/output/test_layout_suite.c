@@ -17,6 +17,7 @@
 // std
 #include <string.h>  // memset, strcmp, strlen, strstr
 // djinterp
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/document/document_attributes.h"  // dj_doc_attributes
 #include "../../../../../../inc/djinterp/c/util/document/document_renderer.h"  // the plain renderer
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_build.h"  // dj_layout_cursor
@@ -24,6 +25,8 @@
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_parse.h"  // d_layout_parse_z
 #include "../../../../../../inc/djinterp/c/util/document/report_dialect.h"  // d_report_add_*
 #include "../../../../../../inc/djinterp/c/util/document/report_surfaces.h"  // d_report_cursor_*
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 //==============================================================================

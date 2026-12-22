@@ -13,10 +13,15 @@
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_pdf.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL
 // djinterp
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/text/text_align.h"       // D_TEXT_ALIGN_CENTER
 #include "../../../../../../inc/djinterp/c/util/pdf/pdf_canvas.h"  // dj_pdf_canvas_style
 #include "../../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // d_pdf_color_rgb
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 //==============================================================================

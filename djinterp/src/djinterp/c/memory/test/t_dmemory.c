@@ -20,6 +20,7 @@
 #include "../../../../../inc/djinterp/c/memory/dmemory.h"  // module under test
 
 // std
+#include <errno.h>   // EINVAL, ERANGE
 #include <stdio.h>   // printf
 #include <stdlib.h>  // free
 #include <string.h>  // memcmp

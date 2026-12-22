@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/c/util/counter/counter.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -120,6 +120,8 @@ TABLE OF CONTENTS
 #ifndef DJINTERP_C_UTIL_COUNTER_H
 #define DJINTERP_C_UTIL_COUNTER_H 1
 
+// std
+#include <stddef.h>  // NULL
 // djinterp
 #include "../../djinterp.h"  // framework root
 // re_std

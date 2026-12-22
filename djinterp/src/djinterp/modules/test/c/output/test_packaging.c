@@ -14,8 +14,13 @@
 *******************************************************************************/
 
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_packaging.h"  // corresponding header
+// std
+#include <stddef.h>  // NULL, size_t
 // djinterp
+#include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/document/document_format.h"  // d_doc_format_extension
+// re_std
+#include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 
 
 //==============================================================================

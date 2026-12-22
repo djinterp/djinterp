@@ -16,6 +16,13 @@
 *******************************************************************************/
 
 #include "../../../../inc/djinterp/c/memory/mem_common.h"  // corresponding header
+// std
+#include <stddef.h>  // ptrdiff_t, size_t
+#include <string.h>  // memset
+// djinterp
+#include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 
 
 //==============================================================================
