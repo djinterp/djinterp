@@ -1871,8 +1871,8 @@ d_internal_desc_number_result(
 
 /**
  * @brief The number at a token, read once a chart
- *        (d_desc_internal_read_number's spot), as the {number} slot reads one,
- *        an ordinal among them.
+ *        (d_desc_internal_read_number's spot), an ordinal among them, which
+ *        a {number.ordinal} slot takes alone and a {number} slot never.
  *
  * @param[in,out] _r   the reading.
  * @param[in]     _at  the token.
@@ -2693,8 +2693,10 @@ d_internal_desc_slot(
                 result = d_internal_desc_number_at(_r,
                                                    _at);
 
-                // a number
-                if (result != NULL)
+                // a number, an ordinal where the slot asks for one alone
+                if ( (result != NULL) &&
+                     ( (_r->chart->spots[_at].number->number.ordinal != 0u) ==
+                       ((_e->mode & D_DESC_MODE_ORDINAL) != 0u) ) )
                 {
                     d_internal_desc_add_result(&out,
                                                result);

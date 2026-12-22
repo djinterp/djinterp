@@ -596,9 +596,10 @@ d_internal_desc_spec_head(
 }
 
 /**
- * @brief One of a slot's modes, .new, .base, .silent, .framed or .state, or
- *        a feature it wants by the language's names (pl, acc, imp, 3.sg);
- *        English's three features are the modes they were as well.
+ * @brief One of a slot's modes, .new, .base, .silent, .framed, .state or
+ *        .ordinal, or a feature it wants by the language's names (pl, acc,
+ *        imp, 3.sg); English's three features are the modes they were as
+ *        well.
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _text  the spec, for why.
@@ -620,7 +621,7 @@ d_internal_desc_spec_mode(
 {
     dj_desc_features features = 0u;
 
-    // a mode: new, base, silent, framed or state; else features
+    // a mode: new, base, silent, framed, state or ordinal; else features
     if ( (_n == 3u) &&
          (memcmp(_mode,
                  "new",
@@ -655,6 +656,13 @@ d_internal_desc_spec_mode(
                       5) == 0) )
     {
         _e->mode |= D_DESC_MODE_STATE;
+    }
+    else if ( (_n == 7u) &&
+              (memcmp(_mode,
+                      "ordinal",
+                      7) == 0) )
+    {
+        _e->mode |= D_DESC_MODE_ORDINAL;
     }
     else if (d_desc_features_read(_c->session->language,
                                   _mode,
@@ -2386,6 +2394,23 @@ d_internal_desc_terminal_want(
     return want;
 }
 
+// dj_internal_desc_terminal_modes
+//   constant: the modes a terminal's name says, in the order it says them.
+static const struct
+{
+    uint16_t    mode;  // D_DESC_MODE_*
+    const char* name;  // after the take: ".new"
+}
+dj_internal_desc_terminal_modes[] =
+{
+    { D_DESC_MODE_NEW,     ".new"     },
+    { D_DESC_MODE_BASE,    ".base"    },
+    { D_DESC_MODE_FRAMED,  ".framed"  },
+    { D_DESC_MODE_STATE,   ".state"   },
+    { D_DESC_MODE_ORDINAL, ".ordinal" },
+    { 0u,                  NULL       }
+};
+
 /*
 d_desc_internal_terminal_name
   A terminal's name, one for each way of reading the same words: a word or a
@@ -2461,22 +2486,17 @@ d_desc_internal_terminal_name(
                                                  _e->symbol)
                             : (dj_internal_desc_takes[k].name != NULL)
                                   ? dj_internal_desc_takes[k].name : "?");
-    d_internal_desc_put(_out,
-                        _capacity,
-                        &length,
-                        (_e->mode & D_DESC_MODE_NEW) ? ".new" : "");
-    d_internal_desc_put(_out,
-                        _capacity,
-                        &length,
-                        (_e->mode & D_DESC_MODE_BASE) ? ".base" : "");
-    d_internal_desc_put(_out,
-                        _capacity,
-                        &length,
-                        (_e->mode & D_DESC_MODE_FRAMED) ? ".framed" : "");
-    d_internal_desc_put(_out,
-                        _capacity,
-                        &length,
-                        (_e->mode & D_DESC_MODE_STATE) ? ".state" : "");
+
+    // each mode a terminal tells apart, in order
+    for (k = 0u; dj_internal_desc_terminal_modes[k].name != NULL; ++k)
+    {
+        d_internal_desc_put(_out,
+                            _capacity,
+                            &length,
+                            (_e->mode & dj_internal_desc_terminal_modes[k].mode)
+                                ? dj_internal_desc_terminal_modes[k].name
+                                : "");
+    }
 
     // the features it wants
     if ( (want != 0u) &&

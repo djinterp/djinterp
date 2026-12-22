@@ -858,6 +858,11 @@ d_desc_internal_category_find(
 // state's past (DS121 B).
 #define D_DESC_MODE_STATE       0x100u
 
+// D_DESC_MODE_ORDINAL
+//   constant: a number said as an ordinal only, "first", "2nd"; a number slot
+// without it takes none, so that "first stack" is no count (DS92 to DS95).
+#define D_DESC_MODE_ORDINAL     0x200u
+
 // dj_desc_elem
 //   struct: one element of a pattern. A slot's number is 0-based; an OPT's or
 // ALT's words are elements lo to hi, an ALT's alternatives split at LIT

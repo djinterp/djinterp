@@ -162,8 +162,8 @@ g-spec       = ( g-take / gram-cat ) *( "." g-mode ) [ "@" slot-number ]
 g-take       = %s"noun" / %s"name" / %s"adj" / %s"verb" / %s"number"
              / %s"text" / %s"word" / %s"unit" / %s"pronoun" / %s"adv"
              / %s"prep" / %s"modal" / %s"wh"
-; new, base and silent, and a feature's value, are each a
-; value-name: the reader tells which a mode is
+; new, base, silent, framed, state and ordinal, and a feature's value,
+; are each a value-name: the reader tells which a mode is
 g-mode       = value-name
 
 ; {=be.past@1}: a word by its lemma, which binds no slot

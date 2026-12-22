@@ -157,6 +157,12 @@ namespace en {
     static const DConstruction<lang::english> answer = { "answer", "S" };
     // S answer.place read : the {adj.base} => (answer (np one (det the) (adj ...
     static const DConstruction<lang::english> answer_place = { "answer.place", "S" };
+    // S answer.place.kind read cost=3 : {adj.base} {noun.new.sg} => (answer (...
+    static const DConstruction<lang::english> answer_place_kind = { "answer.place.kind", "S" };
+    // S answer.nth read : {number.ordinal} => (answer $1)
+    static const DConstruction<lang::english> answer_nth = { "answer.nth", "S" };
+    // S answer.nth.kind read cost=4 : {number.ordinal} {noun.new.sg} => (answ...
+    static const DConstruction<lang::english> answer_nth_kind = { "answer.nth.kind", "S" };
     // S answer.both : both => (answer (all))
     static const DConstruction<lang::english> answer_both = { "answer.both", "S" };
     // S answer.both.of read : both of them => (answer (all))
