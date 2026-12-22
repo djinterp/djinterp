@@ -184,11 +184,13 @@ struct header_drag
     float start_x = 0.0f;
 };
 
-// the_header_drag / the_stroke / the_resize / the_widening /
-// the_band_click / the_draft / the_rest / the_sighting
-//   the grid's state between frames, of the document whose grid is being
-// drawn: each document's grid has its own, so a drag in one never reaches
-// another drawn after it in the same frame.
+/**
+ * @brief The drag of a pinned column's heading of the document whose grid is
+ *        being drawn: each document's grid has its own, so one never reaches
+ *        another drawn after it in the same frame.
+ *
+ * @return the state, kept in its grid's.
+ */
 header_drag&
 the_header_drag();
 
@@ -388,18 +390,53 @@ struct layout
     std::map<int, tally> subtotals;
 };
 
+/**
+ * @brief The stroke across a row's cells of the document whose grid is being
+ *        drawn: each document's grid has its own, so one never reaches another
+ *        drawn after it in the same frame.
+ *
+ * @return the state, kept in its grid's.
+ */
 stroke&
 the_stroke();
 
+/**
+ * @brief The drag of a pinned column's edge of the document whose grid is being
+ *        drawn: each document's grid has its own, so one never reaches another
+ *        drawn after it in the same frame.
+ *
+ * @return the state, kept in its grid's.
+ */
 resize&
 the_resize();
 
+/**
+ * @brief The drag of a ruler boundary of the document whose grid is being
+ *        drawn: each document's grid has its own, so one never reaches another
+ *        drawn after it in the same frame.
+ *
+ * @return the state, kept in its grid's.
+ */
 widening&
 the_widening();
 
+/**
+ * @brief The band the last press in the heading collapsed or expanded of the
+ *        document whose grid is being drawn: each document's grid has its own,
+ *        so one never reaches another drawn after it in the same frame.
+ *
+ * @return the state, kept in its grid's.
+ */
 band_click&
 the_band_click();
 
+/**
+ * @brief The rename being typed of the document whose grid is being drawn: each
+ *        document's grid has its own, so one never reaches another drawn after
+ *        it in the same frame.
+ *
+ * @return the state, kept in its grid's.
+ */
 draft&
 the_draft();
 
@@ -413,12 +450,22 @@ struct rest
     double since = 0.0;
 };
 
+/**
+ * @brief The rest of the mouse, for the tooltips that wait for one of the
+ *        document whose grid is being drawn: each document's grid has its own,
+ *        so one never reaches another drawn after it in the same frame.
+ *
+ * @return the state, kept in its grid's.
+ */
 rest&
 the_rest();
 
-// rested
-//   whether the mouse has rested on what _key names long enough for its
-// tooltip; -1 is nothing, and starts the wait again.
+/**
+ * @brief Whether the mouse has rested on something long enough for its tooltip.
+ *
+ * @param[in] _key  what it rests on; -1 is nothing, and starts the wait again.
+ * @return `true` once it has rested on the same _key for ImGui's tooltip delay.
+ */
 bool
 rested(
     long _key
@@ -511,9 +558,11 @@ struct grid_state
     reveal      shown;
 };
 
-// states / drawing / drawn_last
-//   every document's grid state, by the document's id; the document whose
-// grid is being drawn; and the one drawn last, which grid_spot reads.
+/**
+ * @brief Every document's grid state, by the document's id.
+ *
+ * @return the states, a function-local static.
+ */
 std::map<int, grid_state>&
 states()
 {
@@ -522,6 +571,11 @@ states()
     return held;
 }
 
+/**
+ * @brief The document whose grid is being drawn.
+ *
+ * @return its id, a function-local static.
+ */
 int&
 drawing()
 {
@@ -530,6 +584,12 @@ drawing()
     return id;
 }
 
+/**
+ * @brief The document whose grid was drawn last, which the grid_spot without a
+ *        document reads.
+ *
+ * @return its id, a function-local static.
+ */
 int&
 drawn_last()
 {
@@ -538,75 +598,131 @@ drawn_last()
     return id;
 }
 
+/*
+the_header_drag
+  From the grid state of the document being drawn.
+*/
 header_drag&
 the_header_drag()
 {
     return states()[drawing()].headings;
 }
 
+/*
+the_stroke
+  From the grid state of the document being drawn.
+*/
 stroke&
 the_stroke()
 {
     return states()[drawing()].drag;
 }
 
+/*
+the_resize
+  From the grid state of the document being drawn.
+*/
 resize&
 the_resize()
 {
     return states()[drawing()].sizing;
 }
 
+/*
+the_widening
+  From the grid state of the document being drawn.
+*/
 widening&
 the_widening()
 {
     return states()[drawing()].widen;
 }
 
+/*
+the_band_click
+  From the grid state of the document being drawn.
+*/
 band_click&
 the_band_click()
 {
     return states()[drawing()].band;
 }
 
+/*
+the_draft
+  From the grid state of the document being drawn.
+*/
 draft&
 the_draft()
 {
     return states()[drawing()].typed;
 }
 
+/*
+the_rest
+  From the grid state of the document being drawn.
+*/
 rest&
 the_rest()
 {
     return states()[drawing()].resting;
 }
 
+/**
+ * @brief Where the last frame drew the grid of the document being drawn, for
+ *        grid_spot.
+ *
+ * @return the sighting, kept in its grid's state.
+ */
 sighting&
 the_sighting()
 {
     return states()[drawing()].seen;
 }
 
+/**
+ * @brief The row a press on a name began on, in the grid of the document being
+ *        drawn: what a drag from it carries.
+ *
+ * @return the row's id; 0 for none.
+ */
 int&
 the_named()
 {
     return states()[drawing()].named;
 }
 
+/**
+ * @brief The special row a press on a name began on, in the grid of the
+ *        document being drawn.
+ *
+ * @return its id among the special rows, from 1; 0 for none.
+ */
 int&
 the_special()
 {
     return states()[drawing()].special;
 }
 
+/**
+ * @brief A cell the keyboard moved the cursor to, in the grid of the document
+ *        being drawn, to be scrolled into view once the event that moves it
+ *        there has been applied.
+ *
+ * @return the cell, kept in its grid's state.
+ */
 reveal&
 the_reveal()
 {
     return states()[drawing()].shown;
 }
 
-// keyboard_frame
-//   the last frame a grid had the keyboard: the window's own shortcuts
-// leave it the keys it takes.
+/**
+ * @brief The last frame a grid had the keyboard: the window's own shortcuts
+ *        leave it the keys it takes.
+ *
+ * @return the frame's number, a function-local static.
+ */
 int&
 keyboard_frame()
 {
@@ -635,6 +751,12 @@ struct nav_cell
     int row    = 0;
     int column = 0;
 
+    /**
+     * @brief Whether two cells are the same.
+     *
+     * @param[in] _other  the other cell.
+     * @return `true` if their rows and columns are.
+     */
     bool operator==(
         const nav_cell& _other
     ) const
@@ -643,6 +765,12 @@ struct nav_cell
                  (column == _other.column) );
     }
 
+    /**
+     * @brief Whether two cells differ.
+     *
+     * @param[in] _other  the other cell.
+     * @return `true` if their rows or columns do.
+     */
     bool operator!=(
         const nav_cell& _other
     ) const
@@ -651,13 +779,20 @@ struct nav_cell
     }
 };
 
-/*
-edge_along
-  Where Ctrl and an arrow stop along a line of cells, as Excel's do: from a
-cell with something in it whose neighbour has something too, the last of
-that run; otherwise the next cell with something in it; and with none, the
-line's end. At the line's end already, nowhere.
-*/
+/**
+ * @brief Where Ctrl and an arrow stop along a line of cells, as Excel's do.
+ *
+ * @param[in] _from    the cell the cursor is on, by its place in the line.
+ * @param[in] _step    1 or -1: which way.
+ * @param[in] _count   how many cells the line has.
+ * @param[in] _filled  a callable that says whether a cell, by its place, has
+ *                     something in it.
+ * @return the cell it stops on; _from where it is at the line's end already.
+ *
+ * From a cell with something in it whose neighbour has something too, the last
+ * of that run; otherwise the next cell with something in it; and with none, the
+ * line's end.
+ */
 template <typename FILLED>
 int
 edge_along(
@@ -703,12 +838,18 @@ edge_along(
     return (_step > 0) ? (_count - 1) : 0;
 }
 
-/*
-count_within
-  What a usage row in a group counts: the bit and range symbols with a value
-among the group's rows, at any depth - the rows after it in the
-resolution's depth-first order, until one no deeper than it.
-*/
+/**
+ * @brief What a usage row in a group counts.
+ *
+ * @param[in] _res    the resolution.
+ * @param[in] _scope  the group's or range's id.
+ * @param[in] _width  the sheet's width.
+ * @return how many symbols allocate each bit, and how many bits are allocated.
+ *
+ * The bit and range symbols with a value among the group's rows, at any depth:
+ * the rows after it in the resolution's depth-first order, until one no deeper
+ * than it.
+ */
 tally
 count_within(
     const DResolution& _res,
@@ -765,9 +906,15 @@ count_within(
     return out;
 }
 
-// any_in / count_in
-//   whether a value has a bit set in [_lsb, _msb], and how many: what a
-// column shows of a row, in a sheet of any width.
+/**
+ * @brief Whether a value has a bit set in a span: what a column shows of a row,
+ *        in a sheet of any width.
+ *
+ * @param[in] _value  the value.
+ * @param[in] _lsb    the span's lowest bit.
+ * @param[in] _msb    its highest.
+ * @return `true` if a bit there is set.
+ */
 bool
 any_in(
     const DWide& _value,
@@ -781,6 +928,14 @@ any_in(
              (first <= _msb) );
 }
 
+/**
+ * @brief How many of a value's bits are set in a span.
+ *
+ * @param[in] _value  the value.
+ * @param[in] _lsb    the span's lowest bit.
+ * @param[in] _msb    its highest.
+ * @return the count.
+ */
 int
 count_in(
     const DWide& _value,
@@ -801,8 +956,13 @@ count_in(
     return count;
 }
 
-// bit_label
-//   a bit's number as the sheet's numbering names it.
+/**
+ * @brief A bit's number as the sheet's numbering names it.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _bit    the bit, from the lowest.
+ * @return the number.
+ */
 int
 bit_label(
     const DSheet& _sheet,
@@ -813,8 +973,13 @@ bit_label(
                                             : (_sheet.width - 1 - _bit);
 }
 
-// byte_label
-//   the byte a bit is in, as the sheet's byte numbering names it.
+/**
+ * @brief The byte a bit is in, as the sheet's byte numbering names it.
+ *
+ * @param[in] _sheet  the sheet.
+ * @param[in] _bit    the bit, from the lowest.
+ * @return the byte's number.
+ */
 int
 byte_label(
     const DSheet& _sheet,
@@ -826,8 +991,12 @@ byte_label(
                : ((_sheet.width - 1 - _bit) / 8);
 }
 
-// kind_colour
-//   the colour a definition kind is drawn in, in the "kind" colour mode.
+/**
+ * @brief The colour a definition kind is drawn in, in the "kind" colour mode.
+ *
+ * @param[in] _kind  the kind.
+ * @return the colour.
+ */
 DRgba
 kind_colour(
     DDefKind _kind
@@ -846,8 +1015,13 @@ kind_colour(
     return 0x808080FFu;
 }
 
-// set_colour
-//   the colour a row's set bits are drawn in.
+/**
+ * @brief The colour a row's set bits are drawn in.
+ *
+ * @param[in] _model  the document, for its colour mode.
+ * @param[in] _row    the row, resolved.
+ * @return the colour.
+ */
 DRgba
 set_colour(
     const model&        _model,
@@ -885,8 +1059,13 @@ set_colour(
     return _row.colour;
 }
 
-// initials
-//   the first letter of each underscore-separated part: PARITY_EVEN, PE.
+/**
+ * @brief The first letter of each underscore-separated part of a name: PE for
+ *        PARITY_EVEN.
+ *
+ * @param[in] _name  the name.
+ * @return the initials.
+ */
 std::string
 initials(
     const std::string& _name
@@ -914,11 +1093,18 @@ initials(
     return out;
 }
 
-// fit
-//   the longest of a name's forms that fits a width: the name, its short
-// form, its initials, or as much of it as fits with ".." after. A wide
-// sheet's values run to thousands of digits, so the cut is found by
-// halving: a longer start is never the narrower.
+/**
+ * @brief The longest of a name's forms that fits a width.
+ *
+ * @param[in] _name   the name.
+ * @param[in] _short  its short form; empty for none.
+ * @param[in] _width  the width, in pixels.
+ * @return the name, its short form, its initials, or as much of it as fits with
+ *         ".." after.
+ *
+ * A wide sheet's values run to thousands of digits, so the cut is found by
+ * halving: a longer start is never the narrower.
+ */
 std::string
 fit(
     const std::string& _name,
@@ -981,9 +1167,14 @@ fit(
     return cut(fits);
 }
 
-// fit_tail
-//   as much of a value's end as fits a width, with ".." before it: a value
-// lined up at the right keeps its low digits, where values differ most.
+/**
+ * @brief As much of a value's end as fits a width, with ".." before it: a value
+ *        lined up at the right keeps its low digits, where values differ most.
+ *
+ * @param[in] _value  the value, as written.
+ * @param[in] _width  the width, in pixels.
+ * @return the value, or its end.
+ */
 std::string
 fit_tail(
     const std::string& _value,
@@ -1028,9 +1219,15 @@ fit_tail(
     return cut(fits);
 }
 
-// shown_value
-//   a value as the value column writes it: in its row's radix, with the
-// radix's C prefix.
+/**
+ * @brief A value as the value column writes it: in its row's radix, with the
+ *        radix's C prefix.
+ *
+ * @param[in] _value  the value.
+ * @param[in] _radix  the row's radix.
+ * @param[in] _width  the sheet's width, which sets the digits written.
+ * @return the text.
+ */
 std::string
 shown_value(
     DU64   _value,
@@ -1064,10 +1261,16 @@ shown_value(
                                2);
 }
 
-// shown_wide
-//   a value as the value column writes it in a sheet of any width: as the
-// narrow form where it fits an integer, else as its runs - a wide sheet's
-// hex is mostly zeros, and says less than where its bits are.
+/**
+ * @brief A value as the value column writes it, in a sheet of any width.
+ *
+ * @param[in] _value  the value.
+ * @param[in] _radix  the row's radix.
+ * @param[in] _width  the sheet's width.
+ * @return as shown_value writes it where an integer holds the width; else as
+ *         its runs - a wide sheet's hex is mostly zeros, and says less than
+ *         where its bits are.
+ */
 std::string
 shown_wide(
     const DWide& _value,
@@ -1086,10 +1289,14 @@ shown_wide(
                      2);
 }
 
-// form_fits
-//   whether a sheet _width bits wide writes values in _form: decimal and
-// binary only within an integer's width - a wider sheet writes them in
-// hex.
+/**
+ * @brief Whether a sheet writes values in a form: decimal and binary only
+ *        within an integer's width - a wider sheet writes them in hex.
+ *
+ * @param[in] _form   the form.
+ * @param[in] _width  the sheet's width.
+ * @return `true` if it does.
+ */
 bool
 form_fits(
     DValueForm _form,
@@ -1101,10 +1308,14 @@ form_fits(
                (_form != DValueForm::bin) ) );
 }
 
-// next_form
-//   the form a press on the value button takes after _form: the next one,
-// round again after the last, past any a sheet _width bits wide does not
-// write.
+/**
+ * @brief The form a press on the value button takes after another: the next
+ *        one, round again after the last, past any the sheet does not write.
+ *
+ * @param[in] _form   the form now.
+ * @param[in] _width  the sheet's width.
+ * @return the next form.
+ */
 DValueForm
 next_form(
     DValueForm _form,
@@ -1127,11 +1338,19 @@ next_form(
     return DValueForm::written;
 }
 
-// draw_line
-//   one grid line, solid, dashed or dotted, cut to the stretch of it the
-// clip rectangle shows: a line across a sheet of thousands of bits runs a
-// million pixels past the window, and a GPU given such a line may draw
-// stray pixels where it should draw none.
+/**
+ * @brief Draws one grid line, solid, dashed or dotted, cut to the stretch of it
+ *        the clip rectangle shows.
+ *
+ * @param[in,out] _list  the draw list.
+ * @param[in]     _a     where it begins.
+ * @param[in]     _b     where it ends.
+ * @param[in]     _spec  its style, thickness and colour.
+ *
+ * A line across a sheet of thousands of bits runs a million pixels past the
+ * window, and a GPU given such a line may draw stray pixels where it should
+ * draw none.
+ */
 void
 draw_line(
     ImDrawList*      _list,
@@ -1253,9 +1472,17 @@ struct band_index
     std::vector<int> block;   // the band of each automatic block
 };
 
-// band_for
-//   the band a bit lies in: the first of the sheet's segments that holds
-// it, else the automatic one, else none (-1).
+/**
+ * @brief The band a bit lies in: the first of the sheet's segments that holds
+ *        it, else the automatic one.
+ *
+ * @param[in]     _sheet  the sheet.
+ * @param[in,out] _bands  the bands found so far, which a new automatic band
+ *                        joins.
+ * @param[in,out] _index  the bands' index, by segment and by automatic group.
+ * @param[in]     _bit    the bit.
+ * @return the band's place among _bands, or -1 for none.
+ */
 int
 band_for(
     const DSheet&      _sheet,
@@ -1346,13 +1573,15 @@ band_for(
     return static_cast<int>(_bands.size()) - 1;
 }
 
-/*
-adding_into
-  The group or range a name typed into the grid's "Add child..." field goes
-into: the row selected first, when it holds rows and is open; else the
-group or range it is in - not the sheet's root, whose rows the add row
-adds to. 0 when nothing is selected.
-*/
+/**
+ * @brief The group or range a name typed into the grid's "Add child..." field
+ *        goes into.
+ *
+ * @param[in] _model  the document.
+ * @return the row selected first, when it holds rows and is open; else the
+ *         group or range it is in - not the sheet's root, whose rows the add
+ *         row adds to; 0 when nothing is selected.
+ */
 int
 adding_into(
     const model& _model
@@ -1382,8 +1611,13 @@ adding_into(
     return (shown->parent == _model.doc.root.id) ? 0 : shown->parent;
 }
 
-// lay_out
-//   the frame's columns and rows, filling _room as the sheet says.
+/**
+ * @brief The frame's columns and rows, filling the room as the sheet says.
+ *
+ * @param[in] _model  the document.
+ * @param[in] _room   the width there is, in pixels.
+ * @return the layout.
+ */
 layout
 lay_out(
     const model& _model,
@@ -1908,8 +2142,13 @@ lay_out(
     return out;
 }
 
-// column_at
-//   the column under an x measured from the cells' left edge, or -1.
+/**
+ * @brief The column under a point across the cells.
+ *
+ * @param[in] _layout  the frame's layout.
+ * @param[in] _x       the point, from the cells' left edge.
+ * @return the column's place, or -1.
+ */
 int
 column_at(
     const layout& _layout,
@@ -1939,8 +2178,14 @@ column_at(
     return -1;
 }
 
-// cell_text
-//   what a collapsed column shows of a value.
+/**
+ * @brief What a collapsed column shows of a value.
+ *
+ * @param[in] _model   the document.
+ * @param[in] _column  the column.
+ * @param[in] _value   the value.
+ * @return the text.
+ */
 std::string
 cell_text(
     const model&  _model,
@@ -1985,8 +2230,14 @@ cell_text(
     return std::string();
 }
 
-// preview_after
-//   a row's value after the previewed operation, if it is a target.
+/**
+ * @brief A row's value after the previewed operation.
+ *
+ * @param[in]  _model  the document, its preview worked out.
+ * @param[in]  _id     the row's id.
+ * @param[out] _after  the value, where the row is a target.
+ * @return `true` if the row is one of the operation's targets.
+ */
 bool
 preview_after(
     const model& _model,
@@ -2020,6 +2271,14 @@ preview_after(
 class painter
 {
 public:
+    /**
+     * @brief A frame's drawing of the grid.
+     *
+     * @param[in,out] _model   the document.
+     * @param[in,out] _frame   the frame, to post events to.
+     * @param[in]     _layout  the frame's layout, which must outlive the
+     *                         painter.
+     */
     painter(
         model&        _model,
         imgui_frame&  _frame,
@@ -2034,6 +2293,9 @@ public:
           list(ImGui::GetWindowDrawList())
     {}
 
+    /**
+     * @brief Draws the grid and takes its input, for one frame.
+     */
     void run();
 
 private:
@@ -2083,16 +2345,32 @@ private:
     bool                   twice   = false;   // ... and made a double-click
     bool                   held    = false;   // it is being pressed
 
+    /**
+     * @brief Where the name column begins, on the screen.
+     *
+     * @return its left edge.
+     */
     float name_x() const
     {
         return view_min.x + (l.values_first ? l.value_w : 0.0f);
     }
 
+    /**
+     * @brief Where the value column begins, on the screen.
+     *
+     * @return its left edge.
+     */
     float value_x() const
     {
         return view_min.x + (l.values_first ? 0.0f : l.name_w);
     }
 
+    /**
+     * @brief A point across the cells, on the screen.
+     *
+     * @param[in] _x  the point, from the cells' left edge.
+     * @return the point on the screen, scrolled.
+     */
     float cells_x(
         float _x
     ) const
@@ -2100,9 +2378,15 @@ private:
         return origin.x + l.name_w + l.value_w + _x;
     }
 
-    // row_y
-    //   a row's top. The special rows pinned at the bottom are at the
-    // grid's foot while the rows above leave room, and after them when not.
+    /**
+     * @brief A row's top, on the screen.
+     *
+     * @param[in] _index  the row's place among the layout's rows.
+     * @return its top.
+     *
+     * The special rows pinned at the bottom are at the grid's foot while the
+     * rows above leave room, and after them when not.
+     */
     float row_y(
         std::size_t _index
     ) const
@@ -2123,8 +2407,12 @@ private:
         return y;
     }
 
-    // usage_of
-    //   what a usage row counts: its scope's, or the sheet's.
+    /**
+     * @brief What a usage row counts: its scope's, or the sheet's.
+     *
+     * @param[in] _row  the row, as the layout has it.
+     * @return how many symbols allocate each bit.
+     */
     const std::vector<int>& usage_of(
         const grid_row& _row
     ) const
@@ -2136,6 +2424,13 @@ private:
                                                 : m.res.usage;
     }
 
+    /**
+     * @brief How many bits a usage row counts as allocated: its scope's, or the
+     *        sheet's.
+     *
+     * @param[in] _row  the row, as the layout has it.
+     * @return the count.
+     */
     int allocated_of(
         const grid_row& _row
     ) const
@@ -2148,9 +2443,13 @@ private:
                    : static_cast<int>(m.res.allocated.count());
     }
 
-    // special_label
-    //   what a special row's name column says: "probe", "allocated", or a
-    // usage row in a group, "allocated in" the group.
+    /**
+     * @brief What a special row's name column says.
+     *
+     * @param[in] _row  the row, as the layout has it.
+     * @return "probe", "allocated", or for a usage row in a group, "allocated
+     *         in" the group.
+     */
     std::string special_label(
         const grid_row& _row
     ) const
@@ -2169,8 +2468,13 @@ private:
                                                            : scope->local);
     }
 
-    // special_left
-    //   where a special row's name begins: as deep as the rows it is among.
+    /**
+     * @brief Where a special row's name begins: as deep as the rows it is
+     *        among.
+     *
+     * @param[in] _row  the row, as the layout has it.
+     * @return its left edge.
+     */
     float special_left(
         const grid_row& _row
     ) const
@@ -2179,28 +2483,54 @@ private:
                static_cast<float>(_row.depth) * ui_scale() * grid.indent;
     }
 
+    /**
+     * @brief The theme's text colour.
+     *
+     * @return the colour.
+     */
     ImU32 text_colour() const
     {
         return ImGui::GetColorU32(ImGuiCol_Text);
     }
 
+    /**
+     * @brief The theme's muted text colour.
+     *
+     * @return the colour.
+     */
     ImU32 muted_colour() const
     {
         return ImGui::GetColorU32(ImGuiCol_TextDisabled);
     }
 
-    // how faded muted text is: the theme's, as its disabled text has it
+    /**
+     * @brief How faded muted text is: the theme's, as its disabled text has it.
+     *
+     * @return the alpha, from 0 to 1.
+     */
     float muted_alpha() const
     {
         return ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled).w;
     }
 
-    // the grid's own ground: its panel, opaque
+    /**
+     * @brief The grid's own ground: its panel, opaque.
+     *
+     * @return the colour.
+     */
     ImU32 panel_colour() const
     {
         return (ImGui::GetColorU32(ImGuiCol_ChildBg) | IM_COL32_A_MASK);
     }
 
+    /**
+     * @brief Draws a text centred in a rectangle, on whole pixels.
+     *
+     * @param[in] _min     the rectangle's top left.
+     * @param[in] _max     its bottom right.
+     * @param[in] _text    the text.
+     * @param[in] _colour  its colour.
+     */
     void centred_text(
         ImVec2             _min,
         ImVec2             _max,
@@ -2218,180 +2548,487 @@ private:
         return;
     }
 
-    // where things are, and what they say
+    /**
+     * @brief What lies under a point of the grid.
+     *
+     * @param[in] _point  the point, on the screen.
+     * @return the spot.
+     */
     spot at(
         ImVec2 _point
     ) const;
 
+    /**
+     * @brief Where a row's name begins: past its indent, a group's arrow, and
+     *        its colour chip.
+     *
+     * @param[in] _row  the row, resolved.
+     * @return its left edge.
+     */
     float name_left(
         const DResolvedRow& _row
     ) const;
 
+    /**
+     * @brief Where the "Add child..." field under a group's or a range's rows
+     *        begins: where a symbol's name one level deeper does.
+     *
+     * @param[in] _holder  the group or range, resolved.
+     * @return its left edge.
+     */
     float child_left(
         const DResolvedRow& _holder
     ) const;
 
+    /**
+     * @brief A row's name as the name column writes it, before it is fitted.
+     *
+     * @param[in] _row  the row, resolved.
+     * @return the name.
+     */
     std::string shown_name(
         const DResolvedRow& _row
     ) const;
 
+    /**
+     * @brief A row's value as the value column writes it, before it is fitted.
+     *
+     * @param[in] _row  the row, resolved.
+     * @return the value.
+     */
     std::string value_text(
         const DResolvedRow& _row
     ) const;
 
+    /**
+     * @brief What the name column lists each row by, as its buttons number it.
+     *
+     * @return 0 its symbol name, 1 its own name, 2 its value.
+     */
     int names_by() const;
 
+    /**
+     * @brief Whether the name column writes a row's value where its name would
+     *        be: by value, a symbol's that has one.
+     *
+     * @param[in] _row  the row, resolved.
+     * @return `true` if it does; a group keeps its name.
+     */
     bool by_value(
         const DResolvedRow& _row
     ) const;
 
+    /**
+     * @brief The form the name column writes values in: the sheet's, or hex for
+     *        a form a sheet as wide as this one does not write.
+     *
+     * @return the form.
+     */
     DValueForm shown_form() const;
 
+    /**
+     * @brief A row's value as the name column writes it, by value.
+     *
+     * @param[in] _row  the row, resolved.
+     * @return the text.
+     */
     std::string listed_value(
         const DResolvedRow& _row
     ) const;
 
+    /**
+     * @brief The bits a value sets, as runs, highest first, each named by the
+     *        sheet's numbering.
+     *
+     * @param[in] _bits  the value.
+     * @return the runs: "bit 4", "bits 5:4", "bits 31:28, 7"; "no bits" for
+     *         none.
+     */
     std::string set_bits(
         const DWide& _bits
     ) const;
 
+    /**
+     * @brief What the name column writes for a row of the sheet's, before it is
+     *        fitted: its value, by value, else its name.
+     *
+     * @param[in] _row  the row, resolved.
+     * @return the text.
+     */
     std::string listed(
         const DResolvedRow& _row
     ) const;
 
+    /**
+     * @brief How wide the name column writes a row, past where its name begins.
+     *
+     * @param[in] _row  the row, resolved.
+     * @return the width: of its value in the monospace font, by value, else of
+     *         its name.
+     */
     float label_width(
         const DResolvedRow& _row
     ) const;
 
+    /**
+     * @brief The value button's tooltip.
+     *
+     * @return what a press does, and how the next press writes the values.
+     */
     std::string value_tip() const;
 
+    /**
+     * @brief The probe's value as the value column writes it.
+     *
+     * @return the text.
+     */
     std::string probe_text() const;
 
+    /**
+     * @brief The name column's width for its longest name, as the rows are now
+     *        - or, by value, for its longest value.
+     *
+     * @return the width.
+     */
     float fit_names() const;
 
+    /**
+     * @brief The value column's width for its longest value.
+     *
+     * @return the width.
+     */
     float fit_values() const;
 
+    /**
+     * @brief How many cells - whole bits, not runs - lie left of a boundary.
+     *
+     * @param[in] _boundary  the boundary, by the column after it.
+     * @return the count.
+     */
     int cells_before(
         int _boundary
     ) const;
 
+    /**
+     * @brief Whether a rename is being typed in the grid, rather than the tree.
+     *
+     * @return `true` if it is.
+     */
     bool renaming_here() const;
 
+    /**
+     * @brief Whether a row writes text across its cells instead of bits: a
+     *        macro that takes arguments, one with no value, or a row with an
+     *        error.
+     *
+     * @param[in] _row  the row, as the layout has it.
+     * @return `true` if it does.
+     */
     bool text_row(
         const grid_row& _row
     ) const;
 
+    /**
+     * @brief What a row's text and cells are drawn on before the cells' own
+     *        fills.
+     *
+     * @param[in] _row  the row, as the layout has it.
+     * @return the colour.
+     */
     ImU32 row_ground(
         const grid_row& _row
     ) const;
 
+    /**
+     * @brief The display rules over a row of the sheet's, in order - those over
+     *        its groups too.
+     *
+     * @param[in] _row  the row, as the layout has it.
+     * @return the rules; none for any other row.
+     */
     std::vector<const DDisplayRule*> rules_for(
         const grid_row& _row
     ) const;
 
+    /**
+     * @brief How wide the add row's "+ Add new..." is, from the name column's
+     *        left edge.
+     *
+     * @return the width.
+     */
     float add_width() const;
 
+    /**
+     * @brief Where the add row's "+ Add new..." ends in the name column, as the
+     *        column cuts it: as far as a press there adds.
+     *
+     * @return its right edge.
+     */
     float add_end() const;
 
+    /**
+     * @brief Draws the grounds of the rows in view: the selection, the hover
+     *        and the groups' tints.
+     */
     void rows_background();
 
+    /**
+     * @brief Draws a row's cells.
+     *
+     * @param[in] _index  the row's place among the layout's rows.
+     * @param[in] _row    the row, as the layout has it.
+     */
     void row_cells(
         std::size_t     _index,
         const grid_row& _row
     );
 
+    /**
+     * @brief Draws what a row with no bits writes over its empty cells.
+     *
+     * @param[in] _index  the row's place among the layout's rows.
+     * @param[in] _row    the row, as the layout has it.
+     */
     void row_note(
         std::size_t     _index,
         const grid_row& _row
     );
 
+    /**
+     * @brief Draws a row's name and value columns.
+     *
+     * @param[in] _index  the row's place among the layout's rows.
+     * @param[in] _row    the row, as the layout has it.
+     */
     void row_label(
         std::size_t     _index,
         const grid_row& _row
     );
 
+    /**
+     * @brief Draws the grid's lines, as the sheet asks for them.
+     */
     void lines();
 
+    /**
+     * @brief Lays out the buttons over the name column for this frame.
+     */
     void place_buttons();
 
+    /**
+     * @brief Draws the buttons over the name column.
+     */
     void name_buttons();
 
+    /**
+     * @brief Draws the grid's heading: the band strip, the ruler and the
+     *        columns' labels.
+     */
     void header();
 
+    /**
+     * @brief Covers the grid with one invisible button and reads what it
+     *        reports, before anything else is drawn.
+     */
     void interact();
 
+    /**
+     * @brief Does what a press, a release or a double-click on the grid asks.
+     */
     void respond();
 
+    /**
+     * @brief Opens the menu for what a right-click is on.
+     *
+     * @param[in] _under  what the mouse is over, as at() found it.
+     */
     void open_menu(
         const spot& _under
     );
 
+    /**
+     * @brief Where a rename's field goes: over the row's name, or over the
+     *        segment's band.
+     *
+     * @param[in]  _typed  the rename.
+     * @param[out] _min    the field's top left.
+     * @param[out] _max    its bottom right.
+     * @return `true` once the field can be drawn; `false` while it waits for a
+     *         row or band scrolled to, or when it is no longer there and the
+     *         rename is given up.
+     */
     bool field_place(
         const draft& _typed,
         ImVec2&      _min,
         ImVec2&      _max
     );
 
+    /**
+     * @brief Draws a rename asked for in the grid, typed where the name is
+     *        shown.
+     */
     void rename_field();
 
+    /**
+     * @brief Draws the "Add child..." row's field.
+     */
     void child_field();
 
+    /**
+     * @brief Takes a row dragged by its name, and a drop on the pinned columns.
+     */
     void row_drag();
 
+    /**
+     * @brief Lights where a special row dragged over the pinned columns would
+     *        go, and, dropped, puts it there.
+     *
+     * @param[in] _id         the special row's id.
+     * @param[in] _under      what the mouse is over, as at() found it.
+     * @param[in] _delivered  whether it was dropped this frame.
+     */
     void drop_special(
         long        _id,
         const spot& _under,
         bool        _delivered
     );
 
+    /**
+     * @brief Draws a cell's tooltip.
+     *
+     * @param[in] _row     the row, as the layout has it.
+     * @param[in] _column  the column the cell is in.
+     */
     void tooltip(
         const grid_row& _row,
         const column&   _column
     );
 
+    /**
+     * @brief Draws the tooltip of the name or value column, once the mouse
+     *        rests on it.
+     *
+     * @param[in] _row    the row, as the layout has it.
+     * @param[in] _under  what the mouse is over, as at() found it.
+     */
     void pinned_tooltip(
         const grid_row& _row,
         const spot&     _under
     );
 
+    /**
+     * @brief Draws the tooltip of a band, a place in the ruler, or a button
+     *        over the name column.
+     *
+     * @param[in] _under  what the mouse is over, as at() found it.
+     * @param[in] _mouse  the mouse, on the screen.
+     */
     void heading_tooltip(
         const spot& _under,
         ImVec2      _mouse
     );
 
+    /**
+     * @brief What a row is, in a line.
+     *
+     * @param[in] _row  the row, resolved.
+     * @return a bit's number, a range's bits, a value's number and field, a
+     *         literal, an expression or a macro.
+     */
     std::string definition(
         const DResolvedRow& _row
     ) const;
 
+    /**
+     * @brief Keeps where this frame drew the grid's parts, for grid_spot.
+     */
     void remember() const;
 
-    // the cursor: the rows and columns it stops on, what a cell holds, and
-    // the keys that move it, as Excel's do
+    /**
+     * @brief The rows the cursor stops on, in the order the grid shows them.
+     *
+     * @return their places among the layout's rows.
+     */
     std::vector<std::size_t> nav_rows() const;
 
+    /**
+     * @brief The columns the cursor stops on, left to right: the name and value
+     *        columns, as they are shown, then the bits'.
+     *
+     * @return the columns.
+     */
     std::vector<nav_column> nav_columns() const;
 
+    /**
+     * @brief A row as the cursor names it.
+     *
+     * @param[in] _index  the row's place among the layout's rows.
+     * @return a row of the sheet's by its id, a probe or usage row by
+     *         special_cursor; 0 for any other.
+     */
     int row_key(
         std::size_t _index
     ) const;
 
+    /**
+     * @brief A row's place among the layout's rows, as the cursor names it.
+     *
+     * @param[in] _key  the row, as the cursor names it.
+     * @return its place; -1 for none.
+     */
     int row_index(
         int _key
     ) const;
 
+    /**
+     * @brief The layout's column a bit is shown in.
+     *
+     * @param[in] _id  the bit; or CURSOR_NAME or CURSOR_VALUE.
+     * @return the column's place; -1 for none, or for the name and value
+     *         columns.
+     */
     int column_index(
         int _id
     ) const;
 
+    /**
+     * @brief Whether a cell has something in it, as Ctrl and an arrow look for.
+     *
+     * @param[in] _row     the row, as the layout has it.
+     * @param[in] _column  the column.
+     * @return `true` if it has.
+     */
     bool filled(
         const grid_row&   _row,
         const nav_column& _column
     ) const;
 
+    /**
+     * @brief Whether the grid takes the keys.
+     *
+     * @return `true` if it does.
+     */
     bool has_keyboard() const;
 
+    /**
+     * @brief Takes the keys a spreadsheet takes, as Excel takes them, while the
+     *        grid has the keyboard.
+     */
     void keys();
 
+    /**
+     * @brief Puts the cursor on a cell, with the range selected from one corner
+     *        to another, as one event.
+     *
+     * @param[in] _rows      the rows the cursor stops on.
+     * @param[in] _columns   the columns it stops on.
+     * @param[in] _cursor    the cursor's cell.
+     * @param[in] _from      the range's first corner.
+     * @param[in] _to        its other corner.
+     * @param[in] _shown_to  whether the corner the key moved is _to, rather
+     *                       than the cursor's cell, to be scrolled into view.
+     * @param[in] _tab       the column a run of Tabs began in; -1 for none.
+     */
     void go(
         const std::vector<std::size_t>& _rows,
         const std::vector<nav_column>&  _columns,
@@ -2402,15 +3039,30 @@ private:
         int                             _tab
     );
 
+    /**
+     * @brief Brings the sheet after this one, or before, to the front.
+     *
+     * @param[in] _step  1 for after, -1 for before.
+     */
     void next_sheet(
         int _step
     );
 
+    /**
+     * @brief Scrolls a cell into view, as little as it takes.
+     *
+     * @param[in] _row     the cell's row, as the cursor names it.
+     * @param[in] _column  its column, as the cursor names it.
+     */
     void scroll_to(
         int _row,
         int _column
     );
 
+    /**
+     * @brief Draws the cursor's cell, outlined as Excel outlines its active
+     *        cell.
+     */
     void cursor_mark();
 };
 
@@ -2519,9 +3171,11 @@ spot painter::at(
     return out;
 }
 
-// painter::name_left
-//   where a row's name begins: past its indent, a group's arrow, and its
-// colour chip.
+/*
+painter::name_left
+  Its indent is its depth times the grid's indent, scaled as the window is; then
+a group's arrow, and its colour chip.
+*/
 float painter::name_left(
     const DResolvedRow& _row
 ) const
@@ -2542,9 +3196,10 @@ float painter::name_left(
     return x + line * 0.55f + 6.0f;
 }
 
-// painter::child_left
-//   where the "Add child..." field under a group's or a range's rows
-// begins: where a symbol's name one level deeper does.
+/*
+painter::child_left
+  Where a symbol's name one level deeper begins, without the arrow a group has.
+*/
 float painter::child_left(
     const DResolvedRow& _holder
 ) const
@@ -2556,8 +3211,11 @@ float painter::child_left(
            line * 0.55f + 6.0f;
 }
 
-// painter::shown_name
-//   a row's name as the name column writes it, before it is fitted.
+/*
+painter::shown_name
+  A group's local name, or "group" for none; a symbol's full name or its local
+one, as the grid's full_names says; "(unnamed)" for none.
+*/
 std::string painter::shown_name(
     const DResolvedRow& _row
 ) const
@@ -2570,8 +3228,12 @@ std::string painter::shown_name(
     return name.empty() ? std::string("(unnamed)") : name;
 }
 
-// painter::value_text
-//   a row's value as the value column writes it, before it is fitted.
+/*
+painter::value_text
+  A value in a field as "= " and its number; a negative literal, in an integer's
+width, as its signed number; a wide sheet's macro as C's integer, in hex; every
+other row as shown_wide writes its bits, in its own radix.
+*/
 std::string painter::value_text(
     const DResolvedRow& _row
 ) const
@@ -2606,9 +3268,10 @@ std::string painter::value_text(
                       doc.width);
 }
 
-// painter::names_by
-//   what the name column lists each row by, as its buttons number it: 0
-// its symbol name, 1 its own name, 2 its value.
+/*
+painter::names_by
+  The sheet's grid.names_by, held to the three the buttons offer.
+*/
 int painter::names_by() const
 {
     if (grid.names_by_value)
@@ -2619,10 +3282,11 @@ int painter::names_by() const
     return grid.full_names ? 0 : 1;
 }
 
-// painter::by_value
-//   whether the name column writes a row's value where its name would be:
-// by value, a symbol's that has one. A group is no symbol, and keeps its
-// name, as it does by symbol name.
+/*
+painter::by_value
+  By value, a symbol's that has one. A group is no symbol, and keeps its name,
+as it does by symbol name.
+*/
 bool painter::by_value(
     const DResolvedRow& _row
 ) const
@@ -2632,9 +3296,10 @@ bool painter::by_value(
              (_row.has_value) );
 }
 
-// painter::shown_form
-//   the form the name column writes values in: the sheet's, or hex for a
-// form a sheet as wide as this one does not write.
+/*
+painter::shown_form
+  The sheet's form, or hex where a sheet as wide as this one does not write it.
+*/
 DValueForm painter::shown_form() const
 {
     return form_fits(grid.names_value_form,
@@ -2785,9 +3450,10 @@ std::string painter::set_bits(
     return out;
 }
 
-// painter::listed
-//   what the name column writes for a row of the sheet's, before it is
-// fitted: its value, by value, else its name.
+/*
+painter::listed
+  By value, listed_value; else the name as shown_name writes it.
+*/
 std::string painter::listed(
     const DResolvedRow& _row
 ) const
@@ -2796,9 +3462,11 @@ std::string painter::listed(
                           : shown_name(_row);
 }
 
-// painter::label_width
-//   how wide the name column writes a row, past where its name begins: its
-// value in the monospace font, by value, else its name.
+/*
+painter::label_width
+  Measured in the font it is written in: the monospace font for a value, by
+value.
+*/
 float painter::label_width(
     const DResolvedRow& _row
 ) const
@@ -2818,10 +3486,12 @@ float painter::label_width(
     return width;
 }
 
-// painter::value_tip
-//   the value button's tooltip: before the column lists rows by value,
-// what a press does, and that a press again writes the values another way;
-// after, how they are written, and how the next press writes them.
+/*
+painter::value_tip
+  Before the column lists rows by value, what a press does, and that a press
+again writes the values another way; after, how they are written, and how the
+next press writes them.
+*/
 std::string painter::value_tip() const
 {
     const DValueForm  form = shown_form();
@@ -2840,8 +3510,10 @@ std::string painter::value_tip() const
                                                         doc.width))];
 }
 
-// painter::probe_text
-//   the probe's value as the value column writes it.
+/*
+painter::probe_text
+  As value_text writes a row's, in the sheet's own radix.
+*/
 std::string painter::probe_text() const
 {
     DWide probe = doc.probe;
@@ -2898,8 +3570,10 @@ float painter::fit_names() const
     return widest;
 }
 
-// painter::fit_values
-//   the value column's width for its longest value.
+/*
+painter::fit_values
+  Measured over every row the layout has, in the monospace font.
+*/
 float painter::fit_values() const
 {
     float widest = ImGui::CalcTextSize("value").x + 12.0f;
@@ -2939,8 +3613,10 @@ float painter::fit_values() const
                     ImGui::CalcTextSize(summary.c_str()).x + 12.0f);
 }
 
-// painter::cells_before
-//   how many cells - whole bits, not runs - lie left of a boundary.
+/*
+painter::cells_before
+  Counted over the columns left of the boundary, a run counting as its bits.
+*/
 int painter::cells_before(
     int _boundary
 ) const
@@ -2964,8 +3640,10 @@ int painter::cells_before(
     return count;
 }
 
-// painter::renaming_here
-//   whether a rename is being typed in the grid, rather than the tree.
+/*
+painter::renaming_here
+  The draft names a row, and the rename was asked for in the grid.
+*/
 bool painter::renaming_here() const
 {
     return ( (m.ui.rename_where == "grid") &&
@@ -2973,9 +3651,11 @@ bool painter::renaming_here() const
                (m.ui.renaming_segment >= 0) ) );
 }
 
-// painter::text_row
-//   whether a row writes text across its cells instead of bits: a macro
-// that takes arguments, one with no value, or a row with an error.
+/*
+painter::text_row
+  A macro that takes arguments, one with no value, or a row with an error: none
+has bits to show.
+*/
 bool painter::text_row(
     const grid_row& _row
 ) const
@@ -3044,10 +3724,10 @@ ImU32 painter::row_ground(
     return panel;
 }
 
-// painter::add_width / add_end
-//   how wide the add row's "+ Add new..." is, from the name column's left
-// edge; and where it ends in the column, as cut by the column: as far as
-// a press there adds.
+/*
+painter::add_width
+  The text's width and its padding, from the name column's left edge.
+*/
 float painter::add_width() const
 {
     return ( 6.0f + ImGui::CalcTextSize("+").x +
@@ -3055,12 +3735,21 @@ float painter::add_width() const
              ImGui::CalcTextSize(ADD_NEW_LABEL).x + 4.0f );
 }
 
+/*
+painter::add_end
+  add_width's end, cut at the name column's edge.
+*/
 float painter::add_end() const
 {
     return std::min(name_x() + l.name_w,
                     name_x() + add_width());
 }
 
+/*
+painter::rows_background
+  Each row in view, on the selection's colour, the hover's, or - for a group - a
+faint tint of the hover's; the rows end where the columns do.
+*/
 void painter::rows_background()
 {
     // the rows end where the columns do
@@ -3671,6 +4360,16 @@ void painter::row_note(
     return;
 }
 
+/*
+painter::row_label
+  The ink is the one that reads on the row: on a selected row, the sheet's own
+selection colour may be dark in a light theme, or light in a dark one. Then a
+group's arrow, the row's colour as a chip before the name, and the name, unless
+a rename is being typed over it - or, by value, the row's value, in the
+monospace font and the ink the value column writes it in, lined up at the
+column's right, its low digits kept. A symbol without a value keeps its name,
+faded.
+*/
 void painter::row_label(
     std::size_t     _index,
     const grid_row& _row
@@ -4260,6 +4959,15 @@ void painter::name_buttons()
     return;
 }
 
+/*
+painter::header
+  The heading is pinned: it covers the rows scrolled beneath it. The bands come
+first, each run of columns with one segment, from the first in view; then the
+ruler, its numbers thinned to every second, fourth, ... bit where they are wider
+than a cell, so they never run together; then the corner over both pinned parts,
+with the sort's arrow and key where there is room, the buttons above it, and the
+pinned columns' edges, lit while the mouse is on one or drags it.
+*/
 void painter::header()
 {
     const ImU32 background = ImGui::GetColorU32(ImGuiCol_ChildBg);
@@ -4563,6 +5271,11 @@ void painter::header()
     return;
 }
 
+/*
+painter::tooltip
+  Who claims the bit under the mouse, and what it holds; a macro's value its C
+type and its expansion.
+*/
 void painter::tooltip(
     const grid_row& _row,
     const column&   _column
@@ -6533,6 +7246,11 @@ std::vector<std::size_t> painter::nav_rows() const
     return out;
 }
 
+/*
+painter::nav_columns
+  The name and value columns, in the order shown, then each column of bits, left
+to right.
+*/
 std::vector<nav_column> painter::nav_columns() const
 {
     std::vector<nav_column> out;
@@ -6564,11 +7282,11 @@ std::vector<nav_column> painter::nav_columns() const
     return out;
 }
 
-// painter::row_key / DRowIndex / column_index
-//   a row as the cursor names it - a row of the sheet's by its id, a probe
-// or usage row by special_cursor, 0 for any other - and back to its place
-// among the layout's rows; and the layout's column a bit is shown in: -1
-// for none, or for the name and value columns.
+/*
+painter::row_key
+  A row of the sheet's by its id; a probe or usage row by special_cursor; any
+other, 0.
+*/
 int painter::row_key(
     std::size_t _index
 ) const
@@ -6588,6 +7306,10 @@ int painter::row_key(
     return 0;
 }
 
+/*
+painter::row_index
+  A search over the layout's rows by row_key.
+*/
 int painter::row_index(
     int _key
 ) const
@@ -6608,6 +7330,10 @@ int painter::row_index(
     return -1;
 }
 
+/*
+painter::column_index
+  A search over the layout's columns for the one that holds the bit.
+*/
 int painter::column_index(
     int _id
 ) const
@@ -7881,8 +8607,11 @@ void painter::cursor_mark()
     return;
 }
 
-// painter::remember
-//   where this frame drew the grid's parts, for grid_spot.
+/*
+painter::remember
+  The rows' ids and labels, the columns and the special rows as drawn, kept in
+the grid's sighting.
+*/
 void painter::remember() const
 {
     sighting& seen = the_sighting();
@@ -7964,6 +8693,15 @@ void painter::remember() const
     return;
 }
 
+/*
+painter::run
+  The columns in view are found first, and the buttons over the name column laid
+out, so what the mouse is over can light. Then the rows' grounds, the cells, the
+hovered column, the pinned name and value columns over the cells scrolled
+beneath them, the lines through both, what a row with no bits writes over its
+cells, and the cursor; the heading last, pinned over all of it. Only then is the
+input read, from the grid's button, and what was drawn remembered for grid_spot.
+*/
 void painter::run()
 {
     origin   = ImGui::GetCursorScreenPos();

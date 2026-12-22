@@ -108,8 +108,13 @@ int strays = 0;
 //   constant: the farthest from the window's corner a vertex may lie.
 const float FARTHEST = 100000.0f;
 
-// stray_vertex
-//   whether the last frame drew a vertex a GPU may draw as stray pixels.
+/**
+ * @brief Whether the last frame drew a vertex a GPU may draw as stray pixels:
+ *        one not finite, one past FARTHEST, or a texture coordinate outside 0
+ *        to 1.
+ *
+ * @return `true` if it did.
+ */
 bool
 stray_vertex()
 {
@@ -147,6 +152,13 @@ stray_vertex()
 //   the first check that failed in the running section, or nullptr.
 const char* failure = nullptr;
 
+/**
+ * @brief Records a check: the first that fails is the section's failure.
+ *
+ * @param[in] _ok    whether the check holds.
+ * @param[in] _what  what it checks, said when it fails; it must outlive the
+ *                   section.
+ */
 void
 expect(
     bool        _ok,
@@ -162,6 +174,15 @@ expect(
     return;
 }
 
+/**
+ * @brief Whether this frame submitted an ImGui ID twice.
+ *
+ * @return `true` if it did.
+ *
+ * ImGui's own multiline input submits its ID twice - as an item, and again when
+ * its child window ends - and the full check flags it every frame. An ID that
+ * is a child window's is that pattern, and is not counted.
+ */
 bool
 id_clash()
 {
@@ -195,8 +216,13 @@ id_clash()
     return false;
 }
 
-// frames
-//   runs frames of the window, recording any clash.
+/**
+ * @brief Runs frames of the window, counting each ID clash, ImGui error and
+ *        stray vertex.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _count   how many frames.
+ */
 void
 frames(
     app& _window,
@@ -230,8 +256,14 @@ frames(
     return;
 }
 
-// post
-//   an event as an element would post it.
+/**
+ * @brief Posts an event to the window, as an element would post it.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _kind    the event's kind.
+ * @param[in]     _value   its payload's "value".
+ * @param[in]     _target  its payload's "target"; 0 for none.
+ */
 void
 post(
     app&                            _window,
@@ -253,9 +285,14 @@ post(
 
 // ------------------------------------------------------ mouse and keyboard
 
-// move_to
-//   the mouse to a point of the grid, and two frames for it to be seen
-// there: ImGui hovers what the mouse was over the frame before.
+/**
+ * @brief Moves the mouse to a point of the grid, and runs two frames for it to
+ *        be seen there: ImGui hovers what the mouse was over the frame before.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _point   the point.
+ * @return `false`, the mouse not moved, where the point was not found.
+ */
 bool
 move_to(
     app&                               _window,
@@ -275,8 +312,12 @@ move_to(
     return true;
 }
 
-// click
-//   a button pressed and released where the mouse is.
+/**
+ * @brief Presses and releases a mouse button where the mouse is.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _button  the button.
+ */
 void
 click(
     app&             _window,
@@ -297,8 +338,11 @@ click(
     return;
 }
 
-// double_click
-//   two clicks, well inside the double-click time.
+/**
+ * @brief Clicks the left button twice, well inside the double-click time.
+ *
+ * @param[in,out] _window  the window under test.
+ */
 void
 double_click(
     app& _window
@@ -310,9 +354,12 @@ double_click(
     return;
 }
 
-// drag_by
-//   a press where the mouse is, a move across by _dx in two steps, and a
-// release.
+/**
+ * @brief Presses where the mouse is, moves across in two steps, and releases.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _dx      how far across, in pixels.
+ */
 void
 drag_by(
     app&  _window,
@@ -342,8 +389,12 @@ drag_by(
     return;
 }
 
-// key
-//   a key pressed and released.
+/**
+ * @brief Presses and releases a key.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _key     the key.
+ */
 void
 key(
     app&     _window,
@@ -364,9 +415,13 @@ key(
     return;
 }
 
-// press
-//   a key pressed and released with modifiers held - Ctrl, Shift, Alt -
-// as a chord names them.
+/**
+ * @brief Presses and releases a key with modifiers held, as a chord names them:
+ *        Ctrl, Shift, Alt.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _chord   the key and its modifiers.
+ */
 void
 press(
     app&          _window,
@@ -408,8 +463,12 @@ press(
     return;
 }
 
-// type
-//   text typed into whatever has the keyboard, then Enter.
+/**
+ * @brief Types text into whatever has the keyboard, then Enter.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _text    the text.
+ */
 void
 type(
     app&        _window,
@@ -427,16 +486,22 @@ type(
     return;
 }
 
-// popups
-//   how many popups are open.
+/**
+ * @brief How many popups are open.
+ *
+ * @return the count.
+ */
 int
 popups()
 {
     return GImGui->OpenPopupStack.Size;
 }
 
-// tooltip_shown
-//   whether a tooltip window was drawn in the last frame.
+/**
+ * @brief Whether a tooltip window was drawn in the last frame.
+ *
+ * @return `true` if one was.
+ */
 bool
 tooltip_shown()
 {
@@ -452,8 +517,12 @@ tooltip_shown()
     return false;
 }
 
-// window_shown
-//   whether a window of that name was drawn in the last frame.
+/**
+ * @brief Whether a window was drawn in the last frame.
+ *
+ * @param[in] _name  the window's name, as ImGui knows it.
+ * @return `true` if it was.
+ */
 bool
 window_shown(
     const char* _name
@@ -465,8 +534,11 @@ window_shown(
              (found->WasActive) );
 }
 
-// rest
-//   the mouse held still for longer than ImGui waits before a tooltip.
+/**
+ * @brief Holds the mouse still for longer than ImGui waits before a tooltip.
+ *
+ * @param[in,out] _window  the window under test.
+ */
 void
 rest(
     app& _window
@@ -478,8 +550,12 @@ rest(
     return;
 }
 
-// here
-//   the workspace in front.
+/**
+ * @brief The workspace in front.
+ *
+ * @param[in,out] _window  the window under test.
+ * @return the workspace.
+ */
 const bitwisedom::gui::workspace&
 here(
     app& _window
@@ -490,8 +566,13 @@ here(
     return shell.workspaces[shell.current];
 }
 
-// tool_key
-//   a tool window's key, in the workspace in front.
+/**
+ * @brief A tool window's key, in the workspace in front.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _tool    the tool window.
+ * @return the key.
+ */
 std::string
 tool_key(
     app&                  _window,
@@ -502,9 +583,13 @@ tool_key(
                                             _tool);
 }
 
-// tool_is_open / tool_in_view
-//   whether a tool window of the workspace in front is open; and whether
-// it drew its content in the last frame - its tab in front of its dock.
+/**
+ * @brief Whether a tool window of the workspace in front is open.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _tool    the tool window.
+ * @return `true` if it is.
+ */
 bool
 tool_is_open(
     app&                  _window,
@@ -514,6 +599,14 @@ tool_is_open(
     return here(_window).tools[static_cast<std::size_t>(_tool)];
 }
 
+/**
+ * @brief Whether a tool window of the workspace in front drew its content in
+ *        the last frame: its tab in front of its dock.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _tool    the tool window.
+ * @return `true` if it did.
+ */
 bool
 tool_in_view(
     app&                  _window,
@@ -524,8 +617,13 @@ tool_in_view(
                                                  _tool));
 }
 
-// id_of
-//   a symbol's id, by its full name, or 0.
+/**
+ * @brief A symbol's id, by its full name.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _full    the full name.
+ * @return the id, or 0 for none.
+ */
 int
 id_of(
     app&               _window,
@@ -539,6 +637,18 @@ id_of(
 
 // --------------------------------------------------------------- sections
 
+/**
+ * @brief Tests the window's first frames.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - no ID clash in them
+ * - the inspector, the macros and the templates there, the symbols tree as the
+ *   grid's symbols column
+ * - the probe and usage rows hidden at first
+ * - an example loaded
+ */
 void
 first_frames(
     app& _window
@@ -573,6 +683,17 @@ first_frames(
     return;
 }
 
+/**
+ * @brief Tests every example in every tool window.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - an example arrives unchanged, and gives way to the next
+ * - the tool window asked for is in view
+ * - no tool window of any example has an ID clash
+ * - the hidden value column keeps a usable width
+ */
 void
 every_tab(
     app& _window
@@ -635,6 +756,15 @@ every_tab(
     return;
 }
 
+/**
+ * @brief Tests every row selected in turn.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a row is selected
+ * - no row's inspector has an ID clash
+ */
 void
 every_row(
     app& _window
@@ -677,6 +807,15 @@ every_row(
     return;
 }
 
+/**
+ * @brief Tests every setting changed in turn.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - no setting leaves an ID clash
+ * - everything undoes
+ */
 void
 every_setting(
     app& _window
@@ -760,6 +899,16 @@ every_setting(
     return;
 }
 
+/**
+ * @brief Tests an operation previewed and applied.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - one target previewed
+ * - EN moved to bit 1, and PARITY not moved
+ * - and it undoes
+ */
 void
 an_operation(
     app& _window
@@ -819,6 +968,16 @@ an_operation(
     return;
 }
 
+/**
+ * @brief Tests a sheet opened from a file.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a new sheet
+ * - the file opens, without an error
+ * - File > Open asks for the file, and opens the one typed
+ */
 void
 a_file(
     app& _window
@@ -881,8 +1040,12 @@ a_file(
     return;
 }
 
-// next
-//   a small deterministic generator, so a failure repeats.
+/**
+ * @brief A small deterministic generator, so a failure repeats.
+ *
+ * @param[in,out] _state  the generator's state, moved on.
+ * @return the next number.
+ */
 unsigned
 next(
     unsigned& _state
@@ -893,6 +1056,14 @@ next(
     return _state >> 8;
 }
 
+/**
+ * @brief Tests the mouse moved all over the window.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - no ID clash under the mouse
+ */
 void
 a_wandering_mouse(
     app& _window
@@ -958,6 +1129,15 @@ a_wandering_mouse(
     return;
 }
 
+/**
+ * @brief Tests the generated header.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - it names EN
+ * - and is closed
+ */
 void
 the_header(
     app& _window
@@ -982,6 +1162,18 @@ the_header(
     return;
 }
 
+/**
+ * @brief Tests the right-click menus.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a right-click on a name or a cell is about its row, opens its menu, and
+ *   selects it; Escape closes it
+ * - a right-click on a band is about its segment, and opens its menu
+ * - the tree's right-click opens the row's menu
+ * - no menu has an ID clash
+ */
 void
 the_context_menus(
     app& _window
@@ -1077,6 +1269,20 @@ the_context_menus(
     return;
 }
 
+/**
+ * @brief Tests a row renamed in the grid.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a double-click on a name renames it in the grid, and what is typed is its
+ *   name
+ * - the expression that named it follows, and so does the macro's placeholder
+ * - the field is gone after, and the rename undoes in one step
+ * - Escape gives a rename up
+ * - a name that is no identifier is refused
+ * - no rename has an ID clash
+ */
 void
 a_rename_in_the_grid(
     app& _window
@@ -1177,6 +1383,18 @@ a_rename_in_the_grid(
     return;
 }
 
+/**
+ * @brief Tests a row renamed in the tree.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - F2 in the grid renames the row there, and in the tree the selected row
+ * - what is typed in the tree is its name, and the expression follows
+ * - the inspector's name field renames, references and all
+ * - the tree's last row renames too
+ * - no rename in the tree has an ID clash, nor ImGui an error
+ */
 void
 a_rename_in_the_tree(
     app& _window
@@ -1273,6 +1491,18 @@ a_rename_in_the_tree(
     return;
 }
 
+/**
+ * @brief Tests a segment renamed by its band.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a double-click on a band renames its segment, leaving it open or closed as
+ *   it was
+ * - what is typed is the segment's name
+ * - an automatic band, renamed, is a segment of the sheet's
+ * - no segment's rename has an ID clash
+ */
 void
 a_segment_renamed(
     app& _window
@@ -1329,6 +1559,20 @@ a_segment_renamed(
     return;
 }
 
+/**
+ * @brief Tests the columns resized.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a drag of the name column's edge widens it with the mouse, and a
+ *   double-click fits it to the names, again changing nothing
+ * - the value column starts hidden, with no edge, and can be shown; a drag of
+ *   its edge narrows it
+ * - a drag of a ruler boundary widens the cells, and a double-click on one puts
+ *   them back
+ * - no resize has an ID clash
+ */
 void
 columns_resized(
     app& _window
@@ -1434,6 +1678,19 @@ columns_resized(
     return;
 }
 
+/**
+ * @brief Tests code pasted in, copied out, attached and dropped.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - pasted code adds its definitions, with their values
+ * - a row copies as its #define
+ * - the attachment's code is a new sheet, what it found of the code in the
+ *   issues, the name column fitted to its long names
+ * - a header dropped on the window is imported
+ * - no import has an ID clash
+ */
 void
 code_in_and_out(
     app& _window
@@ -1537,9 +1794,17 @@ code_in_and_out(
     return;
 }
 
-// the_grid_fills
-//   the grid takes its panel's width: the cells widened, or the name column,
-// or nothing - and then its rows end where its columns do.
+/**
+ * @brief Tests the grid filling its panel's width.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a sheet's spare room goes to its cells, each widened to the grid's edge
+ * - or the name column widens to fill it
+ * - or the grid ends where its columns do
+ * - and the choice is undone like any setting
+ */
 void
 the_grid_fills(
     app& _window
@@ -1643,10 +1908,23 @@ the_grid_fills(
     return;
 }
 
-// the_tool_windows
-//   the tool windows, every way they come and go: closed by their x and
-// opened again from View, put away below the sheets with Ctrl+J and
-// brought back as they were, and opened by a page asked for.
+/**
+ * @brief Tests the tool windows, every way they come and go.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Closed by their x and opened again from View, put away below the sheets with
+ * Ctrl+J and brought back as they were, and opened by a page asked for.
+ *
+ * Tests the following:
+ * - a page asked for by its old number is its window, in view
+ * - closed, it is gone; View opens it again, in front
+ * - Ctrl+J puts the windows below the sheets away, and brings back those it put
+ *   away
+ * - the symbols tree opens in a window of its own, and closes again, the
+ *   inspector back
+ * - no way of showing them has an ID clash
+ */
 void
 the_tool_windows(
     app& _window
@@ -1767,9 +2045,22 @@ the_tool_windows(
     return;
 }
 
-// the_theme_and_scheme
-//   the window's theme and colour scheme: they recolour the window, leave
-// the sheet as it was, and are kept for the next run.
+/**
+ * @brief Tests the window's theme and colour scheme.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * They recolour the window, leave the sheet as it was, and are kept for the
+ * next run.
+ *
+ * Tests the following:
+ * - the light theme lights the window and the grid
+ * - a scheme gives the grid its palette and accent, and neither changes the
+ *   sheet
+ * - the theme and scheme go to the settings file
+ * - the palette is the scheme's until the sheet chooses one, which stays
+ *   whatever the theme, and is the scheme's again when given back
+ */
 void
 the_theme_and_scheme(
     app& _window
@@ -1864,9 +2155,19 @@ the_theme_and_scheme(
     return;
 }
 
-// mouseover_info
-//   what the grid cannot show in full, or has more to say about, it says
-// under a resting mouse: a name, a value, a band, the ruler.
+/**
+ * @brief Tests what a resting mouse explains.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * What the grid cannot show in full, or has more to say about, it says under a
+ * resting mouse: a name, a value, a band, the ruler.
+ *
+ * Tests the following:
+ * - a resting mouse on a name explains it
+ * - on a band
+ * - on the ruler
+ */
 void
 mouseover_info(
     app& _window
@@ -1923,8 +2224,13 @@ mouseover_info(
     return;
 }
 
-// defined_as
-//   what the header's #define of _name says, its spaces trimmed.
+/**
+ * @brief What the header's #define of a name says, its spaces trimmed.
+ *
+ * @param[in] _text  the header.
+ * @param[in] _name  the name.
+ * @return the definition; empty where there is none.
+ */
 std::string
 defined_as(
     const std::string& _text,
@@ -1949,8 +2255,12 @@ defined_as(
                                         : value.substr(first);
 }
 
-// example_index
-//   an example's place on the File menu, by its name.
+/**
+ * @brief An example's place on the File menu, by its name.
+ *
+ * @param[in] _name  the example's name.
+ * @return its place; the count of examples for a name that is none.
+ */
 long
 example_index(
     const std::string& _name
@@ -1968,8 +2278,12 @@ example_index(
     return index;
 }
 
-// in_view
-//   how many rows the tree and the grid show.
+/**
+ * @brief How many rows the tree and the grid show.
+ *
+ * @param[in,out] _window  the window under test.
+ * @return the count.
+ */
 std::size_t
 in_view(
     app& _window
@@ -1985,10 +2299,22 @@ in_view(
     return count;
 }
 
-// a_thousand_rows
-//   the HRESULT example: 1,376 codes, which arrive in closed groups, every
-// group opened and every row then in view, rows across the whole of it
-// selected, a code renamed in the open tree, and the groups closed again.
+/**
+ * @brief Tests a sheet of a thousand rows.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The HRESULT example: 1,376 codes, which arrive in closed groups, every group
+ * opened and every row then in view, rows across the whole of it selected, a
+ * code renamed in the open tree, and the groups closed again.
+ *
+ * Tests the following:
+ * - the example opens clean, its facilities closed
+ * - every row is in view once every group is open
+ * - rows across the whole sheet are selected
+ * - a code renamed in the open tree, and the header follows
+ * - a thousand rows have no ID clash
+ */
 void
 a_thousand_rows(
     app& _window
@@ -2100,11 +2426,24 @@ a_thousand_rows(
     return;
 }
 
-// every_group_at_once
-//   the HRESULT example's groups, all opened and all closed: by the event
-// the panel's buttons and the menus post, by Ctrl+Shift with minus and plus
-// and Ctrl with the keypad's, and one group with those in it from its own
-// menu; none of it a step to undo, and a second time changing nothing.
+/**
+ * @brief Tests every group opened and closed at once.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The HRESULT example's groups, all opened and all closed: by the event the
+ * panel's buttons and the menus post, by Ctrl+Shift with minus and plus and
+ * Ctrl with the keypad's, and one group with those in it from its own menu;
+ * none of it a step to undo, and a second time changing nothing.
+ *
+ * Tests the following:
+ * - Expand all shows every row, and the sheet, which keeps it, is changed
+ * - Ctrl+Shift+Minus closes every group, and again changes nothing and says so
+ * - Ctrl with the keypad's plus and minus, and Ctrl+Shift+Plus
+ * - Collapse all inside a group's menu closes that group, and only it
+ * - none of it is a step to undo
+ * - no ID clash
+ */
 void
 every_group_at_once(
     app& _window
@@ -2246,10 +2585,22 @@ every_group_at_once(
     return;
 }
 
-// a_wide_sheet
-//   a sheet wider than an integer: the probe set past the 64th bit, a bit
-// moved there by its cell, the header's arrays of another word, and all of
-// it undone.
+/**
+ * @brief Tests a sheet wider than an integer.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The probe set past the 64th bit, a bit moved there by its cell, the header's
+ * arrays of another word, and all of it undone.
+ *
+ * Tests the following:
+ * - the PCI example opens, 512 bits wide, its header in sixteen words
+ * - the probe takes a bit past the 64th
+ * - a bit moves past the 64th, and the header follows
+ * - in bytes, it is 64 of them
+ * - both undo
+ * - no ID clash
+ */
 void
 a_wide_sheet(
     app& _window
@@ -2329,10 +2680,20 @@ a_wide_sheet(
     return;
 }
 
-// json_out_and_in
-//   the sheet as JSON beside its file - the bitfield alone, and everything
-// - and each read back: the bitfield dropped on the window, and from the
-// clipboard.
+/**
+ * @brief Tests the sheet as JSON, out and back.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The bitfield alone, and everything, written beside the sheet's file; and each
+ * read back: the bitfield dropped on the window, and from the clipboard.
+ *
+ * Tests the following:
+ * - the bitfield, and everything, written beside the sheet
+ * - a bitfield dropped is the sheet it was, not yet saved
+ * - the bitfield copied is JSON, and pasted, a sheet again, in a new sheet made
+ *   for it
+ */
 void
 json_out_and_in(
     app& _window
@@ -2416,9 +2777,14 @@ json_out_and_in(
     return;
 }
 
-// add_child
-//   a name entered in the tree's "Add child..." field under a group or a
-// range, as the field posts it.
+/**
+ * @brief Enters a name in the tree's "Add child..." field under a group or a
+ *        range, as the field posts it.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _parent  the group's or range's id.
+ * @param[in]     _name    the name.
+ */
 void
 add_child(
     app&               _window,
@@ -2437,9 +2803,13 @@ add_child(
     return;
 }
 
-// row_height
-//   how far apart the grid draws two rows the sheet shows one after the
-// other: the first two it shows.
+/**
+ * @brief How far apart the grid draws two rows the sheet shows one after the
+ *        other: the first two it shows.
+ *
+ * @param[in,out] _window  the window under test.
+ * @return the distance, in pixels.
+ */
 float
 row_height(
     app& _window
@@ -2474,6 +2844,17 @@ row_height(
                               : 0.0f;
 }
 
+/**
+ * @brief Tests a new sheet.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - its root has no fill, and holds one bit, FLAG, at bit 0, both drawn
+ * - the add row's words are drawn, and a press on "Add new..." opens the menu
+ *   of what to add, which Escape closes
+ * - no ID clash
+ */
 void
 a_new_sheet(
     app& _window
@@ -2531,6 +2912,21 @@ a_new_sheet(
     return;
 }
 
+/**
+ * @brief Tests rows added by name under a group or a range.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a name entered is a bit in the range, at its next free bit, selected, the
+ *   field given the keyboard back
+ * - a name typed in the field is added
+ * - a name that is no C identifier, or another symbol's, is refused and given
+ *   back
+ * - a group's field adds to the group
+ * - a child added is one step of undo
+ * - no field has an ID clash
+ */
 void
 children_added(
     app& _window
@@ -2681,6 +3077,22 @@ children_added(
     return;
 }
 
+/**
+ * @brief Tests the cells' proportions.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - rows follow the cells' width by default, a fifth shorter, the cells
+ *   widening to fill the grid
+ * - a cell width set by hand is the cells' width, the rows following it and the
+ *   room past them left
+ * - a narrow cell width, the rows stopping at a line of digits; a share of 1.0
+ *   is square
+ * - turned off, the cell height sizes the rows; undone like any setting
+ * - a narrow sheet's cells stop at the widest a cell grows, and the grid ends
+ *   where they do
+ */
 void
 square_cells(
     app& _window
@@ -2878,6 +3290,19 @@ square_cells(
     return;
 }
 
+/**
+ * @brief Tests the menu bar.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - a press at its right end opens Help, and at its left end File; Escape
+ *   closes them
+ * - Help shows the keyboard shortcuts, and what bitwis(e)dom is, Escape putting
+ *   each away
+ * - the theme is changed from it
+ * - no ID clash
+ */
 void
 the_menu_bar(
     app& _window
@@ -2970,8 +3395,12 @@ the_menu_bar(
     return;
 }
 
-// first_shown
-//   the first of the sheet's rows the grid shows, or 0.
+/**
+ * @brief The first of the sheet's rows the grid shows.
+ *
+ * @param[in,out] _window  the window under test.
+ * @return its id, or 0.
+ */
 int
 first_shown(
     app& _window
@@ -2988,9 +3417,13 @@ first_shown(
     return 0;
 }
 
-// fitted_names
-//   the name column fitted to what it writes, as a double-click on its
-// edge fits it: the width the sheet is given.
+/**
+ * @brief Fits the name column to what it writes, as a double-click on its edge
+ *        fits it.
+ *
+ * @param[in,out] _window  the window under test.
+ * @return the width the sheet is given.
+ */
 float
 fitted_names(
     app& _window
@@ -3013,18 +3446,33 @@ fitted_names(
     return _window.state().doc.grid.name_width;
 }
 
-/*
-symbols_by
-  The buttons over the symbols column, which choose what it lists each row
-by: drawn side by side in the band strip, over the column and above its
-label. A press on one lists the rows by symbol name, name or value - one
-step to undo, and none for the choice already made - and the column fits
-what it then writes. The mouse on one is a hand, and resting there explains
-it; a press on one starts no drag of the heading, where a drag from the
-label still swaps the columns. A narrow column takes shorter words, a
-hidden one has none, and with no bands and no ruler the buttons keep their
-strip, the label its line below it.
-*/
+/**
+ * @brief Tests the buttons over the symbols column.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * They choose what it lists each row by: drawn side by side in the band strip,
+ * over the column and above its label. A press on one lists the rows by symbol
+ * name, name or value - one step to undo, and none for the choice already made
+ * - and the column fits what it then writes. The mouse on one is a hand, and
+ * resting there explains it; a press on one starts no drag of the heading,
+ * where a drag from the label still swaps the columns. A narrow column takes
+ * shorter words, a hidden one has none, and with no bands and no ruler the
+ * buttons keep their strip, the label its line below it.
+ *
+ * Tests the following:
+ * - three buttons, side by side, over the column, in the band strip
+ * - the rows listed by their own names at first; a press on each lists them its
+ *   way, the column fitted to what it writes
+ * - the mouse on one is a hand, and resting there explains it
+ * - a choice is one step to undo and to redo; the choice already made changes
+ *   nothing
+ * - a drag from a button does not swap the columns, where a drag from the label
+ *   does
+ * - a narrow column's shorter buttons; a hidden column's none; with no bands
+ *   and no ruler, the buttons still above the label
+ * - no ID clash
+ */
 void
 symbols_by(
     app& _window
@@ -3296,17 +3744,31 @@ symbols_by(
     return;
 }
 
-/*
-values_every_way
-  The value button, once the symbols column lists rows by value, writes
-them another way at each press: as the header writes them, following the
-tree; then every row alike, lined up at the column's right - in hex,
-decimal and binary, as a shifted run, as the bits set - and round again,
-the run of presses one step of undo. A right-click on a button lists every
-way, and a way chosen from it lists the rows so. A sheet wider than an
-integer passes over decimal and binary. And a macro with no bits has its
-cells, with its definition written over them as the header writes it.
-*/
+/**
+ * @brief Tests the value button's ways of writing values.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Once the symbols column lists rows by value, each press writes them another
+ * way: as the header writes them, following the tree; then every row alike,
+ * lined up at the column's right - in hex, decimal and binary, as a shifted
+ * run, as the bits set - and round again, the run of presses one step of undo.
+ * A right-click on a button lists every way, and a way chosen from it lists the
+ * rows so. A sheet wider than an integer passes over decimal and binary. And a
+ * macro with no bits has its cells, with its definition written over them as
+ * the header writes it.
+ *
+ * Tests the following:
+ * - a first press lists the rows by value, as the header writes them, following
+ *   the tree
+ * - each press the next way, every row's alike and lined up at the right, and
+ *   round again
+ * - a run of presses is one step to undo
+ * - a right-click lists every way, and a way chosen lists the rows so
+ * - a macro with no bits is written over its cells as the header writes it
+ * - a sheet wider than an integer passes over decimal and binary
+ * - no ID clash
+ */
 void
 values_every_way(
     app& _window
@@ -3524,8 +3986,12 @@ values_every_way(
 
 // --------------------------------------------------------- the shell
 
-// doc_window
-//   a document's ImGui window, or nullptr.
+/**
+ * @brief A document's ImGui window.
+ *
+ * @param[in] _document  the document's id.
+ * @return the window, or `nullptr`.
+ */
 ImGuiWindow*
 doc_window(
     int _document
@@ -3535,8 +4001,12 @@ doc_window(
         ("###" + bitwisedom::gui::document_key(_document)).c_str());
 }
 
-// doc_in_view
-//   whether a document's window drew its grid in the last frame.
+/**
+ * @brief Whether a document's window drew its grid in the last frame.
+ *
+ * @param[in] _document  the document's id.
+ * @return `true` if it did.
+ */
 bool
 doc_in_view(
     int _document
@@ -3546,13 +4016,24 @@ doc_in_view(
         bitwisedom::gui::document_key(_document));
 }
 
-/*
-several_sheets
-  Sheets side by side, each in a window of its own: File > New opens one
-beside the rest, and an example takes the place of a new sheet untouched;
-the menu brings another to the front; and a sheet with changes asks before
-it closes, where one without closes at once.
-*/
+/**
+ * @brief Tests several sheets, each in a window of its own.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * File > New opens one beside the rest, and an example takes the place of a new
+ * sheet untouched; the menu brings another to the front; and a sheet with
+ * changes asks before it closes, where one without closes at once.
+ *
+ * Tests the following:
+ * - a new sheet opens beside the rest, in front; an example takes the place of
+ *   one untouched
+ * - the menu brings a sheet back to the front
+ * - a sheet with changes asks before it closes, stays when told to, and goes
+ *   when closed without saving
+ * - Ctrl+W closes a sheet with no changes at once
+ * - no ID clash
+ */
 void
 several_sheets(
     app& _window
@@ -3666,12 +4147,23 @@ several_sheets(
     return;
 }
 
-/*
-the_workspaces
-  Workspaces as a Linux desktop has them: each its own sheets and tool
-windows; a new one, named; the sheet in front moved to another; the
-workspaces stepped through; and one closed, its sheets kept in the next.
-*/
+/**
+ * @brief Tests the workspaces.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * As a Linux desktop has them: each its own sheets and tool windows; a new one,
+ * named; the sheet in front moved to another; the workspaces stepped through;
+ * and one closed, its sheets kept in the next.
+ *
+ * Tests the following:
+ * - a new workspace has a new sheet and the tool windows, and takes a name
+ * - switching shows that workspace's sheets alone
+ * - a sheet moved to a workspace is in front there
+ * - the workspaces step back and forward
+ * - a workspace closed keeps its sheets in the one before
+ * - no ID clash
+ */
 void
 the_workspaces(
     app& _window
@@ -3766,11 +4258,21 @@ the_workspaces(
     return;
 }
 
-/*
-arrangements
-  The sheets of a workspace laid out as the Window menu asks: side by side
-in columns, one above another in rows, in a grid, and as tabs again.
-*/
+/**
+ * @brief Tests the sheets' arrangements.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The sheets of a workspace laid out as the Window menu asks: side by side in
+ * columns, one above another in rows, in a grid, and as tabs again.
+ *
+ * Tests the following:
+ * - in columns, as wide as each other
+ * - in rows, as tall as each other
+ * - in a grid: two above, one below, the rows alike
+ * - as tabs, one window's again
+ * - no ID clash
+ */
 void
 arrangements(
     app& _window
@@ -3860,12 +4362,24 @@ arrangements(
     return;
 }
 
-/*
-zoom_like_a_browser
-  Each window zoomed on its own, as a browser's page is: a step at a time,
-by Ctrl and the wheel over it or the menu; held between a half and three
-times; and back to its actual size by Ctrl+0.
-*/
+/**
+ * @brief Tests each window's zoom.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Each window zoomed on its own, as a browser's page is: a step at a time, by
+ * Ctrl and the wheel over it or the menu; held between a half and three times;
+ * and back to its actual size by Ctrl+0.
+ *
+ * Tests the following:
+ * - two steps in: 120%, the sheet drawn larger; Ctrl and the wheel over it
+ *   another
+ * - held to three times its size
+ * - the inspector zooms on its own
+ * - Ctrl+0 puts the window in front back to its actual size, and the menu every
+ *   window
+ * - no ID clash
+ */
 void
 zoom_like_a_browser(
     app& _window
@@ -4000,13 +4514,18 @@ zoom_like_a_browser(
 
 // ---------------------------------------------------------- the clipboard
 
-// clipboard_text / clipboard_get / clipboard_set / own_clipboard
-//   the smoke test's own clipboard, in memory, which every ImGui it makes
-// reads and writes. ImGui's default on Windows is the system's, which a
-// program watching it - the clipboard history, a remote desktop, a
-// password manager - opens the moment after each copy: a copy straight
-// after another then fails without a word, and the test reads the text
-// before it. Its own leaves the user's clipboard alone, too.
+/**
+ * @brief The smoke test's own clipboard, in memory, which every ImGui it makes
+ *        reads and writes.
+ *
+ * @return the text, a function-local static.
+ *
+ * ImGui's default on Windows is the system's, which a program watching it - the
+ * clipboard history, a remote desktop, a password manager - opens the moment
+ * after each copy: a copy straight after another then fails without a word, and
+ * the test reads the text before it. Its own leaves the user's clipboard alone,
+ * too.
+ */
 std::string&
 clipboard_text()
 {
@@ -4015,25 +4534,44 @@ clipboard_text()
     return text;
 }
 
+/**
+ * @brief ImGui's clipboard reader, over the test's own clipboard.
+ *
+ * @param[in,out] _context  ImGui's context; not read.
+ * @return the clipboard's text.
+ */
 const char*
 clipboard_get(
-    ImGuiContext* /* _context */
+    ImGuiContext* _context
 )
 {
+    (void)_context;
+
     return clipboard_text().c_str();
 }
 
+/**
+ * @brief ImGui's clipboard writer, over the test's own clipboard.
+ *
+ * @param[in,out] _context  ImGui's context; not read.
+ * @param[in]     _text     the text; `nullptr` empties it.
+ */
 void
 clipboard_set(
-    ImGuiContext* /* _context */,
+    ImGuiContext* _context,
     const char*   _text
 )
 {
+    (void)_context;
+
     clipboard_text() = (_text != nullptr) ? _text : "";
 
     return;
 }
 
+/**
+ * @brief Gives the current ImGui the test's own clipboard.
+ */
 void
 own_clipboard()
 {
@@ -4047,10 +4585,12 @@ own_clipboard()
 
 // ------------------------------------------------------- the next run
 
-// an_imgui
-//   an ImGui of its own, for a window of its own: made current, its null
-// backend and fonts ready; and done with, the ImGui before it current
-// again, with the monospace font it had.
+/**
+ * @brief An ImGui of its own, for a window of its own: made current, its null
+ *        backend, clipboard and fonts ready.
+ *
+ * @return the ImGui made.
+ */
 ImGuiContext*
 an_imgui()
 {
@@ -4066,6 +4606,14 @@ an_imgui()
     return made;
 }
 
+/**
+ * @brief Lets an ImGui made by an_imgui go, the ImGui before it current again,
+ *        with the monospace font it had.
+ *
+ * @param[in,out] _made    the ImGui made.
+ * @param[in,out] _before  the ImGui that was current before it.
+ * @param[in,out] _mono    the monospace font it had.
+ */
 void
 done_with(
     ImGuiContext* _made,
@@ -4081,15 +4629,24 @@ done_with(
     return;
 }
 
-/*
-the_next_run
-  The window closed and opened again opens where it was left: its
-workspaces by name, the one in front, every sheet in them - a change not
-yet saved too - each window's zoom, the tool windows open and closed, and
-the sheets laid out as they were. Each run is a window of its own, in an
-ImGui of its own, keeping its settings and its session in files of their
-own.
-*/
+/**
+ * @brief Tests the window opened again where it was left.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Its workspaces by name, the one in front, every sheet in them - a change not
+ * yet saved too - each window's zoom, the tool windows open and closed, and the
+ * sheets laid out as they were. Each run is a window of its own, in an ImGui of
+ * its own, keeping its settings and its session in files of their own.
+ *
+ * Tests the following:
+ * - the workspaces as they were, the same in front
+ * - a change not yet saved still there, with its window's zoom and its tab
+ *   pinned
+ * - each workspace's tool windows, open or closed
+ * - the sheets laid out as they were left
+ * - no ID clash
+ */
 void
 the_next_run(
     app& _window
@@ -4237,14 +4794,28 @@ the_next_run(
     return;
 }
 
-/*
-the_options
-  Every setting in one place: the Options open from Tools, their pages and
-their search; the window's own settings set there, and followed at once -
-the symbols tree in a window of its own, and merged again; and the
-settings files: exported, imported back over changes, forgotten, and
-deleted.
-*/
+/**
+ * @brief Tests the Options.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Every setting in one place: the Options open from Tools, their pages and
+ * their search; the window's own settings set there, and followed at once - the
+ * symbols tree in a window of its own, and merged again; and the settings
+ * files: exported, imported back over changes, forgotten, and deleted.
+ *
+ * Tests the following:
+ * - Tools > Options opens them; every page shows, and the search
+ * - the symbols tree in a window of its own from them, and the grid's symbols
+ *   column again
+ * - a settings file exported - the window's settings and the sheet's
+ *   preferences, not its content - and kept on the list
+ * - applied from the list after changes, the file's settings back
+ * - forgotten, off the list and still where it was; imported, on it again;
+ *   deleted, gone
+ * - the Options close
+ * - no ID clash
+ */
 void
 the_options(
     app& _window
@@ -4409,9 +4980,14 @@ the_options(
     return;
 }
 
-// drag_to
-//   a press at one point of the grid, the mouse moved to another in steps,
-// and a release there.
+/**
+ * @brief Presses at one point of the grid, moves the mouse to another in steps,
+ *        and releases there.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _from    where the press is.
+ * @param[in]     _to      where the release is.
+ */
 void
 drag_to(
     app&                               _window,
@@ -4450,8 +5026,13 @@ drag_to(
     return;
 }
 
-// order_of
-//   a row's place among the sheet's rows, in tree order; -1 for none.
+/**
+ * @brief A row's place among the sheet's rows, in tree order.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _id      the row's id.
+ * @return the place; -1 for none.
+ */
 int
 order_of(
     app& _window,
@@ -4472,13 +5053,25 @@ order_of(
     return -1;
 }
 
-/*
-the_grid_as_the_tree
-  The grid's symbols column is the tree while the tree's own window is
-closed: a row selected has an "Add child..." field under its group's rows,
-where names are typed one after another; and a row dragged by its name
-drops before a symbol, or into a group - each a step to undo.
-*/
+/**
+ * @brief Tests the grid's symbols column as the tree.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * While the tree's own window is closed: a row selected has an "Add child..."
+ * field under its group's rows, where names are typed one after another; and a
+ * row dragged by its name drops before a symbol, or into a group - each a step
+ * to undo.
+ *
+ * Tests the following:
+ * - no field with nothing selected; a symbol selected, its group's field after
+ *   its rows
+ * - a name typed there is a bit in the group, and the next at once, each a step
+ *   to undo
+ * - dragged onto a symbol's name, a row goes before it; onto a group's, to its
+ *   end; both undo
+ * - no ID clash
+ */
 void
 the_grid_as_the_tree(
     app& _window
@@ -4633,14 +5226,29 @@ the_grid_as_the_tree(
     return;
 }
 
-/*
-special_rows
-  The probe and usage rows: shown, pinned at the bottom of the grid, below
-the add row; dragged by the name, the usage into a group - after its rows,
-counting only them - and the probe before a row; pinned at the top from
-their menu; another added and removed, the last of a kind hidden instead;
-and each a step to undo.
-*/
+/**
+ * @brief Tests the probe and usage rows.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Shown, pinned at the bottom of the grid, below the add row; dragged by the
+ * name, the usage into a group - after its rows, counting only them - and the
+ * probe before a row; pinned at the top from their menu; another added and
+ * removed, the last of a kind hidden instead; and each a step to undo.
+ *
+ * Tests the following:
+ * - hidden at first, the lines stopping at the rows, a short sheet leaving room
+ *   below them
+ * - shown below the add row, the probe first; the usage row counting the
+ *   sheet's rows
+ * - the usage row dragged into a group, after its rows, counting only them; the
+ *   probe dragged before a symbol
+ * - their own menu; pinned at the top, first
+ * - another added, placed and counting as the one it copies; removed, the last
+ *   of a kind hidden instead
+ * - each a step to undo
+ * - no ID clash
+ */
 void
 special_rows(
     app& _window
@@ -4899,14 +5507,26 @@ special_rows(
     return;
 }
 
-/*
-the_add_node
-  What ends a group's rows: the "Add child..." field, as wide as what it
-holds or filling its column, and the + beside it - either, or both. The +
-opens the Add node window, a tab among the sheets or a window of its own,
-where a row of any kind is made in full: a range, three bits wide, added
-in its group, a step to undo; a name another symbol has, refused.
-*/
+/**
+ * @brief Tests what ends a group's rows, and the Add node window.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The "Add child..." field, as wide as what it holds or filling its column, and
+ * the + beside it - either, or both. The + opens the Add node window, a tab
+ * among the sheets or a window of its own, where a row of any kind is made in
+ * full: a range, three bits wide, added in its group, a step to undo; a name
+ * another symbol has, refused.
+ *
+ * Tests the following:
+ * - a group's rows end with a + and the field; the field as wide as what it
+ *   holds, or filling its column; either alone
+ * - the + opens the Add node window for its group, its row tried as it is made
+ * - a range added in its group, the window staying for the next; a step to undo
+ * - a name another symbol has refused
+ * - the window as a window of its own, and closed
+ * - no ID clash
+ */
 void
 the_add_node(
     app& _window
@@ -5119,13 +5739,23 @@ the_add_node(
     return;
 }
 
-/*
-the_status_bar
-  A bar along the window's foot: what the sheet in front is on the left,
-and at its right end what the window last said - after a "*" while the
-sheet has changes. A click there opens the console: every action so far,
-the latest first, a slider dragged one action many times over.
-*/
+/**
+ * @brief Tests the status bar and the console.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * A bar along the window's foot: what the sheet in front is on the left, and at
+ * its right end what the window last said - after a "*" while the sheet has
+ * changes. A click there opens the console: every action so far, the latest
+ * first, a slider dragged one action many times over.
+ *
+ * Tests the following:
+ * - the bar along the window's foot, its message drawn
+ * - every action kept, a slider dragged once three times over
+ * - a click on the message opens the console, which lists the actions so far,
+ *   and closes
+ * - no ID clash
+ */
 void
 the_status_bar(
     app& _window
@@ -5220,18 +5850,30 @@ the_status_bar(
     return;
 }
 
-/*
-tabs_over_the_bits
-A sheet's tab row runs across the whole width, as Dear ImGui's own do, by
-default; or over the sheet's bits, its symbols column running up through
-the row, its tabs at the bits' left or their right; or over the symbols
-column alone. Where uxoxo's Dear ImGui lets a tab bar only begin inset
-(its IMGUI_DOCK_TAB_BAR_INSET 1), the row over the bits runs on to the
-right edge, its tabs at its left. A double-click on the tab renames the
-sheet's file, the name typed over the tab: ".bitwisedom.json" put after a
-bare name, a name with a folder in it refused, and Escape keeping the name
-it had.
-*/
+/**
+ * @brief Tests where a sheet's tab row runs, and its file renamed on its tab.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Across the whole width, as Dear ImGui's own do, by default; or over the
+ * sheet's bits, its symbols column running up through the row, its tabs at the
+ * bits' left or their right; or over the symbols column alone. Where uxoxo's
+ * Dear ImGui lets a tab bar only begin inset (its IMGUI_DOCK_TAB_BAR_INSET 1),
+ * the row over the bits runs on to the right edge, its tabs at its left. A
+ * double-click on the tab renames the sheet's file, the name typed over the
+ * tab: ".bitwisedom.json" put after a bare name, a name with a folder in it
+ * refused, and Escape keeping the name it had.
+ *
+ * Tests the following:
+ * - by default, across the whole width from its left
+ * - over the bits, the symbols column up through the row; kept to the right,
+ *   ending where the bits do; over the symbols column, ending where it does -
+ *   where uxoxo's Dear ImGui can place a tab bar
+ * - a double-click on the tab renames the sheet's file: Escape keeps the name,
+ *   a name typed is the file's and the tab says so, a name with a folder is
+ *   refused
+ * - no ID clash
+ */
 void
 tabs_over_the_bits(
     app& _window
@@ -5405,13 +6047,24 @@ tabs_over_the_bits(
     return;
 }
 
-/*
-the_tabs_menu
-  A right-click on a tab opens its menu, which knows its row's tabs in
-order: pinned, a tab moves before the rest and loses its x; the tabs to a
-tab's right close, then every other but the pinned, then those to a tab's
-left but the pinned; unpinned, the tab has its x again.
-*/
+/**
+ * @brief Tests a tab's menu.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * A right-click on a tab opens its menu, which knows its row's tabs in order:
+ * pinned, a tab moves before the rest and loses its x; the tabs to a tab's
+ * right close, then every other but the pinned, then those to a tab's left but
+ * the pinned; unpinned, the tab has its x again.
+ *
+ * Tests the following:
+ * - a pinned tab moves before the rest, with no x
+ * - a right-click opens the menu, which knows its row's tabs in order
+ * - the tabs to its right close; every other but the pinned; those to its left
+ *   but the pinned
+ * - unpinned, it has its x again
+ * - no ID clash
+ */
 void
 the_tabs_menu(
     app& _window
@@ -5595,17 +6248,31 @@ the_tabs_menu(
     return;
 }
 
-/*
-the_keyboard
-  The grid's keys, as Excel's: the arrows a cell at a time, Ctrl to the
-edge of the bits set or the end, Shift extending the range from the
-cursor, which stays; Home and Ctrl+Home past the frozen name and value
-columns, Ctrl+End to the last cell anything is in, End mode; Enter and Tab,
-round a range and back to where a run of Tabs began; Shift+Space,
-Ctrl+Space, Ctrl+A, Shift+Backspace and Ctrl+.; F8's Extend mode; F2 and
-Space; Page Down and Ctrl+End scrolling the 1,424 rows of HRESULTs with the
-cursor; and Ctrl+Page Up and Down from sheet to sheet.
-*/
+/**
+ * @brief Tests the grid's keys, as Excel's.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The arrows a cell at a time, Ctrl to the edge of the bits set or the end,
+ * Shift extending the range from the cursor, which stays; Home and Ctrl+Home
+ * past the frozen name and value columns, Ctrl+End to the last cell anything is
+ * in, End mode; Enter and Tab, round a range and back to where a run of Tabs
+ * began; Shift+Space, Ctrl+Space, Ctrl+A, Shift+Backspace and Ctrl+.; F8's
+ * Extend mode; F2 and Space; Page Down and Ctrl+End scrolling the 1,424 rows of
+ * HRESULTs with the cursor; and Ctrl+Page Up and Down from sheet to sheet.
+ *
+ * Tests the following:
+ * - the grid has the keyboard, its window in front; the arrows move a cell
+ * - Ctrl and an arrow to the edge of what a row or column holds
+ * - Home, Ctrl+Home, Ctrl+End and End mode
+ * - Shift extending the range; Enter and Tab round it, and back to where the
+ *   Tabs began
+ * - Ctrl+., Shift+Backspace, Shift+Space, Ctrl+Space and Ctrl+A
+ * - F8's Extend mode; F2 renaming in place; Space flipping the probe's bit
+ * - Page Down, Ctrl+End and Ctrl+Home scrolling a long sheet with the cursor
+ * - Ctrl+Page Up and Down from sheet to sheet
+ * - no ID clash, nor ImGui an error
+ */
 void
 the_keyboard(
     app& _window
@@ -6145,13 +6812,23 @@ the_keyboard(
     return;
 }
 
-/*
-definition_files
-  A definition file a sheet carries, in a tab of its own, brought to the
-front: what the preprocessor cannot read in it is named by its line; Edit
-makes the view an editor, where what is typed is the file's - a step to
-undo - and its notes follow; Done makes it a view again.
-*/
+/**
+ * @brief Tests a definition file a sheet carries.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * In a tab of its own, brought to the front: what the preprocessor cannot read
+ * in it is named by its line; Edit makes the view an editor, where what is
+ * typed is the file's - a step to undo - and its notes follow; Done makes it a
+ * view again.
+ *
+ * Tests the following:
+ * - the file in a tab of its own, brought to the front
+ * - the line the preprocessor cannot read named
+ * - Edit an editor, what is typed the file's and its notes following, a step to
+ *   undo; Done a view
+ * - no ID clash
+ */
 void
 definition_files(
     app& _window
@@ -6260,8 +6937,13 @@ definition_files(
     return;
 }
 
-// above
-//   whether the grid drew one row above another.
+/**
+ * @brief Whether the grid drew one row above another.
+ *
+ * @param[in] _upper  the row expected above.
+ * @param[in] _lower  the row expected below.
+ * @return `true` if both were drawn and the first is higher.
+ */
 bool
 above(
     int _upper,
@@ -6282,8 +6964,17 @@ above(
              (a.y < b.y) );
 }
 
-// show_in
-//   a part of what a region of the grid shows, set as its menu sets it.
+/**
+ * @brief Sets a part of what a region of the grid shows, as its menu sets it.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _rows    the region's rows, as a display event carries them.
+ * @param[in]     _lsb     its lowest bit.
+ * @param[in]     _msb     its highest.
+ * @param[in]     _part    the part.
+ * @param[in]     _value   shown, hidden, or as the rest of the grid shows it.
+ * @param[in]     _only    whether it is shown there and nowhere else.
+ */
 void
 show_in(
     app&               _window,
@@ -6315,16 +7006,31 @@ show_in(
     return;
 }
 
-/*
-sorted_and_shown
-  The grid's rows sorted, as its menus sort them - the heading's menu
-opened by a right-click there - by name, then the last first; the order
-made the sheet's own, and each a step to undo. And what parts of the grid
-show: digits in a group's rows, from the row's menu; no colour in a
-segment's bits, from the band's, its set bits drawn plain; colours nowhere;
-digits in a block selected and nowhere else; every rule in the Display
-window, removed there, and every one a step to undo.
-*/
+/**
+ * @brief Tests the rows sorted, and what the grid shows where.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The grid's rows sorted, as its menus sort them - the heading's menu opened by
+ * a right-click there - by name, then the last first; the order made the
+ * sheet's own, and each a step to undo. And what parts of the grid show: digits
+ * in a group's rows, from the row's menu; no colour in a segment's bits, from
+ * the band's, its set bits drawn plain; colours nowhere; digits in a block
+ * selected and nowhere else; every rule in the Display window, removed there,
+ * and every one a step to undo.
+ *
+ * Tests the following:
+ * - a right-click on the heading opens the menu that sorts the rows: by name,
+ *   then the last first, the sheet's own order untouched
+ * - the order made the sheet's own, as it was shown; each a step to undo
+ * - digits in a group's rows from the row's menu, and nowhere else
+ * - no colour in a segment's bits from the band's menu; colours nowhere, and
+ *   back
+ * - digits in a block selected, and nowhere else
+ * - the Display window showing the rules, removing one and every one; each a
+ *   step to undo
+ * - no ID clash
+ */
 void
 sorted_and_shown(
     app& _window
@@ -6625,8 +7331,12 @@ sorted_and_shown(
     return;
 }
 
-// selected_row
-//   the first row selected, in the sheet; nullptr for none.
+/**
+ * @brief The first row selected, in the sheet.
+ *
+ * @param[in,out] _window  the window under test.
+ * @return the row, or `nullptr`.
+ */
 const bitwisedom::DRow*
 selected_row(
     app& _window
@@ -6640,9 +7350,15 @@ selected_row(
                                       state.ui.selection.front());
 }
 
-// added_where
-//   whether the row selected - the one just added - is of a kind, in a
-// group.
+/**
+ * @brief Whether the row selected - the one just added - is of a kind, in a
+ *        group.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _kind    the kind.
+ * @param[in]     _group   the group's id.
+ * @return `true` if it is.
+ */
 bool
 added_where(
     app&                 _window,
@@ -6666,8 +7382,13 @@ added_where(
              (resolved->parent == _group) );
 }
 
-// set_colour
-//   the colour every new row takes, as the add control's swatch sets it.
+/**
+ * @brief Sets the colour every new row takes, as the add control's swatch sets
+ *        it.
+ *
+ * @param[in,out] _window  the window under test.
+ * @param[in]     _colour  the colour.
+ */
 void
 set_colour(
     app&              _window,
@@ -6696,15 +7417,28 @@ set_colour(
     return;
 }
 
-/*
-the_add_control
-  The one way to add a row, as the user prefers it: "+ Add", whose menu
-adds the kind chosen into the group selected; or a split button, whose
-face adds the kind it shows and whose arrow opens the menu - where the
-kind chosen is added, and is what the face adds from then on. And the
-colour a new row takes: none at first, the palette's, or one colour for
-every new row alike, until the user says otherwise.
-*/
+/**
+ * @brief Tests the add control.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The one way to add a row, as the user prefers it: "+ Add", whose menu adds
+ * the kind chosen into the group selected; or a split button, whose face adds
+ * the kind it shows and whose arrow opens the menu - where the kind chosen is
+ * added, and is what the face adds from then on. And the colour a new row
+ * takes: none at first, the palette's, or one colour for every new row alike,
+ * until the user says otherwise.
+ *
+ * Tests the following:
+ * - a button and its menu at first, new rows of no colour; a range added into
+ *   the group selected
+ * - a split button from the Options: its face adds the kind it shows; its
+ *   arrow's menu adds the kind chosen, which the face adds from then on
+ * - the colour new rows take, from the menu: the palette's, each its own; one
+ *   colour, every new row alike
+ * - every row added undoes, the settings as they were
+ * - no ID clash
+ */
 void
 the_add_control(
     app& _window
@@ -6934,6 +7668,18 @@ the_add_control(
     return;
 }
 
+/**
+ * @brief Tests text that reads on what it is drawn on.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * Tests the following:
+ * - black on white is 21:1
+ * - a theme's text stays where it reads, and dark text on black turns white
+ * - text on any cell of any colour reads at 4.5:1, and on a panel is the
+ *   theme's own
+ * - a row's colour as text reads at 3:1, and no fill is the theme's text
+ */
 void
 readable_text(
     app& _window
@@ -7034,9 +7780,17 @@ readable_text(
     return;
 }
 
-// no_errors
-//   the last section: no frame of any section had an ImGui error, or gave
-// the GPU a stray vertex.
+/**
+ * @brief Tests the run as a whole.
+ *
+ * @param[in,out] _window  the window under test.
+ *
+ * The last section.
+ *
+ * Tests the following:
+ * - no frame of any section had an ImGui error
+ * - no frame of any section gave the GPU a stray vertex
+ */
 void
 no_errors(
     app& _window
@@ -7111,6 +7865,13 @@ const section SECTIONS[] = {
 
 }  // anonymous namespace
 
+/*
+main
+  Every section, in order, on one window in one ImGui, each run whatever the one
+before it did: a section passes when none of its checks failed. Then how many
+frames had an ID clash, an ImGui error or a stray vertex, and the sections
+passed and failed; the status is 0 when every section passed.
+*/
 int
 main()
 {
