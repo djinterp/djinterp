@@ -75,7 +75,11 @@ struct integer_sequence
     //   type: Type, the type of the integers.
     typedef Type value_type;
 
-    // size: number of values in the pack.
+    /**
+     * @brief Returns the number of values in the pack.
+     *
+     * @return sizeof...(Values).
+     */
     static RE_STD_CONSTEXPR
     std::size_t size() noexcept
     {

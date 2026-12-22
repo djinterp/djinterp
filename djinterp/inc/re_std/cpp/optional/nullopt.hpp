@@ -76,11 +76,19 @@ namespace re_std
         //           explicit constructor.
         struct construct_tag
         {
+            /**
+             * @brief Makes the private tag only nullopt's own definition can
+             *        use.
+             */
             explicit RE_STD_CONSTEXPR
             construct_tag() RE_STD_NOEXCEPT
             {}
         };
 
+        /**
+         * @brief Makes nullopt_t; the tag keeps it from being made from {}, as
+         *        std requires.
+         */
         explicit RE_STD_CONSTEXPR
         nullopt_t(
             construct_tag

@@ -61,9 +61,13 @@
 namespace re_std
 {
 
-// move_if_noexcept
-//   function: cast to T&& when moving is non-throwing (or no copy exists),
-// otherwise to const T&.
+/**
+ * @brief Casts _value to an rvalue when moving it cannot throw or it cannot be
+ *        copied, else to a const lvalue.
+ *
+ * @param[in,out] _value  the object.
+ * @return _value as T&&, or as const T&.
+ */
 template<typename Type>
 RE_STD_NODISCARD RE_STD_CONSTEXPR
 typename conditional<

@@ -66,6 +66,9 @@ namespace re_std
     //           accidentally trigger it via brace-initialization.
     struct in_place_t
     {
+        /**
+         * @brief Makes the tag that asks for a value to be built in place.
+         */
         explicit RE_STD_CONSTEXPR
         in_place_t() RE_STD_NOEXCEPT
         {}

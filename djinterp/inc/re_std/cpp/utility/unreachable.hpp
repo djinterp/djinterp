@@ -53,12 +53,13 @@ namespace re_std
 // UNREACHABLE
 // =============================================================================
 
-// unreachable
-//   function: marks a code path as unreachable. [[noreturn]] hints
-// the compiler that control does not return; the body actually
-// invokes the platform's "unreachable" intrinsic to produce the
-// same optimisation hint at the IR level. On unknown compilers,
-// falls back to an infinite loop.
+/**
+ * @brief Marks a path as never reached, so the compiler may assume it is not.
+ *
+ * @note    [[noreturn]]; the body calls the platform's unreachable intrinsic,
+ *          or loops forever on a compiler with none.
+ * @warning Reaching it is undefined behavior.
+ */
 [[noreturn]] inline
 void
 unreachable() noexcept

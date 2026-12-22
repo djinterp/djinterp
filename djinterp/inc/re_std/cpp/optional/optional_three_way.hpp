@@ -59,8 +59,14 @@
 namespace re_std
 {
 
-// operator<=>
-//   function: optional vs optional.
+/**
+ * @brief Orders two optionals (C++20): a disengaged one below any engaged one.
+ *
+ * @param[in] _a  the left optional.
+ * @param[in] _b  the right optional.
+ * @return *_a <=> *_b when both are engaged, else _a.has_value() <=>
+ *         _b.has_value().
+ */
 template<typename Type,
          typename Other>
 RE_STD_CONSTEXPR
@@ -77,9 +83,13 @@ operator<=>(
                          _a.has_value() <=> _b.has_value());
 }
 
-// operator<=>
-//   function: optional vs nullopt.  Always strong_ordering - only engagement
-// is inspected, so Type need not be comparable at all.
+/**
+ * @brief Orders an optional against nullopt (C++20); Type need not be
+ *        comparable.
+ *
+ * @param[in] _a  the optional.
+ * @return std::strong_ordering from _a.has_value() <=> false.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 strong_ordering
@@ -91,8 +101,14 @@ operator<=>(
     return _a.has_value() <=> false;
 }
 
-// operator<=>
-//   function: optional vs value.  A disengaged optional is below every value.
+/**
+ * @brief Orders an optional against a value (C++20): a disengaged one below
+ *        every value.
+ *
+ * @param[in] _a  the optional.
+ * @param[in] _b  the value.
+ * @return *_a <=> _b when engaged, else less.
+ */
 template<typename Type,
          typename Other>
 RE_STD_CONSTEXPR

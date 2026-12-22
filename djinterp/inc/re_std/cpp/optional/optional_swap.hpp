@@ -48,8 +48,12 @@
 namespace re_std
 {
 
-// swap
-//   function: exchange the states of two optionals.
+/**
+ * @brief Exchanges the states of two optionals, by the member swap.
+ *
+ * @param[in,out] _a  the first optional.
+ * @param[in,out] _b  the second optional.
+ */
 template<typename Type>
 typename enable_if<   is_move_constructible<Type>::value
                    && is_swappable<Type>::value, void>::type

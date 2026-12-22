@@ -60,9 +60,12 @@ namespace re_std
 // TO_UNDERLYING
 // =============================================================================
 
-// to_underlying
-//   function: casts an enumeration value to its underlying integral
-// representation. Single-statement; constexpr-eligible from C++11.
+/**
+ * @brief Converts an enumeration value to its underlying integer type.
+ *
+ * @param[in] _e  the value.
+ * @return static_cast<underlying_type_t<Enum>>(_e).
+ */
 template<typename Enum>
 RE_STD_CONSTEXPR
 typename underlying_type<Enum>::type

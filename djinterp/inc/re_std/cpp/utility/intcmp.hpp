@@ -84,6 +84,13 @@ namespace internal
              bool USigned = std::is_signed<U>::value>
     struct intcmp_eq
     {
+        /**
+         * @brief Tests two integers of one signedness for equality, directly.
+         *
+         * @param[in] _t  the first integer.
+         * @param[in] _u  the second integer.
+         * @return true when _t == _u.
+         */
         static RE_STD_CONSTEXPR
         bool apply(
             T _t,
@@ -101,6 +108,14 @@ namespace internal
              typename U>
     struct intcmp_eq<T, U, true, false>
     {
+        /**
+         * @brief Tests a signed _t and an unsigned _u for equality: never equal
+         *        while _t is negative.
+         *
+         * @param[in] _t  the signed integer.
+         * @param[in] _u  the unsigned integer.
+         * @return true when _t >= 0 and its unsigned value equals _u.
+         */
         static RE_STD_CONSTEXPR
         bool apply(
             T _t,
@@ -119,6 +134,14 @@ namespace internal
              typename U>
     struct intcmp_eq<T, U, false, true>
     {
+        /**
+         * @brief Tests an unsigned _t and a signed _u for equality: never equal
+         *        while _u is negative.
+         *
+         * @param[in] _t  the unsigned integer.
+         * @param[in] _u  the signed integer.
+         * @return true when _u >= 0 and _t equals its unsigned value.
+         */
         static RE_STD_CONSTEXPR
         bool apply(
             T _t,
@@ -139,6 +162,14 @@ namespace internal
              bool USigned = std::is_signed<U>::value>
     struct intcmp_lt
     {
+        /**
+         * @brief Tests whether _t < _u, for two integers of one signedness,
+         *        directly.
+         *
+         * @param[in] _t  the first integer.
+         * @param[in] _u  the second integer.
+         * @return true when _t < _u.
+         */
         static RE_STD_CONSTEXPR
         bool apply(
             T _t,
@@ -156,6 +187,14 @@ namespace internal
              typename U>
     struct intcmp_lt<T, U, true, false>
     {
+        /**
+         * @brief Tests whether a signed _t < an unsigned _u.
+         *
+         * @param[in] _t  the signed integer.
+         * @param[in] _u  the unsigned integer.
+         * @return true when _t is negative, else when its unsigned value is
+         *         less than _u.
+         */
         static RE_STD_CONSTEXPR
         bool apply(
             T _t,
@@ -174,6 +213,14 @@ namespace internal
              typename U>
     struct intcmp_lt<T, U, false, true>
     {
+        /**
+         * @brief Tests whether an unsigned _t < a signed _u.
+         *
+         * @param[in] _t  the unsigned integer.
+         * @param[in] _u  the signed integer.
+         * @return true only when _u is positive and _t is less than its
+         *         unsigned value.
+         */
         static RE_STD_CONSTEXPR
         bool apply(
             T _t,
@@ -190,6 +237,14 @@ namespace internal
 // Public cmp_* functions.
 // =====================================================================
 
+/**
+ * @brief Tests _t == _u by their mathematical values, whatever their signedness
+ *        (C++20).
+ *
+ * @param[in] _t  the first integer.
+ * @param[in] _u  the second integer.
+ * @return true when _t == _u as integers, with no conversion surprises.
+ */
 template<typename T,
          typename U>
 RE_STD_CONSTEXPR
@@ -203,6 +258,14 @@ cmp_equal(
                                             _u);
 }
 
+/**
+ * @brief Tests _t != _u by their mathematical values, whatever their signedness
+ *        (C++20).
+ *
+ * @param[in] _t  the first integer.
+ * @param[in] _u  the second integer.
+ * @return true when _t != _u as integers, with no conversion surprises.
+ */
 template<typename T,
          typename U>
 RE_STD_CONSTEXPR
@@ -216,6 +279,14 @@ cmp_not_equal(
                               _u);
 }
 
+/**
+ * @brief Tests _t < _u by their mathematical values, whatever their signedness
+ *        (C++20).
+ *
+ * @param[in] _t  the first integer.
+ * @param[in] _u  the second integer.
+ * @return true when _t < _u as integers, with no conversion surprises.
+ */
 template<typename T,
          typename U>
 RE_STD_CONSTEXPR
@@ -229,6 +300,14 @@ cmp_less(
                                             _u);
 }
 
+/**
+ * @brief Tests _t > _u by their mathematical values, whatever their signedness
+ *        (C++20).
+ *
+ * @param[in] _t  the first integer.
+ * @param[in] _u  the second integer.
+ * @return true when _t > _u as integers, with no conversion surprises.
+ */
 template<typename T,
          typename U>
 RE_STD_CONSTEXPR
@@ -242,6 +321,14 @@ cmp_greater(
                             _t);
 }
 
+/**
+ * @brief Tests _t <= _u by their mathematical values, whatever their signedness
+ *        (C++20).
+ *
+ * @param[in] _t  the first integer.
+ * @param[in] _u  the second integer.
+ * @return true when _t <= _u as integers, with no conversion surprises.
+ */
 template<typename T,
          typename U>
 RE_STD_CONSTEXPR
@@ -255,6 +342,14 @@ cmp_less_equal(
                              _t);
 }
 
+/**
+ * @brief Tests _t >= _u by their mathematical values, whatever their signedness
+ *        (C++20).
+ *
+ * @param[in] _t  the first integer.
+ * @param[in] _u  the second integer.
+ * @return true when _t >= _u as integers, with no conversion surprises.
+ */
 template<typename T,
          typename U>
 RE_STD_CONSTEXPR
@@ -272,6 +367,12 @@ cmp_greater_equal(
 // in_range<R>(_v): whether _v fits in R's representable range.
 // =====================================================================
 
+/**
+ * @brief Tests whether _t's value fits in the integer type R (C++20).
+ *
+ * @param[in] _t  the integer.
+ * @return true when R's range holds _t's value.
+ */
 template<typename R,
          typename T>
 RE_STD_CONSTEXPR

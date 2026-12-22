@@ -105,16 +105,21 @@ struct pair
     //  constructors
     // -----------------------------------------------------------------
 
-    // pair()
-    //   function: value-initializes first and second.
+    /**
+     * @brief Makes a pair with both members value-initialized.
+     */
     RE_STD_CONSTEXPR
     pair()
         : first(),
           second()
     {}
 
-    // pair(const T1&, const T2&)
-    //   function: copies from explicit values.
+    /**
+     * @brief Makes a pair copying _x and _y.
+     *
+     * @param[in] _x  the first value.
+     * @param[in] _y  the second value.
+     */
     RE_STD_CONSTEXPR
     pair(
         const T1& _x,
@@ -124,8 +129,12 @@ struct pair
           second(_y)
     {}
 
-    // pair(const pair<U1,U2>&)
-    //   function: implicit conversion from a compatible pair.
+    /**
+     * @brief Makes a pair from a pair of convertible types, copying each
+     *        member.
+     *
+     * @param[in] _other  the pair to copy.
+     */
     template<typename U1,
              typename U2>
     RE_STD_CONSTEXPR
@@ -138,15 +147,23 @@ struct pair
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-    // pair(const pair&)
-    //   function: member-wise copy. Declared because the move constructor
-    // below would otherwise delete it; below C++11 the implicit one serves.
+    /**
+     * @brief Copies a pair, member by member. Declared because the move
+     *        constructor below would otherwise delete it; below C++11 the
+     *        implicit one serves.
+     *
+     * @param[in] _other  the pair to copy.
+     */
     pair(
         const pair& _other
     ) = default;
 
-    // pair(U1&&, U2&&)
-    //   function: perfect-forwarding from arbitrary argument pair.
+    /**
+     * @brief Makes a pair from two arguments, forwarding each.
+     *
+     * @param[in] _x  the first value, forwarded.
+     * @param[in] _y  the second value, forwarded.
+     */
     template<typename U1,
              typename U2>
     RE_STD_CONSTEXPR
@@ -160,17 +177,16 @@ struct pair
 
   #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-    // pair(pair&&)
-    //   function: move ctor with conditional noexcept.
-    //
-    //   Members are forwarded as T1&& / T2&& rather than passed through
-    // re_std::move. For an ordinary object type the two are identical, but
-    // when T1 is a REFERENCE type - pair<int&, int>, which make_pair
-    // produces from a reference_wrapper argument - move() yields int&&,
-    // and an int&& cannot initialise the int& member. Reference collapsing
-    // makes T1&& collapse back to int&, so this spelling handles both
-    // cases. (C++17 hid the bug behind guaranteed copy elision; C++11 and
-    // C++14 still run this constructor.)
+    /**
+     * @brief Moves a pair; noexcept when both members move without throwing.
+     *
+     * @note    Members forward as T1&& and T2&&, not through move: for a
+     *          reference member, pair<int&, int>, move would give int&&, which
+     *          cannot bind an int&; reference collapsing keeps it int&. C++17's
+     *          guaranteed elision hid it; C++11 and C++14 run this constructor.
+     *
+     * @param[in] _other  the pair to move from.
+     */
     RE_STD_CONSTEXPR
     pair(
         pair&& _other
@@ -181,8 +197,12 @@ is_nothrow_move_constructible<T2>::value)
           second(static_cast<T2&&>(_other.second))
     {}
 
-    // pair(pair<U1,U2>&&)
-    //   function: converting move ctor with conditional noexcept.
+    /**
+     * @brief Moves from a pair of convertible types; noexcept when both members
+     *        convert without throwing.
+     *
+     * @param[in] _other  the pair to move from.
+     */
     template<typename U1,
              typename U2>
     RE_STD_CONSTEXPR
@@ -197,9 +217,12 @@ is_nothrow_move_constructible<T2>::value)
 
   #else  // rvalue refs without variadic templates - no nothrow-ctor trait
 
-    // pair(pair&&)
-    //   function: move ctor (no noexcept - is_nothrow_move_constructible
-    // unavailable without variadic templates).
+    /**
+     * @brief Moves a pair: no noexcept, as is_nothrow_move_constructible needs
+     *        variadic templates.
+     *
+     * @param[in] _other  the pair to move from.
+     */
     RE_STD_CONSTEXPR
     pair(
         pair&& _other
@@ -208,8 +231,12 @@ is_nothrow_move_constructible<T2>::value)
           second(re_std::move(_other.second))
     {}
 
-    // pair(pair<U1,U2>&&)
-    //   function: converting move ctor (no noexcept).
+    /**
+     * @brief Moves from a pair of convertible types: no noexcept, without
+     *        variadic templates.
+     *
+     * @param[in] _other  the pair to move from.
+     */
     template<typename U1,
              typename U2>
     RE_STD_CONSTEXPR
@@ -228,8 +255,12 @@ is_nothrow_move_constructible<T2>::value)
     //  assignment
     // -----------------------------------------------------------------
 
-    // operator=(const pair&)
-    //   function: member-wise copy.
+    /**
+     * @brief Copy-assigns each member from _other.
+     *
+     * @param[in] _other  the pair to copy.
+     * @return *this.
+     */
     pair& operator=(
         const pair& _other
     )
@@ -240,8 +271,12 @@ is_nothrow_move_constructible<T2>::value)
         return *this;
     }
 
-    // operator=(const pair<U1,U2>&)
-    //   function: member-wise copy from compatible pair.
+    /**
+     * @brief Copy-assigns each member from a pair of convertible types.
+     *
+     * @param[in] _other  the pair to copy.
+     * @return *this.
+     */
     template<typename U1,
              typename U2>
     pair& operator=(
@@ -256,8 +291,13 @@ is_nothrow_move_constructible<T2>::value)
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-    // operator=(pair&&)
-    //   function: member-wise move with conditional noexcept.
+    /**
+     * @brief Move-assigns each member from _other; noexcept when both do not
+     *        throw.
+     *
+     * @param[in] _other  the pair to move from.
+     * @return *this.
+     */
     pair& operator=(
         pair&& _other
     ) noexcept(
@@ -270,8 +310,13 @@ is_nothrow_move_assignable<T2>::value)
         return *this;
     }
 
-    // operator=(pair<U1,U2>&&)
-    //   function: member-wise move from compatible pair (conditional noexcept).
+    /**
+     * @brief Move-assigns each member from a pair of convertible types;
+     *        noexcept when both do not throw.
+     *
+     * @param[in] _other  the pair to move from.
+     * @return *this.
+     */
     template<typename U1,
              typename U2>
     pair& operator=(
@@ -292,10 +337,14 @@ is_nothrow_move_assignable<T2>::value)
     //  swap
     // -----------------------------------------------------------------
 
-    // swap
-    //   function: member-wise swap with another pair. No noexcept -
-    // would need is_nothrow_swappable, which re_std does not yet
-    // provide.
+    /**
+     * @brief Exchanges each member with _other's.
+     *
+     * @note    No noexcept: it would need is_nothrow_swappable, which re_std
+     *          does not yet have.
+     *
+     * @param[in,out] _other  the pair to exchange with.
+     */
     void swap(
         pair& _other
     )
@@ -315,8 +364,13 @@ is_nothrow_move_assignable<T2>::value)
 //
 // Lexicographic ordering: (a.first, a.second) compares as a 2-tuple.
 
-// operator==
-//   function: equal iff both members are equal.
+/**
+ * @brief Tests whether _lhs is equal to _rhs, comparing first, then second.
+ *
+ * @param[in] _lhs  the left pair.
+ * @param[in] _rhs  the right pair.
+ * @return true when both members are equal.
+ */
 template<typename T1,
          typename T2>
 RE_STD_CONSTEXPR
@@ -329,8 +383,13 @@ operator==(
     return _lhs.first == _rhs.first && _lhs.second == _rhs.second;
 }
 
-// operator!=
-//   function: negation of operator==.
+/**
+ * @brief Tests whether _lhs is not equal to _rhs, comparing first, then second.
+ *
+ * @param[in] _lhs  the left pair.
+ * @param[in] _rhs  the right pair.
+ * @return true when either member differs: !(_lhs == _rhs).
+ */
 template<typename T1,
          typename T2>
 RE_STD_CONSTEXPR
@@ -343,10 +402,16 @@ operator!=(
     return !(_lhs == _rhs);
 }
 
-// operator<
-//   function: lexicographic less-than. Equivalent to comparing
-// (first, second) as a 2-tuple. Implemented in terms of operator<
-// only, so it works for types that supply only operator<.
+/**
+ * @brief Tests whether _lhs is less than _rhs, comparing first, then second.
+ *
+ * @note    Only operator< is used, so a type with only operator< works.
+ *
+ * @param[in] _lhs  the left pair.
+ * @param[in] _rhs  the right pair.
+ * @return true when _lhs.first < _rhs.first, or neither first is less and
+ *         _lhs.second < _rhs.second.
+ */
 template<typename T1,
          typename T2>
 RE_STD_CONSTEXPR
@@ -360,8 +425,14 @@ operator<(
         || (!(_rhs.first < _lhs.first) && _lhs.second < _rhs.second);
 }
 
-// operator<=
-//   function: !(rhs < lhs).
+/**
+ * @brief Tests whether _lhs is less than or equal to _rhs, comparing first,
+ *        then second.
+ *
+ * @param[in] _lhs  the left pair.
+ * @param[in] _rhs  the right pair.
+ * @return !(_rhs < _lhs).
+ */
 template<typename T1,
          typename T2>
 RE_STD_CONSTEXPR
@@ -374,8 +445,13 @@ operator<=(
     return !(_rhs < _lhs);
 }
 
-// operator>
-//   function: rhs < lhs.
+/**
+ * @brief Tests whether _lhs is greater than _rhs, comparing first, then second.
+ *
+ * @param[in] _lhs  the left pair.
+ * @param[in] _rhs  the right pair.
+ * @return _rhs < _lhs.
+ */
 template<typename T1,
          typename T2>
 RE_STD_CONSTEXPR
@@ -388,8 +464,14 @@ operator>(
     return _rhs < _lhs;
 }
 
-// operator>=
-//   function: !(lhs < rhs).
+/**
+ * @brief Tests whether _lhs is greater than or equal to _rhs, comparing first,
+ *        then second.
+ *
+ * @param[in] _lhs  the left pair.
+ * @param[in] _rhs  the right pair.
+ * @return !(_lhs < _rhs).
+ */
 template<typename T1,
          typename T2>
 RE_STD_CONSTEXPR
@@ -406,8 +488,13 @@ operator>=(
 // NON-MEMBER SWAP
 // =============================================================================
 
-// swap (pair overload)
-//   function: ADL-friendly swap. Delegates to the member swap.
+/**
+ * @brief Exchanges two pairs, by the member swap; found by argument-dependent
+ *        lookup.
+ *
+ * @param[in,out] _lhs  the first pair.
+ * @param[in,out] _rhs  the second pair.
+ */
 template<typename T1,
          typename T2>
 void

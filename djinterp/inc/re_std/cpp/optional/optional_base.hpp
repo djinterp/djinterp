@@ -107,12 +107,20 @@ struct optional_storage
     };
     bool m_engaged;
 
+    /**
+     * @brief Makes empty storage: disengaged.
+     */
     RE_STD_CONSTEXPR
     optional_storage() RE_STD_NOEXCEPT
         : m_empty(),
           m_engaged(false)
     {}
 
+    /**
+     * @brief Makes storage holding a value built in place from _args.
+     *
+     * @param[in] _args  the constructor's arguments, forwarded.
+     */
     template<typename... Args>
     RE_STD_CONSTEXPR explicit
     optional_storage(
@@ -123,6 +131,9 @@ struct optional_storage
           m_engaged(true)
     {}
 
+    /**
+     * @brief Destroys the value, if there is one.
+     */
     ~optional_storage()
     {
         destroy();
@@ -130,24 +141,44 @@ struct optional_storage
         return;
     }
 
+    /**
+     * @brief Copies the storage member by member; defaulted, as the copy above
+     *        it does the work.
+     */
     optional_storage(
         const optional_storage&
     ) = default;
 
+    /**
+     * @brief Moves the storage member by member; defaulted.
+     */
     optional_storage(
         optional_storage&&
     ) = default;
 
+    /**
+     * @brief Copy-assigns the storage member by member; defaulted.
+     *
+     * @return *this.
+     */
     optional_storage& operator=(
         const optional_storage&
     ) = default;
 
+    /**
+     * @brief Move-assigns the storage member by member; defaulted.
+     *
+     * @return *this.
+     */
     optional_storage& operator=(
         optional_storage&&
     ) = default;
 
-    // destroy
-    //   function: end the contained object's lifetime if there is one.
+    /**
+     * @brief Ends the value's lifetime, if there is one.
+     *
+     * @post The storage is disengaged.
+     */
     void destroy() RE_STD_NOEXCEPT
     {
         if (m_engaged)
@@ -159,9 +190,13 @@ struct optional_storage
         return;
     }
 
-    // construct
-    //   function: begin a contained object's lifetime.  Precondition: not
-    // currently engaged.
+    /**
+     * @brief Begins a value's lifetime, built in place from _args.
+     *
+     * @param[in] _args  the constructor's arguments, forwarded.
+     * @pre    The storage is disengaged.
+     * @post   The storage is engaged.
+     */
     template<typename... Args>
     void construct(
         Args&&... _args
@@ -190,12 +225,21 @@ struct optional_storage<Type, true>
     };
     bool m_engaged;
 
+    /**
+     * @brief Makes empty storage for a trivially destructible Type: disengaged.
+     */
     RE_STD_CONSTEXPR
     optional_storage() RE_STD_NOEXCEPT
         : m_empty(),
           m_engaged(false)
     {}
 
+    /**
+     * @brief Makes storage for a trivially destructible Type, holding a value
+     *        built in place from _args.
+     *
+     * @param[in] _args  the constructor's arguments, forwarded.
+     */
     template<typename... Args>
     RE_STD_CONSTEXPR explicit
     optional_storage(
@@ -210,6 +254,12 @@ struct optional_storage<Type, true>
     // specialisation - declaring even an empty one would make the destructor
     // non-trivial and cost optional<int> its literal-type status.
 
+    /**
+     * @brief Marks the storage disengaged; a trivially destructible value needs
+     *        no destructor call.
+     *
+     * @post The storage is disengaged.
+     */
     void destroy() RE_STD_NOEXCEPT
     {
         m_engaged = false;
@@ -217,6 +267,13 @@ struct optional_storage<Type, true>
         return;
     }
 
+    /**
+     * @brief Begins a value's lifetime, built in place from _args.
+     *
+     * @param[in] _args  the constructor's arguments, forwarded.
+     * @pre    The storage is disengaged.
+     * @post   The storage is engaged.
+     */
     template<typename... Args>
     void construct(
         Args&&... _args
@@ -248,10 +305,18 @@ struct optional_base : optional_storage<Type>
 
     using storage_type::storage_type;
 
+    /**
+     * @brief Makes a disengaged base.
+     */
     RE_STD_CONSTEXPR
     optional_base() RE_STD_NOEXCEPT
     {}
 
+    /**
+     * @brief Copies _other: engaged with a copy of its value when it has one.
+     *
+     * @param[in] _other  the base to copy.
+     */
     optional_base(
         const optional_base& _other
     )
@@ -264,6 +329,11 @@ struct optional_base : optional_storage<Type>
         return;
     }
 
+    /**
+     * @brief Moves from _other: engaged with its value moved when it has one.
+     *
+     * @param[in] _other  the base to move from.
+     */
     optional_base(
         optional_base&& _other
     ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<Type>::value)
@@ -276,6 +346,16 @@ struct optional_base : optional_storage<Type>
         return;
     }
 
+    /**
+     * @brief Copy-assigns from _other: assigning value to value, building,
+     *        destroying, or nothing, as the two are engaged.
+     *
+     * @note    Engaged to engaged assigns, not destroys and rebuilds:
+     *          assignment is what Type's author chose for it.
+     *
+     * @param[in] _other  the base to copy.
+     * @return *this.
+     */
     optional_base& operator=(
         const optional_base& _other
     )
@@ -300,6 +380,12 @@ struct optional_base : optional_storage<Type>
         return *this;
     }
 
+    /**
+     * @brief Move-assigns from _other, in the same four cases as the copy.
+     *
+     * @param[in] _other  the base to move from.
+     * @return *this.
+     */
     optional_base& operator=(
         optional_base&& _other
     ) RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
@@ -336,22 +422,43 @@ struct optional_base<Type, true> : optional_storage<Type>
 
     using storage_type::storage_type;
 
+    /**
+     * @brief Makes a disengaged base for a trivially copyable Type.
+     */
     RE_STD_CONSTEXPR
     optional_base() RE_STD_NOEXCEPT
     {}
 
+    /**
+     * @brief Copies the base; defaulted, trivial for a trivially copyable Type.
+     */
     optional_base(
         const optional_base&
     ) = default;
 
+    /**
+     * @brief Moves the base; defaulted, trivial for a trivially copyable Type.
+     */
     optional_base(
         optional_base&&
     ) = default;
 
+    /**
+     * @brief Copy-assigns the base; defaulted, trivial for a trivially copyable
+     *        Type.
+     *
+     * @return *this.
+     */
     optional_base& operator=(
         const optional_base&
     ) = default;
 
+    /**
+     * @brief Move-assigns the base; defaulted, trivial for a trivially copyable
+     *        Type.
+     *
+     * @return *this.
+     */
     optional_base& operator=(
         optional_base&&
     ) = default;

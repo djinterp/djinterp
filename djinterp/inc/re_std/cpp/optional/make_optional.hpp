@@ -51,8 +51,12 @@
 namespace re_std
 {
 
-// make_optional
-//   function: an engaged optional holding a decayed copy of value.
+/**
+ * @brief Makes an engaged optional holding a decayed copy of _value.
+ *
+ * @param[in] _value  the value, forwarded.
+ * @return an optional<decay_t<Type>> holding _value.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 optional<typename decay<Type>::type>
@@ -63,8 +67,12 @@ make_optional(
     return optional<typename decay<Type>::type>(static_cast<Type&&>(_value));
 }
 
-// make_optional
-//   function: an engaged optional whose value is constructed in place.
+/**
+ * @brief Makes an engaged optional whose value is built in place from _args.
+ *
+ * @param[in] _args  the constructor's arguments, forwarded.
+ * @return an optional<Type> holding Type(_args...).
+ */
 template<typename Type,
          typename... Args>
 RE_STD_CONSTEXPR

@@ -58,9 +58,12 @@ namespace re_std
 // FORWARD
 // =============================================================================
 
-// forward (lvalue overload)
-//   function: forwards an lvalue as either an lvalue or an rvalue,
-// depending on the deduced template argument Type.
+/**
+ * @brief Forwards an lvalue as an lvalue or an rvalue, as Type says.
+ *
+ * @param[in,out] _value  the object.
+ * @return static_cast<Type&&>(_value).
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 Type&&
@@ -71,10 +74,14 @@ forward(
     return static_cast<Type&&>(_value);
 }
 
-// forward (rvalue overload)
-//   function: forwards an rvalue. static_asserts that Type is not an
-// lvalue reference - forwarding an rvalue as an lvalue would yield
-// a dangling reference.
+/**
+ * @brief Forwards an rvalue.
+ *
+ * @param[in] _value  the object.
+ * @pre    Type is not an lvalue reference: checked, as forwarding an rvalue as
+ *         an lvalue would dangle.
+ * @return static_cast<Type&&>(_value).
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 Type&&

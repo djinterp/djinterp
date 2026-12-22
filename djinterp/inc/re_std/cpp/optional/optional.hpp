@@ -114,10 +114,17 @@ public:
     typedef Type value_type;
 
     // ---- construction ------------------------------------------------
+
+    /**
+     * @brief Makes a disengaged optional.
+     */
     RE_STD_CONSTEXPR
     optional() RE_STD_NOEXCEPT
     {}
 
+    /**
+     * @brief Makes a disengaged optional from nullopt.
+     */
     RE_STD_CONSTEXPR
     optional(
         nullopt_t
@@ -127,6 +134,12 @@ public:
     //   copy / move constructors and assignments are DELIBERATELY not
     // declared; see the header note.
 
+    /**
+     * @brief Makes an engaged optional whose value is built in place from
+     *        _args.
+     *
+     * @param[in] _args  the constructor's arguments, forwarded.
+     */
     template<typename... Args>
     RE_STD_CONSTEXPR explicit
     optional(
@@ -136,6 +149,14 @@ public:
         : base_type(in_place, static_cast<Args&&>(_args)...)
     {}
 
+    /**
+     * @brief Makes an engaged optional whose value is built from _value.
+     *
+     * @note    Not for an optional or a cv-qualified one: the guard keeps the
+     *          copy and move constructors in charge.
+     *
+     * @param[in] _value  the value, forwarded.
+     */
     template<typename Other = Type,
              typename enable_if<allows_value_ctor<Other>::value, int>::type = 0>
     RE_STD_CONSTEXPR
@@ -146,6 +167,12 @@ public:
     {}
 
     // ---- assignment --------------------------------------------------
+
+    /**
+     * @brief Disengages the optional, destroying any value.
+     *
+     * @return *this.
+     */
     optional& operator=(
         nullopt_t
     ) RE_STD_NOEXCEPT
@@ -155,6 +182,13 @@ public:
         return *this;
     }
 
+    /**
+     * @brief Assigns _value to the value held, or builds the value from it when
+     *        disengaged.
+     *
+     * @param[in] _value  the value, forwarded.
+     * @return *this.
+     */
     template<typename Other = Type,
              typename enable_if<allows_value_ctor<Other>::value, int>::type = 0>
     optional& operator=(
@@ -174,56 +208,108 @@ public:
     }
 
     // ---- observers ---------------------------------------------------
+
+    /**
+     * @brief Tests whether the optional holds a value.
+     *
+     * @return true when engaged.
+     */
     RE_STD_CONSTEXPR
     bool has_value() const RE_STD_NOEXCEPT
     {
         return this->m_engaged;
     }
 
+    /**
+     * @brief Tests whether the optional holds a value.
+     *
+     * @return true when engaged.
+     */
     RE_STD_CONSTEXPR explicit
     operator bool() const RE_STD_NOEXCEPT
     {
         return this->m_engaged;
     }
 
-    //   unchecked. Undefined when disengaged - see the header note.
+    /**
+     * @brief Returns a pointer to the value, unchecked.
+     *
+     * @pre The optional is engaged: undefined otherwise; see the header note.
+     * @return a pointer to the value.
+     */
     RE_STD_CONSTEXPR
     const Type* operator->() const
     {
         return re_std::addressof(this->m_value);
     }
 
+    /**
+     * @brief Returns a const pointer to the value, unchecked.
+     *
+     * @pre The optional is engaged.
+     * @return a const pointer to the value.
+     */
     RE_STD_CONSTEXPR_CPP14
     Type* operator->()
     {
         return re_std::addressof(this->m_value);
     }
 
+    /**
+     * @brief Returns the value, unchecked.
+     *
+     * @pre The optional is engaged.
+     * @return a reference to the value.
+     */
     RE_STD_CONSTEXPR
     const Type& operator*() const&
     {
         return this->m_value;
     }
 
+    /**
+     * @brief Returns the value, unchecked.
+     *
+     * @pre The optional is engaged.
+     * @return a const reference to the value.
+     */
     RE_STD_CONSTEXPR_CPP14
     Type& operator*() &
     {
         return this->m_value;
     }
 
+    /**
+     * @brief Returns the value of an rvalue optional, unchecked, for the caller
+     *        to move from.
+     *
+     * @pre The optional is engaged.
+     * @return an rvalue reference to the value.
+     */
     RE_STD_CONSTEXPR_CPP14
     Type&& operator*() &&
     {
         return static_cast<Type&&>(this->m_value);
     }
 
+    /**
+     * @brief Returns the value of a const rvalue optional, unchecked.
+     *
+     * @pre The optional is engaged.
+     * @return a const rvalue reference to the value.
+     */
     RE_STD_CONSTEXPR
     const Type&& operator*() const&&
     {
         return static_cast<const Type&&>(this->m_value);
     }
 
-    //   checked. Throws bad_optional_access when disengaged.
+    /**
+     * @brief Returns the value, checking that there is one.
+     *
+     * @return a const reference to the value; throws bad_optional_access when
+     *         disengaged.
+     */
     RE_STD_CONSTEXPR
     const Type& value() const&
     {
@@ -232,6 +318,12 @@ public:
                    : (internal::throw_bad_optional_access(), this->m_value);
     }
 
+    /**
+     * @brief Returns the value, checking that there is one.
+     *
+     * @return a reference to the value; throws bad_optional_access when
+     *         disengaged.
+     */
     RE_STD_CONSTEXPR_CPP14
     Type& value() &
     {
@@ -243,6 +335,13 @@ public:
         return this->m_value;
     }
 
+    /**
+     * @brief Returns the value of an rvalue optional, checking that there is
+     *        one.
+     *
+     * @return an rvalue reference to the value; throws bad_optional_access when
+     *         disengaged.
+     */
     RE_STD_CONSTEXPR_CPP14
     Type&& value() &&
     {
@@ -254,6 +353,13 @@ public:
         return static_cast<Type&&>(this->m_value);
     }
 
+    /**
+     * @brief Returns a copy of the value, or _fallback converted to Type when
+     *        disengaged.
+     *
+     * @param[in] _fallback  what to give when disengaged, forwarded.
+     * @return the value, or Type(_fallback).
+     */
     template<typename Other>
     RE_STD_CONSTEXPR
     Type value_or(
@@ -265,6 +371,13 @@ public:
                    : static_cast<Type>(static_cast<Other&&>(_fallback));
     }
 
+    /**
+     * @brief Returns the value of an rvalue optional moved out, or _fallback
+     *        converted to Type when disengaged.
+     *
+     * @param[in] _fallback  what to give when disengaged, forwarded.
+     * @return the value moved, or Type(_fallback).
+     */
     template<typename Other>
     RE_STD_CONSTEXPR_CPP14
     Type value_or(
@@ -277,6 +390,10 @@ public:
     }
 
     // ---- modifiers ---------------------------------------------------
+
+    /**
+     * @brief Disengages the optional, destroying any value.
+     */
     void reset() RE_STD_NOEXCEPT
     {
         this->destroy();
@@ -284,6 +401,13 @@ public:
         return;
     }
 
+    /**
+     * @brief Destroys any value, then builds a new one in place from _args.
+     *
+     * @param[in] _args  the constructor's arguments, forwarded.
+     * @post   The optional is engaged.
+     * @return a reference to the new value.
+     */
     template<typename... Args>
     Type& emplace(
         Args&&... _args
@@ -297,6 +421,12 @@ public:
         return this->m_value;
     }
 
+    /**
+     * @brief Exchanges the states of this optional and _other: values swapped,
+     *        or the one value moved across.
+     *
+     * @param[in,out] _other  the optional to exchange with.
+     */
     void swap(
         optional& _other
     ) RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value

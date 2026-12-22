@@ -72,12 +72,14 @@ namespace re_std
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-    // make_pair (C++11+: perfect forwarding, decay + unwrap)
-    //   function: constructs a pair<V1, V2> from forwarded arguments,
-    // where Vi is unwrap_ref_decay<Ti> - decay applied first
-    // (stripping references and cv, and applying array-to-pointer /
-    // function-to-pointer), then reference_wrapper<X> collapsed to
-    // X&. Matches std::make_pair exactly.
+    /**
+     * @brief Makes a pair from forwarded arguments, each type decayed and a
+     *        reference_wrapper unwrapped to a reference, as std::make_pair.
+     *
+     * @param[in] _x  the first value, forwarded.
+     * @param[in] _y  the second value, forwarded.
+     * @return a pair<V1, V2>, Vi unwrap_ref_decay<Ti>.
+     */
     template<typename T1,
              typename T2>
     RE_STD_CONSTEXPR
@@ -96,9 +98,14 @@ namespace re_std
 
 #else
 
-    // make_pair (C++98/03: pass-by-value)
-    //   function: constructs a pair<T1, T2> from copied arguments.
-    // Pass-by-value strips references and cv-qualifiers naturally.
+    /**
+     * @brief Makes a pair from copied arguments: C++98, by value, which drops
+     *        references and cv-qualifiers.
+     *
+     * @param[in] _x  the first value.
+     * @param[in] _y  the second value.
+     * @return a pair<T1, T2>.
+     */
     template<typename T1,
              typename T2>
     pair<T1, T2>

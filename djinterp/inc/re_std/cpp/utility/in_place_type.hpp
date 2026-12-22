@@ -64,6 +64,9 @@ namespace re_std
 template<typename Type>
 struct in_place_type_t
 {
+    /**
+     * @brief Makes the tag that asks for a Type to be built in place.
+     */
     explicit RE_STD_CONSTEXPR
     in_place_type_t() noexcept
     {}

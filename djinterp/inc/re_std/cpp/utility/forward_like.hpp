@@ -103,10 +103,12 @@ struct forward_like_type_
 // FORWARD_LIKE
 // =============================================================================
 
-// forward_like
-//   function: forwards _value with cv- and value-category determined
-// by T. The return type is computed by internal::forward_like_type_;
-// the body is a single static_cast and is constexpr-eligible.
+/**
+ * @brief Forwards _value with T's constness and value category.
+ *
+ * @param[in] _value  the object.
+ * @return _value cast to the type internal::forward_like_type_ gives.
+ */
 template<typename T,
          typename U>
 RE_STD_CONSTEXPR

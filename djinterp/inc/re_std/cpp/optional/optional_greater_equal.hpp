@@ -53,8 +53,14 @@
 namespace re_std
 {
 
-// operator>=
-//   function: optional vs optional.
+/**
+ * @brief Tests whether the left operand is greater than or equal to the right,
+ *        for two optionals: a disengaged optional is less than any engaged one.
+ *
+ * @param[in] _a  the left operand.
+ * @param[in] _b  the right operand.
+ * @return true when _b is disengaged; else false when _a is, else *_a >= *_b.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 bool
@@ -68,9 +74,13 @@ operator>=(
                : (_a.has_value() ? (*_a >= *_b) : (true));
 }
 
-// operator>=
-//   function: optional vs nullopt_t.  A disengaged optional is equal to
-// nullopt and less than everything else.
+/**
+ * @brief Tests whether the left operand is greater than or equal to the right,
+ *        for an optional and nullopt: a disengaged optional equals nullopt and
+ *        is less than anything else.
+ *
+ * @return true: anything is at least nullopt.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 bool
@@ -82,6 +92,14 @@ operator>=(
     return true;
 }
 
+/**
+ * @brief Tests whether the left operand is greater than or equal to the right,
+ *        for nullopt and an optional: a disengaged optional equals nullopt and
+ *        is less than anything else.
+ *
+ * @param[in] _b  the right operand.
+ * @return !_b: true when _b is disengaged.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 bool
@@ -93,9 +111,15 @@ operator>=(
     return !_b.has_value();
 }
 
-// operator>=
-//   function: optional vs value.  A disengaged optional compares as if it
-// were below every value.
+/**
+ * @brief Tests whether the left operand is greater than or equal to the right,
+ *        for an optional and a value: a disengaged optional is below every
+ *        value.
+ *
+ * @param[in] _a  the left operand.
+ * @param[in] _b  the right operand.
+ * @return _a ? *_a >= _b : false.
+ */
 template<typename Type,
          typename Other>
 RE_STD_CONSTEXPR
@@ -108,6 +132,15 @@ operator>=(
     return _a.has_value() ? (*_a >= _b) : (false);
 }
 
+/**
+ * @brief Tests whether the left operand is greater than or equal to the right,
+ *        for a value and an optional: a disengaged optional is below every
+ *        value.
+ *
+ * @param[in] _a  the left operand.
+ * @param[in] _b  the right operand.
+ * @return _b ? _a >= *_b : true.
+ */
 template<typename Type,
          typename Other>
 RE_STD_CONSTEXPR

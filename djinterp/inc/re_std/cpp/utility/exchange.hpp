@@ -59,9 +59,14 @@ namespace re_std
 
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
 
-    // exchange (C++14+: relaxed constexpr permits multi-statement body)
-    //   function: replaces obj's value with new_value and returns the
-    // previous value.
+    /**
+     * @brief Replaces _obj's value with _new_value and returns the old value
+     *        (constexpr from C++14).
+     *
+     * @param[in,out] _obj        the object.
+     * @param[in]     _new_value  the value to give it, forwarded.
+     * @return _obj's previous value.
+     */
     template<typename Type,
              typename Other>
     RE_STD_CONSTEXPR
@@ -79,7 +84,14 @@ namespace re_std
 
 #else  // C++11
 
-    // exchange (C++11: not constexpr - multi-statement body)
+    /**
+     * @brief Replaces _obj's value with _new_value and returns the old value:
+     *        C++11, not constexpr.
+     *
+     * @param[in,out] _obj        the object.
+     * @param[in]     _new_value  the value to give it, forwarded.
+     * @return _obj's previous value.
+     */
     template<typename Type,
              typename Other>
     Type

@@ -55,10 +55,14 @@ namespace re_std
 // DECLVAL
 // =============================================================================
 
-// declval
-//   function: declared-only - never defined, never invokable. Used
-// inside unevaluated operands to obtain a value of type T without
-// requiring T to be default-constructible.
+/**
+ * @brief Gives a value of Type in an unevaluated operand, without Type being
+ *        constructible.
+ *
+ * @warning Declared only: odr-using it is ill-formed.
+ *
+ * @return a Type rvalue reference, in unevaluated operands only.
+ */
 template<typename Type>
 typename add_rvalue_reference<Type>::type
 declval() noexcept;

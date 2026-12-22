@@ -79,10 +79,14 @@ namespace re_std
 // 1.  OPERATOR<=>
 //==============================================================================
 
-// operator<=>
-//   function: lexicographic three-way comparison of two pairs. The
-// return type is common_comparison_category of the first-element
-// and second-element <=> result types.
+/**
+ * @brief Orders two pairs lexicographically (C++20).
+ *
+ * @param[in] _lhs  the left pair.
+ * @param[in] _rhs  the right pair.
+ * @return first's <=> result when not equal, else second's, in the common
+ *         comparison category of the two.
+ */
 template<typename T1,
          typename T2,
          typename U1,

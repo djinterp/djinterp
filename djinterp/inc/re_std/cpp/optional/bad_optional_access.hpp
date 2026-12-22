@@ -79,18 +79,25 @@ namespace re_std
     {
     public:
 
-        //   not constexpr, as std's is not: on Tier 1 the base's constructor
-        // is not constexpr before C++26, and a constexpr constructor that can
-        // never produce a constant expression is ill-formed.
+        /**
+         * @brief Makes the exception.
+         *
+         * @note    Not constexpr, as std's is not: on Tier 1 the base's
+         *          constructor is not constexpr before C++26, and a constexpr
+         *          constructor that can never give a constant expression is
+         *          ill-formed.
+         */
         bad_optional_access() RE_STD_NOEXCEPT
         {}
 
-        // what
-        //   function: returns a static C-string describing the error.
-        //             Marked `override` and `noexcept` to match the
-        //             std::exception virtual contract on Tier 1; on
-        //             Tier 2 (no base), it is a plain non-virtual
-        //             member.
+        /**
+         * @brief Describes the error.
+         *
+         * @note    override and noexcept on Tier 1, as std::exception's virtual
+         *          requires; on Tier 2, with no base, a plain member.
+         *
+         * @return a static string: "bad optional access".
+         */
         const char* what() const RE_STD_NOEXCEPT
         #if RE_STD_HAS_EXCEPTIONS
             override
@@ -104,31 +111,21 @@ namespace re_std
 namespace internal
 {
 
-    // throw_bad_optional_access
-    //   function: raise bad_optional_access. Added 2026-08-25 - optional.hpp
-    // called internal::throw_bad_optional_access() in three places and no
-    // definition existed anywhere in the corpus, so <optional> did not
-    // compile.
-    //
-    //   WHY A FUNCTION AND NOT A BARE `throw` AT EACH CALL SITE:
-    //   value() is constexpr and its body is a conditional expression -
-    //     return engaged ? m_value : (throw_bad_optional_access(), m_value)
-    //   - and a throw-expression is not usable as an operand there before
-    //   C++14. Routing through a function call keeps the expression valid
-    //   at every tier and puts the exceptions-disabled handling in ONE
-    //   place rather than three.
-    //
-    //   NOT MARKED RE_STD_CONSTEXPR: it never succeeds, so it can never appear
-    // in a successful constant evaluation. Marking it constexpr would
-    // suggest otherwise. The enclosing value() stays constexpr regardless
-    // - a constexpr function may contain a call that is only reachable on
-    // a path the evaluation does not take.
-    //
-    //   WITH EXCEPTIONS DISABLED there is no way to report the error and
-    // no value to return, so the only honest action is to terminate.
-    // Returning a reference to the disengaged storage would hand the
-    // caller an uninitialised object, which is strictly worse than a
-    // clean abort.
+    /**
+     * @brief Reports access to a disengaged optional: throws
+     *        bad_optional_access, or aborts with exceptions off.
+     *
+     * @note    A function, not a throw at each call: value() is constexpr, and
+     *          its conditional expression could not take a throw-expression
+     *          before C++14; the call keeps it valid at every tier, with the
+     *          exceptions-off handling in one place.
+     * @note    Not constexpr: it never succeeds, so it is never part of a
+     *          constant evaluation, and value() stays constexpr on the paths
+     *          that do not reach it.
+     * @note    With exceptions off there is nothing to report the error with
+     *          and no value to return; aborting beats handing back a reference
+     *          to uninitialized storage.
+     */
     RE_STD_INLINE
     void
     throw_bad_optional_access()

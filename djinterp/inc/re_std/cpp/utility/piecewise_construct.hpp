@@ -68,11 +68,13 @@ namespace re_std
 //   struct: disambiguation tag for pair's piecewise constructor.
 struct piecewise_construct_t
 {
-    //   DEFAULTED, not user-provided.  A user-provided `{}` body would make
-    // the type non-literal, and then `piecewise_construct` could not be a
-    // constexpr object at all.  `= default` keeps the default constructor
-    // trivial and the type literal, while `explicit` still stops an
-    // accidental `{}` converting silently.  std spells it the same way.
+    /**
+     * @brief Makes the tag; explicit, so {} does not convert to it silently.
+     *
+     * @note    Defaulted, not user-provided: a user-provided body would make
+     *          the type non-literal, and piecewise_construct could not be a
+     *          constexpr object. std spells it the same way.
+     */
     explicit
     piecewise_construct_t() = default;
 };

@@ -55,9 +55,12 @@ namespace re_std
 // AS_CONST
 // =============================================================================
 
-// as_const (lvalue overload)
-//   function: returns a const reference to the argument. Single-
-// statement; constexpr-eligible from C++11.
+/**
+ * @brief Returns _value as a const lvalue.
+ *
+ * @param[in,out] _value  the object.
+ * @return a const reference to _value.
+ */
 template<typename Type>
 RE_STD_CONSTEXPR
 typename add_const<Type>::type&
@@ -68,10 +71,10 @@ as_const(
     return _value;
 }
 
-// as_const (rvalue overload, deleted)
-//   function: forbidden - as_const on an rvalue would return a
-// reference to a soon-to-die temporary. Deletion is part of the
-// standard's interface.
+/**
+ * @brief Deleted: as_const on an rvalue would return a reference to a temporary
+ *        about to die, as std forbids.
+ */
 template<typename Type>
 void
 as_const(

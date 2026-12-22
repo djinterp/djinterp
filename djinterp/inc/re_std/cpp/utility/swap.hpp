@@ -78,8 +78,13 @@ namespace re_std
 
     #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-        // swap (C++14+: constexpr, move-based, conditional noexcept)
-        //   function: exchanges _lhs and _rhs using move semantics.
+        /**
+         * @brief Exchanges _lhs and _rhs by moves: constexpr, noexcept when
+         *        Type moves without throwing (C++14).
+         *
+         * @param[in,out] _lhs  the first object.
+         * @param[in,out] _rhs  the second object.
+         */
         template<typename Type>
         RE_STD_CONSTEXPR
         void
@@ -99,9 +104,15 @@ is_nothrow_move_assignable<Type>::value)
 
     #else  // rvalue references but no variadic templates
 
-        // swap (C++14+ without variadic templates: constexpr, move-based)
-        //   no noexcept clause - the requisite is_nothrow_* traits
-        //   are not available without variadic templates.
+        /**
+         * @brief Exchanges _lhs and _rhs by moves: constexpr (C++14 without
+         *        variadic templates).
+         *
+         * @note    No noexcept: the traits it needs want variadic templates.
+         *
+         * @param[in,out] _lhs  the first object.
+         * @param[in,out] _rhs  the second object.
+         */
         template<typename Type>
         RE_STD_CONSTEXPR
         void
@@ -123,8 +134,13 @@ is_nothrow_move_assignable<Type>::value)
 
     #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 
-        // swap (C++11: move-based, conditional noexcept)
-        //   function: exchanges _lhs and _rhs using move semantics.
+        /**
+         * @brief Exchanges _lhs and _rhs by moves: noexcept when Type moves
+         *        without throwing (C++11).
+         *
+         * @param[in,out] _lhs  the first object.
+         * @param[in,out] _rhs  the second object.
+         */
         template<typename Type>
         void
         swap(
@@ -143,7 +159,13 @@ is_nothrow_move_assignable<Type>::value)
 
     #else  // rvalue references but no variadic templates
 
-        // swap (C++11 without variadic templates: move-based)
+        /**
+         * @brief Exchanges _lhs and _rhs by moves (C++11 without variadic
+         *        templates).
+         *
+         * @param[in,out] _lhs  the first object.
+         * @param[in,out] _rhs  the second object.
+         */
         template<typename Type>
         void
         swap(
@@ -162,8 +184,12 @@ is_nothrow_move_assignable<Type>::value)
 
 #else
 
-    // swap (C++98/03: copy-based)
-    //   function: exchanges _lhs and _rhs via copy.
+    /**
+     * @brief Exchanges _lhs and _rhs by copies (C++98).
+     *
+     * @param[in,out] _lhs  the first object.
+     * @param[in,out] _rhs  the second object.
+     */
     template<typename Type>
     void
     swap(
@@ -186,10 +212,16 @@ is_nothrow_move_assignable<Type>::value)
 
 #if RE_STD_LANG_IS_CPP14_OR_HIGHER
 
-    // swap (C++14+ array overload: constexpr)
-    //   function: element-wise exchanges two arrays of the same extent.
-    // No noexcept clause: would need is_nothrow_swappable, which
-    // re_std does not yet provide.
+    /**
+     * @brief Exchanges two arrays of one extent element by element: constexpr
+     *        (C++14).
+     *
+     * @note    No noexcept: it would need is_nothrow_swappable, which re_std
+     *          does not yet have.
+     *
+     * @param[in,out] _lhs  the first array.
+     * @param[in,out] _rhs  the second array.
+     */
     template<typename Type,
              std::size_t Size>
     RE_STD_CONSTEXPR
@@ -210,7 +242,12 @@ is_nothrow_move_assignable<Type>::value)
 
 #elif RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    // swap (C++11 array overload)
+    /**
+     * @brief Exchanges two arrays of one extent element by element (C++11).
+     *
+     * @param[in,out] _lhs  the first array.
+     * @param[in,out] _rhs  the second array.
+     */
     template<typename Type,
              std::size_t Size>
     void
@@ -230,7 +267,12 @@ is_nothrow_move_assignable<Type>::value)
 
 #else
 
-    // swap (C++98/03 array overload)
+    /**
+     * @brief Exchanges two arrays of one extent element by element (C++98).
+     *
+     * @param[in,out] _lhs  the first array.
+     * @param[in,out] _rhs  the second array.
+     */
     template<typename Type,
              std::size_t Size>
     void

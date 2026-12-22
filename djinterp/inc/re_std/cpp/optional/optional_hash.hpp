@@ -71,6 +71,14 @@ struct hash<optional<Type> >
     // unlikely to be produced by hashing a small integer.
     static const size_t k_disengaged_hash = static_cast<size_t>(0x9E3779B9u);
 
+    /**
+     * @brief Hashes an optional: its value's hash when engaged, else a fixed
+     *        value.
+     *
+     * @param[in] _value  the optional.
+     * @return hash<remove_const_t<Type>>()(*_value), or k_disengaged_hash when
+     *         disengaged.
+     */
     size_t operator()(
         const optional<Type>& _value
     ) const
