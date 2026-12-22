@@ -5506,9 +5506,50 @@ d_internal_desc_say_swap(
 }
 
 /**
+ * @brief Whether a term says a name anywhere: a list headed by "name", as a
+ *        reply that names a thing says one ("I called the stack todo.").
+ *
+ * @param[in] _session  the session: its symbols.
+ * @param[in] _term     the term.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_say_names(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _term
+)
+{
+    // a name itself
+    if (d_desc_term_is(_session,
+                       _term,
+                       "name"))
+    {
+        return 1;
+    }
+
+    // each item of a list, for one
+    for (size_t i = 0;
+         ( (_term != NULL)                    &&
+           (_term->kind == D_DESC_TERM_LIST)  &&
+           (i < _term->count) );
+         ++i)
+    {
+        if (d_internal_desc_say_names(_session,
+                                      _term->items[i]))
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief A reply's term as d_desc_say_led says it: its receiver's "the
  *        stack" swapped for what the reply names it, by its name or by its
- *        place as the style says (DS139 C).
+ *        place as the style says (DS139 C); by its place where the term
+ *        says a name of its own, so that a stack just named is not said by
+ *        that name twice ("I called the first stack todo.").
  *
  * @param[in,out] _session  the session.
  * @param[in]     _reply    the reply.
@@ -5530,9 +5571,12 @@ d_internal_desc_say_named(
     const unsigned             named = (_style != NULL)
                                            ? _style->named
                                            : (unsigned)D_CFG_DESC_STYLE_NAMED;
-    const struct dj_desc_term* with = (named == D_DESC_NAMED_PLACE)
-                                          ? placed
-                                          : _reply->named[_index];
+    const struct dj_desc_term* with =
+        ( (named == D_DESC_NAMED_PLACE)  ||
+          (d_internal_desc_say_names(_session,
+                                     _reply->say[_index])) )
+            ? placed
+            : _reply->named[_index];
 
     *_swapped = 0;
 

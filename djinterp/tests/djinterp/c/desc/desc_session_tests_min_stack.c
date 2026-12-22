@@ -885,7 +885,8 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_two_list[] =
 };
 
 // two stacks with no names: called by their place, and answered by it, with
-// "the" or without: "first stack", "2nd stack" (DS92 to DS95)
+// "the" or without: "first stack", "2nd stack" (DS92 to DS95); then named,
+// each by its place as it is named (DS139 C)
 static const struct dj_tests_desc_exchange dj_internal_tests_desc_unnamed[] =
 {
     { "@1 push 3 and 4",          "I pushed 3 and 4; 4 is on top." },
@@ -905,6 +906,12 @@ static const struct dj_tests_desc_exchange dj_internal_tests_desc_unnamed[] =
     { "what is on top of that?",  "Do you mean the first stack or the "
                                   "second stack?" },
     { "2nd stack",                "5 is on top." },
+    { "call the stack todo",      "Do you mean the first stack or the "
+                                  "second stack?" },
+    { "the first",                "I called the first stack todo." },
+    { "how big is todo?",         "Todo holds two numbers." },
+    { "call the stack chores",    "Do you mean todo or the second stack?" },
+    { "the second",               "I called the second stack chores." },
     { NULL, NULL }
 };
 
