@@ -29,13 +29,12 @@
 * pack stays where it belongs: it is C++ notation for describing a column, and
 * the column it describes is this struct.
 *
-* Two relations, not one. `DKvPair::operator==` in the C++ tree compares key
-* only, which contradicts body-options.tex's definition of identity as key and
-* value. The reason it was never a one-line fix is that `operator<` is key-only
-* and correctly so, so repairing `==` in place breaks strict-weak-ordering
-* consistency. The core therefore names the two relations separately from the
-* start - `d_option_key_less` / `d_option_key_eq` for the ordering, and
-* `d_option_eq` for identity - and neither face gets to conflate them.
+* Two relations, not one. Identity is key and value, as body-options.tex
+* defines it; the ordering, which a sorted set needs, reads the key alone. The
+* core names the two apart - `d_option_key_less` / `d_option_key_eq` for the
+* ordering, and `d_option_eq` for identity - and so does the C++ tree's
+* `DKvPair`, whose `operator==` compares key and value and `key_eq` the key
+* (ruled 2026.12.22), so neither face conflates them.
 *
 * Equality takes its comparator as an argument. Byte comparison is not value
 * comparison: floats and padding both break it. Where the per-type equality
@@ -77,7 +76,7 @@
 * path:      /inc/djinterp/c/option/option_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
