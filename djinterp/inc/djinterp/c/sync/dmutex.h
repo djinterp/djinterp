@@ -125,10 +125,14 @@ TABLE OF CONTENTS
 // D_MUTEX_HAS_PTHREAD
 //   feature: 1 when POSIX threads are available.
 #ifndef D_MUTEX_HAS_PTHREAD
-    #if defined(__unix__) || defined(__unix) ||     \
-        defined(__linux__) || defined(__APPLE__) || \
-        defined(__MACH__) || defined(__FreeBSD__) || \
-        defined(__OpenBSD__) || defined(__NetBSD__)
+    #if ( defined(__unix__)     ||                                          \
+          defined(__unix)       ||                                          \
+          defined(__linux__)    ||                                          \
+          defined(__APPLE__)    ||                                          \
+          defined(__MACH__)     ||                                          \
+          defined(__FreeBSD__)  ||                                          \
+          defined(__OpenBSD__)  ||                                          \
+          defined(__NetBSD__) )
         #define D_MUTEX_HAS_PTHREAD 1
     #else
         #define D_MUTEX_HAS_PTHREAD 0

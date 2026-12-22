@@ -98,9 +98,13 @@ void tests_fs_link(
               DError ec_link;
               DPath  real = fs_test_path(D_CF_TEST_FILE);
 
-              return ( (!create_symlink(fs_test_invalid_path(), real, ec_target)) &&
-                       (ec_target.value() == EINVAL)                              &&
-                       (!create_symlink(real, fs_test_invalid_path(), ec_link))   &&
+              return ( (!create_symlink(fs_test_invalid_path(),
+                                        real,
+                                        ec_target))   &&
+                       (ec_target.value() == EINVAL)  &&
+                       (!create_symlink(real,
+                                        fs_test_invalid_path(),
+                                        ec_link))     &&
                        (ec_link.value() == EINVAL) );
           });
 

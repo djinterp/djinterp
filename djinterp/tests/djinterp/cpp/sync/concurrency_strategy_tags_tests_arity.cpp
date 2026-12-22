@@ -82,10 +82,11 @@ bool tests_arity_is_scoped()
         typename std::underlying_type<DConcurrencyArity::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( std::is_class<DConcurrencyArity>::value                &&
-          std::is_enum<DConcurrencyArity::value>::value                         &&
-          std::is_convertible<DConcurrencyArity::value, int>::value            &&
-          std::is_convertible<DConcurrencyArity::value, underlying_type>::value &&
+        ( std::is_class<DConcurrencyArity>::value                    &&
+          std::is_enum<DConcurrencyArity::value>::value              &&
+          std::is_convertible<DConcurrencyArity::value, int>::value  &&
+          std::is_convertible<DConcurrencyArity::value,
+                              underlying_type>::value                &&
           !std::is_convertible<int, DConcurrencyArity::value>::value );
 
     static_assert(scoped, "DConcurrencyArity must scope an enum named value");

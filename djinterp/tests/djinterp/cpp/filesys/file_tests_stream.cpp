@@ -137,8 +137,10 @@ void tests_fs_stream(
               DError ec;
               DFile  f;
 
-              return ( (!f.open(fs_test_path("no_such_open_file"), "rb", ec)) &&
-                       (ec.failed()) &&
+              return ( (!f.open(fs_test_path("no_such_open_file"),
+                                "rb",
+                                ec))  &&
+                       (ec.failed())  &&
                        (!f.is_open()) );
           });
 

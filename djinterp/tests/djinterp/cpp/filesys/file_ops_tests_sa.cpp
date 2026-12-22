@@ -480,9 +480,11 @@ struct dj_test_object* d_tests_ops_rename(void)
         djinterp::DError ec;
 
         d_tests_ops_write(from, "payload");
-        moved = djinterp::rename(djinterp::DPath(from), djinterp::DPath(to), ec) &&
-                !ec.failed() &&
-                !d_tests_ops_exists(from) &&
+        moved = djinterp::rename(djinterp::DPath(from),
+                                 djinterp::DPath(to),
+                                 ec)       &&
+                !ec.failed()               &&
+                !d_tests_ops_exists(from)  &&
                 d_tests_ops_exists(to);
         content_ok = d_tests_ops_content_is(to, "payload");
 
@@ -535,9 +537,11 @@ struct dj_test_object* d_tests_ops_copy_file(void)
         djinterp::DError ec;
 
         d_tests_ops_write(src, "the original bytes");
-        copied = djinterp::copy_file(djinterp::DPath(src), djinterp::DPath(dst), ec) &&
-                 !ec.failed() &&
-                 d_tests_ops_exists(src) &&
+        copied = djinterp::copy_file(djinterp::DPath(src),
+                                     djinterp::DPath(dst),
+                                     ec)  &&
+                 !ec.failed()             &&
+                 d_tests_ops_exists(src)  &&
                  d_tests_ops_exists(dst);
         content_ok = d_tests_ops_content_is(dst, "the original bytes");
 

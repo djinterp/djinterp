@@ -158,11 +158,16 @@ bool d_tests_datomic_fixed_uint16(
 
     d_atomic_store_uint16(&neighbours[1], (uint16_t)0x30u);
     result = D_TEST_CHECK_MSG(_suite, "fetch_ops",
-        (d_atomic_fetch_add_uint16(&neighbours[1], (uint16_t)0x10u) == 0x30u) &&
-        (d_atomic_fetch_sub_uint16(&neighbours[1], (uint16_t)0x01u) == 0x40u) &&
-        (d_atomic_fetch_or_uint16(&neighbours[1], (uint16_t)0x40u) == 0x3Fu)  &&
-        (d_atomic_fetch_xor_uint16(&neighbours[1], (uint16_t)0x0Fu) == 0x7Fu) &&
-        (d_atomic_fetch_and_uint16(&neighbours[1], (uint16_t)0x60u) == 0x70u) &&
+        (d_atomic_fetch_add_uint16(&neighbours[1],
+                                   (uint16_t)0x10u) == 0x30u)  &&
+        (d_atomic_fetch_sub_uint16(&neighbours[1],
+                                   (uint16_t)0x01u) == 0x40u)  &&
+        (d_atomic_fetch_or_uint16(&neighbours[1],
+                                  (uint16_t)0x40u) == 0x3Fu)   &&
+        (d_atomic_fetch_xor_uint16(&neighbours[1],
+                                   (uint16_t)0x0Fu) == 0x7Fu)  &&
+        (d_atomic_fetch_and_uint16(&neighbours[1],
+                                   (uint16_t)0x60u) == 0x70u)  &&
         (d_atomic_load_uint16(&neighbours[1]) == 0x60u),
         "fetch ops") && result;
 
@@ -238,13 +243,13 @@ bool d_tests_datomic_fixed_uint32(
 
     d_atomic_store_uint32(&val, 0xF0u);
     result = D_TEST_CHECK_MSG(_suite, "fetch_ops",
-                          (d_atomic_fetch_add_uint32(&val, 0x10u) == 0xF0u) &&
-                          (d_atomic_fetch_sub_uint32(&val, 0x01u) == 0x100u) &&
-                          (d_atomic_fetch_or_uint32(&val, 0x100u) == 0xFFu) &&
-                          (d_atomic_fetch_xor_uint32(&val, 0x0Fu) == 0x1FFu) &&
-                          (d_atomic_fetch_and_uint32(&val, 0x1F0u) == 0x1F0u) &&
-                          (d_atomic_load_uint32(&val) == 0x1F0u),
-                          "fetch ops") && result;
+        (d_atomic_fetch_add_uint32(&val, 0x10u) == 0xF0u)    &&
+        (d_atomic_fetch_sub_uint32(&val, 0x01u) == 0x100u)   &&
+        (d_atomic_fetch_or_uint32(&val, 0x100u) == 0xFFu)    &&
+        (d_atomic_fetch_xor_uint32(&val, 0x0Fu) == 0x1FFu)   &&
+        (d_atomic_fetch_and_uint32(&val, 0x1F0u) == 0x1F0u)  &&
+        (d_atomic_load_uint32(&val) == 0x1F0u),
+        "fetch ops") && result;
 
     d_atomic_store_uint32(&val, UINT32_MAX);
     old    = d_atomic_fetch_add_uint32(&val, 1u);

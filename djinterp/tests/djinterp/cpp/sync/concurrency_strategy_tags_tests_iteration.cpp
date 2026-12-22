@@ -87,11 +87,12 @@ bool tests_iteration_is_scoped()
         typename std::underlying_type<DIterationConsistency::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( std::is_class<DIterationConsistency>::value                &&
-          std::is_enum<DIterationConsistency::value>::value                         &&
-          std::is_convertible<DIterationConsistency::value, int>::value            &&
-          std::is_convertible<DIterationConsistency::value, underlying_type>::value &&
-          std::is_convertible<DIterationConsistency::value, bool>::value           &&
+        ( std::is_class<DIterationConsistency>::value                     &&
+          std::is_enum<DIterationConsistency::value>::value               &&
+          std::is_convertible<DIterationConsistency::value, int>::value   &&
+          std::is_convertible<DIterationConsistency::value,
+                              underlying_type>::value                     &&
+          std::is_convertible<DIterationConsistency::value, bool>::value  &&
           !std::is_convertible<int, DIterationConsistency::value>::value );
 
     static_assert(scoped, "DIterationConsistency must scope an enum named value");

@@ -489,9 +489,10 @@ public:
      */
     template<typename U,
              typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<U>::type, variant>::value &&
-                 (internal::best_match<U, Types...>::value
-                    < sizeof...(Types))
+                 ( (!re_std::is_same<typename re_std::decay<U>::type,
+                                     variant>::value) &&
+                   (internal::best_match<U, Types...>::value
+                      < sizeof...(Types)) )
              >::type>
     variant(
         U&& _u
@@ -514,8 +515,9 @@ public:
     template<typename T,
              typename... Args,
              typename = typename re_std::enable_if<
-                 (internal::index_of<T, Types...>::value < sizeof...(Types)) &&
-                 re_std::is_constructible<T, Args...>::value
+                 ( (internal::index_of<T, Types...>::value
+                      < sizeof...(Types)) &&
+                   (re_std::is_constructible<T, Args...>::value) )
              >::type>
     explicit
     variant(
@@ -539,8 +541,8 @@ public:
              typename... Args,
              typename T = typename internal::va_type_at<I, Types...>::type,
              typename = typename re_std::enable_if<
-                 (I < sizeof...(Types)) &&
-                 re_std::is_constructible<T, Args...>::value
+                 ( (I < sizeof...(Types)) &&
+                   (re_std::is_constructible<T, Args...>::value) )
              >::type>
     explicit
     variant(
@@ -634,9 +636,10 @@ public:
      */
     template<typename U,
              typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<U>::type, variant>::value &&
-                 (internal::best_match<U, Types...>::value
-                    < sizeof...(Types))
+                 ( (!re_std::is_same<typename re_std::decay<U>::type,
+                                     variant>::value) &&
+                   (internal::best_match<U, Types...>::value
+                      < sizeof...(Types)) )
              >::type>
     variant& operator=(
         U&& _u

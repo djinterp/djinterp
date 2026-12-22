@@ -110,10 +110,11 @@ bool tests_progress_is_scoped()
         typename std::underlying_type<DConcurrencyProgress::value>::type;
 
     D_CONSTEXPR bool scoped =
-        ( std::is_class<DConcurrencyProgress>::value                &&
-          std::is_convertible<DConcurrencyProgress::value, int>::value            &&
-          std::is_convertible<DConcurrencyProgress::value, underlying_type>::value &&
-          !std::is_convertible<int, DConcurrencyProgress::value>::value            &&
+        ( std::is_class<DConcurrencyProgress>::value                     &&
+          std::is_convertible<DConcurrencyProgress::value, int>::value   &&
+          std::is_convertible<DConcurrencyProgress::value,
+                              underlying_type>::value                    &&
+          !std::is_convertible<int, DConcurrencyProgress::value>::value  &&
           std::is_convertible<DConcurrencyProgress::value, bool>::value );
 
     static_assert(scoped, "DConcurrencyProgress must scope an enum named value");
