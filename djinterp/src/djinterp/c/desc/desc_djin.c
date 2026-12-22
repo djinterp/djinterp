@@ -17,7 +17,9 @@
 * and --tree, so is each settled row's line (DS74 A): one the file has as it
 * is stays, a word another of the tree's files has is left to it, and while
 * the file has a word with another line and no --replace, the file is not
-* written. Every lexicon it reads from a file, and the file it writes read
+* written. A line --replace puts in place of a word's keeps the frames its old
+* line had made by hand, with a "+" mark the form does not ask about (DS116
+* B). Every lexicon it reads from a file, and the file it writes read
 * back, takes as many phrases a frame as desc.frame_phrases lets (DS67 A).
 *   The batch run over the review Sheet (--sheet) drafts a tab for each of
 * the four classes the form asks about, as the Words tab has words of it:
@@ -784,6 +786,202 @@ d_internal_desc_djin_session(
     }
 
     return session;
+}
+
+/**
+ * @brief The next frame of a .lex line: its value, quoted or not, after
+ *        " frame=".
+ *
+ * @param[in]  _line   the line.
+ * @param[in]  _size   its size in bytes.
+ * @param[in]  _from   where to look from.
+ * @param[out] _value  the value's start.
+ * @param[out] _count  its size.
+ * @param[out] _end    where the frame ends, past its closing quote.
+ * @return 1 when there is one, else 0.
+ */
+static int
+d_internal_desc_djin_frame_next(
+    const char* _line,
+    size_t      _size,
+    size_t      _from,
+    size_t*     _value,
+    size_t*     _count,
+    size_t*     _end
+)
+{
+    static const char key[] = " frame=";
+    const size_t      n     = sizeof(key) - 1u;
+
+    // each place a frame could start
+    for (size_t at = _from; at + n < _size; ++at)
+    {
+        // not a frame here
+        if (memcmp(_line + at,
+                   key,
+                   n) != 0)
+        {
+            continue;
+        }
+
+        const int quoted = (_line[at + n] == '"');
+        size_t    end    = at + n + (quoted ? 1u : 0u);
+
+        *_value = end;
+
+        // to its closing quote, or its first space
+        while ( (end < _size) &&
+                (_line[end] != (quoted ? '"' : ' ')) )
+        {
+            ++end;
+        }
+
+        *_count = end - *_value;
+        *_end   = (quoted && (end < _size)) ? end + 1u : end;
+
+        return 1;
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a .lex line has a frame: the same value, quoted or not.
+ *
+ * @param[in] _line   the line.
+ * @param[in] _frame  the frame's value.
+ * @param[in] _count  its size.
+ * @return 1 when it has, else 0.
+ */
+static int
+d_internal_desc_djin_frame_has(
+    const char* _line,
+    const char* _frame,
+    size_t      _count
+)
+{
+    const size_t size  = strlen(_line);
+    size_t       at    = 0u;
+    size_t       value = 0u;
+    size_t       count = 0u;
+
+    // each of its frames, for this one
+    while (d_internal_desc_djin_frame_next(_line,
+                                           size,
+                                           at,
+                                           &value,
+                                           &count,
+                                           &at))
+    {
+        // the same
+        if ( (count == _count) &&
+             (memcmp(_line + value,
+                     _frame,
+                     _count) == 0) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief A settled line, with each frame of the line it puts itself in place
+ *        of that was made by hand (DS116 B): one with a mark the word form
+ *        cannot ask about, a receiver said first ("to>to+", DS109 C), which
+ *        the settled line lacks, put after its own frames, or at its end
+ *        where it has none.
+ *
+ * @param[in] _old       the line it puts itself in place of.
+ * @param[in] _old_size  its size in bytes.
+ * @param[in] _line      the settled line.
+ * @return the line, malloc'd; NULL for no memory.
+ */
+static char*
+d_internal_desc_djin_by_hand(
+    const char* _old,
+    size_t      _old_size,
+    const char* _line
+)
+{
+    const size_t size   = strlen(_line);
+    size_t       at     = 0u;
+    size_t       value  = 0u;
+    size_t       count  = 0u;
+    size_t       after  = size;
+    size_t       kept   = 0u;
+    char*        made   = NULL;
+
+    // where its own frames end
+    while (d_internal_desc_djin_frame_next(_line,
+                                           size,
+                                           at,
+                                           &value,
+                                           &count,
+                                           &at))
+    {
+        after = at;
+    }
+
+    made = (char*)malloc(size + _old_size + 1u);
+
+    // no memory
+    if (made == NULL)
+    {
+        return NULL;
+    }
+
+    memcpy(made,
+           _line,
+           after);
+    kept = after;
+    at   = 0u;
+
+    // each frame of the old line's with a "+" mark the settled line lacks
+    while (d_internal_desc_djin_frame_next(_old,
+                                           _old_size,
+                                           at,
+                                           &value,
+                                           &count,
+                                           &at))
+    {
+        // the form's own, or one the settled line has: not kept
+        if ( (memchr(_old + value,
+                     '+',
+                     count) == NULL)                          ||
+             d_internal_desc_djin_frame_has(_line,
+                                            _old + value,
+                                            count) )
+        {
+            continue;
+        }
+
+        const int quoted = (memchr(_old + value,
+                                   ' ',
+                                   count) != NULL);
+
+        memcpy(made + kept,
+               quoted ? " frame=\"" : " frame=",
+               quoted ? 8u : 7u);
+        kept += quoted ? 8u : 7u;
+        memcpy(made + kept,
+               _old + value,
+               count);
+        kept += count;
+
+        // its closing quote
+        if (quoted)
+        {
+            made[kept++] = '"';
+        }
+    }
+
+    memcpy(made + kept,
+           _line + after,
+           size - after + 1u);
+
+    return made;
 }
 
 #endif  // D_CFG_DESC_ENGLISH
@@ -2126,14 +2324,31 @@ d_internal_desc_djin_into_has(
                                                  _into->size,
                                                  _at,
                                                  &start);
+    // the settled line, with the file's frames made by hand (DS116 B)
+    char* const line = d_internal_desc_djin_by_hand(_into->text + start,
+                                                    length,
+                                                    _line);
+    int         placed = 0;
+
+    // no memory: said
+    if (line == NULL)
+    {
+        (void)snprintf(_why,
+                       _cap,
+                       "%s",
+                       "no memory");
+
+        return -1;
+    }
 
     // the file's line, as the settled one is
-    if ( (length == strlen(_line)) &&
+    if ( (length == strlen(line)) &&
          (memcmp(_into->text + start,
-                 _line,
+                 line,
                  length) == 0) )
     {
         ++_into->same;
+        free(line);
 
         return 0;
     }
@@ -2145,22 +2360,24 @@ d_internal_desc_djin_into_has(
         d_internal_desc_djin_name_add(_into->kept_names,
                                       sizeof(_into->kept_names),
                                       _word);
+        free(line);
 
         return 0;
     }
 
-    int placed = d_desc_lexicon_place(_into->text,
-                                      _into->size,
-                                      _line,
-                                      (_args->has_domain != 0)
-                                          ? NULL
-                                          : D_INTERNAL_DESC_DJIN_PART,
-                                      D_DESC_PLACE_REPLACE,
-                                      &out,
-                                      &out_size,
-                                      &at,
-                                      _why,
-                                      _cap);
+    placed = d_desc_lexicon_place(_into->text,
+                                  _into->size,
+                                  line,
+                                  (_args->has_domain != 0)
+                                      ? NULL
+                                      : D_INTERNAL_DESC_DJIN_PART,
+                                  D_DESC_PLACE_REPLACE,
+                                  &out,
+                                  &out_size,
+                                  &at,
+                                  _why,
+                                  _cap);
+    free(line);
 
     // the word's line, replaced
     if (placed == 0)
@@ -3092,20 +3309,32 @@ d_internal_desc_djin_place(
                                                           _why,
                                                           _cap);
 
-    // the word's line replaced, where it has one and --replace says so
+    // the word's line replaced, where it has one and --replace says so,
+    // with its frames made by hand (DS116 B)
     if ( (placed == 1) &&
          (_args->replace != 0) )
     {
-        placed = (d_desc_lexicon_place(_text,
-                                       _size,
-                                       _line,
-                                       part,
-                                       D_DESC_PLACE_REPLACE,
-                                       _out,
-                                       _out_size,
-                                       _at,
-                                       _why,
-                                       _cap) == 0) ? 2 : -1;
+        size_t       start  = 0u;
+        const size_t length = d_internal_desc_djin_line_at(_text,
+                                                           _size,
+                                                           *_at,
+                                                           &start);
+        char* const  line   = d_internal_desc_djin_by_hand(_text + start,
+                                                           length,
+                                                           _line);
+
+        placed = ( (line != NULL) &&
+                   (d_desc_lexicon_place(_text,
+                                         _size,
+                                         line,
+                                         part,
+                                         D_DESC_PLACE_REPLACE,
+                                         _out,
+                                         _out_size,
+                                         _at,
+                                         _why,
+                                         _cap) == 0) ) ? 2 : -1;
+        free(line);
     }
 
     // the new text read back whole, the word in it

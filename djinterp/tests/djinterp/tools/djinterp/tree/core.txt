@@ -1,6 +1,6 @@
-# A tree's core lexicon for the word form's runs (DS51 B): its parts under
-# headings, as res/desc/en/core.lex has them. make_tree.cmake copies it to
-# res/desc/en/core.lex in a folder of its own.
+# A tree's core lexicon for the word form's runs (DS51 B), in core.lex's
+# parts; make_tree.cmake copies it to res/desc/en/core.lex in a folder of its
+# own. carry's frame has a "+" made by hand, which --replace keeps (DS116 B).
 @domain core
 
 # ==== the universal core ======================================================
@@ -13,7 +13,7 @@ noun apple gloss="a round fruit"
 noun cherry gloss="a small round fruit"
 
 # ---- doings
-verb carry gloss="hold while moving"
+verb carry frame="obj to>to+" gloss="hold while moving"
 
 # ==== djinterp ================================================================
 
