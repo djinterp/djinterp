@@ -18,10 +18,10 @@
 * type with no re_std involvement.
 *
 *
-* path:      /inc/re_std/typeinfo/typeinfo
+* path:      /inc/re_std/cpp/typeinfo/typeinfo
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -41,7 +41,7 @@ III.  bad_typeid
 #define RE_STD_TYPEINFO_TYPEINFO 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 
 // =============================================================================

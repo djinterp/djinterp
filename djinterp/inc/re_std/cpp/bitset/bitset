@@ -13,17 +13,17 @@
 * worse than a missing one.
 *
 *
-* path:      /inc/re_std/bitset/bitset
+* path:      /inc/re_std/cpp/bitset/bitset
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_BITSET_BITSET
 #define RE_STD_BITSET_BITSET 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 #include "./bitset.hpp"
 #include "./bitset_hash.hpp"

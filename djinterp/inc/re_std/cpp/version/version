@@ -15,14 +15,14 @@
 * intentionally a no-op there.
 *
 *
-* path:      /inc/re_std/version/version
+* path:      /inc/re_std/cpp/version/version
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 #ifndef RE_STD_VERSION_VERSION
 #define RE_STD_VERSION_VERSION 1
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 #  if defined(__has_include)
 #    if __has_include(<version>)

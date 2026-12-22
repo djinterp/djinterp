@@ -14,10 +14,10 @@
 * references (C++11+). On C++98/03, this header expands to nothing.
 *
 *
-* path:      /inc/re_std/tuple/tuple
+* path:      /inc/re_std/cpp/tuple/tuple
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -55,7 +55,7 @@ IX.   IGNORE OBJECT
 #define RE_STD_TUPLE_TUPLE 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 
 // =============================================================================

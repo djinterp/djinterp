@@ -18,10 +18,10 @@
 * (C++11 syntax) with them; everything for char and wchar_t is there.
 *
 *
-* path:      /inc/re_std/string_view/string_view
+* path:      /inc/re_std/cpp/string_view/string_view
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.10.04
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -50,7 +50,7 @@ VI.   LITERAL OPERATORS
 #define RE_STD_STRING_VIEW_STRING_VIEW 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 
 // =============================================================================

@@ -91,10 +91,10 @@
 * (needs concepts + concrete container types).
 *
 *
-* path:      /inc/re_std/ranges/ranges
+* path:      /inc/re_std/cpp/ranges/ranges
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_RANGES
@@ -103,7 +103,7 @@
 // FLOOR, FOR NOW: below C++11 this header is empty rather than an error
 // (README rule 5; re_std omits rather than degrades). The owner's ruling:
 // compile at every level first; port to C++98 only where something needs it.
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 

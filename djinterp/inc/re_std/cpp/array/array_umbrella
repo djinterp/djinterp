@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/array/array_umbrella
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_ARRAY_ARRAY_UMBRELLA
@@ -31,7 +31,7 @@
 
 // FROM C++98: the array is C++98's now (array.hpp), for math's geometry,
 // whose floor is C++98.
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 // every level: the array, its get<I>, comparisons and swap
 #include "./array.hpp"

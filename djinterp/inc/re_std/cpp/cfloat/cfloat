@@ -35,17 +35,17 @@
 * and uniform across every floating-point type.
 *
 *
-* path:      /inc/re_std/cfloat/cfloat
+* path:      /inc/re_std/cpp/cfloat/cfloat
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_CFLOAT_CFLOAT
 #define RE_STD_CFLOAT_CFLOAT 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 #include "./cfloat.hpp"
 

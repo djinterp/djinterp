@@ -58,17 +58,17 @@
 * source, where implementations otherwise differ.
 *
 *
-* path:      /inc/re_std/chrono/chrono
+* path:      /inc/re_std/cpp/chrono/chrono
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_CHRONO
 #define RE_STD_CHRONO_CHRONO 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 
 // -- duration ---------------------------------------------------------------

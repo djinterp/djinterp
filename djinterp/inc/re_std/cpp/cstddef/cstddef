@@ -32,17 +32,17 @@
 *     - offsetof is only defined behaviour on standard-layout types.
 *
 *
-* path:      /inc/re_std/cstddef/cstddef
+* path:      /inc/re_std/cpp/cstddef/cstddef
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDDEF_CSTDDEF
 #define RE_STD_CSTDDEF_CSTDDEF 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 
 // -- implementation-fixed types (re-exports) --------------------------------

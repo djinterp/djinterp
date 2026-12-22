@@ -14,17 +14,17 @@
 * and there is nothing here to narrow.
 *
 *
-* path:      /inc/re_std/numbers/numbers
+* path:      /inc/re_std/cpp/numbers/numbers
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_NUMBERS_NUMBERS
 #define RE_STD_NUMBERS_NUMBERS 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 #include "./numbers.hpp"
 

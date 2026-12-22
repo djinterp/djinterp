@@ -31,17 +31,17 @@
 * types, which have no macro equivalent here at all.
 *
 *
-* path:      /inc/re_std/climits/climits
+* path:      /inc/re_std/cpp/climits/climits
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 #ifndef RE_STD_CLIMITS_CLIMITS
 #define RE_STD_CLIMITS_CLIMITS 1
 
 // re_std
-#include "../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"  // RE_STD_* configuration
 
 #include "./climits.hpp"
 
