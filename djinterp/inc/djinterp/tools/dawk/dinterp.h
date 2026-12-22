@@ -68,7 +68,10 @@ TABLE OF CONTENTS
     -----
     1.  Interpreter
          1.  dj_awk_interp
-         2.  dj_awk_fn_poll
+         2.  D_AWK_CALL_DEPTH_DEFAULT
+         3.  D_AWK_STACK_BUDGET_DEFAULT
+         4.  D_AWK_POLL_EVERY
+         5.  dj_awk_fn_poll
     2.  Output
          1.  dj_awk_fn_write
          2.  dj_awk_fn_flush
@@ -111,11 +114,13 @@ struct dj_awk_host_function;
 //   struct: one interpreter over one parsed program.  Layout is private.
 struct dj_awk_interp;
 
+// 1.1.2
 // D_AWK_CALL_DEPTH_DEFAULT
 //   constant: the default cap on nested user-function calls.  A deterministic
 // limit: the same program fails at the same depth everywhere.
 #define D_AWK_CALL_DEPTH_DEFAULT 512u
 
+// 1.1.3
 // D_AWK_STACK_BUDGET_DEFAULT
 //   constant: the default stack budget in bytes.  The call count cannot bound
 // the stack on its own - a call costs from under 1 KB to nearly 4 KB of C
@@ -129,13 +134,14 @@ struct dj_awk_interp;
     #define D_AWK_STACK_BUDGET_DEFAULT 6291456u
 #endif
 
+// 1.1.4
 // D_AWK_POLL_EVERY
 //   constant: how many statements a run executes between one question to its
 // host's poll and the next.  Often enough that a stop is felt at once, seldom
 // enough that asking costs nothing measurable.
 #define D_AWK_POLL_EVERY 4096u
 
-// 1.1.2
+// 1.1.5
 // dj_awk_fn_poll
 //   type: what a run asks, every D_AWK_POLL_EVERY statements, whether to go
 // on; it returns false to stop the run.

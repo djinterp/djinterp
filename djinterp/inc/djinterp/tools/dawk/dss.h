@@ -51,8 +51,10 @@ TABLE OF CONTENTS
     2.  Enumerations
          1.  dj_dss_simple_kind
          2.  dj_dss_combinator
-         3.  dj_dss_attr_op
-         4.  dj_dss_value_kind
+         3.  dj_dss_pseudo
+         4.  dj_dss_dialect
+         5.  dj_dss_attr_op
+         6.  dj_dss_value_kind
     3.  Records
          1.  dj_dss_simple
          2.  dj_dss_compound
@@ -66,6 +68,8 @@ TABLE OF CONTENTS
          10. dj_dss_warning
     4.  Opaque types
          1.  dj_dss_sheet
+    5.  Options
+         1.  dj_dss_options
 2.  OPERATIONS
     ----------
     1.  Parsing
@@ -83,6 +87,10 @@ TABLE OF CONTENTS
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t, uint8_t
 
 
+// forward declarations
+struct dj_text_intern;
+
+
 //==============================================================================
 // 1.  TYPES AND CONSTANTS
 //==============================================================================
@@ -94,11 +102,6 @@ TABLE OF CONTENTS
 //   constant: the index reported for an absent reference.  Zero is a valid
 // index into every array, so absence needs a value of its own.
 #define D_DSS_NO_INDEX ((uint32_t)-1)
-
-// dj_text_intern
-//   struct: the shared name table a sheet binds to (text_intern.h); forward
-// declared so the parser depends on nothing.
-struct dj_text_intern;
 
 // 1.2    Enumerations
 //------------------------------------------------------------------------------
@@ -128,6 +131,7 @@ enum dj_dss_combinator
     D_DSS_COMBINATOR_SIBLING          // ...
 };
 
+// 1.2.3
 // dj_dss_pseudo
 //   enum: the pseudo-classes the matcher knows, as a selector's simple
 // records them once at parse; UNKNOWN for none, or one the matcher lacks.
@@ -146,6 +150,7 @@ enum dj_dss_pseudo
     D_DSS_PSEUDO_HAS
 };
 
+// 1.2.4
 // dj_dss_dialect
 //   enum: the syntax a sheet is written in.  DSS is CSS respelled for awk:
 // `#` comments, `...` for the sibling combinator (awk keeps `~` for regex),
@@ -157,14 +162,7 @@ enum dj_dss_dialect
     D_DSS_DIALECT_CSS
 };
 
-// dj_dss_options
-//   struct: how to parse.  A NULL options pointer is the DSS dialect.
-struct dj_dss_options
-{
-    uint8_t  dialect;  // dj_dss_dialect
-};
-
-// 1.2.3
+// 1.2.5
 // dj_dss_attr_op
 //   enum: the comparison an attribute selector performs.  The numeric four
 // are the ones CSS lacks and the guide's rules need, e.g. [size>=4k].
@@ -184,7 +182,7 @@ enum dj_dss_attr_op
     D_DSS_ATTR_GREATER_EQUAL  // [attr>=v]
 };
 
-// 1.2.4
+// 1.2.6
 // dj_dss_value_kind
 //   enum: which variant of declaration value a record holds.
 enum dj_dss_value_kind
@@ -333,6 +331,16 @@ struct dj_dss_warning
 // dj_dss_sheet
 //   struct: a parsed stylesheet.  Owns its arrays and its intern table.
 struct dj_dss_sheet;
+
+// 1.5    Options
+//------------------------------------------------------------------------------
+// 1.5.1
+// dj_dss_options
+//   struct: how to parse.  A NULL options pointer is the DSS dialect.
+struct dj_dss_options
+{
+    uint8_t  dialect;  // dj_dss_dialect
+};
 
 
 //==============================================================================
