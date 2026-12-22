@@ -1056,6 +1056,76 @@ d_tests_desc_french(
 }
 
 /*
+d_tests_desc_french_these
+  English's this, that, these and those, written in French (DS125 A).
+  Tests the following:
+  - each read in English and its meaning written in French with ce, cet,
+    cette or ces, in the noun's gender and number, French having no other
+*/
+static void
+d_tests_desc_french_these(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const pairs[] =
+    {
+        "this stack is empty",              "Cette pile est vide.",
+        "that stack is empty",              "Cette pile est vide.",
+        "these stacks are empty",           "Ces piles sont vides.",
+        "those stacks are empty",           "Ces piles sont vides.",
+        "that item is empty",               "Cet article est vide.",
+        "those items are empty",            "Ces articles sont vides.",
+        "these numbers are on the stack",   "Ces nombres sont sur la pile.",
+        "that idea is good",                "Cette idée est bonne.",
+        NULL
+    };
+    struct dj_desc* const fr     = d_desc_new(&dj_desc_fr);
+    struct dj_desc* const en     = d_desc_new(&dj_desc_en);
+    char                  meant[1024] = { 0 };
+    char                  said[256] = { 0 };
+    int                   writes = ( (fr != NULL) &&
+                                     (en != NULL) );
+
+    (void)d_test_suite_test(_suite,
+                            "this, that, these and those, read in English, "
+                            "written with ce, cet, cette or ces");
+
+    // each pair: read in English, its meaning written in French
+    for (size_t i = 0;
+         ( (writes != 0) &&
+           (pairs[i] != NULL) );
+         i += 2u)
+    {
+        const struct dj_desc_term* term = NULL;
+
+        (void)snprintf(meant,
+                       sizeof(meant),
+                       "%s",
+                       d_internal_tests_desc_meaning(en,
+                                                     pairs[i]));
+        term   = d_desc_term_read(fr,
+                                  meant,
+                                  strlen(meant));
+        writes = (term != NULL)                   &&
+                 (d_desc_say(fr,
+                             term,
+                             NULL,
+                             said,
+                             sizeof(said)) > 0u)  &&
+                 (strcmp(said,
+                         pairs[i + 1u]) == 0);
+    }
+
+    D_TEST_CHECK(_suite,
+                 writes);
+
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
 d_tests_desc_place
   A line placed in a .lex text (d_desc_lexicon_place, DS51 B).
   Tests the following:
@@ -2598,6 +2668,7 @@ d_tests_desc(
     d_tests_desc_british(_suite);
     d_tests_desc_british_ize(_suite);
     d_tests_desc_french(_suite);
+    d_tests_desc_french_these(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

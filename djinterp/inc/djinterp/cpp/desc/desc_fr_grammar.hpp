@@ -401,6 +401,8 @@ namespace fr {
     static const DConstruction<lang::french> d_un = { "d.un", "DET" };
     // DET d.ce : {=ce} => (det this)
     static const DConstruction<lang::french> d_ce = { "d.ce", "DET" };
+    // DET d.that say : {=ce} => (det that)
+    static const DConstruction<lang::french> d_that = { "d.that", "DET" };
     // DET d.chaque : chaque => (det every)
     static const DConstruction<lang::french> d_chaque = { "d.chaque", "DET" };
     // DET d.aucun : {=aucun} => (det no)
@@ -413,6 +415,10 @@ namespace fr {
     static const DConstruction<lang::french> ds_all = { "ds.all", "DETS" };
     // DETS ds.some : {=quelque} => (det some)
     static const DConstruction<lang::french> ds_some = { "ds.some", "DETS" };
+    // DETS ds.these say : {=ce} => (det these)
+    static const DConstruction<lang::french> ds_these = { "ds.these", "DETS" };
+    // DETS ds.those say : {=ce} => (det those)
+    static const DConstruction<lang::french> ds_those = { "ds.those", "DETS" };
     // DETS ds.several : plusieurs => (det several)
     static const DConstruction<lang::french> ds_several = { "ds.several", "DETS" };
     // DETS ds.many : beaucoup {de|d'} => (det many)
