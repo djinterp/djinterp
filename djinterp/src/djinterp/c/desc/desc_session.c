@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_session.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_internal.h"                          // corresponding header
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"  // findings
@@ -6831,23 +6831,24 @@ static const size_t dj_internal_desc_sizes[] =
 };
 
 /*
-d_desc_check_sizes
+d_desc_internal_check_sizes
   Each of the host's sizes against the library's, in order, until the host's
 0; a struct that differs named in _why while it fits. A list longer or shorter
 than the library's is -1, said.
 */
 int
-d_desc_check_sizes(
-    char*  _why,
-    size_t _capacity,
-    ...
+d_desc_internal_check_sizes(
+    const char* const* _names,
+    const size_t*      _sizes,
+    char*              _why,
+    size_t             _capacity,
+    va_list            _ap
 )
 {
-    va_list ap;
-    size_t  at      = 0u;
-    size_t  i       = 0u;
-    int     differ  = 0;
-    size_t  host    = 0u;
+    size_t at     = 0u;
+    size_t i      = 0u;
+    int    differ = 0;
+    size_t host   = 0u;
 
     // an empty text first
     if (_capacity != 0u)
@@ -6855,18 +6856,15 @@ d_desc_check_sizes(
         _why[0] = '\0';
     }
 
-    va_start(ap,
-             _capacity);
-
     // each of the host's sizes, to its 0
-    for (host = va_arg(ap,
+    for (host = va_arg(_ap,
                        size_t);
          host != 0u;
-         host = va_arg(ap,
+         host = va_arg(_ap,
                        size_t), ++i)
     {
         // more than the library's
-        if (dj_internal_desc_sizes[i] == 0u)
+        if (_sizes[i] == 0u)
         {
             differ = -1;
 
@@ -6874,7 +6872,7 @@ d_desc_check_sizes(
         }
 
         // another size: counted, and named where it fits
-        if (host != dj_internal_desc_sizes[i])
+        if (host != _sizes[i])
         {
             ++differ;
 
@@ -6887,19 +6885,17 @@ d_desc_check_sizes(
                                  "%s%s: the host's %lu bytes, the "
                                  "library's %lu",
                                  (at != 0u) ? "; " : "",
-                                 dj_internal_desc_names[i],
+                                 _names[i],
                                  (unsigned long)host,
-                                 (unsigned long)dj_internal_desc_sizes[i]);
+                                 (unsigned long)_sizes[i]);
                 at = (n > 0) ? at + (size_t)n : at;
             }
         }
     }
 
-    va_end(ap);
-
     // fewer than the library's, or more
     if ( (differ == -1) ||
-         (dj_internal_desc_sizes[i] != 0u) )
+         (_sizes[i] != 0u) )
     {
         // said
         if (_capacity != 0u)
@@ -6913,6 +6909,33 @@ d_desc_check_sizes(
 
         return -1;
     }
+
+    return differ;
+}
+
+/*
+d_desc_check_sizes
+  desc_session.h's list, compared by d_desc_internal_check_sizes.
+*/
+int
+d_desc_check_sizes(
+    char*  _why,
+    size_t _capacity,
+    ...
+)
+{
+    va_list ap;
+
+    va_start(ap,
+             _capacity);
+
+    const int differ = d_desc_internal_check_sizes(dj_internal_desc_names,
+                                                   dj_internal_desc_sizes,
+                                                   _why,
+                                                   _capacity,
+                                                   ap);
+
+    va_end(ap);
 
     return differ;
 }

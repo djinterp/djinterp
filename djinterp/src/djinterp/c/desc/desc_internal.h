@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -72,6 +72,7 @@ TABLE OF CONTENTS
 #define DJINTERP_SRC_DESC_INTERNAL_H 1
 
 // std
+#include <stdarg.h>  // va_list
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../../inc/djinterp/c/desc/desc_session.h"    // the API
@@ -2560,6 +2561,29 @@ int
 d_desc_internal_glr_lr(
     struct dj_desc*           _session,
     const struct dj_desc_lr** _lr
+);
+
+/**
+ * @brief A host's sizes of a header's public structs compared with the
+ *        library's (DS153 A, DS157 A): d_desc_check_sizes and
+ *        d_desc_lr_check_sizes call it.
+ *
+ * @param[in]  _names     the structs' names, in order, `NULL` last.
+ * @param[in]  _sizes     their sizes as the library has them, 0 last.
+ * @param[out] _why       where to name each that differs, with both sizes;
+ *                        may be `NULL` when _capacity is 0.
+ * @param[in]  _capacity  _why's size in bytes.
+ * @param[in]  _ap        the host's sizes, as size_t, in order, then 0.
+ * @return how many differ; 0 when none; -1 where the host's list is longer or
+ *         shorter than the library's.
+ */
+int
+d_desc_internal_check_sizes(
+    const char* const* _names,
+    const size_t*      _sizes,
+    char*              _why,
+    size_t             _capacity,
+    va_list            _ap
 );
 
 /**

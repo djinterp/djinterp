@@ -1947,7 +1947,10 @@ written so (DS150 A).</li>
 <code>D_DESC_CHECK()</code> passes its sizes of desc's public structs,
 <code>D_DESC_STRUCTS</code>, and the library says how many differ, 0 when
 none, -1 where the lists differ; <code>D_DESC_CHECK_WHY(why,
-capacity)</code> names each.</li>
+capacity)</code> names each. A host that reads an LR build's findings
+checks desc_lr.h's structs too, <code>D_DESC_LR_CHECK()</code> and
+<code>D_DESC_LR_CHECK_WHY</code> over <code>D_DESC_LR_STRUCTS</code>, the
+same way (DS157 A, built 2026-12-23).</li>
 <li>a pack's load and <code>d_desc_check</code> say each finding that fails
 in one refusal, "; " between two, as many as fit and how many more (DS154
 C); the first alone by the knob <code>D_CFG_DESC_CHECK_ALL</code> and

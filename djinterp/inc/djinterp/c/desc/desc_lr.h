@@ -37,6 +37,10 @@
 *   A build's flags: IELR(1) or LALR(1) tables, and whether a declared
 * conflict has a sentence too (D_DESC_LR_EXAMPLES).
 *
+*   A host built with headers of another day than the library's checks this
+* header's structs with D_DESC_LR_CHECK(), as D_DESC_CHECK() checks
+* desc_session.h's (DS157 A).
+*
 * CONFIGURATION
 * -------------
 *   parsegen's grammars and parse's sinks must allocate
@@ -50,7 +54,7 @@
 * path:      /inc/djinterp/c/desc/desc_lr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -75,6 +79,12 @@ TABLE OF CONTENTS
     5.  The grammar as BNF
     6.  Labels
     7.  Tables
+4.  A HOST'S BUILD
+    --------------
+    1.  D_DESC_LR_STRUCTS
+    2.  D_DESC_LR_CHECK
+    3.  D_DESC_LR_CHECK_WHY
+    4.  d_desc_lr_check_sizes
 */
 
 #ifndef DJINTERP_C_DESC_LR_H
@@ -358,6 +368,65 @@ d_desc_lr_label(
 const struct dj_parsegen_tables*
 d_desc_lr_tables(
     const struct dj_desc_lr* _lr
+);
+
+
+//==============================================================================
+// 4.  A HOST'S BUILD
+//==============================================================================
+//   This header's public structs, compared as D_DESC_CHECK compares
+// desc_session.h's (DS157 A): a host that reads a build's findings checks
+// them, since a finding read at its old size is read past its end. A struct is
+// added to D_DESC_LR_STRUCTS at its end, so that each keeps its place.
+
+// 4.1    D_DESC_LR_STRUCTS
+//------------------------------------------------------------------------------
+// D_DESC_LR_STRUCTS
+//   x-macro: each public struct of this header D_DESC_LR_CHECK compares, a row
+// each: _X(name), in order.
+#define D_DESC_LR_STRUCTS(_X)                                                  \
+    _X(dj_desc_lr_finding)                                                     \
+    _X(dj_desc_lr_counts)
+
+// 4.2    D_DESC_LR_CHECK
+//------------------------------------------------------------------------------
+// D_DESC_LR_CHECK
+//   macro: how many of this header's public structs the host's headers give
+// another size than the library's; 0 when none, -1 where their lists differ.
+#define D_DESC_LR_CHECK()                                                      \
+    d_desc_lr_check_sizes(NULL,                                                \
+                          0u,                                                  \
+                          D_DESC_LR_STRUCTS(D_DESC_SIZE_OF) (size_t)0)
+
+// 4.3    D_DESC_LR_CHECK_WHY
+//------------------------------------------------------------------------------
+// D_DESC_LR_CHECK_WHY
+//   macro: D_DESC_LR_CHECK, the structs that differ named in _why.
+#define D_DESC_LR_CHECK_WHY(_why, _capacity)                                   \
+    d_desc_lr_check_sizes((_why),                                              \
+                          (_capacity),                                         \
+                          D_DESC_LR_STRUCTS(D_DESC_SIZE_OF) (size_t)0)
+
+// 4.4    d_desc_lr_check_sizes
+//------------------------------------------------------------------------------
+/**
+ * @brief Compares a host's sizes of this header's public structs with the
+ *        library's (DS157 A): D_DESC_LR_CHECK and D_DESC_LR_CHECK_WHY call
+ *        it, as d_desc_check_sizes compares desc_session.h's.
+ *
+ * @param[out] _why       where to name each struct that differs, with both
+ *                        sizes; may be `NULL` when _capacity is 0.
+ * @param[in]  _capacity  _why's size in bytes.
+ * @param[in]  ...        the host's sizes, as size_t, in D_DESC_LR_STRUCTS'
+ *                        order, then (size_t)0.
+ * @return how many differ; 0 when none; -1 where the host's list is longer or
+ *         shorter than the library's.
+ */
+int
+d_desc_lr_check_sizes(
+    char*  _why,
+    size_t _capacity,
+    ...
 );
 
 D_EXTERN_C_END

@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"  // corresponding header
 // std
@@ -3467,4 +3467,52 @@ d_desc_lr_report(
     }
 
     return length;
+}
+
+
+//==============================================================================
+// 10. A HOST'S BUILD
+//==============================================================================
+
+// dj_internal_desc_lr_names
+//   constant: each struct D_DESC_LR_STRUCTS names, by its name.
+#define D_INTERNAL_DESC_LR_NAME_OF(_name) #_name,
+static const char* const dj_internal_desc_lr_names[] =
+{
+    D_DESC_LR_STRUCTS(D_INTERNAL_DESC_LR_NAME_OF) NULL
+};
+#undef D_INTERNAL_DESC_LR_NAME_OF
+
+// dj_internal_desc_lr_sizes
+//   constant: each struct's size, as the library was built with it.
+static const size_t dj_internal_desc_lr_sizes[] =
+{
+    D_DESC_LR_STRUCTS(D_DESC_SIZE_OF) (size_t)0
+};
+
+/*
+d_desc_lr_check_sizes
+  This header's list, compared by d_desc_internal_check_sizes.
+*/
+int
+d_desc_lr_check_sizes(
+    char*  _why,
+    size_t _capacity,
+    ...
+)
+{
+    va_list ap;
+
+    va_start(ap,
+             _capacity);
+
+    const int differ = d_desc_internal_check_sizes(dj_internal_desc_lr_names,
+                                                   dj_internal_desc_lr_sizes,
+                                                   _why,
+                                                   _capacity,
+                                                   ap);
+
+    va_end(ap);
+
+    return differ;
 }

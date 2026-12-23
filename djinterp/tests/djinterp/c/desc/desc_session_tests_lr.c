@@ -8,14 +8,14 @@
 * nothing, and a construction no reading can use, each found; and English's
 * core grammar, every conflict of it declared, as IELR(1) and LALR(1)
 * tables; and a like line, a construction declared as one of core's is
-* (DS143 A).
+* (DS143 A); and a host's check of this header's structs (DS157 A).
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -587,6 +587,54 @@ d_tests_desc_lr_like(
     return;
 }
 
+// D_INTERNAL_TESTS_DESC_LR_SIZE
+//   macro: a struct's size as D_DESC_SIZE_OF gives it, dj_desc_lr_finding's
+// one more, as a host built with other headers would have it.
+#define D_INTERNAL_TESTS_DESC_LR_SIZE(_name)                                   \
+    (sizeof(struct _name) + (strcmp(#_name,                                    \
+                                    "dj_desc_lr_finding") == 0)),
+
+/*
+d_tests_desc_lr_sizes
+  A host's sizes of desc_lr.h's structs compared with the library's (DS157 A).
+  Tests the following:
+  - the same: 0, and nothing said
+  - a finding of another size: 1, named
+  - a list too short: -1, said
+*/
+static void
+d_tests_desc_lr_sizes(
+    struct dj_test_suite* _suite
+)
+{
+    char why[256] = { 0 };
+
+    (void)d_test_suite_test(_suite,
+                            "a host's sizes of desc_lr.h's structs compared "
+                            "with the library's (DS157 A)");
+    D_TEST_CHECK(_suite,
+                 ( (D_DESC_LR_CHECK() == 0)                 &&
+                   (D_DESC_LR_CHECK_WHY(why,
+                                        sizeof(why)) == 0)  &&
+                   (why[0] == '\0')                         &&
+                   (d_desc_lr_check_sizes(
+                        why,
+                        sizeof(why),
+                        D_DESC_LR_STRUCTS(D_INTERNAL_TESTS_DESC_LR_SIZE)
+                        (size_t)0) == 1)                    &&
+                   (strstr(why,
+                           "dj_desc_lr_finding") != NULL)   &&
+                   (d_desc_lr_check_sizes(
+                        why,
+                        sizeof(why),
+                        sizeof(struct dj_desc_lr_finding),
+                        (size_t)0) == -1)                   &&
+                   (strstr(why,
+                           "fewer") != NULL) ));
+
+    return;
+}
+
 /*
 d_tests_desc_lr
   The LR tables' section of the suite.
@@ -596,6 +644,7 @@ d_tests_desc_lr
   - d_tests_desc_lr_lines
   - d_tests_desc_lr_core
   - d_tests_desc_lr_like
+  - d_tests_desc_lr_sizes
 */
 void
 d_tests_desc_lr(
@@ -613,6 +662,7 @@ d_tests_desc_lr(
                           &small);
     d_tests_desc_lr_core(_suite);
     d_tests_desc_lr_like(_suite);
+    d_tests_desc_lr_sizes(_suite);
 
     return;
 }
