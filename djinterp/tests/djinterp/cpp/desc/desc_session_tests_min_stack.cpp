@@ -805,10 +805,12 @@ d_tests_desc_stack_fold(
 
 /*
 d_tests_desc_stack_tables
-  The face's reading and its tables (DS142 C, DS147 A, DS149 A, DS154 C).
+  The face's reading and its tables (DS142 C, DS145 C, DS147 A, DS149 A,
+DS154 C).
   Tests the following:
   - noun_is and set_noun_is, set_check_all and set_lr_exact, and a view of
-    no session refusing them
+    no session refusing them; fold_add, a host's fold applied and a line that
+    is no fold line refused (DS145 C)
   - a line that makes a conflict no line declares: taken, a DReport's
     undeclared counting them and undeclared saying them; refused where the
     session is strict
@@ -845,8 +847,17 @@ d_tests_desc_stack_tables(
                        (none.undeclared() == -1) ));
 
         D_TEST_CHECK(_suite,
-                     (taking.grammar(line,
-                                     &why) == 0));
+                     ( (taking.grammar(line,
+                                       &why) == 0)             &&
+                       (taking.fold_add("fold k.each : (np move (det "
+                                        "each)) => (np move (det "
+                                        "every))\n") == 0)     &&
+                       (taking.fact(taking.term("(np move (det each))")) ==
+                        taking.term("(np move (det every))"))  &&
+                       (taking.fold_add(line,
+                                        &why) == 1)            &&
+                       (why.find("fold lines alone") !=
+                        std::string::npos) ));
 
         DReport taken = taking.read("the stack is empty");
         D_TEST_CHECK(_suite,

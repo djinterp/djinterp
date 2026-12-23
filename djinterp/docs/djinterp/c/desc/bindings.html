@@ -1920,7 +1920,14 @@ the knob <code>D_CFG_DESC_FOLD</code> and <code>d_desc_set_fold</code>,
 on by default; replies are always said as the fact's one sentence, but
 for the folds a style's <code>unfold</code> leaves out. The stack's facts
 each have one sentence (DS138 C), and a group's reply names its stack by
-what it is called, or by its place where the style says (DS139 C);</li>
+what it is called, or by its place where the style says (DS139 C); a fold's variant may hold its
+slot to a class, <code>(np $1:{noun.kind} (det any)) =&gt; (np $1 (det
+a))</code> (DS145 C, built 2026-12-22): a word of that category flagged
+so (<code>{noun.mass}</code>) or of that domain or one under it
+(<code>{noun.game.kind}</code>) in some layer, or any word of it
+(<code>{noun}</code>); and a host adds folds of what only it knows as it
+reads, <code>d_desc_fold_add</code>, kept when the grammar is composed
+again;</li>
 <li>senses are scoped: each receiver takes the sense of its own domain
 (L21 A; built 2026-12-08 with packs: a receiver's <code>domain</code>,
 and <code>d_desc_scope_meaning</code>);</li>

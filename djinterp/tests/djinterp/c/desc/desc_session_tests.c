@@ -1640,6 +1640,128 @@ d_tests_desc_hosts(
 }
 
 /*
+d_tests_desc_fold_classes
+  A fold's slot of a class, and folds a host adds as it reads (DS145 C).
+  Tests the following:
+  - "$1:{noun.game.kind}" binds a word of that domain alone; "$1:{noun.mass}"
+    a word flagged mass alone; a class of no category is refused
+  - d_desc_fold_add: a host's fold, applied; a line that is no fold line
+    refused; the host's folds kept when the grammar is composed again
+*/
+static void
+d_tests_desc_fold_classes(
+    struct dj_test_suite* _suite
+)
+{
+    static const char words[] =
+        "@domain game.kind\n"
+        "noun blicket\n";
+    static const char folds[] =
+        "fold k.any : (np $1:{noun.game.kind} (det any)) => (np $1 (det a))\n"
+        "fold k.some : (np $1:{noun.mass} (det some)) => (np $1)\n";
+    static const char bad[] =
+        "fold k.bad : (np $1:{thing.kind} (det any)) => (np $1)\n";
+    static const char each[] =
+        "# a kind the host learned\n"
+        "fold k.each : (np blicket (det each)) => (np blicket (det every))\n";
+    static const char other[] =
+        "NP np.blick read : blick {noun.new.sg} => (np $1 (blick))\n";
+    static const char either[] =
+        "ITEM i.either read : either {ITEM} or {ITEM} => (or $1 $2)\n";
+    char                  why[2048] = { 0 };
+    struct dj_desc* const session = d_desc_new(&dj_desc_en);
+
+    // no session: nothing to check
+    if (session == NULL)
+    {
+        return;
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a fold's slot of a class binds a word of it "
+                            "alone (DS145 C)");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_lexicon_load(d_desc_words(session),
+                                        words,
+                                        sizeof(words) - 1u,
+                                        NULL,
+                                        0u) == 0)      &&
+                   (d_desc_grammar(session,
+                                   folds,
+                                   sizeof(folds) - 1u,
+                                   why,
+                                   sizeof(why)) == 0)  &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(np blicket (det any))",
+                        "(np blicket (det a))"))       &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(np move (det any))",
+                        "(np move (det any))"))        &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(np information (det some))",
+                        "(np information)"))           &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(np stack (det some))",
+                        "(np stack (det some))"))      &&
+                   (d_desc_grammar(session,
+                                   bad,
+                                   sizeof(bad) - 1u,
+                                   why,
+                                   sizeof(why)) == 1)  &&
+                   (strstr(why,
+                           "class") != NULL) ));
+
+    (void)d_test_suite_test(_suite,
+                            "a host's folds, added as it reads, kept when "
+                            "the grammar is composed again");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_fold_add(NULL,
+                                    each,
+                                    sizeof(each) - 1u,
+                                    NULL,
+                                    0u) == -1)                   &&
+                   (d_desc_fold_add(session,
+                                    other,
+                                    sizeof(other) - 1u,
+                                    why,
+                                    sizeof(why)) == 1)           &&
+                   (strstr(why,
+                           "fold lines alone") != NULL)          &&
+                   (d_desc_fold_add(session,
+                                    each,
+                                    sizeof(each) - 1u,
+                                    why,
+                                    sizeof(why)) == 0)           &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(np blicket (det each))",
+                        "(np blicket (det every))"))             &&
+                   (d_desc_set_grammar_strict(session,
+                                              1u) == D_DESC_OK)  &&
+                   (d_desc_grammar(session,
+                                   either,
+                                   sizeof(either) - 1u,
+                                   why,
+                                   sizeof(why)) == -2)           &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(np blicket (det each))",
+                        "(np blicket (det every))"))             &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(np blicket (det any))",
+                        "(np blicket (det a))")) ));
+
+    d_desc_free(session);
+
+    return;
+}
+
+/*
 d_tests_desc_reader
   The reader's tables, as a host asked of them on 12-22 (DS142, DS147).
   Tests the following:
@@ -3323,6 +3445,7 @@ d_tests_desc(
     d_tests_desc_french_ways(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_reader(_suite);
+    d_tests_desc_fold_classes(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

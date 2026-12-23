@@ -686,6 +686,19 @@ d_desc_internal_category_find(
     size_t      _size
 );
 
+/**
+ * @brief A lexicon flag by its .lex name, compared byte for byte (DS145 C).
+ *
+ * @param[in] _name  the name.
+ * @param[in] _size  its size in bytes.
+ * @return The flag's bit, D_DESC_FLAG_*, or 0 for none.
+ */
+unsigned
+d_desc_internal_flag_find(
+    const char* _name,
+    size_t      _size
+);
+
 // 3.4    Features by dimension
 //------------------------------------------------------------------------------
 //   the dimensions the engine itself names (number, person, tense, mood,
@@ -1005,6 +1018,10 @@ struct dj_desc_fold
                                          // D_DESC_FOLD_EVERYWHERE, _TOP or
                                          // _UNDER
     uint32_t                   under;    // _UNDER: the head it applies under
+    uint32_t                   classes[D_CFG_DESC_SLOTS];
+                                         // each slot's class, "$1:{noun.
+                                         // kind}" (DS145 C): a symbol,
+                                         // "noun.kind"; 0 for any term
 };
 
 // D_DESC_FOLD_EVERYWHERE
@@ -2434,6 +2451,12 @@ struct dj_desc
     // the most items the reader's tables may hold, all together, or 0 for
     // parsegen's cap (DS142 C): D_CFG_DESC_LR_BUDGET, d_desc_set_lr_budget
     uint32_t                         lr_budget;
+    // the fold being fitted, for its slots' classes (DS145 C); NULL between
+    const struct dj_desc_fold*       folding;
+    // the fold lines a host added (d_desc_fold_add, DS145 C), composed after
+    // every grammar; NULL for none
+    char*                            fold_text;
+    size_t                           fold_size;
     // how many receivers the group offered the last sentence has, for each
     // reply to name its receiver among those of its kind (DS139 C)
     uint8_t                          group_count;

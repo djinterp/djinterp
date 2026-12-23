@@ -94,9 +94,18 @@ gram-open    = %s"open" 1*( gram-sp gram-cat ) gram-end
 ; the fact's one meaning, which a reading folds the variant into and writing
 ; says (DS137 C); a pack's grammar may have its own. The reader also refuses
 ; a fact that names a slot its variant does not, and a splice ($1...) that is
-; not last in its list
-gram-folding = %s"fold" gram-sp gram-name gram-colon gram-sp m-term gram-sp
-               "=>" gram-sp m-term gram-end
+; not last in its list. "at top" folds a sentence's clause alone, "under
+; HEAD" only within a term headed HEAD (DS146 A). A variant's slot may name a
+; class, $1:{noun.kind} (DS145 C): a lexicon category, then after a dot a
+; flag's name or a domain; the reader refuses a category that is none, and a
+; slot given two
+gram-folding = %s"fold" gram-sp gram-name [ f-scope ] gram-colon gram-sp
+               f-term gram-sp "=>" gram-sp m-term gram-end
+f-scope      = gram-sp %s"at" gram-sp %s"top"
+             / gram-sp %s"under" gram-sp m-symbol
+f-term       = f-list / m-string / f-slot / m-slot / m-number / m-symbol
+f-list       = "(" [ gram-sp ] [ f-term *( gram-sp f-term ) [ gram-sp ] ] ")"
+f-slot       = "$" slot-number ":{" gram-name "}"
 
 ; ---- adjunct lines -----------------------------------------------------------
 

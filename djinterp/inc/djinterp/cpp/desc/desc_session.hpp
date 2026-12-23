@@ -1933,6 +1933,36 @@ public:
                                    _term.core()));
     }
 
+    /**
+     * @brief Adds fold lines a host makes as it reads (d_desc_fold_add;
+     *        DS145 C), kept when the grammar is composed again.
+     *
+     * @param[in]  _lines  the fold lines.
+     * @param[out] _why    where given, why a line is refused; "" when none is.
+     * @return 0; else the first bad line's number, or -1.
+     */
+    int
+    fold_add(
+        const std::string& _lines,
+        std::string*       _why = D_NULLPTR
+    )
+    {
+        char      why[512] = { 0 };
+        const int line     = ::d_desc_fold_add(m_session,
+                                               _lines.data(),
+                                               _lines.size(),
+                                               why,
+                                               sizeof(why));
+
+        // why, where asked
+        if (_why != D_NULLPTR)
+        {
+            *_why = why;
+        }
+
+        return line;
+    }
+
     // 3.1.9
     // Reading and its tables
     /**

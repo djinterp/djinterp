@@ -4333,6 +4333,112 @@ d_internal_desc_fold_find(
 }
 
 /**
+ * @brief A class a fold's slot names, "{noun.kind}" (DS145 C): a lexicon
+ *        category, then, after a dot, a flag's name or a domain, or nothing.
+ *
+ * @param[in] _class  the class, its braces left out.
+ * @param[in] _size   its size in bytes.
+ * @return 1 when it is one, else 0.
+ */
+static int
+d_internal_desc_fold_class_ok(
+    const char* _class,
+    size_t      _size
+)
+{
+    const char*  dot = (const char*)memchr(_class,
+                                           '.',
+                                           _size);
+    const size_t cat = (dot != NULL) ? (size_t)(dot - _class) : _size;
+
+    return ( (d_desc_internal_category_find(_class,
+                                            cat) != 0u)  &&
+             ( (dot == NULL) ||
+               (cat + 1u < _size) ) );
+}
+
+/**
+ * @brief A fold's variant with its slots' classes taken out, "$1:{noun.kind}"
+ *        becoming "$1" (DS145 C), each class kept as a symbol for its slot.
+ *
+ * @param[in,out] _c         the compiling: the session's symbols.
+ * @param[in]     _variant   the variant's text.
+ * @param[in]     _size      its size in bytes.
+ * @param[out]    _out       the text without them, D_CFG_DESC_LINE bytes.
+ * @param[out]    _fold      the fold: its classes.
+ * @return the text's size, or _size + 1 for a class that is none, or a slot
+ *         with two.
+ */
+static size_t
+d_internal_desc_fold_classes(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _variant,
+    size_t                           _size,
+    char*                            _out,
+    struct dj_desc_fold*             _fold
+)
+{
+    size_t n = 0u;
+
+    // each byte, a slot's class taken out
+    for (size_t i = 0; i < _size; ++i)
+    {
+        unsigned slot = 0u;
+        size_t   at   = i + 1u;
+
+        _out[n++] = _variant[i];
+
+        // a slot's number, after its $
+        while ( (_variant[i] == '$')   &&
+                (at < _size)           &&
+                (_variant[at] >= '0')  &&
+                (_variant[at] <= '9') )
+        {
+            slot = slot * 10u + (unsigned)(_variant[at++] - '0');
+        }
+
+        // no class after it
+        if ( (slot == 0u)           ||
+             (at + 2u >= _size)     ||
+             (_variant[at] != ':')  ||
+             (_variant[at + 1u] != '{') )
+        {
+            continue;
+        }
+
+        const char* close = (const char*)memchr(_variant + at + 2u,
+                                                '}',
+                                                _size - at - 2u);
+        const size_t length = (close != NULL)
+                                  ? (size_t)(close - _variant) - at - 2u
+                                  : 0u;
+
+        // a class that is none, a slot past the slots, or one with two
+        if ( (close == NULL)                    ||
+             (slot > D_CFG_DESC_SLOTS)          ||
+             (_fold->classes[slot - 1u] != 0u)  ||
+             (!d_internal_desc_fold_class_ok(_variant + at + 2u,
+                                             length)) )
+        {
+            return _size + 1u;
+        }
+
+        _fold->classes[slot - 1u] = d_desc_symbol(_c->session,
+                                                  _variant + at + 2u,
+                                                  length);
+
+        // the slot's number, then past its class
+        memcpy(_out + n,
+               _variant + i + 1u,
+               at - i - 1u);
+        n += at - i - 1u;
+        i  = (size_t)(close - _variant);
+    }
+
+    return n;
+}
+
+/**
  * @brief A fold line's two meanings read into the session's keep: the
  *        variant, and the fact, which names no slot the variant does not and
  *        splices a slot only last in a list, as the variant does.
@@ -4355,14 +4461,22 @@ d_internal_desc_fold_terms(
     struct dj_desc_fold*             _fold
 )
 {
-    uint32_t vslots = 0u;
-    uint32_t fslots = 0u;
+    uint32_t     vslots = 0u;
+    uint32_t     fslots = 0u;
+    char         plain[D_CFG_DESC_LINE];  // filled before it is read
+    const size_t size   = d_internal_desc_fold_classes(_c,
+                                                       _variant,
+                                                       _vsize,
+                                                       plain,
+                                                       _fold);
 
-    _fold->variant = d_desc_internal_term_parse(_c->session,
-                                                &_c->session->keep,
-                                                _variant,
-                                                _vsize,
-                                                1);
+    _fold->variant = (size <= _vsize)
+                         ? d_desc_internal_term_parse(_c->session,
+                                                      &_c->session->keep,
+                                                      plain,
+                                                      size,
+                                                      1)
+                         : NULL;
     _fold->fact    = d_desc_internal_term_parse(_c->session,
                                                 &_c->session->keep,
                                                 _fact,
@@ -4381,7 +4495,8 @@ d_internal_desc_fold_terms(
         d_internal_desc_refuse(_c,
                                "a fold is VARIANT => FACT, two meanings, the "
                                "fact naming the variant's slots alone, a "
-                               "splice last in its list",
+                               "splice last in its list, a slot's class "
+                               "{category} or {category.flag-or-domain}",
                                _variant,
                                _vsize);
 
@@ -4499,7 +4614,11 @@ d_internal_desc_fold(
     size_t                  start = 4u;
     size_t                  end   = colon;
     char                    named[128];  // filled before it is read
-    struct dj_desc_fold     fold;        // filled before it is read
+    struct dj_desc_fold     fold;
+
+    memset(&fold,
+           0,
+           sizeof(fold));
 
     // the name, after "fold" and its spaces
     while ( (start < colon) &&

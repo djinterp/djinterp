@@ -1292,7 +1292,10 @@ d_desc_say_led(
 // meaning for each fact, and the reading keeps what was said
 // (dj_desc_reading's said); writing folds always, but for the folds the
 // style leaves out (dj_desc_style's unfold), so a fact is said as its one
-// sentence. A pack's grammar may have folds of its own.
+// sentence. A pack's grammar may have folds of its own. A variant's slot may
+// name a class, "$1:{noun.kind}" (DS145 C): it binds only a word of that
+// category flagged so, or of that domain or one under it, in some layer; and
+// a host adds folds of what only it knows as it reads (d_desc_fold_add).
 
 /**
  * @brief Sets whether a session's readings fold a variant's meaning into its
@@ -1335,6 +1338,32 @@ const struct dj_desc_term*
 d_desc_fact(
     struct dj_desc*            _session,
     const struct dj_desc_term* _term
+);
+
+/**
+ * @brief Adds fold lines a host makes as it reads, "fold NAME : VARIANT =>
+ *        FACT" (DS145 C), one for each kind it learns: kept, composed after
+ *        every grammar, so that a pack's load or another grammar keeps them,
+ *        and leaving the grammar's tables as they are. A text refused leaves
+ *        the folds as they were.
+ *
+ * @param[in,out] _session       the session.
+ * @param[in]     _lines         the fold lines, one a line, as a grammar has
+ *                               them; blank lines and comments too.
+ * @param[in]     _size          its size in bytes.
+ * @param[out]    _why           where to say why a line is refused; may be
+ *                               `NULL` when _why_capacity is 0.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0; the first bad line's number, a line that is no fold line among
+ *         them; or -1 for no session, no text or no memory.
+ */
+int
+d_desc_fold_add(
+    struct dj_desc* _session,
+    const char*     _lines,
+    size_t          _size,
+    char*           _why,
+    size_t          _why_capacity
 );
 
 // 3.10   Reading what is written two ways

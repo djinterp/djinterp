@@ -470,6 +470,7 @@ d_desc_free(
     }
 
     free(_session->texts);
+    free(_session->fold_text);
     d_desc_lexicon_free(_session->own);
     d_desc_lexicon_free(_session->core);
     free(_session->grammar.elems);
@@ -597,8 +598,9 @@ d_internal_desc_reset(
 d_desc_internal_compose
   The grammar emptied (d_internal_desc_reset) and its digest forgotten, then the
 core's text, the program's texts, and each pack's, by name, in its own scope:
-the categories the core's and the program's grammars made, and its own. The
-layers follow its packs. It answers the first text's bad line, or 0.
+the categories the core's and the program's grammars made, and its own; then
+the folds a host added. The layers follow its packs. It answers the first text's
+bad line, or 0.
 */
 int
 d_desc_internal_compose(
@@ -663,6 +665,18 @@ d_desc_internal_compose(
                                                   _why,
                                                   _why_capacity);
         }
+    }
+
+    // and the folds a host added (DS145 C)
+    if ( (line == 0) &&
+         (_session->fold_size != 0u) )
+    {
+        line = d_desc_internal_grammar_scoped(_session,
+                                              _session->fold_text,
+                                              _session->fold_size,
+                                              NULL,
+                                              _why,
+                                              _why_capacity);
     }
 
     d_internal_desc_layers(_session);
@@ -2302,6 +2316,80 @@ d_internal_desc_fold_fit(
 }
 
 /**
+ * @brief Whether a term is of a fold slot's class (DS145 C), "noun.kind": a
+ *        symbol that some layer has a word of the category for, by its lemma
+ *        or its sense, with the flag named, or of the domain named or one
+ *        under it; any such word for a class that names neither.
+ *
+ * @param[in] _session  the session: its layers.
+ * @param[in] _class    the class, a symbol.
+ * @param[in] _term     the term the slot would bind.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_fold_classed(
+    const struct dj_desc*      _session,
+    uint32_t                   _class,
+    const struct dj_desc_term* _term
+)
+{
+    const char*        text = d_desc_symbol_text(_session,
+                                                 _class);
+    const char*        dot  = strchr(text,
+                                     '.');
+    const unsigned     cat  = d_desc_internal_category_find(
+                                  text,
+                                  (dot != NULL) ? (size_t)(dot - text)
+                                                : strlen(text));
+    const char*        mark = (dot != NULL) ? dot + 1 : "";
+    const size_t       size = strlen(mark);
+    const unsigned     flag = d_desc_internal_flag_find(mark,
+                                                        size);
+    const char*        word = (_term->kind == D_DESC_TERM_SYMBOL)
+                                  ? d_desc_symbol_text(_session,
+                                                       _term->symbol)
+                                  : NULL;
+
+    // each layer's words, while none is of the class
+    for (size_t l = 0;
+         ( (word != NULL) &&
+           (l < _session->layer_count) );
+         ++l)
+    {
+        const struct dj_desc_entry* e = NULL;
+
+        // each word of the category, by its lemma or its sense
+        for (size_t i = 0;
+             (e = d_desc_lexicon_entry(_session->layers[l],
+                                       i)) != NULL;
+             ++i)
+        {
+            // of the class: the category, the word, and its mark
+            if ( (e->category == cat)         &&
+                 ( (strcmp(e->lemma,
+                           word) == 0)    ||
+                   ( (e->sense != NULL) &&
+                     (strcmp(e->sense,
+                             word) == 0) ) )  &&
+                 ( (size == 0u)                   ||
+                   ( (flag != 0u) &&
+                     ((e->flags & flag) != 0u) )  ||
+                   ( (e->domain != NULL)   &&
+                     (strncmp(e->domain,
+                              mark,
+                              size) == 0)  &&
+                     ( (e->domain[size] == '\0') ||
+                       (e->domain[size] == '.') ) ) ) )
+            {
+                return 1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief Whether a term fits a fold's variant item by item, in order: a slot
  *        binds it, or must equal what it bound; a splice, last in a list,
  *        binds the list's other items, as a list; a list fits item by item;
@@ -2329,6 +2417,20 @@ d_internal_desc_fold_ordered(
         {
             return d_desc_term_equal(_bound[_variant->symbol],
                                      _term);
+        }
+
+        const uint32_t klass = (_session->folding != NULL)
+                                   ? _session->folding->classes[
+                                         _variant->symbol]
+                                   : 0u;
+
+        // not of the slot's class (DS145 C)
+        if ( (klass != 0u) &&
+             (!d_internal_desc_fold_classed(_session,
+                                            klass,
+                                            _term)) )
+        {
+            return 0;
         }
 
         _bound[_variant->symbol] = _term;
@@ -2690,6 +2792,7 @@ d_internal_desc_fold_own(
             memset((void*)bound,
                    0,
                    sizeof(bound));
+            _session->folding = &g->folds[k];
 
             // left out, not for this place, or does not fit
             if ( (d_internal_desc_fold_left(_session,
@@ -2702,8 +2805,12 @@ d_internal_desc_fold_own(
                                             _term,
                                             bound)) )
             {
+                _session->folding = NULL;
+
                 continue;
             }
+
+            _session->folding = NULL;
 
             const struct dj_desc_term* made =
                 d_internal_desc_fold_make(_session,
@@ -3016,6 +3123,137 @@ d_desc_fact(
     return d_desc_internal_fold_facts(_session,
                                       _term,
                                       NULL);
+}
+
+/**
+ * @brief The first line of a text that is neither a fold line nor blank nor
+ *        a comment, nor carries one on (DS145 C).
+ *
+ * @param[in] _lines  the text.
+ * @param[in] _size   its size in bytes.
+ * @return its number, or 0 for none.
+ */
+static int
+d_internal_desc_fold_only(
+    const char* _lines,
+    size_t      _size
+)
+{
+    int    number = 1;
+    size_t at     = 0u;
+
+    // each line
+    while (at < _size)
+    {
+        const char*  end  = (const char*)memchr(_lines + at,
+                                                '\n',
+                                                _size - at);
+        const size_t stop = (end != NULL) ? (size_t)(end - _lines) : _size;
+        size_t       i    = at;
+
+        // past its spaces
+        while ( (i < stop) &&
+                ( (_lines[i] == ' ')   ||
+                  (_lines[i] == '\t')  ||
+                  (_lines[i] == '\r') ) )
+        {
+            ++i;
+        }
+
+        // not blank, a comment, a line carried on, or a fold line
+        if ( (i < stop)          &&
+             (_lines[i] != '#')  &&
+             (i == at)           &&
+             ( (stop - i < 5u) ||
+               (memcmp(_lines + i,
+                       "fold ",
+                       5) != 0) ) )
+        {
+            return number;
+        }
+
+        at = stop + 1u;
+        ++number;
+    }
+
+    return 0;
+}
+
+/*
+d_desc_fold_add
+  The text checked to hold fold lines alone (d_internal_desc_fold_only), read
+into the grammar (d_desc_internal_grammar_scoped), and kept on the session's
+fold text, which d_desc_internal_compose reads after every grammar.
+*/
+int
+d_desc_fold_add(
+    struct dj_desc* _session,
+    const char*     _lines,
+    size_t          _size,
+    char*           _why,
+    size_t          _why_capacity
+)
+{
+    // an empty text first
+    if ( (_why != NULL) &&
+         (_why_capacity != 0u) )
+    {
+        _why[0] = '\0';
+    }
+
+    // no session, or no text
+    if ( (_session == NULL) ||
+         (_lines == NULL) )
+    {
+        return -1;
+    }
+
+    const int other = d_internal_desc_fold_only(_lines,
+                                                _size);
+
+    // a line that is no fold line
+    if (other != 0)
+    {
+        if ( (_why != NULL) &&
+             (_why_capacity != 0u) )
+        {
+            (void)snprintf(_why,
+                           _why_capacity,
+                           "line %d: d_desc_fold_add takes fold lines alone",
+                           other);
+        }
+
+        return other;
+    }
+
+    char* grown = (char*)realloc(_session->fold_text,
+                                 _session->fold_size + _size + 2u);
+
+    // no memory for it
+    if (grown == NULL)
+    {
+        return -1;
+    }
+
+    _session->fold_text = grown;
+    memcpy(grown + _session->fold_size,
+           _lines,
+           _size);
+    grown[_session->fold_size + _size]      = '\n';
+    grown[_session->fold_size + _size + 1u] = '\0';
+
+    const int line = d_desc_internal_grammar_scoped(_session,
+                                                    grown +
+                                                        _session->fold_size,
+                                                    _size + 1u,
+                                                    NULL,
+                                                    _why,
+                                                    _why_capacity);
+
+    // kept, where it loads
+    _session->fold_size += (line == 0) ? _size + 1u : 0u;
+
+    return line;
 }
 
 /*

@@ -1445,6 +1445,31 @@ static const char* const dj_internal_desc_flag_names[] =
     "familiar", "unaccusative", "read", NULL
 };
 
+/*
+d_desc_internal_flag_find
+  The flags' names compared with the counted name, byte for byte; 0 for none.
+*/
+unsigned
+d_desc_internal_flag_find(
+    const char* _name,
+    size_t      _size
+)
+{
+    // each flag's name, for the one named
+    for (unsigned k = 0; dj_internal_desc_flag_names[k] != NULL; ++k)
+    {
+        if ( (strlen(dj_internal_desc_flag_names[k]) == _size) &&
+             (memcmp(dj_internal_desc_flag_names[k],
+                     _name,
+                     _size) == 0) )
+        {
+            return 1u << k;
+        }
+    }
+
+    return 0u;
+}
+
 /**
  * @brief A .lex line's fields: a word, a quoted text, or key="quoted text",
  *        each up to a space or a tab outside quotes; a '#' where a field would
