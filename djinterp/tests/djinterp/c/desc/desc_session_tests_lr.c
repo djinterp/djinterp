@@ -7,14 +7,15 @@
 * name however it is written; a stale word, a name and a word that are
 * nothing, and a construction no reading can use, each found; and English's
 * core grammar, every conflict of it declared, as IELR(1) and LALR(1)
-* tables.
+* tables; and a like line, a construction declared as one of core's is
+* (DS143 A).
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -485,6 +486,106 @@ d_tests_desc_lr_core(
 }
 
 /*
+d_tests_desc_lr_like
+  An expect line "expect NAME like CORE" over English's core (DS143 A).
+  Tests the following:
+  - a construction that ends as np does: each of its conflicts declared by
+    np's lines, the line it took each from said, and a line of its own
+    answering first
+  - a like line that declares nothing is stale, and one whose CORE is
+    nothing is found
+*/
+static void
+d_tests_desc_lr_like(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const like =
+        "NP np.blick read : {DET} blick {noun.new.sg} {many POSTS} => (np $2 "
+        "$1 (blick) $3...)\n"
+        "expect np.blick shift on that # its own\n"
+        "expect np.blick like np # the rest, as np's\n";
+    static const char* const wanting =
+        "NP np.blick read : {DET} blick {noun.new.sg} {many POSTS} => (np $2 "
+        "$1 (blick) $3...)\n"
+        "expect np.blick like np # as np's\n"
+        "expect np.blick like np.value # np.value's lines name none\n"
+        "expect np.blick like np.nothing # nothing is called that\n";
+    const struct dj_desc_lr_finding*   f = NULL;
+    struct dj_desc*                    session = NULL;
+    size_t                             liked = 0u;
+    size_t                             own = 0u;
+
+    struct dj_desc_lr* lr = d_internal_tests_desc_lr_build(&dj_desc_en,
+                                                           like,
+                                                           &session);
+    const size_t       n  = d_desc_lr_findings(lr,
+                                               &f);
+
+    // each finding: the declared, by a like line or by a line of its own
+    for (size_t i = 0; i < n; ++i)
+    {
+        // np.blick's, declared
+        if ( (f[i].kind == D_DESC_LR_DECLARED) &&
+             (strcmp(d_internal_tests_desc_lr_text(f[i].first),
+                     "np.blick") == 0) )
+        {
+            liked += ( (f[i].like != NULL)   &&
+                       (strcmp(f[i].like,
+                               "np") == 0)   &&
+                       (f[i].line == 3u)     &&
+                       (f[i].by_text == 0u)  &&
+                       (f[i].by_line != 0u) ) ? 1u : 0u;
+            own   += ( (f[i].like == NULL) &&
+                       (strcmp(d_internal_tests_desc_lr_text(f[i].words),
+                               "that") == 0) ) ? 1u : 0u;
+        }
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a construction that ends as np does, "
+                            "declared by np's lines, its own line first "
+                            "(DS143 A)");
+    D_TEST_CHECK(_suite,
+                 ( (lr != NULL)                   &&
+                   (d_desc_lr_failing(lr) == 0u)  &&
+                   (liked == 2u)                  &&
+                   (own == 1u) ));
+    d_desc_lr_free(lr);
+    d_desc_free(session);
+    lr = d_internal_tests_desc_lr_build(&dj_desc_en,
+                                        wanting,
+                                        &session);
+
+    (void)d_test_suite_test(_suite,
+                            "a like line that declares nothing is stale; "
+                            "one whose CORE is nothing is found");
+    const struct dj_desc_lr_finding* stale =
+        d_internal_tests_desc_lr_find(lr,
+                                      D_DESC_LR_STALE);
+    const struct dj_desc_lr_finding* none =
+        d_internal_tests_desc_lr_find(lr,
+                                      D_DESC_LR_NO_NAME);
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_lr_failing(lr) == 2u)        &&
+                   (d_internal_tests_desc_lr_find(
+                        lr,
+                        D_DESC_LR_UNDECLARED) == NULL)  &&
+                   (stale != NULL)                      &&
+                   (stale->line == 3u)                  &&
+                   (strcmp(d_internal_tests_desc_lr_text(stale->like),
+                           "np.value") == 0)            &&
+                   (none != NULL)                       &&
+                   (none->line == 4u)                   &&
+                   (strcmp(d_internal_tests_desc_lr_text(none->first),
+                           "np.nothing") == 0) ));
+    d_desc_lr_free(lr);
+    d_desc_free(session);
+
+    return;
+}
+
+/*
 d_tests_desc_lr
   The LR tables' section of the suite.
   Tests the following:
@@ -492,6 +593,7 @@ d_tests_desc_lr
   - d_tests_desc_lr_declared
   - d_tests_desc_lr_lines
   - d_tests_desc_lr_core
+  - d_tests_desc_lr_like
 */
 void
 d_tests_desc_lr(
@@ -508,6 +610,7 @@ d_tests_desc_lr(
     d_tests_desc_lr_lines(_suite,
                           &small);
     d_tests_desc_lr_core(_suite);
+    d_tests_desc_lr_like(_suite);
 
     return;
 }

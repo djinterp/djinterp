@@ -174,6 +174,11 @@ struct dj_desc_lr_finding
     const char*   second;     // likewise, or "shift"; NULL for none
     const char*   words;      // terminals, one space apart; NULL for none
     const char*   example;    // a conflict's sentence, or NULL
+    const char*   like;       // a like line's CORE (DS143 A): the line's,
+                              // text and line, where it declared these or
+                              // is stale; NULL for none
+    unsigned      by_text;    // the line of CORE's it took them from: its
+    unsigned      by_line;    // text and line; 0 for none
 };
 
 // 1.4    Counts

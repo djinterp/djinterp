@@ -3359,6 +3359,153 @@ d_internal_desc_expect_grow(
 }
 
 /**
+ * @brief An expect line's words after its "on", each a terminal, and the line
+ *        kept.
+ *
+ * @param[in,out] _c     the compiling: its grammar's expect lines and words.
+ * @param[in,out] _x     the line, its words counted.
+ * @param[in]     _line  the line, its note left out.
+ * @param[in]     _size  its size in bytes.
+ * @param[in]     _at    where its words begin.
+ * @return 0, or -1 for a word that is no terminal, or no memory.
+ */
+static int
+d_internal_desc_expect_words(
+    struct dj_internal_desc_compile* _c,
+    struct dj_desc_expect*           _x,
+    const char*                      _line,
+    size_t                           _size,
+    size_t                           _at
+)
+{
+    struct dj_desc_grammar*   g = &_c->session->grammar;
+    size_t                    at = _at;
+    size_t                    start = 0u;
+    size_t                    n = 0u;
+
+    // each word
+    while ( (n = d_internal_desc_item(_line,
+                                      _size,
+                                      &at,
+                                      &start)) != 0u )
+    {
+        const uint32_t word = d_internal_desc_expect_word(_c,
+                                                          _line + start,
+                                                          n);
+
+        // a word that is no terminal, or no memory
+        if ( (word == 0u) ||
+             (d_internal_desc_expect_grow(g,
+                                          1u) != 0) )
+        {
+            _c->failed = 1;
+
+            return -1;
+        }
+
+        g->expect_words[g->expect_word_count++] = word;
+        ++_x->word_count;
+    }
+
+    // no memory for the line
+    if (d_internal_desc_expect_grow(g,
+                                    0u) != 0)
+    {
+        _c->failed = 1;
+
+        return -1;
+    }
+
+    g->expects[g->expect_count++] = *_x;
+
+    return 0;
+}
+
+/**
+ * @brief A like line, "expect NAME like CORE" (DS143 A), after "like": CORE, a
+ *        construction's name, and nothing after it; NAME is read.
+ *
+ * @param[in,out] _c       the compiling.
+ * @param[in,out] _x       the line: its first name read; its CORE, like and
+ *                         place set.
+ * @param[in]     _line    the line, its note left out.
+ * @param[in]     _size    its size in bytes.
+ * @param[in]     _at      where the line goes on after "like".
+ * @param[in]     _number  its line number.
+ * @return 0 for a like line, kept; -1 for one refused, with why, or no
+ *         memory; 1 where an "on" follows, "like" a construction's name.
+ */
+static int
+d_internal_desc_expect_like(
+    struct dj_internal_desc_compile* _c,
+    struct dj_desc_expect*           _x,
+    const char*                      _line,
+    size_t                           _size,
+    size_t                           _at,
+    int                              _number
+)
+{
+    struct dj_desc_grammar*   g = &_c->session->grammar;
+    size_t                    at = _at;
+    size_t                    start = 0u;
+    size_t                    end = 0u;
+    const size_t              n = d_internal_desc_item(_line,
+                                                       _size,
+                                                       &at,
+                                                       &start);
+    size_t                    after = at;
+
+    // "on" next: "like" is a construction's name
+    if ( (n == 2u) &&
+         (memcmp(_line + start,
+                 "on",
+                 2) == 0) )
+    {
+        return 1;
+    }
+
+    _x->second = (n != 0u) ? d_internal_desc_expect_name(_c,
+                                                          _line + start,
+                                                          n)
+                           : 0u;
+
+    // no CORE, a piece, or more after it
+    if ( (_x->second == 0u)     ||
+         (_line[start] == '[')  ||
+         (_line[start] == '{')  ||
+         (d_internal_desc_item(_line,
+                               _size,
+                               &after,
+                               &end) != 0u) )
+    {
+        d_internal_desc_refuse(_c,
+                               "not expect NAME like CORE",
+                               _line,
+                               _size);
+
+        return -1;
+    }
+
+    _x->like  = 1u;
+    _x->line  = (uint32_t)_number;
+    _x->text  = (uint16_t)( (g->texts > 0xFFFFu) ? 0xFFFFu : g->texts - 1u );
+    _x->words = (uint32_t)g->expect_word_count;
+
+    // no memory for the line
+    if (d_internal_desc_expect_grow(g,
+                                    0u) != 0)
+    {
+        _c->failed = 1;
+
+        return -1;
+    }
+
+    g->expects[g->expect_count++] = *_x;
+
+    return 0;
+}
+
+/**
  * @brief An expect line: "expect A B on W..." or "expect A shift on W...", its
  *        comment already gone. Kept, for step 4's frontend to check its names
  *        and words against the tables.
@@ -3401,6 +3548,27 @@ d_internal_desc_expect(
                                    &at,
                                    &start);
 
+    // "like CORE" and no more: a like line (DS143 A)
+    if ( (x.first != 0u)  &&
+         (n == 4u)        &&
+         (memcmp(_line + start,
+                 "like",
+                 4) == 0) )
+    {
+        const int like = d_internal_desc_expect_like(_c,
+                                                     &x,
+                                                     _line,
+                                                     _size,
+                                                     at,
+                                                     _number);
+
+        // a like line, read or refused; else "like" names a construction
+        if (like != 1)
+        {
+            return like;
+        }
+    }
+
     // not shift: B, a name
     if ( (n != 5u) ||
          (memcmp(_line + start,
@@ -3440,41 +3608,11 @@ d_internal_desc_expect(
     x.text  = (uint16_t)( (g->texts > 0xFFFFu) ? 0xFFFFu : g->texts - 1u );
     x.words = (uint32_t)g->expect_word_count;
 
-    while ( (n = d_internal_desc_item(_line,
-                                      _size,
-                                      &at,
-                                      &start)) != 0u )
-    {
-        const uint32_t word = d_internal_desc_expect_word(_c,
-                                                          _line + start,
-                                                          n);
-
-        // a word that is no terminal, or no memory
-        if ( (word == 0u) ||
-             (d_internal_desc_expect_grow(g,
-                                          1u) != 0) )
-        {
-            _c->failed = 1;
-
-            return -1;
-        }
-
-        g->expect_words[g->expect_word_count++] = word;
-        ++x.word_count;
-    }
-
-    // no memory for the line
-    if (d_internal_desc_expect_grow(g,
-                                    0u) != 0)
-    {
-        _c->failed = 1;
-
-        return -1;
-    }
-
-    g->expects[g->expect_count++] = x;
-
-    return 0;
+    return d_internal_desc_expect_words(_c,
+                                        &x,
+                                        _line,
+                                        _size,
+                                        at);
 }
 
 /**

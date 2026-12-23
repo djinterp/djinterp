@@ -97,6 +97,8 @@ struct dj_internal_desc_lr_said
 {
     uint32_t   expect;  // its line, by its number among the grammar's
     uint32_t   word;    // its word's place among that line's words
+    uint32_t   like;    // the like line that made it from that line, or
+                        // D_INTERNAL_DESC_LR_NONE (DS143 A)
 };
 
 // dj_desc_lr
@@ -135,6 +137,9 @@ struct dj_desc_lr
                                                        // when declared
     uint8_t*                                found;     // each expect line: 1
                                                        // when found wanting
+    uint8_t*                                liked;     // each like line: 1
+                                                       // when it declared one
+                                                       // (DS143 A)
     struct dj_desc_lr_finding*              findings;  // what it found
     size_t                                  finding_count;
     size_t                                  finding_capacity;
@@ -1289,6 +1294,8 @@ d_internal_desc_lr_find(
  * @param[in]     _word    the terminal.
  * @param[in]     _expect  the line, by its number among the grammar's.
  * @param[in]     _index   the word's place among that line's words.
+ * @param[in]     _like    the like line that made it of that line, or
+ *                         D_INTERNAL_DESC_LR_NONE.
  * @return 0, or -1 when parsegen refuses it or there is no memory.
  */
 static int
@@ -1298,7 +1305,8 @@ d_internal_desc_lr_said(
     uint32_t           _second,
     const char*        _word,
     uint32_t           _expect,
-    uint32_t           _index
+    uint32_t           _index,
+    uint32_t           _like
 )
 {
     char first[24] = { 0 };
@@ -1339,7 +1347,160 @@ d_internal_desc_lr_said(
 
     _lr->said[_lr->said_count].expect = _expect;
     _lr->said[_lr->said_count].word   = _index;
+    _lr->said[_lr->said_count].like   = _like;
     ++_lr->said_count;
+
+    return 0;
+}
+
+/**
+ * @brief One like line's declarations (DS143 A): of a line that names CORE,
+ *        the same conflict with NAME in CORE's place, on each of its words
+ *        that is a terminal.
+ *
+ * @param[in,out] _lr    the build.
+ * @param[in]     _like  the like line, by its number among the grammar's.
+ * @param[in]     _k     the line that names CORE, likewise.
+ * @param[in]     _a     NAME's handles.
+ * @param[in]     _na    how many.
+ * @return 0, or -1 with no memory.
+ */
+static int
+d_internal_desc_lr_liken(
+    struct dj_desc_lr* _lr,
+    size_t             _like,
+    size_t             _k,
+    const uint32_t*    _a,
+    size_t             _na
+)
+{
+    const struct dj_desc_grammar*   g    = &_lr->session->grammar;
+    const struct dj_desc_expect*    x    = &g->expects[_like];
+    const struct dj_desc_expect*    y    = &g->expects[_k];
+    const uint32_t                  other = (y->first == x->second)
+                                                ? y->second : y->first;
+    uint32_t                        b[D_INTERNAL_DESC_LR_HANDLES] = { 0 };
+
+    b[0] = D_INTERNAL_DESC_LR_NONE;
+    const size_t nb = (other != 0u) ? d_internal_desc_lr_handles(_lr,
+                                                                 other,
+                                                                 b)
+                                    : 1u;
+
+    // each of the line's words that is a terminal
+    for (size_t w = 0; w < y->word_count; ++w)
+    {
+        const char* word = d_desc_symbol_text(_lr->session,
+                                              g->expect_words[y->words + w]);
+
+        // a word that is no terminal: that line's finding, not this one's
+        if (!d_internal_desc_lr_terminal(_lr,
+                                         word))
+        {
+            continue;
+        }
+
+        // each pair of handles, declared on the word
+        for (size_t j = 0; j < _na * nb; ++j)
+        {
+            if (d_internal_desc_lr_said(_lr,
+                                        _a[j / nb],
+                                        b[j % nb],
+                                        word,
+                                        (uint32_t)_k,
+                                        (uint32_t)w,
+                                        (uint32_t)_like) != 0)
+            {
+                return -1;
+            }
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Each like line's declarations, after every other line's, so that a
+ *        line of a grammar's own for the same conflict answers it first
+ *        (DS143 A): of each line that names CORE and is not found wanting;
+ *        a NAME or CORE that stands for nothing found.
+ *
+ * @param[in,out] _lr  the build.
+ * @return 0, or -1 with no memory.
+ */
+static int
+d_internal_desc_lr_declare_like(
+    struct dj_desc_lr* _lr
+)
+{
+    const struct dj_desc_grammar*   g = &_lr->session->grammar;
+    uint32_t                        a[D_INTERNAL_DESC_LR_HANDLES] = { 0 };
+    uint32_t                        c[D_INTERNAL_DESC_LR_HANDLES] = { 0 };
+
+    // each like line
+    for (size_t i = 0; i < g->expect_count; ++i)
+    {
+        const struct dj_desc_expect* x = &g->expects[i];
+
+        // not a like line
+        if (!x->like)
+        {
+            continue;
+        }
+
+        const size_t na = d_internal_desc_lr_handles(_lr,
+                                                     x->first,
+                                                     a);
+        const size_t nc = d_internal_desc_lr_handles(_lr,
+                                                     x->second,
+                                                     c);
+
+        // a name that stands for nothing: found
+        if ( (na == 0u) ||
+             (nc == 0u) )
+        {
+            _lr->found[i] = 1;
+
+            if (d_internal_desc_lr_find(_lr,
+                                        D_DESC_LR_NO_NAME,
+                                        x,
+                                        d_desc_symbol_text(
+                                            _lr->session,
+                                            (na == 0u) ? x->first : x->second),
+                                        NULL,
+                                        NULL) != 0)
+            {
+                return -1;
+            }
+
+            continue;
+        }
+
+        // each line that names CORE, its own and not found wanting
+        for (size_t k = 0; k < g->expect_count; ++k)
+        {
+            const struct dj_desc_expect* y = &g->expects[k];
+
+            // a like line, one found wanting, or one that names not CORE
+            if ( (y->like)        ||
+                 (_lr->found[k])  ||
+                 ( (y->first != x->second) &&
+                   (y->second != x->second) ) )
+            {
+                continue;
+            }
+
+            // no memory for its declarations
+            if (d_internal_desc_lr_liken(_lr,
+                                         i,
+                                         k,
+                                         a,
+                                         na) != 0)
+            {
+                return -1;
+            }
+        }
+    }
 
     return 0;
 }
@@ -1362,11 +1523,18 @@ d_internal_desc_lr_declare(
     uint32_t                        b[D_INTERNAL_DESC_LR_HANDLES] = { 0 };
     const char*                     word = NULL;
 
-    // each expect line
+    // each expect line but a like line
     for (size_t i = 0; i < g->expect_count; ++i)
     {
         const struct dj_desc_expect* x = &g->expects[i];
         b[0] = D_INTERNAL_DESC_LR_NONE;
+
+        // a like line: after every other (d_internal_desc_lr_declare_like)
+        if (x->like)
+        {
+            continue;
+        }
+
         const size_t na = d_internal_desc_lr_handles(_lr,
                                                      x->first,
                                                      a);
@@ -1429,7 +1597,8 @@ d_internal_desc_lr_declare(
                                             b[j % nb],
                                             word,
                                             (uint32_t)i,
-                                            (uint32_t)w) != 0)
+                                            (uint32_t)w,
+                                            D_INTERNAL_DESC_LR_NONE) != 0)
                 {
                     return -1;
                 }
@@ -1437,7 +1606,7 @@ d_internal_desc_lr_declare(
         }
     }
 
-    return 0;
+    return d_internal_desc_lr_declare_like(_lr);
 }
 
 
@@ -1937,6 +2106,9 @@ struct dj_internal_desc_lr_row
     uint32_t      declared;  // 1 when a line declares it
     uint32_t      terminal;  // the terminal it is on
     uint32_t      conflict;  // its number in the tables
+    uint32_t      like;      // the like line that declared it, or
+                             // D_INTERNAL_DESC_LR_NONE (DS143 A)
+    uint32_t      by;        // the line it took it from, likewise
 };
 
 /**
@@ -1959,7 +2131,8 @@ d_internal_desc_lr_by_row(
         (const struct dj_internal_desc_lr_row*)_b;
     int                                   c = 0;
 
-    // undeclared first, then by the makers' names, then the terminal
+    // undeclared first, then by the makers' names, then the like line and
+    // its line, then the terminal
     if (a->declared != b->declared)
     {
         return (a->declared < b->declared) ? -1 : 1;
@@ -1971,6 +2144,14 @@ d_internal_desc_lr_by_row(
                       b->second)) != 0) )
     {
         return c;
+    }
+
+    if ( (a->like != b->like) ||
+         (a->by != b->by) )
+    {
+        return ( (a->like < b->like) ||
+                 ( (a->like == b->like) &&
+                   (a->by < b->by) ) ) ? -1 : 1;
     }
 
     if (a->terminal != b->terminal)
@@ -2028,6 +2209,8 @@ d_internal_desc_lr_rows(
         r->declared = (c->declared != D_PARSEGEN_LR_NONE) ? 1u : 0u;
         r->terminal = c->terminal;
         r->conflict = i;
+        r->like     = D_INTERNAL_DESC_LR_NONE;
+        r->by       = D_INTERNAL_DESC_LR_NONE;
 
         // the two makers in order, the lesser first
         if ( (c->second != D_PARSEGEN_LR_NONE) &&
@@ -2039,12 +2222,24 @@ d_internal_desc_lr_rows(
                                                  c->first);
         }
 
-        // a declared conflict: its expect line's word answered
+        // a declared conflict: its expect line's word answered, or the like
+        // line that declared it (DS143 A)
         if ( (r->declared) &&
              (c->declared < _lr->said_count) )
         {
             const struct dj_internal_desc_lr_said* s = &_lr->said[c->declared];
-            _lr->answered[g->expects[s->expect].words + s->word] = 1;
+
+            // the like line's, and the line it took it from
+            if (s->like != D_INTERNAL_DESC_LR_NONE)
+            {
+                _lr->liked[s->like] = 1;
+                r->like             = s->like;
+                r->by               = s->expect;
+            }
+            else
+            {
+                _lr->answered[g->expects[s->expect].words + s->word] = 1;
+            }
         }
     }
 
@@ -2109,6 +2304,41 @@ d_internal_desc_lr_example_of(
 }
 
 /**
+ * @brief A finding's like line (DS143 A): its text and line, its CORE, and
+ *        the line of CORE's it took a declaration from.
+ *
+ * @param[in,out] _lr    the build: its arena.
+ * @param[in,out] _f     the finding.
+ * @param[in]     _like  the like line, by its number among the grammar's.
+ * @param[in]     _by    the line it took it from, likewise, or
+ *                       D_INTERNAL_DESC_LR_NONE.
+ * @return 0, or -1 with no memory.
+ */
+static int
+d_internal_desc_lr_liked(
+    struct dj_desc_lr*         _lr,
+    struct dj_desc_lr_finding* _f,
+    uint32_t                   _like,
+    uint32_t                   _by
+)
+{
+    const struct dj_desc_grammar* g = &_lr->session->grammar;
+    const struct dj_desc_expect*  x = &g->expects[_like];
+
+    _f->text    = x->text;
+    _f->line    = x->line;
+    _f->like    = d_internal_desc_lr_keep(_lr,
+                                          d_desc_symbol_text(_lr->session,
+                                                             x->second));
+    _f->by_text = (_by != D_INTERNAL_DESC_LR_NONE) ? g->expects[_by].text
+                                                   : 0u;
+    _f->by_line = (_by != D_INTERNAL_DESC_LR_NONE) ? g->expects[_by].line
+                                                   : 0u;
+
+    return (_f->like != NULL) ? 0 : -1;
+}
+
+/**
  * @brief The grammar's own conflicts as findings, one for each pair of makers,
  *        declared or not: its terminals, how many conflicts it is, and a
  *        sentence.
@@ -2145,6 +2375,8 @@ d_internal_desc_lr_groups(
         for (used = 0, words[0] = '\0', j = i;
              ( (j < n)                                 &&
                (rows[j].declared == rows[i].declared)  &&
+               (rows[j].like == rows[i].like)          &&
+               (rows[j].by == rows[i].by)              &&
                (strcmp(rows[j].first,
                        rows[i].first) == 0)            &&
                (strcmp(rows[j].second,
@@ -2183,6 +2415,19 @@ d_internal_desc_lr_groups(
 
         struct dj_desc_lr_finding* f = &_lr->findings[_lr->finding_count - 1u];
         f->conflicts = (unsigned)(j - i);
+
+        // declared by a like line: it, and the line it took them from
+        if ( (rows[i].like != D_INTERNAL_DESC_LR_NONE) &&
+             (d_internal_desc_lr_liked(_lr,
+                                       f,
+                                       rows[i].like,
+                                       rows[i].by) != 0) )
+        {
+            free(rows);
+
+            return -1;
+        }
+
         f->example   = ( (!rows[i].declared) ||
                          (_lr->flags & D_DESC_LR_EXAMPLES) )
                            ? d_internal_desc_lr_example_of(_lr,
@@ -2213,6 +2458,30 @@ d_internal_desc_lr_stale(
     for (size_t i = 0; i < g->expect_count; ++i)
     {
         const struct dj_desc_expect* x = &g->expects[i];
+
+        // a like line that declared nothing: found (DS143 A)
+        if ( (x->like)         &&
+             (!_lr->found[i])  &&
+             (!_lr->liked[i]) )
+        {
+            if ( (d_internal_desc_lr_find(_lr,
+                                          D_DESC_LR_STALE,
+                                          x,
+                                          d_desc_symbol_text(_lr->session,
+                                                             x->first),
+                                          NULL,
+                                          NULL) != 0)  ||
+                 (d_internal_desc_lr_liked(
+                      _lr,
+                      &_lr->findings[_lr->finding_count - 1u],
+                      (uint32_t)i,
+                      D_INTERNAL_DESC_LR_NONE) != 0) )
+            {
+                return -1;
+            }
+
+            continue;
+        }
 
         // each word, for one no conflict answered
         for (size_t w = 0;
@@ -2365,12 +2634,15 @@ d_internal_desc_lr_start(
                                      1u);
     _lr->found    = (uint8_t*)calloc(g->expect_count + 1u,
                                      1u);
+    _lr->liked    = (uint8_t*)calloc(g->expect_count + 1u,
+                                     1u);
     _lr->alts     = (int32_t*)malloc(sizeof(int32_t) * (g->count + 1u));
 
     // no memory for the build's arrays
     if ( (_lr->live == NULL)      ||
          (_lr->answered == NULL)  ||
          (_lr->found == NULL)     ||
+         (_lr->liked == NULL)     ||
          (_lr->alts == NULL) )
     {
         return -1;
@@ -2633,6 +2905,7 @@ d_desc_lr_free(
     free(_lr->live);
     free(_lr->answered);
     free(_lr->found);
+    free(_lr->liked);
     free(_lr->alts);
     free(_lr->pieces);
     free(_lr->terminals);
@@ -2942,11 +3215,89 @@ d_internal_desc_lr_indent(
 }
 
 /**
+ * @brief A conflict as a paragraph: declared or not, its makers and words,
+ *        the like line that declared it and the line it took it from
+ *        (DS143 A), its sentence, and the line that would declare it.
+ *
+ * @param[in]     _f         the finding, D_DESC_LR_UNDECLARED or _DECLARED.
+ * @param[in]     _text      the name of the text a like line is in.
+ * @param[in]     _by        the name of the text of the line it took it from.
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _length    the bytes counted so far.
+ */
+static void
+d_internal_desc_lr_write_conflict(
+    const struct dj_desc_lr_finding* _f,
+    const char*                      _text,
+    const char*                      _by,
+    char*                            _out,
+    size_t                           _capacity,
+    size_t*                          _length
+)
+{
+    d_internal_desc_lr_put(_out,
+                           _capacity,
+                           _length,
+                           "%s: %s / %s on %s (%u in the tables)\n",
+                           (_f->kind == D_DESC_LR_DECLARED)
+                               ? "declared" : "not declared",
+                           _f->first,
+                           _f->second,
+                           _f->words,
+                           _f->conflicts);
+
+    // declared by a like line: it, and the line it took them from
+    if (_f->like != NULL)
+    {
+        d_internal_desc_lr_put(_out,
+                               _capacity,
+                               _length,
+                               "    by %s:%u, like %s, as %s:%u\n",
+                               _text,
+                               _f->line,
+                               _f->like,
+                               _by,
+                               _f->by_line);
+    }
+
+    // an example, or the note that there was none
+    if ( (_f->example != NULL) ||
+         (_f->kind == D_DESC_LR_UNDECLARED) )
+    {
+        d_internal_desc_lr_indent((_f->example != NULL)
+                                      ? _f->example
+                                      : "(no example within the "
+                                        "search's budget)",
+                                  _out,
+                                  _capacity,
+                                  _length);
+    }
+
+    // an undeclared conflict: how to declare it
+    if (_f->kind == D_DESC_LR_UNDECLARED)
+    {
+        d_internal_desc_lr_put(_out,
+                               _capacity,
+                               _length,
+                               "    to declare it: expect %s %s on "
+                               "%s # why\n",
+                               _f->first,
+                               _f->second,
+                               _f->words);
+    }
+
+    return;
+}
+
+/**
  * @brief One finding as a paragraph: a conflict with its sentence, and the line
  *        that would declare it; a line's finding after TEXT:LINE:.
  *
  * @param[in]     _f         the finding.
  * @param[in]     _text      the name of the text its line is in.
+ * @param[in]     _by        the name of the text of the line a like line took
+ *                           a declaration from (DS143 A).
  * @param[out]    _out       the buffer.
  * @param[in]     _capacity  its size in bytes.
  * @param[in,out] _length    the bytes counted so far.
@@ -2955,6 +3306,7 @@ static void
 d_internal_desc_lr_write(
     const struct dj_desc_lr_finding* _f,
     const char*                      _text,
+    const char*                      _by,
     char*                            _out,
     size_t                           _capacity,
     size_t*                          _length
@@ -2965,45 +3317,32 @@ d_internal_desc_lr_write(
     {
         case D_DESC_LR_UNDECLARED:
         case D_DESC_LR_DECLARED:
-            d_internal_desc_lr_put(_out,
-                                   _capacity,
-                                   _length,
-                                   "%s: %s / %s on %s (%u in the tables)\n",
-                                   (_f->kind == D_DESC_LR_DECLARED)
-                                       ? "declared" : "not declared",
-                                   _f->first,
-                                   _f->second,
-                                   _f->words,
-                                   _f->conflicts);
-            // an example, or the note that there was none
-            if ( (_f->example != NULL) ||
-                 (_f->kind == D_DESC_LR_UNDECLARED) )
-            {
-                d_internal_desc_lr_indent((_f->example != NULL)
-                                              ? _f->example
-                                              : "(no example within the "
-                                                "search's budget)",
-                                          _out,
-                                          _capacity,
-                                          _length);
-            }
+            d_internal_desc_lr_write_conflict(_f,
+                                              _text,
+                                              _by,
+                                              _out,
+                                              _capacity,
+                                              _length);
+            break;
 
-            // an undeclared conflict: how to declare it
-            if (_f->kind == D_DESC_LR_UNDECLARED)
+        case D_DESC_LR_STALE:
+            // a like line's: no conflict of NAME's is one CORE's lines declare
+            if (_f->like != NULL)
             {
                 d_internal_desc_lr_put(_out,
                                        _capacity,
                                        _length,
-                                       "    to declare it: expect %s %s on "
-                                       "%s # why\n",
+                                       "%s:%u: expect %s like %s: no conflict "
+                                       "of its is one %s's lines declare\n",
+                                       _text,
+                                       _f->line,
                                        _f->first,
-                                       _f->second,
-                                       _f->words);
+                                       _f->like,
+                                       _f->like);
+
+                break;
             }
 
-            break;
-
-        case D_DESC_LR_STALE:
             d_internal_desc_lr_put(_out,
                                    _capacity,
                                    _length,
@@ -3069,6 +3408,7 @@ d_desc_lr_report(
 )
 {
     char                               text[32] = { 0 };
+    char                               by[32] = { 0 };
     size_t                             length = 0;
 
     // an empty text first, where there is room
@@ -3110,10 +3450,17 @@ d_desc_lr_report(
                  sizeof(text),
                  "text %u",
                  f->text);
+        snprintf(by,
+                 sizeof(by),
+                 "text %u",
+                 f->by_text);
         d_internal_desc_lr_write(f,
                                  ( (_texts != NULL) &&
                                    (f->text < _text_count) )
                                      ? _texts[f->text] : text,
+                                 ( (_texts != NULL) &&
+                                   (f->by_text < _text_count) )
+                                     ? _texts[f->by_text] : by,
                                  _out,
                                  _capacity,
                                  &length);

@@ -976,15 +976,18 @@ struct dj_desc_construction
 // name or a piece, which step 4's frontend makes a rule of, by the piece's name
 // (d_desc_internal_piece_name: [that], {many PRE}); the words are terminals, as
 // the report names them (d_desc_internal_terminal_name). Step 4's frontend
-// checks them against the tables (desc_lr.c).
+// checks them against the tables (desc_lr.c). Or "expect NAME like CORE #
+// why" (DS143 A): each conflict NAME makes as it ends is declared as CORE's
+// are, by the lines that name CORE, after every other line; it has no words.
 struct dj_desc_expect
 {
     uint32_t   first;       // a symbol: a name, or a piece's name
-    uint32_t   second;      // likewise; 0 for the shift
+    uint32_t   second;      // likewise; 0 for the shift; a like line's CORE
     uint32_t   words;       // its first word in the grammar's expect_words
     uint32_t   line;        // its line in the text it was added from
     uint16_t   word_count;  // how many words
     uint16_t   text;        // that text: the grammar's texts before it
+    uint8_t    like;        // 1 for a like line
 };
 
 // dj_desc_fold

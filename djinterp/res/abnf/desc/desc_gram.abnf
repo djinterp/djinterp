@@ -143,8 +143,14 @@ g-adj-but-e  = %x61-64 / %x66-7A / "-" / %x80-D7FF / %xE000-10FFFF
 ; written ({many NP.pl} is {many NP}, [ that ] is [that]); it refuses one
 ; that is no such pattern - two pieces, a slot in [ ], a word slot of no
 ; class - which ABNF does not see.
-gram-expect  = %s"expect" gram-sp e-name gram-sp e-second gram-sp %s"on"
-               1*( gram-sp e-word ) gram-note eol
+;   expect NAME like CORE # why (DS143 A): each conflict NAME makes as it
+; ends is declared as CORE's are, by each line that names CORE, NAME in its
+; place; a line of the grammar's own for the same conflict answers it first.
+; CORE is a construction's name; "like" followed by "on" names a
+; construction called like.
+gram-expect  = %s"expect" gram-sp e-name gram-sp e-rest gram-note eol
+e-rest       = e-second gram-sp %s"on" 1*( gram-sp e-word )
+             / %s"like" gram-sp gram-name
 e-name       = gram-name / e-piece
 e-second     = e-piece / e-other / %s"shift"
 e-piece      = "[" e-inner "]" / "{" e-inner "}"
