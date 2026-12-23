@@ -3068,6 +3068,42 @@ d_desc_set_grammar_strict(
 }
 
 /*
+d_desc_lr_exact
+  The session's setting; 0 with no session.
+*/
+unsigned
+d_desc_lr_exact(
+    const struct dj_desc* _session
+)
+{
+    return (_session != NULL) ? _session->lr_exact : 0u;
+}
+
+/*
+d_desc_lr_budget
+  The session's budget; 0 with no session.
+*/
+uint32_t
+d_desc_lr_budget(
+    const struct dj_desc* _session
+)
+{
+    return (_session != NULL) ? _session->lr_budget : 0u;
+}
+
+/*
+d_desc_grammar_strict
+  The session's setting; 0 with no session.
+*/
+unsigned
+d_desc_grammar_strict(
+    const struct dj_desc* _session
+)
+{
+    return (_session != NULL) ? _session->grammar_strict : 0u;
+}
+
+/*
 d_desc_undeclared
   The reader's tables for the grammar as it is (d_desc_internal_glr_lr), and
 their undeclared conflicts said (d_desc_internal_findings_say).

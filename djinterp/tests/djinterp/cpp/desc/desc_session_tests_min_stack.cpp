@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests_min_stack.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -809,8 +809,9 @@ d_tests_desc_stack_tables
 DS154 C).
   Tests the following:
   - noun_is and set_noun_is, set_check_all and set_lr_exact, and a view of
-    no session refusing them; fold_add, a host's fold applied and a line that
-    is no fold line refused (DS145 C)
+    no session refusing them; check_all, lr_exact, lr_budget and
+    grammar_strict reading back what was set (DS159 A); fold_add, a host's
+    fold applied and a line that is no fold line refused (DS145 C)
   - a line that makes a conflict no line declares: taken, a DReport's
     undeclared counting them and undeclared saying them; refused where the
     session is strict
@@ -842,7 +843,22 @@ d_tests_desc_stack_tables(
                        (!taking.noun_is())                              &&
                        (taking.set_noun_is(true) == 0)                  &&
                        (taking.set_check_all(true) == 0)                &&
+                       (taking.check_all())                             &&
+                       (taking.set_check_all(false) == 0)               &&
+                       (!taking.check_all())                            &&
+                       (taking.set_check_all(true) == 0)                &&
+                       (taking.set_lr_exact(true) == 0)                 &&
+                       (taking.lr_exact())                              &&
                        (taking.set_lr_exact(false) == 0)                &&
+                       (!taking.lr_exact())                             &&
+                       (taking.lr_budget() ==
+                        static_cast<uint32_t>(D_CFG_DESC_LR_BUDGET))    &&
+                       (taking.grammar_strict() ==
+                        (D_CFG_DESC_GRAMMAR_STRICT != 0))               &&
+                       (!none.check_all())                              &&
+                       (!none.lr_exact())                               &&
+                       (none.lr_budget() == 0u)                         &&
+                       (!none.grammar_strict())                         &&
                        (none.set_lr_exact(true) ==
                         DStatus::bad_argument)                          &&
                        (none.set_grammar_strict(true) ==
@@ -875,7 +891,9 @@ d_tests_desc_stack_tables(
                        (why.find("np.blick") != std::string::npos) ));
 
         D_TEST_CHECK(_suite,
-                     (refusing.set_lr_budget(1000u) == 0));
+                     ( (refusing.grammar_strict())           &&
+                       (refusing.set_lr_budget(1000u) == 0)  &&
+                       (refusing.lr_budget() == 1000u) ));
 
         DReport past = refusing.read("the stack is empty");
         D_TEST_CHECK(_suite,

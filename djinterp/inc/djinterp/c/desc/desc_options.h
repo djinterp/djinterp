@@ -33,6 +33,7 @@
 * So too a session's reading (DS156 A): `fold` (off, on), `noun_is` (off,
 * on), `check_all` (first, every), `lr_exact` (off, on), `lr_budget` (0 for
 * parsegen's cap, or the most items) and `grammar_strict` (off, on).
+* d_desc_option_give gives a session every one of them at once (DS159 A).
 *
 * HOW TO USE
 * ----------
@@ -120,6 +121,9 @@ TABLE OF CONTENTS
     4.  d_desc_option_lr_exact
     5.  d_desc_option_lr_budget
     6.  d_desc_option_grammar_strict
+7.  A SESSION GIVEN THEM
+    --------------------
+    1.  d_desc_option_give
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -489,6 +493,38 @@ d_desc_option_lr_budget(void);
  */
 uint32_t
 d_desc_option_grammar_strict(void);
+
+
+//==============================================================================
+// 7.  A SESSION GIVEN THEM
+//==============================================================================
+//   Every setting the djin holds for a session, in one call (DS159 A): the
+// ties' three, clarify and clarify_list, and the six of a session's reading.
+// It is a unit of its own, desc_options_give.c, which a program links where
+// it links desc's sessions too; a program of the djin without a session, as
+// the log's, links desc_options.c alone.
+
+struct dj_desc;
+
+// 7.1    d_desc_option_give
+//------------------------------------------------------------------------------
+/**
+ * @brief Gives a session every setting desc's djin holds for one (DS159 A):
+ *        desc.ties, desc.tie_offer and desc.tie_rules (d_desc_set_ties_text,
+ *        the session's machine kept), desc.clarify, desc.clarify_list,
+ *        desc.fold, desc.noun_is, desc.check_all, desc.lr_exact,
+ *        desc.lr_budget and desc.grammar_strict, each the knob's where the
+ *        run set none. The budget is given where it differs from the
+ *        session's, so that the readers it keeps are kept.
+ *
+ * @param[in,out] _session  the session.
+ * @return D_DESC_OK; D_DESC_BAD_ARGUMENT for no session; or the first
+ *         setting the session refused, the rest given still.
+ */
+int
+d_desc_option_give(
+    struct dj_desc* _session
+);
 
 D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
 

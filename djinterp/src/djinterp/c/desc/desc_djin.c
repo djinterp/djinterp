@@ -31,7 +31,7 @@
 * path:      /src/djinterp/c/desc/desc_djin.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_djin.h"  // corresponding header
 // std
@@ -725,13 +725,15 @@ d_internal_desc_djin_tree_free(
  * @brief A session on English that reads a tree's lexicons over the built-in
  *        ones, where a tree is named (DS51 B): its core.lex used over the
  *        built-in core, then the words of its other .lex files that no core
- *        has, used above it.
+ *        has, used above it; given every setting desc's djin holds for a
+ *        session (d_desc_option_give; DS159 A).
  *
  * @param[in,out] _tree  the tree: its folder, "" for none; its lexicons made.
  * @param[out]    _why   why not.
  * @param[in]     _cap   _why's size.
- * @return the session; NULL for no memory, or a tree's file not read or a
- *         line of it refused, said in _why, the tree's lexicons freed.
+ * @return the session; NULL for no memory, a setting the session refused,
+ *         or a tree's file not read or a line of it refused, said in _why,
+ *         the tree's lexicons freed.
  */
 static
 struct dj_desc*
@@ -743,12 +745,16 @@ d_internal_desc_djin_session(
 {
     char            path[D_INTERNAL_DESC_DJIN_PATH] = { 0 };
     struct dj_desc* session                         = d_desc_new(&dj_desc_en);
-    int             held                            = (session != NULL) ? 0
-                                                                        : -1;
+    const int       given = ( (session != NULL) &&
+                              (d_desc_option_give(session) ==
+                               D_DESC_OK) );
+    int             held  = (given) ? 0 : -1;
 
     (void)snprintf(_why,
                    _cap,
                    (session == NULL) ? "no session on English"
+                   : (!given)        ? "a setting of desc's djin the session "
+                                       "refused"
                                      : "no memory, or too many lexicons");
 
     // the tree's core.lex, then its domains' new words

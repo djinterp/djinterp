@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/desc/desc_pack.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_pack.h"  // corresponding header
 // std
@@ -3119,6 +3119,18 @@ d_desc_set_check_all(
     _session->check_all = (uint8_t)_all;
 
     return D_DESC_OK;
+}
+
+/*
+d_desc_check_all
+  The session's setting; 0 with no session.
+*/
+unsigned
+d_desc_check_all(
+    const struct dj_desc* _session
+)
+{
+    return (_session != NULL) ? _session->check_all : 0u;
 }
 
 /**

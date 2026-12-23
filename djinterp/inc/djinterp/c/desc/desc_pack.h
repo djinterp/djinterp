@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/c/desc/desc_pack.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.07
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -375,6 +375,18 @@ int
 d_desc_set_check_all(
     struct dj_desc* _session,
     unsigned        _all
+);
+
+/**
+ * @brief Whether a load's or a check's refusal says each finding that fails
+ *        (D_CFG_DESC_CHECK_ALL until set).
+ *
+ * @param[in] _session  the session.
+ * @return 1 for each; 0 for the first, or with no session.
+ */
+unsigned
+d_desc_check_all(
+    const struct dj_desc* _session
 );
 
 D_EXTERN_C_END

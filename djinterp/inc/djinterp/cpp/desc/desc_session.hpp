@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_session.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -1993,6 +1993,18 @@ public:
     }
 
     /**
+     * @brief Whether a check says each finding that fails (desc_pack.h;
+     *        DS154 C).
+     *
+     * @return true for each; false for the first, or with no session.
+     */
+    bool
+    check_all() const D_NOEXCEPT
+    {
+        return (::d_desc_check_all(m_session) != 0u);
+    }
+
+    /**
      * @brief Sets whether a check says each finding that fails or the first
      *        (desc_pack.h; DS154 C).
      *
@@ -2006,6 +2018,18 @@ public:
     {
         return ::d_desc_set_check_all(m_session,
                                       _all ? 1u : 0u);
+    }
+
+    /**
+     * @brief Whether the reader's tables are built with the exact pass
+     *        (desc_session.h, 3.11; DS147 A).
+     *
+     * @return true when they are; false when not, or with no session.
+     */
+    bool
+    lr_exact() const D_NOEXCEPT
+    {
+        return (::d_desc_lr_exact(m_session) != 0u);
     }
 
     /**
@@ -2025,6 +2049,17 @@ public:
     }
 
     /**
+     * @brief The most LR items the reader's tables may hold (DS142 C).
+     *
+     * @return the budget, 0 for parsegen's own cap; 0 with no session.
+     */
+    uint32_t
+    lr_budget() const D_NOEXCEPT
+    {
+        return ::d_desc_lr_budget(m_session);
+    }
+
+    /**
      * @brief Sets the most LR items the reader's tables may hold (DS142 C):
      *        past it, the session reads with the chart reader, and a report's
      *        fallback says so.
@@ -2039,6 +2074,18 @@ public:
     {
         return ::d_desc_set_lr_budget(m_session,
                                       _items);
+    }
+
+    /**
+     * @brief Whether grammar() refuses a text whose lines make a conflict no
+     *        line declares (DS142 C).
+     *
+     * @return true when it does; false when not, or with no session.
+     */
+    bool
+    grammar_strict() const D_NOEXCEPT
+    {
+        return (::d_desc_grammar_strict(m_session) != 0u);
     }
 
     /**

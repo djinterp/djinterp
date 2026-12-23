@@ -29,7 +29,7 @@
 # path:      /build/cmake/config/djinterp/tools/djinterp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.23
 #*******************************************************************************
 cmake_minimum_required(VERSION 3.16)
 
@@ -110,6 +110,7 @@ add_executable(djinterp
     "${_djinterp_sources}/tools/dawk/dframe.c"
     "${_djinterp_sources}/c/desc/desc_machines.c"
     "${_djinterp_sources}/c/desc/desc_options.c"
+    "${_djinterp_sources}/c/desc/desc_options_give.c"
     "${_djinterp_sources}/c/desc/desc_units.c"
     "${_djinterp_sources}/env/env_printer.c"
     "${_djinterp_sources}/c/log/log.c"
@@ -400,6 +401,38 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     endif()
     add_test(NAME djinterp_djin_desc COMMAND djinterp_djin_desc_tests)
     djinterp_desc_gen_first(djinterp_djin_desc_tests)
+
+    # desc's djin given to a session (DS159 A), on the program's sources,
+    # which hold the djin and the sessions both
+    add_executable(djinterp_desc_options_give_tests
+        ${_program_sources}
+        "${DJINTERP_ROOT}/tests/djinterp/c/desc/desc_options_give_tests.c"
+        ${_dtest})
+    target_link_libraries(djinterp_desc_options_give_tests PRIVATE
+                          djinterp::cli)
+    if(ZLIB_FOUND)
+        target_link_libraries(djinterp_desc_options_give_tests PRIVATE
+                              ZLIB::ZLIB)
+    endif()
+    if(Threads_FOUND)
+        target_link_libraries(djinterp_desc_options_give_tests PRIVATE
+                              Threads::Threads)
+    endif()
+    set_target_properties(djinterp_desc_options_give_tests PROPERTIES
+        C_STANDARD          99
+        C_STANDARD_REQUIRED ON
+        C_EXTENSIONS        OFF)
+    if(NOT MSVC)
+        target_compile_options(djinterp_desc_options_give_tests PRIVATE
+                               -Wall -Wextra -pedantic)
+        if(UNIX AND NOT APPLE)
+            target_compile_definitions(djinterp_desc_options_give_tests
+                                       PRIVATE _XOPEN_SOURCE=700)
+        endif()
+    endif()
+    add_test(NAME djinterp_desc_options_give
+             COMMAND djinterp_desc_options_give_tests)
+    djinterp_desc_gen_first(djinterp_desc_options_give_tests)
 
     # desc's workbook (DS40 A, DS42 B), on the program's sources, which
     # hold the archive and compress modules; with zlib alone, since its
