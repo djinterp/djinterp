@@ -872,3 +872,16 @@ are there more than 2 numbers on the stack? => does the stack hold more than 2 n
 the stack holds at least 2 numbers
 has the stack got 5? => does the stack have 5?
 the stack has got 5 => the stack has 5
+
+## "not ... ever" is never (DS150 A)
+the stack isn't ever empty => the stack is never empty
+the stack is not ever empty => the stack is never empty
+the stack wasn't ever empty => the stack was never empty
+I don't ever push 5 => I never push 5
+I didn't ever pop => I never popped
+
+## a word's 's read as "is" as well as the possessive, "is" first, the
+## grammar choosing (DS149 A)
+the stack's empty => the stack is empty
+the stack's not empty => the stack is not empty
+the stack's top is 5

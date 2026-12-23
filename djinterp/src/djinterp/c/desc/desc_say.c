@@ -992,10 +992,15 @@ d_internal_desc_styled_word(
         }
     }
 
-    return d_desc_internal_find_word(_w->session,
-                                     _lemma,
-                                     _category,
-                                     _lexicon);
+    // the word found, or another of its sense where it is read only
+    // (DS148 A)
+    return d_desc_internal_written_word(
+               _w->session,
+               d_desc_internal_find_word(_w->session,
+                                         _lemma,
+                                         _category,
+                                         _lexicon),
+               _lexicon);
 }
 
 /**
@@ -1081,6 +1086,20 @@ static dj_desc_features
 d_internal_desc_np_features(
     struct dj_internal_desc_writer* _w,
     const struct dj_desc_term*      _term
+);
+
+/**
+ * @brief The features of what a construction makes, where it says its number
+ *        (number=sg or pl; DS151 A): a pack's own item, (pair 1 2).
+ *
+ * @param[in] _w     the writer.
+ * @param[in] _head  the meaning's head.
+ * @return its number and the third person; 0 where no construction says one.
+ */
+static dj_desc_features
+d_internal_desc_made_features(
+    const struct dj_internal_desc_writer* _w,
+    uint32_t                              _head
 );
 
 /**
@@ -1196,7 +1215,46 @@ d_internal_desc_term_features(
                                      D_DESC_VAL(language,
                                                 PERSON,
                                                 THIRD)
-                                   : 0u;
+                                   : d_internal_desc_made_features(
+                                         _w,
+                                         d_desc_term_head(_term));
+}
+
+/*
+d_internal_desc_made_features
+  The number the first construction that makes a meaning of this head says,
+number=sg or pl (DS151 A), in the third person; 0 where none says one.
+*/
+static dj_desc_features
+d_internal_desc_made_features(
+    const struct dj_internal_desc_writer* _w,
+    uint32_t                              _head
+)
+{
+    const struct dj_desc_grammar*  g        = &_w->session->grammar;
+    const struct dj_desc_language* language = _w->session->language;
+
+    // each construction: one making this head that says its number
+    for (size_t i = 0; i < g->count; ++i)
+    {
+        // this one
+        if ( (g->constructions[i].head == _head) &&
+             (g->constructions[i].number != 0u) )
+        {
+            return ( (g->constructions[i].number == 1u)
+                         ? D_DESC_VAL(language,
+                                      NUMBER,
+                                      SG)
+                         : D_DESC_VAL(language,
+                                      NUMBER,
+                                      PL) ) |
+                   D_DESC_VAL(language,
+                              PERSON,
+                              THIRD);
+        }
+    }
+
+    return 0u;
 }
 
 /*

@@ -116,6 +116,10 @@ TABLE OF CONTENTS
          2.  D_CFG_DESC_ELICIT_LINES
     9.  One meaning for each fact
          1.  D_CFG_DESC_FOLD
+    10. Reading
+         1.  D_CFG_DESC_NOUN_IS
+    11. Checking a grammar
+         1.  D_CFG_DESC_CHECK_ALL
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -125,6 +129,8 @@ TABLE OF CONTENTS
     5.  Asking which is meant
     6.  The word form
     7.  One meaning for each fact
+    8.  Reading
+    9.  Checking a grammar
 */
 
 #ifndef DJINTERP_CONFIG_C_DESC_CFG_DESC_SESSION_H
@@ -739,6 +745,35 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_FOLD 1
 #endif  // D_CFG_DESC_FOLD
 
+// 1.10   Reading
+//------------------------------------------------------------------------------
+//   How a session reads what is written more than one way.
+
+// 1.10.1
+// D_CFG_DESC_NOUN_IS
+//   configuration: whether a word's 's reads as "is" as well as the
+// possessive (DS149 A): 1 by default, so "the board's open" is the board
+// being open, "is" the first way and the possessive the second, the grammar
+// choosing; 0 the possessive alone. Never written. A session may change it
+// at run time (d_desc_set_noun_is).
+#ifndef D_CFG_DESC_NOUN_IS
+    #define D_CFG_DESC_NOUN_IS 1
+#endif  // D_CFG_DESC_NOUN_IS
+
+// 1.11   Checking a grammar
+//------------------------------------------------------------------------------
+//   How a pack's load and d_desc_check say what fails.
+
+// 1.11.1
+// D_CFG_DESC_CHECK_ALL
+//   configuration: whether a refusal says each finding that fails, "; "
+// between two, as many as fit and how many more: 1 by default, so a pack's
+// update takes one run (DS154 C); 0 the first alone. A session may change it
+// at run time (d_desc_set_check_all).
+#ifndef D_CFG_DESC_CHECK_ALL
+    #define D_CFG_DESC_CHECK_ALL 1
+#endif  // D_CFG_DESC_CHECK_ALL
+
 
 //==============================================================================
 // 2.  VALIDATION
@@ -953,6 +988,20 @@ TABLE OF CONTENTS
 #if ( (D_CFG_DESC_FOLD != 0) &&                                                \
       (D_CFG_DESC_FOLD != 1) )
     #error "D_CFG_DESC_FOLD must be 0 or 1"
+#endif
+
+// 2.8    Reading
+//------------------------------------------------------------------------------
+#if ( (D_CFG_DESC_NOUN_IS != 0) &&                                             \
+      (D_CFG_DESC_NOUN_IS != 1) )
+    #error "D_CFG_DESC_NOUN_IS must be 0 or 1"
+#endif
+
+// 2.9    Checking a grammar
+//------------------------------------------------------------------------------
+#if ( (D_CFG_DESC_CHECK_ALL != 0) &&                                           \
+      (D_CFG_DESC_CHECK_ALL != 1) )
+    #error "D_CFG_DESC_CHECK_ALL must be 0 or 1"
 #endif
 
 

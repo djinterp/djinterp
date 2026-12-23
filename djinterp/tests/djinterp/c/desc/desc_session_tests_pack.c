@@ -497,11 +497,41 @@ static const struct dj_tests_desc_refusal dj_internal_tests_desc_refusals[] =
       D_DESC_REFUSED, "reads two ways" }
 };
 
+/**
+ * @brief How many times a text holds another.
+ *
+ * @param[in] _text  the text.
+ * @param[in] _part  what it may hold.
+ * @return the count.
+ */
+static size_t
+d_internal_tests_desc_count(
+    const char* _text,
+    const char* _part
+)
+{
+    size_t n = 0u;
+
+    // each, after the one before
+    for (const char* at = strstr(_text,
+                                 _part);
+         at != NULL;
+         at = strstr(at + 1,
+                     _part))
+    {
+        ++n;
+    }
+
+    return n;
+}
+
 /*
 d_tests_desc_pack_refused
   The packs a session refuses, and why.
   Tests the following:
   - each refusal says why, and leaves the session as it was
+  - a refusal says each conflict no line declares, or the first where the
+    session says (DS154 C)
 */
 static void
 d_tests_desc_pack_refused(
@@ -588,6 +618,44 @@ d_tests_desc_pack_refused(
                                  NULL,
                                  0u) == 1u) ));
 
+    // each conflict no line declares said, or the first alone (DS154 C)
+    static const char two[] =
+        "pack test.lamp\nversion 2\nlanguage en\nir 0\nextends ITEM\n"
+        "== lexicon\nnoun lamp\n"
+        "== grammar\nITEM i.lamp : {=lamp.base} => (lamp)\n"
+        "ITEM i.lamp2 : {=lamp.base} lit => (lamp lit)\n";
+    struct dj_desc* const every = d_desc_new(&dj_desc_en);
+    struct dj_desc* const first = d_desc_new(&dj_desc_en);
+    static char           each[16384];
+    static char           only[16384];
+
+    pack = NULL;
+    D_TEST_CHECK(_suite,
+                 ( (first != NULL)                                       &&
+                   (every != NULL)                                       &&
+                   (d_internal_tests_desc_pack_put(every,
+                                                   two,
+                                                   &pack,
+                                                   each,
+                                                   sizeof(each)) ==
+                    D_DESC_REFUSED)                                      &&
+                   (d_internal_tests_desc_count(each,
+                                                "reads two ways") > 1u)  &&
+                   (d_desc_set_check_all(first,
+                                         0u) == D_DESC_OK)               &&
+                   (d_desc_set_check_all(first,
+                                         2u) == D_DESC_BAD_ARGUMENT)     &&
+                   (d_internal_tests_desc_pack_put(first,
+                                                   two,
+                                                   &pack,
+                                                   only,
+                                                   sizeof(only)) ==
+                    D_DESC_REFUSED)                                      &&
+                   (d_internal_tests_desc_count(only,
+                                                "reads two ways") == 1u) ));
+
+    d_desc_free(first);
+    d_desc_free(every);
     d_desc_free(session);
 
     return;

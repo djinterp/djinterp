@@ -2903,11 +2903,59 @@ d_internal_desc_text_name(
                : "a grammar";
 }
 
+/**
+ * @brief One finding that fails, said: an undeclared conflict with its
+ *        sentence and its makers, a line's finding with its text and line.
+ *
+ * @param[in]  _session   the session: its texts' names.
+ * @param[in]  _f         the finding.
+ * @param[out] _out       where to write it.
+ * @param[in]  _capacity  _out's size in bytes, not 0.
+ */
+static void
+d_internal_desc_finding_text(
+    const struct dj_desc*            _session,
+    const struct dj_desc_lr_finding* _f,
+    char*                            _out,
+    size_t                           _capacity
+)
+{
+    // an undeclared conflict: why
+    if (_f->kind == D_DESC_LR_UNDECLARED)
+    {
+        snprintf(_out,
+                 _capacity,
+                 "\"%s\" reads two ways - %s, or %s, on "
+                 "%s - and no expect line declares it",
+                 (_f->example != NULL) ? _f->example : "?",
+                 (_f->first != NULL) ? _f->first : "?",
+                 (_f->second != NULL) ? _f->second : "?",
+                 (_f->words != NULL) ? _f->words : "?");
+
+        return;
+    }
+
+    snprintf(_out,
+             _capacity,
+             "%s, line %u: %s %s",
+             d_internal_desc_text_name(_session,
+                                       _f->text),
+             _f->line,
+             (_f->kind == D_DESC_LR_UNREAD)
+                 ? "a construction no reading can use:"
+                 : (_f->kind == D_DESC_LR_STALE)
+                     ? "an expect line's word with no conflict on it:"
+                     : "an expect line names nothing:",
+             (_f->first != NULL) ? _f->first : "");
+
+    return;
+}
+
 /*
 d_internal_desc_conflicts
-  The set's LR tables are built (d_desc_lr_build) and their findings read: the
-first that fails is said, an undeclared conflict with its sentence and its
-makers, a line's finding with its text and line.
+  The set's LR tables are built (d_desc_lr_build) and their findings read:
+each that fails is said, "; " between two (DS154 C), as many as fit and how
+many more; the first alone where the session asks for it (d_desc_set_check_all).
 */
 static int
 d_internal_desc_conflicts(
@@ -2949,50 +2997,87 @@ d_internal_desc_conflicts(
     const size_t n = d_desc_lr_findings(lr,
                                         &f);
 
-    // the declared conflicts, which come first
-    for (i = 0;
-         ( (i < n) &&
-           (f[i].kind == D_DESC_LR_DECLARED) );
-         ++i)
+    char   one[4096] = { 0 };
+    size_t at   = 0u;
+    size_t said = 0u;
+    size_t more = 0u;
+
+    // each finding that fails, the declared conflicts passed by
+    for (i = 0; i < n; ++i)
     {
+        // a declared conflict, or the second where the first alone is said
+        if ( (f[i].kind == D_DESC_LR_DECLARED) ||
+             ( (said + more != 0u) &&
+               (_session->check_all == 0u) ) )
+        {
+            continue;
+        }
+
+        d_internal_desc_finding_text(_session,
+                                     &f[i],
+                                     one,
+                                     sizeof(one));
+
+        // the first said as far as it fits, each after it where it fits
+        // whole, else counted
+        if ( (_why != NULL) &&
+             ( (said == 0u) ||
+               (at + strlen(one) + 40u < _why_capacity) ) )
+        {
+            const int n = snprintf(_why + at,
+                                   _why_capacity - at,
+                                   "%s%s",
+                                   (said != 0u) ? "; " : "",
+                                   one);
+
+            at  = (n > 0) ? at + (size_t)n : at;
+            at  = (at < _why_capacity) ? at : _why_capacity - 1u;
+            ++said;
+        }
+        else
+        {
+            ++more;
+        }
     }
 
-    // an undeclared conflict: why
-    if ( (i < n)                              &&
-         (f[i].kind == D_DESC_LR_UNDECLARED)  &&
-         (_why != NULL)                       &&
-         (_why_capacity != 0u) )
+    // how many more there are, where there is room
+    if ( (more != 0u)    &&
+         (_why != NULL)  &&
+         (at + 24u < _why_capacity) )
     {
-        snprintf(_why,
-                 _why_capacity,
-                 "\"%s\" reads two ways - %s, or %s, on "
-                 "%s - and no expect line declares it",
-                 (f[i].example != NULL) ? f[i].example : "?",
-                 (f[i].first != NULL) ? f[i].first : "?",
-                 (f[i].second != NULL) ? f[i].second : "?",
-                 (f[i].words != NULL) ? f[i].words : "?");
-    }
-    else if ( (i < n)         &&
-              (_why != NULL)  &&
-              (_why_capacity != 0u) )
-    {
-        snprintf(_why,
-                 _why_capacity,
-                 "%s, line %u: %s %s",
-                 d_internal_desc_text_name(_session,
-                                           f[i].text),
-                 f[i].line,
-                 (f[i].kind == D_DESC_LR_UNREAD)
-                     ? "a construction no reading can use:"
-                     : (f[i].kind == D_DESC_LR_STALE)
-                         ? "an expect line's word with no conflict on it:"
-                         : "an expect line names nothing:",
-                 (f[i].first != NULL) ? f[i].first : "");
+        (void)snprintf(_why + at,
+                       _why_capacity - at,
+                       "%s%lu more",
+                       (said != 0u) ? "; and " : "",
+                       (unsigned long)more);
     }
 
     d_desc_lr_free(lr);
 
     return D_DESC_REFUSED;
+}
+
+/*
+d_desc_set_check_all
+  Whether a check says each finding that fails or the first; any but 0 or 1
+refused.
+*/
+int
+d_desc_set_check_all(
+    struct dj_desc* _session,
+    unsigned        _all
+)
+{
+    // no session, or neither
+    if ( (_session == NULL) ||
+         (_all > 1u) )
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    _session->check_all = (uint8_t)_all;
+
+    return D_DESC_OK;
 }
 
 /**

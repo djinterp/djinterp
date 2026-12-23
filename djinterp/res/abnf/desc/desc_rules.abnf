@@ -85,7 +85,7 @@ category     = %s"noun" / %s"name" / %s"pronoun" / %s"verb" / %s"aux"
 flag         = %s"an" / %s"a" / %s"invariant" / %s"plural-only" / %s"mass"
              / %s"the" / %s"double" / %s"function" / %s"spelled"
              / %s"aspirate" / %s"ungraded" / %s"more" / %s"state"
-             / %s"familiar" / %s"unaccusative"
+             / %s"familiar" / %s"unaccusative" / %s"read"
 form-name    = 1*LCALPHA
 UCALPHA      = %x41-5A
 

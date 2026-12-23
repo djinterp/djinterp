@@ -24,6 +24,7 @@
 #include "./desc_internal.h"  // corresponding header
 // std
 #include <ctype.h>   // toupper
+#include <stdarg.h>  // va_list, va_start, va_arg, va_end
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // calloc, free
@@ -318,6 +319,8 @@ d_internal_desc_knobs(
     _session->clarify      = (uint8_t)D_CFG_DESC_CLARIFY;
     _session->clarify_list = (uint8_t)D_CFG_DESC_CLARIFY_LIST;
     _session->fold         = (uint8_t)D_CFG_DESC_FOLD;
+    _session->noun_is      = (uint8_t)D_CFG_DESC_NOUN_IS;
+    _session->check_all    = (uint8_t)D_CFG_DESC_CHECK_ALL;
     _session->replying     = NULL;
 
     return;
@@ -983,12 +986,66 @@ d_desc_word_of(
         return _lemma;
     }
 
-    entry = d_desc_internal_find_word(_session,
-                                      _lemma,
-                                      _category,
-                                      &lexicon);
+    entry = d_desc_internal_written_word(
+                _session,
+                d_desc_internal_find_word(_session,
+                                          _lemma,
+                                          _category,
+                                          &lexicon),
+                &lexicon);
 
     return (entry != NULL) ? entry->lemma : _lemma;
+}
+
+/*
+d_desc_internal_written_word
+  An entry flagged read is never written (DS148 A): the first other entry of
+its category and sense, through the layers in order, not flagged read; the
+entry itself where there is none, or for any other entry.
+*/
+const struct dj_desc_entry*
+d_desc_internal_written_word(
+    const struct dj_desc*          _session,
+    const struct dj_desc_entry*    _entry,
+    const struct dj_desc_lexicon** _lexicon
+)
+{
+    const struct dj_desc_entry* other = NULL;
+
+    // no entry, or one that is written
+    if ( (_entry == NULL) ||
+         ((_entry->flags & D_DESC_FLAG_READ) == 0u) )
+    {
+        return _entry;
+    }
+
+    const char* const sense = (_entry->sense != NULL) ? _entry->sense
+                                                      : _entry->lemma;
+
+    // each lexicon, for another entry of its category and sense
+    for (size_t l = 0; l < _session->layer_count; ++l)
+    {
+        for (size_t i = 0;
+             (other = d_desc_lexicon_entry(_session->layers[l],
+                                           i)) != NULL;
+             ++i)
+        {
+            // written, of the category and the sense
+            if ( (other != _entry)                          &&
+                 ((other->flags & D_DESC_FLAG_READ) == 0u)  &&
+                 (other->category == _entry->category)      &&
+                 (strcmp((other->sense != NULL) ? other->sense
+                                                : other->lemma,
+                         sense) == 0) )
+            {
+                *_lexicon = _session->layers[l];
+
+                return other;
+            }
+        }
+    }
+
+    return _entry;
 }
 
 /*
@@ -1951,6 +2008,263 @@ d_internal_desc_fold_fit(
     const struct dj_desc_term*  _variant,
     const struct dj_desc_term*  _term,
     const struct dj_desc_term** _bound
+);
+
+/**
+ * @brief Whether a term is a field: a list whose head is a word, (subj X),
+ *        (on X), (not).
+ *
+ * @param[in] _term  the term.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_fold_field(
+    const struct dj_desc_term* _term
+)
+{
+    return ( (_term->kind == D_DESC_TERM_LIST)  &&
+             (_term->count >= 1u)               &&
+             (_term->items[0]->kind == D_DESC_TERM_SYMBOL) );
+}
+
+/**
+ * @brief The first unused item of a list that a fold's item fits (DS144 A):
+ *        a field the first unused field of its tag that fits; any other item
+ *        the first unused item alone; used where it fits, the slots bound as
+ *        they were where none does.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _part     the variant's item.
+ * @param[in]     _term     the list.
+ * @param[in,out] _used     each of the list's items, 1 where used.
+ * @param[in,out] _bound    each slot's term.
+ * @return 1 when one fits, else 0.
+ */
+static int
+d_internal_desc_fold_take(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _part,
+    const struct dj_desc_term*  _term,
+    uint8_t*                    _used,
+    const struct dj_desc_term** _bound
+)
+{
+    const int                  field = d_internal_desc_fold_field(_part);
+    const struct dj_desc_term* before[D_CFG_DESC_SLOTS];
+
+    // each unused item
+    for (size_t j = 0; j < _term->count; ++j)
+    {
+        const struct dj_desc_term* item = _term->items[j];
+
+        // used, or not a field of the tag
+        if ( (_used[j]) ||
+             ( (field) &&
+               ( (!d_internal_desc_fold_field(item)) ||
+                 (item->items[0]->symbol != _part->items[0]->symbol) ) ) )
+        {
+            continue;
+        }
+
+        memcpy((void*)before,
+               (const void*)_bound,
+               sizeof(before));
+
+        // it fits: used
+        if (d_internal_desc_fold_fit(_session,
+                                     _part,
+                                     item,
+                                     _bound))
+        {
+            _used[j] = 1u;
+
+            return 1;
+        }
+
+        memcpy((void*)_bound,
+               (const void*)before,
+               sizeof(before));
+
+        // not a field: the first unused alone
+        if (!field)
+        {
+            return 0;
+        }
+    }
+
+    return 0;
+}
+
+/**
+ * @brief Whether a list fits a fold's variant with its fields matched by
+ *        their tags, in any order (DS144 A): each item of the variant the
+ *        first unused item it fits (d_internal_desc_fold_take), its head
+ *        first; a splice the unused items, in order; every item used.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _variant  the variant, a list.
+ * @param[in]     _term     the term, a list.
+ * @param[in,out] _bound    each slot's term; as it was where it does not fit.
+ * @return 1 when it fits, else 0.
+ */
+static int
+d_internal_desc_fold_fields(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _variant,
+    const struct dj_desc_term*  _term,
+    const struct dj_desc_term** _bound
+)
+{
+    const struct dj_desc_term* was[D_CFG_DESC_SLOTS];
+    const struct dj_desc_term* rest[D_INTERNAL_DESC_FOLD_ITEMS];
+    uint8_t                    used[D_INTERNAL_DESC_FOLD_ITEMS] = { 0 };
+    size_t                     n  = 0u;
+    int                        ok = (_term->count <=
+                                     D_INTERNAL_DESC_FOLD_ITEMS);
+
+    memcpy((void*)was,
+           (const void*)_bound,
+           sizeof(was));
+
+    // each of the variant's items, while each fits
+    for (size_t i = 0;
+         ( (ok) &&
+           (i < _variant->count) );
+         ++i)
+    {
+        const struct dj_desc_term* part = _variant->items[i];
+
+        // a splice: the unused items, in order
+        if ( (part->kind == D_DESC_TERM_SLOT) &&
+             ((part->flags & D_DESC_TERM_FLAG_SPLICE) != 0u) )
+        {
+            // each unused item
+            for (size_t j = 0; j < _term->count; ++j)
+            {
+                // unused: taken
+                if (!used[j])
+                {
+                    rest[n++] = _term->items[j];
+                    used[j]   = 1u;
+                }
+            }
+
+            const struct dj_desc_term* list = d_desc_term_list(_session,
+                                                               rest,
+                                                               n);
+
+            ok = (list != NULL) &&
+                 (d_internal_desc_fold_fit(_session,
+                                           part,
+                                           list,
+                                           _bound));
+
+            continue;
+        }
+
+        ok = d_internal_desc_fold_take(_session,
+                                       part,
+                                       _term,
+                                       used,
+                                       _bound);
+    }
+
+    // each item used
+    for (size_t j = 0;
+         ( (ok) &&
+           (j < _term->count) );
+         ++j)
+    {
+        ok = (used[j] != 0u);
+    }
+
+    // no fit: the slots as they were
+    if (!ok)
+    {
+        memcpy((void*)_bound,
+               (const void*)was,
+               sizeof(was));
+    }
+
+    return ok;
+}
+
+/**
+ * @brief Whether a term fits a fold's variant item by item, in order.
+ *
+ * @param[in,out] _session  the session: its scratch.
+ * @param[in]     _variant  the variant's meaning, or a part of it.
+ * @param[in]     _term     the term, or a part of it.
+ * @param[in,out] _bound    each slot's term.
+ * @return 1 when it fits, else 0.
+ */
+static int
+d_internal_desc_fold_ordered(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _variant,
+    const struct dj_desc_term*  _term,
+    const struct dj_desc_term** _bound
+);
+
+/*
+d_internal_desc_fold_fit
+  In order (d_internal_desc_fold_ordered); else, for a list, by its fields'
+tags (d_internal_desc_fold_fields), the slots bound as they were before.
+*/
+static int
+d_internal_desc_fold_fit(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _variant,
+    const struct dj_desc_term*  _term,
+    const struct dj_desc_term** _bound
+)
+{
+    const struct dj_desc_term* was[D_CFG_DESC_SLOTS];
+
+    memcpy((void*)was,
+           (const void*)_bound,
+           sizeof(was));
+
+    // in order
+    if (d_internal_desc_fold_ordered(_session,
+                                     _variant,
+                                     _term,
+                                     _bound))
+    {
+        return 1;
+    }
+
+    memcpy((void*)_bound,
+           (const void*)was,
+           sizeof(was));
+
+    return ( (_variant->kind == D_DESC_TERM_LIST) &&
+             (_term->kind == D_DESC_TERM_LIST) )
+               ? d_internal_desc_fold_fields(_session,
+                                             _variant,
+                                             _term,
+                                             _bound)
+               : 0;
+}
+
+/**
+ * @brief Whether a term fits a fold's variant item by item, in order: a slot
+ *        binds it, or must equal what it bound; a splice, last in a list,
+ *        binds the list's other items, as a list; a list fits item by item;
+ *        anything else equals it.
+ *
+ * @param[in,out] _session  the session: the scratch a splice's list is made in.
+ * @param[in]     _variant  the variant's meaning, or a part of it.
+ * @param[in]     _term     the term, or a part of it.
+ * @param[in,out] _bound    each slot's term, NULL where none is bound.
+ * @return 1 when it fits, else 0.
+ */
+static int
+d_internal_desc_fold_ordered(
+    struct dj_desc*             _session,
+    const struct dj_desc_term*  _variant,
+    const struct dj_desc_term*  _term,
+    const struct dj_desc_term** _bound
 )
 {
     // a slot: binds, or is what it bound
@@ -2025,10 +2339,109 @@ d_internal_desc_fold_fit(
     return (_variant->count == _term->count);
 }
 
+// dj_internal_desc_fold_order
+//   constant: a clause's fields in the grammar's order (the core grammars'
+// head: subj, obj, comp, wh, freq, tense, modal, aspect, voice, the roles,
+// not), each a rank; a role, any tag not here, ranks between voice and not.
+static const char* const dj_internal_desc_fold_order[] =
+{
+    "subj", "obj", "comp", "wh", "freq", "tense", "modal", "aspect", "voice",
+    NULL
+};
+
+/**
+ * @brief A clause's field's rank in the grammar's order: its tag's place in
+ *        dj_internal_desc_fold_order; a role's after those; "not" last.
+ *
+ * @param[in] _session  the session: its symbols.
+ * @param[in] _item     the item.
+ * @return the rank.
+ */
+static unsigned
+d_internal_desc_fold_rank(
+    const struct dj_desc*      _session,
+    const struct dj_desc_term* _item
+)
+{
+    unsigned k = 0u;
+
+    // not a field: kept where it is, first
+    if (!d_internal_desc_fold_field(_item))
+    {
+        return 0u;
+    }
+
+    const char* tag = d_desc_symbol_text(_session,
+                                         _item->items[0]->symbol);
+
+    // each tag of the order
+    for (k = 0u; dj_internal_desc_fold_order[k] != NULL; ++k)
+    {
+        // this one
+        if (strcmp(tag,
+                   dj_internal_desc_fold_order[k]) == 0)
+        {
+            return k + 1u;
+        }
+    }
+
+    return (strcmp(tag,
+                   "not") == 0) ? k + 2u : k + 1u;
+}
+
+/**
+ * @brief A clause made by a fold put in the grammar's order (DS144 A): its
+ *        fields after its verb sorted by their rank, each rank's in the order
+ *        they came; any other list as it is.
+ *
+ * @param[in]     _session  the session: its symbols.
+ * @param[in,out] _items    the list's items.
+ * @param[in]     _n        how many.
+ */
+static void
+d_internal_desc_fold_sort(
+    const struct dj_desc*       _session,
+    const struct dj_desc_term** _items,
+    size_t                      _n
+)
+{
+    // not a clause, or too short to sort
+    if ( (_n < 4u)                                ||
+         (_items[0]->kind != D_DESC_TERM_SYMBOL)  ||
+         (strcmp(d_desc_symbol_text(_session,
+                                    _items[0]->symbol),
+                 "clause") != 0) )
+    {
+        return;
+    }
+
+    // each field after the verb, by insertion: stable
+    for (size_t i = 3u; i < _n; ++i)
+    {
+        const struct dj_desc_term* item = _items[i];
+        const unsigned             rank = d_internal_desc_fold_rank(_session,
+                                                                    item);
+        size_t                     k    = i;
+
+        // after each that ranks higher
+        while ( (k > 2u) &&
+                (d_internal_desc_fold_rank(_session,
+                                           _items[k - 1u]) > rank) )
+        {
+            _items[k] = _items[k - 1u];
+            --k;
+        }
+
+        _items[k] = item;
+    }
+
+    return;
+}
+
 /**
  * @brief A fold's fact made of what its variant's slots bound: a slot its
  *        term, a splice its list's items in its place, a list each item made,
- *        anything else itself.
+ *        anything else itself; a clause in the grammar's order (DS144 A).
  *
  * @param[in,out] _session  the session: its scratch.
  * @param[in]     _fact     the fact's meaning, or a part of it.
@@ -2082,6 +2495,10 @@ d_internal_desc_fold_make(
         }
     }
 
+    d_internal_desc_fold_sort(_session,
+                              items,
+                              n);
+
     return d_desc_term_list(_session,
                             items,
                             n);
@@ -2125,20 +2542,84 @@ d_internal_desc_fold_left(
     return 0;
 }
 
+// D_INTERNAL_DESC_FOLD_DEPTH
+//   constant: the most heads a fold's place keeps, the outermost first.
+#define D_INTERNAL_DESC_FOLD_DEPTH 32u
+
+// dj_internal_desc_fold_place
+//   struct: where a term stands, for a fold's scope (DS146 A): the heads of
+// the terms it is within, the outermost first, as far as they are kept; and
+// the symbols of the heads whose clause is "at top".
+struct dj_internal_desc_fold_place
+{
+    uint32_t heads[D_INTERNAL_DESC_FOLD_DEPTH];
+    size_t   count;     // how many it is within
+    uint32_t top[3];    // statement, question, command
+};
+
 /**
- * @brief A term's own fold, the first that fits it and is not left out, again
- *        while one applies.
+ * @brief Whether a fold applies where a term stands (DS146 A): everywhere;
+ *        at top, the term the root or an item of a statement, question or
+ *        command; under HEAD, a term within one headed HEAD.
+ *
+ * @param[in] _fold   the fold.
+ * @param[in] _place  where the term stands.
+ * @return 1 when it applies, else 0.
+ */
+static int
+d_internal_desc_fold_here(
+    const struct dj_desc_fold*                _fold,
+    const struct dj_internal_desc_fold_place* _place
+)
+{
+    const size_t kept = (_place->count < D_INTERNAL_DESC_FOLD_DEPTH)
+                            ? _place->count : D_INTERNAL_DESC_FOLD_DEPTH;
+
+    // at top: the root, or an item of a sentence's head
+    if (_fold->scope == D_DESC_FOLD_TOP)
+    {
+        const uint32_t parent = (_place->count != 0u)
+                                    ? _place->heads[kept - 1u] : 0u;
+
+        return ( (_place->count == 0u)          ||
+                 ( (_place->count == 1u) &&
+                   ( (parent == _place->top[0])  ||
+                     (parent == _place->top[1])  ||
+                     (parent == _place->top[2]) ) ) );
+    }
+
+    // under HEAD: one of the heads it is within
+    for (size_t i = 0;
+         ( (_fold->scope == D_DESC_FOLD_UNDER) &&
+           (i < kept) );
+         ++i)
+    {
+        // this one
+        if (_place->heads[i] == _fold->under)
+        {
+            return 1;
+        }
+    }
+
+    return (_fold->scope == D_DESC_FOLD_EVERYWHERE);
+}
+
+/**
+ * @brief A term's own fold, the first that fits it, is not left out and
+ *        applies where it stands, again while one applies.
  *
  * @param[in,out] _session  the session.
  * @param[in]     _term     the term, its items folded.
  * @param[in]     _left     the folds' names left out.
+ * @param[in]     _place    where it stands.
  * @return the term folded, or as it was.
  */
 static const struct dj_desc_term*
 d_internal_desc_fold_own(
-    struct dj_desc*            _session,
-    const struct dj_desc_term* _term,
-    const char* const*         _left
+    struct dj_desc*                          _session,
+    const struct dj_desc_term*               _term,
+    const char* const*                       _left,
+    const struct dj_internal_desc_fold_place* _place
 )
 {
     const struct dj_desc_grammar* g = &_session->grammar;
@@ -2156,10 +2637,12 @@ d_internal_desc_fold_own(
                    0,
                    sizeof(bound));
 
-            // left out, or does not fit
+            // left out, not for this place, or does not fit
             if ( (d_internal_desc_fold_left(_session,
                                             g->folds[k].name,
-                                            _left))         ||
+                                            _left))    ||
+                 (!d_internal_desc_fold_here(&g->folds[k],
+                                             _place))  ||
                  (!d_internal_desc_fold_fit(_session,
                                             g->folds[k].variant,
                                             _term,
@@ -2192,41 +2675,63 @@ d_internal_desc_fold_own(
     return _term;
 }
 
-/*
-d_desc_internal_fold_facts
-  A list's items folded first, then the term's own folds
-(d_internal_desc_fold_own); a list too long, or a scratch spent, is left as it
-was.
-*/
-const struct dj_desc_term*
-d_desc_internal_fold_facts(
-    struct dj_desc*            _session,
-    const struct dj_desc_term* _term,
-    const char* const*         _left
+/**
+ * @brief A list's items folded first, each where it stands, then the term's
+ *        own folds (d_internal_desc_fold_own); a list too long, or a scratch
+ *        spent, is left as it was.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _term     the term.
+ * @param[in]     _left     the folds' names left out.
+ * @param[in,out] _place    where it stands: its head added for its items,
+ *                          and taken off again.
+ * @return the term folded, or as it was.
+ */
+static const struct dj_desc_term*
+d_internal_desc_fold_at(
+    struct dj_desc*                     _session,
+    const struct dj_desc_term*          _term,
+    const char* const*                  _left,
+    struct dj_internal_desc_fold_place* _place
 )
 {
     const struct dj_desc_term* items[D_INTERNAL_DESC_FOLD_ITEMS];
     int                        changed = 0;
+    const int                  list = (_term->kind == D_DESC_TERM_LIST) &&
+                                      (_term->count >= 1u);
 
-    // no session, no term or no folds: as it is
-    if ( (_session == NULL)  ||
-         (_term == NULL)     ||
-         (_session->grammar.fold_count == 0u) )
+    // its head, for its items
+    if (list)
     {
-        return _term;
+        // kept, where there is room
+        if (_place->count < D_INTERNAL_DESC_FOLD_DEPTH)
+        {
+            _place->heads[_place->count] =
+                (_term->items[0]->kind == D_DESC_TERM_SYMBOL)
+                    ? _term->items[0]->symbol : 0u;
+        }
+
+        ++_place->count;
     }
 
     // a list's items, each folded
     for (size_t i = 0;
-         ( (_term->kind == D_DESC_TERM_LIST)             &&
+         ( (list)                                        &&
            (_term->count <= D_INTERNAL_DESC_FOLD_ITEMS)  &&
            (i < _term->count) );
          ++i)
     {
-        items[i] = d_desc_internal_fold_facts(_session,
-                                              _term->items[i],
-                                              _left);
+        items[i] = d_internal_desc_fold_at(_session,
+                                           _term->items[i],
+                                           _left,
+                                           _place);
         changed |= (items[i] != _term->items[i]);
+    }
+
+    // its head taken off
+    if (list)
+    {
+        --_place->count;
     }
 
     // a part folded: the list made again
@@ -2241,7 +2746,46 @@ d_desc_internal_fold_facts(
 
     return d_internal_desc_fold_own(_session,
                                     _term,
-                                    _left);
+                                    _left,
+                                    _place);
+}
+
+/*
+d_desc_internal_fold_facts
+  d_internal_desc_fold_at from the term itself, at the top.
+*/
+const struct dj_desc_term*
+d_desc_internal_fold_facts(
+    struct dj_desc*            _session,
+    const struct dj_desc_term* _term,
+    const char* const*         _left
+)
+{
+    struct dj_internal_desc_fold_place place;
+
+    // no session, no term or no folds: as it is
+    if ( (_session == NULL)  ||
+         (_term == NULL)     ||
+         (_session->grammar.fold_count == 0u) )
+    {
+        return _term;
+    }
+
+    place.count  = 0u;
+    place.top[0] = d_desc_symbol(_session,
+                                 "statement",
+                                 9u);
+    place.top[1] = d_desc_symbol(_session,
+                                 "question",
+                                 8u);
+    place.top[2] = d_desc_symbol(_session,
+                                 "command",
+                                 7u);
+
+    return d_internal_desc_fold_at(_session,
+                                   _term,
+                                   _left,
+                                   &place);
 }
 
 /*
@@ -2264,6 +2808,40 @@ d_desc_set_fold(
     _session->fold = (uint8_t)_on;
 
     return D_DESC_OK;
+}
+
+/*
+d_desc_set_noun_is
+  Whether a word's 's reads as "is" too; any but 0 or 1 refused.
+*/
+int
+d_desc_set_noun_is(
+    struct dj_desc* _session,
+    unsigned        _on
+)
+{
+    // no session, or neither off nor on
+    if ( (_session == NULL) ||
+         (_on > 1u) )
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    _session->noun_is = (uint8_t)_on;
+
+    return D_DESC_OK;
+}
+
+/*
+d_desc_noun_is
+  The session's setting; 0 with no session.
+*/
+unsigned
+d_desc_noun_is(
+    const struct dj_desc* _session
+)
+{
+    return (_session != NULL) ? _session->noun_is : 0u;
 }
 
 /*
@@ -5756,4 +6334,112 @@ d_desc_say_led(
                                    _capacity - at);
 
     return (said != 0u) ? at + said : 0u;
+}
+
+
+//==============================================================================
+// 6.  A HOST'S BUILD
+//==============================================================================
+
+// dj_internal_desc_names
+//   constant: each struct D_DESC_STRUCTS names, by its name.
+#define D_INTERNAL_DESC_NAME_OF(_name) #_name,
+static const char* const dj_internal_desc_names[] =
+{
+    D_DESC_STRUCTS(D_INTERNAL_DESC_NAME_OF) NULL
+};
+#undef D_INTERNAL_DESC_NAME_OF
+
+// dj_internal_desc_sizes
+//   constant: each struct's size, as the library was built with it.
+static const size_t dj_internal_desc_sizes[] =
+{
+    D_DESC_STRUCTS(D_DESC_SIZE_OF) (size_t)0
+};
+
+/*
+d_desc_check_sizes
+  Each of the host's sizes against the library's, in order, until the host's
+0; a struct that differs named in _why while it fits. A list longer or shorter
+than the library's is -1, said.
+*/
+int
+d_desc_check_sizes(
+    char*  _why,
+    size_t _capacity,
+    ...
+)
+{
+    va_list ap;
+    size_t  at      = 0u;
+    size_t  i       = 0u;
+    int     differ  = 0;
+    size_t  host    = 0u;
+
+    // an empty text first
+    if (_capacity != 0u)
+    {
+        _why[0] = '\0';
+    }
+
+    va_start(ap,
+             _capacity);
+
+    // each of the host's sizes, to its 0
+    for (host = va_arg(ap,
+                       size_t);
+         host != 0u;
+         host = va_arg(ap,
+                       size_t), ++i)
+    {
+        // more than the library's
+        if (dj_internal_desc_sizes[i] == 0u)
+        {
+            differ = -1;
+
+            break;
+        }
+
+        // another size: counted, and named where it fits
+        if (host != dj_internal_desc_sizes[i])
+        {
+            ++differ;
+
+            // named
+            if ( (at < _capacity) &&
+                 (_capacity != 0u) )
+            {
+                int n = snprintf(_why + at,
+                                 _capacity - at,
+                                 "%s%s: the host's %lu bytes, the "
+                                 "library's %lu",
+                                 (at != 0u) ? "; " : "",
+                                 dj_internal_desc_names[i],
+                                 (unsigned long)host,
+                                 (unsigned long)dj_internal_desc_sizes[i]);
+                at = (n > 0) ? at + (size_t)n : at;
+            }
+        }
+    }
+
+    va_end(ap);
+
+    // fewer than the library's, or more
+    if ( (differ == -1) ||
+         (dj_internal_desc_sizes[i] != 0u) )
+    {
+        // said
+        if (_capacity != 0u)
+        {
+            (void)snprintf(_why,
+                           _capacity,
+                           "the host's headers list %s structs than the "
+                           "library's",
+                           (differ == -1) ? "more" : "fewer");
+        }
+
+        return -1;
+    }
+
+    return differ;
 }

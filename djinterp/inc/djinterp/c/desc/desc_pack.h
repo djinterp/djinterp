@@ -361,6 +361,22 @@ d_desc_check(
     size_t          _why_capacity
 );
 
+/**
+ * @brief Sets whether a load's or a check's refusal says each finding that
+ *        fails, "; " between two, as many as fit and how many more (DS154 C),
+ *        or the first alone.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _all      1 for each (D_CFG_DESC_CHECK_ALL's default), 0 for
+ *                          the first.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session or neither.
+ */
+int
+d_desc_set_check_all(
+    struct dj_desc* _session,
+    unsigned        _all
+);
+
 D_EXTERN_C_END
 
 

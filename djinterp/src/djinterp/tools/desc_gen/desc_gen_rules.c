@@ -59,6 +59,7 @@ static const struct dj_internal_desc_gen_flag dj_internal_desc_gen_flags[] =
     { "state",        0x1000L },
     { "familiar",     0x2000L },
     { "unaccusative", 0x4000L },
+    { "read",         0x8000L },
     { NULL,           0L },
 };
 

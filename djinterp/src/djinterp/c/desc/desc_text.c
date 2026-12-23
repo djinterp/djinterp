@@ -2008,6 +2008,60 @@ d_internal_desc_words_out(
 }
 
 /**
+ * @brief A word's 's read as "is" as well as the possessive (DS149 A), the
+ *        last of _count tokens: "is" the first way, the possessive the
+ *        second, the grammar choosing; so where "is" reads, as in "the
+ *        board's open", it is the better reading, and where it does not, as
+ *        in "the board's size is 3", the possessive is the only one.
+ *
+ * @param[in,out] _session   the session: its contractions of more than one
+ *                           way.
+ * @param[in,out] _out       the tokens.
+ * @param[in]     _count     how many.
+ * @param[in]     _capacity  how many _out holds.
+ * @param[out]    _done      1 when the 's was read as "is".
+ * @return the count of tokens after it, _capacity + 1 when there is no room, 0
+ *         for no memory.
+ */
+static size_t
+d_internal_desc_noun_is(
+    struct dj_desc*       _session,
+    struct dj_desc_token* _out,
+    size_t                _count,
+    size_t                _capacity,
+    int*                  _done
+)
+{
+    const struct dj_desc_token token = _out[_count - 1u];
+    size_t                     pick  = 0u;
+    const size_t               k     = _session->ambiguous++;
+
+    // the way the session picked
+    if (k < (size_t)D_CFG_DESC_CONTRACTIONS)
+    {
+        _session->ways[k] = 2u;
+        pick              = (_session->way[k] < 2u) ? _session->way[k] : 0u;
+    }
+
+    // the possessive
+    if (pick != 0u)
+    {
+        return _count;
+    }
+
+    *_done = 1;
+
+    return d_internal_desc_words_out(_session,
+                                     _out,
+                                     _count - 1u,
+                                     _capacity,
+                                     "is",
+                                     token.start,
+                                     token.start + token.size,
+                                     token.flags);
+}
+
+/**
  * @brief A contraction read and never written (L30 B), the last of _count
  *        tokens: a word ("don't"), or a word and the 's written onto it ("it"
  *        and "'s"); the language's orthography lists each with the runs of
@@ -2113,7 +2167,15 @@ d_internal_desc_reading(
                                          _out[at].flags);
     }
 
-    return _count;
+    // any other word's 's, where the session reads it as "is" too
+    return ( (at + 2u == _count) &&
+             (_session->noun_is != 0u) )
+               ? d_internal_desc_noun_is(_session,
+                                         _out,
+                                         _count,
+                                         _capacity,
+                                         _done)
+               : _count;
 }
 
 /**

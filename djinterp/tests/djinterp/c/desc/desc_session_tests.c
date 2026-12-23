@@ -1379,6 +1379,266 @@ d_tests_desc_french_ways(
     return;
 }
 
+/**
+ * @brief A term read, folded (d_desc_fact) and written, against what it should
+ *        be.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _term     the term, an s-expression.
+ * @param[in]     _want     its fact, written.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_tests_desc_fact_is(
+    struct dj_desc* _session,
+    const char*     _term,
+    const char*     _want
+)
+{
+    char                       out[512] = { 0 };
+    const struct dj_desc_term* term = d_desc_term_read(_session,
+                                                       _term,
+                                                       strlen(_term));
+
+    // no term
+    if (term == NULL)
+    {
+        return 0;
+    }
+
+    (void)d_desc_term_write(_session,
+                            d_desc_fact(_session,
+                                        term),
+                            out,
+                            sizeof(out));
+
+    return (strcmp(out,
+                   _want) == 0);
+}
+
+/**
+ * @brief A sentence read, its meaning written, against what it should be.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _sentence  the sentence.
+ * @param[in]     _want      its meaning, written.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_tests_desc_reads(
+    struct dj_desc* _session,
+    const char*     _sentence,
+    const char*     _want
+)
+{
+    return (strcmp(d_internal_tests_desc_meaning(_session,
+                                                 _sentence),
+                   _want) == 0);
+}
+
+/**
+ * @brief A term read and said, against what it should be.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _term     the term, an s-expression.
+ * @param[in]     _want     what it says.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_tests_desc_says(
+    struct dj_desc* _session,
+    const char*     _term,
+    const char*     _want
+)
+{
+    char                       said[256] = { 0 };
+    const struct dj_desc_term* term = d_desc_term_read(_session,
+                                                       _term,
+                                                       strlen(_term));
+
+    return ( (term != NULL)                   &&
+             (d_desc_say(_session,
+                         term,
+                         NULL,
+                         said,
+                         sizeof(said)) > 0u)  &&
+             (strcmp(said,
+                     _want) == 0) );
+}
+
+// D_INTERNAL_TESTS_DESC_SIZE
+//   macro: a struct's size as D_DESC_SIZE_OF gives it, dj_desc_report's one
+// more, as a host built with other headers would have it.
+#define D_INTERNAL_TESTS_DESC_SIZE(_name)                                      \
+    (sizeof(struct _name) + (strcmp(#_name,                                    \
+                                    "dj_desc_report") == 0)),
+
+/*
+d_tests_desc_hosts
+  What a host of desc asked of it on 12-22 (DS148 to DS153).
+  Tests the following:
+  - a host's sizes of desc's structs compared with the library's: the same,
+    one that differs named, a list too short (DS153 A)
+  - "not ... ever" read as never, written so (DS150 A)
+  - a word's 's read as "is", the possessive where "is" does not read, and
+    the possessive alone where the session says (DS149 A)
+  - a word read and never written: its sense's other word written (DS148 A)
+  - a construction's number=sg, its verb agreeing (DS151 A)
+  - a fold matching fields by tag, in any order, its fact in the grammar's
+    order (DS144 A); a fold at top, and under a head (DS146 A)
+*/
+static void
+d_tests_desc_hosts(
+    struct dj_test_suite* _suite
+)
+{
+    static const char words[] =
+        "noun ref read\n"
+        "noun referee sense=ref\n";
+    static const char pair[] =
+        "ITEM i.pair number=sg : ( {number} , {number} ) => (pair $1 $2)\n";
+    static const char folds[] =
+        "fold t.passive : (clause $1 (obj $2) (voice passive) (by $3) $4...)"
+        " => (clause $1 (subj $3) (obj $2) $4...)\n"
+        "fold t.every at top : (clause $1 (subj (np $2 (det every))) $3...)"
+        " => (clause $1 (subj (np $2 (det a))) $3...)\n"
+        "fold t.any under when : (np $1 (det any)) => (np $1 (det a))\n";
+    char                  why[512] = { 0 };
+    struct dj_desc* const session = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "a host's sizes of desc's structs, compared "
+                            "with the library's (DS153 A)");
+    D_TEST_CHECK(_suite,
+                 ( (D_DESC_CHECK() == 0)                  &&
+                   (D_DESC_CHECK_WHY(why,
+                                     sizeof(why)) == 0)   &&
+                   (why[0] == '\0')                       &&
+                   (d_desc_check_sizes(
+                        why,
+                        sizeof(why),
+                        D_DESC_STRUCTS(D_INTERNAL_TESTS_DESC_SIZE)
+                        (size_t)0) == 1)                  &&
+                   (strstr(why,
+                           "dj_desc_report") != NULL)     &&
+                   (d_desc_check_sizes(why,
+                                       sizeof(why),
+                                       sizeof(struct dj_desc_part),
+                                       (size_t)0) == -1)  &&
+                   (strstr(why,
+                           "fewer") != NULL) ));
+
+    // no session: nothing more to check
+    if (session == NULL)
+    {
+        return;
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "\"not ... ever\" read as never (DS150 A), a "
+                            "word's 's as \"is\" (DS149 A)");
+    D_TEST_CHECK(_suite,
+                 ( (d_internal_tests_desc_reads(
+                        session,
+                        "the stack isn't ever empty",
+                        "(statement (clause be (subj (np stack (det the))) "
+                        "(comp (adj empty)) (freq never)))"))       &&
+                   (d_desc_noun_is(session) == D_CFG_DESC_NOUN_IS)  &&
+                   (d_internal_tests_desc_reads(
+                        session,
+                        "the stack's empty",
+                        "(statement (clause be (subj (np stack (det the))) "
+                        "(comp (adj empty))))"))                    &&
+                   (d_desc_set_noun_is(session,
+                                       0u) == D_DESC_OK)            &&
+                   (d_internal_tests_desc_reads(
+                        session,
+                        "the stack's empty",
+                        "(answer (np empty* (det (poss (np stack (det "
+                        "the))))))"))                               &&
+                   (d_desc_set_noun_is(session,
+                                       2u) == D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_set_noun_is(session,
+                                       1u) == D_DESC_OK) ));
+
+    (void)d_test_suite_test(_suite,
+                            "a word read and never written (DS148 A), and a "
+                            "construction's number (DS151 A)");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_lexicon_load(d_desc_words(session),
+                                        words,
+                                        sizeof(words) - 1u,
+                                        NULL,
+                                        0u) == 0)      &&
+                   (d_internal_tests_desc_reads(
+                        session,
+                        "the ref is empty",
+                        "(statement (clause be (subj (np ref (det the))) "
+                        "(comp (adj empty))))"))       &&
+                   (d_internal_tests_desc_says(
+                        session,
+                        "(statement (clause be (subj (np ref (det the))) "
+                        "(comp (adj empty))))",
+                        "The referee is empty."))      &&
+                   (d_desc_grammar(session,
+                                   pair,
+                                   sizeof(pair) - 1u,
+                                   why,
+                                   sizeof(why)) == 0)  &&
+                   (d_internal_tests_desc_says(
+                        session,
+                        "(statement (clause be (subj (pair 1 2)) (comp (adj "
+                        "empty))))",
+                        "(1, 2) is empty.")) ));
+
+    (void)d_test_suite_test(_suite,
+                            "a fold by its fields' tags (DS144 A), at top "
+                            "and under a head (DS146 A)");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_grammar(session,
+                                   folds,
+                                   sizeof(folds) - 1u,
+                                   why,
+                                   sizeof(why)) == 0)                     &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(clause place (obj (np mark (det a))) (modal may) "
+                        "(voice passive) (on (np cell (det a))) (by (np role "
+                        "(det a))))",
+                        "(clause place (subj (np role (det a))) (obj (np "
+                        "mark (det a))) (modal may) (on (np cell (det "
+                        "a))))"))                                         &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(statement (clause place (subj (np role (det "
+                        "every))) (obj (np mark (det a)))))",
+                        "(statement (clause place (subj (np role (det a))) "
+                        "(obj (np mark (det a)))))"))                     &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(statement (when (clause take (subj (np cell (det "
+                        "every)))) (clause end (subj (np game (det the))))))",
+                        "(statement (when (clause take (subj (np cell (det "
+                        "every)))) (clause end (subj (np game (det "
+                        "the))))))"))                                     &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(statement (when (clause take (obj (np cell (det "
+                        "any)))) (clause end (obj (np move (det any))))))",
+                        "(statement (when (clause take (obj (np cell (det "
+                        "a)))) (clause end (obj (np move (det a))))))"))  &&
+                   (d_internal_tests_desc_fact_is(
+                        session,
+                        "(statement (clause make (obj (np move (det "
+                        "any)))))",
+                        "(statement (clause make (obj (np move (det "
+                        "any)))))")) ));
+
+    d_desc_free(session);
+
+    return;
+}
+
 /*
 d_tests_desc_place
   A line placed in a .lex text (d_desc_lexicon_place, DS51 B).
@@ -2924,6 +3184,7 @@ d_tests_desc(
     d_tests_desc_french(_suite);
     d_tests_desc_french_writes(_suite);
     d_tests_desc_french_ways(_suite);
+    d_tests_desc_hosts(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

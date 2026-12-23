@@ -102,6 +102,8 @@ TABLE OF CONTENTS
     7.  Ties
     8.  Several receivers, and asking which is meant
     9.  One meaning for each fact
+    10. Reading what is written two ways
+    11. A host's build
 */
 
 #ifndef DJINTERP_C_DESC_SESSION_H
@@ -1311,6 +1313,118 @@ const struct dj_desc_term*
 d_desc_fact(
     struct dj_desc*            _session,
     const struct dj_desc_term* _term
+);
+
+// 3.10   Reading what is written two ways
+//------------------------------------------------------------------------------
+/**
+ * @brief Sets whether a word's 's reads as "is" as well as the possessive
+ *        (DS149 A): "the board's open" read both ways, the grammar choosing,
+ *        "is" the first way; never written.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _on       1 to read it so, 0 the possessive alone.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session or neither.
+ */
+int
+d_desc_set_noun_is(
+    struct dj_desc* _session,
+    unsigned        _on
+);
+
+/**
+ * @brief Whether a word's 's reads as "is" too (D_CFG_DESC_NOUN_IS until set).
+ *
+ * @param[in] _session  the session.
+ * @return 1 when it does; 0 when not, or with no session.
+ */
+unsigned
+d_desc_noun_is(
+    const struct dj_desc* _session
+);
+
+// 3.11   A host's build
+//------------------------------------------------------------------------------
+//   A host built with desc's headers of another day than the library's can
+// read a struct at its old size (DS153 A). D_DESC_CHECK() passes the host's
+// sizes of desc's public structs, as its headers have them, and the library
+// compares them with its own: 0 when all are the same. A struct is added to
+// D_DESC_STRUCTS at its end, so that each keeps its place.
+
+// D_DESC_STRUCTS
+//   x-macro: each public struct D_DESC_CHECK compares, a row each: _X(name),
+// in order.
+#define D_DESC_STRUCTS(_X)                                                     \
+    _X(dj_desc_part)                                                           \
+    _X(dj_desc_reading)                                                        \
+    _X(dj_desc_report)                                                         \
+    _X(dj_desc_reply)                                                          \
+    _X(dj_desc_receiver)                                                       \
+    _X(dj_desc_ties)                                                           \
+    _X(dj_desc_tally)                                                          \
+    _X(dj_desc_evidence)                                                       \
+    _X(dj_desc_style)                                                          \
+    _X(dj_desc_number)                                                         \
+    _X(dj_desc_term)                                                           \
+    _X(dj_desc_feature_name)                                                   \
+    _X(dj_desc_layout)                                                         \
+    _X(dj_desc_entry)                                                          \
+    _X(dj_desc_analysis)                                                       \
+    _X(dj_desc_source)                                                         \
+    _X(dj_desc_profile)                                                        \
+    _X(dj_desc_form_spec)                                                      \
+    _X(dj_desc_orthography)                                                    \
+    _X(dj_desc_letter_class)                                                   \
+    _X(dj_desc_head)                                                           \
+    _X(dj_desc_rule_test)                                                      \
+    _X(dj_desc_rule_step)                                                      \
+    _X(dj_desc_rule)                                                           \
+    _X(dj_desc_rule_set)                                                       \
+    _X(dj_desc_morphology)                                                     \
+    _X(dj_desc_language)                                                       \
+    _X(dj_desc_meta)                                                           \
+    _X(dj_desc_object)                                                         \
+    _X(dj_desc_pack_limits)                                                    \
+    _X(dj_desc_fact)                                                           \
+    _X(dj_desc_machine)                                                        \
+    _X(dj_desc_sink)
+
+// D_DESC_SIZE_OF
+//   macro: one struct's size, as the host's headers have it, and a comma.
+#define D_DESC_SIZE_OF(_name) sizeof(struct _name),
+
+// D_DESC_CHECK
+//   macro: how many of desc's public structs the host's headers give another
+// size than the library's; 0 when none, -1 where their lists differ.
+#define D_DESC_CHECK()                                                         \
+    d_desc_check_sizes(NULL,                                                   \
+                       0u,                                                     \
+                       D_DESC_STRUCTS(D_DESC_SIZE_OF) (size_t)0)
+
+// D_DESC_CHECK_WHY
+//   macro: D_DESC_CHECK, the structs that differ named in _why.
+#define D_DESC_CHECK_WHY(_why, _capacity)                                      \
+    d_desc_check_sizes((_why),                                                 \
+                       (_capacity),                                            \
+                       D_DESC_STRUCTS(D_DESC_SIZE_OF) (size_t)0)
+
+/**
+ * @brief Compares a host's sizes of desc's public structs with the
+ *        library's (DS153 A): D_DESC_CHECK and D_DESC_CHECK_WHY call it.
+ *
+ * @param[out] _why       where to name each struct that differs, with both
+ *                        sizes; may be `NULL` when _capacity is 0.
+ * @param[in]  _capacity  _why's size in bytes.
+ * @param[in]  ...        the host's sizes, as size_t, in D_DESC_STRUCTS'
+ *                        order, then (size_t)0.
+ * @return how many differ; 0 when none; -1 where the host's list is longer or
+ *         shorter than the library's.
+ */
+int
+d_desc_check_sizes(
+    char*  _why,
+    size_t _capacity,
+    ...
 );
 
 D_EXTERN_C_END

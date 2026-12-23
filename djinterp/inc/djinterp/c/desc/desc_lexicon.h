@@ -365,6 +365,12 @@ struct dj_desc_layout
 // pile" (an .unaccusative slot; DS128 A).
 #define D_DESC_FLAG_UNACCUSATIVE  0x4000u
 
+// D_DESC_FLAG_READ
+//   constant: read: a word read and never written, as a construction may be
+// (DS148 A): the writer says another entry of its sense and category where
+// a lexicon has one, "the referee" for "referee".
+#define D_DESC_FLAG_READ          0x8000u
+
 // 1.5    The entry
 //------------------------------------------------------------------------------
 // dj_desc_entry

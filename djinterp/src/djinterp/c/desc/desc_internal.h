@@ -936,6 +936,10 @@ struct dj_desc_construction
                                             // noun was written before it
                                             // in the sentence, a pronoun's
                                             // antecedent (DS128 A)
+    uint8_t                      number;    // number=: 0 none, 1 sg, 2 pl:
+                                            // the number of what it makes,
+                                            // which a verb agrees with
+                                            // (DS151 A)
     uint8_t                      clause;    // where its meaning says a
                                             // clause: 0 nowhere, 1 the
                                             // meaning, 2 + i its item i;
@@ -994,7 +998,24 @@ struct dj_desc_fold
     uint32_t                   name;     // a symbol: a pack's after its name
     const struct dj_desc_term* variant;  // the meaning folded
     const struct dj_desc_term* fact;     // the meaning it folds into
+    uint8_t                    scope;    // where it applies (DS146 A):
+                                         // D_DESC_FOLD_EVERYWHERE, _TOP or
+                                         // _UNDER
+    uint32_t                   under;    // _UNDER: the head it applies under
 };
+
+// D_DESC_FOLD_EVERYWHERE
+//   constant: a fold that applies at every depth, as one that says nothing.
+#define D_DESC_FOLD_EVERYWHERE 0u
+
+// D_DESC_FOLD_TOP
+//   constant: "at top": a statement's, a question's or a command's clause
+// alone, or the term folded itself (DS146 A).
+#define D_DESC_FOLD_TOP        1u
+
+// D_DESC_FOLD_UNDER
+//   constant: "under HEAD": within a term whose head is HEAD (DS146 A).
+#define D_DESC_FOLD_UNDER      2u
 
 // 4.4    The grammar
 //------------------------------------------------------------------------------
@@ -2394,6 +2415,12 @@ struct dj_desc
     // whether a reading folds a variant's meaning into its fact's (DS137
     // C): D_CFG_DESC_FOLD, d_desc_set_fold
     uint8_t                          fold;
+    // whether a word's 's reads as "is" as well as the possessive (DS149
+    // A): D_CFG_DESC_NOUN_IS, d_desc_set_noun_is
+    uint8_t                          noun_is;
+    // whether a check says each finding that fails or the first (DS154 C):
+    // D_CFG_DESC_CHECK_ALL, d_desc_set_check_all
+    uint8_t                          check_all;
     // how many receivers the group offered the last sentence has, for each
     // reply to name its receiver among those of its kind (DS139 C)
     uint8_t                          group_count;
@@ -2441,6 +2468,24 @@ d_desc_internal_find_word(
     const struct dj_desc*          _session,
     const char*                    _word,
     unsigned                       _category,
+    const struct dj_desc_lexicon** _lexicon
+);
+
+/**
+ * @brief The entry the writer says for one it found: where that is flagged
+ *        read (DS148 A), the first other entry of its category and sense not
+ *        flagged so, through the layers; else the entry.
+ *
+ * @param[in]     _session  the session.
+ * @param[in]     _entry    the entry found, or `NULL`.
+ * @param[in,out] _lexicon  the layer it is in, set to the other's where
+ *                          another is said.
+ * @return the entry to say.
+ */
+const struct dj_desc_entry*
+d_desc_internal_written_word(
+    const struct dj_desc*          _session,
+    const struct dj_desc_entry*    _entry,
     const struct dj_desc_lexicon** _lexicon
 );
 

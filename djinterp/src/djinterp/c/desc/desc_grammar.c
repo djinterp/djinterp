@@ -1520,7 +1520,7 @@ d_internal_desc_spelled(
 static const struct
 {
     const char* text;   // the attribute: "address=familiar"
-    uint8_t     field;  // 0 address, 1 asking, 2 unbound
+    uint8_t     field;  // 0 address, 1 asking, 2 unbound, 3 number
     uint8_t     value;  // what the field is set to
 }
 dj_internal_desc_ways[] =
@@ -1531,6 +1531,8 @@ dj_internal_desc_ways[] =
     { "asking=marked",      1u, D_DESC_ASKING_MARKED + 1u      },
     { "asking=inverted",    1u, D_DESC_ASKING_INVERTED + 1u    },
     { "unbound",            2u, 1u                             },
+    { "number=sg",          3u, 1u                             },
+    { "number=pl",          3u, 2u                             },
     { NULL,                 0u, 0u                             }
 };
 
@@ -1538,7 +1540,8 @@ dj_internal_desc_ways[] =
  * @brief An attribute of a way of saying: address=formal, familiar or
  *        infinitive, and asking=marked or inverted (DS123 B), a line written
  *        only where the style asks for that way; unbound (DS128 A), a line
- *        written only where no noun was written before it in the sentence.
+ *        written only where no noun was written before it in the sentence;
+ *        number=sg or pl (DS151 A), the number of what it makes.
  *
  * @param[in,out] _c     the compiling.
  * @param[in,out] _x     the construction.
@@ -1563,11 +1566,9 @@ d_internal_desc_attribute_way(
                      dj_internal_desc_ways[i].text,
                      _size) == 0) )
         {
-            uint8_t* field = (dj_internal_desc_ways[i].field == 0u)
-                                 ? &_x->address
-                                 : (dj_internal_desc_ways[i].field == 1u)
-                                       ? &_x->asking
-                                       : &_x->unbound;
+            uint8_t* const fields[4] = { &_x->address, &_x->asking,
+                                         &_x->unbound, &_x->number };
+            uint8_t* const field     = fields[dj_internal_desc_ways[i].field];
 
             *field = dj_internal_desc_ways[i].value;
 
@@ -4253,10 +4254,88 @@ d_internal_desc_fold_terms(
 }
 
 /**
+ * @brief Where a fold line says it applies, after its name (DS146 A): "at
+ *        top", "under HEAD", or nothing, every depth; the name's end set
+ *        before it.
+ *
+ * @param[in,out] _c      the compiling.
+ * @param[in]     _line   the line.
+ * @param[in]     _start  where its name starts.
+ * @param[in,out] _end    where its name ends: at the colon, then before
+ *                        "at" or "under".
+ * @param[out]    _fold   the fold: its scope and its head.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_fold_scope(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _line,
+    size_t                           _start,
+    size_t*                          _end,
+    struct dj_desc_fold*             _fold
+)
+{
+    size_t name = _start;
+
+    _fold->scope = D_DESC_FOLD_EVERYWHERE;
+    _fold->under = 0u;
+
+    // the name: up to a space
+    while ( (name < *_end) &&
+            (_line[name] != ' ') )
+    {
+        ++name;
+    }
+
+    const char*  rest = _line + name;
+    const size_t left = *_end - name;
+
+    // "at top"
+    if ( (left == 7u) &&
+         (memcmp(rest,
+                 " at top",
+                 7u) == 0) )
+    {
+        _fold->scope = D_DESC_FOLD_TOP;
+        *_end        = name;
+    }
+    // "under HEAD"
+    else if ( (left > 7u)        &&
+              (memcmp(rest,
+                      " under ",
+                      7u) == 0)  &&
+              (memchr(rest + 7u,
+                      ' ',
+                      left - 7u) == NULL) )
+    {
+        _fold->scope = D_DESC_FOLD_UNDER;
+        _fold->under = d_desc_symbol(_c->session,
+                                     rest + 7u,
+                                     left - 7u);
+        *_end        = name;
+    }
+    // anything else after the name
+    else if (left != 0u)
+    {
+        d_internal_desc_refuse(_c,
+                               "a fold's name is one word, then \"at top\" "
+                               "or \"under HEAD\" or nothing",
+                               _line,
+                               *_end);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+/**
  * @brief A fold line, "fold NAME : VARIANT => FACT" (DS137 C): a meaning that
  *        says a fact another way, and the fact's one meaning, made of what
  *        the variant's slots bind; a pack's named after the pack, as its
- *        constructions are.
+ *        constructions are. "fold NAME at top : ..." folds a statement's
+ *        clause alone, and "fold NAME under HEAD : ..." only within a term
+ *        headed HEAD (DS146 A).
  *
  * @param[in,out] _c     the compiling: the grammar's folds.
  * @param[in]     _line  the line.
@@ -4280,6 +4359,7 @@ d_internal_desc_fold(
                                                               colon,
                                                               " => ");
     size_t                  start = 4u;
+    size_t                  end   = colon;
     char                    named[128];  // filled before it is read
     struct dj_desc_fold     fold;        // filled before it is read
 
@@ -4302,13 +4382,18 @@ d_internal_desc_fold(
         return -1;
     }
 
-    // its meanings
-    if (d_internal_desc_fold_terms(_c,
-                                   _line + colon + 3u,
-                                   arrow - colon - 3u,
-                                   _line + arrow + 4u,
-                                   _size - arrow - 4u,
-                                   &fold) != 0)
+    // where it applies, then its meanings
+    if ( (d_internal_desc_fold_scope(_c,
+                                     _line,
+                                     start,
+                                     &end,
+                                     &fold) != 0)  ||
+         (d_internal_desc_fold_terms(_c,
+                                     _line + colon + 3u,
+                                     arrow - colon - 3u,
+                                     _line + arrow + 4u,
+                                     _size - arrow - 4u,
+                                     &fold) != 0) )
     {
         return -1;
     }
@@ -4318,7 +4403,7 @@ d_internal_desc_fold(
                    "%s%s%.*s",
                    (_c->scope != NULL) ? _c->scope->prefix : "",
                    (_c->scope != NULL) ? ":" : "",
-                   (int)(colon - start),
+                   (int)(end - start),
                    _line + start);
     fold.name = d_desc_symbol(_c->session,
                               named,

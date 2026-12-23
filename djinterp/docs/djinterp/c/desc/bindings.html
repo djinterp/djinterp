@@ -760,6 +760,7 @@ CATEGORY = noun | name | pronoun | verb | aux | adj | adv | det | prep
          | conj | wh | filler | unit | particle | modal | op
 FLAG     = an | a | invariant | plural-only | mass | the | double
          | function | spelled | aspirate | ungraded | more | state
+         | familiar | unaccusative | read
 FEATURES = e.g. 3.sg, 2.pl                      ; person.number, from features.dims
 KEY      = s | past | participle | ing | plural | acc  ; a form the rules do not give
          | am | are | were                      ; an auxiliary&#39;s own forms
@@ -785,7 +786,12 @@ consonant-vowel-consonant doubles without the flag.</li>
 <li><strong>L3.</strong> <code>mass</code>: the noun has no plural
 ("data", "code", "memory").</li>
 <li><strong>L4.</strong> <code>function</code>: a closed-class word. The
-grammar names it as a word, and it is never read as a new noun.</li>
+grammar names it as a word, and it is never read as a new noun.
+<code>read</code>: a word read and never written (DS148 A), as a
+construction may be: the writer says the first other entry of its
+category and sense, <code>noun ref read</code> and <code>noun referee
+sense=ref</code> writing "the referee" for <code>(np ref)</code>; with no
+other, the word itself.</li>
 <li><strong>L5.</strong> A module's entry with the same lemma and
 category as a core entry MUST read as the core's does: the same forms,
 features and flags. A session refuses a pack whose entry does not. It
@@ -867,6 +873,7 @@ words. Mark every op <code>function</code>.</li>
 construction a line</h3>
 <pre><code>line     = CAT SP NAME [SP TONE] [SP USE] [SP &quot;rank=&quot; N] [SP &quot;cost=&quot; N]
            [SP &quot;address=&quot; ADDRESS] [SP &quot;asking=&quot; ASKING] [SP &quot;unbound&quot;]
+           [SP &quot;number=&quot; (sg | pl)]
            SP? &quot;:&quot; pattern &quot;=&gt;&quot; meaning
 CAT      = an upper-case category: S, Q, CL, IMP, NP, ...
 TONE     = terse | plain | elegant
@@ -940,6 +947,11 @@ only, "first", "2nd"; a plain <code>{number}</code> reads none, so that
 "first stack" is no count. English's answers read "first stack" as the
 first stack, and "first" and "2nd" alone as the places they are (DS92 to
 DS95).</li>
+<li><code>number=sg</code> or <code>number=pl</code> says the number of
+what a line makes, so a verb agrees with it: a pack's own item,
+<code>ITEM i.pair number=sg : ( {number} , {number} ) =&gt; (pair $1
+$2)</code>, is "(1, 2) is empty" (DS151 A). The first line that makes a
+meaning of that head and says a number gives it.</li>
 <li>The writer prefers, in this order: the style's preference, then the
 construction whose meaning has the most fixed atoms, a line written only
 for the style's address or asking first of those as fixed, then echo,
@@ -1109,7 +1121,19 @@ once (DS138 C): &quot;there are no numbers on the stack&quot;, &quot;the
 stack has no numbers&quot; and &quot;the stack holds nothing&quot; are
 &quot;the stack is empty&quot;; &quot;there are three numbers on the
 stack&quot;, &quot;the stack has&quot; or &quot;contains three
-numbers&quot; are &quot;the stack holds three numbers&quot;.</td>
+numbers&quot; are &quot;the stack holds three numbers&quot;. A fold
+matches its variant in order, and else a clause's fields by their tags, in
+any order (DS144 A): each field of the variant the first unused field of
+its tag that fits, any other item the first unused one, its splice what is
+left, in order; and a clause it makes has its fields in the grammar's
+order (subj, obj, comp, wh, freq, tense, modal, aspect, voice, the roles,
+not), so "a mark may be placed on a cell by a role" folds, by
+<code>fold t : (clause $1 (obj $2) (voice passive) (by $3) $4...) =&gt;
+(clause $1 (subj $3) (obj $2) $4...)</code>, into a role placing it,
+wherever its "by" stands. <code>fold NAME at top : ...</code> folds a
+statement's, a question's or a command's clause alone, and <code>fold NAME
+under HEAD : ...</code> a term only within one headed HEAD (DS146 A);
+where it says neither, every depth, as before.</td>
 </tr>
 <tr class="odd">
 <td>G15</td>
@@ -1894,7 +1918,22 @@ and <code>d_desc_scope_meaning</code>);</li>
 list in the language's data, and an ambiguous one ("it's": it is or it
 has) reads both ways for the grammar to choose (L30 B, built: 48 in
 English's <code>language.def</code>; a later reading costs one more). A
-receiver sees only the full words' meaning.</li>
+receiver sees only the full words' meaning. Any other word's 's reads as
+"is" as well as the possessive (DS149 A, built 2026-12-22): "is" the first
+way, so "the stack's empty" is the stack being empty, and "the stack's top
+is 5" the possessive, where "is" does not read; by the knob
+<code>D_CFG_DESC_NOUN_IS</code> and <code>d_desc_set_noun_is</code>, on by
+default. "Not ... ever" reads as never, <code>(freq never)</code>, and is
+written so (DS150 A).</li>
+<li>a host checks it was built with the library's headers (DS153 A):
+<code>D_DESC_CHECK()</code> passes its sizes of desc's public structs,
+<code>D_DESC_STRUCTS</code>, and the library says how many differ, 0 when
+none, -1 where the lists differ; <code>D_DESC_CHECK_WHY(why,
+capacity)</code> names each.</li>
+<li>a pack's load and <code>d_desc_check</code> say each finding that fails
+in one refusal, "; " between two, as many as fit and how many more (DS154
+C); the first alone by the knob <code>D_CFG_DESC_CHECK_ALL</code> and
+<code>d_desc_set_check_all</code>.</li>
 </ul>
 <p>A binding that depends on one of these SHOULD say so in its
 README.</p>

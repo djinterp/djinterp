@@ -41,7 +41,7 @@
 
 // D_PROBE_FLAGS
 //   constant: how many entry flags dj_internal_flag names, from bit 0.
-#define D_PROBE_FLAGS      15u
+#define D_PROBE_FLAGS      16u
 
 // dj_internal_category
 //   constant: each category's name, by its D_DESC_CATEGORY_* number.
@@ -58,7 +58,7 @@ static const char* const dj_internal_flag[D_PROBE_FLAGS] =
 {
     "an",   "a",    "invariant", "plural-only", "mass", "the", "double",
     "function", "spelled", "aspirate", "ungraded", "more", "state",
-    "familiar", "unaccusative"
+    "familiar", "unaccusative", "read"
 };
 
 

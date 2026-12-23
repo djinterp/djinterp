@@ -71,8 +71,9 @@ lex-wfirst   = %x21 / %x24-7E / %x80-D7FF / %xE000-10FFFF
 
 ; an entry's flags (bindings.html, L2 to L4) are fields: an, a,
 ; invariant, mass, the, double, function, spelled, aspirate, ungraded,
-; more, state, familiar, unaccusative and plural-only. All but plural-only
-; have a feature-set's shape, and the reader tells a flag from a feature
+; more, state, familiar, unaccusative, read and plural-only. All but
+; plural-only have a feature-set's shape, and the reader tells a flag from
+; a feature
 lex-field    = %s"plural-only" / feature-set / lex-form / lex-key
 
 ; a form the rules do not give: past=held, acc=me
