@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/desc/desc_options.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // corresponding header
 // std
@@ -134,6 +134,20 @@ static const struct dj_option_env_name dj_internal_desc_tie_offers[] =
 static const struct dj_option_env_name dj_internal_desc_clarifies[] =
 {
     { "off", 0 }, { "ask", 1 }
+};
+
+// dj_internal_desc_on_offs, dj_internal_desc_check_alls
+//   constants: a session's setting off or on (desc.fold, desc.noun_is,
+// desc.lr_exact, desc.grammar_strict), and what a pack's check says
+// (desc.check_all); DS156 A.
+static const struct dj_option_env_name dj_internal_desc_on_offs[] =
+{
+    { "off", 0 }, { "on", 1 }
+};
+
+static const struct dj_option_env_name dj_internal_desc_check_alls[] =
+{
+    { "first", 0 }, { "every", 1 }
 };
 
 // D_INTERNAL_DESC_STYLES_BUILT
@@ -287,7 +301,39 @@ static const struct dj_option_env_var dj_internal_desc_schema[D_DESC_VARS] =
                                 255,
                                 "where a session asks, a question about "
                                 "fewer things than this is answered for "
-                                "each instead; 0, never, by default")
+                                "each instead; 0, never, by default"),
+    D_OPTION_ENV_CHOICE_KNOB("fold",
+                             dj_internal_desc_on_offs,
+                             D_CFG_DESC_FOLD,
+                             "whether a session's readings fold a variant's "
+                             "meaning into its fact's: off or on"),
+    D_OPTION_ENV_CHOICE_KNOB("noun_is",
+                             dj_internal_desc_on_offs,
+                             D_CFG_DESC_NOUN_IS,
+                             "whether a word's 's reads as is as well as the "
+                             "possessive: off or on"),
+    D_OPTION_ENV_CHOICE_KNOB("check_all",
+                             dj_internal_desc_check_alls,
+                             D_CFG_DESC_CHECK_ALL,
+                             "what a pack's check says: the first finding "
+                             "that fails, or every"),
+    D_OPTION_ENV_CHOICE_KNOB("lr_exact",
+                             dj_internal_desc_on_offs,
+                             D_CFG_DESC_LR_EXACT,
+                             "whether the reader's tables are built with the "
+                             "exact pass: off or on"),
+    D_OPTION_ENV_INT_RANGE_KNOB("lr_budget",
+                                D_CFG_DESC_LR_BUDGET,
+                                0,
+                                INT32_MAX,
+                                "the most LR items the reader's tables may "
+                                "hold, past which a session reads with the "
+                                "chart reader; 0, parsegen's cap, by default"),
+    D_OPTION_ENV_CHOICE_KNOB("grammar_strict",
+                             dj_internal_desc_on_offs,
+                             D_CFG_DESC_GRAMMAR_STRICT,
+                             "whether a grammar text that makes a conflict "
+                             "no line declares is refused: off or on")
 };
 
 
@@ -365,7 +411,13 @@ static struct dj_internal_desc_djin_state dj_internal_desc_djin =
             &dj_internal_desc_schema[D_DESC_VAR_TREE],
             &dj_internal_desc_schema[D_DESC_VAR_FRAME_PHRASES],
             &dj_internal_desc_schema[D_DESC_VAR_CLARIFY],
-            &dj_internal_desc_schema[D_DESC_VAR_CLARIFY_LIST]
+            &dj_internal_desc_schema[D_DESC_VAR_CLARIFY_LIST],
+            &dj_internal_desc_schema[D_DESC_VAR_FOLD],
+            &dj_internal_desc_schema[D_DESC_VAR_NOUN_IS],
+            &dj_internal_desc_schema[D_DESC_VAR_CHECK_ALL],
+            &dj_internal_desc_schema[D_DESC_VAR_LR_EXACT],
+            &dj_internal_desc_schema[D_DESC_VAR_LR_BUDGET],
+            &dj_internal_desc_schema[D_DESC_VAR_GRAMMAR_STRICT]
         }
     }
 };
@@ -796,6 +848,92 @@ d_desc_option_clarify_list(void)
                : (uint32_t)D_CFG_DESC_CLARIFY_LIST;
 }
 
+/*
+d_desc_option_fold
+  desc.fold, in the global scope, else D_CFG_DESC_FOLD.
+*/
+uint32_t
+d_desc_option_fold(void)
+{
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_FOLD,
+                                  2u,
+                                  (uint32_t)D_CFG_DESC_FOLD);
+}
+
+/*
+d_desc_option_noun_is
+  desc.noun_is, in the global scope, else D_CFG_DESC_NOUN_IS.
+*/
+uint32_t
+d_desc_option_noun_is(void)
+{
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_NOUN_IS,
+                                  2u,
+                                  (uint32_t)D_CFG_DESC_NOUN_IS);
+}
+
+/*
+d_desc_option_check_all
+  desc.check_all, in the global scope, else D_CFG_DESC_CHECK_ALL.
+*/
+uint32_t
+d_desc_option_check_all(void)
+{
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_CHECK_ALL,
+                                  2u,
+                                  (uint32_t)D_CFG_DESC_CHECK_ALL);
+}
+
+/*
+d_desc_option_lr_exact
+  desc.lr_exact, in the global scope, else D_CFG_DESC_LR_EXACT.
+*/
+uint32_t
+d_desc_option_lr_exact(void)
+{
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_LR_EXACT,
+                                  2u,
+                                  (uint32_t)D_CFG_DESC_LR_EXACT);
+}
+
+/*
+d_desc_option_lr_budget
+  desc.lr_budget, in the global scope; D_CFG_DESC_LR_BUDGET for a value its row
+does not let be set.
+*/
+uint32_t
+d_desc_option_lr_budget(void)
+{
+    const struct dj_option_env* frame = &dj_internal_desc_djin.frame;
+    const int64_t               value =
+        d_option_env_int(frame,
+                         D_OPTION_ENV_GLOBAL,
+                         D_OPTION_ENV_ID(frame->depth,
+                                         D_DESC_VAR_LR_BUDGET));
+
+    return ( (value >= 0) &&
+             (value <= (int64_t)INT32_MAX) )
+               ? (uint32_t)value
+               : (uint32_t)D_CFG_DESC_LR_BUDGET;
+}
+
+/*
+d_desc_option_grammar_strict
+  desc.grammar_strict, in the global scope, else D_CFG_DESC_GRAMMAR_STRICT.
+*/
+uint32_t
+d_desc_option_grammar_strict(void)
+{
+    return d_internal_desc_option(NULL,
+                                  D_DESC_VAR_GRAMMAR_STRICT,
+                                  2u,
+                                  (uint32_t)D_CFG_DESC_GRAMMAR_STRICT);
+}
+
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
 /*
@@ -1006,6 +1144,66 @@ uint32_t
 d_desc_option_clarify_list(void)
 {
     return (uint32_t)D_CFG_DESC_CLARIFY_LIST;
+}
+
+/*
+d_desc_option_fold
+  Without desc's djin: D_CFG_DESC_FOLD.
+*/
+uint32_t
+d_desc_option_fold(void)
+{
+    return (uint32_t)D_CFG_DESC_FOLD;
+}
+
+/*
+d_desc_option_noun_is
+  Without desc's djin: D_CFG_DESC_NOUN_IS.
+*/
+uint32_t
+d_desc_option_noun_is(void)
+{
+    return (uint32_t)D_CFG_DESC_NOUN_IS;
+}
+
+/*
+d_desc_option_check_all
+  Without desc's djin: D_CFG_DESC_CHECK_ALL.
+*/
+uint32_t
+d_desc_option_check_all(void)
+{
+    return (uint32_t)D_CFG_DESC_CHECK_ALL;
+}
+
+/*
+d_desc_option_lr_exact
+  Without desc's djin: D_CFG_DESC_LR_EXACT.
+*/
+uint32_t
+d_desc_option_lr_exact(void)
+{
+    return (uint32_t)D_CFG_DESC_LR_EXACT;
+}
+
+/*
+d_desc_option_lr_budget
+  Without desc's djin: D_CFG_DESC_LR_BUDGET.
+*/
+uint32_t
+d_desc_option_lr_budget(void)
+{
+    return (uint32_t)D_CFG_DESC_LR_BUDGET;
+}
+
+/*
+d_desc_option_grammar_strict
+  Without desc's djin: D_CFG_DESC_GRAMMAR_STRICT.
+*/
+uint32_t
+d_desc_option_grammar_strict(void)
+{
+    return (uint32_t)D_CFG_DESC_GRAMMAR_STRICT;
 }
 
 

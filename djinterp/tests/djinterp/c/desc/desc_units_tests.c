@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_units_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -1332,6 +1332,78 @@ d_tests_desc_units_frame_option(
 }
 
 /*
+d_tests_desc_units_reading_options
+  A session's reading, as the djin holds it (DS156 A): desc.fold,
+desc.noun_is, desc.check_all, desc.lr_exact, desc.lr_budget and
+desc.grammar_strict.
+  Tests the following:
+  - each the knob's by default
+  - each set by name or number; a name not its own and a budget below 0
+    refused, the value before kept; cleared, the knobs' again
+*/
+static
+void
+d_tests_desc_units_reading_options(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "desc's djin holds a session's reading (DS156 "
+                            "A)");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_option_fold() ==
+                    (uint32_t)D_CFG_DESC_FOLD)       &&
+                   (d_desc_option_noun_is() ==
+                    (uint32_t)D_CFG_DESC_NOUN_IS)    &&
+                   (d_desc_option_check_all() ==
+                    (uint32_t)D_CFG_DESC_CHECK_ALL)  &&
+                   (d_desc_option_lr_exact() ==
+                    (uint32_t)D_CFG_DESC_LR_EXACT)   &&
+                   (d_desc_option_lr_budget() ==
+                    (uint32_t)D_CFG_DESC_LR_BUDGET)  &&
+                   (d_desc_option_grammar_strict() ==
+                    (uint32_t)D_CFG_DESC_GRAMMAR_STRICT) ));
+#if D_DESC_OPTIONS_BUILT
+    D_TEST_CHECK(_suite,
+                 ( (d_option_env_put(d_desc_djin(),
+                                     "fold=off").is_ok)           &&
+                   (d_option_env_put(d_desc_djin(),
+                                     "noun_is=off").is_ok)        &&
+                   (d_option_env_put(d_desc_djin(),
+                                     "check_all=first").is_ok)    &&
+                   (d_option_env_put(d_desc_djin(),
+                                     "lr_exact=on").is_ok)        &&
+                   (d_option_env_put(d_desc_djin(),
+                                     "lr_budget=1000").is_ok)     &&
+                   (d_option_env_put(d_desc_djin(),
+                                     "grammar_strict=on").is_ok)  &&
+                   (d_desc_option_fold() == 0u)                   &&
+                   (d_desc_option_noun_is() == 0u)                &&
+                   (d_desc_option_check_all() == 0u)              &&
+                   (d_desc_option_lr_exact() == 1u)               &&
+                   (d_desc_option_lr_budget() == 1000u)           &&
+                   (d_desc_option_grammar_strict() == 1u) ));
+    D_TEST_CHECK(_suite,
+                 ( (!d_option_env_put(d_desc_djin(),
+                                      "fold=maybe").is_ok)    &&
+                   (!d_option_env_put(d_desc_djin(),
+                                      "lr_budget=-1").is_ok)  &&
+                   (d_desc_option_fold() == 0u)               &&
+                   (d_desc_option_lr_budget() == 1000u) ));
+    d_option_env_clear(d_desc_djin());
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_option_fold() ==
+                    (uint32_t)D_CFG_DESC_FOLD)       &&
+                   (d_desc_option_lr_budget() ==
+                    (uint32_t)D_CFG_DESC_LR_BUDGET)  &&
+                   (d_desc_option_grammar_strict() ==
+                    (uint32_t)D_CFG_DESC_GRAMMAR_STRICT) ));
+#endif
+
+    return;
+}
+
+/*
 d_tests_desc_units_say_options
   Describing as the options say.
   Tests the following:
@@ -1484,6 +1556,7 @@ d_tests_desc_units(
     d_tests_desc_units_tie_options(_suite);
     d_tests_desc_units_tree_option(_suite);
     d_tests_desc_units_frame_option(_suite);
+    d_tests_desc_units_reading_options(_suite);
     d_tests_desc_units_say_options(_suite);
     d_tests_desc_units_macro(_suite);
 

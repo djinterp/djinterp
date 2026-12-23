@@ -1970,7 +1970,13 @@ the exact pass that tells a merged state's conflicts from the grammar's
 own (DS147 A): the same tables, so a reading is the same either way, in a
 fraction of the time; by the knob <code>D_CFG_DESC_LR_EXACT</code> and
 <code>d_desc_set_lr_exact</code>, off by default. A pack's check keeps
-it.</li>
+it. desc's djin holds each of these settings for a run to set, and a
+program gives them to its session as it gives <code>desc.clarify</code>
+(DS156 A, built 2026-12-23): <code>desc.fold</code>,
+<code>desc.noun_is</code>, <code>desc.check_all</code> (first or every),
+<code>desc.lr_exact</code>, <code>desc.lr_budget</code> and
+<code>desc.grammar_strict</code>, read by <code>d_desc_option_fold</code>
+and the rest.</li>
 <li>core reads what a host's pack had that is not about its domain
 (DS152 A, built 2026-12-22): "the other stack", "other stacks", (adj
 other), "other" an adjective now, not a determiner; "each of the stacks",

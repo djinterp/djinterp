@@ -30,6 +30,9 @@
 * sentence offered to several receivers could mean more than one thing (off,
 * or ask; DS92 A), and `clarify_list` below how many possibilities a question
 * is answered for each instead (DS93 A); a program gives them to its session.
+* So too a session's reading (DS156 A): `fold` (off, on), `noun_is` (off,
+* on), `check_all` (first, every), `lr_exact` (off, on), `lr_budget` (0 for
+* parsegen's cap, or the most items) and `grammar_strict` (off, on).
 *
 * HOW TO USE
 * ----------
@@ -42,8 +45,9 @@
 *   desc.ring, desc.layers, desc.style, desc.form, desc.format, desc.text,
 * desc.json_integers, desc.json_nonfinite and desc.json_utf8, each also
 * desc.<type>.<name> for a declared type; desc.ties, desc.tie_rules,
-* desc.tie_offer, desc.tree, desc.frame_phrases, desc.clarify and
-* desc.clarify_list, for the run alone.
+* desc.tie_offer, desc.tree, desc.frame_phrases, desc.clarify,
+* desc.clarify_list, desc.fold, desc.noun_is, desc.check_all, desc.lr_exact,
+* desc.lr_budget and desc.grammar_strict, for the run alone.
 *
 * CONFIGURATION
 * -------------
@@ -58,7 +62,7 @@
 * path:      /inc/djinterp/c/desc/desc_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -85,7 +89,13 @@ TABLE OF CONTENTS
               14. D_DESC_VAR_FRAME_PHRASES
               15. D_DESC_VAR_CLARIFY
               16. D_DESC_VAR_CLARIFY_LIST
-              17. D_DESC_VARS
+              17. D_DESC_VAR_FOLD
+              18. D_DESC_VAR_NOUN_IS
+              19. D_DESC_VAR_CHECK_ALL
+              20. D_DESC_VAR_LR_EXACT
+              21. D_DESC_VAR_LR_BUDGET
+              22. D_DESC_VAR_GRAMMAR_STRICT
+              23. D_DESC_VARS
     2.  Registering
 2.  THE TIES
     --------
@@ -102,6 +112,14 @@ TABLE OF CONTENTS
     ---------------------
     1.  d_desc_option_clarify
     2.  d_desc_option_clarify_list
+6.  A SESSION'S READING
+    -------------------
+    1.  d_desc_option_fold
+    2.  d_desc_option_noun_is
+    3.  d_desc_option_check_all
+    4.  d_desc_option_lr_exact
+    5.  d_desc_option_lr_budget
+    6.  d_desc_option_grammar_strict
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -224,9 +242,40 @@ D_EXTERN_C_BEGIN
 #define D_DESC_VAR_CLARIFY_LIST  15u
 
 // 1.1.2.17
+// D_DESC_VAR_FOLD
+//   constant: desc.fold's place among the djin's declarations (DS156 A).
+#define D_DESC_VAR_FOLD  16u
+
+// 1.1.2.18
+// D_DESC_VAR_NOUN_IS
+//   constant: desc.noun_is's place among the djin's declarations (DS156 A).
+#define D_DESC_VAR_NOUN_IS  17u
+
+// 1.1.2.19
+// D_DESC_VAR_CHECK_ALL
+//   constant: desc.check_all's place among the djin's declarations (DS156 A).
+#define D_DESC_VAR_CHECK_ALL  18u
+
+// 1.1.2.20
+// D_DESC_VAR_LR_EXACT
+//   constant: desc.lr_exact's place among the djin's declarations (DS156 A).
+#define D_DESC_VAR_LR_EXACT  19u
+
+// 1.1.2.21
+// D_DESC_VAR_LR_BUDGET
+//   constant: desc.lr_budget's place among the djin's declarations (DS156 A).
+#define D_DESC_VAR_LR_BUDGET  20u
+
+// 1.1.2.22
+// D_DESC_VAR_GRAMMAR_STRICT
+//   constant: desc.grammar_strict's place among the djin's declarations (DS156
+// A).
+#define D_DESC_VAR_GRAMMAR_STRICT  21u
+
+// 1.1.2.23
 // D_DESC_VARS
 //   constant: how many variables the djin declares.
-#define D_DESC_VARS           16u
+#define D_DESC_VARS           22u
 
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
@@ -360,6 +409,86 @@ d_desc_option_clarify(void);
  */
 uint32_t
 d_desc_option_clarify_list(void);
+
+
+//==============================================================================
+// 6.  A SESSION'S READING
+//==============================================================================
+//   How a session reads and checks its grammar, as the run sets it (DS156
+// A): each a knob and a session's setter as well.
+
+// 6.1    d_desc_option_fold
+//------------------------------------------------------------------------------
+/**
+ * @brief Whether a session's readings fold a variant's meaning into its fact's
+ *        (DS137 C), as the djin holds it: desc.fold, else D_CFG_DESC_FOLD. A
+ *        program gives it to d_desc_set_fold.
+ *
+ * @return 1 for on, 0 for off.
+ */
+uint32_t
+d_desc_option_fold(void);
+
+// 6.2    d_desc_option_noun_is
+//------------------------------------------------------------------------------
+/**
+ * @brief Whether a word's 's reads as "is" as well as the possessive (DS149 A),
+ *        as the djin holds it: desc.noun_is, else D_CFG_DESC_NOUN_IS. A program
+ *        gives it to d_desc_set_noun_is.
+ *
+ * @return 1 for on, 0 for off.
+ */
+uint32_t
+d_desc_option_noun_is(void);
+
+// 6.3    d_desc_option_check_all
+//------------------------------------------------------------------------------
+/**
+ * @brief Whether a pack's check says each finding that fails or the first
+ *        (DS154 C), as the djin holds it: desc.check_all, else
+ *        D_CFG_DESC_CHECK_ALL. A program gives it to d_desc_set_check_all.
+ *
+ * @return 1 for each finding, 0 for the first.
+ */
+uint32_t
+d_desc_option_check_all(void);
+
+// 6.4    d_desc_option_lr_exact
+//------------------------------------------------------------------------------
+/**
+ * @brief Whether the reader's tables are built with the exact pass (DS147 A),
+ *        as the djin holds it: desc.lr_exact, else D_CFG_DESC_LR_EXACT. A
+ *        program gives it to d_desc_set_lr_exact.
+ *
+ * @return 1 for on, 0 for off.
+ */
+uint32_t
+d_desc_option_lr_exact(void);
+
+// 6.5    d_desc_option_lr_budget
+//------------------------------------------------------------------------------
+/**
+ * @brief The most LR items the reader's tables may hold, 0 for parsegen's cap
+ *        (DS142 C), as the djin holds it: desc.lr_budget, else
+ *        D_CFG_DESC_LR_BUDGET. A program gives it to d_desc_set_lr_budget.
+ *
+ * @return 0, parsegen's own cap, or the most items.
+ */
+uint32_t
+d_desc_option_lr_budget(void);
+
+// 6.6    d_desc_option_grammar_strict
+//------------------------------------------------------------------------------
+/**
+ * @brief Whether d_desc_grammar refuses a text that makes a conflict no line
+ *        declares (DS142 C), as the djin holds it: desc.grammar_strict, else
+ *        D_CFG_DESC_GRAMMAR_STRICT. A program gives it to
+ *        d_desc_set_grammar_strict.
+ *
+ * @return 1 for on, 0 for off.
+ */
+uint32_t
+d_desc_option_grammar_strict(void);
 
 D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
 
