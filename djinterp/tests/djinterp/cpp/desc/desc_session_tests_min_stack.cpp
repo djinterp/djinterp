@@ -823,6 +823,9 @@ d_tests_desc_stack_tables(
 {
     static const char line[] =
         "ITEM i.either read : either {ITEM} or {ITEM} => (or $1 $2)\n";
+    static const char blick[] =
+        "NP np.blick read : {DET} blick {noun.new.sg} {many POSTS} => (np $2 "
+        "$1 (blick) $3...)\n";
 
     (void)d_test_suite_test(_suite,
                             "the face's reading and its tables (DS142 C, "
@@ -867,9 +870,9 @@ d_tests_desc_stack_tables(
                         static_cast<int>(taken.undeclared()))     &&
                        (why.find("either") != std::string::npos)  &&
                        (refusing.set_grammar_strict(true) == 0)   &&
-                       (refusing.grammar(line,
+                       (refusing.grammar(blick,
                                          &why) == -2)             &&
-                       (why.find("either") != std::string::npos) ));
+                       (why.find("np.blick") != std::string::npos) ));
 
         D_TEST_CHECK(_suite,
                      (refusing.set_lr_budget(1000u) == 0));

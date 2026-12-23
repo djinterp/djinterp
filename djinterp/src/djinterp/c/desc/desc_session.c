@@ -855,8 +855,9 @@ d_internal_desc_add_text(
 
 /**
  * @brief A text just added refused where its lines make a conflict no line
- *        declares (DS142 C): the reader's tables built, their undeclared
- *        conflicts said, and the text taken back, the grammar composed again.
+ *        declares, as a pack's load refuses one (DS142 C): IELR(1) tables
+ *        built, as its check builds them, their undeclared conflicts said,
+ *        and the text taken back, the grammar composed again.
  *
  * @param[in,out] _session       the session: its last text.
  * @param[out]    _why           where to say them; may be `NULL`.
@@ -870,20 +871,24 @@ d_internal_desc_grammar_strict(
     size_t          _why_capacity
 )
 {
-    const struct dj_desc_lr* lr = NULL;
+    struct dj_desc_lr* lr = NULL;
 
     // tables made, and none undeclared: taken
-    if ( (d_desc_internal_glr_lr(_session,
-                                 &lr) != D_DESC_OK)  ||
+    if ( (d_desc_lr_build(_session,
+                          D_DESC_LR_IELR,
+                          &lr) != D_DESC_OK)              ||
          (d_desc_internal_findings_say(_session,
                                        lr,
                                        1,
                                        _why,
                                        _why_capacity) == 0u) )
     {
+        d_desc_lr_free(lr);
+
         return 0;
     }
 
+    d_desc_lr_free(lr);
     free(_session->texts[--_session->text_count].text);
     (void)d_desc_internal_compose(_session,
                                   NULL,

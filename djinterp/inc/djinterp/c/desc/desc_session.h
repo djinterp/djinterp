@@ -1421,7 +1421,10 @@ d_desc_set_lr_exact(
  * @brief The conflicts no line declares in the tables the session reads with
  *        (DS142 C), each said in _why as a pack's check says it, as many as
  *        fit: what d_desc_grammar takes and a pack's load would refuse. The
- *        tables are made where they are not yet.
+ *        tables are made where they are not yet. Without the exact pass
+ *        (d_desc_set_lr_exact) each of their conflicts is counted as the
+ *        grammar's, so LALR(1)'s merged states may add one a pack's IELR(1)
+ *        check would not find; with it, none.
  *
  * @param[in,out] _session       the session.
  * @param[out]    _why           where to say them; may be `NULL` when
@@ -1456,9 +1459,10 @@ d_desc_set_lr_budget(
 
 /**
  * @brief Sets whether d_desc_grammar refuses a text whose lines make a
- *        conflict no line declares, as a pack's load does (DS142 C), or takes
- *        it, and says it at the first read's report (undeclared) and by
- *        d_desc_undeclared.
+ *        conflict no line declares, as a pack's load does (DS142 C), by
+ *        IELR(1) tables built as its check builds them, or takes it, and says
+ *        it at the first read's report (undeclared) and by d_desc_undeclared,
+ *        of the tables it reads with.
  *
  * @param[in,out] _session  the session.
  * @param[in]     _strict   1 to refuse, 0 to take (D_CFG_DESC_GRAMMAR_STRICT's

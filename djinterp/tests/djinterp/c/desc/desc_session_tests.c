@@ -1667,7 +1667,8 @@ d_tests_desc_fold_classes(
     static const char other[] =
         "NP np.blick read : blick {noun.new.sg} => (np $1 (blick))\n";
     static const char either[] =
-        "ITEM i.either read : either {ITEM} or {ITEM} => (or $1 $2)\n";
+        "NP np.blick read : {DET} blick {noun.new.sg} {many POSTS} => (np $2 "
+        "$1 (blick) $3...)\n";
     char                  why[2048] = { 0 };
     struct dj_desc* const session = d_desc_new(&dj_desc_en);
 
@@ -1781,6 +1782,9 @@ d_tests_desc_reader(
 {
     static const char       line[] =
         "ITEM i.either read : either {ITEM} or {ITEM} => (or $1 $2)\n";
+    static const char       blick[] =
+        "NP np.blick read : {DET} blick {noun.new.sg} {many POSTS} => (np $2 "
+        "$1 (blick) $3...)\n";
     static const char       text[] = "the stack is empty";
     char                    why[2048] = { 0 };
     struct dj_desc_report   report;
@@ -1848,12 +1852,12 @@ d_tests_desc_reader(
                    (d_desc_set_grammar_strict(refusing,
                                               1u) == D_DESC_OK)            &&
                    (d_desc_grammar(refusing,
-                                   line,
-                                   sizeof(line) - 1u,
+                                   blick,
+                                   sizeof(blick) - 1u,
                                    why,
                                    sizeof(why)) == -2)                     &&
                    (strstr(why,
-                           "either") != NULL)                              &&
+                           "np.blick") != NULL)                            &&
                    (d_desc_read(refusing,
                                 text,
                                 strlen(text),
