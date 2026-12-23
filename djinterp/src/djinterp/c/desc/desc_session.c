@@ -21,7 +21,8 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
 *                                                            revised: 2026.12.22
 *******************************************************************************/
-#include "./desc_internal.h"  // corresponding header
+#include "./desc_internal.h"                          // corresponding header
+#include "../../../../inc/djinterp/c/desc/desc_lr.h"  // findings
 // std
 #include <ctype.h>   // toupper
 #include <stdarg.h>  // va_list, va_start, va_arg, va_end
@@ -321,6 +322,9 @@ d_internal_desc_knobs(
     _session->fold         = (uint8_t)D_CFG_DESC_FOLD;
     _session->noun_is      = (uint8_t)D_CFG_DESC_NOUN_IS;
     _session->check_all    = (uint8_t)D_CFG_DESC_CHECK_ALL;
+    _session->lr_exact       = (uint8_t)D_CFG_DESC_LR_EXACT;
+    _session->grammar_strict = (uint8_t)D_CFG_DESC_GRAMMAR_STRICT;
+    _session->lr_budget      = (uint32_t)D_CFG_DESC_LR_BUDGET;
     _session->replying     = NULL;
 
     return;
@@ -835,9 +839,50 @@ d_internal_desc_add_text(
     return line;
 }
 
+/**
+ * @brief A text just added refused where its lines make a conflict no line
+ *        declares (DS142 C): the reader's tables built, their undeclared
+ *        conflicts said, and the text taken back, the grammar composed again.
+ *
+ * @param[in,out] _session       the session: its last text.
+ * @param[out]    _why           where to say them; may be `NULL`.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0 when there is none; -2 when there is, said.
+ */
+static int
+d_internal_desc_grammar_strict(
+    struct dj_desc* _session,
+    char*           _why,
+    size_t          _why_capacity
+)
+{
+    const struct dj_desc_lr* lr = NULL;
+
+    // tables made, and none undeclared: taken
+    if ( (d_desc_internal_glr_lr(_session,
+                                 &lr) != D_DESC_OK)  ||
+         (d_desc_internal_findings_say(_session,
+                                       lr,
+                                       1,
+                                       _why,
+                                       _why_capacity) == 0u) )
+    {
+        return 0;
+    }
+
+    free(_session->texts[--_session->text_count].text);
+    (void)d_desc_internal_compose(_session,
+                                  NULL,
+                                  0u);
+
+    return -2;
+}
+
 /*
 d_desc_grammar
-  The text copied, and added by d_internal_desc_add_text.
+  The text copied, and added by d_internal_desc_add_text; where the session is
+strict, refused for a conflict no line declares
+(d_internal_desc_grammar_strict).
 */
 int
 d_desc_grammar(
@@ -868,12 +913,21 @@ d_desc_grammar(
            _size);
     copy[_size] = '\0';
 
-    return d_internal_desc_add_text(_session,
-                                    NULL,
-                                    copy,
-                                    _size,
-                                    _why,
-                                    _why_capacity);
+    const int line = d_internal_desc_add_text(_session,
+                                              NULL,
+                                              copy,
+                                              _size,
+                                              _why,
+                                              _why_capacity);
+
+    // taken, where the session takes a conflict no line declares; else
+    // refused for one, saying it (DS142 C)
+    return ( (line != 0) ||
+             (_session->grammar_strict == 0u) )
+               ? line
+               : d_internal_desc_grammar_strict(_session,
+                                                _why,
+                                                _why_capacity);
 }
 
 /*
@@ -2833,6 +2887,111 @@ d_desc_set_noun_is(
 }
 
 /*
+d_desc_set_lr_exact
+  Whether the reader's tables are built with the exact pass; any but 0 or 1
+refused. The tables are the same either way, so those made stay.
+*/
+int
+d_desc_set_lr_exact(
+    struct dj_desc* _session,
+    unsigned        _on
+)
+{
+    // no session, or neither off nor on
+    if ( (_session == NULL) ||
+         (_on > 1u) )
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    _session->lr_exact = (uint8_t)_on;
+
+    return D_DESC_OK;
+}
+
+/*
+d_desc_set_lr_budget
+  The most items the reader's tables may hold; the readers kept are dropped, so
+that each is made again within it.
+*/
+int
+d_desc_set_lr_budget(
+    struct dj_desc* _session,
+    uint32_t        _items
+)
+{
+    // no session
+    if (_session == NULL)
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    _session->lr_budget = _items;
+    d_desc_internal_parsers_free(_session);
+
+    return D_DESC_OK;
+}
+
+/*
+d_desc_set_grammar_strict
+  Whether d_desc_grammar refuses a text that makes a conflict no line declares;
+any but 0 or 1 refused.
+*/
+int
+d_desc_set_grammar_strict(
+    struct dj_desc* _session,
+    unsigned        _strict
+)
+{
+    // no session, or neither
+    if ( (_session == NULL) ||
+         (_strict > 1u) )
+    {
+        return D_DESC_BAD_ARGUMENT;
+    }
+
+    _session->grammar_strict = (uint8_t)_strict;
+
+    return D_DESC_OK;
+}
+
+/*
+d_desc_undeclared
+  The reader's tables for the grammar as it is (d_desc_internal_glr_lr), and
+their undeclared conflicts said (d_desc_internal_findings_say).
+*/
+int
+d_desc_undeclared(
+    struct dj_desc* _session,
+    char*           _why,
+    size_t          _why_capacity
+)
+{
+    const struct dj_desc_lr* lr = NULL;
+
+    // an empty text first
+    if ( (_why != NULL) &&
+         (_why_capacity != 0u) )
+    {
+        _why[0] = '\0';
+    }
+
+    // no session, or no tables
+    if ( (_session == NULL) ||
+         (d_desc_internal_glr_lr(_session,
+                                 &lr) != D_DESC_OK) )
+    {
+        return -1;
+    }
+
+    return (int)d_desc_internal_findings_say(_session,
+                                             lr,
+                                             1,
+                                             _why,
+                                             _why_capacity);
+}
+
+/*
 d_desc_noun_is
   The session's setting; 0 with no session.
 */
@@ -3124,6 +3283,76 @@ d_internal_desc_chart_tokens(
 }
 
 /**
+ * @brief Tokens read with the GLR parser, its tables' conflicts no line
+ *        declares counted in the report (DS142 C); where its tables could not
+ *        be made, past their budget, with the chart reader, the report saying
+ *        so (fallback).
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _tokens   the tokens.
+ * @param[in]     _count    how many.
+ * @param[in]     _order    the two categories, in the order to read them.
+ * @param[in,out] _report   the report: undeclared and fallback.
+ * @param[in]     _say      1 to say why nothing read, else 0.
+ * @param[out]    _found    the results.
+ * @param[out]    _stop     where the parser stopped.
+ * @return as d_desc_internal_glr_read, or d_internal_desc_chart_tokens.
+ */
+static int
+d_internal_desc_glr_or_chart(
+    struct dj_desc*             _session,
+    const struct dj_desc_token* _tokens,
+    size_t                      _count,
+    const uint32_t*             _order,
+    struct dj_desc_report*      _report,
+    int                         _say,
+    struct dj_desc_result**     _found,
+    struct dj_desc_stop*        _stop
+)
+{
+    const struct dj_desc_lr_finding* f  = NULL;
+    const struct dj_desc_lr*         lr = NULL;
+
+    // no tables: the chart reader
+    if (d_desc_internal_glr_lr(_session,
+                               &lr) != D_DESC_OK)
+    {
+        _report->fallback   = 1u;
+        _session->read_with = (uint8_t)D_DESC_READER_CHART;
+
+        return d_internal_desc_chart_tokens(_session,
+                                            _tokens,
+                                            _count,
+                                            _order,
+                                            _report,
+                                            _say,
+                                            _found);
+    }
+
+    const size_t n = d_desc_lr_findings(lr,
+                                        &f);
+
+    // each conflict no line declares, counted
+    for (size_t i = 0; i < n; ++i)
+    {
+        // one, while the count holds it
+        if ( (f[i].kind == D_DESC_LR_UNDECLARED) &&
+             (_report->undeclared < 0xFFFFu) )
+        {
+            ++_report->undeclared;
+        }
+    }
+
+    return d_desc_internal_glr_read(_session,
+                                    _tokens,
+                                    _count,
+                                    _order[0],
+                                    _order[1],
+                                    _found,
+                                    _stop);
+}
+
+/**
  * @brief Reads tokens as one category, then the other: a question's first. Step
  *        5's parser reads both in one parse, every grammar desc loads; when
  *        nothing reads them, what is said of where reading stopped (_say 1) is
@@ -3182,13 +3411,14 @@ d_internal_desc_read_tokens(
     else
     {
         _session->read_with = (uint8_t)D_DESC_READER_GLR;
-        status              = d_desc_internal_glr_read(_session,
-                                                       _tokens,
-                                                       _count,
-                                                       order[0],
-                                                       order[1],
-                                                       &found,
-                                                       &stop);
+        status              = d_internal_desc_glr_or_chart(_session,
+                                                           _tokens,
+                                                           _count,
+                                                           order,
+                                                           _report,
+                                                           _say,
+                                                           &found,
+                                                           &stop);
 
         // the parser read nothing: the chart explains why
         if ( (status == D_DESC_NO_READING) &&

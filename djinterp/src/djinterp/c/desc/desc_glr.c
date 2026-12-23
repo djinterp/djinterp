@@ -683,8 +683,13 @@ d_internal_desc_glr_make(
     }
 
     glr->digest     = d_desc_internal_grammar_digest(_session);
+    // the exact pass left out where the session reads without it (DS147 A)
+    // and they stop at the session's budget (DS142 C)
     glr->status     = d_desc_lr_build(_session,
-                                      D_DESC_LR_LALR,
+                                      D_DESC_LR_LALR     |
+                                      D_DESC_LR_BUDGETED |
+                                      ( (_session->lr_exact == 0u)
+                                            ? D_DESC_LR_NO_EXACT : 0u ),
                                       &glr->lr);
     glr->tables     = d_desc_lr_tables(glr->lr);
 
@@ -3888,6 +3893,24 @@ d_internal_desc_glr_stopped(
     }
 
     return;
+}
+
+/*
+d_desc_internal_glr_lr
+  The parser for the session's grammar as it is (d_internal_desc_glr_ready),
+made where it is not yet: its LR build, and its status.
+*/
+int
+d_desc_internal_glr_lr(
+    struct dj_desc*           _session,
+    const struct dj_desc_lr** _lr
+)
+{
+    const struct dj_desc_glr* glr = d_internal_desc_glr_ready(_session);
+
+    *_lr = (glr != NULL) ? glr->lr : NULL;
+
+    return (glr == NULL) ? D_DESC_NO_MEMORY : glr->status;
 }
 
 /*

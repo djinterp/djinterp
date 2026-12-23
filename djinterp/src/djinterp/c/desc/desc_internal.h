@@ -2421,6 +2421,16 @@ struct dj_desc
     // whether a check says each finding that fails or the first (DS154 C):
     // D_CFG_DESC_CHECK_ALL, d_desc_set_check_all
     uint8_t                          check_all;
+    // whether the reader's tables are built with the exact pass (DS147 A):
+    // D_CFG_DESC_LR_EXACT, d_desc_set_lr_exact
+    uint8_t                          lr_exact;
+    // whether d_desc_grammar refuses a text that makes a conflict no line
+    // declares (DS142 C): D_CFG_DESC_GRAMMAR_STRICT,
+    // d_desc_set_grammar_strict
+    uint8_t                          grammar_strict;
+    // the most items the reader's tables may hold, all together, or 0 for
+    // parsegen's cap (DS142 C): D_CFG_DESC_LR_BUDGET, d_desc_set_lr_budget
+    uint32_t                         lr_budget;
     // how many receivers the group offered the last sentence has, for each
     // reply to name its receiver among those of its kind (DS139 C)
     uint8_t                          group_count;
@@ -2487,6 +2497,43 @@ d_desc_internal_written_word(
     const struct dj_desc*          _session,
     const struct dj_desc_entry*    _entry,
     const struct dj_desc_lexicon** _lexicon
+);
+
+/**
+ * @brief Says an LR build's findings that fail (desc_pack.c), "; " between
+ *        two, the first as far as it fits and each after it where it fits
+ *        whole, then how many more; the first alone where the session asks
+ *        (d_desc_set_check_all; DS154 C).
+ *
+ * @param[in]  _session       the session: its texts' names.
+ * @param[in]  _lr            the build.
+ * @param[in]  _undeclared    1 for its undeclared conflicts alone, 0 for
+ *                            every finding that fails.
+ * @param[out] _why           where to say them; may be `NULL`.
+ * @param[in]  _why_capacity  _why's size in bytes.
+ * @return how many there are, said or not.
+ */
+size_t
+d_desc_internal_findings_say(
+    const struct dj_desc*    _session,
+    const struct dj_desc_lr* _lr,
+    int                      _undeclared,
+    char*                    _why,
+    size_t                   _why_capacity
+);
+
+/**
+ * @brief The session's reader for its grammar as it is (desc_glr.c): its
+ *        build, made where it is not yet.
+ *
+ * @param[in,out] _session  the session.
+ * @param[out]    _lr       its LR build; `NULL` where none was made.
+ * @return D_DESC_OK, or the build's status: D_DESC_BUDGET past the budget.
+ */
+int
+d_desc_internal_glr_lr(
+    struct dj_desc*           _session,
+    const struct dj_desc_lr** _lr
 );
 
 /**

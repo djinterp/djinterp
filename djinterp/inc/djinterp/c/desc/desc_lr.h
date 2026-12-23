@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/desc/desc_lr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -114,6 +114,18 @@ struct dj_desc_lr;
 // D_DESC_LR_EXAMPLES
 //   constant: a sentence for every conflict, declared or not.
 #define D_DESC_LR_EXAMPLES      0x0002u
+
+// D_DESC_LR_NO_EXACT
+//   constant: LALR(1)'s tables without the second build that marks which
+// conflicts are the grammar's own, for a session that only reads (DS147 A):
+// the same tables, each conflict the grammar's.
+#define D_DESC_LR_NO_EXACT      0x0004u
+
+// D_DESC_LR_BUDGETED
+//   constant: the build stops at the session's budget of items (DS142 C:
+// D_CFG_DESC_LR_BUDGET, d_desc_set_lr_budget), as the reader's tables do;
+// past it, no tables, and D_DESC_BUDGET.
+#define D_DESC_LR_BUDGETED      0x0008u
 
 // 1.2    Findings
 //------------------------------------------------------------------------------
@@ -199,7 +211,9 @@ struct dj_desc_lr_counts
  * @param[out] _lr       receives the build, or NULL with no memory.
  * @return D_DESC_OK with the tables and findings; D_DESC_BAD_TEXT when
  *         parsegen refused the grammar, with why in the report and no tables;
- *         D_DESC_BAD_ARGUMENT or D_DESC_NO_MEMORY, without a build.
+ *         D_DESC_BUDGET when a build D_DESC_LR_BUDGETED passed the session's
+ *         budget, likewise; D_DESC_BAD_ARGUMENT or D_DESC_NO_MEMORY, without a
+ *         build.
  */
 int
 d_desc_lr_build(

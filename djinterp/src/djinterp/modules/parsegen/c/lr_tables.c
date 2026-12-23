@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_tables.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
@@ -1560,9 +1560,14 @@ d_parsegen_lr_build(
         return -1;
     }
 
-    // which conflicts are the grammar's, for kinds weaker than IELR(1)
-    d_internal_exact(&build,
-                     &result);
+    // which conflicts are the grammar's, for kinds weaker than IELR(1), but
+    // where a parser that only reads asks to leave it out
+    if ( (_options == NULL) ||
+         (!(_options->flags & D_PARSEGEN_LR_NO_EXACT)) )
+    {
+        d_internal_exact(&build,
+                         &result);
+    }
 
     // the tables, in their final form
     if (d_internal_finalize(&build,

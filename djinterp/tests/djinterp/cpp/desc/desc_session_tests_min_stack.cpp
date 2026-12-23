@@ -7,7 +7,7 @@
 * offered as a group, asking which is meant, held twice the same way, with
 * the face's clarify settings and a C++ receiver's called() (DS96 A); and the
 * face's folding, a reading's said, and a style's named and unfold (DS137 C,
-* DS139 C).
+* DS139 C); and the face's reading and its tables (DS142 C, DS147 A).
 * The face adds no algorithm, so the two must agree to the character; this is
 * the test that says they do.
 *
@@ -803,6 +803,82 @@ d_tests_desc_stack_fold(
     return;
 }
 
+/*
+d_tests_desc_stack_tables
+  The face's reading and its tables (DS142 C, DS147 A, DS149 A, DS154 C).
+  Tests the following:
+  - noun_is and set_noun_is, set_check_all and set_lr_exact, and a view of
+    no session refusing them
+  - a line that makes a conflict no line declares: taken, a DReport's
+    undeclared counting them and undeclared saying them; refused where the
+    session is strict
+  - past the tables' budget, a DReport's fallback; within it, not
+*/
+static void
+d_tests_desc_stack_tables(
+    struct dj_test_suite* _suite
+)
+{
+    static const char line[] =
+        "ITEM i.either read : either {ITEM} or {ITEM} => (or $1 $2)\n";
+
+    (void)d_test_suite_test(_suite,
+                            "the face's reading and its tables (DS142 C, "
+                            "DS147 A, DS149 A, DS154 C)");
+    {
+        DSession     taking(english());
+        DSession     refusing(english());
+        DSessionView none(D_NULLPTR);
+        std::string  why;
+
+        D_TEST_CHECK(_suite,
+                     ( (taking.noun_is() == (D_CFG_DESC_NOUN_IS != 0))  &&
+                       (taking.set_noun_is(false) == 0)                 &&
+                       (!taking.noun_is())                              &&
+                       (taking.set_noun_is(true) == 0)                  &&
+                       (taking.set_check_all(true) == 0)                &&
+                       (taking.set_lr_exact(false) == 0)                &&
+                       (none.set_lr_exact(true) ==
+                        DStatus::bad_argument)                          &&
+                       (none.set_grammar_strict(true) ==
+                        DStatus::bad_argument)                          &&
+                       (none.undeclared() == -1) ));
+
+        D_TEST_CHECK(_suite,
+                     (taking.grammar(line,
+                                     &why) == 0));
+
+        DReport taken = taking.read("the stack is empty");
+        D_TEST_CHECK(_suite,
+                     ( (taken.undeclared() != 0u)                 &&
+                       (!taken.fallback())                        &&
+                       (taking.undeclared(&why) ==
+                        static_cast<int>(taken.undeclared()))     &&
+                       (why.find("either") != std::string::npos)  &&
+                       (refusing.set_grammar_strict(true) == 0)   &&
+                       (refusing.grammar(line,
+                                         &why) == -2)             &&
+                       (why.find("either") != std::string::npos) ));
+
+        D_TEST_CHECK(_suite,
+                     (refusing.set_lr_budget(1000u) == 0));
+
+        DReport past = refusing.read("the stack is empty");
+        D_TEST_CHECK(_suite,
+                     ( (past.status() == DStatus::ok)  &&
+                       (past.fallback())               &&
+                       (refusing.set_lr_budget(0u) == 0) ));
+
+        DReport within = refusing.read("the stack is empty");
+        D_TEST_CHECK(_suite,
+                     ( (within.status() == DStatus::ok)  &&
+                       (!within.fallback())              &&
+                       (within.undeclared() == 0u) ));
+    }
+
+    return;
+}
+
 
 //==============================================================================
 // 5.  THE SECTION
@@ -817,6 +893,7 @@ d_tests_desc_stack
   - d_tests_desc_stack_group
   - d_tests_desc_stack_clarify
   - d_tests_desc_stack_fold
+  - d_tests_desc_stack_tables
 */
 void
 d_tests_desc_stack(
@@ -830,6 +907,7 @@ d_tests_desc_stack(
     d_tests_desc_stack_group(_suite);
     d_tests_desc_stack_clarify(_suite);
     d_tests_desc_stack_fold(_suite);
+    d_tests_desc_stack_tables(_suite);
 
     return;
 }

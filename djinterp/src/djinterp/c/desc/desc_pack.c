@@ -2952,6 +2952,102 @@ d_internal_desc_finding_text(
 }
 
 /*
+d_desc_internal_findings_say
+  Each finding that fails, the declared conflicts passed by (and every other
+but an undeclared conflict where _undeclared asks), said "; " between two:
+the first as far as it fits, each after it where it fits whole, else counted;
+then how many more. The first alone where the session asks for it. It answers
+how many there are, said or not.
+*/
+size_t
+d_desc_internal_findings_say(
+    const struct dj_desc*    _session,
+    const struct dj_desc_lr* _lr,
+    int                      _undeclared,
+    char*                    _why,
+    size_t                   _why_capacity
+)
+{
+    const struct dj_desc_lr_finding* f    = NULL;
+    const size_t                     n    = d_desc_lr_findings(_lr,
+                                                               &f);
+    char                             one[4096] = { 0 };
+    size_t                           at   = 0u;
+    size_t                           said = 0u;
+    size_t                           more = 0u;
+    size_t                           total = 0u;
+
+    // an empty text first
+    if ( (_why != NULL) &&
+         (_why_capacity != 0u) )
+    {
+        _why[0] = '\0';
+    }
+
+    // each finding that fails, the declared conflicts passed by
+    for (size_t i = 0; i < n; ++i)
+    {
+        // declared, or not one asked for
+        if ( (f[i].kind == D_DESC_LR_DECLARED)        ||
+             ( (_undeclared) &&
+               (f[i].kind != D_DESC_LR_UNDECLARED) ) )
+        {
+            continue;
+        }
+
+        ++total;
+
+        // past the first, where the first alone is said
+        if ( (said + more != 0u) &&
+             (_session->check_all == 0u) )
+        {
+            continue;
+        }
+
+        d_internal_desc_finding_text(_session,
+                                     &f[i],
+                                     one,
+                                     sizeof(one));
+
+        // the first said as far as it fits, each after it where it fits
+        // whole, else counted
+        if ( (_why != NULL)         &&
+             (_why_capacity != 0u)  &&
+             ( (said == 0u) ||
+               (at + strlen(one) + 40u < _why_capacity) ) )
+        {
+            const int k = snprintf(_why + at,
+                                   _why_capacity - at,
+                                   "%s%s",
+                                   (said != 0u) ? "; " : "",
+                                   one);
+
+            at = (k > 0) ? at + (size_t)k : at;
+            at = (at < _why_capacity) ? at : _why_capacity - 1u;
+            ++said;
+        }
+        else
+        {
+            ++more;
+        }
+    }
+
+    // how many more there are, where there is room
+    if ( (more != 0u)    &&
+         (_why != NULL)  &&
+         (at + 24u < _why_capacity) )
+    {
+        (void)snprintf(_why + at,
+                       _why_capacity - at,
+                       "%s%lu more",
+                       (said != 0u) ? "; and " : "",
+                       (unsigned long)more);
+    }
+
+    return total;
+}
+
+/*
 d_internal_desc_conflicts
   The set's LR tables are built (d_desc_lr_build) and their findings read:
 each that fails is said, "; " between two (DS154 C), as many as fit and how
@@ -2964,9 +3060,7 @@ d_internal_desc_conflicts(
     size_t          _why_capacity
 )
 {
-    const struct dj_desc_lr_finding*   f = NULL;
-    struct dj_desc_lr*                 lr = NULL;
-    size_t                             i = 0u;
+    struct dj_desc_lr* lr = NULL;
 
     int status = d_desc_lr_build(_session,
                                  D_DESC_LR_IELR,
@@ -2994,64 +3088,11 @@ d_internal_desc_conflicts(
         return status;
     }
 
-    const size_t n = d_desc_lr_findings(lr,
-                                        &f);
-
-    char   one[4096] = { 0 };
-    size_t at   = 0u;
-    size_t said = 0u;
-    size_t more = 0u;
-
-    // each finding that fails, the declared conflicts passed by
-    for (i = 0; i < n; ++i)
-    {
-        // a declared conflict, or the second where the first alone is said
-        if ( (f[i].kind == D_DESC_LR_DECLARED) ||
-             ( (said + more != 0u) &&
-               (_session->check_all == 0u) ) )
-        {
-            continue;
-        }
-
-        d_internal_desc_finding_text(_session,
-                                     &f[i],
-                                     one,
-                                     sizeof(one));
-
-        // the first said as far as it fits, each after it where it fits
-        // whole, else counted
-        if ( (_why != NULL) &&
-             ( (said == 0u) ||
-               (at + strlen(one) + 40u < _why_capacity) ) )
-        {
-            const int n = snprintf(_why + at,
-                                   _why_capacity - at,
-                                   "%s%s",
-                                   (said != 0u) ? "; " : "",
-                                   one);
-
-            at  = (n > 0) ? at + (size_t)n : at;
-            at  = (at < _why_capacity) ? at : _why_capacity - 1u;
-            ++said;
-        }
-        else
-        {
-            ++more;
-        }
-    }
-
-    // how many more there are, where there is room
-    if ( (more != 0u)    &&
-         (_why != NULL)  &&
-         (at + 24u < _why_capacity) )
-    {
-        (void)snprintf(_why + at,
-                       _why_capacity - at,
-                       "%s%lu more",
-                       (said != 0u) ? "; and " : "",
-                       (unsigned long)more);
-    }
-
+    (void)d_desc_internal_findings_say(_session,
+                                       lr,
+                                       0,
+                                       _why,
+                                       _why_capacity);
     d_desc_lr_free(lr);
 
     return D_DESC_REFUSED;

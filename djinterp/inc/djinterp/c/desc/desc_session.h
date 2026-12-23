@@ -62,7 +62,13 @@
 * what a session does when a sentence offered to a group could mean more
 * than one thing (d_desc_set_clarify, d_desc_set_clarify_list, section 3.8),
 * made as D_CFG_DESC_CLARIFY and D_CFG_DESC_CLARIFY_LIST give it; desc's djin
-* holds the same two (desc.clarify, desc.clarify_list).
+* holds the same two (desc.clarify, desc.clarify_list). And the reader's
+* tables (section 3.11): whether they are built with the exact pass
+* (d_desc_set_lr_exact), the budget past which the chart reader reads
+* (d_desc_set_lr_budget), and whether a grammar text that makes a conflict no
+* line declares is refused (d_desc_set_grammar_strict), made as
+* D_CFG_DESC_LR_EXACT, D_CFG_DESC_LR_BUDGET and D_CFG_DESC_GRAMMAR_STRICT give
+* them.
 *
 * CONFIGURATION
 * -------------
@@ -103,7 +109,8 @@ TABLE OF CONTENTS
     8.  Several receivers, and asking which is meant
     9.  One meaning for each fact
     10. Reading what is written two ways
-    11. A host's build
+    11. The reader's tables
+    12. A host's build
 */
 
 #ifndef DJINTERP_C_DESC_SESSION_H
@@ -268,6 +275,19 @@ struct dj_desc_report
                                                             // mean"
     char                    ignored[128];                   // words left out
     char                    read_as[D_DESC_REPORT_TEXT];    // said back
+    uint16_t                undeclared;                     // conflicts no
+                                                            // line declares,
+                                                            // in the tables
+                                                            // it was read
+                                                            // with (DS142 C;
+                                                            // d_desc_
+                                                            // undeclared)
+    uint8_t                 fallback;                       // 1: read with
+                                                            // the chart
+                                                            // reader, the
+                                                            // tables past
+                                                            // their budget
+    uint8_t                 reserved2;
 };
 
 
@@ -462,8 +482,10 @@ d_desc_words(
  * @param[in]     _size          its size, in bytes.
  * @param[out]    _why           why the first bad line is bad; may be `NULL`.
  * @param[in]     _why_capacity  _why's size, in bytes.
- * @return 0; the first bad line's number; or -1 for no session, no text or no
- *         memory.
+ * @return 0; the first bad line's number; -1 for no session, no text or no
+ *         memory; -2 for a text whose lines make a conflict no line declares,
+ *         said in _why, where the session refuses one
+ *         (d_desc_set_grammar_strict; DS142 C).
  */
 int
 d_desc_grammar(
@@ -1343,7 +1365,84 @@ d_desc_noun_is(
     const struct dj_desc* _session
 );
 
-// 3.11   A host's build
+// 3.11   The reader's tables
+//------------------------------------------------------------------------------
+//   Step 5's parser reads with LR tables made of the grammar as it is, the
+// first time it is read. They are made without the exact pass by default
+// (DS147 A), stop at a budget past which the chart reader reads (DS142 C),
+// and a grammar text whose lines make a conflict no line declares is taken
+// and said, or refused where the session is strict.
+/**
+ * @brief Sets whether the reader's tables are built with the exact pass, a
+ *        second build that marks which conflicts are the grammar's own
+ *        (DS147 A): a reading runs the same tables either way, so it is left
+ *        out by default.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _on       1 to build with it, 0 without.
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session or neither.
+ */
+int
+d_desc_set_lr_exact(
+    struct dj_desc* _session,
+    unsigned        _on
+);
+
+/**
+ * @brief The conflicts no line declares in the tables the session reads with
+ *        (DS142 C), each said in _why as a pack's check says it, as many as
+ *        fit: what d_desc_grammar takes and a pack's load would refuse. The
+ *        tables are made where they are not yet.
+ *
+ * @param[in,out] _session       the session.
+ * @param[out]    _why           where to say them; may be `NULL` when
+ *                               _why_capacity is 0.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return how many there are; -1 for no session, or tables that could not be
+ *         made.
+ */
+int
+d_desc_undeclared(
+    struct dj_desc* _session,
+    char*           _why,
+    size_t          _why_capacity
+);
+
+/**
+ * @brief Sets the most LR items the reader's tables may hold, all together
+ *        (DS142 C): past it, a session reads with the chart reader, which
+ *        needs no tables, and its report says so (fallback). The readers the
+ *        session keeps are made again within it.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _items    the budget; 0 for parsegen's own cap
+ *                          (D_CFG_DESC_LR_BUDGET's default).
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session.
+ */
+int
+d_desc_set_lr_budget(
+    struct dj_desc* _session,
+    uint32_t        _items
+);
+
+/**
+ * @brief Sets whether d_desc_grammar refuses a text whose lines make a
+ *        conflict no line declares, as a pack's load does (DS142 C), or takes
+ *        it, and says it at the first read's report (undeclared) and by
+ *        d_desc_undeclared.
+ *
+ * @param[in,out] _session  the session.
+ * @param[in]     _strict   1 to refuse, 0 to take (D_CFG_DESC_GRAMMAR_STRICT's
+ *                          default).
+ * @return D_DESC_OK, or D_DESC_BAD_ARGUMENT for no session or neither.
+ */
+int
+d_desc_set_grammar_strict(
+    struct dj_desc* _session,
+    unsigned        _strict
+);
+
+// 3.12   A host's build
 //------------------------------------------------------------------------------
 //   A host built with desc's headers of another day than the library's can
 // read a struct at its old size (DS153 A). D_DESC_CHECK() passes the host's

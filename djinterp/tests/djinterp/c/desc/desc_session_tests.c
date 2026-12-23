@@ -1640,6 +1640,143 @@ d_tests_desc_hosts(
 }
 
 /*
+d_tests_desc_reader
+  The reader's tables, as a host asked of them on 12-22 (DS142, DS147).
+  Tests the following:
+  - tables built without the exact pass by default, with it where the session
+    says, and the same sentence read either way (DS147 A)
+  - a grammar whose line makes a conflict no line declares: taken, the first
+    read's report counting them, a call saying them (DS142 C)
+  - the same refused where the session is strict, saying them, and the session
+    reading as before
+  - a budget the tables pass: the chart reader reads, the report saying so;
+    no budget, the tables again
+*/
+static void
+d_tests_desc_reader(
+    struct dj_test_suite* _suite
+)
+{
+    static const char       line[] =
+        "ITEM i.either read : either {ITEM} or {ITEM} => (or $1 $2)\n";
+    static const char       text[] = "the stack is empty";
+    char                    why[2048] = { 0 };
+    struct dj_desc_report   report;
+    struct dj_desc* const   taking   = d_desc_new(&dj_desc_en);
+    struct dj_desc* const   refusing = d_desc_new(&dj_desc_en);
+
+    memset(&report,
+           0,
+           sizeof(report));
+
+    // no sessions: nothing to check
+    if ( (taking == NULL) ||
+         (refusing == NULL) )
+    {
+        d_desc_free(taking);
+        d_desc_free(refusing);
+
+        return;
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "the exact pass left out by default, and kept "
+                            "where the session says (DS147 A)");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_set_lr_exact(taking,
+                                        2u) == D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_set_lr_exact(refusing,
+                                        1u) == D_DESC_OK)            &&
+                   (d_internal_tests_desc_reads(
+                        refusing,
+                        text,
+                        "(statement (clause be (subj (np stack (det the))) "
+                        "(comp (adj empty))))"))                     &&
+                   (d_desc_set_lr_exact(refusing,
+                                        D_CFG_DESC_LR_EXACT) == D_DESC_OK) ));
+
+    (void)d_test_suite_test(_suite,
+                            "a conflict no line declares: taken, counted "
+                            "and said (DS142 C)");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_grammar(taking,
+                                   line,
+                                   sizeof(line) - 1u,
+                                   why,
+                                   sizeof(why)) == 0)   &&
+                   (d_desc_read(taking,
+                                text,
+                                strlen(text),
+                                &report) == D_DESC_OK)  &&
+                   (report.undeclared != 0u)            &&
+                   (report.fallback == 0u)              &&
+                   (d_desc_undeclared(taking,
+                                      why,
+                                      sizeof(why)) ==
+                    (int)report.undeclared)             &&
+                   (strstr(why,
+                           "either") != NULL) ));
+
+    (void)d_test_suite_test(_suite,
+                            "refused where the session is strict, the "
+                            "session reading as before");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_set_grammar_strict(refusing,
+                                              2u) == D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_set_grammar_strict(refusing,
+                                              1u) == D_DESC_OK)            &&
+                   (d_desc_grammar(refusing,
+                                   line,
+                                   sizeof(line) - 1u,
+                                   why,
+                                   sizeof(why)) == -2)                     &&
+                   (strstr(why,
+                           "either") != NULL)                              &&
+                   (d_desc_read(refusing,
+                                text,
+                                strlen(text),
+                                &report) == D_DESC_OK)                     &&
+                   (report.undeclared == 0u)                               &&
+                   (d_desc_undeclared(refusing,
+                                      why,
+                                      sizeof(why)) == 0) ));
+
+    (void)d_test_suite_test(_suite,
+                            "past the tables' budget, the chart reader "
+                            "reads, the report saying so");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_set_lr_budget(NULL,
+                                         1000u) == D_DESC_BAD_ARGUMENT)  &&
+                   (d_desc_set_lr_budget(refusing,
+                                         1000u) == D_DESC_OK)            &&
+                   (d_internal_tests_desc_reads(
+                        refusing,
+                        text,
+                        "(statement (clause be (subj (np stack (det the))) "
+                        "(comp (adj empty))))"))                         &&
+                   (d_desc_read(refusing,
+                                text,
+                                strlen(text),
+                                &report) == D_DESC_OK)                   &&
+                   (report.fallback == 1u)                               &&
+                   (d_desc_undeclared(refusing,
+                                      why,
+                                      sizeof(why)) == -1)                &&
+                   (d_desc_set_lr_budget(refusing,
+                                         0u) == D_DESC_OK)               &&
+                   (d_desc_read(refusing,
+                                text,
+                                strlen(text),
+                                &report) == D_DESC_OK)                   &&
+                   (report.fallback == 0u) ));
+
+    d_desc_free(taking);
+    d_desc_free(refusing);
+
+    return;
+}
+
+/*
 d_tests_desc_place
   A line placed in a .lex text (d_desc_lexicon_place, DS51 B).
   Tests the following:
@@ -3185,6 +3322,7 @@ d_tests_desc(
     d_tests_desc_french_writes(_suite);
     d_tests_desc_french_ways(_suite);
     d_tests_desc_hosts(_suite);
+    d_tests_desc_reader(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

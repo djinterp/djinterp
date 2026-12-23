@@ -52,7 +52,12 @@
 * asks which is meant (clarify, set_clarify) and below how many it answers a
 * question for each (clarify_list, set_clarify_list); and whether its
 * readings fold a variant into its fact (fold, set_fold; DS137 C), a
-* DReport's said giving what was said.
+* DReport's said giving what was said; whether a word's 's reads as "is"
+* (set_noun_is), whether a check says each finding (set_check_all), and the
+* reader's tables: their exact pass (set_lr_exact), their budget, past which
+* the chart reader reads (set_lr_budget, a DReport's fallback), and whether
+* a grammar that makes a conflict no line declares is refused
+* (set_grammar_strict) or taken and said (undeclared).
 *
 * CONFIGURATION
 * -------------
@@ -90,7 +95,8 @@ TABLE OF CONTENTS
          6.  Ties
          7.  Asking which is meant
          8.  One meaning for each fact
-         9.  Terms
+         9.  Reading and its tables
+         10. Terms
     2.  DSession
     3.  DPack
 4.  LAMBDAS (C++11)
@@ -399,6 +405,30 @@ public:
     std::string read_as() const
     {
         return m_report.read_as;
+    }
+
+    /**
+     * @brief How many conflicts no line declares the tables it was read with
+     *        have (DS142 C; DSessionView::undeclared says them).
+     *
+     * @return the count; 0 for none.
+     */
+    unsigned
+    undeclared() const D_NOEXCEPT
+    {
+        return static_cast<unsigned>(m_report.undeclared);
+    }
+
+    /**
+     * @brief Whether it was read with the chart reader, the tables past their
+     *        budget (DS142 C; DSessionView::set_lr_budget).
+     *
+     * @return true when it was.
+     */
+    bool
+    fallback() const D_NOEXCEPT
+    {
+        return (m_report.fallback != 0u);
     }
 
     /**
@@ -1197,7 +1227,9 @@ public:
      * @param[in]  _constructions  the constructions.
      * @param[out] _why            where given, what is wrong with the first bad
      *                             line; "" when none is.
-     * @return 0; else the first bad line's number.
+     * @return 0; else the first bad line's number; -2 for a conflict no line
+     *         declares, where the session is strict (set_grammar_strict;
+     *         DS142 C).
      */
     int
     grammar(
@@ -1205,7 +1237,7 @@ public:
         std::string*       _why = D_NULLPTR
     )
     {
-        char      why[256] = { 0 };
+        char      why[2048] = { 0 };
         const int line     = ::d_desc_grammar(m_session,
                                               _constructions.data(),
                                               _constructions.size(),
@@ -1902,6 +1934,127 @@ public:
     }
 
     // 3.1.9
+    // Reading and its tables
+    /**
+     * @brief Whether a word's 's reads as "is" as well as the possessive
+     *        (desc_session.h, 3.10; DS149 A).
+     *
+     * @return true when it does; false when not, or with no session.
+     */
+    bool
+    noun_is() const D_NOEXCEPT
+    {
+        return (::d_desc_noun_is(m_session) != 0u);
+    }
+
+    /**
+     * @brief Sets whether a word's 's reads as "is" as well.
+     *
+     * @param[in] _on  true for both readings; false for the possessive alone.
+     * @return 0; DStatus::bad_argument with no session.
+     */
+    int
+    set_noun_is(
+        bool _on
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_noun_is(m_session,
+                                    _on ? 1u : 0u);
+    }
+
+    /**
+     * @brief Sets whether a check says each finding that fails or the first
+     *        (desc_pack.h; DS154 C).
+     *
+     * @param[in] _all  true for each; false for the first.
+     * @return 0; DStatus::bad_argument with no session.
+     */
+    int
+    set_check_all(
+        bool _all
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_check_all(m_session,
+                                      _all ? 1u : 0u);
+    }
+
+    /**
+     * @brief Sets whether the reader's tables are built with the exact pass
+     *        (desc_session.h, 3.11; DS147 A): the same tables either way.
+     *
+     * @param[in] _on  true to build it.
+     * @return 0; DStatus::bad_argument with no session.
+     */
+    int
+    set_lr_exact(
+        bool _on
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_lr_exact(m_session,
+                                     _on ? 1u : 0u);
+    }
+
+    /**
+     * @brief Sets the most LR items the reader's tables may hold (DS142 C):
+     *        past it, the session reads with the chart reader, and a report's
+     *        fallback says so.
+     *
+     * @param[in] _items  the budget; 0 for parsegen's own cap.
+     * @return 0; DStatus::bad_argument with no session.
+     */
+    int
+    set_lr_budget(
+        uint32_t _items
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_lr_budget(m_session,
+                                      _items);
+    }
+
+    /**
+     * @brief Sets whether grammar() refuses a text whose lines make a conflict
+     *        no line declares (DS142 C).
+     *
+     * @param[in] _strict  true to refuse it; false to take it, and say it.
+     * @return 0; DStatus::bad_argument with no session.
+     */
+    int
+    set_grammar_strict(
+        bool _strict
+    ) D_NOEXCEPT
+    {
+        return ::d_desc_set_grammar_strict(m_session,
+                                           _strict ? 1u : 0u);
+    }
+
+    /**
+     * @brief The conflicts no line declares in the reader's tables, each said
+     *        as a pack's check says it (d_desc_undeclared; DS142 C).
+     *
+     * @param[out] _why  where given, each said; "" for none.
+     * @return how many; -1 for no session, or tables that could not be made.
+     */
+    int
+    undeclared(
+        std::string* _why = D_NULLPTR
+    )
+    {
+        std::vector<char> why(16384u,
+                              '\0');
+        const int         count = ::d_desc_undeclared(m_session,
+                                                      &why[0],
+                                                      why.size());
+
+        // each, where asked
+        if (_why != D_NULLPTR)
+        {
+            *_why = &why[0];
+        }
+
+        return count;
+    }
+
+    // 3.1.10
     // Terms
     /**
      * @brief A symbol.

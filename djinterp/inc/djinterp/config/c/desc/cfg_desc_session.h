@@ -118,8 +118,11 @@ TABLE OF CONTENTS
          1.  D_CFG_DESC_FOLD
     10. Reading
          1.  D_CFG_DESC_NOUN_IS
+         2.  D_CFG_DESC_LR_EXACT
+         3.  D_CFG_DESC_LR_BUDGET
     11. Checking a grammar
          1.  D_CFG_DESC_CHECK_ALL
+         2.  D_CFG_DESC_GRAMMAR_STRICT
 2.  VALIDATION
     ----------
     1.  Ranges
@@ -760,6 +763,29 @@ TABLE OF CONTENTS
     #define D_CFG_DESC_NOUN_IS 1
 #endif  // D_CFG_DESC_NOUN_IS
 
+// 1.10.2
+// D_CFG_DESC_LR_EXACT
+//   configuration: whether the reader's LALR(1) tables are built with the
+// exact pass, a second build that marks which conflicts are the grammar's
+// own (DS147 A): 0 by default, as a reading runs the same tables either way;
+// 1 with it. The gate, desc_conflicts and a pack's check build IELR(1)'s
+// tables, which need no such pass. A session may change it at run time
+// (d_desc_set_lr_exact).
+#ifndef D_CFG_DESC_LR_EXACT
+    #define D_CFG_DESC_LR_EXACT 0
+#endif  // D_CFG_DESC_LR_EXACT
+
+// 1.10.3
+// D_CFG_DESC_LR_BUDGET
+//   configuration: the most LR items a table build's states may hold, all
+// together (parsegen's max_items), so that a build stops there (DS142 C):
+// past it, a session reads with the chart reader, which needs no tables, and
+// its report says so (fallback). 0 by default: parsegen's own cap. A session
+// may change it at run time (d_desc_set_lr_budget).
+#ifndef D_CFG_DESC_LR_BUDGET
+    #define D_CFG_DESC_LR_BUDGET 0
+#endif  // D_CFG_DESC_LR_BUDGET
+
 // 1.11   Checking a grammar
 //------------------------------------------------------------------------------
 //   How a pack's load and d_desc_check say what fails.
@@ -773,6 +799,18 @@ TABLE OF CONTENTS
 #ifndef D_CFG_DESC_CHECK_ALL
     #define D_CFG_DESC_CHECK_ALL 1
 #endif  // D_CFG_DESC_CHECK_ALL
+
+// 1.11.2
+// D_CFG_DESC_GRAMMAR_STRICT
+//   configuration: whether d_desc_grammar refuses a text whose lines make a
+// conflict no line declares, as a pack's load does (DS142 C): 0 by default,
+// so a host's grammar loads when core changes, and the first read's report
+// counts the conflicts (undeclared) and d_desc_undeclared says them; 1
+// refuses it, saying them. A session may change it at run time
+// (d_desc_set_grammar_strict).
+#ifndef D_CFG_DESC_GRAMMAR_STRICT
+    #define D_CFG_DESC_GRAMMAR_STRICT 0
+#endif  // D_CFG_DESC_GRAMMAR_STRICT
 
 
 //==============================================================================
@@ -996,12 +1034,23 @@ TABLE OF CONTENTS
       (D_CFG_DESC_NOUN_IS != 1) )
     #error "D_CFG_DESC_NOUN_IS must be 0 or 1"
 #endif
+#if ( (D_CFG_DESC_LR_EXACT != 0) &&                                            \
+      (D_CFG_DESC_LR_EXACT != 1) )
+    #error "D_CFG_DESC_LR_EXACT must be 0 or 1"
+#endif
+#if (D_CFG_DESC_LR_BUDGET < 0)
+    #error "D_CFG_DESC_LR_BUDGET must be 0 or more"
+#endif
 
 // 2.9    Checking a grammar
 //------------------------------------------------------------------------------
 #if ( (D_CFG_DESC_CHECK_ALL != 0) &&                                           \
       (D_CFG_DESC_CHECK_ALL != 1) )
     #error "D_CFG_DESC_CHECK_ALL must be 0 or 1"
+#endif
+#if ( (D_CFG_DESC_GRAMMAR_STRICT != 0) &&                                      \
+      (D_CFG_DESC_GRAMMAR_STRICT != 1) )
+    #error "D_CFG_DESC_GRAMMAR_STRICT must be 0 or 1"
 #endif
 
 

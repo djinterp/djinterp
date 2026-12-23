@@ -128,6 +128,14 @@ TABLE OF CONTENTS
 //   flag: a declared conflict is not reported at all, rather than as a note.
 #define D_PARSEGEN_LR_QUIET_DECLARED    0x0004u
 
+// 1.1.2.4
+// D_PARSEGEN_LR_NO_EXACT
+//   flag: for a kind weaker than IELR(1), leave out the second build that
+// marks which conflicts are the grammar's own (desc's DS147 A): a parser that
+// only reads runs the same tables, and each conflict stays the grammar's,
+// which is the safe reading.
+#define D_PARSEGEN_LR_NO_EXACT          0x0008u
+
 // 1.1.3
 // Default caps
 //   constant: the caps a zero option selects, each overridable before this

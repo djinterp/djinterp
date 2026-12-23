@@ -18,7 +18,7 @@
 * path:      /src/djinterp/c/desc/desc_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_lr.h"  // corresponding header
 // std
@@ -1700,6 +1700,37 @@ d_internal_desc_lr_example(
 }
 
 /**
+ * @brief Whether parsegen stopped at a cap: an error of its LIMIT family in the
+ *        build's sink.
+ *
+ * @param[in] _lr  the build.
+ * @return 1 when it did, else 0.
+ */
+static int
+d_internal_desc_lr_limited(
+    const struct dj_desc_lr* _lr
+)
+{
+    // each error the sink holds
+    for (uint32_t i = 0; i < _lr->sink.count; ++i)
+    {
+        const struct dj_parse_diagnostic* d = d_parse_diag_at(&_lr->sink,
+                                                              i);
+
+        // parsegen's, of its LIMIT family
+        if ( (d != NULL)                                             &&
+             (d->severity >= D_PARSE_SEVERITY_ERROR)                 &&
+             (d->domain == (uint16_t)D_PARSEGEN_DIAG_DOMAIN_FAMILY)  &&
+             (d->code == (uint16_t)D_PARSEGEN_DIAG_FAMILY_LIMIT) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief The LR tables of the lowered grammar, over the sentence's and the
  *        question's categories (those a reading can use), and each table
  *        terminal's own.
@@ -1746,10 +1777,15 @@ d_internal_desc_lr_tables(
     // findings, not once a state and terminal; nor are declared ones noted
     options.kind        = (_lr->flags & D_DESC_LR_LALR) ? D_PARSEGEN_LR_LALR
                                                         : D_PARSEGEN_LR_IELR;
-    options.flags       = D_PARSEGEN_LR_NO_EXAMPLES |
-                          D_PARSEGEN_LR_QUIET_DECLARED;
+    options.flags       = D_PARSEGEN_LR_NO_EXAMPLES     |
+                          D_PARSEGEN_LR_QUIET_DECLARED  |
+                          ( (_lr->flags & D_DESC_LR_NO_EXACT)
+                                ? D_PARSEGEN_LR_NO_EXACT : 0u );
     options.starts      = starts;
     options.start_count = count;
+    // the session's budget, where the build keeps it; 0: parsegen's cap
+    options.max_items   = (_lr->flags & D_DESC_LR_BUDGETED)
+                              ? _lr->session->lr_budget : 0u;
     options.example     = d_internal_desc_lr_example;
     options.example_ctx = _lr;
 
@@ -1777,10 +1813,11 @@ d_internal_desc_lr_tables(
     d_arena_release(&scratch);
     (void)built;
 
-    // the tables could not be made
+    // the tables could not be made: past the budget, or refused
     if (_lr->tables == NULL)
     {
-        return D_DESC_BAD_TEXT;
+        return d_internal_desc_lr_limited(_lr) ? D_DESC_BUDGET
+                                               : D_DESC_BAD_TEXT;
     }
 
     _lr->by_table = (uint32_t*)malloc(sizeof(uint32_t) *
@@ -2510,7 +2547,10 @@ d_desc_lr_build(
     // a session, a place for the build, and flags that are known
     if ( (_session == NULL)  ||
          (_lr == NULL)       ||
-         (_flags & ~(D_DESC_LR_LALR | D_DESC_LR_EXAMPLES)) )
+         (_flags & ~(D_DESC_LR_LALR     |
+                     D_DESC_LR_EXAMPLES |
+                     D_DESC_LR_NO_EXACT |
+                     D_DESC_LR_BUDGETED)) )
     {
         return D_DESC_BAD_ARGUMENT;
     }
