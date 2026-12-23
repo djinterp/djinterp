@@ -521,6 +521,8 @@ namespace fr {
     static const DConstruction<lang::french> d_that = { "d.that", "DET" };
     // DET d.chaque : chaque => (det every)
     static const DConstruction<lang::french> d_chaque = { "d.chaque", "DET" };
+    // DET d.each say : chaque => (det each)
+    static const DConstruction<lang::french> d_each = { "d.each", "DET" };
     // DET d.aucun : {=aucun} => (det no)
     static const DConstruction<lang::french> d_aucun = { "d.aucun", "DET" };
     // DET d.autre : un autre => (det another)

@@ -1277,6 +1277,55 @@ d_tests_desc_french_allowed(
 }
 
 /*
+d_tests_desc_french_each
+  French's "each" before a noun (DS158 A): English's each written chaque, as
+its every is, French's one word for both; read, chaque is every still.
+  Tests the following:
+  - "each stack is empty", "push 5 onto each stack" and "clear each stack",
+    written in French with chaque, as "every stack is empty" is
+  - "chaque pile est vide" read as every
+*/
+static void
+d_tests_desc_french_each(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "each stack is empty",        "Chaque pile est vide.",
+        "every stack is empty",       "Chaque pile est vide.",
+        "push 5 onto each stack",     "Empilez 5 sur chaque pile.",
+        "clear each stack",           "Videz chaque pile.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "English's each written chaque in French (DS158 "
+                            "A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+
+    (void)d_test_suite_test(_suite,
+                            "\"chaque pile est vide\" read as every still");
+    D_TEST_CHECK(_suite,
+                 ( (fr != NULL) &&
+                   (strcmp(d_internal_tests_desc_meaning(
+                               fr,
+                               "chaque pile est vide"),
+                           "(statement (clause be (subj (np stack (det "
+                           "every))) (comp (adj empty))))") == 0) ));
+
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
 d_tests_desc_french_ways
   How French writes a command and a question, as a style asks (DS123 B), and
   French's gaps built (DS128 A).
@@ -3657,6 +3706,7 @@ d_tests_desc(
     d_tests_desc_french_writes(_suite);
     d_tests_desc_french_ways(_suite);
     d_tests_desc_french_allowed(_suite);
+    d_tests_desc_french_each(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_ways_cost(_suite);
     d_tests_desc_reader(_suite);

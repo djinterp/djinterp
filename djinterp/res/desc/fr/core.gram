@@ -378,12 +378,15 @@ NPC npc.pl          : {DET@3} {many PRE@3} {noun.new.pl} ":" {COORD}  => (np $3 
 # plural share (le, les; ce, ces; mon, mes) is DET's, which the noun's own
 # number tells apart, so that "ces" is (det this) and (plural) (DS125); one
 # only a plural takes is DETS's. English's that, these and those are written
-# with ce too, French having no other: "ce nombre", "ces nombres" (DS125 A)
+# with ce too, French having no other: "ce nombre", "ces nombres" (DS125 A);
+# and each with chaque, French's one word for each and every, read as every
+# (DS158 A)
 DET  d.le           : {=le}       => (det the)
 DET  d.un           : {=un}       => (det a)
 DET  d.ce           : {=ce}       => (det this)
 DET  d.that   say   : {=ce}       => (det that)
 DET  d.chaque       : chaque      => (det every)
+DET  d.each   say   : chaque      => (det each)
 DET  d.aucun        : {=aucun}    => (det no)
 DET  d.autre        : un autre    => (det another)
 DET  d.poss         : {POSS}      => (det $1)
