@@ -25,7 +25,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_session.h"          // the engine
 #include "../../../../inc/djinterp/c/desc/desc_en.h"               // English
 #include "../../../../inc/djinterp/c/desc/desc_fr.h"               // French
-#include "../../../../inc/djinterp/c/string_fn.h"  // d_strcat_s (DS81 A)
+#include "../../../../inc/djinterp/c/string_fn.h"  // d_strcat_s, d_strcpy_s
 #include "../../../../inc/djinterp/c/text/numeric/number_to_string_en.h"  // nts_*
 #include "../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // decoding
 // re_std
@@ -1878,6 +1878,100 @@ d_tests_desc_fold_classes(
 }
 
 /*
+d_tests_desc_ways_cost
+  A word's 's read as "is" as well as the possessive (DS149 A) costs the
+possessive nothing where "is" does not read: a way's cost ranks it against a
+commoner way that reads too (L30 B), so where the first way reads nothing,
+the cheapest way that reads costs nothing more than its readings do.
+  Tests the following:
+  - possessives "is" does not read: their meaning and penalty as with
+    desc.noun_is off
+  - "the stack's empty" the stack being empty still, the possessive a worse
+    reading
+*/
+static void
+d_tests_desc_ways_cost(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const said[] =
+    {
+        "give me the stack's size",
+        "what is the stack's top?",
+        "the stack's top is 5",
+        "show me the stack's top",
+        NULL
+    };
+    static struct dj_desc_report report;
+    struct dj_desc* const        session = d_desc_new(&dj_desc_en);
+    int                          same    = (session != NULL);
+    char                         was[1024] = { 0 };
+    unsigned                     cost     = 0u;
+    unsigned                     way      = 0u;
+
+    // each possessive, read with "is" a way, then without
+    for (size_t i = 0;
+         ( (same) &&
+           (said[i] != NULL) );
+         ++i)
+    {
+        // read so, its first reading's meaning and penalty
+        for (way = 1u;
+             ( (same) &&
+               (way != ~0u) );
+             --way)
+        {
+            same = ( (d_desc_set_noun_is(session,
+                                         way) == D_DESC_OK)  &&
+                     (d_desc_read(session,
+                                  said[i],
+                                  strlen(said[i]),
+                                  &report) == D_DESC_OK)     &&
+                     (report.count > 0u)                     &&
+                     ( (way == 1u) ||
+                       ( (report.readings[0].penalty == cost) &&
+                         (strcmp(d_internal_tests_desc_meaning(session,
+                                                               said[i]),
+                                 was) == 0) ) ) );
+            cost = report.readings[0].penalty;
+            (void)d_strcpy_s(was,
+                             sizeof(was),
+                             d_internal_tests_desc_meaning(session,
+                                                           said[i]));
+        }
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a possessive \"is\" does not read costs no more "
+                            "for \"is\" (DS149 A's mend)");
+    D_TEST_CHECK(_suite,
+                 same);
+
+    (void)d_test_suite_test(_suite,
+                            "\"the stack's empty\" the stack being empty, "
+                            "the possessive a worse reading");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_set_noun_is(session,
+                                       1u) == D_DESC_OK)  &&
+                   (d_desc_read(session,
+                                "the stack's empty",
+                                strlen("the stack's empty"),
+                                &report) == D_DESC_OK)    &&
+                   (report.count == 2u)                   &&
+                   (report.readings[0].penalty <
+                    report.readings[1].penalty)           &&
+                   (strcmp(d_internal_tests_desc_meaning(
+                               session,
+                               "the stack's empty"),
+                           "(statement (clause be (subj (np stack (det "
+                           "the))) (comp (adj empty))))") == 0) ));
+
+    d_desc_free(session);
+
+    return;
+}
+
+/*
 d_tests_desc_reader
   The reader's tables, as a host asked of them on 12-22 (DS142, DS147).
   Tests the following:
@@ -3564,6 +3658,7 @@ d_tests_desc(
     d_tests_desc_french_ways(_suite);
     d_tests_desc_french_allowed(_suite);
     d_tests_desc_hosts(_suite);
+    d_tests_desc_ways_cost(_suite);
     d_tests_desc_reader(_suite);
     d_tests_desc_fold_classes(_suite);
     d_tests_desc_number_head(_suite);

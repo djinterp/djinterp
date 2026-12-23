@@ -1935,11 +1935,13 @@ and <code>d_desc_scope_meaning</code>);</li>
 <li>contractions are read, not written: the tokenizer splits each by a
 list in the language's data, and an ambiguous one ("it's": it is or it
 has) reads both ways for the grammar to choose (L30 B, built: 48 in
-English's <code>language.def</code>; a later reading costs one more). A
+English's <code>language.def</code>; a later way's reading costs one more
+where an earlier way reads too, and nothing more where none does). A
 receiver sees only the full words' meaning. Any other word's 's reads as
 "is" as well as the possessive (DS149 A, built 2026-12-22): "is" the first
 way, so "the stack's empty" is the stack being empty, and "the stack's top
-is 5" the possessive, where "is" does not read; by the knob
+is 5" the possessive, where "is" does not read, at no cost more than it reads
+at without it (mended 2026-12-23); by the knob
 <code>D_CFG_DESC_NOUN_IS</code> and <code>d_desc_set_noun_is</code>, on by
 default. "Not ... ever" reads as never, <code>(freq never)</code>, and is
 written so (DS150 A).</li>

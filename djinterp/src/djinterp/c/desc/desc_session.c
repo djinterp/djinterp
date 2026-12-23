@@ -4083,13 +4083,50 @@ d_internal_desc_join_ways(
 }
 
 /**
+ * @brief The readings of a sentence whose first way read nothing, each the
+ *        cheapest way's cost less (DS149 A's mend): a way's cost ranks it
+ *        against a commoner way that reads too, so where none of those
+ *        reads, the cheapest way that reads costs nothing more than its
+ *        readings do ("the stack's size", the possessive alone, as before a
+ *        word's 's read as "is" too).
+ *
+ * @param[in,out] _report  the report: its readings, the other ways'.
+ * @param[in]     _least   the cheapest way's cost: 0 where the first way
+ *                         read, ~0u where no way did, each for nothing.
+ */
+static void
+d_internal_desc_ways_least(
+    struct dj_desc_report* _report,
+    unsigned               _least
+)
+{
+    size_t k = 0u;
+
+    // each reading, the cheapest way's cost less, none below 0
+    for (k = 0;
+         ( (_least != ~0u) &&
+           (k < _report->count) );
+         ++k)
+    {
+        _report->readings[k].penalty =
+            (uint16_t)( (_report->readings[k].penalty > _least)
+                            ? (_report->readings[k].penalty - _least)
+                            : 0u );
+    }
+
+    return;
+}
+
+/**
  * @brief A sentence with contractions read more than one way ("it's": it is or
  *        it has) is read every other way, the first D_CFG_DESC_CONTRACTIONS of
  *        them each way, and what each way reads joins the report
  *        (d_internal_desc_join_ways): the grammar chooses. A way costs as many
  *        as the places of the ways it takes (the language lists the commoner
  *        first), so where two ways read, the commoner is the better reading,
- *        not an ambiguity ("what's on top?" is what is, not what has).
+ *        not an ambiguity ("what's on top?" is what is, not what has); where
+ *        the first reads nothing, the cheapest way that reads costs nothing
+ *        (d_internal_desc_ways_least).
  *
  * @param[in,out] _session  the session: its ways, back to the first after.
  * @param[in]     _text     the sentence.
@@ -4114,6 +4151,7 @@ d_internal_desc_other_ways(
     size_t                  k = 0u;
     size_t                  rest = 0u;
     unsigned                cost = 0u;
+    unsigned                least = (_status == D_DESC_OK) ? 0u : ~0u;
 
     seen = (seen < (size_t)D_CFG_DESC_CONTRACTIONS)
                ? seen : (size_t)D_CFG_DESC_CONTRACTIONS;
@@ -4183,8 +4221,13 @@ d_internal_desc_other_ways(
             d_internal_desc_join_ways(_report,
                                       &other);
             _status = D_DESC_OK;
+            least   = (cost < least) ? cost : least;
         }
     }
+
+    // the first way read nothing: the cheapest that read costs nothing more
+    d_internal_desc_ways_least(_report,
+                               least);
 
     memset(_session->way,
            0,
