@@ -1640,6 +1640,51 @@ d_tests_desc_hosts(
 }
 
 /*
+d_tests_desc_number_head
+  A construction's number=sg (DS151 A) said of its meaning's head only where
+every line making the head says it.
+  Tests the following:
+  - a pack's own item, (pair 1 2), its verb as one's
+  - a noun phrase's line saying sg leaves every other noun phrase's number as
+    it was: "How many are on the stack?"
+*/
+static void
+d_tests_desc_number_head(
+    struct dj_test_suite* _suite
+)
+{
+    static const char     lines[] =
+        "ITEM i.pair number=sg : ( {number} , {number} ) => (pair $1 $2)\n"
+        "NP np.each.one number=sg : each one {OF} => (np one (det each) "
+        "(of $1))\n";
+    struct dj_desc* const session = d_desc_new(&dj_desc_en);
+
+    (void)d_test_suite_test(_suite,
+                            "a construction's number said of its head only "
+                            "where every line making it says it (DS151 A)");
+    D_TEST_CHECK(_suite,
+                 ( (session != NULL)          &&
+                   (d_desc_grammar(session,
+                                   lines,
+                                   sizeof(lines) - 1u,
+                                   NULL,
+                                   0u) == 0)  &&
+                   (d_internal_tests_desc_says(
+                        session,
+                        "(statement (clause be (subj (pair 1 2)) (comp (adj "
+                        "empty))))",
+                        "(1, 2) is empty."))  &&
+                   (d_internal_tests_desc_says(
+                        session,
+                        "(question (clause be (subj (np (det how-many) "
+                        "(plural))) (on (np stack (det the)))))",
+                        "How many are on the stack?")) ));
+    d_desc_free(session);
+
+    return;
+}
+
+/*
 d_tests_desc_fold_classes
   A fold's slot of a class, and folds a host adds as it reads (DS145 C).
   Tests the following:
@@ -3450,6 +3495,7 @@ d_tests_desc(
     d_tests_desc_hosts(_suite);
     d_tests_desc_reader(_suite);
     d_tests_desc_fold_classes(_suite);
+    d_tests_desc_number_head(_suite);
 
     (void)d_test_suite_block(_suite,
                              "desc_style");

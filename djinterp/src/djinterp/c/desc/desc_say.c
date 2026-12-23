@@ -1094,7 +1094,8 @@ d_internal_desc_np_features(
  *
  * @param[in] _w     the writer.
  * @param[in] _head  the meaning's head.
- * @return its number and the third person; 0 where no construction says one.
+ * @return its number and the third person; 0 where a construction making it
+ *         says none, or another.
  */
 static dj_desc_features
 d_internal_desc_made_features(
@@ -1222,8 +1223,10 @@ d_internal_desc_term_features(
 
 /*
 d_internal_desc_made_features
-  The number the first construction that makes a meaning of this head says,
-number=sg or pl (DS151 A), in the third person; 0 where none says one.
+  The number every construction that makes a meaning of this head says,
+number=sg or pl (DS151 A), in the third person; 0 where one says none or
+another, so that a line saying a number for a head other lines make too, a
+noun phrase's, leaves theirs as it was.
 */
 static dj_desc_features
 d_internal_desc_made_features(
@@ -1233,28 +1236,38 @@ d_internal_desc_made_features(
 {
     const struct dj_desc_grammar*  g        = &_w->session->grammar;
     const struct dj_desc_language* language = _w->session->language;
+    unsigned                       number   = 0u;
 
-    // each construction: one making this head that says its number
+    // each construction making this head, while each says the same number
     for (size_t i = 0; i < g->count; ++i)
     {
-        // this one
-        if ( (g->constructions[i].head == _head) &&
-             (g->constructions[i].number != 0u) )
+        // another head
+        if (g->constructions[i].head != _head)
         {
-            return ( (g->constructions[i].number == 1u)
-                         ? D_DESC_VAL(language,
-                                      NUMBER,
-                                      SG)
-                         : D_DESC_VAL(language,
-                                      NUMBER,
-                                      PL) ) |
-                   D_DESC_VAL(language,
-                              PERSON,
-                              THIRD);
+            continue;
         }
+
+        // one that says none, or another
+        if ( (g->constructions[i].number == 0u) ||
+             ( (number != 0u) &&
+               (g->constructions[i].number != number) ) )
+        {
+            return 0u;
+        }
+
+        number = g->constructions[i].number;
     }
 
-    return 0u;
+    return (number == 0u) ? 0u
+         : ( (number == 1u) ? D_DESC_VAL(language,
+                                         NUMBER,
+                                         SG)
+                            : D_DESC_VAL(language,
+                                         NUMBER,
+                                         PL) ) |
+           D_DESC_VAL(language,
+                      PERSON,
+                      THIRD);
 }
 
 /*
