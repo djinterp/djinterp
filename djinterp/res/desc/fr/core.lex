@@ -488,6 +488,7 @@ adj grand sense=big
 adj petit sense=small
 adj vrai sense=true
 adj même sense=same
+adj autre sense=other
 adj long f=longue
 adj court sense=short
 adj lointain sense=far

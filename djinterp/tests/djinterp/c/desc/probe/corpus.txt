@@ -885,3 +885,31 @@ I didn't ever pop => I never popped
 the stack's empty => the stack is empty
 the stack's not empty => the stack is not empty
 the stack's top is 5
+
+## what a host's pack had that is not about its domain, now core's (DS152
+## A): the other one, each of so many, what it is not, what cannot be done
+## to one, what is no longer so, and what one is allowed to do
+the other stack is empty
+push 5 onto the other stack
+the other stacks are empty
+other stacks are empty
+the other big stack is empty
+each of the stacks is empty
+each of them is empty
+a stack that is not empty
+a number that is not 5
+a file that is not on the stack
+a stack that is not popped
+the files that are not open are big
+the files that are not saved are big
+the stack cannot be popped
+the stack can not be popped => the stack cannot be popped
+the stack may not be popped
+the file may not be saved by you
+the stack is no longer empty
+the files are no longer open
+the stack is no longer popped
+the stack no longer holds 5
+the file no longer opens
+you are allowed to push 5 => you may push 5
+you are permitted to pop => you may pop

@@ -188,3 +188,20 @@ la pile n'est pas tombée
 ils sont venus
 la pile est vidée
 5 est empilé
+
+## ce qu'un hôte avait de non propre à son domaine, au noyau maintenant
+## (DS152 A) : l'autre, ce qui n'est pas, ce qui ne peut pas être fait, ce
+## qui n'est plus
+l'autre pile est vide
+les autres piles sont vides
+empile 5 sur l'autre pile => empilez 5 sur l'autre pile
+une pile qui n'est pas vide
+des piles qui ne sont pas vides
+un nombre qui n'est pas 5
+la pile peut être dépilée
+la pile ne peut pas être dépilée
+les piles ne peuvent pas être dépilées
+la pile n'est plus vide
+les piles ne sont plus vides
+la pile ne contient plus 5
+la pile n'est plus dépilée

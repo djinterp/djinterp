@@ -50,7 +50,6 @@ det both function
 det either function
 det neither function
 det another function
-det other function
 det my function
 det your function
 det his function
@@ -278,6 +277,9 @@ adj big gloss="of more than usual size"
 adj small gloss="of less than usual size"
 adj true ungraded gloss="as things are"
 adj same ungraded gloss="not different; one and not two"
+# "other" is an adjective, before any other (DS152 A): "the other stack",
+# "other stacks", (adj other)
+adj other ungraded gloss="not this one but another; the rest"
 adj long gloss="of much length or time"
 adj short gloss="not long; of small length or time"
 adj far comparative=farther superlative=farthest gloss="at a great distance"

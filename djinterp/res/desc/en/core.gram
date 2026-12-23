@@ -384,6 +384,9 @@ CL cl.be.past.adv   : {SUBJ} {=be.past@1} {COMP} {adv}     => (clause be (subj $
 CL cl.be.cannot     : {SUBJ} cannot be {COMP}              => (clause be (subj $1) (comp $2) (modal can) (not))
 CL cl.be.modal      : {SUBJ} {MOD} be {COMP}             => (clause be (subj $1) (comp $3) $2)
 CL cl.be.modal.not  : {SUBJ} {MOD} not be {COMP}         => (clause be (subj $1) (comp $3) $2 (not))
+# what is no longer so (DS152 A): "the stack is no longer empty", "no longer"
+# not and the adverb, (adv longer) (not)
+CL cl.be.no-longer  : {SUBJ} {=be.pres@1} no longer {COMP}  => (clause be (subj $1) (comp $2) (adv longer) (not))
 CL cl.be.where      : {SUBJ} {=be.pres@1} {ARG}                 => (clause be (subj $1) $2)
 CL cl.be.where.adv  : {SUBJ} {=be.pres@1} {ARG} {adv}           => (clause be (subj $1) $2 (adv $3))
 CL cl.be.where.not  : {SUBJ} {=be.pres@1} not {ARG}             => (clause be (subj $1) $2 (not))
@@ -474,6 +477,12 @@ CL cl.modal         : {SUBJ} {MOD} {verb.base} {OBJ} {many ARG}       => (clause
 CL cl.modal.intr    : {SUBJ} {MOD} {verb.base} {many ARG}             => (clause $3 (subj $1) $2 $4...)
 CL cl.modal.not     : {SUBJ} {MOD} not {verb.base} {OBJ} {many ARG}   => (clause $3 (subj $1) (obj $4) $2 $5... (not))
 CL cl.modal.not.intr : {SUBJ} {MOD} not {verb.base} {many ARG}        => (clause $3 (subj $1) $2 $4... (not))
+# what one is allowed to do is what one may do, read and written as "may"
+# (DS152 A); and what one no longer does
+CL cl.allowed read  : {SUBJ} {=be.pres@1} {allowed|permitted} to {verb.base} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (modal may) $4...)
+CL cl.allowed.intr read : {SUBJ} {=be.pres@1} {allowed|permitted} to {verb.base} {many ARG} => (clause $2 (subj $1) (modal may) $3...)
+CL cl.no-longer     : {SUBJ} no longer {verb.pres@1} {OBJ} {many ARG}    => (clause $2 (subj $1) (obj $3) (adv longer) $4... (not))
+CL cl.no-longer.intr : {SUBJ} no longer {verb.pres@1} {many ARG}         => (clause $2 (subj $1) (adv longer) $3... (not))
 
 # in progress: be and the -ing form
 CL cl.prog          : {SUBJ} {=be.pres@1} {verb.ger} {OBJ} {many ARG}        => (clause $2 (subj $1) (obj $3) (aspect progressive) $4...)
@@ -499,6 +508,11 @@ CL cl.pass.not      : {SUBJ} {=be.pres@1} not {verb.part.past} {many ARG}       
 CL cl.pass.past     : {SUBJ} {=be.past@1} {verb.part.past} {many ARG}         => (clause $2 (obj $1) (tense past) (voice passive) $3...)
 CL cl.pass.past.not : {SUBJ} {=be.past@1} not {verb.part.past} {many ARG}     => (clause $2 (obj $1) (tense past) (voice passive) $3... (not))
 CL cl.pass.modal    : {SUBJ} {MOD} be {verb.part.past} {many ARG}           => (clause $3 (obj $1) $2 (voice passive) $4...)
+# what cannot be done to one, or may not be (DS152 A): "the stack cannot be
+# popped"; and what is no longer done to one
+CL cl.pass.cannot   : {SUBJ} cannot be {verb.part.past} {many ARG}          => (clause $2 (obj $1) (modal can) (voice passive) $3... (not))
+CL cl.pass.modal.not : {SUBJ} {MOD} not be {verb.part.past} {many ARG}      => (clause $3 (obj $1) $2 (voice passive) $4... (not))
+CL cl.pass.no-longer : {SUBJ} {=be.pres@1} no longer {verb.part.past} {many ARG} => (clause $2 (obj $1) (voice passive) (adv longer) $3... (not))
 
 # ---- a modal, and the future (L26 B): "will" before a verb is the future,
 # (tense future), as a language that inflects one says it (French's
@@ -686,6 +700,8 @@ NP np.pl.of         : {DETS} {many PRE} {noun.new.pl} {OF} {many POSTP} => (np $
 NP np.count.of      : {number} {many PRE} {noun.new@1} {OF} {many POST} => (np $3 (num $1) $2... (of $4) $5...)
 NP np.bare.of       : {many PRE} {noun.new.pl} {OF} {many POSTP}        => (np $2 (plural) $1... (of $3) $4...)
 NP np.mass.of cost=1 : {noun.sg} {OF} {many POSTS}                      => (np $1 (of $2) $3...)
+# each of so many, one of them each (DS152 A): "each of the stacks is empty"
+NP np.each.of       : each {OF}                                          => (np one (det each) (of $1))
 # a thing named by its value after its noun, or by its value alone after a
 # determiner, "number" understood (DS97 A): "the number 5", "a 5": (np number
 # (det a) (apposition 5)), as a colon's list is said, and written with its
@@ -739,7 +755,6 @@ DETS ds.both        : both [the]  => (det both)
 DETS ds.many        : many        => (det many)
 DETS ds.few         : a few       => (det few)
 DETS ds.several     : several     => (det several)
-DETS ds.other       : other       => (det other)
 # a count said with a bound (DS114 A): "more than 3 numbers", "at least 2
 # numbers", "fewer than 4 numbers"; the count is a comparison's, (num (rel >
 # 3)), as a comparison says it
@@ -789,6 +804,9 @@ RSUBJ rsubj.they    : they                  => (pronoun they)
 POSTS posts         : {POST}                                  => $1
 POSTS rels.be.where : {that|which|who} is {ARG}                   => (rel (clause be (subj (gap)) $1))
 POSTS rels.be       : {that|which|who} is {COMP}                  => (rel (clause be (subj (gap)) (comp $1)))
+# and what it is not (DS152 A): "a stack that is not empty"
+POSTS rels.be.where.not : {that|which|who} is not {ARG}             => (rel (clause be (subj (gap)) $1 (not)))
+POSTS rels.be.not   : {that|which|who} is not {COMP}              => (rel (clause be (subj (gap)) (comp $1) (not)))
 POSTS rels.verb     : {that|which|who} {verb.pres.3.sg} {OBJ}     => (rel (clause $1 (subj (gap)) (obj $2)))
 POSTS rels.verb.args : {that|which|who} {verb.pres.3.sg.framed} {OBJ} {PP} {many PP} => (rel (clause $1 (subj (gap)) (obj $2) $3 $4...))
 POSTS rels.past     : {that|which|who} {verb.past} {OBJ}          => (rel (clause $1 (subj (gap)) (obj $2) (tense past)))
@@ -810,12 +828,15 @@ POSTS rels.obj.zero.args read : {RSUBJ} {verb.framed@1} {PP} {many PP} => (rel (
 POSTS rels.obj.past.zero read : {RSUBJ} {verb.past}              => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
 POSTS rels.obj.past.zero.args read : {RSUBJ} {verb.past.framed} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) (tense past) $3 $4...))
 POSTS rels.pass   : {that|which|who} is {verb.part.past} {many PP}   => (rel (clause $1 (obj (gap)) (voice passive) $2...))
+POSTS rels.pass.not : {that|which|who} is not {verb.part.past} {many PP} => (rel (clause $1 (obj (gap)) (voice passive) $2... (not)))
 POSTS rels.pass.past : {that|which|who} was {verb.part.past} {many PP} => (rel (clause $1 (obj (gap)) (tense past) (voice passive) $2...))
 POSTS rels.ing read : {verb.ger} {OBJ}                            => (rel (clause $1 (subj (gap)) (obj $2)))
 POSTS rels.ing.intr read : {verb.ger.framed} {PP} {many PP}     => (rel (clause $1 (subj (gap)) $2 $3...))
 POSTP postp         : {POST}                                  => $1
 POSTP relp.be.where : {that|which|who} are {ARG}                  => (rel (clause be (subj (gap)) $1))
 POSTP relp.be       : {that|which|who} are {COMP}                 => (rel (clause be (subj (gap)) (comp $1)))
+POSTP relp.be.where.not : {that|which|who} are not {ARG}            => (rel (clause be (subj (gap)) $1 (not)))
+POSTP relp.be.not   : {that|which|who} are not {COMP}             => (rel (clause be (subj (gap)) (comp $1) (not)))
 POSTP relp.verb     : {that|which|who} {verb.pres.pl} {OBJ}       => (rel (clause $1 (subj (gap)) (obj $2)))
 POSTP relp.verb.args : {that|which|who} {verb.pres.pl.framed} {OBJ} {PP} {many PP} => (rel (clause $1 (subj (gap)) (obj $2) $3 $4...))
 POSTP relp.past     : {that|which|who} {verb.past} {OBJ}          => (rel (clause $1 (subj (gap)) (obj $2) (tense past)))
@@ -835,6 +856,7 @@ POSTP relp.obj.zero.args read : {RSUBJ} {verb.framed@1} {PP} {many PP} => (rel (
 POSTP relp.obj.past.zero read : {RSUBJ} {verb.past}              => (rel (clause $2 (subj $1) (obj (gap)) (tense past)))
 POSTP relp.obj.past.zero.args read : {RSUBJ} {verb.past.framed} {PP} {many PP} => (rel (clause $2 (subj $1) (obj (gap)) (tense past) $3 $4...))
 POSTP relp.pass   : {that|which|who} are {verb.part.past} {many PP}   => (rel (clause $1 (obj (gap)) (voice passive) $2...))
+POSTP relp.pass.not : {that|which|who} are not {verb.part.past} {many PP} => (rel (clause $1 (obj (gap)) (voice passive) $2... (not)))
 POSTP relp.pass.past : {that|which|who} were {verb.part.past} {many PP} => (rel (clause $1 (obj (gap)) (tense past) (voice passive) $2...))
 POSTP relp.ing read : {verb.ger} {OBJ}                            => (rel (clause $1 (subj (gap)) (obj $2)))
 POSTP relp.ing.intr read : {verb.ger.framed} {PP} {many PP}     => (rel (clause $1 (subj (gap)) $2 $3...))
@@ -897,7 +919,7 @@ adjunct passive cost=0 by
 expect [that] d.that on most very non nonempty {adj.base}
     {adj.sup} # a determiner, or a clause
 expect [that] shift on a all another any both each either every her his its many
-    much my neither no other our several some that the their these this those
+    much my neither no our several some that the their these this those
     your {noun.sg} {number} {text} # left out: a clause, or an object
 expect [that] {many PRE} on most very non nonempty {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
@@ -957,22 +979,22 @@ expect np.pl.of shift on that where which who whose {prep} # with the noun, or b
 # a relative clause whose verb takes an object or none: it ends at its verb,
 # or goes on with the object ("the boxes that hold a ball")
 expect relp.past.intr shift on a all another any both each either every her his
-    its many much my neither no other our several some that the their these this
+    its many much my neither no our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
 expect relp.past.intr {many PRE} on most very non nonempty {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect relp.verb.intr shift on a all another any both each either every her his
-    its many much my neither no other our several some that the their these this
+    its many much my neither no our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
 expect relp.verb.intr {many PRE} on most very non nonempty {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect rels.past.intr shift on a all another any both each either every her his
-    its many much my neither no other our several some that the their these this
+    its many much my neither no our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
 expect rels.past.intr {many PRE} on most very non nonempty {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
 expect rels.verb.intr shift on a all another any both each either every her his
-    its many much my neither no other our several some that the their these this
+    its many much my neither no our several some that the their these this
     those your {noun.sg} {number} {text} # ends at its verb, or an object
 expect rels.verb.intr {many PRE} on most very non nonempty {adj.base} {adj.sup}
     {noun.new.pl} # the same, before an adjective
@@ -1050,11 +1072,13 @@ expect {many POSTP} shift on {number} # a noun, or things named by their values
 expect rels.obj.zero.args shift on {prep} # inner verb's, or outer
 expect rels.obj.past.zero.args shift on {prep} # inner verb's, or outer
 expect rels.pass shift on {prep} # inner verb's, or outer
+expect rels.pass.not shift on {prep} # the same, of what it is not (DS152 A)
 expect rels.pass.past shift on {prep} # inner verb's, or outer
 expect rels.ing.intr shift on {prep} # inner verb's, or outer
 expect relp.obj.zero.args shift on {prep} # inner verb's, or outer
 expect relp.obj.past.zero.args shift on {prep} # inner verb's, or outer
 expect relp.pass shift on {prep} # inner verb's, or outer
+expect relp.pass.not shift on {prep} # the same, of what it is not (DS152 A)
 expect relp.pass.past shift on {prep} # inner verb's, or outer
 expect relp.ing.intr shift on {prep} # inner verb's, or outer
 # and after a thing, a person's pronoun or a verb's -ing begins a clause

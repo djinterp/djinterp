@@ -449,10 +449,12 @@ d_tests_desc_lr_core(
     // the verb of a clause about a thing said with no "that", with -ing or
     // done to it (DS113 A); and 16 where "both" or "either", a second "and",
     // "as well" or a count with a bound may begin (DS114 A); and 1 where a
-    // command's range or its times begin (DS118 A)
+    // command's range or its times begin (DS118 A); and 2 where a phrase may
+    // go with the verb of a clause about what is not done to a thing (DS152
+    // A)
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 92u) ));
+                   (declared == 94u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 

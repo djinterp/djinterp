@@ -251,6 +251,16 @@ CL cl.want          : {SUBJ} {=vouloir.pres.ind@1} {verb.inf} {OBJ} {many ARG} =
 # verb not flagged unaccusative, whose être is its past (DS141 A)
 CL cl.pass          : {SUBJ} {=être.pres.ind@1} {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) $3...)
 CL cl.pass.past     : {SUBJ} {=avoir.pres.ind@1} été {verb.part@1} {many ARG} => (clause $2 (obj $1) (tense past) (voice passive) $3...)
+# what may be done to it, and what cannot be (DS152 A): "la pile peut être
+# dépilée", "la pile ne peut pas être dépilée"
+CL cl.pass.modal    : {SUBJ} {MOD@1} être {verb.passive.part@1} {many ARG} => (clause $3 (obj $1) $2 (voice passive) $4...)
+CL cl.pass.modal.not : {SUBJ} {ne|n'} {MOD@1} pas être {verb.passive.part@1} {many ARG} => (clause $3 (obj $1) $2 (voice passive) $4... (not))
+# what is no longer so, "ne" and "plus" (DS152 A): "la pile n'est plus
+# vide", "la pile ne contient plus 5", "la pile n'est plus dépilée"
+CL cl.be.no-longer  : {SUBJ} {ne|n'} {=être.pres.ind@1} plus {COMP@1}  => (clause be (subj $1) (comp $2) (adv longer) (not))
+CL cl.pass.no-longer : {SUBJ} {ne|n'} {=être.pres.ind@1} plus {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) (adv longer) $3... (not))
+CL cl.no-longer     : {SUBJ} {ne|n'} {verb.pres.ind@1} plus {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (adv longer) $4... (not))
+CL cl.no-longer.intr : {SUBJ} {ne|n'} {verb.pres.ind@1} plus {many ARG}  => (clause $2 (subj $1) (adv longer) $3... (not))
 
 # the one given to, after a command's hyphen ("montrez-moi"): a phrase, as
 # "à moi" is, so that the verb's frames govern it (desc_frames.c)
@@ -391,6 +401,7 @@ PRE  pre.bad        : {=mauvais}  => (adj bad)
 PRE  pre.big        : {=grand}    => (adj big)
 PRE  pre.small      : {=petit}    => (adj small)
 PRE  pre.same       : {=même}     => (adj same)
+PRE  pre.other      : {=autre}    => (adj other)
 PRE  pre.long       : {=long}     => (adj long)
 PRE  pre.first      : {=premier}  => (adj first)
 PRE  pre.high       : {=haut}     => (adj high)
@@ -414,6 +425,9 @@ POST post cost=1    : {prep} {COORD}        => ($1 $2)
 POSTS posts         : {POST}                => $1
 POSTS rels.be       : qui {=être.pres.ind.3.sg} {COMP}       => (rel (clause be (subj (gap)) (comp $1)))
 POSTS rels.be.where : qui {=être.pres.ind.3.sg} {ARG}        => (rel (clause be (subj (gap)) $1))
+# and what it is not (DS152 A): "une pile qui n'est pas vide"
+POSTS rels.be.not   : qui {ne|n'} {=être.pres.ind.3.sg} pas {COMP} => (rel (clause be (subj (gap)) (comp $1) (not)))
+POSTS rels.be.where.not : qui {ne|n'} {=être.pres.ind.3.sg} pas {ARG} => (rel (clause be (subj (gap)) $1 (not)))
 POSTS rels.verb     : qui {verb.pres.ind.3.sg} {OBJ}         => (rel (clause $1 (subj (gap)) (obj $2)))
 POSTS rels.verb.intr : qui {verb.pres.ind.3.sg}              => (rel (clause $1 (subj (gap))))
 POSTS rels.obj      : {que|qu'} {SUBJ} {verb.pres.ind@1}     => (rel (clause $2 (subj $1) (obj (gap))))
@@ -421,6 +435,8 @@ POSTS rels.obj.past : {que|qu'} {SUBJ} {=avoir.pres.ind@1} {verb.part} => (rel (
 POSTP postp         : {POST}                => $1
 POSTP relp.be       : qui {=être.pres.ind.3.pl} {COMP}       => (rel (clause be (subj (gap)) (comp $1)))
 POSTP relp.be.where : qui {=être.pres.ind.3.pl} {ARG}        => (rel (clause be (subj (gap)) $1))
+POSTP relp.be.not   : qui {ne|n'} {=être.pres.ind.3.pl} pas {COMP} => (rel (clause be (subj (gap)) (comp $1) (not)))
+POSTP relp.be.where.not : qui {ne|n'} {=être.pres.ind.3.pl} pas {ARG} => (rel (clause be (subj (gap)) $1 (not)))
 POSTP relp.verb     : qui {verb.pres.ind.3.pl} {OBJ}         => (rel (clause $1 (subj (gap)) (obj $2)))
 POSTP relp.obj      : {que|qu'} {SUBJ} {verb.pres.ind@1}     => (rel (clause $2 (subj $1) (obj (gap))))
 
@@ -451,9 +467,9 @@ expect none shift on {prep} # the noun's phrase, or the clause's
 expect npbare shift on {prep} # the same
 expect ds.ge {many PRE} on {=bon} {=dernier} {=grand} {=haut} {=long}
     {=mauvais} {=même} {=nouveau} {=petit} {=premier} {=prochain} {=second}
-    {=seul} {=troisième} {=vieux} {=deuxième} # a bound, or an item
+    {=seul} {=troisième} {=vieux} {=deuxième} {=autre} # a bound, or an item
 expect ds.le {many PRE} on {=bon} {=dernier} {=grand} {=haut} {=long}
     {=mauvais} {=même} {=nouveau} {=petit} {=premier} {=prochain} {=second}
-    {=seul} {=troisième} {=vieux} {=deuxième} # the same
+    {=seul} {=troisième} {=vieux} {=deuxième} {=autre} # the same
 expect rels.verb.intr shift on à # its verb's end, or "au moins" before an object
 expect {many ARG} shift on à # "au sommet" after the verb, or "au moins" before its object
