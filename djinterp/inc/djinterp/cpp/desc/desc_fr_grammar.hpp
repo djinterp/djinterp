@@ -359,6 +359,14 @@ namespace fr {
     static const DConstruction<lang::french> cl_pass = { "cl.pass", "CL" };
     // CL cl.pass.past : {SUBJ} {=avoir.pres.ind@1} été {verb.part@1} {many AR...
     static const DConstruction<lang::french> cl_pass_past = { "cl.pass.past", "CL" };
+    // CL cl.allowed read : {SUBJ} {=être.pres.ind@1} {=autoriser.part@1} à {v...
+    static const DConstruction<lang::french> cl_allowed = { "cl.allowed", "CL" };
+    // CL cl.allowed.intr read : {SUBJ} {=être.pres.ind@1} {=autoriser.part@1}...
+    static const DConstruction<lang::french> cl_allowed_intr = { "cl.allowed.intr", "CL" };
+    // CL cl.right read : {SUBJ} {=avoir.pres.ind@1} le droit {de|d'} {verb.in...
+    static const DConstruction<lang::french> cl_right = { "cl.right", "CL" };
+    // CL cl.right.intr read : {SUBJ} {=avoir.pres.ind@1} le droit {de|d'} {ve...
+    static const DConstruction<lang::french> cl_right_intr = { "cl.right.intr", "CL" };
     // CL cl.pass.modal : {SUBJ} {MOD@1} être {verb.passive.part@1} {many ARG}...
     static const DConstruction<lang::french> cl_pass_modal = { "cl.pass.modal", "CL" };
     // CL cl.pass.modal.not : {SUBJ} {ne|n'} {MOD@1} pas être {verb.passive.pa...
@@ -375,6 +383,8 @@ namespace fr {
     static const DConstruction<lang::french> pp_to_me = { "pp.to.me", "PP" };
     // MOD mod.can : {=pouvoir.pres.ind} => (modal can)
     static const DConstruction<lang::french> mod_can = { "mod.can", "MOD" };
+    // MOD mod.may say : {=pouvoir.pres.ind} => (modal may)
+    static const DConstruction<lang::french> mod_may = { "mod.may", "MOD" };
     // MOD mod.could : {=pouvoir.cond} => (modal could)
     static const DConstruction<lang::french> mod_could = { "mod.could", "MOD" };
     // MOD mod.must : {=devoir.pres.ind} => (modal must)
@@ -483,6 +493,8 @@ namespace fr {
     static const DConstruction<lang::french> np_of = { "np.of", "NP" };
     // NP np.pl.of : {DET@3} {many PRE@3} {noun.new.pl} {OF} {many POSTP@3} =>...
     static const DConstruction<lang::french> np_pl_of = { "np.pl.of", "NP" };
+    // NP np.each.of : {=chacun@1} {OF} => (np one (det each) (of $1))
+    static const DConstruction<lang::french> np_each_of = { "np.each.of", "NP" };
     // NP np.number read : le nombre {number} => $1
     static const DConstruction<lang::french> np_number = { "np.number", "NP" };
     // NP np.numbers read : les nombres {list NUM et} => (and $1...)

@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -1200,6 +1200,76 @@ d_tests_desc_french_writes(
                                           D_DESC_CATEGORY_PREP),
                            "into") == 0) ));
 
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_allowed
+  French's words for "each of" and "allowed to" (DS155 A).
+  Tests the following:
+  - "vous êtes autorisé à empiler 5" and "vous avez le droit de dépiler"
+    read as may, as English's "allowed to" is; "vous pouvez" as can still
+  - English's may and each of, written in French: "Vous pouvez empiler 5.",
+    "Chacune des piles est vide.", chacun in the gender of what it is of
+*/
+static void
+d_tests_desc_french_allowed(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const read[] =
+    {
+        "vous êtes autorisé à empiler 5",
+            "(statement (clause push (subj (pronoun you)) (obj 5) (modal "
+            "may)))",
+        "vous avez le droit de dépiler",
+            "(statement (clause pop (subj (pronoun you)) (modal may)))",
+        "vous pouvez empiler 5",
+            "(statement (clause push (subj (pronoun you)) (obj 5) (modal "
+            "can)))",
+        "chacune des piles est vide",
+            "(statement (clause be (subj (np one (det each) (of (np stack "
+            "(det the) (plural))))) (comp (adj empty))))",
+        NULL
+    };
+    static const char* const written[] =
+    {
+        "you may push 5",                    "Vous pouvez empiler 5.",
+        "each of the stacks is empty",       "Chacune des piles est vide.",
+        "each of the numbers is 5",          "Chacun des nombres est 5.",
+        NULL
+    };
+    struct dj_desc* const en    = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr    = d_desc_new(&dj_desc_fr);
+    int                   reads = (fr != NULL);
+
+    // each sentence, read as meant
+    for (size_t i = 0;
+         ( (reads) &&
+           (read[i] != NULL) );
+         i += 2u)
+    {
+        reads = (strcmp(d_internal_tests_desc_meaning(fr,
+                                                      read[i]),
+                        read[i + 1u]) == 0);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "French's \"autorisé à\" and \"le droit de\" "
+                            "read as may, \"chacune des\" as each of (DS155 "
+                            "A)");
+    D_TEST_CHECK(_suite,
+                 reads);
+
+    (void)d_test_suite_test(_suite,
+                            "English's may and each of written in French");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
     d_desc_free(en);
     d_desc_free(fr);
 
@@ -3492,6 +3562,7 @@ d_tests_desc(
     d_tests_desc_french(_suite);
     d_tests_desc_french_writes(_suite);
     d_tests_desc_french_ways(_suite);
+    d_tests_desc_french_allowed(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_reader(_suite);
     d_tests_desc_fold_classes(_suite);

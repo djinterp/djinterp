@@ -251,6 +251,13 @@ CL cl.want          : {SUBJ} {=vouloir.pres.ind@1} {verb.inf} {OBJ} {many ARG} =
 # verb not flagged unaccusative, whose être is its past (DS141 A)
 CL cl.pass          : {SUBJ} {=être.pres.ind@1} {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) $3...)
 CL cl.pass.past     : {SUBJ} {=avoir.pres.ind@1} été {verb.part@1} {many ARG} => (clause $2 (obj $1) (tense past) (voice passive) $3...)
+# what one is allowed to do is what one may do, read and written as
+# "pouvoir" (DS155 A): "vous êtes autorisé à empiler 5", "vous avez le droit
+# d'empiler 5"
+CL cl.allowed read  : {SUBJ} {=être.pres.ind@1} {=autoriser.part@1} à {verb.inf} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (modal may) $4...)
+CL cl.allowed.intr read : {SUBJ} {=être.pres.ind@1} {=autoriser.part@1} à {verb.inf} {many ARG} => (clause $2 (subj $1) (modal may) $3...)
+CL cl.right read    : {SUBJ} {=avoir.pres.ind@1} le droit {de|d'} {verb.inf} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (modal may) $4...)
+CL cl.right.intr read : {SUBJ} {=avoir.pres.ind@1} le droit {de|d'} {verb.inf} {many ARG} => (clause $2 (subj $1) (modal may) $3...)
 # what may be done to it, and what cannot be (DS152 A): "la pile peut être
 # dépilée", "la pile ne peut pas être dépilée"
 CL cl.pass.modal    : {SUBJ} {MOD@1} être {verb.passive.part@1} {many ARG} => (clause $3 (obj $1) $2 (voice passive) $4...)
@@ -268,6 +275,9 @@ PP   pp.to.me       : {pronoun.stressed}             => (to (pronoun $1))
 
 # a modal: pouvoir (can; could, its conditional), devoir (must; should)
 MOD  mod.can        : {=pouvoir.pres.ind}        => (modal can)
+# what one may do is written with pouvoir, as what one can is: French says the
+# two alike, and reads pouvoir as can (DS155 A)
+MOD  mod.may say    : {=pouvoir.pres.ind}        => (modal may)
 MOD  mod.could      : {=pouvoir.cond}            => (modal could)
 MOD  mod.must       : {=devoir.pres.ind}         => (modal must)
 MOD  mod.should     : {=devoir.cond}             => (modal should)
@@ -346,6 +356,9 @@ NP np.count cost=1  : {number} {many PRE@3} {noun.new@1} {many POST@3}   => (np 
 NP np.bare          : de les {many PRE@2} {noun.new.pl} {many POSTP@2}   => (np $2 (plural) $1... $3...)
 NP np.of            : {DET@3} {many PRE@3} {noun.new.sg} {OF} {many POSTS@3}  => (np $3 $1 $2... (of $4) $5...)
 NP np.pl.of         : {DET@3} {many PRE@3} {noun.new.pl} {OF} {many POSTP@3} => (np $3 $1 (plural) $2... (of $4) $5...)
+# each of so many, one of them each (DS155 A): "chacune des piles est vide",
+# chacun agreeing with what it is of
+NP np.each.of       : {=chacun@1} {OF}  => (np one (det each) (of $1))
 NP np.number read   : le nombre {number}  => $1
 NP np.numbers read  : les nombres {list NUM et} => (and $1...)
 NUM num             : {number}           => $1

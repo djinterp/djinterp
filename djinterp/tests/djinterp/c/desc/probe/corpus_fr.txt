@@ -205,3 +205,11 @@ la pile n'est plus vide
 les piles ne sont plus vides
 la pile ne contient plus 5
 la pile n'est plus dépilée
+
+## chacun de, dans le genre de ce dont il est (DS155 A) ; « autorisé à » et
+## « avoir le droit de » se lisent comme pouvoir, que le français écrit,
+## dans les tests de la session
+chacune des piles est vide
+chacun des nombres est 5
+empile 5 sur chacune des piles => empilez 5 sur chacune des piles
+chacune des piles ne contient pas 5

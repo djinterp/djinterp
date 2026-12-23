@@ -39,6 +39,9 @@ det leur plural=leurs fplural=leurs function sense=their
 det quel f=quelle plural=quels fplural=quelles function sense=which
 det assez function sense=enough
 det beaucoup function sense=many
+# chacun, read before "de" as beaucoup is (DS155 A), in the gender of what it
+# is of: "chacune des piles"
+det chacun f=chacune plural=chacun fplural=chacune function sense=each
 det peu function sense=few
 
 # ---- pronouns: each its person and number, and its forms: its subject's in
@@ -340,6 +343,7 @@ verb accepter sense=accept frame="obj as? from>from" frame="that from>from"
 verb ajouter sense=add frame="that? into>into onto>onto to>to in>into on>onto" frame="obj as? into>into onto>onto to>to in>into on>onto"
 verb convenir sense=agree frame="that? about>about to>to" frame="to? about>about to>to"
 verb permettre je=permets tu=permets il=permet nous=permettons vous=permettez ils=permettent participle=permis participles=permis sense=allow frame="obj to? into>into through>through in>into" frame="that into>into through>through in>into"
+verb autoriser sense=allow frame="obj to?"
 verb répondre sense=answer frame=obj? frame=that?
 verb apparaître unaccusative je=apparais tu=apparais il=apparaît nous=apparaissons vous=apparaissez ils=apparaissent fje=apparaîtrai participle=apparu sense=appear frame="to? from>from to>to" frame="as? from>from to>to"
 verb arranger sense=arrange frame="obj along>along into>into" frame="that along>along into>into" frame="to along>along into>into"
