@@ -173,12 +173,12 @@ op / sense=/
 op ^ sense=^
 
 # ---- auxiliaries: être and avoir, each every form; "faire" is a verb
-aux être je=suis tu=es il=est nous=sommes vous=êtes ils=sont ije=étais itu=étais iil=était inous=étions ivous=étiez iils=étaient fje=serai imptu=sois impnous=soyons impvous=soyez participle=été participlef=été participles=été participlefs=été ger=étant sense=be
-aux avoir je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sense=have
+aux être je=suis tu=es il=est nous=sommes vous=êtes ils=sont ije=étais itu=étais iil=était inous=étions ivous=étiez iils=étaient fje=serai imptu=sois impnous=soyons impvous=soyez participle=été participlef=été participles=été participlefs=été ger=étant sje=sois stu=sois sil=soit snous=soyons svous=soyez sils=soient sense=be
+aux avoir je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sje=aie stu=aies sil=ait snous=ayons svous=ayez sils=aient sense=have
 
 # ---- modals: pouvoir (can, and could in its conditional) and devoir (must,
 # and should), verbs that the grammar's MOD reads before an infinitive
-verb pouvoir state je=peux tu=peux il=peut nous=pouvons vous=pouvez ils=peuvent fje=pourrai participle=pu ger=pouvant sense=can frame="obj?"
+verb pouvoir state je=peux tu=peux il=peut nous=pouvons vous=pouvez ils=peuvent fje=pourrai participle=pu ger=pouvant sje=puisse snous=puissions sense=can frame="obj?"
 verb devoir state je=dois tu=dois il=doit nous=devons vous=devez ils=doivent fje=devrai participle=dû participlef=due participles=dus participlefs=dues sense=must frame="obj? to>to"
 
 # ---- fillers: words a sentence can lose and mean the same
@@ -324,19 +324,19 @@ noun an m sense=year
 # rules cannot make
 
 verb penser state sense=think frame="that? about>about like>like"
-verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sense=know frame="that? from>from" frame="to? from>from" frame="obj as? from>from"
-verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sense=want frame="obj to? from>from" frame="obj? to from>from"
+verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sje=sache snous=sachions sense=know frame="that? from>from" frame="to? from>from" frame="obj as? from>from"
+verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sje=veuille sense=want frame="obj to? from>from" frame="obj? to from>from"
 verb sentir je=sens tu=sens il=sent nous=sentons vous=sentez ils=sentent participle=senti sense=feel frame="obj? against>against through>through" frame="that? against>against through>through"
 verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see frame="that? from>from" frame="obj as? from>from"
 verb entendre sense=hear frame="obj? from>from" frame="that? from>from"
 verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=say frame="obj about>about to>to" frame="that about>about to>to" frame="to about>about to>to"
-verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sense=do frame="obj about>about to>to"
+verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sje=fasse snous=fassions sense=do frame="obj about>about to>to"
 verb arriver unaccusative sense=happen frame="to? to>to"
 verb déplacer sense=move frame="obj? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
 verb vivre je=vis tu=vis il=vit nous=vivons vous=vivez ils=vivent participle=vécu sense=live frame="beyond>beyond like>like off>off through>through"
 verb mourir unaccusative je=meurs tu=meurs il=meurt nous=mourons vous=mourez ils=meurent fje=mourrai participle=mort sense=die frame=from>from
 verb toucher sense=touch frame="obj against>against to>to"
-verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sense=have frame=obj frame=to
+verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sje=aie stu=aies sil=ait snous=ayons svous=ayez sils=aient sense=have frame=obj frame=to
 verb posséder state je=possède tu=possèdes il=possède ils=possèdent imptu=possède sense=possess frame=obj
 verb absorber sense=absorb frame="obj from>from into>into through>through in>into"
 verb accepter sense=accept frame="obj as? from>from" frame="that from>from"
@@ -393,7 +393,7 @@ verb réparer sense=fix frame="obj onto>onto to>to on>onto"
 verb suivre je=suis tu=suis il=suit nous=suivons vous=suivez ils=suivent participle=suivi sense=follow frame="obj? across>across along>along down>down into>into through>through to>to toward>toward up>up"
 verb oublier sense=forget frame=obj? frame=that? frame=to?
 verb donner sense=give frame="obj as? to>to"
-verb aller unaccusative je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=va sense=go frame="to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" frame="as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
+verb aller unaccusative je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=va sje=aille sense=go frame="to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto" frame="as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto"
 verb grandir sense=grow frame="obj? from>from into>into"
 verb aider sense=help frame="obj? to?"
 verb cacher sense=hide frame="obj? from>from"

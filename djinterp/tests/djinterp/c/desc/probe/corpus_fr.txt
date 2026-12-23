@@ -213,3 +213,24 @@ chacune des piles est vide
 chacun des nombres est 5
 empile 5 sur chacune des piles => empilez 5 sur chacune des piles
 chacune des piles ne contient pas 5
+
+## le subjonctif, que prennent avant que, jusqu'à ce que, à moins que et
+## bien que (DS124 A), lus dans un sens comme dans l'autre, et le « ne »
+## sans « pas » lu ; ses formes irrégulières (puissiez, contienne, prenne)
+dépilez à moins que la pile soit vide
+à moins que la pile soit vide, dépilez => dépilez à moins que la pile soit vide
+dépilez à moins que la pile ne soit vide => dépilez à moins que la pile soit vide
+dépilez à moins que la pile ne soit pas vide
+empilez 1 à moins que la pile soit pleine
+dépilez jusqu'à ce que la pile soit vide
+jusqu'à ce que la pile soit vide, dépilez => dépilez jusqu'à ce que la pile soit vide
+la pile est vide jusqu'à ce que vous empiliez 5
+empilez 5 avant que vous dépiliez
+avant que vous dépiliez, empilez 5 => empilez 5 avant que vous dépiliez
+empilez 5 avant que vous ne dépiliez => empilez 5 avant que vous dépiliez
+bien que la pile soit vide, la pile est petite
+la pile est petite bien que la pile soit vide => bien que la pile soit vide, la pile est petite
+dépilez à moins que les piles soient vides
+empilez 5 à moins que vous puissiez dépiler
+dépilez avant que la pile contienne 5
+dépilez avant que je prenne 5

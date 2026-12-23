@@ -22,18 +22,21 @@ decimal      ","
 # the dimensions its words tell apart, and the values of each it uses:
 # gender in its nouns, and in the determiners, adjectives, pronouns and
 # participles that agree with them; mood in its verbs, the indicative, the
-# imperative and the conditional (je pousserais); case only in its pronouns
+# imperative, the conditional (je pousserais) and the subjunctive (que je
+# pousse), which avant que, jusqu'à ce que, à moins que and bien que take
+# (DS124 A); case only in its pronouns
 # (je, me); and the shape a word takes before a vowel (l', cet), which
 # reading knows it by, or a pronoun's stressed form (moi, lui). Its past is the imparfait's form; the passé composé
 # is the grammar's, avoir and the participle (DS121)
 features number=sg,pl person=1,2,3 tense=pres,past,fut verbform=inf,part,ger
-         mood=ind,imp,cond gender=m,f case=nom,acc shape=elided,stressed
+         mood=ind,imp,cond,subj gender=m,f case=nom,acc shape=elided,stressed
 
 # its forms: a category, the form's place, its name in .lex (- the lemma's,
 # which has none) and what it is (- nothing). A noun has two, its singular
 # and its plural; a verb its infinitive (its lemma), six persons in the
 # present, the imparfait, the future and the conditional, three in the
-# imperative, its participle in each gender and number, and its gerund; an
+# imperative, its participle in each gender and number, its gerund, and six
+# in the present subjunctive (DS124 A); an
 # auxiliary (être, avoir) the same; an adjective its masculine (its lemma),
 # feminine, their plurals and the masculine before a vowel (bel); a
 # determiner the same, its form before a vowel either gender's (l', cet); a
@@ -77,6 +80,12 @@ form verb 29 participlef part.f.sg
 form verb 30 participles part.m.pl
 form verb 31 participlefs part.f.pl
 form verb 32 ger        ger
+form verb 33 sje        pres.subj.1.sg
+form verb 34 stu        pres.subj.2.sg
+form verb 35 sil        pres.subj.3.sg
+form verb 36 snous      pres.subj.1.pl
+form verb 37 svous      pres.subj.2.pl
+form verb 38 sils       pres.subj.3.pl
 form aux  0 -           inf
 form aux  1 je          pres.ind.1.sg
 form aux  2 tu          pres.ind.2.sg
@@ -110,6 +119,12 @@ form aux  29 participlef part.f.sg
 form aux  30 participles part.m.pl
 form aux  31 participlefs part.f.pl
 form aux  32 ger        ger
+form aux  33 sje        pres.subj.1.sg
+form aux  34 stu        pres.subj.2.sg
+form aux  35 sil        pres.subj.3.sg
+form aux  36 snous      pres.subj.1.pl
+form aux  37 svous      pres.subj.2.pl
+form aux  38 sils       pres.subj.3.pl
 form adj  0 -           m.sg
 form adj  1 f           f.sg
 form adj  2 plural      m.pl

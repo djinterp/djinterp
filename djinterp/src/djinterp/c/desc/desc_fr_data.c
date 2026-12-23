@@ -43,6 +43,7 @@ static const struct dj_desc_feature_name dj_internal_desc_fr_feature_names[] =
     { "ger",    D_DESC_FEATURE_VERBFORM, D_DESC_FEATURE_GERUND },
     { "ind",    D_DESC_FEATURE_MOOD, D_DESC_FEATURE_INDICATIVE },
     { "imp",    D_DESC_FEATURE_MOOD, D_DESC_FEATURE_IMPERATIVE },
+    { "subj",   D_DESC_FEATURE_MOOD, D_DESC_FEATURE_SUBJUNCTIVE },
     { "cond",   D_DESC_FEATURE_MOOD, D_DESC_FEATURE_CONDITIONAL },
     { "m",      D_DESC_FEATURE_GENDER, D_DESC_FEATURE_MASC },
     { "f",      D_DESC_FEATURE_GENDER, D_DESC_FEATURE_FEM },
@@ -115,6 +116,12 @@ static const struct dj_desc_form_spec dj_internal_desc_fr_forms[] =
     { D_DESC_CATEGORY_VERB, 30u, D_DESC_FEATURE_PARTICIPLE | D_DESC_FEATURE_MASC | D_DESC_FEATURE_PL, "participles" },
     { D_DESC_CATEGORY_VERB, 31u, D_DESC_FEATURE_PARTICIPLE | D_DESC_FEATURE_FEM | D_DESC_FEATURE_PL, "participlefs" },
     { D_DESC_CATEGORY_VERB, 32u, D_DESC_FEATURE_GERUND, "ger" },
+    { D_DESC_CATEGORY_VERB, 33u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_FIRST | D_DESC_FEATURE_SG, "sje" },
+    { D_DESC_CATEGORY_VERB, 34u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_SECOND | D_DESC_FEATURE_SG, "stu" },
+    { D_DESC_CATEGORY_VERB, 35u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_THIRD | D_DESC_FEATURE_SG, "sil" },
+    { D_DESC_CATEGORY_VERB, 36u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_FIRST | D_DESC_FEATURE_PL, "snous" },
+    { D_DESC_CATEGORY_VERB, 37u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_SECOND | D_DESC_FEATURE_PL, "svous" },
+    { D_DESC_CATEGORY_VERB, 38u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_THIRD | D_DESC_FEATURE_PL, "sils" },
     { D_DESC_CATEGORY_AUX, 0u, D_DESC_FEATURE_INFINITIVE, "" },
     { D_DESC_CATEGORY_AUX, 1u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_INDICATIVE | D_DESC_FEATURE_FIRST | D_DESC_FEATURE_SG, "je" },
     { D_DESC_CATEGORY_AUX, 2u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_INDICATIVE | D_DESC_FEATURE_SECOND | D_DESC_FEATURE_SG, "tu" },
@@ -148,6 +155,12 @@ static const struct dj_desc_form_spec dj_internal_desc_fr_forms[] =
     { D_DESC_CATEGORY_AUX, 30u, D_DESC_FEATURE_PARTICIPLE | D_DESC_FEATURE_MASC | D_DESC_FEATURE_PL, "participles" },
     { D_DESC_CATEGORY_AUX, 31u, D_DESC_FEATURE_PARTICIPLE | D_DESC_FEATURE_FEM | D_DESC_FEATURE_PL, "participlefs" },
     { D_DESC_CATEGORY_AUX, 32u, D_DESC_FEATURE_GERUND, "ger" },
+    { D_DESC_CATEGORY_AUX, 33u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_FIRST | D_DESC_FEATURE_SG, "sje" },
+    { D_DESC_CATEGORY_AUX, 34u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_SECOND | D_DESC_FEATURE_SG, "stu" },
+    { D_DESC_CATEGORY_AUX, 35u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_THIRD | D_DESC_FEATURE_SG, "sil" },
+    { D_DESC_CATEGORY_AUX, 36u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_FIRST | D_DESC_FEATURE_PL, "snous" },
+    { D_DESC_CATEGORY_AUX, 37u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_SECOND | D_DESC_FEATURE_PL, "svous" },
+    { D_DESC_CATEGORY_AUX, 38u, D_DESC_FEATURE_PRESENT | D_DESC_FEATURE_SUBJUNCTIVE | D_DESC_FEATURE_THIRD | D_DESC_FEATURE_PL, "sils" },
     { D_DESC_CATEGORY_ADJ, 0u, D_DESC_FEATURE_MASC | D_DESC_FEATURE_SG, "" },
     { D_DESC_CATEGORY_ADJ, 1u, D_DESC_FEATURE_FEM | D_DESC_FEATURE_SG, "f" },
     { D_DESC_CATEGORY_ADJ, 2u, D_DESC_FEATURE_MASC | D_DESC_FEATURE_PL, "plural" },
@@ -329,35 +342,35 @@ static const char* const dj_internal_desc_fr_ends_55[] =
 {
     "re", NULL,
 };
-static const char* const dj_internal_desc_fr_ends_61[] =
+static const char* const dj_internal_desc_fr_ends_68[] =
 {
     "e", NULL,
 };
-static const char* const dj_internal_desc_fr_ends_62[] =
+static const char* const dj_internal_desc_fr_ends_69[] =
 {
     "eux", NULL,
 };
-static const char* const dj_internal_desc_fr_ends_63[] =
+static const char* const dj_internal_desc_fr_ends_70[] =
 {
     "f", NULL,
 };
-static const char* const dj_internal_desc_fr_ends_64[] =
+static const char* const dj_internal_desc_fr_ends_71[] =
 {
     "er", NULL,
 };
-static const char* const dj_internal_desc_fr_ends_65[] =
+static const char* const dj_internal_desc_fr_ends_72[] =
 {
     "el", "eil", "en", "on", "et", NULL,
 };
-static const char* const dj_internal_desc_fr_ends_67[] =
+static const char* const dj_internal_desc_fr_ends_74[] =
 {
     "s", "x", NULL,
 };
-static const char* const dj_internal_desc_fr_ends_68[] =
+static const char* const dj_internal_desc_fr_ends_75[] =
 {
     "al", NULL,
 };
-static const char* const dj_internal_desc_fr_ends_69[] =
+static const char* const dj_internal_desc_fr_ends_76[] =
 {
     "eau", NULL,
 };
@@ -424,16 +437,23 @@ static const struct dj_desc_rule_test dj_internal_desc_fr_tests[] =
     { D_DESC_TEST_LISTED, 0u, 28u, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 28u, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 4u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 6u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 33u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 6u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 33u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 36u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 33u, 0u, NULL },
+    { D_DESC_TEST_LISTED, 0u, 6u, 0u, NULL },
     { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_INVARIANT, 0u, NULL },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_61 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_62 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_63 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_64 },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_65 },
-    { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_INVARIANT, 0u, NULL },
-    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_67 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_68 },
     { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_69 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_70 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_71 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_72 },
+    { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_INVARIANT, 0u, NULL },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_74 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_75 },
+    { D_DESC_TEST_ENDS, 0u, 0u, 0u, dj_internal_desc_fr_ends_76 },
     { D_DESC_TEST_FLAG, 0u, D_DESC_FLAG_INVARIANT, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 1u, 0u, NULL },
     { D_DESC_TEST_LISTED, 0u, 2u, 0u, NULL },
@@ -613,6 +633,29 @@ static const struct dj_desc_rule_step dj_internal_desc_fr_steps[] =
     { D_DESC_STEP_AS, 4u, NULL },
     { D_DESC_STEP_DROP, 3u, NULL },
     { D_DESC_STEP_ADD, 0u, "ant" },
+    { D_DESC_STEP_LISTED, 6u, NULL },
+    { D_DESC_STEP_DROP, 2u, NULL },
+    { D_DESC_STEP_AS, 6u, NULL },
+    { D_DESC_STEP_DROP, 2u, NULL },
+    { D_DESC_STEP_LISTED, 33u, NULL },
+    { D_DESC_STEP_ADD, 0u, "s" },
+    { D_DESC_STEP_LISTED, 6u, NULL },
+    { D_DESC_STEP_DROP, 2u, NULL },
+    { D_DESC_STEP_ADD, 0u, "s" },
+    { D_DESC_STEP_AS, 6u, NULL },
+    { D_DESC_STEP_DROP, 2u, NULL },
+    { D_DESC_STEP_ADD, 0u, "s" },
+    { D_DESC_STEP_LISTED, 33u, NULL },
+    { D_DESC_STEP_AS, 10u, NULL },
+    { D_DESC_STEP_LISTED, 36u, NULL },
+    { D_DESC_STEP_DROP, 3u, NULL },
+    { D_DESC_STEP_ADD, 0u, "ez" },
+    { D_DESC_STEP_AS, 11u, NULL },
+    { D_DESC_STEP_LISTED, 33u, NULL },
+    { D_DESC_STEP_ADD, 0u, "nt" },
+    { D_DESC_STEP_LISTED, 6u, NULL },
+    { D_DESC_STEP_AS, 6u, NULL },
+    { D_DESC_STEP_NONE, 0u, NULL },
     { D_DESC_STEP_NONE, 0u, NULL },
     { D_DESC_STEP_KEEP, 0u, NULL },
     { D_DESC_STEP_KEEP, 0u, NULL },
@@ -652,18 +695,18 @@ static const struct dj_desc_rule dj_internal_desc_fr_rules[] =
     {   3u, 1u,   4u, 1u },  // noun 1, line 23
     {   4u, 1u,   5u, 1u },  // noun 1, line 24
     {   5u, 0u,   6u, 1u },  // noun 1, line 25
-    {   5u, 1u,   7u, 1u },  // noun 1 lemma, line 151
-    {   6u, 2u,   8u, 2u },  // noun 1 lemma, line 152
-    {   8u, 1u,  10u, 1u },  // noun 1 lemma, line 153
-    {   9u, 1u,  11u, 1u },  // noun 1 lemma, line 154
-    {  10u, 0u,  12u, 1u },  // noun 1 lemma, line 155
-    {  10u, 0u,  13u, 1u },  // pronoun 1, line 146
-    {  10u, 0u,  13u, 1u },  // pronoun 2, line 146
-    {  10u, 0u,  13u, 1u },  // pronoun 3, line 146
-    {  10u, 0u,  14u, 1u },  // pronoun 4, line 147
-    {  10u, 0u,  14u, 1u },  // pronoun 5, line 147
-    {  10u, 0u,  14u, 1u },  // pronoun 6, line 147
-    {  10u, 0u,  14u, 1u },  // pronoun 7, line 147
+    {   5u, 1u,   7u, 1u },  // noun 1 lemma, line 171
+    {   6u, 2u,   8u, 2u },  // noun 1 lemma, line 172
+    {   8u, 1u,  10u, 1u },  // noun 1 lemma, line 173
+    {   9u, 1u,  11u, 1u },  // noun 1 lemma, line 174
+    {  10u, 0u,  12u, 1u },  // noun 1 lemma, line 175
+    {  10u, 0u,  13u, 1u },  // pronoun 1, line 166
+    {  10u, 0u,  13u, 1u },  // pronoun 2, line 166
+    {  10u, 0u,  13u, 1u },  // pronoun 3, line 166
+    {  10u, 0u,  14u, 1u },  // pronoun 4, line 167
+    {  10u, 0u,  14u, 1u },  // pronoun 5, line 167
+    {  10u, 0u,  14u, 1u },  // pronoun 6, line 167
+    {  10u, 0u,  14u, 1u },  // pronoun 7, line 167
     {  10u, 1u,  15u, 2u },  // verb 1, line 55
     {  11u, 1u,  17u, 2u },  // verb 1, line 62
     {  12u, 1u,  19u, 2u },  // verb 1, line 67
@@ -741,12 +784,26 @@ static const struct dj_desc_rule dj_internal_desc_fr_rules[] =
     {  59u, 0u, 163u, 2u },  // verb 31, line 136
     {  59u, 1u, 165u, 3u },  // verb 32, line 137
     {  60u, 0u, 168u, 3u },  // verb 32, line 138
-    {  60u, 0u, 171u, 1u },  // aux 1, line 142
-    {  60u, 0u, 171u, 1u },  // aux 2, line 142
-    {  60u, 0u, 171u, 1u },  // aux 3, line 142
-    {  60u, 0u, 171u, 1u },  // aux 4, line 142
-    {  60u, 0u, 171u, 1u },  // aux 5, line 142
-    {  60u, 0u, 171u, 1u },  // aux 6, line 142
+    {  60u, 1u, 171u, 2u },  // verb 33, line 150
+    {  61u, 0u, 173u, 2u },  // verb 33, line 153
+    {  61u, 1u, 175u, 2u },  // verb 34, line 146
+    {  62u, 1u, 177u, 3u },  // verb 34, line 151
+    {  63u, 0u, 180u, 3u },  // verb 34, line 154
+    {  63u, 1u, 183u, 1u },  // verb 35, line 147
+    {  60u, 1u, 171u, 2u },  // verb 35, line 150
+    {  61u, 0u, 173u, 2u },  // verb 35, line 153
+    {  64u, 0u, 184u, 1u },  // verb 36, line 156
+    {  64u, 1u, 185u, 3u },  // verb 37, line 149
+    {  65u, 0u, 188u, 1u },  // verb 37, line 157
+    {  65u, 1u, 189u, 2u },  // verb 38, line 148
+    {  66u, 1u, 191u, 1u },  // verb 38, line 152
+    {  67u, 0u, 192u, 1u },  // verb 38, line 155
+    {  67u, 0u, 193u, 1u },  // aux 1, line 162
+    {  67u, 0u, 193u, 1u },  // aux 2, line 162
+    {  67u, 0u, 193u, 1u },  // aux 3, line 162
+    {  67u, 0u, 193u, 1u },  // aux 4, line 162
+    {  67u, 0u, 193u, 1u },  // aux 5, line 162
+    {  67u, 0u, 193u, 1u },  // aux 6, line 162
     {  27u, 1u,  48u, 3u },  // aux 7, line 75
     {  27u, 1u,  48u, 3u },  // aux 8, line 75
     {  28u, 1u,  54u, 3u },  // aux 9, line 76
@@ -772,32 +829,38 @@ static const struct dj_desc_rule dj_internal_desc_fr_rules[] =
     {  57u, 1u, 157u, 2u },  // aux 30, line 133
     {  58u, 1u, 161u, 2u },  // aux 31, line 135
     {  59u, 1u, 165u, 3u },  // aux 32, line 137
-    {  60u, 1u, 172u, 1u },  // adj 1, line 30
-    {  61u, 1u, 173u, 1u },  // adj 1, line 31
-    {  62u, 1u, 174u, 2u },  // adj 1, line 32
-    {  63u, 1u, 176u, 2u },  // adj 1, line 33
-    {  64u, 1u, 178u, 2u },  // adj 1, line 34
-    {  65u, 1u, 180u, 2u },  // adj 1, line 35
-    {  66u, 0u, 182u, 1u },  // adj 1, line 36
-    {  66u, 1u, 183u, 1u },  // adj 2, line 37
-    {  67u, 1u, 184u, 1u },  // adj 2, line 38
-    {  68u, 1u, 185u, 2u },  // adj 2, line 39
-    {  69u, 1u, 187u, 1u },  // adj 2, line 40
-    {  70u, 0u, 188u, 1u },  // adj 2, line 41
-    {  70u, 1u, 189u, 1u },  // adj 3, line 42
-    {  71u, 1u, 190u, 2u },  // adj 3, line 43
-    {  72u, 0u, 192u, 2u },  // adj 3, line 44
-    {  72u, 0u, 194u, 1u },  // adj 4, line 45
-    {  72u, 0u, 195u, 1u },  // det 1, line 49
-    {  72u, 0u, 196u, 1u },  // det 2, line 51
-    {  72u, 1u, 197u, 1u },  // det 3, line 50
-    {  72u, 0u, 196u, 1u },  // det 3, line 51
-    {  72u, 0u, 196u, 1u },  // det 4, line 51
-    {  73u, 0u, 198u, 1u },  // prep 1, line 148
-    {  73u, 0u, 198u, 1u },  // conj 1, line 148
-    {  73u, 0u, 198u, 1u },  // wh 1, line 148
-    {  73u, 0u, 198u, 1u },  // wh 2, line 148
-    {  73u, 0u, 198u, 1u },  // particle 1, line 148
+    {  67u, 0u, 194u, 1u },  // aux 33, line 158
+    {  67u, 0u, 194u, 1u },  // aux 34, line 158
+    {  67u, 0u, 194u, 1u },  // aux 35, line 158
+    {  67u, 0u, 194u, 1u },  // aux 36, line 158
+    {  67u, 0u, 194u, 1u },  // aux 37, line 158
+    {  67u, 0u, 194u, 1u },  // aux 38, line 158
+    {  67u, 1u, 195u, 1u },  // adj 1, line 30
+    {  68u, 1u, 196u, 1u },  // adj 1, line 31
+    {  69u, 1u, 197u, 2u },  // adj 1, line 32
+    {  70u, 1u, 199u, 2u },  // adj 1, line 33
+    {  71u, 1u, 201u, 2u },  // adj 1, line 34
+    {  72u, 1u, 203u, 2u },  // adj 1, line 35
+    {  73u, 0u, 205u, 1u },  // adj 1, line 36
+    {  73u, 1u, 206u, 1u },  // adj 2, line 37
+    {  74u, 1u, 207u, 1u },  // adj 2, line 38
+    {  75u, 1u, 208u, 2u },  // adj 2, line 39
+    {  76u, 1u, 210u, 1u },  // adj 2, line 40
+    {  77u, 0u, 211u, 1u },  // adj 2, line 41
+    {  77u, 1u, 212u, 1u },  // adj 3, line 42
+    {  78u, 1u, 213u, 2u },  // adj 3, line 43
+    {  79u, 0u, 215u, 2u },  // adj 3, line 44
+    {  79u, 0u, 217u, 1u },  // adj 4, line 45
+    {  79u, 0u, 218u, 1u },  // det 1, line 49
+    {  79u, 0u, 219u, 1u },  // det 2, line 51
+    {  79u, 1u, 220u, 1u },  // det 3, line 50
+    {  79u, 0u, 219u, 1u },  // det 3, line 51
+    {  79u, 0u, 219u, 1u },  // det 4, line 51
+    {  80u, 0u, 221u, 1u },  // prep 1, line 168
+    {  80u, 0u, 221u, 1u },  // conj 1, line 168
+    {  80u, 0u, 221u, 1u },  // wh 1, line 168
+    {  80u, 0u, 221u, 1u },  // wh 2, line 168
+    {  80u, 0u, 221u, 1u },  // particle 1, line 168
     { 0u, 0u, 0u, 0u }
 };
 
@@ -844,50 +907,62 @@ static const struct dj_desc_rule_set dj_internal_desc_fr_rule_sets[] =
     { D_DESC_CATEGORY_VERB, 30u, 0u, 89u, 2u },
     { D_DESC_CATEGORY_VERB, 31u, 0u, 91u, 2u },
     { D_DESC_CATEGORY_VERB, 32u, 0u, 93u, 2u },
-    { D_DESC_CATEGORY_AUX, 1u, 0u, 95u, 1u },
-    { D_DESC_CATEGORY_AUX, 2u, 0u, 96u, 1u },
-    { D_DESC_CATEGORY_AUX, 3u, 0u, 97u, 1u },
-    { D_DESC_CATEGORY_AUX, 4u, 0u, 98u, 1u },
-    { D_DESC_CATEGORY_AUX, 5u, 0u, 99u, 1u },
-    { D_DESC_CATEGORY_AUX, 6u, 0u, 100u, 1u },
-    { D_DESC_CATEGORY_AUX, 7u, 0u, 101u, 1u },
-    { D_DESC_CATEGORY_AUX, 8u, 0u, 102u, 1u },
-    { D_DESC_CATEGORY_AUX, 9u, 0u, 103u, 1u },
-    { D_DESC_CATEGORY_AUX, 10u, 0u, 104u, 1u },
-    { D_DESC_CATEGORY_AUX, 11u, 0u, 105u, 1u },
-    { D_DESC_CATEGORY_AUX, 12u, 0u, 106u, 1u },
-    { D_DESC_CATEGORY_AUX, 13u, 0u, 107u, 1u },
-    { D_DESC_CATEGORY_AUX, 14u, 0u, 108u, 1u },
-    { D_DESC_CATEGORY_AUX, 15u, 0u, 109u, 1u },
-    { D_DESC_CATEGORY_AUX, 16u, 0u, 110u, 1u },
-    { D_DESC_CATEGORY_AUX, 17u, 0u, 111u, 1u },
-    { D_DESC_CATEGORY_AUX, 18u, 0u, 112u, 1u },
-    { D_DESC_CATEGORY_AUX, 19u, 0u, 113u, 1u },
-    { D_DESC_CATEGORY_AUX, 20u, 0u, 114u, 1u },
-    { D_DESC_CATEGORY_AUX, 21u, 0u, 115u, 1u },
-    { D_DESC_CATEGORY_AUX, 22u, 0u, 116u, 1u },
-    { D_DESC_CATEGORY_AUX, 23u, 0u, 117u, 1u },
-    { D_DESC_CATEGORY_AUX, 24u, 0u, 118u, 1u },
-    { D_DESC_CATEGORY_AUX, 25u, 0u, 119u, 1u },
-    { D_DESC_CATEGORY_AUX, 26u, 0u, 120u, 1u },
-    { D_DESC_CATEGORY_AUX, 27u, 0u, 121u, 1u },
-    { D_DESC_CATEGORY_AUX, 29u, 0u, 122u, 1u },
-    { D_DESC_CATEGORY_AUX, 30u, 0u, 123u, 1u },
-    { D_DESC_CATEGORY_AUX, 31u, 0u, 124u, 1u },
-    { D_DESC_CATEGORY_AUX, 32u, 0u, 125u, 1u },
-    { D_DESC_CATEGORY_ADJ, 1u, 0u, 126u, 7u },
-    { D_DESC_CATEGORY_ADJ, 2u, 0u, 133u, 5u },
-    { D_DESC_CATEGORY_ADJ, 3u, 0u, 138u, 3u },
-    { D_DESC_CATEGORY_ADJ, 4u, 0u, 141u, 1u },
-    { D_DESC_CATEGORY_DET, 1u, 0u, 142u, 1u },
-    { D_DESC_CATEGORY_DET, 2u, 0u, 143u, 1u },
-    { D_DESC_CATEGORY_DET, 3u, 0u, 144u, 2u },
-    { D_DESC_CATEGORY_DET, 4u, 0u, 146u, 1u },
-    { D_DESC_CATEGORY_PREP, 1u, 0u, 147u, 1u },
-    { D_DESC_CATEGORY_CONJ, 1u, 0u, 148u, 1u },
-    { D_DESC_CATEGORY_WH, 1u, 0u, 149u, 1u },
-    { D_DESC_CATEGORY_WH, 2u, 0u, 150u, 1u },
-    { D_DESC_CATEGORY_PARTICLE, 1u, 0u, 151u, 1u },
+    { D_DESC_CATEGORY_VERB, 33u, 0u, 95u, 2u },
+    { D_DESC_CATEGORY_VERB, 34u, 0u, 97u, 3u },
+    { D_DESC_CATEGORY_VERB, 35u, 0u, 100u, 3u },
+    { D_DESC_CATEGORY_VERB, 36u, 0u, 103u, 1u },
+    { D_DESC_CATEGORY_VERB, 37u, 0u, 104u, 2u },
+    { D_DESC_CATEGORY_VERB, 38u, 0u, 106u, 3u },
+    { D_DESC_CATEGORY_AUX, 1u, 0u, 109u, 1u },
+    { D_DESC_CATEGORY_AUX, 2u, 0u, 110u, 1u },
+    { D_DESC_CATEGORY_AUX, 3u, 0u, 111u, 1u },
+    { D_DESC_CATEGORY_AUX, 4u, 0u, 112u, 1u },
+    { D_DESC_CATEGORY_AUX, 5u, 0u, 113u, 1u },
+    { D_DESC_CATEGORY_AUX, 6u, 0u, 114u, 1u },
+    { D_DESC_CATEGORY_AUX, 7u, 0u, 115u, 1u },
+    { D_DESC_CATEGORY_AUX, 8u, 0u, 116u, 1u },
+    { D_DESC_CATEGORY_AUX, 9u, 0u, 117u, 1u },
+    { D_DESC_CATEGORY_AUX, 10u, 0u, 118u, 1u },
+    { D_DESC_CATEGORY_AUX, 11u, 0u, 119u, 1u },
+    { D_DESC_CATEGORY_AUX, 12u, 0u, 120u, 1u },
+    { D_DESC_CATEGORY_AUX, 13u, 0u, 121u, 1u },
+    { D_DESC_CATEGORY_AUX, 14u, 0u, 122u, 1u },
+    { D_DESC_CATEGORY_AUX, 15u, 0u, 123u, 1u },
+    { D_DESC_CATEGORY_AUX, 16u, 0u, 124u, 1u },
+    { D_DESC_CATEGORY_AUX, 17u, 0u, 125u, 1u },
+    { D_DESC_CATEGORY_AUX, 18u, 0u, 126u, 1u },
+    { D_DESC_CATEGORY_AUX, 19u, 0u, 127u, 1u },
+    { D_DESC_CATEGORY_AUX, 20u, 0u, 128u, 1u },
+    { D_DESC_CATEGORY_AUX, 21u, 0u, 129u, 1u },
+    { D_DESC_CATEGORY_AUX, 22u, 0u, 130u, 1u },
+    { D_DESC_CATEGORY_AUX, 23u, 0u, 131u, 1u },
+    { D_DESC_CATEGORY_AUX, 24u, 0u, 132u, 1u },
+    { D_DESC_CATEGORY_AUX, 25u, 0u, 133u, 1u },
+    { D_DESC_CATEGORY_AUX, 26u, 0u, 134u, 1u },
+    { D_DESC_CATEGORY_AUX, 27u, 0u, 135u, 1u },
+    { D_DESC_CATEGORY_AUX, 29u, 0u, 136u, 1u },
+    { D_DESC_CATEGORY_AUX, 30u, 0u, 137u, 1u },
+    { D_DESC_CATEGORY_AUX, 31u, 0u, 138u, 1u },
+    { D_DESC_CATEGORY_AUX, 32u, 0u, 139u, 1u },
+    { D_DESC_CATEGORY_AUX, 33u, 0u, 140u, 1u },
+    { D_DESC_CATEGORY_AUX, 34u, 0u, 141u, 1u },
+    { D_DESC_CATEGORY_AUX, 35u, 0u, 142u, 1u },
+    { D_DESC_CATEGORY_AUX, 36u, 0u, 143u, 1u },
+    { D_DESC_CATEGORY_AUX, 37u, 0u, 144u, 1u },
+    { D_DESC_CATEGORY_AUX, 38u, 0u, 145u, 1u },
+    { D_DESC_CATEGORY_ADJ, 1u, 0u, 146u, 7u },
+    { D_DESC_CATEGORY_ADJ, 2u, 0u, 153u, 5u },
+    { D_DESC_CATEGORY_ADJ, 3u, 0u, 158u, 3u },
+    { D_DESC_CATEGORY_ADJ, 4u, 0u, 161u, 1u },
+    { D_DESC_CATEGORY_DET, 1u, 0u, 162u, 1u },
+    { D_DESC_CATEGORY_DET, 2u, 0u, 163u, 1u },
+    { D_DESC_CATEGORY_DET, 3u, 0u, 164u, 2u },
+    { D_DESC_CATEGORY_DET, 4u, 0u, 166u, 1u },
+    { D_DESC_CATEGORY_PREP, 1u, 0u, 167u, 1u },
+    { D_DESC_CATEGORY_CONJ, 1u, 0u, 168u, 1u },
+    { D_DESC_CATEGORY_WH, 1u, 0u, 169u, 1u },
+    { D_DESC_CATEGORY_WH, 2u, 0u, 170u, 1u },
+    { D_DESC_CATEGORY_PARTICLE, 1u, 0u, 171u, 1u },
     { 0u, 0u, 0u, 0u, 0u }
 };
 
@@ -1538,11 +1613,11 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "op / sense=/",
     "op ^ sense=^",
     "# ---- auxiliaries: \xC3\xAAtre and avoir, each every form; \"faire\" is a verb",
-    "aux \xC3\xAAtre je=suis tu=es il=est nous=sommes vous=\xC3\xAAtes ils=sont ije=\xC3\xA9tais itu=\xC3\xA9tais iil=\xC3\xA9tait inous=\xC3\xA9tions ivous=\xC3\xA9tiez iils=\xC3\xA9taient fje=serai imptu=sois impnous=soyons impvous=soyez participle=\xC3\xA9t\xC3\xA9 participlef=\xC3\xA9t\xC3\xA9 participles=\xC3\xA9t\xC3\xA9 participlefs=\xC3\xA9t\xC3\xA9 ger=\xC3\xA9tant sense=be",
-    "aux avoir je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sense=have",
+    "aux \xC3\xAAtre je=suis tu=es il=est nous=sommes vous=\xC3\xAAtes ils=sont ije=\xC3\xA9tais itu=\xC3\xA9tais iil=\xC3\xA9tait inous=\xC3\xA9tions ivous=\xC3\xA9tiez iils=\xC3\xA9taient fje=serai imptu=sois impnous=soyons impvous=soyez participle=\xC3\xA9t\xC3\xA9 participlef=\xC3\xA9t\xC3\xA9 participles=\xC3\xA9t\xC3\xA9 participlefs=\xC3\xA9t\xC3\xA9 ger=\xC3\xA9tant sje=sois stu=sois sil=soit snous=soyons svous=soyez sils=soient sense=be",
+    "aux avoir je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sje=aie stu=aies sil=ait snous=ayons svous=ayez sils=aient sense=have",
     "# ---- modals: pouvoir (can, and could in its conditional) and devoir (must,",
     "# and should), verbs that the grammar's MOD reads before an infinitive",
-    "verb pouvoir state je=peux tu=peux il=peut nous=pouvons vous=pouvez ils=peuvent fje=pourrai participle=pu ger=pouvant sense=can frame=\"obj?\"",
+    "verb pouvoir state je=peux tu=peux il=peut nous=pouvons vous=pouvez ils=peuvent fje=pourrai participle=pu ger=pouvant sje=puisse snous=puissions sense=can frame=\"obj?\"",
     "verb devoir state je=dois tu=dois il=doit nous=devons vous=devez ils=doivent fje=devrai participle=d\xC3\xBB participlef=due participles=dus participlefs=dues sense=must frame=\"obj? to>to\"",
     "# ---- fillers: words a sentence can lose and mean the same",
     "filler juste sense=just",
@@ -1683,19 +1758,19 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "# lists its present, its future's je, its participle and what else the",
     "# rules cannot make",
     "verb penser state sense=think frame=\"that? about>about like>like\"",
-    "verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sense=know frame=\"that? from>from\" frame=\"to? from>from\" frame=\"obj as? from>from\"",
-    "verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sense=want frame=\"obj to? from>from\" frame=\"obj? to from>from\"",
+    "verb savoir state je=sais tu=sais il=sait nous=savons vous=savez ils=savent fje=saurai participle=su imptu=sache impnous=sachons impvous=sachez ger=sachant sje=sache snous=sachions sense=know frame=\"that? from>from\" frame=\"to? from>from\" frame=\"obj as? from>from\"",
+    "verb vouloir state je=veux tu=veux il=veut nous=voulons vous=voulez ils=veulent fje=voudrai participle=voulu imptu=veuille impnous=veuillons impvous=veuillez sje=veuille sense=want frame=\"obj to? from>from\" frame=\"obj? to from>from\"",
     "verb sentir je=sens tu=sens il=sent nous=sentons vous=sentez ils=sentent participle=senti sense=feel frame=\"obj? against>against through>through\" frame=\"that? against>against through>through\"",
     "verb voir je=vois tu=vois il=voit nous=voyons vous=voyez ils=voient fje=verrai participle=vu sense=see frame=\"that? from>from\" frame=\"obj as? from>from\"",
     "verb entendre sense=hear frame=\"obj? from>from\" frame=\"that? from>from\"",
     "verb dire je=dis tu=dis il=dit nous=disons vous=dites ils=disent participle=dit sense=say frame=\"obj about>about to>to\" frame=\"that about>about to>to\" frame=\"to about>about to>to\"",
-    "verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sense=do frame=\"obj about>about to>to\"",
+    "verb faire je=fais tu=fais il=fait nous=faisons vous=faites ils=font fje=ferai participle=fait sje=fasse snous=fassions sense=do frame=\"obj about>about to>to\"",
     "verb arriver unaccusative sense=happen frame=\"to? to>to\"",
     "verb d\xC3\xA9placer sense=move frame=\"obj? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
     "verb vivre je=vis tu=vis il=vit nous=vivons vous=vivez ils=vivent participle=v\xC3\xA9" "cu sense=live frame=\"beyond>beyond like>like off>off through>through\"",
     "verb mourir unaccusative je=meurs tu=meurs il=meurt nous=mourons vous=mourez ils=meurent fje=mourrai participle=mort sense=die frame=from>from",
     "verb toucher sense=touch frame=\"obj against>against to>to\"",
-    "verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sense=have frame=obj frame=to",
+    "verb avoir state je=ai tu=as il=a nous=avons vous=avez ils=ont fje=aurai imptu=aie impnous=ayons impvous=ayez participle=eu ger=ayant sje=aie stu=aies sil=ait snous=ayons svous=ayez sils=aient sense=have frame=obj frame=to",
     "verb poss\xC3\xA9" "der state je=poss\xC3\xA8" "de tu=poss\xC3\xA8" "des il=poss\xC3\xA8" "de ils=poss\xC3\xA8" "dent imptu=poss\xC3\xA8" "de sense=possess frame=obj",
     "verb absorber sense=absorb frame=\"obj from>from into>into through>through in>into\"",
     "verb accepter sense=accept frame=\"obj as? from>from\" frame=\"that from>from\"",
@@ -1752,7 +1827,7 @@ static const char* const dj_internal_desc_fr_lexicon[] =
     "verb suivre je=suis tu=suis il=suit nous=suivons vous=suivez ils=suivent participle=suivi sense=follow frame=\"obj? across>across along>along down>down into>into through>through to>to toward>toward up>up\"",
     "verb oublier sense=forget frame=obj? frame=that? frame=to?",
     "verb donner sense=give frame=\"obj as? to>to\"",
-    "verb aller unaccusative je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=va sense=go frame=\"to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\" frame=\"as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
+    "verb aller unaccusative je=vais tu=vas il=va nous=allons vous=allez ils=vont fje=irai imptu=va sje=aille sense=go frame=\"to? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\" frame=\"as? across>across along>along beyond>beyond down>down from>from into>into off>off onto>onto out>out over>over past>past through>through to>to toward>toward up>up in>into on>onto\"",
     "verb grandir sense=grow frame=\"obj? from>from into>into\"",
     "verb aider sense=help frame=\"obj? to?\"",
     "verb cacher sense=hide frame=\"obj? from>from\"",
@@ -2281,6 +2356,18 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "S st.because.early read : parce {que|qu'} {CL} , {CL} => (statement (because $1 $2))",
     "S st.after          : {CL} apr\xC3\xA8s {que|qu'} {CL}  => (statement (after $2 $1))",
     "S st.while          : {CL} pendant {que|qu'} {CL} => (statement (while $2 $1))",
+    "# the four that take the subjunctive (DS124 A): before, until and unless",
+    "# after the clause they bound, although before it, as English writes them;",
+    "# each read the other way too. \"Jusque \xC3\xA0\" is written \"jusqu'\xC3\xA0\", as the",
+    "# orthography elides it",
+    "S st.before         : {CL} avant {que|qu'} {CLS}             => (statement (before $2 $1))",
+    "S st.until          : {CL} {jusque|jusqu'} \xC3\xA0 ce {que|qu'} {CLS} => (statement (until $2 $1))",
+    "S st.unless         : {CL} \xC3\xA0 moins {que|qu'} {CLS}           => (statement (unless $2 $1))",
+    "S st.although       : bien {que|qu'} {CLS} , {CL}            => (statement (although $1 $2))",
+    "S st.before.early read : avant {que|qu'} {CLS} , {CL}        => (statement (before $1 $2))",
+    "S st.until.early read : {jusque|jusqu'} \xC3\xA0 ce {que|qu'} {CLS} , {CL} => (statement (until $1 $2))",
+    "S st.unless.early read : \xC3\xA0 moins {que|qu'} {CLS} , {CL}      => (statement (unless $1 $2))",
+    "S st.although.late read : {CL} bien {que|qu'} {CLS}          => (statement (although $2 $1))",
     "# ---- sentences: commands, each wrapping what it is said under, and a",
     "# command not to, (command (not CLAUSE)), as English's do",
     "S cmd               : {IMPS}                     => (command $1)",
@@ -2293,6 +2380,12 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "S cmd.because       : {IMPS} parce {que|qu'} {CL} => (command (because $2 $1))",
     "S cmd.after         : {IMPS} apr\xC3\xA8s {que|qu'} {CL} => (command (after $2 $1))",
     "S cmd.while         : {IMPS} pendant {que|qu'} {CL} => (command (while $2 $1))",
+    "S cmd.before        : {IMPS} avant {que|qu'} {CLS}           => (command (before $2 $1))",
+    "S cmd.until         : {IMPS} {jusque|jusqu'} \xC3\xA0 ce {que|qu'} {CLS} => (command (until $2 $1))",
+    "S cmd.unless        : {IMPS} \xC3\xA0 moins {que|qu'} {CLS}         => (command (unless $2 $1))",
+    "S cmd.before.early read : avant {que|qu'} {CLS} , {IMPS}     => (command (before $1 $2))",
+    "S cmd.until.early read : {jusque|jusqu'} \xC3\xA0 ce {que|qu'} {CLS} , {IMPS} => (command (until $1 $2))",
+    "S cmd.unless.early read : \xC3\xA0 moins {que|qu'} {CLS} , {IMPS}   => (command (unless $1 $2))",
     "# \"s'il vous pla\xC3\xAEt\" (si il, as it is read) before or after a command, or",
     "# after a comma: what is asked is the command",
     "S cmd.please read   : {IMPS} si il {vous|te} pla\xC3\xAEt       => (command $1)",
@@ -2493,6 +2586,28 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "CL cl.pass.no-longer : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.ind@1} plus {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) (adv longer) $3... (not))",
     "CL cl.no-longer     : {SUBJ} {ne|n'} {verb.pres.ind@1} plus {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (adv longer) $4... (not))",
     "CL cl.no-longer.intr : {SUBJ} {ne|n'} {verb.pres.ind@1} plus {many ARG}  => (clause $2 (subj $1) (adv longer) $3... (not))",
+    "# ---- clauses in the subjunctive, which avant que, jusqu'\xC3\xA0 ce que, \xC3\xA0 moins",
+    "# que and bien que take (DS124 A): \xC3\xAAtre's, with what a thing is, where it",
+    "# is, or what is done to it; a verb's, with its object, without one, and",
+    "# with an object pronoun before it; each with \"ne ... pas\". The \"ne\" with no",
+    "# \"pas\" that avant que and \xC3\xA0 moins que may take says nothing, and is read",
+    "# (\"\xC3\xA0 moins que la pile ne soit vide\")",
+    "CLS cls.be          : {SUBJ} {=\xC3\xAAtre.pres.subj@1} {COMP@1}              => (clause be (subj $1) (comp $2))",
+    "CLS cls.be.not      : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.subj@1} pas {COMP@1}  => (clause be (subj $1) (comp $2) (not))",
+    "CLS cls.be.where    : {SUBJ} {=\xC3\xAAtre.pres.subj@1} {ARG}                 => (clause be (subj $1) $2)",
+    "CLS cls.pass        : {SUBJ} {=\xC3\xAAtre.pres.subj@1} {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) $3...)",
+    "CLS cls.verb        : {SUBJ} {verb.pres.subj@1} {OBJ} {many ARG}       => (clause $2 (subj $1) (obj $3) $4...)",
+    "CLS cls.verb.intr   : {SUBJ} {verb.pres.subj@1} {many ARG}             => (clause $2 (subj $1) $3...)",
+    "CLS cls.verb.clitic : {SUBJ} {pronoun.acc} {verb.pres.subj@1} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) $4...)",
+    "CLS cls.verb.not    : {SUBJ} {ne|n'} {verb.pres.subj@1} pas {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) $4... (not))",
+    "CLS cls.verb.not.intr : {SUBJ} {ne|n'} {verb.pres.subj@1} pas {many ARG} => (clause $2 (subj $1) $3... (not))",
+    "CLS cls.modal       : {SUBJ} {MODS@1} {verb.inf} {OBJ} {many ARG}      => (clause $3 (subj $1) (obj $4) $2 $5...)",
+    "CLS cls.modal.intr  : {SUBJ} {MODS@1} {verb.inf} {many ARG}            => (clause $3 (subj $1) $2 $4...)",
+    "CLS cls.modal.not   : {SUBJ} {ne|n'} {MODS@1} pas {verb.inf} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $2 $5... (not))",
+    "CLS cls.modal.not.intr : {SUBJ} {ne|n'} {MODS@1} pas {verb.inf} {many ARG} => (clause $3 (subj $1) $2 $4... (not))",
+    "CLS cls.be.ne read  : {SUBJ} {ne|n'} {=\xC3\xAAtre.pres.subj@1} {COMP@1}      => (clause be (subj $1) (comp $2))",
+    "CLS cls.verb.ne read : {SUBJ} {ne|n'} {verb.pres.subj@1} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) $4...)",
+    "CLS cls.verb.ne.intr read : {SUBJ} {ne|n'} {verb.pres.subj@1} {many ARG} => (clause $2 (subj $1) $3...)",
     "# the one given to, after a command's hyphen (\"montrez-moi\"): a phrase, as",
     "# \"\xC3\xA0 moi\" is, so that the verb's frames govern it (desc_frames.c)",
     "PP   pp.to.me       : {pronoun.stressed}             => (to (pronoun $1))",
@@ -2505,6 +2620,11 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "MOD  mod.must       : {=devoir.pres.ind}         => (modal must)",
     "MOD  mod.should     : {=devoir.cond}             => (modal should)",
     "MOD  mod.will read  : {=aller.pres.ind}          => (tense future)",
+    "# the same in the subjunctive, which the four clauses take (DS124 A): \"\xC3\xA0",
+    "# moins que vous puissiez d\xC3\xA9piler\"",
+    "MODS mods.can       : {=pouvoir.pres.subj}       => (modal can)",
+    "MODS mods.may say   : {=pouvoir.pres.subj}       => (modal may)",
+    "MODS mods.must      : {=devoir.pres.subj}        => (modal must)",
     "# how often",
     "FREQ freq.always    : toujours                   => always",
     "FREQ freq.often     : souvent                    => often",
@@ -2697,6 +2817,57 @@ static const char* const dj_internal_desc_fr_grammar[] =
     "    {=seul} {=troisi\xC3\xA8me} {=vieux} {=deuxi\xC3\xA8me} {=autre} # the same",
     "expect rels.verb.intr shift on \xC3\xA0 # its verb's end, or \"au moins\" before an object",
     "expect {many ARG} shift on \xC3\xA0 # \"au sommet\" after the verb, or \"au moins\" before its object",
+    "# \"jusqu'\xC3\xA0\" after a clause begins \"jusqu'\xC3\xA0 ce que\" and the clause in the",
+    "# subjunctive that ends what it bounds, or a phrase in it, \"jusqu'\xC3\xA0 5\";",
+    "# the word after \"\xC3\xA0\" decides (DS124 A)",
+    "expect cl.allowed shift on jusqu' jusque \xC3\xA0 # until a clause, or until a thing",
+    "expect cl.allowed.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.cond shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.cond.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.none shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.nothing shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.exist.past shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.fut shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.fut.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.imparfait shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.imparfait.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.imparfait.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.imparfait.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.imparfait.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.modal shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.modal.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.modal.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.modal.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.no-longer shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.no-longer.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.modal shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.modal.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.no-longer shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.pass.past shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.past shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.past.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.past.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.past.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.past.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.past.unacc shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.past.unacc.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.right shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.right.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.verb shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.verb.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.verb.freq shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.verb.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.verb.not shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.verb.not.intr shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect cl.want shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.clitic shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.clitic.to.me shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.obj shift on jusqu' jusque \xC3\xA0 # the same",
+    "expect imp.to.me shift on jusqu' jusque \xC3\xA0 # the same",
     NULL
 };
 

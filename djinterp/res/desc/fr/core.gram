@@ -45,6 +45,18 @@ S st.because        : {CL} parce {que|qu'} {CL}  => (statement (because $2 $1))
 S st.because.early read : parce {que|qu'} {CL} , {CL} => (statement (because $1 $2))
 S st.after          : {CL} après {que|qu'} {CL}  => (statement (after $2 $1))
 S st.while          : {CL} pendant {que|qu'} {CL} => (statement (while $2 $1))
+# the four that take the subjunctive (DS124 A): before, until and unless
+# after the clause they bound, although before it, as English writes them;
+# each read the other way too. "Jusque à" is written "jusqu'à", as the
+# orthography elides it
+S st.before         : {CL} avant {que|qu'} {CLS}             => (statement (before $2 $1))
+S st.until          : {CL} {jusque|jusqu'} à ce {que|qu'} {CLS} => (statement (until $2 $1))
+S st.unless         : {CL} à moins {que|qu'} {CLS}           => (statement (unless $2 $1))
+S st.although       : bien {que|qu'} {CLS} , {CL}            => (statement (although $1 $2))
+S st.before.early read : avant {que|qu'} {CLS} , {CL}        => (statement (before $1 $2))
+S st.until.early read : {jusque|jusqu'} à ce {que|qu'} {CLS} , {CL} => (statement (until $1 $2))
+S st.unless.early read : à moins {que|qu'} {CLS} , {CL}      => (statement (unless $1 $2))
+S st.although.late read : {CL} bien {que|qu'} {CLS}          => (statement (although $2 $1))
 
 # ---- sentences: commands, each wrapping what it is said under, and a
 # command not to, (command (not CLAUSE)), as English's do
@@ -58,6 +70,12 @@ S cmd.when.late read : {IMPS} quand {CL}         => (command (when $2 $1))
 S cmd.because       : {IMPS} parce {que|qu'} {CL} => (command (because $2 $1))
 S cmd.after         : {IMPS} après {que|qu'} {CL} => (command (after $2 $1))
 S cmd.while         : {IMPS} pendant {que|qu'} {CL} => (command (while $2 $1))
+S cmd.before        : {IMPS} avant {que|qu'} {CLS}           => (command (before $2 $1))
+S cmd.until         : {IMPS} {jusque|jusqu'} à ce {que|qu'} {CLS} => (command (until $2 $1))
+S cmd.unless        : {IMPS} à moins {que|qu'} {CLS}         => (command (unless $2 $1))
+S cmd.before.early read : avant {que|qu'} {CLS} , {IMPS}     => (command (before $1 $2))
+S cmd.until.early read : {jusque|jusqu'} à ce {que|qu'} {CLS} , {IMPS} => (command (until $1 $2))
+S cmd.unless.early read : à moins {que|qu'} {CLS} , {IMPS}   => (command (unless $1 $2))
 # "s'il vous plaît" (si il, as it is read) before or after a command, or
 # after a comma: what is asked is the command
 S cmd.please read   : {IMPS} si il {vous|te} plaît       => (command $1)
@@ -269,6 +287,29 @@ CL cl.pass.no-longer : {SUBJ} {ne|n'} {=être.pres.ind@1} plus {verb.passive.par
 CL cl.no-longer     : {SUBJ} {ne|n'} {verb.pres.ind@1} plus {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) (adv longer) $4... (not))
 CL cl.no-longer.intr : {SUBJ} {ne|n'} {verb.pres.ind@1} plus {many ARG}  => (clause $2 (subj $1) (adv longer) $3... (not))
 
+# ---- clauses in the subjunctive, which avant que, jusqu'à ce que, à moins
+# que and bien que take (DS124 A): être's, with what a thing is, where it
+# is, or what is done to it; a verb's, with its object, without one, and
+# with an object pronoun before it; each with "ne ... pas". The "ne" with no
+# "pas" that avant que and à moins que may take says nothing, and is read
+# ("à moins que la pile ne soit vide")
+CLS cls.be          : {SUBJ} {=être.pres.subj@1} {COMP@1}              => (clause be (subj $1) (comp $2))
+CLS cls.be.not      : {SUBJ} {ne|n'} {=être.pres.subj@1} pas {COMP@1}  => (clause be (subj $1) (comp $2) (not))
+CLS cls.be.where    : {SUBJ} {=être.pres.subj@1} {ARG}                 => (clause be (subj $1) $2)
+CLS cls.pass        : {SUBJ} {=être.pres.subj@1} {verb.passive.part@1} {many ARG} => (clause $2 (obj $1) (voice passive) $3...)
+CLS cls.verb        : {SUBJ} {verb.pres.subj@1} {OBJ} {many ARG}       => (clause $2 (subj $1) (obj $3) $4...)
+CLS cls.verb.intr   : {SUBJ} {verb.pres.subj@1} {many ARG}             => (clause $2 (subj $1) $3...)
+CLS cls.verb.clitic : {SUBJ} {pronoun.acc} {verb.pres.subj@1} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) $4...)
+CLS cls.verb.not    : {SUBJ} {ne|n'} {verb.pres.subj@1} pas {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) $4... (not))
+CLS cls.verb.not.intr : {SUBJ} {ne|n'} {verb.pres.subj@1} pas {many ARG} => (clause $2 (subj $1) $3... (not))
+CLS cls.modal       : {SUBJ} {MODS@1} {verb.inf} {OBJ} {many ARG}      => (clause $3 (subj $1) (obj $4) $2 $5...)
+CLS cls.modal.intr  : {SUBJ} {MODS@1} {verb.inf} {many ARG}            => (clause $3 (subj $1) $2 $4...)
+CLS cls.modal.not   : {SUBJ} {ne|n'} {MODS@1} pas {verb.inf} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $2 $5... (not))
+CLS cls.modal.not.intr : {SUBJ} {ne|n'} {MODS@1} pas {verb.inf} {many ARG} => (clause $3 (subj $1) $2 $4... (not))
+CLS cls.be.ne read  : {SUBJ} {ne|n'} {=être.pres.subj@1} {COMP@1}      => (clause be (subj $1) (comp $2))
+CLS cls.verb.ne read : {SUBJ} {ne|n'} {verb.pres.subj@1} {OBJ} {many ARG} => (clause $2 (subj $1) (obj $3) $4...)
+CLS cls.verb.ne.intr read : {SUBJ} {ne|n'} {verb.pres.subj@1} {many ARG} => (clause $2 (subj $1) $3...)
+
 # the one given to, after a command's hyphen ("montrez-moi"): a phrase, as
 # "à moi" is, so that the verb's frames govern it (desc_frames.c)
 PP   pp.to.me       : {pronoun.stressed}             => (to (pronoun $1))
@@ -282,6 +323,11 @@ MOD  mod.could      : {=pouvoir.cond}            => (modal could)
 MOD  mod.must       : {=devoir.pres.ind}         => (modal must)
 MOD  mod.should     : {=devoir.cond}             => (modal should)
 MOD  mod.will read  : {=aller.pres.ind}          => (tense future)
+# the same in the subjunctive, which the four clauses take (DS124 A): "à
+# moins que vous puissiez dépiler"
+MODS mods.can       : {=pouvoir.pres.subj}       => (modal can)
+MODS mods.may say   : {=pouvoir.pres.subj}       => (modal may)
+MODS mods.must      : {=devoir.pres.subj}        => (modal must)
 
 # how often
 FREQ freq.always    : toujours                   => always
@@ -489,3 +535,54 @@ expect ds.le {many PRE} on {=bon} {=dernier} {=grand} {=haut} {=long}
     {=seul} {=troisième} {=vieux} {=deuxième} {=autre} # the same
 expect rels.verb.intr shift on à # its verb's end, or "au moins" before an object
 expect {many ARG} shift on à # "au sommet" after the verb, or "au moins" before its object
+# "jusqu'à" after a clause begins "jusqu'à ce que" and the clause in the
+# subjunctive that ends what it bounds, or a phrase in it, "jusqu'à 5";
+# the word after "à" decides (DS124 A)
+expect cl.allowed shift on jusqu' jusque à # until a clause, or until a thing
+expect cl.allowed.intr shift on jusqu' jusque à # the same
+expect cl.cond shift on jusqu' jusque à # the same
+expect cl.cond.intr shift on jusqu' jusque à # the same
+expect cl.exist shift on jusqu' jusque à # the same
+expect cl.exist.none shift on jusqu' jusque à # the same
+expect cl.exist.not shift on jusqu' jusque à # the same
+expect cl.exist.nothing shift on jusqu' jusque à # the same
+expect cl.exist.past shift on jusqu' jusque à # the same
+expect cl.fut shift on jusqu' jusque à # the same
+expect cl.fut.intr shift on jusqu' jusque à # the same
+expect cl.imparfait shift on jusqu' jusque à # the same
+expect cl.imparfait.clitic shift on jusqu' jusque à # the same
+expect cl.imparfait.intr shift on jusqu' jusque à # the same
+expect cl.imparfait.not shift on jusqu' jusque à # the same
+expect cl.imparfait.not.intr shift on jusqu' jusque à # the same
+expect cl.modal shift on jusqu' jusque à # the same
+expect cl.modal.intr shift on jusqu' jusque à # the same
+expect cl.modal.not shift on jusqu' jusque à # the same
+expect cl.modal.not.intr shift on jusqu' jusque à # the same
+expect cl.no-longer shift on jusqu' jusque à # the same
+expect cl.no-longer.intr shift on jusqu' jusque à # the same
+expect cl.pass shift on jusqu' jusque à # the same
+expect cl.pass.modal shift on jusqu' jusque à # the same
+expect cl.pass.modal.not shift on jusqu' jusque à # the same
+expect cl.pass.no-longer shift on jusqu' jusque à # the same
+expect cl.pass.past shift on jusqu' jusque à # the same
+expect cl.past shift on jusqu' jusque à # the same
+expect cl.past.clitic shift on jusqu' jusque à # the same
+expect cl.past.intr shift on jusqu' jusque à # the same
+expect cl.past.not shift on jusqu' jusque à # the same
+expect cl.past.not.intr shift on jusqu' jusque à # the same
+expect cl.past.unacc shift on jusqu' jusque à # the same
+expect cl.past.unacc.not shift on jusqu' jusque à # the same
+expect cl.right shift on jusqu' jusque à # the same
+expect cl.right.intr shift on jusqu' jusque à # the same
+expect cl.verb shift on jusqu' jusque à # the same
+expect cl.verb.clitic shift on jusqu' jusque à # the same
+expect cl.verb.freq shift on jusqu' jusque à # the same
+expect cl.verb.intr shift on jusqu' jusque à # the same
+expect cl.verb.not shift on jusqu' jusque à # the same
+expect cl.verb.not.intr shift on jusqu' jusque à # the same
+expect cl.want shift on jusqu' jusque à # the same
+expect imp shift on jusqu' jusque à # the same
+expect imp.clitic shift on jusqu' jusque à # the same
+expect imp.clitic.to.me shift on jusqu' jusque à # the same
+expect imp.obj shift on jusqu' jusque à # the same
+expect imp.to.me shift on jusqu' jusque à # the same

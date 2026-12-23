@@ -1326,6 +1326,97 @@ d_tests_desc_french_each(
 }
 
 /*
+d_tests_desc_french_subjunctive
+  French's subjunctive and the four clauses that take it (DS124 A): avant
+que, jusqu'à ce que, à moins que and bien que.
+  Tests the following:
+  - English's before, until, unless and although written in French, the
+    clause they take in the subjunctive: "Empilez 5 avant que vous
+    dépiliez.", "Dépilez jusqu'à ce que la pile soit vide.", "Bien que la
+    pile soit vide, la pile est petite."
+  - its forms, regular and irregular: puissiez, contienne, prenne, tienne
+  - each read either way round, and "à moins que la pile ne soit vide",
+    whose "ne" says nothing
+*/
+static void
+d_tests_desc_french_subjunctive(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "push 5 before you pop",           "Empilez 5 avant que vous dépiliez.",
+        "pop until the stack is empty",
+            "Dépilez jusqu'à ce que la pile soit vide.",
+        "pop unless the stack is empty",
+            "Dépilez à moins que la pile soit vide.",
+        "although the stack is empty, the stack is small",
+            "Bien que la pile soit vide, la pile est petite.",
+        "push 5 unless you can pop",
+            "Empilez 5 à moins que vous puissiez dépiler.",
+        "pop unless the stack contains 5",
+            "Dépilez à moins que la pile contienne 5.",
+        "pop before I pick 5",             "Dépilez avant que je prenne 5.",
+        "push 5 before the stack holds 5",
+            "Empilez 5 avant que la pile tienne 5.",
+        NULL
+    };
+    static const char* const read[] =
+    {
+        "à moins que la pile soit vide, dépilez",
+            "(command (unless (clause be (subj (np stack (det the))) (comp "
+            "(adj empty))) (clause pop)))",
+        "dépilez à moins que la pile ne soit vide",
+            "(command (unless (clause be (subj (np stack (det the))) (comp "
+            "(adj empty))) (clause pop)))",
+        "jusqu'à ce que la pile soit vide, dépilez",
+            "(command (until (clause be (subj (np stack (det the))) (comp "
+            "(adj empty))) (clause pop)))",
+        "la pile est petite bien que la pile soit vide",
+            "(statement (although (clause be (subj (np stack (det the))) "
+            "(comp (adj empty))) (clause be (subj (np stack (det the))) (comp "
+            "(adj small)))))",
+        "avant que vous dépiliez, empilez 5",
+            "(command (before (clause pop (subj (pronoun you))) (clause push "
+            "(obj 5))))",
+        NULL
+    };
+    struct dj_desc* const en    = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr    = d_desc_new(&dj_desc_fr);
+    int                   reads = (fr != NULL);
+
+    (void)d_test_suite_test(_suite,
+                            "English's before, until, unless and although "
+                            "written in French, in the subjunctive (DS124 "
+                            "A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+
+    // each sentence, read as meant
+    for (size_t i = 0;
+         ( (reads) &&
+           (read[i] != NULL) );
+         i += 2u)
+    {
+        reads = (strcmp(d_internal_tests_desc_meaning(fr,
+                                                      read[i]),
+                        read[i + 1u]) == 0);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "the four read either way round, and the \"ne\" "
+                            "with no \"pas\"");
+    D_TEST_CHECK(_suite,
+                 reads);
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
 d_tests_desc_french_ways
   How French writes a command and a question, as a style asks (DS123 B), and
   French's gaps built (DS128 A).
@@ -3707,6 +3798,7 @@ d_tests_desc(
     d_tests_desc_french_ways(_suite);
     d_tests_desc_french_allowed(_suite);
     d_tests_desc_french_each(_suite);
+    d_tests_desc_french_subjunctive(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_ways_cost(_suite);
     d_tests_desc_reader(_suite);

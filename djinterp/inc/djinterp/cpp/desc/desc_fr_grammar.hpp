@@ -75,6 +75,22 @@ namespace fr {
     static const DConstruction<lang::french> st_after = { "st.after", "S" };
     // S st.while : {CL} pendant {que|qu'} {CL} => (statement (while $2 $1))
     static const DConstruction<lang::french> st_while = { "st.while", "S" };
+    // S st.before : {CL} avant {que|qu'} {CLS} => (statement (before $2 $1))
+    static const DConstruction<lang::french> st_before = { "st.before", "S" };
+    // S st.until : {CL} {jusque|jusqu'} à ce {que|qu'} {CLS} => (statement (u...
+    static const DConstruction<lang::french> st_until = { "st.until", "S" };
+    // S st.unless : {CL} à moins {que|qu'} {CLS} => (statement (unless $2 $1))
+    static const DConstruction<lang::french> st_unless = { "st.unless", "S" };
+    // S st.although : bien {que|qu'} {CLS} , {CL} => (statement (although $1 ...
+    static const DConstruction<lang::french> st_although = { "st.although", "S" };
+    // S st.before.early read : avant {que|qu'} {CLS} , {CL} => (statement (be...
+    static const DConstruction<lang::french> st_before_early = { "st.before.early", "S" };
+    // S st.until.early read : {jusque|jusqu'} à ce {que|qu'} {CLS} , {CL} => ...
+    static const DConstruction<lang::french> st_until_early = { "st.until.early", "S" };
+    // S st.unless.early read : à moins {que|qu'} {CLS} , {CL} => (statement (...
+    static const DConstruction<lang::french> st_unless_early = { "st.unless.early", "S" };
+    // S st.although.late read : {CL} bien {que|qu'} {CLS} => (statement (alth...
+    static const DConstruction<lang::french> st_although_late = { "st.although.late", "S" };
     // S cmd : {IMPS} => (command $1)
     static const DConstruction<lang::french> cmd = { "cmd", "S" };
     // S cmd.not : {IMPN} => (command (not $1))
@@ -95,6 +111,18 @@ namespace fr {
     static const DConstruction<lang::french> cmd_after = { "cmd.after", "S" };
     // S cmd.while : {IMPS} pendant {que|qu'} {CL} => (command (while $2 $1))
     static const DConstruction<lang::french> cmd_while = { "cmd.while", "S" };
+    // S cmd.before : {IMPS} avant {que|qu'} {CLS} => (command (before $2 $1))
+    static const DConstruction<lang::french> cmd_before = { "cmd.before", "S" };
+    // S cmd.until : {IMPS} {jusque|jusqu'} à ce {que|qu'} {CLS} => (command (...
+    static const DConstruction<lang::french> cmd_until = { "cmd.until", "S" };
+    // S cmd.unless : {IMPS} à moins {que|qu'} {CLS} => (command (unless $2 $1))
+    static const DConstruction<lang::french> cmd_unless = { "cmd.unless", "S" };
+    // S cmd.before.early read : avant {que|qu'} {CLS} , {IMPS} => (command (b...
+    static const DConstruction<lang::french> cmd_before_early = { "cmd.before.early", "S" };
+    // S cmd.until.early read : {jusque|jusqu'} à ce {que|qu'} {CLS} , {IMPS} ...
+    static const DConstruction<lang::french> cmd_until_early = { "cmd.until.early", "S" };
+    // S cmd.unless.early read : à moins {que|qu'} {CLS} , {IMPS} => (command ...
+    static const DConstruction<lang::french> cmd_unless_early = { "cmd.unless.early", "S" };
     // S cmd.please read : {IMPS} si il {vous|te} plaît => (command $1)
     static const DConstruction<lang::french> cmd_please = { "cmd.please", "S" };
     // S cmd.please.late read : {IMPS} , si il {vous|te} plaît => (command $1)
@@ -379,6 +407,38 @@ namespace fr {
     static const DConstruction<lang::french> cl_no_longer = { "cl.no-longer", "CL" };
     // CL cl.no-longer.intr : {SUBJ} {ne|n'} {verb.pres.ind@1} plus {many ARG}...
     static const DConstruction<lang::french> cl_no_longer_intr = { "cl.no-longer.intr", "CL" };
+    // CLS cls.be : {SUBJ} {=être.pres.subj@1} {COMP@1} => (clause be (subj $1...
+    static const DConstruction<lang::french> cls_be = { "cls.be", "CLS" };
+    // CLS cls.be.not : {SUBJ} {ne|n'} {=être.pres.subj@1} pas {COMP@1} => (cl...
+    static const DConstruction<lang::french> cls_be_not = { "cls.be.not", "CLS" };
+    // CLS cls.be.where : {SUBJ} {=être.pres.subj@1} {ARG} => (clause be (subj...
+    static const DConstruction<lang::french> cls_be_where = { "cls.be.where", "CLS" };
+    // CLS cls.pass : {SUBJ} {=être.pres.subj@1} {verb.passive.part@1} {many A...
+    static const DConstruction<lang::french> cls_pass = { "cls.pass", "CLS" };
+    // CLS cls.verb : {SUBJ} {verb.pres.subj@1} {OBJ} {many ARG} => (clause $2...
+    static const DConstruction<lang::french> cls_verb = { "cls.verb", "CLS" };
+    // CLS cls.verb.intr : {SUBJ} {verb.pres.subj@1} {many ARG} => (clause $2 ...
+    static const DConstruction<lang::french> cls_verb_intr = { "cls.verb.intr", "CLS" };
+    // CLS cls.verb.clitic : {SUBJ} {pronoun.acc} {verb.pres.subj@1} {many ARG...
+    static const DConstruction<lang::french> cls_verb_clitic = { "cls.verb.clitic", "CLS" };
+    // CLS cls.verb.not : {SUBJ} {ne|n'} {verb.pres.subj@1} pas {OBJ} {many AR...
+    static const DConstruction<lang::french> cls_verb_not = { "cls.verb.not", "CLS" };
+    // CLS cls.verb.not.intr : {SUBJ} {ne|n'} {verb.pres.subj@1} pas {many ARG...
+    static const DConstruction<lang::french> cls_verb_not_intr = { "cls.verb.not.intr", "CLS" };
+    // CLS cls.modal : {SUBJ} {MODS@1} {verb.inf} {OBJ} {many ARG} => (clause ...
+    static const DConstruction<lang::french> cls_modal = { "cls.modal", "CLS" };
+    // CLS cls.modal.intr : {SUBJ} {MODS@1} {verb.inf} {many ARG} => (clause $...
+    static const DConstruction<lang::french> cls_modal_intr = { "cls.modal.intr", "CLS" };
+    // CLS cls.modal.not : {SUBJ} {ne|n'} {MODS@1} pas {verb.inf} {OBJ} {many ...
+    static const DConstruction<lang::french> cls_modal_not = { "cls.modal.not", "CLS" };
+    // CLS cls.modal.not.intr : {SUBJ} {ne|n'} {MODS@1} pas {verb.inf} {many A...
+    static const DConstruction<lang::french> cls_modal_not_intr = { "cls.modal.not.intr", "CLS" };
+    // CLS cls.be.ne read : {SUBJ} {ne|n'} {=être.pres.subj@1} {COMP@1} => (cl...
+    static const DConstruction<lang::french> cls_be_ne = { "cls.be.ne", "CLS" };
+    // CLS cls.verb.ne read : {SUBJ} {ne|n'} {verb.pres.subj@1} {OBJ} {many AR...
+    static const DConstruction<lang::french> cls_verb_ne = { "cls.verb.ne", "CLS" };
+    // CLS cls.verb.ne.intr read : {SUBJ} {ne|n'} {verb.pres.subj@1} {many ARG...
+    static const DConstruction<lang::french> cls_verb_ne_intr = { "cls.verb.ne.intr", "CLS" };
     // PP pp.to.me : {pronoun.stressed} => (to (pronoun $1))
     static const DConstruction<lang::french> pp_to_me = { "pp.to.me", "PP" };
     // MOD mod.can : {=pouvoir.pres.ind} => (modal can)
@@ -393,6 +453,12 @@ namespace fr {
     static const DConstruction<lang::french> mod_should = { "mod.should", "MOD" };
     // MOD mod.will read : {=aller.pres.ind} => (tense future)
     static const DConstruction<lang::french> mod_will = { "mod.will", "MOD" };
+    // MODS mods.can : {=pouvoir.pres.subj} => (modal can)
+    static const DConstruction<lang::french> mods_can = { "mods.can", "MODS" };
+    // MODS mods.may say : {=pouvoir.pres.subj} => (modal may)
+    static const DConstruction<lang::french> mods_may = { "mods.may", "MODS" };
+    // MODS mods.must : {=devoir.pres.subj} => (modal must)
+    static const DConstruction<lang::french> mods_must = { "mods.must", "MODS" };
     // FREQ freq.always : toujours => always
     static const DConstruction<lang::french> freq_always = { "freq.always", "FREQ" };
     // FREQ freq.often : souvent => often

@@ -137,6 +137,26 @@ verb participlefs    :                                 => as=participle +es
 verb ger, aux ger    : listed=nous                     => =nous -3 +ant
 verb ger             :                                 => as=nous -3 +ant
 
+# ---- its present subjunctive (DS124 A): ils's present less -nt, and -s for
+# tu, its listed ils's where it lists one (pousse, pousses, poussent;
+# finisse, vende; vienne, prenne, contienne); nous's and vous's the
+# imparfait's (poussions, poussiez). A verb whose subjunctive's
+# stem is its own lists its je (puisse, fasse, aille), and its nous where
+# that is not the imparfait's (puissions); être and avoir list all six
+verb stu             : listed=sje                      => =sje +s
+verb sil             : listed=sje                      => =sje
+verb sils            : listed=sje                      => =sje +nt
+verb svous           : listed=snous                    => =snous -3 +ez
+verb sje, verb sil   : listed=ils                      => =ils -2
+verb stu             : listed=ils                      => =ils -2 +s
+verb sils            : listed=ils                      => =ils
+verb sje, verb sil   :                                 => as=ils -2
+verb stu             :                                 => as=ils -2 +s
+verb sils            :                                 => as=ils
+verb snous           :                                 => as=inous
+verb svous           :                                 => as=ivous
+aux sje, aux stu, aux sil, aux snous, aux svous, aux sils : => none
+
 # ---- an auxiliary lists its present, and the rest is made from what it
 # lists, as an irregular verb's is (être, avoir)
 aux je, aux tu, aux il, aux nous, aux vous, aux ils :  => none
