@@ -7,7 +7,7 @@
 * backbone of path operations - a path is just a sequence of components where
 * consecutive elements have a parent-child relationship.
 *   Sequences are type-agnostic: string paths, integer keys, node indices, bit
-* patterns, and arbitrary payloads are all expressible as sequence<T>. The only
+* patterns, and arbitrary payloads are all expressible as DSequence<T>. The only
 * requirement on T is copyability.
 *   Contents:
 *   - sequence              ordered, contiguous collection of T
@@ -18,13 +18,13 @@
 *   Include it, and build a sequence from a list or from its elements:
 *
 *   // string path components
-*   sequence<component_view> sp = {cv("src"), cv("main.cpp")};
+*   DSequence<DComponentView> sp = {cv("src"), cv("main.cpp")};
 *   // radix tree keys
-*   sequence<uint8_t> rp = {0x01, 0x0A, 0xFF};
+*   DSequence<uint8_t> rp = {0x01, 0x0A, 0xFF};
 *   // node index chain
-*   sequence<node_id> np = {0, 3, 7, 12};
+*   DSequence<node_id> np = {0, 3, 7, 12};
 *   // variadic construction (compile-time type-checked)
-*   auto s = sequence<int>(1, 2, 3, 4, 5);
+*   auto s = DSequence<int>(1, 2, 3, 4, 5);
 *
 * OPTIONS
 * -------
@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/paradigm/sequence/sequence.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

@@ -12,24 +12,24 @@
 *        types: compatible value types, invocable mappings, structural
 *        interface overlap.
 *     2. core - adapter bases parameterized on ownership and delegation
-*        policy: object_adapter (composition), class_adapter (MI),
-*        interface_adapter (CRTP).
+*        policy: DObjectAdapter (composition), DClassAdapter (MI),
+*        DInterfaceAdapter (CRTP).
 *     3. function adapters - callable wrappers that transform signatures,
 *        argument order, return types, or arity.
 *     4. view adapters - non-owning projections that present one type's
 *        interface through another's lens without copying data.
 *   Portability:
-*   - C++11  : object_adapter, class_adapter, interface_adapter,
-*              function_adapter, adapted_ref, adaptation traits
+*   - C++11  : DObjectAdapter, DClassAdapter, DInterfaceAdapter,
+*              DFunctionAdapter, DAdaptedRef, adaptation traits
 *   - C++14  : generic lambda support in make_adapter, auto return
 *   - C++17  : if constexpr dispatch, deduction guides, CTAD
 *   - C++20  : concept-constrained adapters, adaptable_to concept
 *
 * HOW TO USE
 * ----------
-*   Include it, wrap the adaptee in the adapter that fits - object_adapter to
-* hold it, class_adapter to inherit it, interface_adapter to project an
-* interface by CRTP, function_adapter to reshape a call, adapted_ref to view it
+*   Include it, wrap the adaptee in the adapter that fits - DObjectAdapter to
+* hold it, DClassAdapter to inherit it, DInterfaceAdapter to project an
+* interface by CRTP, DFunctionAdapter to reshape a call, DAdaptedRef to view it
 * without a copy - or let make_adapter choose; the traits say ahead of time
 * whether two types adapt.
 *
@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/adapter/adapter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -788,7 +788,7 @@ private:
 //
 // Usage:
 //   class my_adapter
-//       : public class_adapter<target_interface, legacy_impl, my_adapter>
+//       : public DClassAdapter<target_interface, legacy_impl, my_adapter>
 //   {
 //   public:
 //       void target_method() override
@@ -868,15 +868,15 @@ public:
 // DInterfaceAdapter
 //   class: CRTP base for zero-overhead interface adaptation. Derived
 // implements the target interface by delegating to an internally held
-// adaptee. Unlike object_adapter, there is no policy indirection - the
+// adaptee. Unlike DObjectAdapter, there is no policy indirection - the
 // mapping is hard-coded in Derived, yielding fully inlinable dispatch.
 //
 // Usage:
 //   class stack_as_deque
-//       : public interface_adapter<stack_as_deque, std::stack<int>>
+//       : public DInterfaceAdapter<stack_as_deque, std::stack<int>>
 //   {
 //   public:
-//       using interface_adapter::interface_adapter;
+//       using DInterfaceAdapter::DInterfaceAdapter;
 //
 //       void push_back(int v)  { adaptee().push(v); }
 //       void pop_back()        { adaptee().pop(); }
@@ -946,7 +946,7 @@ private:
 // 7.  METHOD FORWARDING POLICIES
 //==============================================================================
 
-// These are mix-in policies for object_adapter. Each defines how
+// These are mix-in policies for DObjectAdapter. Each defines how
 // individual method calls are mapped from the target to the adaptee.
 
 // 7.1    DForwardAsIs
@@ -1025,7 +1025,7 @@ struct DForwardWithTransform
 // arguments before forwarding.
 //
 // Usage:
-//   auto adapted = function_adapter<decltype(fn), decltype(xform)>(fn, xform);
+//   auto adapted = DFunctionAdapter<decltype(fn), decltype(xform)>(fn, xform);
 //   adapted(args...);  // calls xform on each arg, then fn
 template<typename Fn,
          typename Transform = void>
@@ -1089,7 +1089,7 @@ private:
     Transform m_xform;
 };
 
-// function_adapter (no transform specialization)
+// DFunctionAdapter (no transform specialization)
 //   class: passthrough adapter that simply wraps a callable with no
 // argument transformation. Useful as a uniform wrapper type.
 template<typename Fn>
@@ -1151,7 +1151,7 @@ private:
 // a post-processing function.
 //
 // Usage:
-//   result_adapter ra(strlen, [](std::size_t n){ return (int)n; });
+//   DResultAdapter ra(strlen, [](std::size_t n){ return (int)n; });
 //   int len = ra("hello");
 template<typename Fn,
          typename ResultTransform>
@@ -1220,7 +1220,7 @@ private:
 // position through a tuple of per-position transforms.
 //
 // Usage:
-//   argument_adapter aa(fn, std::make_tuple(to_int, to_float));
+//   DArgumentAdapter aa(fn, std::make_tuple(to_int, to_float));
 //   aa("42", "3.14");  // calls fn(to_int("42"), to_float("3.14"))
 template<typename Fn,
          typename ArgTransformTuple>
@@ -1360,7 +1360,7 @@ private:
 // DAdaptedRef
 //   class: non-owning mutable reference adapter. Holds a reference to
 // an adaptee and exposes the target interface by delegating through
-// an AdaptationPolicy - identical to DObjectAdapter<by_reference>
+// an AdaptationPolicy - identical to DObjectAdapter<DByReference>
 // but with a lighter, view-semantic API.
 template<typename Adaptee,
          typename AdaptationPolicy>
@@ -1537,7 +1537,7 @@ private:
 //
 // Usage:
 //   std::vector<std::pair<int,std::string>> data = ...;
-//   auto keys = adapted_view(data, [](auto& p){ return p.first; });
+//   auto keys = DAdaptedView(data, [](auto& p){ return p.first; });
 //   for (auto k : keys) { ... }
 template<typename Adaptee,
          typename Projection>
@@ -1719,7 +1719,7 @@ private:
 //------------------------------------------------------------------------------
 // make_object_adapter
 /**
- * @brief Deduces template arguments for object_adapter.
+ * @brief Deduces template arguments for DObjectAdapter.
  *
  * @param[in,out] _adaptee  the adaptee.
  * @return the adapter, by reference.
@@ -1739,7 +1739,7 @@ make_object_adapter(
 
 // make_owning_adapter
 /**
- * @brief Creates a by-value owning object_adapter.
+ * @brief Creates a by-value owning DObjectAdapter.
  *
  * @param[in] _adaptee  the adaptee, moved in.
  * @return the adapter.
@@ -1761,7 +1761,7 @@ make_owning_adapter(
 //------------------------------------------------------------------------------
 // make_function_adapter
 /**
- * @brief Deduces template arguments for function_adapter.
+ * @brief Deduces template arguments for DFunctionAdapter.
  *
  * @param[in] _fn     the callable.
  * @param[in] _xform  applied to each argument.
@@ -1784,7 +1784,7 @@ make_function_adapter(
 
 // make_function_adapter (no transform)
 /**
- * @brief Deduces template arguments for function_adapter, with no transform.
+ * @brief Deduces template arguments for DFunctionAdapter, with no transform.
  *
  * @param[in] _fn  the callable.
  * @return the adapter.
@@ -1802,7 +1802,7 @@ make_function_adapter(
 
 // make_result_adapter
 /**
- * @brief Deduces template arguments for result_adapter.
+ * @brief Deduces template arguments for DResultAdapter.
  *
  * @param[in] _fn     the callable.
  * @param[in] _xform  applied to the callable's result.
@@ -1825,7 +1825,7 @@ make_result_adapter(
 
 // make_compose
 /**
- * @brief Creates a compose_adapter from two callables.
+ * @brief Creates a DComposeAdapter from two callables.
  *
  * @param[in] _outer  the callable applied second.
  * @param[in] _inner  the callable applied first.
@@ -1850,7 +1850,7 @@ make_compose(
 //------------------------------------------------------------------------------
 // make_adapted_ref
 /**
- * @brief Deduces template arguments for adapted_ref.
+ * @brief Deduces template arguments for DAdaptedRef.
  *
  * @param[in,out] _adaptee  the adaptee.
  * @return the view.
@@ -1868,7 +1868,7 @@ make_adapted_ref(
 
 // make_adapted_view
 /**
- * @brief Deduces template arguments for adapted_view.
+ * @brief Deduces template arguments for DAdaptedView.
  *
  * @param[in,out] _adaptee  the adaptee.
  * @param[in]     _proj     the projection.
@@ -1924,7 +1924,7 @@ concept adapter_for = requires(Adapter& _a, const Adapter& _ca)
 //------------------------------------------------------------------------------
 // function_adaptable
 //   concept: constrains callables that can be wrapped by
-// function_adapter (must be invocable).
+// DFunctionAdapter (must be invocable).
 template<typename Fn,
          typename... Args>
 concept function_adaptable = std::invocable<Fn, Args...>;

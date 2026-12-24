@@ -14,9 +14,9 @@
 * the parser's PEG ordered choice (or_) and as sequential override at execution
 * time. Registration order therefore *is* the clause precedence.
 *   Two paths, mirroring DParserExpr/parser and filter's typed and erased forms:
-*     - match_clause<Pattern, Handler>  - a static, zero-erasure clause;
+*     - DMatchClause<Pattern, Handler>  - a static, zero-erasure clause;
 *           composes and inspects without indirection.
-*     - matcher<Input, Output>          - a runtime, std::function-erased
+*     - DMatcher<Input, Output>          - a runtime, std::function-erased
 *           accumulation of clauses: the dispatch table. Uniform Output
 *           across arms, like a match expression.
 *   Handlers. A handler is invoked with the input and (optionally) the capture
@@ -36,9 +36,9 @@
 *
 * HOW TO USE
 * ----------
-*   Include it, build a matcher<Input, Output>, add its clauses in precedence
+*   Include it, build a DMatcher<Input, Output>, add its clauses in precedence
 * order, then apply() an input for a DMaybe<Output>, or apply_result() for a
-* result that says why nothing matched; match_clause gives the same without
+* result that says why nothing matched; DMatchClause gives the same without
 * erasure.
 *
 * OPTIONS
@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/paradigm/match/match.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -101,8 +101,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/type_utility.hpp"  // void_t
-#include "../../functional/maybe.hpp"   // maybe, nothing
-#include "../../functional/result.hpp"  // result, ok, err
+#include "../../functional/maybe.hpp"   // DMaybe, nothing
+#include "../../functional/result.hpp"  // DResult, ok, err
 #include "../pattern/pattern.hpp"       // the patterns a clause tests
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t
@@ -319,7 +319,7 @@ struct is_match_handler
 
 // is_input_handler
 //   trait: true iff Handler is callable as (const Input&) - the shape
-// accepted by matcher::otherwise.
+// accepted by DMatcher::otherwise.
 template<typename Handler,
          typename Input>
 struct is_input_handler
@@ -377,7 +377,7 @@ static D_CONSTEXPR bool is_match_guard_v =
 //   class: a static (pattern, handler) pairing - one arm of a match,
 // with no type erasure.  Exposes the applicability test and the arm
 // action separately, and a try_apply() that fuses them.  The pattern's
-// input_type and capture_map_type are inherited through the pattern<>
+// input_type and capture_map_type are inherited through the DPattern<>
 // CRTP base, so the clause draws them from the pattern rather than
 // redeclaring them.
 template<typename Pattern,
@@ -512,7 +512,7 @@ private:
 //------------------------------------------------------------------------------
 // when
 /**
- * @brief Constructs a match_clause from a pattern and a handler.
+ * @brief Constructs a DMatchClause from a pattern and a handler.
  *
  * @param[in] _pattern  the pattern.
  * @param[in] _handler  the arm: called with the input, and with the captures
@@ -949,7 +949,7 @@ private:
 //------------------------------------------------------------------------------
 // make_matcher
 /**
- * @brief Constructs an empty matcher<Input, Output>, letting the caller open a
+ * @brief Constructs an empty DMatcher<Input, Output>, letting the caller open a
  *        fluent chain without spelling the class template twice.
  *
  * @return the empty matcher.
@@ -1012,7 +1012,7 @@ apply_range(
 
 // is_match_clause
 //   trait: detects the static clause surface - a nested input_type plus
-// a matches(input) -> bool face.  Satisfied by match_clause<> and any
+// a matches(input) -> bool face.  Satisfied by DMatchClause<> and any
 // user type of the same shape.
 template<typename Type,
          typename = void>

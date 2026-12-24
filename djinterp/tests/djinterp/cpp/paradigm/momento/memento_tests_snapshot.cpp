@@ -1,9 +1,9 @@
 /*******************************************************************************
 * djinterp [paradigm]                                 memento_tests_snapshot.cpp
 *
-*   The snapshot strategy policies (section 3): deep_copy_snapshot,
-* clone_snapshot, serialized_snapshot, delta_snapshot (baseline + delta, and
-* the internal delta_record), external_snapshot, and the C++14
+*   The snapshot strategy policies (section 3): DDeepCopySnapshot,
+* DCloneSnapshot, DSerializedSnapshot, DDeltaSnapshot (baseline + delta, and
+* the internal delta_record), DExternalSnapshot, and the C++14
 * make_external_snapshot factory. Each policy is driven through a full
 * capture -> mutate -> restore round-trip.
 *
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_snapshot.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -27,7 +27,7 @@ NS_TESTING
 
 /*
 tests_deep_copy_snapshot
-  Verifies deep_copy_snapshot captures by copy and restores by assignment.
+  Verifies DDeepCopySnapshot captures by copy and restores by assignment.
   Tests the following:
   - snapshot_type_for<State> is the state type itself
   - a captured value restores the pre-mutation state
@@ -49,7 +49,7 @@ bool tests_deep_copy_snapshot()
 
 /*
 tests_clone_snapshot
-  Verifies clone_snapshot captures via clone().
+  Verifies DCloneSnapshot captures via clone().
   Tests the following:
   - a captured clone restores the pre-mutation state
 */
@@ -65,7 +65,7 @@ bool tests_clone_snapshot()
 
 /*
 tests_serialized_snapshot
-  Verifies serialized_snapshot captures via serialize() and restores via
+  Verifies DSerializedSnapshot captures via serialize() and restores via
   deserialize().
   Tests the following:
   - the snapshot is the serialized byte form
@@ -88,7 +88,7 @@ bool tests_serialized_snapshot()
 
 /*
 tests_delta_snapshot_baseline
-  Verifies delta_snapshot's baseline capture and restore.
+  Verifies DDeltaSnapshot's baseline capture and restore.
   Tests the following:
   - the baseline record is flagged as a baseline
   - restoring from the baseline reconstructs the captured state from a default
@@ -113,7 +113,7 @@ bool tests_delta_snapshot_baseline()
 
 /*
 tests_delta_snapshot_delta
-  Verifies delta_snapshot's incremental delta capture and application.
+  Verifies DDeltaSnapshot's incremental delta capture and application.
   Tests the following:
   - the delta record is not flagged as a baseline
   - applying the delta advances the previous state to the current one
@@ -160,7 +160,7 @@ bool tests_delta_record()
 
 /*
 tests_external_snapshot
-  Verifies external_snapshot delegates capture and restore to user callables.
+  Verifies DExternalSnapshot delegates capture and restore to user callables.
   Tests the following:
   - capture invokes the user capture callable
   - restore invokes the user restore callable, reconstructing the state

@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [paradigm]                              adapter_tests_class_iface.cpp
 *
-*   The inheritance-based adapters and the forwarding policies: class_adapter
+*   The inheritance-based adapters and the forwarding policies: DClassAdapter
 * (section 5, public-Target / private-Adaptee MI with a protected
-* adaptee_ref()), interface_adapter (section 6, CRTP with a held adaptee),
-* and the method-forwarding policies forward_as_is / forward_with_transform
+* adaptee_ref()), DInterfaceAdapter (section 6, CRTP with a held adaptee),
+* and the method-forwarding policies DForwardAsIs / DForwardWithTransform
 * (section 7).
 *
-*   interface_adapter's const adaptee() is reached through by_pointer; its
+*   DInterfaceAdapter's const adaptee() is reached through by_pointer; its
 * default by_value store provides no const access (see BUG 2).
 *
 *
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_class_iface.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -31,10 +31,10 @@ NS_TESTING
 
 namespace
 {
-    // ================= class_adapter fixtures =================
+    // ================= DClassAdapter fixtures =================
 
     // shape_iface
-    //   type: the target interface class_adapter presents publicly.
+    //   type: the target interface DClassAdapter presents publicly.
     struct shape_iface
     {
         virtual
@@ -77,6 +77,7 @@ namespace
     // the derived class, so the base type is named through a namespace-scope
     // alias, the adaptee-taking constructors are inherited, and the adaptee
     // type is referred to via the public adaptee_type alias.
+    // forward declarations
     class rect_adapter;
 
     using rect_adapter_base =
@@ -107,7 +108,7 @@ namespace
         }
     };
 
-    // ================= interface_adapter fixtures =================
+    // ================= DInterfaceAdapter fixtures =================
 
     // stack_deque
     //   type: a deque-ish face over std::stack<int>, held by_value (the default
@@ -146,7 +147,7 @@ namespace
     };
 
     // counter_box
-    //   type: a trivial adaptee for the by_pointer interface_adapter.
+    //   type: a trivial adaptee for the by_pointer DInterfaceAdapter.
     struct counter_box
     {
         int m_n;
@@ -202,7 +203,7 @@ namespace
     };
 
     // doubler
-    //   type: an argument transform for forward_with_transform.
+    //   type: an argument transform for DForwardWithTransform.
     struct doubler
     {
         int operator()(
@@ -216,7 +217,7 @@ namespace
 
 /*
 tests_class_adapter_basic
-  Verifies class_adapter delegation through the protected adaptee_ref().
+  Verifies DClassAdapter delegation through the protected adaptee_ref().
   Tests the following:
   - the target method resolves to the adaptee implementation
   - mutation through the non-const adaptee_ref() is reflected
@@ -239,7 +240,7 @@ bool tests_class_adapter_basic()
 
 /*
 tests_class_adapter_polymorphism
-  Verifies class_adapter satisfies the target interface polymorphically.
+  Verifies DClassAdapter satisfies the target interface polymorphically.
   Tests the following:
   - a base-class reference dispatches to the adapter's override
   - a base-class pointer does the same
@@ -262,7 +263,7 @@ bool tests_class_adapter_polymorphism()
 
 /*
 tests_class_adapter_constructors
-  Verifies class_adapter's three constructors and its type aliases.
+  Verifies DClassAdapter's three constructors and its type aliases.
   Tests the following:
   - default construction yields a default adaptee
   - copy-from-adaptee construction
@@ -318,7 +319,7 @@ bool tests_class_adapter_const_adaptee_ref()
 
 /*
 tests_interface_adapter_by_value
-  Verifies interface_adapter under the default by_value ownership.
+  Verifies DInterfaceAdapter under the default by_value ownership.
   Tests the following:
   - default construction yields an empty adaptee
   - value construction moves a prebuilt adaptee in
@@ -359,7 +360,7 @@ bool tests_interface_adapter_by_value()
 
 /*
 tests_interface_adapter_by_pointer
-  Verifies interface_adapter under by_pointer ownership.
+  Verifies DInterfaceAdapter under by_pointer ownership.
   Tests the following:
   - value construction over a pointer to a live adaptee
   - non-const adaptee() mutates the pointee
@@ -382,7 +383,7 @@ bool tests_interface_adapter_by_pointer()
 
 /*
 tests_interface_adapter_const_adaptee
-  Verifies the const overload of interface_adapter::adaptee() on a const
+  Verifies the const overload of DInterfaceAdapter::adaptee() on a const
   adapter (via by_pointer, which supports const access).
   Tests the following:
   - a const adapter reads its adaptee through const adaptee()
@@ -403,7 +404,7 @@ bool tests_interface_adapter_const_adaptee()
 
 /*
 tests_forward_as_is
-  Verifies the forward_as_is policy (identity method forwarding).
+  Verifies the DForwardAsIs policy (identity method forwarding).
   Tests the following:
   - invoke() calls the named member with the given arguments
   - state changes on the adaptee persist across calls
@@ -426,7 +427,7 @@ bool tests_forward_as_is()
 
 /*
 tests_forward_with_transform
-  Verifies the forward_with_transform policy (argument-transforming forward).
+  Verifies the DForwardWithTransform policy (argument-transforming forward).
   Tests the following:
   - each argument is passed through the transform before the member call
 */

@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -75,8 +75,8 @@ bool tests_memento_target_concept()
 tests_snapshot_strategy_concept
   Verifies the snapshot_strategy concept.
   Tests the following:
-  - satisfied by deep_copy_snapshot for a copyable state
-  - satisfied by clone_snapshot for a clonable state
+  - satisfied by DDeepCopySnapshot for a copyable state
+  - satisfied by DCloneSnapshot for a clonable state
 */
 bool tests_snapshot_strategy_concept()
 {
@@ -95,7 +95,7 @@ bool tests_snapshot_strategy_concept()
 tests_history_policy_concept
   Verifies the history_policy concept.
   Tests the following:
-  - satisfied by unlimited_history and bounded_history over a memento container
+  - satisfied by DUnlimitedHistory and DBoundedHistory over a memento container
 */
 bool tests_history_policy_concept()
 {

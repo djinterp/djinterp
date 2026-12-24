@@ -7,7 +7,7 @@
 * Each factory is checked for both correct type deduction and working
 * behavior.
 *
-*   make_object_adapter hard-wires by_reference and is therefore gated on
+*   make_object_adapter hard-wires DByReference and is therefore gated on
 * D_ADAPTER_BYREF_FIXED (see BUG 1); make_owning_adapter (by_value) covers the
 * object-adapter factory path in the meantime.
 *
@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_factory.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -32,7 +32,7 @@ NS_TESTING
 
 namespace
 {
-    // add3 / inc : function_adapter factory inputs.
+    // add3 / inc : DFunctionAdapter factory inputs.
     struct add3
     {
         int operator()(int _a, int _b, int _c) const { return _a + _b + _c; }
@@ -43,7 +43,7 @@ namespace
         int operator()(int _x) const { return _x + 1; }
     };
 
-    // cstr_len / size_to_int : result_adapter factory inputs.
+    // cstr_len / size_to_int : DResultAdapter factory inputs.
     struct cstr_len
     {
         std::size_t operator()(
@@ -81,9 +81,9 @@ namespace
 
 /*
 tests_make_object_adapter
-  Verifies make_object_adapter (deduces a by_reference object_adapter).
+  Verifies make_object_adapter (deduces a DByReference DObjectAdapter).
   Tests the following (only when D_ADAPTER_BYREF_FIXED - see BUG 1):
-  - the deduced ownership policy is by_reference
+  - the deduced ownership policy is DByReference
   - size()/get() delegate correctly
 */
 bool tests_make_object_adapter()
@@ -105,14 +105,14 @@ bool tests_make_object_adapter()
 
     return ok;
 #else
-    // BLOCKED by BUG 1: make_object_adapter returns a by_reference adapter.
+    // BLOCKED by BUG 1: make_object_adapter returns a DByReference adapter.
     return true;
 #endif
 }
 
 /*
 tests_make_owning_adapter
-  Verifies make_owning_adapter (deduces a by_value owning object_adapter).
+  Verifies make_owning_adapter (deduces a by_value owning DObjectAdapter).
   Tests the following:
   - the deduced ownership policy is by_value and adaptee_type is correct
   - non-const get() reads/writes the owned copy; the source is untouched
@@ -177,7 +177,7 @@ bool tests_make_function_adapter_passthrough()
 
 /*
 tests_make_result_adapter
-  Verifies make_result_adapter (deduces a result_adapter).
+  Verifies make_result_adapter (deduces a DResultAdapter).
   Tests the following:
   - the inner result is transformed by the result transform
 */
@@ -194,7 +194,7 @@ bool tests_make_result_adapter()
 
 /*
 tests_make_compose
-  Verifies make_compose (deduces a compose_adapter).
+  Verifies make_compose (deduces a DComposeAdapter).
   Tests the following:
   - composition evaluates outer(inner(args...))
 */
@@ -211,7 +211,7 @@ bool tests_make_compose()
 
 /*
 tests_make_adapted_ref
-  Verifies make_adapted_ref (deduces an adapted_ref).
+  Verifies make_adapted_ref (deduces a DAdaptedRef).
   Tests the following:
   - adaptee_type is correct
   - size()/get() delegate and write-through get() reaches the adaptee

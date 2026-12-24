@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_ADAPTER_TESTS_
@@ -45,31 +45,31 @@
 ///                BUG NOTES (adapter.hpp, as shipped)                       ///
 ///////////////////////////////////////////////////////////////////////////////
 //
-//   BUG 1 - object_adapter / interface_adapter cannot be built by_reference.
+//   BUG 1 - DObjectAdapter / DInterfaceAdapter cannot be built DByReference.
 //   The single storing constructor move-initializes its member:
 //
-//       explicit object_adapter(stored_type _adaptee)
+//       explicit DObjectAdapter(stored_type _adaptee)
 //           : m_adaptee(std::move(_adaptee)) {}      // adapter.hpp ~line 562
 //
-//   For the DEFAULT by_reference policy, stored_type is `_Adaptee&`, so the
+//   For the DEFAULT DByReference policy, stored_type is `_Adaptee&`, so the
 //   member is a reference and std::move(_adaptee) is an rvalue: binding a
-//   non-const lvalue reference to an rvalue is ill-formed.  Every by_reference
+//   non-const lvalue reference to an rvalue is ill-formed.  Every DByReference
 //   instantiation (the module's headline usage, plus make_object_adapter and
-//   constrained_adapt, which hard-wire by_reference) fails to construct.  The
-//   same constructor shape breaks interface_adapter<_,_,by_reference> (and its
+//   constrained_adapt, which hard-wire DByReference) fails to construct.  The
+//   same constructor shape breaks DInterfaceAdapter<_,_,DByReference> (and its
 //   defaulted default-ctor is deleted anyway, a reference member being
 //   non-default-initializable).  Minimal fix: do not std::move when the store
 //   is a reference - e.g. a value/reference-store overload, or bind directly.
 //
 //   BUG 2 - size() / const access unusable for owning policies.  by_value,
-//   by_shared_ptr and by_unique_ptr expose only a NON-const access:
+//   DBySharedPtr and DByUniquePtr expose only a NON-const access:
 //
 //       static reference_type access(stored_type& _s) noexcept;   // no const
 //
-//   object_adapter::size() is unconditionally const and routes through the
+//   DObjectAdapter::size() is unconditionally const and routes through the
 //   const adaptee(), which needs `access(const stored_type&)`; that overload
 //   does not exist, so size() (and const get()/adaptee()) is ill-formed for
-//   the owning policies.  interface_adapter's const adaptee() is blocked the
+//   the owning policies.  DInterfaceAdapter's const adaptee() is blocked the
 //   same way under by_value.  Minimal fix: add a const access overload to each
 //   owning policy.
 //
@@ -77,14 +77,14 @@
 //   so neither is detectable via std::is_constructible or a decltype probe -
 //   hence the macro gate rather than a compile-time negative assertion.  The
 //   working policies cover the very same member logic: by_pointer exercises
-//   object_adapter's size()/get()/adaptee()/forward() in full, and by_value +
-//   by_pointer together cover interface_adapter.  So the coverage actually
-//   lost while the gate is off is only the by_reference construction lines and
-//   the two by_reference factory bodies.
+//   DObjectAdapter's size()/get()/adaptee()/forward() in full, and by_value +
+//   by_pointer together cover DInterfaceAdapter.  So the coverage actually
+//   lost while the gate is off is only the DByReference construction lines and
+//   the two DByReference factory bodies.
 //
 //   D_ADAPTER_BYREF_FIXED
 //     macro: define to 1 once adapter.hpp's constructor is fixed to activate
-//   the by_reference construction tests, make_object_adapter, and
+//   the DByReference construction tests, make_object_adapter, and
 //   constrained_adapt (uncomment the line below, or pass -D on the build).
 // #define D_ADAPTER_BYREF_FIXED 1
 

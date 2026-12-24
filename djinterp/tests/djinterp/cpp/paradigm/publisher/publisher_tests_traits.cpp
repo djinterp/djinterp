@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_traits.cpp
 //   The conformance traits (section 8) and the C++20 concepts (section 9).
@@ -18,8 +18,8 @@
 //
 //   Each SFINAE detector is exercised against a conforming broker (the bus) and
 // against a type that cannot possibly satisfy it (int). is_subscription draws a
-// finer distinction worth pinning: subscription and scoped_subscription both
-// expose active() + unsubscribe(), so both satisfy it, but scoped_subscriptions
+// finer distinction worth pinning: subscription and DScopedSubscription both
+// expose active() + unsubscribe(), so both satisfy it, but DScopedSubscriptions
 // - which offers only unsubscribe_all() and no active() - does NOT, even though
 // it is very much part of the handle family.
 
@@ -133,8 +133,8 @@ tests_trait_is_subscription
   Verifies the subscription-handle protocol trait (active + unsubscribe).
   Tests the following:
   - a subscription satisfies it
-  - a scoped_subscription satisfies it too (it forwards both members)
-  - scoped_subscriptions does NOT: it exposes unsubscribe_all(), not
+  - a DScopedSubscription satisfies it too (it forwards both members)
+  - DScopedSubscriptions does NOT: it exposes unsubscribe_all(), not
     unsubscribe(), and has no active()
   - an unrelated type does not
 */

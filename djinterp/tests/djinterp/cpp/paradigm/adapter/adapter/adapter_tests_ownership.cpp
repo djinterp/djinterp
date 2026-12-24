@@ -2,15 +2,15 @@
 * djinterp [paradigm]                                adapter_tests_ownership.cpp
 *
 *   Feature gates (section 1) and the five ownership storage policies
-* (section 2): by_reference, by_pointer, by_value, by_shared_ptr,
-* by_unique_ptr - their storage typedefs and access() behavior in isolation.
+* (section 2): DByReference, by_pointer, by_value, DBySharedPtr,
+* DByUniquePtr - their storage typedefs and access() behavior in isolation.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_ownership.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -52,7 +52,7 @@ bool tests_feature_gates()
 
 /*
 tests_by_reference
-  Verifies the by_reference ownership policy.
+  Verifies the DByReference ownership policy.
   Tests the following:
   - stored_type and reference_type are both _Adaptee&
   - access() returns a reference bound to the very same object
@@ -148,7 +148,7 @@ bool tests_by_value()
 
 /*
 tests_by_shared_ptr
-  Verifies the by_shared_ptr ownership policy.
+  Verifies the DBySharedPtr ownership policy.
   Tests the following:
   - stored_type is std::shared_ptr<_Adaptee>, reference_type is _Adaptee&
   - access() dereferences the shared_ptr to the managed object
@@ -181,7 +181,7 @@ bool tests_by_shared_ptr()
 
 /*
 tests_by_unique_ptr
-  Verifies the by_unique_ptr ownership policy.
+  Verifies the DByUniquePtr ownership policy.
   Tests the following:
   - stored_type is std::unique_ptr<_Adaptee>, reference_type is _Adaptee&
   - access() dereferences the unique_ptr to the managed object

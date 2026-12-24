@@ -5,14 +5,14 @@
 * function pointer. Covers construction, connect/replace, disconnect, the void
 * and non-void notify paths (including the R{} fallback when unconnected),
 * operator(), get, capacity, a std::function override for captures, multi-arg
-* forwarding, and the observer_ptr alias (section 7).
+* forwarding, and the DObserverPtr alias (section 7).
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_delegate.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -239,9 +239,9 @@ bool tests_delegate_multi_arg()
 
 /*
 tests_observer_ptr_alias
-  Verifies the observer_ptr convenience alias (section 7).
+  Verifies the DObserverPtr convenience alias (section 7).
   Tests the following:
-  - observer_ptr<Sig> is exactly delegate<Sig>
+  - DObserverPtr<Sig> is exactly delegate<Sig>
   - it behaves as a single-slot delegate
 */
 bool tests_observer_ptr_alias()

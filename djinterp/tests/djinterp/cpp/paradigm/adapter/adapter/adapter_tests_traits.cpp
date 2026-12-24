@@ -6,14 +6,14 @@
 * has_insert / has_subscript_operator), value-type compatibility and the
 * invocable-mapping probe, the public traits (are_value_type_compatible,
 * is_structurally_adaptable, is_invocable_adapter and their _v forms), and the
-* adaptation_class aggregate.
+* DAdaptationClass aggregate.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -432,7 +432,7 @@ bool tests_is_invocable_adapter()
 
 /*
 tests_adaptation_class
-  Verifies the adaptation_class aggregate classification across three adaptees
+  Verifies the DAdaptationClass aggregate classification across three adaptees
   chosen to drive every member true and false at least once.
   Tests the following:
   - vector<int>: values compatible, structurally adaptable, iterable, sized,

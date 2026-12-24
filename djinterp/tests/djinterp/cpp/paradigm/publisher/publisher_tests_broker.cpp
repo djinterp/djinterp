@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_broker.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_broker.cpp
 //   The broker CRTP base (section 6): the subscribe / publish / unsubscribe
@@ -18,11 +18,11 @@
 // protected constructor, so it is exercised through the concrete bus - which
 // overrides nothing and therefore tests the base's default behaviour exactly.
 //
-//   The eager/lazy split is the recurring theme: broker::unsubscribe(token),
+//   The eager/lazy split is the recurring theme: DBroker::unsubscribe(token),
 // unsubscribe_topic() and unsubscribe_all() ERASE entries (and drop the topic
-// bucket once empty), whereas subscription::unsubscribe() only flips the shared
-// flag - so a lazily revoked entry is skipped by publish and vanishes from the
-// live counts while its storage lingers until compact() reclaims it.
+// bucket once empty), whereas DSubscription::unsubscribe() only flips the
+// shared flag - so a lazily revoked entry is skipped by publish and vanishes
+// from the live counts while its storage lingers until compact() reclaims it.
 
 // FLOOR, FOR NOW: below C++11, publisher's floor, this unit is empty, as
 // publisher.hpp is (README rule 5).
@@ -199,7 +199,7 @@ bool tests_broker_publish_topic_isolation()
 tests_broker_publish_message
   Verifies the message-envelope publish overload.
   Tests the following:
-  - a pubsub_message is routed to its own topic's subscribers
+  - a DPubsubMessage is routed to its own topic's subscribers
 */
 bool tests_broker_publish_message()
 {

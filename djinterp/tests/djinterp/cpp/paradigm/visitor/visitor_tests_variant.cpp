@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_variant.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -108,7 +108,7 @@ bool tests_overloaded_deduction_guide()
 
     auto deduced = DOverloaded{f, g};
 
-    // CTAD produced overloaded<F, G> over the two closure types
+    // CTAD produced DOverloaded<F, G> over the two closure types
     static_assert(std::is_same<decltype(deduced),
                                DOverloaded<decltype(f), decltype(g)> >::value,
                   "CTAD deduces the closure types");

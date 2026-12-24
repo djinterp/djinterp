@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [paradigm]                                  memento_tests_history.cpp
 *
-*   The history eviction policies (section 4): unlimited_history,
-* bounded_history (with its compile-time cap), and coalescing_history. Each is
+*   The history eviction policies (section 4): DUnlimitedHistory,
+* DBoundedHistory (with its compile-time cap), and DCoalescingHistory. Each is
 * tested at the policy level - should_push / after_push over a plain vector of
 * mementos - independent of the caretaker that composes them.
 *
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_history.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -31,7 +31,7 @@ namespace
 
 /*
 tests_unlimited_history
-  Verifies unlimited_history retains everything.
+  Verifies DUnlimitedHistory retains everything.
   Tests the following:
   - should_push always returns true
   - after_push leaves the container untouched
@@ -53,7 +53,7 @@ bool tests_unlimited_history()
 
 /*
 tests_bounded_history_evicts
-  Verifies bounded_history evicts oldest entries past the cap.
+  Verifies DBoundedHistory evicts oldest entries past the cap.
   Tests the following:
   - after_push trims the container down to the cap, dropping the oldest
 */
@@ -78,7 +78,7 @@ bool tests_bounded_history_evicts()
 
 /*
 tests_bounded_history_max_size
-  Verifies bounded_history exposes its compile-time cap.
+  Verifies DBoundedHistory exposes its compile-time cap.
   Tests the following:
   - the max_size constant equals the template argument
   - the default cap equals D_MEMENTO_DEFAULT_HISTORY_CAPACITY
@@ -96,7 +96,7 @@ bool tests_bounded_history_max_size()
 
 /*
 tests_coalescing_history_suppresses
-  Verifies coalescing_history suppresses a duplicate of the newest snapshot.
+  Verifies DCoalescingHistory suppresses a duplicate of the newest snapshot.
   Tests the following:
   - should_push is true for the first entry
   - should_push is false when the candidate equals the newest stored snapshot
@@ -115,7 +115,7 @@ bool tests_coalescing_history_suppresses()
 
 /*
 tests_coalescing_history_distinct
-  Verifies coalescing_history keeps a snapshot that differs from the newest.
+  Verifies DCoalescingHistory keeps a snapshot that differs from the newest.
   Tests the following:
   - should_push is true when the candidate differs from the newest stored one
 */

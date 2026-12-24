@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_traits.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -146,7 +146,7 @@ tests_trait_disconnect_detectors
   Verifies the disconnect-shape detectors.
   Tests the following:
   - has_disconnect_void is true only for delegate (argumentless disconnect)
-  - has_disconnect_by_id is true only for event (disconnect by slot_id)
+  - has_disconnect_by_id is true only for event (disconnect by DSlotId)
 */
 bool tests_trait_disconnect_detectors()
 {
@@ -233,7 +233,7 @@ bool tests_trait_is_delegate()
 tests_trait_is_event
   Verifies the is_event composite.
   Tests the following:
-  - true only for event (static capacity, slot_id-returning connect)
+  - true only for event (static capacity, DSlotId-returning connect)
 */
 bool tests_trait_is_event()
 {

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                publisher_tests_message.cpp
 *
-*   Tests of publisher.hpp's message envelope (section 4): pubsub_message's
+*   Tests of publisher.hpp's message envelope (section 4): DPubsubMessage's
 * constructors and type aliases.
 *
 *
@@ -9,10 +9,10 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_message.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_message.cpp
-//   The message envelope (section 4): pubsub_message pairs a topic with its
+//   The message envelope (section 4): DPubsubMessage pairs a topic with its
 // payload so a queued or asynchronous broker can store a message between
 // publication and delivery. Covers the three constructors and the exported
 // type aliases. The copy and move constructors are selected deliberately (const

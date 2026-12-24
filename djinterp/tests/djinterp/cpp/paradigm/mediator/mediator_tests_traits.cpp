@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_traits.cpp
 //   Feature gates (section 1) and the SFINAE protocol-detection traits
@@ -15,8 +15,8 @@
 // mediator_capability aggregate.
 //
 //   Notable, verified facts about the trait definitions: they probe SINGLE-
-// argument protocol methods, whereas the classic colleague_base/mediator_base
-// use two-argument signatures, and event_bus::subscribe is templated on the
+// argument protocol methods, whereas the classic DColleagueBase/DMediatorBase
+// use two-argument signatures, and DEventBus::subscribe is templated on the
 // event type - so those framework types deliberately do NOT satisfy the
 // narrow protocol probes.  The tests pin those truths down.
 
@@ -106,7 +106,7 @@ bool tests_feature_gates()
 tests_has_notify_method
   Verifies internal::has_notify_method (detects notify(const any&)).
   Tests the following:
-  - true for a type exposing notify(const any&) (mp_notify, event_bus)
+  - true for a type exposing notify(const any&) (mp_notify, DEventBus)
   - false for a type without it (mp_none, int)
 */
 bool tests_has_notify_method()
@@ -130,7 +130,7 @@ tests_has_subscribe_method
   Tests the following:
   - true for a type with the exact subscribe signature (mp_subscribe)
   - false for mp_none
-  - false for event_bus, whose subscribe is templated on the event type and so
+  - false for DEventBus, whose subscribe is templated on the event type and so
     cannot be called with a bare std::function (edge case)
 */
 bool tests_has_subscribe_method()
@@ -155,7 +155,7 @@ tests_has_set_mediator_method
   Tests the following:
   - true for a single-argument set_mediator(ptr) (mp_set_mediator)
   - false for mp_none
-  - false for colleague_base, whose set_mediator takes two arguments (edge case)
+  - false for DColleagueBase, whose set_mediator takes two arguments (edge case)
 */
 bool tests_has_set_mediator_method()
 {
@@ -178,7 +178,7 @@ tests_has_on_event_method
   Tests the following:
   - true for a single-argument on_event(const any&) (mp_on_event)
   - false for mp_none
-  - false for colleague_base, whose on_event takes two arguments (edge case)
+  - false for DColleagueBase, whose on_event takes two arguments (edge case)
 */
 bool tests_has_on_event_method()
 {
@@ -198,7 +198,7 @@ bool tests_has_on_event_method()
 tests_is_mediator_like
   Verifies is_mediator_like (true iff notify-capable).
   Tests the following:
-  - true for a notify-capable type (mp_notify, event_bus)
+  - true for a notify-capable type (mp_notify, DEventBus)
   - false otherwise (mp_none, int)
 */
 bool tests_is_mediator_like()

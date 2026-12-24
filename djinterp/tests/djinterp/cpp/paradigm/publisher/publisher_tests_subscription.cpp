@@ -9,16 +9,16 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_subscription.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_subscription.cpp
 //   The subscription handles (section 3). The crux here is the revocation
-// model: subscription::unsubscribe() is a LAZY revoke (flips the shared flag;
-// the entry lingers until compact()), subscription::release() detaches WITHOUT
+// model: DSubscription::unsubscribe() is a LAZY revoke (flips the shared flag;
+// the entry lingers until compact()), DSubscription::release() detaches WITHOUT
 // revoking (the registration keeps receiving), copies share one flag, and a
 // handle never dangles because the flag is shared rather than a back-pointer to
-// the broker. scoped_subscription adds move-only RAII on top;
-// scoped_subscriptions does the same for a whole group.
+// the broker. DScopedSubscription adds move-only RAII on top;
+// DScopedSubscriptions does the same for a whole group.
 
 // FLOOR, FOR NOW: below C++11, publisher's floor, this unit is empty, as
 // publisher.hpp is (README rule 5).
@@ -40,7 +40,7 @@ namespace
 {
     // move_assign
     //   helper: performs a move assignment through two references. Calling it
-    // with the same object twice exercises scoped_subscription's run-time
+    // with the same object twice exercises DScopedSubscription's run-time
     // self-move guard without the aliasing being visible at the call site.
     void move_assign(
         DScopedSubscription& _lhs,
@@ -443,7 +443,7 @@ bool tests_scoped_subscription_unsubscribe()
 tests_scoped_subscription_move_only
   Verifies the guard's special-member profile.
   Tests the following:
-  - scoped_subscription is move-constructible and move-assignable
+  - DScopedSubscription is move-constructible and move-assignable
   - it is neither copy-constructible nor copy-assignable
   - a plain subscription, by contrast, is copyable by design
 */

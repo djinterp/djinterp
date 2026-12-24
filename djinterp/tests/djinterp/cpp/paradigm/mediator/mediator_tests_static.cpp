@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_static.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -27,6 +27,7 @@ NS_TESTING
 
 namespace
 {
+    // forward declarations
     class ui_mediator;      // forward: colleagues are CRTP-parameterised on it
 
     // button : a static colleague that records the pings it is handed and can
@@ -51,7 +52,7 @@ namespace
     };
 
     // ui_mediator : the concrete mediator over the fixed {button, label} set.
-    // route() is the required hook that static_colleague::send() calls; here it
+    // route() is the required hook that DStaticColleague::send() calls; here it
     // fans the event out to every colleague except the originator.
     class ui_mediator : public DStaticMediator<ui_mediator, button, label>
     {

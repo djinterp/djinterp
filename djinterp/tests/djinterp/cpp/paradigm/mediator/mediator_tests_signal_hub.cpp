@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_signal_hub.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_signal_hub.cpp
 //   The named-channel multicast signal hub (section 6): connect (and the
@@ -14,10 +14,10 @@
 // emit and emit_typed, slot_count / slot_count_for, has_channel, and clear.
 // Only the string_view overload test body is dialect-gated.
 //
-//   NOTE: signal_hub::connect is ambiguous for a string LITERAL under C++17 -
+//   NOTE: DSignalHub::connect is ambiguous for a string LITERAL under C++17 -
 // the literal converts equally to const std::string& and to std::string_view
 // (BUG 3 in the suite header's notes; the module's own usage example trips
-// it).  These tests pass an explicit signal_id(...) to select the std::string
+// it).  These tests pass an explicit DSignalId(...) to select the std::string
 // overload unambiguously, which is what any caller must do until it is fixed.
 
 // std
@@ -32,9 +32,9 @@ NS_TESTING
 
 /*
 tests_signal_id_type
-  Verifies the signal_id alias.
+  Verifies the DSignalId alias.
   Tests the following:
-  - signal_id is std::string
+  - DSignalId is std::string
 */
 bool tests_signal_id_type()
 {

@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/paradigm/momento/memento.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -426,7 +426,7 @@ struct DMementoCapability
 //   static auto capture(const State& s) -> snapshot_type;
 //   static void restore(State& s, const snapshot_type& snap);
 //
-// The caretaker and undo_redo_stack are parameterized on these policies.
+// The caretaker and DUndoRedoStack are parameterized on these policies.
 
 // 3.1    DDeepCopySnapshot
 //------------------------------------------------------------------------------
@@ -768,7 +768,7 @@ struct DExternalSnapshot
 
     // make_external_snapshot
     /**
-     * @brief Factory for external_snapshot policies.
+     * @brief Factory for DExternalSnapshot policies.
      *
      * @param[in] _capture  makes a snapshot from a state.
      * @param[in] _restore  writes a snapshot back into a state.
@@ -1043,11 +1043,11 @@ struct DMemento
 //
 // Usage:
 //   class editor_state
-//       : public memento_originator<editor_state, deep_copy_snapshot>
+//       : public DMementoOriginator<editor_state, DDeepCopySnapshot>
 //   {
 //       std::string text;
 //   public:
-//       // deep_copy_snapshot uses copy ctor/assignment - nothing
+//       // DDeepCopySnapshot uses copy ctor/assignment - nothing
 //       // extra needed.
 //   };
 //
@@ -1121,7 +1121,7 @@ public:
         Derived& self = static_cast<Derived&>(*this);
 
         // preserve the originator's own bookkeeping across the restore: a
-        // whole-object snapshot policy (e.g. deep_copy_snapshot) round-trips
+        // whole-object snapshot policy (e.g. DDeepCopySnapshot) round-trips
         // m_sequence through the snapshotted state, which would otherwise
         // rewind the monotonic memento counter.
         const std::size_t saved_sequence = m_sequence;
@@ -1349,7 +1349,7 @@ private:
 // the undo stack and pushes to redo; redo does the reverse.
 //
 // Usage:
-//   undo_redo_stack<editor_state> history;
+//   DUndoRedoStack<editor_state> history;
 //   history.checkpoint(state);    // save current
 //   // ... mutate state ...
 //   history.undo(state);          // restore previous, push current to redo
@@ -1670,7 +1670,7 @@ public:
      *
      * RTTI-free; uses any's function-pointer type identity.
      *
-     * Note: no .template disambiguator - any_memento is not a class template,
+     * Note: no .template disambiguator - DAnyMemento is not a class template,
      * so m_state's type is not dependent.
      */
     template<typename Snapshot>
@@ -1879,7 +1879,7 @@ private:
 //------------------------------------------------------------------------------
 // DAnyMementoCaretaker
 //   class: caretaker managing a history of type-erased mementos.
-// Accepts any_memento directly; the caller is responsible for
+// Accepts DAnyMemento directly; the caller is responsible for
 // type consistency at restore time. Available from C++11.
 template<typename HistoryPolicy = DUnlimitedHistory>
 class DAnyMementoCaretaker
@@ -2091,7 +2091,7 @@ make_caretaker()
 
 // make_undo_redo
 /**
- * @brief Factory returning an undo_redo_stack for a given state type and
+ * @brief Factory returning a DUndoRedoStack for a given state type and
  *        policies.
  *
  * @return the empty stack.

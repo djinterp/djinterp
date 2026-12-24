@@ -6,11 +6,11 @@
 * to whatever you like. The user controls every byte:
 *
 *     ┌────────────────────────────────────────────────────────────────────┐
-*     │ Tier        Class             sizeof         Heap    Captures     │
+*     │ Tier        Class              sizeof         Heap    Captures     │
 *     ├────────────────────────────────────────────────────────────────────┤
-*     │ 0  minimal  delegate<Sig>     8  (fn_ptr)    no      no *         │
-*     │ 1  fixed    event<Sig,N>      16N+8 (fn_ptr) no      no *         │
-*     │ 2  dynamic  observer<Sig>     ~24 (vector)   yes     yes          │
+*     │ 0  minimal  DDelegate<Sig>     8  (fn_ptr)    no      no *         │
+*     │ 1  fixed    event<Sig,N>       16N+8 (fn_ptr) no      no *         │
+*     │ 2  dynamic  observer<Sig>      ~24 (vector)   yes     yes          │
 *     └────────────────────────────────────────────────────────────────────┘
 *     * unless Callable is overridden to std::function or similar
 *
@@ -22,7 +22,7 @@
 *     operator()            alias for notify
 *   What differs is cost, capacity, and lifetime management:
 *     - delegate:  single slot. connect() replaces. no connection handle.
-*     - event:     N slots. connect() returns slot_id. no heap.
+*     - event:     N slots. connect() returns DSlotId. no heap.
 *     - observer:  unlimited. connect() returns connection handle. RAII.
 *   Edits during a notify: a callable may connect and disconnect, on its
 * own observable or another, while it runs. Each notify walks the slots in
@@ -37,7 +37,7 @@
 * stateless lambdas decay to it). Default for observer is std::function
 * (supports captures, heap-allocates if needed). Override freely:
 *
-*     delegate<void(int), std::function<void(int)>>   // single, with captures
+*     DDelegate<void(int), std::function<void(int)>>   // single, with captures
 *     event<void(int), 4, std::function<void(int)>>   // 4 inline, with captures
 *     observer<void(int), void(*)(int)>               // dynamic, fn_ptr only
 *
@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/paradigm/observer/observer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -116,6 +116,7 @@ NS_DJINTERP
 //   Extracts return type, argument types, function pointer type, and arity
 // from a function signature like R(Args...).
 
+// forward declarations
 template<typename>
 struct sig_decompose;
 
@@ -135,7 +136,7 @@ struct sig_decompose<Ret(Args...)>
 //==============================================================================
 //   For observer<> tier only.
 //   A connection is a lightweight handle that marks a slot as dead when
-// disconnected or destroyed (via scoped_connection).  The observer owns the
+// disconnected or destroyed (via DScopedConnection).  The observer owns the
 // actual callable; the connection just flips a boolean.
 //
 //   Cost: one shared_ptr<bool> per connection (16 bytes typical).
@@ -421,6 +422,7 @@ private:
 //     DDelegate<void(int), std::function<void(int)>> d;
 //     d.connect([&](int x) { obj.handle(x); });      // fine - std::function
 
+// forward declarations
 // primary template (unspecialised)
 template<typename Signature,
          typename Callable = typename sig_decompose<Signature>::fn_ptr_type>
@@ -679,7 +681,7 @@ private:
 //               e.g. event<void(int), 4> ~ 72 bytes with fn_ptr.
 //   Heap:       never (unless Callable itself allocates).
 //   Captures:   no (with fn_ptr default).  Override Callable for captures.
-//   Lifetime:   connect() returns a slot_id (std::size_t).  disconnect(id)
+//   Lifetime:   connect() returns a DSlotId (std::size_t).  disconnect(id)
 //               nulls that slot.  Slots are reused on next connect().
 //   Edits:      a callable may connect, disconnect and compact while it
 //               runs.  A notify walks the slots filled when it began, by
@@ -695,6 +697,7 @@ private:
 //     on_resize.notify(80, 24);
 //     on_resize.disconnect(id);
 
+// forward declarations
 // primary template (unspecialised)
 template<typename Signature,
          std::size_t Capacity,
@@ -1076,7 +1079,7 @@ private:
 //   Heap:       yes - both the vector and connection tracking allocate.
 //   Captures:   yes (std::function default).
 //   Lifetime:   connect() returns a connection handle.  The handle can be
-//               stored in a scoped_connection for RAII, or disconnected
+//               stored in a DScopedConnection for RAII, or disconnected
 //               manually.  Destroying the observer invalidates all handles
 //               (they become no-ops, not dangling).
 //   Edits:      a callable may connect, disconnect, disconnect_all and
@@ -1093,6 +1096,7 @@ private:
 //
 //   Use delegate or event when you need tighter control.
 
+// forward declarations
 // primary template
 template<typename Signature,
          typename Callable = std::function<Signature>>
@@ -1483,7 +1487,7 @@ NS_INTERNAL
     {};
 
     // has_disconnect_by_id
-    //   T has .disconnect(slot_id) (event-style).
+    //   T has .disconnect(DSlotId) (event-style).
     template<typename,
              typename = void>
     struct has_disconnect_by_id : std::false_type
@@ -1513,7 +1517,7 @@ NS_INTERNAL
     {};
 
     // connect_returns_slot_id
-    //   T.connect(callable) returns a slot_id (event-style).
+    //   T.connect(callable) returns a DSlotId (event-style).
     template<typename,
              typename = void>
     struct connect_returns_slot_id : std::false_type
@@ -1653,7 +1657,7 @@ D_CONSTEXPR_INLINE_VAR bool is_delegate_v = is_delegate<Type>::value;
 
 // is_event
 //   type trait: fixed-capacity observable.  capacity > 0, connect returns
-// slot_id.
+// DSlotId.
 template<typename Type>
 struct is_event : conjunction<
     is_observable<Type>,

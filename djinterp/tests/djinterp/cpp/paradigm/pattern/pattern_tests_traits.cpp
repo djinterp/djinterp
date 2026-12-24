@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : pattern_tests_traits.cpp
 //   The pattern traits (section 5) and the C++20 concept (section 7): the
@@ -26,7 +26,7 @@ NS_TESTING
 
 namespace
 {
-    // a plain conforming pattern that does NOT derive from pattern<> - proves
+    // a plain conforming pattern that does NOT derive from DPattern<> - proves
     // the traits check the protocol shape, not the base class.
     struct DPlainConforming
     {

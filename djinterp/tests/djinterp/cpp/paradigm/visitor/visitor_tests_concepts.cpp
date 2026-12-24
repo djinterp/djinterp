@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -119,7 +119,7 @@ namespace
     };
 
     // rootless_acyclic
-    //   fixture: has the per-type interfaces but NOT the acyclic_visitor root,
+    //   fixture: has the per-type interfaces but NOT the DAcyclicVisitor root,
     // so it can never be passed to accept() - the dynamic_cast has nothing to
     // start from. It is the case the concept's first conjunct exists to catch.
     struct rootless_acyclic : DVisitorOf<acyclic_circle>
@@ -285,7 +285,7 @@ bool tests_concept_visitor_for_rejects_partial_visitor()
 /*
 tests_concept_acyclic_visitor_for
   Verifies acyclic_visitor_for admits a proper acyclic visitor - one that
-  derives from the type-erased root AND from visitor_of<E> for every element
+  derives from the type-erased root AND from DVisitorOf<E> for every element
   listed.  Unlike the two concepts above, this one is about INHERITANCE, because
   the acyclic dispatch is a dynamic_cast and only a real base subobject can be
   found by one. Tests the following:

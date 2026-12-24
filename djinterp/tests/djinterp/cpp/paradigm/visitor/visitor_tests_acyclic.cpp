@@ -6,7 +6,7 @@
 *   The classic form couples the two hierarchies: a visitor must name every
 * element type it can be handed, so adding an element forces every visitor to
 * change.  The acyclic form breaks that cycle by type-erasing the visitor root
-* down to `acyclic_visitor` - which names NO element type at all - and having
+* down to `DAcyclicVisitor` - which names NO element type at all - and having
 * the element recover the interface it needs by dynamic_cast at the point of
 * dispatch.  The element set is therefore OPEN: a visitor handles what it cares
 * about, and an element it does not handle is not an error.
@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_acyclic.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -92,11 +92,11 @@ namespace
 tests_acyclic_visitor_is_polymorphic
   Verifies the type-erased visitor root has a vtable.  Everything in this
   section rests on it: D_ACYCLIC_VISITABLE dispatches by dynamic_cast from an
-  acyclic_visitor&, and dynamic_cast requires a polymorphic source.  A root
+  DAcyclicVisitor&, and dynamic_cast requires a polymorphic source.  A root
   without a virtual destructor would make the strategy impossible AND leak on
   every delete-through-base.
   Tests the following:
-  - acyclic_visitor is polymorphic and has a virtual destructor
+  - DAcyclicVisitor is polymorphic and has a virtual destructor
   - it is NOT abstract: it names no element type and declares no visit(), so a
     visitor that handles nothing is a legitimate, constructible thing
 */
@@ -120,9 +120,9 @@ tests_visitor_of_is_abstract
   Verifies the per-type acyclic interface's visit() is pure virtual, so a
   visitor claiming to handle an element must actually implement it.
   Tests the following:
-  - visitor_of<E> and visitor_of<E, R> are abstract
+  - DVisitorOf<E> and DVisitorOf<E, R> are abstract
   - they are polymorphic, which the dynamic_cast's target must be
-  - visitor_of<E> is NOT related to acyclic_visitor: the interfaces are mixed in
+  - DVisitorOf<E> is NOT related to DAcyclicVisitor: the interfaces are mixed in
     independently, which is what lets a visitor pick an arbitrary subset
 */
 bool tests_visitor_of_is_abstract()
@@ -146,7 +146,7 @@ bool tests_visitor_of_is_abstract()
 tests_visitor_of_return_type_typedef
   Verifies the per-type interface advertises its return type.
   Tests the following:
-  - visitor_of<E, R>::return_type is R
+  - DVisitorOf<E, R>::return_type is R
   - a different R gives a DIFFERENT interface type, so return type is part of
     the interface's identity - which is why D_ACYCLIC_VISITABLE must name it
     when it casts
@@ -169,12 +169,12 @@ bool tests_visitor_of_return_type_typedef()
 
 /*
 tests_visitor_of_default_return_type_is_void
-  Verifies visitor_of's return type defaults to void, and that the defaulted
+  Verifies DVisitorOf's return type defaults to void, and that the defaulted
   spelling names the same type the element's macro will look for.  If these
   diverged, the dynamic_cast would search for an interface the visitor does not
   have, and every dispatch would silently fall through to the default.
   Tests the following:
-  - visitor_of<E> is visitor_of<E, void>
+  - DVisitorOf<E> is DVisitorOf<E, void>
   - a void-returning element's visitor derives from exactly that type
 */
 bool tests_visitor_of_default_return_type_is_void()
@@ -192,15 +192,15 @@ bool tests_visitor_of_default_return_type_is_void()
 
 /*
 tests_acyclic_visitable_default_is_void
-  Verifies acyclic_visitable is USABLE in its default form.  This is the shape
+  Verifies DAcyclicVisitable is USABLE in its default form.  This is the shape
   of bug C: the class carried a second template parameter of the form
   `_ReturnType _DefaultReturn = _ReturnType()`, which is a NON-TYPE parameter
   whose type is _ReturnType - and void is not a permitted type for one.  So
-  acyclic_visitable<void>, both the default and the spelling the header's own
+  DAcyclicVisitable<void>, both the default and the spelling the header's own
   usage comment gives, was ill-formed.  The parameter was never referenced by
   anything. Tests the following:
-  - acyclic_visitable<> instantiates, and elements derive from it
-  - acyclic_visitable<> and acyclic_visitable<void> are the SAME type, so the
+  - DAcyclicVisitable<> instantiates, and elements derive from it
+  - DAcyclicVisitable<> and DAcyclicVisitable<void> are the SAME type, so the
     default argument is present and correct
   - the class takes exactly one template argument now, so the explicit spelling
     a caller would reach for is the one that works
@@ -230,8 +230,8 @@ bool tests_acyclic_visitable_default_is_void()
 tests_acyclic_visitable_return_type_typedef
   Verifies the element root advertises the return type accept() produces.
   Tests the following:
-  - acyclic_visitable<R>::return_type is R, for void and for a value type
-  - it agrees with the visitor_of<E, R> the element's macro will dispatch
+  - DAcyclicVisitable<R>::return_type is R, for void and for a value type
+  - it agrees with the DVisitorOf<E, R> the element's macro will dispatch
     through
 */
 bool tests_acyclic_visitable_return_type_typedef()
@@ -254,7 +254,7 @@ tests_acyclic_visitable_is_abstract
   Verifies accept() is pure virtual, so an element cannot forget to implement
   it, and that the macro really satisfies it.
   Tests the following:
-  - acyclic_visitable<R> is abstract
+  - DAcyclicVisitable<R> is abstract
   - a concrete element expanding D_ACYCLIC_VISITABLE is not
 */
 bool tests_acyclic_visitable_is_abstract()
@@ -276,7 +276,7 @@ bool tests_acyclic_visitable_is_abstract()
 
 /*
 tests_d_acyclic_visitable_dispatches_to_the_matching_interface
-  Verifies accept() locates visitor_of<ThisType> on the visitor and calls it.
+  Verifies accept() locates DVisitorOf<ThisType> on the visitor and calls it.
   Tests the following:
   - each handled element reaches its own visit(), and only its own
   - the visitor received the element BY REFERENCE, so its mutation is visible on
@@ -369,11 +369,11 @@ bool tests_d_acyclic_visitable_ignores_unhandled()
 
 /*
 tests_d_acyclic_visitable_ignores_everything_for_a_blind_visitor
-  Verifies the degenerate case: a visitor that mixes in NO visitor_of<E> at all
+  Verifies the degenerate case: a visitor that mixes in NO DVisitorOf<E> at all
   is legal, constructible, and inert.  This is the far end of the open set, and
   it has to work, because "the visitor handles a subset" includes the empty
   subset. Tests the following:
-  - an acyclic_visitor with no interfaces at all constructs
+  - a DAcyclicVisitor with no interfaces at all constructs
   - every element accepts it without throwing
   - no element is touched
 */
@@ -469,7 +469,7 @@ tests_acyclic_visitor_is_decoupled_from_the_element_set
   late_element and late_visitor stand in for that: they are declared in this
   translation unit, long after round_visitor, and round_visitor's declaration
   has no idea they exist.  Under the classic form this could not be expressed at
-  all - concrete_visitor's element list would have had to name them.
+  all - DConcreteVisitor's element list would have had to name them.
   Tests the following:
   - the visitor ROOT is not parameterized on any element type
   - an existing visitor, which never heard of the new element, silently ignores

@@ -21,7 +21,7 @@
 * D_ENV_CPP_FEATURE_LANG_CONCEPTS.
 *
 *   BUILD PREREQUISITE (see the accompanying report): as shipped, the CRTP base
-* pattern<_Derived> names _Derived::input_type / key_type / value_type in its
+* DPattern<_Derived> names _Derived::input_type / key_type / value_type in its
 * public method SIGNATURES. Because the base is instantiated as part of a
 * derived pattern's base-clause - while _Derived is still incomplete - those
 * signatures fail to instantiate on a conforming compiler (GCC/Clang), so no
@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/paradigm/pattern/pattern_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PATTERN_TESTS_

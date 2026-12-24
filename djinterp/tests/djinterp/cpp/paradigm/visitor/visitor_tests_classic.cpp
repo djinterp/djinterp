@@ -3,7 +3,7 @@
 *
 *   Section II: the classic (Gamma-style) visitor.  Double dispatch over a
 * CLOSED element set: the visitor is required to handle every element, and
-* concrete_visitor enforces that by making each visit() pure virtual.
+* DConcreteVisitor enforces that by making each visit() pure virtual.
 *
 *   The hard part of this strategy is a structural one, and it is worth stating
 * plainly because it is what both of this section's bugs came from.  The
@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_classic.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -58,7 +58,7 @@ NS_TESTING
 tests_visitor_base_return_type_typedef
   Verifies the visitor root advertises its return type.
   Tests the following:
-  - visitor_base<R>::return_type is R, for void and for a non-trivial R
+  - DVisitorBase<R>::return_type is R, for void and for a non-trivial R
 */
 bool tests_visitor_base_return_type_typedef()
 {
@@ -76,12 +76,12 @@ bool tests_visitor_base_return_type_typedef()
 /*
 tests_visitor_base_is_polymorphic
   Verifies the visitor root has a vtable.  This is not decoration: D_VISITABLE
-  recovers the per-type interface from a visitor_base<R>& by cross-cast, and a
-  cross-cast requires the source to be polymorphic.  A visitor_base without a
+  recovers the per-type interface from a DVisitorBase<R>& by cross-cast, and a
+  cross-cast requires the source to be polymorphic.  A DVisitorBase without a
   virtual destructor would make the entire classic strategy impossible AND leak
   on every delete-through-base.
   Tests the following:
-  - visitor_base<R> is polymorphic
+  - DVisitorBase<R> is polymorphic
   - it has a virtual destructor, so deleting through it is well-defined
 */
 bool tests_visitor_base_is_polymorphic()
@@ -100,7 +100,7 @@ bool tests_visitor_base_is_polymorphic()
 tests_visitable_base_return_type_typedef
   Verifies the element root advertises the return type accept() produces.
   Tests the following:
-  - visitable_base<R>::return_type is R
+  - DVisitableBase<R>::return_type is R
   - it agrees with the visitor's return_type for the same R, which is what lets
     accept() forward visit()'s result unchanged
 */
@@ -122,7 +122,7 @@ bool tests_visitable_base_return_type_typedef()
 tests_visitable_base_is_abstract
   Verifies accept() is pure virtual, so an element cannot forget to implement
   it. Tests the following:
-  - visitable_base<R> is abstract
+  - DVisitableBase<R> is abstract
   - a concrete element that expands D_VISITABLE is NOT abstract, so the macro
     really does satisfy the pure virtual rather than merely adding an overload
     alongside it
@@ -148,7 +148,7 @@ bool tests_visitable_base_is_abstract()
 /*
 tests_visitor_of_impl_is_abstract
   Verifies the per-type interface's visit() is pure virtual.  This is what
-  forces a concrete_visitor to implement every element's overload - the
+  forces a DConcreteVisitor to implement every element's overload - the
   closed-set guarantee is nothing more than this pure virtual, repeated once per
   element. Tests the following:
   - visitor_of_impl<R, E> is abstract
@@ -170,12 +170,12 @@ bool tests_visitor_of_impl_is_abstract()
 
 /*
 tests_concrete_visitor_single_element
-  Verifies concrete_visitor instantiates and dispatches for a ONE-element set.
+  Verifies DConcreteVisitor instantiates and dispatches for a ONE-element set.
   The shipped overload-set chain failed here: its recursive case imported
   visit() from the terminal, and the terminal - the empty pack - declares none,
   so a single element was already a hard error.
   Tests the following:
-  - concrete_visitor<R, A> instantiates
+  - DConcreteVisitor<R, A> instantiates
   - a visitor deriving from it dispatches to visit(A&)
 */
 bool tests_concrete_visitor_single_element()
@@ -188,7 +188,7 @@ bool tests_concrete_visitor_single_element()
 
     ok = ok && (v.visit(c) == "only circle");
 
-    // and it is a visitor_base, so it can be handed to accept()
+    // and it is a DVisitorBase, so it can be handed to accept()
     ok = ok && (c.accept(v) == "only circle");
 
     return ok;
@@ -196,10 +196,10 @@ bool tests_concrete_visitor_single_element()
 
 /*
 tests_concrete_visitor_multiple_elements
-  Verifies concrete_visitor instantiates and dispatches for a MULTI-element set,
+  Verifies DConcreteVisitor instantiates and dispatches for a MULTI-element set,
   where the chain actually recurses.
   Tests the following:
-  - concrete_visitor<R, A, B, C> instantiates
+  - DConcreteVisitor<R, A, B, C> instantiates
   - each element reaches its own overload, and the three results are DISTINCT -
     a chain that collapsed the overloads onto one another would still return a
     string, just the wrong one
@@ -230,11 +230,11 @@ tests_concrete_visitor_is_a_visitor_base
   Verifies the composed visitor is usable where the element's accept() expects
   one, which is the only reason the composition exists.
   Tests the following:
-  - concrete_visitor<R, ...> derives from visitor_base<R>
+  - DConcreteVisitor<R, ...> derives from DVisitorBase<R>
   - a reference to the base binds to a concrete visitor
-  - the base is UNAMBIGUOUS - a layout that produced two visitor_base subobjects
+  - the base is UNAMBIGUOUS - a layout that produced two DVisitorBase subobjects
     would make this binding ill-formed, which is precisely what a per-type
-    interface deriving from visitor_base would have caused
+    interface deriving from DVisitorBase would have caused
 */
 bool tests_concrete_visitor_is_a_visitor_base()
 {
@@ -311,7 +311,7 @@ tests_concrete_visitor_is_abstract_until_all_visits_implemented
   form's central promise: you cannot construct a visitor that forgets an
   element, because every visit() in the composed base is pure virtual.
   Tests the following:
-  - concrete_visitor<R, A, B, C> is abstract
+  - DConcreteVisitor<R, A, B, C> is abstract
   - a derived visitor implementing every overload is NOT abstract
   - the per-element interfaces it composes are each abstract on their own
 */
@@ -382,8 +382,8 @@ bool tests_concrete_visitor_overload_set_is_unambiguous()
 tests_concrete_visitor_return_type_typedef
   Verifies the composed visitor re-advertises the return type.
   Tests the following:
-  - concrete_visitor<R, ...>::return_type is R
-  - it agrees with the visitor_base it composes
+  - DConcreteVisitor<R, ...>::return_type is R
+  - it agrees with the DVisitorBase it composes
 */
 bool tests_concrete_visitor_return_type_typedef()
 {
@@ -477,10 +477,10 @@ bool tests_d_visitable_double_dispatch_through_element_base()
 tests_d_visitable_dispatch_through_visitor_base
   Verifies dispatch works with the VISITOR type-erased too - both halves of the
   double dispatch erased at once.  This is the configuration D_VISITABLE
-  actually faces: accept()'s parameter is visitor_base<R>&, a type that declares
+  actually faces: accept()'s parameter is DVisitorBase<R>&, a type that declares
   no visit() at all, and the concrete interface has to be recovered by
   cross-cast. Tests the following:
-  - accept() works when the visitor is passed as visitor_base<R>&
+  - accept() works when the visitor is passed as DVisitorBase<R>&
   - the result is identical to passing the concrete visitor directly
   - it works for every element in the set, including through element base
     pointers

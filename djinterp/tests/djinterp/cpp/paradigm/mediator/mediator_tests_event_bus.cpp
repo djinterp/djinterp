@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_event_bus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_event_bus.cpp
 //   The type-indexed publish/subscribe event bus (section 4): subscription
@@ -26,9 +26,9 @@ NS_TESTING
 
 /*
 tests_subscription_token_type
-  Verifies the subscription_id alias.
+  Verifies the DSubscriptionId alias.
   Tests the following:
-  - subscription_id is std::size_t
+  - DSubscriptionId is std::size_t
 */
 bool tests_subscription_token_type()
 {

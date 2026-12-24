@@ -27,9 +27,9 @@
 * stand-in implementing the documented surface (has_value / holds<T> / get<T> /
 * type / reset); the suite depends only on that surface.
 *
-*   NOTE ON A FINDING: memento_originator::current_sequence() is documented as
+*   NOTE ON A FINDING: DMementoOriginator::current_sequence() is documented as
 * the monotonic id of the next memento, but with a whole-object snapshot policy
-* (deep_copy_snapshot) the counter lives inside the snapshotted state, so
+* (DDeepCopySnapshot) the counter lives inside the snapshotted state, so
 * restore_memento rewinds it. The suite is written to pass against the header as
 * shipped - it verifies state restoration and pre-restore monotonicity without
 * pinning the post-restore counter - so it stays green whether or not the
@@ -40,7 +40,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEMENTO_TESTS_
@@ -81,7 +81,7 @@ struct sr_state
 };
 
 // clonable_state
-//   type: provides clone() (used by clone_snapshot).
+//   type: provides clone() (used by DCloneSnapshot).
 struct clonable_state
 {
     int m_value;
@@ -93,7 +93,7 @@ struct clonable_state
 };
 
 // serializable_state
-//   type: provides serialize()/deserialize() (used by serialized_snapshot).
+//   type: provides serialize()/deserialize() (used by DSerializedSnapshot).
 struct serializable_state
 {
     int m_value;
@@ -115,7 +115,7 @@ struct serializable_state
 };
 
 // diffable_state
-//   type: provides diff()/apply_diff() (used by delta_snapshot). diff is a
+//   type: provides diff()/apply_diff() (used by DDeltaSnapshot). diff is a
 // signed value delta and apply_diff adds it, so the policy round-trips.
 struct diffable_state
 {
@@ -142,7 +142,7 @@ struct plain_state
 };
 
 // eq_state
-//   type: equality-comparable (used by coalescing_history and the equality
+//   type: equality-comparable (used by DCoalescingHistory and the equality
 // trait).
 struct eq_state
 {

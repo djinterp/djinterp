@@ -6,7 +6,7 @@
 * (invocability), and the constrained_adapt factory.
 *
 *   The whole TU is gated on D_ADAPTER_HAS_CONCEPTS so it degrades to no-op
-* predicates below C++20.  constrained_adapt returns a by_reference adapter,
+* predicates below C++20.  constrained_adapt returns a DByReference adapter,
 * so its runtime path is additionally gated on D_ADAPTER_BYREF_FIXED (BUG 1).
 *
 *
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_concepts.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -78,7 +78,7 @@ tests_adapter_for
   Verifies the adapter_for concept (exposes adaptee() and a size() convertible
   to std::size_t).
   Tests the following:
-  - satisfied by a concrete object_adapter (by_pointer)
+  - satisfied by a concrete DObjectAdapter (by_pointer)
   - rejected by a plain scalar
   - rejected by a bare adaptee that lacks the adapter surface
 */
@@ -155,7 +155,7 @@ bool tests_constrained_adapt()
 
     return ok;
 #else
-    // BLOCKED by BUG 1: constrained_adapt returns a by_reference adapter.
+    // BLOCKED by BUG 1: constrained_adapt returns a DByReference adapter.
     return true;
 #endif
 #else

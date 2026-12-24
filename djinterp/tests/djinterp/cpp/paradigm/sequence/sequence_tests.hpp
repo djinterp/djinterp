@@ -24,9 +24,9 @@
 * partial ordering that makes it MORE SPECIALIZED than the variadic
 * constructor, so every two-argument variadic call selects it and forwards the
 * pair straight to std::vector:
-*     sequence<int>(1, 2)      -> vector<int>(1, 2)    -> {2}      (silent!)
-*     sequence<int>(3, 5)      -> vector<int>(3, 5)    -> {5,5,5}  (silent!)
-*     sequence<string>(a, b)   -> no viable vector ctor -> HARD COMPILE ERROR
+*     DSequence<int>(1, 2)      -> vector<int>(1, 2)    -> {2}      (silent!)
+*     DSequence<int>(3, 5)      -> vector<int>(3, 5)    -> {5,5,5}  (silent!)
+*     DSequence<string>(a, b)   -> no viable vector ctor -> HARD COMPILE ERROR
 * The fix constrains the overload to genuine iterators, exactly as std::vector
 * constrains its own range constructor.  A second fix guards append() against
 * self-append, which otherwise inserts from a range aliasing its own storage
@@ -38,7 +38,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_SEQUENCE_TESTS_

@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests_factories.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : publisher_tests_factories.cpp
 //   The factories (section 10): make_bus builds a default synchronous bus for a
@@ -114,7 +114,7 @@ tests_make_message
   Verifies make_message builds an envelope with deduced argument types.
   Tests the following:
   - the topic and payload land in the message
-  - the deduced type is pubsub_message<Topic, Payload>
+  - the deduced type is DPubsubMessage<Topic, Payload>
   - the resulting message can be published through the matching overload
 */
 bool tests_make_message()

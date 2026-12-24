@@ -6,11 +6,11 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_classic.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_classic.cpp
-//   The classic, virtual-dispatch layer (section 3): colleague_id, the
-// abstract mediator_base / colleague_base, and the dynamic concrete_mediator.
+//   The classic, virtual-dispatch layer (section 3): DColleagueId, the
+// abstract DMediatorBase / DColleagueBase, and the dynamic DConcreteMediator.
 // A single concrete colleague fixture records what it receives and exposes the
 // protected send()/mediator() accessors so the routing can be observed.
 
@@ -27,7 +27,7 @@ NS_TESTING
 
 namespace
 {
-    // test_colleague : a concrete colleague_base that logs deliveries and
+    // test_colleague : a concrete DColleagueBase that logs deliveries and
     // surfaces the protected members for inspection.
     struct test_colleague : DColleagueBase
     {
@@ -65,9 +65,9 @@ namespace
 
 /*
 tests_colleague_id_type
-  Verifies the colleague_id alias.
+  Verifies the DColleagueId alias.
   Tests the following:
-  - colleague_id is std::size_t
+  - DColleagueId is std::size_t
 */
 bool tests_colleague_id_type()
 {
@@ -79,7 +79,7 @@ bool tests_colleague_id_type()
 
 /*
 tests_colleague_base_defaults
-  Verifies the default-constructed colleague_base state and set_mediator.
+  Verifies the default-constructed DColleagueBase state and set_mediator.
   Tests the following:
   - a fresh colleague reports id() == 0 and a null bound mediator
   - set_mediator(m, id) records both the pointer and the id

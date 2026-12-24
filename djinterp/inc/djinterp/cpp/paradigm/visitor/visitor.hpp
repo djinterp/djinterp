@@ -17,20 +17,20 @@
 *   - C++17    : variant_visitor, overloaded (fold + deduction guides)
 *   - C++20    : concept-constrained visitors
 *   Naming:
-*   visitor_base         - abstract visitor interface
-*   visitable_base       - abstract element interface
+*   DVisitorBase         - abstract visitor interface
+*   DVisitableBase       - abstract element interface
 *   DAcyclicVisitor      - type-erased acyclic visitor base
-*   visitor_of           - acyclic per-type visitor interface
-*   static_visitor       - CRTP-based compile-time visitor
+*   DVisitorOf           - acyclic per-type visitor interface
+*   DStaticVisitor       - CRTP-based compile-time visitor
 *   variant_visitor      - std::visit wrapper with overload support
 *   overloaded           - lambda overload set builder
 *   visit_result         - return type deduction trait
 *
 * HOW TO USE
 * ----------
-*   Include it and pick the strategy: derive from visitor_base and
-* visitable_base for classic double dispatch, from acyclic_visitor and
-* visitor_of for acyclic, from static_visitor for compile-time dispatch, or
+*   Include it and pick the strategy: derive from DVisitorBase and
+* DVisitableBase for classic double dispatch, from DAcyclicVisitor and
+* DVisitorOf for acyclic, from DStaticVisitor for compile-time dispatch, or
 * hand overloaded lambdas to variant_visitor for a std::variant.
 *
 * OPTIONS
@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/paradigm/visitor/visitor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -246,11 +246,11 @@ public:
 //------------------------------------------------------------------------------
 // D_VISITABLE
 //   macro: injects an accept() implementation into a concrete element
-// class. The element must inherit from visitable_base (or provide a
+// class. The element must inherit from DVisitableBase (or provide a
 // compatible interface). Calls visitor.visit(*this).
 //
 // Usage:
-//   class circle : public visitable_base<void>
+//   class circle : public DVisitableBase<void>
 //   {
 //   public:
 //       D_VISITABLE(void)
@@ -265,7 +265,7 @@ public:
 // polymorphic, so it is well-formed here.
 //
 //   The reference form is deliberate.  The classic visitor is a CLOSED set: a
-// visitor is REQUIRED to handle every element, and concrete_visitor makes each
+// visitor is REQUIRED to handle every element, and DConcreteVisitor makes each
 // visit() pure virtual precisely to enforce that.  A visitor that cannot accept
 // this element is therefore a program error, and throwing std::bad_cast reports
 // it loudly.  D_ACYCLIC_VISITABLE, whose element set is open, is the tolerant
@@ -375,7 +375,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // DConcreteVisitor
-//   class: convenience base that composes visitor_base with visit()
+//   class: convenience base that composes DVisitorBase with visit()
 // overloads for all specified element types. Derive from this and
 // implement each visit() overload.
 //
@@ -584,7 +584,7 @@ NS_END  // internal
 // Provides apply() which statically dispatches to the derived visit().
 //
 // Usage:
-//   class my_visitor : public static_visitor<my_visitor>
+//   class my_visitor : public DStaticVisitor<my_visitor>
 //   {
 //   public:
 //       void visit(circle& c)  { ... }
@@ -924,7 +924,7 @@ concept visitor_for =
 // 6.3    acyclic_visitor_for (concept)
 //------------------------------------------------------------------------------
 // acyclic_visitor_for
-//   concept: constrains a type that is both an acyclic_visitor and
+//   concept: constrains a type that is both a DAcyclicVisitor and
 // provides DVisitorOf<T> interfaces for all specified element types.
 template<typename    Visitor,
          typename... Elements>

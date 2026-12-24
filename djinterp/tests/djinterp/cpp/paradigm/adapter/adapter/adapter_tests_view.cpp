@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [paradigm]                                     adapter_tests_view.cpp
 *
-*   The non-owning view adapters (section 9): adapted_ref (mutable reference
-* view), adapted_const_ref (read-only view), and adapted_view (a projecting
+*   The non-owning view adapters (section 9): DAdaptedRef (mutable reference
+* view), DAdaptedConstRef (read-only view), and DAdaptedView (a projecting
 * view whose iterator applies a projection on dereference) - including the
 * full iterator-operator surface (*, pre/post ++, ==, !=).
 *
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_view.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -26,7 +26,7 @@ NS_TESTING
 
 namespace
 {
-    // DTimesTen : the projection used by the adapted_view tests.
+    // DTimesTen : the projection used by the DAdaptedView tests.
     struct DTimesTen
     {
         int operator()(
@@ -40,7 +40,7 @@ namespace
 
 /*
 tests_adapted_ref_basic
-  Verifies adapted_ref delegation and its type aliases.
+  Verifies DAdaptedRef delegation and its type aliases.
   Tests the following:
   - size()/get() delegate through the policy
   - adaptee() aliases the referenced object
@@ -71,7 +71,7 @@ bool tests_adapted_ref_basic()
 
 /*
 tests_adapted_ref_mutation
-  Verifies write-through semantics of the mutable adapted_ref.
+  Verifies write-through semantics of the mutable DAdaptedRef.
   Tests the following:
   - non-const get() writes reach the referenced object
   - mutation through adaptee() is visible via size()
@@ -96,7 +96,7 @@ bool tests_adapted_ref_mutation()
 
 /*
 tests_adapted_ref_const
-  Verifies the const overloads of adapted_ref.
+  Verifies the const overloads of DAdaptedRef.
   Tests the following:
   - const size() delegates through the policy
   - const get() returns a const reference
@@ -123,7 +123,7 @@ bool tests_adapted_ref_const()
 
 /*
 tests_adapted_const_ref
-  Verifies adapted_const_ref (read-only projection of an adaptee).
+  Verifies DAdaptedConstRef (read-only projection of an adaptee).
   Tests the following:
   - size()/get() delegate through the policy on a const view
   - adaptee() aliases the referenced object
@@ -151,7 +151,7 @@ bool tests_adapted_const_ref()
 
 /*
 tests_adapted_view_iteration
-  Verifies adapted_view traversal with a projection on dereference.
+  Verifies DAdaptedView traversal with a projection on dereference.
   Tests the following:
   - each element is transformed by the projection when iterated
   - adaptee_type / projection_type aliases resolve
@@ -187,7 +187,7 @@ bool tests_adapted_view_iteration()
 
 /*
 tests_adapted_view_iterator_ops
-  Verifies the adapted_view::iterator operator surface.
+  Verifies the DAdaptedView::iterator operator surface.
   Tests the following:
   - operator* applies the projection
   - pre-increment advances and returns *this
@@ -231,7 +231,7 @@ bool tests_adapted_view_iterator_ops()
 
 /*
 tests_adapted_view_size
-  Verifies adapted_view::size() passthrough to the underlying adaptee.
+  Verifies DAdaptedView::size() passthrough to the underlying adaptee.
   Tests the following:
   - size() reports the adaptee's element count
   - it reflects changes to the referenced adaptee

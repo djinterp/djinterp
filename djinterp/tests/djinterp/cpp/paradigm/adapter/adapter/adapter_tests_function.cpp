@@ -1,10 +1,10 @@
 /*******************************************************************************
 * djinterp [paradigm]                                 adapter_tests_function.cpp
 *
-*   The function-adapter layer (section 8): function_adapter (both the
+*   The function-adapter layer (section 8): DFunctionAdapter (both the
 * transforming primary template and the void-transform passthrough
-* specialization), result_adapter, argument_adapter (per-position transforms,
-* C++14+), and compose_adapter - each in its const and non-const operator()
+* specialization), DResultAdapter, DArgumentAdapter (per-position transforms,
+* C++14+), and DComposeAdapter - each in its const and non-const operator()
 * forms.
 *
 *
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_function.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -52,7 +52,7 @@ namespace
         }
     };
 
-    // cstr_len : length of a C string (result_adapter inner callable).
+    // cstr_len : length of a C string (DResultAdapter inner callable).
     struct cstr_len
     {
         std::size_t operator()(
@@ -82,7 +82,7 @@ namespace
         }
     };
 
-    // times2 / plus10 : per-position argument transforms for argument_adapter.
+    // times2 / plus10 : per-position argument transforms for DArgumentAdapter.
     struct DTimes2
     {
         int operator()(
@@ -115,7 +115,7 @@ namespace
         }
     };
 
-    // square / plus1 : the two stages for compose_adapter.
+    // square / plus1 : the two stages for DComposeAdapter.
     struct square
     {
         int operator()(
@@ -139,7 +139,7 @@ namespace
 
 /*
 tests_function_adapter_transform
-  Verifies function_adapter's transforming primary template.
+  Verifies DFunctionAdapter's transforming primary template.
   Tests the following:
   - each argument is passed through the transform, then to the inner callable
   - the transform-type / function-type aliases resolve
@@ -164,7 +164,7 @@ bool tests_function_adapter_transform()
 
 /*
 tests_function_adapter_transform_const
-  Verifies function_adapter's const operator() (transforming template).
+  Verifies DFunctionAdapter's const operator() (transforming template).
   Tests the following:
   - a const adapter invokes correctly through the const overload
 */
@@ -181,7 +181,7 @@ bool tests_function_adapter_transform_const()
 
 /*
 tests_function_adapter_passthrough
-  Verifies the void-transform function_adapter specialization.
+  Verifies the void-transform DFunctionAdapter specialization.
   Tests the following:
   - arguments are forwarded unchanged to the inner callable
   - the function-type alias resolves
@@ -220,7 +220,7 @@ bool tests_function_adapter_passthrough_const()
 
 /*
 tests_result_adapter
-  Verifies result_adapter (post-processing of the return value).
+  Verifies DResultAdapter (post-processing of the return value).
   Tests the following:
   - the inner result is passed through the result transform
   - the function-type / transform-type aliases resolve
@@ -245,7 +245,7 @@ bool tests_result_adapter()
 
 /*
 tests_result_adapter_const
-  Verifies result_adapter's const operator().
+  Verifies DResultAdapter's const operator().
   Tests the following:
   - a const result adapter transforms correctly through the const overload
 */
@@ -262,7 +262,7 @@ bool tests_result_adapter_const()
 
 /*
 tests_argument_adapter
-  Verifies argument_adapter (per-position argument transforms via a tuple).
+  Verifies DArgumentAdapter (per-position argument transforms via a tuple).
   Tests the following:
   - each argument is routed through its own positional transform
 */
@@ -283,7 +283,7 @@ bool tests_argument_adapter()
 
 /*
 tests_compose_adapter
-  Verifies compose_adapter (outer(inner(args...))).
+  Verifies DComposeAdapter (outer(inner(args...))).
   Tests the following:
   - the inner callable runs first, then the outer on its result
 */
@@ -303,7 +303,7 @@ bool tests_compose_adapter()
 
 /*
 tests_compose_adapter_const
-  Verifies compose_adapter's const operator().
+  Verifies DComposeAdapter's const operator().
   Tests the following:
   - a const compose adapter evaluates correctly through the const overload
 */

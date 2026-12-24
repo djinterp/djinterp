@@ -1,13 +1,13 @@
 /*******************************************************************************
 * djinterp [paradigm]                                   adapter_tests_object.cpp
 *
-*   The object_adapter (section 4): the composition adapter, exercised across
+*   The DObjectAdapter (section 4): the composition adapter, exercised across
 * every ownership policy and its delegated size()/get()/adaptee()/forward()
 * surface - both const and non-const where the policy permits.
 *
 *   Coverage note: by_pointer carries the full method surface (it supports
 * const access); the owning policies (by_value/by_shared_ptr/by_unique_ptr)
-* cover non-const delegation only, and by_reference construction is gated on
+* cover non-const delegation only, and DByReference construction is gated on
 * D_ADAPTER_BYREF_FIXED.  See the BUG NOTES in adapter_tests.hpp.
 *
 *
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/paradigm/adapter/adapter/adapter_tests_object.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -30,10 +30,10 @@ NS_TESTING
 
 /*
 tests_object_adapter_typedefs
-  Verifies object_adapter's public type aliases and the default ownership.
+  Verifies DObjectAdapter's public type aliases and the default ownership.
   Tests the following:
   - adaptee_type / adaptation_policy / ownership_policy resolve correctly
-  - the default ownership policy is by_reference
+  - the default ownership policy is DByReference
 */
 bool tests_object_adapter_typedefs()
 {
@@ -56,7 +56,7 @@ bool tests_object_adapter_typedefs()
 
 /*
 tests_object_adapter_by_reference
-  Verifies object_adapter under the by_reference ownership policy.
+  Verifies DObjectAdapter under the DByReference ownership policy.
   Tests the following (only when D_ADAPTER_BYREF_FIXED - see BUG 1):
   - construction over a live adaptee reference
   - size()/get() delegation and write-through get()
@@ -68,7 +68,7 @@ bool tests_object_adapter_by_reference()
     legacy_seq s;
     s.m_data = { 10, 20, 30 };
 
-    DObjectAdapter<legacy_seq, legacy_policy> a(s);   // default: by_reference
+    DObjectAdapter<legacy_seq, legacy_policy> a(s);   // default: DByReference
 
     bool ok = true;
 
@@ -81,7 +81,7 @@ bool tests_object_adapter_by_reference()
 
     return ok;
 #else
-    // BLOCKED by BUG 1: by_reference construction is ill-formed as shipped.
+    // BLOCKED by BUG 1: DByReference construction is ill-formed as shipped.
     // by_pointer (tests_object_adapter_by_pointer) covers the same delegation.
     return true;
 #endif
@@ -89,7 +89,7 @@ bool tests_object_adapter_by_reference()
 
 /*
 tests_object_adapter_by_pointer
-  Verifies object_adapter under the by_pointer ownership policy (the full
+  Verifies DObjectAdapter under the by_pointer ownership policy (the full
   non-owning method surface).
   Tests the following:
   - size()/get() delegate through the policy
@@ -123,7 +123,7 @@ bool tests_object_adapter_by_pointer()
 
 /*
 tests_object_adapter_by_value
-  Verifies object_adapter under the by_value (owning copy) ownership policy.
+  Verifies DObjectAdapter under the by_value (owning copy) ownership policy.
   Tests the following:
   - non-const get() reads and write-through mutate the OWNED copy
   - the original adaptee is untouched (a copy was stored)
@@ -154,7 +154,7 @@ bool tests_object_adapter_by_value()
 
 /*
 tests_object_adapter_by_shared_ptr
-  Verifies object_adapter under the by_shared_ptr ownership policy.
+  Verifies DObjectAdapter under the DBySharedPtr ownership policy.
   Tests the following:
   - get() delegates to the shared object
   - write-through get() is visible through the original shared_ptr
@@ -183,7 +183,7 @@ bool tests_object_adapter_by_shared_ptr()
 
 /*
 tests_object_adapter_by_unique_ptr
-  Verifies object_adapter under the by_unique_ptr (move-only) ownership policy.
+  Verifies DObjectAdapter under the DByUniquePtr (move-only) ownership policy.
   Tests the following:
   - construction by moving in a unique_ptr
   - get() delegation and write-through get()
@@ -211,7 +211,7 @@ bool tests_object_adapter_by_unique_ptr()
 
 /*
 tests_object_adapter_const_access
-  Verifies object_adapter's const-qualified overloads via by_pointer (the
+  Verifies DObjectAdapter's const-qualified overloads via by_pointer (the
   policy that supports const access).
   Tests the following:
   - const size() delegates through the policy
@@ -240,7 +240,7 @@ bool tests_object_adapter_const_access()
 
 /*
 tests_object_adapter_forward
-  Verifies object_adapter's variadic forward() delegation.
+  Verifies DObjectAdapter's variadic forward() delegation.
   Tests the following:
   - forward(v) routes through legacy_policy::forward (append + return new size)
   - repeated forwards accumulate on the adaptee

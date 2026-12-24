@@ -9,11 +9,11 @@
 *   The two-argument cases below are the ones that matter. With the iterator-
 * pair overload constrained to genuine iterators (see the suite header's build
 * note), a two-argument call of matching element type is variadic construction:
-*     sequence<int>(1, 2)             -> {1, 2}      (two elements)
-*     sequence<int>(size_type(3), 5)  -> {5, 5, 5}   (count + fill)
+*     DSequence<int>(1, 2)             -> {1, 2}      (two elements)
+*     DSequence<int>(size_type(3), 5)  -> {5, 5, 5}   (count + fill)
 * Count+fill for an arithmetic element type therefore needs its count spelled
 * as size_type; that is the unavoidable cost of offering a variadic ctor at all,
-* and it is what the module's own documented usage - sequence<int>(1,2,3,4,5) -
+* and it is what the module's own documented usage - DSequence<int>(1,2,3,4,5) -
 * asks for.
 *
 *
@@ -21,7 +21,7 @@
 * path:      /tests/djinterp/cpp/paradigm/sequence/sequence_tests_construction.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std

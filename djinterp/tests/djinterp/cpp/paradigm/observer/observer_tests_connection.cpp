@@ -2,8 +2,8 @@
 * djinterp [paradigm]                              observer_tests_connection.cpp
 *
 *   Connection handles (section 2): the plain connection (a shared alive flag),
-* the RAII scoped_connection (move-only, disconnects on destruction, with
-* release), and scoped_connections (bulk RAII). Connections are minted directly
+* the RAII DScopedConnection (move-only, disconnects on destruction, with
+* release), and DScopedConnections (bulk RAII). Connections are minted directly
 * from an observer so the alive flag is real.
 *
 *
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_connection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -79,7 +79,7 @@ bool tests_connection_reset()
 
 /*
 tests_scoped_connection_raii
-  Verifies scoped_connection disconnects on destruction.
+  Verifies DScopedConnection disconnects on destruction.
   Tests the following:
   - the slot is live while the guard is in scope
   - destroying the guard disconnects the slot
@@ -98,7 +98,7 @@ bool tests_scoped_connection_raii()
 
 /*
 tests_scoped_connection_move_ctor
-  Verifies the scoped_connection move constructor transfers the guard.
+  Verifies the DScopedConnection move constructor transfers the guard.
   Tests the following:
   - the moved-from guard no longer disconnects
   - the moved-to guard disconnects on destruction
@@ -118,7 +118,7 @@ bool tests_scoped_connection_move_ctor()
 
 /*
 tests_scoped_connection_move_assign
-  Verifies scoped_connection move assignment disconnects the prior guard.
+  Verifies DScopedConnection move assignment disconnects the prior guard.
   Tests the following:
   - move-assigning over a guard disconnects the slot it held
   - the new slot survives until the guard is destroyed
@@ -143,7 +143,7 @@ bool tests_scoped_connection_move_assign()
 
 /*
 tests_scoped_connection_release
-  Verifies scoped_connection::release surrenders the guard.
+  Verifies DScopedConnection::release surrenders the guard.
   Tests the following:
   - after release the slot survives the guard's destruction
 */
@@ -162,7 +162,7 @@ bool tests_scoped_connection_release()
 
 /*
 tests_scoped_connection_default
-  Verifies a default-constructed scoped_connection is inert.
+  Verifies a default-constructed DScopedConnection is inert.
   Tests the following:
   - a default guard reports not connected and destructs without effect
 */
@@ -175,7 +175,7 @@ bool tests_scoped_connection_default()
 
 /*
 tests_scoped_connections_add
-  Verifies scoped_connections::add tracks connections.
+  Verifies DScopedConnections::add tracks connections.
   Tests the following:
   - add grows the tracked size
 */
@@ -192,7 +192,7 @@ bool tests_scoped_connections_add()
 
 /*
 tests_scoped_connections_plus_equals
-  Verifies scoped_connections::operator+= tracks connections.
+  Verifies DScopedConnections::operator+= tracks connections.
   Tests the following:
   - operator+= grows the tracked size and chains
 */
@@ -209,7 +209,7 @@ bool tests_scoped_connections_plus_equals()
 
 /*
 tests_scoped_connections_raii
-  Verifies scoped_connections disconnects everything on destruction.
+  Verifies DScopedConnections disconnects everything on destruction.
   Tests the following:
   - all tracked slots are live inside the scope
   - destroying the group disconnects them all

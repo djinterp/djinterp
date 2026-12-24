@@ -12,7 +12,7 @@
 *
 *     classic   (II)   runtime, via a cross-cast to the per-type interface.
 *                      CLOSED set: the visitor must handle every element, and
-*                      concrete_visitor makes each visit() pure virtual to force
+*                      DConcreteVisitor makes each visit() pure virtual to force
 *                      it.  An unhandled element is a program error -> throws.
 *
 *     acyclic   (III)  runtime, via dynamic_cast to DVisitorOf<T>.
@@ -48,12 +48,12 @@
 *     B.  internal::visitor_of_base's recursive case writes
 *         `using visitor_of_base<R, Tail...>::visit;`, but the terminal
 *         visitor_of_base<R> declares no visit() at all, so the
-*         using-declaration names nothing.  concrete_visitor is a hard error for
+*         using-declaration names nothing.  DConcreteVisitor is a hard error for
 *         ANY element count. The chain also declared its own visit() overloads
 *         and never inherited visitor_of_impl, leaving D_VISITABLE's cast with
 *         no subobject to find.
 *
-*     C.  acyclic_visitable's second template parameter,
+*     C.  DAcyclicVisitable's second template parameter,
 *         `_ReturnType _DefaultReturn = _ReturnType()`, is a NON-TYPE parameter
 *         of type _ReturnType.  void is not a permitted type for one, so
 *         DAcyclicVisitable<void> - both the default AND the spelling the
@@ -74,7 +74,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_VISITOR_TESTS_
@@ -114,6 +114,7 @@ NS_TESTING
 // II. classic visitor - a CLOSED shape hierarchy over a std::string sink
 // ---------------------------------------------------------------------------
 
+// forward declarations
 class classic_circle;
 class classic_rect;
 class classic_tri;
@@ -262,6 +263,7 @@ public:
 // II. classic visitor - the void-return case
 // ---------------------------------------------------------------------------
 
+// forward declarations
 class dot;
 
 // dot_base
@@ -311,6 +313,7 @@ public:
 // III. acyclic visitor - an OPEN element set
 // ---------------------------------------------------------------------------
 
+// forward declarations
 class acyclic_circle;
 class acyclic_rect;
 class acyclic_tri;
@@ -401,6 +404,7 @@ class blind_visitor : public DAcyclicVisitor
 //   fixture: a non-void acyclic element.  The no-match path has to produce a
 // VALUE here, not just do nothing, so it exercises a different line of the
 // macro.
+// forward declarations
 class scored_node;
 
 class scored_node : public DAcyclicVisitable<int>
@@ -463,7 +467,7 @@ public:
 };
 
 // tag_visitor
-//   fixture: distinguishes every path through static_visitor::apply.  The four
+//   fixture: distinguishes every path through DStaticVisitor::apply.  The four
 // overloads return four DIFFERENT strings on purpose: a visitor whose overloads
 // returned the same thing would pass a dispatch test even if apply() selected
 // the wrong one every time.
@@ -500,7 +504,7 @@ public:
 };
 
 // const_tag_visitor
-//   fixture: only const-callable.  Selects static_visitor::apply's third
+//   fixture: only const-callable.  Selects DStaticVisitor::apply's third
 // overload
 // - the one taking `this` by const - and nothing else can.
 class const_tag_visitor : public DStaticVisitor<const_tag_visitor>

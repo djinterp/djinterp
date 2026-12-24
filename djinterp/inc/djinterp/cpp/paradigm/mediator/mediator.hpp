@@ -27,19 +27,19 @@
 * handler or slot runs from the copy, so it lives until it returns though
 * it unsubscribes itself.
 *   Portability:
-*   - C++11  : classic mediator/colleague, event_bus (via re_std::any),
-*              signal_hub, colleague_base, SFINAE traits
+*   - C++11  : classic mediator/colleague, DEventBus (via re_std::any),
+*              DSignalHub, DColleagueBase, SFINAE traits
 *   - C++14  : generic lambda handlers, make_* factories
 *   - C++17  : if constexpr dispatch, std::string_view channel names,
-*              variant_event_bus for closed event sets
+*              DVariantEventBus for closed event sets
 *   - C++20  : concept-constrained mediator_for, colleague_of,
 *              mediator_handler_for
 *
 * HOW TO USE
 * ----------
 *   Include it and pick the layer that fits: derive from the classic mediator
-* and colleague bases for virtual dispatch; register handlers on an event_bus
-* by event type, or on a signal_hub by channel name; or fix the colleague set
+* and colleague bases for virtual dispatch; register handlers on a DEventBus
+* by event type, or on a DSignalHub by channel name; or fix the colleague set
 * at compile time with the static mediator.
 *
 * OPTIONS
@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/paradigm/mediator/mediator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -349,7 +349,7 @@ struct mediator_capability
 //==============================================================================
 
 // The classic mediator uses virtual dispatch. Colleagues hold a pointer
-// to mediator_base and call send(); the mediator's receive() routes
+// to DMediatorBase and call send(); the mediator's receive() routes
 // events to the appropriate colleagues.
 
 // 3.1    DColleagueId
@@ -738,7 +738,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // DSubscriptionId
-//   type: opaque handle returned by event_bus::subscribe, used
+//   type: opaque handle returned by DEventBus::subscribe, used
 // to unsubscribe a specific handler.
 using DSubscriptionId = std::size_t;
 
@@ -752,7 +752,7 @@ using DSubscriptionId = std::size_t;
 // before its turn is skipped.
 //
 // Usage:
-//   event_bus bus;
+//   DEventBus bus;
 //   auto tok = bus.subscribe<mouse_click>(
 //       [](const mouse_click& e) { handle(e); });
 //   bus.publish(mouse_click{42, 100});
@@ -1012,7 +1012,7 @@ private:
 // subscribe and unsubscribe while it runs, with the event bus's rule.
 //
 // Usage:
-//   using bus = variant_event_bus<click, keypress, resize>;
+//   using bus = DVariantEventBus<click, keypress, resize>;
 //   bus b;
 //   b.subscribe([](const click& c) { ... });
 //   b.subscribe([](const keypress& k) { ... });
@@ -1228,7 +1228,7 @@ using DSignalId = std::string;
 // emit, and one disconnected before its turn is skipped.
 //
 // Usage:
-//   signal_hub hub;
+//   DSignalHub hub;
 //   auto tok = hub.connect("button_clicked",
 //       [](const re_std::any& e) { handle(e); });
 //   hub.emit("button_clicked", re_std::any(42));
@@ -1647,7 +1647,7 @@ private:
 //
 // Usage:
 //   class my_mediator
-//       : public static_mediator<my_mediator, button, textbox, label>
+//       : public DStaticMediator<my_mediator, button, textbox, label>
 //   {
 //   public:
 //       template<typename Sender, typename Event>
@@ -1903,7 +1903,7 @@ struct DFilteredPolicy
 //------------------------------------------------------------------------------
 // make_event_bus
 /**
- * @brief Creates an event_bus.
+ * @brief Creates a DEventBus.
  *
  * @return the empty bus.
  */
@@ -1918,7 +1918,7 @@ make_event_bus()
 //------------------------------------------------------------------------------
 // make_signal_hub
 /**
- * @brief Creates a signal_hub.
+ * @brief Creates a DSignalHub.
  *
  * @return the empty hub.
  */

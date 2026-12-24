@@ -47,7 +47,7 @@
 *     the old spelling is retained.
 *   Contents:
 *   - path_separator         platform default separator
-*   - path_component         lightweight view into a path string
+*   - DPathComponent         lightweight view into a path string
 *   - path_split             decompose a path into components
 *   - path_join              combine components into a path
 *   - path_normalize         collapse separators, resolve . and ..
@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/cpp/paradigm/path/path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

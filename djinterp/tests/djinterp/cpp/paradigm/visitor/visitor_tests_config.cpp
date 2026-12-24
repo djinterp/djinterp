@@ -15,7 +15,7 @@
 * macro is void, but that every default-parameterized root in the header
 * actually PICKS IT UP.  void is the return type most visitors use and the one
 * most likely to break a return-type-generic implementation -
-* acyclic_visitable's ill-formed non-type parameter (bug C) was precisely a
+* DAcyclicVisitable's ill-formed non-type parameter (bug C) was precisely a
 * void-only failure, and it lived in a default argument, where nobody would
 * look.
 *
@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_config.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -79,7 +79,7 @@ namespace
 /*
 tests_feature_gate_variadic_templates
   Verifies D_VISITOR_HAS_VARIADIC_TEMPLATES tracks C++11.  This gate is the one
-  that matters most: it guards concrete_visitor, the whole acyclic section and
+  that matters most: it guards DConcreteVisitor, the whole acyclic section and
   the whole static section.  If it were wrong low, three of the four dispatch
   strategies would simply vanish.
   Tests the following:
@@ -233,10 +233,10 @@ tests_default_return_type_propagates_to_every_root
   Verifies every default-parameterized root actually PICKS UP the default -
   which is a different claim from the macro being void, and the one that
   matters.  Each root spells the default independently, so one of them can drift
-  (or, as with acyclic_visitable's non-type parameter, be ill-formed for exactly
+  (or, as with DAcyclicVisitable's non-type parameter, be ill-formed for exactly
   this value) without any of the others noticing.
   Tests the following:
-  - visitor_base<>, visitable_base<>, visitor_of<E> and acyclic_visitable<> all
+  - DVisitorBase<>, DVisitableBase<>, DVisitorOf<E> and DAcyclicVisitable<> all
     report void as their return_type
   - each defaulted spelling names the SAME type as the explicit <void> spelling,
     so the default argument is not merely present but correct
@@ -256,7 +256,7 @@ bool tests_default_return_type_propagates_to_every_root()
                   "acyclic_visitable<> defaults to void");
 
     // ...and the defaulted spelling names the same TYPE as the explicit one.
-    // acyclic_visitable is the one that matters here: its default argument used
+    // DAcyclicVisitable is the one that matters here: its default argument used
     // to be ill-formed for precisely this return type.
     static_assert(std::is_same<DVisitorBase<>, DVisitorBase<void> >::value,
                   "visitor_base<> IS visitor_base<void>");

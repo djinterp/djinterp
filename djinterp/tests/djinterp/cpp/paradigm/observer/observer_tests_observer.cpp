@@ -5,7 +5,7 @@
 * Covers construction, connect + notify, operator+=, disconnect via a handle,
 * disconnect_all, size_including_dead accounting, notify skipping dead slots,
 * compact freeing dead slots while sparing live handles, reserve, RAII via
-* scoped_connection, the memory-safety of a handle that outlives its observer
+* DScopedConnection, the memory-safety of a handle that outlives its observer
 * (Finding B - the safe aspect only), a raw fn-ptr callable override, and
 * multi-argument forwarding.
 *
@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/paradigm/observer/observer_tests_observer.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -246,7 +246,7 @@ bool tests_observer_reserve()
 
 /*
 tests_observer_scoped_raii
-  Verifies scoped_connection drives observer detachment on scope exit.
+  Verifies DScopedConnection drives observer detachment on scope exit.
   Tests the following:
   - a scoped slot is live in scope and detached after it
   - a separately-held slot is unaffected

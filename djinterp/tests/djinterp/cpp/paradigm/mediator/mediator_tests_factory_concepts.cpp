@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_factory_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test] : mediator_tests_factory_concepts.cpp
 //   Two dialect-gated layers.  The convenience factories (section 9, C++14+):
@@ -60,9 +60,9 @@ namespace
 
 /*
 tests_make_event_bus
-  Verifies make_event_bus yields a working event_bus.
+  Verifies make_event_bus yields a working DEventBus.
   Tests the following:
-  - the factory's result type is event_bus
+  - the factory's result type is DEventBus
   - the returned bus subscribes and publishes normally
 */
 bool tests_make_event_bus()
@@ -85,9 +85,9 @@ bool tests_make_event_bus()
 
 /*
 tests_make_signal_hub
-  Verifies make_signal_hub yields a working signal_hub.
+  Verifies make_signal_hub yields a working DSignalHub.
   Tests the following:
-  - the factory's result type is signal_hub
+  - the factory's result type is DSignalHub
   - the returned hub connects and emits normally
 */
 bool tests_make_signal_hub()
@@ -181,9 +181,9 @@ bool tests_unsubscribe_all()
 tests_mediator_for
   Verifies the mediator_for concept (a notify(const any&) surface).
   Tests the following:
-  - satisfied by event_bus (has notify)
+  - satisfied by DEventBus (has notify)
   - not satisfied by int
-  - not satisfied by concrete_mediator, which exposes receive() rather than
+  - not satisfied by DConcreteMediator, which exposes receive() rather than
     notify() (edge case)
 */
 bool tests_mediator_for()

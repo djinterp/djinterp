@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/paradigm/template/template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -572,6 +572,7 @@ NS_INTERNAL
     // unary_chain_helper
     //   class: left-to-right composition of unary stages, g_n . ... . g_1.  The
     // empty chain is the identity.  Stages held by value (decayed).
+    // forward declarations
     template<typename... Gs>
     class unary_chain_helper;
 
@@ -739,6 +740,7 @@ NS_INTERNAL
     //   class: the ambient-template ("Reader") stage chain.  Every stage is
     // binary (template, x) -> y; the template is threaded into all of them, so
     // F_t = (f_n)_t . ... . (f_1)_t.  The first stage's x is the source.
+    // forward declarations
     template<typename... Fs>
     class reader_chain_helper;
 

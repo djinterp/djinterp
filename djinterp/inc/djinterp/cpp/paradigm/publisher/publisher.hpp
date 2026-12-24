@@ -15,14 +15,14 @@
 * channels, and so on. The shared machinery is factored into three reusable
 * pieces:
 *  1. subscription        RAII handle for a single registration.
-*  2. subscriber_registry topic -> subscribers storage + dispatch.
+*  2. DSubscriberRegistry topic -> subscribers storage + dispatch.
 *  3. broker              CRTP base wiring subscribe/publish around
 *                         the registry, with the delivery step left
 *                         as a customization point for derived types.
 *   A derived module customizes only how each message is delivered by
 * overriding the public do_publish / do_deliver hooks; everything else - token
 * generation, registration, revocation, bookkeeping, and the topic-lookup loop
-* - is inherited. The included bus<> is the batteries-included synchronous
+* - is inherited. The included DBus<> is the batteries-included synchronous
 * default and needs no overrides at all.
 *   The topic type need only be copy-constructible and equality-comparable
 * (operator==). The payload type need only be copyable. The handler type need
@@ -31,12 +31,12 @@
 * tighter control.
 *   Contents:
 *   - DPubSubStatus            delivery outcome codes
-*   - subscription_token       opaque per-broker registration id
+*   - DSubscriptionToken       opaque per-broker registration id
 *   - subscription             RAII handle (lazy revoke)
-*   - scoped_subscription      single-handle RAII guard (move-only)
-*   - scoped_subscriptions     multi-handle RAII guard
-*   - pubsub_message           topic + payload envelope
-*   - subscriber_registry      shared topic -> subscribers store
+*   - DScopedSubscription      single-handle RAII guard (move-only)
+*   - DScopedSubscriptions     multi-handle RAII guard
+*   - DPubsubMessage           topic + payload envelope
+*   - DSubscriberRegistry      shared topic -> subscribers store
 *   - broker                   CRTP base for all broker variants
 *   - bus                      synchronous in-process broker
 *   - pubsub_has_*, is_broker  conformance traits
@@ -48,7 +48,7 @@
 *   Include it, and subscribe and publish through a bus:
 *
 *   // a string-keyed bus carrying integer payloads
-*   bus<std::string, int> b;
+*   DBus<std::string, int> b;
 *
 *   // subscribe; keep the returned handle alive to stay subscribed
 *   subscription s = b.subscribe("temperature",
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/paradigm/publisher/publisher.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.08
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -253,7 +253,7 @@ struct DSubscriptionToken
 //
 //   This is a lazy revoke: the registry entry is removed opportunistically
 //   rather than immediately.  Callers that hold the broker and want eager
-//   removal can instead call broker::unsubscribe(token).
+//   removal can instead call DBroker::unsubscribe(token).
 //
 
 // DSubscription
@@ -281,7 +281,7 @@ public:
      * @param[in] _alive  the registration's shared live flag.
      * @param[in] _token  the registration's token.
      *
-     * Used by broker::subscribe; not normally called directly.
+     * Used by DBroker::subscribe; not normally called directly.
      */
     DSubscription(
         std::shared_ptr<bool> _alive,
@@ -1181,7 +1181,7 @@ private:
 //         do_deliver.  Override to change routing wholesale (priority
 //         ordering, wildcard matching, retained replay, and so on).
 //
-//   A derived type that overrides nothing - as bus<> does - is a
+//   A derived type that overrides nothing - as DBus<> does - is a
 // synchronous, immediate, single-threaded broker.
 //
 //   RE-ENTRANCY: the default routing does not snapshot the subscriber

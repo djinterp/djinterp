@@ -3,8 +3,8 @@
 *
 *   The stateless dispatch policies (section 8).  Each is a struct with a
 * single static dispatch() over a handler range and an event.  The three
-* differ in their gating: broadcast_policy delivers to all; targeted_policy
-* applies a predicate to each HANDLER; filtered_policy applies a predicate to
+* differ in their gating: DBroadcastPolicy delivers to all; DTargetedPolicy
+* applies a predicate to each HANDLER; DFilteredPolicy applies a predicate to
 * the EVENT and then delivers to all or none.
 *
 *
@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests_dispatch.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -40,7 +40,7 @@ namespace
 
 /*
 tests_broadcast_policy
-  Verifies broadcast_policy delivers the event to every handler.
+  Verifies DBroadcastPolicy delivers the event to every handler.
   Tests the following:
   - all handlers in the range are invoked exactly once
 */
@@ -60,7 +60,7 @@ bool tests_broadcast_policy()
 
 /*
 tests_targeted_policy
-  Verifies targeted_policy delivers only to handlers matching the predicate.
+  Verifies DTargetedPolicy delivers only to handlers matching the predicate.
   Tests the following:
   - handlers for which the predicate is true are invoked
   - handlers for which the predicate is false are skipped
@@ -91,7 +91,7 @@ bool tests_targeted_policy()
 
 /*
 tests_filtered_policy
-  Verifies filtered_policy delivers to all handlers iff the event passes.
+  Verifies DFilteredPolicy delivers to all handlers iff the event passes.
   Tests the following:
   - a passing event reaches every handler
   - a failing event reaches no handler

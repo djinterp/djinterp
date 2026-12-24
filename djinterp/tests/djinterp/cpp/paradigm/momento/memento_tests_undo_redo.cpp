@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [paradigm]                                memento_tests_undo_redo.cpp
 *
-*   The undo_redo_stack (section 6): a dual-stack undo/redo history over a
+*   The DUndoRedoStack (section 6): a dual-stack undo/redo history over a
 * snapshot policy. Covers checkpoint + undo, the undo/redo round-trip, the
 * empty-stack guards, redo invalidation on a fresh checkpoint, the availability
 * flags and depth counters, clear / clear_redo, and the optional peeks.
@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/paradigm/momento/memento_tests_undo_redo.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std

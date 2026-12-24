@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/cpp/paradigm/mediator/mediator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_MEDIATOR_TESTS_
@@ -64,7 +64,7 @@
 //   Fix: "compat/std/any.hpp".
 //
 //   BUG 2 - trailing return type names a member declared later.  In
-//   static_mediator::get_colleague():
+//   DStaticMediator::get_colleague():
 //
 //       template<std::size_t _Index>
 //       auto get_colleague() const

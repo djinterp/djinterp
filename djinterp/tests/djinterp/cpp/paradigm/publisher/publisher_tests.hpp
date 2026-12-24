@@ -24,15 +24,15 @@
 *
 *   REVOCATION MODEL (the crux of most tests below): a subscription owns a
 * shared "alive" flag that the matching registry entry also holds.
-*     - subscription::unsubscribe() is a LAZY revoke - it flips the flag, so the
-*       broker skips the entry on the next publish, but the entry's storage
+*     - DSubscription::unsubscribe() is a LAZY revoke - it flips the flag, so
+*       the broker skips the entry on the next publish, but the entry's storage
 *       stays until compact() reclaims it.  Live-subscriber counts therefore
 *       drop immediately even though the entry is still physically present, and
-*       broker::unsubscribe(token) can still find it.
-*     - broker::unsubscribe(token) / unsubscribe_topic() / unsubscribe_all() are
-*       EAGER - they flip the flag AND erase the entry (and its topic bucket,
-*       once empty).
-*     - subscription::release() detaches the handle WITHOUT revoking: the
+*       DBroker::unsubscribe(token) can still find it.
+*     - DBroker::unsubscribe(token) / unsubscribe_topic() / unsubscribe_all()
+*       are EAGER - they flip the flag AND erase the entry (and its topic
+*       bucket, once empty).
+*     - DSubscription::release() detaches the handle WITHOUT revoking: the
 *       registration stays live and keeps receiving publishes.
 *   Because the flag is shared rather than a back-pointer, a handle never
 * dangles; it stays safe to query and revoke even after its broker is gone.
@@ -42,7 +42,7 @@
 * path:      /tests/djinterp/cpp/paradigm/publisher/publisher_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_PUBLISHER_TESTS_

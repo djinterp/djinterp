@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/paradigm/pattern/pattern.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -573,7 +573,7 @@ struct DPatternMatchResult
 // 4.  PATTERN (CRTP BASE)
 //==============================================================================
 
-// (The traits pattern<>'s static_asserts read are forward-declared at the
+// (The traits DPattern<>'s static_asserts read are forward-declared at the
 // top of the header, in djinterp, where section V defines them. A second set
 // of forward declarations in djinterp::traits stayed behind when the traits
 // moved; nothing defined those, so naming one was an incomplete type. It

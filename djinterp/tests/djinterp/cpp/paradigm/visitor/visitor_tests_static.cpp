@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/cpp/paradigm/visitor/visitor_tests_static.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
@@ -361,12 +361,12 @@ tests_static_visitor_has_no_vtable
   Verifies the CRTP payoff: a static visitor is NOT polymorphic.  This is the
   only reason to choose this strategy over the other three - dispatch resolves
   at compile time, there is no vtable pointer in the object and no indirect call
-  at the site.  A static_visitor that had somehow acquired a virtual function
+  at the site.  A DStaticVisitor that had somehow acquired a virtual function
   would still pass every dispatch test in this file while having silently given
   up the entire point.
   Tests the following:
-  - static_visitor<D> and its derived visitors are NOT polymorphic
-  - static_visitable<D> and its derived elements are NOT polymorphic
+  - DStaticVisitor<D> and its derived visitors are NOT polymorphic
+  - DStaticVisitable<D> and its derived elements are NOT polymorphic
   - by contrast, the two runtime roots ARE - which is what makes the comparison
     mean something rather than being a vacuous check on an empty class
 */
