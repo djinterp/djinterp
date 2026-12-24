@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/text/html/html.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -258,7 +258,7 @@ enum class DHtmlElementKind : re_std::uint8_t
     figcaption, div_,
 
     // inline text
-    a, em, strong, small, s, cite, q, dfn, abbr, ruby, rt, rp,
+    a, em, strong, small_, s, cite, q, dfn, abbr, ruby, rt, rp,
     data_, time_, code, var_, samp, kbd, sub, sup, i, b, u, mark,
     bdi, bdo, span_, br, wbr,
 
@@ -569,7 +569,7 @@ html_category_for_kind(
                                                 | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::strong)  ? (hec_inline_ | hec_phrasing
                                                 | hec_flow | hec_palpable)
-         : (_k == DHtmlElementKind::small)   ? (hec_inline_ | hec_phrasing
+         : (_k == DHtmlElementKind::small_)  ? (hec_inline_ | hec_phrasing
                                                 | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::s)       ? (hec_inline_ | hec_phrasing
                                                 | hec_flow | hec_palpable)
@@ -770,7 +770,7 @@ namespace tags
     static D_CONSTEXPR_VAR const char* a          = "a";
     static D_CONSTEXPR_VAR const char* em         = "em";
     static D_CONSTEXPR_VAR const char* strong     = "strong";
-    static D_CONSTEXPR_VAR const char* small      = "small";
+    static D_CONSTEXPR_VAR const char* small_     = "small";
     static D_CONSTEXPR_VAR const char* s          = "s";
     static D_CONSTEXPR_VAR const char* cite       = "cite";
     static D_CONSTEXPR_VAR const char* q          = "q";
@@ -1044,7 +1044,7 @@ html_kind_from_name(
          : (internal_streq(_name,
                            tags::strong))     ? DHtmlElementKind::strong
          : (internal_streq(_name,
-                           tags::small))      ? DHtmlElementKind::small
+                           tags::small_))     ? DHtmlElementKind::small_
          : (internal_streq(_name,
                            tags::s))          ? DHtmlElementKind::s
          : (internal_streq(_name,
@@ -1244,7 +1244,7 @@ name_from_html_kind(
          : (_k == DHtmlElementKind::a)          ? tags::a
          : (_k == DHtmlElementKind::em)         ? tags::em
          : (_k == DHtmlElementKind::strong)     ? tags::strong
-         : (_k == DHtmlElementKind::small)      ? tags::small
+         : (_k == DHtmlElementKind::small_)     ? tags::small_
          : (_k == DHtmlElementKind::s)          ? tags::s
          : (_k == DHtmlElementKind::cite)       ? tags::cite
          : (_k == DHtmlElementKind::q)          ? tags::q

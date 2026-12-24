@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/text/html_tests_vocabulary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./html_tests.hpp"  // corresponding header
 // std
@@ -24,6 +24,15 @@
 #endif
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+
+
+// small
+//   macro: as Windows' rpcndr.h, which <windows.h> brings, defines it, ahead of
+// html.hpp, whose names have to read the same after it.
+#ifndef small
+    #define small char
+#endif  // small
+
 #include "../../../../inc/djinterp/cpp/text/html/html.hpp"  // vocabulary
 #include "../../../../inc/djinterp/cpp/text/html/html_dialect.hpp"  // dialects
 
@@ -361,6 +370,9 @@ d_tests_html_kinds(void)
            "template") &&
           (std::string(name_from_html_kind(DHtmlElementKind::param)) ==
            "param") ));
+    D_TESTS_TEXT_CHECK( (std::string(tags::small_) == "small") &&
+                        (html_kind_from_name("small") ==
+                         DHtmlElementKind::small_) );
     D_TESTS_TEXT_CHECK(html_kind_from_name(built.c_str()) ==
                        DHtmlElementKind::section);
 
