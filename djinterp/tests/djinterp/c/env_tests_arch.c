@@ -1087,6 +1087,7 @@ d_tests_env_arch_consistency_check
   - known architectures have non-zero bit width
   - known little-endian architectures are correctly classified
   - known big-endian architectures are correctly classified
+  - the width is no less than a pointer's
   - the byte order named is the one numbers have in memory
   - 32-bit variants have correct bit width
   - 64-bit variants have correct bit width
@@ -1128,6 +1129,17 @@ bool d_tests_env_arch_consistency_check(
             all_assertions_passed = false;
         }
     #endif
+
+    // verify the width is no less than a pointer's
+    if (!D_TEST_CHECK_MSG(_suite,
+                          "an address fits the architecture's width",
+                          (D_ENV_ARCH_BITS == 0) ||
+                              ((size_t)D_ENV_ARCH_BITS >=
+                               (sizeof(void*) * 8u)),
+                          "BITS should not be less than a pointer's"))
+    {
+        all_assertions_passed = false;
+    }
 
     // verify the byte order is the one numbers have in memory; ARM, RISC-V,
     // PowerPC, MIPS and Itanium run in either
