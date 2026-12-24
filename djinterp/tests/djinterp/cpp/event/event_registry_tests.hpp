@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_EVENT_REGISTRY_TESTS_
@@ -302,6 +302,8 @@ bool tests_dispatch_bind_during_waits();
 bool tests_dispatch_unbind_self();
 bool tests_dispatch_unbind_later_still_runs();
 bool tests_dispatch_disable_later_masked();
+bool tests_dispatch_disable_then_unbind_masked();
+bool tests_dispatch_enable_then_unbind_runs();
 bool tests_dispatch_clear_during();
 bool tests_dispatch_nested_snapshots();
 bool tests_run_bind_reaches_next_occurrence();
@@ -480,6 +482,12 @@ dt::DModuleSpec event_registry_spec()
                     { "disable_later_masked",
                       "the mask is read as each handler is reached",
                       &tests_dispatch_disable_later_masked },
+                    { "disable_then_unbind_masked",
+                      "one disabled, then unbound, before its turn is skipped",
+                      &tests_dispatch_disable_then_unbind_masked },
+                    { "enable_then_unbind_runs",
+                      "one enabled, then unbound, before its turn runs",
+                      &tests_dispatch_enable_then_unbind_runs },
                     { "clear_during",
                       "a clear leaves the running word whole",
                       &tests_dispatch_clear_during },

@@ -21,6 +21,13 @@
 * because bind and dispatch key by the same kappa: an erased entry touches
 * the payload only as its own type.
 *
+*   A dispatch walks a copy of its word, so a letter it reaches may have been
+* removed since the copy was made. While a dispatch runs over the table, a
+* letter removed has the mask it had then put on record, and the dispatch
+* reads that mask when it reaches the letter: a letter disabled and then
+* unbound before its turn is passed over, as the C core passes over its
+* zombie. The record is dropped when the last dispatch ends.
+*
 *   It needs rvalue references and alias templates, and C++20 concepts for
 * its last section.
 *
@@ -45,7 +52,7 @@
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -57,6 +64,8 @@ TABLE OF CONTENTS
          1.  type_key
     2.  The entry
          1.  DHandlerEntry
+    3.  The record of removed letters
+         1.  DDepartedMasks
 2.  TABLE STATISTICS
     ----------------
     1.  The snapshot
@@ -65,6 +74,8 @@ TABLE OF CONTENTS
     -----------
     1.  The table
          1.  DEventTable
+    2.  A dispatch's watch
+         1.  DEventTableWatch
 4.  STRUCTURAL DETECTION HELPERS
     ----------------------------
     1.  Mutation
@@ -135,6 +146,7 @@ TABLE OF CONTENTS
 #include <functional>     // std::function
 #include <type_traits>    // std::enable_if, std::is_same
 #include <unordered_map>  // std::unordered_map
+#include <utility>        // std::move
 #include <vector>         // std::vector
 // djinterp
 #include "./event_handler.hpp"       // DHandlerId, verdict
@@ -190,6 +202,40 @@ NS_INTERNAL
         bool                           m_enabled;
     };
 
+// 1.3    The record of removed letters
+//------------------------------------------------------------------------------
+    // 1.3.1
+    // DDepartedMasks
+    //   struct: how many dispatches run over one table, and the mask each
+    // letter removed while they run had when it was removed, by id. A copy of
+    // a table has no dispatch running over it, so a copy, or a table moved
+    // from, starts with an empty record, and an assignment keeps the record
+    // the table already had.
+    struct DDepartedMasks
+    {
+        DDepartedMasks()
+            : m_dispatches(0),
+              m_masks()
+        {}
+
+        DDepartedMasks(
+            const DDepartedMasks&
+        )
+            : m_dispatches(0),
+              m_masks()
+        {}
+
+        DDepartedMasks& operator=(
+            const DDepartedMasks&
+        )
+        {
+            return *this;
+        }
+
+        std::size_t                                m_dispatches;
+        std::unordered_map<re_std::uint64_t, bool> m_masks;
+    };
+
 NS_END  // internal
 
 
@@ -241,7 +287,8 @@ public:
     DEventTable()
         : m_next_id(1),
           m_total_count(0),
-          m_enabled_count(0)
+          m_enabled_count(0),
+          m_departed()
     {}
 
     // insertion
@@ -305,6 +352,7 @@ public:
                         --m_enabled_count;
                     }
 
+                    m_depart(*it);
                     entries.erase(it);
                     --m_total_count;
 
@@ -690,6 +738,18 @@ public:
      */
     void clear()
     {
+        // what a running dispatch has yet to reach keeps its mask on record
+        if (m_departed.m_dispatches > 0)
+        {
+            for (const auto& kv : m_table)
+            {
+                for (const auto& entry : kv.second)
+                {
+                    m_depart(entry);
+                }
+            }
+        }
+
         m_table.clear();
         m_total_count   = 0;
         m_enabled_count = 0;
@@ -719,6 +779,7 @@ public:
                 }
 
                 --m_total_count;
+                m_depart(entry);
             }
 
             m_table.erase(it);
@@ -727,7 +788,82 @@ public:
         return;
     }
 
+    // a dispatch's watch
+
+    /**
+     * @brief Marks a dispatch over the table as begun. While any runs, a letter
+     *        removed has the mask it had then put on record.
+     */
+    void watch()
+    {
+        ++m_departed.m_dispatches;
+
+        return;
+    }
+
+    /**
+     * @brief Marks a dispatch over the table as ended; the last to end drops
+     *        the record of the letters removed while they ran.
+     */
+    void unwatch()
+    {
+        // only a dispatch that began ends
+        if (m_departed.m_dispatches == 0)
+        {
+            return;
+        }
+
+        --m_departed.m_dispatches;
+
+        if (m_departed.m_dispatches == 0)
+        {
+            m_departed.m_masks.clear();
+        }
+
+        return;
+    }
+
+    /**
+     * @brief The mask a letter removed while a dispatch ran had when it was
+     *        removed.
+     *
+     * @param[in] _id         the letter's id.
+     * @param[in] _otherwise  what to give where the letter is not on record.
+     * @return its mask on record, or _otherwise.
+     */
+    bool departed_enabled(
+        DHandlerId _id,
+        bool       _otherwise
+    ) const
+    {
+        const auto it = m_departed.m_masks.find(_id.m_value);
+
+        return (it != m_departed.m_masks.end()) ? it->second
+                                                : _otherwise;
+    }
+
 private:
+    /**
+     * @brief Puts a letter being removed on record with its mask, where a
+     *        dispatch runs over the table.
+     *
+     * @param[in] _entry  the letter.
+     */
+    void m_depart(
+        const entry_type& _entry
+    )
+    {
+        // no dispatch can reach it
+        if (m_departed.m_dispatches == 0)
+        {
+            return;
+        }
+
+        m_departed.m_masks[_entry.m_id.m_value] = _entry.m_enabled;
+
+        return;
+    }
+
     /**
      * @brief Locates a handler by id across all buckets.
      *
@@ -777,10 +913,53 @@ private:
         return nullptr;
     }
 
-    table_type       m_table;
-    re_std::uint64_t m_next_id;
-    std::size_t      m_total_count;
-    std::size_t      m_enabled_count;
+    table_type               m_table;
+    re_std::uint64_t         m_next_id;
+    std::size_t              m_total_count;
+    std::size_t              m_enabled_count;
+    internal::DDepartedMasks m_departed;
+};
+
+// 3.2    A dispatch's watch
+//------------------------------------------------------------------------------
+// 3.2.1
+// DEventTableWatch
+//   class: a dispatch's watch over a table, from its construction to its
+// destruction, so that it ends however the dispatch does, a handler's
+// exception included.
+class DEventTableWatch
+{
+public:
+    /**
+     * @brief Begins the watch.
+     *
+     * @param[in,out] _table  the table the dispatch runs over.
+     */
+    explicit DEventTableWatch(
+        DEventTable& _table
+    )
+        : m_table(&_table)
+    {
+        m_table->watch();
+    }
+
+    /**
+     * @brief Ends the watch.
+     */
+    ~DEventTableWatch()
+    {
+        m_table->unwatch();
+    }
+
+    DEventTableWatch(
+        const DEventTableWatch&
+    ) = delete;
+    DEventTableWatch& operator=(
+        const DEventTableWatch&
+    ) = delete;
+
+private:
+    DEventTable* m_table;
 };
 
 

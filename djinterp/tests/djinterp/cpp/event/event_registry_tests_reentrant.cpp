@@ -5,7 +5,8 @@
 * it runs from. Dispatch folds the word in force when the occurrence began,
 * as the C core does: a handler bound during an occurrence joins the next one;
 * a handler unbound during it still runs, its state alive; the mask is read
-* as each handler is reached; a clear leaves the running word whole; a nested
+* as each handler is reached, and one unbound before its turn keeps the mask it
+* had when it was unbound; a clear leaves the running word whole; a nested
 * dispatch folds the word in force when it began; and run() lets an edit made
 * in one occurrence reach the next. Each handler reads its own state after its
 * edit, so a build with AddressSanitizer reports any handler freed while it
@@ -16,7 +17,7 @@
 * path:      /tests/djinterp/cpp/event/event_registry_tests_reentrant.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 // std
@@ -37,7 +38,8 @@ namespace
         D_ER_EDIT_UNBIND  = 2,
         D_ER_EDIT_DISABLE = 3,
         D_ER_EDIT_CLEAR   = 4,
-        D_ER_EDIT_NESTED  = 5
+        D_ER_EDIT_NESTED  = 5,
+        D_ER_EDIT_MASK    = 6
     };
 
     // the state every editor carries, long enough to live on the heap
@@ -46,8 +48,9 @@ namespace
     // DEditor
     //   fixture: a handler for DEvInt that logs its id, then, while it has
     // edits left, edits the registry it runs from - binds a recorder, unbinds
-    // or disables a target, clears, or unbinds a target and dispatches again
-    // - and last reads its own state, logging -1 if that state is wrong.
+    // or disables a target, clears, unbinds a target and dispatches again, or
+    // flips a target's mask and then unbinds it - and last reads its own
+    // state, logging -1 if that state is wrong.
     struct DEditor
     {
         DEventRegistry*   reg;
@@ -95,6 +98,19 @@ namespace
                 case D_ER_EDIT_NESTED:
                     (void)reg->unbind(*target);
                     (void)reg->dispatch<DEvInt>(0);
+                    break;
+
+                case D_ER_EDIT_MASK:
+                    if (reg->is_enabled(*target))
+                    {
+                        (void)reg->disable(*target);
+                    }
+                    else
+                    {
+                        (void)reg->enable(*target);
+                    }
+
+                    (void)reg->unbind(*target);
                     break;
 
                 default:
@@ -287,6 +303,81 @@ bool tests_dispatch_disable_later_masked()
     (void)reg.dispatch<DEvInt>(0);
 
     ok = D_ER_CHECK(log == std::vector<int>{1, 3}) && ok;
+
+    return ok;
+}
+
+/*
+tests_dispatch_disable_then_unbind_masked
+  Verifies a handler disabled and then unbound before its turn keeps the mask
+  it had when it was unbound, as the C core's zombie does.
+  Tests the following:
+  - it is passed over, though the occurrence began with it enabled
+  - the handler after it still runs, and the count leaves it out
+  - it is gone once the occurrence ends
+*/
+bool tests_dispatch_disable_then_unbind_masked()
+{
+    bool             ok   = true;
+    DEventRegistry   reg;
+    std::vector<int> log;
+    DHandlerId       second;
+    int              left = 1;
+
+    (void)reg.bind<DEvInt>(d_er_editor(&reg,
+                                       &log,
+                                       1,
+                                       D_ER_EDIT_MASK,
+                                       &second,
+                                       &left));
+    second = reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::pass});
+    (void)reg.bind<DEvInt>(DUnaryRec{&log, 3, DVerdict::pass});
+
+    DDispatchResult r = reg.dispatch<DEvInt>(0);
+
+    ok = D_ER_CHECK(log == std::vector<int>{1, 3}) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 2u) && ok;
+    ok = D_ER_CHECK(!reg.contains(second)) && ok;
+
+    return ok;
+}
+
+/*
+tests_dispatch_enable_then_unbind_runs
+  Verifies a handler enabled and then unbound before its turn keeps the mask
+  it had when it was unbound, the other way round.
+  Tests the following:
+  - it runs, though the occurrence began with it disabled
+  - the next occurrence runs neither it nor anything for it
+*/
+bool tests_dispatch_enable_then_unbind_runs()
+{
+    bool             ok   = true;
+    DEventRegistry   reg;
+    std::vector<int> log;
+    DHandlerId       second;
+    int              left = 1;
+
+    (void)reg.bind<DEvInt>(d_er_editor(&reg,
+                                       &log,
+                                       1,
+                                       D_ER_EDIT_MASK,
+                                       &second,
+                                       &left));
+    second = reg.bind<DEvInt>(DUnaryRec{&log, 2, DVerdict::pass});
+    (void)reg.bind<DEvInt>(DUnaryRec{&log, 3, DVerdict::pass});
+    (void)reg.disable(second);
+
+    DDispatchResult r = reg.dispatch<DEvInt>(0);
+
+    ok = D_ER_CHECK(log == std::vector<int>{1, 2, 3}) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 3u) && ok;
+
+    log.clear();
+    r = reg.dispatch<DEvInt>(0);
+
+    ok = D_ER_CHECK(log == std::vector<int>{1, 3}) && ok;
+    ok = D_ER_CHECK(r.m_invoked == 2u) && ok;
 
     return ok;
 }

@@ -20,8 +20,9 @@
 * Dispatch copies the word before its first letter runs, so a letter bound
 * during the occurrence waits for the next one; a letter unbound during it
 * still runs, its copy kept alive until the occurrence ends; the mask is
-* read as each letter is reached. compile() takes the snapshot earlier, at
-* compile time.
+* read as each letter is reached, and a letter unbound before its turn keeps
+* the mask it had when it was unbound, as the C core's zombie does.
+* compile() takes the snapshot earlier, at compile time.
 *
 *   In the companion note's terms: the registry rho in prod_e H_e* is
 * DEventRegistry, keyed by kappa; dispatch delta_rho is dispatch<Event>, the
@@ -51,7 +52,7 @@
 * path:      /inc/djinterp/cpp/event/event_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -334,7 +335,8 @@ public:
      *
      * The word is the one in force when the occurrence begins: a handler
      * bound during it waits for the next one, and one unbound during it
-     * still runs; the mask is read as each handler is reached.
+     * still runs; the mask is read as each handler is reached, and one
+     * unbound before its turn keeps the mask it had when it was unbound.
      */
     template<typename    Event,
              typename... Args>
@@ -630,7 +632,8 @@ private:
     /**
      * @brief Whether a letter of a word copied when an occurrence began runs
      *        when it is reached: by its mask now while it is still bound, and
-     *        by its mask when the occurrence began once it is unbound.
+     *        once it is unbound by the mask it had when it was unbound, which
+     *        the table keeps while the occurrence runs.
      *
      * @param[in] _key     the event's key, kappa.
      * @param[in] _letter  the letter, from the copied word.
@@ -663,8 +666,10 @@ private:
             }
         }
 
-        // unbound during the occurrence: it was in force when it began
-        return _letter.m_enabled;
+        // unbound during the occurrence: its mask then, which a disable before
+        // the unbind may have turned off
+        return m_table.departed_enabled(_letter.m_id,
+                                        _letter.m_enabled);
     }
 
     /**
@@ -703,6 +708,9 @@ private:
         // the word in force when the occurrence begins, copied: no edit a
         // handler makes reaches what is being folded
         const std::vector<internal::DHandlerEntry> word(*entries);
+
+        // the table keeps the mask of a letter unbound while this runs
+        const DEventTableWatch watch(m_table);
 
         // inner fold: seq over the word's enabled letters
         for (const auto& letter : word)
