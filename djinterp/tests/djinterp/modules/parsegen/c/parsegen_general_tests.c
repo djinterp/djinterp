@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./parsegen_general_tests.h"  // corresponding header
 // std
@@ -2541,6 +2541,56 @@ bool d_internal_stacks_ways(
 }
 
 /*
+d_internal_stacks_distinct
+  "n + n + n + n +" against `E = E + E | n`, which reaches the same node many
+ways: some node has more than one edge back, and no two edges back from one
+node lead to the same node with the same label.
+*/
+static
+bool d_internal_stacks_distinct(
+    const struct dj_parsegen_forest* _forest
+)
+{
+    bool many = false;
+    bool ok   = (_forest->stacks.node_count > 0u);
+
+    // each node's edges, each against those after it
+    for (uint32_t node = 0u;
+         ok && (node < _forest->stacks.node_count);
+         node++)
+    {
+        const uint32_t count = _forest->stacks.nodes[node].edge_count;
+
+        many = many || (count > 1u);
+
+        // each edge, and the node and label it has
+        for (uint32_t one = 0u; ok && (one < count); one++)
+        {
+            uint32_t       first = D_PARSEGEN_LR_NONE;
+            const uint32_t to    = d_parsegen_forest_stack_edge(_forest,
+                                                                node,
+                                                                one,
+                                                                &first);
+
+            // a later edge to the same node with the same label is a twin
+            for (uint32_t other = one + 1u; ok && (other < count); other++)
+            {
+                uint32_t second = D_PARSEGEN_LR_NONE;
+
+                ok = ( (d_parsegen_forest_stack_edge(_forest,
+                                                     node,
+                                                     other,
+                                                     &second) != to)  ||
+                       (second != first) );
+            }
+        }
+    }
+
+    return ( (ok) &&
+             (many) );
+}
+
+/*
 d_internal_stacks
   The stacks a failed parse leaves, on every kind of table: what was read
 before it stopped, with the hook's values.
@@ -2548,6 +2598,7 @@ before it stopped, with the hook's values.
   - the tops are at the furthest position, in order of state
   - an edge back is labelled with what was read, and its value
   - each way of reading what came before is an edge of its own
+  - an ambiguous grammar's many ways to a node make no twin edges
   - a parse that reads, and one that reaches a cap, leave none
 */
 static
@@ -2556,8 +2607,10 @@ bool d_internal_stacks(void)
     static const char* const stops[3] = { "d", "n", "a" };
     static const char* const reads[4] = { "d", "n", "v", "a" };
     static const char* const which[2] = { "n", "n" };
+    static const char* const sums[8]  = { "n", "+", "n", "+",
+                                          "n", "+", "n", "+" };
     struct dj_tests_general_kit kit;
-    struct dj_parsegen_edge     edges[4];
+    struct dj_parsegen_edge     edges[8];
     struct dj_parsegen_lattice  lattice;
     struct dj_parsegen_forest   forest;
     bool                        ok = false;
@@ -2579,8 +2632,10 @@ bool d_internal_stacks(void)
         const struct dj_parsegen_tables* const w =
             d_internal_tables_of(&kit, "T = Who v ; Who = X | Y ; "
                                        "X = n ; Y = n ;", kind);
+        const struct dj_parsegen_tables* const e =
+            d_internal_tables_of(&kit, "E = E + E | n ;", kind);
 
-        ok = ( (s != NULL) && (w != NULL)                            &&
+        ok = ( (s != NULL) && (w != NULL) && (e != NULL)             &&
                (d_internal_ways_parse(&kit, s, stops, 3u, 0u, edges,
                                       &lattice, &forest))            &&
                (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)  &&
@@ -2594,6 +2649,11 @@ bool d_internal_stacks(void)
                (forest.furthest == 1u)                               &&
                (d_internal_stacks_tops(&forest))                     &&
                (d_internal_stacks_ways(&forest))                     &&
+               (d_internal_ways_parse(&kit, e, sums, 8u, 0u, edges,
+                                      &lattice, &forest))            &&
+               (forest.status == (uint32_t)D_PARSEGEN_PARSE_FAILED)  &&
+               (forest.furthest == 8u)                               &&
+               (d_internal_stacks_distinct(&forest))                 &&
                (d_internal_ways_parse(&kit, s, reads, 4u, 0u, edges,
                                       &lattice, &forest))            &&
                (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)      &&
@@ -2909,6 +2969,68 @@ bool d_internal_kinds_exact(
 }
 
 /*
+d_internal_kinds_index
+  An ambiguous rule beside the mysterious ones: four conflicts of the grammar's
+own, in two states on two terminals, which IELR(1) keeps, and two that LALR(1)
+and SLR(1) make alone. Each weaker kind marks the four as the grammar's own and
+the two as not, however its conflicts sort against IELR(1)'s.
+*/
+static
+bool d_internal_kinds_index(
+    struct dj_tests_general_kit* _kit
+)
+{
+    static const char* const text =
+        "S = E | X ; E = E + E | E * E | n ; "
+        "X = a P d | a Q f | b P f | b Q d ; P = c ; Q = c ;";
+    bool ok = true;
+
+    for (uint32_t kind = D_PARSEGEN_LR_IELR;
+         ok && (kind <= D_PARSEGEN_LR_SLR);
+         kind++)
+    {
+        const struct dj_parsegen_tables* const t =
+            d_internal_tables_of(_kit, text, kind);
+        const uint32_t                         want =
+            (kind == D_PARSEGEN_LR_IELR) ? 4u : 6u;
+        uint32_t                               own    = 0u;
+        uint32_t                               first  = D_PARSEGEN_LR_NONE;
+        bool                                   spread = false;
+
+        ok = ( (t != NULL)                   &&
+               (t->conflict_count == want)  );
+
+        // a shift's conflict is the grammar's own; a reduction's is not
+        for (uint32_t c = 0u; ok && (c < t->conflict_count); c++)
+        {
+            const struct dj_parsegen_conflict* const conflict =
+                &t->conflicts[c];
+
+            ok = ( (conflict->own == 0u) ==
+                   (conflict->second != D_PARSEGEN_LR_NONE) );
+
+            // the first state of the grammar's own, then any other
+            if ( (ok)                    &&
+                 (conflict->own != 0u) )
+            {
+                spread = spread                                      ||
+                         ( (first != D_PARSEGEN_LR_NONE)  &&
+                           (conflict->state != first)    );
+                first  = (first == D_PARSEGEN_LR_NONE)
+                         ? conflict->state
+                         : first;
+            }
+
+            own += conflict->own;
+        }
+
+        ok = ok && (own == 4u) && (spread);
+    }
+
+    return ok;
+}
+
+/*
 d_internal_lr_kinds
   The four kinds of table, run alike, their conflict reports exact.
   Tests the following:
@@ -2917,6 +3039,8 @@ d_internal_lr_kinds
   - LALR(1), SLR(1) and LR(0) conflicts the grammar does not have are the
     tables' alone: warnings, needing and taking no declaration
   - a conflict of the grammar's own is declared the same way on every kind
+  - with several conflicts of the grammar's own in several states, each weaker
+    kind marks every one of them, and only them, as the grammar's own
   - the kind is in the key, the dump and the carried form
   - a kind that is none of the four is refused
 */
@@ -2944,6 +3068,7 @@ bool d_internal_lr_kinds(void)
                                     "R = L ;", D_PARSEGEN_LR_SLR);
     ok = ( (d_internal_kinds_parse(&kit))                                &&
            (d_internal_kinds_exact(&kit))                                &&
+           (d_internal_kinds_index(&kit))                                &&
            (t != NULL)                                                   &&
            (d_parsegen_tables_dump(t, text, sizeof(text)) > 0u)          &&
            (strncmp(text, "SLR(1) tables", 13u) == 0)                    &&

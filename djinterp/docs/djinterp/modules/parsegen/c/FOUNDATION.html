@@ -298,13 +298,22 @@ in <code>docs/djinterp/&lt;module&gt;/</code>, so it lives here now.</p>
 <td><code>re_std/cstdint/cstdint.hpp</code></td>
 <td><code>inc/re_std/cpp/cstdint/cstdint.hpp</code></td>
 </tr>
+<tr class="odd">
+<td>a type <code>d_parse_X</code>, <code>d_parsegen_X</code>,
+<code>d_jit_buffer</code> or <code>d_tests_section</code></td>
+<td><code>struct dj_parse_X</code>, <code>struct dj_parsegen_X</code>,
+<code>struct dj_jit_buffer</code>, <code>struct dj_tests_section</code>:
+types take <code>dj_</code>, and functions keep <code>d_</code></td>
+</tr>
 </tbody>
 </table>
-<p>The script under Build and test predates the restructure too: it has
-CRLF line ends, which bash will not run; its <code>ROOT</code> climbs
+<p>The script under Build and test predated the restructure too: it had
+CRLF line ends, which bash will not run; its <code>ROOT</code> climbed
 seven directories where the script now sits nine deep; and its re_std
-source is the old path. Until it is fixed, the suites build by hand as
-its body shows, with the paths above.</p>
+source was the old path. All three are fixed, and it runs from the path
+above. The counts below are this record's; the suites have grown since,
+and the script holds each level to its count in
+<code>expected_sections.txt</code>, beside it.</p>
 <p>The Layout section's rule (a subsystem's C in <code>X/c/</code>) is
 the old layout's and is superseded by the restructure's <code>c/</code>
 and <code>cpp/</code> trees; the rest of the record - the substrate, the

@@ -29,7 +29,7 @@
 * path:      /src/djinterp/modules/parsegen/c/glr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/glr.h"  // corresponding header
 // std
@@ -78,13 +78,14 @@ struct dj_parsegen_internal_glr_node
 };
 
 // dj_parsegen_internal_glr_edge
-//   struct: a GSS edge, to an older node, labelled with a forest node.
+//   struct: a GSS edge, from a newer node to an older one, labelled with a
+// forest node; `next` is the next edge from the same node.
 struct dj_parsegen_internal_glr_edge
 {
     uint32_t target;
     uint32_t label;
     uint32_t next;
-    uint32_t reserved;
+    uint32_t source;
 };
 
 // dj_parsegen_internal_glr_family
@@ -157,6 +158,7 @@ struct dj_parsegen_internal_glr
     struct dj_parsegen_internal_glr_vec scratch;
     struct dj_parsegen_internal_glr_vec pointers;
     struct dj_parsegen_internal_glr_map gnode_map;
+    struct dj_parsegen_internal_glr_map gedge_map;
     struct dj_parsegen_internal_glr_map fnode_map;
     struct dj_parsegen_internal_glr_map family_map;
     struct dj_parsegen_internal_glr_map leaf_map;
@@ -645,14 +647,26 @@ d_internal_gedge(
     uint32_t                         _label
 )
 {
-    // the node's edges, for one to the same node with the same label
-    for (uint32_t at = D_INTERNAL_GLR_GNODE(_glr, _from).edges;
-         at != D_INTERNAL_GLR_NONE;
-         at = D_INTERNAL_GLR_GEDGE(_glr, at).next)
+    const uint64_t key    = d_hash_combine64(
+                                d_hash_combine64(d_hash_combine64(13u,
+                                                                  _from),
+                                                 _to),
+                                _label);
+    uint32_t       cursor = 0u;
+    uint32_t       found  = 0u;
+
+    // the edge from the node to the same node with the same label, if there
+    // is one: looked up, not walked to, since an ambiguous grammar gives a
+    // node many edges
+    while ((found = d_internal_map_next(&_glr->gedge_map,
+                                        key,
+                                        &cursor)) !=
+           D_INTERNAL_GLR_NONE)
     {
-        // the same target and label is the same edge
-        if ( (D_INTERNAL_GLR_GEDGE(_glr, at).target == _to)    &&
-             (D_INTERNAL_GLR_GEDGE(_glr, at).label == _label)  )
+        // the same source, target and label is the same edge
+        if ( (D_INTERNAL_GLR_GEDGE(_glr, found).source == _from)  &&
+             (D_INTERNAL_GLR_GEDGE(_glr, found).target == _to)    &&
+             (D_INTERNAL_GLR_GEDGE(_glr, found).label == _label)  )
         {
             return 0;
         }
@@ -661,14 +675,27 @@ d_internal_gedge(
     const uint32_t edge = d_internal_push(_glr,
                                           &_glr->gedges);
 
-    // none: a new edge, at the head of the node's list
+    // none: the parse is limited
     if (edge == D_INTERNAL_GLR_NONE)
     {
         return -1;
     }
 
+    // no room to key it: the edge taken back, and the parse limited
+    if (d_internal_map_insert(_glr,
+                              &_glr->gedge_map,
+                              key,
+                              edge) != 0)
+    {
+        _glr->gedges.count--;
+
+        return -1;
+    }
+
+    // a new edge, at the head of the node's list
     D_INTERNAL_GLR_GEDGE(_glr, edge).target = _to;
     D_INTERNAL_GLR_GEDGE(_glr, edge).label  = _label;
+    D_INTERNAL_GLR_GEDGE(_glr, edge).source = _from;
     D_INTERNAL_GLR_GEDGE(_glr, edge).next   =
         D_INTERNAL_GLR_GNODE(_glr, _from).edges;
     D_INTERNAL_GLR_GNODE(_glr, _from).edges = edge;

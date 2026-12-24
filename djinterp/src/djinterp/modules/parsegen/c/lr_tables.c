@@ -12,13 +12,13 @@
 * path:      /src/djinterp/modules/parsegen/c/lr_tables.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/parsegen/c/lr.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool
 #include <stdio.h>    // snprintf
-#include <stdlib.h>   // qsort, strtoul
+#include <stdlib.h>   // bsearch, qsort, strtoul
 #include <string.h>   // memcmp, memcpy, memset, strcmp, strlen
 // djinterp
 #include "./lr_internal.h"  // the generator's state
@@ -650,35 +650,91 @@ d_internal_lookaheads(
 }
 
 /**
- * @brief Whether IELR(1)'s conflicts include one: a split state of the same
- *        LR(0) state with the same two actions on the same terminal.
+ * @brief Orders conflicts by state, terminal, then their two actions.
  *
- * @param[in] _exact     IELR(1)'s automaton and conflicts.
- * @param[in] _conflict  the conflict, in the LR(0) automaton's numbering.
- * @return 1 if they do; 0 otherwise.
+ * @param[in] _left   one conflict.
+ * @param[in] _right  the other.
+ * @return Negative, zero or positive.
  */
 static int
-d_internal_has_conflict(
-    const struct dj_parsegen_internal_lr_result* _exact,
-    const struct dj_parsegen_conflict*           _conflict
+d_internal_compare_conflicts(
+    const void* _left,
+    const void* _right
 )
 {
-    const struct dj_parsegen_conflict* const list =
-        (const struct dj_parsegen_conflict*)_exact->conflicts.data;
+    const struct dj_parsegen_conflict* const a =
+        (const struct dj_parsegen_conflict*)_left;
+    const struct dj_parsegen_conflict* const b =
+        (const struct dj_parsegen_conflict*)_right;
 
-    // the same conflict, in a state of the same core
-    for (uint32_t at = 0u; at < _exact->conflicts.count; at++)
+    // by state first
+    if (a->state != b->state)
     {
-        if ( (_exact->automaton->core[list[at].state] == _conflict->state)  &&
-             (list[at].terminal == _conflict->terminal)                     &&
-             (list[at].first == _conflict->first)                           &&
-             (list[at].second == _conflict->second)                         )
-        {
-            return 1;
-        }
+        return (a->state < b->state) ? -1 : 1;
     }
 
-    return 0;
+    // then by terminal
+    if (a->terminal != b->terminal)
+    {
+        return (a->terminal < b->terminal) ? -1 : 1;
+    }
+
+    // then by the first action
+    if (a->first != b->first)
+    {
+        return (a->first < b->first) ? -1 : 1;
+    }
+
+    return (a->second < b->second) ? -1 : ((a->second > b->second) ? 1 : 0);
+}
+
+/**
+ * @brief Indexes IELR(1)'s conflicts by the LR(0) cores of their states, so
+ *        that each of another kind's conflicts is found by halving.
+ *
+ * @param[in,out] _build  the generation, whose arena holds the index.
+ * @param[in]     _exact  IELR(1)'s automaton and conflicts.
+ * @return The index: a copy of each conflict, its state replaced by its core,
+ *         sorted; NULL when the arena refused.
+ *
+ * A split state's conflicts and its core's are the same conflict, so a
+ * search by core finds the conflict in whichever split state has it.
+ */
+static struct dj_parsegen_conflict*
+d_internal_conflict_index(
+    struct dj_parsegen_lr_build*                 _build,
+    const struct dj_parsegen_internal_lr_result* _exact
+)
+{
+    const uint32_t                           count = _exact->conflicts.count;
+    const struct dj_parsegen_conflict* const found =
+        (const struct dj_parsegen_conflict*)_exact->conflicts.data;
+    struct dj_parsegen_conflict* const       index =
+        (struct dj_parsegen_conflict*)d_arena_allocate_array(
+            _build->arena,
+            (count > 0u) ? count : 1u,
+            sizeof(struct dj_parsegen_conflict),
+            sizeof(uint64_t));
+
+    // the arena refused
+    if (!index)
+    {
+        return NULL;
+    }
+
+    // each conflict, under its state's core
+    for (uint32_t at = 0u; at < count; at++)
+    {
+        index[at]       = found[at];
+        index[at].state = _exact->automaton->core[found[at].state];
+    }
+
+    qsort(index,
+          count,
+          sizeof(struct dj_parsegen_conflict),
+          d_internal_compare_conflicts);
+
+    return index;
 }
 
 /**
@@ -737,14 +793,27 @@ d_internal_exact(
     _build->diag       = diag;
     _build->items_seen = seen;
 
-    // each conflict, marked by whether IELR(1) has it
+    // IELR(1)'s conflicts, indexed once; a conflict's state is its own core
+    // in the LR(0) numbering the other kinds share
+    const struct dj_parsegen_conflict* const index =
+        (built) ? d_internal_conflict_index(_build,
+                                            &exact)
+                : NULL;
+
+    // each conflict, marked by whether IELR(1) has it; without the index,
+    // which the arena refused, each stays the grammar's, as when the build
+    // does not finish
     for (uint32_t at = 0u;
-         ( (built) &&
+         ( (index != NULL) &&
            (at < _result->conflicts.count) );
          at++)
     {
-        list[at].own = (uint32_t)d_internal_has_conflict(&exact,
-                                                         &list[at]);
+        list[at].own = (uint32_t)(bsearch(&list[at],
+                                          index,
+                                          exact.conflicts.count,
+                                          sizeof(struct dj_parsegen_conflict),
+                                          d_internal_compare_conflicts) !=
+                                  NULL);
     }
 
     return;
