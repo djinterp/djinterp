@@ -10,11 +10,14 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests_expansion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 // djinterp
 #include "./byte_array_tests.h"  // d_tests_byte_array_bytes_1
+// std
+#include <string.h>  // memcpy
+// djinterp
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // DTest's C face
 
 
@@ -99,16 +102,16 @@ d_tests_byte_array_bytes_2(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_2_1234",
-                  ( (arr1[0] == 0x34) &&
-                    (arr1[1] == 0x12) ),
+                  ( (arr1[0] == D_TESTS_LE_BE(0x34, 0x12)) &&
+                    (arr1[1] == D_TESTS_LE_BE(0x12, 0x34)) ),
                   "D_BYTES_2(0x1234) should expand to {0x34, 0x12}");
 
     // test 2: D_BYTES_2 expands 0xABCD
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_2_ABCD",
-                  ( (arr2[0] == 0xCD) &&
-                    (arr2[1] == 0xAB) ),
+                  ( (arr2[0] == D_TESTS_LE_BE(0xCD, 0xAB)) &&
+                    (arr2[1] == D_TESTS_LE_BE(0xAB, 0xCD)) ),
                   "D_BYTES_2(0xABCD) should expand to {0xCD, 0xAB}");
 
     // test 3: D_BYTES_2 expands zero
@@ -134,7 +137,7 @@ d_tests_byte_array_bytes_2(
 d_tests_byte_array_bytes_4
   Tests the D_BYTES_4 macro for 4-byte expansion.
   Tests the following:
-  - Expands to 4 bytes in correct order (little-endian)
+  - Expands to 4 bytes in the machine's order
   - Can be used in array initializers
   - Handles various 32-bit values
 */
@@ -164,10 +167,10 @@ d_tests_byte_array_bytes_4(
         D_TEST_CHECK_MSG(
             _suite,
             "bytes_4_12345678",
-            ( (arr1[0] == 0x78)  &&
-              (arr1[1] == 0x56)  &&
-              (arr1[2] == 0x34)  &&
-              (arr1[3] == 0x12) ),
+            ( (arr1[0] == D_TESTS_LE_BE(0x78, 0x12))  &&
+              (arr1[1] == D_TESTS_LE_BE(0x56, 0x34))  &&
+              (arr1[2] == D_TESTS_LE_BE(0x34, 0x56))  &&
+              (arr1[3] == D_TESTS_LE_BE(0x12, 0x78)) ),
             "D_BYTES_4(0x12345678) should expand to {0x78,0x56,0x34,0x12}");
 
     // test 3: D_BYTES_4 expands 0xDEADBEEF
@@ -175,10 +178,10 @@ d_tests_byte_array_bytes_4(
         D_TEST_CHECK_MSG(
             _suite,
             "bytes_4_DEADBEEF",
-            ( (arr2[0] == 0xEF)  &&
-              (arr2[1] == 0xBE)  &&
-              (arr2[2] == 0xAD)  &&
-              (arr2[3] == 0xDE) ),
+            ( (arr2[0] == D_TESTS_LE_BE(0xEF, 0xDE))  &&
+              (arr2[1] == D_TESTS_LE_BE(0xBE, 0xAD))  &&
+              (arr2[2] == D_TESTS_LE_BE(0xAD, 0xBE))  &&
+              (arr2[3] == D_TESTS_LE_BE(0xDE, 0xEF)) ),
             "D_BYTES_4(0xDEADBEEF) should expand to {0xEF,0xBE,0xAD,0xDE}");
 
     // test 4: D_BYTES_4 expands zero
@@ -200,6 +203,17 @@ d_tests_byte_array_bytes_4(
                     (arr4[2] == 0xFF)  &&
                     (arr4[3] == 0xFF) ),
                   "D_BYTES_4(max) should expand to {0xFF,0xFF,0xFF,0xFF}");
+
+    // test 6: they are the value's own bytes, whatever the machine's order
+    uint32_t value = 0;
+
+    memcpy(&value,
+           arr1,
+           sizeof(value));
+    result &= D_TEST_CHECK_MSG(_suite,
+                               "bytes_4_value",
+                               value == 0x12345678u,
+                               "D_BYTES_4 should lay the value down as it is");
 
     return result;
 }
@@ -236,14 +250,14 @@ d_tests_byte_array_bytes_8(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_8_sequence",
-                  ( (arr1[0] == 0x08)  &&
-                    (arr1[1] == 0x07)  &&
-                    (arr1[2] == 0x06)  &&
-                    (arr1[3] == 0x05)  &&
-                    (arr1[4] == 0x04)  &&
-                    (arr1[5] == 0x03)  &&
-                    (arr1[6] == 0x02)  &&
-                    (arr1[7] == 0x01) ),
+                  ( (arr1[0] == D_TESTS_LE_BE(0x08, 0x01))  &&
+                    (arr1[1] == D_TESTS_LE_BE(0x07, 0x02))  &&
+                    (arr1[2] == D_TESTS_LE_BE(0x06, 0x03))  &&
+                    (arr1[3] == D_TESTS_LE_BE(0x05, 0x04))  &&
+                    (arr1[4] == D_TESTS_LE_BE(0x04, 0x05))  &&
+                    (arr1[5] == D_TESTS_LE_BE(0x03, 0x06))  &&
+                    (arr1[6] == D_TESTS_LE_BE(0x02, 0x07))  &&
+                    (arr1[7] == D_TESTS_LE_BE(0x01, 0x08)) ),
                   "D_BYTES_8(0x0102030405060708) little-endian expansion");
 
     // test 3: D_BYTES_8 expands zero
@@ -302,27 +316,27 @@ d_tests_byte_array_bytes_n(
     // test 2: D_BYTES_N(2, x) dispatches correctly
     result &= D_TEST_CHECK_MSG(_suite,
                                "bytes_n_2",
-                               ( (sizeof(arr2) == 2)  &&
-                                 (arr2[0] == 0x34)    &&
-                                 (arr2[1] == 0x12) ),
+                               ( (sizeof(arr2) == 2)                     &&
+                                 (arr2[0] == D_TESTS_LE_BE(0x34, 0x12))  &&
+                                 (arr2[1] == D_TESTS_LE_BE(0x12, 0x34)) ),
                                "D_BYTES_N(2, 0x1234) should expand to 2 bytes");
 
     // test 3: D_BYTES_N(4, x) dispatches correctly
     result &= D_TEST_CHECK_MSG(_suite,
                                "bytes_n_4",
-                               ( (sizeof(arr4) == 4)  &&
-                                 (arr4[0] == 0x78)    &&
-                                 (arr4[1] == 0x56)    &&
-                                 (arr4[2] == 0x34)    &&
-                                 (arr4[3] == 0x12) ),
+                               ( (sizeof(arr4) == 4)                     &&
+                                 (arr4[0] == D_TESTS_LE_BE(0x78, 0x12))  &&
+                                 (arr4[1] == D_TESTS_LE_BE(0x56, 0x34))  &&
+                                 (arr4[2] == D_TESTS_LE_BE(0x34, 0x56))  &&
+                                 (arr4[3] == D_TESTS_LE_BE(0x12, 0x78)) ),
                                "D_BYTES_N(4, x) should expand to 4 bytes");
 
     // test 4: D_BYTES_N(8, x) dispatches correctly
     result &= D_TEST_CHECK_MSG(_suite,
                                "bytes_n_8",
-                               ( (sizeof(arr8) == 8)  &&
-                                 (arr8[0] == 0x08)    &&
-                                 (arr8[7] == 0x01) ),
+                               ( (sizeof(arr8) == 8)                     &&
+                                 (arr8[0] == D_TESTS_LE_BE(0x08, 0x01))  &&
+                                 (arr8[7] == D_TESTS_LE_BE(0x01, 0x08)) ),
                                "D_BYTES_N(8, x) should expand to 8 bytes");
 
     return result;

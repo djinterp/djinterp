@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_BYTE_ARRAY_
@@ -34,6 +34,18 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"     // DTest's C face
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // fixed-width integers
+
+
+// D_TESTS_LE_BE
+//   macro: the byte expected where a value of more than one byte has it: the
+// first on a little-endian machine, the second on a big-endian one, since the
+// macros lay a value down as the machine keeps it. The comments and messages
+// beside it name the little-endian bytes.
+#if D_ENV_ARCH_IS_BIG_ENDIAN
+    #define D_TESTS_LE_BE(little, big)  (big)
+#else
+    #define D_TESTS_LE_BE(little, big)  (little)
+#endif
 
 
 //==============================================================================

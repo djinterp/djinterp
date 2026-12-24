@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests_1d.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 // djinterp
@@ -205,15 +205,15 @@ d_tests_byte_array_1_x(
     // first 2-byte element: 0x1234 -> {0x34, 0x12} (little-endian)
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_1_2_elem0",
-                               ( (arr1_2[1] == 0x34) &&
-                                 (arr1_2[2] == 0x12) ),
+                               ( (arr1_2[1] == D_TESTS_LE_BE(0x34, 0x12)) &&
+                                 (arr1_2[2] == D_TESTS_LE_BE(0x12, 0x34)) ),
                                "D_BYTE_ARRAY_1_2 first element little-endian");
 
     // second 2-byte element: 0x5678 -> {0x78, 0x56}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_1_2_elem1",
-                               ( (arr1_2[3] == 0x78) &&
-                                 (arr1_2[4] == 0x56) ),
+                               ( (arr1_2[3] == D_TESTS_LE_BE(0x78, 0x56)) &&
+                                 (arr1_2[4] == D_TESTS_LE_BE(0x56, 0x78)) ),
                                "D_BYTE_ARRAY_1_2 second element little-endian");
 
     // test 3: D_BYTE_ARRAY_1_4 (1-byte count, 4-byte elements)
@@ -228,10 +228,10 @@ d_tests_byte_array_1_x(
     // first 4-byte element: 0x12345678 -> {0x78, 0x56, 0x34, 0x12}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_1_4_element",
-                               ( (arr1_4[1] == 0x78)  &&
-                                 (arr1_4[2] == 0x56)  &&
-                                 (arr1_4[3] == 0x34)  &&
-                                 (arr1_4[4] == 0x12) ),
+                               ( (arr1_4[1] == D_TESTS_LE_BE(0x78, 0x12))  &&
+                                 (arr1_4[2] == D_TESTS_LE_BE(0x56, 0x34))  &&
+                                 (arr1_4[3] == D_TESTS_LE_BE(0x34, 0x56))  &&
+                                 (arr1_4[4] == D_TESTS_LE_BE(0x12, 0x78)) ),
                                "D_BYTE_ARRAY_1_4 element little-endian");
 
     // test 4: D_BYTE_ARRAY_1_8 (1-byte count, 8-byte elements)
@@ -246,8 +246,8 @@ d_tests_byte_array_1_x(
     // first byte of first 8-byte element
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_1_8_element",
-                               ( (arr1_8[1] == 0x08) &&
-                                 (arr1_8[8] == 0x01) ),
+                               ( (arr1_8[1] == D_TESTS_LE_BE(0x08, 0x01)) &&
+                                 (arr1_8[8] == D_TESTS_LE_BE(0x01, 0x08)) ),
                                "D_BYTE_ARRAY_1_8 element little-endian");
 
     return result;
@@ -291,8 +291,8 @@ d_tests_byte_array_2_x(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_2_1_count",
-                  ( (arr2_1[0] == 0x03) &&
-                    (arr2_1[1] == 0x00) ),
+                  ( (arr2_1[0] == D_TESTS_LE_BE(0x03, 0x00)) &&
+                    (arr2_1[1] == D_TESTS_LE_BE(0x00, 0x03)) ),
                   "D_BYTE_ARRAY_2_1 count as 2-byte little-endian");
 
     // elements follow
@@ -314,8 +314,8 @@ d_tests_byte_array_2_x(
     // count = 2 as 2-byte: {0x02, 0x00}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2_2_count",
-                               ( (arr2_2[0] == 0x02) &&
-                                 (arr2_2[1] == 0x00) ),
+                               ( (arr2_2[0] == D_TESTS_LE_BE(0x02, 0x00)) &&
+                                 (arr2_2[1] == D_TESTS_LE_BE(0x00, 0x02)) ),
                                "D_BYTE_ARRAY_2_2 count correct");
 
     // test 3: D_BYTE_ARRAY_2_4 (2-byte count, 4-byte elements)
@@ -329,17 +329,17 @@ d_tests_byte_array_2_x(
     // count = 2 as 2-byte: {0x02, 0x00}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2_4_count",
-                               ( (arr2_4[0] == 0x02) &&
-                                 (arr2_4[1] == 0x00) ),
+                               ( (arr2_4[0] == D_TESTS_LE_BE(0x02, 0x00)) &&
+                                 (arr2_4[1] == D_TESTS_LE_BE(0x00, 0x02)) ),
                                "D_BYTE_ARRAY_2_4 count correct");
 
     // first element: 0xDEADBEEF -> {0xEF, 0xBE, 0xAD, 0xDE}
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_2_4_element",
-                               ( (arr2_4[2] == 0xEF)  &&
-                                 (arr2_4[3] == 0xBE)  &&
-                                 (arr2_4[4] == 0xAD)  &&
-                                 (arr2_4[5] == 0xDE) ),
+                               ( (arr2_4[2] == D_TESTS_LE_BE(0xEF, 0xDE))  &&
+                                 (arr2_4[3] == D_TESTS_LE_BE(0xBE, 0xAD))  &&
+                                 (arr2_4[4] == D_TESTS_LE_BE(0xAD, 0xBE))  &&
+                                 (arr2_4[5] == D_TESTS_LE_BE(0xDE, 0xEF)) ),
                                "D_BYTE_ARRAY_2_4 element little-endian");
 
     return result;
@@ -380,10 +380,10 @@ d_tests_byte_array_4_x(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_4_1_count",
-                  ( (arr4_1[0] == 0x02)  &&
-                    (arr4_1[1] == 0x00)  &&
-                    (arr4_1[2] == 0x00)  &&
-                    (arr4_1[3] == 0x00) ),
+                  ( (arr4_1[0] == D_TESTS_LE_BE(0x02, 0x00))  &&
+                    (arr4_1[1] == 0x00)                       &&
+                    (arr4_1[2] == 0x00)                       &&
+                    (arr4_1[3] == D_TESTS_LE_BE(0x00, 0x02)) ),
                   "D_BYTE_ARRAY_4_1 count as 4-byte little-endian");
 
     // elements follow
@@ -404,28 +404,28 @@ d_tests_byte_array_4_x(
     // count = 2 as 4-byte
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_4_4_count",
-                               ( (arr4_4[0] == 0x02)  &&
-                                 (arr4_4[1] == 0x00)  &&
-                                 (arr4_4[2] == 0x00)  &&
-                                 (arr4_4[3] == 0x00) ),
+                               ( (arr4_4[0] == D_TESTS_LE_BE(0x02, 0x00))  &&
+                                 (arr4_4[1] == 0x00)                       &&
+                                 (arr4_4[2] == 0x00)                       &&
+                                 (arr4_4[3] == D_TESTS_LE_BE(0x00, 0x02)) ),
                                "D_BYTE_ARRAY_4_4 count correct");
 
     // first element: 0x12345678 at offset 4
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_4_4_elem0",
-                               ( (arr4_4[4] == 0x78)  &&
-                                 (arr4_4[5] == 0x56)  &&
-                                 (arr4_4[6] == 0x34)  &&
-                                 (arr4_4[7] == 0x12) ),
+                               ( (arr4_4[4] == D_TESTS_LE_BE(0x78, 0x12))  &&
+                                 (arr4_4[5] == D_TESTS_LE_BE(0x56, 0x34))  &&
+                                 (arr4_4[6] == D_TESTS_LE_BE(0x34, 0x56))  &&
+                                 (arr4_4[7] == D_TESTS_LE_BE(0x12, 0x78)) ),
                                "D_BYTE_ARRAY_4_4 first element correct");
 
     // second element: 0xDEADBEEF at offset 8
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_4_4_elem1",
-                               ( (arr4_4[8] == 0xEF)   &&
-                                 (arr4_4[9] == 0xBE)   &&
-                                 (arr4_4[10] == 0xAD)  &&
-                                 (arr4_4[11] == 0xDE) ),
+                               ( (arr4_4[8] == D_TESTS_LE_BE(0xEF, 0xDE))   &&
+                                 (arr4_4[9] == D_TESTS_LE_BE(0xBE, 0xAD))   &&
+                                 (arr4_4[10] == D_TESTS_LE_BE(0xAD, 0xBE))  &&
+                                 (arr4_4[11] == D_TESTS_LE_BE(0xDE, 0xEF)) ),
                                "D_BYTE_ARRAY_4_4 second element correct");
 
     return result;
@@ -471,9 +471,9 @@ d_tests_byte_array_8_x(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_array_8_1_count",
-                  ( (arr8_1[0] == 0x02)  &&
-                    (arr8_1[1] == 0x00)  &&
-                    (arr8_1[7] == 0x00) ),
+                  ( (arr8_1[0] == D_TESTS_LE_BE(0x02, 0x00))  &&
+                    (arr8_1[1] == 0x00)                       &&
+                    (arr8_1[7] == D_TESTS_LE_BE(0x00, 0x02)) ),
                   "D_BYTE_ARRAY_8_1 count as 8-byte little-endian");
 
     // elements at offset 8
@@ -494,15 +494,15 @@ d_tests_byte_array_8_x(
     // count = 2 as 8-byte
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_8_8_count",
-                               ( (arr8_8[0] == 0x02) &&
-                                 (arr8_8[7] == 0x00) ),
+                               ( (arr8_8[0] == D_TESTS_LE_BE(0x02, 0x00)) &&
+                                 (arr8_8[7] == D_TESTS_LE_BE(0x00, 0x02)) ),
                                "D_BYTE_ARRAY_8_8 count correct");
 
     // first element at offset 8: 0x0102030405060708 little-endian
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_8_8_element",
-                               ( (arr8_8[8] == 0x08) &&
-                                 (arr8_8[15] == 0x01) ),
+                               ( (arr8_8[8] == D_TESTS_LE_BE(0x08, 0x01)) &&
+                                 (arr8_8[15] == D_TESTS_LE_BE(0x01, 0x08)) ),
                                "D_BYTE_ARRAY_8_8 element little-endian");
 
     return result;
@@ -561,8 +561,8 @@ d_tests_byte_array_custom(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_custom_2_4_count",
-                               ( (arr_c2[0] == 0x02) &&
-                                 (arr_c2[1] == 0x00) ),
+                               ( (arr_c2[0] == D_TESTS_LE_BE(0x02, 0x00)) &&
+                                 (arr_c2[1] == D_TESTS_LE_BE(0x00, 0x02)) ),
                                "D_BYTE_ARRAY_CUSTOM(2, 4) count as 2-byte");
 
     // test 3: D_BYTE_ARRAY_CUSTOM(4, 1, ...) = 4-byte count, 1-byte elements
@@ -574,10 +574,10 @@ d_tests_byte_array_custom(
 
     result &= D_TEST_CHECK_MSG(_suite,
                                "byte_array_custom_4_1_count",
-                               ( (arr_c3[0] == 0x03)  &&
-                                 (arr_c3[1] == 0x00)  &&
-                                 (arr_c3[2] == 0x00)  &&
-                                 (arr_c3[3] == 0x00) ),
+                               ( (arr_c3[0] == D_TESTS_LE_BE(0x03, 0x00))  &&
+                                 (arr_c3[1] == 0x00)                       &&
+                                 (arr_c3[2] == 0x00)                       &&
+                                 (arr_c3[3] == D_TESTS_LE_BE(0x00, 0x03)) ),
                                "D_BYTE_ARRAY_CUSTOM(4, 1) count as 4-byte");
 
     result &= D_TEST_CHECK_MSG(_suite,

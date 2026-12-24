@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/container/array/byte_array_tests_extraction.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 // djinterp
@@ -98,14 +98,14 @@ d_tests_byte_array_bytes_of_2(
         D_TEST_CHECK_MSG(
             _suite,
             "byte_0_of_2_1234",
-            byte0 == 0x34,
+            byte0 == D_TESTS_LE_BE(0x34, 0x12),
             "D_INTERNAL_BYTE_0_OF_2(0x1234) should return 0x34 (low byte)");
 
     result &=
         D_TEST_CHECK_MSG(
             _suite,
             "byte_1_of_2_1234",
-            byte1 == 0x12,
+            byte1 == D_TESTS_LE_BE(0x12, 0x34),
             "D_INTERNAL_BYTE_1_OF_2(0x1234) should return 0x12 (high byte)");
 
     // test 2: extract bytes from 0xABCD
@@ -115,8 +115,8 @@ d_tests_byte_array_bytes_of_2(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_of_2_ABCD",
-                  ( (byte0 == 0xCD) &&
-                    (byte1 == 0xAB) ),
+                  ( (byte0 == D_TESTS_LE_BE(0xCD, 0xAB)) &&
+                    (byte1 == D_TESTS_LE_BE(0xAB, 0xCD)) ),
                   "D_INTERNAL_BYTE_n_OF_2(0xABCD) should extract 0xCD, 0xAB");
 
     // test 3: extract bytes from zero
@@ -148,8 +148,8 @@ d_tests_byte_array_bytes_of_2(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_of_2_00FF",
-                  ( (byte0 == 0xFF) &&
-                    (byte1 == 0x00) ),
+                  ( (byte0 == D_TESTS_LE_BE(0xFF, 0x00)) &&
+                    (byte1 == D_TESTS_LE_BE(0x00, 0xFF)) ),
                   "D_INTERNAL_BYTE_n_OF_2(0x00FF) should extract 0xFF, 0x00");
 
     return result;
@@ -183,25 +183,25 @@ d_tests_byte_array_bytes_of_4(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_0_of_4_12345678",
-                  byte0 == 0x78,
+                  byte0 == D_TESTS_LE_BE(0x78, 0x12),
                   "D_INTERNAL_BYTE_0_OF_4(0x12345678) should return 0x78");
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_1_of_4_12345678",
-                  byte1 == 0x56,
+                  byte1 == D_TESTS_LE_BE(0x56, 0x34),
                   "D_INTERNAL_BYTE_1_OF_4(0x12345678) should return 0x56");
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_2_of_4_12345678",
-                  byte2 == 0x34,
+                  byte2 == D_TESTS_LE_BE(0x34, 0x56),
                   "D_INTERNAL_BYTE_2_OF_4(0x12345678) should return 0x34");
 
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "byte_3_of_4_12345678",
-                  byte3 == 0x12,
+                  byte3 == D_TESTS_LE_BE(0x12, 0x78),
                   "D_INTERNAL_BYTE_3_OF_4(0x12345678) should return 0x12");
 
     // test 2: extract bytes from 0xDEADBEEF
@@ -213,10 +213,10 @@ d_tests_byte_array_bytes_of_4(
     result &= D_TEST_CHECK_MSG(
                   _suite,
                   "bytes_of_4_DEADBEEF",
-                  ( (byte0 == 0xEF)  &&
-                    (byte1 == 0xBE)  &&
-                    (byte2 == 0xAD)  &&
-                    (byte3 == 0xDE) ),
+                  ( (byte0 == D_TESTS_LE_BE(0xEF, 0xDE))  &&
+                    (byte1 == D_TESTS_LE_BE(0xBE, 0xAD))  &&
+                    (byte2 == D_TESTS_LE_BE(0xAD, 0xBE))  &&
+                    (byte3 == D_TESTS_LE_BE(0xDE, 0xEF)) ),
                   "D_INTERNAL_BYTE_n_OF_4(0xDEADBEEF) extracts correctly");
 
     // test 3: extract bytes from zero
@@ -288,56 +288,56 @@ d_tests_byte_array_bytes_of_8(
         D_TEST_CHECK_MSG(
             _suite,
             "byte_0_of_8",
-            bytes[0] == 0x08,
+            bytes[0] == D_TESTS_LE_BE(0x08, 0x01),
             "D_INTERNAL_BYTE_0_OF_8(0x0102030405060708) should return 0x08");
 
     result &=
         D_TEST_CHECK_MSG(
             _suite,
             "byte_1_of_8",
-            bytes[1] == 0x07,
+            bytes[1] == D_TESTS_LE_BE(0x07, 0x02),
             "D_INTERNAL_BYTE_1_OF_8(0x0102030405060708) should return 0x07");
 
     result &=
         D_TEST_CHECK_MSG(
             _suite,
             "byte_2_of_8",
-            bytes[2] == 0x06,
+            bytes[2] == D_TESTS_LE_BE(0x06, 0x03),
             "D_INTERNAL_BYTE_2_OF_8(0x0102030405060708) should return 0x06");
 
     result &=
         D_TEST_CHECK_MSG(
             _suite,
             "byte_3_of_8",
-            bytes[3] == 0x05,
+            bytes[3] == D_TESTS_LE_BE(0x05, 0x04),
             "D_INTERNAL_BYTE_3_OF_8(0x0102030405060708) should return 0x05");
 
     result &=
         D_TEST_CHECK_MSG(
             _suite,
             "byte_4_of_8",
-            bytes[4] == 0x04,
+            bytes[4] == D_TESTS_LE_BE(0x04, 0x05),
             "D_INTERNAL_BYTE_4_OF_8(0x0102030405060708) should return 0x04");
 
     result &=
         D_TEST_CHECK_MSG(
             _suite,
             "byte_5_of_8",
-            bytes[5] == 0x03,
+            bytes[5] == D_TESTS_LE_BE(0x03, 0x06),
             "D_INTERNAL_BYTE_5_OF_8(0x0102030405060708) should return 0x03");
 
     result &=
         D_TEST_CHECK_MSG(
             _suite,
             "byte_6_of_8",
-            bytes[6] == 0x02,
+            bytes[6] == D_TESTS_LE_BE(0x02, 0x07),
             "D_INTERNAL_BYTE_6_OF_8(0x0102030405060708) should return 0x02");
 
     result &=
         D_TEST_CHECK_MSG(
             _suite,
             "byte_7_of_8",
-            bytes[7] == 0x01,
+            bytes[7] == D_TESTS_LE_BE(0x01, 0x08),
             "D_INTERNAL_BYTE_7_OF_8(0x0102030405060708) should return 0x01");
 
     // test 2: extract bytes from zero
