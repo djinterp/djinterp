@@ -1,13 +1,13 @@
-/******************************************************************************
-* djinterp [test]                             event_dispatcher_tests_runner.cpp
+/*******************************************************************************
+* djinterp [event]                             event_dispatcher_tests_runner.cpp
 *
 *   Enriched runner for the DEventDispatcher unit tests.  The suite describes
 * itself: event_dispatcher_tests.hpp, compiled with DTEST_SPEC_MODE, exposes
-* event_dispatcher_spec() - the suite's blocks as data, each unit test paired with
-* a name and a one-line descriptor.  run_module (test_defaults.hpp) lowers that
-* spec into the six-kind tree, describes it, and drives the report to the
-* console and - as configured by a DTestOptionSet - a PDF.  This file is only
-* the entry point.
+* event_dispatcher_spec() - the suite's blocks as data, each unit test paired
+* with a name and a one-line descriptor.  run_module (test_defaults.hpp)
+* lowers that spec into the six-kind tree, describes it, and drives the
+* report to the console and - as configured by a DTestOptionSet - a PDF.
+* This file is only the entry point.
 *
 *   OUTPUT VIA TEST_OPTIONS:
 *   Rather than the bare-filename convenience, this runner builds a
@@ -27,13 +27,15 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/event/event_dispatcher/event_dispatcher_tests_runner.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.01
-******************************************************************************/
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
+*                                                            revised: 2026.12.22
+*******************************************************************************/
 
-#define DTEST_SPEC_MODE                    // expose event_dispatcher_spec(); omit fixtures
-#include "event_dispatcher_tests.hpp"     // resolved via the test include path
-
-#include <string>
+#define DTEST_SPEC_MODE  // the suite header's provider face
+// std
+#include <string>  // std::string
+// djinterp
+#include "event_dispatcher_tests.hpp"  // event_dispatcher_spec
 
 
 int main()

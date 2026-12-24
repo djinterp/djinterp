@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [test]                                  event_table_tests_runner.cpp
+/*******************************************************************************
+* djinterp [event]                                  event_table_tests_runner.cpp
 *
 *   Enriched runner for the DEventTable unit tests.  The suite describes
 * itself: event_table_tests.hpp, compiled with DTEST_SPEC_MODE, exposes
@@ -27,13 +27,15 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/event/event_table/event_table_tests_runner.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.01
-******************************************************************************/
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
+*                                                            revised: 2026.12.22
+*******************************************************************************/
 
-#define DTEST_SPEC_MODE                    // expose event_table_spec(); omit fixtures
-#include "event_table_tests.hpp"          // resolved via the test include path
-
-#include <string>
+#define DTEST_SPEC_MODE  // the suite header's provider face
+// std
+#include <string>  // std::string
+// djinterp
+#include "event_table_tests.hpp"  // djinterp::testing::event_table_spec
 
 
 int main()

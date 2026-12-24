@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [test]                                   option_tests_all_runner.cpp
+/*******************************************************************************
+* djinterp [option]                                  option_tests_all_runner.cpp
 *
 *   Aggregate runner for the entire option layer.  It unions the ten option
 * suites - option, option_set, option_set_compare, option_override,
@@ -57,17 +57,20 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/option/option_tests_all_runner.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.08
-******************************************************************************/
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
+*                                                            revised: 2026.12.22
+*******************************************************************************/
 
-#define D_TEST_REPORT_ENABLE_ARCHIVE   // compile the archive packaging path into the builder
+#define D_TEST_REPORT_ENABLE_ARCHIVE  // the report builder's archive path
 
 // std
-#include <initializer_list>
-#include <string>
-#include <vector>
-// djinterp - the framework only (NOT the suite headers; see the note above)
-#include <djinterp/modules/test/cpp/test_defaults.hpp>   // DModuleSpec / DBlockSpec, run_suite, DTestOptionSet, archive + zip-store
+#include <initializer_list>  // std::initializer_list
+#include <string>            // std::string
+#include <vector>            // std::vector
+// djinterp: the framework only, not the suite headers (see the note above)
+#include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec,
+                                                        // DBlockSpec,
+                                                        // run_suite
 
 
 // ---------------------------------------------------------------------------
@@ -185,7 +188,8 @@ int main()
 
     specs.push_back(make_module(
         "option_set.hpp",
-        "expansion, construction checks, pack surface, value face, queries, concepts",
+        "expansion, construction checks, pack surface, value face, "
+        "queries, concepts",
         { tt::option_set_expand_block,
           tt::option_set_checks_block,
           tt::option_set_core_block,
@@ -195,7 +199,8 @@ int main()
 
     specs.push_back(make_module(
         "option_set_compare.hpp",
-        "key lists, key/type congruity, value carriers, parameterized value equality",
+        "key lists, key/type congruity, value carriers, parameterized "
+        "value equality",
         { tt::option_set_compare_keylist_block,
           tt::option_set_compare_congruity_block,
           tt::option_set_compare_carriers_block,
@@ -203,7 +208,8 @@ int main()
 
     specs.push_back(make_module(
         "option_override.hpp",
-        "option-aware override engine, merge_args_union, and ready-made policies",
+        "option-aware override engine, merge_args_union, and ready-made "
+        "policies",
         { tt::option_override_helpers_block,
           tt::option_override_merge_block,
           tt::option_override_lazy_block,
@@ -212,7 +218,8 @@ int main()
 
     specs.push_back(make_module(
         "option_compose.hpp",
-        "defopt surface, define-and-add, multi-surface folds, and compose-from-empty",
+        "defopt surface, define-and-add, multi-surface folds, and "
+        "compose-from-empty",
         { tt::option_compose_defopt_block,
           tt::option_compose_with_option_block,
           tt::option_compose_with_options_block,
@@ -234,7 +241,8 @@ int main()
 
     specs.push_back(make_module(
         "option_generator.hpp",
-        "flat NTTP stream -> populated option_set: specs, parse, emit, front-end",
+        "flat NTTP stream -> populated option_set: specs, parse, emit, "
+        "front-end",
         { tt::option_generator_specs_block,
           tt::option_generator_parse_block,
           tt::option_generator_emit_block,
@@ -275,6 +283,6 @@ int main()
         "option_override, option_compose, option_builder, option_factory, "
         "option_generator, option_diff, and optionator.",
         specs,
-        "djinterp option-layer unit tests",   // report title
-        opts);                                // options: 10 PDFs -> option_tests.zip
+        "djinterp option-layer unit tests",  // the report's title
+        opts);                               // 10 PDFs, in option_tests.zip
 }

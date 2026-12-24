@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [test]                                    event_tests_all_runner.cpp
+/*******************************************************************************
+* djinterp [event]                                    event_tests_all_runner.cpp
 *
 *   Aggregate runner for the entire event subsystem.  Each suite header now
 * carries its own DModuleSpec provider (spec mode); this file includes all
@@ -60,21 +60,22 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/event/event_tests_all/event_tests_all_runner.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.01
-******************************************************************************/
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
+*                                                            revised: 2026.12.22
+*******************************************************************************/
 
-#define DTEST_SPEC_MODE                    // suites expose spec providers, not fixtures
-#define D_TEST_REPORT_ENABLE_ARCHIVE       // compile the archive packaging path into the builder
+#define DTEST_SPEC_MODE               // the suite headers' provider faces
+#define D_TEST_REPORT_ENABLE_ARCHIVE  // the report builder's archive path
 
 // std
-#include <string>
-#include <vector>
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../../../../tests/djinterp/cpp/event/event_common_tests.hpp"          // each resolved via the test include path
-#include "../../../../../../../../tests/djinterp/cpp/event/event_handler_tests.hpp"
-#include "../../../../../../../../tests/djinterp/cpp/event/event_table_tests.hpp"
-#include "../../../../../../../../tests/djinterp/cpp/event/event_registry_tests.hpp"
-#include "../../../../../../../../tests/djinterp/cpp/event/event_dispatcher_tests.hpp"
+#include "event_common_tests.hpp"      // event_common_spec
+#include "event_handler_tests.hpp"     // event_handler_spec
+#include "event_table_tests.hpp"       // event_table_spec
+#include "event_registry_tests.hpp"    // event_registry_spec
+#include "event_dispatcher_tests.hpp"  // event_dispatcher_spec
 
 
 int main()
@@ -103,6 +104,6 @@ int main()
         "Unit tests across event_common, event_handler, event_table, "
         "event_registry, and event_dispatcher.",
         specs,
-        "djinterp event subsystem unit tests",   // report title
-        opts);                                   // options: 5 PDFs -> event_tests.zip
+        "djinterp event subsystem unit tests",  // the report's title
+        opts);                                  // 5 PDFs, in event_tests.zip
 }
