@@ -516,7 +516,7 @@ namespace
 
     // t_atom_of
     //   a token's atom: a number, or a word that names no operator.
-    dj::maybe<t_atom>
+    dj::DMaybe<t_atom>
     t_atom_of(
         const t_token& _token
     )
@@ -537,7 +537,7 @@ namespace
     // t_op_of
     //   the operator a token names: a '-' by its place, a '?' the operator
     // no signature has, any other by its spelling.
-    dj::maybe<t_op>
+    dj::DMaybe<t_op>
     t_op_of(
         const t_token& _token
     )
