@@ -703,31 +703,45 @@ public:
         const node_type* _node
     ) const noexcept
     {
-        level_type       best;
-        const node_type* c;
+        level_type       best  = 0;
+        level_type       level = 0;
+        const node_type* n     = _node;
 
         if (_node == nullptr)
         {
             return 0;
         }
 
-        best = 0;
-        c    = _node->first_child();
-
-        // the height of a node is one more than the tallest of its children
-        while (c != nullptr)
+        while (true)
         {
-            level_type h = height(c) + 1;
-
-            if (h > best)
+            if (n->first_child() != nullptr)
             {
-                best = h;
+                n = n->first_child();
+                ++level;
+
+                if (level > best)
+                {
+                    best = level;
+                }
+
+                continue;
             }
 
-            c = c->next_sibling();
-        }
+            // up past every last child, to a sibling not yet seen
+            while ( (n != _node) &&
+                    (n->next_sibling() == nullptr) )
+            {
+                n = n->parent();
+                --level;
+            }
 
-        return best;
+            if (n == _node)
+            {
+                return best;
+            }
+
+            n = n->next_sibling();
+        }
     }
 
     // height
@@ -1217,12 +1231,24 @@ public:
         Args&&... _args
     )
     {
-        node_type* n;
+        // made before the tree is cleared: _args may be part of it
+        node_type* const n = m_make_node(std::forward<Args>(_args)...);
 
         clear();
-        n = m_make_node(std::forward<Args>(_args)...);
 
-        base::set_entry(n);
+        // a std::shared_ptr ends only what it is told to, so it is told of the
+        // whole subtree
+        if constexpr (std::is_same<OwnershipPolicy,
+                                   DSharedOwningPolicy>::value)
+        {
+            base::entry_storage_ref().reset(
+                n, DSubtreeDeleter{ base::get_allocator() });
+        }
+        else
+        {
+            base::set_entry(n);
+        }
+
         base::set_size(1);
 
         return n;
@@ -1309,8 +1335,10 @@ public:
     //--------------------------------------------------------------------------
     // detach
     //   unlinks _node from its parent and siblings, leaving its own subtree
-    // intact. Caller takes ownership of the returned pointer. O(1). Detaching
-    // the root yields the entry pointer and resets the tree to empty.
+    // intact. Caller takes ownership of the returned pointer. The unlinking is
+    // O(1); counting what left is O(subtree). Detaching the root yields the
+    // entry pointer and resets the tree to empty, but for a shared tree, whose
+    // root its other owners hold: that gives null, and nothing changes.
     node_type* detach(
         node_type* _node
     )
@@ -1321,7 +1349,7 @@ public:
         }
 
         // Special case: detaching the root collapses the tree. release_entry
-        // already zeros the size counter, so no separate accounting is needed.
+        // zeros the size counter where it gives the root up.
         if (_node == base::entry_point())
         {
             return base::release_entry();
@@ -1335,21 +1363,24 @@ public:
 
     // remove_subtree
     //   detaches _node and destroys it together with all of its descendants.
-    // Equivalent to detach() followed by a sweep through every reachable
-    // descendant.
+    // Of the root, it is clear().
     void remove_subtree(
         node_type* _node
     )
     {
-        node_type* detached;
-
         if (_node == nullptr)
         {
             return;
         }
 
-        detached = detach(_node);
-        m_destroy_subtree(detached);
+        if (_node == base::entry_point())
+        {
+            clear();
+
+            return;
+        }
+
+        m_destroy_subtree(base::get_allocator(), detach(_node));
 
         return;
     }
@@ -1477,7 +1508,7 @@ public:
             return out;
         }
 
-        m_clone_closure(r, out, nullptr, _pred);
+        m_clone_closure(r, out, _pred);
 
         return out;
     }
@@ -1503,7 +1534,11 @@ public:
         }
 
         // the root survives only if something in the tree matched
-        if (!m_prune_node(r, _pred))
+        m_prune_below(r, _pred);
+
+        // nothing beneath the root matched, and nor does it
+        if ( (r->first_child() == nullptr) &&
+             (!_pred(static_cast<const value_type&>(r->data()))) )
         {
             clear();
 
@@ -1547,7 +1582,7 @@ public:
             return before;
         }
 
-        m_erase_children_if(r, _pred);
+        m_erase_below_if(r, _pred);
 
         return (before - base::size());
     }
@@ -1886,93 +1921,114 @@ private:
         Args&&... _args
     )
     {
-        allocator_type a;
-        node_type*     n;
+        allocator_type a = base::get_allocator();
+        DHeld          held{ a, alloc_traits::allocate(a, 1), true };
 
-        a = base::get_allocator();
-        n = alloc_traits::allocate(a, 1);
         alloc_traits::construct(a,
-                                n,
+                                held.m_node,
                                 std::forward<Args>(_args)...);
+        held.m_owned = false;
 
-        return n;
+        return held.m_node;
     }
 
+    static
     void m_destroy_node(
-        node_type* _node
+        allocator_type& _allocator,
+        node_type*      _node
     ) noexcept
     {
-        allocator_type a;
-
-        if (_node == nullptr)
-        {
-            return;
-        }
-
-        a = base::get_allocator();
-        alloc_traits::destroy(a, _node);
-        alloc_traits::deallocate(a, _node, 1);
+        alloc_traits::destroy(_allocator, _node);
+        alloc_traits::deallocate(_allocator, _node, 1);
 
         return;
     }
 
-    // destroy_subtree
-    //   iteratively destroys _node and all descendants. Uses
-    // an explicit work stack to keep stack depth bounded by
-    // the heap, not the tree depth, which matters for pathologically deep
-    // trees.
-    void m_destroy_subtree(
-        node_type* _node
-    ) noexcept
+    // DHeld
+    //   struct: gives an allocation back unless a node was made in it.
+    struct DHeld
     {
-        std::vector<node_type*> stack;
-        node_type*              n;
-        node_type*              c;
-        node_type*              next;
+        allocator_type& m_from;
+        node_type*      m_node;
+        bool            m_owned;
 
-        if (_node == nullptr)
+        ~DHeld()
         {
+            if (m_owned)
+            {
+                alloc_traits::deallocate(m_from, m_node, 1);
+            }
+        }
+    };
+
+    // DSubtreeDeleter
+    //   struct: what a shared root is given up to: the node and all beneath it.
+    struct DSubtreeDeleter
+    {
+        allocator_type m_allocator;
+
+        void operator()(
+            node_type* _node
+        ) const noexcept
+        {
+            m_destroy_subtree(m_allocator, _node);
+
             return;
         }
+    };
 
-        stack.push_back(_node);
+    // destroy_subtree
+    //   destroys _node, which has no parent, and all its descendants: down to
+    // a leaf, then across or up, with the tree's own links to find the way. So
+    // it needs no memory, which a noexcept function could not be refused, and
+    // no more stack for a deep tree than for a flat one.
+    static
+    void m_destroy_subtree(
+        allocator_type _allocator,
+        node_type*     _node
+    ) noexcept
+    {
+        node_type* n = _node;
 
-        while (!stack.empty())
+        while (n != nullptr)
         {
-            n = stack.back();
-            stack.pop_back();
+            node_type* next;
 
-            // push children before destroying the parent
-            c = n->first_child();
-
-            while (c != nullptr)
+            // the first leaf below
+            while (n->first_child() != nullptr)
             {
-                next = c->next_sibling();
-                stack.push_back(c);
-                c = next;
+                n = n->first_child();
             }
 
-            m_destroy_node(n);
+            if (n == _node)
+            {
+                next = nullptr;
+            }
+            else if (n->next_sibling() != nullptr)
+            {
+                next = n->next_sibling();
+            }
+            else
+            {
+                // the last child: its parent is a leaf now
+                next = n->parent();
+                next->m_first_child_slot() = nullptr;
+            }
+
+            m_destroy_node(_allocator, n);
+            n = next;
         }
 
         return;
     }
 
     // destroy_all
-    //   destroys every node owned by this tree. Two paths:
-    //     - DUniqueOwningPolicy: release the head from the
-    //       unique_ptr (which does NOT destroy it) and sweep
-    //       the entire graph through the allocator. This is
-    //       the only ownership mode that cleans descendants reliably.
-    //     - any other policy: defer to base::clear(). For
-    //       non_owning the caller is responsible for node
-    //       lifetime. For shared_owning the head's refcount
-    //       is decremented; if we held the last reference the
-    //       head is destroyed but raw-pointer descendants
-    //       leak - that combination is not recommended for
-    //       this node design and the user should pick
-    //       DUniqueOwningPolicy if they want automatic
-    //       cleanup.
+    //   destroys every node this tree owns, and forgets the rest:
+    //     - DUniqueOwningPolicy: takes the root from the std::unique_ptr,
+    //       which would end it alone, and ends the subtree;
+    //     - DSharedOwningPolicy: lets go of the root; the last to do so ends
+    //       the subtree (DSubtreeDeleter);
+    //     - DNonOwningPolicy: the nodes are the caller's to end.
     void m_destroy_all() noexcept
     {
         node_type* r;
@@ -1986,7 +2042,7 @@ private:
             if (r != nullptr)
             {
                 base::release_entry();
-                m_destroy_subtree(r);
+                m_destroy_subtree(base::get_allocator(), r);
             }
 
             base::set_size(0);
@@ -2009,22 +2065,22 @@ private:
     {
         node_type* old_first;
 
-        old_first = _parent->first_child_slot();
+        old_first = _parent->m_first_child_slot();
 
-        _child->parent_slot()       = _parent;
-        _child->prev_sibling_slot() = nullptr;
-        _child->next_sibling_slot() = old_first;
+        _child->m_parent_slot()       = _parent;
+        _child->m_prev_sibling_slot() = nullptr;
+        _child->m_next_sibling_slot() = old_first;
 
         if (old_first != nullptr)
         {
-            old_first->prev_sibling_slot() = _child;
+            old_first->m_prev_sibling_slot() = _child;
         }
         else
         {
-            _parent->last_child_slot() = _child;
+            _parent->m_last_child_slot() = _child;
         }
 
-        _parent->first_child_slot() = _child;
+        _parent->m_first_child_slot() = _child;
 
         return;
     }
@@ -2066,22 +2122,22 @@ private:
         node_type* old_next;
         node_type* p;
 
-        old_next = _anchor->next_sibling_slot();
-        p        = _anchor->parent_slot();
+        old_next = _anchor->m_next_sibling_slot();
+        p        = _anchor->m_parent_slot();
 
-        _new_node->parent_slot()       = p;
-        _new_node->prev_sibling_slot() = _anchor;
-        _new_node->next_sibling_slot() = old_next;
+        _new_node->m_parent_slot()       = p;
+        _new_node->m_prev_sibling_slot() = _anchor;
+        _new_node->m_next_sibling_slot() = old_next;
 
-        _anchor->next_sibling_slot() = _new_node;
+        _anchor->m_next_sibling_slot() = _new_node;
 
         if (old_next != nullptr)
         {
-            old_next->prev_sibling_slot() = _new_node;
+            old_next->m_prev_sibling_slot() = _new_node;
         }
         else if (p != nullptr)
         {
-            p->last_child_slot() = _new_node;
+            p->m_last_child_slot() = _new_node;
         }
 
         return;
@@ -2096,22 +2152,22 @@ private:
         node_type* old_prev;
         node_type* p;
 
-        old_prev = _anchor->prev_sibling_slot();
-        p        = _anchor->parent_slot();
+        old_prev = _anchor->m_prev_sibling_slot();
+        p        = _anchor->m_parent_slot();
 
-        _new_node->parent_slot()       = p;
-        _new_node->prev_sibling_slot() = old_prev;
-        _new_node->next_sibling_slot() = _anchor;
+        _new_node->m_parent_slot()       = p;
+        _new_node->m_prev_sibling_slot() = old_prev;
+        _new_node->m_next_sibling_slot() = _anchor;
 
-        _anchor->prev_sibling_slot() = _new_node;
+        _anchor->m_prev_sibling_slot() = _new_node;
 
         if (old_prev != nullptr)
         {
-            old_prev->next_sibling_slot() = _new_node;
+            old_prev->m_next_sibling_slot() = _new_node;
         }
         else if (p != nullptr)
         {
-            p->first_child_slot() = _new_node;
+            p->m_first_child_slot() = _new_node;
         }
 
         return;
@@ -2130,31 +2186,31 @@ private:
         node_type* prev;
         node_type* next;
 
-        p    = _node->parent_slot();
-        prev = _node->prev_sibling_slot();
-        next = _node->next_sibling_slot();
+        p    = _node->m_parent_slot();
+        prev = _node->m_prev_sibling_slot();
+        next = _node->m_next_sibling_slot();
 
         if (prev != nullptr)
         {
-            prev->next_sibling_slot() = next;
+            prev->m_next_sibling_slot() = next;
         }
         else if (p != nullptr)
         {
-            p->first_child_slot() = next;
+            p->m_first_child_slot() = next;
         }
 
         if (next != nullptr)
         {
-            next->prev_sibling_slot() = prev;
+            next->m_prev_sibling_slot() = prev;
         }
         else if (p != nullptr)
         {
-            p->last_child_slot() = prev;
+            p->m_last_child_slot() = prev;
         }
 
-        _node->parent_slot()       = nullptr;
-        _node->prev_sibling_slot() = nullptr;
-        _node->next_sibling_slot() = nullptr;
+        _node->m_parent_slot()       = nullptr;
+        _node->m_prev_sibling_slot() = nullptr;
+        _node->m_next_sibling_slot() = nullptr;
 
         return;
     }
@@ -2168,93 +2224,118 @@ private:
         const node_type* _node
     ) noexcept
     {
-        std::vector<const node_type*> stack;
-        const node_type*              n;
-        const node_type*              c;
-        size_type                     n_count;
+        size_type count = 0;
 
-        if (_node == nullptr)
+        for (const node_type* n = _node;
+             n != nullptr;
+             n = m_next_below(n, _node))
         {
-            return 0;
+            ++count;
         }
 
-        n_count = 0;
-        stack.push_back(_node);
+        return count;
+    }
 
-        while (!stack.empty())
+    // next_past
+    //   the node a pre-order walk of _top's subtree comes to after _node's own
+    // subtree, or null at the end.
+    template<typename Node>
+    static
+    Node* m_next_past(
+        Node*            _node,
+        const node_type* _top
+    ) noexcept
+    {
+        while ( (_node != _top) &&
+                (_node->next_sibling() == nullptr) )
         {
-            n = stack.back();
-            stack.pop_back();
-            ++n_count;
-
-            c = n->first_child();
-
-            while (c != nullptr)
-            {
-                stack.push_back(c);
-                c = c->next_sibling();
-            }
+            _node = _node->parent();
         }
 
-        return n_count;
+        return (_node == _top) ? nullptr : _node->next_sibling();
+    }
+
+    // next_below
+    //   the node a pre-order walk of _top's subtree comes to after _node, or
+    // null at the end.
+    template<typename Node>
+    static
+    Node* m_next_below(
+        Node*            _node,
+        const node_type* _top
+    ) noexcept
+    {
+        return (_node->first_child() != nullptr) ?
+               _node->first_child() : m_next_past(_node, _top);
     }
 
     // 2.24   Private: the prefix-closed selection helpers
     //--------------------------------------------------------------------------
+    //   None recurses, so a tree as deep as it is large, a list in effect, is
+    // filtered and mapped with no more stack than any other.
     // clone_closure
-    //   clones into _out the ANCESTOR-CLOSURE of {n : _pred(n)} taken over
-    // _src's subtree, hanging the result under _dst_parent (or as _out's root
-    // when _dst_parent is null). Returns true if _src was kept - that is, if
-    // _src or anything beneath it matched.
+    //   clones into _out, which is empty, the ANCESTOR-CLOSURE of
+    // {n : _pred(n)} taken over _top's subtree.
     //
-    //   The node is cloned FIRST and un-cloned if it turns out to have earned
-    // no place: whether a node survives is a question about its DESCENDANTS, so
+    //   A node is cloned FIRST and un-cloned if it turns out to have earned no
+    // place: whether a node survives is a question about its DESCENDANTS, so
     // it cannot be answered before they are walked, and cloning eagerly lets
-    // that one walk do both jobs. The undo is O(1) - if nothing beneath _src
+    // that one walk do both jobs. The undo is O(1) - if nothing beneath a node
     // matched then every child clone was already removed, so the clone is a
-    // leaf by the time we reach it. Total cost stays O(n).
+    // leaf by the time the walk leaves it. Total cost stays O(n).
     template<typename Pred>
-    bool m_clone_closure(
-        const node_type* _src,
+    void m_clone_closure(
+        const node_type* _top,
         DNaryTree&       _out,
-        node_type*       _dst_parent,
         Pred&            _pred
     ) const
     {
-        node_type*       d;
-        const node_type* c;
-        bool             any = false;
+        const node_type* from = _top;
+        node_type*       to   = _out.emplace_root(_top->data());
 
-        d = ( (_dst_parent == nullptr)
-                  ? _out.emplace_root(_src->data())
-                  : _out.append_child(_dst_parent, _src->data()) );
-
-        c = _src->first_child();
-
-        while (c != nullptr)
+        while (true)
         {
-            if (m_clone_closure(c, _out, d, _pred))
+            if (from->first_child() != nullptr)
             {
-                any = true;
+                from = from->first_child();
+                to   = _out.append_child(to, from->data());
+
+                continue;
             }
 
-            c = c->next_sibling();
+            // leave this node, and each above it that it is the last child of
+            while (true)
+            {
+                node_type* const above = to->parent();
+
+                // nothing at or beneath it matched: it has no place
+                if ( (to->first_child() == nullptr) &&
+                     (!_pred(from->data())) )
+                {
+                    _out.remove_subtree(to);
+                }
+
+                if (from == _top)
+                {
+                    return;
+                }
+
+                if (from->next_sibling() != nullptr)
+                {
+                    from = from->next_sibling();
+                    to   = _out.append_child(above, from->data());
+
+                    break;
+                }
+
+                from = from->parent();
+                to   = above;
+            }
         }
-
-        if ( any ||
-             _pred(_src->data()) )
-        {
-            return true;
-        }
-
-        // nothing at or beneath _src matched: it has no place in the closure
-        _out.remove_subtree(d);
-
-        return false;
     }
 
     // clone_mapped
-    //   clones _src's children into _out under _dst, mapping every value
+    //   clones _src's descendants into _out under _dst, mapping every value
     // through _fn and preserving sibling order - so the result has the SAME
     // SHAPE, and every address carries over.
     template<typename Fn>
@@ -2265,99 +2346,121 @@ private:
         Fn&              _fn
     ) const
     {
-        const node_type* c;
+        const node_type* from = _src;
+        node_type*       to   = _dst;
 
-        c = _src->first_child();
-
-        while (c != nullptr)
+        while (true)
         {
-            node_type* d = _out.append_child(_dst, _fn(c->data()));
+            if (from->first_child() != nullptr)
+            {
+                from = from->first_child();
+                to   = _out.append_child(to, _fn(from->data()));
 
-            m_clone_mapped(c, _out, d, _fn);
+                continue;
+            }
 
-            c = c->next_sibling();
+            while ( (from != _src) &&
+                    (from->next_sibling() == nullptr) )
+            {
+                from = from->parent();
+                to   = to->parent();
+            }
+
+            if (from == _src)
+            {
+                return;
+            }
+
+            from = from->next_sibling();
+            to   = _out.append_child(to->parent(), _fn(from->data()));
         }
-
-        return;
     }
 
-    // prune_node
-    //   returns true if _node, or ANY node beneath it, satisfies _pred - and,
-    // on the way, destroys every child subtree that contains no match. The
+    // prune_below
+    //   destroys every subtree beneath _top that contains no match. The
     // in-place counterpart of clone_closure.
     //
-    //   The recursion is post-order by necessity: whether a node survives is a
-    // question about its DESCENDANTS, so they must be settled first. A child's
-    // next_sibling is captured BEFORE the child can be unlinked, or the walk
-    // would follow a dead pointer.
+    //   The walk is post-order by necessity: whether a node survives is a
+    // question about its DESCENDANTS, so they must be settled first. Once they
+    // are, a node with a child left has a match beneath it. Where to go next is
+    // read BEFORE a node can be unlinked, or the walk would follow a dead
+    // pointer.
     //
     //   What this computes is the ANCESTOR-CLOSURE of {n : _pred(n)}, and that
     // set is prefix-closed by construction: an ancestor of a match is an
     // ancestor of a match. Hence every survivor keeps its path, and its
     // address still resolves.
     template<typename Pred>
-    bool m_prune_node(
-        node_type* _node,
+    void m_prune_below(
+        node_type* _top,
         Pred&      _pred
     )
     {
-        bool       any = false;
-        node_type* c;
+        node_type* n = _top;
 
-        c = _node->first_child();
-
-        while (c != nullptr)
+        while (true)
         {
-            // capture the link before the child can be unlinked
-            node_type* next = c->next_sibling();
-
-            if (m_prune_node(c, _pred))
+            while (n->first_child() != nullptr)
             {
-                any = true;
-            }
-            else
-            {
-                // nothing beneath c matched: c's whole subtree goes
-                remove_subtree(c);
+                n = n->first_child();
             }
 
-            c = next;
+            // leave this node, and each above it that it is the last child of
+            while (true)
+            {
+                if (n == _top)
+                {
+                    return;
+                }
+
+                node_type* const across = n->next_sibling();
+                node_type* const above  = n->parent();
+
+                if ( (n->first_child() == nullptr) &&
+                     (!_pred(static_cast<const value_type&>(n->data()))) )
+                {
+                    remove_subtree(n);
+                }
+
+                if (across != nullptr)
+                {
+                    n = across;
+
+                    break;
+                }
+
+                n = above;
+            }
         }
-
-        return ( any ||
-                 _pred(static_cast<const value_type&>(_node->data())) );
     }
 
-    // erase_children_if
-    //   removes every child subtree of _node whose root satisfies _pred, and
-    // recurses into the survivors. A matching node takes its subtree with it,
-    // because a child cannot outlive the parent that addresses it; a survivor
-    // is descended into, because a match may still lie beneath it.
+    // erase_below_if
+    //   removes every subtree beneath _top whose own root satisfies _pred. A
+    // matching node takes its subtree with it, because a child cannot outlive
+    // the parent that addresses it; a survivor is descended into, because a
+    // match may still lie beneath it.
     template<typename Pred>
-    void m_erase_children_if(
-        node_type* _node,
+    void m_erase_below_if(
+        node_type* _top,
         Pred&      _pred
     )
     {
-        node_type* c;
+        node_type* n = m_next_below(_top, _top);
 
-        c = _node->first_child();
-
-        while (c != nullptr)
+        while (n != nullptr)
         {
-            // capture the link before the child can be unlinked
-            node_type* next = c->next_sibling();
-
-            if (_pred(static_cast<const value_type&>(c->data())))
+            if (_pred(static_cast<const value_type&>(n->data())))
             {
-                remove_subtree(c);
+                // read before it is unlinked
+                node_type* const past = m_next_past(n, _top);
+
+                remove_subtree(n);
+                n = past;
             }
             else
             {
-                m_erase_children_if(c, _pred);
+                n = m_next_below(n, _top);
             }
-
-            c = next;
         }
 
         return;

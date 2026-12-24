@@ -425,16 +425,18 @@ struct DSharedOwningPolicy
         return;
     }
 
+    // release
+    //   gives nothing up, and null: a std::shared_ptr's node has other owners,
+    // and it cannot be taken from them.
     template<typename N>
     static
     N* release(
         std::shared_ptr<N>& _s
     )
     {
-        N* raw = _s.get();
-        _s.reset();
+        (void)_s;
 
-        return raw;
+        return nullptr;
     }
 
     template<typename N>
@@ -737,11 +739,16 @@ public:
     }
 
     // release_entry
-    //   releases ownership and returns the raw pointer.
+    //   releases ownership and returns the raw pointer. A shared entry cannot
+    // be released: that returns null, and the container keeps it.
     node_type* release_entry()
     {
         node_type* released = OwnershipPolicy::release(m_entry);
-        m_size = 0;
+
+        if (OwnershipPolicy::is_null(m_entry))
+        {
+            m_size = 0;
+        }
 
         return released;
     }
