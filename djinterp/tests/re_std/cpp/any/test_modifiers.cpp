@@ -9,10 +9,11 @@
 * path:      /tests/re_std/cpp/any/test_modifiers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // std
+#include <exception>  // std::exception
 #include <string>
 // djinterp
 #include "restd_any_tests.hpp"
@@ -353,6 +354,114 @@ restd_any_modifiers_copy_assign_heap_no_leak()
 }
 #endif
 
+#if RE_STD_HAS_HEADER_NEW
+static bool
+restd_any_modifiers_swap_keeps_address()
+{
+    any                a(std::string("one"));
+    any                b(2);
+    const std::string* held = &a.get_ref<std::string>();
+
+    tests::Counted::reset_counts();
+
+    any c = any(tests::Counted(3));
+    any d = any(tests::Counted(4));
+
+    const int made = tests::Counted::total_constructed();
+
+    a.swap(b);
+    c.swap(d);
+
+    // a heap value stays where it is, and nothing is copied
+    EXPECT_TRUE(&b.get_ref<std::string>() == held);
+    EXPECT_EQ(a.get<int>(), 2);
+    EXPECT_EQ(tests::Counted::total_constructed(), made);
+    EXPECT_EQ(c.get_ref<tests::Counted>().payload(), 4);
+    EXPECT_EQ(d.get_ref<tests::Counted>().payload(), 3);
+
+    return true;
+}
+
+#if RE_STD_LANG_HAS_RVALUE_REFERENCES
+
+// DMoved
+//   fixture: a value too big for the small buffer that counts its copies and
+// its moves.
+struct DMoved
+{
+    static int copies;
+    static int moves;
+
+    char text[64];
+
+    DMoved()
+        : text()
+    {}
+
+    DMoved(const DMoved&)
+        : text()
+    {
+        ++copies;
+    }
+
+    DMoved(DMoved&&) RE_STD_NOEXCEPT
+        : text()
+    {
+        ++moves;
+    }
+};
+
+int DMoved::copies = 0;
+int DMoved::moves  = 0;
+
+static bool
+restd_any_modifiers_moves_temporaries()
+{
+    DMoved       value;
+    const DMoved fixed;
+
+    DMoved::copies = 0;
+    DMoved::moves  = 0;
+
+    any a(DMoved{});
+    any b;
+
+    b = DMoved{};
+    a = static_cast<DMoved&&>(value);
+
+    EXPECT_EQ(DMoved::copies, 0);
+    EXPECT_EQ(DMoved::moves, 3);
+
+    // an lvalue is copied, and so is what is const
+    b = value;
+    a = static_cast<const DMoved&&>(fixed);
+
+    EXPECT_EQ(DMoved::copies, 2);
+    EXPECT_EQ(DMoved::moves, 3);
+
+    return true;
+}
+#endif
+
+#if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+static bool
+restd_any_modifiers_copy_assign_throws()
+{
+    any a(5);
+    any b;
+
+    b.emplace<tests::ThrowOnCopy>();
+
+    // the copy fails, and a is as it was ([any.assign])
+    EXPECT_THROWS(a = b, std::exception);
+    EXPECT_TRUE(a.holds<int>());
+    EXPECT_EQ(a.get<int>(), 5);
+
+    return true;
+}
+#endif
+#endif
+
 // ===========================================================================
 // MOVE ASSIGNMENT (C++11+)
 // ===========================================================================
@@ -499,6 +608,19 @@ static const struct dj_test_case_spec restd_any_modifiers_rows[] =
     { "reset_then_reuse",
       "reset then reuse",
       &restd_any_modifiers_reset_then_reuse },
+#endif
+#if (RE_STD_HAS_HEADER_NEW)
+    { "swap_keeps_address",
+      "swap copies nothing and moves no heap value",
+      &restd_any_modifiers_swap_keeps_address },
+#endif
+#if (RE_STD_LANG_HAS_RVALUE_REFERENCES) && (RE_STD_HAS_HEADER_NEW)
+    { "moves_temporaries",
+      "a temporary is moved in, not copied",
+      &restd_any_modifiers_moves_temporaries },
+    { "copy_assign_throws",
+      "a copy that throws leaves the target as it was",
+      &restd_any_modifiers_copy_assign_throws },
 #endif
     { "swap_sbo_sbo",
       "swap sbo sbo",

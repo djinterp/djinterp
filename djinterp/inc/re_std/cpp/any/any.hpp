@@ -71,7 +71,7 @@
 * path:      /inc/re_std/cpp/any/any.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -131,6 +131,7 @@ RE_STD_LONG_LONG_DIAG_PUSH
 #include "../type_traits/is_floating_point.hpp"  // is_floating_point
 #include "../type_traits/is_function.hpp"        // is_function
 #include "../type_traits/is_integral.hpp"        // is_integral
+#include "../type_traits/is_lvalue_reference.hpp"  // is_lvalue_reference
 #include "../type_traits/is_pointer.hpp"         // is_pointer
 #include "../type_traits/is_same.hpp"            // is_same
 #include "../type_traits/is_signed.hpp"          // is_signed
@@ -1023,6 +1024,39 @@ public:
           m_heap(new Type(_v)),
           m_heap_ops(internal::any_heap_ops_for<Type>())
     {}
+
+    /**
+     * @brief Makes an any holding _v on the heap, moved there: a temporary, or
+     *        what std::move gives.
+     *
+     * @note    An lvalue makes Type a reference, and a const temporary makes it
+     *          const; both are the constructor's above.
+     *
+     * @param[in] _v  the value to move from.
+     */
+    template<typename Type,
+             typename enable_if<
+                 ( !is_lvalue_reference<Type>::value  &&
+                   !is_const<Type>::value             &&
+                   !is_same<Type, any>::value         &&
+                   !is_integral<Type>::value          &&
+                   !is_floating_point<Type>::value    &&
+                   !is_enum<Type>::value              &&
+                   ( !is_pointer<Type>::value ||
+                     is_function<
+                         typename remove_pointer<Type>::type
+                     >::value ) ),
+                 int
+             >::type = 0>
+    any(
+        Type&& _v
+    )
+        : m_category(DAnyCategory::cat_heap),
+          m_type_id(any_type_id_of<Type>::value),
+          m_sbo(),
+          m_heap(new Type(static_cast<Type&&>(_v))),
+          m_heap_ops(internal::any_heap_ops_for<Type>())
+    {}
 #endif  // RE_STD_HAS_HEADER_NEW
 
     // =================================================================
@@ -1516,8 +1550,10 @@ public:
 #endif  // RE_STD_LANG_HAS_RVALUE_REFERENCES
 
     /**
-     * @brief Copy-assigns: resets, then copies _other's value, a heap value
-     *        through its clone.
+     * @brief Copy-assigns: copies _other's value, a heap value through its
+     *        clone, and then lets go of its own.
+     *
+     * @note    A copy that throws leaves *this as it was ([any.assign]).
      *
      * @param[in] _other  the any to copy.
      * @return *this.
@@ -1529,22 +1565,9 @@ public:
     {
         if (this != &_other)
         {
-            reset();
+            any copy(_other);
 
-            m_category = _other.m_category;
-            m_type_id  = _other.m_type_id;
-            m_sbo      = _other.m_sbo;
-
-#if RE_STD_HAS_HEADER_NEW
-            m_heap_ops = _other.m_heap_ops;
-
-            if ( (_other.m_category == DAnyCategory::cat_heap)  &&
-                 (_other.m_heap != RE_STD_NULLPTR)              &&
-                 (_other.m_heap_ops != RE_STD_NULLPTR) )
-            {
-                m_heap = m_heap_ops->m_clone(_other.m_heap);
-            }
-#endif
+            swap(copy);
         }
 
         return *this;
@@ -2211,10 +2234,8 @@ public:
     }
 
     /**
-     * @brief Exchanges the values of this any and _other, by copies.
-     *
-     * @warning noexcept, yet a heap value's copy allocates: an allocation that
-     *          fails ends the program.
+     * @brief Exchanges the values of this any and _other. A heap value stays
+     *        where it is, so a pointer to it is still one.
      *
      * @param[in,out] _other  the any to exchange with.
      */
@@ -2223,9 +2244,26 @@ public:
         any& _other
     ) RE_STD_NOEXCEPT
     {
-        any tmp(*this);
-        *this = _other;
-        _other = tmp;
+        const DAnyCategory::Value category = m_category;
+        const any_type_id         type_id  = m_type_id;
+        const internal::any_sbo   sbo      = m_sbo;
+
+        m_category        = _other.m_category;
+        m_type_id         = _other.m_type_id;
+        m_sbo             = _other.m_sbo;
+        _other.m_category = category;
+        _other.m_type_id  = type_id;
+        _other.m_sbo      = sbo;
+
+#if RE_STD_HAS_HEADER_NEW
+        void* const                         heap     = m_heap;
+        const internal::any_heap_ops* const heap_ops = m_heap_ops;
+
+        m_heap            = _other.m_heap;
+        m_heap_ops        = _other.m_heap_ops;
+        _other.m_heap     = heap;
+        _other.m_heap_ops = heap_ops;
+#endif
 
         return;
     }

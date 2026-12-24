@@ -70,7 +70,7 @@
 * path:      /inc/re_std/cpp/bitset/bitset.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -101,6 +101,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../type_traits/integral_constant.hpp"  // integral_constant
 #include "../stdexception/out_of_range.hpp"      // out_of_range
+#include "../stdexception/overflow_error.hpp"    // overflow_error
 #include "../stdexception/invalid_argument.hpp"  // invalid_argument
 
 
@@ -220,6 +221,15 @@ public:
         {}
 
         /**
+         * @brief Makes a reference to the bit _o refers to.
+         *
+         * @param[in] _o  the other reference.
+         */
+        reference(
+            const reference& _o
+        ) = default;
+
+        /**
          * @brief Sets the bit to _v.
          *
          * @param[in] _v  the value.
@@ -336,9 +346,11 @@ public:
     }
 
     /**
-     * @brief Makes a bitset from a string of '0' and '1', its first character
-     *        the highest bit, as std's string constructor reads it.
+     * @brief Makes a bitset from a string of '0' and '1', the last character
+     *        it reads the lowest bit, as std's string constructor does.
      *
+     * @note    Of a string longer than N it reads the first N characters
+     *          ([bitset.cons]); each of the rest must still be '0' or '1'.
      * @note    There is no std::string overload; the header says why.
      * @warning With exceptions off it aborts instead of throwing.
      *
@@ -355,18 +367,21 @@ public:
         {
             ++len;
         }
+
+        const std::size_t read = (len < N) ? len : N;
+
         for (std::size_t i = 0; i < len; ++i)
         {
-            const char c = _s[len - 1 - i];
+            const char c = _s[i];
             if (c != '0' && c != '1')
             {
                 RE_STD_INTERNAL_BITSET_THROW(invalid_argument,
                                         "re_std::bitset: character is not '0' or '1'");
             }
 
-            if (i < N && c == '1')
+            if (i < read && c == '1')
             {
-                set(i,
+                set(read - 1 - i,
                     true);
             }
         }
@@ -639,7 +654,7 @@ public:
         {
             if (m_w[i] != 0)
             {
-                RE_STD_INTERNAL_BITSET_THROW(out_of_range,
+                RE_STD_INTERNAL_BITSET_THROW(overflow_error,
                                         "re_std::bitset::to_ullong: value does not fit");
             }
         }
@@ -661,7 +676,7 @@ public:
         if (v > static_cast<unsigned long long>(
                      static_cast<unsigned long>(-1)))
         {
-            RE_STD_INTERNAL_BITSET_THROW(out_of_range,
+            RE_STD_INTERNAL_BITSET_THROW(overflow_error,
                                     "re_std::bitset::to_ulong: value does not fit");
         }
 
