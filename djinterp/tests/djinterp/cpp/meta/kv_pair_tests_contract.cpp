@@ -13,12 +13,12 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests_contract.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./kv_pair_tests.hpp"  // corresponding header
 // std
-#include <string>
-#include <type_traits>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same, std::is_trivially_copyable
 // djinterp
 #include "../../../../inc/djinterp/cpp/meta/kv.hpp"  // is_kv_pair, kv_key_t
 

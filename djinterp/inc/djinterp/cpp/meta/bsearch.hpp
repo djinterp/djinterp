@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/meta/bsearch.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -140,6 +140,7 @@ NS_INTERNAL
     //   Branch directions (the easy thing to get backwards):
     //     Below<mid> -> mid sorts before needle -> go RIGHT
     //     Above<mid> -> mid sorts after  needle -> go LEFT
+    // forward declarations
     template<bool                      Done,
              std::size_t               Found,
              template<typename> class  Below,

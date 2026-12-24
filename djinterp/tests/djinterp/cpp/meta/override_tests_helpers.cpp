@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/override_tests_helpers.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "override_tests.hpp"
+#include "override_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -133,7 +133,7 @@ tests_override_always_keep_left
   - it is positional, proved by feeding it two different orders of the
     same pair
   - it is accepted by DWithOnBoth, where composing it onto DKeepDelta
-    reproduces keep_base's overlap behaviour
+    reproduces DKeepBase's overlap behaviour
 */
 bool tests_override_always_keep_left()
 {
@@ -158,7 +158,7 @@ bool tests_override_always_keep_left()
                        ov_keep_left_ignores_right,
                        D_TEST_HOSTILE_TYPES>::value);
 
-    // accepted by DWithOnBoth, where it reproduces keep_base's overlap
+    // accepted by DWithOnBoth, where it reproduces DKeepBase's overlap
     D_OV_CHECK(ok, ov_binds_binary<always_keep_left>::value);
     D_OV_CHECK(ok, std::is_same_v<
                        DWithOnBoth<DKeepDelta,
@@ -177,7 +177,7 @@ tests_override_always_keep_right
     either side
   - it is the mirror of always_keep_left: the two disagree on every
     distinct pair and agree on every identical one
-  - composing it onto keep_base reproduces DKeepDelta's overlap behaviour
+  - composing it onto DKeepBase reproduces DKeepDelta's overlap behaviour
 */
 bool tests_override_always_keep_right()
 {

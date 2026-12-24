@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/override_tests_combinators.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "override_tests.hpp"
+#include "override_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -267,7 +267,7 @@ tests_override_combinator_equivalences
   The algebra: every primitive rebuilt out of another primitive plus one
   combinator.
   Tests the following:
-  - keep_base, DDropExtras and DDropUnmatchedBase can each be
+  - DKeepBase, DDropExtras and DDropUnmatchedBase can each be
     reconstructed from DKeepDelta by replacing exactly one hook, and
     DKeepDelta can be reconstructed from DDropExtras.  Each equivalence
     is a statement about BOTH the primitive and the combinator, so a
@@ -282,7 +282,7 @@ bool tests_override_combinator_equivalences()
 {
     bool ok = true;
 
-    // keep_base = DKeepDelta with the overlap hook taking the left operand
+    // DKeepBase = DKeepDelta with the overlap hook taking the left operand
     D_OV_CHECK(ok, ov_hooks_agree<
                        DWithOnDeltaOnly<
                            DWithOnBoth<DKeepDelta, always_keep_left>,
@@ -304,7 +304,7 @@ bool tests_override_combinator_equivalences()
                        DWithOnBaseOnly<DKeepDelta, always_drop>,
                        DDropUnmatchedBase>::value);
 
-    // keep_base = DDropExtras with the overlap hook flipped
+    // DKeepBase = DDropExtras with the overlap hook flipped
     D_OV_CHECK(ok, ov_hooks_agree<
                        DWithOnBoth<DDropExtras, always_keep_left>,
                        DKeepBase>::value);
@@ -335,7 +335,7 @@ bool tests_override_combinator_equivalences()
     D_OV_CHECK(ok, !std::is_same_v<ab, ba>);
     D_OV_CHECK(ok, ov_hooks_agree<ab, DDropUnmatchedBase>::value);
 
-    // the SAME two combinators over keep_base instead land on a policy
+    // the SAME two combinators over DKeepBase instead land on a policy
     // the module does not ship: base dropped, extensions dropped,
     // overlap taking delta - an intersection.  Worth pinning, because it
     // shows the combinators span strictly more than the five named

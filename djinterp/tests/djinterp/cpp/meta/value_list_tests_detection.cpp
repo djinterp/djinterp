@@ -8,14 +8,14 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_detection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>  // std::tuple
+#include <type_traits>  // std::is_base_of, std::is_same
 // djinterp
-#include "value_list_tests.hpp"
+#include "value_list_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

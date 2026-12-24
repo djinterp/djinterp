@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_structure.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "fixed_string_tests.hpp"
+#include "fixed_string_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -19,7 +19,7 @@ NS_TESTING
 tests_fixed_string_layout
   The object's shape in memory.
   Tests the following:
-  - the payload IS the object: sizeof(fixed_string<N>) is exactly N, with
+  - the payload IS the object: sizeof(DFixedString<N>) is exactly N, with
     no padding, no bookkeeping and no hidden length field, so the type
     costs nothing beyond the literal it carries
   - the member is a genuine char[N], not a pointer and not a decayed
@@ -67,7 +67,7 @@ bool tests_fixed_string_layout()
 
 /*
 tests_fixed_string_structural_requirements
-  The properties that make fixed_string usable as a class-type NTTP.
+  The properties that make DFixedString usable as a class-type NTTP.
   Tests the following:
   - every special member the standard cares about is trivial or absent:
     trivially copy- and move-constructible, trivially copy- and
@@ -139,7 +139,7 @@ bool tests_fixed_string_structural_requirements()
 tests_fixed_string_distinctness
   Different lengths are different types.
   Tests the following:
-  - fixed_string<N> and fixed_string<M> are unrelated types for N != M,
+  - DFixedString<N> and DFixedString<M> are unrelated types for N != M,
     with no conversion in either direction
   - two spellings of the same length name the same type
   - the length is recoverable from the type, so nothing about _N is lost

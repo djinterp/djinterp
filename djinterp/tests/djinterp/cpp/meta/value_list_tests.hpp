@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -77,14 +77,14 @@ VI.   REDUCTION        (fold)
 #define DJINTERP_TEST_VALUE_LIST_TESTS_ 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 #include <tuple>
-#include <type_traits>
+#include <type_traits>  // std::false_type, std::true_type
 // djinterp
 // djinterp (module under test)
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/value_list.hpp"
+#include "../../../../inc/djinterp/cpp/meta/value_list.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

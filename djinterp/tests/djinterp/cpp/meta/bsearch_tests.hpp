@@ -87,21 +87,21 @@
 * path:      /tests/djinterp/cpp/meta/bsearch_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_BSEARCH_TESTS_
 #define DJINTERP_TESTS_BSEARCH_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <type_traits>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <type_traits>  // std::integral_constant, std::true_type
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates), so both faces have it.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/bsearch.hpp"                          // the header under test (normal)
 #endif

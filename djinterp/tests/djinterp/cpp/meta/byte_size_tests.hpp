@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/meta/byte_size_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_BYTE_SIZE_TESTS_
@@ -54,17 +54,17 @@
 
 // std
 #include <array>
-#include <cstddef>
+#include <cstddef>  // std::size_t
 #include <deque>
 #include <forward_list>
 #include <iterator>
 #include <list>
-#include <memory>
+#include <memory>  // std::allocator
 #include <string>
 #include <type_traits>
 #include <vector>
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/byte_size.hpp"   // system under test
 #endif

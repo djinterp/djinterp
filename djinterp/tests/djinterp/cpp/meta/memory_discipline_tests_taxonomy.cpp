@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/meta/memory_discipline_tests_taxonomy.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "memory_discipline_tests.hpp"
+#include "memory_discipline_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

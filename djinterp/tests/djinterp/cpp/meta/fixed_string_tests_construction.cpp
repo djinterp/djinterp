@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_construction.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "fixed_string_tests.hpp"
+#include "fixed_string_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -94,8 +94,8 @@ tests_fixed_string_deduction_guide
     a guide that deduced the visible character count instead would make
     size() off by one everywhere and truncate every payload by a byte
   - that holds at every length, down to the empty literal, which deduces
-    fixed_string<1> rather than fixed_string<0> - the smallest _N the
-    guide can produce, and the reason fixed_string<0> never arises
+    DFixedString<1> rather than DFixedString<0> - the smallest _N the
+    guide can produce, and the reason DFixedString<0> never arises
   - CTAD and the explicit spelling name the same type
   - the deduced length is recoverable from the value, so a caller can
     check what it got rather than assume

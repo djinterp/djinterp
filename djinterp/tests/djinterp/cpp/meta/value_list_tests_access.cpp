@@ -9,14 +9,14 @@
 * path:      /tests/djinterp/cpp/meta/value_list_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <type_traits>
+#include <cstddef>  // std::size_t
+#include <type_traits>  // std::is_same, std::integral_constant, std::is_base_of
 // djinterp
-#include "value_list_tests.hpp"
+#include "value_list_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

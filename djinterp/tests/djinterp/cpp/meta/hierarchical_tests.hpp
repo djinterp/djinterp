@@ -40,20 +40,20 @@
 * path:      /tests/djinterp/cpp/meta/hierarchical_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_HIERARCHICAL_TESTS_
 #define DJINTERP_TESTS_HIERARCHICAL_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <cstring>
-#include <type_traits>
+#include <type_traits>  // std::integral_constant
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/hierarchical.hpp"                     // the header under test (normal)
 #endif
@@ -114,8 +114,8 @@ bool hierarchical_check(
 
 // hierarchical_depth_probe
 //   trait: instantiable only for a genuine std::size_t constant expression, so
-// forming hierarchical_depth_probe<hierarchical::min_depth> proves min_depth is usable as a
-// template argument (i.e. truly constexpr).
+// forming hierarchical_depth_probe<DHierarchical::min_depth> proves min_depth
+// is usable as a template argument (i.e. truly constexpr).
 template<std::size_t _Depth>
 struct hierarchical_depth_probe
     : std::integral_constant<std::size_t, _Depth>

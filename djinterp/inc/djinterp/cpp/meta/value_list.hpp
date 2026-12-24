@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/meta/value_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -176,6 +176,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_value_list)
 // value_list_size
 //   trait: the element count of a DValueList as an integral_constant - the
 // value-domain analog of std::tuple_size.
+// forward declarations
 template<typename List>
 struct value_list_size;
 
@@ -226,6 +227,7 @@ NS_END  // internal
 //   trait: the Index-th value of a DValueList (0-based), exposed as `::value`.
 // Out-of-range Index is a hard error guarded by a static_assert, mirroring
 // DTupleTypeAt.
+// forward declarations
 template<std::size_t Index,
          typename    List>
 struct value_list_at;

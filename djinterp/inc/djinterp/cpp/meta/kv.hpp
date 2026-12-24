@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/meta/kv.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -301,7 +301,7 @@ struct DMemberField
     decltype(((record*)0)->member)
 
 // D_KV_MEMBER_FIELD
-//   macro: a member_field WITH ITS OFFSET, which is the only way to get one.
+//   macro: a DMemberField WITH ITS OFFSET, which is the only way to get one.
 // offsetof needs the member's name and so cannot be written by a template;
 // this is the declaration-site spelling that supplies it, and a field built
 // this way is the one that can address bytes through C.

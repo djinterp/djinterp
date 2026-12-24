@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/override_tests_primitives.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "override_tests.hpp"
+#include "override_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -17,7 +17,7 @@ NS_TESTING
 
 /*
 tests_override_keep_base
-  keep_base: base wins everywhere, delta-only keys are discarded.
+  DKeepBase: base wins everywhere, delta-only keys are discarded.
   Tests the following:
   - on_base_only yields the base element, on_both yields the BASE operand,
     on_delta_only yields the sentinel
@@ -75,7 +75,7 @@ tests_override_keep_delta
     on_delta_only yields the delta element rather than the sentinel
   - the answers are positional under a swap
   - nothing is ever dropped by this policy, for any element type
-  - it differs from keep_base exactly at on_both and on_delta_only
+  - it differs from DKeepBase exactly at on_both and on_delta_only
 */
 bool tests_override_keep_delta()
 {
@@ -114,7 +114,7 @@ bool tests_override_keep_delta()
                        bind::delta_only_is_dropped,
                        D_TEST_HOSTILE_TYPES>::value);
 
-    // and it differs from keep_base exactly where documented
+    // and it differs from DKeepBase exactly where documented
     D_OV_CHECK(ok, std::is_same_v<DKeepDelta::on_base_only<ov_base>,
                                   DKeepBase::on_base_only<ov_base>>);
     D_OV_CHECK(ok, !std::is_same_v<
@@ -131,7 +131,7 @@ tests_override_drop_extras
   DDropExtras: delta wins on overlap but may not introduce new keys.
   Tests the following:
   - the hook triple is base / dropped / delta
-  - it agrees with DKeepDelta on the two overlap hooks and with keep_base
+  - it agrees with DKeepDelta on the two overlap hooks and with DKeepBase
     on the extension hook - which is precisely the definition of "the
     third combination", and is stated here as an equality against those
     two policies rather than restated by hand
@@ -153,7 +153,7 @@ bool tests_override_drop_extras()
     D_OV_CHECK(ok, std::is_same_v<s::base_only, ov_delta>);
     D_OV_CHECK(ok, std::is_same_v<s::both,      ov_base>);
 
-    // it is exactly "DKeepDelta on overlap, keep_base on extension"
+    // it is exactly "DKeepDelta on overlap, DKeepBase on extension"
     D_OV_CHECK(ok, std::is_same_v<
                        DDropExtras::on_both<ov_base, ov_delta>,
                        DKeepDelta::on_both<ov_base, ov_delta>>);
@@ -364,7 +364,7 @@ bool tests_override_primitive_shapes()
     D_OV_CHECK(ok, is_dropped_v<
                        DDropUnmatchedBase::on_base_only<ov_base>>);
 
-    // the on_both column: only keep_base returns the base operand
+    // the on_both column: only DKeepBase returns the base operand
     D_OV_CHECK(ok, std::is_same_v<
                        DKeepBase::on_both<ov_base, ov_delta>, ov_base>);
     D_OV_CHECK(ok, std::is_same_v<
@@ -384,7 +384,7 @@ bool tests_override_primitive_shapes()
     D_OV_CHECK(ok, !is_dropped_v<
                        DDropUnmatchedBase::on_delta_only<ov_delta>>);
 
-    // keep_base and DDropExtras share two hooks but differ on the third,
+    // DKeepBase and DDropExtras share two hooks but differ on the third,
     // which is the closest pair in the matrix
     D_OV_CHECK(ok, std::is_same_v<
                        DKeepBase::on_delta_only<ov_delta>,

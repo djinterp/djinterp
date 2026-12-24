@@ -47,7 +47,7 @@
 * path:      /tests/djinterp/cpp/meta/override_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -76,10 +76,10 @@ VI.   test declarations
 #define DJINTERP_TESTING_OVERRIDE_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <type_traits>
+#include <cstdio>  // std::printf
+#include <type_traits>  // std::is_same, std::true_type, std::false_type
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/override.hpp"                    // the module under test
 #include "djinterp/modules/test/cpp/test_traits.hpp"   // hostile type zoo + quantifiers
@@ -610,6 +610,7 @@ struct ov_list
 
 // ov_list_has_key
 //   trait: whether any entry in _List carries _Key.
+// forward declarations
 template<int      _Key,
          typename _List>
 struct ov_list_has_key;
@@ -626,6 +627,7 @@ struct ov_list_has_key<_Key, ov_list<_Entries...>>
 //   trait: the entry in _List carrying _Key.  Only ever reached when
 // ov_list_has_key already answered true; the primary is left undefined so
 // that a misuse is a diagnosed error rather than a silent wrong answer.
+// forward declarations
 template<int      _Key,
          typename _List>
 struct ov_list_find;
@@ -646,6 +648,7 @@ struct ov_list_find<_Key, ov_list<_Head, _Tail...>>
 // ov_append_kept
 //   trait: appends _Type to a list unless it is the `DDropped` sentinel.
 // This is the filtering the header makes the engine responsible for.
+// forward declarations
 template<typename _List,
          typename _Type>
 struct ov_append_kept;
@@ -768,6 +771,7 @@ public:
 //   trait: THE miniature engine.  Applies _Policy to a base list and a
 // delta list and yields the surviving entries: the base pass first (in base
 // order), then delta's extensions (in delta order).
+// forward declarations
 template<typename _Policy,
          typename _Base,
          typename _Delta>

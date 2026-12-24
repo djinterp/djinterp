@@ -44,23 +44,23 @@
 * path:      /tests/djinterp/cpp/meta/concepts_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_META_CONCEPTS_TESTS_
 #define DJINTERP_TESTS_META_CONCEPTS_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <cstddef>
+#include <cstdio>  // std::printf
+#include <cstddef>  // std::size_t
 #include <memory>
 #include <string>
-#include <tuple>
+#include <tuple>  // std::tuple
 #include <type_traits>
 #include <utility>
 #include <vector>
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/meta/concepts.hpp>
 #endif

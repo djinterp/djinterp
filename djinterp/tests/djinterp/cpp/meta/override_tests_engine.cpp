@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/override_tests_engine.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "override_tests.hpp"
+#include "override_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -56,7 +56,7 @@ bool tests_override_engine_primitives()
 {
     bool ok = true;
 
-    // keep_base: base wins on the overlap, delta's extension discarded
+    // DKeepBase: base wins on the overlap, delta's extension discarded
     D_OV_CHECK(ok, std::is_same_v<
                        ov_apply_t<DKeepBase, ov_std_base, ov_std_delta>,
                        ov_list<ov_entry<1, ov_base>,
@@ -72,7 +72,7 @@ bool tests_override_engine_primitives()
                                ov_entry<4, ov_base>,
                                ov_entry<3, ov_delta>>>);
 
-    // DDropExtras: DKeepDelta's overlap, keep_base's refusal to extend
+    // DDropExtras: DKeepDelta's overlap, DKeepBase's refusal to extend
     D_OV_CHECK(ok, std::is_same_v<
                        ov_apply_t<DDropExtras, ov_std_base, ov_std_delta>,
                        ov_list<ov_entry<1, ov_base>,
@@ -275,7 +275,7 @@ bool tests_override_engine_custom_policies()
 
     // ... and replacing only the OVERLAP hook is not enough to get
     // there: that composition still inherits DKeepDelta's lenient
-    // extension hook, so its result differs from keep_base's by exactly
+    // extension hook, so its result differs from DKeepBase's by exactly
     // delta's new key.  This isolates which hook contributes which part
     // of the walk's output
     D_OV_CHECK(ok, std::is_same_v<

@@ -19,10 +19,10 @@
 *   The two combine: a small-storage (SBO) container reserves an inline buffer
 * for up to k cells and spills to dynamic storage beyond k, and so is both.
 * Encoding one bit per siting, a container's storage is one of:
-*       storage_duration::static_storage    inline only           (stat);
-*       storage_duration::dynamic_storage   out of line only      (dyn);
-*       storage_duration::hybrid_storage    both (small-storage / SBO);
-*       storage_duration::unknown           siting undetermined   (bottom).
+*       DStorageDuration::static_storage    inline only           (stat);
+*       DStorageDuration::dynamic_storage   out of line only      (dyn);
+*       DStorageDuration::hybrid_storage    both (small-storage / SBO);
+*       DStorageDuration::unknown           siting undetermined   (bottom).
 *   Composition (join == union of sitings):
 *   Where a composite's lifetime is the meet of its parts (constexpr only if
 * every part is), its storage is the join of the sitings present: a container
@@ -51,7 +51,7 @@
 * algebra, a carrier, the cross-axis bridge, an opt-in classifier, and derived
 * predicates. It performs no shape inference: deciding a container's siting from
 * an extent, an allocator, or a reserve() is container-domain and lives with the
-* container storage traits, which express their finding as a storage_duration.
+* container storage traits, which express their finding as a DStorageDuration.
 *   Portability. C++11 baseline. The `_v` companions degrade with the language
 * (inline variable on C++17+, plain variable template on C++14, absent on C++11
 * - where the `::value` member is always present).
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/cpp/meta/storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -113,7 +113,7 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // clean_t
 #include "./trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_* detection macros
-#include "./lifetime.hpp"      // lifetime, is_compile_time (cross-axis bridge)
+#include "./lifetime.hpp"      // DLifetime, is_compile_time (cross-axis bridge)
 
 
 NS_DJINTERP
@@ -186,7 +186,7 @@ storage_meet(
 }
 
 // make_storage_duration
-//   function: builds a storage_duration from two independent siting facts (does
+//   function: builds a DStorageDuration from two independent siting facts (does
 // the container site any cells inline? any cells out of line?).  Both true
 // yields hybrid; neither yields unknown.
 constexpr
@@ -281,7 +281,7 @@ is_unknown_storage(
 }
 
 // storage_duration_name
-//   function: a stable human-readable spelling of a storage_duration, for
+//   function: a stable human-readable spelling of a DStorageDuration, for
 // diagnostics and agent-facing summaries.
 constexpr
 const char*
@@ -299,11 +299,11 @@ storage_duration_name(
 //==============================================================================
 // 3.  TYPE-LEVEL CARRIER
 //==============================================================================
-//   Lets a storage_duration travel through templates as a type and serve as
+//   Lets a DStorageDuration travel through templates as a type and serve as
 // the `::type` of the classifier below.
 
 // DStorageDurationConstant
-//   type: an integral_constant specialized to a storage_duration value (the
+//   type: an integral_constant specialized to a DStorageDuration value (the
 // storage analogue of std::bool_constant).
 template<DStorageDuration::value Dur>
 using DStorageDurationConstant =
@@ -363,7 +363,7 @@ storage_lifetime_consistent(
 // 5.  OPT-IN DETECTION
 //==============================================================================
 //   A type declares its own siting by exposing a static member
-//       static constexpr djinterp::storage_duration::value
+//       static constexpr djinterp::DStorageDuration::value
 //           storage_duration_category = ...;
 // This is the highest-priority signal: it overrides any structural default.
 // (A small-storage type, whose SBO siting cannot be read from its public
@@ -379,7 +379,7 @@ NS_INTERNAL
 
     // storage_duration_category_member
     //   trait: yields the opt-in `storage_duration_category` when declared,
-    // else storage_duration::unknown (primary template - member absent).  The
+    // else DStorageDuration::unknown (primary template - member absent).  The
     // fallback is observed only when has_storage_duration_category is false,
     // where the classifier discards it.
     template<typename Type,
@@ -409,7 +409,7 @@ NS_END  // internal
 
 // storage_of
 //   trait: the container-agnostic siting of a type - its opt-in
-// `storage_duration_category` if declared, else storage_duration::unknown.
+// `storage_duration_category` if declared, else DStorageDuration::unknown.
 // This header knows nothing of container shape; the structural inference (an
 // extent, an allocator, a reserve()) that resolves the unknown case lives with
 // the container storage traits, which feed this opt-in priority.  Exposes the
@@ -435,7 +435,7 @@ template<typename Type>
 using storage_of_t = typename storage_of<Type>::type;
 
 // storage_of_v
-//   value: the `_v` companion of storage_of (a storage_duration, not a bool, so
+//   value: the `_v` companion of storage_of (a DStorageDuration, not a bool, so
 // it is emitted by hand rather than via D_TYPE_TRAIT_VALUE_BOOL - same
 // degradation).
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES

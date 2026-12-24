@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/meta/dtuple_wrap_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_META_DTUPLE_WRAP_PARTITION_HPP
@@ -70,6 +70,7 @@ NS_INTERNAL
 
     // pwe_cat
     //   helper: concatenate two std::tuples at the type level.
+    // forward declarations
     template<typename L,
              typename R>
     struct pwe_cat;
@@ -85,6 +86,7 @@ NS_INTERNAL
     //   helper: the left-to-right partition walk.  Chunk is the std::tuple of
     // non-passthrough slots accumulated for the chunk in progress (always fewer
     // than N elements between steps).
+    // forward declarations
     template<template<typename...> class Wrap,
              std::size_t              N,
              template<typename> class IsPassthrough,
@@ -95,6 +97,7 @@ NS_INTERNAL
     // pwe_dispatch
     //   helper: one step of the walk, keyed on whether the head is a
     // passthrough and whether appending it completes a chunk.
+    // forward declarations
     template<bool                     HeadIsPassthrough,
              bool                     ChunkCompletes,
              template<typename...> class Wrap,

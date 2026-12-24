@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/meta/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -962,6 +962,7 @@ constexpr std::size_t rank_v = std::rank<Type>::value;
 // first_arg
 //   trait: given a parameter pack, extracts the first parameter.
 // Member alias `type` is the type of the first argument in the pack.
+// forward declarations
 template<typename... Types>
 struct first_arg;
 
@@ -1080,6 +1081,7 @@ using to_tuple_t = typename to_tuple<Types...>::type;
 NS_INTERNAL
     // evaluate_all_for_trait_helper
     //   helper: recursively applies a unary trait to all types in a tuple.
+    // forward declarations
     template<typename                       Tuple,
              template<typename> class    UnaryTrait,
              template<typename...> class Evaluator = re_std::conjunction>

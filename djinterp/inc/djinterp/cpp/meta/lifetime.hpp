@@ -16,14 +16,14 @@
 * fortiori determined at r, so a value fixed at compile time is also usable at
 * runtime. A type's lifetime is the set of stages at which its values can be
 * determined - one of:
-*       lifetime::compile_time   the c stage only (constexpr, e.g. consteval-
+*       DLifetime::compile_time   the c stage only (constexpr, e.g. consteval-
 *                                only constructs that opt in);
-*       lifetime::runtime        the r stage only (heap-backed, virtual, or
+*       DLifetime::runtime        the r stage only (heap-backed, virtual, or
 *                                otherwise not constant-evaluable);
-*       lifetime::both           either stage (a literal type - the common
+*       DLifetime::both           either stage (a literal type - the common
 *                                "constexpr-capable" case: std::array, our
 *                                fixed_array);
-*       lifetime::none           neither (the bottom / identity element).
+*       DLifetime::none           neither (the bottom / identity element).
 *   The set is encoded as one bit per stage, so the four values form a lattice
 * under bitwise combination.
 *   Composition (meet == the formal max-over-stages):
@@ -42,8 +42,8 @@
 * it through lifetime_meet.
 *   Detection priority of lifetime_of<T>:
 *     1. opt-in `lifetime_category` static member on T;
-*     2. portable is_literal_type<T>  -> lifetime::both;
-*     3. conservative fallback        -> lifetime::runtime.
+*     2. portable is_literal_type<T>  -> DLifetime::both;
+*     3. conservative fallback        -> DLifetime::runtime.
 *   Portability. C++11 baseline. The `_v` companions degrade with the language
 * (inline variable on C++17+, plain variable template on C++14, absent on C++11
 * - where the `::value` member is always present). std::is_literal_type is used
@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/meta/lifetime.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -350,7 +350,7 @@ NS_INTERNAL
 
     // lifetime_category_member
     //   trait: yields the opt-in `lifetime_category` when declared, else
-    // lifetime::none (primary template - member absent).  The fallback is
+    // DLifetime::none (primary template - member absent).  The fallback is
     // observed only when has_lifetime_category is false, where the classifier
     // discards it.
     template<typename Type,
@@ -379,8 +379,8 @@ NS_END  // internal
 
 // lifetime_of
 //   trait: classifies a type's lifetime.  Priority: an opt-in
-// `lifetime_category` member, else a literal type (lifetime::both), else the
-// conservative fallback lifetime::runtime.  Exposes the value plus a
+// `lifetime_category` member, else a literal type (DLifetime::both), else the
+// conservative fallback DLifetime::runtime.  Exposes the value plus a
 // DLifetimeConstant carrier as `::type`.
 template<typename Type>
 struct lifetime_of

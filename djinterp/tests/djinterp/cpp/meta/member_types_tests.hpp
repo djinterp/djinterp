@@ -66,22 +66,22 @@
 * path:      /tests/djinterp/cpp/meta/member_types_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_MEMBER_TYPES_TESTS_
 #define DJINTERP_TESTS_MEMBER_TYPES_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // std::size_t, std::ptrdiff_t
+#include <cstdio>  // std::printf
 #include <map>
 #include <string>
 #include <type_traits>
 #include <vector>
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/member_types.hpp"                     // the header under test (normal)
 #endif
@@ -202,6 +202,7 @@ struct void_typedef
 
 // incomplete_type
 //   struct: forward-declared, never defined.  has_X on it is a soft false.
+// forward declarations
 struct incomplete_type;
 
 // derived_from_has_all

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/meta/dtuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -111,6 +111,7 @@ NS_DJINTERP
 // Note: first_arg, is_tuple, is_single_tuple_arg, and to_tuple are defined
 // in type_traits.hpp (included above).
 
+// forward declarations
 template<template<typename> class...    Modifiers>
 struct DWrapAll;
 
@@ -152,6 +153,7 @@ constexpr bool is_tuple_single_arg_v = is_tuple_single_arg<Types...>::value;
 // make_tuple_of
 //   type trait: creates a `std::tuple` containing `Count` copies of
 // `Type`.
+// forward declarations
 template<typename    Type,
          std::size_t Count>
 struct make_tuple_of;
@@ -288,11 +290,13 @@ struct to_type
 template<typename Type>
 using to_type_t = typename to_type<Type>::type;
 
+// forward declarations
 // forward declaractions
 template<typename    Type,
          typename... Types>
 struct DTupleCountAndRemove;
 
+// forward declarations
 template<typename    Type,
          typename... Types>
 struct tuple_first_type;
@@ -301,6 +305,7 @@ NS_INTERNAL
     // tuple_join_helper
     //   internal helper: flattens a `std::tuple` whose elements may be
     // `std::tuple<...>` or single types, producing one `std::tuple<...>`.
+    // forward declarations
     template<typename    Tuple,
              typename... Types>
     struct tuple_join_helper;
@@ -354,6 +359,7 @@ struct tuple_join
 // tuple_apply_all (internal helper)
 NS_INTERNAL
 
+    // forward declarations
     template<template<typename...> class    UnaryTrait,
              typename                       Tuple,
              typename...                    Types>
@@ -409,6 +415,7 @@ using tuple_apply_all_t = typename tuple_apply_all<UnaryTrait, Types...>::type;
 
 // DTupleTypeAt (internal helper)
 NS_INTERNAL
+    // forward declarations
     template<std::size_t Index,
              typename    Tuple>
     struct tuple_type_at_helper;
@@ -516,6 +523,7 @@ tuple_concat(
 // tuple_consolidate_types (internal helper)
 NS_INTERNAL
 
+    // forward declarations
     template<typename    Tuple,
              typename... Result>
     struct tuple_consolidate_types_helper;
@@ -563,6 +571,7 @@ using tuple_consolidate_types_t =
 
 // DTupleCountAndRemove (internal helper)
 NS_INTERNAL
+    // forward declarations
     template<typename    Type,
              typename    Tuple,
              std::size_t Count,
@@ -647,6 +656,7 @@ using tuple_count_and_remove_t =
 // tuple_count_type (internal helper)
 NS_INTERNAL
 
+    // forward declarations
     template<typename    Type,
              typename    Tuple,
              std::size_t Count>
@@ -723,6 +733,7 @@ struct tuple_count_type
 // DTupleSplit (internal helper)
 NS_INTERNAL
 
+    // forward declarations
     template<std::size_t Index,
              typename    Before,
              typename    After,
@@ -822,6 +833,7 @@ NS_END  // internal
 
 // tuple_subsequence
 //   type trait: extracts a subsequence from a tuple between two indices.
+// forward declarations
 template<std::size_t Start,
          std::size_t End,
          typename    Tuple>
@@ -1049,6 +1061,7 @@ NS_INTERNAL
 
     // tuple_inner_sizes_helper
     //   trait: extracts sizes of each inner tuple as an index_sequence.
+    // forward declarations
     template<typename Tuple>
     struct tuple_inner_sizes_helper;
 
@@ -1108,6 +1121,7 @@ constexpr std::size_t tuple_outer_size_v = tuple_outer_size<Tuple>::value;
 // tuple_flatten_types
 //   trait: flattens a 2D tuple's element types into a single tuple type.
 // Given tuple<tuple<A,B>, tuple<C,D,E>>, produces tuple<A,B,C,D,E>.
+// forward declarations
 template<typename Tuple>
 struct tuple_flatten_types;
 
@@ -1140,6 +1154,7 @@ NS_INTERNAL
     // all_sizes_equal
     //   helper: true if all sizes in an index_sequence are equal. Vacuously
     // true for empty and single-element sequences.
+    // forward declarations
     template<typename Seq>
     struct all_sizes_equal;
 
@@ -1252,6 +1267,7 @@ NS_INTERNAL
     // sum_sizes_from_seq
     //   helper: sum over a `std::index_sequence`, by tuple_partition.hpp's
     // sum_sizes (the one sum over a size pack).
+    // forward declarations
     template<typename Seq>
     struct sum_sizes_from_seq;
 
@@ -1286,6 +1302,7 @@ NS_INTERNAL
     // common_type_from_tuple
     //   helper: extracts `std::common_type<Ts...>::type` from a
     // `std::tuple<Ts...>`. Empty tuple maps to `void`.
+    // forward declarations
     template<typename Tuple>
     struct common_type_from_tuple;
 
@@ -1396,6 +1413,7 @@ struct tuple_row_size
 
 // normalize_tuple
 //   type trait: maps `std::tuple<Ts...>` to `std::tuple<clean_t<Ts>...>`.
+// forward declarations
 template<typename Tuple>
 struct normalize_tuple;
 
@@ -1411,6 +1429,7 @@ using normalize_tuple_t = typename normalize_tuple<clean_t<Tuple>>::type;
 // tuple_all_elements_same_as
 //   type trait: true if all elements in `Tuple` (a `std::tuple`) are
 // the same as `Type` after applying `clean_t`.
+// forward declarations
 template<typename Tuple,
          typename Type>
 struct tuple_all_elements_same_as;

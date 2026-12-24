@@ -7,7 +7,7 @@
 * the C++ root, djinterp.hpp, until decision 4.4 moved them here: the root is
 * the macro kit, and these are metaprogramming.
 *   Each is present from the language level that can express it and absent
-* below, never an error: abs_value, clean, self and resolve_self (with its raw
+* below, never an error: DAbsValue, clean, self and resolve_self (with its raw
 * pointer form) from C++98; void_t, clean_t, constexpr_swap, repeat_type,
 * is_self, resolve_self_t, and resolve_self's smart-pointer and variadic forms
 * from C++11; the variable templates from C++14. A utility present at several
@@ -15,7 +15,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include it and use void_t, clean_t, abs_value, constexpr_swap, repeat_type
+*   Include it and use void_t, clean_t, DAbsValue, constexpr_swap, repeat_type
 * or resolve_self; each is there from the level that can express it.
 *
 * OPTIONS
@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/meta/type_utility.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

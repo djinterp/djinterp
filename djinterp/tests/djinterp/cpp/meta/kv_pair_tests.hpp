@@ -47,20 +47,20 @@
 * path:      /tests/djinterp/cpp/meta/kv_pair_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_KV_PAIR_TESTS_
 #define DJINTERP_TESTS_KV_PAIR_TESTS_ 1
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 #include <string>
 #include <type_traits>
 #include <utility>
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/kv_pair.hpp"                          // the header under test (normal)
 #endif

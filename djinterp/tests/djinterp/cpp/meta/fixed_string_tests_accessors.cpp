@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_accessors.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "fixed_string_tests.hpp"
+#include "fixed_string_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -72,7 +72,7 @@ tests_fixed_string_size
     from scanning the payload, so it counts bytes and not characters
   - the empty literal reports 0, which is the one place the _N - 1
     arithmetic reaches its floor.  _N cannot be smaller: a literal always
-    carries its null, so fixed_string<0> never arises and the subtraction
+    carries its null, so DFixedString<0> never arises and the subtraction
     can never wrap
   - it agrees with view().size() and with the deduced extent minus one,
     so the three ways of asking the same question cannot drift apart
@@ -129,7 +129,7 @@ tests_fixed_string_view
     pointer is the payload rather than null
   - it is const-callable, noexcept, returns std::string_view, and is
     usable in a constant expression
-  - comparison is meant to go THROUGH view(): fixed_string ships no
+  - comparison is meant to go THROUGH view(): DFixedString ships no
     operator==, so two payloads are compared as string_views.  Both
     halves of that are stated below, because the absence of operator== is
     a design decision a reader will otherwise mistake for an oversight

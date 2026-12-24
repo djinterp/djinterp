@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/meta/math_vocabulary.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -395,7 +395,7 @@ enum class DRelationProperty : re_std::uint16_t
     euclidean      = 1u << 12
 };
 
-// operator| / operator& / operator^ / operator~ for relation_property
+// operator| / operator& / operator^ / operator~ for DRelationProperty
 //   convenience: bitwise composition of relation properties.
 D_CONSTEXPR_INLINE
 DRelationProperty
@@ -461,7 +461,7 @@ has_relation_property(
 // DRelationKind
 //   enum: named composite of relation properties for the most
 // commonly-encountered relation classes. Each kind corresponds to a fixed
-// bitmask of relation_property values.
+// bitmask of DRelationProperty values.
 enum class DRelationKind : re_std::uint8_t
 {
     unknown          = 0,

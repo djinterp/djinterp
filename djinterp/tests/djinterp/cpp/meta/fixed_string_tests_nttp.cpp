@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests_nttp.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "fixed_string_tests.hpp"
+#include "fixed_string_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -19,7 +19,7 @@ NS_TESTING
 tests_fixed_string_as_nttp
   The module's whole reason for existing, stated by use.
   Tests the following:
-  - a fixed_string may be a template argument in every position an NTTP
+  - a DFixedString may be a template argument in every position an NTTP
     can occupy: a class template, a variable template, a concept, and a
     constrained function's requires-clause.  There is no std::is_structural
     to consult, so this function COMPILING is the claim; the checks then
@@ -76,7 +76,7 @@ bool tests_fixed_string_as_nttp()
 
 /*
 tests_fixed_string_argument_equivalence
-  When do two fixed_string template arguments name the SAME specialization?
+  When do two DFixedString template arguments name the SAME specialization?
   Tests the following:
   - equal payloads do, and unequal payloads do not; differing lengths do
     not either, since those are different types before values are even

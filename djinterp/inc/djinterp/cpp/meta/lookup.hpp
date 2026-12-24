@@ -10,7 +10,7 @@
 * bytes - and why a key that is none of those has nowhere to go.
 *   The compile-time form has no such limit. `DTypedView` compares keys with
 * `operator<` and `operator==` on the member's own type, so a std::string key, a
-* user comparator, a fixed_string, or anything else with an ordering works
+* user comparator, a DFixedString, or anything else with an ordering works
 * without a fifth entry point and without a widening step. The C form remains
 * for the case it is for: bytes whose record type is not visible where the
 * search happens.
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/meta/lookup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -579,7 +579,7 @@ public:
 // lower_view
 //   function: a compile-time view as a runtime one, for handing to C.
 //   ENABLED ONLY WHEN THE KEY CAN CROSS. A key that is ordered but not scalar
-// - a std::string, a fixed_string, a user type - has no widened form, and
+// - a std::string, a DFixedString, a user type - has no widened form, and
 // reinterpreting its bytes as an integer is the class of mistake this whole
 // module exists to remove. The substitution failure says so at the call site.
 template<typename View>

@@ -16,11 +16,11 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_wrap_partition_tests_passthrough.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "dtuple_wrap_partition_tests.hpp"
+#include "dtuple_wrap_partition_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

@@ -57,7 +57,7 @@
 * path:      /tests/djinterp/cpp/meta/pack_element_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -83,13 +83,13 @@ V.    test declarations
 #define DJINTERP_TESTING_PACK_ELEMENT_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <tuple>
-#include <type_traits>
-#include <utility>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <tuple>  // std::tuple
+#include <type_traits>  // std::is_same, std::false_type, std::true_type
+#include <utility>  // std::index_sequence, std::make_index_sequence
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/pack_element.hpp"                // the module under test
 #include "djinterp/modules/test/cpp/test_traits.hpp"   // hostile type zoo + quantifiers
@@ -172,6 +172,7 @@ struct DPeFourth
 //   type: declared and never defined.  pack_element only ever CARRIES its
 // elements, so an incomplete type must survive at any position; this is
 // the fixture that states it.
+// forward declarations
 struct pe_incomplete;
 
 // pe_tag
@@ -201,6 +202,7 @@ struct DPeList
 // independent routes - the alias, the struct's ::type, and
 // std::tuple_element_t.  The index_sequence supplies the indices; the pack
 // is passed alongside so that the two expansions do not share a pattern.
+// forward declarations
 template<typename    _Seq,
          typename... _Pack>
 struct pe_rebuild_helper;
@@ -291,6 +293,7 @@ struct pe_routes_agree
 // pe_at_list
 //   trait: indexes into a DPeList rather than a loose pack, so a long pack
 // can be built once and then queried.
+// forward declarations
 template<std::size_t _Index,
          typename    _List>
 struct pe_at_list;
@@ -306,6 +309,7 @@ struct pe_at_list<_Index, DPeList<_Pack...>>
 
 // pe_tag_list_helper
 //   trait: builds DPeList<pe_tag<0>, pe_tag<1>, ...> of a chosen length.
+// forward declarations
 template<typename _Seq>
 struct pe_tag_list_helper;
 
@@ -327,6 +331,7 @@ using DPeTagList =
 //   trait: whether index K of _List is pe_tag<K>, for every K in the
 // sequence.  The fold has no short circuit, so every index is really
 // instantiated.
+// forward declarations
 template<typename _List,
          typename _Seq>
 struct pe_indices_match_helper;

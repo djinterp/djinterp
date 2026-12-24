@@ -55,7 +55,7 @@
 * path:      /tests/djinterp/cpp/meta/fixed_string_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -81,13 +81,13 @@ V.    test declarations
 #define DJINTERP_TESTING_FIXED_STRING_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <cstring>
 #include <string_view>
-#include <type_traits>
+#include <type_traits>  // std::true_type
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/meta/fixed_string.hpp"                // the module under test
 #endif
@@ -238,7 +238,7 @@ bool fs_null_terminated(
 
 // fs_is_equality_comparable
 //   trait: whether two values of these types may be compared with ==.
-// The module ships no operator==, so this reads false for fixed_string
+// The module ships no operator==, so this reads false for DFixedString
 // itself and true for the std::string_view that view() hands back - which
 // together state that value comparison is meant to go through view().
 template<typename _Left,
@@ -251,18 +251,18 @@ struct fs_is_equality_comparable
 // ===========================================================================
 // IV.  NTTP vehicles
 // ===========================================================================
-//   fixed_string exists so a string literal can be carried as a C++20
+//   DFixedString exists so a string literal can be carried as a C++20
 // class-type non-type template parameter, and there is no trait that can
 // be asked whether a type is structural.  The claim is therefore stated by
-// USE: the four vehicles below put a fixed_string in every position an
+// USE: the four vehicles below put a DFixedString in every position an
 // NTTP can occupy, and their merely compiling is the proof.  The checks in
 // section IV then confirm the value survived the round trip.
 
 // fs_holder
-//   type: a class template parameterised on a fixed_string.  Hands the
+//   type: a class template parameterised on a DFixedString.  Hands the
 // argument back out so a test can compare what emerged against what went
 // in.  The parameter is a placeholder for a deduced class type, so both
-// fs_holder<fixed_string{"abc"}> and fs_holder<"abc"> name it.
+// fs_holder<DFixedString{"abc"}> and fs_holder<"abc"> name it.
 template<DFixedString _Text>
 struct fs_holder
 {
@@ -270,20 +270,20 @@ struct fs_holder
 };
 
 // fs_size_of
-//   value: a variable template parameterised on a fixed_string, so the
+//   value: a variable template parameterised on a DFixedString, so the
 // argument is consumed outside a class scope too.
 template<DFixedString _Text>
 inline constexpr std::size_t fs_size_of = _Text.size();
 
 // fs_nonempty
-//   concept: a constraint evaluated on a fixed_string NTTP, which
+//   concept: a constraint evaluated on a DFixedString NTTP, which
 // requires the argument to be usable in a constant expression during
 // constraint checking rather than only inside a template body.
 template<DFixedString _Text>
 concept fs_nonempty = (_Text.size() > 0);
 
 // fs_guarded
-//   function: a function template constrained on a fixed_string NTTP.
+//   function: a function template constrained on a DFixedString NTTP.
 // Distinct from fs_size_of because the argument is used in a
 // requires-clause, which is checked before the body is ever instantiated.
 template<DFixedString _Text>
@@ -296,7 +296,7 @@ fs_guarded()
 
 // fs_binds_nttp
 //   trait: true when _Op has the signature "template parameterised on one
-// fixed_string".  Binding a template as a template template argument
+// DFixedString".  Binding a template as a template template argument
 // checks its signature without instantiating it.
 template<template<DFixedString> class _Op>
 struct fs_binds_nttp : std::true_type

@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/meta/member_types_tests_detectors.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.25
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "member_types_tests.hpp"
+#include "member_types_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

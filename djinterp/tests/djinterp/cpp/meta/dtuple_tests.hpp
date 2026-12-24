@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/meta/dtuple_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -51,14 +51,14 @@ III.  PER-SECTION WORKER DECLARATIONS
 #define DJINTERP_DTUPLE_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <array>
+#include <cstdio>  // std::printf
+#include <array>  // std::array
 #include <tuple>
 #include <type_traits>
 #include <utility>
 #include <vector>
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/meta/dtuple.hpp>
 #endif

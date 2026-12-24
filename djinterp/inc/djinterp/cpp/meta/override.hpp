@@ -8,7 +8,7 @@
 * defines:
 *     1. The `DDropped` sentinel a policy returns to mean "produce nothing".
 *     2. The `OverridePolicy` concept (the policy shape contract).
-*     3. Atomic primitives: keep_base, DKeepDelta, DDropExtras,
+*     3. Atomic primitives: DKeepBase, DKeepDelta, DDropExtras,
 *        DStrictSubset, DDropUnmatchedBase.
 *     4. Higher-order combinators: DWithOnBoth, DWithOnBaseOnly,
 *        DWithOnDeltaOnly - for composing new policies from old.
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/meta/override.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

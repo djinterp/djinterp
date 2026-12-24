@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/cpp/meta/memory_discipline.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -117,7 +117,7 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"     // framework root
 #include "./type_utility.hpp"  // clean_t
 #include "./trait_detect.hpp"  // D_VOID_T, D_TYPE_TRAIT_* detection macros
-#include "./storage.hpp"       // storage_duration, components (storage bridge)
+#include "./storage.hpp"       // DStorageDuration, components (storage bridge)
 
 
 NS_DJINTERP
@@ -288,7 +288,7 @@ using arena_discipline =
 // traits (it needs a container's resolved siting).
 
 // discipline_implies_siting
-//   function: the storage_duration a discipline forces, or unknown when it
+//   function: the DStorageDuration a discipline forces, or unknown when it
 // forces none.  none -> static (inline, no allocator); individual / pooled ->
 // dynamic (an acquired region; static storage takes no allocator); arena ->
 // unknown (a bump may run over inline OR heap storage).

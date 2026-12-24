@@ -46,27 +46,27 @@
 * path:      /tests/djinterp/cpp/meta/type_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_TYPE_TRAITS_TESTS_
 #define DJINTERP_TEST_TYPE_TRAITS_TESTS_ 1
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 #include <array>
-#include <cstddef>
+#include <cstddef>  // std::size_t
 #include <initializer_list>
 #include <memory>
 #include <string>
 #include <tuple>
 #include <type_traits>
 #include <utility>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/meta/type_traits.hpp"
+#include "../../../../inc/djinterp/cpp/meta/type_traits.hpp"  // the header under test
 #include "../../../../inc/djinterp/cpp/meta/dtuple.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE

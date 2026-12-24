@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/meta/tuple_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -139,6 +139,7 @@ NS_INTERNAL
 
     // tail_indices
     //   helper: produces the index_sequence [Take, Take+1, ...].
+    // forward declarations
     template<std::size_t Offset,
              typename    Seq>
     struct shift_seq;
@@ -157,6 +158,7 @@ NS_INTERNAL
     // project_tuple
     //   helper: given a source `std::tuple<Ts...>` and an
     // index_sequence, produces a `std::tuple<Ts[Is]...>`.
+    // forward declarations
     template<typename SourceTuple,
              typename Seq>
     struct project_tuple;
@@ -203,6 +205,7 @@ NS_INTERNAL
     //
     // When the sizes pack is exhausted, the remaining (possibly
     // empty) tail tuple is appended as the final remainder slot.
+    // forward declarations
     template<typename    SizesRemaining,
              typename    Acc,
              typename... SourceRemaining>
@@ -246,6 +249,7 @@ NS_INTERNAL
 
         using s = DSplitAt<N, SourceRemaining...>;
 
+        // forward declarations
         template<typename Tail>
         struct continue_with;
 
@@ -285,8 +289,8 @@ NS_END  // internal
 // the sizes specified in `Sizes`, plus a final remainder tuple.
 //
 // Source forms:
-//   partition_tuples<sizes<1, 4, 2>, A, B, C, D, E, F, G, H>
-//   partition_tuples<sizes<1, 4, 2>, std::tuple<A,B,C,D,E,F,G,H>>
+//   partition_tuples<DSizes<1, 4, 2>, A, B, C, D, E, F, G, H>
+//   partition_tuples<DSizes<1, 4, 2>, std::tuple<A,B,C,D,E,F,G,H>>
 //
 // Result (both forms):
 //   std::tuple<std::tuple<A>,
@@ -295,6 +299,7 @@ NS_END  // internal
 //              std::tuple<H>>            // remainder
 //
 // Static-asserts the sum of sizes does not exceed the source length.
+// forward declarations
 template<typename    Sizes,
          typename... Source>
 struct partition_tuples_trait;
@@ -341,6 +346,7 @@ NS_INTERNAL
     // `N`.  Used to lower `partition_tuples_sized<N, src>` onto
     // the variable-sizes machinery.
 
+    // forward declarations
     template<std::size_t    N,
              typename       Acc,
              std::size_t    Remaining>
@@ -377,7 +383,7 @@ NS_END  // internal
 
 // partition_tuples_sized
 //   trait: like `partition_tuples` but every chunk is the same size
-// `N`.  Lowers onto `partition_tuples<sizes<N, N, ..., N>, ...>` internally.
+// `N`.  Lowers onto `partition_tuples<DSizes<N, N, ..., N>, ...>` internally.
 //
 // Source forms:
 //   partition_tuples_sized<3, A, B, C, D, E, F, G>
@@ -390,6 +396,7 @@ NS_END  // internal
 //
 // Note: if `N == 0` the partition would be infinite; static_assert
 // rejects this.
+// forward declarations
 template<std::size_t N,
          typename... Source>
 struct DPartitionTuplesSizedTrait;
@@ -548,7 +555,7 @@ NS_INTERNAL
     // constexpr arrays being readable as template arguments
     // (which is permissive in C++20 but historically finicky).
     //
-    //   Given sizes<N1, N2, N3>, produces the offset sequence
+    //   Given DSizes<N1, N2, N3>, produces the offset sequence
     // <0, N1, N1+N2>.  Note this is *not* the cumulative sum
     // including the final element — it gives us the START offset
     // for each chunk index 0..(count-1), which is what
@@ -561,6 +568,7 @@ NS_INTERNAL
     // the base case and the recursive case so partial ordering is
     // unambiguous when N == 0 with a non-empty pack.
 
+    // forward declarations
     template<bool           IsZero,
              std::size_t    N,
              std::size_t... Ns>
@@ -680,7 +688,7 @@ NS_END  // internal
 // tuple-of-tuples with chunks of the requested variable sizes.
 //
 // Example:
-//   copy_tuples(sizes<1, 4, 2>{}, a, b, c, d, e, f, g, h)
+//   copy_tuples(DSizes<1, 4, 2>{}, a, b, c, d, e, f, g, h)
 //   -> tuple<tuple<A>,
 //            tuple<B, C, D, E>,
 //            tuple<F, G>,
@@ -994,6 +1002,7 @@ partition_tuples(
         // Implementation: bool discriminator (Take == 0) disambiguates
         // the base case from the recursive case.
 
+        // forward declarations
         template<bool        IsZero,
                  std::size_t Take,
                  typename    TakenChunk,
@@ -1039,6 +1048,7 @@ partition_tuples(
         //   helper: recursive driver for variable-sized NTTP
         // partitioning.  Mirrors `partition_var_recurse` but
         // operates on auto NTTPs throughout.
+        // forward declarations
         template<typename SizesRemaining,
                  typename Acc,
                  auto...  PackRemaining>
@@ -1091,10 +1101,11 @@ partition_tuples(
     // plus a final remainder DNttpChunk.
     //
     // Example:
-    //   using r = partition_pack_t<sizes<1, 2>, 10, 20, 30, 40, 50>;
+    //   using r = partition_pack_t<DSizes<1, 2>, 10, 20, 30, 40, 50>;
     //   // -> std::tuple<DNttpChunk<10>,
     //   //               DNttpChunk<20, 30>,
     //   //               DNttpChunk<40, 50>>   // remainder
+    // forward declarations
     template<typename Sizes,
              auto...  Vs>
     struct partition_pack;
