@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/parsegen_analysis_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./parsegen_analysis_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -29,6 +29,9 @@
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // DFixedRegistry
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::int32_t, uint32_t
+
+// tests
+#include "../../parse/c/tests_text.h"  // d_tests_parse_text_has
 
 
 namespace
@@ -306,7 +309,7 @@ bool d_tests_parsegen_analysis_left_direct(void)
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
                          D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE))  &&
              (diag[0].level() == DSeverity::note)                   &&
-             (std::strstr(diag[0].text(), "'E'") != nullptr)        &&
+             (d_tests_parse_text_has(diag[0].text(), "'E'"))        &&
              (f.derived().any(DFeature::left_recursion))            &&
              (g.uses().any(DFeature::left_recursion))                    );
 }
@@ -357,7 +360,7 @@ bool d_tests_parsegen_analysis_left_indirect(void)
              (!diag.failed())                                       &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
                          D_PARSEGEN_DIAG_ANALYSIS_LEFT_RECURSIVE))  &&
-             (std::strstr(diag[0].text(), "'B'") != nullptr)        );
+             (d_tests_parse_text_has(diag[0].text(), "'B'"))        );
 }
 
 /*
@@ -455,7 +458,7 @@ bool d_tests_parsegen_analysis_unreachable(void)
              (diag.tally_of(DSeverity::warning) == 1u)           &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
                          D_PARSEGEN_DIAG_ANALYSIS_UNREACHABLE))  &&
-             (std::strstr(diag[0].text(), "Orphan") != nullptr)  );
+             (d_tests_parse_text_has(diag[0].text(), "Orphan"))  );
 }
 
 /*
@@ -486,7 +489,7 @@ bool d_tests_parsegen_analysis_unproductive(void)
              (!f.complete())                                      &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_ANALYSIS,
                          D_PARSEGEN_DIAG_ANALYSIS_UNPRODUCTIVE))  &&
-             (std::strstr(diag[0].text(), "Void") != nullptr)     );
+             (d_tests_parse_text_has(diag[0].text(), "Void"))     );
 }
 
 /*

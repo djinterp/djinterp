@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/parsegen_registry_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./parsegen_registry_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -26,6 +26,9 @@
 #include "../../../../../inc/djinterp/modules/parsegen/cpp/registry.hpp"  // the registry's face
 // re_std
 #include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t
+
+// tests
+#include "../../parse/c/tests_text.h"  // d_tests_parse_text_has
 
 
 namespace
@@ -283,13 +286,13 @@ bool d_tests_parsegen_registry_select(void)
     }
 
     return ( (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-                         D_PARSEGEN_DIAG_REGISTRY_NONE_ACCEPTS))  &&
+                         D_PARSEGEN_DIAG_REGISTRY_NONE_ACCEPTS))         &&
              (diag[1].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-                         D_PARSEGEN_DIAG_REGISTRY_REJECTED))      &&
-             (diag[1].continuation())                             &&
-             (std::strstr(diag[0].text(), "LEFT_RECURSION"))      &&
-             (std::strstr(diag[1].text(), "peg"))                 &&
-             (std::strstr(diag[1].text(), "rejects"))             );
+                         D_PARSEGEN_DIAG_REGISTRY_REJECTED))             &&
+             (diag[1].continuation())                                    &&
+             (d_tests_parse_text_has(diag[0].text(), "LEFT_RECURSION"))  &&
+             (d_tests_parse_text_has(diag[1].text(), "peg"))             &&
+             (d_tests_parse_text_has(diag[1].text(), "rejects"))         );
 }
 
 /*
@@ -391,12 +394,12 @@ bool d_tests_parsegen_registry_needs(void)
 
     backend.needs = DFeatureSet(DFeature::token_stream);
 
-    if ( (!reg.add(backend))                                ||
-         (reg.select(DStageKind::backend, ORDERED, &diag))  ||
+    if ( (!reg.add(backend))                                        ||
+         (reg.select(DStageKind::backend, ORDERED, &diag))          ||
          (!diag[1].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
-                      D_PARSEGEN_DIAG_REGISTRY_REJECTED))   ||
-         (!std::strstr(diag[1].text(), "needs"))            ||
-         (!std::strstr(diag[1].text(), "TOKEN_STREAM"))     )
+                      D_PARSEGEN_DIAG_REGISTRY_REJECTED))           ||
+         (!d_tests_parse_text_has(diag[1].text(), "needs"))         ||
+         (!d_tests_parse_text_has(diag[1].text(), "TOKEN_STREAM"))  )
     {
         return false;
     }
@@ -430,8 +433,8 @@ bool d_tests_parsegen_registry_find(void)
     return ( (!reg.find(DStageKind::frontend, "abnf", &diag))      &&
              (diag[0].is(D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
                          D_PARSEGEN_DIAG_REGISTRY_NO_SUCH_STAGE))  &&
-             (std::strstr(diag[0].text(), "abnf"))                 &&
-             (std::strstr(diag[0].text(), "bnf"))                  );
+             (d_tests_parse_text_has(diag[0].text(), "abnf"))      &&
+             (d_tests_parse_text_has(diag[0].text(), "bnf"))       );
 }
 
 /*

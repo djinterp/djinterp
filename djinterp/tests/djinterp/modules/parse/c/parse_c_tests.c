@@ -34,6 +34,9 @@
 
                                                      // uint32_t, uint64_t
 
+// tests
+#include "./tests_text.h"  // d_tests_parse_text_is
+
 // TOY_FAMILY
 //   constant: the identifier of the throwaway opcode space these sections use.
 static const uint16_t TOY_FAMILY = 9u;
@@ -300,15 +303,15 @@ d_internal_c_diagnostics_identity(void)
     return ( (d_parse_diag_find(&sink,
                                 (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
                                 (uint16_t)2u,
-                                0u) == 1)   &&
+                                0u) == 1)        &&
              (d_parse_diag_find(&sink,
                                 (uint16_t)D_PARSE_DIAG_DOMAIN_MACHINE,
                                 (uint16_t)2u,
-                                0u) == -1)  &&
-             (strcmp(d_parse_diag_message(&sink,
-                                          d_parse_diag_at(&sink,
-                                                          0u)),
-                     "careful") == 0)       );
+                                0u) == -1)       &&
+             (d_tests_parse_text_is(d_parse_diag_message(&sink,
+                                                         d_parse_diag_at(&sink,
+                                                                         0u)),
+                                    "careful"))  );
 }
 
 /*

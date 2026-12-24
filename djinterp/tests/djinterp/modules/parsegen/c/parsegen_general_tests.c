@@ -42,6 +42,9 @@
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 
+// tests
+#include "../../parse/c/tests_text.h"  // d_tests_parse_text_has
+
 #if (D_INTERNAL_PARSEGEN_GRAMMAR_HEAP == 1)
 
 
@@ -1922,9 +1925,9 @@ bool d_internal_lr_reports(void)
 
         if (kit.items[at].code == (uint16_t)D_PARSEGEN_DIAG_FAMILY_EXAMPLE)
         {
-            shown = ( (strstr(text, "would decide") != NULL)  &&
-                      (strstr(text, "<b> <c>") != NULL)       &&
-                      (strstr(text, "<b> <d>") != NULL)       );
+            shown = ( (d_tests_parse_text_has(text, "would decide"))  &&
+                      (d_tests_parse_text_has(text, "<b> <c>"))       &&
+                      (d_tests_parse_text_has(text, "<b> <d>"))       );
         }
     }
 

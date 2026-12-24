@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/parse_substrate_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./parse_substrate_tests.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -26,6 +26,9 @@
 // djinterp
 #include "../../../../../inc/djinterp/modules/parse/cpp/diagnostic.hpp"  // the sink's C++ face
 #include "../../../../../inc/djinterp/modules/parse/cpp/machine.hpp"     // DMachine, DOpSet
+
+// tests
+#include "../c/tests_text.h"  // d_tests_parse_text_is
 
 
 namespace
@@ -220,10 +223,10 @@ bool d_tests_parse_diagnostics_storage(void)
 
     fill(fixed);
 
-    if ( (std::strcmp(fixed[0].text(), "careful") != 0)  ||
-         (std::strcmp(fixed[1].text(), "because") != 0)  ||
-         (fixed[0].continuation())                       ||
-         (!fixed[1].continuation())                      ||
+    if ( (!d_tests_parse_text_is(fixed[0].text(), "careful"))  ||
+         (!d_tests_parse_text_is(fixed[1].text(), "because"))  ||
+         (fixed[0].continuation())                             ||
+         (!fixed[1].continuation())                            ||
          (fixed[0].where().offset != 3u)                 )
     {
         return false;
@@ -496,10 +499,10 @@ bool d_tests_parse_interop(void)
                          d_parse_span_make(1u, 2u),
                          "from C");
 
-    return ( (!vm.running())                               &&
-             (diag.failed())                               &&
-             (std::strcmp(diag[0].text(), "from C") == 0)  &&
-             (diag[0].where().length == 2u)                );
+    return ( (!vm.running())                                    &&
+             (diag.failed())                                    &&
+             (d_tests_parse_text_is(diag[0].text(), "from C"))  &&
+             (diag[0].where().length == 2u)                     );
 }
 
 }  // namespace
