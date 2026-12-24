@@ -21,3 +21,20 @@ djinterp_add_test_executable(c_dmemory_tests
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
     INCLUDES
         "${_tests_dir}")
+
+# memory's own programs, which are kept beside its sources
+# (src/djinterp/c/memory/test). Each is compiled with memory's units and not
+# linked with the runtime's: a test unit turns on checks (D_TESTING) that they
+# look for in the arena and the pool, and that the runtime's leave off.
+set(_memory "${DJINTERP_SRC_ROOT}/djinterp/c/memory")
+
+foreach(_name arena dmemory pool)
+    djinterp_add_test_executable(c_memory_${_name}_program_tests
+        SOURCES
+            "${_memory}/test/t_${_name}.c"
+            "${_memory}/arena.c"
+            "${_memory}/dmemory.c"
+            "${_memory}/mem_common.c"
+            "${_memory}/mem_source.c"
+            "${_memory}/pool.c")
+endforeach()

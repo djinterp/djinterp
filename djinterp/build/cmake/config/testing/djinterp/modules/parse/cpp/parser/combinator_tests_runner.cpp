@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [parse]                                   combinator_tests_runner.cpp
 *
-*   Entry point for the parser combinators's unit tests. It defines
+*   Entry point for the unit tests of the parser combinators. It defines
 * DTEST_SPEC_MODE, so that the suite header gives its spec, and hands that to
 * run_module; the section units supply the predicates the spec names.
 *

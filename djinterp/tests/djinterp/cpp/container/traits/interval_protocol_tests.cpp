@@ -4,8 +4,8 @@
 * Tests for container/traits/interval_protocol.hpp: is_interval_protocol
 * holds for a type with the interval protocol's shape (static lower_bound
 * and upper_bound, static bool is_left_open and is_right_open) and for
-* nothing else, closed_bounds has the shape, and container_traits.hpp's
-* bounds detection, which reads the protocol, accepts closed_bounds.
+* nothing else, DClosedBounds has the shape, and container_traits.hpp's
+* bounds detection, which reads the protocol, accepts DClosedBounds.
 *   Compile-only: every check is a static assertion, so compiling this unit at
 * a level runs the test there, and the ladder compiles it at every level.
 * Below C++11 the header is empty and so is this test; the container_traits
@@ -95,16 +95,16 @@ D_INTERNAL_IP_CHECK(djinterp::internal::ip_member_bounds, 0);
 D_INTERNAL_IP_CHECK(djinterp::internal::ip_int_flags, 0);
 D_INTERNAL_IP_CHECK(int, 0);
 
-// closed_bounds has the shape, and states its range closed on both sides
-typedef djinterp::closed_bounds<unsigned, 2u, 7u> ip_closed;
+// DClosedBounds has the shape, and states its range closed on both sides
+typedef djinterp::DClosedBounds<unsigned, 2u, 7u> ip_closed;
 
 D_INTERNAL_IP_CHECK(ip_closed, 1);
 D_STATIC_ASSERT((ip_closed::lower_bound == 2u),
-                "closed_bounds: lower_bound is Lower");
+                "DClosedBounds: lower_bound is Lower");
 D_STATIC_ASSERT((ip_closed::upper_bound == 7u),
-                "closed_bounds: upper_bound is Upper");
+                "DClosedBounds: upper_bound is Upper");
 D_STATIC_ASSERT((!ip_closed::is_left_open && !ip_closed::is_right_open),
-                "closed_bounds: closed on both sides");
+                "DClosedBounds: closed on both sides");
 
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 
@@ -113,13 +113,13 @@ D_STATIC_ASSERT((!ip_closed::is_left_open && !ip_closed::is_right_open),
 NS_DJINTERP
 NS_INTERNAL
 
-    // a container that states its size bound with closed_bounds, and one
+    // a container that states its size bound with DClosedBounds, and one
     // whose size_interval does not have the shape
     struct ip_bounded_container
     {
         typedef int         value_type;
         typedef std::size_t size_type;
-        typedef closed_bounds<std::size_t, 0, 16> size_interval;
+        typedef DClosedBounds<std::size_t, 0, 16> size_interval;
 
         size_type size() const;
     };
@@ -140,7 +140,7 @@ NS_END  // djinterp
 D_STATIC_ASSERT(
     (djinterp::has_valid_size_interval_v<
         djinterp::internal::ip_bounded_container>),
-    "a closed_bounds size_interval is a valid size interval");
+    "a DClosedBounds size_interval is a valid size interval");
 D_STATIC_ASSERT(
     (!djinterp::has_valid_size_interval_v<
         djinterp::internal::ip_misbounded_container>),

@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                             buffer_types_tests_runner.cpp
 *
-*   Entry point for the text and byte buffers's unit tests. It defines
+*   Entry point for the unit tests of the text and byte buffers. It defines
 * DTEST_SPEC_MODE, so that the suite header gives its spec, and hands that to
 * run_module; the section units supply the predicates the spec names.
 *

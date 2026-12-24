@@ -32,3 +32,19 @@ djinterp_add_test_executable(sqlite_core_tests
         "${_core_dir}/sqlite/sqlite.cpp"
         ${_layer} ${_common}
     LIBRARIES ${_client})
+
+# and the C++ layer's: its connection, and the faces it is made of
+djinterp_add_test_executable(sqlite_cpp_tests
+    SOURCES   "${_core_test}/t_sqlite_cpp.cpp"
+        "${_core_dir}/database.cpp"
+        "${_core_dir}/database_statement.cpp"
+        "${_core_dir}/sqlite/sqlite.cpp"
+        ${_layer} ${_common}
+    LIBRARIES ${_client})
+djinterp_add_test_executable(sqlite_face_tests
+    SOURCES   "${_core_test}/t_sqlite_face.cpp"
+        "${_core_dir}/database.cpp"
+        "${_core_dir}/database_statement.cpp"
+        "${_core_dir}/sqlite/sqlite.cpp"
+        ${_layer} ${_common}
+    LIBRARIES ${_client})

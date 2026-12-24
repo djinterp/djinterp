@@ -14,6 +14,8 @@ list(FILTER _sources EXCLUDE REGEX "_main\\.cpp$")
 djinterp_add_test_executable(container_traits_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/container_traits_tests_runner.cpp"
+        # static assertions alone, which compiling it runs
+        "${_tests_dir}/interval_protocol_tests.cpp"
         ${_sources}
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/cpp/container/traits"

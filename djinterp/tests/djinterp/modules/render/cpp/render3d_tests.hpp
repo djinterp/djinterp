@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/render/cpp/render3d_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_3D_RENDER3D_TESTS_HPP
@@ -20,6 +20,9 @@
 #include <cmath>  // std::fabs
 // djinterp
 #include <djinterp/modules/render/cpp/render3d.hpp>  // box, quaternion, camera
+#ifdef DTEST_SPEC_MODE
+    #include <djinterp/modules/test/cpp/test_defaults.hpp>  // DModuleSpec
+#endif
 
 
 namespace djinterp
@@ -29,6 +32,9 @@ namespace testing
 
 namespace la = ::djinterp::math::linalg;
 namespace r3 = ::djinterp::render3d;
+#ifdef DTEST_SPEC_MODE
+    namespace dt = ::djinterp::test;
+#endif
 
 using vec3 = la::vector<double, 3>;
 
@@ -69,6 +75,60 @@ bool tests_camera_frame_degenerate();
 // box
 bool tests_box_topology();
 bool tests_box_projection();
+
+#ifdef DTEST_SPEC_MODE
+
+// render3d_spec
+//   function: the suite's description: one block per section, one row per
+// tests_* body.
+inline
+dt::DModuleSpec render3d_spec()
+{
+    return dt::DModuleSpec{
+        "render3d",
+        "The quaternion, the camera and the box that render3d draws with.",
+        {
+            dt::DBlockSpec{
+                "quaternion",
+                "Rotation, and the way between two.",
+                {
+                    { "tests_quaternion_rotation",
+                      "rotating a vector, composing and undoing",
+                      &tests_quaternion_rotation },
+                    { "tests_quaternion_slerp",
+                      "the ends and the middle of a slerp",
+                      &tests_quaternion_slerp },
+                }
+            },
+            dt::DBlockSpec{
+                "camera",
+                "The frame a camera looks through.",
+                {
+                    { "tests_camera_frame",
+                      "an orthonormal frame about the line of sight",
+                      &tests_camera_frame },
+                    { "tests_camera_frame_degenerate",
+                      "a line of sight along the up vector",
+                      &tests_camera_frame_degenerate },
+                }
+            },
+            dt::DBlockSpec{
+                "box",
+                "The box's corners, edges and faces, and their projection.",
+                {
+                    { "tests_box_topology",
+                      "the corner, edge and face tables describe a cube",
+                      &tests_box_topology },
+                    { "tests_box_projection",
+                      "a box projected, and the faces that show",
+                      &tests_box_projection },
+                }
+            },
+        }
+    };
+}
+
+#endif  // DTEST_SPEC_MODE
 
 }  // namespace testing
 }  // namespace djinterp

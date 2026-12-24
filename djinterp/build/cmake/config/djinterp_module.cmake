@@ -15,6 +15,15 @@
 #         <bin>/<arch>-<Config>/<rel>/
 #       and registers itself with CTest under its target name.
 #
+#   djinterp_add_test_programs(<prefix>
+#       SOURCES   <files>...
+#       [DEFINES  <macros>...]
+#       [INCLUDES <dirs>...]
+#       [LIBRARIES <libs>...])
+#       Creates a test exe of each source alone, for the tests that are a
+#       program each, with a main of its own.  Each is
+#       <prefix>_<its file's name>.
+#
 #   djinterp_add_executable(<target> ...)
 #       Same shape as the test variant, without D_TESTING and without CTest
 #       registration.  For non-test exes.
@@ -331,6 +340,33 @@ function(djinterp_add_test_executable _target)
                  DJINTERP_TEST_TARGETS      ${_target})
     set_property(GLOBAL APPEND PROPERTY
                  DJINTERP_TEST_TARGET_DIRS  "${CMAKE_CURRENT_SOURCE_DIR}")
+
+endfunction()
+
+
+# -----------------------------------------------------------------------------
+# djinterp_add_test_programs
+#   A test exe of each source, for a test written as a whole program: it has
+# its main, takes no runner, and ends with 0 when every check passes.  A
+# target is named for its file, less the test_ or t_ it begins with.
+# -----------------------------------------------------------------------------
+function(djinterp_add_test_programs _prefix)
+
+    cmake_parse_arguments(_arg
+        ""
+        ""
+        "SOURCES;DEFINES;LIBRARIES;INCLUDES"
+        ${ARGN})
+
+    foreach(_source IN LISTS _arg_SOURCES)
+        get_filename_component(_name "${_source}" NAME_WE)
+        string(REGEX REPLACE "^(test|t)_" "" _name "${_name}")
+        djinterp_add_test_executable(${_prefix}_${_name}_tests
+            SOURCES   "${_source}"
+            DEFINES   ${_arg_DEFINES}
+            INCLUDES  ${_arg_INCLUDES}
+            LIBRARIES ${_arg_LIBRARIES})
+    endforeach()
 
 endfunction()
 

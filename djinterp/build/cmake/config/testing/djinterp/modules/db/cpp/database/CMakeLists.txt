@@ -54,3 +54,13 @@ djinterp_add_test_executable(database_tests
     INCLUDES
         "${DJINTERP_INC_ROOT}/djinterp/modules/db/cpp"
         "${_tests_dir}")
+
+# the layer's own harness, a program with its main
+djinterp_add_test_executable(database_harness_tests
+    SOURCES
+        "${_tests_dir}/t_database.cpp"
+        ${_prod}
+        "${_src_dir}/modules/db/cpp/database_statement.cpp"
+    INCLUDES
+        "${DJINTERP_INC_ROOT}/djinterp/modules/db/cpp"
+        "${_tests_dir}")
