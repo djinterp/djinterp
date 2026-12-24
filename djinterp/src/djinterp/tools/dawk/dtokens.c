@@ -20,7 +20,7 @@
 #include <ctype.h>   // isalpha, isspace, isupper, islower
 #include <stdarg.h>  // va_list
 #include <stdlib.h>  // malloc, realloc, free, strtoul
-#include <string.h>  // memcmp, memcpy, strcmp, strlen, strncmp, strstr
+#include <string.h>  // memchr, memcmp, memcpy, strcmp, strlen, strncmp
 // djinterp
 #include "../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"      // C
 #include "../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"  // C++
@@ -733,6 +733,68 @@ d_internal_clang_blank(
 }
 
 /**
+ * @brief Finds a run of bytes in the dump, as strstr would, reading no
+ *        further than the dump's end.
+ *
+ * @param[in] _from    where to start.
+ * @param[in] _end     the dump's end.
+ * @param[in] _what    the run to find.
+ * @param[in] _length  its length, at least one.
+ * @return where the run starts; NULL if it is not there.
+ *
+ * strstr and strchr read to the dump's terminating NUL, and a checking
+ * library, the address sanitizer's among them, measures all of it again on
+ * every call: for each of a file's tokens, the rest of a dump that runs to
+ * megabytes. This reads only as far as the run.
+ */
+static
+const char*
+d_internal_clang_find(
+    const char* _from,
+    const char* _end,
+    const char* _what,
+    size_t      _length
+)
+{
+    const char* at = _from;
+
+    // parameter validation first
+    if ( (!_from)         ||
+         (!_end)          ||
+         (!_what)         ||
+         (_length == 0u)  ||
+         (_from > _end) )
+    {
+        return NULL;
+    }
+
+    // each place the run's first byte stands, while the run still fits
+    while ((size_t)(_end - at) >= _length)
+    {
+        const char* const first = memchr(at,
+                                         _what[0],
+                                         (size_t)(_end - at) - _length + 1u);
+
+        // no place left where the run could start
+        if (!first)
+        {
+            return NULL;
+        }
+
+        if (memcmp(first,
+                   _what,
+                   _length) == 0)
+        {
+            return first;
+        }
+
+        at = first + 1;
+    }
+
+    return NULL;
+}
+
+/**
  * @brief Reads one record of Clang's token dump: `name 'spelling'`, a tab,
  *        flags, then `Loc=<path:line:column>` and the end of the line.
  *
@@ -755,22 +817,30 @@ d_internal_clang_next(
 )
 {
     const char* const start = *_at;
-    const char* const space = (start < _end) ? strchr(start,
-                                                      ' ') : NULL;
-    const char* const close = (space) ? strstr(space + 2,
-                                               "'\t") : NULL;
-    const char* const loc   = (close) ? strstr(close,
-                                               "Loc=<") : NULL;
+    const char* const space = (start < _end) ? memchr(start,
+                                                      ' ',
+                                                      (size_t)(_end - start))
+                                             : NULL;
+    const char* const close = (space) ? d_internal_clang_find(space + 2,
+                                                              _end,
+                                                              "'\t",
+                                                              2u)
+                                      : NULL;
+    const char* const loc   = (close) ? d_internal_clang_find(close,
+                                                              _end,
+                                                              "Loc=<",
+                                                              5u)
+                                      : NULL;
 
     // the location after the spelling: a spelling may hold `Loc=<` too
-    if ( (!loc)        ||
-         (loc >= _end) )
+    if (!loc)
     {
         return false;
     }
 
-    const char* const finish = strchr(loc,
-                                      '>');
+    const char* const finish = memchr(loc,
+                                      '>',
+                                      (size_t)(_end - loc));
     const char*       number = finish;
 
     // a line with no token left
@@ -806,8 +876,9 @@ d_internal_clang_next(
     _token->spelling        = space + 2;
     _token->spelling_length = (size_t)(close - (space + 2));
 
-    const char* const newline = strchr(finish,
-                                       '\n');
+    const char* const newline = memchr(finish,
+                                       '\n',
+                                       (size_t)(_end - finish));
 
     *_at = (newline) ? newline + 1 : _end;
 
