@@ -11,13 +11,14 @@
 * path:      /src/djinterp/c/container/table/table_carrier.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_carrier.h"  // corresponding header
 // std
 #include <string.h>  // memcmp, memcpy, memmove, memset
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+#include "../container_internal.h"  // d_internal_container_put
 
 
 /**
@@ -615,15 +616,12 @@ d_table_insert_row(
         return D_TABLE_STATUS_OVERFLOW;
     }
 
-    // an empty table adopts the first row's width as its own
-    if ( (_table->extent[0] == 0) &&
-         (_table->extent[1] == 0) )
-    {
-        _table->extent[1] = (D_INTERNAL_TABLE_EXTENT)_width;
-    }
-
-    // formal: a differing width would leave the domain non-rectangular
-    if (_width != (size_t)_table->extent[1])
+    // formal: a differing width would leave the domain non-rectangular. A table
+    // of no rows and no columns takes the first row's width as its own, once
+    // the row is in: a row that is refused leaves the table as it was
+    if ( (_width != (size_t)_table->extent[1]) &&
+         ( (_table->extent[0] != 0) ||
+           (_table->extent[1] != 0) ) )
     {
         return D_TABLE_STATUS_SHAPE;
     }
@@ -631,12 +629,17 @@ d_table_insert_row(
     size_t needed = 0;
 
     if (!d_table_internal_bytes_for((size_t)_table->extent[0] + 1,
-                                    (size_t)_table->extent[1],
+                                    _width,
                                     (size_t)_table->cell_size,
                                     &needed))
     {
         return D_TABLE_STATUS_OVERFLOW;
     }
+
+    // of a row of its own, where it is before the buffer moves
+    const size_t own = d_internal_container_own_offset(_table->cells,
+                                                       d_table_bytes(_table),
+                                                       _row);
 
     enum dj_table_status status = d_table_internal_ensure_bytes(_table,
                                                                 needed,
@@ -646,6 +649,8 @@ d_table_insert_row(
     {
         return status;
     }
+
+    _table->extent[1] = (D_INTERNAL_TABLE_EXTENT)_width;
 
     size_t         stride = d_table_row_bytes(_table);
     unsigned char* seat   = _table->cells + ((size_t)_at * stride);
@@ -661,9 +666,11 @@ d_table_insert_row(
     // seat the new row, zeroed when no cells were supplied
     if (_row)
     {
-        memcpy((void*)seat,
-               _row,
-               stride);
+        d_internal_container_put(_table->cells,
+                                 (size_t)_at * stride,
+                                 _row,
+                                 own,
+                                 stride);
     }
     else if (stride != 0)
     {
