@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/parse/c/expr/render.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/expr/render.h"  // corresponding header
 
@@ -1070,7 +1070,8 @@ d_internal_render_mixfix(
 )
 {
     const struct dj_parse_expr_mixfix* m     = &_op->mixfix;
-    const uint32_t*                    c     = &_r->term->args[_n->first];
+    const uint32_t*                    c     =
+        (_n->count != 0u) ? &_r->term->args[_n->first] : NULL;
     const uint32_t                     lead  = (m->lead) ? 1u : 0u;
     const uint32_t                     tail  = (m->tail) ? 1u : 0u;
     const uint32_t                     holes = (uint32_t)m->parts - 1u -
