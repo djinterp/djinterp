@@ -1,33 +1,21 @@
-# djinterp/parse - parse.hpp test leaf (recipe R1, delivery form)
+# djinterp/parse - parse.hpp's test leaf
 #
-#   A single header-only suite.  The runner (main(), here in the config tree)
-# links with the section translation units matching parse_tests_*.cpp (in
-# tests/, where the flat djinterp::testing predicates are defined).  Linking
-# the runner with those TUs produces the test executable; the suite header is
-# included by both, in its two DTEST_SPEC_MODE faces.
+#   A header-only suite. The runner (main(), here in the config tree) links
+# with the section units parse_tests_*.cpp, in tests/, which define the
+# djinterp::testing predicates; the suite header is included by both, in its
+# two DTEST_SPEC_MODE faces.
 #
-#   INCLUDES adds exactly the two roots guide Section 6.2 calls for on top of
-# the inc/ root the helper supplies on its own:
-#     - inc/djinterp/parse : the bare "parse.hpp" include in the section TUs
-#                            (normal face), plus the bare
-#                            "../core/functional/result.hpp" parse.hpp itself
-#                            resolves relative to that directory.
-#     - tests/djinterp/parse : the bare "parse_tests.hpp" include in both the
-#                              runner (spec face) and the section TUs.
-#   The runner's own full-from-inc includes ("djinterp/core/djinterp.hpp",
-# "djinterp/test/test_defaults.hpp") resolve through the inc/ root the helper
-# already adds, so they are not listed here.
+#   INCLUDES adds two directories to the inc/ root the helper supplies: the
+# suite's, for the bare "parse_tests.hpp" the runner and the units include,
+# and parse's C++ headers, though the units now reach parse.hpp by a path
+# relative to themselves. The suite header's test_defaults.hpp resolves
+# through the inc/ root.
 #
-#   This directory is the component's OWN leaf (guide Section 7.2): a delivery
-# ships the runner and this CMakeLists together one level below the slug so
-# the archive overwrites nothing.  There is deliberately no parent aggregate
-# in the zip - see the BUILD NOTE at the foot of this file.
-#
-#   djinterp_add_test_executable links djinterp_c_runtime, defines D_TESTING=1,
-# builds C++20/C17 (/permissive- /Zc:preprocessor under MSVC), sets the
-# per-config output directory, and registers the exe with CTest.  Run it with
+#   djinterp_add_test_executable links djinterp_c_runtime, defines
+# D_TESTING=1, builds C++20 and C17, sets the output directory, and
+# registers the executable with CTest; parse's test subtree adds this leaf.
+# Run it with
 #     ctest -R parse_tests
-# and it lands at bin/<arch>-<Config>/testing/djinterp/parse/parse_tests.
 #
 # path: /build/cmake/config/testing/djinterp/modules/parse/cpp/parse/CMakeLists.txt
 
@@ -45,16 +33,5 @@ djinterp_add_test_executable(parse_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/parse_tests_runner.cpp"
         ${_sources}
     INCLUDES
-        "${DJINTERP_INC_ROOT}/djinterp/modules/parse/cpp"      # bare header-under-test include
+        "${DJINTERP_INC_ROOT}/djinterp/modules/parse/cpp"      # parse's C++ headers
         "${_tests_dir}")                           # bare suite-header include
-
-# BUILD NOTE (aggregate): this delivery ships no parent CMakeLists, because a
-# zip overwrites and must not clobber existing wiring (guide Section 7.3).
-# CMake recursion only descends into directories that already have a
-# CMakeLists, so for this leaf to be reached, the parent
-# config/testing/djinterp/parse/ needs a one-line aggregate added by hand:
-#
-#     djinterp_add_test_subtree(all_djinterp_parse)
-#
-# Add that (or merge parse_tests into an existing sibling cluster there per
-# guide Section 6.4) so the suite is picked up by the build.

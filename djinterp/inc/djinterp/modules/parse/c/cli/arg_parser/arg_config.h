@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 
 /*
@@ -657,7 +657,9 @@ d_arg_config_to_text(
 // d_arg_config_from_text_default / d_arg_config_to_text_default
 /**
  * @brief CLI11's ConfigBase reading, for a replacement of the format's reading
- *        entry to call.
+ *        entry to call - but a header deeper than 255 parts, deeper than
+ *        any format reads, gives the `++` and `--` items of its first 255
+ *        parts only, where CLI11's grow as the square of its depth.
  *
  * @param[in]     _format  the format.
  * @param[in]     _input   the text.

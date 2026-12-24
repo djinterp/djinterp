@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_argv.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_argv.h"  // corresponding header
 // std
@@ -541,7 +541,8 @@ struct dj_arg_internal_split_word
  * @param[in,out] _word  the word, whose failed bytes the word's end reports.
  * @param[in]     _text  the bytes.
  *
- * Bytes of the word under way, which begin it, as d_internal_split_take.
+ * Bytes of the word under way, which begin it, as d_internal_split_core_take
+ * gives them.
  */
 D_STATIC
 void

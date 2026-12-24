@@ -1856,8 +1856,8 @@ counted (decision 39).</p>
 <tbody>
 <tr class="odd">
 <td><code>parse_expr</code> (DTest's C face:
-<code>tests/.../parse/expr/expr_tests*</code>, leaf
-<code>build/.../parse/expr/</code>)</td>
+<code>tests/.../parse/c/expr/expr_tests*</code>, leaf
+<code>build/.../parse/c/expr/</code>)</td>
 <td>C99 to C23</td>
 <td>signatures sealed and refused, each form, each role condition, each
 diagnostic with its span and note, recovery, the depth guard, the
@@ -2298,7 +2298,7 @@ among a label's statements (decision 24), which lands in one commit with
 the removal of dawk's own correction
 (<code>d_internal_down_a_case</code>). Their suite is
 <code>parse_syntax</code>
-(<code>tests/.../parse/syntax/syntax_tests*</code>).</p>
+(<code>tests/.../parse/c/syntax/syntax_tests*</code>).</p>
 <h3 id="174-options-the-registry-and-logging">17.4 Options, the registry
 and logging</h3>
 <p>Answered 11-05: domain 4 and its ten codes are agreed, named as in
@@ -2653,21 +2653,21 @@ delivery</h2>
 </thead>
 <tbody>
 <tr class="odd">
-<td><code>inc/.../parse/expr/term.h</code>,
+<td><code>inc/.../parse/c/expr/term.h</code>,
 <code>src/.../term.c</code></td>
 <td>the arena: fixed or heap storage, leaves, applications, holes, copy
 (and <code>copy_with</code>, in the caller's scratch), assign (11-12),
 verify, equality</td>
 </tr>
 <tr class="even">
-<td><code>inc/.../parse/expr/signature.h</code>,
+<td><code>inc/.../parse/c/expr/signature.h</code>,
 <code>src/.../signature.c</code></td>
 <td>operators of the four forms, chains, mixfix descriptors with their
 <code>hole_mode</code>, juxtaposition, roles, sealing with its
 diagnostics, lookup</td>
 </tr>
 <tr class="odd">
-<td><code>inc/.../parse/expr/parse.h</code>,
+<td><code>inc/.../parse/c/expr/parse.h</code>,
 <code>src/.../parse.c</code></td>
 <td>tokens and sources (the array source), the parser of section 6, the
 hook interface and the sub-parse, the caller's scratch and
@@ -2676,37 +2676,37 @@ hook interface and the sub-parse, the caller's scratch and
 (11-12)</td>
 </tr>
 <tr class="even">
-<td><code>inc/.../parse/expr/scan.h</code>,
+<td><code>inc/.../parse/c/expr/scan.h</code>,
 <code>src/.../scan.c</code></td>
 <td>the default scanner of section 10</td>
 </tr>
 <tr class="odd">
-<td><code>inc/.../parse/expr/fold.h</code>,
+<td><code>inc/.../parse/c/expr/fold.h</code>,
 <code>src/.../fold.c</code></td>
 <td>the fold (marks, then arena order), the walk (<code>enter</code>,
 <code>leave</code>, skip and stop) and the digest (11-12)</td>
 </tr>
 <tr class="even">
-<td><code>inc/.../parse/expr/render.h</code>,
+<td><code>inc/.../parse/c/expr/render.h</code>,
 <code>src/.../render.c</code></td>
 <td>the renderer, through a write function or into a buffer</td>
 </tr>
 <tr class="odd">
-<td><code>inc/.../parse/expr/expr.h</code></td>
+<td><code>inc/.../parse/c/expr/expr.h</code></td>
 <td>the umbrella</td>
 </tr>
 <tr class="even">
-<td><code>src/.../parse/expr/expr_internal.h</code></td>
+<td><code>src/.../parse/c/expr/expr_internal.h</code></td>
 <td>the frame kinds and the one bracket decision the parser and the
 renderer share</td>
 </tr>
 <tr class="odd">
-<td><code>inc/djinterp/config/.../cfg_parse.h</code></td>
+<td><code>inc/.../parse/config/c/cfg_parse.h</code></td>
 <td>the seven knobs of section 11, validated</td>
 </tr>
 <tr class="even">
-<td><code>inc/.../parse/settings.h</code>,
-<code>src/.../parse/settings.c</code></td>
+<td><code>inc/.../parse/c/settings.h</code>,
+<code>src/.../parse/c/settings.c</code></td>
 <td>the <code>parse</code> group of section 11 on option_env:
 three rows, register, unregister, the reader</td>
 </tr>
@@ -2718,12 +2718,12 @@ three rows, register, unregister, the reader</td>
 <code>expr.hpp</code>; and <code>bridge.hpp</code>, from C++11</td>
 </tr>
 <tr class="even">
-<td><code>inc/.../parse/diagnostic.h</code></td>
+<td><code>inc/.../parse/c/diagnostic.h</code></td>
 <td><code>D_PARSE_DIAG_DOMAIN_EXPR</code> (4)</td>
 </tr>
 <tr class="odd">
-<td><code>tests/.../parse/expr/expr_tests*</code>, leaf
-<code>build/.../parse/expr/</code></td>
+<td><code>tests/.../parse/c/expr/expr_tests*</code>, leaf
+<code>build/.../parse/c/expr/</code></td>
 <td>the C suite, <code>parse_expr</code>, on DTest 2.0's C face: five
 blocks, sixteen tests; every case of 6.3 and 6.4 (dawk's ladder and its
 review's eight among them), every code of 7.1, recovery, both error orders,
@@ -2734,8 +2734,8 @@ folds and walks, <code>locate</code>, the scanner, the caller's
 scratch</td>
 </tr>
 <tr class="even">
-<td><code>tests/.../parse/syntax/syntax_tests*</code>,
-<code>tests/.../parse/overflow/overflow_tests*</code>, leaves beside the
+<td><code>tests/.../parse/c/syntax/syntax_tests*</code>,
+<code>tests/.../parse/c/overflow/overflow_tests*</code>, leaves beside the
 expression suite's</td>
 <td>parse's other two C suites on the same face: the syntax items (decisions 20
 to 24) and the allocation sites' refusals</td>

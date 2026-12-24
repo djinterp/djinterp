@@ -16,13 +16,13 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "./arg_config_tests.h"  // corresponding header
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
-#include <stdio.h>    // FILE, fopen, fclose, printf
+#include <stdio.h>    // FILE, fopen, fclose, printf, snprintf
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memchr, memcmp, memcpy, strcmp
 // djinterp
@@ -7981,6 +7981,190 @@ d_tests_arg_config_departed_reads(void)
                                    dj_internal_departure_reads,
                                    DEPARTURE_COUNT,
                                    dj_internal_departed_reads);
+}
+
+/**
+ * @brief Writes a header of dotted parts, `[p0.p1...]`, with an item in it,
+ *        then a section at the top with an item of its own.
+ *
+ * @param[out] _text   the room for the text.
+ * @param[in]  _room   its size.
+ * @param[in]  _parts  how many parts the header has.
+ * @return the text's length; 0 when it did not fit.
+ */
+static size_t
+d_internal_config_deep_text(
+    char*  _text,
+    size_t _room,
+    size_t _parts
+)
+{
+    size_t used = 0u;
+
+    // the header's parts, a dot before each but the first
+    for (size_t part = 0u; part < _parts; ++part)
+    {
+        const int wrote = snprintf(_text + used,
+                                   _room - used,
+                                   "%sp%lu",
+                                   (part == 0u) ? "[" : ".",
+                                   (unsigned long)part);
+
+        // a part that does not fit ends the text
+        if ( (wrote < 0)                          ||
+             ((size_t)wrote >= (_room - used)) )
+        {
+            return 0u;
+        }
+
+        used += (size_t)wrote;
+    }
+
+    const int wrote = snprintf(_text + used,
+                               _room - used,
+                               "]\nx = 1\n[top]\ny = 2\n");
+
+    return ( (wrote < 0)                          ||
+             ((size_t)wrote >= (_room - used)) )
+           ? 0u
+           : used + (size_t)wrote;
+}
+
+/**
+ * @brief Whether an item has a name and a number of sections, the last of
+ *        them a part.
+ *
+ * @param[in] _items     the items.
+ * @param[in] _index     the item's index.
+ * @param[in] _name      its name.
+ * @param[in] _sections  how many sections it has, at least 1.
+ * @param[in] _last      its last section.
+ * @return whether the item is there and is so.
+ */
+static bool
+d_internal_config_deep_is(
+    const struct dj_arg_config_item_list* _items,
+    size_t                                _index,
+    const char*                           _name,
+    size_t                                _sections,
+    const char*                           _last
+)
+{
+    // an item past the end is none
+    if (_index >= _items->count)
+    {
+        return false;
+    }
+
+    const struct dj_arg_config_item* const item = &_items->items[_index];
+
+    return ( (d_pack_text_equal(item->name,
+                                d_pack_text_from_cstr(_name)))  &&
+             (item->parents.count == _sections)                 &&
+             (d_pack_text_equal(item->parents.items[_sections - 1u],
+                                d_pack_text_from_cstr(_last))) );
+}
+
+// dj_internal_config_probe
+//   struct: what one item read is held to: its index, its name, how many
+// sections it has, and the last of them.
+struct dj_internal_config_probe
+{
+    size_t      index;
+    const char* name;
+    size_t      sections;
+    const char* last;
+};
+
+/**
+ * @brief Reads a header of dotted parts, as d_internal_config_deep_text writes
+ *        it, under TOML at the default layers, and holds the items read to a
+ *        count, the first and the deepest of the header's `++` marks, its
+ *        last `--` mark and the top's three items.
+ *
+ * @param[in] _parts  how many parts the header has.
+ * @param[in] _count  how many items the text comes to.
+ * @param[in] _deep   the index of the header's deepest `++` mark.
+ * @param[in] _last   the part that mark ends with.
+ * @return whether the text was read to those items.
+ */
+static bool
+d_internal_config_deep_read(
+    size_t      _parts,
+    size_t      _count,
+    size_t      _deep,
+    const char* _last
+)
+{
+    static char                           text[4096];
+    const size_t                          length    =
+        d_internal_config_deep_text(text,
+                                    sizeof(text),
+                                    _parts);
+    const struct dj_internal_config_probe probes[6] =
+    {
+        { 0u,          "++", 1u,         "p0"  },
+        { _deep,       "++", _deep + 1u, _last },
+        { _count - 4u, "--", 1u,         "p0"  },
+        { _count - 3u, "++", 1u,         "top" },
+        { _count - 2u, "y",  1u,         "top" },
+        { _count - 1u, "--", 1u,         "top" }
+    };
+    struct dj_arg_config_format           format    = { 0 };
+    struct dj_arg_config_item_list        items     = D_ARG_LIST_INIT;
+    struct dj_arg_buffer                  error     = D_ARG_BUFFER_INIT;
+
+    d_arg_config_format_init(&format);
+
+    const int status = (length > 0u)
+                       ? d_arg_config_from_text(&format,
+                                                d_pack_text_from_span(text,
+                                                                      length),
+                                                &items,
+                                                &error)
+                       : D_ARG_ERROR_BAD_ARGUMENT;
+    bool      held   = ( (status == D_ARG_OK)       &&
+                         (items.count == _count) );
+
+    // each probe, while the items hold
+    for (size_t at = 0u; ( (held) && (at < D_ARRAY_COUNT(probes)) ); ++at)
+    {
+        held = d_internal_config_deep_is(&items,
+                                         probes[at].index,
+                                         probes[at].name,
+                                         probes[at].sections,
+                                         probes[at].last);
+    }
+
+    d_arg_config_item_list_release(&items);
+    d_arg_buffer_release(&error);
+    d_arg_config_format_release(&format);
+
+    return held;
+}
+
+/*
+d_tests_arg_config_deep_headers
+  A header deeper than any format reads, whose marks the module keeps to the
+255th part, where CLI11 copies the whole path into a mark for every part -
+a cost that grows as the square of the depth.
+  Tests the following:
+  - 255 parts, as deep as a format reads: CLI11's items, the item in the
+    section read - 255 marks in, the item, 255 out, then the top's three
+  - 300 parts: the marks of the first 255 only, the item in the section left
+    out as CLI11 leaves it - 255 in, 255 out, then the top's three
+*/
+bool
+d_tests_arg_config_deep_headers(void)
+{
+    return ( (d_internal_config_deep_read(255u,
+                                          514u,
+                                          254u,
+                                          "p254"))  &&
+             (d_internal_config_deep_read(300u,
+                                          513u,
+                                          254u,
+                                          "p254")) );
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
@@ -19820,6 +20004,10 @@ const struct dj_tests_section d_tests_arg_config[] =
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
     { "arg_config_departed_reads",
       d_tests_arg_config_departed_reads },
+#endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
+#if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
+    { "arg_config_deep_headers",
+      d_tests_arg_config_deep_headers },
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES
     { "arg_config_items",
       d_tests_arg_config_items },

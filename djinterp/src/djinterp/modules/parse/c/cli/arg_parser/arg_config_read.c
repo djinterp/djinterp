@@ -14,6 +14,10 @@
 * section and the name's dotted parts, quotes removed; items outside the
 * section asked for, or nested too deeply, are left out; and a name met
 * again merges into the item before it, `%%` between groups.
+*   One departure from CLI11: a header deeper than 255 parts, more than any
+* format reads, gives the `++` and `--` items of its first 255 only, its
+* path cut one part past them, where CLI11 copies the whole path into an
+* item for every part - a cost that grows as the square of the depth.
 *   Every part stays a span of the text, or of a value built over lines,
 * until it is copied into its item, so that the bytes an escape or a binary
 * string makes, NUL among them, are kept as CLI11's std::string keeps them.
@@ -23,7 +27,7 @@
 * path:      /src/djinterp/modules/parse/c/cli/arg_parser/arg_config_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.28
 *******************************************************************************/
 #include "../../../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_config.h"  // corresponding header
 // std
@@ -296,6 +300,12 @@ d_internal_config_getline(
 // 2.  ITEMS
 //==============================================================================
 
+// D_INTERNAL_CONFIG_DEEPEST
+//   constant: the most sections an item keeps the marks of: 255, the most
+// layers d_arg_config_format_set_max_layers lets a format read, as CLI11's
+// std::uint8_t does. A section deeper is read by no format.
+#define D_INTERNAL_CONFIG_DEEPEST 255u
+
 /**
  * @brief Appends the first spans of a list to an item's sections.
  *
@@ -489,6 +499,52 @@ d_internal_config_pop_last(
 {
     d_arg_config_item_release(&_items->items[_items->count - 1u]);
     _items->count--;
+
+    return;
+}
+
+/**
+ * @brief Takes off the items a text added that are nested deeper than the
+ *        layers read, keeping the rest in order.
+ *
+ * @param[in,out] _items   the list.
+ * @param[in]     _first   the first item the text added.
+ * @param[in]     _layers  the layers read.
+ *
+ * The items from `_first` with more sections than `_layers` released and
+ * taken off, the others kept in their order. Given D_INTERNAL_CONFIG_DEEPEST,
+ * only the `++` and `--` marks of a section that deep are left to take:
+ * every other item that deep is deeper than any format's layers, and
+ * d_internal_config_place leaves it out.
+ */
+D_STATIC
+void
+d_internal_config_shallow(
+    struct dj_arg_config_item_list* _items,
+    size_t                          _first,
+    size_t                          _layers
+)
+{
+    size_t kept = _first;
+
+    // each item the text added, kept in its order or released
+    for (size_t index = _first; index < _items->count; ++index)
+    {
+        struct dj_arg_config_item* const item = &_items->items[index];
+
+        // nested deeper than the layers read
+        if (item->parents.count > _layers)
+        {
+            d_arg_config_item_release(item);
+
+            continue;
+        }
+
+        _items->items[kept] = *item;
+        kept++;
+    }
+
+    _items->count = kept;
 
     return;
 }
@@ -987,7 +1043,11 @@ struct dj_arg_internal_config_reader
  * One part of a path, its quotes removed as CLI11's remove_quotes(vector)
  * removes them - an empty part kept as it is - added to an item's sections;
  * a malformed escape, which d_arg_internal_remove_quotes_text calls text that
- * breaks the rules, is CLI11's ParseError.
+ * breaks the rules, is CLI11's ParseError. Every part is read for its
+ * escapes, but an item keeps at most one section more than
+ * D_INTERNAL_CONFIG_DEEPEST: no format reads one that deep, so the sections
+ * past it would only cost what CLI11 spends on them, a copy of every section
+ * for each of a deep header's marks.
  */
 D_STATIC
 int
@@ -997,11 +1057,15 @@ d_internal_config_parent(
     struct dj_arg_config_item*            _item
 )
 {
-    // an empty part, kept
+    const bool kept = (_item->parents.count <= D_INTERNAL_CONFIG_DEEPEST);
+
+    // an empty part, kept while the item is not yet too deep to be read
     if (_part.length == 0u)
     {
-        return d_arg_config_item_add_parent(_item,
-                                            _part);
+        return (kept)
+               ? d_arg_config_item_add_parent(_item,
+                                              _part)
+               : D_ARG_OK;
     }
 
     d_arg_buffer_clear(&_reader->scratch);
@@ -1016,7 +1080,8 @@ d_internal_config_parent(
         return D_ARG_ERROR_PARSE;
     }
 
-    return (status == D_ARG_OK)
+    return ( (status == D_ARG_OK) &&
+             (kept) )
            ? d_arg_config_item_add_parent(_item,
                                           d_arg_buffer_text(&_reader->scratch))
            : status;
@@ -2684,7 +2749,8 @@ d_internal_config_start(
 /*
 d_arg_config_from_text_default
   CLI11's ConfigBase::from_config: every line read in turn, then the section
-under way ended.
+under way ended; then the marks deeper than D_INTERNAL_CONFIG_DEEPEST, which
+CLI11 keeps, taken off.
 */
 int
 d_arg_config_from_text_default(
@@ -2714,6 +2780,7 @@ d_arg_config_from_text_default(
                                 _error);
     struct dj_pack_text                  line   = d_arg_internal_span("",
                                                                       0u);
+    const size_t                         first  = _out->count;
     int                                  status = D_ARG_OK;
 
     // each line in turn
@@ -2728,6 +2795,9 @@ d_arg_config_from_text_default(
     status = (status == D_ARG_OK)
              ? d_internal_config_finish(&reader)
              : status;
+    d_internal_config_shallow(_out,
+                              first,
+                              D_INTERNAL_CONFIG_DEEPEST);
     d_arg_buffer_release(&reader.value);
     d_arg_buffer_release(&reader.scratch);
     d_arg_text_list_release(&reader.raw);
