@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/test/c/test_options.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_options.h"  // corresponding header
 // std
@@ -192,6 +192,51 @@ d_internal_test_options_set_override(
 }
 
 /**
+ * @brief Turns an override back into a value: undoes the setters' cast to a
+ *        pointer.
+ *
+ * @param[in] _type      the key's type.
+ * @param[in] _override  the override, as it is kept.
+ * @return the value, in the member of the key's type.
+ *
+ * The pointer is set first, so that a getter of another type reads what it
+ * would of a pointer, and not what was there.
+ */
+static
+union dj_test_value
+d_internal_test_options_value_of(
+    uint32_t _type,
+    void*    _override
+)
+{
+    union dj_test_value value = { .ptr = _override };
+
+    // not a switch: where a size_t is a uint32_t the two have one type
+    if (_type == D_TYPE_INFO_BOOL)
+    {
+        value.b = (_override != NULL);
+    }
+    else if (_type == D_TYPE_INFO_UINT16)
+    {
+        value.u16 = (uint16_t)(uintptr_t)_override;
+    }
+    else if (_type == D_TYPE_INFO_UINT32)
+    {
+        value.u32 = (uint32_t)(uintptr_t)_override;
+    }
+    else if (_type == D_TYPE_INFO_INT32)
+    {
+        value.i32 = (int32_t)(intptr_t)_override;
+    }
+    else if (_type == D_TYPE_INFO_SIZE_T)
+    {
+        value.z = (size_t)(uintptr_t)_override;
+    }
+
+    return value;
+}
+
+/**
  * @brief Reads a config key through an option set.
  *
  * @param[in] _config  the option set; may be `NULL`, which reads the default.
@@ -200,9 +245,7 @@ d_internal_test_options_set_override(
  *         if `_key` is not a config key.
  *
  * The message flags are the option set's own `flags`, not an override. An
- * override comes back in the union's pointer member, and the getters read the
- * member their type needs from it: the low bytes of the pointer, so this
- * assumes a little-endian target for anything narrower than a pointer.
+ * override is kept as a pointer, and comes back in the member of the key's type.
  */
 static
 union dj_test_value
@@ -247,7 +290,8 @@ d_internal_test_options_get_value(
             d_internal_test_options_get_override_ptr(_config,
                                                      _key);
 
-        return (union dj_test_value){ .ptr = override_ptr };
+        return d_internal_test_options_value_of(schema_row->value_type,
+                                                override_ptr);
     }
 
     return schema_row->value;
