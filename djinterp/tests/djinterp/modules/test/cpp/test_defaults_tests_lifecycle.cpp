@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests_lifecycle.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "test_defaults_tests.hpp"  // corresponding header
@@ -41,6 +41,12 @@ static_assert(static_cast<int>(dt::DTestHookFailure::stop) ==
 static_assert(static_cast<int>(dt::DTestPausedTests::omit) ==
                   D_TEST_SUITE_PAUSED_OMIT,
               "DTestPausedTests follows D_TEST_SUITE_PAUSED_*");
+static_assert(static_cast<int>(dt::DTestBreak::attached) ==
+                  D_TEST_SUITE_BREAK_ATTACHED,
+              "DTestBreak follows D_TEST_SUITE_BREAK_*");
+static_assert(static_cast<int>(dt::DTestBreak::always) ==
+                  D_TEST_SUITE_BREAK_ALWAYS,
+              "DTestBreak follows D_TEST_SUITE_BREAK_*");
 
 namespace
 {
@@ -117,6 +123,19 @@ namespace
     {
         ++g_life.ran;
         D_TEST_EXPECT(1 + 1 == 3);
+
+        return true;
+    }
+
+    // the debugger stop a test's checks see, read and given back
+    int g_break_seen = -1;
+
+    bool lf_break_seen()
+    {
+        ++g_life.ran;
+        g_break_seen = d_test_suite_set_break_default(
+                           D_TEST_SUITE_BREAK_NEVER);
+        (void)d_test_suite_set_break_default(g_break_seen);
 
         return true;
     }
@@ -738,6 +757,34 @@ bool tests_life_arrays()
     return ok;
 }
 
+// tests_life_break
+//   the run's break_on is the debugger stop its tests' checks see, and the
+// one before it is given back after.
+bool tests_life_break()
+{
+    bool                ok = true;
+    held                out;
+    dt::DTestOptionSet o  = quiet_options(out);
+    counts              c;
+    const int           was = d_test_suite_set_break_default(
+                                  D_TEST_SUITE_BREAK_NEVER);
+
+    (void)d_test_suite_set_break_default(was);
+
+    life_reset();
+    g_break_seen = -1;
+    o.break_on   = dt::DTestBreak::attached;
+    c  = run_of(of("break", { spec("seen", &lf_break_seen) }), o);
+    ok = D_TD_CHECK( (g_life.ran == 1) && (c.passed == 1) )            && ok;
+    ok = D_TD_CHECK(g_break_seen == D_TEST_SUITE_BREAK_ATTACHED)       && ok;
+
+    const int after = d_test_suite_set_break_default(was);
+
+    ok = D_TD_CHECK(after == was)                                      && ok;
+
+    return ok;
+}
+
 // tests_life_junit
 //   the JUnit report, written by a quiet run too.
 bool tests_life_junit()
@@ -785,14 +832,18 @@ bool tests_life_parse()
     char                a5[] = "--paused-tests=omit";
     char                a6[] = "--array-diffs=3";
     char                a7[] = "--report-junit=out.xml";
-    char*               argv[] = { a0, a1, a2, a3, a4, a5, a6, a7 };
+    char                a8[] = "--break=always";
+    char*               argv[] = { a0, a1, a2, a3, a4, a5, a6, a7, a8 };
 
     ok = D_TD_CHECK(dt::run_timeout_ms(o) ==
                     static_cast<unsigned long>(
                         D_INTERNAL_TEST_SUITE_TIMEOUT_MS))              && ok;
     ok = D_TD_CHECK(dt::run_listeners(o))                              && ok;
     ok = D_TD_CHECK(dt::report_junit(o).empty())                       && ok;
-    ok = D_TD_CHECK(dt::parse_command_line(8, argv, o) == 0)           && ok;
+    ok = D_TD_CHECK(dt::run_break(o) ==
+                    static_cast<dt::DTestBreak>(
+                        D_INTERNAL_TEST_SUITE_BREAK))                   && ok;
+    ok = D_TD_CHECK(dt::parse_command_line(9, argv, o) == 0)           && ok;
     ok = D_TD_CHECK(dt::run_timeout_ms(o) == 250u)                     && ok;
     ok = D_TD_CHECK(dt::run_timeout_mode(o) ==
                     dt::DTestTimeoutMode::after)                        && ok;
@@ -803,6 +854,7 @@ bool tests_life_parse()
                     dt::DTestPausedTests::omit)                         && ok;
     ok = D_TD_CHECK(dt::run_array_diffs(o) == 3u)                      && ok;
     ok = D_TD_CHECK(dt::report_junit(o) == "out.xml")                  && ok;
+    ok = D_TD_CHECK(dt::run_break(o) == dt::DTestBreak::always)        && ok;
 
 #if !D_TEST_SUITE_HAS_WATCHDOG
     {

@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -244,6 +244,8 @@ bool d_tests_test_suite_settings_repeat(void);
 bool d_tests_test_suite_settings_update(void);
 
 bool d_tests_test_suite_settings_sinkless(void);
+
+bool d_tests_test_suite_settings_break(void);
 
 // 2.8    Lifecycle
 //------------------------------------------------------------------------------
@@ -467,7 +469,9 @@ dj_internal_tests_test_suite_settings_rows[] =
     D_TEST_CASE(d_tests_test_suite_settings_update,
                 "the update mode rewrites a differing file, and fails"),
     D_TEST_CASE(d_tests_test_suite_settings_sinkless,
-                "with a sink and no suite, updates and stops still count")
+                "with a sink and no suite, updates and stops still count"),
+    D_TEST_CASE(d_tests_test_suite_settings_break,
+                "--break chooses when a failing check stops in a debugger")
 };
 
 // dj_internal_tests_test_suite_life_rows

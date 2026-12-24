@@ -7,7 +7,8 @@
 * colour, whether it is timed, when it stops, how often it repeats, whether
 * it rewrites the expected texts it compares against, how long a test may
 * run, whether listeners and hooks are built and what a failed hook does,
-* how a paused run reports, and how much an arrays-equal failure says.
+* how a paused run reports, how much an arrays-equal failure says, and
+* whether a failing check stops in a debugger.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -43,7 +44,7 @@
 * D_INTERNAL_TEST_SUITE_* where it is defined: what the report shows and where
 * it goes, colour and timing, stopping early, repeating, the update mode, time
 * limits and whether the watchdog and isolation are built, listeners and hooks,
-* paused tests, array diffs, and the test djin.
+* paused tests, array diffs, the debugger stop, and the test djin.
 *
 *
 * requires:  C99   <--> C23, or
@@ -51,7 +52,7 @@
 * path:      /inc/djinterp/modules/test/config/c/cfg_test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_CONFIG_C_TEST_CFG_TEST_SUITE_H
@@ -325,6 +326,20 @@
     #error "D_CFG_TEST_ARRAY_DIFFS must be 1 to 64"
 #endif
 
+// D_CFG_TEST_BREAK
+//   brief: whether a failing check stops the program in a debugger. Default
+// 0, never; 1, when a debugger is attached; 2, always, which without a
+// debugger ends the program with SIGTRAP (on POSIX, a core to read later).
+// Only a check a test makes stops it, not a failure the runner counts.
+#ifndef D_CFG_TEST_BREAK
+    #define D_CFG_TEST_BREAK 0
+#endif  // D_CFG_TEST_BREAK
+
+#if ( (D_CFG_NORM(D_CFG_TEST_BREAK) < 0) ||                                   \
+      (D_CFG_NORM(D_CFG_TEST_BREAK) > 2) )
+    #error "D_CFG_TEST_BREAK must be 0 never, 1 attached or 2 always"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -429,6 +444,10 @@
 //   brief: the resolved number of differences an arrays-equal failure lists.
 #define D_INTERNAL_TEST_SUITE_ARRAY_DIFFS                                      \
     D_CFG_NORM(D_CFG_TEST_ARRAY_DIFFS)
+
+// D_INTERNAL_TEST_SUITE_BREAK
+//   brief: the resolved debugger stop.
+#define D_INTERNAL_TEST_SUITE_BREAK           D_CFG_NORM(D_CFG_TEST_BREAK)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

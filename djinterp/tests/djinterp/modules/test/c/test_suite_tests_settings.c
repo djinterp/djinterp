@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_settings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -128,6 +128,21 @@ d_internal_tests_test_suite_set_write(
 // the inner spec tests the stop and repeat cases run
 static bool d_internal_tests_test_suite_set_passes(void) { return true; }
 static bool d_internal_tests_test_suite_set_fails(void)  { return false; }
+
+// an inner spec test whose check fails, as a test makes it: the break case's
+static bool
+d_internal_tests_test_suite_set_checks(void)
+{
+    D_TEST_EXPECT(1 + 1 == 3);
+
+    return true;
+}
+
+static const struct dj_test_case_spec dj_internal_tests_test_suite_set_brk[] =
+{
+    D_TEST_CASE(d_internal_tests_test_suite_set_checks,
+                "a check that fails")
+};
 
 // dj_internal_tests_test_suite_set_pfp
 //   constant: pass, fail, pass.
@@ -875,6 +890,105 @@ d_tests_test_suite_settings_sinkless(void)
     D_TEST_EXPECT(d_test_suite_updated_count() == before + 1);
     D_TEST_EXPECT(taken);
     D_TEST_EXPECT(!again);
+
+    return true;
+}
+
+/*
+d_tests_test_suite_settings_break
+  Stopping in a debugger at a failing check.
+  Tests the following:
+  - the option starts from D_CFG_TEST_BREAK, never in a build that sets none
+  - --break is attached, --break=WHEN each word, a later flag over an
+    earlier; --break= and an unknown word are refused
+  - d_test_suite_set_break_default gives back the setting it replaced and
+    takes a value no setting has as never
+  - attached with no debugger attached: a failing check goes on, and the
+    run reports it as it would with never
+*/
+bool
+d_tests_test_suite_settings_break(void)
+{
+    static const char* const bad[] = { "--break=", "--break=sometimes" };
+
+    struct dj_test_suite_options options = {0};
+    struct dj_test_summary       summary = {0};
+    int                          code    = 0;
+    FILE* const                  quiet   = d_tests_test_suite_scratch();
+    char*                        argv[4] = { "tests",
+                                             "--break=always",
+                                             "--break=never",
+                                             "--break" };
+
+    D_TEST_REQUIRE(quiet != NULL);
+
+    d_test_suite_options_init(&options);
+    D_TEST_EXPECT(options.break_on == D_INTERNAL_TEST_SUITE_BREAK);
+#if (D_CFG_TEST_BREAK == 0)
+    D_TEST_EXPECT(options.break_on == D_TEST_SUITE_BREAK_NEVER);
+#endif
+
+    // each word, then the bare flag last
+    for (int n = 2; n <= 4; n++)
+    {
+        static const int expected[5] =
+        {
+            0, 0, D_TEST_SUITE_BREAK_ALWAYS, D_TEST_SUITE_BREAK_NEVER,
+            D_TEST_SUITE_BREAK_ATTACHED
+        };
+
+        d_test_suite_options_init(&options);
+        D_TEST_EXPECT(d_test_suite_options_parse(&options,
+                                                 n,
+                                                 argv) == 0);
+        D_TEST_EXPECT(options.break_on == expected[n]);
+    }
+
+    // each bad value, refused; the usage goes to the quiet stream
+    for (size_t i = 0; i < sizeof(bad) / sizeof(bad[0]); i++)
+    {
+        char* one[2] = { "tests", (char*)bad[i] };
+
+        d_test_suite_options_init(&options);
+        options.stream = quiet;
+        D_TEST_EXPECT(d_test_suite_options_parse(&options,
+                                                 2,
+                                                 one) == -1);
+    }
+
+    fclose(quiet);
+
+    // the default for checks made with no suite, given back
+    const int was   = d_test_suite_set_break_default(42);
+    const int odd   = d_test_suite_set_break_default(
+                          D_TEST_SUITE_BREAK_ATTACHED);
+    const int round = d_test_suite_set_break_default(was);
+
+    D_TEST_EXPECT(was == D_INTERNAL_TEST_SUITE_BREAK);
+    D_TEST_EXPECT(odd == D_TEST_SUITE_BREAK_NEVER);
+    D_TEST_EXPECT(round == D_TEST_SUITE_BREAK_ATTACHED);
+
+    // attached, and none is: the failing check goes on
+    if (!d_test_suite_debugger_attached())
+    {
+        d_test_suite_options_init(&options);
+        options.break_on = D_TEST_SUITE_BREAK_ATTACHED;
+
+        char* const report = d_internal_tests_test_suite_set_run(
+                                 dj_internal_tests_test_suite_set_brk,
+                                 1,
+                                 &options,
+                                 &summary,
+                                 &code);
+
+        D_TEST_REQUIRE(report != NULL);
+        D_TEST_EXPECT(code == D_TEST_SUITE_EXIT_FAILED);
+        D_TEST_EXPECT(summary.tests_failed == 1);
+        D_TEST_EXPECT(summary.checks_failed == 1);
+        D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                                  "1 + 1 == 3"));
+        free(report);
+    }
 
     return true;
 }

@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_TESTS_
@@ -201,6 +201,7 @@ bool tests_life_module_hooks();
 bool tests_life_pausing();
 bool tests_life_limit();
 bool tests_life_arrays();
+bool tests_life_break();
 bool tests_life_junit();
 bool tests_life_parse();
 
@@ -439,6 +440,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_arrays",
                       "the run's array_diffs reaches the arrays-equal "
                       "check", &tests_life_arrays },
+                    { "tests_life_break",
+                      "the run's break_on is the stop its checks see, and "
+                      "is given back", &tests_life_break },
                     { "tests_life_junit",
                       "the JUnit report, written by a quiet run too",
                       &tests_life_junit },

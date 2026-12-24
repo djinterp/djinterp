@@ -10,11 +10,11 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./test_suite_limits_tests.h"  // corresponding header
 // std
-#include <signal.h>  // SIGABRT
+#include <signal.h>  // SIGABRT, SIGTRAP
 #include <stdio.h>   // FILE, tmpfile, snprintf
 #include <stdlib.h>  // abort, free, malloc
 #include <string.h>  // strstr
@@ -622,5 +622,114 @@ d_internal_tests_test_suite_limits_has(
         return true;
     }
 
-
 #endif  // D_TEST_SUITE_HAS_ISOLATE
+
+// breaking into a debugger
+//------------------------------------------------------------------------------
+
+#if !defined(_WIN32)
+    /**
+     * @brief Makes one failing check in a child process, with a suite or
+     *        without, the setting always; the child should end at it.
+     *
+     * @param[in] _with_suite  whether the check is a suite's.
+     * @return the child's wait status, or -1 when there was no child.
+     */
+    static int
+    d_internal_tests_test_suite_limits_trapped(
+        bool _with_suite
+    )
+    {
+        int status = 0;
+
+        fflush(NULL);
+
+        const pid_t child = fork();
+
+        // no child
+        if (child < 0)
+        {
+            return -1;
+        }
+
+        // the child stops at its check; past it, it ends cleanly
+        if (child == 0)
+        {
+            if (_with_suite)
+            {
+                struct dj_test_suite* const  suite   = d_test_suite_new();
+                struct dj_test_suite_options options = {0};
+
+                d_test_suite_options_init(&options);
+                options.break_on = D_TEST_SUITE_BREAK_ALWAYS;
+                d_test_suite_set_options(suite,
+                                         &options);
+                (void)d_test_suite_test(suite,
+                                        "stops");
+                (void)d_test_suite_check(suite,
+                                         false,
+                                         "stops here",
+                                         __FILE__,
+                                         __LINE__);
+            }
+            else
+            {
+                (void)d_test_suite_set_break_default(
+                    D_TEST_SUITE_BREAK_ALWAYS);
+                (void)d_test_suite_check(NULL,
+                                         false,
+                                         "stops here",
+                                         __FILE__,
+                                         __LINE__);
+            }
+
+            _exit(0);
+        }
+
+        // its end, waited for through signals
+        while ( (waitpid(child,
+                         &status,
+                         0) < 0) &&
+                (errno == EINTR) )
+        {
+        }
+
+        return status;
+    }
+
+    /*
+    d_tests_test_suite_limits_break_always
+      The debugger stop that does not wait for a debugger.
+      Tests the following:
+      - always ends a process with no debugger at its first failing check,
+        as a breakpoint trap does (SIGTRAP), a suite's check and a check
+        made with no suite alike
+    */
+    bool
+    d_tests_test_suite_limits_break_always(void)
+    {
+        const int with_suite = d_internal_tests_test_suite_limits_trapped(
+                                   true);
+        const int no_suite   = d_internal_tests_test_suite_limits_trapped(
+                                   false);
+
+        D_TEST_REQUIRE( (with_suite != -1) &&
+                        (no_suite != -1) );
+        D_TEST_EXPECT( (WIFSIGNALED(with_suite)) &&
+                       (WTERMSIG(with_suite) == SIGTRAP) );
+        D_TEST_EXPECT( (WIFSIGNALED(no_suite)) &&
+                       (WTERMSIG(no_suite) == SIGTRAP) );
+
+        return true;
+    }
+#else
+    bool
+    d_tests_test_suite_limits_break_always(void)
+    {
+        D_TEST_SKIP("a trap is read from a child's end, which needs fork");
+
+        return true;
+    }
+
+
+#endif  // !defined(_WIN32)

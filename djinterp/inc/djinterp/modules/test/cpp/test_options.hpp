@@ -85,7 +85,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.19
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -402,6 +402,17 @@ enum class DTestPausedTests
 {
     report = 0,
     omit   = 1
+};
+
+// DTestBreak
+//   enum: whether a failing check a test makes stops the program in a
+// debugger, value for value the C face's D_TEST_SUITE_BREAK_*: never, when
+// one is attached, or always.
+enum class DTestBreak
+{
+    never    = 0,
+    attached = 1,
+    always   = 2
 };
 
 // DTestOutputPack
@@ -1035,6 +1046,7 @@ enum class DTestOption
     hook_failure,     // field<DTestHookFailure>
     paused_tests,     // field<DTestPausedTests>
     array_diffs,      // field<std::size_t>    (differences listed, 1 to 64)
+    break_on,         // field<DTestBreak>     (stop in a debugger)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1140,6 +1152,7 @@ struct DTestOptionSet
               D_INTERNAL_TEST_SUITE_PAUSED_TESTS)),
           array_diffs(
               static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_ARRAY_DIFFS)),
+          break_on(static_cast<DTestBreak>(D_INTERNAL_TEST_SUITE_BREAK)),
           report_junit(),
           format_test("{index}. {name} [{status}] {duration}"),
           format_module("{name}"),
@@ -1222,6 +1235,7 @@ struct DTestOptionSet
     DTestHookFailure        hook_failure;     // hook_failure
     DTestPausedTests        paused_tests;     // paused_tests
     std::size_t             array_diffs;      // array_diffs
+    DTestBreak              break_on;         // break_on
     std::string             report_junit;     // report_junit
     std::string             format_test;      // format_test
     std::string             format_module;    // format_module
@@ -1353,6 +1367,9 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(array_diffs,
                          array_diffs,
                          std::size_t)
+    D_INTERNAL_TEST_SLOT(break_on,
+                         break_on,
+                         DTestBreak)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1526,6 +1543,10 @@ D_INTERNAL_TEST_RO(run_array_diffs,
                    DTestOption::array_diffs,
                    array_diffs,
                    std::size_t)
+D_INTERNAL_TEST_RO(run_break,
+                   DTestOption::break_on,
+                   break_on,
+                   DTestBreak)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

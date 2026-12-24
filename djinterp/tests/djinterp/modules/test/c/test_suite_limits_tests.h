@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_limits_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -24,6 +24,7 @@ TABLE OF CONTENTS
     -----
     1.  The watchdog
     2.  Isolation
+    3.  Breaking into a debugger
 2.  SPEC
     ----
     1.  The provider
@@ -62,6 +63,11 @@ d_tests_test_suite_limits_isolate_crash(void);
 bool
 d_tests_test_suite_limits_isolate_results(void);
 
+// 1.3    Breaking into a debugger
+//------------------------------------------------------------------------------
+bool
+d_tests_test_suite_limits_break_always(void);
+
 
 //==============================================================================
 // 2.  SPEC
@@ -95,6 +101,15 @@ dj_internal_tests_test_suite_limits_isolate_rows[] =
                 "a child's checks, notes and skips come back, and are told")
 };
 
+// dj_internal_tests_test_suite_limits_break_rows
+//   constant: the debugger block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_limits_break_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_limits_break_always,
+                "always stops at a failing check, with or without a suite")
+};
+
 // dj_internal_tests_test_suite_limits_blocks
 //   constant: the module's blocks.
 static const struct dj_test_block_spec
@@ -111,6 +126,12 @@ dj_internal_tests_test_suite_limits_blocks[] =
       dj_internal_tests_test_suite_limits_isolate_rows,
       sizeof(dj_internal_tests_test_suite_limits_isolate_rows) /
           sizeof(dj_internal_tests_test_suite_limits_isolate_rows[0]),
+      NULL, NULL, NULL, NULL },
+    { "break",
+      "a failing check that stops the program",
+      dj_internal_tests_test_suite_limits_break_rows,
+      sizeof(dj_internal_tests_test_suite_limits_break_rows) /
+          sizeof(dj_internal_tests_test_suite_limits_break_rows[0]),
       NULL, NULL, NULL, NULL }
 };
 
@@ -120,7 +141,7 @@ static const struct dj_test_module_spec
 dj_internal_tests_test_suite_limits_module =
 {
     "test_suite_limits",
-    "modules/test/c: the watchdog and isolation",
+    "modules/test/c: the watchdog, isolation and the debugger stop",
     dj_internal_tests_test_suite_limits_blocks,
     sizeof(dj_internal_tests_test_suite_limits_blocks) /
         sizeof(dj_internal_tests_test_suite_limits_blocks[0]),

@@ -102,7 +102,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_defaults.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -3687,10 +3687,11 @@ NS_END  // internal
  *
  * Those the filter selects, timed when they ask, each under its time limit,
  * until the run stops or while it is paused, with the module's and each
- * block's hooks around them, and the update mode and the arrays-equal
- * check's count set for the run's length; _control's listeners are told of
- * every module, block and test. A module or block with no test the filter
- * selects is not opened: its hooks do not run, and no listener hears of it.
+ * block's hooks around them, and the update mode, the arrays-equal check's
+ * count and the debugger stop set for the run's length; _control's listeners
+ * are told of every module, block and test. A module or block with no test
+ * the filter selects is not opened: its hooks do not run, and no listener
+ * hears of it.
  */
 inline
 DModuleRun
@@ -3709,6 +3710,8 @@ run_module_tests(
         d_test_suite_set_update_default(run_update(_opts));
     const std::size_t diffs_was  =
         d_test_suite_set_array_diffs_default(run_array_diffs(_opts));
+    const int         break_was  =
+        d_test_suite_set_break_default(static_cast<int>(run_break(_opts)));
     std::size_t       bi         = 0;
 
     // a stop left from before is not this run's
@@ -3721,6 +3724,7 @@ run_module_tests(
     {
         (void)d_test_suite_set_update_default(update_was);
         (void)d_test_suite_set_array_diffs_default(diffs_was);
+        (void)d_test_suite_set_break_default(break_was);
 
         return run;
     }
@@ -3787,6 +3791,7 @@ run_module_tests(
 
     (void)d_test_suite_set_update_default(update_was);
     (void)d_test_suite_set_array_diffs_default(diffs_was);
+    (void)d_test_suite_set_break_default(break_was);
 
     return run;
 }
@@ -6628,6 +6633,7 @@ NS_INTERNAL
         c.paused_tests    = static_cast<int>(run_paused_tests(_opts));
         c.array_diffs     = run_array_diffs(_opts);
         c.report_junit    = nullptr;
+        c.break_on        = static_cast<int>(run_break(_opts));
 
         return c;
     }
@@ -6684,6 +6690,7 @@ NS_INTERNAL
         _opts.paused_tests    =
             static_cast<DTestPausedTests>(_c.paused_tests);
         _opts.array_diffs     = _c.array_diffs;
+        _opts.break_on        = static_cast<DTestBreak>(_c.break_on);
 
         // the filter, copied
         if (_c.filter != nullptr)

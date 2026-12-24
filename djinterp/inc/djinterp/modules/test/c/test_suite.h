@@ -60,7 +60,8 @@
 * shows, whether each module prints its results table, a filter on test paths,
 * and where the report goes (a C stream, a dj_ostream, a path or nowhere); and
 * the run's settings: colour, timing, stopping early, repeating, the update
-* mode, time limits, listeners, hooks, paused tests and array diffs.
+* mode, time limits, listeners, hooks, paused tests, array diffs, and whether
+* a failing check stops in a debugger (--break).
 * d_test_run_modules reads each from its command-line flag, and a report
 * builder's three more (output/test_report_runner.h); --help lists them.
 *   A run tells its listeners what happens in it, as the event alphabet's
@@ -80,7 +81,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -136,6 +137,10 @@ TABLE OF CONTENTS
     11. Documents
          1.  D_TEST_SUITE_SPLIT_WHOLE_RUN
          2.  D_TEST_SUITE_SPLIT_PER_MODULE
+    12. Breaking into a debugger
+         1.  D_TEST_SUITE_BREAK_NEVER
+         2.  D_TEST_SUITE_BREAK_ATTACHED
+         3.  D_TEST_SUITE_BREAK_ALWAYS
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -171,6 +176,7 @@ TABLE OF CONTENTS
     8.  The test djin (D_CFG_TEST_MACHINE)
     9.  Listeners, hooks and pausing
     10. Comparing arrays
+    11. Breaking into a debugger
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -466,6 +472,25 @@ struct dj_ostream;
 //   constant: a report builder writes one document for each module, each
 // with the run's cover.
 #define D_TEST_SUITE_SPLIT_PER_MODULE  1
+
+// 1.12   Breaking into a debugger
+//------------------------------------------------------------------------------
+// 1.12.1
+// D_TEST_SUITE_BREAK_NEVER
+//   constant: a failing check never stops the program. The default.
+#define D_TEST_SUITE_BREAK_NEVER     0
+
+// 1.12.2
+// D_TEST_SUITE_BREAK_ATTACHED
+//   constant: a failing check stops the program in the debugger attached to
+// it, where d_test_suite_debugger_attached can tell; with none, it goes on.
+#define D_TEST_SUITE_BREAK_ATTACHED  1
+
+// 1.12.3
+// D_TEST_SUITE_BREAK_ALWAYS
+//   constant: a failing check stops the program even with no debugger, which
+// then ends it as a breakpoint trap ends a program (SIGTRAP on POSIX).
+#define D_TEST_SUITE_BREAK_ALWAYS    2
 
 
 //==============================================================================
@@ -1345,10 +1370,10 @@ d_test_suite_take_stop(void);
     //   constant: the rows of d_test_suite_env_vars, named as the options'
     // members: show, table, filter, output, color, timing, time_unit,
     // stop_on_failure, max_failures, repeat, repeat_until, update,
-    // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests and
-    // array_diffs. A time limit's mode the build has not got is an unbuilt
-    // value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  18u
+    // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
+    // array_diffs and break_on. A time limit's mode the build has not got is
+    // an unbuilt value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  19u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -1649,6 +1674,36 @@ d_test_suite_check_array_at(
     const char*           _file,
     int                   _line
 );
+
+// 3.11   Breaking into a debugger
+//------------------------------------------------------------------------------
+
+/**
+ * @brief Sets whether a failing check made with no suite stops in a
+ *        debugger, as the C++ face's runs make them through a check sink.
+ *
+ * @param[in] _when  D_TEST_SUITE_BREAK_*; it starts as D_CFG_TEST_BREAK, and
+ *                   any other value is D_TEST_SUITE_BREAK_NEVER.
+ * @return the setting it replaced, for the caller to give back.
+ */
+int
+d_test_suite_set_break_default(
+    int _when
+);
+
+/**
+ * @brief Whether a debugger is attached to this process, as
+ *        D_TEST_SUITE_BREAK_ATTACHED asks.
+ *
+ * @note Linux reads /proc/self/status's TracerPid; macOS and FreeBSD ask
+ *       sysctl whether the process is traced; Windows asks
+ *       IsDebuggerPresent. Anywhere else the answer is `false`, so a run
+ *       there stops only with D_TEST_SUITE_BREAK_ALWAYS.
+ *
+ * @return `true` when a debugger is attached.
+ */
+bool
+d_test_suite_debugger_attached(void);
 
 
 //==============================================================================

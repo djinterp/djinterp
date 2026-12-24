@@ -28,9 +28,10 @@
 * and its unit, stopping early, repeating, the update mode, a test's time limit
 * and what happens past it, listeners, what a failed hook does, how a paused
 * run reports, how many differences an arrays-equal failure lists, a JUnit
-* report, and a report builder's document. Their values are test_suite.h's
-* D_TEST_SUITE_* constants, and d_test_suite_options_parse reads the command
-* line test_suite.h's banner lists.
+* report, a report builder's document, and whether a failing check stops in
+* a debugger. Their values are test_suite.h's D_TEST_SUITE_* constants, and
+* d_test_suite_options_parse reads the command line test_suite.h's banner
+* lists.
 *
 * CONFIGURATION
 * -------------
@@ -44,7 +45,7 @@
 * path:      /inc/djinterp/modules/test/c/test_suite_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -110,6 +111,9 @@ struct dj_ostream;
 // none; pdf writes a PDF), one for the run or one a module
 // (D_TEST_SUITE_SPLIT_*), and the path of a whole run's document or of the
 // container it is packed in, or NULL for its name by pattern.
+//   break_on says whether a check a test makes stops the program in a
+// debugger when it fails (D_TEST_SUITE_BREAK_*): never, when one is
+// attached, or always.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -136,6 +140,7 @@ struct dj_test_suite_options
     int                document;         // a builder's dj_doc_format
     int                split;            // D_TEST_SUITE_SPLIT_*
     const char*        output_file;      // a builder's document's path
+    int                break_on;         // D_TEST_SUITE_BREAK_*
 };
 
 

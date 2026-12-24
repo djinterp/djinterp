@@ -37,6 +37,7 @@
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
 #include <errno.h>   // errno
+#include <signal.h>  // raise, SIGTRAP
 #include <stdarg.h>  // va_list, va_start, va_end
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // FILE, fopen, fputs, fprintf
@@ -75,6 +76,47 @@
     // djinterp
     #include "../../../../../inc/djinterp/c/sync/dmutex.h"  // d_thread_create
 #endif
+// the debugger: how a process asks whether one is attached. The BSDs' process
+// records need the system's full level; at a strict POSIX one they are hidden,
+// and the process cannot ask.
+#if defined(__APPLE__)
+    // posix
+    #include <sys/types.h>  // pid_t, and sys/cdefs.h's __DARWIN_C_LEVEL
+    #include <unistd.h>     // getpid
+    #if ( defined(__DARWIN_C_LEVEL)  &&                                        \
+          defined(__DARWIN_C_FULL)   &&                                        \
+          (__DARWIN_C_LEVEL >= __DARWIN_C_FULL) )
+        #include <sys/sysctl.h>  // sysctl, struct kinfo_proc, P_TRACED
+        #define D_INTERNAL_TEST_SUITE_ASKS_TRACER 1
+    #endif  // the full Darwin level
+#elif defined(__FreeBSD__)
+    // posix
+    #include <sys/types.h>  // pid_t, and sys/cdefs.h's __BSD_VISIBLE
+    #include <unistd.h>     // getpid
+    #if ( defined(__BSD_VISIBLE) &&                                            \
+          __BSD_VISIBLE )
+        #include <sys/proc.h>    // P_TRACED
+        #include <sys/sysctl.h>  // sysctl, KERN_PROC_PID
+        #include <sys/user.h>    // struct kinfo_proc
+        #define D_INTERNAL_TEST_SUITE_ASKS_TRACER 1
+    #endif  // the BSD level
+#elif defined(_WIN32)
+    // WIN32_LEAN_AND_MEAN
+    //   macro: keeps <windows.h> to its core, unless the user chose first.
+    #ifndef WIN32_LEAN_AND_MEAN
+        #define WIN32_LEAN_AND_MEAN
+    #endif  // WIN32_LEAN_AND_MEAN
+
+    // windows
+    #include <windows.h>  // IsDebuggerPresent
+#endif
+
+// D_INTERNAL_TEST_SUITE_ASKS_TRACER
+//   constant: 1 when a BSD process can ask its own record whether it is
+// traced; 0 elsewhere, and at a strict POSIX level there.
+#ifndef D_INTERNAL_TEST_SUITE_ASKS_TRACER
+    #define D_INTERNAL_TEST_SUITE_ASKS_TRACER 0
+#endif
 #if D_TEST_SUITE_HAS_ISOLATE
     // std
     #include <poll.h>      // poll
@@ -82,7 +124,6 @@
     #include <sys/wait.h>  // waitpid, WIFSIGNALED
     #include <unistd.h>    // fork, pipe, read, write, _exit
 #endif
-
 
 // D_INTERNAL_TEST_SUITE_NONE
 //   constant: no node of this kind is open.
@@ -236,6 +277,11 @@ static bool dj_internal_test_suite_paused = false;
 // (d_test_suite_set_array_diffs_default), as the C++ face's runs set it.
 static size_t dj_internal_test_suite_array_diffs =
     (size_t)D_INTERNAL_TEST_SUITE_ARRAY_DIFFS;
+
+// dj_internal_test_suite_break
+//   variable: whether a failing check made with no suite stops in a debugger
+// (d_test_suite_set_break_default), as the C++ face's runs set it.
+static int dj_internal_test_suite_break = D_INTERNAL_TEST_SUITE_BREAK;
 
 // D_INTERNAL_TEST_SUITE_CONSOLE
 //   constant: the console stream a report goes to when nothing else is set
@@ -2513,6 +2559,7 @@ d_test_suite_options_init(
     _options->document        = (int)D_DOC_FORMAT_TEXT;
     _options->split           = D_TEST_SUITE_SPLIT_WHOLE_RUN;
     _options->output_file     = NULL;
+    _options->break_on        = D_INTERNAL_TEST_SUITE_BREAK;
 
     return;
 }
@@ -2569,6 +2616,9 @@ d_internal_test_suite_usage(
         "  --array-diffs=N     differences an arrays-equal failure lists,\n"
         "                      1 to 64\n"
         "  --report-junit=PATH write a JUnit report there, or - for stdout\n"
+        "  --break[=WHEN]      stop in a debugger at a failing check: never\n"
+        "                      (the default), attached (the bare flag)\n"
+        "                      or always\n"
         "  --document=FORMAT   a report builder's document: text (the\n"
         "                      default, none), pdf, html, markdown, tex,\n"
         "                      wiki or xml; a builder writes PDF\n"
@@ -2841,6 +2891,8 @@ d_internal_test_suite_parse_run_setting(
     // the value words, each list in its constants' order
     static const char* const hooks[]  = { "skip", "fail", "stop", NULL };
     static const char* const paused[] = { "report", "omit", NULL };
+    static const char* const breaks[] = { "never", "attached", "always",
+                                          NULL };
 
     if (strcmp(_arg,
                "--no-listeners") == 0)
@@ -2848,6 +2900,27 @@ d_internal_test_suite_parse_run_setting(
         _options->listeners = false;
 
         return 1;
+    }
+
+    // the bare flag stops where a debugger is attached
+    if (strcmp(_arg,
+               "--break") == 0)
+    {
+        _options->break_on = D_TEST_SUITE_BREAK_ATTACHED;
+
+        return 1;
+    }
+
+    if (strncmp(_arg,
+                "--break=",
+                8) == 0)
+    {
+        const bool good =
+            d_internal_test_suite_parse_word(_arg + 8,
+                                             breaks,
+                                             &_options->break_on);
+
+        return (good) ? 1 : 0;
     }
 
     if (strncmp(_arg,
@@ -3566,6 +3639,59 @@ d_internal_test_suite_tell_open(
 }
 
 /**
+ * @brief Stops the program in a debugger, as a breakpoint does: execution
+ *        goes on after it when the debugger lets it.
+ *
+ * The trap is the compiler's own where it has one, so the debugger stops in
+ * this function rather than in the C library's; elsewhere SIGTRAP is raised,
+ * and with no such signal the program ends.
+ */
+static
+void
+d_internal_test_suite_trap(void)
+{
+#if D_ENV_COMPILER_MSVC_FAMILY
+    __debugbreak();
+#elif defined(__clang__)
+    __builtin_debugtrap();
+#elif ( defined(__GNUC__) &&                                                  \
+        ( defined(__i386__) || defined(__x86_64__) ) )
+    __asm__ volatile("int3");
+#elif defined(SIGTRAP)
+    (void)raise(SIGTRAP);
+#else
+    abort();
+#endif
+
+    return;
+}
+
+/**
+ * @brief Stops in a debugger for a failing check, when the setting asks.
+ *
+ * @param[in] _when  D_TEST_SUITE_BREAK_*.
+ */
+static
+void
+d_internal_test_suite_break(
+    int _when
+)
+{
+    // never, or attached with no debugger: the check goes on
+    if ( (_when == D_TEST_SUITE_BREAK_NEVER) ||
+         ( (_when == D_TEST_SUITE_BREAK_ATTACHED) &&
+           (!d_test_suite_debugger_attached()) ) )
+    {
+        return;
+    }
+
+    // a failing check: the debugger's caller frames are the test's
+    d_internal_test_suite_trap();
+
+    return;
+}
+
+/**
  * @brief Hands a check made with no suite to the check sink installed, or,
  *        with none, writes a failure to stderr.
  *
@@ -3646,9 +3772,16 @@ d_internal_test_suite_count(
     int                   _line
 )
 {
-    // no suite: the sink installed, or stderr
+    // no suite: a stop in the debugger first, then the sink, or stderr
     if (!_suite)
     {
+        // a failing check a test made, not one the runner counted
+        if ( (!_result) &&
+             (_file) )
+        {
+            d_internal_test_suite_break(dj_internal_test_suite_break);
+        }
+
         d_internal_test_suite_count_outside(_result,
                                             _text,
                                             _message,
@@ -3687,10 +3820,16 @@ d_internal_test_suite_count(
 
     test->checks++;
 
-    // a failure counts against the test
+    // a failure counts against the test, and may stop in the debugger when
+    // the test made it rather than the runner
     if (!_result)
     {
         test->checks_failed++;
+
+        if (_file)
+        {
+            d_internal_test_suite_break(_suite->options.break_on);
+        }
     }
 
     // a failing check is always kept; a passing one at --checks
@@ -8875,6 +9014,127 @@ d_test_suite_set_array_diffs_default(
 }
 
 /*
+d_test_suite_set_break_default
+  Read by a check made with no suite when it fails; a value no setting has is
+never.
+*/
+int
+d_test_suite_set_break_default(
+    int _when
+)
+{
+    const int was = dj_internal_test_suite_break;
+
+    dj_internal_test_suite_break =
+        ( (_when == D_TEST_SUITE_BREAK_ATTACHED) ||
+          (_when == D_TEST_SUITE_BREAK_ALWAYS) ) ? _when
+                                                 : D_TEST_SUITE_BREAK_NEVER;
+
+    return was;
+}
+
+/*
+d_test_suite_debugger_attached
+  Asked at each failing check under D_TEST_SUITE_BREAK_ATTACHED, never cached:
+a debugger may attach while the run goes on.
+*/
+bool
+d_test_suite_debugger_attached(void)
+{
+#if defined(__linux__)
+    char  line[128] = {0};
+    bool  traced    = false;
+    FILE* status    = fopen("/proc/self/status",
+                            "r");
+
+    // no /proc: no way to tell
+    if (!status)
+    {
+        return false;
+    }
+
+    // the line "TracerPid:" names the tracer, 0 for none
+    while (fgets(line,
+                 (int)sizeof(line),
+                 status))
+    {
+        if (strncmp(line,
+                    "TracerPid:",
+                    10) == 0)
+        {
+            const char* at = line + 10;
+
+            // past the tab or spaces
+            while ( (*at == ' ') ||
+                    (*at == '\t') )
+            {
+                at++;
+            }
+
+            traced = ( (*at >= '1') &&
+                       (*at <= '9') );
+
+            break;
+        }
+    }
+
+    (void)fclose(status);
+
+    return traced;
+#elif defined(__APPLE__)
+    #if D_INTERNAL_TEST_SUITE_ASKS_TRACER
+        struct kinfo_proc info    = {0};
+        size_t            size    = sizeof(info);
+        int               name[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, 0 };
+
+        name[3] = (int)getpid();
+
+        // the process's own record, which says whether it is traced
+        if (sysctl(name,
+                   4u,
+                   &info,
+                   &size,
+                   NULL,
+                   0u) != 0)
+        {
+            return false;
+        }
+
+        return ( (info.kp_proc.p_flag & P_TRACED) != 0 );
+    #else
+        return false;
+    #endif  // D_INTERNAL_TEST_SUITE_ASKS_TRACER
+#elif defined(__FreeBSD__)
+    #if D_INTERNAL_TEST_SUITE_ASKS_TRACER
+        struct kinfo_proc info    = {0};
+        size_t            size    = sizeof(info);
+        int               name[4] = { CTL_KERN, KERN_PROC, KERN_PROC_PID, 0 };
+
+        name[3] = (int)getpid();
+
+        // the process's own record, which says whether it is traced
+        if (sysctl(name,
+                   4u,
+                   &info,
+                   &size,
+                   NULL,
+                   0u) != 0)
+        {
+            return false;
+        }
+
+        return ( (info.ki_flag & P_TRACED) != 0 );
+    #else
+        return false;
+    #endif  // D_INTERNAL_TEST_SUITE_ASKS_TRACER
+#elif defined(_WIN32)
+    return (IsDebuggerPresent() != 0);
+#else
+    return false;
+#endif  // __linux__
+}
+
+/*
 d_test_suite_check_text
   d_test_suite_check_text_at without a place: the check's name says which it
 is.
@@ -9301,6 +9561,14 @@ d_test_suite_take_stop(void)
         { "omit",   (int64_t)D_TEST_SUITE_PAUSED_OMIT }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_break_names[] =
+    {
+        { "never",    (int64_t)D_TEST_SUITE_BREAK_NEVER },
+        { "attached", (int64_t)D_TEST_SUITE_BREAK_ATTACHED },
+        { "always",   (int64_t)D_TEST_SUITE_BREAK_ALWAYS }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -9391,7 +9659,12 @@ d_test_suite_take_stop(void)
                                     1,
                                     64,
                                     "differences an arrays-equal failure "
-                                    "lists")
+                                    "lists"),
+        D_OPTION_ENV_CHOICE_KNOB("break_on",
+                                 dj_internal_break_names,
+                                 D_CFG_TEST_BREAK,
+                                 "stop in a debugger at a failing check: "
+                                 "never, attached or always")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -9772,6 +10045,11 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "array_diffs",
                                     (int64_t)_out->array_diffs);
+        _out->break_on        = (int)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "break_on",
+                                    (int64_t)_out->break_on);
         _out->filter          = d_internal_test_suite_env_text(_env,
                                                                _scope,
                                                                "filter");

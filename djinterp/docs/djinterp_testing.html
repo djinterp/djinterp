@@ -1189,6 +1189,13 @@ it guards (<code>DTestHookFailure</code>: <code>skip</code>,
 <td>a JUnit report's path, or <code>-</code> for stdout; empty for
 none</td>
 </tr>
+<tr class="odd">
+<td><code>DTestOption::break_on</code></td>
+<td><code>break_on</code></td>
+<td>whether a failing check stops in a debugger
+(<code>DTestBreak</code>: <code>never</code>, <code>attached</code>,
+<code>always</code>)</td>
+</tr>
 </tbody>
 </table>
 <p>The run's settings, from <code>color</code> on, are the C face's
@@ -1206,8 +1213,9 @@ from <code>d_test_suite_options_load</code>: the knobs, or with
 accessors are <code>run_timeout_ms</code>,
 <code>run_timeout_mode</code>, <code>run_listeners</code>,
 <code>run_hook_failure</code>, <code>run_paused_tests</code>,
-<code>run_array_diffs</code> and <code>report_junit</code>; 12.8 says
-what each does in both faces.</p>
+<code>run_array_diffs</code>, <code>report_junit</code> and
+<code>run_break</code>; 12.8 and 12.9 say what each does in both
+faces.</p>
 <p>The <code>ostream</code> slot reaches every console writer the
 options drive: <code>run_module</code> and <code>run_suite</code> with
 an option set (the six-kind tree, the report and the <code>|...|</code>
@@ -2081,8 +2089,8 @@ as the options' members, <code>show</code>, <code>table</code>,
 <code>repeat</code>, <code>repeat_until</code>, <code>update</code>,
 <code>timeout_ms</code>, <code>timeout_mode</code>,
 <code>listeners</code>, <code>hook_failure</code>,
-<code>paused_tests</code> and <code>array_diffs</code>
-(<code>d_test_suite_env_vars</code>), with the counters' four
+<code>paused_tests</code>, <code>array_diffs</code> and
+<code>break_on</code> (<code>d_test_suite_env_vars</code>), with the counters' four
 (<code>test_counter.h</code>, section 4) beside them, each default its
 knob. A file, a script, the environment or the command line sets them
 by their full names: <code>test.color = never</code>,
@@ -2157,6 +2165,13 @@ it guards</td>
 <td><code>--report-junit=PATH</code></td>
 <td>none</td>
 <td>write a JUnit report there, or to stdout for <code>-</code></td>
+</tr>
+<tr class="even">
+<td><code>break_on</code></td>
+<td><code>--break[=never|attached|always]</code></td>
+<td><code>D_CFG_TEST_BREAK</code> (0, never)</td>
+<td>stop in a debugger at a failing check (12.9); the bare flag is
+<code>attached</code></td>
 </tr>
 </tbody>
 </table>
@@ -2256,6 +2271,31 @@ suite; <code>d_test_junit_new</code>,
 <code>d_test_junit_listen</code> and <code>d_test_junit_free</code>
 make one that any source of the events can feed. It needs the
 listeners built (<code>D_CFG_TEST_LISTENERS</code> 1).</p>
+<h3 id="129-finding-a-failure-added-2026-12-22">12.9 Finding a failure
+(added 2026-12-22)</h3>
+<p>What a run offers for finding out why a test failed, the same in
+both faces.</p>
+<p><strong>Breaking into a debugger.</strong> With
+<code>--break</code>, a failing check a test makes stops the program in
+the debugger attached to it, at the check, with the test's frames
+beneath it; continuing goes on with the run as before. The setting is
+<code>break_on</code>: <code>never</code> (the default,
+<code>D_CFG_TEST_BREAK</code> 0), <code>attached</code> (the bare flag:
+it stops only when <code>d_test_suite_debugger_attached</code> says a
+debugger is there, so a run left with the flag on goes on as usual),
+or <code>always</code>, which with no debugger ends the program as a
+breakpoint trap does (<code>SIGTRAP</code> on POSIX, a core to read
+later). Only checks a test makes stop it; a failure the runner counts,
+a test that returned false or a time limit, does not. Linux reads
+<code>/proc/self/status</code>, macOS and FreeBSD ask
+<code>sysctl</code> where the build is at their full level, and Windows
+asks <code>IsDebuggerPresent</code>; elsewhere, and on the BSDs built
+at a strict POSIX level, a debugger cannot be told, so only
+<code>always</code> stops. A check made with no suite, as the C++ face's tests make them,
+reads the setting <code>d_test_suite_set_break_default</code> sets,
+which the C++ face's runs set for their length. A test in a child
+process (the <code>isolate</code> mode) is not under the parent's
+debugger, so <code>attached</code> does not stop it.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
