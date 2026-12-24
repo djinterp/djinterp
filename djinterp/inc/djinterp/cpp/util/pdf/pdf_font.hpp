@@ -98,20 +98,62 @@ base_font_name(
 {
     switch (_font)
     {
-        case DPdfBaseFont::courier:                { return "Courier"; }
-        case DPdfBaseFont::courier_bold:           { return "Courier-Bold"; }
-        case DPdfBaseFont::courier_oblique:        { return "Courier-Oblique"; }
-        case DPdfBaseFont::courier_bold_oblique:   { return "Courier-BoldOblique"; }
-        case DPdfBaseFont::helvetica:              { return "Helvetica"; }
-        case DPdfBaseFont::helvetica_bold:         { return "Helvetica-Bold"; }
-        case DPdfBaseFont::helvetica_oblique:      { return "Helvetica-Oblique"; }
-        case DPdfBaseFont::helvetica_bold_oblique: { return "Helvetica-BoldOblique"; }
-        case DPdfBaseFont::times_roman:            { return "Times-Roman"; }
-        case DPdfBaseFont::times_bold:             { return "Times-Bold"; }
-        case DPdfBaseFont::times_italic:           { return "Times-Italic"; }
-        case DPdfBaseFont::times_bold_italic:      { return "Times-BoldItalic"; }
-        case DPdfBaseFont::symbol:                 { return "Symbol"; }
-        case DPdfBaseFont::zapf_dingbats:          { return "ZapfDingbats"; }
+        case DPdfBaseFont::courier:
+        {
+            return "Courier";
+        }
+        case DPdfBaseFont::courier_bold:
+        {
+            return "Courier-Bold";
+        }
+        case DPdfBaseFont::courier_oblique:
+        {
+            return "Courier-Oblique";
+        }
+        case DPdfBaseFont::courier_bold_oblique:
+        {
+            return "Courier-BoldOblique";
+        }
+        case DPdfBaseFont::helvetica:
+        {
+            return "Helvetica";
+        }
+        case DPdfBaseFont::helvetica_bold:
+        {
+            return "Helvetica-Bold";
+        }
+        case DPdfBaseFont::helvetica_oblique:
+        {
+            return "Helvetica-Oblique";
+        }
+        case DPdfBaseFont::helvetica_bold_oblique:
+        {
+            return "Helvetica-BoldOblique";
+        }
+        case DPdfBaseFont::times_roman:
+        {
+            return "Times-Roman";
+        }
+        case DPdfBaseFont::times_bold:
+        {
+            return "Times-Bold";
+        }
+        case DPdfBaseFont::times_italic:
+        {
+            return "Times-Italic";
+        }
+        case DPdfBaseFont::times_bold_italic:
+        {
+            return "Times-BoldItalic";
+        }
+        case DPdfBaseFont::symbol:
+        {
+            return "Symbol";
+        }
+        case DPdfBaseFont::zapf_dingbats:
+        {
+            return "ZapfDingbats";
+        }
         default:
         {
             return "Courier";
