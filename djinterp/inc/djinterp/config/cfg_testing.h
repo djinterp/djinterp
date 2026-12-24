@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/config/cfg_testing.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -148,8 +148,7 @@ TABLE OF CONTENTS
 // D_DEBUG_
 //   flag: declare env.h's debug utilities (d_env_print_compiler_info). env.h
 // tests it with #ifdef, so defining it to 0 does not turn it off;
-// D_CFG_NO_TESTING_PRESET does. No source defines the function yet, so a test
-// build may declare it but must not call it.
+// D_CFG_NO_TESTING_PRESET does. env.c defines the function either way.
 #ifndef D_DEBUG_
     #define D_DEBUG_ 1
 #endif  // D_DEBUG_
