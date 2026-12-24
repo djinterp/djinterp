@@ -11,11 +11,13 @@
 * path:      /tests/djinterp/c/env_tests_arch.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 // djinterp
 #include "env_tests.h"
+// std
+#include <string.h>  // memcpy
 
 
 /******************************************************************************
@@ -1085,6 +1087,7 @@ d_tests_env_arch_consistency_check
   - known architectures have non-zero bit width
   - known little-endian architectures are correctly classified
   - known big-endian architectures are correctly classified
+  - the byte order named is the one numbers have in memory
   - 32-bit variants have correct bit width
   - 64-bit variants have correct bit width
 */
@@ -1126,50 +1129,28 @@ bool d_tests_env_arch_consistency_check(
         }
     #endif
 
-    // verify ARM family is little endian
-    #if ( defined(D_ENV_ARCH_ARM) ||  \
-          defined(D_ENV_ARCH_ARM64) )
-        if (!D_TEST_CHECK_MSG(_suite,
-                              "ARM family is little endian",
-                              D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_LITTLE,
-                              "ARM and ARM64 should be little endian"))
-        {
-            all_assertions_passed = false;
-        }
-    #endif
+    // verify the byte order is the one numbers have in memory; ARM, RISC-V,
+    // PowerPC, MIPS and Itanium run in either
+    {
+        const unsigned int number = 1u;
+        unsigned char      first  = 0;
 
-    // verify RISC-V is little endian
-    #ifdef D_ENV_ARCH_RISCV
-        if (!D_TEST_CHECK_MSG(_suite,
-                              "RISC-V is little endian",
-                              D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_LITTLE,
-                              "RISC-V should be little endian"))
-        {
-            all_assertions_passed = false;
-        }
-    #endif
+        memcpy(&first,
+               &number,
+               1);
 
-    // verify PowerPC is big endian
-    #ifdef D_ENV_ARCH_POWERPC
         if (!D_TEST_CHECK_MSG(_suite,
-                              "PowerPC is big endian",
-                              D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_BIG,
-                              "PowerPC should be big endian"))
+                              "the byte order is the machine's",
+                              (D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_UNKNOWN)
+                                  || (D_ENV_ARCH_ENDIAN ==
+                                      ((first == 1u)
+                                           ? D_ENV_ARCH_ENDIAN_LITTLE
+                                           : D_ENV_ARCH_ENDIAN_BIG)),
+                              "a number's bytes should be in the order named"))
         {
             all_assertions_passed = false;
         }
-    #endif
-
-    // verify MIPS is big endian
-    #ifdef D_ENV_ARCH_MIPS
-        if (!D_TEST_CHECK_MSG(_suite,
-                              "MIPS is big endian",
-                              D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_BIG,
-                              "MIPS should be big endian"))
-        {
-            all_assertions_passed = false;
-        }
-    #endif
+    }
 
     // verify SPARC is big endian
     #ifdef D_ENV_ARCH_SPARC
@@ -1188,17 +1169,6 @@ bool d_tests_env_arch_consistency_check(
                               "S390 is big endian",
                               D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_BIG,
                               "S390 should be big endian"))
-        {
-            all_assertions_passed = false;
-        }
-    #endif
-
-    // verify IA64 is little endian
-    #ifdef D_ENV_ARCH_IA64
-        if (!D_TEST_CHECK_MSG(_suite,
-                              "IA64 is little endian",
-                              D_ENV_ARCH_ENDIAN == D_ENV_ARCH_ENDIAN_LITTLE,
-                              "Itanium should be little endian"))
         {
             all_assertions_passed = false;
         }
