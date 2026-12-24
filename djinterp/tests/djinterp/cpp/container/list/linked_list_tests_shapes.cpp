@@ -28,9 +28,9 @@ NS_TESTING
 namespace
 {
 
-// ll_has_push_back / ll_has_begin / ll_has_rbegin
-//   trait: whether a list type offers push_back, begin and rbegin, which
-// its options decide.
+// ll_has_push_back / ll_has_begin / ll_has_rbegin / ll_has_sort
+//   trait: whether a list type offers push_back, begin, rbegin and sort,
+// which its options decide.
 template<typename List,
          typename = void>
 struct ll_has_push_back : std::false_type
@@ -62,6 +62,17 @@ struct ll_has_rbegin : std::false_type
 template<typename List>
 struct ll_has_rbegin<List,
                      std::void_t<decltype(std::declval<List&>().rbegin())>>
+    : std::true_type
+{};
+
+template<typename List,
+         typename = void>
+struct ll_has_sort : std::false_type
+{};
+
+template<typename List>
+struct ll_has_sort<List,
+                   std::void_t<decltype(std::declval<List&>().sort())>>
     : std::true_type
 {};
 
@@ -221,7 +232,7 @@ tests_linked_list_shapes_restricted
   The non-iterable and immutable lists.
   Tests the following:
   - a non-iterable list has no begin, and pushes, pops and reads its ends
-  - an immutable list has no push_back, and is built and read
+  - an immutable list has no push_back and no sort, and is built and read
   - a singly-linked list has no rbegin; a doubly-linked one has
 */
 bool tests_linked_list_shapes_restricted()
@@ -232,6 +243,8 @@ bool tests_linked_list_shapes_restricted()
     D_LL_CHECK(!ll_has_begin<hidden_type>::value);
     D_LL_CHECK(ll_has_push_back<hidden_type>::value);
     D_LL_CHECK(!ll_has_push_back<frozen_type>::value);
+    D_LL_CHECK(!ll_has_sort<frozen_type>::value);
+    D_LL_CHECK(ll_has_sort<hidden_type>::value);
     D_LL_CHECK(ll_has_begin<frozen_type>::value);
     D_LL_CHECK(!ll_has_rbegin<DSinglyLinkedList<int>>::value);
     D_LL_CHECK(ll_has_rbegin<DDoublyLinkedList<int>>::value);

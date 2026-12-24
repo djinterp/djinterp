@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [container]                           linked_list_tests_modifiers.cpp
 *
-* linked_list.hpp: DLinkedList's push, pop, insert, erase and clear, and a
-* fixed list's pool.
+* linked_list.hpp: DLinkedList's push, pop, insert, erase, clear and sort,
+* and a fixed list's pool.
 *
 *
 * requires:  C++20
@@ -12,10 +12,11 @@
 *                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
-#include <stdexcept>  // std::length_error
-#include <string>     // std::string
-#include <utility>    // std::move
-#include <vector>     // std::vector
+#include <functional>  // std::greater
+#include <stdexcept>   // std::length_error
+#include <string>      // std::string
+#include <utility>     // std::move, std::pair
+#include <vector>      // std::vector
 // djinterp
 #include "linked_list_tests.hpp"  // D_LL_CHECK, the fixtures
 #include <djinterp/cpp/container/list/linked/linked_list.hpp>  // under test
@@ -294,6 +295,90 @@ bool tests_linked_list_fixed_pool()
     fixed.push_front(9);
 
     D_LL_CHECK(ll_is(fixed, { 9, 2, 3 }));
+
+    return true;
+}
+
+/*
+tests_linked_list_sort
+  sort and sort(cmp) order the elements, stably, by relinking the nodes.
+  Tests the following:
+  - the elements come out in order, over every shape
+  - with a comparator, in its order
+  - equal elements keep their order
+  - an iterator keeps its element across the sort
+  - an empty list and a list of one are left as they are
+*/
+bool tests_linked_list_sort()
+{
+    DDoublyLinkedList<int> doubly = { 3, 1, 4, 1, 5, 9, 2, 6 };
+
+    doubly.sort();
+
+    D_LL_CHECK(ll_is(doubly, { 1, 1, 2, 3, 4, 5, 6, 9 }));
+    D_LL_CHECK(ll_reversed(doubly) ==
+               std::vector<int>({ 9, 6, 5, 4, 3, 2, 1, 1 }));
+
+    DSinglyLinkedList<int>         singly   = { 2, 3, 1 };
+    DXorLinkedList<int>            xor_list = { 2, 3, 1 };
+    DCircularDoublyLinkedList<int> ring     = { 2, 3, 1 };
+    DSentinelDoublyLinkedList<int> sentinel = { 2, 3, 1 };
+    DFixedSinglyLinkedList<int, 3> fixed    = { 2, 3, 1 };
+
+    singly.sort();
+    xor_list.sort();
+    ring.sort();
+    sentinel.sort();
+    fixed.sort();
+
+    D_LL_CHECK(ll_is(singly, { 1, 2, 3 }));
+    D_LL_CHECK(ll_is(xor_list, { 1, 2, 3 }));
+    D_LL_CHECK(ll_reversed(xor_list) == std::vector<int>({ 3, 2, 1 }));
+    D_LL_CHECK(ll_is(ring, { 1, 2, 3 }));
+    D_LL_CHECK(ll_reversed(ring) == std::vector<int>({ 3, 2, 1 }));
+    D_LL_CHECK(ll_is(sentinel, { 1, 2, 3 }));
+    D_LL_CHECK(ll_is(fixed, { 1, 2, 3 }));
+
+    doubly.sort(std::greater<int>());
+
+    D_LL_CHECK(ll_is(doubly, { 9, 6, 5, 4, 3, 2, 1, 1 }));
+
+    using keyed = std::pair<int, int>;
+
+    DDoublyLinkedList<keyed> pairs = { { 2, 0 }, { 1, 1 }, { 2, 2 },
+                                       { 1, 3 } };
+
+    pairs.sort([](const keyed& _a, const keyed& _b)
+               {
+                   return (_a.first < _b.first);
+               });
+
+    std::vector<int> order;
+
+    // read the second members in their new order
+    for (const keyed& item : pairs)
+    {
+        order.push_back(item.second);
+    }
+
+    D_LL_CHECK(order == std::vector<int>({ 1, 3, 0, 2 }));
+
+    DDoublyLinkedList<int>           kept    = { 5, 1, 3 };
+    DDoublyLinkedList<int>::iterator at_five = kept.begin();
+
+    kept.sort();
+
+    D_LL_CHECK(*at_five == 5);
+    D_LL_CHECK(++at_five == kept.end());
+
+    DDoublyLinkedList<int> empty;
+    DDoublyLinkedList<int> one = { 7 };
+
+    empty.sort();
+    one.sort();
+
+    D_LL_CHECK(empty.empty());
+    D_LL_CHECK(ll_is(one, { 7 }));
 
     return true;
 }

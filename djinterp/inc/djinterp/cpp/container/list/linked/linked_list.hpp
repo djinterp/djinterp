@@ -82,7 +82,7 @@ TABLE OF CONTENTS
     7.  Element access
     8.  Iterators - gated on iterability
     9.  Modifiers - gated on writability
-    10. Splice
+    10. Splice and sort
     11. Intrusive entry points
     12. Storage strategy
     13. Private helpers
@@ -110,7 +110,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
+#include <algorithm>         // std::stable_sort
 #include <cstddef>           // std::size_t, std::ptrdiff_t
+#include <functional>        // std::less
 #include <initializer_list>  // std::initializer_list
 #include <iterator>          // std::iterator_traits
 #include <limits>            // std::numeric_limits
@@ -118,6 +120,7 @@ TABLE OF CONTENTS
 #include <new>               // placement new
 #include <stdexcept>         // std::length_error
 #include <type_traits>       // std::enable_if, std::conditional
+#include <vector>            // std::vector
 // djinterp
 #include "../../../djinterp.hpp"            // framework root
 #include "./linked_list_traits.hpp"         // D_LINKED_LIST_OPTION_*
@@ -1212,7 +1215,7 @@ public:
         return;
     }
 
-    // 3.10   Splice
+    // 3.10   Splice and sort
     //--------------------------------------------------------------------------
     // node-rewire moves between lists; O(1) when count is 1. Only meaningful
     // when the iteration surface is exposed. A fixed list's nodes live in its
@@ -1306,6 +1309,74 @@ public:
 
             _other.m_unlink(node, prev);
             m_link_at(node, m_find_const(_pos));
+        }
+
+        return;
+    }
+
+    // sort
+    //   function: orders the elements by _cmp, or by operator<, stably, by
+    // relinking the nodes, so that an iterator keeps its element. It holds a
+    // pointer to each node while it works; a refused allocation, or a _cmp
+    // that throws, leaves the list as it was. These hide DListBase's sort,
+    // which does nothing.
+    template<bool                                  W = k_is_mutable,
+             typename std::enable_if<W, int>::type = 0>
+    void sort()
+    {
+        sort(std::less<Value>());
+
+        return;
+    }
+
+    template<typename                              Compare,
+             bool                                  W = k_is_mutable,
+             typename std::enable_if<W, int>::type = 0>
+    void sort(
+        Compare _cmp
+    )
+    {
+        // nothing to order
+        if (m_count < 2u)
+        {
+            return;
+        }
+
+        std::vector<node_type*> nodes;
+
+        nodes.reserve(m_count);
+
+        node_type* node = m_head;
+        node_type* prev = m_before_first();
+
+        // gather the nodes in their order
+        for (size_type i = 0u; i < m_count; ++i)
+        {
+            nodes.push_back(node);
+
+            node_type* const next = m_next_of(node, prev);
+
+            prev = node;
+            node = next;
+        }
+
+        std::stable_sort(nodes.begin(),
+                         nodes.end(),
+                         [&_cmp](const node_type* _a,
+                                 const node_type* _b)
+                         {
+                             return _cmp(_a->value, _b->value);
+                         });
+
+        m_head  = nullptr;
+        m_tail  = nullptr;
+        m_count = 0u;
+        m_init_sentinels();
+
+        // relink the nodes in their new order
+        for (node_type* sorted : nodes)
+        {
+            m_link_back(sorted);
         }
 
         return;

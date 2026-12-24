@@ -9,12 +9,13 @@
 *   The section .cpp files that DEFINE these predicates:
 *     linked_list_tests_construction.cpp - constructors, destructor, assignment
 *     linked_list_tests_access.cpp       - capacity, ends, elements, iterators
-*     linked_list_tests_modifiers.cpp    - push, pop, insert, erase, clear
+*     linked_list_tests_modifiers.cpp    - push, pop, insert, erase, clear,
+*                                          sort
 *     linked_list_tests_splice.cpp       - splice and the intrusive entry points
 *     linked_list_tests_shapes.cpp       - one scenario over every shape
 *
-*   Every one of DLinkedList's 47 public members is called by at least one
-* test, over the shapes its options allow.
+*   Every one of DLinkedList's 47 public members, and its sort, is called by
+* at least one test, over the shapes its options allow.
 *
 *
 * requires:  C++20
@@ -157,6 +158,7 @@ bool tests_linked_list_insert();
 bool tests_linked_list_erase();
 bool tests_linked_list_clear();
 bool tests_linked_list_fixed_pool();
+bool tests_linked_list_sort();
 
 // splice: linked_list_tests_splice.cpp
 bool tests_linked_list_splice_list();
@@ -242,8 +244,8 @@ dt::DModuleSpec linked_list_spec()
             },
             dt::DBlockSpec{
                 "modifiers",
-                "push_front, push_back, pop_front, pop_back, insert, erase "
-                "and clear.",
+                "push_front, push_back, pop_front, pop_back, insert, erase, "
+                "clear and sort.",
                 {
                     { "tests_linked_list_push_and_pop",
                       "The four push and the two pop forms add and take at "
@@ -264,6 +266,10 @@ dt::DModuleSpec linked_list_spec()
                       "A fixed list gives back a slot on erase and refuses an "
                       "element past its capacity.",
                       &tests_linked_list_fixed_pool },
+                    { "tests_linked_list_sort",
+                      "sort and sort(cmp) order the elements stably, each "
+                      "iterator keeping its element, over every shape.",
+                      &tests_linked_list_sort },
                 }
             },
             dt::DBlockSpec{
