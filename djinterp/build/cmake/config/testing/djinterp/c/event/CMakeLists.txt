@@ -1,7 +1,7 @@
 # =============================================================================
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/event/CMakeLists.txt
 #
-#   Test leaf for c/event's core, three CTest tests:
+#   Test leaf for c/event's core, four CTest tests:
 #     - c_event_core_tests: t_event_core.c, the conformance harness for the
 #       five event_*_common.h headers - the monoid laws, the table's word
 #       order, the mask, merge, dispatch and its snapshot rule, run, the
@@ -14,35 +14,37 @@
 #     - c_event_dispatcher_drop_oldest_tests: the same suite and units built
 #       with D_CFG_EVENT_QUEUE_OVERFLOW at 1, drop-oldest, where enqueue's
 #       contract differs.
+#     - c_event_table_contracts_tests: each function of
+#       event_table_common.h held to its header, in DTest's C face, with
+#       its runner in this directory and the same five units.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/c/event/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.23
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/event")
 set(_dtest     "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c")
 set(_c         "${DJINTERP_SRC_ROOT}/djinterp/c")
 
+set(_event_units
+    "${_c}/event/event_common.c"
+    "${_c}/event/event_handler_common.c"
+    "${_c}/event/event_table_common.c"
+    "${_c}/event/event_registry_common.c"
+    "${_c}/event/event_dispatcher_common.c")
+
 djinterp_add_test_executable(c_event_core_tests
     SOURCES
         "${_tests_dir}/t_event_core.c"
-        "${_c}/event/event_common.c"
-        "${_c}/event/event_handler_common.c"
-        "${_c}/event/event_table_common.c"
-        "${_c}/event/event_registry_common.c"
-        "${_c}/event/event_dispatcher_common.c")
+        ${_event_units})
 
 djinterp_add_test_executable(c_event_dispatcher_contracts_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/event_dispatcher_contracts_tests_runner.c"
         "${_tests_dir}/event_dispatcher_contracts_tests.c"
-        "${_c}/event/event_common.c"
-        "${_c}/event/event_handler_common.c"
-        "${_c}/event/event_table_common.c"
-        "${_c}/event/event_registry_common.c"
-        "${_c}/event/event_dispatcher_common.c"
+        ${_event_units}
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
 
@@ -50,11 +52,15 @@ djinterp_add_test_executable(c_event_dispatcher_drop_oldest_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/event_dispatcher_contracts_tests_runner.c"
         "${_tests_dir}/event_dispatcher_contracts_tests.c"
-        "${_c}/event/event_common.c"
-        "${_c}/event/event_handler_common.c"
-        "${_c}/event/event_table_common.c"
-        "${_c}/event/event_registry_common.c"
-        "${_c}/event/event_dispatcher_common.c"
+        ${_event_units}
         "${_dtest}"
     INCLUDES  "${_tests_dir}"
     DEFINES   D_CFG_EVENT_QUEUE_OVERFLOW=1)
+
+djinterp_add_test_executable(c_event_table_contracts_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/event_table_contracts_tests_runner.c"
+        "${_tests_dir}/event_table_contracts_tests.c"
+        ${_event_units}
+        "${_dtest}"
+    INCLUDES  "${_tests_dir}")
