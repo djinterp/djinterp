@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/container/array/circular_array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // corresponding header
 // djinterp
@@ -1364,7 +1364,27 @@ d_circular_array_rotate_left(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    // rotating left just moves the head forward
+    // the elements leave places free before the head and after the tail, and
+    // what goes round has to cross them; a full ring has none
+    if (_circular_array->count < _circular_array->capacity)
+    {
+        char* const  elements = (char*)_circular_array->elements;
+        const size_t width    = _circular_array->element_size;
+
+        for (size_t i = 0; i < effective_amount; ++i)
+        {
+            const size_t from = (_circular_array->head + i) %
+                                _circular_array->capacity;
+            const size_t to   = (_circular_array->tail + i) %
+                                _circular_array->capacity;
+
+            d_memcpy(elements + (to * width),
+                     elements + (from * width),
+                     width);
+        }
+    }
+
+    // then rotating left just moves the head forward
     _circular_array->head = (_circular_array->head + effective_amount) %
                             _circular_array->capacity;
     _circular_array->tail = (_circular_array->tail + effective_amount) %
@@ -1407,17 +1427,10 @@ d_circular_array_rotate_right(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    // rotating right moves head backward
-    _circular_array->head = (_circular_array->head >= effective_amount)
-                            ? _circular_array->head - effective_amount
-                            : _circular_array->capacity -
-                              (effective_amount - _circular_array->head);
-    _circular_array->tail = (_circular_array->tail >= effective_amount)
-                            ? _circular_array->tail - effective_amount
-                            : _circular_array->capacity -
-                              (effective_amount - _circular_array->tail);
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    // as far right as the rest of the way round to the left
+    return d_circular_array_rotate_left(_circular_array,
+                                        _circular_array->count -
+                                        effective_amount);
 }
 
 /*
