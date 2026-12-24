@@ -20,6 +20,7 @@
 
 // std
 #include <chrono>
+#include <ctime>
 // djinterp
 #include "sync_common_tests.hpp"
 
@@ -264,33 +265,33 @@ bool tests_backoff_costs_only_a_counter()
 tests_backoff_survives_a_long_spin_loop
   the counter does not misbehave when a loop spins for a very long time.
   Tests the following:
-  - several thousand pause() calls on one backoff complete inside a deadline
-    and leave the object usable (a following reset() and pause() still work)
+  - several thousand pause() calls on one backoff take less than a bound of
+    processor time, and leave the object usable (a following reset() and
+    pause() still work)
   A pathological contention episode must degrade to repeated yields, never to
-  overflow-driven nonsense or an ever-lengthening spin.
+  overflow-driven nonsense or an ever-lengthening spin. The bound is on the
+processor's time and not the clock's, since each yield gives the processor to
+whatever else the machine runs.
 */
 bool tests_backoff_survives_a_long_spin_loop()
 {
     DBackoff bo;
 
-    const std::chrono::steady_clock::time_point start =
-        std::chrono::steady_clock::now();
+    const std::clock_t start = std::clock();
 
     for (int i = 0; i < 5000; ++i)
     {
         bo.pause();
     }
 
-    const long long elapsed_ms =
-        static_cast<long long>(
-            std::chrono::duration_cast<std::chrono::milliseconds>(
-                std::chrono::steady_clock::now() - start).count());
+    const double seconds = static_cast<double>(std::clock() - start) /
+                           static_cast<double>(CLOCKS_PER_SEC);
 
     // still usable afterwards
     bo.reset();
     bo.pause();
 
-    return (elapsed_ms < 5000);
+    return (seconds < 5.0);
 }
 
 NS_END  // testing
