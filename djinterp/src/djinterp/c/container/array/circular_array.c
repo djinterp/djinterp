@@ -430,7 +430,7 @@ d_circular_array_new_copy_resized(
 
     result->count = _other->count;
     result->head  = 0;
-    result->tail  = _other->count;
+    result->tail  = (_other->count == _new_capacity) ? 0 : _other->count;
 
     *_out = result;
 
