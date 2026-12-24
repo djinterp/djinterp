@@ -9,6 +9,9 @@
 # environment printer's report from C, a standalone program that exits 0
 # only when every check passes; it links the printer, option_env's units
 # and the stream's file and template units with c/filesys's library.
+#   And c_env_printer_contracts_tests: each of env_printer.h's and
+# env_printer_options.h's functions held to its header, in DTest's C face,
+# with its runner in this directory and the same units.
 #
 # author(s): Samuel 'teer' Neal-Blim                            date: 2026.11.06
 # =============================================================================
@@ -27,14 +30,26 @@ djinterp_add_test_executable(c_env_tests
 
 set(_c "${DJINTERP_SRC_ROOT}/djinterp/c")
 
+set(_env_printer_units
+    "${DJINTERP_SRC_ROOT}/djinterp/env/env_printer.c"
+    "${_c}/option/option_env.c"
+    "${_c}/option/option_env_registry.c"
+    "${_c}/option/option_set_common.c"
+    "${_c}/option/option_common.c"
+    "${_c}/util/ostream/ostream_file.c"
+    "${_c}/text/ostream_template.c")
+
 djinterp_add_test_executable(c_env_printer_tests
     SOURCES
         "${DJINTERP_TESTS_ROOT}/unintegrated/c/env/t_env_printer.c"
-        "${DJINTERP_SRC_ROOT}/djinterp/env/env_printer.c"
-        "${_c}/option/option_env.c"
-        "${_c}/option/option_env_registry.c"
-        "${_c}/option/option_set_common.c"
-        "${_c}/option/option_common.c"
-        "${_c}/util/ostream/ostream_file.c"
-        "${_c}/text/ostream_template.c"
+        ${_env_printer_units}
+    LIBRARIES djinterp_c_filesys)
+
+djinterp_add_test_executable(c_env_printer_contracts_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/env_printer_contracts_tests_runner.c"
+        "${_tests_dir}/env_printer_contracts_tests.c"
+        ${_env_printer_units}
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/test_suite.c"
+    INCLUDES  "${_tests_dir}"
     LIBRARIES djinterp_c_filesys)
