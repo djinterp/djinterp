@@ -1,8 +1,9 @@
 /*******************************************************************************
 * djinterp [parsegen]                                         parsegen_c_tests.c
 *
-* Parsegen's C suite: a grammar built, rendered, analysed and routed, each
-* through the C API alone and on storage the sections declare.
+* Parsegen's C suite: a grammar built, rendered, analysed and routed, and
+* terminal sets combined, each through the C API alone and on storage the
+* sections declare.
 *   ONE GAP IN THE C API SHOWS HERE. Facts, pools, programs, registries,
 * operator sets and sinks each have an initializer that binds caller storage; a
 * grammar has none, so d_internal_c_scratch_bind binds its fields by
@@ -14,7 +15,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_c_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./parsegen_c_tests.h"  // corresponding header
 // std
@@ -27,6 +28,8 @@
 #include "../../../../../inc/djinterp/modules/parsegen/c/analysis.h"  // facts, analyze
 #include "../../../../../inc/djinterp/modules/parsegen/c/grammar.h"   // the grammar
 #include "../../../../../inc/djinterp/modules/parsegen/c/registry.h"  // stage selection
+#include "../../../../../inc/djinterp/modules/parsegen/c/termset.h"   // terminal sets
+#include "../../../../../inc/djinterp/c/util/dhash.h"                 // D_HASH_FNV1A64_BASIS
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint8_t,
                                                      // uint16_t, uint32_t
@@ -341,6 +344,125 @@ bool d_internal_c_routing(void)
              (strcmp(chosen->name, "lr") == 0)  );
 }
 
+/**
+ * @brief Names terminal 5 "five", and leaves every other to its number.
+ *
+ * @param[in] _ctx  unused.
+ * @param[in] _id   the terminal.
+ * @return the name, or NULL.
+ */
+static const char*
+d_internal_c_termset_name(
+    void*    _ctx,
+    uint32_t _id
+)
+{
+    (void)_ctx;
+
+    return (_id == 5u) ? "five" : NULL;
+}
+
+/*
+d_internal_c_termset_sets
+  Terminal sets over caller storage: removed from, intersected, hashed and
+rendered.
+  Tests the following:
+  - a member removed, and an id past the width ignored
+  - intersecting keeps what both sets hold and says whether a member went; a
+    set of another width is left alone
+  - equal sets hash alike, sets of other widths do not, and none hashes to
+    the basis
+  - a set rendered by name and by number; an empty one as `{ }`; a buffer
+    too small cut short and terminated, the length the whole needs returned
+*/
+static bool
+d_internal_c_termset_sets(void)
+{
+    uint64_t                   words_a[2] = { 0u, 0u };
+    uint64_t                   words_b[2] = { 0u, 0u };
+    uint64_t                   words_c[1] = { 0u };
+    struct dj_parsegen_termset a;
+    struct dj_parsegen_termset b;
+    struct dj_parsegen_termset c;
+    char                       text[32]   = { 0 };
+    char                       small[6]   = { 0 };
+
+    d_parsegen_termset_bind(&a,
+                            words_a,
+                            70u);
+    d_parsegen_termset_bind(&b,
+                            words_b,
+                            70u);
+    d_parsegen_termset_bind(&c,
+                            words_c,
+                            10u);
+    d_parsegen_termset_add(&a,
+                           1u);
+    d_parsegen_termset_add(&a,
+                           5u);
+    d_parsegen_termset_add(&a,
+                           65u);
+    d_parsegen_termset_add(&b,
+                           5u);
+    d_parsegen_termset_add(&b,
+                           65u);
+    d_parsegen_termset_add(&b,
+                           69u);
+    d_parsegen_termset_remove(&a,
+                              1u);
+    d_parsegen_termset_remove(&a,
+                              99u);
+
+    const bool removed   = ( (!d_parsegen_termset_test(&a,
+                                                       1u))         &&
+                             (d_parsegen_termset_count(&a) == 2u) );
+    const bool narrowed  = ( (d_parsegen_termset_intersect(&a,
+                                                           &b) == 0)  &&
+                             (d_parsegen_termset_intersect(&b,
+                                                           &a) == 1)  &&
+                             (d_parsegen_termset_equal(&a,
+                                                       &b))           &&
+                             (d_parsegen_termset_intersect(&a,
+                                                           &c) == 0)  &&
+                             (d_parsegen_termset_count(&a) == 2u) );
+    const bool hashed    = ( (d_parsegen_termset_hash(&a) ==
+                              d_parsegen_termset_hash(&b))  &&
+                             (d_parsegen_termset_hash(&a) !=
+                              d_parsegen_termset_hash(&c))  &&
+                             (d_parsegen_termset_hash(NULL) ==
+                              D_HASH_FNV1A64_BASIS) );
+    const size_t named   = d_parsegen_termset_render(&a,
+                                                     d_internal_c_termset_name,
+                                                     NULL,
+                                                     text,
+                                                     sizeof(text));
+    const bool   by_name = ( (named == 11u)  &&
+                             (strcmp(text,
+                                     "{ five 65 }") == 0) );
+    const size_t whole   = d_parsegen_termset_render(&a,
+                                                     NULL,
+                                                     NULL,
+                                                     small,
+                                                     sizeof(small));
+    const bool   cut     = ( (whole == 8u)  &&
+                             (strcmp(small,
+                                     "{ 5 6") == 0) );
+    const size_t none    = d_parsegen_termset_render(&c,
+                                                     NULL,
+                                                     NULL,
+                                                     text,
+                                                     sizeof(text));
+
+    return ( (removed)     &&
+             (narrowed)    &&
+             (hashed)      &&
+             (by_name)     &&
+             (cut)         &&
+             (none == 3u)  &&
+             (strcmp(text,
+                     "{ }") == 0) );
+}
+
 // d_tests_parsegen_c
 //   constant: the suite - every section this build has, the grammar before
 // the analysis of it, and the analysis before what is routed on it.
@@ -350,7 +472,8 @@ const struct dj_tests_section d_tests_parsegen_c[] =
     { "parsegen_c_grammar_render",     d_internal_c_grammar_render     },
     { "parsegen_c_grammar_unresolved", d_internal_c_grammar_unresolved },
     { "parsegen_c_analysis",           d_internal_c_analysis           },
-    { "parsegen_c_routing",            d_internal_c_routing            }
+    { "parsegen_c_routing",            d_internal_c_routing            },
+    { "parsegen_c_termset_sets",       d_internal_c_termset_sets       }
 };
 
 // d_tests_parsegen_c_count
