@@ -95,6 +95,7 @@ TABLE OF CONTENTS
 #include <string>     // std::string
 // djinterp
 #include "../../djinterp.hpp"  // framework root
+#include "../container_failure.hpp"  // container_fail_alloc
 #include "buffer.hpp"          // DBufferBase, DDefaultGrowthPolicy
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -181,8 +182,7 @@ public:
     {
         if (_initial_capacity > 0)
         {
-            grow(_initial_capacity);
-            m_data[0] = '\0';
+            m_allocate(_initial_capacity);
         }
     }
 
@@ -198,9 +198,7 @@ public:
     {
         if (_str)
         {
-            size_type len = std::strlen(_str);
-
-            append(_str, len);
+            m_start_with(_str, std::strlen(_str));
         }
     }
 
@@ -215,9 +213,9 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        if ( (_str) && (_len > 0) )
+        if (_str)
         {
-            append(_str, _len);
+            m_start_with(_str, _len);
         }
     }
 
@@ -231,10 +229,7 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        if (!_str.empty())
-        {
-            append(_str.data(), _str.size());
-        }
+        m_start_with(_str.data(), _str.size());
     }
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
@@ -248,10 +243,7 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        if (!_sv.empty())
-        {
-            append(_sv.data(), _sv.size());
-        }
+        m_start_with(_sv.data(), _sv.size());
     }
 #endif  // C++17
 
@@ -308,6 +300,8 @@ public:
     }
 
     // copy constructor
+    //   the text not yet read, at the start of a buffer of its own. A buffer
+    // that cannot grow gives its copy its whole capacity.
     DTextBuffer(
         const DTextBuffer& _other
     )
@@ -315,23 +309,7 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        if (_other.size() > 0)
-        {
-            size_type sz = _other.size();
-
-            grow(sz);
-
-            std::memcpy(m_data,
-                        _other.content_begin_(),
-                        sz);
-
-            // fresh cursors: content at [0, sz)
-            CursorPolicy::reset(this->m_cursors);
-            CursorPolicy::advance_write(
-                this->m_cursors, sz);
-
-            m_data[sz] = '\0';
-        }
+        m_copy(_other);
     }
 
     // copy assignment
@@ -342,30 +320,7 @@ public:
         if (this != &_other)
         {
             this->reset();
-
-            if (_other.size() > 0)
-            {
-                size_type sz = _other.size();
-
-                if (this->capacity() < sz)
-                {
-                    grow(sz);
-                }
-
-                std::memcpy(m_data,
-                            _other.content_begin_(),
-                            sz);
-
-                CursorPolicy::reset(this->m_cursors);
-                CursorPolicy::advance_write(
-                    this->m_cursors, sz);
-
-                m_data[sz] = '\0';
-            }
-            else if (m_data)
-            {
-                m_data[0] = '\0';
-            }
+            m_copy(_other);
         }
 
         return *this;
@@ -373,45 +328,20 @@ public:
 
     // 1.4    Text Append Operations
     //--------------------------------------------------------------------------
-    // All append methods maintain the null terminator
+    // Every operation, the base's too, maintains the null terminator
     // invariant: storage()[write_position()] == '\0'
-    // after every operation.  The null byte is not
-    // counted in size().
+    // (m_on_write).  The null byte is not counted in size().
 
     // append (buffer + length)
     //   appends _len bytes from _str. _str need not be null-terminated.
-    // Returns the number of bytes actually appended. capacity() already
-    // reserves one byte for the null terminator, so ensure_writable(_len) is
-    // sufficient.
+    // Returns the number of bytes actually appended: fewer where the buffer
+    // cannot grow. _str may be the buffer's own text.
     size_type append(
         const char* _str,
         size_type   _len
     ) noexcept
     {
-        if ( (!_str) || (_len == 0) )
-        {
-            return 0;
-        }
-
-        if (!this->ensure_writable(_len))
-        {
-            // partial write: fit what we can
-            _len = this->writable();
-
-            if (_len == 0)
-            {
-                return 0;
-            }
-        }
-
-        std::memcpy(this->write_head(), _str, _len);
-
-        this->commit(_len);
-
-        // maintain null terminator
-        storage()[this->write_position()] = '\0';
-
-        return _len;
+        return this->write(_str, _len);
     }
 
     // append (C string)
@@ -466,28 +396,7 @@ public:
         size_type _count
     ) noexcept
     {
-        if (_count == 0)
-        {
-            return 0;
-        }
-
-        if (!this->ensure_writable(_count))
-        {
-            _count = this->writable();
-
-            if (_count == 0)
-            {
-                return 0;
-            }
-        }
-
-        std::memset(this->write_head(), _ch, _count);
-
-        this->commit(_count);
-
-        storage()[this->write_position()] = '\0';
-
-        return _count;
+        return this->write_fill(_ch, _count);
     }
 
     // append_line (buffer + length)
@@ -554,7 +463,8 @@ public:
     //
     //   Uses a two-pass approach: first measures the
     // required length via vsnprintf with a null buffer, then writes into the
-    // buffer after ensuring capacity.
+    // buffer after ensuring capacity. So no argument may point into the
+    // buffer's own text, as with sprintf.
     D_ATTRIBUTE_FORMAT_PRINTF(2, 3)
     size_type
     appendf(const char* _fmt, ...) noexcept
@@ -605,10 +515,6 @@ public:
         va_end(args_copy);
 
         this->commit(len);
-
-        // null is already written by vsnprintf,
-        // but ensure the invariant explicitly
-        storage()[this->write_position()] = '\0';
 
         return len;
     }
@@ -1046,6 +952,67 @@ private:
         std::abort();
     }
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
+
+    // m_on_write
+    //   the null terminator, after the last written byte; the base calls it
+    // whenever the write cursor has moved.
+    void m_on_write() noexcept
+    {
+        if (m_data)
+        {
+            m_data[this->write_position()] = '\0';
+        }
+
+        return;
+    }
+
+    // m_allocate
+    //   grow, for a constructor or a copy, which has no other way to say that
+    // the memory was not there.
+    void m_allocate(
+        size_type _new_usable
+    )
+    {
+        if (!grow(_new_usable))
+        {
+            djinterp::internal::container_fail_alloc();
+        }
+
+        return;
+    }
+
+    // m_start_with
+    //   a new buffer's first text. A buffer that can grow gets the capacity its
+    // policy gives; one that cannot, room for the text.
+    void m_start_with(
+        const char* _str,
+        size_type   _len
+    )
+    {
+        if (_len == 0)
+        {
+            return;
+        }
+
+        m_allocate(GrowthPolicy::can_grow ?
+                   GrowthPolicy::compute(0, _len) : _len);
+        this->write(_str, _len);
+
+        return;
+    }
+
+    // m_copy
+    //   another buffer's unread text into this one, which is empty.
+    void m_copy(
+        const DTextBuffer& _other
+    )
+    {
+        m_allocate(GrowthPolicy::can_grow ?
+                   _other.size() : _other.capacity());
+        this->write(_other.m_content_begin(), _other.size());
+
+        return;
+    }
 
     // grow
     //   reallocates so that usable capacity is at least _new_usable bytes. Raw

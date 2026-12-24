@@ -83,6 +83,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <cstring>      // std::memcpy, std::memset, std::memmove
+#include <functional>   // std::less
+#include <limits>       // std::numeric_limits
 #include <type_traits>  // std::enable_if, std::enable_if_t
 // djinterp
 #include "../../djinterp.hpp"  // framework root
@@ -186,21 +188,24 @@ struct DLinearGrowthPolicy
 
     // compute
     //   returns the smallest capacity >= _required that is a multiple of
-    // Increment above _current.
+    // Increment above _current, or _required where a std::size_t cannot hold
+    // that.
     static constexpr
     std::size_t compute(
         std::size_t _current,
         std::size_t _required
     ) noexcept
     {
-        std::size_t cap = _current;
+        // whole steps, and one more for what is left
+        const std::size_t more  = (_current < _required) ?
+                                  (_required - _current) : 0;
+        const std::size_t steps = (more / Increment) +
+                                  (((more % Increment) != 0) ? 1 : 0);
 
-        while (cap < _required)
-        {
-            cap += Increment;
-        }
-
-        return cap;
+        return (steps <=
+                (((std::numeric_limits<std::size_t>::max)() - _current) /
+                 Increment)) ?
+               (_current + (steps * Increment)) : _required;
     }
 };
 
@@ -216,7 +221,7 @@ struct DExponentialGrowthPolicy
 
     // compute
     //   returns the smallest power-of-two-like capacity >= _required, starting
-    // from _current doubled.
+    // from _current doubled, or _required where a std::size_t cannot hold that.
     static D_CONSTEXPR_CPP14
     std::size_t compute(
         std::size_t _current,
@@ -229,6 +234,11 @@ struct DExponentialGrowthPolicy
 
         while (cap < _required)
         {
+            if (cap > ((std::numeric_limits<std::size_t>::max)() / 2))
+            {
+                return _required;
+            }
+
             cap *= 2;
         }
 
@@ -253,7 +263,8 @@ struct DPageGrowthPolicy
         "positive power of two.");
 
     // compute
-    //   returns the smallest page-aligned capacity >= _required.
+    //   returns the smallest page-aligned capacity >= _required, or _required
+    // where a std::size_t cannot hold that.
     static constexpr
     std::size_t compute(
         std::size_t /*_current*/,
@@ -261,8 +272,9 @@ struct DPageGrowthPolicy
     ) noexcept
     {
         // round up to next page boundary
-        return (_required + PageSize - 1)
-            & ~(PageSize - 1);
+        return (_required >
+                ((std::numeric_limits<std::size_t>::max)() - (PageSize - 1))) ?
+               _required : ((_required + PageSize - 1) & ~(PageSize - 1));
     }
 };
 
@@ -500,6 +512,12 @@ struct DDualCursorPolicy
 //
 // The derived class owns the memory.  DBufferBase never
 // allocates or frees.
+//
+// A derived class that keeps something after the last written
+// byte (a text buffer's null terminator) declares
+//   - void        m_on_write()        - called whenever the
+//                                       write cursor has moved
+// which hides the base's, which does nothing.
 
 template<typename Derived,
          typename GrowthPolicy,
@@ -643,7 +661,8 @@ public:
     // write
     //   appends _n bytes from _src to the buffer, growing if necessary and
     // permitted. Returns the number of bytes actually written (may be less
-    // than _n if the buffer is fixed and full).
+    // than _n if the buffer is fixed and full). The bytes may be the buffer's
+    // own.
     std::size_t write(
         const void* _src,
         std::size_t _n
@@ -655,8 +674,10 @@ public:
             return 0;
         }
 
+        const char* src = static_cast<const char*>(_src);
+
         // ensure capacity
-        if (!ensure_writable(_n))
+        if (!m_ensure_writable_from(src, _n))
         {
             // growth failed - write what fits
             _n = CursorPolicy::writable(
@@ -671,10 +692,10 @@ public:
         std::memcpy(
             m_self().storage()
                 + CursorPolicy::written(m_cursors),
-            _src,
+            src,
             _n);
 
-        CursorPolicy::advance_write(m_cursors, _n);
+        commit(_n);
 
         return _n;
     }
@@ -719,7 +740,7 @@ public:
             static_cast<unsigned char>(_byte),
             _n);
 
-        CursorPolicy::advance_write(m_cursors, _n);
+        commit(_n);
 
         return _n;
     }
@@ -747,6 +768,12 @@ public:
         if (_n > avail)
         {
             _n = avail;
+        }
+
+        // nothing left, or nothing ever written
+        if (_n == 0)
+        {
+            return 0;
         }
 
         std::memcpy(
@@ -816,8 +843,12 @@ public:
     template<typename CP = CursorPolicy>
     std::enable_if_t<CP::has_read_cursor, std::size_t> compact() noexcept
     {
-        return CursorPolicy::compact(
+        const std::size_t pending = CursorPolicy::compact(
             m_cursors, m_self().storage());
+
+        m_self().m_on_write();
+
+        return pending;
     }
 
     // --- data access ---
@@ -839,6 +870,7 @@ public:
     ) noexcept
     {
         CursorPolicy::advance_write(m_cursors, _n);
+        m_self().m_on_write();
 
         return;
     }
@@ -851,6 +883,7 @@ public:
     void reset() noexcept
     {
         CursorPolicy::reset(m_cursors);
+        m_self().m_on_write();
 
         return;
     }
@@ -901,6 +934,40 @@ public:
     }
 
 protected:
+    // m_on_write
+    //   called whenever the write cursor has moved; a derived class that keeps
+    // something after the last written byte hides it with its own.
+    void m_on_write() noexcept
+    {
+        return;
+    }
+
+    // m_ensure_writable_from
+    //   ensure_writable for bytes about to be copied from _src, which may be
+    // the buffer's own: where growing moves them, _src follows them.
+    bool m_ensure_writable_from(
+        const char*& _src,
+        std::size_t  _n
+    ) noexcept
+    {
+        const char* const             data = m_self().storage();
+        const std::less<const char*>  before{};
+        const bool                    own  =
+            ( (data != nullptr)      &&
+              (!before(_src, data))  &&
+              (before(_src, data + m_self().capacity())) );
+        const std::size_t             at   =
+            own ? static_cast<std::size_t>(_src - data) : 0;
+        const bool                    room = ensure_writable(_n);
+
+        if (own)
+        {
+            _src = m_self().storage() + at;
+        }
+
+        return room;
+    }
+
     // ensure_writable
     //   ensures that at least _n bytes are available for writing, growing the
     // buffer if necessary and permitted. Returns true if the space is
@@ -924,6 +991,13 @@ protected:
         }
         else
         {
+            // more than a std::size_t can count
+            if (_n > ((std::numeric_limits<std::size_t>::max)() -
+                      CursorPolicy::written(m_cursors)))
+            {
+                return false;
+            }
+
             std::size_t needed =
                 CursorPolicy::written(m_cursors) + _n;
 

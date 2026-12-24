@@ -127,6 +127,7 @@ TABLE OF CONTENTS
 #include "../../binary/encode.hpp"  // DByte, DByteString, encode_into,
                                     // DEncodeLengthType
 #include "../../binary/decode.hpp"  // DByteReader, DDecodeResult, decode<T>
+#include "../container_failure.hpp"  // container_fail_alloc
 #include "./buffer.hpp"             // DDefaultGrowthPolicy, DBufferBase
 
 
@@ -196,7 +197,7 @@ public:
     {
         if (_initial_capacity > 0)
         {
-            grow(_initial_capacity);
+            m_allocate(_initial_capacity);
         }
     }
 
@@ -210,9 +211,9 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        if ( (_data) && (_len > 0) )
+        if (_data)
         {
-            append(_data, _len);
+            m_start_with(_data, _len);
         }
     }
 
@@ -227,10 +228,7 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        if (!_bytes.empty())
-        {
-            append(_bytes.data(), _bytes.size());
-        }
+        m_start_with(_bytes.data(), _bytes.size());
     }
 
     // destructor
@@ -296,18 +294,7 @@ public:
           m_data(nullptr),
           m_capacity(0)
     {
-        if (_other.size() > 0)
-        {
-            size_type _sz = _other.size();
-
-            grow(_sz);
-
-            std::memcpy(m_data, _other.data(), _sz);
-
-            // fresh cursors: content at [0, sz)
-            CursorPolicy::reset(this->m_cursors);
-            CursorPolicy::advance_write(this->m_cursors, _sz);
-        }
+        m_copy(_other);
     }
 
     // copy assignment
@@ -318,21 +305,7 @@ public:
         if (this != &_other)
         {
             this->reset();
-
-            if (_other.size() > 0)
-            {
-                size_type _sz = _other.size();
-
-                if (this->capacity() < _sz)
-                {
-                    grow(_sz);
-                }
-
-                std::memcpy(m_data, _other.data(), _sz);
-
-                CursorPolicy::reset(this->m_cursors);
-                CursorPolicy::advance_write(this->m_cursors, _sz);
-            }
+            m_copy(_other);
         }
 
         return *this;
@@ -351,27 +324,7 @@ public:
         size_type    _len
     ) noexcept
     {
-        if ( (!_data) || (_len == 0) )
-        {
-            return 0;
-        }
-
-        if (!this->ensure_writable(_len))
-        {
-            // partial write: fit what we can
-            _len = this->writable();
-
-            if (_len == 0)
-            {
-                return 0;
-            }
-        }
-
-        std::memcpy(this->write_head(), _data, _len);
-
-        this->commit(_len);
-
-        return _len;
+        return this->write(_data, _len);
     }
 
     // append (DByteString)
@@ -393,19 +346,11 @@ public:
     }
 
     // append (another byte_buffer)
-    //   appends the readable region of _other. Safe against self-append (a
-    // snapshot is taken when _other is *this).
+    //   appends the readable region of _other, which may be this buffer.
     size_type append(
         const DByteBuffer& _other
     )
     {
-        if (&_other == this)
-        {
-            DByteString _snapshot = _other.to_byte_string();
-
-            return append(_snapshot.data(), _snapshot.size());
-        }
-
         return append(_other.data(), _other.size());
     }
 
@@ -417,28 +362,7 @@ public:
         size_type _count
     ) noexcept
     {
-        if (_count == 0)
-        {
-            return 0;
-        }
-
-        if (!this->ensure_writable(_count))
-        {
-            _count = this->writable();
-
-            if (_count == 0)
-            {
-                return 0;
-            }
-        }
-
-        std::memset(this->write_head(),
-                    static_cast<int>(_b),
-                    _count);
-
-        this->commit(_count);
-
-        return _count;
+        return this->write_fill(static_cast<char>(_b), _count);
     }
 
     // push_back
@@ -868,6 +792,54 @@ private:
         std::abort();
     }
 #endif  // D_ENV_CPP98_HAS_EXCEPTION
+
+    // m_allocate
+    //   grow, for a constructor or a copy, which has no other way to say that
+    // the memory was not there.
+    void m_allocate(
+        size_type _new_capacity
+    )
+    {
+        if (!grow(_new_capacity))
+        {
+            internal::container_fail_alloc();
+        }
+
+        return;
+    }
+
+    // m_start_with
+    //   a new buffer's first bytes. A buffer that can grow gets the capacity
+    // its policy gives; one that cannot, room for the bytes.
+    void m_start_with(
+        const DByte* _data,
+        size_type    _len
+    )
+    {
+        if (_len == 0)
+        {
+            return;
+        }
+
+        m_allocate(GrowthPolicy::can_grow ?
+                   GrowthPolicy::compute(0, _len) : _len);
+        this->write(_data, _len);
+
+        return;
+    }
+
+    // m_copy
+    //   another buffer's unread bytes into this one, which is empty.
+    void m_copy(
+        const DByteBuffer& _other
+    )
+    {
+        m_allocate(GrowthPolicy::can_grow ?
+                   _other.size() : _other.capacity());
+        this->write(_other.data(), _other.size());
+
+        return;
+    }
 
     // grow
     //   reallocates so that usable capacity is at least _new_capacity bytes.
