@@ -65,7 +65,7 @@
 * path:      /inc/re_std/cpp/variant/variant.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -102,6 +102,7 @@ TABLE OF CONTENTS
 #include "../type_traits/is_constructible.hpp"  // is_constructible
 #include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
 #include "../type_traits/decay.hpp"             // decay, U
+#include "../utility/swap.hpp"                  // internal::swap_values
 
 
 namespace re_std
@@ -1028,9 +1029,8 @@ private:
     {
         if (_active == I)
         {
-            using std::swap;
-            swap(internal::storage_at<I>::get(_a),
-                 internal::storage_at<I>::get(_b));
+            internal::swap_values(internal::storage_at<I>::get(_a),
+                                  internal::storage_at<I>::get(_b));
         }
 
         return;

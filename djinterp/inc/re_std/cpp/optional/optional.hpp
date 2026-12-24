@@ -59,7 +59,7 @@
 * path:      /inc/re_std/cpp/optional/optional.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_HPP
@@ -434,8 +434,8 @@ public:
     {
         if (this->m_engaged && _other.m_engaged)
         {
-            re_std::swap(this->m_value,
-                         _other.m_value);
+            internal::swap_values(this->m_value,
+                                  _other.m_value);
         }
         else if (this->m_engaged)
         {

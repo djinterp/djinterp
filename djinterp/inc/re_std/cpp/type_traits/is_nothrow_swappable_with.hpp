@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_swappable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_NOTHROW_SWAPPABLE_WITH_HPP
@@ -67,50 +67,6 @@
 namespace re_std
 {
 
-    namespace internal
-    {
-
-        // nothrow_swappable_lookup
-        //   namespace: dedicated lookup context, mirroring swappable_lookup
-        //              from is_swappable_with.hpp. The using-declaration on
-        //              re_std::swap ensures the noexcept(swap(...)) probe
-        //              evaluates noexceptness against the same swap that
-        //              is_swappable_with would have selected.
-        namespace nothrow_swappable_lookup
-        {
-
-            using re_std::swap;
-
-            // is_nothrow_swappable_with_helper
-            //   trait: primary; gated by the boolean value parameter
-            //          Swappable. When false, short-circuits to false_type
-            //          without instantiating the noexcept probe.
-            template<typename T,
-                     typename U,
-                     bool Swappable>
-            struct is_nothrow_swappable_with_helper
-                : false_type
-            {};
-
-            // is_nothrow_swappable_with_helper<T, U, true>
-            //   trait: specialization; selected only when the swap calls
-            //          are known to be well-formed. Probes noexcept on both
-            //          directional swap calls and combines the results.
-            template<typename T,
-                     typename U>
-            struct is_nothrow_swappable_with_helper<T, U, true>
-                : integral_constant<
-                      bool,
-                      (    noexcept( swap( re_std::declval<T>(),
-                                           re_std::declval<U>() ) )
-                        && noexcept( swap( re_std::declval<U>(),
-                                           re_std::declval<T>() ) ) ) >
-            {};
-
-        }  // namespace nothrow_swappable_lookup
-
-    }  // internal
-
     // is_nothrow_swappable_with
     //   trait: true_type if swap(declval<T>(), declval<U>()) and the
     //          reverse call are both well-formed AND both noexcept;
@@ -118,10 +74,11 @@ namespace re_std
     template<typename T,
              typename U>
     struct is_nothrow_swappable_with
-        : internal::nothrow_swappable_lookup::is_nothrow_swappable_with_helper<
-              T,
-              U,
-              is_swappable_with<T, U>::value >
+        : integral_constant<
+              bool,
+              ( is_swappable_with<T, U>::value                                   &&
+                internal::swappable_lookup::is_swappable_one_way<T, U>::nothrow  &&
+                internal::swappable_lookup::is_swappable_one_way<U, T>::nothrow )>
     {};
 
     // is_nothrow_swappable_with_v (C++14+)

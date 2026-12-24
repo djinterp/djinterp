@@ -65,7 +65,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -103,6 +103,7 @@ TABLE OF CONTENTS
 #include "../type_traits/is_final.hpp"               // is_final
 #include "../type_traits/decay.hpp"                  // U
 #include "../type_traits/remove_reference.hpp"       // remove_reference
+#include "../utility/swap.hpp"  // internal::swap_values
 
 
 //==============================================================================
@@ -633,18 +634,23 @@ public:
     // ---------------------------------------------------------------
 
     /**
-     * @brief Exchanges each element with _other's, by moves.
+     * @brief Exchanges each element with _other's; of a reference, what it
+     *        refers to.
+     *
+     * @note    noexcept when no element's swap throws.
      *
      * @param[in,out] _other  the tuple to exchange with.
      */
     void swap(
         tuple& _other
-    )
+    ) RE_STD_NOEXCEPT_IF(
+          internal::swap_exists<
+              typename remove_reference<Head>::type>::nothrow &&
+          noexcept(internal::swap_lvalue<tail_base>().swap(
+              internal::swap_lvalue<tail_base>())))
     {
-        // canonical three-way swap (no <utility> dependency).
-        Head tmp(static_cast<Head&&>(head_ref()));
-        head_ref()         = static_cast<Head&&>(_other.head_ref());
-        _other.head_ref()  = static_cast<Head&&>(tmp);
+        internal::swap_values(head_ref(),
+                              _other.head_ref());
         tail_ref().swap(_other.tail_ref());
 
         return;

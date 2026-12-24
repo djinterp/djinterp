@@ -72,7 +72,7 @@
 * path:      /inc/re_std/cpp/array/array.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -103,6 +103,7 @@ TABLE OF CONTENTS
 #include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
 #include "../type_traits/is_same.hpp"        // is_same
 #include "../type_traits/enable_if.hpp"      // enable_if
+#include "../utility/swap.hpp"               // internal::swap_at
 
 
 // at() reports out-of-range via std::out_of_range when available,
@@ -661,23 +662,19 @@ struct array
     /**
      * @brief Exchanges each element with the one at the same index in _other.
      *
-     * @note    noexcept when the elements swap without throwing, from C++17,
-     *          where the trait exists; before it, whether a swap throws is the
-     *          elements' own.
+     * @note    noexcept when the elements swap without throwing, from C++11.
      *
      * @param[in,out] _other  the array to exchange with.
      */
     RE_STD_CONSTEXPR_CPP20
     void swap(
         array& _other
-    )
+    ) RE_STD_NOEXCEPT_IF((Size == 0) || internal::swap_exists<Type>::nothrow)
     {
         for (size_type i = 0; i < Size; ++i)
         {
-            Type tmp = storage_type::ptr(m_elems)[i];
-            storage_type::ptr(m_elems)[i] =
-                storage_type::ptr(_other.m_elems)[i];
-            storage_type::ptr(_other.m_elems)[i] = tmp;
+            internal::swap_at(storage_type::ptr(m_elems) + i,
+                              storage_type::ptr(_other.m_elems) + i);
         }
 
         return;

@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/concepts/invocable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_INVOCABLE_HPP
@@ -62,7 +62,7 @@ template<typename Func,
 concept invocable
     = requires(Func&& f, Args&&... args)
       {
-          invoke(static_cast<Func&&>(f), static_cast<Args&&>(args)...);
+          re_std::invoke(static_cast<Func&&>(f), static_cast<Args&&>(args)...);
       };
 
 }  // re_std

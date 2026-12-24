@@ -46,7 +46,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_swappable_with.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_IS_SWAPPABLE_WITH_HPP
@@ -58,11 +58,12 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./true_type.hpp"         // true_type
-#include "./false_type.hpp"        // false_type
-#include "./void_t.hpp"            // void_t
-#include "../utility/declval.hpp"  // declval
-#include "../utility/swap.hpp"     // swap
+#include "./integral_constant.hpp"  // integral_constant
+#include "./true_type.hpp"          // true_type
+#include "./false_type.hpp"         // false_type
+#include "./void_t.hpp"             // void_t
+#include "../utility/declval.hpp"   // declval
+#include "../utility/swap.hpp"      // swap
 
 
 namespace re_std
@@ -72,46 +73,97 @@ namespace re_std
     {
 
         // swappable_lookup
-        //   namespace: dedicated lookup context that brings re_std::swap into
-        //              scope. Inside this namespace, an unqualified call to
-        //              swap(t, u) finds re_std::swap (via the using-declaration)
-        //              and any ADL-found overload from the namespaces of T
-        //              or U, exactly matching the standard's lookup rules
-        //              for [swappable].
+        //   namespace: where an unqualified swap is found by argument-dependent
+        //              lookup alone: the swap declared here hides re_std's
+        //              from it. A using-declaration of re_std::swap beside
+        //              it, the standard's own idiom, would find two generic
+        //              swaps, std's and re_std's, for a type of namespace std
+        //              that has none of its own, and call neither.
         namespace swappable_lookup
         {
 
-            using re_std::swap;
+            // swap_hidden
+            //   struct: a type no caller has.
+            struct swap_hidden
+            {};
 
-            // is_swappable_with_helper
-            //   trait: primary; default to false_type when the swap
-            //          expressions are not well-formed.
+            void
+            swap(
+                swap_hidden,
+                swap_hidden
+            );
+
+            // is_swappable_by_adl
+            //   trait: whether swap(t, u) is well-formed by argument-dependent
+            //          lookup, and noexcept.
             template<typename T,
                      typename U,
                      typename = void>
-            struct is_swappable_with_helper
+            struct is_swappable_by_adl
                 : false_type
-            {};
+            {
+                static constexpr bool nothrow = false;
+            };
 
-            // is_swappable_with_helper<T, U, void>
-            //   trait: specialization; selected when both swap(t, u) and
-            //          swap(u, t) are well-formed expressions. Uses void_t
-            //          on the decltypes of both directional calls so that
-            //          asymmetric swap overloads (one direction only) are
-            //          correctly rejected.
             template<typename T,
                      typename U>
-            struct is_swappable_with_helper<
+            struct is_swappable_by_adl<
                 T,
                 U,
                 re_std::void_t<
                     decltype( swap( re_std::declval<T>(),
-                                    re_std::declval<U>() ) ),
-                    decltype( swap( re_std::declval<U>(),
-                                    re_std::declval<T>() ) )
+                                    re_std::declval<U>() ) )
                     > >
                 : true_type
-            {};
+            {
+                static constexpr bool nothrow =
+                    noexcept( swap( re_std::declval<T>(),
+                                    re_std::declval<U>() ) );
+            };
+
+            // is_swappable_by_re_std
+            //   trait: whether re_std::swap(t, u) is well-formed, and noexcept.
+            template<typename T,
+                     typename U,
+                     typename = void>
+            struct is_swappable_by_re_std
+                : false_type
+            {
+                static constexpr bool nothrow = false;
+            };
+
+            template<typename T,
+                     typename U>
+            struct is_swappable_by_re_std<
+                T,
+                U,
+                re_std::void_t<
+                    decltype( re_std::swap( re_std::declval<T>(),
+                                            re_std::declval<U>() ) )
+                    > >
+                : true_type
+            {
+                static constexpr bool nothrow =
+                    noexcept( re_std::swap( re_std::declval<T>(),
+                                            re_std::declval<U>() ) );
+            };
+
+            // is_swappable_one_way
+            //   trait: whether swap(t, u) is well-formed by either, and
+            //          noexcept by the one that would be called.
+            template<typename T,
+                     typename U>
+            struct is_swappable_one_way
+            {
+                static constexpr bool value =
+                    ( is_swappable_by_adl<T, U>::value ||
+                      is_swappable_by_re_std<T, U>::value );
+
+                static constexpr bool nothrow =
+                    is_swappable_by_adl<T, U>::value ?
+                    is_swappable_by_adl<T, U>::nothrow :
+                    is_swappable_by_re_std<T, U>::nothrow;
+            };
 
         }  // namespace swappable_lookup
 
@@ -128,7 +180,10 @@ namespace re_std
     template<typename T,
              typename U>
     struct is_swappable_with
-        : internal::swappable_lookup::is_swappable_with_helper<T, U>
+        : integral_constant<
+              bool,
+              ( internal::swappable_lookup::is_swappable_one_way<T, U>::value &&
+                internal::swappable_lookup::is_swappable_one_way<U, T>::value )>
     {};
 
     // is_swappable_with_v (C++14+)

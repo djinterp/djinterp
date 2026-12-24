@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/array/array_swap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -80,7 +80,7 @@ void
 swap(
     array<Type, Size>& _lhs,
     array<Type, Size>& _rhs
-)
+) RE_STD_NOEXCEPT_IF(noexcept(_lhs.swap(_rhs)))
 {
     _lhs.swap(_rhs);
 

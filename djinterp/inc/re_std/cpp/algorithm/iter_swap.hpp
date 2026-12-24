@@ -2,10 +2,9 @@
 * djinterp [re_std]                                                iter_swap.hpp
 *
 * iter_swap algorithm header:
-*   Swaps the values pointed to by two iterators. Uses the ADL-friendly
-* idiom (using re_std::swap; swap(*a, *b);) so that a user-defined
-* swap for the value type, if found by ADL, is preferred over
-* re_std::swap.
+*   Swaps the values pointed to by two iterators. A user-defined swap for the
+* value type, if found by ADL, is preferred over re_std::swap, and std's generic
+* one is no second candidate beside it (utility/swap.hpp).
 *
 *   PORTABILITY:
 *   - std::iter_swap is C++98.
@@ -29,7 +28,7 @@
 * path:      /inc/re_std/cpp/algorithm/iter_swap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -63,8 +62,8 @@ namespace re_std
 //==============================================================================
 
 /**
- * @brief Exchanges *_a and *_b by an unqualified swap, so a user's swap found
- *        by argument-dependent lookup wins over re_std::swap.
+ * @brief Exchanges *_a and *_b by a user's swap, where argument-dependent
+ *        lookup finds one, and otherwise by re_std::swap.
  *
  * @param[in] _a  the first iterator.
  * @param[in] _b  the second iterator.
@@ -78,9 +77,8 @@ iter_swap(
     ForwardIt2 _b
 )
 {
-    using re_std::swap;
-    swap(*_a,
-         *_b);
+    internal::swap_at(_a,
+                      _b);
 
     return;
 }

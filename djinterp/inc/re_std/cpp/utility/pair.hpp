@@ -48,7 +48,7 @@
 * path:      /inc/re_std/cpp/utility/pair.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_PAIR_HPP
@@ -340,19 +340,22 @@ is_nothrow_move_assignable<T2>::value)
     /**
      * @brief Exchanges each member with _other's.
      *
-     * @note    No noexcept: it would need is_nothrow_swappable, which re_std
-     *          does not yet have.
+     * @note    noexcept when neither member's swap throws, from C++11.
      *
      * @param[in,out] _other  the pair to exchange with.
      */
     void swap(
         pair& _other
-    )
+    ) RE_STD_NOEXCEPT_IF(
+          internal::swap_exists<
+              typename remove_reference<T1>::type>::nothrow &&
+          internal::swap_exists<
+              typename remove_reference<T2>::type>::nothrow)
     {
-        re_std::swap(first,
-                     _other.first);
-        re_std::swap(second,
-                     _other.second);
+        internal::swap_values(first,
+                              _other.first);
+        internal::swap_values(second,
+                              _other.second);
 
         return;
     }
@@ -501,7 +504,7 @@ void
 swap(
     pair<T1, T2>& _lhs,
     pair<T1, T2>& _rhs
-)
+) RE_STD_NOEXCEPT_IF(noexcept(_lhs.swap(_rhs)))
 {
     _lhs.swap(_rhs);
 

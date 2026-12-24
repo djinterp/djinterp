@@ -43,7 +43,7 @@
 * path:      /inc/re_std/cpp/expected/unexpected.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -69,15 +69,13 @@ TABLE OF CONTENTS
 
 // std
 #include <initializer_list>  // initializer_list
-// std (std::swap, for the two-step swap idiom below)
-// std
-#include <utility>  // swap
-
+// re_std
 #include "../optional/in_place.hpp"             // in_place_t
 #include "../type_traits/enable_if.hpp"         // enable_if
 #include "../type_traits/is_constructible.hpp"  // is_constructible
 #include "../type_traits/is_same.hpp"           // is_same
 #include "../type_traits/decay.hpp"             // decay, U
+#include "../utility/swap.hpp"                  // internal::swap_values
 
 
 namespace re_std
@@ -255,19 +253,18 @@ public:
     // =================================================================
 
     /**
-     * @brief Exchanges the errors of two unexpecteds, by an unqualified swap,
-     *        std::swap the fallback.
+     * @brief Exchanges the errors of two unexpecteds, by the swap
+     *        argument-dependent lookup finds, re_std::swap the fallback.
      *
      * @param[in,out] _other  the unexpected to exchange with.
      */
     RE_STD_CONSTEXPR_CPP20
     void swap(
         unexpected& _other
-    ) RE_STD_NOEXCEPT
+    ) RE_STD_NOEXCEPT_IF(internal::swap_exists<E>::nothrow)
     {
-        using std::swap;
-        swap(m_error,
-             _other.m_error);
+        internal::swap_values(m_error,
+                              _other.m_error);
 
         return;
     }
@@ -300,9 +297,8 @@ unexpected(
 
 #else  // C++98
 
-
-// std
-#include <algorithm>  // std::swap, for the two-step swap idiom below
+// re_std
+#include "../utility/swap.hpp"  // internal::swap_values
 
 
 namespace re_std
@@ -373,8 +369,9 @@ public:
     }
 
     /**
-     * @brief Exchanges the errors of two unexpecteds, by an unqualified swap,
-     *        std::swap the fallback (C++98/03).
+     * @brief Exchanges the errors of two unexpecteds, by the swap
+     *        argument-dependent lookup finds, re_std::swap the fallback
+     *        (C++98/03).
      *
      * @param[in,out] _other  the unexpected to exchange with.
      */
@@ -382,9 +379,8 @@ public:
         unexpected& _other
     )
     {
-        using std::swap;
-        swap(m_error,
-             _other.m_error);
+        internal::swap_values(m_error,
+                              _other.m_error);
 
         return;
     }

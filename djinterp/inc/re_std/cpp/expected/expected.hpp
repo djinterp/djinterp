@@ -68,7 +68,7 @@
 * path:      /inc/re_std/cpp/expected/expected.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -634,15 +634,13 @@ public:
     {
         if (m_has_value && _other.m_has_value)
         {
-            using std::swap;
-            swap(m_storage.m_val,
-                 _other.m_storage.m_val);
+            internal::swap_values(m_storage.m_val,
+                                  _other.m_storage.m_val);
         }
         else if (!m_has_value && !_other.m_has_value)
         {
-            using std::swap;
-            swap(m_storage.m_err,
-                 _other.m_storage.m_err);
+            internal::swap_values(m_storage.m_err,
+                                  _other.m_storage.m_err);
         }
         else if (m_has_value)  // && !_other.m_has_value
         {
@@ -1581,9 +1579,8 @@ public:
         }
         else if (!m_has_value && !_other.m_has_value)
         {
-            using std::swap;
-            swap(m_storage.m_err,
-                 _other.m_storage.m_err);
+            internal::swap_values(m_storage.m_err,
+                                  _other.m_storage.m_err);
         }
         else if (m_has_value)  // && !_other.m_has_value
         {
@@ -1920,7 +1917,6 @@ private:
 
 
 // std
-#include <algorithm>  // std::swap
 #include <cstddef>    // std::size_t
 #include <cstdlib>    // std::abort, where exceptions are off
 #include <new>        // placement new
@@ -2306,17 +2302,15 @@ public:
         // like members swap as they are
         if (m_has_value == _other.m_has_value)
         {
-            using std::swap;
-
             if (m_has_value)
             {
-                swap(*m_value(),
-                     *_other.m_value());
+                internal::swap_values(*m_value(),
+                                      *_other.m_value());
             }
             else
             {
-                swap(*m_error(),
-                     *_other.m_error());
+                internal::swap_values(*m_error(),
+                                      *_other.m_error());
             }
 
             return;
@@ -2749,9 +2743,8 @@ public:
         {
             if (!m_has_value)
             {
-                using std::swap;
-                swap(*m_error(),
-                     *_other.m_error());
+                internal::swap_values(*m_error(),
+                                      *_other.m_error());
             }
 
             return;
