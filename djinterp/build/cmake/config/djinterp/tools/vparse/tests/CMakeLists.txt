@@ -16,14 +16,14 @@
 # counts and their own library: the parse/parsegen foundation's, the argument
 # parser's, and vparse's. The leaves build their libraries a second time, on
 # purpose: the suites need the testing configuration, D_TESTING=1 changes the
-# layout of struct d_parse_machine, and a library and everything linking it
+# layout of struct dj_parse_machine, and a library and everything linking it
 # must agree on that. The libraries the programs link are the production
 # ones (cmake/Djinterp.cmake); the two never meet.
 #
 # path:      /build/cmake/config/djinterp/tools/vparse/tests/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-#                                                            revised: 2026.10.26
+#                                                            revised: 2026.12.28
 #*******************************************************************************
 
 
