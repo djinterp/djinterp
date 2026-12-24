@@ -4,6 +4,11 @@
 # and Clang, held to its punch list; the style of every file, held to its
 # punch list; and a report of the lane names the tree still holds, which
 # fails nothing until that count is 0, and runs whatever the style found.
+# And every test that needs no server three times more: built with the
+# address and undefined-behavior sanitizers; with the thread sanitizer, the
+# suites that start threads; and with GCC's counters, for a table of what the
+# tests ran of each module (scripts/ci/coverage.py), kept with each file's
+# lines that nothing ran.
 # A run can also be started by hand.
 
 name: nightly
@@ -54,3 +59,127 @@ jobs:
       - name: the lane names the tree still holds
         if: ${{ !cancelled() }}
         run: python3 -I scripts/ci/check_lane_names.py --all | tail -n 1
+
+  sanitizers:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # tests: ctest's selection; suites: what is built for it
+          - name: address
+            flags: >-
+              -fsanitize=address,undefined -fno-sanitize-recover=undefined
+              -fno-sanitize=enum
+            tests: --label-exclude needs-server
+            suites: all
+          - name: thread
+            # it follows POSIX threads and their locks, and not C11's, which
+            # dmutex.h takes first
+            flags: -fsanitize=thread -DD_MUTEX_HAS_C11_THREADS=0
+            # the modules with suites that start threads
+            tests: >-
+              --label-regex
+              '^(sync|container|log|option|dynload|net|test|utility)$'
+              --label-exclude needs-server
+            suites: >-
+              djinterp_tests_sync djinterp_tests_container djinterp_tests_log
+              djinterp_tests_option djinterp_tests_dynload djinterp_tests_net
+              djinterp_tests_test djinterp_tests_utility
+    name: sanitizers (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the outside libraries
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev libcurl4-openssl-dev \
+                                  libssh2-1-dev zlib1g-dev libclang-rt-18-dev
+
+      #   A build type of its own, so that no other's flags are added: not
+      # optimized, since the C++ suites take some ten times as long to
+      # compile with the sanitizers' checks when they are, and with line
+      # tables alone
+      #   The enum check is off: a C function's enumeration takes whatever number
+      # its caller has, and the suites pass numbers no name has, to see them
+      # answered.
+      - name: configure
+        id: configure
+        env:
+          CC: clang-18
+          CXX: clang++-18
+          FLAGS: >-
+            -O0 -g1 -fno-omit-frame-pointer ${{ matrix.flags }}
+            -fsanitize-ignorelist=${{ github.workspace }}/djinterp/scripts/ci/sanitizers_known.txt
+        run: >
+          cmake -S build/cmake/config -B "$RUNNER_TEMP/build"
+          -DCMAKE_BUILD_TYPE=Sanitized -DDJINTERP_MEM_TALLY=ON
+          "-DCMAKE_C_FLAGS_SANITIZED=$FLAGS"
+          "-DCMAKE_CXX_FLAGS_SANITIZED=$FLAGS"
+
+      - name: build
+        run: >
+          cmake --build "$RUNNER_TEMP/build" --parallel 4
+          --target ${{ matrix.suites }} -- -k
+
+      #   A suite that asks an allocator for more than there is wants a null
+      # pointer, which malloc gives and the sanitizer by default does not.
+      - name: test
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        env:
+          ASAN_OPTIONS: allocator_may_return_null=1
+          TSAN_OPTIONS: allocator_may_return_null=1
+          UBSAN_OPTIONS: print_stacktrace=1
+        run: >
+          ctest --test-dir "$RUNNER_TEMP/build" ${{ matrix.tests }}
+          --output-on-failure --parallel 4 --timeout 1800
+
+  coverage:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the outside libraries
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev libcurl4-openssl-dev \
+                                  libssh2-1-dev zlib1g-dev
+
+      - name: configure
+        id: configure
+        env:
+          CC: gcc
+          CXX: g++
+        run: >
+          cmake -S build/cmake/config -B "$RUNNER_TEMP/build"
+          -DCMAKE_BUILD_TYPE=Counted
+          "-DCMAKE_C_FLAGS_COUNTED=-O0 --coverage"
+          "-DCMAKE_CXX_FLAGS_COUNTED=-O0 --coverage"
+
+      - name: build
+        run: cmake --build "$RUNNER_TEMP/build" --parallel 4 -- -k
+
+      #   what fails here fails CI's own build of it too, with its output
+      - name: test
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        run: >
+          ctest --test-dir "$RUNNER_TEMP/build" --label-exclude needs-server
+          --parallel 4 --timeout 1800 || true
+
+      - name: what ran of each module
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        run: >
+          python3 -I scripts/ci/coverage.py "$RUNNER_TEMP/build"
+          --markdown --json "$RUNNER_TEMP/coverage.json"
+          >> "$GITHUB_STEP_SUMMARY"
+
+      - name: keep each file's
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage
+          path: ${{ runner.temp }}/coverage.json

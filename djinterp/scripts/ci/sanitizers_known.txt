@@ -1,0 +1,11 @@
+# djinterp - scripts/ci/sanitizers_known.txt
+#
+#   What the nightly job's sanitizers are told to leave alone, in the form of
+# Clang's -fsanitize-ignorelist: a section for the check, then the sources. For
+# faults outside the tree alone; one of the tree's own is to be fixed.
+
+# libstdc++ 14's vector, below C++11 only: a hint to the compiler in
+# _M_range_insert subtracts the size the wrong way round, and so calls every
+# insertion shorter than the vector, and longer than its room, unreachable
+[unreachable]
+src:*/bits/vector.tcc
