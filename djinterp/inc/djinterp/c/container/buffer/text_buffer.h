@@ -17,7 +17,9 @@
 *     the final size is unknown. Use `consolidate` to flatten all chunks
 *     into one contiguous, null-terminated buffer.
 *
-*   Both modes may be active on the same buffer simultaneously.
+*   Both modes may be active on the same buffer simultaneously: an append
+* without chunks consolidates those there are first, so the text keeps the order
+* it was put in.
 *
 * HOW TO USE
 * ----------
@@ -41,7 +43,7 @@
 * path:      /inc/djinterp/c/container/buffer/text_buffer.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -1199,7 +1201,7 @@ d_text_buffer_reverse(
 
 // 1.7.3
 /**
- * @brief Clears the contents of a text buffer.
+ * @brief Clears the contents of a text buffer, overflow chunks included.
  *
  * @param[in,out] _buffer  the text buffer to operate on.
  */

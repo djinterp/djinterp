@@ -435,6 +435,25 @@ d_text_buffer_new_copy(
         buffer->count = _other->count;
     }
 
+    // what is in overflow chunks is in the copy's too
+    for (const struct dj_buffer_chunk* cur = _other->chunks.head;
+         cur;
+         cur = cur->next)
+    {
+        status = d_buffer_common_append_data_chunked(&buffer->chunks,
+                                                     sizeof(char),
+                                                     cur->elements,
+                                                     cur->count,
+                                                     cur->capacity);
+
+        if (d_container_failed(status))
+        {
+            d_text_buffer_free(buffer);
+
+            return status;
+        }
+    }
+
     *_out = buffer;
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -756,7 +775,8 @@ d_text_buffer_reserve(
 // 1.3    string operations (resize mode)
 //------------------------------------------------------------------------------
 /**
- * @brief Makes room for more characters after a text, and its terminator.
+ * @brief Makes room for more characters after a text, and its terminator. What
+ *        is in overflow chunks came before them, so it is consolidated first.
  *
  * @param[in,out] _buffer  the text buffer.
  * @param[in]     _more    how many characters.
@@ -782,7 +802,7 @@ d_internal_text_buffer_make_room(
     size_t          bytes  = 0;
 
     if ( (d_ckd_add(&bytes,
-                    _buffer->count,
+                    d_text_buffer_total_length(_buffer),
                     _more))  ||
          (d_ckd_add(&bytes,
                     bytes,
@@ -791,8 +811,14 @@ d_internal_text_buffer_make_room(
         return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
     }
 
+    // room for all of it at once: consolidating then moves nothing
     dj_container_status_t status = d_text_buffer_ensure_capacity(_buffer,
                                                                  bytes);
+
+    if (!d_container_failed(status))
+    {
+        status = d_text_buffer_consolidate(_buffer);
+    }
 
     if ( (own) &&
          (!d_container_failed(status)) )
@@ -906,9 +932,9 @@ d_text_buffer_append_char(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + 2);
+    dj_container_status_t status = d_internal_text_buffer_make_room(_buffer,
+                                                                    1,
+                                                                    NULL);
 
     if (d_container_failed(status))
     {
@@ -995,10 +1021,9 @@ d_text_buffer_append_formatted(
     }
 
     dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count +
-                                      (size_t)required_size +
-                                      1);
+        d_internal_text_buffer_make_room(_buffer,
+                                         (size_t)required_size,
+                                         NULL);
 
     if (d_container_failed(status))
     {
@@ -1033,15 +1058,40 @@ d_text_buffer_append_buffer_obj(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    // a buffer without storage holds no text: nothing to append
-    if (!_source->data)
+    const size_t length = d_text_buffer_total_length(_source);
+
+    // nothing to append
+    if (length == 0)
     {
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    return d_text_buffer_append_buffer(_destination,
-                                       _source->data,
-                                       _source->count);
+    // room for all of it at once, so that none of it is put in alone. This
+    // consolidates the destination, and with it the source, if they are one
+    dj_container_status_t status =
+        d_internal_text_buffer_make_room(_destination,
+                                         length,
+                                         NULL);
+
+    // the contiguous text, then what is in overflow chunks
+    if (!d_container_failed(status))
+    {
+        status = d_text_buffer_append_buffer(_destination,
+                                             _source->data,
+                                             _source->count);
+    }
+
+    for (const struct dj_buffer_chunk* cur = _source->chunks.head;
+         ( (cur) &&
+           (!d_container_failed(status)) );
+         cur = cur->next)
+    {
+        status = d_text_buffer_append_buffer(_destination,
+                                             (const char*)cur->elements,
+                                             cur->count);
+    }
+
+    return status;
 }
 
 /*
@@ -1622,6 +1672,7 @@ d_text_buffer_set_string(
              _string,
              len + 1);
     _buffer->count = len;
+    d_buffer_common_chunk_list_free(&_buffer->chunks);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -1646,12 +1697,7 @@ d_text_buffer_set_buffer(
     // nothing to copy: the text becomes empty
     if (_length == 0)
     {
-        if (_buffer->data)
-        {
-            _buffer->data[0] = '\0';
-        }
-
-        _buffer->count = 0;
+        d_text_buffer_clear(_buffer);
 
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
@@ -1675,6 +1721,7 @@ d_text_buffer_set_buffer(
              _length);
     _buffer->data[_length] = '\0';
     _buffer->count = _length;
+    d_buffer_common_chunk_list_free(&_buffer->chunks);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -1727,6 +1774,7 @@ d_text_buffer_set_formatted(
               _format,
               args);
     _buffer->count = (size_t)required_size;
+    d_buffer_common_chunk_list_free(&_buffer->chunks);
     va_end(args);
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
@@ -3669,19 +3717,25 @@ d_text_buffer_filter_chunked(
 //------------------------------------------------------------------------------
 /*
 d_text_buffer_clear
-  Clears the contents of a text buffer.
+  Clears the contents of a text buffer, overflow chunks included.
 */
 void
 d_text_buffer_clear(
     struct dj_text_buffer* _buffer
 )
 {
-    if ( (_buffer) &&
-         (_buffer->data) )
+    if (!_buffer)
     {
-        _buffer->count   = 0;
+        return;
+    }
+
+    if (_buffer->data)
+    {
         _buffer->data[0] = '\0';
     }
+
+    _buffer->count = 0;
+    d_buffer_common_chunk_list_free(&_buffer->chunks);
 
     return;
 }
