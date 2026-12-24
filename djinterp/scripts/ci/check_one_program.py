@@ -13,9 +13,18 @@
 # doubles of the archive and compress facades, and the wasm module's C library,
 # which stands in for the platform's.
 #
+#   With --names it asks for more: that each header stands where another system's
+# headers were included first. Windows' define near, far, small, min and max as
+# macros, the BSDs' minor and roundup, <complex.h> complex and I, and a local
+# or a function of such a name does not compile there. The names are defined
+# after the system headers this program takes, and ahead of the tree's.
+#
 #   usage:   python3 scripts/ci/check_one_program.py [options] [LEVEL...]
 #   options: --cxx CXX    the compiler (default: clang++; g++ does as well),
 #                         which takes the C unit too, by -x c
+#            --first H    a system header to include ahead of them all; may be
+#                         given again
+#            --names      define what other systems' headers define, first
 #            --tree DIR   the tree (default: the one this script is in)
 #   LEVEL    a level, as -std= takes it (default: c99, c17, c++98, c++11, c++17
 #            and c++20)
@@ -37,23 +46,116 @@ import sys
 TREE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(
     __file__))))
 LEVELS = ('c99', 'c17', 'c++98', 'c++11', 'c++17', 'c++20')
+LIBRARIES = ('djinterp', 're_std')
 LEFT_OUT = ('/djinterp/tools/', '/djinterp/config/', '/pack_facade/',
             '/modules/wasm/c/libc/')
 # what a POSIX unit defines before its first header, as the ladder does
 MACROS = ('-D_XOPEN_SOURCE=700', '-D_DEFAULT_SOURCE')
+# what other systems' headers define, as they define it: windows.h's, those of
+# the BSDs' and macOS's <sys/types.h> and <sys/param.h>, <termios.h>'s and the
+# C <complex.h>'s, which a C++ compiler does not take from it
+NAMES = """
+#define near
+#define far
+#define NEAR
+#define FAR
+#define small char
+#define hyper __int64
+#define interface struct
+#define cdecl
+#define pascal
+#define IN
+#define OUT
+#define OPTIONAL
+#define ERROR 0
+#define NO_ERROR 0L
+#define DELETE (0x00010000L)
+#define STRICT 1
+#define ABSOLUTE 1
+#define RELATIVE 2
+#define TRANSPARENT 1
+#define OPAQUE 2
+#define ALTERNATE 1
+#define WINDING 2
+#define DIFFERENCE 11
+#define IGNORE 0
+#define INFINITE 0xFFFFFFFF
+#define VOID void
+#define CONST const
+#define TRUE 1
+#define FALSE 0
+#define DOMAIN 1
+#define SING 2
+#define OVERFLOW 3
+#define UNDERFLOW 4
+#define min(a, b) (((a) < (b)) ? (a) : (b))
+#define max(a, b) (((a) > (b)) ? (a) : (b))
+#define MIN(a, b) (((a) < (b)) ? (a) : (b))
+#define MAX(a, b) (((a) > (b)) ? (a) : (b))
+#define major(x) ((int)(((unsigned)(x) >> 8) & 0xff))
+#define minor(x) ((int)((x) & 0xffff00ff))
+#define makedev(x, y) (((x) << 8) | (y))
+#define howmany(x, y) (((x) + ((y) - 1)) / (y))
+#define roundup(x, y) ((((x) + ((y) - 1)) / (y)) * (y))
+#define rounddown(x, y) (((x) / (y)) * (y))
+#define powerof2(x) ((((x) - 1) & (x)) == 0)
+#define setbit(a, i) ((a)[(i) / 8] |= 1 << ((i) % 8))
+#define clrbit(a, i) ((a)[(i) / 8] &= ~(1 << ((i) % 8)))
+#define isset(a, i) ((a)[(i) / 8] & (1 << ((i) % 8)))
+#define isclr(a, i) (((a)[(i) / 8] & (1 << ((i) % 8))) == 0)
+#define NBBY 8
+#define ECHO 0x00000008
+#define CTRL(x) ((x) & 037)
+#define B0 0
+#define NL0 0
+#define CR0 0
+#define TAB0 0
+#define BS0 0
+#define VT0 0
+#define FF0 0
+#define unix 1
+#define linux 1
+#ifndef __cplusplus
+    #define complex _Complex
+    #define I 1.0fi
+#endif
+"""
 REFUSED = re.compile(r'^(.+?):(\d+)(?::\d+)?: (?:fatal )?error: (.*)$', re.M)
 
 
 def headers(root, endings):
     """Every header the program includes, by its path under inc/."""
     found = []
-    for folder, folders, files in os.walk(os.path.join(root, 'djinterp')):
-        folders.sort()
-        for name in sorted(files):
-            path = os.path.join(folder, name).replace(os.sep, '/')
-            if (name.endswith(endings) and
-                    not any(part in path for part in LEFT_OUT)):
-                found.append(os.path.relpath(path, root).replace(os.sep, '/'))
+    for library in LIBRARIES:
+        for folder, folders, files in os.walk(os.path.join(root, library)):
+            folders.sort()
+            for name in sorted(files):
+                path = os.path.join(folder, name).replace(os.sep, '/')
+                if (name.endswith(endings) and
+                        not any(part in path for part in LEFT_OUT)):
+                    found.append(os.path.relpath(path,
+                                                 root).replace(os.sep, '/'))
+    return found
+
+
+def system_headers(compiler, level, root, source):
+    """The headers outside the tree that a header inside it includes, as it
+    spells them."""
+    language = 'c++' if '++' in level else 'c'
+    result = subprocess.run([compiler, '-std=' + level, '-w', '-E', '-dI',
+                             '-I', root] + list(MACROS) +
+                            ['-x', language, '-'], input=source,
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+                            universal_newlines=True)
+    root = os.path.abspath(root)
+    found = []
+    inside = False  # whether the line is one of the tree's
+    for path, name in re.findall(r'(?m)^# \d+ "([^"]*)"|^#include (<[^>]+>)',
+                                 result.stdout):
+        if path:
+            inside = os.path.abspath(path).startswith(root)
+        elif inside and name not in found:
+            found.append(name)
     return found
 
 
@@ -81,6 +183,12 @@ def main():
     parser = argparse.ArgumentParser(description='all headers, one program')
     parser.add_argument('--cxx', default='clang++')
     parser.add_argument('--tree', default=TREE)
+    parser.add_argument('--first', action='append', default=[],
+                        metavar='HEADER',
+                        help='a header to include ahead of them all; may be '
+                             'given again')
+    parser.add_argument('--names', action='store_true',
+                        help="define what other systems' headers define")
     parser.add_argument('levels', nargs='*')
     options = parser.parse_args()
     root = os.path.join(options.tree, 'inc')
@@ -88,7 +196,14 @@ def main():
     for level in options.levels or LEVELS:
         names = headers(root, ('.h', '.hpp') if '++' in level else ('.h',))
         source = ''.join('#include "%s"\n' % name for name in names)
+        first = ''.join('#include <%s>\n' % name for name in options.first)
         try:
+            if options.names:
+                outside = system_headers(options.cxx, level, root, source)
+                first += ''.join('#include %s\n' % name for name in outside)
+                first += re.sub(r'(?m)^#define (\w+)', r'#undef \1\n#define \1',
+                                NAMES)
+            source = first + source
             found = refusals(options.cxx, level, root, source)
         except OSError as error:
             print('check_one_program: %s: %s' % (options.cxx, error))

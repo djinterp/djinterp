@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/text_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -649,7 +649,7 @@ public:
         }
 
         std::size_t n =
-            std::min(this->size(), _cap);
+            (std::min)(this->size(), _cap);
 
         std::memcpy(_buf, m_content_begin(), n);
 
@@ -913,7 +913,7 @@ public:
 
     size_type max_size() const noexcept
     {
-        return std::numeric_limits<size_type>::max()
+        return (std::numeric_limits<size_type>::max)()
             - 1;
     }
 
@@ -1069,7 +1069,7 @@ private:
 
         // overflow check
         if (_new_usable >=
-            std::numeric_limits<size_type>::max())
+            (std::numeric_limits<size_type>::max)())
         {
             return false;
         }

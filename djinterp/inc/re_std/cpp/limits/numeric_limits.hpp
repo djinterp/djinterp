@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/limits/numeric_limits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_LIMITS_NUMERIC_LIMITS_HPP
@@ -244,7 +244,7 @@ namespace re_std
          * @return Type().
          */
         static RE_STD_CONSTEXPR
-        Type min() RE_STD_NOEXCEPT
+        Type (min)() RE_STD_NOEXCEPT
         {
             return Type();
         }
@@ -259,7 +259,7 @@ namespace re_std
          * @return Type().
          */
         static RE_STD_CONSTEXPR
-        Type max() RE_STD_NOEXCEPT
+        Type (max)() RE_STD_NOEXCEPT
         {
             return Type();
         }
@@ -428,7 +428,7 @@ namespace internal
          * @return the maximum.
          */
         static RE_STD_CONSTEXPR
-        Type max() RE_STD_NOEXCEPT
+        Type (max)() RE_STD_NOEXCEPT
         {
             // all `digits` value-bits set, masked out of an all-ones widest uint.
             return static_cast<Type>(
@@ -442,9 +442,9 @@ namespace internal
          * @return -max() - 1 for a signed type, 0 for an unsigned one.
          */
         static RE_STD_CONSTEXPR
-        Type min() RE_STD_NOEXCEPT
+        Type (min)() RE_STD_NOEXCEPT
         {
-            return is_signed ? static_cast<Type>( -max() - 1 )
+            return is_signed ? static_cast<Type>( -(max)() - 1 )
                              : static_cast<Type>(0);
         }
 
@@ -456,7 +456,7 @@ namespace internal
         static RE_STD_CONSTEXPR
         Type lowest() RE_STD_NOEXCEPT
         {
-            return min();
+            return (min)();
         }
 
         /**
@@ -563,7 +563,7 @@ namespace internal
          * @return false.
          */
         static RE_STD_CONSTEXPR
-        bool min() RE_STD_NOEXCEPT
+        bool (min)() RE_STD_NOEXCEPT
         {
             return false;
         }
@@ -574,7 +574,7 @@ namespace internal
          * @return true.
          */
         static RE_STD_CONSTEXPR
-        bool max() RE_STD_NOEXCEPT
+        bool (max)() RE_STD_NOEXCEPT
         {
             return true;
         }
@@ -791,7 +791,7 @@ namespace internal
          * @return RE_STD_FLT_MIN.
          */
         static RE_STD_CONSTEXPR
-        float min() RE_STD_NOEXCEPT
+        float (min)() RE_STD_NOEXCEPT
         {
             return RE_STD_FLT_MIN;
         }
@@ -802,7 +802,7 @@ namespace internal
          * @return RE_STD_FLT_MAX.
          */
         static RE_STD_CONSTEXPR
-        float max() RE_STD_NOEXCEPT
+        float (max)() RE_STD_NOEXCEPT
         {
             return RE_STD_FLT_MAX;
         }
@@ -969,7 +969,7 @@ namespace internal
          * @return RE_STD_DBL_MIN.
          */
         static RE_STD_CONSTEXPR
-        double min() RE_STD_NOEXCEPT
+        double (min)() RE_STD_NOEXCEPT
         {
             return RE_STD_DBL_MIN;
         }
@@ -980,7 +980,7 @@ namespace internal
          * @return RE_STD_DBL_MAX.
          */
         static RE_STD_CONSTEXPR
-        double max() RE_STD_NOEXCEPT
+        double (max)() RE_STD_NOEXCEPT
         {
             return RE_STD_DBL_MAX;
         }
@@ -1147,7 +1147,7 @@ namespace internal
          * @return RE_STD_LDBL_MIN.
          */
         static RE_STD_CONSTEXPR
-        long double min() RE_STD_NOEXCEPT
+        long double (min)() RE_STD_NOEXCEPT
         {
             return RE_STD_LDBL_MIN;
         }
@@ -1158,7 +1158,7 @@ namespace internal
          * @return RE_STD_LDBL_MAX.
          */
         static RE_STD_CONSTEXPR
-        long double max() RE_STD_NOEXCEPT
+        long double (max)() RE_STD_NOEXCEPT
         {
             return RE_STD_LDBL_MAX;
         }

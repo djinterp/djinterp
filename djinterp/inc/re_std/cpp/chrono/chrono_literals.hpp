@@ -68,7 +68,7 @@
 * path:      /inc/re_std/cpp/chrono/chrono_literals.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_LITERALS_HPP
@@ -85,6 +85,16 @@
 #include "../ratio/ratio.hpp"           // ratio
 #include "../ratio/ratio_typedefs.hpp"  // milli, micro, nano
 
+
+// RE_STD_CHRONO_OPERATOR_MIN
+//   macro: the literal operator's name. In one token with its quotes, min is not
+// taken by the function-like macro <windows.h> defines unless NOMINMAX is; but
+// C++11 asks for a space there, so at that level a program needs NOMINMAX.
+#if RE_STD_LANG_IS_CPP14_OR_HIGHER
+    #define RE_STD_CHRONO_OPERATOR_MIN  operator""min
+#else
+    #define RE_STD_CHRONO_OPERATOR_MIN  operator"" min
+#endif
 
 namespace re_std
 {
@@ -153,7 +163,7 @@ inline namespace chrono_literals
      */
     RE_STD_CONSTEXPR
     chrono::minutes
-    operator"" min(
+    RE_STD_CHRONO_OPERATOR_MIN(
         unsigned long long _v
     )
     {
@@ -169,7 +179,7 @@ inline namespace chrono_literals
      */
     RE_STD_CONSTEXPR
     chrono::duration<long double, ratio<60> >
-    operator"" min(
+    RE_STD_CHRONO_OPERATOR_MIN(
         long double _v
     )
     {
@@ -394,6 +404,8 @@ namespace chrono
 }
 
 }  // re_std
+
+#undef RE_STD_CHRONO_OPERATOR_MIN
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

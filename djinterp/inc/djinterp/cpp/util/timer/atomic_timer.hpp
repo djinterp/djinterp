@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/util/timer/atomic_timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -129,7 +129,7 @@ public:
     // max_ticks
     //   constant: the most ticks a DAtomicTimer holds: half the rep's range,
     // so that v and the running bit fit one word.
-    static D_CONSTEXPR_VAR rep max_ticks = std::numeric_limits<rep>::max() / 2;
+    static D_CONSTEXPR_VAR rep max_ticks = (std::numeric_limits<rep>::max)() / 2;
 
     // 1.1.1
     // Construction
@@ -386,7 +386,7 @@ public:
      *
      * @return the limit, or zero when none is set.
      */
-    Duration max() const D_NOEXCEPT
+    Duration (max)() const D_NOEXCEPT
     {
         return m_max;
     }
@@ -532,7 +532,7 @@ private:
     {
         // past the rep's top: held at the upper bound
         if ( (rep(0) < _b) &&
-             ((std::numeric_limits<rep>::max() - _b) < _a) )
+             (((std::numeric_limits<rep>::max)() - _b) < _a) )
         {
             _is_exact = false;
 
@@ -541,7 +541,7 @@ private:
 
         // past the rep's bottom: held at the lower bound
         if ( (_b < rep(0)) &&
-             (_a < (std::numeric_limits<rep>::min() - _b)) )
+             (_a < ((std::numeric_limits<rep>::min)() - _b)) )
         {
             _is_exact = false;
 
@@ -592,7 +592,7 @@ private:
     ) D_NOEXCEPT
     {
         // every other amount negates safely
-        if (_b != std::numeric_limits<rep>::min())
+        if (_b != (std::numeric_limits<rep>::min)())
         {
             return m_held_sum(_a,
                               static_cast<rep>(-_b),
@@ -602,7 +602,7 @@ private:
         }
 
         const rep first = m_held_sum(_a,
-                                     std::numeric_limits<rep>::max(),
+                                     (std::numeric_limits<rep>::max)(),
                                      _lo,
                                      _hi,
                                      _is_exact);

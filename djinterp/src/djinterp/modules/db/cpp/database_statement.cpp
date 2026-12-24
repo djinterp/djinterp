@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/db/cpp/database_statement.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database_statement.hpp"  // corresponding header
 
@@ -492,11 +492,11 @@ DValue DBufferedResultSet::get_value(
                 return (held.as.integer != 0);
             }
 
-            if ( (type == DFieldType::integer)                      &&
+            if ( (type == DFieldType::integer)                        &&
                  (held.as.integer >=
-                      std::numeric_limits<re_std::int32_t>::min())  &&
+                      (std::numeric_limits<re_std::int32_t>::min)())  &&
                  (held.as.integer <=
-                      std::numeric_limits<re_std::int32_t>::max()) )
+                      (std::numeric_limits<re_std::int32_t>::max)()) )
             {
                 return static_cast<re_std::int32_t>(held.as.integer);
             }
@@ -567,9 +567,9 @@ DBufferedResultSet::get_int(
         return std::nullopt;
     }
 
-    if ( (d_db_value_int64(&held, &read) != 0)                 ||
-         (read < std::numeric_limits<re_std::int32_t>::min())  ||
-         (read > std::numeric_limits<re_std::int32_t>::max()) )
+    if ( (d_db_value_int64(&held, &read) != 0)                   ||
+         (read < (std::numeric_limits<re_std::int32_t>::min)())  ||
+         (read > (std::numeric_limits<re_std::int32_t>::max)()) )
     {
         return refuse_conversion("get_int", _index, held, "a 32-bit integer");
     }

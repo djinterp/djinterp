@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/option/option_env_registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_env_registry.h"  // corresponding header
 // std
@@ -1034,15 +1034,15 @@ d_internal_option_env_registry_within(
     size_t*                     _length
 )
 {
-    const char* const near = d_option_env_suggest(_frame,
+    const char* const nearby = d_option_env_suggest(_frame,
                                                   _name,
                                                   _size);
-    const char* const dot  = (const char*)memchr(_name,
+    const char* const dot    = (const char*)memchr(_name,
                                                  '.',
                                                  _size);
 
     // no name near enough
-    if (near == NULL)
+    if (nearby == NULL)
     {
         return 0;
     }
@@ -1056,8 +1056,8 @@ d_internal_option_env_registry_within(
         d_internal_option_env_registry_append(_buffer,
                                               _capacity,
                                               _length,
-                                              near,
-                                              strlen(near));
+                                              nearby,
+                                              strlen(nearby));
         d_internal_option_env_registry_append(_buffer,
                                               _capacity,
                                               _length,
@@ -1080,8 +1080,8 @@ d_internal_option_env_registry_within(
     d_internal_option_env_registry_append(_buffer,
                                           _capacity,
                                           _length,
-                                          near,
-                                          strlen(near));
+                                          nearby,
+                                          strlen(nearby));
 
     return 1;
 }

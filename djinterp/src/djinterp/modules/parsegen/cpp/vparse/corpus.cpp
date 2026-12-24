@@ -18,7 +18,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "djinterp/modules/parsegen/cpp/vparse/corpus.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -155,7 +155,7 @@ std::size_t height_of(
             // part by part
             for (const ebnf::DNodePtr& kid : _node.m_kids)
             {
-                out = std::max(out,
+                out = (std::max)(out,
                                height_of(*kid,
                                          _walker));
             }
@@ -168,7 +168,7 @@ std::size_t height_of(
             // alternative by alternative
             for (const ebnf::DNodePtr& kid : _node.m_kids)
             {
-                out = std::min(out,
+                out = (std::min)(out,
                                height_of(*kid,
                                          _walker));
             }
@@ -224,7 +224,7 @@ std::size_t choose(
         if (height != NONE)
         {
             ways.push_back(at);
-            lowest = std::min(lowest,
+            lowest = (std::min)(lowest,
                               height);
         }
     }
@@ -272,7 +272,7 @@ void repeat(
                                          _walker) != NONE);
     const std::size_t least = (_node.m_kind == ebnf::N_PLUS) ? 1u
                                                            : 0u;
-    const std::size_t most  = std::max(least,
+    const std::size_t most  = (std::max)(least,
                                        _walker.m_how->m_repeats);
     const std::size_t times = (!ends)  ? 0u
                             : _cheap   ? least

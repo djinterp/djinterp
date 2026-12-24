@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/util/counter/counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -124,7 +124,7 @@ public:
         : m_value(value_type{0}),
           m_initial(value_type{0}),
           m_min(std::numeric_limits<value_type>::lowest()),
-          m_max(std::numeric_limits<value_type>::max()),
+          m_max((std::numeric_limits<value_type>::max)()),
           m_children(),
           m_observed()
     {}
@@ -142,7 +142,7 @@ public:
     DCounter(
         value_type _initial,
         value_type _min = std::numeric_limits<value_type>::lowest(),
-        value_type _max = std::numeric_limits<value_type>::max()
+        value_type _max = (std::numeric_limits<value_type>::max)()
     ) D_NOEXCEPT
         : m_value(_initial),
           m_initial(_initial),
@@ -369,15 +369,15 @@ public:
     ) D_NOEXCEPT
     {
         const unsigned_type most     =
-            static_cast<unsigned_type>(std::numeric_limits<value_type>::max());
+            static_cast<unsigned_type>((std::numeric_limits<value_type>::max)());
         bool                is_exact = true;
 
         // a signed type's movement can be twice its max(), and one more
         while (_magnitude > most)
         {
             const bool step = (_is_up)
-                ? _target.increment(std::numeric_limits<value_type>::max())
-                : _target.decrement(std::numeric_limits<value_type>::max());
+                ? _target.increment((std::numeric_limits<value_type>::max)())
+                : _target.decrement((std::numeric_limits<value_type>::max)());
 
             is_exact    = ( (step) &&
                             (is_exact) );
@@ -410,7 +410,7 @@ public:
         if (!distance_fits(_from,
                            _to))
         {
-            return std::numeric_limits<value_type>::max();
+            return (std::numeric_limits<value_type>::max)();
         }
 
         return static_cast<value_type>(_to - _from);
@@ -437,7 +437,7 @@ public:
                        (std::is_signed_v<value_type>) )
         {
             return !( (_from < value_type{0}) &&
-                      (_to > (std::numeric_limits<value_type>::max() +
+                      (_to > ((std::numeric_limits<value_type>::max)() +
                               _from)) );
         }
 
@@ -487,7 +487,7 @@ public:
         value_type _ceiling
     ) D_NOEXCEPT
     {
-        return ( (_value > (std::numeric_limits<value_type>::max() +
+        return ( (_value > ((std::numeric_limits<value_type>::max)() +
                             _amount)) ||
                  (_ceiling < (_value - _amount)) );
     }
@@ -523,7 +523,7 @@ public:
      * @return the lower bound.
      */
     D_CONSTEXPR
-    value_type min() const D_NOEXCEPT
+    value_type (min)() const D_NOEXCEPT
     {
         return m_min;
     }
@@ -534,7 +534,7 @@ public:
      * @return the upper bound.
      */
     D_CONSTEXPR
-    value_type max() const D_NOEXCEPT
+    value_type (max)() const D_NOEXCEPT
     {
         return m_max;
     }
@@ -578,7 +578,7 @@ public:
     self_type& add_child(
         value_type _initial = value_type{0},
         value_type _min     = std::numeric_limits<value_type>::lowest(),
-        value_type _max     = std::numeric_limits<value_type>::max()
+        value_type _max     = (std::numeric_limits<value_type>::max)()
     )
     {
         m_children.emplace_back(_initial,

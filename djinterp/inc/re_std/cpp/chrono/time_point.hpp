@@ -51,7 +51,7 @@
 * path:      /inc/re_std/cpp/chrono/time_point.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_TIME_POINT_HPP
@@ -200,9 +200,9 @@ namespace chrono
          * @return time_point(duration::min()).
          */
         static RE_STD_CONSTEXPR
-        time_point min() RE_STD_NOEXCEPT
+        time_point (min)() RE_STD_NOEXCEPT
         {
-            return time_point(duration::min());
+            return time_point((duration::min)());
         }
 
         /**
@@ -211,9 +211,9 @@ namespace chrono
          * @return time_point(duration::max()).
          */
         static RE_STD_CONSTEXPR
-        time_point max() RE_STD_NOEXCEPT
+        time_point (max)() RE_STD_NOEXCEPT
         {
-            return time_point(duration::max());
+            return time_point((duration::max)());
         }
     };
 

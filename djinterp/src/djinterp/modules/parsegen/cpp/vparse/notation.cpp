@@ -8,7 +8,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/notation.cpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/notation.hpp"  // corresponding header
@@ -229,7 +229,7 @@ long read_limit(
 )
 {
     const long base = DMachine().m_step_limit;
-    const long most = std::numeric_limits<long>::max();
+    const long most = (std::numeric_limits<long>::max)();
 
     // a budget that would not fit in a long is the most a long holds
     if (_length > static_cast<std::size_t>((most - base) /

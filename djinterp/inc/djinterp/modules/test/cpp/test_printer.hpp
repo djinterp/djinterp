@@ -83,7 +83,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_printer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -262,7 +262,7 @@ struct DIndentState
      *
      * @return the most levels.
      */
-    std::size_t max() const D_NOEXCEPT
+    std::size_t (max)() const D_NOEXCEPT
     {
         return m_max;
     }

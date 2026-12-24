@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/util/counter/mutex_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -151,7 +151,7 @@ public:
     DMutexCounter(
         value_type _initial,
         value_type _min = std::numeric_limits<value_type>::lowest(),
-        value_type _max = std::numeric_limits<value_type>::max()
+        value_type _max = (std::numeric_limits<value_type>::max)()
     )
         : m_counter(_initial,
                     _min,
@@ -381,11 +381,11 @@ public:
      *
      * @return the lower bound.
      */
-    value_type min() const
+    value_type (min)() const
     {
         read_guard guard(m_mutex);
 
-        return m_counter.min();
+        return (m_counter.min)();
     }
 
     /**
@@ -393,11 +393,11 @@ public:
      *
      * @return the upper bound.
      */
-    value_type max() const
+    value_type (max)() const
     {
         read_guard guard(m_mutex);
 
-        return m_counter.max();
+        return (m_counter.max)();
     }
 
     /**
@@ -442,7 +442,7 @@ public:
     self_type& add_child(
         value_type _initial = value_type{0},
         value_type _min     = std::numeric_limits<value_type>::lowest(),
-        value_type _max     = std::numeric_limits<value_type>::max()
+        value_type _max     = (std::numeric_limits<value_type>::max)()
     )
     {
         write_guard guard(m_mutex);

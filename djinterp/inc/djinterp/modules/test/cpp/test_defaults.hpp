@@ -5617,7 +5617,7 @@ render_run_pipe_table(
         // its widest cell
         for (i = 0; i < rows.size(); ++i)
         {
-            w[c] = std::max(w[c],
+            w[c] = (std::max)(w[c],
                             internal::cell_width(rows[i][c]));
         }
     }
@@ -5724,13 +5724,13 @@ render_report_pipe_table(
     // each column's widest cell
     for (i = 0; i < results.size(); ++i)
     {
-        w_mod  = std::max(w_mod,
+        w_mod  = (std::max)(w_mod,
                           internal::cell_width(mods[i]));
-        w_unit = std::max(w_unit,
+        w_unit = (std::max)(w_unit,
                           internal::cell_width(units[i]));
-        w_res  = std::max(w_res,
+        w_res  = (std::max)(w_res,
                           internal::cell_width(results[i]));
-        w_chk  = std::max(w_chk,
+        w_chk  = (std::max)(w_chk,
                           internal::cell_width(checks[i]));
     }
 

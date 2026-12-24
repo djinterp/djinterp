@@ -119,7 +119,7 @@ struct DBsdScanner
             return;
         }
 
-        int dfd = ::dirfd(dir);
+        int dfd = dirfd(dir);
 
         struct dirent* ent;
 

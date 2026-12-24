@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/option/option_env.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -505,7 +505,7 @@ public:
         struct dj_option_env_checked* _checked = D_NULLPTR
     )
     {
-        char                    small[64];
+        char                    local[64];
         struct dj_option_result result;
         std::size_t             length;
 
@@ -525,16 +525,16 @@ public:
                                          _value,
                                          std::strlen(_value),
                                          _source,
-                                         small,
-                                         sizeof(small),
+                                         local,
+                                         sizeof(local),
                                          &result,
                                          _checked);
 
         // a text that fit the small buffer is copied from it
         if ( (length != static_cast<std::size_t>(-1)) &&
-             (length < sizeof(small)) )
+             (length < sizeof(local)) )
         {
-            _text.assign(small,
+            _text.assign(local,
                          length);
         }
         // else the text is formatted again at its full length
@@ -638,12 +638,12 @@ private:
         bool     _quoted
     ) const
     {
-        char              small[64];
+        char              local[64];
         const std::size_t length = m_write(_var,
                                            _scope,
                                            _quoted,
-                                           small,
-                                           sizeof(small));
+                                           local,
+                                           sizeof(local));
 
         // a value that would not format gives an empty string
         if (length == static_cast<std::size_t>(-1))
@@ -652,9 +652,9 @@ private:
         }
 
         // a text that fit the small buffer is taken from it
-        if (length < sizeof(small))
+        if (length < sizeof(local))
         {
-            return std::string(small,
+            return std::string(local,
                                length);
         }
 

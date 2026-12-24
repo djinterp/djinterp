@@ -553,7 +553,7 @@ public:
             return 0;
         }
 
-        std::size_t _n = std::min(this->size(), _cap);
+        std::size_t _n = (std::min)(this->size(), _cap);
 
         std::memcpy(_buf, this->data(), _n);
 
@@ -740,7 +740,7 @@ public:
 
     size_type max_size() const noexcept
     {
-        return std::numeric_limits<size_type>::max();
+        return (std::numeric_limits<size_type>::max)();
     }
 
     // clear

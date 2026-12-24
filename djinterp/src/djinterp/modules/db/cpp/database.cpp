@@ -17,7 +17,7 @@
 * path:      /src/djinterp/modules/db/cpp/database.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/cpp/database.hpp"  // corresponding header
 
@@ -821,7 +821,7 @@ bool read_time_point(
         (days_from_civil(year, month, day) * 86400) + within;
     const re_std::int64_t limit =
         std::chrono::duration_cast<std::chrono::seconds>(
-            clock_duration::max()).count() - 1;
+            (clock_duration::max)()).count() - 1;
 
     // a point the clock cannot hold
     if ( (seconds > limit) ||
@@ -2360,9 +2360,9 @@ DResult<DValue> string_to_value(
         {
             re_std::int64_t read = 0;
 
-            if ( (!read_int64(_str, read))                             ||
-                 (read < std::numeric_limits<re_std::int32_t>::min())  ||
-                 (read > std::numeric_limits<re_std::int32_t>::max()) )
+            if ( (!read_int64(_str, read))                               ||
+                 (read < (std::numeric_limits<re_std::int32_t>::min)())  ||
+                 (read > (std::numeric_limits<re_std::int32_t>::max)()) )
             {
                 return refuse_value(_str, "a 32-bit integer");
             }

@@ -48,7 +48,7 @@
 * path:      /inc/re_std/cpp/algorithm/shuffle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -97,8 +97,8 @@ _shuffle_uniform_index_(
 {
     typedef typename URBG::result_type result_type;
 
-    const result_type u_min = URBG::min();
-    const result_type u_max = URBG::max();
+    const result_type u_min = (URBG::min)();
+    const result_type u_max = (URBG::max)();
 
     // shift the URBG range to [0, span]
     const result_type span = u_max - u_min;  // M = size - 1

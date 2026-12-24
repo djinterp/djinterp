@@ -6,7 +6,7 @@
 * path:      /src/djinterp/cpp/util/git.cpp
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // FLOOR, FOR NOW: below C++11 this file is empty, rather than an error (round
 // 2's rule). The owner's ruling: compile at every level first; port down only
@@ -79,7 +79,7 @@ NS_END  // internal
 //==============================================================================
 
 const commit_log::size_type commit_log::max_size =
-    std::numeric_limits<commit_log::size_type>::max();
+    (std::numeric_limits<commit_log::size_type>::max)();
 
 commit_log::commit_log()
     : m_commits()

@@ -54,7 +54,7 @@
 * path:      /inc/re_std/cpp/utility/intcmp.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_INTCMP_HPP
@@ -381,8 +381,8 @@ in_range(
     T _t
 ) RE_STD_NOEXCEPT
 {
-    return re_std::cmp_greater_equal(_t, std::numeric_limits<R>::min())
-        && re_std::cmp_less_equal(_t, std::numeric_limits<R>::max());
+    return re_std::cmp_greater_equal(_t, (std::numeric_limits<R>::min)())
+        && re_std::cmp_less_equal(_t, (std::numeric_limits<R>::max)());
 }
 
 }  // re_std

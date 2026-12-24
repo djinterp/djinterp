@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/chrono/duration_values.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_DURATION_VALUES_HPP
@@ -89,7 +89,7 @@ namespace chrono
          * @return numeric_limits<Rep>::lowest().
          */
         static RE_STD_CONSTEXPR
-        Rep min() RE_STD_NOEXCEPT
+        Rep (min)() RE_STD_NOEXCEPT
         {
             return numeric_limits<Rep>::lowest();
         }
@@ -100,9 +100,9 @@ namespace chrono
          * @return numeric_limits<Rep>::max().
          */
         static RE_STD_CONSTEXPR
-        Rep max() RE_STD_NOEXCEPT
+        Rep (max)() RE_STD_NOEXCEPT
         {
-            return numeric_limits<Rep>::max();
+            return (numeric_limits<Rep>::max)();
         }
     };
 

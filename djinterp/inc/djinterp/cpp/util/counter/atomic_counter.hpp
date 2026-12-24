@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/util/counter/atomic_counter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -125,7 +125,7 @@ public:
         : m_value(value_type{0}),
           m_initial(value_type{0}),
           m_min(std::numeric_limits<value_type>::lowest()),
-          m_max(std::numeric_limits<value_type>::max())
+          m_max((std::numeric_limits<value_type>::max)())
     {}
 
     /**
@@ -138,7 +138,7 @@ public:
     DAtomicCounter(
         value_type _initial,
         value_type _min = std::numeric_limits<value_type>::lowest(),
-        value_type _max = std::numeric_limits<value_type>::max()
+        value_type _max = (std::numeric_limits<value_type>::max)()
     ) D_NOEXCEPT
         : m_value(_initial),
           m_initial(_initial),
@@ -631,7 +631,7 @@ public:
      *         synchronization.
      */
     D_CONSTEXPR
-    value_type min() const D_NOEXCEPT
+    value_type (min)() const D_NOEXCEPT
     {
         return m_min;
     }
@@ -643,7 +643,7 @@ public:
      *         synchronization.
      */
     D_CONSTEXPR
-    value_type max() const D_NOEXCEPT
+    value_type (max)() const D_NOEXCEPT
     {
         return m_max;
     }

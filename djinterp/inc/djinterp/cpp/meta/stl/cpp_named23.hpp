@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named23.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -893,8 +893,8 @@ D_NAMESPACE(concepts)
           requires(G _g)
           {
               { _g()     } -> std::same_as<typename G::result_type>;
-              { G::min() } -> std::same_as<typename G::result_type>;
-              { G::max() } -> std::same_as<typename G::result_type>;
+              { (G::min)() } -> std::same_as<typename G::result_type>;
+              { (G::max)() } -> std::same_as<typename G::result_type>;
           } );
 
     // explicit_random_number_engine
@@ -925,8 +925,8 @@ D_NAMESPACE(concepts)
         typename D::param_type;
         { _d(_gen)   } -> std::same_as<typename D::result_type>;
         { _cd.param() } -> std::same_as<typename D::param_type>;
-        { _cd.min()  } -> std::same_as<typename D::result_type>;
-        { _cd.max()  } -> std::same_as<typename D::result_type>;
+        { (_cd.min)() } -> std::same_as<typename D::result_type>;
+        { (_cd.max)() } -> std::same_as<typename D::result_type>;
         _d.reset();
     };
 

@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parsegen/cpp/vparse/peg.cpp
 * link(s):   TBA
 * author(s): vparse                                          created: 2026.06.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "djinterp/modules/parsegen/cpp/vparse/peg.hpp"  // corresponding header
@@ -1299,7 +1299,7 @@ bool run(
     s.m_data      = _state.m_data;
     s.m_len       = static_cast<int>(_state.m_length);
     s.m_off       = static_cast<int>(_state.m_offset);
-    s.m_positions = std::max(_state.m_length,
+    s.m_positions = (std::max)(_state.m_length,
                            _state.m_offset) + 1u;
 
     // a profile counts from the first step, at every position the cursor
@@ -1538,7 +1538,7 @@ void accumulate(
         }
     }
 
-    const std::size_t rules = std::min(_total.m_rules.size(),
+    const std::size_t rules = (std::min)(_total.m_rules.size(),
                                        _run.m_rules.size());
 
     // rule by rule
@@ -1575,15 +1575,15 @@ void accumulate(
     _total.m_revisits     += _run.m_revisits;
     _total.m_memo_hits    += _run.m_memo_hits;
     _total.m_memo_misses  += _run.m_memo_misses;
-    _total.m_memo_entries  = std::max(_total.m_memo_entries,
+    _total.m_memo_entries  = (std::max)(_total.m_memo_entries,
                                     _run.m_memo_entries);
-    _total.m_peak_calls    = std::max(_total.m_peak_calls,
+    _total.m_peak_calls    = (std::max)(_total.m_peak_calls,
                                     _run.m_peak_calls);
-    _total.m_peak_back     = std::max(_total.m_peak_back,
+    _total.m_peak_back     = (std::max)(_total.m_peak_back,
                                     _run.m_peak_back);
-    _total.m_peak_marks    = std::max(_total.m_peak_marks,
+    _total.m_peak_marks    = (std::max)(_total.m_peak_marks,
                                     _run.m_peak_marks);
-    _total.m_peak_caps     = std::max(_total.m_peak_caps,
+    _total.m_peak_caps     = (std::max)(_total.m_peak_caps,
                                     _run.m_peak_caps);
 
     return;

@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/cpp/meta/stl/cpp_named11.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -1697,8 +1697,8 @@ NS_INTERNAL
             std::is_unsigned<typename G::result_type>::value,
             decltype(static_cast<void>(
                 std::declval<G&>()(),
-                G::min(),
-                G::max()
+                (G::min)(),
+                (G::max)()
             ))
         >::type>
     {
@@ -1767,8 +1767,8 @@ NS_INTERNAL
             std::declval<typename D::param_type>(),
             std::declval<D&>()(std::declval<std::mt19937&>()),
             std::declval<const D&>().param(),
-            std::declval<const D&>().min(),
-            std::declval<const D&>().max(),
+            (std::declval<const D&>().min)(),
+            (std::declval<const D&>().max)(),
             std::declval<D&>().reset()
         ))>
     {

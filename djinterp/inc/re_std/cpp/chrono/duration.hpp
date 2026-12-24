@@ -62,7 +62,7 @@
 * path:      /inc/re_std/cpp/chrono/duration.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_DURATION_HPP
@@ -445,9 +445,9 @@ namespace chrono
          * @return duration(duration_values<rep>::min()).
          */
         static RE_STD_CONSTEXPR
-        duration min() RE_STD_NOEXCEPT
+        duration (min)() RE_STD_NOEXCEPT
         {
-            return duration(duration_values<rep>::min());
+            return duration((duration_values<rep>::min)());
         }
 
         /**
@@ -456,9 +456,9 @@ namespace chrono
          * @return duration(duration_values<rep>::max()).
          */
         static RE_STD_CONSTEXPR
-        duration max() RE_STD_NOEXCEPT
+        duration (max)() RE_STD_NOEXCEPT
         {
-            return duration(duration_values<rep>::max());
+            return duration((duration_values<rep>::max)());
         }
     };
 

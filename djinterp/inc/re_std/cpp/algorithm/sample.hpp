@@ -49,7 +49,7 @@
 * path:      /inc/re_std/cpp/algorithm/sample.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -104,8 +104,8 @@ _sample_uniform_index_(
 {
     typedef typename URBG::result_type result_type;
 
-    const result_type u_min      = URBG::min();
-    const result_type span       = URBG::max() - u_min;
+    const result_type u_min      = (URBG::min)();
+    const result_type span       = (URBG::max)() - u_min;
     const result_type residue    = (span % _bound + 1) % _bound;
     const result_type max_accept = span - residue;
 

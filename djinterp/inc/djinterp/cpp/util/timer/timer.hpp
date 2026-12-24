@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/util/timer/timer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -328,7 +328,7 @@ public:
      *
      * @return the limit, or zero when none is set.
      */
-    Duration max() const D_NOEXCEPT
+    Duration (max)() const D_NOEXCEPT
     {
         return m_max;
     }
@@ -552,11 +552,11 @@ private:
         // a rise: compared against the room left before adding
         if (Duration::zero() < _amount)
         {
-            if ( (Duration::max() - _amount) < _value )
+            if ( ((Duration::max)() - _amount) < _value )
             {
                 _is_exact = false;
 
-                return Duration::max();
+                return (Duration::max)();
             }
 
             return _value + _amount;
