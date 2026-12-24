@@ -1475,10 +1475,10 @@ public:
         DFileEntry mapped = _fn(re);
 
         DFileEntry root_entry =
-            out.pool_entry(m_names.data() + re.name_offset, re.name_length,
-                           mapped.type, mapped.size);
+            out.m_pool_entry(m_names.data() + re.name_offset, re.name_length,
+                             mapped.type, mapped.size);
 
-        out.m_root = out.new_node(root_entry);
+        out.m_root = out.m_new_node(root_entry);
 
         DFileNodeId nr = out.m_root;
 
@@ -1843,11 +1843,11 @@ private:
 
             DFileEntry mapped = _fn(e);
 
-            DFileNodeId d = _out.intern_child(_dst,
-                                              m_names.data() + e.name_offset,
-                                              e.name_length,
-                                              mapped.type,
-                                              mapped.size);
+            DFileNodeId d = _out.m_intern_child(_dst,
+                                                m_names.data() + e.name_offset,
+                                                e.name_length,
+                                                mapped.type,
+                                                mapped.size);
 
             m_copy_transformed(c, d, _out, _fn);
         }

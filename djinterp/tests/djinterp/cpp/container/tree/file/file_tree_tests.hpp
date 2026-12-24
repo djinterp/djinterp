@@ -32,7 +32,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_FILE_TREE_TESTS_
@@ -180,6 +180,7 @@ bool tests_file_tree_common_values();
 bool tests_file_tree_common_build_and_address();
 bool tests_file_tree_common_separation();
 bool tests_file_tree_common_filter_and_rename();
+bool tests_file_tree_common_transform();
 bool tests_file_tree_common_axes();
 
 // II.   file_tree.hpp, the POSIX scanners   (file_tree_tests_scan.cpp)
@@ -244,6 +245,10 @@ dt::DModuleSpec file_tree_spec()
                       "filter keeps the matches' ancestor closure; a rename "
                       "that collides two siblings is refused beforehand.",
                       &tests_file_tree_common_filter_and_rename },
+                    { "tests_file_tree_common_transform",
+                      "transform keeps every path and maps every entry; a "
+                      "filter of entries keeps ancestors too.",
+                      &tests_file_tree_common_transform },
                     { "tests_file_tree_common_axes",
                       "The core's container axes, as documented.",
                       &tests_file_tree_common_axes },

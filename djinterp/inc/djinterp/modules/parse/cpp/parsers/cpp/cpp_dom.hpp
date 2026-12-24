@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/cpp/cpp_dom.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CPP_DOM_HPP
@@ -208,7 +208,7 @@ public:
     const std::string&
     type_of(DNodeId _id) const
     {
-        return m_strings.resolve(payload(_id).type_spelling);
+        return m_strings.resolve(payload(_id).m_type_spelling);
     }
 
     // comment_of
@@ -216,7 +216,7 @@ public:
     const std::string&
     comment_of(DNodeId _id) const
     {
-        return m_strings.resolve(payload(_id).comment);
+        return m_strings.resolve(payload(_id).m_comment);
     }
 
     // =================================================================
@@ -232,9 +232,9 @@ public:
                  re_std::uint32_t      _column)
     {
         DomNode& nd = payload(_id);
-        nd.file   = m_strings.intern(_file);
-        nd.line   = _line;
-        nd.column = _column;
+        nd.m_file   = m_strings.intern(_file);
+        nd.m_line   = _line;
+        nd.m_column = _column;
 
         return;
     }
@@ -245,7 +245,7 @@ public:
     set_comment(DNodeId            _id,
                 const std::string& _text)
     {
-        payload(_id).comment = m_strings.intern(_text);
+        payload(_id).m_comment = m_strings.intern(_text);
 
         return;
     }
@@ -256,7 +256,7 @@ public:
     set_qualifiers(DNodeId       _id,
                    re_std::uint64_t _quals)
     {
-        payload(_id).qualifiers = _quals;
+        payload(_id).m_qualifiers = _quals;
 
         return;
     }
@@ -278,7 +278,7 @@ public:
     set_stable_id(DNodeId       _id,
                   re_std::uint64_t _stable)
     {
-        payload(_id).stable_id = _stable;
+        payload(_id).m_stable_id = _stable;
 
         return;
     }
@@ -288,7 +288,7 @@ public:
     void
     mark_definition(DNodeId _id)
     {
-        payload(_id).is_definition = true;
+        payload(_id).m_is_definition = true;
 
         return;
     }
@@ -303,11 +303,7 @@ public:
     find_by_name(const std::string& _name) const
     {
         std::vector<DNodeId> result;
-        DDomStringId        target;
-
-        target = m_strings.resolve(D_DOM_NULL_STRING) == _name
-               ? D_DOM_NULL_STRING
-               : D_DOM_NULL_STRING;
+        DDomStringId         target = D_DOM_NULL_STRING;
 
         // search through the interned table first
         for (DDomStringId i = 1;
@@ -335,7 +331,7 @@ public:
                 [this, target, &result]
                 (DNodeId _nid, std::size_t)
                 {
-                    if (this->payload(_nid).name == target)
+                    if (this->payload(_nid).m_name == target)
                     {
                         result.push_back(_nid);
                     }
@@ -385,7 +381,7 @@ public:
                 (DNodeId _nid, std::size_t)
                 {
                     if ( (found == null_node) &&
-                         (this->payload(_nid).stable_id ==
+                         (this->payload(_nid).m_stable_id ==
                           _stable) )
                     {
                         found = _nid;

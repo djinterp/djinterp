@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/tree/file/file_tree_tests_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "file_tree_tests.hpp"  // D_FT_CHECK, the declarations
@@ -224,6 +224,64 @@ bool tests_file_tree_common_filter_and_rename()
 
     D_FT_CHECK(renamed.size() == b.m_tree.size());
     D_FT_CHECK(renamed.resolve("SRC/MAIN.CPP") != null_file_node);
+
+    return true;
+}
+
+/*
+tests_file_tree_common_transform
+  Tests the following:
+  - transform gives a tree of the same paths, each entry as the map gave it,
+    and leaves the first as it was
+  - a filter of entries, which carry no name, keeps the matches' ancestors as a
+    filter of nodes does
+  - each of them of an empty tree is an empty tree
+*/
+bool tests_file_tree_common_transform()
+{
+    DFtBuilt   b;
+    const auto larger = [](const DFileEntry& _entry)
+    {
+        DFileEntry out = _entry;
+
+        out.size += 1000u;
+
+        return out;
+    };
+    const auto is_file = [](const DFileEntry& _entry)
+    {
+        return (_entry.type == file_type_regular);
+    };
+
+    const DFtCore larger_tree = b.m_tree.transform(larger);
+
+    D_FT_CHECK(larger_tree.size() == b.m_tree.size());
+
+    const std::vector<DFileNodeId> all =
+        b.m_tree.select([](DFileNodeId) { return true; });
+
+    D_FT_CHECK(all.size() == b.m_tree.size());
+
+    for (DFileNodeId id : all)
+    {
+        const std::string address = b.m_tree.address(id);
+        DFileNodeId       same    = larger_tree.resolve(address);
+
+        D_FT_CHECK(same != null_file_node);
+        D_FT_CHECK(larger_tree.name_str(same) == b.m_tree.name_str(id));
+        D_FT_CHECK(same->data.type == id->data.type);
+        D_FT_CHECK(same->data.size == (id->data.size + 1000u));
+    }
+
+    const DFtCore files = b.m_tree.filter(is_file);
+
+    D_FT_CHECK(files.resolve("src/main.cpp") != null_file_node);
+    D_FT_CHECK(files.size() <= b.m_tree.size());
+
+    const DFtCore none;
+
+    D_FT_CHECK(none.transform(larger).empty());
+    D_FT_CHECK(none.filter(is_file).empty());
 
     return true;
 }

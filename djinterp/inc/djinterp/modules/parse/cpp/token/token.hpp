@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/token/token.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -161,8 +161,8 @@ bool operator==(
     const DToken<KindType, ValueType>& _b
 )
 {
-    return ( (_a.kind  == _b.kind ) &&
-             (_a.value == _b.value) );
+    return ( (_a.m_kind == _b.m_kind) &&
+             (_a.m_value == _b.m_value) );
 }
 
 // operator!= (token, token)
