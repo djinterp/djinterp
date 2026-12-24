@@ -9,14 +9,15 @@
 *
 *   Otlp/JSON follows the specification's JSON encoding: field names in
 * lowerCamelCase, a 64-bit integer as a decimal string, an enum as its
-* number, a double's NaN and infinities as protobuf's strings.
+* number, a double's NaN and infinities as protobuf's strings. An integer
+* past int64's range is a string value, as OpenTelemetry maps one.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/log/log_writers.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/log/log.h"  // corresponding header
 
@@ -971,8 +972,10 @@ struct dj_internal_log_otlp
  * @param[in,out] _os     the stream.
  * @param[in]     _value  the value.
  *
- * A string; a 64-bit integer as a decimal string; a bool; a double, its NaN
- * and infinities as protobuf's strings; none as {}.
+ * A string; an integer in int64's range as intValue, a decimal string, and
+ * one past it, which int64 cannot hold, as its decimal digits in
+ * stringValue, as OpenTelemetry's mapping of values has it; a bool; a
+ * double, its NaN and infinities as protobuf's strings; none as {}.
  */
 static
 void
@@ -992,9 +995,25 @@ d_internal_log_otlp_any(
                                  (uint32_t)D_OSTREAM_CONVERT_JSON);
             break;
         case D_OSTREAM_VALUE_INTEGER:
-            (void)d_ostream_write(_os,
-                                  "{\"intValue\":\"",
-                                  13u);
+            // int64 holds a magnitude to 2^63 - 1, or to 2^63 below zero;
+            // a collector refuses an intValue past it, and the whole
+            // request with it
+            if ( (_value->high > 0x7FFFFFFFu)        &&
+                 ( (_value->negative == 0)        ||
+                   (_value->high != 0x80000000u)  ||
+                   (_value->low != 0u) ) )
+            {
+                (void)d_ostream_write(_os,
+                                      "{\"stringValue\":\"",
+                                      16u);
+            }
+            else
+            {
+                (void)d_ostream_write(_os,
+                                      "{\"intValue\":\"",
+                                      13u);
+            }
+
             d_internal_log_value(_os,
                                  _value,
                                  (uint32_t)D_OSTREAM_CONVERT_RAW);

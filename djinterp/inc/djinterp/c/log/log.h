@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/c/log/log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -689,6 +689,10 @@ d_log_writer_json(void);
  * @brief The OTLP writer: one OTLP/JSON ExportLogsServiceRequest a line, as
  *        the specification's JSON encoding has it: what a collector's file
  *        receiver reads.
+ *
+ * @note An integer past int64's range, an unsigned one over 2^63 - 1, is
+ *       written as its decimal digits in stringValue, as OpenTelemetry's
+ *       mapping of values has it: an intValue cannot hold it.
  *
  * @return the writer; null where D_CFG_LOG_FORMATS leaves it out.
  */

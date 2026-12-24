@@ -9,7 +9,8 @@
 * opened, given facts and closed, a null code and a record never opened
 * among them; a body longer than its room, cut where a character starts;
 * failures counted when the destination does not take a record whole; and
-* each kind of value the OTLP writer writes. log_options.h: the djin, its
+* each kind of value the OTLP writer writes, an integer past int64's range
+* among them. log_options.h: the djin, its
 * registration in a registry of the suite's own, and the settings read.
 *   Each check holds a function to its header's words, so a change that
 * breaks a promise fails here by the promise's name.
@@ -860,6 +861,75 @@ d_tests_lc_otlp(
 }
 
 /*
+d_tests_lc_otlp_wide
+  Integers past int64's range in OTLP.
+  Tests the following:
+  - an unsigned integer over 2^63 - 1, and one below -2^63, are written as
+    their decimal digits in stringValue, never as an intValue a collector
+    would refuse; 2^63 itself, and -2^63 - 1, are past it, and -2^63 is not
+*/
+static
+void
+d_tests_lc_otlp_wide(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "integers past int64 in OTLP");
+    (void)d_test_suite_describe(_suite,
+                                "past int64's range, a string value");
+#if ( (D_CFG_LOG_ENABLED)         &&                                           \
+      (D_CFG_LOG_OPTIONS)         &&                                           \
+      (D_CFG_LOG_FACTS_MAX >= 8)  &&                                           \
+      ((D_CFG_LOG_FORMATS & 0x4) != 0) )
+    struct dj_ostream_value most  = d_ostream_value_uint64(UINT64_MAX);
+    struct dj_ostream_value over  = d_ostream_value_uint64(
+                                        (uint64_t)INT64_MAX + 1u);
+    struct dj_ostream_value under = d_ostream_value_uint64(
+                                        (uint64_t)INT64_MAX + 2u);
+    struct dj_desc_fact     facts[4];
+
+    under.negative = 1;
+    facts[0] = (struct dj_desc_fact)D_LOG_FACT("most", most);
+    facts[1] = (struct dj_desc_fact)D_LOG_FACT("over", over);
+    facts[2] = (struct dj_desc_fact)D_LOG_FACT("under", under);
+    facts[3] = (struct dj_desc_fact)D_LOG_FACT_INT("least", INT64_MIN);
+
+    d_internal_lc_reset(sizeof(dj_internal_lc_out.text));
+    D_TEST_CHECK(_suite,
+                 d_option_env_put(d_log_djin(), "format=otlp").is_ok);
+    D_TEST_CHECK(_suite,
+                 d_log_emit(&dj_log_code_tlc_said, 0u, facts, 4u) == 0);
+    D_TEST_CHECK(_suite,
+                 d_internal_lc_has(
+                     "most\",\"value\":{\"stringValue\":"
+                     "\"18446744073709551615\"}"));
+    D_TEST_CHECK(_suite,
+                 d_internal_lc_has(
+                     "over\",\"value\":{\"stringValue\":"
+                     "\"9223372036854775808\"}"));
+    D_TEST_CHECK(_suite,
+                 d_internal_lc_has(
+                     "under\",\"value\":{\"stringValue\":"
+                     "\"-9223372036854775809\"}"));
+    D_TEST_CHECK(_suite,
+                 d_internal_lc_has(
+                     "least\",\"value\":{\"intValue\":"
+                     "\"-9223372036854775808\"}"));
+    D_TEST_CHECK(_suite,
+                 strstr(dj_internal_lc_out.text,
+                        "{\"intValue\":\"18446744073709551615\"}") == NULL);
+    d_internal_lc_reset(sizeof(dj_internal_lc_out.text));
+#else
+    (void)d_test_suite_skip(_suite,
+                            "needs the OTLP writer, the log's options and "
+                            "room for 8 facts");
+#endif
+
+    return;
+}
+
+/*
 d_tests_lc_register
   The djin and its registration.
   Tests the following:
@@ -951,6 +1021,7 @@ d_tests_log_contracts(
     d_tests_lc_body(_suite);
     d_tests_lc_failures(_suite);
     d_tests_lc_otlp(_suite);
+    d_tests_lc_otlp_wide(_suite);
     d_tests_lc_register(_suite);
 
     return;

@@ -488,7 +488,9 @@ opened, the observed time when it was written</td>
 Protobuf Encoding", and protobuf's JSON mapping): one
 ExportLogsServiceRequest a line, field names in lowerCamelCase, a 64-bit
 integer (<code>timeUnixNano</code>, <code>intValue</code>) as a decimal
-string, an enum (<code>severityNumber</code>) as its number, a double's
+string (one past int64's range, which <code>intValue</code> cannot hold,
+as its digits in <code>stringValue</code>, as OpenTelemetry's mapping of
+values has it), an enum (<code>severityNumber</code>) as its number, a double's
 NaN and infinities as <code>"NaN"</code>, <code>"Infinity"</code> and
 <code>"-Infinity"</code>, and a nested fact as a
 <code>kvlistValue</code>. JSON lines use the data model's names in the
