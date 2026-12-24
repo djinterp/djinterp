@@ -240,35 +240,7 @@ d_internal_test_report_document_module(
 // 2.  THE OPTIONS
 //==============================================================================
 
-/*
-d_test_report_document_options_init
-  Makes options with every block on and the slate palette.
-*/
-void
-d_test_report_document_options_init(
-    struct dj_test_report_document_options* _options
-)
-{
-    // parameter validation
-    if (_options == NULL)
-    {
-        return;
-    }
-
-    _options->palette.suite_band     = "#2F3A4A";
-    _options->palette.suite_text     = "#FFFFFF";
-    _options->palette.card_band      = "#EEF1F5";
-    _options->palette.card_text      = "#1B2430";
-    _options->palette.zebra          = "#F4F5F8";
-    _options->title_block            = true;
-    _options->run_summary            = true;
-    _options->suite_bands            = true;
-    _options->card_bands             = true;
-    _options->module_summaries       = true;
-    _options->page_break_per_module  = false;
-
-    return;
-}
+// d_test_report_document_options_init is test_report_document_options.c's.
 
 
 //==============================================================================

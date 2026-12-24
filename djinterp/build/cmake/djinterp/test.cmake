@@ -51,6 +51,7 @@ djinterp_add_library(djinterp_c_test_output
         "${_djinterp_test_output_dir}/test_report_runner.c"
         "${_djinterp_test_output_dir}/test_report_content.c"
         "${_djinterp_test_output_dir}/test_report_document.c"
+        "${_djinterp_test_output_dir}/test_report_document_options.c"
         "${_djinterp_test_output_dir}/test_report_pdf.c"
         "${_djinterp_test_output_dir}/test_layout.c"
         "${_djinterp_test_output_dir}/test_packaging.c"

@@ -20,6 +20,7 @@ djinterp_add_test_executable(c_test_counter_tests
         "${CMAKE_CURRENT_SOURCE_DIR}/test_counter_tests_runner.c"
         ${_sections}
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/util/counter/test_counter.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/util/counter/test_counter_options.c"
         "${DJINTERP_SRC_ROOT}/djinterp/modules/test/c/util/counter/test_counter_event.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/counter/counter.c"
         "${DJINTERP_SRC_ROOT}/djinterp/c/util/counter/counter_event.c"

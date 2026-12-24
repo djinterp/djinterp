@@ -25,7 +25,7 @@
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
     // std
     #include <string.h>  // strlen
-                         // djinterp
+    // djinterp
     #include "../../../../../../../inc/djinterp/c/option/option_common.h"  // dj_option_result
     #include "../../../../../../../inc/djinterp/c/option/option_env.h"  // dj_option_env
 #endif
@@ -75,26 +75,8 @@ d_internal_test_counter_overflow_move(
                             (uint64_t)(-(_amount + 1)) + 1u);
 }
 
-/*
-d_test_counter_options_init
-  The knobs, resolved by cfg_test_counter.h.
-*/
-void
-d_test_counter_options_init(
-    struct dj_test_counter_options* _options
-)
-{
-    // parameter validation
-    if (!_options)
-    {
-        return;
-    }
-
-    _options->step      = (int64_t)D_INTERNAL_TEST_COUNTER_STEP;
-    _options->has_floor = (D_INTERNAL_TEST_COUNTER_FLOOR != 0);
-
-    return;
-}
+// d_test_counter_options_init and d_test_tally_options_init are
+// test_counter_options.c's.
 
 /*
 d_test_counter_init
@@ -280,29 +262,6 @@ d_test_counter_as_counter(
 )
 {
     return (_counter) ? &_counter->counter : NULL;
-}
-
-/*
-d_test_tally_options_init
-  The knobs, resolved by cfg_test_counter.h.
-*/
-void
-d_test_tally_options_init(
-    struct dj_test_tally_options* _options
-)
-{
-    // parameter validation
-    if (!_options)
-    {
-        return;
-    }
-
-    _options->limit     = (size_t)D_TEST_TALLY_CAPACITY;
-    _options->when_full =
-        (enum dj_test_tally_when_full)D_INTERNAL_TEST_TALLY_WHEN_FULL;
-    d_test_counter_options_init(&_options->counter);
-
-    return;
 }
 
 /*

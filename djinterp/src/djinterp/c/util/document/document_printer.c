@@ -775,26 +775,7 @@ d_doc_html_is_void_element(
 // 5.  OPTIONS
 //==============================================================================
 
-/*
-d_doc_print_options_init
-  DPrintOptions' defaults.
-*/
-void
-d_doc_print_options_init(
-    struct dj_doc_print_options* _options
-)
-{
-    if (_options == NULL)
-    {
-        return;
-    }
-
-    _options->indent  = D_DOC_PRINT_DEFAULT_INDENT;
-    _options->newline = "\n";
-    _options->pretty  = 1;
-
-    return;
-}
+// d_doc_print_options_init is document_printer_options.c's.
 
 
 //==============================================================================
