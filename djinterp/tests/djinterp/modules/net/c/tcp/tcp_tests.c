@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./tcp_tests.h"  // corresponding header
 // djinterp
@@ -50,6 +50,7 @@ d_tests_tcp(
         { "unix-domain",         d_tests_tcp_unix },
         { "unix-domain paths",   d_tests_tcp_unix_paths },
         { "accept wake",         d_tests_tcp_accept_wake },
+        { "accept race",         d_tests_tcp_accept_race },
         { "bulk transfers",      d_tests_tcp_bulk },
         { "frames",              d_tests_tcp_frames },
         { "pumping",             d_tests_tcp_pump },

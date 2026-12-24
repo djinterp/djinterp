@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/tcp/tcp_tests_threads.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./tcp_tests.h"  // the suite
 // djinterp
@@ -237,6 +237,71 @@ d_tests_tcp_accept_wake(
                                 TEST,
                                 "a closed listener then refuses at once",
                                 _suite) && result;
+
+    return result;
+}
+
+/*
+d_tests_tcp_accept_race
+  Closing with an accept just begun.
+  Tests the following:
+  - an accept that is anywhere between its first look at the listener and its
+    wait returns D_NET_ERROR_CLOSED when the listener is closed
+  - it is off the listener's descriptors before they close: another listener,
+    opened at once and so given the same numbers, is not the one it waits on
+*/
+bool
+d_tests_tcp_accept_race(
+    struct dj_test_suite* _suite
+)
+{
+    enum { ROUNDS = 200 };
+
+    const char* const      TEST   = "a close with an accept just begun";
+    struct dj_net_endpoint where  = { .port = 0u };
+    int                    closed = 0;
+    bool                   result = true;
+
+    bool started = d_tests_tcp_endpoint(&where,
+                                        "127.0.0.1",
+                                        0u);
+
+    for (int round = 0; ( (round < ROUNDS) && (started) ); ++round)
+    {
+        struct dj_tcp_listener     listener = { .socket = D_TCP_SOCKET_INVALID };
+        struct dj_tcp_listener     other    = { .socket = D_TCP_SOCKET_INVALID };
+        struct dj_tests_tcp_waiter waiter   = { .listener = &listener };
+        dj_thread_t                thread   = {0};
+
+        d_tcp_listener_init(&listener);
+        d_tcp_listener_init(&other);
+        waiter.outcome = D_NET_ERROR_UNKNOWN;
+        started        = ( (d_tcp_listen(&listener,
+                                         &where,
+                                         NULL) == D_NET_OK)  &&
+                           (d_thread_create(&thread,
+                                            d_tests_tcp_waiting,
+                                            &waiter) == 0) );
+
+        // no time for the waiter to block, or some, as it falls
+        if (started)
+        {
+            d_tcp_listener_close(&listener);
+            started = (d_tcp_listen(&other,
+                                    &where,
+                                    NULL) == D_NET_OK);
+            (void)d_thread_join(thread,
+                                NULL);
+            closed += (waiter.outcome == D_NET_ERROR_CLOSED) ? 1 : 0;
+            d_tcp_listener_close(&other);
+        }
+    }
+
+    result = D_TESTS_NET_ASSERT( (started)          &&
+                                 (closed == ROUNDS),
+                                 TEST,
+                                 "every accept returns closed",
+                                 _suite) && result;
 
     return result;
 }

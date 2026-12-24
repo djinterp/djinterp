@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
@@ -47,8 +47,31 @@
     #include <ws2tcpip.h>     // getaddrinfo, inet_ntop, socklen_t
 #endif  // D_INTERNAL_TCP_BACKEND
 
-#if (D_INTERNAL_TCP_BACKEND == D_ENV_TCP_BACKEND_BSD)
 
+// D_INTERNAL_TCP_LOAD
+//   macro (internal): reads a listener's field that another thread may be
+// writing.
+// D_INTERNAL_TCP_STORE
+//   macro (internal): writes one that another thread may be reading.
+// D_INTERNAL_TCP_ADD
+//   macro (internal): adds to one that other threads add to.
+//   In one order for every thread: closing marks the socket and then reads the
+// count of accepts, and an accept counts itself and then reads the socket, so
+// that one of the two sees the other.
+#if ( defined(__GNUC__) || defined(__clang__) )
+    #define D_INTERNAL_TCP_LOAD(field)                                        \
+        __atomic_load_n(&(field), __ATOMIC_SEQ_CST)
+    #define D_INTERNAL_TCP_STORE(field, value)                                \
+        __atomic_store_n(&(field), (value), __ATOMIC_SEQ_CST)
+    #define D_INTERNAL_TCP_ADD(field, value)                                  \
+        ((void)__atomic_add_fetch(&(field), (value), __ATOMIC_SEQ_CST))
+#else
+    #define D_INTERNAL_TCP_LOAD(field)         (field)
+    #define D_INTERNAL_TCP_STORE(field, value) ((void)((field) = (value)))
+    #define D_INTERNAL_TCP_ADD(field, value)   ((void)((field) += (value)))
+#endif
+
+#if (D_INTERNAL_TCP_BACKEND == D_ENV_TCP_BACKEND_BSD)
 
 // dj_tcp_native
 //   type: the BSD sockets handle, a descriptor.
@@ -552,6 +575,39 @@ d_internal_os_wake_signal(
 }
 
 /**
+ * @brief Waits until no accept is under way on a listener that is closing.
+ *
+ * @param[in,out] _listener  the listener, marked closed and its waits woken.
+ *
+ *   An accept still between reading the listener and waiting on it holds a
+ * descriptor's number; closed under it, the number could be another file's by
+ * the time it waits. It leaves at once, having been woken. The limit is for an
+ * accept that cannot: one this thread itself is in, below a signal's handler.
+ */
+static
+void
+d_internal_os_wake_wait(
+    struct dj_tcp_listener* _listener
+)
+{
+    // the rounds of a millisecond before the wait is given up
+    enum { ROUNDS = 1000 };
+
+    for (int round = 0;
+         ( (round < ROUNDS) &&
+           (D_INTERNAL_TCP_LOAD(_listener->accepting) != 0) );
+         ++round)
+    {
+        // no descriptors: a sleep
+        (void)poll(NULL,
+                   0u,
+                   1);
+    }
+
+    return;
+}
+
+/**
  * @brief Closes both ends of a listener's wake pipe.
  *
  * @param[in,out] _listener  the listener.
@@ -606,7 +662,8 @@ d_internal_os_await_accept(
 {
     struct pollfd watched[2] =
     {
-        { .fd      = d_internal_os_handle(_listener->socket),
+        { .fd      = d_internal_os_handle(
+                         D_INTERNAL_TCP_LOAD(_listener->socket)),
           .events  = POLLIN,
           .revents = 0 },
         { .fd      = d_internal_os_handle(_listener->wake_read),
@@ -1453,6 +1510,23 @@ d_internal_os_wake_open(
 static
 void
 d_internal_os_wake_signal(
+    struct dj_tcp_listener* _listener
+)
+{
+    (void)_listener;
+
+    return;
+}
+
+/**
+ * @brief Waits for nothing: under Winsock it is closing the socket that ends
+ *        an accept on it.
+ *
+ * @param[in,out] _listener  the listener, unused.
+ */
+static
+void
+d_internal_os_wake_wait(
     struct dj_tcp_listener* _listener
 )
 {
@@ -3268,7 +3342,7 @@ d_tcp_refused(
     const enum dj_net_error failed = d_internal_os_error();
 
     // a close from another thread wins
-    if (_listener->socket == D_TCP_SOCKET_INVALID)
+    if (D_INTERNAL_TCP_LOAD(_listener->socket) == D_TCP_SOCKET_INVALID)
     {
         return D_NET_ERROR_CLOSED;
     }
@@ -3283,10 +3357,80 @@ d_tcp_refused(
     return failed;
 }
 
+/**
+ * @brief Waits for a connection and accepts it, round after round.
+ *
+ * @param[in]  _listener    the listener, this accept counted in it.
+ * @param[out] _connection  the connection.
+ * @param[in]  _wait_ms     the longest wait; negative is unlimited.
+ * @return as d_tcp_accept_wait's.
+ *
+ * The listener's socket is read afresh each time round, so a close from another
+ * thread is seen however the wait ends.
+ */
+static
+enum dj_net_error
+d_tcp_accept_rounds(
+    struct dj_tcp_listener*   _listener,
+    struct dj_tcp_connection* _connection,
+    int                       _wait_ms
+)
+{
+    // wait and accept, retrying what signals interrupt
+    for (;;)
+    {
+        // a closed listener accepts nothing
+        if (D_INTERNAL_TCP_LOAD(_listener->socket) == D_TCP_SOCKET_INVALID)
+        {
+            return D_NET_ERROR_CLOSED;
+        }
+
+        const enum dj_net_error ready = d_internal_os_await_accept(_listener,
+                                                                   _wait_ms);
+        const dj_tcp_socket     from  = D_INTERNAL_TCP_LOAD(_listener->socket);
+
+        // closed meanwhile, whatever ended the wait
+        if (from == D_TCP_SOCKET_INVALID)
+        {
+            return D_NET_ERROR_CLOSED;
+        }
+
+        // an expired or failed wait ends here
+        if (ready != D_NET_OK)
+        {
+            return ready;
+        }
+
+        const dj_tcp_socket accepted = d_internal_os_accept(from);
+
+        // a connection
+        if (accepted != D_TCP_SOCKET_INVALID)
+        {
+            return d_tcp_welcome(_listener,
+                                 _connection,
+                                 accepted);
+        }
+
+        // an interruption, or a connection gone under an unlimited wait, goes
+        // round again; anything else is the answer
+        if (!d_internal_os_interrupted())
+        {
+            const enum dj_net_error refused = d_tcp_refused(_listener,
+                                                            _wait_ms);
+
+            // the answer, unless the wait goes on
+            if (refused != D_NET_OK)
+            {
+                return refused;
+            }
+        }
+    }
+}
+
 /*
 d_tcp_accept_wait
-  Waits, then accepts. The listener's socket is read afresh each time round,
-so a close from another thread is seen however the wait ends.
+  Counts itself in the listener while it is at it, which is what closing
+waits for: once out, it touches the listener no more.
 */
 enum dj_net_error
 d_tcp_accept_wait(
@@ -3308,50 +3452,15 @@ d_tcp_accept_wait(
                    : (_wait_ms > (long)INT_MAX) ? INT_MAX
                                                 : (int)_wait_ms;
 
-    // wait and accept, retrying what signals interrupt
-    for (;;)
-    {
-        // a closed listener accepts nothing
-        if (_listener->socket == D_TCP_SOCKET_INVALID)
-        {
-            return D_NET_ERROR_CLOSED;
-        }
+    D_INTERNAL_TCP_ADD(_listener->accepting, 1);
 
-        const enum dj_net_error ready = d_internal_os_await_accept(_listener,
-                                                                   wait);
+    const enum dj_net_error answer = d_tcp_accept_rounds(_listener,
+                                                         _connection,
+                                                         wait);
 
-        // a woken, expired, or failed wait ends here
-        if (ready != D_NET_OK)
-        {
-            return (_listener->socket == D_TCP_SOCKET_INVALID)
-                       ? D_NET_ERROR_CLOSED
-                       : ready;
-        }
+    D_INTERNAL_TCP_ADD(_listener->accepting, -1);
 
-        const dj_tcp_socket accepted = d_internal_os_accept(_listener->socket);
-
-        // a connection
-        if (accepted != D_TCP_SOCKET_INVALID)
-        {
-            return d_tcp_welcome(_listener,
-                                 _connection,
-                                 accepted);
-        }
-
-        // an interruption, or a connection gone under an unlimited wait, goes
-        // round again; anything else is the answer
-        if (!d_internal_os_interrupted())
-        {
-            const enum dj_net_error refused = d_tcp_refused(_listener,
-                                                            wait);
-
-            // the answer, unless the wait goes on
-            if (refused != D_NET_OK)
-            {
-                return refused;
-            }
-        }
-    }
+    return answer;
 }
 
 /*
@@ -3408,7 +3517,8 @@ d_tcp_host_name(
 /*
 d_tcp_listener_close
   The socket is marked closed first, so an accept woken in another thread
-reads it as closed; the wake byte goes out before the descriptors close.
+reads it as closed; the wake byte goes out next, and the descriptors close
+once no accept is left on them.
 */
 void
 d_tcp_listener_close(
@@ -3424,10 +3534,11 @@ d_tcp_listener_close(
 
     const dj_tcp_socket listening = _listener->socket;
 
-    _listener->socket = D_TCP_SOCKET_INVALID;
+    D_INTERNAL_TCP_STORE(_listener->socket, D_TCP_SOCKET_INVALID);
     d_internal_os_wake_signal(_listener);
     (void)shutdown(d_internal_os_handle(listening),
                    d_internal_os_shutdown_how(D_NET_SHUTDOWN_BOTH));
+    d_internal_os_wake_wait(_listener);
     d_internal_os_close(listening);
     d_internal_os_wake_close(_listener);
 
@@ -4085,6 +4196,7 @@ d_tcp_listener_init(
         _listener->io_timeout_ms = 0;
         _listener->no_delay      = false;
         _listener->owns_path     = false;
+        _listener->accepting     = 0;
     }
 
     return;
@@ -4100,7 +4212,8 @@ d_tcp_listener_is_open(
 )
 {
     return ( (_listener) &&
-             (_listener->socket != D_TCP_SOCKET_INVALID) );
+             (D_INTERNAL_TCP_LOAD(_listener->socket) !=
+              D_TCP_SOCKET_INVALID) );
 }
 
 /*
@@ -4127,6 +4240,6 @@ d_tcp_listener_native(
     const struct dj_tcp_listener* _listener
 )
 {
-    return (_listener) ? _listener->socket
+    return (_listener) ? D_INTERNAL_TCP_LOAD(_listener->socket)
                        : D_TCP_SOCKET_INVALID;
 }

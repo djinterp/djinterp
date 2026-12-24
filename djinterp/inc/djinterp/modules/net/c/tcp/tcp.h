@@ -163,6 +163,8 @@ struct dj_tcp_listener
     long                   io_timeout_ms;  // given to accepted connections
     bool                   no_delay;       // applied to accepted connections
     bool                   owns_path;      // a unix-domain path to remove
+    long                   accepting;      // the accepts under way, which
+                                           // closing waits for
 };
 
 
@@ -629,8 +631,10 @@ d_tcp_listener_native(
  * @brief Closes the listener, waking an accept blocked on it.
  *
  * Safe to call from another thread while d_tcp_accept waits, which then
- * returns D_NET_ERROR_CLOSED. The listener's storage must outlive both
- * calls. Closing a closed listener does nothing.
+ * returns D_NET_ERROR_CLOSED. The socket and the wake pipe are closed once
+ * that accept has left them, so that it never waits on a descriptor someone
+ * else has opened since. The listener's storage must outlive both calls.
+ * Closing a closed listener does nothing.
  *
  * @param[in,out] _listener  the listener; NULL is ignored.
  * @post The listener is closed, and a unix-domain path it created is gone.
