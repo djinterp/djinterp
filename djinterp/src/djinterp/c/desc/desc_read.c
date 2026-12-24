@@ -2061,7 +2061,9 @@ d_internal_desc_plural_of(
  * @note A verb or an auxiliary that agrees and says nothing of its tense or
  *       mood is the present indicative ("the stack holds", "nous sommes"),
  *       which is what agreeing with a subject means of a verb with no tense
- *       said.
+ *       said. One that wants a participle, an infinitive or a gerund is not
+ *       finite, and agrees in what that form says ("la pile est vidée";
+ *       DS166 A).
  *
  * @param[in] _language  the language.
  * @param[in] _category  the word's category.
@@ -2077,10 +2079,13 @@ d_internal_desc_verb_want(
 {
     dj_desc_features want = _e->want;
 
-    // an agreeing verb or auxiliary is finite
+    // an agreeing verb or auxiliary is finite, but for one that wants a
+    // participle, an infinitive or a gerund
     if ( ( (_category == D_DESC_CATEGORY_VERB) ||
-           (_category == D_DESC_CATEGORY_AUX) ) &&
-         (_e->agree != 0u) )
+           (_category == D_DESC_CATEGORY_AUX) )  &&
+         (_e->agree != 0u)                       &&
+         ((want & D_DESC_DIM(_language,
+                             VERBFORM)) == 0u) )
     {
         // present, unless said otherwise
         if ((want & D_DESC_DIM(_language,

@@ -1570,6 +1570,65 @@ d_tests_desc_french_plural(
 }
 
 /*
+d_tests_desc_french_participle
+  A French participle agrees with its subject by its own form (DS166 A):
+the passive and the past with être read at no cost where the participle
+agrees, and at 2 where it does not.
+  Tests the following:
+  - "la pile est vidée", "les piles sont vidées", "la pile a été vidée",
+    "ils sont venus" and "la pile peut être dépilée" read at no cost
+  - "la pile est vidé" and "elle est venu", participles that do not agree,
+    cost 2
+*/
+static void
+d_tests_desc_french_participle(
+    struct dj_test_suite* _suite
+)
+{
+    static const struct
+    {
+        const char* said;
+        unsigned    penalty;
+    } read[] =
+    {
+        { "la pile est vidée",         0u },
+        { "les piles sont vidées",     0u },
+        { "la pile a été vidée",       0u },
+        { "ils sont venus",            0u },
+        { "la pile peut être dépilée", 0u },
+        { "la pile est vidé",          2u },
+        { "elle est venu",             2u }
+    };
+    static struct dj_desc_report report;
+    struct dj_desc* const        fr   = d_desc_new(&dj_desc_fr);
+    int                          cost = (fr != NULL);
+
+    // each sentence: its first reading costs what its participle's
+    // agreement says
+    for (size_t i = 0;
+         ( (cost) &&
+           (i < sizeof(read) / sizeof(read[0])) );
+         ++i)
+    {
+        cost = (d_desc_read(fr,
+                            read[i].said,
+                            strlen(read[i].said),
+                            &report) == D_DESC_OK)  &&
+               (report.count > 0u)                  &&
+               (report.readings[0].penalty == read[i].penalty);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a French participle agrees by its own form "
+                            "(DS166 A)");
+    D_TEST_CHECK(_suite,
+                 cost);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
 d_tests_desc_french_ways
   How French writes a command and a question, as a style asks (DS123 B), and
   French's gaps built (DS128 A).
@@ -4029,6 +4088,7 @@ d_tests_desc(
     d_tests_desc_french_subjunctive(_suite);
     d_tests_desc_french_none(_suite);
     d_tests_desc_french_plural(_suite);
+    d_tests_desc_french_participle(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_ways_cost(_suite);
     d_tests_desc_adverb_first(_suite);
