@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/math/cpp/linear_algebra/t_square_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 // tested
 #include "../../../../../../inc/djinterp/modules/math/cpp/linear_algebra/square.hpp"
@@ -155,8 +155,9 @@ namespace
 
             D_TESTS_EXPECT(d_tests_same(determinant(a), determinant(ar).v),
                            "determinant, generic and C");
-            D_TESTS_EXPECT(d_tests_same(minor(a, 1, 2), minor(ar, 1, 2).v),
-                           "minor, generic and C");
+            D_TESTS_EXPECT(d_tests_same(matrix_minor(a, 1, 2),
+                                        matrix_minor(ar, 1, 2).v),
+                           "matrix_minor, generic and C");
             D_TESTS_EXPECT(d_tests_same(cofactor(a, 2, 1),
                                         cofactor(ar, 2, 1).v),
                            "cofactor, generic and C");

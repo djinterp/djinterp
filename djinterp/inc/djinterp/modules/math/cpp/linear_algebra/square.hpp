@@ -3,8 +3,8 @@
 *
 * Square-matrix operations for the linear-algebra subframework.
 *   Free function templates over matrix<Type, N, N>: the determinant, the
-* inverse, invertibility tests, the submatrix / minor / cofactor family, the
-* adjugate, and an orthogonality test. A face over the C core: for float,
+* inverse, invertibility tests, the submatrix / matrix_minor / cofactor family,
+* the adjugate, and an orthogonality test. A face over the C core: for float,
 * double and long double each routine is one of c/math/matrix.h's kernels on
 * the matrix's own array, with its scratch on the stack; for any other
 * element type the generic path (linalg_common.hpp) runs the same
@@ -17,7 +17,7 @@
 *   is_singular(m [, tol])          - complement of is_invertible
 *   inverse(m) / inv(m)             - inverse (Gauss-Jordan, partial pivoting)
 *   submatrix(m, i, j)              - (N-1)x(N-1) block, row i and col j gone
-*   minor(m, i, j)                  - determinant of that block
+*   matrix_minor(m, i, j)           - determinant of that block
 *   cofactor(m, i, j)               - signed minor (-1)^(i+j) * minor
 *   cofactor_matrix(m)              - matrix of cofactors
 *   adjugate(m)                     - transpose of the cofactor matrix
@@ -41,15 +41,17 @@
 *     largest-magnitude entry for numerical stability; in floating point a
 *     singular matrix's last pivot can round to a tiny non-zero, so a
 *     near-singular result is the caller's to recognize, as it always was.
-*   - submatrix / minor / cofactor / cofactor_matrix / adjugate require N >= 2.
+*   - submatrix / matrix_minor / cofactor / cofactor_matrix / adjugate require
+*     N >= 2. matrix_minor is not called minor, which <sys/types.h> or
+*     <sys/sysmacros.h> defines as a macro.
 *   - These are free functions (mirroring the geometry measure headers) but
 *     compose directly with the core fluent members, e.g.
 *       inverse(a).transposed()        determinant(a.transposed())
 *
 * HOW TO USE
 * ----------
-*   Include it, or linalg.hpp. determinant, inverse, minor, cofactor, adjugate
-* and the invertibility and orthogonality tests take a square matrix.
+*   Include it, or linalg.hpp. determinant, inverse, matrix_minor, cofactor,
+* adjugate and the invertibility and orthogonality tests take a square matrix.
 *
 * OPTIONS
 * -------
@@ -65,7 +67,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/square.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -219,24 +221,24 @@ submatrix(
     return s;
 }
 
-// minor
+// matrix_minor
 //   function: the determinant of submatrix(_m, _row, _col).
 template<typename    Type,
          std::size_t N>
 D_CONSTEXPR_CPP14 Type
-minor(
+matrix_minor(
     const matrix<Type, N, N>& _m,
     std::size_t               _row,
     std::size_t               _col
 ) D_NOEXCEPT
 {
-    D_STATIC_ASSERT((N >= 2), "minor: requires dimension >= 2.");
+    D_STATIC_ASSERT((N >= 2), "matrix_minor: requires dimension >= 2.");
 
     return determinant(submatrix(_m, _row, _col));
 }
 
 // cofactor
-//   function: (-1)^(_row + _col) * minor(_m, _row, _col).
+//   function: (-1)^(_row + _col) * matrix_minor(_m, _row, _col).
 template<typename    Type,
          std::size_t N>
 D_CONSTEXPR_CPP14 Type
