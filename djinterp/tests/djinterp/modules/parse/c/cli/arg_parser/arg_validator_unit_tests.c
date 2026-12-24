@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_unit_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./arg_validator_unit_tests.h"  // corresponding header
 // std
@@ -1162,7 +1162,7 @@ d_tests_arg_unit_others(void)
                                                  D_ARG_UNIT_DEFAULT,
                                                  NULL),
                               dj_internal_u_dbl);
-    const bool small =
+    const bool narrow =
         d_internal_unit_units("U_SHORT",
                               d_internal_unit_of(D_ARG_BUILTIN_SHORT,
                                                  dj_internal_short_scales,
@@ -1179,8 +1179,8 @@ d_tests_arg_unit_others(void)
                                                  NULL),
                               dj_internal_u_i64);
 
-    return ( (real)   &&
-             (small)  &&
+    return ( (real)    &&
+             (narrow)  &&
              (wide) );
 }
 

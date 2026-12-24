@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/c/settings/settings_tests_rows.c
 * link(s):   /docs/djinterp/c/option/knob_and_option.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./settings_tests.h"  // corresponding header
 
@@ -466,15 +466,16 @@ bool
 d_tests_settings_suggest(void)
 {
     static struct dj_option_env_registry registry;
-    static char                          name[]   = "t";
-    static char                          option[] = "--parse.expr_max_dept=3";
-    char* const                          argv[]   = { name, option, NULL };
-    char                                 near[64] = {0};
-    int                                  at       = 1;
+    static char                          name[]        = "t";
+    static char                          option[]      =
+        "--parse.expr_max_dept=3";
+    char* const                          argv[]        = { name, option, NULL };
+    char                                 suggested[64] = {0};
+    int                                  at            = 1;
 
-    memset(near,
+    memset(suggested,
            0,
-           sizeof(near));
+           sizeof(suggested));
     D_TEST_REQUIRE(d_tests_settings_open(&registry));
 
     const int    taken = d_option_env_registry_take_option(&registry,
@@ -485,14 +486,14 @@ d_tests_settings_suggest(void)
     const size_t found = d_option_env_registry_suggest(&registry,
                                                        "parse.expr_max_dept",
                                                        19u,
-                                                       near,
-                                                       sizeof(near));
+                                                       suggested,
+                                                       sizeof(suggested));
 
     d_tests_settings_close();
 
     D_TEST_REQUIRE(taken == -1);
     D_TEST_REQUIRE( (found > 0u) &&
-                    (strcmp(near,
+                    (strcmp(suggested,
                             "parse.expr_max_depth") == 0) );
 
     return true;

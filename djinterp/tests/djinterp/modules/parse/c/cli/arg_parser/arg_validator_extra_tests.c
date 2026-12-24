@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_extra_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./arg_validator_extra_tests.h"  // corresponding header
 // std
@@ -1590,7 +1590,7 @@ d_tests_arg_extra_type_integers(void)
     const bool natural = d_internal_extra_typed("T_UINT",
                                                 D_ARG_BUILTIN_UNSIGNED_INT,
                                                 dj_internal_t_uint);
-    const bool small   = d_internal_extra_typed("T_I8",
+    const bool narrow  = d_internal_extra_typed("T_I8",
                                                 D_ARG_BUILTIN_INT8,
                                                 dj_internal_t_i8);
     const bool wide    = d_internal_extra_typed("T_U64",
@@ -1599,7 +1599,7 @@ d_tests_arg_extra_type_integers(void)
 
     return ( (whole)    &&
              (natural)  &&
-             (small)    &&
+             (narrow)   &&
              (wide) );
 }
 

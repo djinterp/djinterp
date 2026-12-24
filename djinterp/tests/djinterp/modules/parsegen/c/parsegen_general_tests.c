@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/parsegen/c/parsegen_general_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./parsegen_general_tests.h"  // corresponding header
 // std
@@ -2782,14 +2782,14 @@ bool d_internal_linear(void)
                              "s = *item\nitem = \"(\" *item \")\" / "
                              "\"x\"\n", NULL, 0u, NULL, 0u))
     {
-        const uint64_t small = d_internal_steps(&spec, &kit.arena,
-                                                "x(x(x)x)", 500u);
-        const uint64_t large = d_internal_steps(&spec, &kit.arena,
-                                                "x(x(x)x)", 4000u);
+        const uint64_t shorter = d_internal_steps(&spec, &kit.arena,
+                                                  "x(x(x)x)", 500u);
+        const uint64_t longer  = d_internal_steps(&spec, &kit.arena,
+                                                  "x(x(x)x)", 4000u);
 
-        ok = ( (small > 0u) && (large > 0u)   &&
-               (large <= (small * 8u) + 64u)  &&
-               (large + 64u >= small * 8u)    );
+        ok = ( (shorter > 0u) && (longer > 0u)   &&
+               (longer <= (shorter * 8u) + 64u)  &&
+               (longer + 64u >= shorter * 8u)    );
     }
 
     d_internal_spec_close(&spec);

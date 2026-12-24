@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/c/json/json_tests_strings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./json_tests.h"  // corresponding header
 
@@ -67,7 +67,7 @@ bool
 d_tests_json_strings_scratch(void)
 {
     struct dj_tests_json_run run = {0};
-    char                     small[4] = {0};
+    char                     tight[4] = {0};
     char                     out[16] = {0};
     static const char        text[] = "[\"plain\", \"a\\u00e9b\\n\"]";
 
@@ -105,8 +105,8 @@ d_tests_json_strings_scratch(void)
                       0u,
                       false);
     d_parse_json_reader_scratch(&run.reader,
-                                small,
-                                sizeof(small));
+                                tight,
+                                sizeof(tight));
     (void)d_tests_json_read_all(&run);
 
     D_TEST_REQUIRE( (run.events[2].text == NULL)  &&

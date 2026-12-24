@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/parse/c/mdoc/mdoc_tests_limits.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./mdoc_tests.h"  // corresponding header
 
@@ -140,7 +140,7 @@ d_tests_mdoc_limits_storage(void)
         ".Sh NAME\n.Nm a\n.Nd b\n.Sh DESCRIPTION\n.Bl -tag -width Ds\n"
         ".It Fl x\ntext \\(em more\n.El\n";
     static uint64_t                 big[8192];
-    static uint64_t                 small[16];
+    static uint64_t                 tight[16];
     static struct dj_tests_mdoc_run run;
 
     d_tests_mdoc_open(&run,
@@ -161,8 +161,8 @@ d_tests_mdoc_limits_storage(void)
             (kind == (int)D_PARSE_MDOC_EVENT_LEAF) )
     {
         d_parse_mdoc_reader_storage(&run.reader,
-                                    small,
-                                    (uint32_t)sizeof(small));
+                                    tight,
+                                    (uint32_t)sizeof(tight));
         kind = d_parse_mdoc_next(&run.reader,
                                  NULL);
     }
@@ -178,8 +178,8 @@ d_tests_mdoc_limits_storage(void)
                       true,
                       D_PARSE_MDOC_OPT_NONE);
     d_parse_mdoc_reader_storage(&run.reader,
-                                small,
-                                (uint32_t)sizeof(small));
+                                tight,
+                                (uint32_t)sizeof(tight));
     D_TEST_REQUIRE(d_parse_mdoc_next(&run.reader,
                                      NULL) ==
                    (int)D_PARSE_MDOC_EVENT_ERROR);

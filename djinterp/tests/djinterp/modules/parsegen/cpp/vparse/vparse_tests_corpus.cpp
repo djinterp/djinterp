@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parsegen/cpp/vparse/vparse_tests_corpus.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./vparse_tests.hpp"  // helpers, and the section declarations
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER  // the floor its header has
@@ -203,8 +203,8 @@ bool tests_corpus_generate()
     // each text once, each walk accepted and bounded, each miss near a text
     for (std::size_t at = 0u; at < first.size(); at++)
     {
-        const vp::corpus::DSample& each = first[at];
-        bool                      near = each.m_derived;
+        const vp::corpus::DSample& each   = first[at];
+        bool                       nearby = each.m_derived;
 
         misses += each.m_derived ? 0u : 1u;
 
@@ -217,9 +217,9 @@ bool tests_corpus_generate()
                 return false;
             }
 
-            near = ( (near) ||
-                     (distance(first[before].m_text,
-                               each.m_text) == 1u) );
+            nearby = ( (nearby) ||
+                       (distance(first[before].m_text,
+                                 each.m_text) == 1u) );
         }
 
         // a walk the program refuses, or one grown far past the length
@@ -233,7 +233,7 @@ bool tests_corpus_generate()
         }
 
         // a near-miss further than one edit from every text before it
-        if (!near)
+        if (!nearby)
         {
             return false;
         }
