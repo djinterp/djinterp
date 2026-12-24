@@ -86,8 +86,8 @@ d_tests_text_wrap_wrap
 bool
 d_tests_text_wrap_wrap(void)
 {
-    char                       out[128];
-    struct dj_pack_buffer_sink buffer;
+    char                       out[128];  // filled before it is read
+    struct dj_pack_buffer_sink buffer;  // filled before it is read
 
     d_pack_buffer_sink_init(&buffer,
                             out,
@@ -136,8 +136,8 @@ d_tests_text_wrap_indent
 bool
 d_tests_text_wrap_indent(void)
 {
-    char                       out[128];
-    struct dj_pack_buffer_sink buffer;
+    char                       out[128];  // filled before it is read
+    struct dj_pack_buffer_sink buffer;  // filled before it is read
 
     d_pack_buffer_sink_init(&buffer,
                             out,
