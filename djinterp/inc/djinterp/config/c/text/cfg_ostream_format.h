@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/config/c/text/cfg_ostream_format.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -116,7 +116,8 @@ TABLE OF CONTENTS
 // 1.1.3
 // D_CFG_OSTREAM_FORMAT_LOCALE_POSIX
 //   constant: mechanism selector: newlocale, uselocale and freelocale (POSIX
-// 2008).
+// 2008); on NetBSD, which has no uselocale, its snprintf_l and localeconv_l in
+// that one's place.
 #define D_CFG_OSTREAM_FORMAT_LOCALE_POSIX    2
 
 // 1.1.4

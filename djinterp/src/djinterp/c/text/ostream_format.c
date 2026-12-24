@@ -16,11 +16,11 @@
 // std
 #include <errno.h>   // errno, EINVAL, EILSEQ, ENOENT, ENOMEM, ERANGE
 #include <float.h>   // DBL_MAX
-#include <locale.h>  // localeconv, struct lconv; newlocale, uselocale,
-                     // freelocale or _create_locale, _free_locale,
-                     // _configthreadlocale, setlocale
+#include <locale.h>  // localeconv, localeconv_l, struct lconv; newlocale,
+                     // uselocale, freelocale or _create_locale,
+                     // _free_locale, _configthreadlocale, setlocale
 #include <stdarg.h>  // va_list, va_copy, va_start, va_end
-#include <stdio.h>   // snprintf, vsnprintf, _snprintf_s_l
+#include <stdio.h>   // snprintf, snprintf_l, vsnprintf, _snprintf_s_l
 #include <stdlib.h>  // _TRUNCATE
 #include <string.h>  // memcpy, memmove, memset, strchr, strcmp, strlen,
                      // strstr
@@ -269,7 +269,8 @@ d_internal_format_locale_free(
  *         used, with errno set.
  *
  * The object is this thread's locale for the one call, and the thread's own
- * is put back.
+ * is put back. NetBSD has newlocale without uselocale: there the object goes
+ * to its snprintf_l.
  */
 static
 int
@@ -291,6 +292,38 @@ d_internal_format_double(
                                        _precision);
     }
 
+#if defined(__NetBSD__)
+    switch (_style)
+    {
+        case 'f':
+        {
+            return snprintf_l(_out,
+                              _capacity,
+                              (locale_t)_handle,
+                              "%.*f",
+                              _precision,
+                              _value);
+        }
+        case 'e':
+        {
+            return snprintf_l(_out,
+                              _capacity,
+                              (locale_t)_handle,
+                              "%.*e",
+                              _precision,
+                              _value);
+        }
+        default:
+        {
+            return snprintf_l(_out,
+                              _capacity,
+                              (locale_t)_handle,
+                              "%.*g",
+                              _precision,
+                              _value);
+        }
+    }
+#else
     const locale_t previous = uselocale((locale_t)_handle);
 
     if (previous == (locale_t)0)
@@ -307,6 +340,7 @@ d_internal_format_double(
     (void)uselocale(previous);
 
     return length;
+#endif  // defined(__NetBSD__)
 }
 
 #elif (D_INTERNAL_OSTREAM_FORMAT_LOCALE == D_CFG_OSTREAM_FORMAT_LOCALE_WINDOWS)
@@ -1461,7 +1495,7 @@ d_internal_grouping_take(
  * @return 0, or an errno value as d_ostream_grouping_from_locale's.
  *
  * The object is this thread's locale while localeconv reads it, and the
- * thread's own is put back.
+ * thread's own is put back. NetBSD's localeconv_l reads the object itself.
  */
 static
 int32_t
@@ -1479,6 +1513,10 @@ d_internal_grouping_named(
         return ENOENT;
     }
 
+#if defined(__NetBSD__)
+    const int32_t status = d_internal_grouping_take(_grouping,
+                                                    localeconv_l(made));
+#else
     const locale_t previous = uselocale(made);
     int32_t        status   = EINVAL;
 
@@ -1488,6 +1526,7 @@ d_internal_grouping_named(
                                           localeconv());
         (void)uselocale(previous);
     }
+#endif  // defined(__NetBSD__)
 
     freelocale(made);
 
