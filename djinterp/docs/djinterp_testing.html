@@ -2296,6 +2296,31 @@ reads the setting <code>d_test_suite_set_break_default</code> sets,
 which the C++ face's runs set for their length. A test in a child
 process (the <code>isolate</code> mode) is not under the parent's
 debugger, so <code>attached</code> does not stop it.</p>
+<p><strong>Exceptions.</strong> <code>test_throws.hpp</code> (C++11 and
+up) checks what an expression throws:
+<code>D_TEST_REQUIRE_THROWS(expr)</code> that it throws anything,
+<code>D_TEST_REQUIRE_THROWS_AS(expr, type)</code> that it throws that
+type or one derived from it,
+<code>D_TEST_REQUIRE_THROWS_WITH(expr, text)</code> that it throws a
+<code>std::exception</code> whose <code>what()</code> is the text, and
+<code>D_TEST_REQUIRE_NOTHROW(expr)</code> that it throws nothing. Each
+has an <code>EXPECT</code> form that gives the check's result and goes
+on, and a <code>CHECK(suite, ...)</code> form that records in the
+suite given; the first two reach the suite being run or the check
+sink, so they count under both faces' runners. The expression runs
+once. A failure says what was found beside the check:
+<code>no exception was thrown</code>, <code>it threw a std::exception
+whose what() is "..."</code>, <code>it threw something that is not a
+std::exception</code>, or <code>its what() is "...", not "..."</code>.
+An expression with a comma of its own outside brackets goes in
+parentheses; the type of <code>THROWS_AS</code> is the last argument
+and may hold commas. In a build without exceptions an expression
+cannot be run for what it throws, so it is not: each check notes
+<code>not checked: ... (this build has no exceptions)</code> and
+counts nothing, or, with <code>D_CFG_TEST_THROWS_UNCHECKED</code> 1,
+fails, so a suite that must check them cannot pass unchecked. The
+message beside a check is <code>d_test_suite_require_msg</code>'s,
+which any check that is more than an expression can use.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>

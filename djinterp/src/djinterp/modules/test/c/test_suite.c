@@ -3966,6 +3966,29 @@ d_test_suite_require(
 }
 
 /*
+d_test_suite_require_msg
+  d_test_suite_require with a message, reaching the same suite or sink.
+*/
+bool
+d_test_suite_require_msg(
+    bool        _result,
+    const char* _text,
+    const char* _message,
+    const char* _file,
+    int         _line
+)
+{
+    return d_internal_test_suite_count((dj_internal_test_suite_sink)
+                                           ? NULL
+                                           : dj_internal_test_suite_current,
+                                       _result,
+                                       _text,
+                                       _message,
+                                       _file,
+                                       _line);
+}
+
+/*
 d_test_suite_str_equal
   The standalone framework's d_test_str_equal, under the face's prefix; the
 converter maps D_ASSERT_STR_EQUAL onto it.

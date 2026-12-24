@@ -1033,6 +1033,27 @@ d_test_suite_require(
 );
 
 /**
+ * @brief d_test_suite_require, with a message kept beside the check: what a
+ *        check that is more than an expression found, such as the C++
+ *        face's exception checks (test_throws.hpp).
+ *
+ * @param[in] _result   whether the check held.
+ * @param[in] _text     what was checked; copied.
+ * @param[in] _message  what was found; copied; may be `NULL`.
+ * @param[in] _file     the source file, as __FILE__ gives it.
+ * @param[in] _line     the source line, as __LINE__ gives it.
+ * @return `_result`, as recorded.
+ */
+bool
+d_test_suite_require_msg(
+    bool        _result,
+    const char* _text,
+    const char* _message,
+    const char* _file,
+    int         _line
+);
+
+/**
  * @brief Skips the test being run, or hands the skip to the check sink
  *        installed; outside a spec run, with no sink, does nothing.
  *

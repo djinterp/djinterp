@@ -7,8 +7,9 @@
 * colour, whether it is timed, when it stops, how often it repeats, whether
 * it rewrites the expected texts it compares against, how long a test may
 * run, whether listeners and hooks are built and what a failed hook does,
-* how a paused run reports, how much an arrays-equal failure says, and
-* whether a failing check stops in a debugger.
+* how a paused run reports, how much an arrays-equal failure says,
+* whether a failing check stops in a debugger, and what an exception check
+* does in a build without exceptions.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -44,7 +45,8 @@
 * D_INTERNAL_TEST_SUITE_* where it is defined: what the report shows and where
 * it goes, colour and timing, stopping early, repeating, the update mode, time
 * limits and whether the watchdog and isolation are built, listeners and hooks,
-* paused tests, array diffs, the debugger stop, and the test djin.
+* paused tests, array diffs, the debugger stop, unchecked exception checks,
+* and the test djin.
 *
 *
 * requires:  C99   <--> C23, or
@@ -340,6 +342,20 @@
     #error "D_CFG_TEST_BREAK must be 0 never, 1 attached or 2 always"
 #endif
 
+// D_CFG_TEST_THROWS_UNCHECKED
+//   brief: what the C++ face's exception checks (test_throws.hpp) do in a
+// build without exceptions, where they cannot run their expression. Default
+// 0: each notes that it was not checked and counts no check; 1: each is a
+// failed check, so a suite that must check them cannot pass unchecked.
+#ifndef D_CFG_TEST_THROWS_UNCHECKED
+    #define D_CFG_TEST_THROWS_UNCHECKED 0
+#endif  // D_CFG_TEST_THROWS_UNCHECKED
+
+#if ( (D_CFG_NORM(D_CFG_TEST_THROWS_UNCHECKED) < 0) ||                        \
+      (D_CFG_NORM(D_CFG_TEST_THROWS_UNCHECKED) > 1) )
+    #error "D_CFG_TEST_THROWS_UNCHECKED must be 0 (a note) or 1 (a failure)"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -448,6 +464,11 @@
 // D_INTERNAL_TEST_SUITE_BREAK
 //   brief: the resolved debugger stop.
 #define D_INTERNAL_TEST_SUITE_BREAK           D_CFG_NORM(D_CFG_TEST_BREAK)
+
+// D_INTERNAL_TEST_SUITE_THROWS_UNCHECKED
+//   brief: the resolved answer of an exception check that cannot run.
+#define D_INTERNAL_TEST_SUITE_THROWS_UNCHECKED                                 \
+    D_CFG_NORM(D_CFG_TEST_THROWS_UNCHECKED)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

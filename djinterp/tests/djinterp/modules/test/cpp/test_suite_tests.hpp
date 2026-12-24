@@ -33,6 +33,7 @@ TABLE OF CONTENTS
     3.  Text
     4.  The check sink
     5.  C linkage
+    6.  Exceptions
 3.  SPEC
     ----
     1.  The provider
@@ -199,6 +200,18 @@ bool tests_suite_linkage_options();
 
 bool tests_suite_linkage_cvar();
 
+// 2.6    Exceptions
+//------------------------------------------------------------------------------
+bool tests_suite_throws_pass();
+
+bool tests_suite_throws_fail();
+
+bool tests_suite_throws_require();
+
+bool tests_suite_throws_cpp_run();
+
+bool tests_suite_throws_in_suite();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -269,6 +282,22 @@ suite_spec()
                                 "test_options.h's functions link from C++"),
                     D_TEST_CASE(tests_suite_linkage_cvar,
                                 "test_cvar.h's functions link from C++")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "throws",
+                "test_throws.hpp's exception checks",
+                {
+                    D_TEST_CASE(tests_suite_throws_pass,
+                                "each form holds for what it asks"),
+                    D_TEST_CASE(tests_suite_throws_fail,
+                                "each fails, saying what it found"),
+                    D_TEST_CASE(tests_suite_throws_require,
+                                "REQUIRE returns from the test"),
+                    D_TEST_CASE(tests_suite_throws_cpp_run,
+                                "run_test counts them through its sink"),
+                    D_TEST_CASE(tests_suite_throws_in_suite,
+                                "CHECK records in the suite given")
                 }
             }
         }
