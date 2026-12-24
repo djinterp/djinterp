@@ -18,8 +18,8 @@
 #   FOR <complex>, both bodies. The math module has each kernel in four copies,
 # one in pure arithmetic and one on the C library for each of three families;
 # the script checks that they are one text and writes it once, as a template
-# over the real functions it calls. Where that text is wrong it is mended on the
-# way: COMPLEX_MENDS says how and why.
+# over the real functions it calls. Where that text computes a NaN, which no
+# constant expression may, it is changed on the way: COMPLEX_MENDS says how.
 #
 #   usage:   python3 -I scripts/re_std/port_math_kernels.py [options]
 #   options: --tree DIR   the tree (default: the one this script is in)
@@ -91,8 +91,6 @@ DIFFER = ('round_pair',)
 STRUCTS = {'digits': 'digit_number'}
 # the structs that hold a value of the family's type
 FAMILY_STRUCTS = ('binade', 'digits')
-# names that windows.h defines as macros, and what they are here
-MACROS = {'near': 'nearest', 'far': 'farther', 'small': 'lesser'}
 # the limits, as numeric_limits has them, inside a template
 LIMITS = {'MAX': '(limits::max)()', 'MIN': '(limits::min)()',
           'EPSILON': 'limits::epsilon()', 'MANT_DIG': 'limits::digits',
@@ -308,8 +306,6 @@ class Writer:
                 ('<%s>' % of if name in FAMILY_STRUCTS else '')
         if text == 'dj_math_umax':
             return 'widest_unsigned'
-        if text in MACROS:
-            return MACROS[text]
         if text == 'float':
             return 'Float'
         limit = re.fullmatch(r'(FLT|LDBL)_(\w+)', text)
@@ -1116,18 +1112,13 @@ COMPLEX_KNOBS = r'''
 #endif  // RE_STD_HAS_FUSED_DOUBLE
 '''
 
-# what the math module's text gets wrong, and is mended here until it is there:
-# a kernel's name, and of each mend the text, the text in its place and how
-# often it stands there. Where the old text has gone, this script stops, and the
-# mend can go too
+# where the math module's text computes a NaN - 0 times an infinity, an infinity
+# less itself - which no constant expression may, and is returned one here: a
+# kernel's name, and of each mend the text, the text in its place and how often
+# it stands there. Where the old text has gone, this script stops, and the mend
+# can go too
 COMPLEX_MENDS = {
-    # an infinite power of a real or an imaginary base: its other part is the 0
-    # the turn gives, not that 0 times an infinity; and a NaN is returned, since
-    # none can be computed in a constant expression
-    'pow': [
-        ('return d_complex_mul_real_f(c, r);',
-         'return d_internal_complex_stretched_f(c, r);', 2),
-        ('a * y);', 'd_internal_complex_times_f(a, y));', 1)],
+    'pow': [('a * y);', 'd_internal_complex_times_f(a, y));', 1)],
     'turn': [
         ('    const float half = _a / (float)2;\n',
          '    const float nan  = d_internal_math_nan_f();\n'
@@ -1140,21 +1131,7 @@ COMPLEX_MENDS = {
          '    if (d_internal_complex_is_inf_f(_a))\n'
          '    {\n'
          '        return d_internal_complex_make_f(nan, nan);\n'
-         '    }\n', 1)],
-    'cosh_sinh_times': [(
-        '''\
-        const float half_c = d_internal_complex_exp_times_f(ax,
-                                                            _c / (float)2);
-        const float half_s = d_internal_complex_exp_times_f(ax,
-                                                            _s / (float)2);
-''',
-        '''\
-        // the half taken of e^(ax/2) and not of _c or _s, half of whose
-        // least value is 0, and an infinite e^(ax/2) times that a NaN
-        const float h      = d_math_exp_f(ax / (float)2);
-        const float half_c = (h * _c) * (h / (float)2);
-        const float half_s = (h * _s) * (h / (float)2);
-''', 1)]}
+         '    }\n', 1)]}
 
 # comments for the functions the math module describes in another's
 COMPLEX_SAYS = {

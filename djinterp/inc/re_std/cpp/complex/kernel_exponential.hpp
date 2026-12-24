@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/complex/kernel_exponential.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -74,29 +74,43 @@ namespace complex_kernel
 //==============================================================================
 
 // exp_times
-//   e^_x _c, _x finite, without the overflow of e^_x where the product is in
-// range: past ln(MAX) as (e^(x/2) _c) e^(x/2), x/2 exact, within 3 ulps.
+//   e^_x _c _k, _x finite, _k 1 or 1/2, without the overflow of e^_x where the
+// product is in range: past ln(MAX) as (e^(x/2) _c) (e^(x/2) _k), x/2 exact,
+// within 3 ulps; past twice that, where only a _c near the least value has a
+// product in range, by e^(x/4) four times. _k is taken on the last factor and
+// never on _c, half of whose least value is 0.
 template<typename Real,
          typename Float>
 RE_STD_CONSTEXPR_CPP14
 Float
 exp_times(
     Float _x,
-    Float _c
+    Float _c,
+    Float _k
 )
 {
     typedef numeric_limits<Float> limits;
 
+    const Float limit = (Float)(limits::max_exponent - 1) * (Float)0.6931L;
+
     // within range: the exponential itself
-    if (_x <= ((Float)(limits::max_exponent - 1) * (Float)0.6931L))
+    if (_x <= limit)
     {
-        return Real::exp(_x) * _c;
+        return (Real::exp(_x) * _k) * _c;
     }
 
+    // its square root within range
+    if ((_x / (Float)2) <= limit)
     {
         const Float h = Real::exp(_x / (Float)2);
 
-        return (h * _c) * h;
+        return (h * _c) * (h * _k);
+    }
+
+    {
+        const Float q = Real::exp(_x / (Float)4);
+
+        return (((q * _c) * q) * q) * (q * _k);
     }
 }
 
@@ -155,8 +169,10 @@ exp(
     }
 
     return complex_kernel::make<Float>(
-        complex_kernel::exp_times<Real>(x, Real::cos(y)),
-        complex_kernel::exp_times<Real>(x, Real::sin(y)));
+        complex_kernel::exp_times<Real>(x, Real::cos(y),
+                                        (Float)1),
+        complex_kernel::exp_times<Real>(x, Real::sin(y),
+                                        (Float)1));
 }
 
 // log_modulus
@@ -178,7 +194,7 @@ log_modulus(
 
     const Float a = complex_kernel::abs<Float>(_x);
     const Float b = complex_kernel::abs<Float>(_y);
-    const Float big   = (a > b) ? a : b;
+    const Float big    = (a > b) ? a : b;
     const Float lesser = (a > b) ? b : a;
 
     // near the unit circle: |z|^2 - 1 exactly as far as it goes
@@ -591,5 +607,6 @@ pow(
 }  // internal
 
 }  // re_std
+
 
 #endif  // RE_STD_COMPLEX_KERNEL_EXPONENTIAL_HPP

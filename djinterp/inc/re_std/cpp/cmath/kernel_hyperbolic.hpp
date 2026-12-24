@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/cmath/kernel_hyperbolic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -791,5 +791,6 @@ atanh(
 }  // internal
 
 }  // re_std
+
 
 #endif  // RE_STD_CMATH_KERNEL_HYPERBOLIC_HPP

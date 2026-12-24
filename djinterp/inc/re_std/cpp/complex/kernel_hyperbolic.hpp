@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/complex/kernel_hyperbolic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -99,11 +99,9 @@ cosh_sinh_times(
     }
 
     {
-        // the half taken of e^(ax/2) and not of _c or _s, half of whose
-        // least value is 0, and an infinite e^(ax/2) times that a NaN
-        const Float h      = Real::exp(ax / (Float)2);
-        const Float half_c = (h * _c) * (h / (Float)2);
-        const Float half_s = (h * _s) * (h / (Float)2);
+        const Float half   = (Float)1 / (Float)2;
+        const Float half_c = complex_kernel::exp_times<Real>(ax, _c, half);
+        const Float half_s = complex_kernel::exp_times<Real>(ax, _s, half);
 
         return complex_kernel::make<Float>(half_c,
                                            (_x < (Float)0) ? -half_s : half_s);
@@ -994,5 +992,6 @@ atan(
 }  // internal
 
 }  // re_std
+
 
 #endif  // RE_STD_COMPLEX_KERNEL_HYPERBOLIC_HPP

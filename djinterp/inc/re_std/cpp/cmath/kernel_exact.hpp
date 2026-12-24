@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/cmath/kernel_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -372,7 +372,7 @@ round_pair(
         return nearest;
     }
 
-    // _hi rounded down to near, from the midpoint, and the sum lies above it
+    // _hi rounded down to nearest, from the midpoint, and the sum lies above it
     if ( (rest > 0.0L) &&
          (_lo > 0.0L) )
     {
@@ -384,7 +384,7 @@ round_pair(
         }
     }
 
-    // _hi rounded up to near, from the midpoint, and the sum lies below it
+    // _hi rounded up to nearest, from the midpoint, and the sum lies below it
     if ( (rest < 0.0L) &&
          (_lo < 0.0L) )
     {
@@ -1040,5 +1040,6 @@ sqrt(
 }  // internal
 
 }  // re_std
+
 
 #endif  // RE_STD_CMATH_KERNEL_EXACT_HPP

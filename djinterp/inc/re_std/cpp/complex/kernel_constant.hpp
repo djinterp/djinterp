@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/complex/kernel_constant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -762,5 +762,6 @@ log10(
 }  // internal
 
 }  // re_std
+
 
 #endif  // RE_STD_COMPLEX_KERNEL_CONSTANT_HPP

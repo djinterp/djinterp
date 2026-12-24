@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/cmath/kernel_exponential.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -155,7 +155,7 @@ expm1_series(
         const long_pair next =
             kernel::two_sum(head.high, third_hi);
         const long double lesser = ((head.low + next.low) + half_lo) +
-                                  (third_lo + fourth);
+                                   (third_lo + fourth);
 
         return kernel::two_sum(next.high, lesser);
     }
@@ -319,7 +319,7 @@ log_of(
     const long_pair head =
         kernel::two_sum(e * ln2_hi, l.two_s);
     const long double lesser = head.low +
-                              (l.two_s_lo + (l.tail + (e * ln2_lo)));
+                               (l.two_s_lo + (l.tail + (e * ln2_lo)));
 
     // the head with the small parts, and what that rounding left
     return kernel::two_sum(head.high, lesser);
@@ -401,8 +401,8 @@ log2_of(
     const long_pair p =
         kernel::product_exact(l.two_s, c_hi);
     const long double lesser = p.low +
-                              ((l.two_s * c_lo) +
-                               ((l.two_s_lo + l.tail) * c));
+                               ((l.two_s * c_lo) +
+                                ((l.two_s_lo + l.tail) * c));
     // e + 2s c_hi, exactly
     const long_pair head =
         kernel::two_sum((long double)_exponent, p.high);
@@ -433,8 +433,8 @@ log10_of(
     const long_pair p =
         kernel::product_exact(l.two_s, b_hi);
     const long double lesser = p.low +
-                              ((l.two_s * b_lo) +
-                               ((l.two_s_lo + l.tail) * b));
+                               ((l.two_s * b_lo) +
+                                ((l.two_s_lo + l.tail) * b));
     // e a_hi (at most 15 bits by 32) + 2s b_hi, exactly
     const long_pair head =
         kernel::two_sum(e * a_hi, p.high);
@@ -1066,5 +1066,6 @@ expm1(
 }  // internal
 
 }  // re_std
+
 
 #endif  // RE_STD_CMATH_KERNEL_EXPONENTIAL_HPP

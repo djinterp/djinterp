@@ -25,7 +25,7 @@
 * path:      /inc/re_std/cpp/complex/kernel_parts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -551,5 +551,6 @@ zero_if_nan(
 }  // internal
 
 }  // re_std
+
 
 #endif  // RE_STD_COMPLEX_KERNEL_PARTS_HPP

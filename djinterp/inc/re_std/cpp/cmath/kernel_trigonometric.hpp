@@ -39,7 +39,7 @@
 * path:      /inc/re_std/cpp/cmath/kernel_trigonometric.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -779,8 +779,8 @@ atan_reduced(
                 kernel::two_sum(base_hi + (sign * at_hi),
                                 sign * t_hi);
             const long double lesser = head.low +
-                                      ( (base_lo + (sign * at_lo)) +
-                                        (sign * (t_lo + tail)) );
+                                       ( (base_lo + (sign * at_lo)) +
+                                         (sign * (t_lo + tail)) );
 
             return kernel::two_sum(head.high, lesser);
         }
@@ -1382,5 +1382,6 @@ atan2(
 }  // internal
 
 }  // re_std
+
 
 #endif  // RE_STD_CMATH_KERNEL_TRIGONOMETRIC_HPP

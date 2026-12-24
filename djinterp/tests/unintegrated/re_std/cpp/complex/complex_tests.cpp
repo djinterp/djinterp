@@ -664,6 +664,7 @@ tests_complex_special
   - conj(f(z)) is f(conj(z))
   - a logarithm next to the unit circle, all of whose digits are |z| squared
     less 1's
+  - e^x times the least value, in range where the square root of e^x is not
 */
 static
 bool
@@ -678,8 +679,9 @@ tests_complex_special()
     const double pi   = 3.14159265358979323846;
     const double values[] = { 0.0,      -0.0,  1.0,   -1.0, 0.5, -3.0, 3.0e200,
                               1.0e-200, most, -most, tiny, inf, -inf, nan };
-    const int    count  = static_cast<int>(sizeof(values) / sizeof(double));
-    bool         passed = true;
+    const int    count   = static_cast<int>(sizeof(values) / sizeof(double));
+    const number far_out = re_std::exp(number(1452.0, tiny));
+    bool         passed  = true;
 
     for (int i = 0; i < (functions * count * count); ++i)
     {
@@ -734,6 +736,15 @@ tests_complex_special()
              (is(re_std::sqrt(number(nan, inf)), inf, inf))        &&
              (is(re_std::sqrt(number(-inf, 1.0)), 0.0, inf))       &&
              (is(re_std::sinh(number(3.0e200, tiny)), inf, inf))   &&
+             (re_std::isinf(far_out.real()))                       &&
+             (near_number(number(far_out.imag()),
+                          re_std::complex<long double>(
+                              1.94702882176462224452582589100896156e307L),
+                          4.0L))                                   &&
+             (near_number(number(re_std::sinh(number(1452.0, tiny)).imag()),
+                          re_std::complex<long double>(
+                              9.73514410882311122262912945504480780e306L),
+                          4.0L))                                   &&
              (is(re_std::tanh(number(inf, 1.0)), 1.0, 0.0))        &&
              (is(re_std::acosh(number(0.0, nan)), nan, pi / 2.0))  &&
              (is(re_std::atanh(number(1.0, 0.0)), inf, 0.0))       &&
