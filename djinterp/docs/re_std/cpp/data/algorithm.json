@@ -682,7 +682,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Parallel element-wise swap of two ranges. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Parallel element-wise swap of two ranges.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -700,7 +700,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "In-place two-pointer reversal. Bidirectional iterators required. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "In-place two-pointer reversal. Bidirectional iterators required.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -736,7 +736,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "re_std always ships the C++11 iterator-returning signature. Forward-iterator algorithm via swap-walk with manually eliminated tail recursion (per Stepanov & McJones, Elements of Programming). Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "re_std always ships the C++11 iterator-returning signature. Forward-iterator algorithm via swap-walk with manually eliminated tail recursion (per Stepanov & McJones, Elements of Programming).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -808,7 +808,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Fisher-Yates with unbiased rejection sampling against a caller-supplied URBG. No <random> dependency. Back-ported to C++98 by relaxing the URBG parameter to lvalue reference. NOT constexpr — URBG state mutation is canonically constexpr-hostile. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Fisher-Yates with unbiased rejection sampling against a caller-supplied URBG. No <random> dependency. Back-ported to C++98 by relaxing the URBG parameter to lvalue reference. NOT constexpr — URBG state mutation is canonically constexpr-hostile.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -880,7 +880,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Introsort: median-of-3 + Lomuto partition; heapsort fallback at depth 2*floor(log2(N)); insertion sort below 16 elements. Tail-recurses on the larger half (O(log N) stack). NOT constexpr (matches std through C++26). Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Introsort: median-of-3 + Lomuto partition; heapsort fallback at depth 2*floor(log2(N)); insertion sort below 16 elements. Tail-recurses on the larger half (O(log N) stack). NOT constexpr (matches std through C++26).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -898,7 +898,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Bottom-up merge sort with no-buffer in-place merge (asymmetric lower_bound/upper_bound preserves stability). O(N log^2 N) worst-case allocator-free; std s typical implementation uses get_temporary_buffer for O(N log N) when allocation succeeds. NOT constexpr. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Bottom-up merge sort with no-buffer in-place merge (asymmetric lower_bound/upper_bound preserves stability). O(N log^2 N) worst-case allocator-free; std s typical implementation uses get_temporary_buffer for O(N log N) when allocation succeeds. NOT constexpr.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -916,7 +916,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Heap-based, O(N log k). Inlines a private _sift_down_ helper; cleanup ticket to call re_std::make_heap/sort_heap when those are refactored. NOT constexpr. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Heap-based, O(N log k). Inlines a private _sift_down_ helper; cleanup ticket to call re_std::make_heap/sort_heap when those are refactored. NOT constexpr.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -934,7 +934,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Out-of-place sibling of partial_sort; heap-based, O(N log min(N,M)). NOT constexpr. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Out-of-place sibling of partial_sort; heap-based, O(N log min(N,M)). NOT constexpr.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -988,7 +988,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Introselect: quickselect with median-of-3 + Lomuto, heap-based fallback at depth 2*floor(log2(N)). Average O(N), worst O(N log N). NOT constexpr. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Introselect: quickselect with median-of-3 + Lomuto, heap-based fallback at depth 2*floor(log2(N)). Average O(N), worst O(N log N). NOT constexpr.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1096,7 +1096,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "DEVIATION FROM STD C++11+: requires BidirectionalIterator (std relaxed to ForwardIterator in C++11). Hoare two-cursor scan. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "DEVIATION FROM STD C++11+: requires BidirectionalIterator (std relaxed to ForwardIterator in C++11). Hoare two-cursor scan.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1132,7 +1132,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Recursive split-and-rotate (mirror of stable_sort s no-buffer merge). O(N log N) allocator-free; std s typical impl uses get_temporary_buffer for O(N). Bidirectional iterators required. NOT constexpr. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Recursive split-and-rotate (mirror of stable_sort s no-buffer merge). O(N log N) allocator-free; std s typical impl uses get_temporary_buffer for O(N). Bidirectional iterators required. NOT constexpr.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1168,7 +1168,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Sift-up; inserts (last - 1) into the heap [first, last - 1). iter_swap-based; a future perf pass could swap in hole-walking (~30% faster for non-trivial types). Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Sift-up; inserts (last - 1) into the heap [first, last - 1). iter_swap-based; a future perf pass could swap in hole-walking (~30% faster for non-trivial types).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1186,7 +1186,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Sift-down; moves the heap max to (last - 1) and restores the heap on the shrunken range. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Sift-down; moves the heap max to (last - 1) and restores the heap on the shrunken range.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1204,7 +1204,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Bottom-up Floyd construction; O(N) (not O(N log N) as naive N successive push_heaps would be). Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Bottom-up Floyd construction; O(N) (not O(N log N) as naive N successive push_heaps would be).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1222,7 +1222,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Repeated extract-max into the shrinking tail; O(N log N). Inlines its own _sift_down_ rather than delegating to pop_heap (saves the per-pop length recheck). Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Repeated extract-max into the shrinking tail; O(N log N). Inlines its own _sift_down_ rather than delegating to pop_heap (saves the per-pop length recheck).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1294,7 +1294,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Public lift of stable_sort s private _stable_in_place_merge_. No-buffer divide-and-rotate (Knuth, TAOCP 5.2.4). O((N1+N2) log(min(N1,N2))) allocator-free. NOT constexpr (mirrors std). Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Public lift of stable_sort s private _stable_in_place_merge_. No-buffer divide-and-rotate (Knuth, TAOCP 5.2.4). O((N1+N2) log(min(N1,N2))) allocator-free. NOT constexpr (mirrors std).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1601,7 +1601,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Pandita s algorithm (find rightmost ascent + smallest-larger swap + reverse suffix). O(N). Returns false and rewinds to smallest on wrap. SHIPPED 2026-08-24. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Pandita s algorithm (find rightmost ascent + smallest-larger swap + reverse suffix). O(N). Returns false and rewinds to smallest on wrap. SHIPPED 2026-08-24.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -1619,7 +1619,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Mirror of next_permutation with comparison flipped. SHIPPED 2026-08-24. Measured 2026-12-21: does not compile for an iterator from namespace std, a std::vector's or a std::list's: its unqualified call of iter_swap finds std::iter_swap as well. Pointers and re_std's own iterators work.",
+      "notes": "Mirror of next_permutation with comparison flipped. SHIPPED 2026-08-24.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false

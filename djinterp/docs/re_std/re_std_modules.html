@@ -168,13 +168,14 @@
 <h1 id="re_std-modules">re_std modules</h1>
 <blockquote>
 <p><strong>Generated</strong> by
-<code>scripts/re_std/write_pages.py</code> on 2026-12-21, from the
-catalogue and a measurement of a314e6617. Do not edit it by hand.</p>
+<code>scripts/re_std/write_pages.py</code> on 2026-12-22, from the
+catalogue and a measurement of 5626c770e with the two modules. Do not
+edit it by hand.</p>
 </blockquote>
-<p>694 headers in 40 modules, and 27 umbrellas without an extension. 797
-of 847 catalogued rows work, 300 of them at C++98.</p>
+<p>725 headers in 42 modules, and 29 umbrellas without an extension. 854
+of 905 catalogued rows work, 350 of them at C++98.</p>
 <p>A row is a facility, or a family of them. It <strong>works</strong>
-when it can be used from its floor up, if not in every way: 84 of the
+when it can be used from its floor up, if not in every way: 89 of the
 rows that work have a note, for a fault or a difference from std, and <a
 href="#where-a-facility-differs-from-std">the last section</a> gives it.
 The columns by level count the rows that start there. <em>Umbrella</em>
@@ -200,7 +201,7 @@ C++20.</p>
 <tr class="odd">
 <td><code>&lt;algorithm&gt;</code></td>
 <td>87 of 93</td>
-<td>19</td>
+<td>1</td>
 <td style="text-align: right;">84</td>
 <td style="text-align: right;">2</td>
 <td style="text-align: right;"></td>
@@ -231,7 +232,7 @@ C++20.</p>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;">1</td>
 <td><code>array/array_umbrella</code></td>
-<td>does not compile</td>
+<td>8 / 8 / 8 of 8</td>
 </tr>
 <tr class="even">
 <td><code>&lt;bit&gt;</code></td>
@@ -243,7 +244,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>bit/bit</code></td>
-<td>does not compile</td>
+<td>14 / 15 / 15 of 15</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;bitset&gt;</code></td>
@@ -255,7 +256,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>bitset/bitset</code></td>
-<td>does not compile</td>
+<td>2 / 2 / 2 of 2</td>
 </tr>
 <tr class="even">
 <td><code>&lt;cfloat&gt;</code></td>
@@ -267,7 +268,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>cfloat/cfloat</code></td>
-<td>does not compile</td>
+<td>1 / 1 / 1 of 1</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;chrono&gt;</code></td>
@@ -279,7 +280,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">2</td>
 <td><code>chrono/chrono</code></td>
-<td>does not compile</td>
+<td>26 / 26 / 26 of 26</td>
 </tr>
 <tr class="even">
 <td><code>&lt;climits&gt;</code></td>
@@ -291,9 +292,21 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>climits/climits</code></td>
-<td>does not compile</td>
+<td>1 / 1 / 1 of 1</td>
 </tr>
 <tr class="odd">
+<td><code>&lt;cmath&gt;</code></td>
+<td>50 of 51</td>
+<td>24</td>
+<td style="text-align: right;">49</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td><code>cmath/cmath</code></td>
+<td>24 / 24 / 24 of 24</td>
+</tr>
+<tr class="even">
 <td><code>&lt;compare&gt;</code></td>
 <td>11 of 17</td>
 <td></td>
@@ -305,7 +318,7 @@ C++20.</p>
 <td><code>compare/compare</code></td>
 <td>0 / 12 / 12 of 12</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>&lt;concepts&gt;</code></td>
 <td>31 of 31</td>
 <td></td>
@@ -317,6 +330,18 @@ C++20.</p>
 <td>none</td>
 <td></td>
 </tr>
+<tr class="even">
+<td><code>&lt;coroutine&gt;</code></td>
+<td>6 of 6</td>
+<td></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">6</td>
+<td><code>coroutine/coroutine</code></td>
+<td>6 / 6 / 6 of 6</td>
+</tr>
 <tr class="odd">
 <td><code>&lt;cstddef&gt;</code></td>
 <td>11 of 11</td>
@@ -327,7 +352,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>cstddef/cstddef</code></td>
-<td>does not compile</td>
+<td>7 / 7 / 7 of 7</td>
 </tr>
 <tr class="even">
 <td><code>&lt;cstdint&gt;</code></td>
@@ -339,7 +364,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>cstdint/cstdint</code></td>
-<td>does not compile</td>
+<td>1 / 1 / 1 of 1</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;cstdlib&gt;</code></td>
@@ -351,7 +376,7 @@ C++20.</p>
 <td style="text-align: right;">1</td>
 <td style="text-align: right;"></td>
 <td><code>cstdlib/cstdlib</code></td>
-<td>does not compile</td>
+<td>8 / 8 / 8 of 8</td>
 </tr>
 <tr class="even">
 <td><code>&lt;exception&gt;</code></td>
@@ -459,7 +484,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>numbers/numbers</code></td>
-<td>does not compile</td>
+<td>1 / 1 / 1 of 1</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;numeric&gt;</code></td>
@@ -495,7 +520,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">1</td>
 <td><code>ranges/ranges</code></td>
-<td>does not compile</td>
+<td>0 / 59 / 59 of 68</td>
 </tr>
 <tr class="even">
 <td><code>&lt;ratio&gt;</code></td>
@@ -507,7 +532,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>ratio/ratio</code></td>
-<td>does not compile</td>
+<td>12 / 12 / 12 of 12</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;source_location&gt;</code></td>
@@ -555,7 +580,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">3</td>
 <td><code>string_view/string_view</code></td>
-<td>does not compile</td>
+<td>6 / 6 / 6 of 6</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;system_error&gt;</code></td>
@@ -579,19 +604,19 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>tuple/tuple</code></td>
-<td>does not compile</td>
+<td>14 / 14 / 14 of 18</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;type_traits&gt;</code></td>
-<td>113 of 113</td>
+<td>114 of 114</td>
 <td>17</td>
-<td style="text-align: right;">64</td>
+<td style="text-align: right;">65</td>
 <td style="text-align: right;">49</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>type_traits/type_traits.hpp</code></td>
-<td>0 / 119 / 119 of 119</td>
+<td>0 / 120 / 120 of 120</td>
 </tr>
 <tr class="even">
 <td><code>&lt;typeindex&gt;</code></td>
@@ -615,12 +640,12 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>typeinfo/typeinfo</code></td>
-<td>does not compile</td>
+<td>3 / 3 / 3 of 3</td>
 </tr>
 <tr class="even">
 <td><code>&lt;utility&gt;</code></td>
 <td>42 of 43</td>
-<td>2</td>
+<td>1</td>
 <td style="text-align: right;">11</td>
 <td style="text-align: right;">28</td>
 <td style="text-align: right;">3</td>
@@ -651,7 +676,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">1</td>
 <td><code>version/version</code></td>
-<td>does not compile</td>
+<td>0 / 0 / 0 of 0</td>
 </tr>
 </tbody>
 </table>
@@ -723,17 +748,31 @@ in</h2>
 <code>optional_three_way.hpp</code></td>
 </tr>
 <tr class="odd">
+<td><code>ranges/</code></td>
+<td><code>adjacent_view.hpp</code>,
+<code>basic_const_iterator.hpp</code>, <code>common_view.hpp</code>,
+<code>elements_view.hpp</code>, <code>enumerate_view.hpp</code>,
+<code>iter_move.hpp</code>, <code>range_common_reference.hpp</code>,
+<code>zip_transform_view.hpp</code>, <code>zip_view.hpp</code></td>
+</tr>
+<tr class="even">
 <td><code>span/</code></td>
 <td><code>span_range_opt_in.hpp</code>,
 <code>span_range_traits.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>stdexception/</code></td>
 <td>all 9: the module has no umbrella</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>streambuf/</code></td>
 <td>all 1: the module has no umbrella</td>
+</tr>
+<tr class="odd">
+<td><code>tuple/</code></td>
+<td><code>pair_get.hpp</code>, <code>pair_tuple_element.hpp</code>,
+<code>pair_tuple_size.hpp</code>,
+<code>tuple_uses_allocator.hpp</code></td>
 </tr>
 <tr class="even">
 <td><code>typeindex/</code></td>
@@ -760,17 +799,6 @@ std</h2>
 not work</strong>.</p>
 <h3 id="algorithm"><code>&lt;algorithm&gt;</code></h3>
 <ul>
-<li><code>swap_ranges</code>, <code>reverse</code>, <code>rotate</code>,
-<code>shuffle</code>, <code>sort</code>, <code>stable_sort</code>,
-<code>partial_sort</code>, <code>partial_sort_copy</code>,
-<code>nth_element</code>, <code>partition</code>,
-<code>stable_partition</code>, <code>push_heap</code>,
-<code>pop_heap</code>, <code>make_heap</code>, <code>sort_heap</code>,
-<code>inplace_merge</code>, <code>next_permutation</code>,
-<code>prev_permutation</code>: does not compile for an iterator from
-namespace std, a std::vector's or a std::list's: its unqualified call of
-iter_swap finds std::iter_swap as well. Pointers and re_std's own
-iterators work.</li>
 <li><code>min</code>, <code>max</code> (<strong>does not work</strong>):
 not in the tree: there is no min.hpp or max.hpp. std's own is what a
 caller finds.</li>
@@ -794,6 +822,42 @@ both.</li>
 these suffixes from C++14; GCC from C++11.</li>
 <li><code>operator""d / y</code>: Clang accepts these suffixes from
 C++20; GCC from C++11.</li>
+</ul>
+<h3 id="cmath"><code>&lt;cmath&gt;</code></h3>
+<ul>
+<li><code>nextafter / nexttoward</code>: musl's nextafterl goes the
+wrong way from the least normal negative x87 value, at run time; the
+constant half does not.</li>
+<li><code>fma</code>: constexpr only where the compiler folds it: GCC
+does, Clang 18 does not.</li>
+<li><code>exp / log / log10</code>,
+<code>exp2 / expm1 / log1p / log2</code>, <code>cbrt</code>,
+<code>hypot (two arguments)</code>,
+<code>sin / cos / tan / asin / acos / atan / atan2</code>,
+<code>sinh / cosh / tanh</code>, <code>asinh / acosh / atanh</code>: a
+constant and a run-time call can differ in the last place, since only
+the first is correctly rounded.</li>
+<li><code>pow</code>: a constant and a run-time call can differ in the
+last place, since only the first is correctly rounded. pow(float, int)
+is a double at C++98 too, where std's is a float there.</li>
+<li><code>hypot (three arguments)</code>: within 1.05 units in the last
+place over thirty million triples, where libstdc++ 13's own reaches
+2.45, and infinite where a side is, though another be a NaN.</li>
+<li><code>erf / erfc / lgamma / tgamma</code>: constexpr only where the
+compiler folds them: GCC does, Clang does not.</li>
+<li><code>assoc_laguerre / laguerre</code>,
+<code>assoc_legendre / legendre / sph_legendre</code>,
+<code>hermite</code>, <code>beta</code>,
+<code>comp_ellint_1 / _2 / _3</code>, <code>ellint_1 / _2 / _3</code>,
+<code>cyl_bessel_i / _j / _k</code>, <code>cyl_neumann</code>,
+<code>sph_bessel / sph_neumann</code>, <code>expint</code>,
+<code>riemann_zeta</code>: absent with libc++ at every level, and with
+MSVC below C++17: RE_STD_HAS_MATH_SPECIAL_FUNCTIONS says so.</li>
+<li><code>f and l spellings (sinf, sinl, floorf, ...)</code>: constexpr
+only where the compiler folds them; in a constant expression call the
+plain name with a float or a long double.</li>
+<li><code>overloads for std::float16_t, float32_t, float64_t, float128_t, bfloat16_t</code>
+(<strong>does not work</strong>): not written.</li>
 </ul>
 <h3 id="compare"><code>&lt;compare&gt;</code></h3>
 <ul>
@@ -952,10 +1016,6 @@ int, where std says true.</li>
 </ul>
 <h3 id="utility"><code>&lt;utility&gt;</code></h3>
 <ul>
-<li><code>pair</code>: the copy constructor is deleted from C++11 on,
-because the move constructor is declared and the copy is not:
-pair&lt;int, int&gt; b(a) does not compile, and neither does a vector of
-pairs that grows.</li>
 <li><code>piecewise_construct</code>: pair has no constructor that takes
 it.</li>
 <li><code>operator&lt;=&gt; (pair)</code> (<strong>does not

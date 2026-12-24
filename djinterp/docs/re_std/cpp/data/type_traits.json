@@ -1,6 +1,6 @@
 {
   "header": "<type_traits>",
-  "subtitle": "Measured 2026-12-21: 113 of 113 rows work (64 from C++98, 49 from C++11). Per-symbol coverage of the C++ <type_traits> header.",
+  "subtitle": "Measured 2026-12-22: 114 of 114 rows work (65 from C++98, 49 from C++11). Per-symbol coverage of the C++ <type_traits> header.",
   "legend_blurb": "Per-symbol coverage of the C++ <type_traits> header.",
   "symbols": [
     {
@@ -2036,6 +2036,24 @@
       "notes": "Two-step gate: is_swappable_with, then bidirectional noexcept(swap(...)) probe in the same lookup namespace.",
       "depends_on": [],
       "failure_reason": "Requires noexcept operator + is_swappable_with machinery (C++11+).",
+      "reexport": false
+    },
+    {
+      "name": "is_constant_evaluated",
+      "group": "Constant evaluation context",
+      "primary_in": "C++20",
+      "secondary_min": "C++98",
+      "constexpr_in_primary": "C++20",
+      "constexpr_in_secondary": "C++11",
+      "intrinsic_required": true,
+      "intrinsic_names": "__builtin_is_constant_evaluated",
+      "detection_macro": "RE_STD_HAS_IS_CONSTANT_EVALUATED",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "false at C++98, which evaluates no function as a constant, and on a compiler without the builtin (before GCC 9, Clang 9 and Visual Studio 2019 16.5): the answer that sends a caller to its run-time branch. Shipped 2026-12-22, for <cmath>.",
+      "depends_on": [],
+      "failure_reason": null,
       "reexport": false
     }
   ]

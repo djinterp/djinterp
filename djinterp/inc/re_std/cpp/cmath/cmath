@@ -1,0 +1,91 @@
+/*******************************************************************************
+* djinterp [re_std]                                                        cmath
+*
+* cmath umbrella header:
+*   Aggregates the headers under /inc/re_std/cpp/cmath/. Mirrors the standard
+* <cmath> and adds no symbols of its own.
+*
+*   TWO HALVES TO A FUNCTION. At run time it is the C library's, usually one
+* instruction. In a constant expression, where no library can be called, it is
+* arithmetic: exact steps for what has one right answer to the last bit, floor
+* or fmod or nextafter, and a kernel from djinterp's math module for the
+* elementary functions, sin or exp or pow. So they are constant expressions from
+* C++11 or C++14, where std waits for C++23 and C++26.
+*
+*   A FEW ARE THE LIBRARY'S ALONE, under re_std's name: abs, which <cstdlib>
+* shares; fma, nan, erf, erfc, lgamma, tgamma and the special functions, for
+* which re_std has no arithmetic; and those that follow the rounding mode.
+*
+*   WHAT EACH LEVEL GAINS over its std:
+*
+*     C++98   everything C++11 added, hypot of three, lerp, and on GCC's
+*             library the special functions
+*     C++11   constexpr classification, comparison, fabs, copysign, fdim,
+*             fmax and fmin; hypot of three; lerp
+*     C++14   constexpr rounding, remainders, frexp, ldexp, modf, logb and
+*             nextafter, and constexpr exp, log, pow, sqrt, cbrt, hypot,
+*             and the circular and hyperbolic functions
+*
+*   GRANULARITY IS BY FAMILY, after the C standard's own sections, not by
+* symbol, as in <cstdlib>. Every function of a family needs the same two
+* headers, so a header each would narrow nothing.
+*
+*   INTEGERS COUNT AS double, and a mixture as its widest type, as std says:
+* re_std::floor(3) and re_std::fmod(5, 3.0f) are doubles.
+*
+*   THE C SPELLINGS, sinf and sinl and the rest, are <math.h>'s own functions
+* under re_std's name, from C++11. They are constexpr only where the compiler
+* folds them; in a constant expression, call the plain name with a float
+* instead.
+*
+*   NOT HERE YET: overloads for C++23's extended types, std::float16_t and its
+* kin, and special functions for the libraries that have none.
+*
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <cmath> at once, or one
+* of the headers it lists for a family alone.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/cmath/cmath
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
+*                                                            revised: 2026.12.22
+*******************************************************************************/
+
+#ifndef RE_STD_CMATH
+#define RE_STD_CMATH 1
+
+// re_std
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./float_t.hpp"            // float_t, double_t, the macros
+#include "./classification.hpp"     // fpclassify, isnan, ...
+#include "./comparison.hpp"         // isgreater, isunordered, ...
+#include "./absolute_value.hpp"     // abs, fabs
+#include "./nearest_integer.hpp"    // ceil, floor, round, rint, ...
+#include "./remainder.hpp"          // fmod, remainder, remquo
+#include "./representation.hpp"     // frexp, ldexp, modf, logb, ...
+#include "./manipulation.hpp"       // copysign, nan, nextafter, ...
+#include "./minimum_maximum.hpp"    // fdim, fmax, fmin
+#include "./multiply_add.hpp"       // fma
+#include "./exponential.hpp"        // exp, log, log2, expm1, ...
+#include "./power.hpp"              // cbrt, pow, sqrt
+#include "./hypot.hpp"              // hypot of two and of three
+#include "./trigonometric.hpp"      // sin, cos, tan and inverses
+#include "./hyperbolic.hpp"         // sinh, cosh, tanh and inverses
+#include "./error_gamma.hpp"        // erf, erfc, lgamma, tgamma
+#include "./lerp.hpp"               // lerp
+#include "./special_functions.hpp"  // beta, legendre, expint, ...
+
+
+#endif  // RE_STD_CMATH

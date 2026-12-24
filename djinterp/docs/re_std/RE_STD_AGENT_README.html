@@ -232,8 +232,8 @@
 <h1 id="re_std---agent-implementation-guide">re_std - Agent
 Implementation Guide</h1>
 <blockquote>
-<p><strong>Last updated:</strong> 2026-12-21, against the tree at
-a314e6617. <strong>For:</strong> whoever writes or changes a header
+<p><strong>Last updated:</strong> 2026-12-22, against the tree at
+5626c770e. <strong>For:</strong> whoever writes or changes a header
 under <code>inc/re_std/</code>. <strong>What is true now:</strong>
 counts, floors and known defects are measured, and live in <a
 href="re_std_modules.html">re_std_modules.html</a> and <a
@@ -285,7 +285,8 @@ whose rules the body meets.</li>
 src/re_std/c/cstdint/dstdint.c   dstdint.h&#39;s compile-time checks
 tests/re_std/                    the suites
 docs/re_std/                     these pages, the catalogue, the workbooks
-scripts/re_std/                  the workbook tool and measure_re_std.py</code></pre>
+scripts/re_std/                  the workbook tool, measure_re_std.py, and
+                                 port_math_kernels.py</code></pre>
 <p>There is no <code>internal/</code> folder. Helpers live in
 <code>namespace internal</code> beside what uses them.</p>
 <p><strong>Umbrella names are not uniform.</strong> Most have no
@@ -299,10 +300,12 @@ module does, and remember that a search for <code>*.hpp</code> does not
 see an extensionless file: the ladder and the style checker both miss
 them, which is how sixteen came to include a configuration header that
 is not there.</p>
-<p><strong>One granularity exception.</strong>
+<p><strong>Granularity has exceptions.</strong>
 <code>numbers/numbers.hpp</code> holds all thirteen constants, since a
-table of literals has no dependency to narrow. If you make another, say
-why in the banner.</p>
+table of literals has no dependency to narrow.
+<code>&lt;cstdlib&gt;</code> and <code>&lt;cmath&gt;</code> go by
+family, since every function of one needs the same headers. If you make
+another, say why in the banner.</p>
 <h3 id="namespaces">Namespaces</h3>
 <p>Everything in <code>std::</code> is in <code>re_std::</code>, and a
 nested namespace is nested the same way: <code>re_std::chrono</code>,
@@ -343,8 +346,9 @@ language and the runtime own (<code>&lt;cstddef&gt;</code>,
 <code>&lt;new&gt;</code>, <code>&lt;initializer_list&gt;</code>,
 <code>&lt;typeinfo&gt;</code>, <code>&lt;exception&gt;</code>,
 <code>&lt;stdexcept&gt;</code>, <code>&lt;system_error&gt;</code>,
-<code>&lt;compare&gt;</code>), and the C headers a module
-re-exports.</li>
+<code>&lt;compare&gt;</code>, <code>&lt;coroutine&gt;</code>), and the C
+headers a module re-exports or, as <code>&lt;cmath&gt;</code>, calls at
+run time.</li>
 <li>Fixed-width integers come from <code>cpp/cstdint/cstdint.hpp</code>.
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
@@ -588,6 +592,36 @@ build.</p>
 <p>Put the most capable level first and make each branch complete. A
 branch never changes what a type is: two units of one program may see
 different levels.</p>
+<h3 id="two-halves-a-constant-expression-and-run-time">Two halves: a
+constant expression and run time</h3>
+<p>Where a function is constexpr and the runtime has a faster one, write
+both and let <code>is_constant_evaluated</code> choose:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> re_std<span class="op">::</span>is_constant_evaluated<span class="op">()</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> internal<span class="op">::</span>constant_floor<span class="op">(</span>value<span class="op">)</span>   <span class="co">// arithmetic the language can follow</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> internal<span class="op">::</span>libm<span class="op">::</span>floor<span class="op">(</span>value<span class="op">);</span>     <span class="co">// the C library&#39;s</span></span></code></pre></div>
+<ul>
+<li>The two agree, or the banner says how they differ.</li>
+<li>A result std would report an error for is no constant expression.
+Compute it as a division by a zero that is a difference,
+<code>(x - x)</code>: every compiler refuses that in a constant
+expression, where Clang lets an overflow pass, and MSVC refuses a
+literal zero everywhere.</li>
+<li>In a test, call the constant half at run time too. That is how
+<code>&lt;cmath&gt;</code>'s was held to the C library over every
+<code>float</code>.</li>
+</ul>
+<p><strong>Not edited here:</strong> <code>cmath/kernel_*.hpp</code>.
+<code>scripts/re_std/port_math_kernels.py</code> writes them from
+djinterp's math module. Fix a kernel there and run the script.</p>
+<h3 id="one-template-for-an-overload-set">One template for an overload
+set</h3>
+<p><code>&lt;cmath&gt;</code>'s functions are one template each over
+<code>internal::promoted</code>, which gives the type a call computes
+in: an integer counts as <code>double</code>, and the widest type wins.
+Being a template, re_std's <code>floor(double)</code> also loses to the
+C library's <code>::floor</code> where a using-directive makes both
+visible, so the call is not ambiguous.</p>
 <h3 id="marking-re-exports">Marking re-exports</h3>
 <p>Some entities cannot be reimplemented: <code>operator new</code>,
 <code>type_info</code>, <code>bad_cast</code>, the
@@ -607,14 +641,13 @@ a header that compiled.</p>
 <li><strong>Qualify every call to a re_std function.</strong>
 <code>iter_swap(a, b)</code> on a <code>std::vector</code>'s iterators
 finds <code>std::iter_swap</code> too, and the call is ambiguous.
-Eighteen algorithms fail that way today. Write
+Eighteen algorithms failed that way. Write
 <code>re_std::iter_swap(a, b)</code>. The one call that must stay
 unqualified is <code>swap</code> on a user's type, after
 <code>using re_std::swap;</code>.</li>
 <li><strong>Declaring a move operation deletes the copies.</strong>
-<code>tuple</code> had this once, and <code>pair</code> has it now. If
-you declare a move constructor, default the copy constructor beside
-it.</li>
+<code>tuple</code> had this once, and <code>pair</code> after it. If you
+declare a move constructor, default the copy constructor beside it.</li>
 <li><strong>In C++11, <code>constexpr</code> on a member function
 implies <code>const</code>.</strong> The non-const half of a pair of
 accessors takes <code>RE_STD_CONSTEXPR_CPP14</code>.</li>

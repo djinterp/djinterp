@@ -1,0 +1,54 @@
+/*******************************************************************************
+* djinterp [re_std]                                                    coroutine
+*
+* coroutine umbrella header:
+*   Aggregates the headers under /inc/re_std/cpp/coroutine/. Mirrors the
+* standard <coroutine> and adds no symbols of its own.
+*
+*   THE LIBRARY HALF OF A LANGUAGE FEATURE. The compiler builds the coroutine,
+* and looks up std::coroutine_traits and std::coroutine_handle by name to do it.
+* So those two, and noop_coroutine, which rests on them, are std's own under
+* re_std's name. suspend_always, suspend_never and the hash are library code,
+* and re_std's.
+*
+*   NO BACK-PORT. Below C++20 there is no co_await to serve: the module is empty
+* there, unless GCC is told to build coroutines all the same, from C++14
+* (-fcoroutines).
+*
+* HOW TO USE
+* ----------
+*   Include this header for every facility of re_std's <coroutine> at once.
+* Where the compiler has no coroutines it is empty, and RE_STD_HAS_COROUTINE is
+* 0.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   RE_STD_HAS_COROUTINE, which coroutine_traits.hpp finds and a build may
+* define to 0 first.
+*
+*
+* requires:  C++20 <--> C++26
+* path:      /inc/re_std/cpp/coroutine/coroutine
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
+*                                                            revised: 2026.12.22
+*******************************************************************************/
+
+#ifndef RE_STD_COROUTINE
+#define RE_STD_COROUTINE 1
+
+// re_std
+#include "../../config.hpp"        // RE_STD_* configuration
+#include "./coroutine_traits.hpp"  // coroutine_traits
+#include "./coroutine_handle.hpp"  // coroutine_handle
+#include "./noop_coroutine.hpp"    // noop_coroutine
+#include "./suspend_always.hpp"    // suspend_always
+#include "./suspend_never.hpp"     // suspend_never
+#include "./coroutine_hash.hpp"    // hash<coroutine_handle<Promise> >
+
+
+#endif  // RE_STD_COROUTINE

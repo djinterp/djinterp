@@ -16,13 +16,13 @@
 *
 *   WHICH abs YOU GET DEPENDS ON WHAT ELSE IS INCLUDED:
 *   <cstdlib> declares the integer overloads. The floating-point ones
-* live in <cmath>, which re_std has not implemented (priority 118). A
+* are <cmath>'s, and re_std has them from cmath/absolute_value.hpp. A
 * using-declaration captures whatever std::abs overloads are visible when
 * this header is parsed, so a translation unit that included <cmath>
 * first gets the floating-point ones too. That is the standard's own
 * behaviour rather than something re_std introduces, but it means
-* re_std::abs on a double is not portable and should not be relied on
-* until <cmath> lands.
+* re_std::abs on a double is portable only where that header, or the
+* cmath umbrella, is included as well; the two may come in either order.
 *
 *   THE ONE VALUE THAT HAS NO ABSOLUTE VALUE:
 *   abs(INT_MIN) is undefined behaviour on a two's complement machine -
@@ -54,7 +54,7 @@
 * path:      /inc/re_std/cpp/cstdlib/integer_arithmetic.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_INTEGER_ARITHMETIC_HPP

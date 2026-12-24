@@ -238,25 +238,18 @@
     "est_min_cpp": "C++20"
   },
   {
-    "priority": 1,
-    "header": "defect: re_std::pair cannot be copied",
-    "summary": "From C++11 on. The move constructor is declared and the copy is not, which deletes it. One default restores it:",
+    "priority": 0,
+    "header": "<cmath>",
+    "summary": "SHIPPED 2026-12-22. 50 of 51 rows, 49 of them at C++98. 18 family headers, two of internals and helpers aside, and the umbrella cmath/cmath. constexpr ahead of std: the C++23 set from C++11 or C++14, and the elementary functions, C++26's, from C++14, by kernels ported from djinterp's math module (scripts/re_std/port_math_kernels.py writes them; do not edit them in re_std). LEFT: constexpr fma, erf, erfc, lgamma and tgamma where the compiler does not fold them; special functions of re_std's own for libc++, and for MSVC below C++17; overloads for the extended floating-point types.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
   {
-    "priority": 1,
-    "header": "defect: sixteen umbrellas do not compile",
-    "summary": "They include ../config.hpp, which has been two folders up since the headers moved into cpp/ on 2026-10-30; the move rewrote the .hpp files alone.",
+    "priority": 0,
+    "header": "<coroutine>",
+    "summary": "SHIPPED 2026-12-22. 6 of 6 rows, from C++20, where the language feature starts. coroutine_traits, coroutine_handle and noop_coroutine are std's own, since the compiler looks them up by name; suspend_always, suspend_never and the hash are re_std's. <generator> (priority 103) can now stand on it.",
     "blockers": "—",
-    "est_min_cpp": "C++98"
-  },
-  {
-    "priority": 1,
-    "header": "defect: eighteen algorithms refuse std's iterators",
-    "summary": "sort, reverse, partition, the heap operations and others call iter_swap unqualified, which is ambiguous with std::iter_swap.",
-    "blockers": "—",
-    "est_min_cpp": "C++98"
+    "est_min_cpp": "C++20"
   },
   {
     "priority": 2,
@@ -322,13 +315,6 @@
     "est_min_cpp": "C++20 (remaining) / C++23 (remaining) / C++26"
   },
   {
-    "priority": 32,
-    "header": "<coroutine>",
-    "summary": "coroutine_traits, coroutine_handle, noop_coroutine, suspend_never, suspend_always. Compiler-magic — depends on the coroutine state machine the compiler generates around co_await / co_yield / co_return.",
-    "blockers": "Compiler must support C++20 coroutines (-fcoroutines on GCC, /await on MSVC). The library half is small; the language half is the constraint.",
-    "est_min_cpp": "C++20"
-  },
-  {
     "priority": 37,
     "header": "<stacktrace>",
     "summary": "stacktrace_entry, basic_stacktrace, stacktrace = basic_stacktrace<allocator<stacktrace_entry>>. C++23. Heavily platform-dependent — needs DWARF/PDB symbolisation or the libbacktrace / libunwind path.",
@@ -346,7 +332,7 @@
     "priority": 39,
     "header": "<complex>",
     "summary": "complex<T>, full arithmetic + transcendental support (exp, log, sqrt, sin/cos/tan + hyperbolic + inverse variants), operator<< / operator>>. Medium surface; complex<float/double/long double> specialisations may use compiler builtins.",
-    "blockers": "<cmath> for the transcendentals; <iostream> for stream operators (which can be deferred).",
+    "blockers": "<cmath> (shipped 2026-12-22) for the transcendentals; <iostream> for stream operators (which can be deferred).",
     "est_min_cpp": "C++98 / C++11"
   },
   {
@@ -360,7 +346,7 @@
     "priority": 41,
     "header": "<valarray>",
     "summary": "valarray<T>, slice / gslice, slice_array / gslice_array / mask_array / indirect_array, transcendentals on valarrays. Specialised; rarely used but still in the standard.",
-    "blockers": "<cmath> for the elementwise transcendentals.",
+    "blockers": "<cmath> (shipped 2026-12-22) for the elementwise transcendentals.",
     "est_min_cpp": "C++98"
   },
   {
@@ -745,7 +731,7 @@
     "priority": 103,
     "header": "<generator>",
     "summary": "std::generator<Ref, V, Allocator>. C++23 coroutine-based input range view. Anchor for the deferred <ranges>::generator dependency.",
-    "blockers": "<coroutine>, <ranges>.",
+    "blockers": "<coroutine> (shipped 2026-12-22), <ranges>.",
     "est_min_cpp": "C++23"
   },
   {
@@ -810,13 +796,6 @@
     "summary": "locale-related — setlocale, localeconv, lconv struct, LC_* category macros. Passthrough to <locale.h>. Distinct from <locale>.",
     "blockers": "—",
     "est_min_cpp": "C++98 (passthrough)"
-  },
-  {
-    "priority": 118,
-    "header": "<cmath>",
-    "summary": "abs / fabs / fmod / remainder / remquo / fma / fmin / fmax / fdim / nan / exp / exp2 / expm1 / log / log10 / log2 / log1p / pow / sqrt / cbrt / hypot / sin / cos / tan / asin / acos / atan / atan2 / sinh / cosh / tanh / asinh / acosh / atanh / erf / erfc / lgamma / tgamma / ceil / floor / trunc / round / lround / llround / nearbyint / rint / lrint / llrint / frexp / ldexp / modf / scalbn / scalbln / ilogb / logb / nextafter / nexttoward / copysign / FP classification (fpclassify / isfinite / isinf / isnan / isnormal / signbit) / FP comparison (isgreater / isgreaterequal / isless / islessequal / islessgreater / isunordered). Pure passthrough but enormous surface.",
-    "blockers": "—",
-    "est_min_cpp": "C++98 / C++11 / C++17 (passthrough)"
   },
   {
     "priority": 119,

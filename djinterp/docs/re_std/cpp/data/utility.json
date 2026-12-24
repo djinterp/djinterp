@@ -106,7 +106,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Member-init-list ctors are constexpr on C++11+. Move ctor noexcept-conditional on is_nothrow_move_constructible (variadic-gated). Measured 2026-12-21: the copy constructor is deleted from C++11 on, because the move constructor is declared and the copy is not: pair<int, int> b(a) does not compile, and neither does a vector of pairs that grows.",
+      "notes": "Member-init-list ctors are constexpr on C++11+. Move ctor noexcept-conditional on is_nothrow_move_constructible (variadic-gated).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
