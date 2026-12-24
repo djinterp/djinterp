@@ -252,6 +252,13 @@
     "est_min_cpp": "C++20"
   },
   {
+    "priority": 0,
+    "header": "<complex>",
+    "summary": "SHIPPED 2026-12-22. 28 of 29 rows, 26 of them at C++98, in 13 headers, four of generated kernels and two of internals aside, and the umbrella complex/complex. The functions' kernels are ported from djinterp's math module, whose pure and library texts are one here, a template over the real functions it calls. The port mends three places of that text (COMPLEX_MENDS in scripts/re_std/port_math_kernels.py says which), until they are mended there. LEFT: the extended floating-point types; a power of a long double, or of a double where nothing wider is in hardware, more accurate than std's formula.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
     "priority": 2,
     "header": "<algorithm> min, max, equal",
     "summary": "Catalogued as shipped until 2026-12-21, and not in the tree.",
@@ -327,13 +334,6 @@
     "blockers": "tzdata source for the zone database and the leap-second table; re_std::basic_string for zone names; <format> and <locale> for the formatter specialisations, parse and from_stream; <ostream> for the duration and time_point stream operators.",
     "est_min_cpp": "C++20 / C++11",
     "summary": "NOT STARTED. The half of <chrono> the core deliberately left out: the C++20 civil calendar (year, month, day, weekday, year_month_day and the rest -- roughly thirty types, about forty operator/ overloads for the y/m/d syntax, hh_mm_ss and the civil-calendar algorithms), the utc / tai / gps / file clock family with clock_cast and leap seconds, and time_zone / zoned_time / tzdb. Split from the core entry because it is a separate module's worth of work with a separate blocker set, not a loose end. THE CIVIL CALENDAR IS DEFERRED, NOT BLOCKED -- it needs nothing that has not shipped, and could be written against the existing duration and sys_days. It was held back because a PARTIAL calendar is worse than none: a year_month_day that is right about leap years and wrong about the Gregorian reform is a bug that reaches production. Same call as <bitset>'s string constructor. THE ZONE HALF IS GENUINELY BLOCKED, and on a deployment dependency rather than a coding problem: zone rules and the leap-second table are DATA that changes several times a year, and a utc_clock without the table is wrong by exactly the 27 seconds it exists to account for. ONE EXISTING DECISION MUST BE REVISITED WHEN THIS LANDS: the shipped operator\"\"d and operator\"\"y are the duration forms (days, years); in C++20 those suffixes are also the calendar's day and year, so 15d and 2020y become ambiguous and the literals will need splitting by context."
-  },
-  {
-    "priority": 39,
-    "header": "<complex>",
-    "summary": "complex<T>, full arithmetic + transcendental support (exp, log, sqrt, sin/cos/tan + hyperbolic + inverse variants), operator<< / operator>>. Medium surface; complex<float/double/long double> specialisations may use compiler builtins.",
-    "blockers": "<cmath> (shipped 2026-12-22) for the transcendentals; <iostream> for stream operators (which can be deferred).",
-    "est_min_cpp": "C++98 / C++11"
   },
   {
     "priority": 40,
@@ -738,7 +738,7 @@
     "priority": 104,
     "header": "<linalg>",
     "summary": "C++26 std::linalg namespace — BLAS-style dense linear algebra (matrix_*, vector_*, the operation tags + the free functions add / scale / scaled / conjugated / transposed / hermitian_transposed / etc.). Layered on <mdspan>.",
-    "blockers": "<mdspan>, <complex>; optional BLAS backend.",
+    "blockers": "<mdspan>, <complex> (shipped 2026-12-22); optional BLAS backend.",
     "est_min_cpp": "C++26"
   },
   {
@@ -906,14 +906,14 @@
     "priority": 153,
     "header": "<ccomplex>",
     "summary": "Re-included <complex> for C compatibility. DEPRECATED in C++17, REMOVED in C++20. Pure forwarding header — no actual content.",
-    "blockers": "<complex>.",
+    "blockers": "<complex> (shipped 2026-12-22).",
     "est_min_cpp": "C++11 (deprecated C++17, removed C++20)"
   },
   {
     "priority": 154,
     "header": "<ctgmath>",
     "summary": "Re-included <ccomplex> + <cmath> for C compatibility (the C99 tgmath.h type-generic math). DEPRECATED in C++17, REMOVED in C++20.",
-    "blockers": "<complex>, <cmath>.",
+    "blockers": "<complex> (shipped 2026-12-22), <cmath>.",
     "est_min_cpp": "C++11 (deprecated C++17, removed C++20)"
   },
   {

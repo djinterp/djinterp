@@ -170,7 +170,7 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-22, from the
-catalogue and a measurement of 5626c770e with the two modules. Do not
+catalogue and a measurement of 5626c770e with the three modules. Do not
 edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
@@ -2183,6 +2183,225 @@ bfloat16_t</td>
 <td>C++20</td>
 <td>-</td>
 <td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="complex"><code>&lt;complex&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>complex&lt;T&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++11</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>complex(const T&amp;, const T&amp;)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++11</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>converting constructor</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++11</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>real() / imag()</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++11</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>real(T) / imag(T)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>= += -= *= /=</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>+ - (signs, sums, differences)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>*</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>/</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>== !=</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>&lt;&lt; &gt;&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>real / imag</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>abs / arg</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>norm / conj</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>proj</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>polar</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>arg / conj / imag / norm / proj / real of a real number</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++20</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>exp / log</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>log10</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>sqrt</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>pow</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>sin / cos / tan</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>asin / acos / atan</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>sinh / cosh / tanh</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>asinh / acosh / atanh</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++14</td>
+</tr>
+<tr class="even">
+<td>operator""i / operator""if / operator""il</td>
+<td>C++14</td>
+<td>C++14</td>
+<td>C++14</td>
+<td>C++14</td>
+</tr>
+<tr class="odd">
+<td>tuple_size&lt;complex&lt;T&gt;&gt; / tuple_element&lt;I,
+complex&lt;T&gt;&gt;</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>get&lt;I&gt;(complex&lt;T&gt;)</td>
+<td>C++26</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>complex&lt;std::float16_t, float32_t, float64_t, float128_t,
+bfloat16_t&gt;</td>
+<td>C++23</td>
+<td>-</td>
+<td>C++23</td>
 <td>-</td>
 </tr>
 </tbody>

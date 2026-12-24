@@ -154,10 +154,10 @@ expm1_series(
             kernel::two_sum(_r, half_hi);
         const long_pair next =
             kernel::two_sum(head.high, third_hi);
-        const long double small = ((head.low + next.low) + half_lo) +
+        const long double lesser = ((head.low + next.low) + half_lo) +
                                   (third_lo + fourth);
 
-        return kernel::two_sum(next.high, small);
+        return kernel::two_sum(next.high, lesser);
     }
 }
 
@@ -177,14 +177,14 @@ exp_reduced(
         kernel::expm1_series(_r.high);
     const long_pair one =
         kernel::two_sum(1.0L, e.high);
-    const long double small =
+    const long double lesser =
         one.low + (e.low + (_r.low * (1.0L + e.high)));
     long_pair result = { 1.0L, 0.0L };
 
     // then 1 + (e^r - 1) with them, and what that rounding left (fast
     // two-sum)
-    result.high = one.high + small;
-    result.low  = small - (result.high - one.high);
+    result.high = one.high + lesser;
+    result.low  = lesser - (result.high - one.high);
 
     return result;
 }
@@ -318,11 +318,11 @@ log_of(
     // as a pair
     const long_pair head =
         kernel::two_sum(e * ln2_hi, l.two_s);
-    const long double small = head.low +
+    const long double lesser = head.low +
                               (l.two_s_lo + (l.tail + (e * ln2_lo)));
 
     // the head with the small parts, and what that rounding left
-    return kernel::two_sum(head.high, small);
+    return kernel::two_sum(head.high, lesser);
 }
 
 
@@ -400,14 +400,14 @@ log2_of(
     // 2s c_hi, exactly; the rest of log(m) log2(e) below it
     const long_pair p =
         kernel::product_exact(l.two_s, c_hi);
-    const long double small = p.low +
+    const long double lesser = p.low +
                               ((l.two_s * c_lo) +
                                ((l.two_s_lo + l.tail) * c));
     // e + 2s c_hi, exactly
     const long_pair head =
         kernel::two_sum((long double)_exponent, p.high);
 
-    return kernel::two_sum(head.high, head.low + small);
+    return kernel::two_sum(head.high, head.low + lesser);
 }
 
 // log10_of
@@ -432,7 +432,7 @@ log10_of(
     // 2s b_hi, exactly; the rest of log(m) log10(e) below it
     const long_pair p =
         kernel::product_exact(l.two_s, b_hi);
-    const long double small = p.low +
+    const long double lesser = p.low +
                               ((l.two_s * b_lo) +
                                ((l.two_s_lo + l.tail) * b));
     // e a_hi (at most 15 bits by 32) + 2s b_hi, exactly
@@ -440,7 +440,7 @@ log10_of(
         kernel::two_sum(e * a_hi, p.high);
 
     return kernel::two_sum(head.high,
-                           head.low + (small + (e * a_lo)));
+                           head.low + (lesser + (e * a_lo)));
 }
 
 

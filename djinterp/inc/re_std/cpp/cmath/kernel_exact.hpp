@@ -345,40 +345,40 @@ round_pair(
 {
     typedef numeric_limits<Float> limits;
 
-    const Float near = (Float)_hi;
+    const Float nearest = (Float)_hi;
     // what the second rounding moved, exactly: at most half a gap
-    const long double rest = _hi - (long double)near;
+    const long double rest = _hi - (long double)nearest;
 
     // a finite _hi the conversion took past the largest finite value
-    if ( ( (near > (limits::max)()) ||
-           (near < -(limits::max)()) )  &&
-         (_hi <= (long_limits::max)())  &&
+    if ( ( (nearest > (limits::max)()) ||
+           (nearest < -(limits::max)()) )  &&
+         (_hi <= (long_limits::max)())     &&
          (_hi >= -(long_limits::max)()) )
     {
         const long double gap = (long double)(limits::max)() -
                                 (long double)kernel::next_down((limits::max)());
         const long double mid =
-            (near > (Float)0) ?
+            (nearest > (Float)0) ?
                 ((long double)(limits::max)() + (gap / 2.0L)) :
                 (-(long double)(limits::max)() - (gap / 2.0L));
 
         // the midpoint above it, the sum below: the largest finite value
         if ( (_hi == mid) &&
-             ( (near > (Float)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
+             ( (nearest > (Float)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
         {
-            return (near > (Float)0) ? (limits::max)() : -(limits::max)();
+            return (nearest > (Float)0) ? (limits::max)() : -(limits::max)();
         }
 
-        return near;
+        return nearest;
     }
 
     // _hi rounded down to near, from the midpoint, and the sum lies above it
     if ( (rest > 0.0L) &&
          (_lo > 0.0L) )
     {
-        const Float up = kernel::next_up(near);
+        const Float up = kernel::next_up(nearest);
 
-        if ((rest + rest) == ((long double)up - (long double)near))
+        if ((rest + rest) == ((long double)up - (long double)nearest))
         {
             return up;
         }
@@ -388,15 +388,15 @@ round_pair(
     if ( (rest < 0.0L) &&
          (_lo < 0.0L) )
     {
-        const Float down = kernel::next_down(near);
+        const Float down = kernel::next_down(nearest);
 
-        if ((rest + rest) == ((long double)down - (long double)near))
+        if ((rest + rest) == ((long double)down - (long double)nearest))
         {
             return down;
         }
     }
 
-    return near;
+    return nearest;
 }
 
 // square_exact

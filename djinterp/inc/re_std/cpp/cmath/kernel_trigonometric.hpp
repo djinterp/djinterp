@@ -778,11 +778,11 @@ atan_reduced(
             const long_pair head =
                 kernel::two_sum(base_hi + (sign * at_hi),
                                 sign * t_hi);
-            const long double small = head.low +
+            const long double lesser = head.low +
                                       ( (base_lo + (sign * at_lo)) +
                                         (sign * (t_lo + tail)) );
 
-            return kernel::two_sum(head.high, small);
+            return kernel::two_sum(head.high, lesser);
         }
     }
 }

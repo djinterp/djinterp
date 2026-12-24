@@ -1,0 +1,67 @@
+/*******************************************************************************
+* djinterp [re_std]                                                      complex
+*
+* <complex>, complete:
+*   Every header of re_std's complex module: the class template complex, its
+* operators, its values, C99's functions of a complex number, the streams' <<
+* and >>, the imaginary literals and the tuple protocol.
+*
+*     #include <re_std/cpp/complex/complex>
+*
+*     re_std::complex<double> z(3.0, 4.0);
+*
+*     re_std::abs(z);          // 5
+*     re_std::sqrt(z * z);     // (3,4)
+*     re_std::pow(z, 2);       // (-7,24)
+*
+*   IT DOES NOT INCLUDE <cmath>'S UMBRELLA, only the parts it uses, and it does
+* not include the streams: a program that writes a number includes <iostream>,
+* as it does for any other.
+*
+*   A FUNCTION OF A REAL ARGUMENT IS <cmath>'S. exp(1.0) needs re_std's <cmath>;
+* beside this header the two make one overload set.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module, or one of the headers below for
+* its part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/complex/complex
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
+*                                                            revised: 2026.12.22
+*******************************************************************************/
+
+#ifndef RE_STD_COMPLEX_COMPLEX
+#define RE_STD_COMPLEX_COMPLEX 1
+
+// re_std
+#include "../../config.hpp"             // RE_STD_* configuration
+#include "./complex.hpp"                // complex
+#include "./arithmetic.hpp"             // + - * /
+#include "./comparison.hpp"             // == !=
+#include "./values.hpp"                 // real, imag, abs, arg, norm, conj,
+                                        // proj, polar
+#include "./exponential.hpp"            // exp, log, log10
+#include "./power.hpp"                  // pow, sqrt
+#include "./trigonometric.hpp"          // sin, cos, tan and their inverses
+#include "./hyperbolic.hpp"             // sinh, cosh, tanh and their inverses
+#include "./stream_operators.hpp"       // << >>
+#include "./complex_literals.hpp"       // complex_literals
+#include "./complex_tuple_size.hpp"     // tuple_size<complex>
+#include "./complex_tuple_element.hpp"  // tuple_element<I, complex>
+#include "./complex_get.hpp"            // get<I>
+
+
+#endif  // RE_STD_COMPLEX_COMPLEX

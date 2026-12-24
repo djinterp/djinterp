@@ -303,9 +303,9 @@ is not there.</p>
 <p><strong>Granularity has exceptions.</strong>
 <code>numbers/numbers.hpp</code> holds all thirteen constants, since a
 table of literals has no dependency to narrow.
-<code>&lt;cstdlib&gt;</code> and <code>&lt;cmath&gt;</code> go by
-family, since every function of one needs the same headers. If you make
-another, say why in the banner.</p>
+<code>&lt;cstdlib&gt;</code>, <code>&lt;cmath&gt;</code> and
+<code>&lt;complex&gt;</code> go by family, since every function of one
+needs the same headers. If you make another, say why in the banner.</p>
 <h3 id="namespaces">Namespaces</h3>
 <p>Everything in <code>std::</code> is in <code>re_std::</code>, and a
 nested namespace is nested the same way: <code>re_std::chrono</code>,
@@ -348,7 +348,9 @@ language and the runtime own (<code>&lt;cstddef&gt;</code>,
 <code>&lt;stdexcept&gt;</code>, <code>&lt;system_error&gt;</code>,
 <code>&lt;compare&gt;</code>, <code>&lt;coroutine&gt;</code>), and the C
 headers a module re-exports or, as <code>&lt;cmath&gt;</code>, calls at
-run time.</li>
+run time. For an operator on std's streams, <code>&lt;iosfwd&gt;</code>
+alone: the operator's body is a template, and whoever has a stream has
+its header.</li>
 <li>Fixed-width integers come from <code>cpp/cstdint/cstdint.hpp</code>.
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
@@ -601,19 +603,35 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb5-1"><a href="#c
 <span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="op">?</span> internal<span class="op">::</span>constant_floor<span class="op">(</span>value<span class="op">)</span>   <span class="co">// arithmetic the language can follow</span></span>
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="op">:</span> internal<span class="op">::</span>libm<span class="op">::</span>floor<span class="op">(</span>value<span class="op">);</span>     <span class="co">// the C library&#39;s</span></span></code></pre></div>
 <ul>
-<li>The two agree, or the banner says how they differ.</li>
-<li>A result std would report an error for is no constant expression.
+<li><p>The two agree, or the banner says how they differ.</p></li>
+<li><p>A result std would report an error for is no constant expression.
 Compute it as a division by a zero that is a difference,
 <code>(x - x)</code>: every compiler refuses that in a constant
 expression, where Clang lets an overflow pass, and MSVC refuses a
-literal zero everywhere.</li>
-<li>In a test, call the constant half at run time too. That is how
+literal zero everywhere.</p></li>
+<li><p>In a test, call the constant half at run time too. That is how
 <code>&lt;cmath&gt;</code>'s was held to the C library over every
-<code>float</code>.</li>
+<code>float</code>.</p></li>
+<li><p>No compiler takes an operation that makes a NaN for a constant
+expression, and Clang refuses one that is only given a NaN. Return the
+NaN, as <code>complex_times</code> does; do not compute it.</p></li>
+<li><p>Where both halves are one algorithm over other functions, write
+it once. Each of <code>&lt;complex&gt;</code>'s kernels is a template
+whose first parameter, <code>Real</code>, is <code>library_real</code>
+or <code>constant_real</code>.</p></li>
 </ul>
-<p><strong>Not edited here:</strong> <code>cmath/kernel_*.hpp</code>.
+<p><strong>Not edited here:</strong> <code>kernel_*.hpp</code>, in
+<code>cmath/</code> and <code>complex/</code>.
 <code>scripts/re_std/port_math_kernels.py</code> writes them from
-djinterp's math module. Fix a kernel there and run the script.</p>
+djinterp's math module. Fix a kernel there and run the script. Where a
+fix there has to wait, its <code>COMPLEX_MENDS</code> holds it, and the
+script stops once it is no longer needed.</p>
+<h3 id="names-a-macro-may-have">Names a macro may have</h3>
+<p><code>&lt;windows.h&gt;</code> defines <code>near</code>,
+<code>far</code> and <code>small</code>, and <code>min</code> and
+<code>max</code> too. A variable with one of those names does not
+compile after it, so take another, and write
+<code>(limits::max)()</code>.</p>
 <h3 id="one-template-for-an-overload-set">One template for an overload
 set</h3>
 <p><code>&lt;cmath&gt;</code>'s functions are one template each over

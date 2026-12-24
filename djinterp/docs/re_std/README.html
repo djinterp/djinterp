@@ -237,10 +237,10 @@ includes nothing from djinterp and depends on nothing but a
 compiler.</p>
 <blockquote>
 <p><strong>State of 2026-12-22,</strong> measured on the tree at
-5626c770e with <code>&lt;cmath&gt;</code> and
-<code>&lt;coroutine&gt;</code> added, with GCC 13.3 and Clang 18.1. The
-numbers here and on the two generated pages come from
-<code>scripts/re_std/measure_re_std.py</code>.</p>
+5626c770e with <code>&lt;cmath&gt;</code>,
+<code>&lt;coroutine&gt;</code> and <code>&lt;complex&gt;</code> added,
+with GCC 13.3 and Clang 18.1. The numbers here and on the two generated
+pages come from <code>scripts/re_std/measure_re_std.py</code>.</p>
 </blockquote>
 <h2 id="using-it">Using it</h2>
 <p>Put <code>inc/</code> on the include path, and include one facility's
@@ -264,29 +264,29 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>725 in 42 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>744 in 43 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>272 declare something at C++98, 383 from C++11, 55 from C++20</td>
+<td>288 declare something at C++98, 385 from C++11, 55 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>905 rows in 40 headers; 854 work, 350 of them at C++98; 89 of the
-854 have a noted fault or difference</td>
+<td>934 rows in 41 headers; 882 work, 376 of them at C++98; 97 of the
+882 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
 <td>221 tests in four programs, passing: <code>any</code>,
 <code>function</code>, the move family, the integers.
-<code>&lt;cmath&gt;</code> and <code>&lt;coroutine&gt;</code> have
-standalone ones in <code>tests/unintegrated/re_std/cpp/</code>, passing
-at every level</td>
+<code>&lt;cmath&gt;</code>, <code>&lt;coroutine&gt;</code> and
+<code>&lt;complex&gt;</code> have standalone ones in
+<code>tests/unintegrated/re_std/cpp/</code>, passing at every level</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>398; 338 work at C++23 with GCC and with Clang</td>
+<td>429; 368 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -301,7 +301,14 @@ types <code>any</code> keeps converted in its small buffer.</li>
 <code>re_std::</code> and <code>re_std::ranges::</code>.</li>
 <li><code>&lt;cmath&gt;</code>'s elementary functions are constant
 expressions from C++14, and correctly rounded there. At run time they
-are the C library's, whose last digit can differ.</li>
+are the C library's, whose last digit can differ.
+<code>&lt;complex&gt;</code>'s follow them.</li>
+<li><code>re_std::complex</code> is not <code>std::complex</code>. The
+two have one layout, so an array of either may be read as the other's
+parts. A program that writes a number to a stream includes the stream's
+header.</li>
+<li>A structured binding does not take re_std's <code>tuple</code> or
+<code>complex</code>.</li>
 </ul>
 <p><a href="re_std_audit_2026-12-21.html">The audit</a> has the rest as
 it stood on 2026-12-21, before its first three faults were fixed, and
@@ -311,15 +318,16 @@ what it would take to go further.</p>
 class="sourceCode bash"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># every header, umbrella and probe: about eight minutes</span></span>
 <span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/re_std/measure_re_std.py</span>
 <span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;cmath&gt;&#39;s kernels against djinterp&#39;s math module, which they are copied from</span></span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/re_std/port_math_kernels.py <span class="at">--check</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="co"># the suites</span></span>
-<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> build/cmake/config <span class="at">-B</span> /tmp/build</span>
-<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> /tmp/build <span class="at">--target</span> all_re_std</span>
-<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="co"># dstdint.h&#39;s matrix of levels, backends and targets</span></span>
-<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="ex">scripts/ci/check_dstdint.sh</span></span></code></pre></div>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># &lt;cmath&gt;&#39;s and &lt;complex&gt;&#39;s kernels against djinterp&#39;s math module, which they</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="co"># are copied from</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="ex">python3</span> <span class="at">-I</span> scripts/re_std/port_math_kernels.py <span class="at">--check</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="co"># the suites</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">-S</span> build/cmake/config <span class="at">-B</span> /tmp/build</span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="fu">cmake</span> <span class="at">--build</span> /tmp/build <span class="at">--target</span> all_re_std</span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="co"># dstdint.h&#39;s matrix of levels, backends and targets</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="ex">scripts/ci/check_dstdint.sh</span></span></code></pre></div>
 <h2 id="the-documents">The documents</h2>
 <table>
 <thead>
