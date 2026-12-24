@@ -11,6 +11,7 @@
 *   midpoint(7, 10)        ==  8   (rounds toward a == 7)
 *   midpoint(10, 7)        ==  9   (rounds toward a == 10)
 *   midpoint(INT_MAX, 1)   ==  representable correctly
+*   midpoint(INT_MAX, INT_MIN) ==  0, and a constant expression
 *
 * For POINTER types into the same array, returns a pointer halfway
 * between (rounds toward _a). Per the standard, _a and _b must point
@@ -42,7 +43,7 @@
 * path:      /inc/re_std/cpp/numeric/midpoint.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_MIDPOINT_HPP
@@ -65,6 +66,11 @@ namespace re_std
  * @brief Returns the integer half way from _a to _b, rounded toward _a, by
  *        halving their distance as an unsigned value.
  *
+ * @note The distance is taken between the two values as unsigned ones, where
+ *       it cannot overflow: midpoint(INT_MAX, INT_MIN) is 0, and a constant
+ *       expression. Half of it always fits T, so the last step does not
+ *       overflow either.
+ *
  * @param[in] _a  the first value.
  * @param[in] _b  the second value.
  * @return the midpoint.
@@ -84,11 +90,15 @@ midpoint(
 {
     typedef typename std::make_unsigned<T>::type unsigned_type;
 
-    return _a > _b
+    return (_a > _b)
         ? static_cast<T>(_a - static_cast<T>(
-              static_cast<unsigned_type>(_a - _b) / 2))
+              static_cast<unsigned_type>(static_cast<unsigned_type>(_a) -
+                                         static_cast<unsigned_type>(_b)) /
+              2u))
         : static_cast<T>(_a + static_cast<T>(
-              static_cast<unsigned_type>(_b - _a) / 2));
+              static_cast<unsigned_type>(static_cast<unsigned_type>(_b) -
+                                         static_cast<unsigned_type>(_a)) /
+              2u));
 }
 
 /**
