@@ -214,10 +214,10 @@ namespace
         const std::string&           _text
     )
     {
-        return ( (d_text_buffer_length(_c) == _text.size())              &&
+        return ( (d_text_buffer_length(_c) == _text.size())        &&
                  ( (_text.empty()) ||
-                   (_text == std::string(_c->data, _c->count)) )         &&
-                 ( (!_c->data) || (_c->data[_c->count] == '\0') )        &&
+                   (_text == std::string(_c->data, _c->count)) )   &&
+                 ( (!_c->data) || (_c->data[_c->count] == '\0') )  &&
                  (d_text_buffer_is_empty(_c) == (_text.empty() ? OK : NO)) );
     }
 
@@ -358,9 +358,9 @@ namespace
         }
 
         if ( (d_text_buffer_contains_char(_c, letter) !=
-              ((_text.find(letter) != NONE) ? OK : NO))                  ||
+              ((_text.find(letter) != NONE) ? OK : NO))     ||
              (d_text_buffer_count_char(_c, letter) !=
-              occurrences(_text, std::string(1u, letter)))               ||
+              occurrences(_text, std::string(1u, letter)))  ||
              (d_text_buffer_count_string(_c, word.c_str()) !=
               occurrences(_text, word)) )
         {
@@ -418,10 +418,10 @@ namespace
         {
             what = "hash";
         }
-        else if ( (sign(_cpp.compare(other)) != order)  ||
-                  ((_cpp == cpp_other) != (order == 0)) ||
-                  ((_cpp < cpp_other) != (order < 0))   ||
-                  ((_cpp >= cpp_other) != (order >= 0)) ||
+        else if ( (sign(_cpp.compare(other)) != order)   ||
+                  ((_cpp == cpp_other) != (order == 0))  ||
+                  ((_cpp < cpp_other) != (order < 0))    ||
+                  ((_cpp >= cpp_other) != (order >= 0))  ||
                   ( (order == 0) &&
                     (std::hash<cpp_buffer>()(_cpp) !=
                      std::hash<cpp_buffer>()(cpp_other)) ) )
@@ -560,14 +560,22 @@ namespace
             }
         };
 
+        // now and then what is put in is part of the text itself
+        const std::size_t part  = _random.below(size + 1u);
+        const bool        own   = ( (part < size)  &&
+                                    (size < 40u)   &&
+                                    (_random.below(3u) == 0u) );
+        const std::string added = (own) ? _text.substr(part) : bytes;
+        const char* const source = (own) ? (c->data + part) : bytes.data();
+
         switch (_random.below(25u))
         {
             case 0:
-                _text.insert(0u, bytes);
+                _text.insert(0u, added);
 
                 return { "prepend_buffer",
-                         d_text_buffer_prepend_buffer(c, bytes.data(),
-                                                      bytes.size()), OK };
+                         d_text_buffer_prepend_buffer(c, source,
+                                                      added.size()), OK };
             case 1:
                 _text.insert(0u, word);
 
@@ -581,14 +589,14 @@ namespace
             case 3:
                 if (start != NONE)
                 {
-                    _text.insert(start, bytes);
+                    _text.insert(start, added);
                 }
 
                 // nothing put nowhere is no error
                 return { "insert_buffer",
-                         d_text_buffer_insert_buffer(c, from, bytes.data(),
-                                                     bytes.size()),
-                         ( (start != NONE) || (bytes.empty()) ) ? OK : RANGE };
+                         d_text_buffer_insert_buffer(c, from, source,
+                                                     added.size()),
+                         ( (start != NONE) || (added.empty()) ) ? OK : RANGE };
             case 4:
                 if (start != NONE)
                 {
