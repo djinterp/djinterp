@@ -137,7 +137,7 @@ const char* const dj_desc_fr_elicit[] =
     "choice every \"chaque {base} est ici\" at \"(subj (np {base} (det every) ...))\"",
     "choice my \"{mon} {base} est ici\" at \"(subj (np {base} (det (poss I)) ...))\"",
     "choice its \"{son} {base} est ici\" at \"(subj (np {base} (det (poss it)) ...))\"",
-    "choice another \"{autre} {base} est ici\"",
+    "choice another \"{autre} {base} est ici\" at \"(subj (np {base} (det another) ...))\"",
     "choice pl_the \"les {plural} sont ici\" at \"(subj (np {base} (det the) ... (plural) ...))\"",
     "choice pl \"des {plural} sont ici\" at \"(subj (np {base} ... (plural) ...))\"",
     "choice pl_these \"ces {plural} sont ici\" at \"(subj (np {base} (det this) ... (plural) ...))\"",

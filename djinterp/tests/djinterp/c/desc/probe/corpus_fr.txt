@@ -234,3 +234,30 @@ dépilez à moins que les piles soient vides
 empilez 5 à moins que vous puissiez dépiler
 dépilez avant que la pile contienne 5
 dépilez avant que je prenne 5
+
+## ce que la forme d'un mot français dit et que le français ne lisait pas
+## (DS160 A) : le partitif ; « près de », « loin de », « hors de » et
+## « autour de » ; « une autre » ; un adverbe dit d'abord, ou entre
+## l'auxiliaire et le participe, écrit après la proposition ; « en train
+## de » ; l'infinitif après vouloir, son pronom avant lui ; « comme » après
+## un pronom ; et « sa » devant un nom féminin, écrit « sa » (DS120)
+il y a du temps
+il y avait du temps
+le nombre est près de la pile
+la pile est loin du sommet
+5 est hors de la pile
+la pile est autour du nombre
+une autre pile est vide
+empilez 5 sur une autre pile
+sa pile est vide
+maintenant, vous empilez 5 => vous empilez 5 maintenant
+maintenant vous dépilez => vous dépilez maintenant
+vous avez maintenant empilé 5 => vous avez empilé 5 maintenant
+vous l'avez maintenant dépilé => vous l'avez dépilé maintenant
+vous êtes en train d'empiler 5
+vous êtes en train de dépiler
+vous êtes en train de l'empiler
+vous voulez dépiler
+vous voulez l'empiler
+vous voulez empiler 5 sur la pile
+vous le prenez comme le sommet
