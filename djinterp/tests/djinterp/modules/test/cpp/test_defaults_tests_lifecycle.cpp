@@ -1131,6 +1131,51 @@ bool tests_life_junit()
     return ok;
 }
 
+// tests_life_streams
+//   the TAP and JSON streams, written by a quiet run too, as the C face
+// writes them.
+bool tests_life_streams()
+{
+    bool                ok   = true;
+    held                out;
+    dt::DTestOptionSet o    = quiet_options(out);
+    const std::string   tap  = out_path("dtest_stream_cpp.tap");
+    const std::string   json = out_path("dtest_stream_cpp.jsonl");
+    dt::DModuleSpec     m    = of("streams", { spec("pass", &lf_pass),
+                                               spec("fail", &lf_fail),
+                                               spec("skip", &lf_skip) });
+
+    (void)std::remove(tap.c_str());
+    (void)std::remove(json.c_str());
+    o.report_tap  = tap;
+    o.report_json = json;
+    o.listeners   = false;
+    life_reset();
+    ok = D_TD_CHECK(dt::run_module(m, "streams", nullptr, o) == 1)     && ok;
+
+    const std::string t = read_file(tap);
+    const std::string j = read_file(json);
+
+    ok = D_TD_CHECK(t.rfind("TAP version 14\nok 1 - streams/blk/pass\n"
+                            "not ok 2 - streams/blk/fail\n  ---\n"
+                            "  failures:\n    - check: \"1 + 1 == 3\"\n",
+                            0) == 0)                                    && ok;
+    ok = D_TD_CHECK(has(t, "ok 3 - streams/blk/skip # SKIP not today\n"
+                           "1..3\n"))                                   && ok;
+    ok = D_TD_CHECK(j.rfind("{\"event\":\"session_start\",\"format\":"
+                            "\"djinterp-test-events\",\"version\":1}\n",
+                            0) == 0)                                    && ok;
+    ok = D_TD_CHECK(has(j, "\"path\":\"streams/blk/fail\",\"text\":"
+                           "\"1 + 1 == 3\""))                           && ok;
+    ok = D_TD_CHECK(has(j, "\"status\":\"skipped\""))                 && ok;
+    ok = D_TD_CHECK(has(j, "{\"event\":\"session_end\",\"passed\":1,"
+                           "\"failed\":1}\n"))                         && ok;
+    (void)std::remove(tap.c_str());
+    (void)std::remove(json.c_str());
+
+    return ok;
+}
+
 // tests_life_parse
 //   the lifecycle's flags reach the set; an unbuilt mode is refused.
 bool tests_life_parse()

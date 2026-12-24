@@ -162,6 +162,9 @@ TABLE OF CONTENTS
          1.  D_TEST_LEAK_NONE
          2.  D_TEST_LEAK_VALGRIND
          3.  D_TEST_LEAK_LSAN
+    16. Streams
+         1.  D_TEST_STREAM_TAP
+         2.  D_TEST_STREAM_JSON
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -185,6 +188,7 @@ TABLE OF CONTENTS
          3.  dj_test_suite_event_session
          4.  dj_test_junit
          5.  dj_test_watchdog
+         6.  dj_test_stream
 3.  FUNCTIONS
     ---------
     1.  Lifetime and options
@@ -597,6 +601,20 @@ struct dj_ostream;
 // says whether any memory is leaked now, not how much.
 #define D_TEST_LEAK_LSAN      2
 
+// 1.16   Streams
+//------------------------------------------------------------------------------
+// 1.16.1
+// D_TEST_STREAM_TAP
+//   constant: a stream of the run's tests as TAP, version 14: a line a test
+// as it ends, its failed checks as YAML beneath it, the plan last.
+#define D_TEST_STREAM_TAP   0
+
+// 1.16.2
+// D_TEST_STREAM_JSON
+//   constant: a stream of the run's events as JSON, an object a line, as each
+// happens.
+#define D_TEST_STREAM_JSON  1
+
 
 //==============================================================================
 // 2.  TYPES
@@ -809,6 +827,12 @@ struct dj_test_junit;
 //   struct: an opaque watchdog, with D_CFG_TEST_TIMEOUT_WATCHDOG: made by
 // d_test_watchdog_new and freed by d_test_watchdog_free.
 struct dj_test_watchdog;
+
+// 2.6.6
+// dj_test_stream
+//   struct: an opaque TAP or JSON stream, a listener's state: made by
+// d_test_stream_new and freed by d_test_stream_free.
+struct dj_test_stream;
 
 
 //==============================================================================
@@ -1497,10 +1521,10 @@ d_test_suite_take_stop(void);
     // members: show, table, filter, output, color, timing, time_unit,
     // stop_on_failure, max_failures, repeat, repeat_until, update,
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
-    // array_diffs, break_on, keep_temp, leak_check, list, shuffle and seed.
-    // A time limit's mode the build has not got is an unbuilt value: binding
-    // it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  24u
+    // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
+    // report_junit, report_tap and report_json. A time limit's mode the build
+    // has not got is an unbuilt value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  27u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -1664,6 +1688,96 @@ d_test_junit_listen(
 void
 d_test_junit_free(
     struct dj_test_junit* _junit
+);
+
+/**
+ * @brief Binds a TAP stream: the suite's tests as TAP 14, a line a test as
+ *        it ends, written and flushed then, so a run that crashes keeps what
+ *        it wrote, and the plan at the session's end.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _path   the stream's path, copied, or "-" for stdout.
+ * @return `true` when bound; a suite has one TAP stream.
+ */
+bool
+d_test_suite_report_tap(
+    struct dj_test_suite* _suite,
+    const char*           _path
+);
+
+/**
+ * @brief Binds a JSON stream: the suite's events, an object a line, written
+ *        and flushed as each happens: the session's, each module's and
+ *        block's start and end, each test's start and end with its status,
+ *        counts and time, and each failed check.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _path   the stream's path, copied, or "-" for stdout.
+ * @return `true` when bound; a suite has one JSON stream.
+ */
+bool
+d_test_suite_report_json(
+    struct dj_test_suite* _suite,
+    const char*           _path
+);
+
+/**
+ * @brief Makes a TAP or JSON stream that any run's events can feed: bound to
+ *        the kinds d_test_stream_kinds gives, through d_test_stream_listen.
+ *        d_test_suite_report_tap and _json bind one. Its file opens at the
+ *        session's start and closes at its end.
+ *
+ * @param[in] _path    the stream's path, copied, or "-" for stdout.
+ * @param[in] _format  D_TEST_STREAM_TAP or D_TEST_STREAM_JSON.
+ * @post The stream belongs to the caller, who frees it with
+ *       d_test_stream_free once nothing will tell it more.
+ * @return the stream, or `NULL` for no path, a bad format or no memory.
+ */
+struct dj_test_stream*
+d_test_stream_new(
+    const char* _path,
+    int         _format
+);
+
+/**
+ * @brief The event kinds a stream of a format listens to, for a runner that
+ *        binds it.
+ *
+ * @param[in]  _format  D_TEST_STREAM_TAP or D_TEST_STREAM_JSON.
+ * @param[out] _kinds   receives the kinds; room for 8.
+ * @return how many; 0 for a bad format.
+ */
+size_t
+d_test_stream_kinds(
+    int  _format,
+    int* _kinds
+);
+
+/**
+ * @brief The stream's listener, a dj_test_listener_fn.
+ *
+ * @param[in,out] _context  the stream (d_test_stream_new).
+ * @param[in]     _payload  the event; its context is a
+ *                          dj_test_suite_event_node, for check_failed a
+ *                          dj_test_suite_event_check, for session_end a
+ *                          dj_test_suite_event_session, for session_start
+ *                          nothing.
+ * @return D_TEST_VERDICT_PASS: the stream consumes nothing.
+ */
+int
+d_test_stream_listen(
+    void*                               _context,
+    const struct dj_test_event_payload* _payload
+);
+
+/**
+ * @brief Frees a stream, closing its file if a session left it open.
+ *
+ * @param[in] _stream  the stream; may be `NULL`.
+ */
+void
+d_test_stream_free(
+    struct dj_test_stream* _stream
 );
 
 /**

@@ -206,6 +206,7 @@ bool tests_life_scope();
 bool tests_life_leaks();
 bool tests_life_selection();
 bool tests_life_junit();
+bool tests_life_streams();
 bool tests_life_parse();
 
 #ifdef DTEST_SPEC_MODE
@@ -458,6 +459,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_junit",
                       "the JUnit report, written by a quiet run too",
                       &tests_life_junit },
+                    { "tests_life_streams",
+                      "the TAP and JSON streams, as the C face writes them",
+                      &tests_life_streams },
                     { "tests_life_parse",
                       "the lifecycle's flags reach the set; an unbuilt mode "
                       "is refused", &tests_life_parse },

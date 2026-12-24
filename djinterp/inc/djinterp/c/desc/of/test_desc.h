@@ -188,6 +188,8 @@ struct dj_test_desc_options_record
     bool          list;
     bool          shuffle;
     uint32_t      seed;
+    const char*   report_tap;
+    const char*   report_json;
 };
 
 // dj_test_desc_case_record
@@ -306,6 +308,8 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, list),
         D_TEST_DESC_ROW(dj_test_suite_options, options, shuffle),
         D_TEST_DESC_ROW(dj_test_suite_options, options, seed),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, report_tap),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, report_json),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

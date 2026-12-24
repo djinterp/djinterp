@@ -51,6 +51,7 @@ TABLE OF CONTENTS
     10. Output and endings
     11. Leaks
     12. Selection and order
+    13. Streams
 3.  SPEC
     ----
     1.  The provider
@@ -308,6 +309,16 @@ bool d_tests_test_suite_selection_order(void);
 bool d_tests_test_suite_selection_shuffle(void);
 
 bool d_tests_test_suite_selection_imperative(void);
+
+// 2.13   Streams
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_streams_tap(void);
+
+bool d_tests_test_suite_streams_json(void);
+
+bool d_tests_test_suite_streams_imperative(void);
+
+bool d_tests_test_suite_streams_api(void);
 
 
 //==============================================================================
@@ -582,6 +593,21 @@ dj_internal_tests_test_suite_selection_rows[] =
                 "an imperative suite filters and lists, in its order")
 };
 
+// dj_internal_tests_test_suite_streams_rows
+//   constant: the streams block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_streams_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_streams_tap,
+                "a run's tests as TAP 14, failures as YAML"),
+    D_TEST_CASE(d_tests_test_suite_streams_json,
+                "a run's events as JSON, an object a line"),
+    D_TEST_CASE(d_tests_test_suite_streams_imperative,
+                "a stream bound by hand; a test with no check fails"),
+    D_TEST_CASE(d_tests_test_suite_streams_api,
+                "the stream's functions, one of each a suite, the flags")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -665,7 +691,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "which tests a run takes, and in what order",
       dj_internal_tests_test_suite_selection_rows,
       sizeof(dj_internal_tests_test_suite_selection_rows) /
-          sizeof(dj_internal_tests_test_suite_selection_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_selection_rows[0]) },
+    { "streams",
+      "a run's tests as TAP and its events as JSON",
+      dj_internal_tests_test_suite_streams_rows,
+      sizeof(dj_internal_tests_test_suite_streams_rows) /
+          sizeof(dj_internal_tests_test_suite_streams_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

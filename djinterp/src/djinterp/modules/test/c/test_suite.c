@@ -293,6 +293,7 @@ struct dj_test_suite
     void*                          watchdog;         // the watchdog's state
     size_t                         scope;            // the run's scope's depth
     bool                           leak_told;        // leaks asked, no checker
+    void*                          streams[2];       // the TAP and JSON streams
     uint32_t                       order_seed;       // add_module's shuffle; 0
                                                      // for as written
     bool                           spec_open;        // add_module opening
@@ -2794,6 +2795,8 @@ d_test_suite_free(
     free(_suite->block_guard);
     free(_suite->module_guard);
     d_test_junit_free((struct dj_test_junit*)_suite->junit);
+    d_test_stream_free((struct dj_test_stream*)_suite->streams[0]);
+    d_test_stream_free((struct dj_test_stream*)_suite->streams[1]);
     d_internal_test_suite_unwatch(_suite);
 
     // the run's scope, and any of its tests' left open, closed
@@ -2860,6 +2863,8 @@ d_test_suite_options_init(
     _options->list            = false;
     _options->shuffle         = (D_INTERNAL_TEST_SUITE_SHUFFLE != 0);
     _options->seed            = (uint32_t)D_INTERNAL_TEST_SUITE_SEED;
+    _options->report_tap      = NULL;
+    _options->report_json     = NULL;
 
     return;
 }
@@ -2886,7 +2891,8 @@ d_internal_test_suite_usage(
         "          [--update] [--timeout-ms=N] [--timeout-mode=MODE]\n"
         "          [--no-listeners] [--hook-failure=WHAT]\n"
         "          [--paused-tests=WHAT] [--array-diffs=N]\n"
-        "          [--report-junit=PATH] [--document=FORMAT]\n"
+        "          [--report-junit=PATH] [--report-tap=PATH]\n"
+        "          [--report-json=PATH] [--document=FORMAT]\n"
         "          [--split=HOW] [--output-file=PATH] [--list]\n"
         "          [--shuffle] [--seed=N] [--help]\n"
         "  --failures          list only failing and skipped tests\n"
@@ -2927,6 +2933,10 @@ d_internal_test_suite_usage(
         "  --array-diffs=N     differences an arrays-equal failure lists,\n"
         "                      1 to 64\n"
         "  --report-junit=PATH write a JUnit report there, or - for stdout\n"
+        "  --report-tap=PATH   stream the tests as TAP there, or - for\n"
+        "                      stdout\n"
+        "  --report-json=PATH  stream the run's events as JSON lines there,\n"
+        "                      or - for stdout\n"
         "  --break[=WHEN]      stop in a debugger at a failing check: never\n"
         "                      (the default), attached (the bare flag)\n"
         "                      or always\n"
@@ -3188,6 +3198,48 @@ d_internal_test_suite_parse_limit_setting(
 }
 
 /**
+ * @brief Reads one of the reports a run writes beside its own: the JUnit
+ *        report and the TAP and JSON streams, each a path or "-".
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting, with a path, and -1 for
+ *         any other.
+ */
+static
+int
+d_internal_test_suite_parse_report_path(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    static const char* const flags[3] = { "--report-junit=",
+                                          "--report-tap=",
+                                          "--report-json=" };
+    const char**             slots[3] = { &_options->report_junit,
+                                          &_options->report_tap,
+                                          &_options->report_json };
+
+    // each flag, which needs a path
+    for (size_t i = 0; i < 3u; i++)
+    {
+        const size_t length = strlen(flags[i]);
+
+        if ( (strncmp(_arg,
+                      flags[i],
+                      length) == 0) &&
+             (_arg[length] != '\0') )
+        {
+            *slots[i] = _arg + length;
+
+            return 1;
+        }
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads one of the settings for which tests a run takes and in what
  *        order: --list, --shuffle and --no-shuffle, and --seed=N.
  *
@@ -3391,16 +3443,6 @@ d_internal_test_suite_parse_run_setting(
                                               &_options->array_diffs);
 
         return (good) ? 1 : 0;
-    }
-
-    if ( (strncmp(_arg,
-                  "--report-junit=",
-                  15) == 0) &&
-         (_arg[15] != '\0') )
-    {
-        _options->report_junit = _arg + 15;
-
-        return 1;
     }
 
     return -1;
@@ -3615,6 +3657,13 @@ d_internal_test_suite_parse_setting(
     // a check of more than a test's checks, which takes no value
     if (d_internal_test_suite_parse_check_setting(_options,
                                                   _arg) == 1)
+    {
+        return true;
+    }
+
+    // a report beside the run's own
+    if (d_internal_test_suite_parse_report_path(_options,
+                                                _arg) == 1)
     {
         return true;
     }
@@ -3841,6 +3890,8 @@ d_test_suite_set_options(
         _suite->options.break_on     = D_TEST_SUITE_BREAK_NEVER;
         _suite->options.leak_check   = false;
         _suite->options.report_junit = NULL;
+        _suite->options.report_tap   = NULL;
+        _suite->options.report_json  = NULL;
     }
 
     return;
@@ -7851,6 +7902,840 @@ d_test_suite_report_junit(
     return true;
 }
 
+// the TAP and JSON streams: listeners of the suite's own, on the alphabet's
+// events
+
+// D_INTERNAL_TEST_STREAM_KINDS
+//   constant: the most kinds a stream listens to.
+#define D_INTERNAL_TEST_STREAM_KINDS 8u
+
+// dj_test_stream
+//   struct: a stream's state: where it goes, its open file, and, for TAP,
+// the tests numbered so far and the current test's failed checks as YAML.
+struct dj_test_stream
+{
+    char*  path;
+    int    format;  // D_TEST_STREAM_*
+    FILE*  file;    // open from the session's start to its end
+    bool   opened;  // the file is one the stream opened (not stdout)
+    size_t count;   // TAP: tests numbered
+    char*  diag;    // TAP: the current test's failed checks, as YAML
+    bool   lost;    // memory ran out for a diagnostic
+};
+
+/**
+ * @brief Writes a text as a JSON or YAML double-quoted string: quotes,
+ *        backslashes and control characters escaped, other bytes as they
+ *        are; `NULL` as null.
+ *
+ * @param[in] _file  where.
+ * @param[in] _text  the text; may be `NULL`.
+ */
+static
+void
+d_internal_test_stream_quote(
+    FILE*       _file,
+    const char* _text
+)
+{
+    // no text
+    if (!_text)
+    {
+        fputs("null",
+              _file);
+
+        return;
+    }
+
+    fputc('"',
+          _file);
+
+    // each byte, escaped where it must be
+    for (const unsigned char* c = (const unsigned char*)_text; *c; c++)
+    {
+        if ( (*c == '"') ||
+             (*c == '\\') )
+        {
+            fputc('\\',
+                  _file);
+            fputc(*c,
+                  _file);
+        }
+        else if (*c == '\n')
+        {
+            fputs("\\n",
+                  _file);
+        }
+        else if (*c == '\r')
+        {
+            fputs("\\r",
+                  _file);
+        }
+        else if (*c == '\t')
+        {
+            fputs("\\t",
+                  _file);
+        }
+        else if (*c < 0x20u)
+        {
+            fprintf(_file,
+                    "\\u%04x",
+                    (unsigned)*c);
+        }
+        else
+        {
+            fputc(*c,
+                  _file);
+        }
+    }
+
+    fputc('"',
+          _file);
+
+    return;
+}
+
+/**
+ * @brief Writes a node's path as a quoted string: a module's name, a block's
+ *        module/block, a test's module/block/test.
+ *
+ * @param[in] _file  where.
+ * @param[in] _node  the node.
+ */
+static
+void
+d_internal_test_stream_path(
+    FILE*                                  _file,
+    const struct dj_test_suite_event_node* _node
+)
+{
+    const char* const module = (_node->module) ? _node->module : "";
+    const char* const block  = (_node->block) ? _node->block : "";
+    const char* const name   = (_node->name) ? _node->name : "";
+    const size_t      length = strlen(module) + strlen(block) +
+                               strlen(name) + 3u;
+    char* const       path   = (char*)malloc(length);
+
+    // no memory: the name alone
+    if (!path)
+    {
+        d_internal_test_stream_quote(_file,
+                                     _node->name);
+
+        return;
+    }
+
+    // the path to the node, the node last
+    if (_node->kind == D_TEST_SUITE_NODE_MODULE)
+    {
+        (void)snprintf(path,
+                       length,
+                       "%s",
+                       name);
+    }
+    else if (_node->kind == D_TEST_SUITE_NODE_BLOCK)
+    {
+        (void)snprintf(path,
+                       length,
+                       "%s/%s",
+                       module,
+                       name);
+    }
+    else
+    {
+        (void)snprintf(path,
+                       length,
+                       "%s/%s/%s",
+                       module,
+                       block,
+                       name);
+    }
+
+    d_internal_test_stream_quote(_file,
+                                 path);
+    free(path);
+
+    return;
+}
+
+/**
+ * @brief A test's status word, as both streams say it.
+ *
+ * @param[in] _node  the test, at its end.
+ * @return "skipped", "failed" (a failed check, or none at all) or "passed".
+ */
+static
+const char*
+d_internal_test_stream_status(
+    const struct dj_test_suite_event_node* _node
+)
+{
+    return (_node->skipped) ? "skipped"
+         : ( (_node->checks_failed != 0) ||
+             (_node->checks == 0) ) ? "failed"
+         : "passed";
+}
+
+/**
+ * @brief Keeps a failed check as a YAML entry for the TAP line of its test.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _check   the failed check.
+ */
+static
+void
+d_internal_test_stream_tap_check(
+    struct dj_test_stream*                  _stream,
+    const struct dj_test_suite_event_check* _check
+)
+{
+    const char* const text    = (_check->text) ? _check->text : "";
+    const char* const message = _check->message;
+    const char* const file    = _check->file;
+    const size_t      had     = (_stream->diag) ? strlen(_stream->diag) : 0u;
+    const size_t      room    = had + (2u * strlen(text)) +
+                                ( (message) ? (2u * strlen(message)) : 0u ) +
+                                ( (file) ? (2u * strlen(file)) : 0u ) + 160u;
+    char* const       diag    = (char*)realloc(_stream->diag,
+                                               room);
+
+    // no memory: the test's line says so
+    if (!diag)
+    {
+        _stream->lost = true;
+
+        return;
+    }
+
+    _stream->diag = diag;
+    diag[had]     = '\0';
+
+    // each field, escaped as JSON escapes it, which YAML reads
+    {
+        char*       at   = diag + had;
+        size_t      left = room - had;
+        const char* parts[3] = { text, message, file };
+        const char* keys[3]  = { "    - check: ", "      message: ",
+                                 "      file: " };
+
+        for (size_t k = 0; k < 3u; k++)
+        {
+            if (!parts[k])
+            {
+                continue;
+            }
+
+            int n = snprintf(at,
+                             left,
+                             "%s\"",
+                             keys[k]);
+
+            at   += n;
+            left -= (size_t)n;
+
+            for (const unsigned char* c = (const unsigned char*)parts[k];
+                 ( (*c) && (left > 8u) );
+                 c++)
+            {
+                if ( (*c == '"') ||
+                     (*c == '\\') )
+                {
+                    *at++ = '\\';
+                    *at++ = (char)*c;
+                    left -= 2u;
+                }
+                else if (*c < 0x20u)
+                {
+                    *at++ = ' ';
+                    left--;
+                }
+                else
+                {
+                    *at++ = (char)*c;
+                    left--;
+                }
+            }
+
+            n     = snprintf(at,
+                             left,
+                             "\"\n");
+            at   += n;
+            left -= (size_t)n;
+        }
+
+        // the line, where the check says
+        if (file)
+        {
+            (void)snprintf(at,
+                           left,
+                           "      line: %d\n",
+                           _check->line);
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief Writes a test's TAP line at its end, and its failed checks as YAML
+ *        beneath it.
+ *
+ * @param[in,out] _stream  the stream.
+ * @param[in]     _node    the test.
+ */
+static
+void
+d_internal_test_stream_tap_end(
+    struct dj_test_stream*                 _stream,
+    const struct dj_test_suite_event_node* _node
+)
+{
+    const char* const status = d_internal_test_stream_status(_node);
+    const bool        failed = (status[0] == 'f');
+
+    _stream->count++;
+    fprintf(_stream->file,
+            "%s %lu - %s/%s/%s",
+            (failed) ? "not ok" : "ok",
+            (unsigned long)_stream->count,
+            (_node->module) ? _node->module : "",
+            (_node->block) ? _node->block : "",
+            (_node->name) ? _node->name : "");
+
+    // a skip says why
+    if (status[0] == 's')
+    {
+        fprintf(_stream->file,
+                " # SKIP %s",
+                (_node->skip_reason) ? _node->skip_reason : "skipped");
+    }
+
+    fputc('\n',
+          _stream->file);
+
+    // a failure's checks, or that it made none
+    if (failed)
+    {
+        fputs("  ---\n",
+              _stream->file);
+
+        if (_node->checks == 0)
+        {
+            fputs("  reason: \"the test made no check\"\n",
+                  _stream->file);
+        }
+
+        if (_stream->diag)
+        {
+            fprintf(_stream->file,
+                    "  failures:\n%s",
+                    _stream->diag);
+        }
+
+        if (_stream->lost)
+        {
+            fputs("  lost: \"memory ran out for some checks\"\n",
+                  _stream->file);
+        }
+
+        fputs("  ...\n",
+              _stream->file);
+    }
+
+    free(_stream->diag);
+    _stream->diag = NULL;
+    _stream->lost = false;
+    fflush(_stream->file);
+
+    return;
+}
+
+/**
+ * @brief Writes a node's JSON event line: a module's, block's or test's start
+ *        or end.
+ *
+ * @param[in] _stream  the stream.
+ * @param[in] _kind    the event's kind.
+ * @param[in] _node    the node.
+ */
+static
+void
+d_internal_test_stream_json_node(
+    const struct dj_test_stream*           _stream,
+    int                                    _kind,
+    const struct dj_test_suite_event_node* _node
+)
+{
+    const bool  start = ( (_kind == D_TEST_EVENT_MODULE_START) ||
+                          (_kind == D_TEST_EVENT_TEST_START) );
+    const char* what  = (_node->kind == D_TEST_SUITE_NODE_MODULE) ? "module"
+                      : (_node->kind == D_TEST_SUITE_NODE_BLOCK)  ? "block"
+                                                                  : "test";
+
+    fprintf(_stream->file,
+            "{\"event\":\"%s_%s\",\"id\":%lu,\"path\":",
+            what,
+            (start) ? "start" : "end",
+            (unsigned long)_node->id);
+    d_internal_test_stream_path(_stream->file,
+                                _node);
+    fputs(",\"name\":",
+          _stream->file);
+    d_internal_test_stream_quote(_stream->file,
+                                 _node->name);
+
+    // a start says what the node verifies
+    if (start)
+    {
+        fputs(",\"descriptor\":",
+              _stream->file);
+        d_internal_test_stream_quote(_stream->file,
+                                     _node->descriptor);
+    }
+
+    // a test's end: its status, counts, time and a skip's reason
+    if ( (!start) &&
+         (_node->kind == D_TEST_SUITE_NODE_TEST) )
+    {
+        fprintf(_stream->file,
+                ",\"status\":\"%s\",\"checks\":%lu,\"checks_failed\":%lu,"
+                "\"elapsed_ns\":%.0f,\"reason\":",
+                d_internal_test_stream_status(_node),
+                (unsigned long)_node->checks,
+                (unsigned long)_node->checks_failed,
+                _node->elapsed_ns);
+        d_internal_test_stream_quote(_stream->file,
+                                     (_node->skipped) ? _node->skip_reason
+                                                      : NULL);
+    }
+
+    fputs("}\n",
+          _stream->file);
+
+    return;
+}
+
+/**
+ * @brief Writes a failed check's JSON event line.
+ *
+ * @param[in] _stream  the stream.
+ * @param[in] _check   the check.
+ */
+static
+void
+d_internal_test_stream_json_check(
+    const struct dj_test_stream*            _stream,
+    const struct dj_test_suite_event_check* _check
+)
+{
+    fprintf(_stream->file,
+            "{\"event\":\"check_failed\",\"id\":%lu,\"path\":",
+            (unsigned long)_check->node->id);
+    d_internal_test_stream_path(_stream->file,
+                                _check->node);
+    fputs(",\"text\":",
+          _stream->file);
+    d_internal_test_stream_quote(_stream->file,
+                                 _check->text);
+    fputs(",\"message\":",
+          _stream->file);
+    d_internal_test_stream_quote(_stream->file,
+                                 _check->message);
+    fputs(",\"file\":",
+          _stream->file);
+    d_internal_test_stream_quote(_stream->file,
+                                 _check->file);
+    fprintf(_stream->file,
+            ",\"line\":%d}\n",
+            (_check->file) ? _check->line : 0);
+
+    return;
+}
+
+/**
+ * @brief Opens a stream's file as its session starts, and writes its first
+ *        line: TAP's version, or the JSON stream's format and version.
+ *
+ * @param[in,out] _stream  the stream.
+ * @return `true` when it is open.
+ */
+static
+bool
+d_internal_test_stream_open(
+    struct dj_test_stream* _stream
+)
+{
+    const bool to_stdout = (strcmp(_stream->path,
+                                   "-") == 0);
+
+    // a session that started again: the last one's file first
+    if ( (_stream->file) &&
+         (_stream->opened) )
+    {
+        fclose(_stream->file);
+    }
+
+    _stream->file   = (to_stdout) ? stdout
+                                  : d_internal_test_suite_fopen(_stream->path,
+                                                                "wb");
+    _stream->opened = ( (!to_stdout) &&
+                        (_stream->file != NULL) );
+    _stream->count  = 0u;
+
+    // the file could not be opened
+    if (!_stream->file)
+    {
+        fprintf(stderr,
+                "error: could not open the %s stream '%s'\n",
+                (_stream->format == D_TEST_STREAM_TAP) ? "TAP" : "JSON",
+                _stream->path);
+
+        return false;
+    }
+
+    fputs( (_stream->format == D_TEST_STREAM_TAP)
+               ? "TAP version 14\n"
+               : "{\"event\":\"session_start\",\"format\":"
+                 "\"djinterp-test-events\",\"version\":1}\n",
+           _stream->file);
+    fflush(_stream->file);
+
+    return true;
+}
+
+/**
+ * @brief Ends a stream's session: TAP's plan, or the JSON stream's counts,
+ *        and the file closed.
+ *
+ * @param[in,out] _stream   the stream.
+ * @param[in]     _session  the session's counts; may be `NULL`.
+ */
+static
+void
+d_internal_test_stream_close(
+    struct dj_test_stream*                    _stream,
+    const struct dj_test_suite_event_session* _session
+)
+{
+    if (_stream->format == D_TEST_STREAM_TAP)
+    {
+        fprintf(_stream->file,
+                "1..%lu\n",
+                (unsigned long)_stream->count);
+    }
+    else
+    {
+        fprintf(_stream->file,
+                "{\"event\":\"session_end\",\"passed\":%lu,\"failed\":%lu}"
+                "\n",
+                (unsigned long)( (_session) ? _session->passed : 0u ),
+                (unsigned long)( (_session) ? _session->failed : 0u ));
+    }
+
+    // a file is closed; stdout is only flushed
+    if (_stream->opened)
+    {
+        fclose(_stream->file);
+    }
+    else
+    {
+        fflush(_stream->file);
+    }
+
+    _stream->file   = NULL;
+    _stream->opened = false;
+
+    return;
+}
+
+/*
+d_test_stream_new
+  The path is copied; the file opens at the session's start.
+*/
+struct dj_test_stream*
+d_test_stream_new(
+    const char* _path,
+    int         _format
+)
+{
+    struct dj_test_stream* stream = NULL;
+
+    // parameter validation
+    if ( (!_path) ||
+         ( (_format != D_TEST_STREAM_TAP) &&
+           (_format != D_TEST_STREAM_JSON) ) )
+    {
+        return NULL;
+    }
+
+    stream = (struct dj_test_stream*)calloc(1,
+                                            sizeof(*stream));
+
+    if (!stream)
+    {
+        return NULL;
+    }
+
+    stream->path   = d_internal_test_suite_junit_copy(_path);
+    stream->format = _format;
+
+    if (!stream->path)
+    {
+        free(stream);
+
+        return NULL;
+    }
+
+    return stream;
+}
+
+/*
+d_test_stream_kinds
+  TAP needs a test's end and its failed checks, and the session's start and
+end; JSON every node's start and end as well.
+*/
+size_t
+d_test_stream_kinds(
+    int  _format,
+    int* _kinds
+)
+{
+    static const int tap[4]  = { D_TEST_EVENT_SESSION_START,
+                                 D_TEST_EVENT_TEST_END,
+                                 D_TEST_EVENT_CHECK_FAILED,
+                                 D_TEST_EVENT_SESSION_END };
+    static const int json[7] = { D_TEST_EVENT_SESSION_START,
+                                 D_TEST_EVENT_MODULE_START,
+                                 D_TEST_EVENT_TEST_START,
+                                 D_TEST_EVENT_CHECK_FAILED,
+                                 D_TEST_EVENT_TEST_END,
+                                 D_TEST_EVENT_MODULE_END,
+                                 D_TEST_EVENT_SESSION_END };
+    const int* const kinds = (_format == D_TEST_STREAM_TAP)  ? tap
+                           : (_format == D_TEST_STREAM_JSON) ? json
+                                                             : NULL;
+    const size_t     count = (_format == D_TEST_STREAM_TAP)  ? 4u
+                           : (_format == D_TEST_STREAM_JSON) ? 7u
+                                                             : 0u;
+
+    // the kinds, where asked
+    for (size_t i = 0; ( (_kinds) && (i < count) ); i++)
+    {
+        _kinds[i] = kinds[i];
+    }
+
+    return count;
+}
+
+/*
+d_test_stream_listen
+  An event before the session's start, or after a file that could not be
+opened, writes nothing.
+*/
+int
+d_test_stream_listen(
+    void*                               _context,
+    const struct dj_test_event_payload* _payload
+)
+{
+    struct dj_test_stream* const stream = (struct dj_test_stream*)_context;
+
+    // parameter validation
+    if ( (!stream) ||
+         (!_payload) )
+    {
+        return D_TEST_VERDICT_PASS;
+    }
+
+    // the session's start opens the file
+    if (_payload->kind == D_TEST_EVENT_SESSION_START)
+    {
+        (void)d_internal_test_stream_open(stream);
+
+        return D_TEST_VERDICT_PASS;
+    }
+
+    // no file, nothing written
+    if (!stream->file)
+    {
+        return D_TEST_VERDICT_PASS;
+    }
+
+    if (_payload->kind == D_TEST_EVENT_SESSION_END)
+    {
+        d_internal_test_stream_close(
+            stream,
+            (const struct dj_test_suite_event_session*)_payload->context);
+    }
+    else if (_payload->kind == D_TEST_EVENT_CHECK_FAILED)
+    {
+        // a failed check: kept for TAP's line, or a line of its own
+        if (stream->format == D_TEST_STREAM_TAP)
+        {
+            d_internal_test_stream_tap_check(
+                stream,
+                (const struct dj_test_suite_event_check*)_payload->context);
+        }
+        else
+        {
+            d_internal_test_stream_json_check(
+                stream,
+                (const struct dj_test_suite_event_check*)_payload->context);
+            fflush(stream->file);
+        }
+    }
+    else if ( (_payload->kind == D_TEST_EVENT_TEST_END) &&
+              (stream->format == D_TEST_STREAM_TAP) )
+    {
+        d_internal_test_stream_tap_end(
+            stream,
+            (const struct dj_test_suite_event_node*)_payload->context);
+    }
+    else if (stream->format == D_TEST_STREAM_JSON)
+    {
+        // a node's start or end
+        d_internal_test_stream_json_node(
+            stream,
+            _payload->kind,
+            (const struct dj_test_suite_event_node*)_payload->context);
+        fflush(stream->file);
+    }
+
+    return D_TEST_VERDICT_PASS;
+}
+
+/*
+d_test_stream_free
+  A session still open, its end never told, leaves its file open: closed
+here, with no plan, as a run cut short would leave it.
+*/
+void
+d_test_stream_free(
+    struct dj_test_stream* _stream
+)
+{
+    if (!_stream)
+    {
+        return;
+    }
+
+    if ( (_stream->file) &&
+         (_stream->opened) )
+    {
+        fclose(_stream->file);
+    }
+
+    free(_stream->diag);
+    free(_stream->path);
+    free(_stream);
+
+    return;
+}
+
+/**
+ * @brief Binds a stream of a format to a suite, as its own listener, told
+ *        in a quiet run too.
+ *
+ * @param[in,out] _suite   the suite.
+ * @param[in]     _path    the stream's path, or "-".
+ * @param[in]     _format  D_TEST_STREAM_TAP or D_TEST_STREAM_JSON.
+ * @return `true` when bound.
+ */
+static
+bool
+d_internal_test_suite_report_stream(
+    struct dj_test_suite* _suite,
+    const char*           _path,
+    int                   _format
+)
+{
+    int    kinds[D_INTERNAL_TEST_STREAM_KINDS] = {0};
+    size_t on[D_INTERNAL_TEST_STREAM_KINDS]    = {0};
+    bool   bound                                = true;
+
+    // parameter validation; one stream of a format a suite
+    if ( (!_suite)  ||
+         (!_path)   ||
+         (_suite->streams[_format]) )
+    {
+        return false;
+    }
+
+    struct dj_test_stream* const stream = d_test_stream_new(_path,
+                                                            _format);
+    const size_t                 count  = d_test_stream_kinds(_format,
+                                                              kinds);
+
+    if (!stream)
+    {
+        return false;
+    }
+
+    // each kind it listens to, all or none
+    for (size_t i = 0; i < count; i++)
+    {
+        on[i] = d_test_suite_on(_suite,
+                                kinds[i],
+                                d_test_stream_listen,
+                                stream);
+        bound = ( (bound) &&
+                  (on[i] != 0u) );
+    }
+
+    if (!bound)
+    {
+        for (size_t i = 0; i < count; i++)
+        {
+            (void)d_test_suite_off(_suite,
+                                   on[i]);
+        }
+
+        d_test_stream_free(stream);
+
+        return false;
+    }
+
+    // the stream is the suite's own, told in a quiet run too
+    for (size_t i = 0; i < count; i++)
+    {
+        _suite->listeners[on[i] - 1].own = true;
+    }
+
+    _suite->streams[_format] = stream;
+
+    return true;
+}
+
+/*
+d_test_suite_report_tap
+  As d_internal_test_suite_report_stream binds it.
+*/
+bool
+d_test_suite_report_tap(
+    struct dj_test_suite* _suite,
+    const char*           _path
+)
+{
+    return d_internal_test_suite_report_stream(_suite,
+                                               _path,
+                                               D_TEST_STREAM_TAP);
+}
+
+/*
+d_test_suite_report_json
+  As d_internal_test_suite_report_stream binds it.
+*/
+bool
+d_test_suite_report_json(
+    struct dj_test_suite* _suite,
+    const char*           _path
+)
+{
+    return d_internal_test_suite_report_stream(_suite,
+                                               _path,
+                                               D_TEST_STREAM_JSON);
+}
+
 /**
  * @brief Prints the totals of a repeated run.
  *
@@ -8170,6 +9055,27 @@ d_internal_test_suite_run_once(
         fprintf(stderr,
                 "error: could not make the JUnit report '%s'\n",
                 _options->report_junit);
+        *_report_lost = true;
+    }
+
+    // the streams, each a listener of each run's; the last run's stays
+    if ( (_options->report_tap) &&
+         (!d_test_suite_report_tap(suite,
+                                   _options->report_tap)) )
+    {
+        fprintf(stderr,
+                "error: could not make the TAP stream '%s'\n",
+                _options->report_tap);
+        *_report_lost = true;
+    }
+
+    if ( (_options->report_json) &&
+         (!d_test_suite_report_json(suite,
+                                    _options->report_json)) )
+    {
+        fprintf(stderr,
+                "error: could not make the JSON stream '%s'\n",
+                _options->report_json);
         *_report_lost = true;
     }
 
@@ -10559,7 +11465,16 @@ d_test_suite_take_stop(void)
                                     0,
                                     4294967295,
                                     "a shuffled run's seed; 0 for one from "
-                                    "the clock")
+                                    "the clock"),
+        D_OPTION_ENV_TEXT("report_junit",
+                          NULL,
+                          "a JUnit report's path, or - for stdout"),
+        D_OPTION_ENV_TEXT("report_tap",
+                          NULL,
+                          "a TAP stream's path, or - for stdout"),
+        D_OPTION_ENV_TEXT("report_json",
+                          NULL,
+                          "a JSON stream's path, or - for stdout")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -10971,6 +11886,15 @@ d_test_suite_take_stop(void)
         _out->filter          = d_internal_test_suite_env_text(_env,
                                                                _scope,
                                                                "filter");
+        _out->report_junit    = d_internal_test_suite_env_text(_env,
+                                                               _scope,
+                                                               "report_junit");
+        _out->report_tap      = d_internal_test_suite_env_text(_env,
+                                                               _scope,
+                                                               "report_tap");
+        _out->report_json     = d_internal_test_suite_env_text(_env,
+                                                               _scope,
+                                                               "report_json");
 
         const char* const output = d_internal_test_suite_env_text(_env,
                                                                   _scope,

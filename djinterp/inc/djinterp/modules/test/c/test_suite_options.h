@@ -119,6 +119,9 @@ struct dj_ostream;
 // (test_scope.h) is kept when the test ends (D_TEST_SUITE_KEEP_TEMP_*):
 // never, when the test failed, or always. leak_check says whether each test
 // is checked for memory it leaked, where the run has a leak checker.
+//   report_tap and report_json, a path or "-" for stdout, are read by
+// d_test_run_modules, which streams the run's tests there as TAP and its
+// events as JSON lines (test_suite.h, 3.9).
 //   list names the tests a run would run, in its order, and runs none
 // (--list). shuffle runs the tests in an order seed decides, the clock
 // choosing one when seed is 0 (--shuffle, --seed); test_suite.h, 3.15.
@@ -154,6 +157,8 @@ struct dj_test_suite_options
     bool               list;             // name the tests, and run none
     bool               shuffle;          // run the tests in a shuffled order
     uint32_t           seed;             // its seed; 0 for the clock's
+    const char*        report_tap;       // a TAP stream's path, or "-"
+    const char*        report_json;      // a JSON stream's path, or "-"
 };
 
 

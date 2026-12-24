@@ -6206,6 +6206,86 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Makes the run's TAP or JSON stream, when the options ask for
+     *        one, and binds it to `_told` as the run's own listener, told in
+     *        a quiet run, as the C face binds it.
+     *
+     * @warning Allocates.
+     *
+     * @param[in]     _path        the stream's path, or empty for none.
+     * @param[in]     _format      D_TEST_STREAM_TAP or D_TEST_STREAM_JSON.
+     * @param[in,out] _told        the run's listeners.
+     * @param[out]    _unreported  set when a stream asked for could not be
+     *                             made.
+     * @return the stream, or `nullptr` for none; the caller frees it.
+     *
+     * A stream that cannot be made, or a build with no listeners to bind it
+     * by, is an error written to stderr, and the run goes on without it; the
+     * kinds bound before the one that failed then still hold a stream that
+     * writes nothing until a session starts, so the caller frees it only
+     * after the run.
+     */
+    inline
+    dj_test_stream*
+    run_stream(
+        const std::string& _path,
+        int                _format,
+        DTestListeners&    _told,
+        bool&              _unreported
+    )
+    {
+        int         kinds[8] = {};
+        std::size_t count    = 0;
+        std::size_t k        = 0;
+        bool        bound    = true;
+
+        // none asked for
+        if (_path.empty())
+        {
+            return nullptr;
+        }
+
+        dj_test_stream* const stream = d_test_stream_new(_path.c_str(),
+                                                         _format);
+
+        // it could not be made
+        if (stream == nullptr)
+        {
+            std::fprintf(stderr,
+                         "error: could not make the %s stream '%s'\n",
+                         (_format == D_TEST_STREAM_TAP) ? "TAP" : "JSON",
+                         _path.c_str());
+            _unreported = true;
+
+            return nullptr;
+        }
+
+        count = d_test_stream_kinds(_format,
+                                    kinds);
+
+        // each kind, or the build has no listeners to bind it by
+        for (k = 0; k < count; ++k)
+        {
+            bound = ( (bound) &&
+                      (_told.own(kinds[k],
+                                 &d_test_stream_listen,
+                                 stream) != 0) );
+        }
+
+        if (!bound)
+        {
+            std::fprintf(stderr,
+                         "error: the %s stream '%s' needs the listeners "
+                         "(D_CFG_TEST_LISTENERS 1)\n",
+                         (_format == D_TEST_STREAM_TAP) ? "TAP" : "JSON",
+                         _path.c_str());
+            _unreported = true;
+        }
+
+        return stream;
+    }
+
+    /**
      * @brief Shows a run's modules: the six-kind tree, described (one
      *        module) or summed (a suite); the report, with its PDF when one
      *        is asked for; and each module's |...| table.
@@ -6536,6 +6616,14 @@ NS_INTERNAL
                                                   _listeners,
                                                   told,
                                                   _unreported);
+        dj_test_stream*         tap   = run_stream(report_tap(_opts),
+                                                   D_TEST_STREAM_TAP,
+                                                   told,
+                                                   _unreported);
+        dj_test_stream*         json  = run_stream(report_json(_opts),
+                                                   D_TEST_STREAM_JSON,
+                                                   told,
+                                                   _unreported);
 
         control.listeners = &told;
         control.quiet     = !run_listeners(_opts);
@@ -6590,6 +6678,8 @@ NS_INTERNAL
 
         control.listeners = nullptr;
         d_test_junit_free(junit);
+        d_test_stream_free(tap);
+        d_test_stream_free(json);
 
         const int code = run_views(each,
                                    _modules,
@@ -6612,8 +6702,9 @@ NS_INTERNAL
     /**
      * @brief The one flow every entry point runs: each module's tests run once
      *        a run (run_module_tests), as the options say, the run a session
-     *        told to `_listeners` and, with report_junit, to a JUnit report
-     *        of the run's own; then the views (run_views).
+     *        told to `_listeners` and, with report_junit, report_tap and
+     *        report_json, to a JUnit report and streams of the run's own;
+     *        then the views (run_views).
      *
      * @warning Allocates.
      *
@@ -7036,6 +7127,8 @@ NS_INTERNAL
         c.paused_tests    = static_cast<int>(run_paused_tests(_opts));
         c.array_diffs     = run_array_diffs(_opts);
         c.report_junit    = nullptr;
+        c.report_tap      = nullptr;
+        c.report_json     = nullptr;
         c.break_on        = static_cast<int>(run_break(_opts));
         c.keep_temp       = static_cast<int>(run_keep_temp(_opts));
         c.leak_check      = run_leak_check(_opts);
@@ -7111,10 +7204,20 @@ NS_INTERNAL
             _opts.filter = _c.filter;
         }
 
-        // the JUnit report's path, copied
+        // the JUnit report's path, copied, and the streams'
         if (_c.report_junit != nullptr)
         {
             _opts.report_junit = _c.report_junit;
+        }
+
+        if (_c.report_tap != nullptr)
+        {
+            _opts.report_tap = _c.report_tap;
+        }
+
+        if (_c.report_json != nullptr)
+        {
+            _opts.report_json = _c.report_json;
         }
 
         // the output: none, a path for the caller, or a console stream

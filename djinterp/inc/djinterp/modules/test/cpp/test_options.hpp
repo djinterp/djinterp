@@ -1040,6 +1040,8 @@ enum class DTestOption
     ostream,          // field<dj_ostream*>    (the console report's stream)
     console,          // field<std::FILE*>     (its C stream, when no ostream)
     report_junit,     // field<std::string>    (a JUnit report's path, or -)
+    report_tap,       // field<std::string>    (a TAP stream's path, or -)
+    report_json,      // field<std::string>    (a JSON stream's path, or -)
 
     // filtering
     show,             // field<DTestShow>
@@ -1177,6 +1179,8 @@ struct DTestOptionSet
           seed(static_cast<re_std::uint32_t>(
               D_INTERNAL_TEST_SUITE_SEED)),
           report_junit(),
+          report_tap(),
+          report_json(),
           format_test("{index}. {name} [{status}] {duration}"),
           format_module("{name}"),
           format_summary("{passed}/{total} passed, {failed} failed, "
@@ -1265,6 +1269,8 @@ struct DTestOptionSet
     bool                    shuffle;          // shuffle
     re_std::uint32_t        seed;             // seed
     std::string             report_junit;     // report_junit
+    std::string             report_tap;       // report_tap
+    std::string             report_json;      // report_json
     std::string             format_test;      // format_test
     std::string             format_module;    // format_module
     std::string             format_summary;   // format_summary
@@ -1355,6 +1361,12 @@ NS_INTERNAL
                          DTestConsolePtr)
     D_INTERNAL_TEST_SLOT(report_junit,
                          report_junit,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(report_tap,
+                         report_tap,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(report_json,
+                         report_json,
                          std::string)
     D_INTERNAL_TEST_SLOT(show,
                          show,
@@ -1533,6 +1545,14 @@ D_INTERNAL_TEST_RO(report_console,
 D_INTERNAL_TEST_RO(report_junit,
                    DTestOption::report_junit,
                    report_junit,
+                   std::string)
+D_INTERNAL_TEST_RO(report_tap,
+                   DTestOption::report_tap,
+                   report_tap,
+                   std::string)
+D_INTERNAL_TEST_RO(report_json,
+                   DTestOption::report_json,
+                   report_json,
                    std::string)
 D_INTERNAL_TEST_RO(show,
                    DTestOption::show,
