@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/util/pdf/pdf_canvas_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "pdf_canvas_tests.h"  // the suite's entry point, DTest's C face
@@ -39,6 +39,23 @@
 // d_tests_canvas_suite
 //   the suite being built, for the checks; set by d_tests_pdf_canvas_all.
 static struct dj_test_suite* d_tests_canvas_suite;
+
+/*
+d_internal_tests_canvas_about
+  Whether two places are the same, but for the bits to spare that 32-bit x86
+works them out with and doesn't keep.
+*/
+static bool
+d_internal_tests_canvas_about(
+    double _first,
+    double _second
+)
+{
+    const double apart = _first - _second;
+
+    return ( (apart < 1e-9) &&
+             (apart > -1e-9) );
+}
 
 // d_tests_canvas_rec
 //   struct: what the recording backend saw: how many of each call, where the
@@ -580,9 +597,12 @@ d_tests_canvas_cursor_group(void)
 
     y = d_pdf_canvas_cursor_y(&canvas);
     D_TESTS_CANVAS_CHECK(d_pdf_canvas_heading(&canvas, "Below", 5u, 2) == 1);
-    D_TESTS_CANVAS_CHECK(rec.last_text.y == y - (16.0 * 0.3) - 16.0);
-    D_TESTS_CANVAS_CHECK(d_pdf_canvas_cursor_y(&canvas) ==
-                         y - (16.0 * 0.3) - 20.0 - 6.4);
+    D_TESTS_CANVAS_CHECK(d_internal_tests_canvas_about(
+                             rec.last_text.y,
+                             y - (16.0 * 0.3) - 16.0));
+    D_TESTS_CANVAS_CHECK(d_internal_tests_canvas_about(
+                             d_pdf_canvas_cursor_y(&canvas),
+                             y - (16.0 * 0.3) - 20.0 - 6.4));
 
     D_TESTS_CANVAS_CHECK(d_pdf_canvas_page_break(&canvas) == 1);
     D_TESTS_CANVAS_CHECK(rec.pages == 2);

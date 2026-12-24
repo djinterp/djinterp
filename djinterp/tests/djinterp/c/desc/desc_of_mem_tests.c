@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/c/desc/desc_of_mem_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_of_tests.h"  // corresponding header
 
@@ -58,9 +58,16 @@ d_internal_tests_of_allocate(
 {
     (void)_context;
 
+    // malloc keeps two pointers' alignment where the most a type needs is
+    // less, as on 32-bit x86
+    const dj_mem_size most =
+        ((dj_mem_size)D_MEM_MAX_ALIGN > (dj_mem_size)(2u * sizeof(void*)))
+            ? (dj_mem_size)D_MEM_MAX_ALIGN
+            : (dj_mem_size)(2u * sizeof(void*));
+
     // no bytes, or an alignment past the most
     if ( (_bytes == 0u) ||
-         (_align > (dj_mem_size)D_MEM_MAX_ALIGN) )
+         (_align > most) )
     {
         return NULL;
     }

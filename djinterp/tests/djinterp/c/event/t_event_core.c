@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/c/event/t_event_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool, true, false
@@ -1322,8 +1322,13 @@ d_tests_event_table_alloc_stats(
                          (stats.used_buckets <= 7u) );
     D_TESTS_EVENT_CHECK(stats.average_entries_per_key ==
                         ((double)200u / (double)7u));
-    D_TESTS_EVENT_CHECK(stats.load_factor ==
-                        d_event_table_load_factor(_table));
+
+    // nearly the same: 32-bit x86 returns a double with bits to spare, which
+    // the one in the record hasn't
+    const double apart = stats.load_factor - d_event_table_load_factor(_table);
+
+    D_TESTS_EVENT_CHECK( (apart < 1e-9) &&
+                         (apart > -1e-9) );
 
     // a zeroed table yields the zero record
     none = d_event_table_get_stats(&zeroed);
