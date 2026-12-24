@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/css/css_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_PARSE_CSS_TESTS_HPP
@@ -224,6 +224,13 @@ bool tests_css_value_calc();
 bool tests_css_value_url();
 bool tests_css_value_custom_properties();
 bool tests_css_value_important();
+bool tests_css_names_escapes();
+bool tests_css_names_code_points();
+bool tests_css_names_strings();
+bool tests_css_names_urls();
+bool tests_css_names_case();
+bool tests_css_names_cascade();
+bool tests_css_names_empty_values();
 bool tests_css_sheet_rules();
 bool tests_css_sheet_at_rules();
 bool tests_css_sheet_recovery();
@@ -302,6 +309,41 @@ css_spec()
                     { "tests_css_value_important",
                       "!important, spaced or not, in any case.",
                       &tests_css_value_important },
+                }
+            },
+            dt::DBlockSpec{
+                "names",
+                "Escapes, the names CSS compares without case, and empty "
+                "values.",
+                {
+                    { "tests_css_names_escapes",
+                      "Escapes in identifiers, units, hashes and selector "
+                      "names read as CSS reads them.",
+                      &tests_css_names_escapes },
+                    { "tests_css_names_code_points",
+                      "Escapes give their code points in UTF-8, and U+FFFD "
+                      "for none.",
+                      &tests_css_names_code_points },
+                    { "tests_css_names_strings",
+                      "A string's escapes, and a backslash before a line's "
+                      "end joining the lines.",
+                      &tests_css_names_strings },
+                    { "tests_css_names_urls",
+                      "An unquoted URL's escapes; one before a line's end "
+                      "fails it.",
+                      &tests_css_names_urls },
+                    { "tests_css_names_case",
+                      "Property, function, at-rule and pseudo names lowered; "
+                      "custom, type, class and attribute names kept.",
+                      &tests_css_names_case },
+                    { "tests_css_names_cascade",
+                      "The cascade sees one property however its name is "
+                      "cased.",
+                      &tests_css_names_cascade },
+                    { "tests_css_names_empty_values",
+                      "An empty value drops its declaration, but a custom "
+                      "property's.",
+                      &tests_css_names_empty_values },
                 }
             },
             dt::DBlockSpec{

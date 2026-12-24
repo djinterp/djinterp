@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/css/css_tests_sheet.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
@@ -144,7 +144,8 @@ at-rule its neighbours left the at-rule's block before.
     declarations, and the next rule stays,
   - a malformed rule inside @media is dropped, and the rules after it stay
     inside the @media,
-  - a declaration that does not parse is dropped from its rule alone,
+  - a declaration that does not parse, one with no name and one with an
+    empty value, is dropped from its rule alone,
   - a rule of nothing but a stray word inside @media ends nothing early.
 */
 bool
@@ -155,8 +156,8 @@ tests_css_sheet_recovery()
 
     D_CS_CHECK(top.m_rules.size() == 1u);
     D_CS_CHECK(cs_rule_name(top.m_rules[0]) == "f");
-    D_CS_CHECK(top.m_rules[0].m_declarations.size() == 3u);
-    D_CS_CHECK(top.m_rules[0].m_declarations[2].m_property == "k");
+    D_CS_CHECK(top.m_rules[0].m_declarations.size() == 2u);
+    D_CS_CHECK(top.m_rules[0].m_declarations[1].m_property == "k");
 
     const dc::ast::DCssStylesheet nested =
         cs_sheet("@media print { a[x=] { b: c } d { e: f } "

@@ -33,6 +33,20 @@
 *     bounded by D_CSS_MAX_VALUE_DEPTH to prevent pathological input
 *     from causing stack growth without bound.
 *
+* Names and escapes:
+*   - Escapes are read as CSS Syntax reads them, in identifiers, hashes,
+*     strings and unquoted URLs: up to six hex digits and one whitespace
+*     after them as a code point, in UTF-8 (U+FFFD for zero, a surrogate
+*     or one past U+10FFFF), or else the character after the backslash.
+*     In a string, a backslash before a line's end joins the two lines.
+*   - Property, at-rule, function and pseudo names are compared without
+*     case, so they are kept lowered; a custom name, which begins with
+*     two hyphens, keeps its case. Type, id, class and attribute names
+*     are kept as written: whether their case counts is the document
+*     language's to say.
+*   - A declaration whose value is empty is dropped, unless its property
+*     is a custom property, whose value may be empty.
+*
 * HOW TO USE
 * ----------
 *   Run the stylesheet parser over a whole sheet, the selector parser over a
@@ -51,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parsers/css/css_parser.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSERS_CSS_PARSER_HPP
@@ -134,21 +148,224 @@ NS_INTERNAL
         return ( (_c >= '0') && (_c <= '9') );
     }
 
-    // starts_ident_pair
-    //   function: whether an identifier starts with _c, followed by
-    // _next: a character that may begin one, or a hyphen before
-    // one or before a second hyphen, as a custom property's name
-    // begins.
+    // is_newline
+    //   function: whether _c ends a line, as CSS reads a line feed, a
+    // carriage return or a form feed.
     D_STATIC_CONSTEXPR_INLINE
-    bool starts_ident_pair(
+    bool is_newline(
+        char _c
+    )
+    {
+        return ( (_c == '\n')  ||
+                 (_c == '\r')  ||
+                 (_c == '\f') );
+    }
+
+    // starts_escape
+    //   function: whether _c and _next begin an escape: a backslash
+    // that does not end its line.
+    D_STATIC_CONSTEXPR_INLINE
+    bool starts_escape(
         char _c,
         char _next
     )
     {
-        return ( (is_ident_start(_c))          ||
-                 ( (_c == '-')               &&
-                   ( (is_ident_start(_next))  ||
-                     (_next == '-') ) ) );
+        return ( (_c == '\\')       &&
+                 (!is_newline(_next)) );
+    }
+
+    // hex_digit
+    //   function: _c's value as a hexadecimal digit, or -1 when it is
+    // none.
+    D_STATIC_CONSTEXPR_INLINE
+    int hex_digit(
+        char _c
+    )
+    {
+        return ( (_c >= '0') && (_c <= '9') )
+               ? (_c - '0')
+               : ( ( (_c >= 'a') && (_c <= 'f') )
+                   ? (_c - 'a' + 10)
+                   : ( ( (_c >= 'A') && (_c <= 'F') )
+                       ? (_c - 'A' + 10)
+                       : -1 ) );
+    }
+
+    // starts_ident
+    //   function: whether the state's next characters start an
+    // identifier, as CSS checks three code points: a character that
+    // may begin one, or an escape; or a hyphen before one of those,
+    // or before a second hyphen.
+    inline
+    bool starts_ident(
+        const DTextParseState& _s
+    )
+    {
+        const char c    = _s.peek_at(0);
+        const char next = _s.peek_at(1);
+
+        // nothing left
+        if (_s.at_end())
+        {
+            return false;
+        }
+
+        // a hyphen: what follows it decides
+        if (c == '-')
+        {
+            return ( (is_ident_start(next))  ||
+                     (next == '-')           ||
+                     (starts_escape(next,
+                                    _s.peek_at(2))) );
+        }
+
+        return ( (is_ident_start(c))       ||
+                 (starts_escape(c,
+                                next)) );
+    }
+
+    // append_utf8
+    //   function: appends code point _code to _out, in UTF-8.
+    inline
+    void append_utf8(
+        std::string&  _out,
+        unsigned long _code
+    )
+    {
+        // one byte, two, three or four
+        if (_code < 0x80ul)
+        {
+            _out += static_cast<char>(_code);
+        }
+        else if (_code < 0x800ul)
+        {
+            _out += static_cast<char>(0xC0ul | (_code >> 6));
+            _out += static_cast<char>(0x80ul | (_code & 0x3Ful));
+        }
+        else if (_code < 0x10000ul)
+        {
+            _out += static_cast<char>(0xE0ul | (_code >> 12));
+            _out += static_cast<char>(0x80ul | ((_code >> 6) & 0x3Ful));
+            _out += static_cast<char>(0x80ul | (_code & 0x3Ful));
+        }
+        else
+        {
+            _out += static_cast<char>(0xF0ul | (_code >> 18));
+            _out += static_cast<char>(0x80ul | ((_code >> 12) & 0x3Ful));
+            _out += static_cast<char>(0x80ul | ((_code >> 6) & 0x3Ful));
+            _out += static_cast<char>(0x80ul | (_code & 0x3Ful));
+        }
+
+        return;
+    }
+
+    // consume_escape
+    //   function: consumes an escape, its backslash at the state's
+    // offset, and appends what it stands for to _out: up to six hex
+    // digits, and one whitespace after them, as a code point - U+FFFD
+    // for zero, a surrogate or one past U+10FFFF - or else the one
+    // character after the backslash; U+FFFD where the input ends.
+    inline
+    void consume_escape(
+        DTextParseState& _s,
+        std::string&     _out
+    )
+    {
+        unsigned long code   = 0ul;
+        unsigned      digits = 0u;
+
+        _s.advance_tracking(1);
+
+        // a backslash the input ends after
+        if (_s.at_end())
+        {
+            append_utf8(_out,
+                        0xFFFDul);
+
+            return;
+        }
+
+        // a character escaped as itself
+        if (hex_digit(_s.peek()) < 0)
+        {
+            _out += _s.peek();
+            _s.advance_tracking(1);
+
+            return;
+        }
+
+        // up to six hex digits
+        while ( (!_s.at_end())  &&
+                (digits < 6u)   &&
+                (hex_digit(_s.peek()) >= 0) )
+        {
+            code = (code * 16ul) +
+                   static_cast<unsigned long>(hex_digit(_s.peek()));
+            digits++;
+            _s.advance_tracking(1);
+        }
+
+        // a carriage return and line feed after them, as one whitespace
+        if ( (_s.peek_at(0) == '\r')  &&
+             (_s.peek_at(1) == '\n') )
+        {
+            _s.advance_tracking(2);
+        }
+        else if ( (!_s.at_end())                                       &&
+                  ( (_s.peek() == ' ')   ||
+                    (_s.peek() == '\t')  ||
+                    (is_newline(_s.peek())) )                          )
+        {
+            _s.advance_tracking(1);
+        }
+
+        // a code point no character has
+        if ( (code == 0ul)                                 ||
+             ( (code >= 0xD800ul) && (code <= 0xDFFFul) )  ||
+             (code > 0x10FFFFul)                           )
+        {
+            code = 0xFFFDul;
+        }
+
+        append_utf8(_out,
+                    code);
+
+        return;
+    }
+
+    // consume_name
+    //   function: consumes the characters an identifier continues with,
+    // escapes read, and appends them to _out.
+    inline
+    void consume_name(
+        DTextParseState& _s,
+        std::string&     _out
+    )
+    {
+        // each character, or escape, of the name
+        while (!_s.at_end())
+        {
+            const char c = _s.peek();
+
+            // a character a name holds as itself
+            if (is_ident_continue(c))
+            {
+                _out += c;
+                _s.advance_tracking(1);
+            }
+            else if (starts_escape(c,
+                                   _s.peek_at(1)))
+            {
+                consume_escape(_s,
+                               _out);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        return;
     }
 
     // starts_number
@@ -240,6 +457,57 @@ NS_INTERNAL
         return (at == _text.size());
     }
 
+    // is_custom_name
+    //   function: whether _name is a custom name, which begins with
+    // two hyphens and keeps its case: a custom property's, or a
+    // custom function's.
+    inline
+    bool is_custom_name(
+        const std::string& _name
+    )
+    {
+        return ( (_name.size() >= 2u)  &&
+                 (_name[0] == '-')     &&
+                 (_name[1] == '-') );
+    }
+
+    // ascii_lower
+    //   function: _text with its ASCII upper-case letters in lower
+    // case, as CSS reads a name it compares without case; any other
+    // byte is kept.
+    inline
+    std::string ascii_lower(
+        const std::string& _text
+    )
+    {
+        std::string out(_text);
+
+        // each character, an upper-case letter lowered
+        for (std::size_t i = 0u; i < out.size(); ++i)
+        {
+            // an ASCII upper-case letter
+            if ( (out[i] >= 'A')  &&
+                 (out[i] <= 'Z') )
+            {
+                out[i] = static_cast<char>((out[i] - 'A') + 'a');
+            }
+        }
+
+        return out;
+    }
+
+    // css_name
+    //   function: _name as CSS compares it: lowered, unless it is a
+    // custom name, which keeps its case.
+    inline
+    std::string css_name(
+        const std::string& _name
+    )
+    {
+        return is_custom_name(_name) ? _name
+                                     : ascii_lower(_name);
+    }
+
     // ---- whitespace and comments -----------------------------
 
     // skip_ws_and_comments
@@ -301,16 +569,17 @@ NS_INTERNAL
 
     // parse_ident
     //   function: consumes a CSS identifier and returns it as a
-    // std::string.  CSS allows a leading hyphen if followed by an
-    // ident-start character; this function admits that form.
+    // std::string, its escapes read. CSS allows a leading hyphen
+    // before a character that may begin one, an escape or a second
+    // hyphen; this function admits each form.
     inline
     DParseResult<std::string> parse_ident(
         DTextParseState& _s
     )
     {
-        std::size_t start;
-        char        first;
+        std::string out;
 
+        // the input ends where an identifier would start
         if (_s.at_end())
         {
             return DParseResult<std::string>::make_error(
@@ -320,28 +589,9 @@ NS_INTERNAL
             );
         }
 
-        start = _s.m_offset;
-        first = _s.peek();
-
-        // accept leading '-' only if the next char is a valid
-        // ident-start; this avoids consuming a stray '-' that
-        // belongs to a sign or combinator
-        if (first == '-')
-        {
-            if ( (_s.remaining() < 2u)                  ||
-                 (!starts_ident_pair(first,
-                                     _s.peek_at(1))) )
-            {
-                return DParseResult<std::string>::make_error(
-                    parse::DParseStatusFailure,
-                    _s.m_offset,
-                    "expected identifier"
-                );
-            }
-
-            _s.advance_tracking(1);
-        }
-        else if (!is_ident_start(first))
+        // no identifier starts here; a stray '-' that belongs to a sign
+        // or a combinator stays unconsumed
+        if (!starts_ident(_s))
         {
             return DParseResult<std::string>::make_error(
                 parse::DParseStatusFailure,
@@ -350,28 +600,29 @@ NS_INTERNAL
             );
         }
 
-        // consume continuation characters
-        while ( (!_s.at_end()) &&
-                (is_ident_continue(_s.peek())) )
+        // a leading hyphen, taken as itself
+        if (_s.peek() == '-')
         {
+            out += '-';
             _s.advance_tracking(1);
         }
 
-        return DParseResult<std::string>(
-            std::string(_s.m_data + start, _s.m_offset - start)
-        );
+        consume_name(_s,
+                     out);
+
+        return DParseResult<std::string>(out);
     }
 
     // ---- string literal --------------------------------------
 
     // parse_string
     //   function: consumes a quoted string literal and returns
-    // its contents (with the surrounding quotes removed and
-    // backslash escapes processed for the simple cases).
+    // its contents: the surrounding quotes removed, its escapes
+    // read, and a backslash before a line's end joining the two
+    // lines, as CSS reads a string.
     //
-    //   _expected_quote is either '"' or '\''.  If the current
-    // char is not the expected quote, a failure is returned with
-    // the state unchanged.
+    //   The literal opens with '"' or '\''. When the current char
+    // is neither, a failure is returned with the state unchanged.
     inline
     DParseResult<std::string> parse_string(
         DTextParseState& _s
@@ -419,7 +670,7 @@ NS_INTERNAL
 
             // unescaped newline inside an unbroken string is
             // a parse error per CSS syntax
-            if (c == '\n')
+            if (is_newline(c))
             {
                 return DParseResult<std::string>::make_error(
                     parse::DParseStatusFailure,
@@ -428,15 +679,25 @@ NS_INTERNAL
                 );
             }
 
-            // simple backslash escape: take the next char as-is.
-            // Full CSS escape semantics (hex \xx, line cont.)
-            // can be added without changing the interface.
-            if ( (c == '\\') &&
-                 (_s.remaining() >= 2u) )
+            // a backslash before a line's end continues the string on
+            // the next line; one the input ends after is dropped
+            if ( (c == '\\')                                 &&
+                 ( (_s.remaining() < 2u) ||
+                   (is_newline(_s.peek_at(1))) )              )
             {
-                _s.advance_tracking(1);
-                out += _s.peek();
-                _s.advance_tracking(1);
+                const bool crlf = ( (_s.peek_at(1) == '\r')  &&
+                                    (_s.peek_at(2) == '\n') );
+
+                _s.advance_tracking(crlf ? 3u : 2u);
+
+                continue;
+            }
+
+            // any other backslash begins an escape
+            if (c == '\\')
+            {
+                consume_escape(_s,
+                               out);
 
                 continue;
             }
@@ -575,19 +836,9 @@ NS_INTERNAL
             _s.advance_tracking(1);
             v.m_kind = ast::DCssValueKindPercentage;
         }
-        else if ( (!_s.at_end()) &&
-                  (is_ident_start(_s.peek())) )
+        else if (starts_ident(_s))
         {
-            std::size_t unit_start = _s.m_offset;
-
-            while ( (!_s.at_end()) &&
-                    (is_ident_continue(_s.peek())) )
-            {
-                _s.advance_tracking(1);
-            }
-
-            v.m_unit = std::string(_s.m_data + unit_start,
-                                 _s.m_offset - unit_start);
+            v.m_unit = parse_ident(_s).value();
             v.m_kind = ast::DCssValueKindNumber;
         }
         else
@@ -698,15 +949,11 @@ NS_INTERNAL
     )
     {
         const std::size_t start = _s.m_offset;
+        ast::DCssValue    value;
 
         _s.advance_tracking(1);
-
-        // the hash's characters
-        while ( (!_s.at_end())                    &&
-                (is_ident_continue(_s.peek())) )
-        {
-            _s.advance_tracking(1);
-        }
+        consume_name(_s,
+                     value.m_text);
 
         // a `#` with nothing after it
         if (_s.m_offset == (start + 1u))
@@ -718,11 +965,7 @@ NS_INTERNAL
             );
         }
 
-        ast::DCssValue value;
-
         value.m_kind = ast::DCssValueKindHash;
-        value.m_text = std::string(_s.m_data + start + 1u,
-                                   _s.m_offset - start - 1u);
 
         return DParseResult<ast::DCssValue>(value);
     }
@@ -779,15 +1022,18 @@ NS_INTERNAL
     // to its `)`, which the caller has seen is not a quote, as a
     // `url` function component whose one argument is a string
     // holding the URL, as `url("...")` gives it. Spaces may stand
-    // around the URL but not inside it, and it holds no quote, `(`
-    // or `\`, as CSS reads an unquoted URL.
+    // around the URL but not inside it, and it holds no quote or
+    // `(`; a `\` reads an escape, as CSS reads an unquoted URL, and
+    // one before a line's end fails it.
     inline
     DParseResult<ast::DCssValue> parse_url_value(
         DTextParseState&   _s,
         const std::string& _name
     )
     {
-        const std::size_t start = _s.m_offset;
+        ast::DCssValue url;
+
+        url.m_kind = ast::DCssValueKindString;
 
         // the URL's characters, up to a space or its `)`
         while ( (!_s.at_end())      &&
@@ -795,6 +1041,16 @@ NS_INTERNAL
                 (!parse::DCharPredicateIsWhitespace::test(_s.peek())) )
         {
             const char c = _s.peek();
+
+            // an escape, read as what it stands for
+            if (starts_escape(c,
+                              _s.peek_at(1)))
+            {
+                consume_escape(_s,
+                               url.m_text);
+
+                continue;
+            }
 
             // a character an unquoted URL may not hold
             if ( (c == '"')   ||
@@ -809,14 +1065,9 @@ NS_INTERNAL
                 );
             }
 
+            url.m_text += c;
             _s.advance_tracking(1);
         }
-
-        ast::DCssValue url;
-
-        url.m_kind = ast::DCssValueKindString;
-        url.m_text = std::string(_s.m_data + start,
-                                 _s.m_offset - start);
 
         skip_ws_and_comments(_s);
 
@@ -886,12 +1137,12 @@ NS_INTERNAL
                  (_s.peek() != '\'') )
             {
                 return parse_url_value(_s,
-                                       name.value());
+                                       css_name(name.value()));
             }
         }
 
         return parse_call_value(_s,
-                                name.value(),
+                                css_name(name.value()),
                                 _depth);
     }
 
@@ -940,8 +1191,7 @@ NS_INTERNAL
         }
 
         // an identifier, or a function call
-        if (starts_ident_pair(c,
-                              next))
+        if (starts_ident(_s))
         {
             return parse_ident_value(_s,
                                      _depth);
@@ -1001,7 +1251,7 @@ NS_INTERNAL
             return DParseResult<ast::DCssDeclaration>(name.error());
         }
 
-        decl.m_property = name.value();
+        decl.m_property = css_name(name.value());
 
         skip_ws_and_comments(_s);
 
@@ -1054,6 +1304,17 @@ NS_INTERNAL
             decl.m_important = true;
 
             skip_ws_and_comments(_s);
+        }
+
+        // an empty value is no property's value but a custom one's
+        if ( (decl.m_value.empty())                &&
+             (!is_custom_name(decl.m_property)) )
+        {
+            return DParseResult<ast::DCssDeclaration>::make_error(
+                parse::DParseStatusFailure,
+                _s.m_offset,
+                "expected a value after ':'"
+            );
         }
 
         return DParseResult<ast::DCssDeclaration>(decl);
@@ -1316,14 +1577,15 @@ NS_INTERNAL
                 return DParseResult<ast::DCssSimpleSelector>(id.error());
             }
 
+            // a pseudo's name is read without regard to case
             ast::DCssSimpleSelector ss;
-            ss.m_name = id.value();
+            ss.m_name = ascii_lower(id.value());
 
             // :not(...) is a special-cased pseudo-class that
             // hosts a nested compound selector.
-            if ( (!is_element)                       &&
-                 (id.value() == std::string("not"))  &&
-                 (!_s.at_end())                      &&
+            if ( (!is_element)                      &&
+                 (ss.m_name == std::string("not"))  &&
+                 (!_s.at_end())                     &&
                  (_s.peek() == '(') )
             {
                 _s.advance_tracking(1); // consume '('
@@ -1425,8 +1687,7 @@ NS_INTERNAL
         }
 
         // type selector (bare ident, possibly leading hyphen)
-        if ( (is_ident_start(c)) ||
-             ( (c == '-') && (is_ident_start(_s.peek_at(1))) ) )
+        if (starts_ident(_s))
         {
             auto id = parse_ident(_s);
 
@@ -2009,7 +2270,7 @@ NS_INTERNAL
             return DParseResult<ast::DCssAtRule>(name.error());
         }
 
-        at.m_name = name.value();
+        at.m_name = ascii_lower(name.value());
 
         // prelude: a value list ending at ';' or '{'
         auto prelude = parse_value_list_until(_s, ';', '{', 0);
