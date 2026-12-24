@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face_types.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CPP_MATH_EXPR_T_EXPR_FACE_TYPES_HPP
@@ -104,9 +104,9 @@ namespace
 
         // the answer of a step
         D_STATIC_ASSERT( (std::is_same<m::expr_result<int>,
-                                       dj::result<int,
-                                                  m::expr_error> >::value),
-                         "expr_result is result<T, expr_error>");
+                                       dj::DResult<int,
+                                                   m::expr_error> >::value),
+                         "expr_result is DResult<T, expr_error>");
 
         const m::expr_result<int> stub =
             m::internal::expr_not_yet<int>("a step: not yet");
