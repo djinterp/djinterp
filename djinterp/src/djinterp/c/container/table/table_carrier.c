@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/table/table_carrier.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.02
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/table/table_carrier.h"  // corresponding header
 // std
@@ -381,12 +381,15 @@ d_table_erase_row(
         return D_TABLE_STATUS_DOMAIN;
     }
 
-    size_t         stride = d_table_row_bytes(_table);
-    unsigned char* seat   = _table->cells + ((size_t)_at * stride);
+    size_t stride = d_table_row_bytes(_table);
 
-    // close the gap by shifting the tail one row earlier
-    if (_at + 1 < (size_t)_table->extent[0])
+    // close the gap by shifting the tail one row earlier. Rows of no bytes
+    // have nothing to shift, and a table of them may hold no buffer at all
+    if ( (stride != 0) &&
+         (_at + 1 < (size_t)_table->extent[0]) )
     {
+        unsigned char* seat = _table->cells + ((size_t)_at * stride);
+
         memmove((void*)seat,
                 (const void*)(seat + stride),
                 ((size_t)_table->extent[0] - _at - 1) * stride);
@@ -652,31 +655,37 @@ d_table_insert_row(
 
     _table->extent[1] = (D_INTERNAL_TABLE_EXTENT)_width;
 
-    size_t         stride = d_table_row_bytes(_table);
-    unsigned char* seat   = _table->cells + ((size_t)_at * stride);
+    size_t stride = d_table_row_bytes(_table);
 
-    // open a gap by shifting the tail one row later
-    if (_at < (size_t)_table->extent[0])
+    // a row of no bytes has nothing to move or seat, and a table of such rows
+    // may hold no buffer at all
+    if (stride != 0)
     {
-        memmove((void*)(seat + stride),
-                (const void*)seat,
-                ((size_t)_table->extent[0] - _at) * stride);
-    }
+        unsigned char* seat = _table->cells + ((size_t)_at * stride);
 
-    // seat the new row, zeroed when no cells were supplied
-    if (_row)
-    {
-        d_internal_container_put(_table->cells,
-                                 (size_t)_at * stride,
-                                 _row,
-                                 own,
-                                 stride);
-    }
-    else if (stride != 0)
-    {
-        memset((void*)seat,
-               0,
-               stride);
+        // open a gap by shifting the tail one row later
+        if (_at < (size_t)_table->extent[0])
+        {
+            memmove((void*)(seat + stride),
+                    (const void*)seat,
+                    ((size_t)_table->extent[0] - _at) * stride);
+        }
+
+        // seat the new row, zeroed when no cells were supplied
+        if (_row)
+        {
+            d_internal_container_put(_table->cells,
+                                     (size_t)_at * stride,
+                                     _row,
+                                     own,
+                                     stride);
+        }
+        else
+        {
+            memset((void*)seat,
+                   0,
+                   stride);
+        }
     }
 
     _table->extent[0] = _table->extent[0] + 1;
@@ -932,18 +941,23 @@ d_table_resize(
     const size_t common_rows = (_rows < old_rows) ? _rows : old_rows;
     const size_t new_stride  = _cols * (size_t)_table->cell_size;
 
-    d_table_internal_move_rows(_table,
-                               common_rows,
-                               _cols,
-                               _fill);
-
-    // rows the old domain did not reach are new throughout
-    for (size_t r = common_rows; r < _rows; ++r)
+    // a shape of no columns has no cells to keep or fill, and a table of it
+    // may hold no buffer at all
+    if (new_stride != 0)
     {
-        d_table_internal_fill_cells(_table,
-                                    _table->cells + (r * new_stride),
-                                    _cols,
-                                    _fill);
+        d_table_internal_move_rows(_table,
+                                   common_rows,
+                                   _cols,
+                                   _fill);
+
+        // rows the old domain did not reach are new throughout
+        for (size_t r = common_rows; r < _rows; ++r)
+        {
+            d_table_internal_fill_cells(_table,
+                                        _table->cells + (r * new_stride),
+                                        _cols,
+                                        _fill);
+        }
     }
 
     _table->extent[0] = (D_INTERNAL_TABLE_EXTENT)_rows;
@@ -988,13 +1002,16 @@ d_table_swap_rows(
         return D_TABLE_STATUS_DOMAIN;
     }
 
-    // a row exchanged with itself is already done
-    if (_a == _b)
+    size_t stride = d_table_row_bytes(_table);
+
+    // a row exchanged with itself is already done, and rows of no bytes are
+    // alike: a table of them may hold no buffer at all
+    if ( (_a == _b) ||
+         (stride == 0) )
     {
         return D_TABLE_STATUS_OK;
     }
 
-    size_t stride = d_table_row_bytes(_table);
     unsigned char* left = (unsigned char*)d_table_row(_table,
                                                       _a);
     unsigned char* right = (unsigned char*)d_table_row(_table,
