@@ -9,7 +9,7 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/util/counter/counter/counter_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "counter_tests.hpp"
@@ -81,6 +81,7 @@ int main()
     D_CTR_RUN(tests_counter_child_count);
     D_CTR_RUN(tests_counter_children_independent);
     D_CTR_RUN(tests_counter_copy_deep_copies_children);
+    D_CTR_RUN(tests_mutex_counter_children);
 
     // children (non-owning / observed)
     D_CTR_RUN(tests_counter_observe);

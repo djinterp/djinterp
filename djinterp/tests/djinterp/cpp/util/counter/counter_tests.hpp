@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/util/counter/counter_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UTILITY_COUNTER_TESTS_
@@ -179,6 +179,7 @@ bool tests_counter_child_count();
 bool tests_counter_children_independent();
 
 bool tests_counter_copy_deep_copies_children();
+bool tests_mutex_counter_children();
 
 // children, non-owning / observed (counter_tests_observed.cpp)
 bool tests_counter_observe();

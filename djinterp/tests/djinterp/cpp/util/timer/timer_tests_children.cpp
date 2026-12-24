@@ -6,8 +6,12 @@
 * path:      /tests/djinterp/cpp/util/timer/timer_tests_children.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
+// std
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
+// djinterp
 #include "./timer_tests.hpp"  // corresponding header
 
 
@@ -244,6 +248,52 @@ tests_timer_copy_deep_copies_children()
 
     D_TM_CHECK(copy.child(0).elapsed()   == DMsec(0));
     D_TM_CHECK(parent.child(0).elapsed() == DMsec(10));
+
+    return true;
+}
+
+/*
+tests_mutex_timer_children
+  DMutexTimer's owned children, which its mutex keeps from being moved.
+  Tests the following:
+  - children with a limit and without, each reached by the reference its making
+    gave and by its index, and neither changed by the children made after it
+  - reset_all resets each
+*/
+bool
+tests_mutex_timer_children()
+{
+    using locked_type = DMutexTimer<test_clock, DMsec>;
+
+    locked_type               parent;
+    std::vector<locked_type*> made;
+
+    for (int i = 0; i < 50; ++i)
+    {
+        made.push_back(((i % 2) == 0) ? &parent.add_child()
+                                      : &parent.add_child(DMsec(i)));
+        made.back()->start();
+    }
+
+    test_clock::advance(DMsec(10));
+
+    D_TM_CHECK(parent.child_count() == 50u);
+
+    for (std::size_t i = 0u; i < made.size(); ++i)
+    {
+        made[i]->stop();
+
+        D_TM_CHECK(&parent.child(i) == made[i]);
+        D_TM_CHECK(made[i]->elapsed() == DMsec(10));
+        D_TM_CHECK(made[i]->expired() == ( ((i % 2u) == 1u) && (i <= 10u) ));
+    }
+
+    parent.reset_all();
+
+    for (std::size_t i = 0u; i < made.size(); ++i)
+    {
+        D_TM_CHECK(made[i]->elapsed() == DMsec(0));
+    }
 
     return true;
 }

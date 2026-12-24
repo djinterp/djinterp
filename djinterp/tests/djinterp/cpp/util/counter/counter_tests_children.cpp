@@ -6,8 +6,12 @@
 * path:      /tests/djinterp/cpp/util/counter/counter_tests_children.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
+// std
+#include <cstddef>  // std::size_t
+#include <vector>   // std::vector
+// djinterp
 #include "./counter_tests.hpp"  // corresponding header
 
 
@@ -237,6 +241,46 @@ tests_counter_copy_deep_copies_children()
 
     D_CTR_CHECK(copy.child(0).value()     == 25);
     D_CTR_CHECK(original.child(0).value()  == 5);
+
+    return true;
+}
+
+/*
+tests_mutex_counter_children
+  DMutexCounter's owned children, which its mutex keeps from being moved.
+  Tests the following:
+  - a hundred children, each reached by the reference its making gave and by
+    its index, and neither changed by the children made after it
+  - reset_all resets each
+*/
+bool
+tests_mutex_counter_children()
+{
+    using locked_type = DMutexCounter<int64_t>;
+
+    locked_type               parent;
+    std::vector<locked_type*> made;
+
+    for (int64_t i = 0; i < 100; ++i)
+    {
+        made.push_back(&parent.add_child(i, 0, 1000));
+        made.back()->increment(5);
+    }
+
+    D_CTR_CHECK(parent.child_count() == 100u);
+
+    for (std::size_t i = 0u; i < made.size(); ++i)
+    {
+        D_CTR_CHECK(&parent.child(i) == made[i]);
+        D_CTR_CHECK(made[i]->value() == (static_cast<int64_t>(i) + 5));
+    }
+
+    parent.reset_all();
+
+    for (std::size_t i = 0u; i < made.size(); ++i)
+    {
+        D_CTR_CHECK(made[i]->value() == static_cast<int64_t>(i));
+    }
 
     return true;
 }

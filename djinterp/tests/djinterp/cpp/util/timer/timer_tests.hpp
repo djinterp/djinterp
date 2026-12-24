@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/timer/timer_tests.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UTILITY_TIMER_TESTS_
@@ -290,6 +290,7 @@ bool tests_timer_child_count();
 bool tests_timer_children_independent();
 
 bool tests_timer_copy_deep_copies_children();
+bool tests_mutex_timer_children();
 
 // children, non-owning / observed (timer_tests_observed.cpp)
 bool tests_timer_observe();

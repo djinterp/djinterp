@@ -69,6 +69,7 @@ TABLE OF CONTENTS
 // std
 #include <chrono>   // std::chrono::steady_clock
 #include <cstddef>  // std::size_t
+#include <memory>   // std::unique_ptr
 #include <vector>   // std::vector
 // djinterp
 #include "../../djinterp.hpp"          // framework root
@@ -101,7 +102,10 @@ class DMutexTimer
 private:
     using self_type      = DMutexTimer<Clock, Duration, Policy>;
     using base_type      = DTimer<Clock, Duration>;
-    using children_type  = std::vector<self_type>;
+    // a child cannot be moved, since its mutex cannot, so each is where it was
+    // made for as long as its parent lives
+    using child_type     = std::unique_ptr<self_type>;
+    using children_type  = std::vector<child_type>;
     using observed_type  = std::vector<self_type*>;
     using read_guard     = DScopedReadLock<Policy>;
     using write_guard    = DScopedWriteLock<Policy>;
@@ -292,7 +296,7 @@ public:
 
         for (auto& child : m_children)
         {
-            child.reset_all();
+            child->reset_all();
         }
 
         return;
@@ -435,8 +439,8 @@ public:
      * @brief Makes an owned child timer, with no limit and a mutex of its
      *        own, and adds it to this one.
      *
-     * @warning Allocates; a later add_child may move every child, so a
-     *          reference from an earlier call no longer holds.
+     * @note Allocates. The child stays where it is, so a reference to it holds
+     *       for as long as this timer does.
      *
      * @return the new child.
      */
@@ -444,17 +448,17 @@ public:
     {
         write_guard guard(m_mutex);
 
-        m_children.emplace_back();
+        m_children.push_back(child_type(new self_type()));
 
-        return m_children.back();
+        return *m_children.back();
     }
 
     /**
      * @brief Makes an owned child timer, with a limit and a mutex of its own,
      *        and adds it to this one.
      *
-     * @warning Allocates; a later add_child may move every child, so a
-     *          reference from an earlier call no longer holds.
+     * @note Allocates. The child stays where it is, so a reference to it holds
+     *       for as long as this timer does.
      *
      * @param[in] _max  the child's limit.
      * @return the new child.
@@ -465,9 +469,9 @@ public:
     {
         write_guard guard(m_mutex);
 
-        m_children.emplace_back(_max);
+        m_children.push_back(child_type(new self_type(_max)));
 
-        return m_children.back();
+        return *m_children.back();
     }
 
     /**
@@ -485,7 +489,7 @@ public:
     {
         read_guard guard(m_mutex);
 
-        return m_children[_index];
+        return *m_children[_index];
     }
 
     /**
@@ -500,7 +504,7 @@ public:
     {
         read_guard guard(m_mutex);
 
-        return m_children[_index];
+        return *m_children[_index];
     }
 
     /**
