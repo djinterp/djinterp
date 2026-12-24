@@ -14,19 +14,26 @@
 *   2. Otherwise return static_cast<iter_rvalue_reference_t<I>>(*it)
 *      — i.e. a cast of the deref to its corresponding rvalue ref.
 *
-*   The "poison pill" iter_move() = delete declaration in the
-* dispatcher namespace ensures ADL is the chosen mechanism rather
-* than ordinary unqualified lookup finding some unrelated function.
+*   The "poison pill" declaration void iter_move(); in the dispatcher
+* namespace ensures ADL is the chosen mechanism rather than ordinary
+* unqualified lookup finding some unrelated function. It is declared and
+* never defined, as [iterator.cust.move] declares it, not deleted.
 *
 *   PORTABILITY:
 *   - C++11+ for the CPO and the alias.
 *   - C++17+ uses an inline-constexpr instance; C++11/14 uses a
 *     static-constexpr instance (the standard niebloid pattern).
 *   - The way is chosen by class templates that detect each form with
-*     declval in a partial specialization, as MSVC's own library detects
-*     an ADL swap; no concepts, and no overloaded function templates
-*     whose trailing return types name their parameter, which MSVC let
-*     fall to the cast.
+*     declval in a partial specialization; no concepts, and no overloaded
+*     function templates whose trailing return types name their
+*     parameter.
+*   - The poison pill is not deleted. MSVC, built without /permissive-,
+*     took the cast where a user's iter_move should win while the pill
+*     was deleted, under both ways of choosing tried. range-v3 records a
+*     fault of MSVC's that fits (895622): a call whose unqualified lookup
+*     finds only a deleted function is rejected, though argument-dependent
+*     lookup finds a better one. A pill declared and not deleted gives that
+*     fault nothing to reject.
 *
 * HOW TO USE
 * ----------
@@ -48,7 +55,7 @@
 * path:      /inc/re_std/cpp/iterator/iter_move.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -92,12 +99,17 @@ namespace internal
 namespace _iter_move_fn
 {
     /**
-     * @brief Declared deleted: a poison pill, so the unqualified iter_move(it)
-     *        below finds only what argument-dependent lookup finds on I, not an
-     *        unrelated function.
+     * @brief Declared and never defined: a poison pill, so the unqualified
+     *        iter_move(it) below finds only what argument-dependent lookup
+     *        finds on I, not an unrelated function. It takes no argument, so
+     *        no call here can choose it, and nothing calls it.
+     *
+     * @note Not deleted, as [iterator.cust.move] declares it: while it was
+     *       deleted, MSVC without /permissive- let a user's iter_move fall
+     *       to the cast.
      */
     void
-    iter_move() = delete;
+    iter_move();
 
     // class_or_enum<I, Bare>
     //   trait: whether I, without its reference and cv-qualifiers, is a class

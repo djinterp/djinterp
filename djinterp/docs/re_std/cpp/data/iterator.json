@@ -714,7 +714,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Customisation point object (niebloid) shipped Phase R22. Two-stage dispatch via priority<N> hierarchy: ADL iter_move(it) for user customisations, else static_cast<rvalue-ref>(*it) as the default fallback. Poison-pill iter_move() = delete forces ADL discovery. Inline-constexpr instance on C++17+, static-constexpr on C++11/14.",
+      "notes": "Customisation point object (niebloid) shipped Phase R22. The way is chosen by class templates that detect each form: ADL iter_move(it) for user customisations, else static_cast<rvalue-ref>(*it) as the default fallback. The poison pill void iter_move(); is declared and never defined, not deleted, as [iterator.cust.move] declares it, and forces ADL discovery; while it was deleted, MSVC without /permissive- let a user's iter_move fall to the cast. Inline-constexpr instance on C++17+, static-constexpr on C++11/14.",
       "depends_on": [],
       "failure_reason": "Niebloid + ADL machinery requires C++11+.",
       "reexport": false
