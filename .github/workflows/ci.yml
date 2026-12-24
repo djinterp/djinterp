@@ -3,12 +3,13 @@
 #   On every push to main and every pull request: the merge window's gates
 # over what the push or the request changed (the ladder and the style over the
 # changed files, the fixed-width includes, the C runtime's calls MSVC refuses,
-# single hyphens in prose, each folder's kinds of file, the nested modules'
-# manifests, the roots' growth, the version, and no lane named in an added
-# line or a commit message), then a build and the tests that need no server,
-# with GCC, Clang and MSVC; and, with GCC and Clang, the suites labelled
-# needs-server against real servers: PostgreSQL and MariaDB as service
-# containers, MongoDB's replica set and standalone server started by
+# the C headers' linkage and their functions' definitions, every header in one
+# program, single hyphens in prose, each folder's kinds of file, the nested
+# modules' manifests, the roots' growth, the version, and no lane named in an
+# added line or a commit message), then a build and the tests that need no
+# server, with GCC, Clang and MSVC; and, with GCC and Clang, the suites
+# labelled needs-server against real servers: PostgreSQL and MariaDB as
+# service containers, MongoDB's replica set and standalone server started by
 # scripts/ci/mongodb_up.sh, and Dovecot's LMTP by scripts/ci/lmtp_up.sh.
 # And the wasm module's checks: its small C library and the module, built
 # for wasm32 with clang 18 and run in node 22, against the same programs
@@ -112,6 +113,20 @@ jobs:
         run: >
           python3 -I scripts/ci/check_crt_calls.py
           --known scripts/ci/crt_known.txt
+
+      - name: the C headers' linkage
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: python3 -I scripts/ci/check_c_linkage.py
+
+      - name: the C headers' functions, defined
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: >-
+          python3 -I scripts/ci/check_definitions.py
+          --known scripts/ci/definitions_known.txt
+
+      - name: every header in one program
+        if: ${{ !cancelled() && steps.base.outcome == 'success' }}
+        run: python3 -I scripts/ci/check_one_program.py
 
       - name: single hyphens in prose
         if: ${{ !cancelled() && steps.base.outcome == 'success' }}

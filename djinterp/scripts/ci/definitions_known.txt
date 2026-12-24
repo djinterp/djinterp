@@ -1,0 +1,34 @@
+# check_definitions.py: C functions a header declares out of the stable set,
+# as the ruling of 2026.12.22 marks them, and nothing defines yet; a line goes
+# when its function is defined
+inc/djinterp/env/os/env_apple.h	d_env_apple_get_darwin_version
+inc/djinterp/env/os/env_apple.h	d_env_apple_get_os_version
+inc/djinterp/env/os/env_apple.h	d_env_apple_get_platform_name
+inc/djinterp/env/os/env_apple.h	d_env_apple_has_framework
+inc/djinterp/env/os/env_apple.h	d_env_apple_is_apple_silicon
+inc/djinterp/env/os/env_apple.h	d_env_apple_is_rosetta
+inc/djinterp/env/os/env_apple.h	d_env_apple_print_info
+inc/djinterp/env/os/env_bsd.h	d_env_bsd_get_securelevel
+inc/djinterp/env/os/env_bsd.h	d_env_bsd_get_variant_name
+inc/djinterp/env/os/env_bsd.h	d_env_bsd_get_version_string
+inc/djinterp/env/os/env_bsd.h	d_env_bsd_has_feature
+inc/djinterp/env/os/env_bsd.h	d_env_bsd_has_kqueue
+inc/djinterp/env/os/env_bsd.h	d_env_bsd_print_info
+inc/djinterp/env/os/env_ios.h	d_env_ios_get_device_model
+inc/djinterp/env/os/env_ios.h	d_env_ios_get_os_version
+inc/djinterp/env/os/env_ios.h	d_env_ios_has_notch_or_island
+inc/djinterp/env/os/env_ios.h	d_env_ios_is_ipad
+inc/djinterp/env/os/env_ios.h	d_env_ios_print_info
+inc/djinterp/env/os/env_ios.h	d_env_ios_supports_ar
+inc/djinterp/env/os/env_linux.h	d_env_linux_get_cgroup_version
+inc/djinterp/env/os/env_linux.h	d_env_linux_get_distro_name
+inc/djinterp/env/os/env_linux.h	d_env_linux_get_kernel_version
+inc/djinterp/env/os/env_linux.h	d_env_linux_get_libc_version
+inc/djinterp/env/os/env_linux.h	d_env_linux_has_io_uring
+inc/djinterp/env/os/env_linux.h	d_env_linux_has_syscall
+inc/djinterp/env/os/env_linux.h	d_env_linux_print_info
+inc/djinterp/env/ui/env_qt.h	d_env_qt_get_compile_version
+inc/djinterp/env/ui/env_qt.h	d_env_qt_get_runtime_version
+inc/djinterp/env/ui/env_qt.h	d_env_qt_has_module
+inc/djinterp/env/ui/env_qt.h	d_env_qt_print_info
+inc/djinterp/env/ui/env_qt.h	d_env_qt_runtime_matches_compile
