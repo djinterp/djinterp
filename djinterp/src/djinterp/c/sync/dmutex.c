@@ -13,12 +13,83 @@
 * path:      /src/djinterp/c/sync/dmutex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/sync/dmutex.h"  // corresponding header
 
 // std
 #include <stdlib.h>  // free, malloc
+
+
+// D_INTERNAL_MUTEX_HAS_TIMEOUTS
+//   feature: 1 where the POSIX backend has its timed locks. An option a system
+// does not have may be left undefined or defined as -1, as macOS defines this
+// one, so the value is what tells.
+#ifndef D_INTERNAL_MUTEX_HAS_TIMEOUTS
+    #if ( (D_MUTEX_HAS_PTHREAD)     &&                                         \
+          defined(_POSIX_TIMEOUTS)  &&                                         \
+          ((_POSIX_TIMEOUTS + 0) >= 0) )
+        #define D_INTERNAL_MUTEX_HAS_TIMEOUTS  1
+    #else
+        #define D_INTERNAL_MUTEX_HAS_TIMEOUTS  0
+    #endif
+#endif  // D_INTERNAL_MUTEX_HAS_TIMEOUTS
+
+#if !D_INTERNAL_MUTEX_HAS_TIMEOUTS
+
+#if ( D_MUTEX_HAS_WINDOWS_THREADS &&                                           \
+      (!D_MUTEX_HAS_C11_THREADS) )
+    static
+    DWORD
+    d_internal_mutex_ms_until(
+        const struct timespec* _deadline
+    );
+#endif
+
+/**
+ * @brief Sleeps a millisecond, unless a time has come: what a timed lock does
+ *        between two tries where the backend has only the try.
+ *
+ * @param[in] _deadline  the time: absolute, by the realtime clock.
+ * @return 1 where it slept, 0 where the time has come.
+ */
+static
+int
+d_internal_mutex_nap_until(
+    const struct timespec* _deadline
+)
+{
+    const struct timespec nap = { 0, 1000000L };
+
+#if ( D_MUTEX_HAS_WINDOWS_THREADS &&                                           \
+      (!D_MUTEX_HAS_C11_THREADS) )
+    if (d_internal_mutex_ms_until(_deadline) == 0u)
+    {
+        return 0;
+    }
+#else
+    struct timespec now = { 0, 0L };
+
+    #if D_MUTEX_HAS_C11_THREADS
+        timespec_get(&now, TIME_UTC);
+    #else
+        clock_gettime(CLOCK_REALTIME, &now);
+    #endif
+
+    if ( (now.tv_sec > _deadline->tv_sec)     ||
+         ( (now.tv_sec == _deadline->tv_sec)  &&
+           (now.tv_nsec >= _deadline->tv_nsec) ) )
+    {
+        return 0;
+    }
+#endif
+
+    d_thread_sleep(&nap, NULL);
+
+    return 1;
+}
+
+#endif  // !D_INTERNAL_MUTEX_HAS_TIMEOUTS
 
 
 //==============================================================================
@@ -222,8 +293,8 @@ d_mutex_unlock(
 
 /*
 d_mutex_timedlock
-  POSIX threads: pthread_mutex_timedlock, pthread_mutex_trylock, clock_gettime,
-nanosleep.
+  POSIX threads: pthread_mutex_timedlock; without it, d_mutex_trylock and a
+sleep of a millisecond, until the time passes.
 */
 int
 d_mutex_timedlock(
@@ -231,7 +302,7 @@ d_mutex_timedlock(
     const struct timespec* _timeout
 )
 {
-    #ifdef _POSIX_TIMEOUTS
+    #if D_INTERNAL_MUTEX_HAS_TIMEOUTS
         int result = pthread_mutex_timedlock(_mutex,
                                              _timeout);
         if (result == 0)
@@ -247,31 +318,21 @@ d_mutex_timedlock(
             return D_MUTEX_ERROR;
         }
     #else
-        // no pthread_mutex_timedlock: try, then sleep a millisecond, until
-        // the time passes
-        struct timespec now = *_timeout;
-        struct timespec end = *_timeout;
-
+        // no pthread_mutex_timedlock: try, and sleep a millisecond, until the
+        // time passes
         while (1)
         {
-            if (pthread_mutex_trylock(_mutex) == 0)
+            const int result = d_mutex_trylock(_mutex);
+
+            if (result != D_MUTEX_BUSY)
             {
-                return D_MUTEX_SUCCESS;
+                return result;
             }
 
-            clock_gettime(CLOCK_REALTIME,
-                          &now);
-            if ( (now.tv_sec > end.tv_sec) ||
-                 ( (now.tv_sec == end.tv_sec) &&
-                   (now.tv_nsec >= end.tv_nsec) ) )
+            if (!d_internal_mutex_nap_until(_timeout))
             {
                 return D_MUTEX_TIMEDOUT;
             }
-
-            // sleep briefly rather than spin
-            struct timespec sleep_time = {0, 1000000}; // 1ms
-            nanosleep(&sleep_time,
-                      NULL);
         }
     #endif
 }
@@ -1222,7 +1283,8 @@ d_thread_yield
 void
 d_thread_yield(void)
 {
-    #ifdef _POSIX_PRIORITY_SCHEDULING
+    #if ( defined(_POSIX_PRIORITY_SCHEDULING) &&                               \
+          ((_POSIX_PRIORITY_SCHEDULING + 0) >= 0) )
         sched_yield();
     #else
         // a short sleep where there is no better wait
@@ -2655,7 +2717,8 @@ d_rwlock_unlock(
 
 /*
 d_rwlock_timedrdlock
-  POSIX threads: pthread_rwlock_timedrdlock, d_rwlock_rdlock.
+  POSIX threads: pthread_rwlock_timedrdlock; without it, d_rwlock_tryrdlock
+and a sleep of a millisecond, until the time passes.
 */
 int
 d_rwlock_timedrdlock(
@@ -2663,7 +2726,7 @@ d_rwlock_timedrdlock(
     const struct timespec* _timeout
 )
 {
-    #ifdef _POSIX_TIMEOUTS
+    #if D_INTERNAL_MUTEX_HAS_TIMEOUTS
         int result = pthread_rwlock_timedrdlock(&_rwlock->rwlock,
                                                 _timeout);
 
@@ -2680,15 +2743,29 @@ d_rwlock_timedrdlock(
             return D_MUTEX_ERROR;
         }
     #else
-        (void)_timeout;
+        // no pthread_rwlock_timedrdlock: try, and sleep a millisecond, until
+        // the time passes
+        while (1)
+        {
+            const int result = d_rwlock_tryrdlock(_rwlock);
 
-        return d_rwlock_rdlock(_rwlock);
+            if (result != D_MUTEX_BUSY)
+            {
+                return result;
+            }
+
+            if (!d_internal_mutex_nap_until(_timeout))
+            {
+                return D_MUTEX_TIMEDOUT;
+            }
+        }
     #endif
 }
 
 /*
 d_rwlock_timedwrlock
-  POSIX threads: pthread_rwlock_timedwrlock, d_rwlock_wrlock.
+  POSIX threads: pthread_rwlock_timedwrlock; without it, d_rwlock_trywrlock
+and a sleep of a millisecond, until the time passes.
 */
 int
 d_rwlock_timedwrlock(
@@ -2696,7 +2773,7 @@ d_rwlock_timedwrlock(
     const struct timespec* _timeout
 )
 {
-    #ifdef _POSIX_TIMEOUTS
+    #if D_INTERNAL_MUTEX_HAS_TIMEOUTS
         int result = pthread_rwlock_timedwrlock(&_rwlock->rwlock,
                                                 _timeout);
 
@@ -2713,9 +2790,22 @@ d_rwlock_timedwrlock(
             return D_MUTEX_ERROR;
         }
     #else
-        (void)_timeout;
+        // no pthread_rwlock_timedwrlock: try, and sleep a millisecond, until
+        // the time passes
+        while (1)
+        {
+            const int result = d_rwlock_trywrlock(_rwlock);
 
-        return d_rwlock_wrlock(_rwlock);
+            if (result != D_MUTEX_BUSY)
+            {
+                return result;
+            }
+
+            if (!d_internal_mutex_nap_until(_timeout))
+            {
+                return D_MUTEX_TIMEDOUT;
+            }
+        }
     #endif
 }
 
@@ -2849,7 +2939,8 @@ d_rwlock_unlock(
 
 /*
 d_rwlock_timedrdlock
-  Windows' slim read-write locks: d_rwlock_rdlock.
+  Windows' slim read-write locks: d_rwlock_tryrdlock and a sleep of a
+millisecond, until the time passes.
 */
 int
 d_rwlock_timedrdlock(
@@ -2857,14 +2948,26 @@ d_rwlock_timedrdlock(
     const struct timespec* _timeout
 )
 {
-    (void)_timeout;  // Windows SRW locks don't support timed operations
+    while (1)
+    {
+        const int result = d_rwlock_tryrdlock(_rwlock);
 
-    return d_rwlock_rdlock(_rwlock);
+        if (result != D_MUTEX_BUSY)
+        {
+            return result;
+        }
+
+        if (!d_internal_mutex_nap_until(_timeout))
+        {
+            return D_MUTEX_TIMEDOUT;
+        }
+    }
 }
 
 /*
 d_rwlock_timedwrlock
-  Windows' slim read-write locks: d_rwlock_wrlock.
+  Windows' slim read-write locks: d_rwlock_trywrlock and a sleep of a
+millisecond, until the time passes.
 */
 int
 d_rwlock_timedwrlock(
@@ -2872,9 +2975,20 @@ d_rwlock_timedwrlock(
     const struct timespec* _timeout
 )
 {
-    (void)_timeout;
+    while (1)
+    {
+        const int result = d_rwlock_trywrlock(_rwlock);
 
-    return d_rwlock_wrlock(_rwlock);
+        if (result != D_MUTEX_BUSY)
+        {
+            return result;
+        }
+
+        if (!d_internal_mutex_nap_until(_timeout))
+        {
+            return D_MUTEX_TIMEDOUT;
+        }
+    }
 }
 
 #else
@@ -3069,7 +3183,8 @@ d_rwlock_unlock(
 
 /*
 d_rwlock_timedrdlock
-  The fallback: d_rwlock_rdlock.
+  The fallback: d_rwlock_tryrdlock and a sleep of a millisecond, until the time
+passes.
 */
 int
 d_rwlock_timedrdlock(
@@ -3077,14 +3192,26 @@ d_rwlock_timedrdlock(
     const struct timespec* _timeout
 )
 {
-    (void)_timeout;
+    while (1)
+    {
+        const int result = d_rwlock_tryrdlock(_rwlock);
 
-    return d_rwlock_rdlock(_rwlock);
+        if (result != D_MUTEX_BUSY)
+        {
+            return result;
+        }
+
+        if (!d_internal_mutex_nap_until(_timeout))
+        {
+            return D_MUTEX_TIMEDOUT;
+        }
+    }
 }
 
 /*
 d_rwlock_timedwrlock
-  The fallback: d_rwlock_wrlock.
+  The fallback: d_rwlock_trywrlock and a sleep of a millisecond, until the time
+passes.
 */
 int
 d_rwlock_timedwrlock(
@@ -3092,9 +3219,20 @@ d_rwlock_timedwrlock(
     const struct timespec* _timeout
 )
 {
-    (void)_timeout;
+    while (1)
+    {
+        const int result = d_rwlock_trywrlock(_rwlock);
 
-    return d_rwlock_wrlock(_rwlock);
+        if (result != D_MUTEX_BUSY)
+        {
+            return result;
+        }
+
+        if (!d_internal_mutex_nap_until(_timeout))
+        {
+            return D_MUTEX_TIMEDOUT;
+        }
+    }
 }
 
 #endif

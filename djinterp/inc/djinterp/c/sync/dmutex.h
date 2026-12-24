@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/c/sync/dmutex.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -939,8 +939,9 @@ d_rwlock_unlock(
 /**
  * @brief Takes a read-write lock for reading, waiting until a time.
  *
- * @warning Only the POSIX backend with timeouts (_POSIX_TIMEOUTS) honours the
- *          time; the others wait as d_rwlock_rdlock does.
+ * @note Only the POSIX backend with timeouts (_POSIX_TIMEOUTS) waits in the
+ *       system. The others try the lock every millisecond, so a thread that
+ *       waits by d_rwlock_rdlock may be given it first.
  *
  * @param[in,out] _rwlock   the lock.
  * @param[in]     _timeout  the time to give up at: an absolute time by the
@@ -957,8 +958,9 @@ d_rwlock_timedrdlock(
 /**
  * @brief Takes a read-write lock for writing, waiting until a time.
  *
- * @warning Only the POSIX backend with timeouts (_POSIX_TIMEOUTS) honours the
- *          time; the others wait as d_rwlock_wrlock does.
+ * @note Only the POSIX backend with timeouts (_POSIX_TIMEOUTS) waits in the
+ *       system. The others try the lock every millisecond, so a thread that
+ *       waits by d_rwlock_wrlock may be given it first.
  *
  * @param[in,out] _rwlock   the lock.
  * @param[in]     _timeout  the time to give up at: an absolute time by the

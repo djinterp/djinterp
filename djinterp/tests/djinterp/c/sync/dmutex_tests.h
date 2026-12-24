@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/sync/dmutex_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_SYNC_DMUTEX_TESTS_H
@@ -269,6 +269,10 @@ bool d_tests_backend_broadcast_all(
 );
 
 bool d_tests_backend_rwlock_modes(
+    struct dj_test_suite* _suite
+);
+
+bool d_tests_backend_rwlock_timed(
     struct dj_test_suite* _suite
 );
 

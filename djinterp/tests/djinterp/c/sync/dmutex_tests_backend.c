@@ -8,14 +8,16 @@
 * lost, a signal with no waiter is not kept for the next one, a broadcast
 * wakes every waiter, a read lock is given back as a read lock, a key's
 * destructor runs when a thread ends and not when the key is deleted, and a
-* mutex is not recursive: its holder's trylock is busy.
+* mutex is not recursive: its holder's trylock is busy. A timed read or write
+* lock gives up at its time too, as the mutex's does. The suite is also built
+* with the backend's own timed locks turned off, for the systems without them.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/sync/dmutex_tests_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./dmutex_tests.h"  // corresponding header
 
@@ -39,6 +41,17 @@ struct dj_test_backend_timed
     dj_mutex_t* mtx;         // held by the main thread
     int         rc;          // what the timed lock returned
     long long   elapsed_ms;  // how long it waited
+};
+
+// dj_test_backend_rwtimed
+//   struct: what a timed read-write lock's thread was given, and what it saw.
+struct dj_test_backend_rwtimed
+{
+    dj_rwlock_t* lock;        // held by the main thread
+    bool         write;       // whether to ask for the write lock
+    long         wait_ms;     // the time to give it
+    int          rc;          // what the timed lock returned
+    long long    elapsed_ms;  // how long it waited
 };
 
 // dj_test_backend_ping
@@ -130,6 +143,57 @@ dj_thread_result_t d_internal_tests_backend_timed_locker(
     }
 
     return D_THREAD_SUCCESS;
+}
+
+// helper: a timed read or write lock on a lock another thread holds
+static
+dj_thread_result_t d_internal_tests_backend_rwtimed_locker(
+    void* _arg
+)
+{
+    struct dj_test_backend_rwtimed* t = (struct dj_test_backend_rwtimed*)_arg;
+    struct timespec                 deadline;
+    long long                       began;
+
+    deadline      = d_internal_tests_backend_deadline(t->wait_ms);
+    began         = d_internal_tests_backend_now_ms();
+    t->rc         = t->write ? d_rwlock_timedwrlock(t->lock, &deadline)
+                             : d_rwlock_timedrdlock(t->lock, &deadline);
+    t->elapsed_ms = d_internal_tests_backend_now_ms() - began;
+
+    // taken after all: give it back
+    if (t->rc == D_MUTEX_SUCCESS)
+    {
+        d_rwlock_unlock(t->lock);
+    }
+
+    return D_THREAD_SUCCESS;
+}
+
+// helper: a timed read or write lock from another thread, run to its end
+static
+void d_internal_tests_backend_rwtimed_run(
+    struct dj_test_backend_rwtimed* _t,
+    dj_rwlock_t*                    _lock,
+    bool                            _write,
+    long                            _wait_ms
+)
+{
+    dj_thread_t thd;
+
+    _t->lock       = _lock;
+    _t->write      = _write;
+    _t->wait_ms    = _wait_ms;
+    _t->rc         = D_MUTEX_ERROR;
+    _t->elapsed_ms = -1;
+
+    if (d_thread_create(&thd, d_internal_tests_backend_rwtimed_locker, _t) ==
+        D_MUTEX_SUCCESS)
+    {
+        d_thread_join(thd, NULL);
+    }
+
+    return;
 }
 
 // helper: a trylock from another thread
@@ -681,6 +745,126 @@ bool d_tests_backend_tss_destructor(
 }
 
 /*
+d_tests_backend_rwlock_timed
+  Tests that the timed read-write locks give up at their time.
+  Tests the following:
+  - a timed read lock for 50 ms against a writer times out, after about 50 ms
+  - a timed write lock for 50 ms against a writer, and against a reader, does
+    too
+  - a timed read lock joins a reader at once
+  - a time already passed still takes a free lock, either way
+  - a timed lock given time takes the lock once its holder lets go
+*/
+bool d_tests_backend_rwlock_timed(
+    struct dj_test_suite* _suite
+)
+{
+    bool                           result;
+    dj_rwlock_t                    lock;
+    dj_thread_t                    thd;
+    struct dj_test_backend_rwtimed t;
+    struct timespec                passed;
+    struct timespec                nap;
+
+    d_test_suite_test(_suite, "backend_rwlock_timed");
+
+    result = true;
+
+    if (d_rwlock_init(&lock) != D_MUTEX_SUCCESS)
+    {
+        return D_TEST_CHECK_MSG(_suite,
+                                "backend_rwtimed_init",
+                                false,
+                                "d_rwlock_init should succeed");
+    }
+
+    // a writer holds it
+    d_rwlock_wrlock(&lock);
+
+    d_internal_tests_backend_rwtimed_run(&t, &lock, false, 50);
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_read_times_out",
+                              t.rc == D_MUTEX_TIMEDOUT,
+                              "a timed read lock against a writer should time out") && result;
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_read_waits_its_time",
+                              (t.elapsed_ms >= 40) && (t.elapsed_ms < 5000),
+                              "a 50 ms timed read lock should wait about 50 ms") && result;
+
+    d_internal_tests_backend_rwtimed_run(&t, &lock, true, 50);
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_write_times_out",
+                              t.rc == D_MUTEX_TIMEDOUT,
+                              "a timed write lock against a writer should time out") && result;
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_write_waits_its_time",
+                              (t.elapsed_ms >= 40) && (t.elapsed_ms < 5000),
+                              "a 50 ms timed write lock should wait about 50 ms") && result;
+
+    // let go while another waits
+    t.lock       = &lock;
+    t.write      = true;
+    t.wait_ms    = 20000;
+    t.rc         = D_MUTEX_ERROR;
+    t.elapsed_ms = -1;
+    nap.tv_sec   = 0;
+    nap.tv_nsec  = 20L * D_TIME_NSEC_PER_MSEC;
+
+    if (d_thread_create(&thd, d_internal_tests_backend_rwtimed_locker, &t) ==
+        D_MUTEX_SUCCESS)
+    {
+        d_thread_sleep(&nap, NULL);
+        d_rwlock_unlock(&lock);
+        d_thread_join(thd, NULL);
+    }
+    else
+    {
+        d_rwlock_unlock(&lock);
+    }
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_taken_when_let_go",
+                              (t.rc == D_MUTEX_SUCCESS) && (t.elapsed_ms < 10000),
+                              "a timed lock should be taken once its holder lets go") && result;
+
+    // a reader holds it
+    d_rwlock_rdlock(&lock);
+
+    d_internal_tests_backend_rwtimed_run(&t, &lock, false, 5000);
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_readers_share",
+                              (t.rc == D_MUTEX_SUCCESS) && (t.elapsed_ms < 4000),
+                              "a timed read lock should join a reader") && result;
+
+    d_internal_tests_backend_rwtimed_run(&t, &lock, true, 50);
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_write_waits_for_reader",
+                              t.rc == D_MUTEX_TIMEDOUT,
+                              "a timed write lock against a reader should time out") && result;
+
+    d_rwlock_unlock(&lock);
+
+    // a time already passed, on a free lock
+    d_clock_gettime(CLOCK_REALTIME, &passed);
+    passed.tv_sec -= 1;
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_past_free_read",
+                              d_rwlock_timedrdlock(&lock, &passed) == D_MUTEX_SUCCESS,
+                              "a passed time should still take a free lock to read") && result;
+    d_rwlock_unlock(&lock);
+
+    result = D_TEST_CHECK_MSG(_suite,
+                              "backend_rwtimed_past_free_write",
+                              d_rwlock_timedwrlock(&lock, &passed) == D_MUTEX_SUCCESS,
+                              "a passed time should still take a free lock to write") && result;
+    d_rwlock_unlock(&lock);
+    d_rwlock_destroy(&lock);
+
+    return result;
+}
+
+/*
 d_tests_backend_all
   Aggregation function that runs all the backend tests.
 */
@@ -699,6 +883,7 @@ bool d_tests_backend_all(
     result = d_tests_backend_cond_handover(_suite) && result;
     result = d_tests_backend_broadcast_all(_suite) && result;
     result = d_tests_backend_rwlock_modes(_suite) && result;
+    result = d_tests_backend_rwlock_timed(_suite) && result;
     result = d_tests_backend_tss_destructor(_suite) && result;
 
     return result;

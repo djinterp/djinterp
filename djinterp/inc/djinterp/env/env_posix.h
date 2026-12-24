@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/env/env_posix.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -566,7 +566,11 @@ TABLE OF CONTENTS
     // 2.1.4
     // D_ENV_POSIX_FEATURE_THREADS
     //   feature: POSIX threads (pthreads) support detection.
-    #ifdef _POSIX_THREADS
+    //   Here and below, a system that does not have an option leaves its macro
+    // undefined or defines it as -1; 0, or an empty macro on an old system,
+    // says that the calls are there to compile against.
+    #if ( defined(_POSIX_THREADS) &&                                           \
+          ((_POSIX_THREADS + 0) >= 0) )
         #define D_ENV_POSIX_FEATURE_THREADS 1
     #else
         #define D_ENV_POSIX_FEATURE_THREADS 0
@@ -575,10 +579,14 @@ TABLE OF CONTENTS
     // 2.1.5
     // D_ENV_POSIX_FEATURE_REALTIME
     //   feature: POSIX real-time extensions support detection.
-    #if ( defined(_POSIX_REALTIME_SIGNALS)  ||                                 \
-          defined(_POSIX_TIMERS)            ||                                 \
-          defined(_POSIX_ASYNCHRONOUS_IO)   ||                                 \
-          defined(_POSIX_PRIORITY_SCHEDULING) )
+    #if ( ( defined(_POSIX_REALTIME_SIGNALS) &&                                \
+            ((_POSIX_REALTIME_SIGNALS + 0) >= 0) )  ||                         \
+          ( defined(_POSIX_TIMERS) &&                                          \
+            ((_POSIX_TIMERS + 0) >= 0) )            ||                         \
+          ( defined(_POSIX_ASYNCHRONOUS_IO) &&                                 \
+            ((_POSIX_ASYNCHRONOUS_IO + 0) >= 0) )   ||                         \
+          ( defined(_POSIX_PRIORITY_SCHEDULING) &&                             \
+            ((_POSIX_PRIORITY_SCHEDULING + 0) >= 0) ) )
         #define D_ENV_POSIX_FEATURE_REALTIME 1
     #else
         #define D_ENV_POSIX_FEATURE_REALTIME 0
@@ -602,7 +610,8 @@ TABLE OF CONTENTS
     // 2.1.7
     // D_ENV_POSIX_FEATURE_SHARED_MEMORY
     //   feature: POSIX shared memory support detection.
-    #ifdef _POSIX_SHARED_MEMORY_OBJECTS
+    #if ( defined(_POSIX_SHARED_MEMORY_OBJECTS) &&                             \
+          ((_POSIX_SHARED_MEMORY_OBJECTS + 0) >= 0) )
         #define D_ENV_POSIX_FEATURE_SHARED_MEMORY 1
     #else
         #define D_ENV_POSIX_FEATURE_SHARED_MEMORY 0
@@ -611,7 +620,8 @@ TABLE OF CONTENTS
     // 2.1.8
     // D_ENV_POSIX_FEATURE_SEMAPHORES
     //   feature: POSIX semaphores support detection.
-    #ifdef _POSIX_SEMAPHORES
+    #if ( defined(_POSIX_SEMAPHORES) &&                                        \
+          ((_POSIX_SEMAPHORES + 0) >= 0) )
         #define D_ENV_POSIX_FEATURE_SEMAPHORES 1
     #else
         #define D_ENV_POSIX_FEATURE_SEMAPHORES 0
@@ -620,7 +630,8 @@ TABLE OF CONTENTS
     // 2.1.9
     // D_ENV_POSIX_FEATURE_MESSAGE_QUEUES
     //   feature: POSIX message queues support detection.
-    #ifdef _POSIX_MESSAGE_PASSING
+    #if ( defined(_POSIX_MESSAGE_PASSING) &&                                   \
+          ((_POSIX_MESSAGE_PASSING + 0) >= 0) )
         #define D_ENV_POSIX_FEATURE_MESSAGE_QUEUES 1
     #else
         #define D_ENV_POSIX_FEATURE_MESSAGE_QUEUES 0
@@ -629,7 +640,8 @@ TABLE OF CONTENTS
     // 2.1.10
     // D_ENV_POSIX_FEATURE_MEMORY_MAPPING
     //   feature: POSIX memory mapping (mmap) support detection.
-    #ifdef _POSIX_MAPPED_FILES
+    #if ( defined(_POSIX_MAPPED_FILES) &&                                      \
+          ((_POSIX_MAPPED_FILES + 0) >= 0) )
         #define D_ENV_POSIX_FEATURE_MEMORY_MAPPING 1
     #else
         #define D_ENV_POSIX_FEATURE_MEMORY_MAPPING 0
