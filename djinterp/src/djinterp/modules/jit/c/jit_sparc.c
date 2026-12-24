@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/jit/c/jit_sparc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit_sparc.h"  // corresponding header
@@ -1242,6 +1242,11 @@ d_jit_sparc_emit_sethi(
     uint32_t       _imm22
 )
 {
+    if (_imm22 > 0x3FFFFFu)
+    {
+        return -1;
+    }
+
     return d_jit_sparc_emit_word(_buf,
                                  d_jit_sparc_sethi_w(_rd,
                                                      _imm22));

@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/jit/c/jit_mips.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit_mips.h"  // corresponding header
@@ -794,11 +794,16 @@ d_jit_mips_emit_andi(
     uint32_t       _imm
 )
 {
+    if (_imm > 0xFFFFu)
+    {
+        return -1;
+    }
+
     return d_jit_emit_u32(_buf,
                           d_jit_mips_i(D_JIT_MIPS_OP_ANDI,
                                        _rs,
                                        _rt,
-                                       (int32_t)(_imm & 0xFFFFu)));
+                                       (int32_t)_imm));
 }
 
 /*
@@ -813,11 +818,16 @@ d_jit_mips_emit_ori(
     uint32_t       _imm
 )
 {
+    if (_imm > 0xFFFFu)
+    {
+        return -1;
+    }
+
     return d_jit_emit_u32(_buf,
                           d_jit_mips_i(D_JIT_MIPS_OP_ORI,
                                        _rs,
                                        _rt,
-                                       (int32_t)(_imm & 0xFFFFu)));
+                                       (int32_t)_imm));
 }
 
 /*
@@ -832,11 +842,16 @@ d_jit_mips_emit_xori(
     uint32_t       _imm
 )
 {
+    if (_imm > 0xFFFFu)
+    {
+        return -1;
+    }
+
     return d_jit_emit_u32(_buf,
                           d_jit_mips_i(D_JIT_MIPS_OP_XORI,
                                        _rs,
                                        _rt,
-                                       (int32_t)(_imm & 0xFFFFu)));
+                                       (int32_t)_imm));
 }
 
 /*
@@ -850,11 +865,16 @@ d_jit_mips_emit_lui(
     uint32_t       _imm16
 )
 {
+    if (_imm16 > 0xFFFFu)
+    {
+        return -1;
+    }
+
     return d_jit_emit_u32(_buf,
                           d_jit_mips_i(D_JIT_MIPS_OP_LUI,
                                        0,
                                        _rt,
-                                       (int32_t)(_imm16 & 0xFFFFu)));
+                                       (int32_t)_imm16));
 }
 
 
@@ -1310,6 +1330,12 @@ d_jit_mips_emit_j(
     uint32_t       _target_addr
 )
 {
+    // an instruction is at a multiple of 4
+    if ((_target_addr & 3u) != 0u)
+    {
+        return -1;
+    }
+
     uint32_t w = ((uint32_t)D_JIT_MIPS_OP_J << 26)
                | ((_target_addr >> 2) & 0x3FFFFFFu);
 
@@ -1328,6 +1354,12 @@ d_jit_mips_emit_jal(
     uint32_t       _target_addr
 )
 {
+    // an instruction is at a multiple of 4
+    if ((_target_addr & 3u) != 0u)
+    {
+        return -1;
+    }
+
     uint32_t w = ((uint32_t)D_JIT_MIPS_OP_JAL << 26)
                | ((_target_addr >> 2) & 0x3FFFFFFu);
 

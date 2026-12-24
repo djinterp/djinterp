@@ -12,7 +12,7 @@
 * path:      /src/djinterp/modules/jit/c/jit_riscv.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit_riscv.h"  // corresponding header
@@ -1454,9 +1454,17 @@ d_jit_riscv_emit_li(
         return -1;
     }
 
+    // from 0x7FFFF800 up the carry makes a lui of 0x80000, which RV64 reads as
+    // negative: an addi would leave the upper half set, and an xori of the
+    // same negative immediate clears it, and is the addi's equal on RV32
+    const int funct3 = ( (_imm > 0) &&
+                         (hi == 0x80000) )
+                       ? 0x4
+                       : 0x0;
+
     return d_jit_emit_u32(_buf,
                           d_jit_riscv_i(D_JIT_RISCV_OP_OP_IMM,
-                                        0x0,
+                                        funct3,
                                         _rd,
                                         _rd,
                                         lo));

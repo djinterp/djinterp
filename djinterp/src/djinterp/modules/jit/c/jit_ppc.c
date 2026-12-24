@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/jit/c/jit_ppc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/modules/jit/c/jit_ppc.h"  // corresponding header
@@ -282,6 +282,72 @@ d_jit_ppc_fits_s16(
 {
     return ( (_v >= -32768) &&
              (_v <= 32767) );
+}
+
+/**
+ * @brief Emits a D-form word whose immediate is signed.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op   the primary opcode.
+ * @param[in]     _a    the first register field (RT or RS).
+ * @param[in]     _b    the second (RA).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 if the immediate does not fit in 16 bits or the
+ *         buffer does not take the word.
+ */
+static
+int
+d_jit_ppc_emit_d_signed(
+    dj_jit_buffer* _buf,
+    int            _op,
+    int            _a,
+    int            _b,
+    int32_t        _imm
+)
+{
+    if (!d_jit_ppc_fits_s16(_imm))
+    {
+        return -1;
+    }
+
+    return d_jit_emit_u32(_buf,
+                          d_jit_ppc_d(_op,
+                                      _a,
+                                      _b,
+                                      _imm));
+}
+
+/**
+ * @brief Emits a D-form word whose immediate is unsigned.
+ *
+ * @param[in,out] _buf  the buffer.
+ * @param[in]     _op   the primary opcode.
+ * @param[in]     _a    the first register field (RT or RS).
+ * @param[in]     _b    the second (RA).
+ * @param[in]     _imm  the immediate.
+ * @return 0 on success, or -1 if the immediate does not fit in 16 bits or the
+ *         buffer does not take the word.
+ */
+static
+int
+d_jit_ppc_emit_d_unsigned(
+    dj_jit_buffer* _buf,
+    int            _op,
+    int            _a,
+    int            _b,
+    uint32_t       _imm
+)
+{
+    if (_imm > 0xFFFFu)
+    {
+        return -1;
+    }
+
+    return d_jit_emit_u32(_buf,
+                          d_jit_ppc_d(_op,
+                                      _a,
+                                      _b,
+                                      (int32_t)_imm));
 }
 
 /**
@@ -618,11 +684,11 @@ d_jit_ppc_emit_addi(
     int32_t        _si
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(14,
-                                      _rt,
-                                      _ra,
-                                      _si));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   14,
+                                   _rt,
+                                   _ra,
+                                   _si);
 }
 
 /*
@@ -637,11 +703,11 @@ d_jit_ppc_emit_addis(
     int32_t        _si
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(15,
-                                      _rt,
-                                      _ra,
-                                      _si));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   15,
+                                   _rt,
+                                   _ra,
+                                   _si);
 }
 
 /*
@@ -656,11 +722,11 @@ d_jit_ppc_emit_addic(
     int32_t        _si
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(12,
-                                      _rt,
-                                      _ra,
-                                      _si));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   12,
+                                   _rt,
+                                   _ra,
+                                   _si);
 }
 
 /*
@@ -675,11 +741,11 @@ d_jit_ppc_emit_subfic(
     int32_t        _si
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(8,
-                                      _rt,
-                                      _ra,
-                                      _si));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   8,
+                                   _rt,
+                                   _ra,
+                                   _si);
 }
 
 /*
@@ -694,11 +760,11 @@ d_jit_ppc_emit_mulli(
     int32_t        _si
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(7,
-                                      _rt,
-                                      _ra,
-                                      _si));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   7,
+                                   _rt,
+                                   _ra,
+                                   _si);
 }
 
 
@@ -886,11 +952,11 @@ d_jit_ppc_emit_andi_(
     uint32_t       _ui
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(28,
-                                      _rs,
-                                      _ra,
-                                      (int32_t)(_ui & 0xFFFFu)));
+    return d_jit_ppc_emit_d_unsigned(_buf,
+                                     28,
+                                     _rs,
+                                     _ra,
+                                     _ui);
 }
 
 /*
@@ -905,11 +971,11 @@ d_jit_ppc_emit_andis_(
     uint32_t       _ui
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(29,
-                                      _rs,
-                                      _ra,
-                                      (int32_t)(_ui & 0xFFFFu)));
+    return d_jit_ppc_emit_d_unsigned(_buf,
+                                     29,
+                                     _rs,
+                                     _ra,
+                                     _ui);
 }
 
 /*
@@ -924,11 +990,11 @@ d_jit_ppc_emit_ori(
     uint32_t       _ui
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(24,
-                                      _rs,
-                                      _ra,
-                                      (int32_t)(_ui & 0xFFFFu)));
+    return d_jit_ppc_emit_d_unsigned(_buf,
+                                     24,
+                                     _rs,
+                                     _ra,
+                                     _ui);
 }
 
 /*
@@ -943,11 +1009,11 @@ d_jit_ppc_emit_oris(
     uint32_t       _ui
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(25,
-                                      _rs,
-                                      _ra,
-                                      (int32_t)(_ui & 0xFFFFu)));
+    return d_jit_ppc_emit_d_unsigned(_buf,
+                                     25,
+                                     _rs,
+                                     _ra,
+                                     _ui);
 }
 
 /*
@@ -962,11 +1028,11 @@ d_jit_ppc_emit_xori(
     uint32_t       _ui
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(26,
-                                      _rs,
-                                      _ra,
-                                      (int32_t)(_ui & 0xFFFFu)));
+    return d_jit_ppc_emit_d_unsigned(_buf,
+                                     26,
+                                     _rs,
+                                     _ra,
+                                     _ui);
 }
 
 /*
@@ -981,11 +1047,11 @@ d_jit_ppc_emit_xoris(
     uint32_t       _ui
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(27,
-                                      _rs,
-                                      _ra,
-                                      (int32_t)(_ui & 0xFFFFu)));
+    return d_jit_ppc_emit_d_unsigned(_buf,
+                                     27,
+                                     _rs,
+                                     _ra,
+                                     _ui);
 }
 
 
@@ -1236,11 +1302,11 @@ d_jit_ppc_emit_lbz(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(34,
-                                      _rt,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   34,
+                                   _rt,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1255,11 +1321,11 @@ d_jit_ppc_emit_lhz(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(40,
-                                      _rt,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   40,
+                                   _rt,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1274,11 +1340,11 @@ d_jit_ppc_emit_lha(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(42,
-                                      _rt,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   42,
+                                   _rt,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1293,11 +1359,11 @@ d_jit_ppc_emit_lwz(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(32,
-                                      _rt,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   32,
+                                   _rt,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1312,11 +1378,11 @@ d_jit_ppc_emit_lbzu(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(35,
-                                      _rt,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   35,
+                                   _rt,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1331,11 +1397,11 @@ d_jit_ppc_emit_lwzu(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(33,
-                                      _rt,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   33,
+                                   _rt,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1413,11 +1479,11 @@ d_jit_ppc_emit_stb(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(38,
-                                      _rs,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   38,
+                                   _rs,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1432,11 +1498,11 @@ d_jit_ppc_emit_sth(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(44,
-                                      _rs,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   44,
+                                   _rs,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1451,11 +1517,11 @@ d_jit_ppc_emit_stw(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(36,
-                                      _rs,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   36,
+                                   _rs,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1470,11 +1536,11 @@ d_jit_ppc_emit_stwu(
     int32_t        _d
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(37,
-                                      _rs,
-                                      _ra,
-                                      _d));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   37,
+                                   _rs,
+                                   _ra,
+                                   _d);
 }
 
 /*
@@ -1578,11 +1644,11 @@ d_jit_ppc_emit_cmpwi(
     int32_t        _si
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(11,
-                                      (_crf & 7) << 2,
-                                      _ra,
-                                      _si));
+    return d_jit_ppc_emit_d_signed(_buf,
+                                   11,
+                                   (_crf & 7) << 2,
+                                   _ra,
+                                   _si);
 }
 
 /*
@@ -1618,11 +1684,11 @@ d_jit_ppc_emit_cmplwi(
     uint32_t       _ui
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(10,
-                                      (_crf & 7) << 2,
-                                      _ra,
-                                      (int32_t)(_ui & 0xFFFFu)));
+    return d_jit_ppc_emit_d_unsigned(_buf,
+                                     10,
+                                     (_crf & 7) << 2,
+                                     _ra,
+                                     _ui);
 }
 
 
@@ -1969,11 +2035,11 @@ d_jit_ppc_emit_lis(
     uint32_t       _ui
 )
 {
-    return d_jit_emit_u32(_buf,
-                          d_jit_ppc_d(15,
-                                      _rt,
-                                      0,
-                                      (int32_t)(_ui & 0xFFFFu)));
+    return d_jit_ppc_emit_d_unsigned(_buf,
+                                     15,
+                                     _rt,
+                                     0,
+                                     _ui);
 }
 
 /*

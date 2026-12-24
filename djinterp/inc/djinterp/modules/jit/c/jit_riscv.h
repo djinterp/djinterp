@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/jit/c/jit_riscv.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -1309,7 +1309,8 @@ d_jit_riscv_emit_mv(
 
 /**
  * @brief Loads a signed 32-bit immediate into rd: one addi when it fits in 12
- *        bits, otherwise lui followed by addi (valid on RV32 and RV64).
+ *        bits, otherwise lui followed by addi, or by xori from 0x7FFFF800 up
+ *        (valid on RV32 and RV64).
  *
  * @param[in,out] _buf  the buffer the instruction is appended to.
  * @param[in]     _rd   the rd register, 0 to 31.
