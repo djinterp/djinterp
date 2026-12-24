@@ -27,7 +27,14 @@
 #                             where QUESTION is answered ANSWER (yes, no or a
 #                             choice's name), the word has WHAT: a flag, or a
 #                             value of one of the language's features; a
-#                             question that sets a value is asked first
+#                             question that sets a value is asked first, then
+#                             one that sets aspirate, by which a word before
+#                             it elides or not, each of its choices said as
+#                             its answer would have it (DS161 A)
+#     asked QUESTION begins "TEXT"...
+#                             QUESTION is asked only of a word that begins
+#                             with one of the texts ("h"), and is none the
+#                             form asks of every word (DS161 A)
 #     word NAME "TEXT" VALUE "TEXT"...
 #                             a word line with another text where the word
 #                             asked about has VALUE ("une" where it is f)

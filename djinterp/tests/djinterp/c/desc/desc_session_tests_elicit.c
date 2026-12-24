@@ -2071,7 +2071,7 @@ d_tests_desc_elicit_sweep(
 
 
 //==============================================================================
-// 6.  A WORD IN FRENCH (DS127 A)
+// 6.  A WORD IN FRENCH (DS127 A, DS161 A)
 //==============================================================================
 
 /**
@@ -2453,6 +2453,209 @@ d_tests_desc_elicit_french_verb(
     return;
 }
 
+/*
+d_tests_desc_elicit_french_aspirate
+  A French noun that begins with an aspirate h, by French's questions (DS161
+A).
+  Tests the following:
+  - its aspirate asked after its gender, each choice said as its answer
+    would have it: "la hache est ici", "l'hache est ici"
+  - its sentences said with nothing elided before it: "de la hache", "sa
+    hache"; settled with the flag
+  - a noun that begins with no h not asked it (étoile, above: every question
+    scripted)
+  - an asked line of a question the file does not ask, or of one the form
+    asks of every word: refused
+*/
+static void
+d_tests_desc_elicit_french_aspirate(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const script[] =
+    {
+        "noun.gender=f",
+        "noun.aspirate=yes",
+        "noun.count=one",
+        "noun.forms=plural",
+        "noun.type=thing",
+        "noun.name=no",
+        "noun.means=axe",
+        "noun.gloss=une chose",
+        "noun.check=s1 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 s16 s17 "
+            "s18 s19 s20 s21 s22 s23 s24 s25 s26 s27 s28",
+        NULL
+    };
+    static const char* const no_ask[] =
+    {
+        "asked noun.aspirate begins \"h\"",
+        NULL
+    };
+    static const char* const needed[] =
+    {
+        "ask noun.check pick \"Lesquelles ?\"",
+        "asked noun.check begins \"h\"",
+        NULL
+    };
+    struct dj_desc*                fr        = d_desc_new(&dj_desc_fr);
+    struct dj_desc_elicit_question aspirate  = { 0 };
+    struct dj_desc_elicit_question check     = { 0 };
+    char                           line[512] = { 0 };
+    char                           why[256]  = { 0 };
+    int                            settled   = 0;
+
+    (void)d_internal_tests_desc_elicit_in(fr,
+                                          dj_desc_fr_elicit,
+                                          D_DESC_CATEGORY_NOUN,
+                                          "hache",
+                                          script,
+                                          "noun.aspirate",
+                                          &aspirate,
+                                          line,
+                                          sizeof(line));
+    settled = d_internal_tests_desc_elicit_in(fr,
+                                              dj_desc_fr_elicit,
+                                              D_DESC_CATEGORY_NOUN,
+                                              "hache",
+                                              script,
+                                              "noun.check",
+                                              &check,
+                                              line,
+                                              sizeof(line));
+
+    (void)d_test_suite_test(_suite,
+                            "its aspirate asked, each choice said as its "
+                            "answer would have it");
+    D_TEST_CHECK(_suite,
+                 ( (aspirate.count == 2u)             &&
+                   (strcmp(aspirate.choices[0],
+                           "la hache est ici") == 0)  &&
+                   (strcmp(aspirate.choices[1],
+                           "l'hache est ici") == 0) ));
+
+    (void)d_test_suite_test(_suite,
+                            "nothing elided before it; settled with the "
+                            "flag");
+    D_TEST_CHECK(_suite,
+                 ( (settled)                            &&
+                   (check.count == 28u)                 &&
+                   (strcmp(check.choices[1],
+                           "il y a de la hache") == 0)  &&
+                   (strcmp(check.choices[3],
+                           "la hache est ici") == 0)    &&
+                   (strcmp(check.choices[18],
+                           "sa hache est ici") == 0)    &&
+                   (strncmp(line,
+                            "noun hache aspirate f ",
+                            22u) == 0) ));
+
+    (void)d_test_suite_test(_suite,
+                            "an asked line of no question, or of one asked "
+                            "of every word: refused");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_elicit_new(fr,
+                                      no_ask,
+                                      D_DESC_CATEGORY_NOUN,
+                                      "hache",
+                                      why,
+                                      sizeof(why)) == NULL)    &&
+                   (strstr(why,
+                           "question the file asks") != NULL)  &&
+                   (d_desc_elicit_new(fr,
+                                      needed,
+                                      D_DESC_CATEGORY_NOUN,
+                                      "hache",
+                                      why,
+                                      sizeof(why)) == NULL)    &&
+                   (strstr(why,
+                           "of every word") != NULL) ));
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_french_place
+  A French adjective's place before its noun or after it, by French's
+questions (DS161 A).
+  Tests the following:
+  - its place asked: "un joli nombre", "un nombre joli"; its aspirate not,
+    as it begins with no h
+  - its place kept in the review row, as answered, and in no field
+*/
+static void
+d_tests_desc_elicit_french_place(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const script[] =
+    {
+        "adj.complements=none",
+        "adj.forms=f plural fplural",
+        "adj.place=before",
+        "adj.grade=very",
+        "adj.means=pretty",
+        "adj.gloss=une chose",
+        "adj.check=s1 s2 s3 s4 s5 s6 s7",
+        NULL
+    };
+    struct dj_desc*                 fr        = d_desc_new(&dj_desc_fr);
+    struct dj_desc_elicit_question  place     = { 0 };
+    struct dj_tests_desc_elicit_run run       = { 0 };
+    char                            line[512] = { 0 };
+    char                            row[4096] = { 0 };
+    char                            why[256]  = { 0 };
+    const int                       settled   =
+        d_internal_tests_desc_elicit_in(fr,
+                                        dj_desc_fr_elicit,
+                                        D_DESC_CATEGORY_ADJ,
+                                        "joli",
+                                        script,
+                                        "adj.place",
+                                        &place,
+                                        line,
+                                        sizeof(line));
+    struct dj_desc_elicit*          form      =
+        d_desc_elicit_new(fr,
+                          dj_desc_fr_elicit,
+                          D_DESC_CATEGORY_ADJ,
+                          "joli",
+                          why,
+                          sizeof(why));
+
+    d_internal_tests_desc_elicit_drive(form,
+                                       script,
+                                       &run);
+    (void)d_desc_elicit_row(form,
+                            row,
+                            sizeof(row));
+    d_desc_elicit_free(form);
+
+    (void)d_test_suite_test(_suite,
+                            "its place asked; its aspirate not");
+    D_TEST_CHECK(_suite,
+                 ( (settled)                        &&
+                   (place.count == 2u)              &&
+                   (strcmp(place.choices[0],
+                           "un joli nombre") == 0)  &&
+                   (strcmp(place.choices[1],
+                           "un nombre joli") == 0)  &&
+                   (strstr(run.asked,
+                           "adj.aspirate") == NULL) ));
+
+    (void)d_test_suite_test(_suite,
+                            "its place kept in the review row, in no field");
+    D_TEST_CHECK(_suite,
+                 ( (strstr(row,
+                           "adj.place\tbefore") != NULL)  &&
+                   (strncmp(line,
+                            "adj joli sense=pretty ",
+                            22u) == 0) ));
+    d_desc_free(fr);
+
+    return;
+}
+
 
 //==============================================================================
 // 7.  THE SECTION
@@ -2478,6 +2681,8 @@ d_tests_desc_elicit
   - d_tests_desc_elicit_lines
   - d_tests_desc_elicit_french_noun
   - d_tests_desc_elicit_french_verb
+  - d_tests_desc_elicit_french_aspirate
+  - d_tests_desc_elicit_french_place
 */
 void
 d_tests_desc_elicit(
@@ -2503,6 +2708,8 @@ d_tests_desc_elicit(
     d_tests_desc_elicit_lines(_suite);
     d_tests_desc_elicit_french_noun(_suite);
     d_tests_desc_elicit_french_verb(_suite);
+    d_tests_desc_elicit_french_aspirate(_suite);
+    d_tests_desc_elicit_french_place(_suite);
 
     return;
 }

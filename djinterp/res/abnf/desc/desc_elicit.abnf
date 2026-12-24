@@ -32,6 +32,8 @@
 ;                              {NAME}, and language.def's name for it (DS127 A)
 ;     sets QUESTION ANSWER WHAT  where QUESTION is answered ANSWER, the word
 ;                              has WHAT, a flag or a feature's value
+;     asked QUESTION begins "TEXT"...  QUESTION is asked only of a word that
+;                              begins with one of the texts (DS161 A)
 ; So a choice and a pattern come after a question. A phrase line that ends in
 ; perfect has its sentences made from a question's pattern in the perfect
 ; ("you have pushed it since the start", DS68 A). A question's name is
@@ -48,8 +50,10 @@
 ; form one language.def gives that category; that a sets line's question is
 ; one the file asks, its answer one that question may have (yes or no, or a
 ; choice's name where it has choice lines), and what it sets a flag or a
-; value of the language's features; and that a word's other texts follow
-; values of the language's features (DS127 A).
+; value of the language's features; that a word's other texts follow
+; values of the language's features (DS127 A); and that an asked line's
+; question is one the file asks, and none its category's form asks of every
+; word (DS161 A).
 ;   What ABNF does not say of a choice's place: that it is one term, a list
 ; written as desc writes a meaning, with slots as a sentence has them, in
 ; which the word "..." stands for any run of items (desc_elicit.c says).
@@ -68,7 +72,7 @@
 elicit-file  = *( skip-line / el-free ) *( el-asked *( skip-line / el-free /
                el-after ) )
 el-free      = ( el-word / el-role / el-mark / el-phrase / el-group /
-                 el-form / el-sets ) line-end
+                 el-form / el-sets / el-where ) line-end
 el-asked     = el-ask line-end
 el-after     = ( el-choice / el-pattern ) line-end
 
@@ -86,6 +90,7 @@ el-phrase    = %s"phrase" fsp el-prep fsp el-text [ fsp %s"perfect" ]
 el-group     = %s"group" fsp el-name 1*( fsp el-prep )
 el-form      = %s"form" fsp el-name fsp el-name [ fsp el-name ]
 el-sets      = %s"sets" fsp el-ask-name fsp el-choice-name fsp el-flag-name
+el-where     = %s"asked" fsp el-ask-name fsp %s"begins" 1*( fsp el-begin )
 
 ; ---- names, words and texts ------------------------------------------------
 
@@ -104,6 +109,8 @@ el-letter    = LCALPHA / %x80-D7FF / %xE000-10FFFF
 ; brace only around a slot's name
 el-text      = DQUOTE *( el-tchar / el-slot ) DQUOTE
 el-slot      = "{" el-name [ "?" ] "}"
+; what a word may begin with: a text with no slot, not empty (DS161 A)
+el-begin     = DQUOTE 1*el-tchar DQUOTE
 el-tchar     = %x20-21 / %x23-5B / %x5D-7A / "|" / "~" / %x80-D7FF
              / %xE000-10FFFF
 

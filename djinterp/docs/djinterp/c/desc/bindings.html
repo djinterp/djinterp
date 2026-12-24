@@ -1217,7 +1217,9 @@ form CATEGORY NAME [FORM]  ; a form asked about, by its name and
 sets QUESTION ANSWER WHAT  ; where QUESTION is answered ANSWER, the word
                         ; has WHAT: a flag, or a feature's value
 word NAME &quot;TEXT&quot; VALUE &quot;TEXT&quot;...  ; a word said otherwise where the
-                        ; word asked about has VALUE</code></pre>
+                        ; word asked about has VALUE
+asked QUESTION begins &quot;TEXT&quot;...  ; QUESTION asked only of a word that
+                        ; begins with one of the texts (DS161 A)</code></pre>
 <ul>
 <li><strong>Q1.</strong> A question's name is its category's
 (<code>verb</code>, <code>noun</code>, <code>adj</code> or
@@ -1273,6 +1275,17 @@ each once a frame (DS127 A, built 2026-12-23).
 <code>djinterp desc form WORD --category=CATEGORY --language=fr</code>,
 or <code>desc.language</code> (<code>D_CFG_DESC_LANGUAGE</code>), asks
 in French, by <code>dj_desc_fr_elicit</code>.</li>
+<li><strong>Q8.</strong> An <code>asked</code> line says where a question
+is asked, by how the word begins: French&#39;s <code>asked noun.aspirate
+begins &quot;h&quot;</code> asks whether a noun begins with an aspirate h
+(&quot;le haut&quot;, not &quot;l&#39;haut&quot;) only of one that begins
+with h. A question the form asks of every word, or its meaning, takes
+none. A question that sets <code>aspirate</code> is asked first, after
+one that sets a feature&#39;s value, since a word before it elides or not
+by it, and each of its choices is said as its answer would have it, so
+that both are offered. French&#39;s <code>adj.place</code>, whether an
+adjective is said before its noun or after it, has no field yet and is
+kept in the review row (DS161 A, built 2026-12-23).</li>
 </ul>
 <hr />
 <h2 id="7-procedure">7. Procedure</h2>

@@ -53,6 +53,15 @@ form adj fplural
 
 # ---- a verb ------------------------------------------------------------------
 
+# whether it begins with an aspirate h, before which nothing elides ("je
+# hais", not "j'hais"): asked first, and only of a verb that begins with h,
+# each choice said as its answer would have it (DS161 A)
+ask verb.aspirate one "Lequel se dit ?"
+choice yes "je {je}"
+choice no "je {je}"
+asked verb.aspirate begins "h"
+sets verb.aspirate yes aspirate
+
 # its forms, as the rules make them; each one not picked is then asked for
 ask verb.forms pick "Lesquelles se disent correctement ?"
 choice je "je {je}"
@@ -139,6 +148,15 @@ choice f "une {base} est ici"
 sets noun.gender m m
 sets noun.gender f f
 
+# whether it begins with an aspirate h, before which nothing elides ("le
+# haut", not "l'haut"): asked after its gender, and only of a noun that
+# begins with h, each choice said as its answer would have it (DS161 A)
+ask noun.aspirate one "Lequel se dit ?"
+choice yes "{le} {base} est ici"
+choice no "{le} {base} est ici"
+asked noun.aspirate begins "h"
+sets noun.aspirate yes aspirate
+
 # whether it is counted, or said as an amount: one, a noun as most are; much
 # alone, mass; neither, plural-only
 ask noun.count pick "Lesquelles pouvez-vous dire ?"
@@ -220,6 +238,20 @@ choice pl_many_q "combien de {plural} sont ici ?"
 choice mass "il y a {du} {base}"
 
 # ---- an adjective ----------------------------------------------------------
+
+# whether it begins with an aspirate h, as a noun's question asks (DS161 A)
+ask adj.aspirate one "Lequel se dit ?"
+choice yes "quelque chose de {base}"
+choice no "quelque chose de {base}"
+asked adj.aspirate begins "h"
+sets adj.aspirate yes aspirate
+
+# where it is said, before its noun ("un grand nombre") or after it ("un
+# nombre vide"): no lexicon field holds it yet, so it is kept in the review
+# Sheet, as core.gram's PRE names the adjectives said before (DS161 A)
+ask adj.place pick "Lesquelles pouvez-vous dire ?"
+choice before "un {base} nombre"
+choice after "un nombre {base}"
 
 # whether it grades: one that does not is flagged ungraded
 ask adj.grade pick "Lesquelles pouvez-vous dire ?"

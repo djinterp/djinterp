@@ -586,6 +586,10 @@ choice m "un {base}"
 sets noun.gender m m
 sets verb.takes obj+that state
 sets noun.count much plural-only
+=== elicit ok: asked lines, of a text and of two (DS161 A)
+ask noun.aspirate one "Lequel se dit ?"
+asked noun.aspirate begins "h"
+asked adj.aspirate begins "h" "H"
 === elicit ok: a text of marks: a bar, a tilde, curly quotes and a #
 word sign "a|b ~ “c” #d"
 === elicit ok: a name with digits and "_"
@@ -748,6 +752,16 @@ sets noun.gender f
 sets noun.count much-more plural-only
 === elicit no: a sets line whose flag has a "+"
 sets noun.count much plural+only
+=== elicit no: an asked line with no "begins"
+asked noun.aspirate "h"
+=== elicit no: an asked line with no text after "begins"
+asked noun.aspirate begins
+=== elicit no: an asked line whose text is not quoted
+asked noun.aspirate begins h
+=== elicit no: an asked line whose text is empty
+asked noun.aspirate begins ""
+=== elicit no: an asked line whose text holds a slot
+asked noun.aspirate begins "{base}"
 === elicit no: a word's other text with no text after its value
 word un "un" f
 === elicit no: a word's other text after a value in capitals

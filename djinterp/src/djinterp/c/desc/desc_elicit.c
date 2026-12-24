@@ -36,7 +36,7 @@
 * feminine); and what a word means, where the language says its meanings in
 * another's words (French's in English's). Its sentences are said as the
 * language writes them where words meet ("l'arbre", "du sable"), and a
-* preposition in a frame or a role is said by what it means ("à", to); a
+* preposition in a frame or a role is said by what it means ("dans", in); a
 * question the form has no use of its own for is asked as it is, and kept
 * (DS127 A).
 *
@@ -74,7 +74,7 @@
 
 // D_INTERNAL_DESC_ELICIT_TABLES
 //   constant: how many kinds of line a form keeps a table of.
-#define D_INTERNAL_DESC_ELICIT_TABLES   9u
+#define D_INTERNAL_DESC_ELICIT_TABLES   10u
 
 // D_INTERNAL_DESC_ELICIT_ANSWERS
 //   constant: the most answers a form keeps.
@@ -143,7 +143,8 @@ struct dj_internal_desc_slice
 // phrase's sentences are said in the perfect; an ask's name and prompt, with
 // its kind, its patterns and its choices; a choice's name and text, and where
 // its word stands in the sentence's meaning, where it says (DS104 A); a word's
-// texts where the word asked about has a feature (DS127 A).
+// texts where the word asked about has a feature (DS127 A); an asked line's
+// question, and the texts its word may begin with (DS161 A).
 struct dj_internal_desc_pair
 {
     struct dj_internal_desc_slice name;
@@ -184,6 +185,7 @@ enum
     D_INTERNAL_DESC_ELICIT_GROUP,
     D_INTERNAL_DESC_ELICIT_FORM,
     D_INTERNAL_DESC_ELICIT_SETS,
+    D_INTERNAL_DESC_ELICIT_ASKED,
     D_INTERNAL_DESC_ELICIT_PATTERN
 };
 
@@ -456,6 +458,10 @@ struct dj_desc_elicit
                                                      // given
     int                                 pending;     // 1: it awaits its
                                                      // answer
+    unsigned                            as_if;       // a choice said as its
+                                                     // answer sets aspirate:
+                                                     // 2 so, 1 not, 0 none
+                                                     // (DS161 A)
 };
 
 
@@ -930,11 +936,12 @@ d_internal_desc_elicit_line_kind(
         "group",
         "form",
         "sets",
+        "asked",
         "pattern"
     };
 
     // each line kind's name, for this one
-    for (int i = 0; i < 10; ++i)
+    for (int i = 0; i < 11; ++i)
     {
         if (d_internal_desc_elicit_is(_s,
                                       names[i]))
@@ -1283,13 +1290,78 @@ d_internal_desc_elicit_variants(
 }
 
 /**
+ * @brief Reads an asked line's condition (DS161 A): "begins", then the texts
+ *        the word asked about may begin with, one or more, each quoted, none
+ *        empty or holding a slot; kept as the text from the first text's
+ *        quote to the last's.
+ *
+ * @param[in,out] _at  where to read from.
+ * @param[out]    _p   the fields: text set to the texts.
+ * @return NULL when read, else why not.
+ */
+static
+const char*
+d_internal_desc_elicit_begins(
+    const char**                  _at,
+    struct dj_internal_desc_pair* _p
+)
+{
+    struct dj_internal_desc_slice w   = { NULL, 0u };
+    struct dj_internal_desc_slice t   = { NULL, 0u };
+    const char*                   why = "an asked line says \"begins\" and "
+                                        "the texts its word may begin with";
+    int                           got = 0;
+
+    // "begins", the condition an asked line says
+    if ( (d_internal_desc_elicit_token(_at,
+                                       &w) != 1) ||
+         (!d_internal_desc_elicit_is(w,
+                                     "begins")) )
+    {
+        return why;
+    }
+
+    _p->text.at = *_at;
+    _p->text.n  = 0u;
+
+    // each text, to the line's end
+    while ((got = d_internal_desc_elicit_token(_at,
+                                               &t)) != 0)
+    {
+        // no text, an empty one, or one with a slot
+        if ( (got != 2)             ||
+             (t.n == 0u)            ||
+             (memchr(t.at,
+                     '{',
+                     t.n) != NULL)  ||
+             (memchr(t.at,
+                     '}',
+                     t.n) != NULL) )
+        {
+            return why;
+        }
+
+        // the first: where the texts start, at its quote
+        if (_p->text.n == 0u)
+        {
+            _p->text.at = t.at - 1;
+        }
+
+        _p->text.n = (size_t)(t.at + t.n + 1u - _p->text.at);
+    }
+
+    return (_p->text.n == 0u) ? why : NULL;
+}
+
+/**
  * @brief Reads a line's fields past its kind, as its kind has them: a word's,
  *        a role's or a choice's name and text, a word's other texts after
  *        its own; an ask's name, kind and text; a pattern's text, "perfect"
  *        before it or not; a phrase's preposition and text, "perfect" after
  *        it or not; a mark's preposition and roles; a group's name and
  *        prepositions; a form line's category, name and form; a sets line's
- *        question, answer and what it sets; then the line's end.
+ *        question, answer and what it sets; an asked line's question and
+ *        the texts its word may begin with (DS161 A); then the line's end.
  *
  * @param[in]  _kind  the line's kind.
  * @param[in]  _at    the line past its kind.
@@ -1313,10 +1385,11 @@ d_internal_desc_elicit_fields(
     // an ask, choice, mark or group: its name first
     if (_kind != D_INTERNAL_DESC_ELICIT_PATTERN)
     {
-        const char* joins = ( (_kind == D_INTERNAL_DESC_ELICIT_ASK) ||
-                              (_kind == D_INTERNAL_DESC_ELICIT_SETS) ) ? "."
-                          : (_kind == D_INTERNAL_DESC_ELICIT_CHOICE)   ? "+"
-                                                                       : "";
+        const char* joins = ( (_kind == D_INTERNAL_DESC_ELICIT_ASK)   ||
+                              (_kind == D_INTERNAL_DESC_ELICIT_SETS)  ||
+                              (_kind == D_INTERNAL_DESC_ELICIT_ASKED) ) ? "."
+                          : (_kind == D_INTERNAL_DESC_ELICIT_CHOICE)    ? "+"
+                                                                        : "";
 
         // no name, or one that is no word
         if ( (d_internal_desc_elicit_token(&_at,
@@ -1346,15 +1419,20 @@ d_internal_desc_elicit_fields(
         }
     }
 
-    // a mark, group, form or sets line: its list
+    // a mark, group, form or sets line: its list; an asked line, "begins"
+    // and its texts (DS161 A)
     if ( (_kind == D_INTERNAL_DESC_ELICIT_MARK)   ||
          (_kind == D_INTERNAL_DESC_ELICIT_GROUP)  ||
          (_kind == D_INTERNAL_DESC_ELICIT_FORM)   ||
-         (_kind == D_INTERNAL_DESC_ELICIT_SETS) )
+         (_kind == D_INTERNAL_DESC_ELICIT_SETS)   ||
+         (_kind == D_INTERNAL_DESC_ELICIT_ASKED) )
     {
-        return d_internal_desc_elicit_listed(_kind,
-                                             &_at,
-                                             _p);
+        return (_kind == D_INTERNAL_DESC_ELICIT_ASKED)
+                   ? d_internal_desc_elicit_begins(&_at,
+                                                   _p)
+                   : d_internal_desc_elicit_listed(_kind,
+                                                   &_at,
+                                                   _p);
     }
 
     // a pattern in the perfect says so before its text
@@ -1928,10 +2006,78 @@ d_internal_desc_elicit_sets_what(
 }
 
 /**
+ * @brief Holds the asked lines to the questions (DS161 A): each names an ask
+ *        the file has, and none one the form's category needs or its meaning,
+ *        which the form asks of every word that lacks them.
+ *
+ * @param[in] _form  the form, its questions read.
+ * @return NULL when every line holds, else why not.
+ */
+static
+const char*
+d_internal_desc_elicit_own_asked(
+    const struct dj_desc_elicit* _form
+)
+{
+    const size_t length = strlen(_form->kind->prefix);
+
+    // each asked line
+    for (size_t i = 0; i < _form->q.counts[D_INTERNAL_DESC_ELICIT_ASKED]; ++i)
+    {
+        const struct dj_internal_desc_pair* line =
+            &_form->q.tables[D_INTERNAL_DESC_ELICIT_ASKED][i];
+        struct dj_internal_desc_slice       rest = { NULL, 0u };
+        int                                 need = 0;
+
+        // no such question
+        if (d_internal_desc_elicit_named(_form,
+                                         D_INTERNAL_DESC_ELICIT_ASK,
+                                         line->name.at,
+                                         line->name.n) == NULL)
+        {
+            return "an asked line names a question the file asks";
+        }
+
+        // the form's category's: its meaning, or one it needs
+        if ( (line->name.n > length + 1u)  &&
+             (memcmp(line->name.at,
+                     _form->kind->prefix,
+                     length) == 0)         &&
+             (line->name.at[length] == '.') )
+        {
+            rest.at = line->name.at + length + 1u;
+            rest.n  = line->name.n - length - 1u;
+            need    = d_internal_desc_elicit_is(rest,
+                                                "means");
+
+            // each the category needs, for this one
+            for (size_t k = 0;
+                 ( (!need) &&
+                   (_form->kind->needs[k].name != NULL) );
+                 ++k)
+            {
+                need = d_internal_desc_elicit_is(rest,
+                                                 _form->kind->needs[k].name);
+            }
+        }
+
+        // one the form asks of every word
+        if (need)
+        {
+            return "an asked line names a question the form asks of every "
+                   "word";
+        }
+    }
+
+    return NULL;
+}
+
+/**
  * @brief Holds the sets lines to the questions (DS127 A): each names an ask,
  *        an answer it may have (yes or no for a judge question, one of its
  *        choices' names for one with choice lines), and a flag or a value of
- *        one of the language's features.
+ *        one of the language's features; then the asked lines
+ *        (d_internal_desc_elicit_own_asked; DS161 A).
  *
  * @param[in] _form  the form, its questions read.
  * @return NULL when every line holds, else why not.
@@ -2008,7 +2154,7 @@ d_internal_desc_elicit_own_sets(
         }
     }
 
-    return NULL;
+    return d_internal_desc_elicit_own_asked(_form);
 }
 
 /**
@@ -3553,11 +3699,14 @@ d_internal_desc_elicit_aspirate(
     size_t                       _n
 )
 {
-    char made[D_INTERNAL_DESC_ELICIT_WORD] = { 0 };
+    char      made[D_INTERNAL_DESC_ELICIT_WORD] = { 0 };
+    const int is = (_form->as_if != 0u)
+                       ? (_form->as_if == 2u)
+                       : ( (_form->now != NULL) &&
+                           ((_form->now->flags & D_DESC_FLAG_ASPIRATE) != 0u) );
 
-    // not aspirate
-    if ( (_form->now == NULL) ||
-         ((_form->now->flags & D_DESC_FLAG_ASPIRATE) == 0u) )
+    // not aspirate, as the entry is or as a choice is said (DS161 A)
+    if (!is)
     {
         return 0;
     }
@@ -3565,12 +3714,13 @@ d_internal_desc_elicit_aspirate(
     // each of its forms, for the word
     for (unsigned f = 0u; f < D_DESC_FORMS; ++f)
     {
-        const size_t k = (f == 0u) ? strlen(_form->lemma)
-                                   : d_desc_lexicon_form(_form->scratch,
-                                                         _form->now,
-                                                         f,
-                                                         made,
-                                                         sizeof(made));
+        const size_t k = (f == 0u)            ? strlen(_form->lemma)
+                         : (_form->now == NULL) ? 0u
+                         : d_desc_lexicon_form(_form->scratch,
+                                               _form->now,
+                                               f,
+                                               made,
+                                               sizeof(made));
 
         if ( (k == _n) &&
              (memcmp((f == 0u) ? _form->lemma : made,
@@ -3804,6 +3954,72 @@ d_internal_desc_elicit_meet(
 }
 
 /**
+ * @brief How a choice is said where its question sets the flag its word's
+ *        sentences are said by (DS161 A): as its answer would set it, so that
+ *        a question offers "le haut" and "l'haut" both.
+ *
+ * @param[in] _form    the form.
+ * @param[in] _ask     the choice's question.
+ * @param[in] _choice  the choice.
+ * @return 2 said aspirate, 1 said not, 0 where its question sets no flag so.
+ */
+static
+unsigned
+d_internal_desc_elicit_as_if(
+    const struct dj_desc_elicit*        _form,
+    const struct dj_internal_desc_pair* _ask,
+    const struct dj_internal_desc_pair* _choice
+)
+{
+    const struct dj_desc_language* lang = d_desc_language(_form->session);
+    unsigned                       as   = 0u;
+
+    // each sets line of the question that sets the flag
+    for (size_t i = 0; i < _form->q.counts[D_INTERNAL_DESC_ELICIT_SETS]; ++i)
+    {
+        const struct dj_internal_desc_pair* line   =
+            &_form->q.tables[D_INTERNAL_DESC_ELICIT_SETS][i];
+        struct dj_internal_desc_slice       answer = { NULL, 0u };
+        struct dj_internal_desc_slice       what   = { NULL, 0u };
+        unsigned                            flag   = 0u;
+        dj_desc_features                    value  = 0u;
+        dj_desc_features                    dim    = 0u;
+
+        d_internal_desc_elicit_two(line->text,
+                                   &answer,
+                                   &what);
+
+        // another question's, or another flag's
+        if ( (line->name.n != _ask->name.n)             ||
+             (memcmp(line->name.at,
+                     _ask->name.at,
+                     _ask->name.n) != 0)                ||
+             (!d_internal_desc_elicit_sets_what(lang,
+                                                what,
+                                                &flag,
+                                                &value,
+                                                &dim))  ||
+             (flag != D_DESC_FLAG_ASPIRATE) )
+        {
+            continue;
+        }
+
+        // this choice's answer sets it; another's leaves it unset
+        if ( (answer.n == _choice->name.n) &&
+             (memcmp(answer.at,
+                     _choice->name.at,
+                     answer.n) == 0) )
+        {
+            return 2u;
+        }
+
+        as = 1u;
+    }
+
+    return as;
+}
+
+/**
  * @brief A question's sentence or prompt, filled: each {NAME} said
  *        (d_internal_desc_elicit_slot), white space between words one space,
  *        none at either end, and its words met as the language writes them
@@ -3940,15 +4156,23 @@ d_internal_desc_elicit_sentence(
     struct dj_internal_desc_fill fill                       =
         { NULL, NULL, NULL, _blank, 0 };
     char                         phrase[D_DESC_ELICIT_TEXT] = { 0 };
+    int                          got                        = 0;
 
-    // a choice: its text, filled
+    // a choice: its text, filled, said as its answer would set aspirate
+    // where its question sets it (DS161 A)
     if (_choice != NULL)
     {
-        return d_internal_desc_elicit_fill(_form,
-                                           _choice->text,
-                                           &fill,
-                                           _out,
-                                           _capacity);
+        _form->as_if = d_internal_desc_elicit_as_if(_form,
+                                                    _ask,
+                                                    _choice);
+        got          = d_internal_desc_elicit_fill(_form,
+                                                   _choice->text,
+                                                   &fill,
+                                                   _out,
+                                                   _capacity);
+        _form->as_if = 0u;
+
+        return got;
     }
 
     // neither a choice nor a preposition: nothing to say
@@ -5072,19 +5296,78 @@ d_internal_desc_elicit_left_other(
 }
 
 /**
- * @brief Lists each question of the form's category that a sets line says
- *        sets a value of one of the language's features and that has no
- *        answer yet (DS127 A): the word's sentences say words that agree
- *        with it ("une table"), so it is asked first.
+ * @brief Whether a question is asked of the form's word (DS161 A): one no
+ *        asked line names is; one a line names, where the word begins with
+ *        one of the line's texts.
  *
- * @param[in]     _form  the form.
- * @param[in,out] _left  the list.
- * @return how many it listed.
+ * @param[in] _form  the form.
+ * @param[in] _name  the question's name, its category's first.
+ * @param[in] _n     its size in bytes.
+ * @return 1 when it is asked, else 0.
  */
 static
-size_t
-d_internal_desc_elicit_left_first(
+int
+d_internal_desc_elicit_asked_here(
+    const struct dj_desc_elicit* _form,
+    const char*                  _name,
+    size_t                       _n
+)
+{
+    int named = 0;
+
+    // each asked line of the question
+    for (size_t i = 0; i < _form->q.counts[D_INTERNAL_DESC_ELICIT_ASKED]; ++i)
+    {
+        const struct dj_internal_desc_pair* line =
+            &_form->q.tables[D_INTERNAL_DESC_ELICIT_ASKED][i];
+        const char*                         at   = line->text.at;
+        struct dj_internal_desc_slice       t    = { NULL, 0u };
+
+        // another question's
+        if ( (line->name.n != _n) ||
+             (memcmp(line->name.at,
+                     _name,
+                     _n) != 0) )
+        {
+            continue;
+        }
+
+        named = 1;
+
+        // each text, for one the word begins with
+        while ( (at < line->text.at + line->text.n) &&
+                (d_internal_desc_elicit_token(&at,
+                                              &t) == 2) )
+        {
+            // the word begins with it: asked
+            if (strncmp(_form->lemma,
+                        t.at,
+                        t.n) == 0)
+            {
+                return 1;
+            }
+        }
+    }
+
+    return !named;
+}
+
+/**
+ * @brief Lists each question of the form's category that a sets line says
+ *        sets what a pass looks for, that is asked of its word, and that has
+ *        no answer yet: in pass 0 a value of one of the language's features
+ *        (DS127 A), in pass 1 the flag its sentences are said by, aspirate
+ *        ("le haut", not "l'haut"; DS161 A).
+ *
+ * @param[in]     _form  the form.
+ * @param[in]     _pass  the pass, 0 or 1.
+ * @param[in,out] _left  the list.
+ */
+static
+void
+d_internal_desc_elicit_first_pass(
     const struct dj_desc_elicit*  _form,
+    unsigned                      _pass,
     struct dj_internal_desc_left* _left
 )
 {
@@ -5109,18 +5392,21 @@ d_internal_desc_elicit_left_first(
                                    &answer,
                                    &what);
 
-        // another category's, or a flag's
-        if ( (line->name.n <= length + 1u)              ||
+        // another category's, not asked of the word, or not the pass's
+        if ( (line->name.n <= length + 1u)                       ||
              (memcmp(line->name.at,
                      _form->kind->prefix,
-                     length) != 0)                      ||
-             (line->name.at[length] != '.')             ||
+                     length) != 0)                               ||
+             (line->name.at[length] != '.')                      ||
+             (!d_internal_desc_elicit_asked_here(_form,
+                                                 line->name.at,
+                                                 line->name.n))  ||
              (!d_internal_desc_elicit_sets_what(lang,
                                                 what,
                                                 &flag,
                                                 &value,
-                                                &dim))  ||
-             (flag != 0u) )
+                                                &dim))           ||
+             (flag != ((_pass == 0u) ? 0u : D_DESC_FLAG_ASPIRATE)) )
         {
             continue;
         }
@@ -5144,6 +5430,41 @@ d_internal_desc_elicit_left_first(
                                             rest,
                                             _left);
         }
+    }
+
+    return;
+}
+
+/**
+ * @brief Lists the questions to ask first, alone, that have no answer yet:
+ *        those that set a value of one of the word's features, since its
+ *        sentences say words that agree with it ("une table"; DS127 A); and
+ *        where none is left, those that set the flag its sentences are said
+ *        by, since a word before it elides or not by it (DS161 A)
+ *        (d_internal_desc_elicit_first_pass).
+ *
+ * @param[in]     _form  the form.
+ * @param[in,out] _left  the list.
+ * @return how many it listed.
+ */
+static
+size_t
+d_internal_desc_elicit_left_first(
+    const struct dj_desc_elicit*  _form,
+    struct dj_internal_desc_left* _left
+)
+{
+    const size_t before = _left->count;
+
+    // a feature's value first; where none is left, the flag
+    for (unsigned pass = 0u;
+         ( (pass < 2u) &&
+           (_left->count == before) );
+         ++pass)
+    {
+        d_internal_desc_elicit_first_pass(_form,
+                                          pass,
+                                          _left);
     }
 
     return _left->count - before;
@@ -5206,8 +5527,11 @@ d_internal_desc_elicit_left_unknown(
 
         char name[D_DESC_ELICIT_NAME] = { 0 };
 
-        // not the form's own: listed
-        if (!own)
+        // not the form's own, and asked of the word (DS161 A): listed
+        if ( (!own) &&
+             (d_internal_desc_elicit_asked_here(_form,
+                                                ask->name.at,
+                                                ask->name.n)) )
         {
             (void)snprintf(name,
                            sizeof(name),
