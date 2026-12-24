@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/event/event_table_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_table_common.h"  // corresponding header
 // std
@@ -463,9 +463,11 @@ d_internal_event_table_next_of_key(
 #if (D_INTERNAL_EVENT_TABLE_ALLOC == 1)
 
 /**
- * @brief Grows a full owning table's arena: twice its slots, or one.
+ * @brief Grows a full owning table's arena: twice its slots, or one; where
+ *        twice would pass the index range, to the range's end, which reserve
+ *        refuses to pass.
  *
- * @param[in,out] _table  the table.
+ * @param[in,out] _table  the table, below the index range's end.
  * @return D_EVENT_OK, or the reserve's error.
  */
 static
@@ -474,10 +476,14 @@ d_internal_event_table_grow(
     struct dj_event_table* _table
 )
 {
-    return d_event_table_reserve(_table,
-                                 (_table->capacity > 0u)
-                                     ? (_table->capacity * 2u)
-                                     : 1u);
+    const size_t capacity = _table->capacity;
+
+    return d_event_table_reserve(
+        _table,
+        (capacity == 0u) ? 1u
+        : (capacity > (D_INTERNAL_EVENT_TABLE_MAX_ENTRIES / 2u))
+            ? D_INTERNAL_EVENT_TABLE_MAX_ENTRIES
+            : (capacity * 2u));
 }
 
 /**
@@ -1833,7 +1839,8 @@ d_event_table_rehash(
 d_event_table_reserve
   Grows the arena with realloc, which may move it: that is why the table and
 every cursor into it speak in indices. A request beyond the index range is
-clamped to it, and is refused only if even that would not grow the arena.
+refused before anything is allocated: no table can hold that many, and one
+clamped to the range would report success while holding fewer than asked.
 */
 int
 d_event_table_reserve(
@@ -1862,15 +1869,13 @@ d_event_table_reserve(
         return D_EVENT_OK;
     }
 
-    const size_t capacity = (_capacity > D_INTERNAL_EVENT_TABLE_MAX_ENTRIES)
-                                ? D_INTERNAL_EVENT_TABLE_MAX_ENTRIES
-                                : _capacity;
-
-    // clamped to the index range, the request no longer grows the arena
-    if (capacity <= _table->capacity)
+    // past the index range, no chain could name the slots asked for
+    if (_capacity > D_INTERNAL_EVENT_TABLE_MAX_ENTRIES)
     {
         return D_EVENT_ERR_CAPACITY;
     }
+
+    const size_t capacity = _capacity;
 
     // the block size would overflow
     if (capacity > (SIZE_MAX / sizeof(struct dj_event_entry)))

@@ -10,7 +10,8 @@
 * walks, which count the entry they stop at; merge, which borrows state,
 * keeps the other table as it was, and reports how far a partial merge got;
 * the statistics and the load factor of a zeroed table; rehash and reserve,
-* refused on a fixed table; and the footprint.
+* refused on a fixed table, and reserve refused past the index range; and
+* the footprint.
 *   Each check holds a function to its header's words, so a change that
 * breaks a promise fails here by the promise's name.
 *
@@ -552,7 +553,9 @@ d_tests_etc_maintenance
   - the load factor is the live entries over the buckets
   - rehash and reserve are D_EVENT_ERR_STATE on a fixed table; rehash
     rounds up to a prime and keeps word order; reserve to less than the
-    capacity is OK and changes nothing, and refuses a null table
+    capacity is OK and changes nothing, refuses a null table, and refuses
+    a capacity past the index range with D_EVENT_ERR_CAPACITY, before
+    anything is allocated
   - the footprint counts owned storage only
 */
 static
@@ -646,7 +649,8 @@ d_tests_etc_maintenance(
                                          d_event_table_next(&table, 4u, at))
                         ->id == id[2]) ));
 
-        // reserve: less is nothing; more grows, keeping the entries
+        // reserve: less is nothing; more grows, keeping the entries; past
+        // the index range is refused, and nothing changes
         D_TEST_CHECK(_suite,
                      ( (d_event_table_reserve(&table, 1u) == D_EVENT_OK) &&
                        (table.capacity == 4u) ));
@@ -654,6 +658,15 @@ d_tests_etc_maintenance(
                      ( (d_event_table_reserve(&table, 16u) == D_EVENT_OK)  &&
                        (table.capacity >= 16u)                             &&
                        (d_event_table_count(&table) == 3u) ));
+  #if (SIZE_MAX > 0xFFFFFFFFu)
+        D_TEST_CHECK(_suite,
+                     d_event_table_reserve(&table,
+                                           (size_t)D_EVENT_INDEX_NONE + 1u)
+                     == D_EVENT_ERR_CAPACITY);
+        D_TEST_CHECK(_suite,
+                     ( (table.capacity >= 16u) &&
+                       (d_event_table_count(&table) == 3u) ));
+  #endif
 
         // owned storage counts
         D_TEST_CHECK(_suite,

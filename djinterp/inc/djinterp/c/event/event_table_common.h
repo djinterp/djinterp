@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/c/event/event_table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -719,8 +719,8 @@ d_event_table_rehash(
  * @param[in,out] _table     the table.
  * @param[in]     _capacity  the entries it must hold.
  * @return D_EVENT_OK; D_EVENT_ERR_NULL for a null table; D_EVENT_ERR_STATE on
- *         a fixed table; D_EVENT_ERR_CAPACITY past the index range;
- *         D_EVENT_ERR_ALLOC when it cannot grow.
+ *         a fixed table; D_EVENT_ERR_CAPACITY past the index range, before
+ *         anything is allocated; D_EVENT_ERR_ALLOC when it cannot grow.
  */
 int
 d_event_table_reserve(
