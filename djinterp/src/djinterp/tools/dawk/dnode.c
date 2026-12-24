@@ -722,6 +722,7 @@ d_node_find_text(
                                        _text,
                                        length) & _tree->bucket_mask;
 
+    // the text's bucket, probed on until a free one ends the search
     while (_tree->buckets[slot] != D_DSS_NO_INDEX)
     {
         const uint32_t    id    = _tree->buckets[slot];

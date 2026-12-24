@@ -283,7 +283,7 @@ d_wiki_add_utf8(
     uint32_t               _character
 )
 {
-    char         bytes[D_UTF8_MAX_BYTES];
+    char         bytes[D_UTF8_MAX_BYTES];  // filled before it is read
     const size_t length = d_utf8_encode_ex(_character,
                                            D_UTF_REPLACE,
                                            bytes);

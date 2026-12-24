@@ -24,7 +24,7 @@
 #include <string.h>  // memcpy, memcmp, strlen
 // djinterp
 #include "../../../../inc/djinterp/c/text/text_intern.h"  // dj_text_intern
-#include "../../../../inc/djinterp/c/util/dhash.h"        // d_hash_fnv1a32_bytes
+#include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a32_bytes
 
 
 //==============================================================================
