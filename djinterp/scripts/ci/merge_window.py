@@ -14,7 +14,10 @@
 # the nested modules' manifests, the roots' growth, the version, and no lane
 # named in a line the window adds or in a commit message; with --apply it
 # writes the result into the tree, and with --commit it commits each zip as
-# its own commit, with its lane's message.
+# its own commit, with its lane's message. It adds a zip's files with
+# core.autocrlf set, whatever the clone's own setting, so the repository
+# keeps them LF, and it commits nothing whose text files would keep a
+# carriage return in their blobs (check_eol.py).
 #   A lane zip holds whole files, at their paths under the tree's root
 # (inc/, src/, tests/, platform/, ...), CRLF throughout, except .sh files,
 # which are LF
@@ -440,7 +443,10 @@ def main():
                 # the paths go through standard input: a zip of several
                 # hundred files passes Windows' limit on a command line
                 listed = ''.join(path + '\0' for path in rels + removed)
-                result = subprocess.run(['git', '--literal-pathspecs', 'add',
+                # core.autocrlf whatever the clone says: the files are
+                # written CRLF, and the repository keeps them LF
+                result = subprocess.run(['git', '-c', 'core.autocrlf=true',
+                                         '--literal-pathspecs', 'add',
                                          '-A', '--pathspec-from-file=-',
                                          '--pathspec-file-nul'], cwd=TREE,
                                         input=listed.encode('utf-8'),
@@ -449,6 +455,17 @@ def main():
                 if result.returncode != 0:
                     raise RuntimeError('git add: %s' % result.stderr.decode(
                         'utf-8', 'replace').strip())
+                here = os.path.dirname(os.path.abspath(__file__))
+                kept = subprocess.run([sys.executable, '-I',
+                                       os.path.join(here, 'check_eol.py'),
+                                       '--cached', '--since', 'HEAD',
+                                       '--tree', TREE],
+                                      stdout=subprocess.PIPE,
+                                      stderr=subprocess.STDOUT)
+                if kept.returncode != 0:
+                    raise RuntimeError('%s would keep carriage returns:\n%s'
+                                       % (name, kept.stdout.decode(
+                                           'utf-8', 'replace').strip()))
                 staged = subprocess.run(['git', 'diff', '--cached', '--quiet'],
                                         cwd=TREE)
                 if staged.returncode == 0:

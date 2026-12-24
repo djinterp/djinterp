@@ -89,6 +89,7 @@ totals="${totals}include one|runs failing|tests passed|left out"
 if [[ -n "$python" ]]; then
     step style "$totals" "$python" -I scripts/ci/check_style.py \
         --known scripts/ci/style_known.txt
+    step eol "$totals|^check_eol" "$python" -I scripts/ci/check_eol.py
     step stdint "$totals" "$python" -I scripts/ci/check_stdint_includes.py \
         --known scripts/ci/stdint_known.txt
     step version "$totals|^check_version" "$python" -I \
