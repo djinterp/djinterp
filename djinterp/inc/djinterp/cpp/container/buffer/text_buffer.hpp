@@ -68,6 +68,8 @@ TABLE OF CONTENTS
     9.  Ostream Integration
 2.  FACTORY FUNCTIONS
     -----------------
+3.  COMPARISON AND HASHING
+    ----------------------
 */
 
 #ifndef DJINTERP_CONTAINER_BUFFER_TEXT_BUFFER_HPP
@@ -87,6 +89,7 @@ TABLE OF CONTENTS
 #include <cstdio>     // std::vsnprintf
 #include <cstdlib>    // std::abort
 #include <cstring>    // std::memcpy, std::strlen, std::memset
+#include <functional>  // std::hash
 #include <iterator>   // std::reverse_iterator
 #include <limits>     // std::numeric_limits
 #include <new>        // std::nothrow
@@ -101,6 +104,11 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
     #include <string_view>  // std::string_view
+#endif
+#if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                         \
+      D_ENV_CPP_FEATURE_STL_THREE_WAY_COMPARISON )
+    // std
+    #include <compare>  // std::strong_ordering
 #endif
 
 
@@ -606,6 +614,27 @@ public:
     {
         return std::string_view(
             m_content_begin(), this->size());
+    }
+#endif  // C++17
+
+#if D_ENV_LANG_IS_CPP17_OR_HIGHER
+    /**
+     * @brief Orders the buffer's text against another text, as
+     *        d_text_buffer_compare does.
+     *
+     * @note    All of the text is compared, a null character within it too,
+     *          where C's stops at the first.
+     *
+     * @param[in] _text  the text to order against; a buffer's is its view().
+     * @return a negative value, zero or a positive value as the buffer's text
+     *         comes before, equals or comes after _text.
+     */
+    D_NODISCARD
+    int compare(
+        std::string_view _text
+    ) const noexcept
+    {
+        return view().compare(_text);
     }
 #endif  // C++17
 
@@ -1161,8 +1190,213 @@ make_fixed_text_buffer(
     return DTextBuffer<DFixedGrowthPolicy>(_capacity);
 }
 
+
+//==============================================================================
+// 3.  COMPARISON AND HASHING
+//==============================================================================
+//   A buffer is its text here: its capacity, its policies and what it holds in
+// reserve make no difference. It compares with another buffer, and with
+// anything a std::string_view is made from, in either order.
+
+// operator==
+//   function: whether two buffers, or a buffer and a string, hold the same text.
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator==(
+    const DTextBuffer<GrowthA, CursorA>& _a,
+    const DTextBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return (_a.view() == _b.view());
+}
+
+template<typename Growth,
+         typename Cursor>
+D_NODISCARD
+bool
+operator==(
+    const DTextBuffer<Growth, Cursor>& _a,
+    std::string_view                   _b
+) noexcept
+{
+    return (_a.view() == _b);
+}
+
+#if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                         \
+      D_ENV_CPP_FEATURE_STL_THREE_WAY_COMPARISON )
+// operator<=>
+//   function: the order of the two texts, by the values of their characters.
+// Every other comparison is made from it and from ==.
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+std::strong_ordering
+operator<=>(
+    const DTextBuffer<GrowthA, CursorA>& _a,
+    const DTextBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return (_a.view() <=> _b.view());
+}
+
+template<typename Growth,
+         typename Cursor>
+D_NODISCARD
+std::strong_ordering
+operator<=>(
+    const DTextBuffer<Growth, Cursor>& _a,
+    std::string_view                   _b
+) noexcept
+{
+    return (_a.view() <=> _b);
+}
+#else
+template<typename Growth,
+         typename Cursor>
+D_NODISCARD
+bool
+operator==(
+    std::string_view                   _a,
+    const DTextBuffer<Growth, Cursor>& _b
+) noexcept
+{
+    return (_a == _b.view());
+}
+
+// operator!=
+//   function: whether the two texts differ.
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator!=(
+    const DTextBuffer<GrowthA, CursorA>& _a,
+    const DTextBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return !(_a == _b);
+}
+
+template<typename Growth,
+         typename Cursor>
+D_NODISCARD
+bool
+operator!=(
+    const DTextBuffer<Growth, Cursor>& _a,
+    std::string_view                   _b
+) noexcept
+{
+    return !(_a == _b);
+}
+
+template<typename Growth,
+         typename Cursor>
+D_NODISCARD
+bool
+operator!=(
+    std::string_view                   _a,
+    const DTextBuffer<Growth, Cursor>& _b
+) noexcept
+{
+    return !(_a == _b);
+}
+
+// operator<, operator>, operator<=, operator>=
+//   function: the order of two buffers' texts, by the values of their characters.
+// Against a string, compare() gives it.
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator<(
+    const DTextBuffer<GrowthA, CursorA>& _a,
+    const DTextBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return (_a.view() < _b.view());
+}
+
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator>(
+    const DTextBuffer<GrowthA, CursorA>& _a,
+    const DTextBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return (_b < _a);
+}
+
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator<=(
+    const DTextBuffer<GrowthA, CursorA>& _a,
+    const DTextBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return !(_b < _a);
+}
+
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator>=(
+    const DTextBuffer<GrowthA, CursorA>& _a,
+    const DTextBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return !(_a < _b);
+}
+#endif  // the three-way comparison
+
 NS_END  // container
 NS_END  // djinterp
+
+namespace std
+{
+
+    // std::hash<djinterp::container::DTextBuffer<Growth, Cursor>>
+    //   struct: a buffer's hash, its text's as a std::string_view, so that a
+    // buffer can key an unordered container.
+    template<typename Growth,
+             typename Cursor>
+    struct hash< ::djinterp::container::DTextBuffer<Growth, Cursor> >
+    {
+        /**
+         * @brief Hashes a buffer's text.
+         *
+         * @param[in] _buffer  the buffer.
+         * @return the hash std::hash<std::string_view> gives its text.
+         */
+        std::size_t operator()(
+            const ::djinterp::container::DTextBuffer<Growth, Cursor>& _buffer
+        ) const noexcept
+        {
+            return hash<string_view>()(_buffer.view());
+        }
+    };
+
+}  // std
 
 #endif  // floor, for now
 

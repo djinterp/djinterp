@@ -99,6 +99,8 @@ TABLE OF CONTENTS
     8.  Ostream Integration
 2.  FACTORY FUNCTIONS AND ALIASES
     -----------------------------
+3.  COMPARISON AND HASHING
+    ----------------------
 */
 
 #ifndef DJINTERP_CONTAINER_BUFFER_BYTE_BUFFER_HPP
@@ -115,12 +117,14 @@ TABLE OF CONTENTS
 #include <algorithm>    // std::min
 #include <cstddef>      // std::size_t, std::ptrdiff_t
 #include <cstring>      // std::memcpy, std::memset
+#include <functional>   // std::hash
 #include <iterator>     // std::reverse_iterator
 #include <limits>       // std::numeric_limits
 #include <new>          // std::nothrow
 #include <ostream>      // std::ostream
 #include <cstdlib>      // std::abort
 #include <stdexcept>    // std::out_of_range
+#include <string_view>  // std::string_view, its comparison and hash
 #include <type_traits>  // std::enable_if, std::enable_if_t
 // djinterp
 #include "../../djinterp.hpp"       // framework root
@@ -129,6 +133,12 @@ TABLE OF CONTENTS
 #include "../../binary/decode.hpp"  // DByteReader, DDecodeResult, decode<T>
 #include "../container_failure.hpp"  // container_fail_alloc
 #include "./buffer.hpp"             // DDefaultGrowthPolicy, DBufferBase
+
+// the library's feature macros come with the framework root
+#if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                         \
+      D_ENV_CPP_FEATURE_STL_THREE_WAY_COMPARISON )
+    #include <compare>  // std::strong_ordering
+#endif
 
 
 NS_DJINTERP
@@ -970,7 +980,178 @@ make_fixed_byte_buffer(
     return DByteBuffer<DFixedGrowthPolicy>(_capacity);
 }
 
+
+//==============================================================================
+// 3.  COMPARISON AND HASHING
+//==============================================================================
+//   A buffer is its bytes here, from the read position on, as size() counts
+// them: its capacity, its policies and what it holds in reserve make no
+// difference.
+
+NS_INTERNAL
+
+    /**
+     * @brief A byte buffer's bytes as characters, which std compares and
+     *        hashes as unsigned values.
+     *
+     * @param[in] _buffer  the buffer.
+     * @return a view of its bytes.
+     */
+    template<typename Buffer>
+    std::string_view
+    byte_buffer_text(
+        const Buffer& _buffer
+    ) noexcept
+    {
+        return std::string_view(
+            reinterpret_cast<const char*>(_buffer.data()),
+            _buffer.size());
+    }
+
+NS_END  // internal
+
+// operator==
+//   function: whether two buffers hold the same bytes.
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator==(
+    const DByteBuffer<GrowthA, CursorA>& _a,
+    const DByteBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return (internal::byte_buffer_text(_a) ==
+            internal::byte_buffer_text(_b));
+}
+
+#if ( D_ENV_LANG_IS_CPP20_OR_HIGHER &&                                         \
+      D_ENV_CPP_FEATURE_STL_THREE_WAY_COMPARISON )
+// operator<=>
+//   function: the order of two buffers' bytes, as unsigned values, the shorter
+// first where one begins the other.
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+std::strong_ordering
+operator<=>(
+    const DByteBuffer<GrowthA, CursorA>& _a,
+    const DByteBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return (internal::byte_buffer_text(_a) <=>
+            internal::byte_buffer_text(_b));
+}
+#else
+// operator!=
+//   function: whether the two differ.
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator!=(
+    const DByteBuffer<GrowthA, CursorA>& _a,
+    const DByteBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return !(_a == _b);
+}
+
+// operator<, operator>, operator<=, operator>=
+//   function: the order of two buffers' bytes, as unsigned values, the shorter
+// first where one begins the other.
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator<(
+    const DByteBuffer<GrowthA, CursorA>& _a,
+    const DByteBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return (internal::byte_buffer_text(_a) <
+            internal::byte_buffer_text(_b));
+}
+
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator>(
+    const DByteBuffer<GrowthA, CursorA>& _a,
+    const DByteBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return (_b < _a);
+}
+
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator<=(
+    const DByteBuffer<GrowthA, CursorA>& _a,
+    const DByteBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return !(_b < _a);
+}
+
+template<typename GrowthA,
+         typename CursorA,
+         typename GrowthB,
+         typename CursorB>
+D_NODISCARD
+bool
+operator>=(
+    const DByteBuffer<GrowthA, CursorA>& _a,
+    const DByteBuffer<GrowthB, CursorB>& _b
+) noexcept
+{
+    return !(_a < _b);
+}
+#endif  // the three-way comparison
+
 NS_END  // djinterp
+
+namespace std
+{
+
+    // std::hash<djinterp::DByteBuffer<Growth, Cursor>>
+    //   struct: a buffer's hash, its bytes' as characters, so that a buffer can
+    // key an unordered container.
+    template<typename Growth,
+             typename Cursor>
+    struct hash< ::djinterp::DByteBuffer<Growth, Cursor> >
+    {
+        /**
+         * @brief Hashes a buffer's bytes.
+         *
+         * @param[in] _buffer  the buffer.
+         * @return the hash std::hash<std::string_view> gives its bytes.
+         */
+        std::size_t operator()(
+            const ::djinterp::DByteBuffer<Growth, Cursor>& _buffer
+        ) const noexcept
+        {
+            return hash<string_view>()(
+                ::djinterp::internal::byte_buffer_text(_buffer));
+        }
+    };
+
+}  // std
 
 #endif  // floor, for now
 

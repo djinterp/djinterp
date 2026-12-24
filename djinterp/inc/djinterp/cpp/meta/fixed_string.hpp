@@ -29,7 +29,7 @@
 * path:      /inc/djinterp/cpp/meta/fixed_string.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_META_FIXED_STRING_HPP
@@ -63,6 +63,7 @@ struct DFixedString
     DFixedString(
         const char (&_s)[N]
     )
+        : m_data()
     {
         for (std::size_t i = 0; i < N; ++i)
         {

@@ -47,6 +47,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
+#include <cstddef>      // std::size_t
+#include <functional>   // std::hash
 #include <type_traits>  // std::decay
 // djinterp
 #include "../djinterp.hpp"  // framework root
@@ -164,6 +166,36 @@ make_kv(
 }
 
 NS_END  // djinterp
+
+namespace std
+{
+
+    // std::hash<djinterp::DKvPair<Key, Value>>
+    //   struct: a pair's hash, of its key and its value together, as == compares
+    // both. It needs a std::hash of each.
+    template<typename Key,
+             typename Value>
+    struct hash< ::djinterp::DKvPair<Key, Value> >
+    {
+        /**
+         * @brief Hashes a pair's key and value together.
+         *
+         * @param[in] _pair  the pair.
+         * @return the hash.
+         */
+        std::size_t operator()(
+            const ::djinterp::DKvPair<Key, Value>& _pair
+        ) const
+        {
+            const std::size_t key   = hash<Key>()(_pair.key);
+            const std::size_t value = hash<Value>()(_pair.value);
+
+            return ( (key * static_cast<std::size_t>(0x9E3779B1u)) ^
+                     (value + (key << 6) + (key >> 2)) );
+        }
+    };
+
+}  // std
 
 #endif  // floor, for now
 

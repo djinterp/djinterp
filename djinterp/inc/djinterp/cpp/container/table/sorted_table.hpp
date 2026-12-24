@@ -471,6 +471,38 @@ public:
         return lo;
     }
 
+    /**
+     * @brief Whether two tables have the same shape and the same cells in it.
+     *
+     * @note    Cells are compared by Type's ==, and not by the order the rows
+     *          are kept in, which may find two keys equivalent that are not
+     *          equal.
+     *
+     * @param[in] _other  the other table.
+     * @return `true` if every cell equals the other's in its place.
+     */
+    D_NODISCARD
+    bool operator==(
+        const DSortedTable& _other
+    ) const
+    {
+        return (m_base == _other.m_base);
+    }
+
+    /**
+     * @brief Whether two tables differ in shape or in a cell.
+     *
+     * @param[in] _other  the other table.
+     * @return `true` if they are not equal.
+     */
+    D_NODISCARD
+    bool operator!=(
+        const DSortedTable& _other
+    ) const
+    {
+        return !(*this == _other);
+    }
+
     // find - index of a row whose key is equivalent to _key, or npos.
     D_NODISCARD
     size_type find(

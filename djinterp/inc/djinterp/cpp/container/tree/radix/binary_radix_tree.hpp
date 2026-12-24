@@ -744,6 +744,54 @@ public:
         return end();
     }
 
+    /**
+     * @brief Whether two trees hold the same keys with equal values.
+     *
+     * @note    As with std::map's: the order they were inserted in, and what
+     *          either has reserved, make no difference. Needs Value's ==.
+     *
+     * @param[in] _other  the other tree.
+     * @return `true` if every key of one is in the other with an equal value.
+     */
+    D_NODISCARD
+    bool operator==(
+        const DBinaryRadixTree& _other
+    ) const
+    {
+        const_iterator at    = begin();
+        const_iterator other = _other.begin();
+
+        if (size() != _other.size())
+        {
+            return false;
+        }
+
+        for (; at != end(); ++at, ++other)
+        {
+            if ( (!(at.key() == other.key())) ||
+                 (!(*at == *other)) )
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * @brief Whether two trees differ in a key or a value.
+     *
+     * @param[in] _other  the other tree.
+     * @return `true` if they are not equal.
+     */
+    D_NODISCARD
+    bool operator!=(
+        const DBinaryRadixTree& _other
+    ) const
+    {
+        return !(*this == _other);
+    }
+
     // 2.9    The invariants
     //--------------------------------------------------------------------------
     // keys
