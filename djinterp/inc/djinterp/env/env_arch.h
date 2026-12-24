@@ -527,8 +527,10 @@ TABLE OF CONTENTS
         //   macro: indicates that the detected architecture is SPARC.
         #define D_ENV_ARCH_SPARC 1
 
-        #if ( defined(__sparc64__) ||                                          \
-              defined(__sparcv9) )
+        // the BSDs, Solaris and GCC on Linux have each a name of their own
+        #if ( defined(__sparc64__)  ||                                         \
+              defined(__sparcv9)    ||                                         \
+              defined(__arch64__) )
             // D_ENV_ARCH_SPARC64
             //   macro: indicates a 64-bit SPARC target.
             #define D_ENV_ARCH_SPARC64 1
