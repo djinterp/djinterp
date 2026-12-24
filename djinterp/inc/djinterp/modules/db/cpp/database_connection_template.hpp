@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_connection_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -77,12 +77,13 @@ TABLE OF CONTENTS
 
 // djinterp
 #include "../../../cpp/djinterp.hpp"  // framework root
-#include "./database.hpp"             // vendor_traits, connection,
+#include "./database.hpp"             // vendor_traits, DConnection,
                                       // DConnectionConfig
 // re_std
 #include "../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint16_t
 
 
+// forward declarations
 // the C layers' connection handles, as their headers declare them: SQLite's
 // own, the MariaDB layer's, libpq's PGconn, the MongoDB layer's
 struct sqlite3;

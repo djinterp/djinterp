@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_ORACLE_TABLE_HPP
@@ -115,6 +115,7 @@ NS_ORACLE
     // DOracleConnection
     //   class: forward declaration of the Oracle connection implementation.
     // Defined in oracle.hpp.
+    // forward declarations
     class DOracleConnection;
 
     // DOracleTable

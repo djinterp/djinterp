@@ -15,7 +15,7 @@
 *     mongodb_query        commands: run one, read its documents
 *     mongodb_document     insert, find, update, replace, delete, count,
 *                          distinct, aggregate, find-and-modify, bulk writes
-*     mongodb_cursor       cursors read a page at a time; change streams
+*     DMongodbCursor       cursors read a page at a time; change streams
 *     mongodb_database     databases: has, drop, list, use
 *     mongodb_schema       collections, views, indexes
 *     mongodb_transaction  begin, commit, rollback, a failed transaction
@@ -96,7 +96,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -169,6 +169,7 @@ D_EXTERN_C_BEGIN
 // what the layer learned of the server when it was made, and the last
 // failure. Declared and never defined here; every function takes a pointer.
 // A handle is for one thread at a time, as the driver's client is.
+// forward declarations
 struct dj_mongodb;
 
 // 1.1.2
@@ -176,12 +177,14 @@ struct dj_mongodb;
 //   struct: a query's results read a page at a time (mongodb_cursor.h): the
 // driver's cursor and the handle it reads through. Declared and never
 // defined here.
+// forward declarations
 struct dj_mongodb_cursor;
 
 // 1.1.3
 // dj_mongodb_change_stream
 //   struct: the changes made to a collection, a database or a deployment, as
 // they happen (mongodb_cursor.h). Declared and never defined here.
+// forward declarations
 struct dj_mongodb_change_stream;
 
 // 1.2    Deployments

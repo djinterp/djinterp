@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/dynamodb/dynamodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_DYNAMODB_HPP
@@ -107,7 +107,7 @@
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_DYNAMODB
-#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, DSelf
 #include "../../env/dynamodb/env_dynamodb.h"      // D_ENV_DYNAMODB_*
 #include "../database_connection.hpp"             // DDatabaseConnection,
                                                   // DConnectionConfig,
@@ -1761,6 +1761,7 @@ private:
 // DDynamodbResultSetImpl
 //   struct: forward declaration of the DynamoDB result set
 // implementation (used by the PartiQL surface).
+// forward declarations
 struct DDynamodbResultSetImpl;
 
 // ===========================================================================

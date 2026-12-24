@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1213,6 +1213,7 @@ struct DMongodbLayer
     );
 };
 
+// forward declarations
 // 6.3    Cursors and change streams
 //------------------------------------------------------------------------------
 class DMongoConnection;

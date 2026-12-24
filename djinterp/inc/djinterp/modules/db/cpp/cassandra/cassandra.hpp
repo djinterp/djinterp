@@ -88,7 +88,7 @@
 * path:      /inc/djinterp/modules/db/cpp/cassandra/cassandra.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_CASSANDRA_HPP
@@ -107,7 +107,7 @@
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_CASSANDRA
-#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, DSelf
 #include "../../env/cassandra/env_cassandra.h"    // D_ENV_CASSANDRA_*
 #include "../database_connection.hpp"             // DDatabaseConnection,
                                                   // DConnectionConfig,
@@ -2064,6 +2064,7 @@ private:
 //   struct: forward declaration of the Cassandra result set
 // implementation (wraps CassResult / CassIterator from the DataStax
 // driver).
+// forward declarations
 struct DCassandraResultSetImpl;
 
 // ===========================================================================

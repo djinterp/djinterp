@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -2684,6 +2684,7 @@ private:
     }
 };
 
+// forward declarations
 // 4.6    Pools
 //------------------------------------------------------------------------------
 // DConnectionPool is defined below, and referred to first by

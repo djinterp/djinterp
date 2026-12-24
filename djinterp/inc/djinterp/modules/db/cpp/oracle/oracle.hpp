@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/modules/db/cpp/oracle/oracle.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.26
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_ORACLE_HPP
@@ -100,7 +100,7 @@
                                                   // DDatabaseType
 #include "./oracle_codes.hpp"                     // its enums' values
 #include "../../env/oracle/env_oracle.h"          // D_ENV_ORA_*
-#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, DSelf
 
 
 NS_DJINTERP
@@ -1300,11 +1300,13 @@ private:
 
 // DOracleResultSetImpl
 //   struct: forward declaration of the Oracle result set implementation.
+// forward declarations
 struct DOracleResultSetImpl;
 
 // DOracleStatementImpl
 //   struct: forward declaration of the Oracle prepared statement
 // implementation.
+// forward declarations
 struct DOracleStatementImpl;
 
 // ===========================================================================

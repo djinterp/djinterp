@@ -13,7 +13,7 @@
 *                           and cancel also without blocking
 *     postgres_query        exec, rows changed, scalar queries, rows,
 *                           quoting
-*     postgres_statement    prepared statements: bind, execute, finalize
+*     DPostgresStatement    prepared statements: bind, execute, finalize
 *     postgres_database     databases, schemas, extensions
 *     postgres_schema       tables, columns, indexes, views, triggers,
 *                           sequences
@@ -88,7 +88,7 @@
 * path:      /inc/djinterp/modules/db/c/postgres/postgres_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.10.24
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -157,6 +157,7 @@ D_EXTERN_C_BEGIN
 //   struct: libpq's connection, PGconn, by its struct tag. Declared here and
 // never defined; libpq-fe.h declares PGconn as the same type, so a PGconn*
 // passes as a struct pg_conn* and back without a cast.
+// forward declarations
 struct pg_conn;
 
 // 1.1.2
@@ -165,6 +166,7 @@ struct pg_conn;
 // connection, its name there, its parameters' types, and the values bound to
 // them until it next runs. Declared and never defined here;
 // postgres_statement.h's functions take a pointer.
+// forward declarations
 struct dj_postgres_statement;
 
 // 1.1.3
@@ -172,6 +174,7 @@ struct dj_postgres_statement;
 //   struct: libpq 17's connection that carries a cancel request, PGcancelConn,
 // by its struct tag, as pg_conn is declared; never defined here, and never
 // made with an older libpq (postgres_connection.h 1.5).
+// forward declarations
 struct pg_cancel_conn;
 
 // 1.2    Features

@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_statement.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.16
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -132,7 +132,7 @@ TABLE OF CONTENTS
 #include "../../../cpp/meta/type_traits.hpp"  // is_detected_v
 #include "db_face.hpp"                        // face::DRows, face::DStringArg,
                                               // d_db_*
-#include "./database.hpp"                     // value, DResultSet, statement,
+#include "./database.hpp"                     // DValue, DResultSet, DStatement,
                                               // DFailure, DResult
 #include "./database_async.hpp"               // DAsyncOperation
 // re_std
@@ -417,6 +417,7 @@ private:
     re_std::int64_t  m_cursor;
 };
 
+// forward declarations
 // 2.2    Streaming result sets
 //------------------------------------------------------------------------------
 // DPreparedStatement, declared for the streams that run over it (3.1.1)
@@ -427,6 +428,7 @@ class DPreparedStatement;
 // it makes (3.4.1)
 NS_INTERNAL
 
+    // forward declarations
     template<typename Layer,
              typename Result>
     class statement_steps;

@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db2/db2.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_DB2_HPP
@@ -98,7 +98,7 @@
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_DB2
-#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, DSelf
 #include "../../env/db2/env_db2.h"                // D_ENV_DB2_*
 #include "../database_connection.hpp"             // DDatabaseConnection,
                                                   // DConnectionConfig,
@@ -1319,11 +1319,13 @@ private:
 // DDb2ResultSetImpl
 //   struct: forward declaration of the Db2 result set implementation
 // (wraps the CLI statement handle and bound column buffers).
+// forward declarations
 struct DDb2ResultSetImpl;
 
 // DDb2StatementImpl
 //   struct: forward declaration of the Db2 prepared statement
 // implementation (wraps an SQLHSTMT handle).
+// forward declarations
 struct DDb2StatementImpl;
 
 // ===========================================================================

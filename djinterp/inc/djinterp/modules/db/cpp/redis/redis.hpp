@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/db/cpp/redis/redis.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_DB_REDIS_HPP
@@ -96,7 +96,7 @@
 // djinterp
 #include "../../../../cpp/djinterp.hpp"           // framework root
 #include "../db_common.hpp"                       // NS_REDIS
-#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, self
+#include "../../../../cpp/meta/type_utility.hpp"  // clean_t, DSelf
 #include "../../env/redis/env_redis.h"            // D_ENV_REDIS_*
 #include "../database_connection.hpp"             // DDatabaseConnection,
                                                   // DConnectionConfig,
@@ -1995,6 +1995,7 @@ private:
 // DRedisResultSetImpl
 //   struct: forward declaration of the Redis result set
 // implementation.
+// forward declarations
 struct DRedisResultSetImpl;
 
 // ===========================================================================

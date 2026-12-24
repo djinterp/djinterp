@@ -23,7 +23,7 @@
 * `long long`, which ISO C++98 refuses, and the two clients disagree on its
 * struct's tag. Not modules/db/cpp: its mariadb_connection would meet
 * Connector/C's function of that name under `using namespace djinterp`, its
-* mysql_ssl_mode libmysqlclient's enum, and on Windows libmysqlclient's mysql.h
+* DMysqlSslMode libmysqlclient's enum, and on Windows libmysqlclient's mysql.h
 * brings <windows.h>, and its min and max macros, with it.
 *   Where both clients are installed, the header must be the one of the
 * library the program links, since the two lay struct MYSQL out differently.
@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/db/config/c/mariadb/cfg_mariadb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.20
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

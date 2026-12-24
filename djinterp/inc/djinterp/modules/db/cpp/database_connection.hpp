@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/modules/db/cpp/database_connection.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.25
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -115,7 +115,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"           // framework root
 #include "../../../cpp/meta/type_traits.hpp"   // is_detected
-#include "./database.hpp"                      // the vocabulary, connection
+#include "./database.hpp"                      // the vocabulary, DConnection
 #include "./database_connection_template.hpp"  // DConnectionTemplate
 #include "./database_async.hpp"                // DAsyncOperation
 #include "./db_failure.hpp"                    // DFailure, DResult
@@ -131,6 +131,7 @@ NS_DB
 
 NS_INTERNAL
 
+    // forward declarations
     // the operations that do not block, section 3: friends of the
     // connection, whose state they keep as its blocking operations do
     template<typename      Derived,
@@ -138,6 +139,7 @@ NS_INTERNAL
              typename      Result>
     class sent_steps;
 
+    // forward declarations
     template<typename      Derived,
              DDatabaseType DbType>
     class connect_steps;

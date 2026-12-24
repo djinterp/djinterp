@@ -12,7 +12,7 @@
 * program set up itself - for TLS, say. Every module includes this header:
 *     mariadb_connection   connect, adopt, close, ping, ids, changes
 *     mariadb_query        exec, scripts, scalar queries, rows, quoting
-*     mariadb_statement    prepared statements: bind, execute, finalize
+*     DMariadbStatement    prepared statements: bind, execute, finalize
 *     mariadb_database     databases: has, create, drop, list, use
 *     mariadb_schema       tables, columns, indexes, views, triggers
 *     mariadb_transaction  begin, commit, rollback, savepoints
@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/db/c/mariadb/mariadb_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.25
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -128,6 +128,7 @@ D_EXTERN_C_BEGIN
 //   struct: a connection to a MariaDB or MySQL server, as the layer holds it:
 // the client's MYSQL, and what the layer learned of the server when it was
 // made. Declared and never defined here; every function takes a pointer.
+// forward declarations
 struct dj_mariadb;
 
 // 1.1.2
@@ -136,6 +137,7 @@ struct dj_mariadb;
 // MYSQL_STMT, the values bound to its parameters until it next runs, and a
 // run whose rows are still arriving. Declared and never defined here;
 // mariadb_statement.h's functions take a pointer.
+// forward declarations
 struct dj_mariadb_statement;
 
 // 1.2    Servers

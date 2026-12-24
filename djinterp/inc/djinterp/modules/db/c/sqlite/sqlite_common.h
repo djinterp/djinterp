@@ -9,7 +9,7 @@
 * boilerplate. Every module includes this header:
 *     sqlite_connection   open, close, path, read-only, row ids, changes
 *     sqlite_query        exec, scalar queries, rows, quoting
-*     sqlite_statement    prepared statements: bind, execute, finalize
+*     DSqliteStatement    prepared statements: bind, execute, finalize
 *     sqlite_database     attached databases, database files
 *     sqlite_schema       tables, columns, indexes, views, triggers
 *     sqlite_transaction  begin, commit, rollback, savepoints
@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/modules/db/c/sqlite/sqlite_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.12
-*                                                            revised: 2026.10.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -110,6 +110,7 @@ D_EXTERN_C_BEGIN
 //   struct: SQLite's connection object, declared and never defined here, as
 // sqlite3.h declares it. A sqlite3* from SQLite passes to every function in
 // this layer unchanged.
+// forward declarations
 struct sqlite3;
 
 // 1.1.2
@@ -117,6 +118,7 @@ struct sqlite3;
 //   struct: SQLite's prepared statement, declared as sqlite3.h declares it. A
 // statement from d_sqlite_prepare is SQLite's own, and one prepared natively
 // passes to sqlite_statement.h's functions unchanged.
+// forward declarations
 struct sqlite3_stmt;
 
 // 1.2    Features

@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/modules/db/c/mongodb/mongodb_document.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.10.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -237,7 +237,7 @@ int d_mongodb_find_one(
 /**
  * @brief Finds the documents a filter matches, as d_mongodb_find does, each
  *        beside its _id as a filter: for writing a document read back by
- *        its _id (core/db's mongo_table does).
+ *        its _id (core/db's DMongoTable does).
  *
  * @note Both columns are canonical Extended JSON, whatever the handle's
  *       document format, so that a document read and written back keeps

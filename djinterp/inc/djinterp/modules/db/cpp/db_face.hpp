@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/db/cpp/db_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -366,6 +366,7 @@ namespace internal
     // 2.2.1
     // vararg_safe
     //   trait: true when every type can pass through C's `...`.
+    // forward declarations
     template<typename... Types>
     struct vararg_safe;
 
@@ -466,6 +467,7 @@ namespace internal
     // shared_dialect
     //   type: the formats MariaDB's, MySQL's and PostgreSQL's layers read
     // (db_internal.h, 3.2); from C++20, its check.
+    // forward declarations
     struct shared_dialect;
 
     // 2.3.4
@@ -473,6 +475,7 @@ namespace internal
     //   type: the formats SQLite's layer reads: the shared dialect when the
     // format names %I or %T, and sqlite3_mprintf's otherwise; from C++20,
     // its check.
+    // forward declarations
     struct sqlite_dialect;
 
     // 2.3.5
@@ -480,6 +483,7 @@ namespace internal
     //   type: the formats MongoDB's layer reads: the shared dialect without
     // %T, which JSON has no qualified name for (db_internal.h, 3.2.4); from
     // C++20, its check.
+    // forward declarations
     struct json_dialect;
 
 }  // namespace internal

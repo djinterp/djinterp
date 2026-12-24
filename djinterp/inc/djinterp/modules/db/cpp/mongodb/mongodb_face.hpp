@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/db/cpp/mongodb/mongodb_face.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -131,7 +131,7 @@ TABLE OF CONTENTS
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../db_face.hpp"             // DStringArg, text, the lists, the levels
+#include "../db_face.hpp"  // DStringArg, DText, the lists, the levels
 #include "../../c/mongodb/mongodb.h"  // the layer
 // re_std
 #include "../../../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::int64_t,
