@@ -53,7 +53,8 @@
         "color",        "timing",          "time_unit",    "stop_on_failure",
         "max_failures", "repeat",          "repeat_until", "update",
         "timeout_ms",   "timeout_mode",    "listeners",    "hook_failure",
-        "paused_tests", "array_diffs",     "break_on",     "keep_temp"
+        "paused_tests", "array_diffs",     "break_on",     "keep_temp",
+        "leak_check"
     };
 
     /**
@@ -126,14 +127,15 @@
                  (_a->array_diffs == _b->array_diffs)          &&
                  (_a->report_junit == _b->report_junit)        &&
                  (_a->break_on == _b->break_on)                &&
-                 (_a->keep_temp == _b->keep_temp) );
+                 (_a->keep_temp == _b->keep_temp)              &&
+                 (_a->leak_check == _b->leak_check) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - twenty rows, named as the options' members, in the documented order
+      - 21 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
         texts and listeners have no knob
       - the ranges and the choices' names are the command line's
@@ -149,7 +151,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 20u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 21u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -274,7 +276,8 @@
             "timeout_ms=250",       "timeout_mode=after",
             "listeners=false",      "hook_failure=stop",
             "paused_tests=omit",    "array_diffs=3",
-            "break_on=always",      "keep_temp=failed"
+            "break_on=always",      "keep_temp=failed",
+            "leak_check=true"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -318,6 +321,7 @@
         D_TEST_REQUIRE(read.array_diffs == 3u);
         D_TEST_REQUIRE(read.break_on == D_TEST_SUITE_BREAK_ALWAYS);
         D_TEST_REQUIRE(read.keep_temp == D_TEST_SUITE_KEEP_TEMP_FAILED);
+        D_TEST_REQUIRE(read.leak_check);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);
@@ -355,7 +359,8 @@
             "timeout_ms=86400001", "timeout_mode=sometimes",
             "hook_failure=retry",  "paused_tests=hide",
             "array_diffs=0",       "array_diffs=65",
-            "break_on=sometimes",  "keep_temp=forever"
+            "break_on=sometimes",  "keep_temp=forever",
+            "leak_check=maybe"
         };
 
         struct dj_tests_test_suite_machine_storage storage;

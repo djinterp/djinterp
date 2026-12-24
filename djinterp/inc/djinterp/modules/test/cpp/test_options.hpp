@@ -1059,6 +1059,7 @@ enum class DTestOption
     array_diffs,      // field<std::size_t>    (differences listed, 1 to 64)
     break_on,         // field<DTestBreak>     (stop in a debugger)
     keep_temp,        // field<DTestKeepTemp>  (keep a test's directory)
+    leak_check,       // field<bool>           (check each test for leaks)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1167,6 +1168,7 @@ struct DTestOptionSet
           break_on(static_cast<DTestBreak>(D_INTERNAL_TEST_SUITE_BREAK)),
           keep_temp(
               static_cast<DTestKeepTemp>(D_INTERNAL_TEST_SUITE_KEEP_TEMP)),
+          leak_check(D_INTERNAL_TEST_SUITE_LEAK_CHECK != 0),
           report_junit(),
           format_test("{index}. {name} [{status}] {duration}"),
           format_module("{name}"),
@@ -1251,6 +1253,7 @@ struct DTestOptionSet
     std::size_t             array_diffs;      // array_diffs
     DTestBreak              break_on;         // break_on
     DTestKeepTemp           keep_temp;        // keep_temp
+    bool                    leak_check;       // leak_check
     std::string             report_junit;     // report_junit
     std::string             format_test;      // format_test
     std::string             format_module;    // format_module
@@ -1388,6 +1391,9 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(keep_temp,
                          keep_temp,
                          DTestKeepTemp)
+    D_INTERNAL_TEST_SLOT(leak_check,
+                         leak_check,
+                         bool)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1569,6 +1575,10 @@ D_INTERNAL_TEST_RO(run_keep_temp,
                    DTestOption::keep_temp,
                    keep_temp,
                    DTestKeepTemp)
+D_INTERNAL_TEST_RO(run_leak_check,
+                   DTestOption::leak_check,
+                   leak_check,
+                   bool)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

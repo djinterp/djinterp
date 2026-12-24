@@ -115,7 +115,8 @@ struct dj_ostream;
 // debugger when it fails (D_TEST_SUITE_BREAK_*): never, when one is
 // attached, or always. keep_temp says whether a test's temporary directory
 // (test_scope.h) is kept when the test ends (D_TEST_SUITE_KEEP_TEMP_*):
-// never, when the test failed, or always.
+// never, when the test failed, or always. leak_check says whether each test
+// is checked for memory it leaked, where the run has a leak checker.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -144,6 +145,7 @@ struct dj_test_suite_options
     const char*        output_file;      // a builder's document's path
     int                break_on;         // D_TEST_SUITE_BREAK_*
     int                keep_temp;        // D_TEST_SUITE_KEEP_TEMP_*
+    bool               leak_check;       // check each test for leaks
 };
 
 

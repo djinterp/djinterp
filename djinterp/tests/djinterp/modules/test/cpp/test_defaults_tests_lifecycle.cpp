@@ -22,7 +22,7 @@
 // std
 #include <cerrno>   // ENOENT
 #include <cstdio>   // std::remove
-#include <cstdlib>  // std::free
+#include <cstdlib>  // std::free, std::malloc
 #include <cstring>  // std::memset
 #include <fstream>  // std::ifstream
 #include <iterator> // std::istreambuf_iterator
@@ -32,7 +32,26 @@
 #include "djinterp/c/dstdlib.h"            // d_getenv_dup, d_unsetenv
 #include "djinterp/c/filesys/file_dir.h"   // d_dir_remove_all
 #include "djinterp/c/filesys/file_stat.h"  // d_dir_exists
+// re_std
+#include "re_std/c/cstdint/dstdint.h"  // uintptr_t
+// valgrind
+#if defined(__has_include)
+    #if __has_include(<valgrind/memcheck.h>)
+        #include <valgrind/memcheck.h>  // VALGRIND_DISABLE_ERROR_REPORTING
+        #define D_INTERNAL_TESTS_LEAK_QUIET 1
+    #endif  // <valgrind/memcheck.h>
+#endif  // __has_include
 
+// D_INTERNAL_TESTS_LEAK_QUIET_BEGIN, D_INTERNAL_TESTS_LEAK_QUIET_END
+//   macro: under valgrind, the leak this suite makes on purpose is counted
+// but not reported, so it is no error of the program's; elsewhere nothing.
+#if defined(D_INTERNAL_TESTS_LEAK_QUIET)
+    #define D_INTERNAL_TESTS_LEAK_QUIET_BEGIN  VALGRIND_DISABLE_ERROR_REPORTING
+    #define D_INTERNAL_TESTS_LEAK_QUIET_END    VALGRIND_ENABLE_ERROR_REPORTING
+#else
+    #define D_INTERNAL_TESTS_LEAK_QUIET_BEGIN  ((void)0)
+    #define D_INTERNAL_TESTS_LEAK_QUIET_END    ((void)0)
+#endif  // D_INTERNAL_TESTS_LEAK_QUIET
 
 NS_DJINTERP
 NS_TESTING
@@ -166,6 +185,63 @@ namespace
     {
         (void)lf_scoped();
         D_TEST_EXPECT(1 + 1 == 3);
+
+        return true;
+    }
+
+    // a lost block's address, mixed so no word points at it while a leak
+    // checker looks; 0 for none
+    uintptr_t g_leaked = 0u;
+
+    // the key it is mixed with
+    const uintptr_t g_leak_key = 0x5a5a5a5au;
+
+    // allocates a block and gives back its mixed address, from a frame of
+    // its own
+    uintptr_t lf_lose_block()
+    {
+        unsigned char* volatile block =
+            static_cast<unsigned char*>(std::malloc(48u));
+
+        // filled, so the allocation stays
+        if (block != nullptr)
+        {
+            std::memset(block,
+                        7,
+                        48u);
+        }
+
+        return (reinterpret_cast<uintptr_t>(block) ^ g_leak_key);
+    }
+
+    // overwrites the stack below the caller, where the address was
+    void lf_scrub()
+    {
+        volatile unsigned char area[4096];
+
+        std::memset(const_cast<unsigned char*>(area),
+                    0,
+                    sizeof(area));
+    }
+
+    bool lf_frees()
+    {
+        ++g_life.ran;
+
+        void* const kept = std::malloc(16u);
+
+        D_TEST_REQUIRE(kept != nullptr);
+        std::free(kept);
+
+        return true;
+    }
+
+    bool lf_leaks()
+    {
+        ++g_life.ran;
+        g_leaked = lf_lose_block();
+        lf_scrub();
+        D_TEST_REQUIRE(g_leaked != g_leak_key);
 
         return true;
     }
@@ -860,6 +936,55 @@ bool tests_life_scope()
     return ok;
 }
 
+// tests_life_leaks
+//   with leak_check, a test that loses a block fails and one that frees what
+// it takes passes, where the run has a leak checker; where it has none, both
+// pass and the run's closing note says they went unchecked.
+bool tests_life_leaks()
+{
+    bool                ok = true;
+    held                out;
+    dt::DTestOptionSet o  = quiet_options(out);
+    counts              c;
+
+    life_reset();
+    o.leak_check = true;
+
+    // no checker: nothing judged, and said so as the run closes
+    if (d_test_leak_checker() == D_TEST_LEAK_NONE)
+    {
+        c  = run_of(of("leaks", { spec("frees", &lf_frees) }), o);
+        ok = D_TD_CHECK( (g_life.ran == 1) && (c.passed == 1) )        && ok;
+        ok = D_TD_CHECK(dt::run_module(of("leaks",
+                                          { spec("frees", &lf_frees) }),
+                                       "leaks",
+                                       nullptr,
+                                       o) == 0)                         && ok;
+        ok = D_TD_CHECK(has(out.read(), "leaks:   not checked"))       && ok;
+
+        return ok;
+    }
+
+    g_leaked = 0u;
+    D_INTERNAL_TESTS_LEAK_QUIET_BEGIN;
+    c        = run_of(of("leaks", { spec("frees", &lf_frees),
+                                    spec("leaks", &lf_leaks) }), o);
+    D_INTERNAL_TESTS_LEAK_QUIET_END;
+
+    // the block found again and freed, whatever the run said
+    if (g_leaked != 0u)
+    {
+        std::free(reinterpret_cast<void*>(g_leaked ^ g_leak_key));
+        g_leaked = 0u;
+    }
+
+    ok = D_TD_CHECK(g_life.ran == 2)                                   && ok;
+    ok = D_TD_CHECK( (c.passed == 1) && (c.failed == 1) )              && ok;
+    ok = D_TD_CHECK(has(c.said, "the test leaked no memory"))          && ok;
+
+    return ok;
+}
+
 // tests_life_junit
 //   the JUnit report, written by a quiet run too.
 bool tests_life_junit()
@@ -909,7 +1034,9 @@ bool tests_life_parse()
     char                a7[] = "--report-junit=out.xml";
     char                a8[] = "--break=always";
     char                a9[] = "--keep-temp=always";
-    char*               argv[] = { a0, a1, a2, a3, a4, a5, a6, a7, a8, a9 };
+    char                aa[] = "--leak-check";
+    char*               argv[] = { a0, a1, a2, a3, a4, a5, a6, a7, a8, a9,
+                                   aa };
 
     ok = D_TD_CHECK(dt::run_timeout_ms(o) ==
                     static_cast<unsigned long>(
@@ -922,7 +1049,9 @@ bool tests_life_parse()
     ok = D_TD_CHECK(dt::run_keep_temp(o) ==
                     static_cast<dt::DTestKeepTemp>(
                         D_INTERNAL_TEST_SUITE_KEEP_TEMP))               && ok;
-    ok = D_TD_CHECK(dt::parse_command_line(10, argv, o) == 0)          && ok;
+    ok = D_TD_CHECK(dt::run_leak_check(o) ==
+                    (D_INTERNAL_TEST_SUITE_LEAK_CHECK != 0))            && ok;
+    ok = D_TD_CHECK(dt::parse_command_line(11, argv, o) == 0)          && ok;
     ok = D_TD_CHECK(dt::run_timeout_ms(o) == 250u)                     && ok;
     ok = D_TD_CHECK(dt::run_timeout_mode(o) ==
                     dt::DTestTimeoutMode::after)                        && ok;
@@ -935,6 +1064,7 @@ bool tests_life_parse()
     ok = D_TD_CHECK(dt::report_junit(o) == "out.xml")                  && ok;
     ok = D_TD_CHECK(dt::run_break(o) == dt::DTestBreak::always)        && ok;
     ok = D_TD_CHECK(dt::run_keep_temp(o) == dt::DTestKeepTemp::always) && ok;
+    ok = D_TD_CHECK(dt::run_leak_check(o))                             && ok;
 
 #if !D_TEST_SUITE_HAS_WATCHDOG
     {

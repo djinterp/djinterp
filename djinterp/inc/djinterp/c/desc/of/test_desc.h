@@ -184,6 +184,7 @@ struct dj_test_desc_options_record
     const char*   output_file;
     int           break_on;
     int           keep_temp;
+    bool          leak_check;
 };
 
 // dj_test_desc_case_record
@@ -298,6 +299,7 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, output_file),
         D_TEST_DESC_ROW(dj_test_suite_options, options, break_on),
         D_TEST_DESC_ROW(dj_test_suite_options, options, keep_temp),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, leak_check),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

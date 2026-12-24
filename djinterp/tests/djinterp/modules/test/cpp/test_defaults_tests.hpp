@@ -203,6 +203,7 @@ bool tests_life_limit();
 bool tests_life_arrays();
 bool tests_life_break();
 bool tests_life_scope();
+bool tests_life_leaks();
 bool tests_life_junit();
 bool tests_life_parse();
 
@@ -447,6 +448,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_scope",
                       "a test's directory and variable are undone; a "
                       "failed one's directory kept", &tests_life_scope },
+                    { "tests_life_leaks",
+                      "a test that leaks fails where the run has a "
+                      "checker; unchecked runs say so", &tests_life_leaks },
                     { "tests_life_junit",
                       "the JUnit report, written by a quiet run too",
                       &tests_life_junit },

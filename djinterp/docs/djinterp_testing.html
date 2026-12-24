@@ -1203,6 +1203,12 @@ none</td>
 (<code>DTestKeepTemp</code>: <code>never</code>, <code>failed</code>,
 <code>always</code>)</td>
 </tr>
+<tr class="odd">
+<td><code>DTestOption::leak_check</code></td>
+<td><code>leak_check</code></td>
+<td>whether each test is checked for memory it leaked
+(<code>bool</code>)</td>
+</tr>
 </tbody>
 </table>
 <p>The run's settings, from <code>color</code> on, are the C face's
@@ -1221,8 +1227,9 @@ accessors are <code>run_timeout_ms</code>,
 <code>run_timeout_mode</code>, <code>run_listeners</code>,
 <code>run_hook_failure</code>, <code>run_paused_tests</code>,
 <code>run_array_diffs</code>, <code>report_junit</code>,
-<code>run_break</code> and <code>run_keep_temp</code>; 12.8 and 12.9
-say what each does in both faces.</p>
+<code>run_break</code>, <code>run_keep_temp</code> and
+<code>run_leak_check</code>; 12.8 and 12.9 say what each does in both
+faces.</p>
 <p>The <code>ostream</code> slot reaches every console writer the
 options drive: <code>run_module</code> and <code>run_suite</code> with
 an option set (the six-kind tree, the report and the <code>|...|</code>
@@ -2097,8 +2104,8 @@ as the options' members, <code>show</code>, <code>table</code>,
 <code>timeout_ms</code>, <code>timeout_mode</code>,
 <code>listeners</code>, <code>hook_failure</code>,
 <code>paused_tests</code>, <code>array_diffs</code>,
-<code>break_on</code> and <code>keep_temp</code>
-(<code>d_test_suite_env_vars</code>), with the counters' four
+<code>break_on</code>, <code>keep_temp</code> and
+<code>leak_check</code> (<code>d_test_suite_env_vars</code>), with the counters' four
 (<code>test_counter.h</code>, section 4) beside them, each default its
 knob. A file, a script, the environment or the command line sets them
 by their full names: <code>test.color = never</code>,
@@ -2186,6 +2193,13 @@ it guards</td>
 <td><code>--keep-temp=never|failed|always</code></td>
 <td><code>D_CFG_TEST_KEEP_TEMP</code> (0, never)</td>
 <td>keep a test's temporary directory, and name it (12.9)</td>
+</tr>
+<tr class="even">
+<td><code>leak_check</code></td>
+<td><code>--leak-check</code>, <code>--no-leak-check</code></td>
+<td><code>D_CFG_TEST_LEAK_CHECK</code> (0, off)</td>
+<td>fail a test that leaks memory, where the run has a leak checker
+(12.9)</td>
 </tr>
 </tbody>
 </table>
@@ -2394,6 +2408,29 @@ forks for its expression alone. Where fork does not exist, as on
 Windows, the expression is not run: the check notes <code>not checked:
 ... (no child process to run it in)</code> and counts nothing, or, with
 <code>D_CFG_TEST_ENDINGS_UNCHECKED</code> 1, fails.</p>
+<p><strong>Leaks.</strong> With <code>--leak-check</code>
+(<code>leak_check</code>, <code>D_CFG_TEST_LEAK_CHECK</code> 1), each
+test is checked for memory it leaked, from just before its
+<code>before_each</code> to just after its scope ends, so what its
+cleanups free is not counted. A test that leaked fails on one more
+check, <code>the test leaked no memory</code>, whose message says what
+was found; the checker's own report, with the stack of each lost
+block, is on stderr above it. The check needs a leak checker in the
+run. Under valgrind's memcheck, where the build had
+<code>&lt;valgrind/memcheck.h&gt;</code> at hand, each test is judged
+by the bytes lost since it started (<code>it leaked N bytes</code>).
+With LeakSanitizer (<code>-fsanitize=address</code> or
+<code>leak</code>, GCC or Clang), which says only whether any memory
+is lost now, the first test that leaks fails and the tests after it in
+the same process are not judged, since each would find the same block;
+run with <code>--timeout-mode=isolate</code> and each test is judged in
+its own child, where its leaks die with it. With neither, no test is
+checked, and the summary says so:
+<code>leaks:   not checked: no leak checker</code>. A runner that is
+neither face's calls <code>d_test_leak_mark</code> before a test and
+<code>d_test_leak_found</code> after it, and
+<code>d_test_leak_checker</code> says which checker the process
+has.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -2488,7 +2525,30 @@ with <code>d_test_watchdog_new</code>, <code>_arm</code>,
 names (which replace the <code>test_</code>-prefixed names of
 2026-12-04), <code>d_test_suite_djin</code>,
 <code>d_test_suite_register</code> and
-<code>d_test_suite_unregister</code>.</p>
+<code>d_test_suite_unregister</code>. Added 2026-12-28 (12.9), by the
+owner's exception of 2026-12-22 to the features freeze: the options'
+members <code>break_on</code>, <code>keep_temp</code> and
+<code>leak_check</code>, with their flags and djin rows; the constants
+<code>D_TEST_SUITE_BREAK_*</code>, <code>D_TEST_SUITE_KEEP_TEMP_*</code>,
+<code>D_TEST_STDOUT</code>, <code>D_TEST_STDERR</code>,
+<code>D_TEST_ENDS_*</code> and <code>D_TEST_LEAK_*</code>;
+<code>d_test_suite_set_break_default</code>,
+<code>d_test_suite_debugger_attached</code> and
+<code>d_test_suite_require_msg</code>; <code>test_scope.h</code>'s
+<code>fn_test_cleanup</code>, <code>d_test_defer</code>,
+<code>d_test_temp_dir</code>, <code>d_test_setenv</code>,
+<code>d_test_chdir</code>, and for runners
+<code>d_test_scope_open</code>, <code>_close</code>,
+<code>_changes</code>, <code>_unwind</code> and
+<code>_before_fork</code>; <code>d_test_capture</code> and
+<code>d_test_captured</code>; the ending checks
+<code>D_TEST_EXPECT_EXIT</code>, <code>D_TEST_REQUIRE_EXIT</code>,
+<code>D_TEST_CHECK_EXIT</code> and their <code>_SIGNAL</code> forms,
+with <code>d_test_ending_output</code>
+(<code>d_test_ending_fork</code>, <code>_returned</code>,
+<code>_threw</code> and <code>_check</code> exist for the macros); and
+<code>d_test_leak_checker</code>, <code>d_test_leak_mark</code> and
+<code>d_test_leak_found</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -2510,7 +2570,15 @@ Section 9 and <code>default_test_options()</code>; the two
 overloads of <code>run_module</code> and <code>run_suite</code> that
 take listeners, <code>DTestTimeoutMode</code>,
 <code>DTestHookFailure</code>, <code>DTestPausedTests</code>, and
-Section 9's new keys with their accessors.</p>
+Section 9's new keys with their accessors. Added 2026-12-28 (12.9), by
+the same exception: <code>test_throws.hpp</code>'s
+<code>D_TEST_EXPECT_THROWS</code>, <code>_THROWS_AS</code>,
+<code>_THROWS_WITH</code> and <code>_NOTHROW</code> with their
+<code>REQUIRE</code> and <code>CHECK</code> forms;
+<code>DTestBreak</code>, <code>DTestKeepTemp</code>, the keys
+<code>break_on</code>, <code>keep_temp</code> and
+<code>leak_check</code>, and <code>run_break</code>,
+<code>run_keep_temp</code> and <code>run_leak_check</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

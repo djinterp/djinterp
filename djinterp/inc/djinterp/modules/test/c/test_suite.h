@@ -155,6 +155,10 @@ TABLE OF CONTENTS
          3.  D_TEST_ENDS_EXIT
          4.  D_TEST_ENDS_SIGNAL
          5.  D_TEST_ENDS_ANY
+    15. Leak checkers
+         1.  D_TEST_LEAK_NONE
+         2.  D_TEST_LEAK_VALGRIND
+         3.  D_TEST_LEAK_LSAN
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -193,6 +197,7 @@ TABLE OF CONTENTS
     11. Breaking into a debugger
     12. Capturing output
     13. Endings
+    14. Leaks
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -568,6 +573,25 @@ struct dj_ostream;
 //   constant: an ending check's code or signal: any, so long as the process
 // ends that way.
 #define D_TEST_ENDS_ANY     (-1)
+
+// 1.15   Leak checkers
+//------------------------------------------------------------------------------
+// 1.15.1
+// D_TEST_LEAK_NONE
+//   constant: the run has no leak checker, so no test is checked for leaks.
+#define D_TEST_LEAK_NONE      0
+
+// 1.15.2
+// D_TEST_LEAK_VALGRIND
+//   constant: the run is under valgrind's memcheck, which counts the bytes
+// each test leaked.
+#define D_TEST_LEAK_VALGRIND  1
+
+// 1.15.3
+// D_TEST_LEAK_LSAN
+//   constant: the run has LeakSanitizer (-fsanitize=address or leak), which
+// says whether any memory is leaked now, not how much.
+#define D_TEST_LEAK_LSAN      2
 
 
 //==============================================================================
@@ -1469,9 +1493,10 @@ d_test_suite_take_stop(void);
     // members: show, table, filter, output, color, timing, time_unit,
     // stop_on_failure, max_failures, repeat, repeat_until, update,
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
-    // array_diffs, break_on and keep_temp. A time limit's mode the build has
-    // not got is an unbuilt value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  20u
+    // array_diffs, break_on, keep_temp and leak_check. A time limit's mode
+    // the build has not got is an unbuilt value: binding it is refused by
+    // name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  21u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -1918,6 +1943,53 @@ d_test_ending_check(
 struct dj_test_text
 d_test_ending_output(
     int _stream
+);
+
+// 3.14   Leaks
+//------------------------------------------------------------------------------
+// With the options' leak_check on (--leak-check), each test is checked for
+// memory it leaked: marked before it runs and judged after its scope ends,
+// so its cleanups have run. valgrind's memcheck counts the bytes leaked since
+// the mark. LeakSanitizer only says whether any memory is leaked now, so in
+// one process the first test that leaks is the last one judged, and a run
+// that wants each judged runs each test in its own child (isolate). Where the
+// build was compiled with <valgrind/memcheck.h> at hand, a run under valgrind
+// uses memcheck; else a run with LeakSanitizer uses it; else no test is
+// checked, and the run notes that once. Both faces' runners call the
+// functions below; a test does not.
+
+/**
+ * @brief The leak checker this process has.
+ *
+ * @return D_TEST_LEAK_VALGRIND, D_TEST_LEAK_LSAN or D_TEST_LEAK_NONE.
+ */
+int
+d_test_leak_checker(void);
+
+/**
+ * @brief Marks where a test starts, for d_test_leak_found.
+ *
+ * @return the mark: under memcheck, the bytes leaked so far; else 0.
+ */
+size_t
+d_test_leak_mark(void);
+
+/**
+ * @brief Whether memory was leaked since a mark, and how much.
+ *
+ * @note With LeakSanitizer, any leak found is the test's, and the checks
+ *       after it in the process find nothing more; the message says so.
+ *
+ * @param[in]  _mark     what d_test_leak_mark gave.
+ * @param[out] _message  receives what was found; may be `NULL`.
+ * @param[in]  _size     its size.
+ * @return `true` when memory was leaked since the mark.
+ */
+bool
+d_test_leak_found(
+    size_t _mark,
+    char*  _message,
+    size_t _size
 );
 
 

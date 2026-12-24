@@ -10,7 +10,8 @@
 * how a paused run reports, how much an arrays-equal failure says,
 * whether a failing check stops in a debugger, whether a test's temporary
 * directory is kept, what an exception check does in a build without
-* exceptions, and what an ending check does where fork does not exist.
+* exceptions, what an ending check does where fork does not exist, and
+* whether each test is checked for leaked memory.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -385,6 +386,19 @@
     #error "D_CFG_TEST_ENDINGS_UNCHECKED must be 0 (a note) or 1 (a failure)"
 #endif
 
+// D_CFG_TEST_LEAK_CHECK
+//   brief: whether each test is checked for memory it leaked, where the run
+// has a leak checker: valgrind's memcheck, or LeakSanitizer (-fsanitize=
+// address or leak). Default 0, off; 1, on. A test that leaked fails.
+#ifndef D_CFG_TEST_LEAK_CHECK
+    #define D_CFG_TEST_LEAK_CHECK 0
+#endif  // D_CFG_TEST_LEAK_CHECK
+
+#if ( (D_CFG_NORM(D_CFG_TEST_LEAK_CHECK) < 0) ||                              \
+      (D_CFG_NORM(D_CFG_TEST_LEAK_CHECK) > 1) )
+    #error "D_CFG_TEST_LEAK_CHECK must be 0 (off) or 1 (on)"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -507,6 +521,10 @@
 //   brief: the resolved answer of an ending check that cannot run.
 #define D_INTERNAL_TEST_SUITE_ENDINGS_UNCHECKED                                \
     D_CFG_NORM(D_CFG_TEST_ENDINGS_UNCHECKED)
+
+// D_INTERNAL_TEST_SUITE_LEAK_CHECK
+//   brief: the resolved leak check.
+#define D_INTERNAL_TEST_SUITE_LEAK_CHECK      D_CFG_NORM(D_CFG_TEST_LEAK_CHECK)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

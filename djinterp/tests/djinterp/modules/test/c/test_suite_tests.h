@@ -49,6 +49,7 @@ TABLE OF CONTENTS
     8.  Lifecycle
     9.  A test's scope
     10. Output and endings
+    11. Leaks
 3.  SPEC
     ----
     1.  The provider
@@ -284,6 +285,14 @@ bool d_tests_test_suite_endings_capture(void);
 bool d_tests_test_suite_endings_hold(void);
 
 bool d_tests_test_suite_endings_fail(void);
+
+// 2.11   Leaks
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_leaks_flags(void);
+
+bool d_tests_test_suite_leaks_unchecked(void);
+
+bool d_tests_test_suite_leaks_found(void);
 
 
 //==============================================================================
@@ -526,6 +535,19 @@ dj_internal_tests_test_suite_endings_rows[] =
                 "endings that are not, and what each check says")
 };
 
+// dj_internal_tests_test_suite_leaks_rows
+//   constant: the leaks block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_leaks_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_leaks_flags,
+                "--leak-check turns leak checks on; --no-leak-check off"),
+    D_TEST_CASE(d_tests_test_suite_leaks_unchecked,
+                "a run with no leak checker says so once"),
+    D_TEST_CASE(d_tests_test_suite_leaks_found,
+                "a test that leaks fails; one that frees passes")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -599,7 +621,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "a test's output, and how an expression ends",
       dj_internal_tests_test_suite_endings_rows,
       sizeof(dj_internal_tests_test_suite_endings_rows) /
-          sizeof(dj_internal_tests_test_suite_endings_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_endings_rows[0]) },
+    { "leaks",
+      "memory a test leaked, where the run has a checker",
+      dj_internal_tests_test_suite_leaks_rows,
+      sizeof(dj_internal_tests_test_suite_leaks_rows) /
+          sizeof(dj_internal_tests_test_suite_leaks_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

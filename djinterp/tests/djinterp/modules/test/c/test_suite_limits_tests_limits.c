@@ -17,10 +17,12 @@
 #include <signal.h>  // SIGABRT, SIGTRAP
 #include <stdio.h>   // FILE, tmpfile, snprintf, fopen, fread
 #include <stdlib.h>  // abort, free, malloc
-#include <string.h>  // strstr, memcpy
+#include <string.h>  // strstr, memcpy, memset
 // djinterp
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
+// re_std
+#include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 #if !defined(_WIN32)
     // posix, for the watchdog's case, which meets it in a child process
     #include <errno.h>     // errno, EINTR
@@ -28,7 +30,24 @@
     #include <sys/wait.h>  // waitpid, WIFEXITED, WEXITSTATUS
     #include <unistd.h>    // fork, pipe, dup2, close, read, _exit
 #endif  // !defined(_WIN32)
+// valgrind
+#if defined(__has_include)
+    #if __has_include(<valgrind/memcheck.h>)
+        #include <valgrind/memcheck.h>  // VALGRIND_DISABLE_ERROR_REPORTING
+        #define D_INTERNAL_TESTS_LEAK_QUIET 1
+    #endif  // <valgrind/memcheck.h>
+#endif  // __has_include
 
+// D_INTERNAL_TESTS_LEAK_QUIET_BEGIN, D_INTERNAL_TESTS_LEAK_QUIET_END
+//   macro: under valgrind, the leak this suite makes on purpose is counted
+// but not reported, so it is no error of the program's; elsewhere nothing.
+#if defined(D_INTERNAL_TESTS_LEAK_QUIET)
+    #define D_INTERNAL_TESTS_LEAK_QUIET_BEGIN  VALGRIND_DISABLE_ERROR_REPORTING
+    #define D_INTERNAL_TESTS_LEAK_QUIET_END    VALGRIND_ENABLE_ERROR_REPORTING
+#else
+    #define D_INTERNAL_TESTS_LEAK_QUIET_BEGIN  ((void)0)
+    #define D_INTERNAL_TESTS_LEAK_QUIET_END    ((void)0)
+#endif  // D_INTERNAL_TESTS_LEAK_QUIET
 
 // the inner tests
 //------------------------------------------------------------------------------
@@ -133,6 +152,10 @@ d_internal_tests_test_suite_limits_scratch(void)
 #endif  // _MSC_VER
 }
 
+// dj_internal_tests_test_suite_limits_leaks
+//   variable: whether the next inner run checks its tests for leaks.
+static bool dj_internal_tests_test_suite_limits_leaks = false;
+
 /**
  * @brief Runs a module in a quiet inner suite, under a time limit's mode,
  *        and gives back its report, which the caller frees.
@@ -177,6 +200,7 @@ d_internal_tests_test_suite_limits_run(
     options.stream       = stream;
     options.color        = D_TEST_SUITE_COLOR_NEVER;
     options.timeout_mode = _mode;
+    options.leak_check   = dj_internal_tests_test_suite_limits_leaks;
     d_test_suite_set_options(suite,
                              &options);
 
@@ -718,6 +742,41 @@ d_internal_tests_test_suite_limits_has(
         return true;
     }
 
+    // gives back a new block's address mixed with a key, from a frame of
+    // its own, so no word in memory points at the block
+    static uintptr_t
+    d_internal_tests_test_suite_limits_lose(void)
+    {
+        unsigned char* volatile block = (unsigned char*)malloc(32u);
+
+        // filled, so the allocation stays
+        if (block)
+        {
+            memset(block,
+                   3,
+                   32u);
+        }
+
+        return ( (uintptr_t)block ^ (uintptr_t)0x5a5a5a5au );
+    }
+
+    // a test, in a child process, that loses a block; the child takes it
+    // with it as it ends
+    static bool
+    d_internal_tests_test_suite_limits_leaks_one(void)
+    {
+        volatile unsigned char area[4096];
+        const uintptr_t        lost = d_internal_tests_test_suite_limits_lose();
+
+        // the stack beneath, where the address was, overwritten
+        memset((void*)area,
+               0,
+               sizeof(area));
+        D_TEST_REQUIRE(lost != (uintptr_t)0x5a5a5a5au);
+
+        return true;
+    }
+
     #endif  // !defined(_WIN32)
 
     /*
@@ -787,7 +846,68 @@ d_internal_tests_test_suite_limits_has(
 
         return true;
     }
+
+    /*
+    d_tests_test_suite_limits_isolate_leaks
+      Leak checks in a child process.
+      Tests the following:
+      - a test that loses a block in its child fails there, saying it
+        leaked, and the parent reports it
+      - with no leak checker, the test passes and the run says it was not
+        checked
+    */
+    bool
+    d_tests_test_suite_limits_isolate_leaks(void)
+    {
+        static const struct dj_test_case_spec rows[] =
+        {
+            D_TEST_CASE(d_internal_tests_test_suite_limits_leaks_one,
+                        "loses a block")
+        };
+        static const struct dj_test_block_spec blocks[] =
+        {
+            { "leaks", "a child's leak", rows, 1, NULL, NULL, NULL, NULL }
+        };
+        static const struct dj_test_module_spec module =
+        {
+            "isolated", "a child's leak", blocks, 1, NULL, NULL
+        };
+
+        struct dj_test_summary summary = {0};
+        const bool             checked =
+            (d_test_leak_checker() != D_TEST_LEAK_NONE);
+        char*                  report  = NULL;
+
+        dj_internal_tests_test_suite_limits_leaks = true;
+        D_INTERNAL_TESTS_LEAK_QUIET_BEGIN;
+        report = d_internal_tests_test_suite_limits_run(
+                     &module,
+                     D_TEST_SUITE_TIMEOUT_ISOLATE,
+                     NULL,
+                     NULL,
+                     &summary);
+        D_INTERNAL_TESTS_LEAK_QUIET_END;
+        dj_internal_tests_test_suite_limits_leaks = false;
+
+        D_TEST_REQUIRE(report != NULL);
+        D_TEST_EXPECT(summary.tests == 1);
+        D_TEST_EXPECT(summary.tests_failed == ((checked) ? 1u : 0u));
+        D_TEST_EXPECT(strstr(report,
+                             (checked) ? "the test leaked no memory"
+                                       : "leaks:   not checked") != NULL);
+        free(report);
+
+        return true;
+    }
 #else
+    bool
+    d_tests_test_suite_limits_isolate_leaks(void)
+    {
+        D_TEST_SKIP("built without D_CFG_TEST_ISOLATE");
+
+        return true;
+    }
+
     bool
     d_tests_test_suite_limits_isolate_kills(void)
     {

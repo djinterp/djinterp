@@ -66,6 +66,9 @@ d_tests_test_suite_limits_isolate_results(void);
 bool
 d_tests_test_suite_limits_isolate_scope(void);
 
+bool
+d_tests_test_suite_limits_isolate_leaks(void);
+
 // 1.3    Breaking into a debugger
 //------------------------------------------------------------------------------
 bool
@@ -103,7 +106,9 @@ dj_internal_tests_test_suite_limits_isolate_rows[] =
     D_TEST_CASE(d_tests_test_suite_limits_isolate_results,
                 "a child's checks, notes and skips come back, and are told"),
     D_TEST_CASE(d_tests_test_suite_limits_isolate_scope,
-                "a crashed child's directory is removed; its cleanups ran")
+                "a crashed child's directory is removed; its cleanups ran"),
+    D_TEST_CASE(d_tests_test_suite_limits_isolate_leaks,
+                "a child judges its own leaks; the parent reports them")
 };
 
 // dj_internal_tests_test_suite_limits_break_rows

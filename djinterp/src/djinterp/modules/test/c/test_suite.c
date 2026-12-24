@@ -120,6 +120,46 @@
 #ifndef D_INTERNAL_TEST_SUITE_ASKS_TRACER
     #define D_INTERNAL_TEST_SUITE_ASKS_TRACER 0
 #endif
+// the leak checkers: valgrind's client requests, where the build had them
+// at hand, and LeakSanitizer's own check, where it is linked
+#if defined(__has_include)
+    #if __has_include(<valgrind/memcheck.h>)
+        // valgrind
+        #include <valgrind/memcheck.h>  // VALGRIND_COUNT_LEAKS, RUNNING_ON_VALGRIND
+        #define D_INTERNAL_TEST_SUITE_HAS_MEMCHECK 1
+    #endif  // <valgrind/memcheck.h>
+#endif  // __has_include
+
+// D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+//   constant: 1 when valgrind's client requests were compiled in.
+#ifndef D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+    #define D_INTERNAL_TEST_SUITE_HAS_MEMCHECK 0
+#endif
+
+// D_INTERNAL_TEST_SUITE_HAS_LSAN
+//   constant: 2 when LeakSanitizer's check is declared as the sanitizer
+// built in (macOS, whose linker refuses an undefined weak name), 1 when it
+// is declared weak, to be found at run time (ELF), 0 when it is not asked.
+#if ( defined(__APPLE__) &&                                                    \
+      defined(__has_feature) )
+    #if __has_feature(address_sanitizer)
+        #define D_INTERNAL_TEST_SUITE_HAS_LSAN 2
+    #endif  // address_sanitizer
+#elif ( !defined(_WIN32)   &&                                                  \
+        ( defined(__GNUC__)  ||                                                \
+          defined(__clang__) ) )
+    #define D_INTERNAL_TEST_SUITE_HAS_LSAN 1
+#endif  // the platform
+#ifndef D_INTERNAL_TEST_SUITE_HAS_LSAN
+    #define D_INTERNAL_TEST_SUITE_HAS_LSAN 0
+#endif
+
+#if (D_INTERNAL_TEST_SUITE_HAS_LSAN == 1)
+    int __lsan_do_recoverable_leak_check(void) __attribute__((weak));
+#elif (D_INTERNAL_TEST_SUITE_HAS_LSAN == 2)
+    int __lsan_do_recoverable_leak_check(void);
+#endif  // D_INTERNAL_TEST_SUITE_HAS_LSAN
+
 // an ending check's child process; a capture's descriptors are filesys's
 #if !defined(_WIN32)
     // posix
@@ -178,6 +218,7 @@ struct dj_test_suite_node
     bool          ended;          // a module or block whose end was told
     bool          scoped;         // a test whose scope is open (test_scope.h)
     size_t        scope;          // that scope's depth
+    size_t        leak_mark;      // the leak checker's mark as it started
 };
 
 // dj_test_suite_listener
@@ -250,6 +291,7 @@ struct dj_test_suite
     void*                          junit;            // the JUnit report's state
     void*                          watchdog;         // the watchdog's state
     size_t                         scope;            // the run's scope's depth
+    bool                           leak_told;        // leaks asked, no checker
 };
 
 // dj_internal_test_suite_current
@@ -1105,6 +1147,57 @@ d_internal_test_suite_close_scope(
 }
 
 /**
+ * @brief Judges a test that ran for memory it leaked, once its scope has
+ *        ended, and fails it for a leak; with no leak checker, marks the run
+ *        so its summary says the tests were not checked.
+ *
+ * @param[in,out] _suite  the suite, with the test open.
+ * @param[in]     _index  the test.
+ * @param[in]     _ran    whether the test ran; one that did not is not
+ *                        judged.
+ */
+static
+void
+d_internal_test_suite_close_leaks(
+    struct dj_test_suite* _suite,
+    size_t                _index,
+    bool                  _ran
+)
+{
+    char message[192] = {0};
+
+    // not asked, or nothing ran
+    if ( (!_suite->options.leak_check) ||
+         (!_ran) )
+    {
+        return;
+    }
+
+    // no checker: the summary says so
+    if (d_test_leak_checker() == D_TEST_LEAK_NONE)
+    {
+        _suite->leak_told = true;
+
+        return;
+    }
+
+    // a leak fails the test
+    if (d_test_leak_found(_suite->nodes[_index].leak_mark,
+                          message,
+                          sizeof(message)))
+    {
+        (void)d_internal_test_suite_count(_suite,
+                                          false,
+                                          "the test leaked no memory",
+                                          message,
+                                          NULL,
+                                          0);
+    }
+
+    return;
+}
+
+/**
  * @brief Ends the open test: takes its time, runs the block's after_each,
  *        holds it to its time limit, counts a failure towards the run's
  *        stop, and tells the listeners how it ended.
@@ -1187,14 +1280,20 @@ d_internal_test_suite_close_test(
     // a failed check, or none at all, is a failure; enough of them stop
     const bool skipped = ( (test->skipped) ||
                            (test->not_run) );
-    const bool failed  = ( (!skipped) &&
+    bool       failed  = ( (!skipped) &&
                            ( (test->checks_failed != 0) ||
                              (test->checks == 0) ) );
 
     d_internal_test_suite_close_scope(_suite,
                                       index,
                                       failed);
-    test = &_suite->nodes[index];
+    d_internal_test_suite_close_leaks(_suite,
+                                      index,
+                                      ran);
+    test   = &_suite->nodes[index];
+    failed = ( (failed) ||
+               ( (!skipped) &&
+                 (test->checks_failed != 0) ) );
 
     if (failed)
     {
@@ -1554,11 +1653,12 @@ d_internal_test_suite_begin_test(
                                     D_TEST_EVENT_TEST_START,
                                     _index);
 
-    // the test's scope, before its hook, so what the hook changes is the
-    // test's (test_scope.h)
-    test         = &_suite->nodes[_index];
-    test->scope  = d_test_scope_open();
-    test->scoped = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
+    // the leak mark, then the test's scope, before its hook, so what the
+    // hook changes and leaks is the test's (test_scope.h)
+    test            = &_suite->nodes[_index];
+    test->leak_mark = (_suite->options.leak_check) ? d_test_leak_mark() : 0u;
+    test->scope     = d_test_scope_open();
+    test->scoped    = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
 
     // a failed before_each guards the test, as the options say
     if (!d_internal_test_suite_hook(_suite->block_hooks.before_each))
@@ -2631,6 +2731,7 @@ d_test_suite_options_init(
     _options->output_file     = NULL;
     _options->break_on        = D_INTERNAL_TEST_SUITE_BREAK;
     _options->keep_temp       = D_INTERNAL_TEST_SUITE_KEEP_TEMP;
+    _options->leak_check      = (D_INTERNAL_TEST_SUITE_LEAK_CHECK != 0);
 
     return;
 }
@@ -2692,6 +2793,9 @@ d_internal_test_suite_usage(
         "                      or always\n"
         "  --keep-temp=WHEN    keep a test's temporary directory: never\n"
         "                      (the default), failed or always\n"
+        "  --leak-check        fail a test that leaks memory, under\n"
+        "                      valgrind or LeakSanitizer; --no-leak-check\n"
+        "                      turns it off\n"
         "  --document=FORMAT   a report builder's document: text (the\n"
         "                      default, none), pdf, html, markdown, tex,\n"
         "                      wiki or xml; a builder writes PDF\n"
@@ -2937,6 +3041,35 @@ d_internal_test_suite_parse_limit_setting(
         }
 
         _options->timeout_ms = (unsigned long)limit;
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
+ * @brief Reads one of the run's settings that check more of a test than its
+ *        checks: whether it leaked memory.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting, and -1 for any other.
+ */
+static
+int
+d_internal_test_suite_parse_check_setting(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // on, or off
+    if ( (strcmp(_arg,
+                 "--leak-check") == 0) ||
+         (strcmp(_arg,
+                 "--no-leak-check") == 0) )
+    {
+        _options->leak_check = (_arg[2] == 'l');
 
         return 1;
     }
@@ -3264,6 +3397,13 @@ d_internal_test_suite_parse_setting(
     if (limit >= 0)
     {
         return (limit == 1);
+    }
+
+    // a check of more than a test's checks, which takes no value
+    if (d_internal_test_suite_parse_check_setting(_options,
+                                                  _arg) == 1)
+    {
+        return true;
     }
 
     const int run = d_internal_test_suite_parse_run_setting(_options,
@@ -4447,9 +4587,19 @@ d_internal_test_suite_selected(
         const size_t                changes = d_test_scope_changes();
         const bool                  returned = _case->fn();
 
-        // its own changes undone, its cleanups run; its directory is left
-        // for the parent
+        // its own changes undone, its cleanups run, and what it leaked
+        // judged here, where it was leaked; its directory is left for the
+        // parent
         d_test_scope_unwind(changes);
+
+        // the parent notes a run with no checker, once
+        if (d_test_leak_checker() != D_TEST_LEAK_NONE)
+        {
+            d_internal_test_suite_close_leaks(_suite,
+                                              index,
+                                              true);
+        }
+
         const struct dj_test_suite_node* const test = &_suite->nodes[index];
         const int32_t header[5] =
         {
@@ -6307,6 +6457,16 @@ d_internal_test_suite_report(
 
     d_internal_test_suite_print_counts(_out,
                                        _summary);
+
+    // leak checks asked for, with nothing to make them
+    if (_suite->leak_told)
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       "  leaks:   not checked: no leak "
+                                       "checker (run under valgrind, or "
+                                       "build\n           with -fsanitize="
+                                       "address or leak)\n");
+    }
 
     d_internal_test_suite_out_puts(_out,
                                    "  result:  ");
@@ -9795,7 +9955,11 @@ d_test_suite_take_stop(void)
                                  dj_internal_keep_names,
                                  D_CFG_TEST_KEEP_TEMP,
                                  "keep a test's temporary directory: never, "
-                                 "failed or always")
+                                 "failed or always"),
+        D_OPTION_ENV_BOOL_KNOB("leak_check",
+                               D_CFG_TEST_LEAK_CHECK,
+                               "fail a test that leaks memory, where the run "
+                               "has a leak checker")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -10186,6 +10350,11 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "keep_temp",
                                     (int64_t)_out->keep_temp);
+        _out->leak_check      = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "leak_check",
+                                    _out->leak_check);
         _out->filter          = d_internal_test_suite_env_text(_env,
                                                                _scope,
                                                                "filter");
@@ -11632,4 +11801,196 @@ d_test_ending_output(
     return (text) ? d_test_text_buffer(text,
                                        length)
                   : d_test_text_cstr(NULL);
+}
+
+
+//==============================================================================
+// 11. LEAKS
+//==============================================================================
+
+#if (D_INTERNAL_TEST_SUITE_HAS_LSAN != 0)
+    // dj_internal_test_leak_spent
+    //   variable: LeakSanitizer found a leak in this process, so it finds the
+    // same one in every check after: those are not judged.
+    static bool dj_internal_test_leak_spent = false;
+#endif  // D_INTERNAL_TEST_SUITE_HAS_LSAN
+
+/*
+d_test_leak_checker
+  memcheck first: a program under valgrind may be built with a sanitizer's
+weak name too, and valgrind's count is the finer.
+*/
+int
+d_test_leak_checker(void)
+{
+#if D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+    // under valgrind
+    if (RUNNING_ON_VALGRIND)
+    {
+        return D_TEST_LEAK_VALGRIND;
+    }
+#endif  // D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+
+#if (D_INTERNAL_TEST_SUITE_HAS_LSAN == 1)
+    // linked with the sanitizer
+    if (__lsan_do_recoverable_leak_check)
+    {
+        return D_TEST_LEAK_LSAN;
+    }
+#elif (D_INTERNAL_TEST_SUITE_HAS_LSAN == 2)
+    return D_TEST_LEAK_LSAN;
+#endif  // D_INTERNAL_TEST_SUITE_HAS_LSAN
+
+    return D_TEST_LEAK_NONE;
+}
+
+#if D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+/**
+ * @brief memcheck's count of bytes leaked, definitely or possibly, after a
+ *        leak check of the given kind.
+ *
+ * @param[in]  _added   `true` for a check that reports what is new since
+ *                      the last; `false` for a quiet one, that reports
+ *                      nothing.
+ * @param[out] _blocks  receives the blocks; may be `NULL`.
+ * @return the bytes.
+ */
+static
+size_t
+d_internal_test_leak_count(
+    bool    _added,
+    size_t* _blocks
+)
+{
+    unsigned long leaked     = 0ul;
+    unsigned long dubious    = 0ul;
+    unsigned long reachable  = 0ul;
+    unsigned long suppressed = 0ul;
+
+    // a check, reporting what is new or nothing, then its sums
+    if (_added)
+    {
+        VALGRIND_DO_ADDED_LEAK_CHECK;
+    }
+    else
+    {
+        VALGRIND_DO_QUICK_LEAK_CHECK;
+    }
+
+    // the blocks first, while the bytes are kept for the return
+    if (_blocks)
+    {
+        VALGRIND_COUNT_LEAK_BLOCKS(leaked,
+                                   dubious,
+                                   reachable,
+                                   suppressed);
+        *_blocks = (size_t)(leaked + dubious);
+    }
+
+    VALGRIND_COUNT_LEAKS(leaked,
+                         dubious,
+                         reachable,
+                         suppressed);
+    (void)reachable;
+    (void)suppressed;
+
+    return (size_t)(leaked + dubious);
+}
+#endif  // D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+
+/*
+d_test_leak_mark
+  A quiet check, so the mark reports nothing.
+*/
+size_t
+d_test_leak_mark(void)
+{
+#if D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+    // memcheck's count so far
+    if (d_test_leak_checker() == D_TEST_LEAK_VALGRIND)
+    {
+        return d_internal_test_leak_count(false,
+                                          NULL);
+    }
+#endif  // D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+
+    return 0u;
+}
+
+/*
+d_test_leak_found
+  memcheck says how many bytes more than the mark; LeakSanitizer whether any,
+and prints its own report to stderr.
+*/
+bool
+d_test_leak_found(
+    size_t _mark,
+    char*  _message,
+    size_t _size
+)
+{
+    const int checker = d_test_leak_checker();
+
+    // nothing said yet
+    if ( (_message) &&
+         (_size > 0u) )
+    {
+        _message[0] = '\0';
+    }
+
+#if D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+    // memcheck: bytes past the mark
+    if (checker == D_TEST_LEAK_VALGRIND)
+    {
+        size_t       blocks = 0u;
+        const size_t bytes  = d_internal_test_leak_count(true,
+                                                         &blocks);
+
+        // as many as at the mark, or fewer: none of this test's
+        if (bytes <= _mark)
+        {
+            return false;
+        }
+
+        // what it leaked
+        if (_message)
+        {
+            (void)snprintf(_message,
+                           _size,
+                           "it leaked %lu bytes (memcheck's report is above; "
+                           "%lu blocks are lost in all)",
+                           (unsigned long)(bytes - _mark),
+                           (unsigned long)blocks);
+        }
+
+        return true;
+    }
+#endif  // D_INTERNAL_TEST_SUITE_HAS_MEMCHECK
+
+#if (D_INTERNAL_TEST_SUITE_HAS_LSAN != 0)
+    // LeakSanitizer: any, until the first
+    if ( (checker == D_TEST_LEAK_LSAN)   &&
+         (!dj_internal_test_leak_spent)  &&
+         (__lsan_do_recoverable_leak_check() != 0) )
+    {
+        dj_internal_test_leak_spent = true;
+
+        // what it found, and what it cannot find after
+        if (_message)
+        {
+            (void)snprintf(_message,
+                           _size,
+                           "it leaked memory (LeakSanitizer's report is "
+                           "above); the tests after it in this process are "
+                           "not checked");
+        }
+
+        return true;
+    }
+#endif  // D_INTERNAL_TEST_SUITE_HAS_LSAN
+
+    (void)checker;
+    (void)_mark;
+
+    return false;
 }

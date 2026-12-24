@@ -1269,6 +1269,9 @@ struct DTestRunControl
 {
     std::size_t           failures  = 0;        // tests failed so far
     bool                  stopped   = false;    // whether the run stopped
+    bool                  unleaked  = false;    // leaks asked, no checker
+    bool                  leaking   = false;    // the open test is judged
+    std::size_t           leak_mark = 0;        // and its leak mark
     const DTestListeners* listeners = nullptr;  // whom the run tells
     bool                  quiet     = false;    // the listeners off
     std::size_t           next_id   = 0;        // the next node's id
@@ -1609,6 +1612,48 @@ NS_INTERNAL
 
         tally->say(text,
                    false);
+
+        return;
+    }
+
+    /**
+     * @brief Judges a test that ran for memory it leaked, once its scope has
+     *        ended, failing it for a leak; with no leak checker, marks the
+     *        run, whose closing note says so.
+     *
+     * @param[in,out] _tally    the test's tally.
+     * @param[in]     _mark     what d_test_leak_mark gave as it started.
+     * @param[in,out] _control  the run's control.
+     */
+    inline
+    void
+    test_run_leaks(
+        DTestRunTally&   _tally,
+        std::size_t      _mark,
+        DTestRunControl& _control
+    )
+    {
+        char message[192] = {0};
+
+        // no checker: the run's note says so
+        if (d_test_leak_checker() == D_TEST_LEAK_NONE)
+        {
+            _control.unleaked = true;
+
+            return;
+        }
+
+        // a leak fails the test
+        if (d_test_leak_found(_mark,
+                              message,
+                              sizeof(message)))
+        {
+            test_run_fail(_tally,
+                          "the test leaked no memory",
+                          message,
+                          nullptr,
+                          0);
+        }
 
         return;
     }
@@ -1970,8 +2015,9 @@ NS_INTERNAL
     [[noreturn]] inline
     void
     test_child_run(
-        DTestFnPtr _fn,
-        int        _fd
+        DTestFnPtr             _fn,
+        int                    _fd,
+        const DTestRunControl& _control
     )
     {
         DTestRunTally               tally{};
@@ -1991,9 +2037,20 @@ NS_INTERNAL
             returned = _fn();
         }
 
-        // its own changes undone, its cleanups run; its directory is left
-        // for the parent
+        // its own changes undone, its cleanups run, and what it leaked
+        // judged here, where it was leaked; its directory is left for the
+        // parent, which notes a run with no checker
         d_test_scope_unwind(changes);
+
+        if ( (_control.leaking) &&
+             (d_test_leak_checker() != D_TEST_LEAK_NONE) )
+        {
+            DTestRunControl unused{};
+
+            test_run_leaks(tally,
+                           _control.leak_mark,
+                           unused);
+        }
 
         test_child_put(out,
                        D_INTERNAL_TEST_CHILD_MAGIC);
@@ -2550,7 +2607,8 @@ NS_INTERNAL
         {
             ::close(fds[0]);
             test_child_run(_fn,
-                           fds[1]);
+                           fds[1],
+                           _control);
         }
 
         ::close(fds[1]);
@@ -3283,9 +3341,15 @@ NS_INTERNAL
         tally.control = &_control;
         tally.view    = &view;
 
-        // the test's scope, before its hook, so what the hook changes is the
-        // test's (test_scope.h)
+        // the leak mark, then the test's scope, before its hook, so what
+        // the hook changes and leaks is the test's (test_scope.h)
+        const std::size_t leaks = (run_leak_check(_opts)) ? d_test_leak_mark()
+                                                          : 0u;
         const std::size_t scope = d_test_scope_open();
+
+        _control.leaking   = run_leak_check(_opts);
+        _control.leak_mark = leaks;
+
         const bool        ran   = test_run_started(_test,
                                                    _scope,
                                                    _opts,
@@ -3359,6 +3423,15 @@ NS_INTERNAL
             test_run_note(&tally,
                           (std::string("kept its temporary directory: ") +
                            kept).c_str());
+        }
+
+        // memory it leaked, judged once its cleanups have run
+        if ( (ran) &&
+             (run_leak_check(_opts)) )
+        {
+            test_run_leaks(tally,
+                           leaks,
+                           _control);
         }
 
         test_run_take(run,
@@ -5881,6 +5954,36 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Writes the closing note of a run that asked for leak checks and
+     *        had no checker to make them, as the C face's summary says it.
+     *
+     * @param[in] _opts       the options.
+     * @param[in] _unchecked  whether the run's tests went unchecked; `false`
+     *                        writes nothing.
+     */
+    inline
+    void
+    note_leaks(
+        const DTestOptionSet& _opts,
+        bool                  _unchecked
+    )
+    {
+        // checked, or not asked
+        if (!_unchecked)
+        {
+            return;
+        }
+
+        write_reportf(_opts,
+                      stdout,
+                      "  leaks:   not checked: no leak checker (run under "
+                      "valgrind, or build\n           with -fsanitize="
+                      "address or leak)\n");
+
+        return;
+    }
+
+    /**
      * @brief Writes the closing note of a run whose checks rewrote expected
      *        texts, as the C face writes it.
      *
@@ -6297,6 +6400,8 @@ NS_INTERNAL
 
         note_updates(_opts,
                      _summary.checks_updated);
+        note_leaks(_opts,
+                   control.unleaked);
 
         return code;
     }
@@ -6715,6 +6820,7 @@ NS_INTERNAL
         c.report_junit    = nullptr;
         c.break_on        = static_cast<int>(run_break(_opts));
         c.keep_temp       = static_cast<int>(run_keep_temp(_opts));
+        c.leak_check      = run_leak_check(_opts);
 
         return c;
     }
@@ -6773,6 +6879,7 @@ NS_INTERNAL
         _opts.array_diffs     = _c.array_diffs;
         _opts.break_on        = static_cast<DTestBreak>(_c.break_on);
         _opts.keep_temp       = static_cast<DTestKeepTemp>(_c.keep_temp);
+        _opts.leak_check      = _c.leak_check;
 
         // the filter, copied
         if (_c.filter != nullptr)
