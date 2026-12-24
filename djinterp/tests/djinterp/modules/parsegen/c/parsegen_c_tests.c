@@ -290,6 +290,128 @@ bool d_internal_c_analysis(void)
 }
 
 /*
+d_internal_c_head_set
+  What a choice can begin with, read from analysis; no test read it before.
+  Tests the following:
+  - an analysed choice's head set is the union of its alternatives' first
+    sets: `E = E '+' T / T` begins with a digit, never with `+`
+  - a node that is no choice, or facts it has none in, is refused
+  - no output, or no grammar, is refused
+*/
+static
+bool d_internal_c_head_set(void)
+{
+    struct dj_tests_parsegen_c_scratch scratch = { 0 };
+    struct dj_tests_parsegen_c_facts   facts   = { 0 };
+    struct dj_parse_charset            head    = { 0 };
+
+    d_internal_c_scratch_bind(&scratch);
+    d_internal_c_facts_bind(&facts);
+
+    // the sum grammar, analysed
+    if ( (!d_internal_c_define_sum(&scratch.grammar))  ||
+         (d_parsegen_analyze(&scratch.grammar,
+                             &facts.facts,
+                             NULL) != 0)              )
+    {
+        return false;
+    }
+
+    const int32_t choice = scratch.grammar.rules[0].body;
+    const int     read   = d_parsegen_choice_head_set(&scratch.grammar,
+                                                      &facts.facts,
+                                                      choice,
+                                                      &head);
+    const bool    digits = ( (d_parse_charset_test(&head,
+                                                   (unsigned char)'0') != 0)  &&
+                             (d_parse_charset_test(&head,
+                                                   (unsigned char)'9') != 0)  &&
+                             (d_parse_charset_test(&head,
+                                                   (unsigned char)'+') == 0) );
+
+    return ( (read == 0)                                &&
+             (digits)                                   &&
+             (d_parsegen_choice_head_set(&scratch.grammar,
+                                         NULL,
+                                         choice,
+                                         &head) == -1)  &&
+             (d_parsegen_choice_head_set(NULL,
+                                         &facts.facts,
+                                         choice,
+                                         &head) == -1)  &&
+             (d_parsegen_choice_head_set(&scratch.grammar,
+                                         &facts.facts,
+                                         choice,
+                                         NULL) == -1)   &&
+             (d_parsegen_choice_head_set(&scratch.grammar,
+                                         &facts.facts,
+                                         -1,
+                                         &head) == -1)  );
+}
+
+/*
+d_internal_c_bound_tables
+  Side tables a caller gives a grammar with no heap; no test bound them before.
+  Tests the following:
+  - terminals declared into a bound table take its slots in order, and a name
+    declared again is the terminal it already is
+  - a bound table is never grown: a name past its capacity is refused
+  - binding again empties the tables
+*/
+static
+bool d_internal_c_bound_tables(void)
+{
+    struct dj_tests_parsegen_c_scratch scratch      = { 0 };
+    uint32_t                           terminals[2] = { 0u, 0u };
+
+    d_internal_c_scratch_bind(&scratch);
+    d_parsegen_grammar_bind_tables(&scratch.grammar,
+                                   terminals,
+                                   2u,
+                                   NULL,
+                                   0u,
+                                   NULL,
+                                   0u);
+
+    const int32_t x     = d_parsegen_terminal_declare(&scratch.grammar,
+                                                      "x");
+    const int32_t y     = d_parsegen_terminal_declare(&scratch.grammar,
+                                                      "y");
+    const int32_t z     = d_parsegen_terminal_declare(&scratch.grammar,
+                                                      "z");
+    const int32_t again = d_parsegen_terminal_declare(&scratch.grammar,
+                                                      "x");
+    const bool    full  = ( (x == 0)                                  &&
+                            (y == 1)                                  &&
+                            (z == -1)                                 &&
+                            (again == 0)                              &&
+                            (scratch.grammar.terminal_count == 2u)    &&
+                            (scratch.grammar.terminals == terminals)  &&
+                            (d_parsegen_terminal_find(&scratch.grammar,
+                                                      "y") == 1) );
+
+    d_parsegen_grammar_bind_tables(&scratch.grammar,
+                                   terminals,
+                                   2u,
+                                   NULL,
+                                   0u,
+                                   NULL,
+                                   0u);
+    d_parsegen_grammar_bind_tables(NULL,
+                                   terminals,
+                                   2u,
+                                   NULL,
+                                   0u,
+                                   NULL,
+                                   0u);
+
+    return ( (full)                                  &&
+             (scratch.grammar.terminal_count == 0u)  &&
+             (d_parsegen_terminal_find(&scratch.grammar,
+                                       "y") == -1) );
+}
+
+/*
 d_internal_c_routing
   A derived capability, routed on.
   Tests the following:
@@ -472,6 +594,8 @@ const struct dj_tests_section d_tests_parsegen_c[] =
     { "parsegen_c_grammar_render",     d_internal_c_grammar_render     },
     { "parsegen_c_grammar_unresolved", d_internal_c_grammar_unresolved },
     { "parsegen_c_analysis",           d_internal_c_analysis           },
+    { "parsegen_c_head_set",           d_internal_c_head_set           },
+    { "parsegen_c_bound_tables",       d_internal_c_bound_tables       },
     { "parsegen_c_routing",            d_internal_c_routing            },
     { "parsegen_c_termset_sets",       d_internal_c_termset_sets       }
 };

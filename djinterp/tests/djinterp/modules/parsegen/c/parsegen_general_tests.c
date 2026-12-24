@@ -1065,6 +1065,129 @@ bool d_internal_stage_calls(void)
 }
 
 /*
+d_internal_tagged
+  A spec built by calls rather than read from ABNF: `s = "a" @7 / "b" @9`, its
+alternatives tagged with handles, lowered and made into a reader.
+*/
+static
+bool d_internal_tagged(
+    struct dj_tests_general_kit*  _kit,
+    struct dj_tests_general_spec* _spec
+)
+{
+    int32_t alternatives[2];
+
+    memset(_spec, 0, sizeof(*_spec));
+
+    if ( (d_parsegen_grammar_init_heap(&_spec->grammar, 0u, 0u) != 0) ||
+         (d_parsegen_grammar_init_heap(&_spec->lowered, 0u, 0u) != 0) )
+    {
+        return false;
+    }
+
+    alternatives[0] = d_parsegen_handle(&_spec->grammar,
+                                        d_parsegen_literal(&_spec->grammar,
+                                                           "a"), 7u);
+    alternatives[1] = d_parsegen_handle(&_spec->grammar,
+                                        d_parsegen_literal(&_spec->grammar,
+                                                           "b"), 9u);
+
+    return ( (d_parsegen_rule_add(&_spec->grammar, "s",
+                                  d_parsegen_unordered(&_spec->grammar,
+                                                       alternatives, 2u),
+                                  0u) == 0)                            &&
+             (d_parsegen_grammar_resolve(&_spec->grammar, NULL) == 0)  &&
+             (d_parsegen_abnf_reader_build(&_spec->grammar,
+                                           &_spec->lowered, NULL, 0u, NULL,
+                                           0u, &_kit->arena, &_spec->reader,
+                                           &_kit->sink) == 0)          );
+}
+
+/*
+d_internal_bnf_text
+  A production's canonical text, and a family's handle; no test read either
+before.
+  Tests the following:
+  - each production of `e = e "-" e / d` and `d = %x30-39` writes as a
+    declared conflict names it, its rule's name first
+  - a short buffer is cut and terminated, and the whole length still comes
+    back, as it does for no buffer; no grammar writes nothing
+  - a parse's family carries the handle its alternative was given, and the
+    top family, a family past the end and no forest carry none
+*/
+static
+bool d_internal_bnf_text(void)
+{
+    struct dj_tests_general_kit  kit;
+    struct dj_tests_general_spec spec;
+    struct dj_tests_general_spec tagged;
+    struct dj_parsegen_forest    forest;
+    char                         text[64];
+    char                         cut[4];
+    bool                         ok = false;
+
+    if (!d_internal_kit_open(&kit))
+    {
+        return false;
+    }
+
+    if (d_internal_spec_open(&kit, &spec,
+                             "e = e \"-\" e / d\nd = %x30-39\n",
+                             NULL, 0u, NULL, 0u))
+    {
+        const struct dj_parsegen_grammar* const low = &spec.lowered;
+        const int32_t first  = d_parsegen_bnf_production(low, 0u, 0u);
+        const int32_t second = d_parsegen_bnf_production(low, 0u, 1u);
+        const int32_t digit  = d_parsegen_bnf_production(low, 1u, 0u);
+        const size_t  length = d_parsegen_bnf_production_text(low, 0u, first,
+                                                              text,
+                                                              sizeof(text));
+
+        ok = ( (length == 14u)                                        &&
+               (strcmp(text, "e = e `[\\-]` e") == 0)                 &&
+               (d_parsegen_bnf_production_text(low, 0u, first, cut,
+                                               sizeof(cut)) == 14u)   &&
+               (strcmp(cut, "e =") == 0)                              &&
+               (d_parsegen_bnf_production_text(low, 0u, first, NULL,
+                                               0u) == 14u)            &&
+               (d_parsegen_bnf_production_text(low, 0u, second, text,
+                                               sizeof(text)) == 5u)   &&
+               (strcmp(text, "e = d") == 0)                           &&
+               (d_parsegen_bnf_production_text(low, 1u, digit, text,
+                                               sizeof(text)) == 11u)  &&
+               (strcmp(text, "d = `[0-9]`") == 0)                     &&
+               (d_parsegen_bnf_production_text(NULL, 0u, first, text,
+                                               sizeof(text)) == 0u)   &&
+               (text[0] == '\0')                                      );
+    }
+
+    d_internal_spec_close(&spec);
+
+    // the tagged grammar, parsed once by each alternative
+    ok = ( ok                                                            &&
+           (d_internal_tagged(&kit, &tagged))                            &&
+           (d_parsegen_parse_bytes(tagged.reader.tables, "b", 1u, NULL,
+                                   &kit.arena, &forest, NULL) == 0)      &&
+           (forest.family_count == 2u)                                   &&
+           (d_parsegen_forest_handle(&forest, 0u) == 9u)                 &&
+           (d_parsegen_forest_handle(&forest,
+                                     forest.nodes[forest.top]
+                                         .first_family) ==
+            D_PARSEGEN_NO_HANDLE)                                        &&
+           (d_parsegen_forest_handle(&forest, forest.family_count) ==
+            D_PARSEGEN_NO_HANDLE)                                        &&
+           (d_parsegen_forest_handle(NULL, 0u) == D_PARSEGEN_NO_HANDLE)  &&
+           (d_parsegen_parse_bytes(tagged.reader.tables, "a", 1u, NULL,
+                                   &kit.arena, &forest, NULL) == 0)      &&
+           (d_parsegen_forest_handle(&forest, 0u) == 7u)                 );
+
+    d_internal_spec_close(&tagged);
+    d_internal_kit_close(&kit);
+
+    return ok;
+}
+
+/*
 d_internal_lower
   EBNF lowered to BNF, the language kept, each production's origin.
   Tests the following:
@@ -4229,6 +4352,7 @@ const struct dj_tests_section d_tests_parsegen_general[] =
     { "parsegen_general_termset",        d_internal_termset        },
     { "parsegen_general_stages",         d_internal_stages         },
     { "parsegen_general_stage_calls",    d_internal_stage_calls    },
+    { "parsegen_general_bnf_text",       d_internal_bnf_text       },
     { "parsegen_general_lower",          d_internal_lower          },
     { "parsegen_general_compose",        d_internal_compose        },
     { "parsegen_general_packs",          d_internal_packs          },
