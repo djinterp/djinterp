@@ -50,6 +50,7 @@
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_setenv
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal, d_file_dup_fd
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create, d_dir_remove_all
+#include "../../../../../inc/djinterp/c/filesys/file_ops.h"  // d_file_rename, d_file_remove
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"  // d_ostream_vprintf
@@ -298,6 +299,8 @@ struct dj_test_suite
                                                      // for as written
     bool                           spec_open;        // add_module opening
     bool                           imperative;       // a test opened by hand
+    struct dj_test_state*          state;            // results remembered
+                                                     // between runs; borrowed
 };
 
 // dj_internal_test_suite_current
@@ -554,6 +557,7 @@ d_internal_test_suite_view(
                              (node->not_run) );
     _view->skip_reason   = (node->not_run) ? "not run" : node->skip_reason;
     _view->elapsed_ns    = (node->clocked) ? (double)node->elapsed_ns : 0.0;
+    _view->not_run       = node->not_run;
 
     return;
 }
@@ -1587,9 +1591,12 @@ d_internal_test_suite_before_failed(
 }
 
 /**
- * @brief Whether a test's path passes the options' filter (d_test_selects).
+ * @brief Whether a test's path passes the options' filter (d_test_selects)
+ *        and, in a rerun, failed last time.
  *
  * @param[in] _filter  the filter text; `NULL` passes everything.
+ * @param[in] _rerun   a rerun's state, whose failures alone run; `NULL`
+ *                     for no rerun.
  * @param[in] _module  the module's name; may be `NULL`.
  * @param[in] _block   the block's name; may be `NULL`.
  * @param[in] _test    the test's name; may be `NULL`.
@@ -1603,15 +1610,17 @@ d_internal_test_suite_before_failed(
 static
 bool
 d_internal_test_suite_selected(
-    const char* _filter,
-    const char* _module,
-    const char* _block,
-    const char* _test
+    const char*                 _filter,
+    const struct dj_test_state* _rerun,
+    const char*                 _module,
+    const char*                 _block,
+    const char*                 _test
 )
 {
-    // no filter selects everything
-    if ( (!_filter) ||
-         (_filter[0] == '\0') )
+    // no filter and no rerun selects everything
+    if ( ( (!_filter) ||
+           (_filter[0] == '\0') ) &&
+         (!_rerun) )
     {
         return true;
     }
@@ -1639,8 +1648,11 @@ d_internal_test_suite_selected(
                    block,
                    test);
 
-    const bool selected = d_test_selects(_filter,
-                                         path);
+    const bool selected = ( (d_test_selects(_filter,
+                                            path)) &&
+                            ( (!_rerun) ||
+                              (d_test_state_failed_at(_rerun,
+                                                      path)) ) );
 
     // a long path's own memory
     if (path != room)
@@ -1652,8 +1664,46 @@ d_internal_test_suite_selected(
 }
 
 /**
- * @brief Whether a test opened by hand is one the filter leaves out, which
- *        then runs as a paused test left out does: nothing it checks
+ * @brief The state a suite's rerun takes its tests from: its own, when its
+ *        options ask for a rerun and the state holds a failure.
+ *
+ * @param[in] _suite  the suite.
+ * @return the state, or `NULL` when the run takes every test.
+ */
+static
+const struct dj_test_state*
+d_internal_test_suite_rerun(
+    const struct dj_test_suite* _suite
+)
+{
+    return ( (_suite->options.rerun_failed) &&
+             (d_test_state_failures(_suite->state) != 0u) )
+               ? _suite->state
+               : NULL;
+}
+
+/**
+ * @brief The state a suite takes a failed-first order from: its own, when
+ *        its options ask for one and the state holds a failure.
+ *
+ * @param[in] _suite  the suite.
+ * @return the state, or `NULL` for the run's own order.
+ */
+static
+const struct dj_test_state*
+d_internal_test_suite_first(
+    const struct dj_test_suite* _suite
+)
+{
+    return ( (_suite->options.failed_first) &&
+             (d_test_state_failures(_suite->state) != 0u) )
+               ? _suite->state
+               : NULL;
+}
+
+/**
+ * @brief Whether a test opened by hand is one the filter, or a rerun, leaves
+ *        out, which then runs as a paused test left out does: nothing it checks
  *        counts, and no view shows it. A test a spec opens was picked
  *        before it opened.
  *
@@ -1682,6 +1732,7 @@ d_internal_test_suite_unpicked(
 
     if (d_internal_test_suite_selected(
             _suite->options.filter,
+            d_internal_test_suite_rerun(_suite),
             (_suite->open_module != D_INTERNAL_TEST_SUITE_NONE)
                 ? _suite->nodes[_suite->open_module].name
                 : NULL,
@@ -2865,6 +2916,9 @@ d_test_suite_options_init(
     _options->seed            = (uint32_t)D_INTERNAL_TEST_SUITE_SEED;
     _options->report_tap      = NULL;
     _options->report_json     = NULL;
+    _options->state           = NULL;
+    _options->rerun_failed    = false;
+    _options->failed_first    = (D_INTERNAL_TEST_SUITE_FAILED_FIRST != 0);
 
     return;
 }
@@ -2894,7 +2948,13 @@ d_internal_test_suite_usage(
         "          [--report-junit=PATH] [--report-tap=PATH]\n"
         "          [--report-json=PATH] [--document=FORMAT]\n"
         "          [--split=HOW] [--output-file=PATH] [--list]\n"
-        "          [--shuffle] [--seed=N] [--help]\n"
+        "          [--shuffle] [--seed=N] [--state=PATH]\n"
+        "          [--rerun-failed] [--failed-first] [--help]\n",
+        (_program) ? _program : "tests");
+
+    // the flags, in two pieces, each within C99's 4095 characters
+    d_internal_test_suite_out_puts(
+        _out,
         "  --failures          list only failing and skipped tests\n"
         "  --tests             list every test (the default)\n"
         "  --checks            list every check as well\n"
@@ -2911,6 +2971,13 @@ d_internal_test_suite_usage(
         "                      it off\n"
         "  --seed=N            a shuffled run's seed, 1 to 4294967295, or\n"
         "                      0 (the default) for one from the clock\n"
+        "  --state=PATH        keep each test's last result and time in\n"
+        "                      that file, read as the run starts\n"
+        "  --rerun-failed      run only the tests the state file says\n"
+        "                      failed, or every test when none did\n"
+        "  --failed-first      run the tests the state file says failed\n"
+        "                      first; --no-failed-first and\n"
+        "                      --no-rerun-failed turn them off\n"
         "  --output=WHERE      write the report to stdout (the default),\n"
         "                      stderr, none (no report) or a file's path\n"
         "  --color=WHEN        auto (on a terminal, the default), always\n"
@@ -2931,7 +2998,9 @@ d_internal_test_suite_usage(
         "                      failed setup does to the tests it guards\n"
         "  --paused-tests=WHAT report (the default) or omit\n"
         "  --array-diffs=N     differences an arrays-equal failure lists,\n"
-        "                      1 to 64\n"
+        "                      1 to 64\n");
+    d_internal_test_suite_out_puts(
+        _out,
         "  --report-junit=PATH write a JUnit report there, or - for stdout\n"
         "  --report-tap=PATH   stream the tests as TAP there, or - for\n"
         "                      stdout\n"
@@ -2949,8 +3018,7 @@ d_internal_test_suite_usage(
         "                      default, none), pdf, html, markdown, tex,\n"
         "                      wiki or xml; a builder writes PDF\n"
         "  --split=HOW         whole-run (the default) or per-module\n"
-        "  --output-file=PATH  the document's path, or its container's\n",
-        (_program) ? _program : "tests");
+        "  --output-file=PATH  the document's path, or its container's\n");
 
     return;
 }
@@ -3314,6 +3382,61 @@ d_internal_test_suite_parse_order_setting(
 }
 
 /**
+ * @brief Reads one of the settings for what a run remembers between runs: a
+ *        state file's path, a rerun of last time's failures, and running
+ *        them first.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting, with a path where one is
+ *         needed, and -1 for any other.
+ */
+static
+int
+d_internal_test_suite_parse_memory_setting(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    // a state file, which needs a path, and not stdout
+    if ( (strncmp(_arg,
+                  "--state=",
+                  8) == 0)  &&
+         (_arg[8] != '\0')  &&
+         (strcmp(_arg + 8,
+                 "-") != 0) )
+    {
+        _options->state = _arg + 8;
+
+        return 1;
+    }
+
+    // a rerun of last time's failures, on or off
+    if ( (strcmp(_arg,
+                 "--rerun-failed") == 0) ||
+         (strcmp(_arg,
+                 "--no-rerun-failed") == 0) )
+    {
+        _options->rerun_failed = (_arg[2] == 'r');
+
+        return 1;
+    }
+
+    // last time's failures first, on or off
+    if ( (strcmp(_arg,
+                 "--failed-first") == 0) ||
+         (strcmp(_arg,
+                 "--no-failed-first") == 0) )
+    {
+        _options->failed_first = (_arg[2] == 'f');
+
+        return 1;
+    }
+
+    return -1;
+}
+
+/**
  * @brief Reads one of the run's settings that check more of a test than its
  *        checks: whether it leaked memory.
  *
@@ -3664,6 +3787,13 @@ d_internal_test_suite_parse_setting(
     // a report beside the run's own
     if (d_internal_test_suite_parse_report_path(_options,
                                                 _arg) == 1)
+    {
+        return true;
+    }
+
+    // what the run remembers, and what it does with it
+    if (d_internal_test_suite_parse_memory_setting(_options,
+                                                   _arg) == 1)
     {
         return true;
     }
@@ -5477,6 +5607,208 @@ d_internal_test_suite_order(
     return order;
 }
 
+// fn_test_suite_name_at
+//   function pointer: the name of the thing a run's order numbers `_index`,
+// in an array of specs.
+typedef const char* (*fn_test_suite_name_at)(const void* _items,
+                                             size_t      _index);
+
+/**
+ * @brief A module's name in an array of module specs.
+ *
+ * @param[in] _items  the array.
+ * @param[in] _index  the module.
+ * @return its name, or `NULL`.
+ */
+static
+const char*
+d_internal_test_suite_module_name_at(
+    const void* _items,
+    size_t      _index
+)
+{
+    return ((const struct dj_test_module_spec* const*)_items)[_index]->name;
+}
+
+/**
+ * @brief A block's name in a module's array of block specs.
+ *
+ * @param[in] _items  the array.
+ * @param[in] _index  the block.
+ * @return its name, or `NULL`.
+ */
+static
+const char*
+d_internal_test_suite_block_name_at(
+    const void* _items,
+    size_t      _index
+)
+{
+    return ((const struct dj_test_block_spec*)_items)[_index].name;
+}
+
+/**
+ * @brief A test's name in a block's array of test specs.
+ *
+ * @param[in] _items  the array.
+ * @param[in] _index  the test.
+ * @return its name, or `NULL`.
+ */
+static
+const char*
+d_internal_test_suite_test_name_at(
+    const void* _items,
+    size_t      _index
+)
+{
+    return ((const struct dj_test_case_spec*)_items)[_index].name;
+}
+
+/**
+ * @brief Moves the things an order numbers that hold a test that failed last
+ *        time to its front, each group keeping its order.
+ *
+ * @param[in,out] _order    the order, a number a thing.
+ * @param[in]     _count    how many.
+ * @param[in]     _first    the state the failures are read from.
+ * @param[in]     _outer    the scope's first part: "" for a run's modules,
+ *                          the module's name for its blocks and its tests.
+ * @param[in]     _inner    the block's name for its tests, or `NULL`.
+ * @param[in]     _name_at  the name of a thing.
+ * @param[in]     _items    the things.
+ * @return `false` when there was no memory, the order as it was.
+ */
+static
+bool
+d_internal_test_suite_failures_first(
+    size_t*                     _order,
+    size_t                      _count,
+    const struct dj_test_state* _first,
+    const char*                 _outer,
+    const char*                 _inner,
+    fn_test_suite_name_at       _name_at,
+    const void*                 _items
+)
+{
+    size_t* const held  = (size_t*)malloc(_count * sizeof(size_t));
+    size_t        front = 0;
+    size_t        back  = 0;
+
+    // no memory: the order as it was
+    if (!held)
+    {
+        return false;
+    }
+
+    // each thing's path, and whether it holds a failure
+    for (size_t i = 0; i < _count; i++)
+    {
+        const char* const name   = _name_at(_items,
+                                            _order[i]);
+        char              path[512] = {0};
+        const int         written = snprintf(
+                                        path,
+                                        sizeof(path),
+                                        "%s%s%s%s%s",
+                                        (_outer) ? _outer : "",
+                                        ( (_outer) &&
+                                          (_outer[0] != '\0') ) ? "/" : "",
+                                        (_inner) ? _inner : "",
+                                        (_inner) ? "/" : "",
+                                        (name) ? name : "");
+
+        // a failure first; a path too long stays in its place
+        if ( (written > 0)                     &&
+             ((size_t)written < sizeof(path))  &&
+             (d_test_state_failed_at(_first,
+                                     path)) )
+        {
+            _order[front++] = _order[i];
+        }
+        else
+        {
+            held[back++] = _order[i];
+        }
+    }
+
+    // the rest after the failures, in their order
+    for (size_t i = 0; i < back; i++)
+    {
+        _order[front + i] = held[i];
+    }
+
+    free(held);
+
+    return true;
+}
+
+/**
+ * @brief The order a spec run takes a level's things in: as written or
+ *        shuffled (d_internal_test_suite_order), then, with a failed-first
+ *        state, those holding last time's failures first.
+ *
+ * @warning Allocates when the order is not as written: free the result.
+ *
+ * @param[in] _count    how many.
+ * @param[in] _seed     the seed; 0 for as written.
+ * @param[in] _first    the state for a failed-first order, or `NULL`.
+ * @param[in] _outer    the module's name, or "" for a run's modules.
+ * @param[in] _inner    the block's name for its tests, or `NULL`.
+ * @param[in] _name_at  the name of a thing.
+ * @param[in] _items    the things.
+ * @return the order, or `NULL` for as written.
+ */
+static
+size_t*
+d_internal_test_suite_arrange(
+    size_t                      _count,
+    uint32_t                    _seed,
+    const struct dj_test_state* _first,
+    const char*                 _outer,
+    const char*                 _inner,
+    fn_test_suite_name_at       _name_at,
+    const void*                 _items
+)
+{
+    size_t* order = d_internal_test_suite_order(_count,
+                                                _seed,
+                                                _outer,
+                                                _inner);
+
+    // no failures to put first
+    if ( (!_first) ||
+         (_count < 2u) )
+    {
+        return order;
+    }
+
+    // as written, made an order to move
+    if (!order)
+    {
+        order = (size_t*)malloc(_count * sizeof(size_t));
+
+        if (!order)
+        {
+            return NULL;
+        }
+
+        for (size_t i = 0; i < _count; i++)
+        {
+            order[i] = i;
+        }
+    }
+
+    (void)d_internal_test_suite_failures_first(order,
+                                               _count,
+                                               _first,
+                                               _outer,
+                                               _inner,
+                                               _name_at,
+                                               _items);
+
+    return order;
+}
+
 /**
  * @brief Runs a spec block's tests the filter selects, in the run's order,
  *        opening the module and the block with the first.
@@ -5496,10 +5828,14 @@ d_internal_test_suite_add_block(
     bool*                             _module_open
 )
 {
-    size_t* const order      = d_internal_test_suite_order(_block->count,
-                                                           _suite->order_seed,
-                                                           _module->name,
-                                                           _block->name);
+    size_t* const order      = d_internal_test_suite_arrange(
+                                   _block->count,
+                                   _suite->order_seed,
+                                   d_internal_test_suite_first(_suite),
+                                   _module->name,
+                                   _block->name,
+                                   d_internal_test_suite_test_name_at,
+                                   _block->tests);
     bool          block_open = false;
     bool          held       = true;
 
@@ -5511,6 +5847,8 @@ d_internal_test_suite_add_block(
 
         // a test the filter leaves out opens nothing
         if (!d_internal_test_suite_selected(_suite->options.filter,
+                                            d_internal_test_suite_rerun(
+                                                _suite),
                                             _module->name,
                                             _block->name,
                                             test->name))
@@ -5572,7 +5910,8 @@ d_internal_test_suite_add_block(
 d_test_suite_add_module
   Modules and blocks open lazily, at their first selected test, so a filter
 leaves no empty headings behind it. A shuffled run takes the blocks, and each
-block's tests, in the order its seed gives (d_test_order).
+block's tests, in the order its seed gives (d_test_order); a failed-first run
+then puts those holding last time's failures first.
 */
 bool
 d_test_suite_add_module(
@@ -5587,10 +5926,14 @@ d_test_suite_add_module(
         return false;
     }
 
-    size_t* const order       = d_internal_test_suite_order(_module->count,
-                                                            _suite->order_seed,
-                                                            _module->name,
-                                                            NULL);
+    size_t* const order       = d_internal_test_suite_arrange(
+                                    _module->count,
+                                    _suite->order_seed,
+                                    d_internal_test_suite_first(_suite),
+                                    _module->name,
+                                    NULL,
+                                    d_internal_test_suite_block_name_at,
+                                    _module->blocks);
     bool          module_open = false;
     bool          held        = true;
 
@@ -6804,6 +7147,14 @@ d_internal_test_suite_report(
                                        "  order:   as the code opens its "
                                        "tests: --shuffle reorders spec "
                                        "tests only\n");
+    }
+    else if ( (d_internal_test_suite_first(_suite)) &&
+              (_suite->imperative) )
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       "  order:   as the code opens its "
+                                       "tests: --failed-first reorders "
+                                       "spec tests only\n");
     }
 
     // leak checks asked for, with nothing to make them
@@ -9009,6 +9360,131 @@ d_internal_test_suite_prepare(
 }
 
 /**
+ * @brief Binds a run's own listeners to its suite: the JUnit report, the
+ *        streams and the state, as the options ask; each says on stderr
+ *        when it cannot be bound.
+ *
+ * @param[in,out] _suite        the run's suite.
+ * @param[in]     _options      the run's options.
+ * @param[in,out] _state        the results remembered between runs, or
+ *                              `NULL`.
+ * @param[out]    _report_lost  set when one could not be bound.
+ */
+static
+void
+d_internal_test_suite_bind_own(
+    struct dj_test_suite*               _suite,
+    const struct dj_test_suite_options* _options,
+    struct dj_test_state*               _state,
+    bool*                               _report_lost
+)
+{
+    // the JUnit report, a listener of each run's; the last run's stays
+    if ( (_options->report_junit) &&
+         (!d_test_suite_report_junit(_suite,
+                                     _options->report_junit)) )
+    {
+        fprintf(stderr,
+                "error: could not make the JUnit report '%s'\n",
+                _options->report_junit);
+        *_report_lost = true;
+    }
+
+    // the streams, each a listener of each run's; the last run's stays
+    if ( (_options->report_tap) &&
+         (!d_test_suite_report_tap(_suite,
+                                   _options->report_tap)) )
+    {
+        fprintf(stderr,
+                "error: could not make the TAP stream '%s'\n",
+                _options->report_tap);
+        *_report_lost = true;
+    }
+
+    if ( (_options->report_json) &&
+         (!d_test_suite_report_json(_suite,
+                                    _options->report_json)) )
+    {
+        fprintf(stderr,
+                "error: could not make the JSON stream '%s'\n",
+                _options->report_json);
+        *_report_lost = true;
+    }
+
+    // the state, which keeps each test's result; the caller saves it
+    if ( (_state) &&
+         (!d_test_suite_remember(_suite,
+                                 _state)) )
+    {
+        fprintf(stderr,
+                "error: the state file '%s' needs the listeners "
+                "(D_CFG_TEST_LISTENERS 1)\n",
+                (_options->state) ? _options->state : "");
+        *_report_lost = true;
+    }
+
+    return;
+}
+
+/**
+ * @brief Says before a run's first test what its state file changes: that
+ *        it reruns last time's failures, or runs every test since none
+ *        failed, or runs the failures first.
+ *
+ * @param[in] _out      the report's destination.
+ * @param[in] _options  the run's options.
+ * @param[in] _state    the results remembered between runs, or `NULL`.
+ */
+static
+void
+d_internal_test_suite_memory_note(
+    const struct dj_test_suite_out*     _out,
+    const struct dj_test_suite_options* _options,
+    const struct dj_test_state*         _state
+)
+{
+    const size_t      failures = d_test_state_failures(_state);
+    const char* const tests    = (failures == 1u) ? "test" : "tests";
+
+    // nothing asked of the state
+    if ( (!_state) ||
+         ( (!_options->rerun_failed) &&
+           (!_options->failed_first) ) )
+    {
+        return;
+    }
+
+    if ( (_options->rerun_failed) &&
+         (failures == 0u) )
+    {
+        d_internal_test_suite_out_printf(_out,
+                                         "no test failed last time (%s): "
+                                         "running every test\n",
+                                         _options->state);
+    }
+    else if (_options->rerun_failed)
+    {
+        d_internal_test_suite_out_printf(_out,
+                                         "rerunning the %lu %s that failed "
+                                         "last time (%s)\n",
+                                         (unsigned long)failures,
+                                         tests,
+                                         _options->state);
+    }
+    else if (failures != 0u)
+    {
+        d_internal_test_suite_out_printf(_out,
+                                         "running first the %lu %s that "
+                                         "failed last time (%s)\n",
+                                         (unsigned long)failures,
+                                         tests,
+                                         _options->state);
+    }
+
+    return;
+}
+
+/**
  * @brief Runs every module once, in a suite of its own, and reports it.
  *
  * @param[in]  _options      the run's options.
@@ -9017,6 +9493,7 @@ d_internal_test_suite_prepare(
  * @param[in]  _count        how many there are.
  * @param[in]  _run          which run this is, from 0.
  * @param[in]  _seed         the run's seed; 0 for as written.
+ * @param[in]  _state        the results remembered between runs, or `NULL`.
  * @param[out] _summary      the run's counts.
  * @param[out] _report_lost  `true` when the JUnit report could not be made.
  * @return the run's exit code, or -1 when its suite could not be made.
@@ -9030,6 +9507,7 @@ d_internal_test_suite_run_once(
     size_t                                   _count,
     size_t                                   _run,
     uint32_t                                 _seed,
+    struct dj_test_state*                    _state,
     struct dj_test_summary*                  _summary,
     bool*                                    _report_lost
 )
@@ -9046,38 +9524,10 @@ d_internal_test_suite_run_once(
 
     d_test_suite_set_options(suite,
                              _options);
-
-    // the JUnit report, a listener of each run's; the last run's stays
-    if ( (_options->report_junit) &&
-         (!d_test_suite_report_junit(suite,
-                                     _options->report_junit)) )
-    {
-        fprintf(stderr,
-                "error: could not make the JUnit report '%s'\n",
-                _options->report_junit);
-        *_report_lost = true;
-    }
-
-    // the streams, each a listener of each run's; the last run's stays
-    if ( (_options->report_tap) &&
-         (!d_test_suite_report_tap(suite,
-                                   _options->report_tap)) )
-    {
-        fprintf(stderr,
-                "error: could not make the TAP stream '%s'\n",
-                _options->report_tap);
-        *_report_lost = true;
-    }
-
-    if ( (_options->report_json) &&
-         (!d_test_suite_report_json(suite,
-                                    _options->report_json)) )
-    {
-        fprintf(stderr,
-                "error: could not make the JSON stream '%s'\n",
-                _options->report_json);
-        *_report_lost = true;
-    }
+    d_internal_test_suite_bind_own(suite,
+                                   _options,
+                                   _state,
+                                   _report_lost);
 
     // a repeated run's own heading
     if (runs > 1)
@@ -9087,6 +9537,10 @@ d_internal_test_suite_run_once(
                                          (unsigned long)(_run + 1),
                                          (unsigned long)runs);
     }
+
+    d_internal_test_suite_memory_note(_out,
+                                      _options,
+                                      _state);
 
     // a shuffled run's seed, said before its first test, so a run that
     // crashes still says it
@@ -9100,10 +9554,14 @@ d_internal_test_suite_run_once(
     }
 
     const size_t  count = (_modules) ? _count : 0;
-    size_t* const order = d_internal_test_suite_order(count,
-                                                      _seed,
-                                                      "",
-                                                      NULL);
+    size_t* const order = d_internal_test_suite_arrange(
+                              count,
+                              _seed,
+                              d_internal_test_suite_first(suite),
+                              "",
+                              NULL,
+                              d_internal_test_suite_module_name_at,
+                              _modules);
 
     suite->order_seed = _seed;
 
@@ -9155,50 +9613,71 @@ d_internal_test_suite_run_seed(
  *        and runs none: no hook, listener or test function is called.
  *
  * @param[in] _out      the destination.
- * @param[in] _filter   the options' filter.
+ * @param[in] _options  the options: the filter, and what a state file
+ *                      changes.
+ * @param[in] _state    the results remembered between runs, or `NULL`.
  * @param[in] _modules  the module specs; `NULL` names none.
  * @param[in] _count    how many there are.
  * @param[in] _seed     the seed; 0 for as written.
- * @param[in] _clocked  whether the clock chose the seed, which then goes to
- *                      stderr, so the list stays paths.
  *
- * The destination is closed after.
+ * The destination is closed after. A seed the clock chose goes to stderr,
+ * so the list stays paths.
  */
 static
 void
 d_internal_test_suite_list_specs(
     struct dj_test_suite_out*                _out,
-    const char*                              _filter,
+    const struct dj_test_suite_options*      _options,
+    const struct dj_test_state*              _state,
     const struct dj_test_module_spec* const* _modules,
     size_t                                   _count,
-    uint32_t                                 _seed,
-    bool                                     _clocked
+    uint32_t                                 _seed
 )
 {
-    const size_t  count   = (_modules) ? _count : 0;
-    size_t* const modules = d_internal_test_suite_order(count,
-                                                        _seed,
-                                                        "",
-                                                        NULL);
+    const char* const                 filter  = _options->filter;
+    const bool                        clocked = (_options->seed == 0u);
+    const struct dj_test_state* const rerun   =
+        ( (_options->rerun_failed) &&
+          (d_test_state_failures(_state) != 0u) ) ? _state : NULL;
+    const struct dj_test_state* const first   =
+        ( (_options->failed_first) &&
+          (d_test_state_failures(_state) != 0u) ) ? _state : NULL;
+    const size_t                      count   = (_modules) ? _count : 0;
+    size_t* const                     modules =
+        d_internal_test_suite_arrange(count,
+                                      _seed,
+                                      first,
+                                      "",
+                                      NULL,
+                                      d_internal_test_suite_module_name_at,
+                                      _modules);
 
     // each module, block and test, in the run's order
     for (size_t m = 0; m < count; m++)
     {
         const struct dj_test_module_spec* const module =
             _modules[(modules) ? modules[m] : m];
-        size_t* const blocks = d_internal_test_suite_order(module->count,
-                                                           _seed,
-                                                           module->name,
-                                                           NULL);
+        size_t* const blocks = d_internal_test_suite_arrange(
+                                   module->count,
+                                   _seed,
+                                   first,
+                                   module->name,
+                                   NULL,
+                                   d_internal_test_suite_block_name_at,
+                                   module->blocks);
 
         for (size_t b = 0; b < module->count; b++)
         {
             const struct dj_test_block_spec* const block =
                 &module->blocks[(blocks) ? blocks[b] : b];
-            size_t* const tests = d_internal_test_suite_order(block->count,
-                                                              _seed,
-                                                              module->name,
-                                                              block->name);
+            size_t* const tests = d_internal_test_suite_arrange(
+                                      block->count,
+                                      _seed,
+                                      first,
+                                      module->name,
+                                      block->name,
+                                      d_internal_test_suite_test_name_at,
+                                      block->tests);
 
             for (size_t i = 0; i < block->count; i++)
             {
@@ -9206,7 +9685,8 @@ d_internal_test_suite_list_specs(
                     &block->tests[(tests) ? tests[i] : i];
 
                 // a test the filter picks
-                if (d_internal_test_suite_selected(_filter,
+                if (d_internal_test_suite_selected(filter,
+                                                   rerun,
                                                    module->name,
                                                    block->name,
                                                    test->name))
@@ -9231,7 +9711,7 @@ d_internal_test_suite_list_specs(
 
     // a seed the clock chose, said where the list is not
     if ( (_seed != 0u) &&
-         (_clocked) )
+         (clocked) )
     {
         fprintf(stderr,
                 "shuffled with seed %lu (--seed=%lu lists this order "
@@ -9280,6 +9760,7 @@ d_internal_test_suite_worse(
  * @param[in]  _modules  the module specs.
  * @param[in]  _count    how many there are.
  * @param[in]  _seed     the first run's seed; 0 for as written.
+ * @param[in]  _state    the results remembered between runs, or `NULL`.
  * @param[out] _total    the runs' counts, summed.
  * @param[out] _ran      how many runs ran.
  * @param[out] _failed   how many of them failed.
@@ -9293,6 +9774,7 @@ d_internal_test_suite_runs(
     const struct dj_test_module_spec* const* _modules,
     size_t                                   _count,
     uint32_t                                 _seed,
+    struct dj_test_state*                    _state,
     struct dj_test_summary*                  _total,
     size_t*                                  _ran,
     size_t*                                  _failed
@@ -9315,6 +9797,7 @@ d_internal_test_suite_runs(
                 run,
                 d_internal_test_suite_run_seed(_seed,
                                                run),
+                _state,
                 &summary,
                 &report_lost);
 
@@ -9351,6 +9834,80 @@ d_internal_test_suite_runs(
     return code;
 }
 
+/**
+ * @brief Reads the state file the options name, if they name one.
+ *
+ * @warning Allocates: the caller frees the state.
+ *
+ * @param[in]  _options  the run's options.
+ * @param[out] _state    receives the state, or `NULL` when none is asked.
+ * @return `false` when one was asked and could not be read, which is said
+ *         on stderr.
+ */
+static
+bool
+d_internal_test_suite_load_state(
+    const struct dj_test_suite_options* _options,
+    struct dj_test_state**              _state
+)
+{
+    *_state = NULL;
+
+    // none asked
+    if (!_options->state)
+    {
+        return true;
+    }
+
+    *_state = d_test_state_load(_options->state);
+
+    // not a state file this run reads, or no memory
+    if (!*_state)
+    {
+        fprintf(stderr,
+                "error: could not read '%s' as a state file, so the run "
+                "leaves it alone\n",
+                _options->state);
+
+        return false;
+    }
+
+    return true;
+}
+
+/**
+ * @brief Writes a run's state file, if it has one, and frees the state.
+ *
+ * @param[in] _state  the state, or `NULL`.
+ * @param[in] _path   its path, for the error.
+ * @param[in] _code   the runs' exit code.
+ * @return the exit code, an error when the file could not be written whole.
+ */
+static
+int
+d_internal_test_suite_save_state(
+    struct dj_test_state* _state,
+    const char*           _path,
+    int                   _code
+)
+{
+    int code = _code;
+
+    // a state that could not be written whole is the run's error
+    if ( (_state) &&
+         (!d_test_state_save(_state)) )
+    {
+        fprintf(stderr,
+                "error: could not write the state file '%s' whole\n",
+                (_path) ? _path : "");
+        code = D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    d_test_state_free(_state);
+
+    return code;
+}
+
 /*
 d_test_run_modules
   Every module is added even after one fails to record, so the report shows
@@ -9364,6 +9921,9 @@ an error when any run was.
   The options start where d_test_suite_options_load says, and the flags go
 over them; a refused environment value ends the run with an error, as a
 refused flag does.
+  A state file is read once, before the first run, and written once, after
+the last; one that cannot be read ends the run before any test, with an
+error, and is left as it was.
 */
 int
 d_test_run_modules(
@@ -9395,16 +9955,27 @@ d_test_run_modules(
     struct dj_test_summary total  = {0};
     size_t                 ran    = 0;
     size_t                 failed = 0;
+    struct dj_test_state*  state  = NULL;
+
+    // a state file that cannot be read is left alone, and ends the run
+    if (!d_internal_test_suite_load_state(&options,
+                                          &state))
+    {
+        d_internal_test_suite_out_close(&out);
+
+        return D_TEST_SUITE_EXIT_ERROR;
+    }
 
     // a list names the tests, in the first run's order, and runs none
     if (options.list)
     {
         d_internal_test_suite_list_specs(&out,
-                                         options.filter,
+                                         &options,
+                                         state,
                                          _modules,
                                          _count,
-                                         seed,
-                                         (options.seed == 0u));
+                                         seed);
+        d_test_state_free(state);
 
         return D_TEST_SUITE_EXIT_PASSED;
     }
@@ -9414,24 +9985,30 @@ d_test_run_modules(
                                      "== %s ==\n",
                                      (_title) ? _title : "tests");
 
-    const int code = d_internal_test_suite_runs(&options,
-                                                &out,
-                                                _modules,
-                                                _count,
-                                                seed,
-                                                &total,
-                                                &ran,
-                                                &failed);
+    const int ran_code = d_internal_test_suite_runs(&options,
+                                                    &out,
+                                                    _modules,
+                                                    _count,
+                                                    seed,
+                                                    state,
+                                                    &total,
+                                                    &ran,
+                                                    &failed);
 
     // allocation failed
-    if (code < 0)
+    if (ran_code < 0)
     {
+        d_test_state_free(state);
         d_internal_test_suite_out_close(&out);
         fprintf(stderr,
                 "fatal: could not create the test suite\n");
 
         return D_TEST_SUITE_EXIT_ERROR;
     }
+
+    const int code = d_internal_test_suite_save_state(state,
+                                                      options.state,
+                                                      ran_code);
 
     // a repeated run's totals
     if (runs > 1)
@@ -11474,7 +12051,17 @@ d_test_suite_take_stop(void)
                           "a TAP stream's path, or - for stdout"),
         D_OPTION_ENV_TEXT("report_json",
                           NULL,
-                          "a JSON stream's path, or - for stdout")
+                          "a JSON stream's path, or - for stdout"),
+        D_OPTION_ENV_TEXT("state",
+                          NULL,
+                          "a state file's path, which keeps each test's "
+                          "last result"),
+        D_OPTION_ENV_BOOL("rerun_failed",
+                          0,
+                          "run only the tests that failed last time"),
+        D_OPTION_ENV_BOOL_KNOB("failed_first",
+                               D_CFG_TEST_FAILED_FIRST,
+                               "run the tests that failed last time first")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -11895,6 +12482,19 @@ d_test_suite_take_stop(void)
         _out->report_json     = d_internal_test_suite_env_text(_env,
                                                                _scope,
                                                                "report_json");
+        _out->state           = d_internal_test_suite_env_text(_env,
+                                                               _scope,
+                                                               "state");
+        _out->rerun_failed    = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "rerun_failed",
+                                    _out->rerun_failed);
+        _out->failed_first    = d_internal_test_suite_env_bool(
+                                    _env,
+                                    _scope,
+                                    "failed_first",
+                                    _out->failed_first);
 
         const char* const output = d_internal_test_suite_env_text(_env,
                                                                   _scope,
@@ -13815,4 +14415,919 @@ d_test_seed(
     state = (uint32_t)(now ^ (now >> 32));
 
     return (d_internal_test_order_next(&state) % 99999u) + 1u;
+}
+
+
+//==============================================================================
+// 13. MEMORY BETWEEN RUNS
+//==============================================================================
+
+// D_INTERNAL_TEST_STATE_HEADER
+//   constant: a state file's first line, which names its format's version.
+#define D_INTERNAL_TEST_STATE_HEADER  "djinterp-test-state 1"
+
+// dj_internal_test_state_entry
+//   struct: one test's line: its result and time as the file held them, and
+// as the run leaves them.
+struct dj_internal_test_state_entry
+{
+    char*  path;    // module/block/test; owned
+    int    was;     // D_TEST_STATE_*, as read; NONE for a new test
+    double was_ns;  // its time, as read
+    int    now;     // as the run leaves it
+    double now_ns;  // and its time
+    bool   told;    // the run gave it a result
+};
+
+// dj_test_state
+//   struct: the tests' lines, sorted by path, so the tests beneath a path
+// sit together.
+struct dj_test_state
+{
+    char*                                path;      // the file; owned
+    struct dj_internal_test_state_entry* entries;
+    size_t                               count;
+    size_t                               capacity;
+    size_t                               failures;  // as read
+    bool                                 lost;      // a result not kept
+};
+
+/**
+ * @brief Where a path's line is, or would go, in a state's sorted lines.
+ *
+ * @param[in]  _state  the state.
+ * @param[in]  _path   the path.
+ * @param[out] _found  `true` when the line is there.
+ * @return the line's place, or the place it would take.
+ */
+static
+size_t
+d_internal_test_state_find(
+    const struct dj_test_state* _state,
+    const char*                 _path,
+    bool*                       _found
+)
+{
+    size_t low  = 0;
+    size_t high = _state->count;
+
+    // the first line not before the path
+    while (low < high)
+    {
+        const size_t mid = low + ((high - low) / 2u);
+
+        if (strcmp(_state->entries[mid].path,
+                   _path) < 0)
+        {
+            low = mid + 1u;
+        }
+        else
+        {
+            high = mid;
+        }
+    }
+
+    *_found = ( (low < _state->count) &&
+                (strcmp(_state->entries[low].path,
+                        _path) == 0) );
+
+    return low;
+}
+
+/**
+ * @brief Puts a new line in a state at its place, with no result yet.
+ *
+ * @param[in,out] _state  the state.
+ * @param[in]     _at     its place (d_internal_test_state_find).
+ * @param[in]     _path   its path, which the state takes and frees.
+ * @return the line, or `NULL` when there was no memory, the path freed.
+ */
+static
+struct dj_internal_test_state_entry*
+d_internal_test_state_insert(
+    struct dj_test_state* _state,
+    size_t                _at,
+    char*                 _path
+)
+{
+    struct dj_internal_test_state_entry* entry = NULL;
+
+    // room for one more
+    if (_state->count == _state->capacity)
+    {
+        const size_t                         capacity =
+            (_state->capacity != 0u) ? (_state->capacity * 2u) : 64u;
+        struct dj_internal_test_state_entry* entries  =
+            (struct dj_internal_test_state_entry*)realloc(
+                _state->entries,
+                capacity * sizeof(*entries));
+
+        if (!entries)
+        {
+            free(_path);
+
+            return NULL;
+        }
+
+        _state->entries  = entries;
+        _state->capacity = capacity;
+    }
+
+    memmove(&_state->entries[_at + 1u],
+            &_state->entries[_at],
+            (_state->count - _at) * sizeof(*entry));
+    _state->count++;
+    entry         = &_state->entries[_at];
+    entry->path   = _path;
+    entry->was    = D_TEST_STATE_NONE;
+    entry->was_ns = 0.0;
+    entry->now    = D_TEST_STATE_NONE;
+    entry->now_ns = 0.0;
+    entry->told   = false;
+
+    return entry;
+}
+
+/**
+ * @brief A result's word in a state file.
+ *
+ * @param[in] _result  D_TEST_STATE_*.
+ * @return "passed", "failed" or "skipped"; `NULL` for none.
+ */
+static
+const char*
+d_internal_test_state_word(
+    int _result
+)
+{
+    return (_result == D_TEST_STATE_PASSED)  ? "passed"
+         : (_result == D_TEST_STATE_FAILED)  ? "failed"
+         : (_result == D_TEST_STATE_SKIPPED) ? "skipped"
+                                             : NULL;
+}
+
+/**
+ * @brief A state file's path, unescaped: "\\" a backslash, "\n" a line
+ *        feed and "\r" a return.
+ *
+ * @warning Allocates: the caller frees the result.
+ *
+ * @param[in] _at   the path's first byte.
+ * @param[in] _end  past its last.
+ * @return the path, or `NULL` when there was no memory.
+ */
+static
+char*
+d_internal_test_state_unescape(
+    const char* _at,
+    const char* _end
+)
+{
+    char* const path = (char*)malloc((size_t)(_end - _at) + 1u);
+    size_t      n    = 0;
+
+    if (!path)
+    {
+        return NULL;
+    }
+
+    // each byte, a backslash and the one after it as one
+    for (const char* at = _at; at < _end; at++)
+    {
+        if ( (*at == '\\') &&
+             (at + 1 < _end) )
+        {
+            at++;
+            path[n++] = (*at == 'n') ? '\n'
+                      : (*at == 'r') ? '\r'
+                                     : *at;
+        }
+        else
+        {
+            path[n++] = *at;
+        }
+    }
+
+    path[n] = '\0';
+
+    return path;
+}
+
+/**
+ * @brief Reads a state file's line: its result, its time and its path,
+ *        unescaped, into the state.
+ *
+ * @param[in,out] _state   the state.
+ * @param[in]     _line    the line, its line break gone.
+ * @param[in]     _length  its length.
+ * @return `false` for a line that is not a state file's, or no memory.
+ */
+static
+bool
+d_internal_test_state_line(
+    struct dj_test_state* _state,
+    const char*           _line,
+    size_t                _length
+)
+{
+    static const char* const words[3] = { "passed", "failed", "skipped" };
+    const char* const        end      = _line + _length;
+    const char*              at       = _line;
+    int                      result   = D_TEST_STATE_NONE;
+    double                   ns       = 0.0;
+
+    // the result's word, and a space
+    for (int i = 0; i < 3; i++)
+    {
+        const size_t length = strlen(words[i]);
+
+        if ( (_length > length)     &&
+             (memcmp(_line,
+                     words[i],
+                     length) == 0)  &&
+             (_line[length] == ' ') )
+        {
+            result = i + 1;
+            at     = _line + length + 1u;
+        }
+    }
+
+    if (result == D_TEST_STATE_NONE)
+    {
+        return false;
+    }
+
+    // the time's digits, and a space
+    if ( (at >= end)  ||
+         (*at < '0')  ||
+         (*at > '9') )
+    {
+        return false;
+    }
+
+    while ( (at < end)    &&
+            (*at >= '0')  &&
+            (*at <= '9') )
+    {
+        ns = (ns * 10.0) + (double)(*at - '0');
+        at++;
+    }
+
+    if ( (at >= end)   ||
+         (*at != ' ')  ||
+         (at + 1 >= end) )
+    {
+        return false;
+    }
+
+    char* const path = d_internal_test_state_unescape(at + 1,
+                                                      end);
+
+    if (!path)
+    {
+        return false;
+    }
+
+    bool                                 found = false;
+    const size_t                         place = d_internal_test_state_find(
+                                                     _state,
+                                                     path,
+                                                     &found);
+    struct dj_internal_test_state_entry* entry =
+        (found) ? &_state->entries[place]
+                : d_internal_test_state_insert(_state,
+                                               place,
+                                               path);
+
+    // a line given twice: the last holds
+    if (found)
+    {
+        free(path);
+        _state->failures -= (entry->was == D_TEST_STATE_FAILED) ? 1u : 0u;
+    }
+
+    if (!entry)
+    {
+        return false;
+    }
+
+    entry->was        = result;
+    entry->was_ns     = ns;
+    entry->now        = result;
+    entry->now_ns     = ns;
+    _state->failures += (result == D_TEST_STATE_FAILED) ? 1u : 0u;
+
+    return true;
+}
+
+/**
+ * @brief Reads a whole file into memory, a NUL after it.
+ *
+ * @param[in]  _file    the file, open for reading.
+ * @param[out] _length  receives its length.
+ * @return the bytes, which the caller frees, or `NULL` when they could not
+ *         be read or kept.
+ */
+static
+char*
+d_internal_test_state_slurp(
+    FILE*   _file,
+    size_t* _length
+)
+{
+    size_t capacity = 4096u;
+    size_t length   = 0u;
+    char*  text     = (char*)malloc(capacity);
+
+    // each piece, until the end or an error
+    while (text)
+    {
+        const size_t got = fread(text + length,
+                                 1u,
+                                 capacity - length - 1u,
+                                 _file);
+
+        length += got;
+
+        if (length + 1u < capacity)
+        {
+            break;
+        }
+
+        char* const grown = (char*)realloc(text,
+                                           capacity * 2u);
+
+        if (!grown)
+        {
+            free(text);
+
+            return NULL;
+        }
+
+        text      = grown;
+        capacity *= 2u;
+    }
+
+    if ( (!text) ||
+         (ferror(_file)) )
+    {
+        free(text);
+
+        return NULL;
+    }
+
+    text[length] = '\0';
+    *_length     = length;
+
+    return text;
+}
+
+/**
+ * @brief Reads a state file's text into a state: its first line, then a
+ *        test a line.
+ *
+ * @param[in,out] _state   the state, empty.
+ * @param[in]     _text    the text.
+ * @param[in]     _length  its length; 0 for an empty file, which holds no
+ *                         test.
+ * @return `false` when the text is not a state file this version reads.
+ */
+static
+bool
+d_internal_test_state_parse(
+    struct dj_test_state* _state,
+    const char*           _text,
+    size_t                _length
+)
+{
+    const char* const end   = _text + _length;
+    const char*       line  = _text;
+    bool              first = true;
+
+    // each line, a CR before its LF dropped; an empty one is skipped
+    while (line < end)
+    {
+        const char* const feed   = (const char*)memchr(line,
+                                                       '\n',
+                                                       (size_t)(end - line));
+        const char* const stop   = (feed) ? feed : end;
+        size_t            length = (size_t)(stop - line);
+
+        if ( (length != 0u) &&
+             (line[length - 1u] == '\r') )
+        {
+            length--;
+        }
+
+        if (first)
+        {
+            // the format's name and version, exactly
+            if ( (length != strlen(D_INTERNAL_TEST_STATE_HEADER)) ||
+                 (memcmp(line,
+                         D_INTERNAL_TEST_STATE_HEADER,
+                         length) != 0) )
+            {
+                return false;
+            }
+
+            first = false;
+        }
+        else if ( (length != 0u) &&
+                  (!d_internal_test_state_line(_state,
+                                               line,
+                                               length)) )
+        {
+            return false;
+        }
+
+        line = (feed) ? (feed + 1) : end;
+    }
+
+    return true;
+}
+
+/*
+d_test_state_load
+  A file that does not exist is a new state, as an empty one is: the run
+writes it when it ends.
+*/
+struct dj_test_state*
+d_test_state_load(
+    const char* _path
+)
+{
+    struct dj_test_state* state  = NULL;
+    FILE*                 file   = NULL;
+    char*                 text   = NULL;
+    size_t                length = 0u;
+    bool                  good   = true;
+
+    // parameter validation
+    if ( (!_path) ||
+         (_path[0] == '\0') )
+    {
+        return NULL;
+    }
+
+    state = (struct dj_test_state*)calloc(1u,
+                                          sizeof(*state));
+
+    if (!state)
+    {
+        return NULL;
+    }
+
+    state->path = d_internal_test_suite_junit_copy(_path);
+    errno       = 0;
+    file        = (state->path) ? d_internal_test_suite_fopen(_path,
+                                                              "rb")
+                                : NULL;
+
+    // no file yet is a new state; any other failure leaves the file alone
+    if (!file)
+    {
+        good = ( (state->path) &&
+                 (errno == ENOENT) );
+    }
+    else
+    {
+        text = d_internal_test_state_slurp(file,
+                                           &length);
+        fclose(file);
+        good = ( (text) &&
+                 (d_internal_test_state_parse(state,
+                                              text,
+                                              length)) );
+        free(text);
+    }
+
+    if (!good)
+    {
+        d_test_state_free(state);
+
+        return NULL;
+    }
+
+    return state;
+}
+
+/**
+ * @brief Writes a path as a state file's line ends it: a backslash as two,
+ *        a line feed as "\n" and a return as "\r".
+ *
+ * @param[in] _file  the file.
+ * @param[in] _path  the path.
+ */
+static
+void
+d_internal_test_state_put_path(
+    FILE*       _file,
+    const char* _path
+)
+{
+    for (const char* c = _path; *c != '\0'; c++)
+    {
+        if (*c == '\\')
+        {
+            fputs("\\\\",
+                  _file);
+        }
+        else if (*c == '\n')
+        {
+            fputs("\\n",
+                  _file);
+        }
+        else if (*c == '\r')
+        {
+            fputs("\\r",
+                  _file);
+        }
+        else
+        {
+            fputc(*c,
+                  _file);
+        }
+    }
+
+    fputc('\n',
+          _file);
+
+    return;
+}
+
+/*
+d_test_state_save
+  The lines go out sorted by path, as they are kept. A file beside the state
+file takes them, then replaces it (d_file_rename, atomic within a
+filesystem); a write that fails removes it and leaves the state file as it
+was.
+*/
+bool
+d_test_state_save(
+    const struct dj_test_state* _state
+)
+{
+    // parameter validation
+    if ( (!_state) ||
+         (!_state->path) )
+    {
+        return false;
+    }
+
+    const size_t length = strlen(_state->path);
+    char* const  temp   = (char*)malloc(length + 5u);
+    FILE*        file   = NULL;
+    bool         good   = false;
+
+    if (!temp)
+    {
+        return false;
+    }
+
+    memcpy(temp,
+           _state->path,
+           length);
+    memcpy(temp + length,
+           ".tmp",
+           5u);
+    file = d_internal_test_suite_fopen(temp,
+                                       "wb");
+
+    // each test with a result, after the format's line
+    if (file)
+    {
+        fputs(D_INTERNAL_TEST_STATE_HEADER "\n",
+              file);
+
+        for (size_t i = 0; i < _state->count; i++)
+        {
+            const struct dj_internal_test_state_entry* const entry =
+                &_state->entries[i];
+            const char* const                                word  =
+                d_internal_test_state_word(entry->now);
+
+            if (word)
+            {
+                fprintf(file,
+                        "%s %.0f ",
+                        word,
+                        (entry->now_ns > 0.0) ? entry->now_ns : 0.0);
+                d_internal_test_state_put_path(file,
+                                               entry->path);
+            }
+        }
+
+        good = (!ferror(file));
+        good = ( (fclose(file) == 0) &&
+                 (good) );
+        good = ( (good) &&
+                 (d_file_rename(temp,
+                                _state->path,
+                                1) == 0) );
+
+        // a file half written, or not moved, goes
+        if (!good)
+        {
+            (void)d_file_remove(temp);
+        }
+    }
+
+    free(temp);
+
+    return ( (good) &&
+             (!_state->lost) );
+}
+
+/*
+d_test_state_free
+  The file is left as it is.
+*/
+void
+d_test_state_free(
+    struct dj_test_state* _state
+)
+{
+    if (!_state)
+    {
+        return;
+    }
+
+    for (size_t i = 0; i < _state->count; i++)
+    {
+        free(_state->entries[i].path);
+    }
+
+    free(_state->entries);
+    free(_state->path);
+    free(_state);
+
+    return;
+}
+
+/*
+d_test_state_record
+  A test new to the state takes a line, which a first read never had; one
+that had failed in the run keeps its failure, as a repeated run's test does
+that failed in any run. A line that cannot be kept marks the state, which
+then says on saving that it could not keep everything.
+*/
+void
+d_test_state_record(
+    struct dj_test_state* _state,
+    const char*           _path,
+    int                   _result,
+    double                _elapsed_ns
+)
+{
+    // parameter validation
+    if ( (!_state)  ||
+         (!_path)   ||
+         (!d_internal_test_state_word(_result)) )
+    {
+        return;
+    }
+
+    bool                                 found = false;
+    const size_t                         place = d_internal_test_state_find(
+                                                     _state,
+                                                     _path,
+                                                     &found);
+    struct dj_internal_test_state_entry* entry =
+        (found) ? &_state->entries[place]
+                : d_internal_test_state_insert(
+                      _state,
+                      place,
+                      d_internal_test_suite_junit_copy(_path));
+
+    // no memory for a new line
+    if ( (!entry) ||
+         (!entry->path) )
+    {
+        if ( (entry) &&
+             (!entry->path) )
+        {
+            memmove(&_state->entries[place],
+                    &_state->entries[place + 1u],
+                    (_state->count - place - 1u) * sizeof(*entry));
+            _state->count--;
+        }
+
+        _state->lost = true;
+
+        return;
+    }
+
+    // a failure in the run holds
+    if ( (!entry->told) ||
+         (entry->now != D_TEST_STATE_FAILED) )
+    {
+        entry->now = _result;
+    }
+
+    // an untimed test keeps the time it had
+    if (_elapsed_ns > 0.0)
+    {
+        entry->now_ns = _elapsed_ns;
+    }
+
+    entry->told = true;
+
+    return;
+}
+
+/*
+d_test_state_last
+  The line as it was read; a line the run added has none.
+*/
+int
+d_test_state_last(
+    const struct dj_test_state* _state,
+    const char*                 _path,
+    double*                     _elapsed_ns
+)
+{
+    bool found = false;
+
+    if (_elapsed_ns)
+    {
+        *_elapsed_ns = 0.0;
+    }
+
+    // parameter validation
+    if ( (!_state) ||
+         (!_path) )
+    {
+        return D_TEST_STATE_NONE;
+    }
+
+    const size_t place = d_internal_test_state_find(_state,
+                                                    _path,
+                                                    &found);
+
+    if (!found)
+    {
+        return D_TEST_STATE_NONE;
+    }
+
+    if (_elapsed_ns)
+    {
+        *_elapsed_ns = _state->entries[place].was_ns;
+    }
+
+    return _state->entries[place].was;
+}
+
+/*
+d_test_state_failed_at
+  The tests beneath a path sit after it, sorted, from the first line not
+before it: each line from there that starts with the path, followed by
+nothing or by '/', is the path's own or beneath it.
+*/
+bool
+d_test_state_failed_at(
+    const struct dj_test_state* _state,
+    const char*                 _path
+)
+{
+    bool found = false;
+
+    // parameter validation
+    if ( (!_state)  ||
+         (!_path)   ||
+         (_state->failures == 0u) )
+    {
+        return false;
+    }
+
+    const size_t length = strlen(_path);
+
+    // each line starting with the path
+    for (size_t i = d_internal_test_state_find(_state,
+                                               _path,
+                                               &found);
+         ( (i < _state->count) &&
+           (strncmp(_state->entries[i].path,
+                    _path,
+                    length) == 0) );
+         i++)
+    {
+        const char next = _state->entries[i].path[length];
+
+        if ( ( (next == '\0') ||
+               (next == '/') ) &&
+             (_state->entries[i].was == D_TEST_STATE_FAILED) )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/*
+d_test_state_failures
+  As read: the run's own results do not change it.
+*/
+size_t
+d_test_state_failures(
+    const struct dj_test_state* _state
+)
+{
+    return (_state) ? _state->failures : 0u;
+}
+
+/*
+d_test_state_listen
+  A test's result is the streams': skipped, failed (a failed check, or none
+at all) or passed. A test the run stopped before is told as skipped, "not
+run", and keeps its line.
+*/
+int
+d_test_state_listen(
+    void*                               _context,
+    const struct dj_test_event_payload* _payload
+)
+{
+    struct dj_test_state* const                  state =
+        (struct dj_test_state*)_context;
+    const struct dj_test_suite_event_node* const node  =
+        (_payload) ? (const struct dj_test_suite_event_node*)_payload->context
+                   : NULL;
+
+    // a test's end, which it reached
+    if ( (!state)                                   ||
+         (!node)                                    ||
+         (_payload->kind != D_TEST_EVENT_TEST_END)  ||
+         (node->not_run) )
+    {
+        return D_TEST_VERDICT_PASS;
+    }
+
+    const char* const module = (node->module) ? node->module : "";
+    const char* const block  = (node->block) ? node->block : "";
+    const char* const name   = (node->name) ? node->name : "";
+    const size_t      length = strlen(module) + strlen(block) +
+                               strlen(name) + 3u;
+    char* const       path   = (char*)malloc(length);
+
+    // no memory: the result is lost, and the state says so
+    if (!path)
+    {
+        state->lost = true;
+
+        return D_TEST_VERDICT_PASS;
+    }
+
+    (void)snprintf(path,
+                   length,
+                   "%s/%s/%s",
+                   module,
+                   block,
+                   name);
+    d_test_state_record(state,
+                        path,
+                        (node->skipped) ? D_TEST_STATE_SKIPPED
+                        : ( (node->checks_failed != 0u) ||
+                            (node->checks == 0u) ) ? D_TEST_STATE_FAILED
+                                                   : D_TEST_STATE_PASSED,
+                        node->elapsed_ns);
+    free(path);
+
+    return D_TEST_VERDICT_PASS;
+}
+
+/*
+d_test_suite_remember
+  The state's listener is the suite's own, as the JUnit report's is, so a
+quiet run keeps its results too.
+*/
+bool
+d_test_suite_remember(
+    struct dj_test_suite* _suite,
+    struct dj_test_state* _state
+)
+{
+    // parameter validation; one state a suite
+    if ( (!_suite)  ||
+         (!_state)  ||
+         (_suite->state) )
+    {
+        return false;
+    }
+
+    const size_t on = d_test_suite_on(_suite,
+                                      D_TEST_EVENT_TEST_END,
+                                      d_test_state_listen,
+                                      _state);
+
+    // no listeners to bind it by
+    if (on == 0u)
+    {
+        return false;
+    }
+
+    _suite->listeners[on - 1u].own = true;
+    _suite->state                  = _state;
+
+    return true;
 }

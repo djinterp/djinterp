@@ -125,6 +125,10 @@ struct dj_ostream;
 //   list names the tests a run would run, in its order, and runs none
 // (--list). shuffle runs the tests in an order seed decides, the clock
 // choosing one when seed is 0 (--shuffle, --seed); test_suite.h, 3.15.
+//   state, a path, is read by d_test_run_modules, which keeps each test's
+// last result and time in that file (--state). rerun_failed runs only the
+// tests it says failed last time (--rerun-failed), and failed_first runs
+// them first (--failed-first); test_suite.h, 3.16.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -159,6 +163,9 @@ struct dj_test_suite_options
     uint32_t           seed;             // its seed; 0 for the clock's
     const char*        report_tap;       // a TAP stream's path, or "-"
     const char*        report_json;      // a JSON stream's path, or "-"
+    const char*        state;            // a state file's path, or NULL
+    bool               rerun_failed;     // run only last time's failures
+    bool               failed_first;     // run last time's failures first
 };
 
 

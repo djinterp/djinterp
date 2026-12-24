@@ -68,7 +68,8 @@
 * exit or by a signal, in a child process (D_TEST_EXPECT_EXIT, 4.4).
 *   A run's tests can be listed without running them, picked by a filter of
 * patterns over their paths, and run in a shuffled order whose seed the run
-* names (3.15).
+* names (3.15). A run can keep each test's last result and time in a state
+* file, then rerun only the tests that failed or run them first (3.16).
 * d_test_run_modules reads each from its command-line flag, and a report
 * builder's three more (output/test_report_runner.h); --help lists them.
 *   A run tells its listeners what happens in it, as the event alphabet's
@@ -165,6 +166,11 @@ TABLE OF CONTENTS
     16. Streams
          1.  D_TEST_STREAM_TAP
          2.  D_TEST_STREAM_JSON
+    17. Run memory
+         1.  D_TEST_STATE_NONE
+         2.  D_TEST_STATE_PASSED
+         3.  D_TEST_STATE_FAILED
+         4.  D_TEST_STATE_SKIPPED
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -189,6 +195,7 @@ TABLE OF CONTENTS
          4.  dj_test_junit
          5.  dj_test_watchdog
          6.  dj_test_stream
+         7.  dj_test_state
 3.  FUNCTIONS
     ---------
     1.  Lifetime and options
@@ -206,6 +213,7 @@ TABLE OF CONTENTS
     13. Endings
     14. Leaks
     15. Selection and order
+    16. Memory between runs
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -615,6 +623,29 @@ struct dj_ostream;
 // happens.
 #define D_TEST_STREAM_JSON  1
 
+// 1.17   Run memory
+//------------------------------------------------------------------------------
+// 1.17.1
+// D_TEST_STATE_NONE
+//   constant: a state file has no line for the test.
+#define D_TEST_STATE_NONE     0
+
+// 1.17.2
+// D_TEST_STATE_PASSED
+//   constant: the test passed when it last ran.
+#define D_TEST_STATE_PASSED   1
+
+// 1.17.3
+// D_TEST_STATE_FAILED
+//   constant: the test failed when it last ran: a failed check, or none at
+// all.
+#define D_TEST_STATE_FAILED   2
+
+// 1.17.4
+// D_TEST_STATE_SKIPPED
+//   constant: the test was skipped when it last ran.
+#define D_TEST_STATE_SKIPPED  3
+
 
 //==============================================================================
 // 2.  TYPES
@@ -787,9 +818,11 @@ struct dj_test_suite_event_node
     const char* block;          // the block it is in, or is; NULL for a module
     size_t      checks;         // a test's checks so far
     size_t      checks_failed;  // and failed
-    bool        skipped;        // a skipped test
+    bool        skipped;        // a skipped test, or one not run
     const char* skip_reason;    // may be NULL
     double      elapsed_ns;     // a timed test's time, at its end
+    bool        not_run;        // a test reached after the run stopped,
+                                // told as skipped, "not run"
 };
 
 // 2.6.2
@@ -833,6 +866,12 @@ struct dj_test_watchdog;
 //   struct: an opaque TAP or JSON stream, a listener's state: made by
 // d_test_stream_new and freed by d_test_stream_free.
 struct dj_test_stream;
+
+// 2.6.7
+// dj_test_state
+//   struct: an opaque state, each test's last result and time as a state file
+// keeps them: made by d_test_state_load and freed by d_test_state_free.
+struct dj_test_state;
 
 
 //==============================================================================
@@ -1522,9 +1561,10 @@ d_test_suite_take_stop(void);
     // stop_on_failure, max_failures, repeat, repeat_until, update,
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
     // array_diffs, break_on, keep_temp, leak_check, list, shuffle, seed,
-    // report_junit, report_tap and report_json. A time limit's mode the build
-    // has not got is an unbuilt value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  27u
+    // report_junit, report_tap, report_json, state, rerun_failed and
+    // failed_first. A time limit's mode the build has not got is an unbuilt
+    // value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  30u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -2173,6 +2213,158 @@ d_test_order(
 uint32_t
 d_test_seed(
     uint32_t _seed
+);
+
+// 3.16   Memory between runs
+//------------------------------------------------------------------------------
+// A state file keeps each test's last result and time by its path, as text: a
+// first line, "djinterp-test-state 1", then a line a test, its result
+// (passed, failed or skipped), its time in nanoseconds (0 for none) and its
+// path, a backslash written as two and a line break as \n. With a state file
+// (--state=PATH) a run reads it as it starts and writes it again when it
+// ends: each test the run ended takes its new result, and its new time when
+// it was timed; a test that failed in any run of a repeated run stays failed;
+// every other line stays as it was, a test the run stopped before too. With
+// rerun_failed on (--rerun-failed) the run takes only the tests the file
+// says failed, and every test when none did; with failed_first on
+// (--failed-first) it runs them first: at each level, the modules, blocks
+// and tests holding a failure before the rest, each group in the order the
+// run would take otherwise, shuffled or as written. Both read the file as it
+// was when the run started. An imperative suite runs its tests in the order
+// its code opens them, and leaves out those a rerun does not take. Both
+// faces' runners call the functions below.
+
+/**
+ * @brief Reads a state file.
+ *
+ * @warning Allocates: free with d_test_state_free.
+ *
+ * @param[in] _path  the file; one that does not exist yet, or is empty, is a
+ *                   state with no test in it.
+ * @return the state, or `NULL` when the file cannot be read, is not a state
+ *         file this version reads (its first line says), or memory ran out:
+ *         a run then leaves the file alone.
+ */
+struct dj_test_state*
+d_test_state_load(
+    const char* _path
+);
+
+/**
+ * @brief Writes a state to the file it was read from: to a file beside it,
+ *        named for it with ".tmp" added, then over it, so a run that ends
+ *        while writing leaves the old file whole.
+ *
+ * @param[in] _state  the state.
+ * @return `true` when the file holds every result the state was given.
+ */
+bool
+d_test_state_save(
+    const struct dj_test_state* _state
+);
+
+/**
+ * @brief Frees a state, its file untouched.
+ *
+ * @param[in] _state  the state; `NULL` is ignored.
+ */
+void
+d_test_state_free(
+    struct dj_test_state* _state
+);
+
+/**
+ * @brief Keeps a test's new result and time, which the state writes when it
+ *        is saved.
+ *
+ * @param[in,out] _state       the state.
+ * @param[in]     _path        the test's path, module/block/test.
+ * @param[in]     _result      D_TEST_STATE_PASSED, D_TEST_STATE_FAILED or
+ *                             D_TEST_STATE_SKIPPED; anything else is
+ *                             ignored.
+ * @param[in]     _elapsed_ns  its time; 0 for untimed, which keeps the time
+ *                             it had.
+ *
+ * A failure the state was given stays, whatever the same test does after.
+ */
+void
+d_test_state_record(
+    struct dj_test_state* _state,
+    const char*           _path,
+    int                   _result,
+    double                _elapsed_ns
+);
+
+/**
+ * @brief A test's result and time as the file held them when it was read.
+ *
+ * @param[in]  _state       the state; `NULL` holds no test.
+ * @param[in]  _path        the test's path.
+ * @param[out] _elapsed_ns  receives its time, 0 for none; may be `NULL`.
+ * @return D_TEST_STATE_PASSED, D_TEST_STATE_FAILED, D_TEST_STATE_SKIPPED,
+ *         or D_TEST_STATE_NONE when the file had no line for it.
+ */
+int
+d_test_state_last(
+    const struct dj_test_state* _state,
+    const char*                 _path,
+    double*                     _elapsed_ns
+);
+
+/**
+ * @brief Whether the test a path names, or any test beneath it, failed as
+ *        the file held them when it was read.
+ *
+ * @param[in] _state  the state; `NULL` holds no test.
+ * @param[in] _path   a module's name, module/block, or a test's path.
+ * @return `true` when one did.
+ */
+bool
+d_test_state_failed_at(
+    const struct dj_test_state* _state,
+    const char*                 _path
+);
+
+/**
+ * @brief How many tests failed as the file held them when it was read.
+ *
+ * @param[in] _state  the state; `NULL` holds no test.
+ * @return how many.
+ */
+size_t
+d_test_state_failures(
+    const struct dj_test_state* _state
+);
+
+/**
+ * @brief A listener for test_end that keeps each test's result and time in
+ *        a state (d_test_state_record); a test not run keeps its line.
+ *
+ * @param[in] _context  the state.
+ * @param[in] _payload  the event.
+ * @return D_TEST_VERDICT_PASS.
+ */
+int
+d_test_state_listen(
+    void*                               _context,
+    const struct dj_test_event_payload* _payload
+);
+
+/**
+ * @brief Binds a state to a suite: the suite keeps each test's result in it,
+ *        in a quiet run too, and takes a rerun's tests and a failed-first
+ *        order from it, as its options ask.
+ *
+ * @param[in,out] _suite  the suite.
+ * @param[in]     _state  the state, which must outlive the suite; saving it
+ *                        is the caller's.
+ * @return `true` when bound; `false` with no listeners to bind it by, or a
+ *         state bound already.
+ */
+bool
+d_test_suite_remember(
+    struct dj_test_suite* _suite,
+    struct dj_test_state* _state
 );
 
 

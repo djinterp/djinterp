@@ -1065,6 +1065,9 @@ enum class DTestOption
     list,             // field<bool>           (name the tests, run none)
     shuffle,          // field<bool>           (a shuffled order)
     seed,             // field<re_std::uint32_t> (0 for the clock's)
+    state,            // field<std::string>    (a state file's path)
+    rerun_failed,     // field<bool>           (last time's failures only)
+    failed_first,     // field<bool>           (last time's failures first)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1178,9 +1181,12 @@ struct DTestOptionSet
           shuffle(D_INTERNAL_TEST_SUITE_SHUFFLE != 0),
           seed(static_cast<re_std::uint32_t>(
               D_INTERNAL_TEST_SUITE_SEED)),
+          rerun_failed(false),
+          failed_first(D_INTERNAL_TEST_SUITE_FAILED_FIRST != 0),
           report_junit(),
           report_tap(),
           report_json(),
+          state(),
           format_test("{index}. {name} [{status}] {duration}"),
           format_module("{name}"),
           format_summary("{passed}/{total} passed, {failed} failed, "
@@ -1268,9 +1274,12 @@ struct DTestOptionSet
     bool                    list;             // list
     bool                    shuffle;          // shuffle
     re_std::uint32_t        seed;             // seed
+    bool                    rerun_failed;     // rerun_failed
+    bool                    failed_first;     // failed_first
     std::string             report_junit;     // report_junit
     std::string             report_tap;       // report_tap
     std::string             report_json;      // report_json
+    std::string             state;            // state
     std::string             format_test;      // format_test
     std::string             format_module;    // format_module
     std::string             format_summary;   // format_summary
@@ -1425,6 +1434,15 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(seed,
                          seed,
                          re_std::uint32_t)
+    D_INTERNAL_TEST_SLOT(state,
+                         state,
+                         std::string)
+    D_INTERNAL_TEST_SLOT(rerun_failed,
+                         rerun_failed,
+                         bool)
+    D_INTERNAL_TEST_SLOT(failed_first,
+                         failed_first,
+                         bool)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1630,6 +1648,18 @@ D_INTERNAL_TEST_RO(run_seed,
                    DTestOption::seed,
                    seed,
                    re_std::uint32_t)
+D_INTERNAL_TEST_RO(run_state,
+                   DTestOption::state,
+                   state,
+                   std::string)
+D_INTERNAL_TEST_RO(run_rerun_failed,
+                   DTestOption::rerun_failed,
+                   rerun_failed,
+                   bool)
+D_INTERNAL_TEST_RO(run_failed_first,
+                   DTestOption::failed_first,
+                   failed_first,
+                   bool)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

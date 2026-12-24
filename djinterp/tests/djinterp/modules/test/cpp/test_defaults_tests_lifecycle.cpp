@@ -24,7 +24,7 @@
 #include <cstdio>   // std::remove
 #include <cstdlib>  // std::free, std::malloc
 #include <cstring>  // std::memset
-#include <fstream>  // std::ifstream
+#include <fstream>  // std::ifstream, std::ofstream
 #include <iterator> // std::istreambuf_iterator
 #include <string>   // std::string
 #include <vector>   // std::vector
@@ -565,6 +565,19 @@ namespace
 
         return std::string(std::istreambuf_iterator<char>(in),
                            std::istreambuf_iterator<char>());
+    }
+
+    bool write_file(
+        const std::string& _path,
+        const char*        _text
+    )
+    {
+        std::ofstream out(_path.c_str(), std::ios::binary);
+
+        out << _text;
+        out.close();
+
+        return !out.fail();
     }
 }
 
@@ -1172,6 +1185,99 @@ bool tests_life_streams()
                            "\"failed\":1}\n"))                         && ok;
     (void)std::remove(tap.c_str());
     (void)std::remove(json.c_str());
+
+    return ok;
+}
+
+// tests_life_memory
+//   a state file: a rerun of last time's failures, or every test; the
+// failures first, as the C face orders them; a file that is not one, left
+// alone; the flags.
+bool tests_life_memory()
+{
+    bool                  ok   = true;
+    const dt::DModuleSpec m    = selection_module();
+    const std::string     path = out_path("dtest_memory_cpp.state");
+    char                  a0[] = "tests";
+    char                  a1[] = "--state=x.state";
+    char                  a2[] = "--rerun-failed";
+    char                  a3[] = "--failed-first";
+    char*                 argv[] = { a0, a1, a2, a3 };
+
+    // the failures first, listed and run
+    held               listed;
+    dt::DTestOptionSet l = quiet_options(listed);
+
+    ok = D_TD_CHECK(write_file(path, "djinterp-test-state 1\n"
+                                     "failed 0 sel/b/b2\n"))              && ok;
+    l.list         = true;
+    l.failed_first = true;
+    l.state        = path;
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, l) == 0)         && ok;
+    ok = D_TD_CHECK(listed.read() == "sel/b/b2\nsel/b/b1\nsel/b/b3\n"
+                                     "sel/a/a1\nsel/a/a2\nsel/a/a3\n")   && ok;
+
+    held               firsts;
+    dt::DTestOptionSet f = quiet_options(firsts);
+
+    ok = D_TD_CHECK(write_file(path, "djinterp-test-state 1\n"
+                                     "failed 0 sel/a/a2\n"))              && ok;
+    f.failed_first = true;
+    f.state        = path;
+    g_sel.clear();
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, f) == 0)         && ok;
+    ok = D_TD_CHECK( (g_sel == std::vector<int>{ 2, 1, 3, 4, 5, 6 }) ) && ok;
+    ok = D_TD_CHECK(has(firsts.read(),
+                        "running first the 1 test that failed last "
+                        "time"))                                        && ok;
+    ok = D_TD_CHECK(has(read_file(path), " sel/a/a2\n"))               && ok;
+    ok = D_TD_CHECK(!has(read_file(path), "failed"))                   && ok;
+
+    // a rerun of the one failure, then of every test
+    held               rerun;
+    dt::DTestOptionSet r = quiet_options(rerun);
+
+    ok = D_TD_CHECK(write_file(path, "djinterp-test-state 1\n"
+                                     "failed 0 sel/b/b2\n"))              && ok;
+    r.rerun_failed = true;
+    r.state        = path;
+    g_sel.clear();
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, r) == 0)         && ok;
+    ok = D_TD_CHECK( (g_sel == std::vector<int>{ 5 }) )                && ok;
+    ok = D_TD_CHECK(has(rerun.read(),
+                        "rerunning the 1 test that failed last time"))  && ok;
+
+    held               again;
+    dt::DTestOptionSet e = quiet_options(again);
+
+    e.rerun_failed = true;
+    e.state        = path;
+    g_sel.clear();
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, e) == 0)         && ok;
+    ok = D_TD_CHECK(g_sel.size() == 6u)                                && ok;
+    ok = D_TD_CHECK(has(again.read(), "no test failed last time"))     && ok;
+
+    // a file that is not a state file
+    held               bad;
+    dt::DTestOptionSet n = quiet_options(bad);
+
+    ok = D_TD_CHECK(write_file(path, "my notes\n"))                    && ok;
+    n.state = path;
+    g_sel.clear();
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, n) ==
+                    D_TEST_SUITE_EXIT_ERROR)                            && ok;
+    ok = D_TD_CHECK(g_sel.empty())                                     && ok;
+    ok = D_TD_CHECK(read_file(path) == "my notes\n")                   && ok;
+    (void)std::remove(path.c_str());
+
+    // the flags, read into the set
+    held               flags;
+    dt::DTestOptionSet o = quiet_options(flags);
+
+    ok = D_TD_CHECK(dt::parse_command_line(4, argv, o) == 0)           && ok;
+    ok = D_TD_CHECK(dt::run_state(o) == "x.state")                     && ok;
+    ok = D_TD_CHECK(dt::run_rerun_failed(o))                           && ok;
+    ok = D_TD_CHECK(dt::run_failed_first(o))                           && ok;
 
     return ok;
 }

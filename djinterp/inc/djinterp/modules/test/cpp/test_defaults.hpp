@@ -174,7 +174,8 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <algorithm>   // std::lower_bound, std::binary_search, std::max
+#include <algorithm>   // std::lower_bound, std::binary_search, std::max,
+                       // std::stable_partition
 #include <atomic>      // std::atomic, std::atomic_flag
 #include <cstddef>     // std::size_t, std::ptrdiff_t
 #include <cstdio>      // std::printf, std::snprintf, std::FILE
@@ -1274,6 +1275,8 @@ struct DTestRunControl
     std::size_t           leak_mark = 0;        // and its leak mark
     const DTestListeners* listeners = nullptr;  // whom the run tells
     bool                  quiet     = false;    // the listeners off
+    const dj_test_state*  rerun     = nullptr;  // a rerun's failures, or
+                                                // none for every test
     std::size_t           next_id   = 0;        // the next node's id
 #if D_TEST_SUITE_HAS_WATCHDOG
     std::shared_ptr<dj_test_watchdog> watchdog;  // started at its first test
@@ -2748,7 +2751,8 @@ NS_INTERNAL
 
     /**
      * @brief Says whether `_filter` selects a test, as the C face's --filter
-     *        does, by its "module/block/test" path (d_test_selects).
+     *        does, by its "module/block/test" path (d_test_selects), and, in
+     *        a rerun, whether it failed last time.
      *
      * @warning Allocates.
      *
@@ -2756,19 +2760,23 @@ NS_INTERNAL
      * @param[in] _module  the test's module's name, or `nullptr`.
      * @param[in] _block   its block's name, or `nullptr`.
      * @param[in] _test    its name, or `nullptr`.
+     * @param[in] _rerun   a rerun's state, whose failures alone run;
+     *                     `nullptr` for no rerun.
      * @return `true` when the filter picks the path.
      */
     inline
     bool
     test_selected(
-        const std::string& _filter,
-        const char*        _module,
-        const char*        _block,
-        const char*        _test
+        const std::string&   _filter,
+        const char*          _module,
+        const char*          _block,
+        const char*          _test,
+        const dj_test_state* _rerun = nullptr
     )
     {
-        // no filter selects everything
-        if (_filter.empty())
+        // no filter and no rerun selects everything
+        if ( (_filter.empty()) &&
+             (_rerun == nullptr) )
         {
             return true;
         }
@@ -2778,8 +2786,11 @@ NS_INTERNAL
                                  "/" + ((_block != nullptr) ? _block : "") +
                                  "/" + ((_test != nullptr) ? _test : "");
 
-        return d_test_selects(_filter.c_str(),
-                              path.c_str());
+        return ( (d_test_selects(_filter.c_str(),
+                                 path.c_str())) &&
+                 ( (_rerun == nullptr) ||
+                   (d_test_state_failed_at(_rerun,
+                                           path.c_str())) ) );
     }
 
     /**
@@ -2873,6 +2884,7 @@ NS_INTERNAL
         view.skipped       = false;
         view.skip_reason   = nullptr;
         view.elapsed_ns    = 0.0;
+        view.not_run       = false;
 
         return view;
     }
@@ -3163,6 +3175,7 @@ NS_INTERNAL
                             : (_run.skip_reason.empty()) ? nullptr
                             : _run.skip_reason.c_str();
         _view.elapsed_ns    = static_cast<double>(_elapsed);
+        _view.not_run       = _run.not_run;
 
         const int verdict = (_view.skipped)
                                 ? D_TEST_EVENT_TEST_SKIPPED
@@ -3573,13 +3586,15 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Marks which of a module's tests the options' filter selects.
+     * @brief Marks which of a module's tests the options' filter, and a
+     *        rerun, select.
      *
      * @warning Allocates.
      *
      * @param[in,out] _run     the module's run, sized here.
      * @param[in]     _module  the module.
      * @param[in]     _opts    the options.
+     * @param[in]     _rerun   a rerun's state, or `nullptr`.
      * @return `true` when any test is selected.
      */
     inline
@@ -3587,7 +3602,8 @@ NS_INTERNAL
     test_select(
         DModuleRun&           _run,
         const DModuleSpec&    _module,
-        const DTestOptionSet& _opts
+        const DTestOptionSet& _opts,
+        const dj_test_state*  _rerun
     )
     {
         bool        any = false;
@@ -3607,7 +3623,8 @@ NS_INTERNAL
                 _run.blocks[bi][ti].selected = test_selected(run_filter(_opts),
                                                              _module.name,
                                                              b.name,
-                                                             b.tests[ti].name);
+                                                             b.tests[ti].name,
+                                                             _rerun);
                 any = ( (any) ||
                         (_run.blocks[bi][ti].selected) );
             }
@@ -3882,7 +3899,8 @@ run_module_tests(
     // which tests the filter selects; with none, nothing to open
     if (!internal::test_select(run,
                                _module,
-                               _opts))
+                               _opts,
+                               _control.rerun))
     {
         return run;
     }
@@ -6377,23 +6395,74 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Copies a run's specs in a shuffled run's order: the modules,
-     *        each module's blocks and each block's tests, as the C face
-     *        orders them for the same seed (d_test_order).
+     * @brief Moves the numbers of an order whose things hold a test that
+     *        failed last time to its front, each group in its order, as the
+     *        C face moves them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in,out] _order  the order.
+     * @param[in]     _first  the state the failures are read from, or
+     *                        `nullptr` for none.
+     * @param[in]     _scope  the scope: "" for a run's modules, the module's
+     *                        name for its blocks, module/block for tests.
+     * @param[in]     _name   the name of the thing a number numbers.
+     */
+    template<typename _Name>
+    void
+    failures_first(
+        std::vector<std::size_t>& _order,
+        const dj_test_state*      _first,
+        const std::string&        _scope,
+        _Name                     _name
+    )
+    {
+        // no failure to put first
+        if (_first == nullptr)
+        {
+            return;
+        }
+
+        (void)std::stable_partition(
+            _order.begin(),
+            _order.end(),
+            [&](std::size_t _n)
+            {
+                const char* const name = _name(_n);
+                const std::string text = (name != nullptr) ? name : "";
+                const std::string path = (_scope.empty())
+                                             ? text
+                                             : _scope + "/" + text;
+
+                return d_test_state_failed_at(_first,
+                                              path.c_str());
+            });
+
+        return;
+    }
+
+    /**
+     * @brief Copies a run's specs in its order: the modules, each module's
+     *        blocks and each block's tests, shuffled as the C face orders
+     *        them for the same seed (d_test_order), then, with a
+     *        failed-first state, those holding last time's failures first.
      *
      * @warning Allocates.
      *
      * @param[in]  _modules  the specs, as written.
-     * @param[in]  _seed     the seed, not 0.
+     * @param[in]  _seed     the seed; 0 for as written.
+     * @param[in]  _first    the state for a failed-first order, or
+     *                       `nullptr`.
      * @param[out] _store    receives the copies, which the result points
      *                       into, so it must outlive the result.
      * @return a pointer to each copy, in the run's order.
      */
     inline
     std::vector<const DModuleSpec*>
-    shuffled_modules(
+    arranged_modules(
         const std::vector<const DModuleSpec*>& _modules,
         re_std::uint32_t                       _seed,
+        const dj_test_state*                   _first,
         std::vector<DModuleSpec>&              _store
     )
     {
@@ -6405,6 +6474,13 @@ NS_INTERNAL
                      modules.size(),
                      _seed,
                      "");
+        failures_first(modules,
+                       _first,
+                       std::string(),
+                       [&](std::size_t _n)
+                       {
+                           return _modules[_n]->name;
+                       });
         _store.clear();
         _store.reserve(_modules.size());
 
@@ -6420,6 +6496,13 @@ NS_INTERNAL
                          blocks.size(),
                          _seed,
                          written.name);
+            failures_first(blocks,
+                           _first,
+                           std::string(written.name),
+                           [&](std::size_t _n)
+                           {
+                               return written.blocks[_n].name;
+                           });
 
             for (b = 0; b < blocks.size(); ++b)
             {
@@ -6433,6 +6516,13 @@ NS_INTERNAL
                              tests.size(),
                              _seed,
                              scope.c_str());
+                failures_first(tests,
+                               _first,
+                               scope,
+                               [&](std::size_t _n)
+                               {
+                                   return block.tests[_n].name;
+                               });
                 copy.blocks[b] = block;
 
                 for (i = 0; i < tests.size(); ++i)
@@ -6451,6 +6541,104 @@ NS_INTERNAL
         }
 
         return out;
+    }
+
+    /**
+     * @brief The state a run's rerun takes its tests from: the run's own,
+     *        when the options ask for a rerun and it holds a failure.
+     *
+     * @param[in] _opts   the options.
+     * @param[in] _state  the run's state, or `nullptr`.
+     * @return the state, or `nullptr` when the run takes every test.
+     */
+    inline
+    const dj_test_state*
+    run_rerun_of(
+        const DTestOptionSet& _opts,
+        const dj_test_state*  _state
+    )
+    {
+        return ( (run_rerun_failed(_opts)) &&
+                 (d_test_state_failures(_state) != 0u) ) ? _state : nullptr;
+    }
+
+    /**
+     * @brief The state a run takes a failed-first order from: the run's own,
+     *        when the options ask for one and it holds a failure.
+     *
+     * @param[in] _opts   the options.
+     * @param[in] _state  the run's state, or `nullptr`.
+     * @return the state, or `nullptr` for the run's own order.
+     */
+    inline
+    const dj_test_state*
+    run_first_of(
+        const DTestOptionSet& _opts,
+        const dj_test_state*  _state
+    )
+    {
+        return ( (run_failed_first(_opts)) &&
+                 (d_test_state_failures(_state) != 0u) ) ? _state : nullptr;
+    }
+
+    /**
+     * @brief Says before a run's first test what its state file changes, as
+     *        the C face says it: a rerun of last time's failures, every test
+     *        since none failed, or the failures first.
+     *
+     * @param[in] _opts   the options.
+     * @param[in] _state  the run's state, or `nullptr`.
+     */
+    inline
+    void
+    write_memory_note(
+        const DTestOptionSet& _opts,
+        const dj_test_state*  _state
+    )
+    {
+        const std::size_t failures = d_test_state_failures(_state);
+        const char* const tests    = (failures == 1u) ? "test" : "tests";
+        const char* const path     = run_state(_opts).c_str();
+
+        // nothing asked of the state
+        if ( (_state == nullptr) ||
+             ( (!run_rerun_failed(_opts)) &&
+               (!run_failed_first(_opts)) ) )
+        {
+            return;
+        }
+
+        if ( (run_rerun_failed(_opts)) &&
+             (failures == 0u) )
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "no test failed last time (%s): running every "
+                          "test\n",
+                          path);
+        }
+        else if (run_rerun_failed(_opts))
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "rerunning the %lu %s that failed last time "
+                          "(%s)\n",
+                          static_cast<unsigned long>(failures),
+                          tests,
+                          path);
+        }
+        else if (failures != 0u)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "running first the %lu %s that failed last time "
+                          "(%s)\n",
+                          static_cast<unsigned long>(failures),
+                          tests,
+                          path);
+        }
+
+        return;
     }
 
     /**
@@ -6491,23 +6679,34 @@ NS_INTERNAL
      *
      * @param[in] _modules  the specs, as written.
      * @param[in] _seed     the first run's seed; 0 for as written.
-     * @param[in] _opts     the options: the filter, and where the report
-     *                      goes.
+     * @param[in] _opts     the options: the filter, what a state file
+     *                      changes, and where the report goes.
+     * @param[in] _state    the results remembered between runs, or
+     *                      `nullptr`.
      */
     inline
     void
     list_specs(
         const std::vector<const DModuleSpec*>& _modules,
         re_std::uint32_t                       _seed,
-        const DTestOptionSet&                  _opts
+        const DTestOptionSet&                  _opts,
+        const dj_test_state*                   _state
     )
     {
+        const dj_test_state* const            rerun =
+            run_rerun_of(_opts,
+                         _state);
+        const dj_test_state* const            first =
+            run_first_of(_opts,
+                         _state);
         std::vector<DModuleSpec>              store{};
         const std::vector<const DModuleSpec*> order =
-            (_seed != 0u) ? shuffled_modules(_modules,
-                                             _seed,
-                                             store)
-                          : _modules;
+            ( (_seed != 0u) ||
+              (first != nullptr) ) ? arranged_modules(_modules,
+                                                      _seed,
+                                                      first,
+                                                      store)
+                                   : _modules;
         std::size_t                           m     = 0;
 
         // each module, block and test the filter picks
@@ -6526,7 +6725,8 @@ NS_INTERNAL
                     if (test_selected(run_filter(_opts),
                                       module.name,
                                       block.name,
-                                      block.tests[i].name))
+                                      block.tests[i].name,
+                                      rerun))
                     {
                         write_reportf(_opts,
                                       stdout,
@@ -6574,13 +6774,17 @@ NS_INTERNAL
      * @param[in]     _n                 the run's place, from 0.
      * @param[in]     _runs              how many runs there are.
      * @param[in]     _seed              the run's seed; 0 for as written.
+     * @param[in,out] _state             the results remembered between
+     *                                   runs, which the run keeps each
+     *                                   test's result in, or `nullptr`.
      * @param[in,out] _summary           zero, filled with the run's counts.
      * @param[in,out] _unreported        set when a JUnit report asked for
      *                                   could not be made.
      * @return the report's exit code.
      *
-     * A shuffled run runs and shows copies of the specs in its order
-     * (shuffled_modules), and says its seed before its first test.
+     * A shuffled or failed-first run runs and shows copies of the specs in
+     * its order (arranged_modules), and says its seed before its first
+     * test.
      */
     inline
     int
@@ -6597,16 +6801,21 @@ NS_INTERNAL
         std::size_t                            _n,
         std::size_t                            _runs,
         re_std::uint32_t                       _seed,
+        dj_test_state*                         _state,
         dj_test_summary&                       _summary,
         bool&                                  _unreported
     )
     {
+        const dj_test_state* const            first = run_first_of(_opts,
+                                                                   _state);
         std::vector<DModuleSpec>              store{};
         const std::vector<const DModuleSpec*> _modules =
-            (_seed != 0u) ? shuffled_modules(_modules_written,
-                                             _seed,
-                                             store)
-                          : _modules_written;
+            ( (_seed != 0u) ||
+              (first != nullptr) ) ? arranged_modules(_modules_written,
+                                                      _seed,
+                                                      first,
+                                                      store)
+                                   : _modules_written;
         std::vector<DModuleRun> each{};
         DTestRunControl         control{};
         DTestListeners          told  = (_listeners != nullptr)
@@ -6627,6 +6836,21 @@ NS_INTERNAL
 
         control.listeners = &told;
         control.quiet     = !run_listeners(_opts);
+        control.rerun     = run_rerun_of(_opts,
+                                         _state);
+
+        // the state, which keeps each test's result; the caller saves it
+        if ( (_state != nullptr) &&
+             (told.own(D_TEST_EVENT_TEST_END,
+                       &d_test_state_listen,
+                       _state) == 0) )
+        {
+            std::fprintf(stderr,
+                         "error: the state file '%s' needs the listeners "
+                         "(D_CFG_TEST_LISTENERS 1)\n",
+                         run_state(_opts).c_str());
+            _unreported = true;
+        }
 
         // a repeated run's own heading
         if (_runs > 1)
@@ -6637,6 +6861,9 @@ NS_INTERNAL
                           static_cast<unsigned long>(_n + 1),
                           static_cast<unsigned long>(_runs));
         }
+
+        write_memory_note(_opts,
+                          _state);
 
         // a shuffled run's seed, said before its first test, as the C face
         // says it
@@ -6719,10 +6946,13 @@ NS_INTERNAL
      * @param[in] _listeners         the caller's listeners, or `nullptr`.
      * @return 0 when every run passed, 1 when one failed, and 2 when a JUnit
      *         report asked for could not be made, the run going on without
-     *         it, as the C face's does.
+     *         it, as the C face's does, or when a state file could not be
+     *         read or written.
      *
      * A repeated run does all of it a run at a time, each under its own
-     * heading, then writes the runs' totals.
+     * heading, then writes the runs' totals. A state file is read once,
+     * before the first run, and written once, after the last; one that
+     * cannot be read ends the run before any test, and is left as it was.
      */
     inline
     int
@@ -6749,13 +6979,31 @@ NS_INTERNAL
         std::size_t            failed     = 0;
         int                    code       = 0;
         bool                   unreported = false;  // a JUnit report not made
+        dj_test_state* const   state      =
+            (run_state(_opts).empty()) ? nullptr
+                                       : d_test_state_load(
+                                             run_state(_opts).c_str());
+
+        // a state file that cannot be read is left alone, and ends the run
+        if ( (!run_state(_opts).empty()) &&
+             (state == nullptr) )
+        {
+            std::fprintf(stderr,
+                         "error: could not read '%s' as a state file, so "
+                         "the run leaves it alone\n",
+                         run_state(_opts).c_str());
+
+            return D_TEST_SUITE_EXIT_ERROR;
+        }
 
         // a list names the tests, in the first run's order, and runs none
         if (run_list(_opts))
         {
             list_specs(_modules,
                        first,
-                       _opts);
+                       _opts,
+                       state);
+            d_test_state_free(state);
 
             return 0;
         }
@@ -6782,6 +7030,7 @@ NS_INTERNAL
                                                  runs,
                                                  run_seed_of(first,
                                                              n),
+                                                 state,
                                                  summary,
                                                  unreported);
 
@@ -6812,6 +7061,18 @@ NS_INTERNAL
                        failed);
         }
 
+        // the state file, written whole or an error
+        if ( (state != nullptr) &&
+             (!d_test_state_save(state)) )
+        {
+            std::fprintf(stderr,
+                         "error: could not write the state file '%s' "
+                         "whole\n",
+                         run_state(_opts).c_str());
+            unreported = true;
+        }
+
+        d_test_state_free(state);
         flush_report(_opts);
 
         // a JUnit report asked for and not made is an error, as in the C
@@ -7135,6 +7396,9 @@ NS_INTERNAL
         c.list            = run_list(_opts);
         c.shuffle         = run_shuffle(_opts);
         c.seed            = run_seed(_opts);
+        c.state           = nullptr;
+        c.rerun_failed    = run_rerun_failed(_opts);
+        c.failed_first    = run_failed_first(_opts);
 
         return c;
     }
@@ -7151,9 +7415,9 @@ NS_INTERNAL
      * @param[in]     _show    whether to take the show (a finer show the C
      *                         face cannot hold is kept otherwise).
      *
-     * Every setting; the filter and the JUnit report's path copied; and the
-     * output: none turns the console off, a path is given back, and stdout
-     * or stderr is the console.
+     * Every setting; the filter, the JUnit report's and the streams' paths
+     * and the state file's copied; and the output: none turns the console
+     * off, a path is given back, and stdout or stderr is the console.
      */
     inline
     void
@@ -7197,6 +7461,8 @@ NS_INTERNAL
         _opts.list            = _c.list;
         _opts.shuffle         = _c.shuffle;
         _opts.seed            = _c.seed;
+        _opts.rerun_failed    = _c.rerun_failed;
+        _opts.failed_first    = _c.failed_first;
 
         // the filter, copied
         if (_c.filter != nullptr)
@@ -7218,6 +7484,12 @@ NS_INTERNAL
         if (_c.report_json != nullptr)
         {
             _opts.report_json = _c.report_json;
+        }
+
+        // the state file's path, copied
+        if (_c.state != nullptr)
+        {
+            _opts.state = _c.state;
         }
 
         // the output: none, a path for the caller, or a console stream
@@ -7275,8 +7547,10 @@ NS_END  // internal
  * --stop-on-failure, --max-failures=N, --repeat=N, --repeat-until=WHEN,
  * --update, --timeout-ms=N, --timeout-mode=MODE, --no-listeners,
  * --hook-failure=WHAT, --paused-tests=WHAT, --array-diffs=N,
- * --report-junit=PATH, --break[=WHEN], --keep-temp=WHEN, --leak-check,
- * --list, --shuffle, --seed=N and --help. --failures shows failures and skips;
+ * --report-junit=PATH, --report-tap=PATH, --report-json=PATH,
+ * --break[=WHEN], --keep-temp=WHEN, --leak-check, --list, --shuffle,
+ * --seed=N, --state=PATH, --rerun-failed, --failed-first and --help, with
+ * the --no- forms the C face reads. --failures shows failures and skips;
  * --tests and --checks show every result, the C++ report listing no check by
  * itself. --output=stdout or stderr is the console; none turns the console
  * off. A time limit's mode the build has not got is refused by name.

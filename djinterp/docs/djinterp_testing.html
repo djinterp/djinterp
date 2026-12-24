@@ -1191,13 +1191,13 @@ it guards (<code>DTestHookFailure</code>: <code>skip</code>,
 <td>a JUnit report's path, or <code>-</code> for stdout; empty for
 none</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>DTestOption::report_tap</code></td>
 <td><code>report_tap</code></td>
 <td>a TAP stream's path, or <code>-</code> for stdout; empty for none
 (12.11)</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>DTestOption::report_json</code></td>
 <td><code>report_json</code></td>
 <td>a JSON stream's path, or <code>-</code> for stdout; empty for none
@@ -1240,6 +1240,22 @@ none</td>
 <td>a shuffled run's seed; 0 for one from the clock
 (<code>re_std::uint32_t</code>)</td>
 </tr>
+<tr class="odd">
+<td><code>DTestOption::state</code></td>
+<td><code>state</code></td>
+<td>a state file's path, which keeps each test's last result and time;
+empty for none (12.12)</td>
+</tr>
+<tr class="even">
+<td><code>DTestOption::rerun_failed</code></td>
+<td><code>rerun_failed</code></td>
+<td>run only the tests the state file says failed (12.12)</td>
+</tr>
+<tr class="odd">
+<td><code>DTestOption::failed_first</code></td>
+<td><code>failed_first</code></td>
+<td>run the tests the state file says failed first (12.12)</td>
+</tr>
 </tbody>
 </table>
 <p>The run's settings, from <code>color</code> on, are the C face's
@@ -1261,8 +1277,10 @@ accessors are <code>run_timeout_ms</code>,
 <code>run_break</code>, <code>run_keep_temp</code>,
 <code>run_leak_check</code>, <code>run_list</code>,
 <code>run_shuffle</code>, <code>run_seed</code>,
-<code>report_tap</code> and <code>report_json</code>; 12.8 to 12.11 say
-what each does in both faces.</p>
+<code>report_tap</code>, <code>report_json</code>,
+<code>run_state</code>, <code>run_rerun_failed</code> and
+<code>run_failed_first</code>; 12.8 to 12.12 say what each does in both
+faces.</p>
 <p>The <code>ostream</code> slot reaches every console writer the
 options drive: <code>run_module</code> and <code>run_suite</code> with
 an option set (the six-kind tree, the report and the <code>|...|</code>
@@ -1796,14 +1814,15 @@ that way keeps the results,
 <code>--tests</code> (the default), <code>--checks</code>,
 <code>--no-table</code>, <code>--filter=LIST</code> (patterns over a
 test's module/block/test path, 12.10), <code>--list</code>,
-<code>--output=WHERE</code>, the run's settings (12.7 to 12.10)
+<code>--output=WHERE</code>, the run's settings (12.7 to 12.12)
 and <code>--help</code>, runs every selected test once a run, prints the
 report and returns the exit code:
 <strong>0</strong> every test passed or was skipped, <strong>1</strong>
 a test failed or made no check (or no test ran at all),
 <strong>2</strong> the suite could not record a node or check, the
-command line or an environment value was refused, or the report's
-output could not be opened, and <strong>3</strong> the watchdog ended
+command line or an environment value was refused, the report's
+output could not be opened, or a state file could not be read or
+written (12.12), and <strong>3</strong> the watchdog ended
 a run whose test passed its time limit (12.8).</p>
 <p>The report goes to the first of these that is set in
 <code>struct dj_test_suite_options</code>:</p>
@@ -2140,8 +2159,9 @@ as the options' members, <code>show</code>, <code>table</code>,
 <code>paused_tests</code>, <code>array_diffs</code>,
 <code>break_on</code>, <code>keep_temp</code>,
 <code>leak_check</code>, <code>list</code>, <code>shuffle</code>,
-<code>seed</code>, <code>report_junit</code>, <code>report_tap</code>
-and <code>report_json</code> (<code>d_test_suite_env_vars</code>), with
+<code>seed</code>, <code>report_junit</code>, <code>report_tap</code>,
+<code>report_json</code>, <code>state</code>, <code>rerun_failed</code>
+and <code>failed_first</code> (<code>d_test_suite_env_vars</code>), with
 the counters' four
 (<code>test_counter.h</code>, section 4) beside them, each default its
 knob. A file, a script, the environment or the command line sets them
@@ -2594,6 +2614,82 @@ run writes them too; a repeated run writes each run's over the last.
 <code>d_test_stream_listen</code> and <code>d_test_stream_free</code>
 feed one from a runner of its own. The report paths are djin rows too,
 <code>DJINTERP_TEST_REPORT_TAP=-</code>, with the JUnit report's.</p>
+<h3 id="1212-memory-between-runs">12.12 Memory between runs</h3>
+<p>A run can keep each test's last result and time in a file, and use
+it the next time, the same in both faces. With
+<code>--state=PATH</code> (<code>state</code>) the run reads the file
+as it starts and writes it again when it ends. The file is text: a
+first line, <code>djinterp-test-state 1</code>, then a line a test, its
+result (<code>passed</code>, <code>failed</code> or
+<code>skipped</code>), its time in nanoseconds (0 for none) and its
+path, <code>failed 1204 strings/compare/empty</code>, sorted by path. A
+test the run ended takes its new result, and its new time when the run
+was timed (<code>--timing</code>); a test that failed in any run of a
+repeated run stays failed; every other line stays as it was, a test the
+filter left out or the run stopped before too. The file is written
+beside itself first and then moved over the old one, so a run that dies
+while writing leaves the old file whole. A file that is not a state
+file, or that a later version wrote, is not read: the run ends before
+any test, with an error, and leaves the file as it was. A file that
+does not exist yet is a state with no test in it.</p>
+<p><strong>A rerun.</strong> <code>--rerun-failed</code>
+(<code>rerun_failed</code>) runs only the tests the file says failed,
+and says so before its first test: <code>rerunning the 2 tests that
+failed last time (.dtest_state)</code>. When none failed it runs every
+test, and says that instead. So <code>--state=.dtest_state</code> on
+every run, and <code>--rerun-failed</code> while fixing, runs what is
+broken until it is not, then the whole suite. <code>--list
+--rerun-failed</code> names the tests a rerun would run.</p>
+<p><strong>Failures first.</strong> <code>--failed-first</code>
+(<code>failed_first</code>, <code>D_CFG_TEST_FAILED_FIRST</code> 1)
+runs every test, the ones that failed last time first: at each level,
+the modules, blocks and tests holding a failure before the rest, each
+group in the order the run would take otherwise, shuffled or as
+written. Blocks stay whole, so their hooks run as they always do. Both
+read the file as it was when the run started, so each run of a
+repeated run takes the same tests in the same order.</p>
+<p>An imperative suite leaves out a test its code opens that a rerun
+does not take, as a filter leaves one out, and runs its tests in the
+order its code opens them, its summary saying so.
+<code>d_test_state_load</code>, <code>d_test_suite_remember</code>,
+<code>d_test_state_save</code> and <code>d_test_state_free</code> keep
+an imperative suite's results; <code>d_test_state_last</code> gives a
+test's result and time as the file held them,
+<code>d_test_state_failed_at</code> whether a test, or any beneath a
+path, failed, and <code>d_test_state_listen</code> feeds a state from a
+runner of its own. The three are djin rows too,
+<code>DJINTERP_TEST_STATE=.dtest_state</code>.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Member</th>
+<th>Flag</th>
+<th>Knob</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>state</code></td>
+<td><code>--state=PATH</code></td>
+<td>none</td>
+<td>keep each test's last result and time in that file</td>
+</tr>
+<tr class="even">
+<td><code>rerun_failed</code></td>
+<td><code>--rerun-failed</code>, <code>--no-rerun-failed</code></td>
+<td>none</td>
+<td>run only the tests that failed last time, or every test when none
+did</td>
+</tr>
+<tr class="odd">
+<td><code>failed_first</code></td>
+<td><code>--failed-first</code>, <code>--no-failed-first</code></td>
+<td><code>D_CFG_TEST_FAILED_FIRST</code> (0, the run's order)</td>
+<td>run the tests that failed last time first</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -2724,7 +2820,16 @@ and djin rows, and the djin row <code>report_junit</code>;
 <code>D_TEST_STREAM_TAP</code>, <code>D_TEST_STREAM_JSON</code>,
 <code>dj_test_stream</code>, <code>d_test_stream_new</code>,
 <code>_kinds</code>, <code>_listen</code> and <code>_free</code>, and
-<code>d_test_suite_report_tap</code> and <code>_json</code>.</p>
+<code>d_test_suite_report_tap</code> and <code>_json</code>.
+Added 2026-12-28 (12.12), by the same ruling:
+<code>state</code>, <code>rerun_failed</code> and
+<code>failed_first</code>, with their flags and djin rows;
+<code>D_CFG_TEST_FAILED_FIRST</code>; <code>D_TEST_STATE_*</code>,
+<code>dj_test_state</code>, <code>d_test_state_load</code>,
+<code>_save</code>, <code>_free</code>, <code>_record</code>,
+<code>_last</code>, <code>_failed_at</code>, <code>_failures</code> and
+<code>_listen</code>, and <code>d_test_suite_remember</code>; and the
+event node's <code>not_run</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -2761,7 +2866,11 @@ keys <code>list</code>, <code>shuffle</code> and <code>seed</code>, and
 <code>run_seed</code>.
 Added 2026-12-28 (12.11), by the same ruling: the keys
 <code>report_tap</code> and <code>report_json</code> and their
-accessors of those names.</p>
+accessors of those names.
+Added 2026-12-28 (12.12), by the same ruling: the keys
+<code>state</code>, <code>rerun_failed</code> and
+<code>failed_first</code>, and <code>run_state</code>,
+<code>run_rerun_failed</code> and <code>run_failed_first</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

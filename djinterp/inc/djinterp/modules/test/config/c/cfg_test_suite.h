@@ -11,8 +11,9 @@
 * whether a failing check stops in a debugger, whether a test's temporary
 * directory is kept, what an exception check does in a build without
 * exceptions, what an ending check does where fork does not exist,
-* whether each test is checked for leaked memory, and whether a run
-* shuffles its tests, and with what seed.
+* whether each test is checked for leaked memory, whether a run
+* shuffles its tests, and with what seed, and whether it runs the tests
+* that failed last time first.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -425,6 +426,19 @@
     #error "D_CFG_TEST_SEED must be 0 (the clock's) to 4294967295"
 #endif
 
+// D_CFG_TEST_FAILED_FIRST
+//   brief: whether a run with a state file runs the tests that failed last
+// time first (test_suite.h, 3.16). Default 0, in the run's own order; 1,
+// failures first.
+#ifndef D_CFG_TEST_FAILED_FIRST
+    #define D_CFG_TEST_FAILED_FIRST 0
+#endif  // D_CFG_TEST_FAILED_FIRST
+
+#if ( (D_CFG_NORM(D_CFG_TEST_FAILED_FIRST) < 0) ||                            \
+      (D_CFG_NORM(D_CFG_TEST_FAILED_FIRST) > 1) )
+    #error "D_CFG_TEST_FAILED_FIRST must be 0 (the run's order) or 1 (first)"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -559,6 +573,11 @@
 // D_INTERNAL_TEST_SUITE_SEED
 //   brief: the resolved seed; 0 for the clock's.
 #define D_INTERNAL_TEST_SUITE_SEED            D_CFG_NORM(D_CFG_TEST_SEED)
+
+// D_INTERNAL_TEST_SUITE_FAILED_FIRST
+//   brief: the resolved failed-first order.
+#define D_INTERNAL_TEST_SUITE_FAILED_FIRST                                     \
+    D_CFG_NORM(D_CFG_TEST_FAILED_FIRST)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

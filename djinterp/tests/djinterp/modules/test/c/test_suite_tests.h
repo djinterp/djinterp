@@ -320,6 +320,22 @@ bool d_tests_test_suite_streams_imperative(void);
 
 bool d_tests_test_suite_streams_api(void);
 
+// 2.14   Memory between runs
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_memory_file(void);
+
+bool d_tests_test_suite_memory_refuses(void);
+
+bool d_tests_test_suite_memory_rerun(void);
+
+bool d_tests_test_suite_memory_first(void);
+
+bool d_tests_test_suite_memory_kept(void);
+
+bool d_tests_test_suite_memory_flags(void);
+
+bool d_tests_test_suite_memory_imperative(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -608,6 +624,27 @@ dj_internal_tests_test_suite_streams_rows[] =
                 "the stream's functions, one of each a suite, the flags")
 };
 
+// dj_internal_tests_test_suite_memory_rows
+//   constant: the memory block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_memory_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_memory_file,
+                "a state file written, read back, and its failures found"),
+    D_TEST_CASE(d_tests_test_suite_memory_refuses,
+                "a file that is not a state file is left alone"),
+    D_TEST_CASE(d_tests_test_suite_memory_rerun,
+                "a rerun of last time's failures, or every test"),
+    D_TEST_CASE(d_tests_test_suite_memory_first,
+                "last time's failures run first"),
+    D_TEST_CASE(d_tests_test_suite_memory_kept,
+                "lines kept for tests not ended; a repeat's failure holds"),
+    D_TEST_CASE(d_tests_test_suite_memory_flags,
+                "the flags and the failed-first knob"),
+    D_TEST_CASE(d_tests_test_suite_memory_imperative,
+                "a state bound by hand; a rerun leaves tests out")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -696,7 +733,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "a run's tests as TAP and its events as JSON",
       dj_internal_tests_test_suite_streams_rows,
       sizeof(dj_internal_tests_test_suite_streams_rows) /
-          sizeof(dj_internal_tests_test_suite_streams_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_streams_rows[0]) },
+    { "memory",
+      "what a run remembers between runs",
+      dj_internal_tests_test_suite_memory_rows,
+      sizeof(dj_internal_tests_test_suite_memory_rows) /
+          sizeof(dj_internal_tests_test_suite_memory_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

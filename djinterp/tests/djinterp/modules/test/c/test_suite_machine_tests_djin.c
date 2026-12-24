@@ -55,7 +55,8 @@
         "timeout_ms",   "timeout_mode",    "listeners",    "hook_failure",
         "paused_tests", "array_diffs",     "break_on",     "keep_temp",
         "leak_check",   "list",            "shuffle",      "seed",
-        "report_junit", "report_tap",      "report_json"
+        "report_junit", "report_tap",      "report_json",  "state",
+        "rerun_failed", "failed_first"
     };
 
     /**
@@ -134,16 +135,19 @@
                  (_a->shuffle == _b->shuffle)                  &&
                  (_a->seed == _b->seed)                        &&
                  (_a->report_tap == _b->report_tap)            &&
-                 (_a->report_json == _b->report_json) );
+                 (_a->report_json == _b->report_json)          &&
+                 (_a->state == _b->state)                      &&
+                 (_a->rerun_failed == _b->rerun_failed)        &&
+                 (_a->failed_first == _b->failed_first) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 27 rows, named as the options' members, in the documented order
+      - 30 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
-        texts, listeners and list have no knob
+        texts, listeners, list and rerun_failed have no knob
       - the seed takes 0 to 4294967295, its default the knob's
       - the ranges and the choices' names are the command line's
       - timeout_mode lists the modes built, and the rest as unbuilt
@@ -158,7 +162,7 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 27u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 30u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
@@ -167,7 +171,8 @@
                                      (i == 3u)   ||
                                      (i == 14u)  ||
                                      (i == 21u)  ||
-                                     (i >= 24u) );
+                                     ( (i >= 24u) &&
+                                       (i <= 28u) ) );
 
             D_TEST_REQUIRE(
                 strcmp(vars[i].name,
@@ -296,7 +301,8 @@
             "leak_check=true",      "list=true",
             "shuffle=true",         "seed=4294967295",
             "report_junit=j.xml",   "report_tap=-",
-            "report_json=e.jsonl"
+            "report_json=e.jsonl",  "state=s.state",
+            "rerun_failed=true",    "failed_first=true"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -353,6 +359,11 @@
         D_TEST_REQUIRE( (read.report_json) &&
                         (strcmp(read.report_json,
                                 "e.jsonl") == 0) );
+        D_TEST_REQUIRE( (read.state) &&
+                        (strcmp(read.state,
+                                "s.state") == 0) );
+        D_TEST_REQUIRE(read.rerun_failed);
+        D_TEST_REQUIRE(read.failed_first);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);

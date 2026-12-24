@@ -72,7 +72,7 @@ static const struct dj_test_case_spec
 dj_internal_tests_test_suite_machine_rows[] =
 {
     { "d_tests_test_suite_machine_schema",
-      "eighteen variables, declared once, with the knobs as defaults",
+      "thirty variables, declared once, with the knobs as defaults",
       d_tests_test_suite_machine_schema },
     { "d_tests_test_suite_machine_defaults",
       "a frame that binds nothing, or none at all, reads the knobs",
