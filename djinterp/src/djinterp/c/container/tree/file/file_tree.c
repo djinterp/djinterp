@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/tree/file/file_tree.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/c/container/tree/file/file_tree.h"  // corresponding header
 // djinterp
@@ -318,7 +318,9 @@ d_file_tree_internal_resolve_path(
 
 /**
  * @brief Splits a path into the parent directory path and the final component
- *        name. The caller must free the returned strings.
+ *        name. The caller must free the returned strings. Separators at the
+ *        path's end name nothing, as when a path is looked up, so "src/" is
+ *        "src".
  *
  * @param[in]     _path        the full path to split.
  * @param[in]     _separator   the path separator character.
@@ -327,7 +329,7 @@ d_file_tree_internal_resolve_path(
  *                             separator).
  * @param[out]    _child_out   receives a newly allocated string for the final
  *                             component.
- * @return 0 on success, -1 on failure.
+ * @return 0 on success, -1 on failure, as for a path that names nothing.
  */
 static
 int
@@ -346,6 +348,13 @@ d_file_tree_internal_split_parent_child(
     }
 
     size_t path_len = strlen(_path);
+
+    while ( (path_len > 0) &&
+            (_path[path_len - 1] == _separator) )
+    {
+        --path_len;
+    }
+
     if (path_len == 0)
     {
         return -1;
@@ -365,14 +374,16 @@ d_file_tree_internal_split_parent_child(
     {
         // no separator: parent is empty, child is the whole path
         *_parent_out = d_strdup("");
-        *_child_out  = d_strdup(_path);
+        *_child_out  = d_strndup(_path,
+                                 path_len);
     }
     else
     {
         size_t parent_len = (size_t)(last_sep - _path);
         *_parent_out = d_strndup(_path,
                                  parent_len);
-        *_child_out  = d_strdup(last_sep + 1);
+        *_child_out  = d_strndup(last_sep + 1,
+                                 path_len - parent_len - 1);
     }
 
     if ( (!*_parent_out) ||
@@ -1954,6 +1965,21 @@ d_file_tree_move(
         return -1;
     }
 
+    // a directory cannot go into itself, or below itself: nothing would hold
+    // it any more
+    for (const struct dj_file_tree_node* above = new_parent;
+         above;
+         above = above->parent)
+    {
+        if (above == node)
+        {
+            free(parent_path);
+            free(child_name);
+
+            return -1;
+        }
+    }
+
     struct dj_file_tree_node* existing = NULL;
 
     // check for duplicate at destination
@@ -1977,20 +2003,28 @@ d_file_tree_move(
         return -1;
     }
 
-    // detach from old parent
-    if (node->parent)
+    struct dj_file_tree_node* const old_parent = node->parent;
+
+    // the new parent takes it first, for that can fail
+    if (d_file_tree_internal_dir_add_child(new_parent,
+                                           node) != 0)
     {
-        d_file_tree_internal_dir_remove_child(node->parent,
-                                              node);
+        d_string_free(new_name);
+        free(parent_path);
+        free(child_name);
+
+        return -1;
     }
+
+    // then the old one lets go of it; where the two are one, of the first of
+    // its two places
+    d_file_tree_internal_dir_remove_child(old_parent,
+                                          node);
+    node->parent = new_parent;
 
     // update name
     d_string_free(node->name);
     node->name = new_name;
-
-    // attach to new parent
-    d_file_tree_internal_dir_add_child(new_parent,
-                                       node);
 
     free(parent_path);
     free(child_name);

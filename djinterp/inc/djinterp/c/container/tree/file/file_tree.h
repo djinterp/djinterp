@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/c/container/tree/file/file_tree.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -523,7 +523,8 @@ d_file_tree_remove(
 // 1.5.6
 /**
  * @brief Moves a node from one path to another within the tree. The destination
- *        parent must already exist and be a directory.
+ *        parent must already exist and be a directory, and not be the node
+ *        itself or below it.
  *
  * @param[in,out] _tree      the file tree.
  * @param[in]     _old_path  the current path of the node.
