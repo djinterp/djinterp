@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/sync/condvar_tests_once.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // djinterp [test]                            condvar_tests_once.cpp
 //   Section III: DPortableOnce - run this exactly once, however many threads
@@ -519,8 +519,11 @@ tests_once_retries_after_an_exception
 bool tests_once_retries_after_an_exception()
 {
     // the thread sanitizer's own pthread_once does not see an exception leave
-    // it, and holds every later call for ever
-#if defined(__has_feature)
+    // it, and holds every later call for ever: GCC says it is there by
+    // __SANITIZE_THREAD__, Clang by __has_feature
+#if defined(__SANITIZE_THREAD__)
+    return true;
+#elif defined(__has_feature)
     #if __has_feature(thread_sanitizer)
     return true;
     #endif
