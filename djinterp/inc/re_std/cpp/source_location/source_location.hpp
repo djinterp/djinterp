@@ -42,7 +42,7 @@
 * path:      /inc/re_std/cpp/source_location/source_location.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef RE_STD_SOURCE_LOCATION_HPP
@@ -65,8 +65,6 @@
 #  else
 #    define RE_STD_HAS_BUILTIN_COLUMN 0
 #  endif
-#elif defined(__GNUC__) && (__GNUC__ >= 9)
-#  define RE_STD_HAS_BUILTIN_COLUMN 1
 #else
 #  define RE_STD_HAS_BUILTIN_COLUMN 0
 #endif

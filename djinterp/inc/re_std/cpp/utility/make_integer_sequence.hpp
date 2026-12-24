@@ -41,7 +41,7 @@
 * path:      /inc/re_std/cpp/utility/make_integer_sequence.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_MAKE_INTEGER_SEQUENCE_HPP
@@ -91,7 +91,16 @@ namespace re_std
 
 #if RE_STD_HAS_MAKE_INTEGER_SEQ
 
-    #if defined(__has_builtin) && __has_builtin(__make_integer_seq)
+    // RE_STD_INTERNAL_MAKE_INTEGER_SEQ_IS_CLANG
+    //   constant (internal): defined where the builtin is Clang's. Asked in two
+    // steps, since GCC before 10 has no __has_builtin to expand.
+    #ifdef __has_builtin
+        #if __has_builtin(__make_integer_seq)
+            #define RE_STD_INTERNAL_MAKE_INTEGER_SEQ_IS_CLANG 1
+        #endif
+    #endif
+
+    #ifdef RE_STD_INTERNAL_MAKE_INTEGER_SEQ_IS_CLANG
 
         // Clang form: __make_integer_seq<integer_sequence, T, N> directly
         // produces an integer_sequence<T, 0, ..., N-1>.

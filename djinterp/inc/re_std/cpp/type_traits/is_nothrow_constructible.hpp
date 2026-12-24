@@ -34,7 +34,7 @@
 * path:      /inc/re_std/cpp/type_traits/is_nothrow_constructible.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -69,8 +69,8 @@ TABLE OF CONTENTS
         #else
             #define RE_STD_HAS_IS_NOTHROW_CONSTRUCTIBLE    0
         #endif
-    #elif ( defined(RE_STD_COMPILER_GCC)    ||                                 \
-            defined(RE_STD_COMPILER_CLANG)  ||                                 \
+    // GCC has it from 11 on, and __has_builtin to say so from 10
+    #elif ( defined(RE_STD_COMPILER_CLANG)  ||                                 \
             defined(RE_STD_COMPILER_MSVC)   ||                                 \
             defined(RE_STD_COMPILER_INTEL) )
         #define RE_STD_HAS_IS_NOTHROW_CONSTRUCTIBLE        1
