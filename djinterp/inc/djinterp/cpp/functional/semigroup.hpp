@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/cpp/functional/semigroup.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -92,6 +92,7 @@ NS_DJINTERP
 // the numeric newtypes in monoid.hpp) that key on a structural trait rather
 // than a concrete type. The primary is left undefined so a use on a
 // non-semigroup produces a clean resolution error.
+// forward declarations
 template<typename Semigroup,
          typename Enable = void>
 struct semigroup_traits;

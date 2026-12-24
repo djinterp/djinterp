@@ -6,19 +6,19 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests_operations.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  traversable_tests_operations.cpp
 //   Section II - traverse (the one obligation, delegated) and sequence
 //   (traverse with the identity function).
 
 // std
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same, std::declval
+#include <utility>  // std::declval, std::move
+#include <vector>  // std::vector
 // djinterp
-#include "traversable_tests.hpp"
+#include "traversable_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

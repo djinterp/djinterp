@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/traversable_tests_protocol.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  traversable_tests_protocol.cpp
 //   Section I - traversable_traits (primary, undefined) and is_traversable.
 
 // std
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same, std::true_type
+#include <vector>  // std::vector
 // djinterp
-#include "traversable_tests.hpp"
+#include "traversable_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

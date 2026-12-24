@@ -39,7 +39,7 @@
 * path:      /tests/djinterp/cpp/functional/recursion_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -72,15 +72,15 @@ V.    HYLO
 #define DJINTERP_TEST_RECURSION_TESTS_ 1
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 #include <string>
-#include <type_traits>
-#include <vector>
+#include <type_traits>  // std::true_type, std::decay
+#include <vector>  // std::vector
 // djinterp
 // djinterp (module under test; pulls functor.hpp + the meta closure)
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/recursion.hpp"
+#include "../../../../inc/djinterp/cpp/functional/recursion.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

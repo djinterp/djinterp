@@ -2,7 +2,7 @@
 * djinterp [functional]                                                 result.h
 *
 * The `result` carrier: one value, or one error, never both and never neither.
-*   Table 7.2 gives `result<T,E>` as a kind `* -> * -> *` carrier modelling
+*   Table 7.2 gives `DResult<T,E>` as a kind `* -> * -> *` carrier modelling
 * Functor, Applicative, Monad, Foldable, Traversable and Bifunctor - and
 * explicitly NOT Alternative. That exclusion is a stated non-property and is
 * honoured here: this header supplies no `alt` and no `aempty`, because there
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/functional/result.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

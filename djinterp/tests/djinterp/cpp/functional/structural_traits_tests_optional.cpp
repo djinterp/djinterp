@@ -5,22 +5,22 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_optional.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_optional.cpp
 //   Section III - DProducesOptionalLike and is_unfold_step: the pull-based
 //   source protocols (bool-testable AND dereferenceable).
 
 // std
-#include <string>
+#include <string>  // std::string
 #include <type_traits>
 // djinterp
-#include "structural_traits_tests.hpp"
+#include "structural_traits_tests.hpp"  // the suite's declarations
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 // std
-#  include <optional>
+#  include <optional>  // std::optional
 #endif
 
 

@@ -5,17 +5,17 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_functor.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_functor.cpp
 //   Section III - functor_traits specialisations, functor_map, the functor
 //   laws, and the cata / ana integration those instances exist to serve.
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "polynomial_tests.hpp"
+#include "polynomial_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -140,7 +140,7 @@ tests_functor_map_poly_var
   Exercises functor_map over the recursive-position carrier.
   Tests the following:
   - a same-type map transforms the stored value
-  - a type-changing map yields poly_var over the new type
+  - a type-changing map yields DPolyVar over the new type
   - the trait's map matches the free function
 */
 bool tests_functor_map_poly_var()
@@ -171,7 +171,7 @@ bool tests_functor_map_poly_var()
 tests_functor_map_poly_unit
   Exercises functor_map over the unit carrier.
   Tests the following:
-  - the output is poly_unit over the function's (decayed) return type
+  - the output is DPolyUnit over the function's (decayed) return type
   - the mapping function is never invoked (X is phantom)
 */
 bool tests_functor_map_poly_unit()
@@ -199,7 +199,7 @@ bool tests_functor_map_poly_unit()
 tests_functor_map_poly_const
   Exercises functor_map over the constant carrier.
   Tests the following:
-  - the output is poly_const<C, U> (constant kept, X swapped)
+  - the output is DPolyConst<C, U> (constant kept, X swapped)
   - the constant payload threads through unchanged
   - the mapping function is never invoked (X is phantom)
 */
@@ -289,22 +289,22 @@ bool tests_functor_law_identity()
 {
     bool ok = true;
 
-    // poly_var.
+    // DPolyVar.
     auto rv = functor_map(DPolyVar<int>(7), [](int _x){ return _x; });
     ok = ok && (std::is_same<decltype(rv), DPolyVar<int> >::value);
     ok = ok && (rv.m_content == 7);
 
-    // poly_const (payload preserved, X unchanged).
+    // DPolyConst (payload preserved, X unchanged).
     auto rc = functor_map(DPolyConst<char, int>('a'), [](int _x){ return _x; });
     ok = ok && (rc.m_content == 'a');
 
-    // poly_sum.
+    // DPolySum.
     typedef DPolySum<DPolyVar<int>, DPolyUnit<int> > sum_t;
     sum_t s = sum_t::inj_left(DPolyVar<int>(3));
     auto rs = functor_map(s, [](int _x){ return _x; });
     ok = ok && (rs.m_is_left && (rs.m_left.m_content == 3));
 
-    // poly_product.
+    // DPolyProduct.
     DPolyProduct<DPolyVar<int>, DPolyVar<int> > p(
         DPolyVar<int>(1), DPolyVar<int>(2));
     auto rp = functor_map(p, [](int _x){ return _x; });
@@ -317,7 +317,7 @@ bool tests_functor_law_identity()
 tests_functor_law_composition
   Confirms the second functor law: map(g . f) == map(g) . map(f).
   Tests the following:
-  - the two routes agree on poly_var and poly_product
+  - the two routes agree on DPolyVar and DPolyProduct
 */
 bool tests_functor_law_composition()
 {
@@ -326,14 +326,14 @@ bool tests_functor_law_composition()
     auto f = [](int _x){ return _x + 1; };
     auto g = [](int _x){ return _x * 2; };
 
-    // poly_var: (5+1)*2 == 12 both ways.
+    // DPolyVar: (5+1)*2 == 12 both ways.
     DPolyVar<int> v(5);
     auto lhs = functor_map(v, [f, g](int _x){ return g(f(_x)); });
     auto rhs = functor_map(functor_map(v, f), g);
     ok = ok && (lhs.m_content == rhs.m_content);
     ok = ok && (lhs.m_content == 12);
 
-    // poly_product.
+    // DPolyProduct.
     DPolyProduct<DPolyVar<int>, DPolyVar<int> > p(
         DPolyVar<int>(3), DPolyVar<int>(4));
     auto plhs = functor_map(p, [f, g](int _x){ return g(f(_x)); });

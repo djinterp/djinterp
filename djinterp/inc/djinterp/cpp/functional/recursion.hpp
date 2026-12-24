@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/cpp/functional/recursion.hpp
 * link(s):   ch-parsing.tex, ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -187,6 +187,7 @@ private:
 // and project exposes C as one F-layer whose children are still C.
 // base<A> must be a registered Functor.  The primary is left
 // undefined so cata on a non-recursive type is a clean error.
+// forward declarations
 template<typename Carrier,
          typename Enable = void>
 struct recursive_traits;
@@ -201,6 +202,7 @@ struct recursive_traits;
 //
 // the mirror of recursive_traits: embed assembles a C from one
 // F-layer whose children are already C.  Used by ana.
+// forward declarations
 template<typename Carrier,
          typename Enable = void>
 struct corecursive_traits;

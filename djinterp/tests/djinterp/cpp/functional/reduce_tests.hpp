@@ -55,7 +55,7 @@
 * path:      /tests/djinterp/cpp/functional/reduce_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -82,15 +82,15 @@ IV.   THE STEP/DRIVER SPLIT  (one reducer, three domains; the tier)
 
 // std
 #include <array>
-#include <cstddef>
+#include <cstddef>  // std::size_t
 #include <tuple>
-#include <type_traits>
+#include <type_traits>  // std::false_type, std::declval, std::true_type
 #include <vector>
 // djinterp
 // djinterp (module under test)
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/reduce.hpp"
+#include "../../../../inc/djinterp/cpp/functional/reduce.hpp"  // the header under test
 #include "../../../../inc/djinterp/cpp/functional/structural_traits.hpp"   // Reducer (C++20 face)
 #endif
 #ifdef DTEST_SPEC_MODE

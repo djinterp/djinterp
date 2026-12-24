@@ -5,8 +5,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/reduce_tests_unified.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  reduce_tests_unified.cpp
 //   IV. The step/driver split - the header's thesis, put on trial: "the same
@@ -16,11 +16,11 @@
 // std
 #include <array>
 #include <cstddef>
-#include <tuple>
-#include <type_traits>
-#include <vector>
+#include <tuple>  // std::tuple
+#include <type_traits>  // std::is_same
+#include <vector>  // std::vector
 // djinterp
-#include "reduce_tests.hpp"
+#include "reduce_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

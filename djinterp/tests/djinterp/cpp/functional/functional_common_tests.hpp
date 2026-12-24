@@ -36,7 +36,7 @@
 *                functional_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -62,13 +62,13 @@ IV.   CONCEPT FACES      (Callable, Predicate)
 #define DJINTERP_TEST_FUNCTIONAL_TRAITS_TESTS_ 1
 
 // std
-#include <string>
+#include <string>  // std::string
 #include <type_traits>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/functional_common.hpp"
+#include "../../../../inc/djinterp/cpp/functional/functional_common.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

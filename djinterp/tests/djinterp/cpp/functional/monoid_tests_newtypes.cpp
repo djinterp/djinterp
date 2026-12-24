@@ -5,16 +5,16 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monoid_tests_newtypes.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  monoid_tests_newtypes.cpp
 //   Section 1 - MONOID NEWTYPES (sum / product / all / any / min / max).
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_constructible, std::is_convertible
 // djinterp
-#include "monoid_tests.hpp"
+#include "monoid_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -81,7 +81,7 @@ bool tests_product_newtype()
     bool ok = true;
 
     // default constructs to the multiplicative identity, 1 - the defining
-    // difference from sum<T>.
+    // difference from DSum<T>.
     DProduct<int> a;
     ok = ok && (a.m_value == 1);
 
@@ -220,7 +220,7 @@ bool tests_min_newtype()
     DMin<double> b(2.5);
     ok = ok && close_enough(b.m_value, 2.5);
 
-    // NO default ctor - min<T> is value-only.
+    // NO default ctor - DMin<T> is value-only.
     ok = ok && (!std::is_default_constructible<DMin<int> >::value);
 
     // explicit value ctor.

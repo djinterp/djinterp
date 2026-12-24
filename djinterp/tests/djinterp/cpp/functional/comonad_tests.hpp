@@ -49,7 +49,7 @@
 * path:      /tests/djinterp/cpp/functional/comonad_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_COMONAD_TESTS_
@@ -57,16 +57,16 @@
 
 // std
 #include <cstddef>
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <string>  // std::string, std::to_string
+#include <type_traits>  // std::false_type, std::decay, std::true_type
+#include <utility>  // std::pair, std::declval
 // djinterp
 // djinterp - the header under test (which pulls in meta/kv_pair.hpp), plus the
 //   DTest authoring + runner surface.  NOTE: these two include paths are rooted
 //   at the djinterp include directory (e.g. -I.../inc); adjust them to match
 //   your build tree.
-#include "djinterp/cpp/functional/comonad.hpp"
-#include "djinterp/modules/test/cpp/test_defaults.hpp"
+#include "djinterp/cpp/functional/comonad.hpp"  // the header under test
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DBlockSpec
 
 NS_DJINTERP
 NS_TESTING

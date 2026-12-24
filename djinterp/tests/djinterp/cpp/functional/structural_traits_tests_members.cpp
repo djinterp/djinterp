@@ -5,19 +5,19 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_members.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_members.cpp
 //   Section I - has_match_result_type and has_find_method: the pattern
 //   protocol's structural shapes, made machine-checkable.
 
 // std
-#include <cstddef>
-#include <string>
-#include <type_traits>
+#include <cstddef>  // std::size_t
+#include <string>  // std::string
+#include <type_traits>  // std::is_convertible
 // djinterp
-#include "structural_traits_tests.hpp"
+#include "structural_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

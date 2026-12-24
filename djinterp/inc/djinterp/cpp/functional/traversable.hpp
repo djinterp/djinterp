@@ -44,7 +44,7 @@
 *
 *     // traverse_sequence over a vector of maybes (all-or-nothing):
 *     std::vector<DMaybe<int> > v{ just(1), just(2), just(3) };
-*     maybe<std::vector<int> > s = traverse_sequence(v);     // just({1,2,3})
+*     DMaybe<std::vector<int> > s = traverse_sequence(v);     // just({1,2,3})
 *
 * OPTIONS
 * -------
@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/cpp/functional/traversable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -117,6 +117,7 @@ NS_DJINTERP
 // parameter is a SFINAE hook used by the family instances (view, producer)
 // that key on a structural trait. The primary is left undefined so a use on a
 // non-traversable produces a clean resolution error.
+// forward declarations
 template<typename Traversable,
          typename Enable = void>
 struct traversable_traits;

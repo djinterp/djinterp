@@ -16,17 +16,17 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <initializer_list>
-#include <string>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <initializer_list>  // std::initializer_list
+#include <string>  // std::string
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "interpolate_tests.hpp"
+#include "interpolate_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/interpolate.h"  // the C kernel
 
 

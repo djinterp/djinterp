@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/c/functional/semigroup.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -105,6 +105,7 @@ D_EXTERN_C_BEGIN
 //   struct: forward declaration.
 // The combine typedef below names this type, and a struct first named inside a
 // parameter list would be a distinct, file-local type.
+// forward declarations
 struct dj_semigroup;
 
 // 1.1.2

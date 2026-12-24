@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests_pipeline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "comparator_tests.hpp"
+#include "comparator_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

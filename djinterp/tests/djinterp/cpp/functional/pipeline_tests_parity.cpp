@@ -16,16 +16,16 @@
 * path:      /tests/djinterp/cpp/functional/pipeline_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <cstdlib>
+#include <cstddef>  // std::size_t
+#include <cstdlib>  // std::size_t, std::free
 #include <initializer_list>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "./pipeline_tests.hpp"
+#include "./pipeline_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/pipeline.h"  // the C kernel
 
 

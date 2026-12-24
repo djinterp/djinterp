@@ -14,11 +14,11 @@
 * path:      /tests/djinterp/cpp/functional/bifunctor_tests_instances.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "bifunctor_tests.hpp"
+#include "bifunctor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

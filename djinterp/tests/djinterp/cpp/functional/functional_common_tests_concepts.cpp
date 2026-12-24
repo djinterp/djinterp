@@ -6,17 +6,17 @@
 * path:      /tests/djinterp/cpp/functional/functional_common_tests_concepts.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functional_traits_tests_concepts.cpp
 //   Section IV - the C++20 concept faces (Callable / Predicate).
 
 // std
-#include <string>
+#include <string>  // std::string
 #include <type_traits>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "functional_common_tests.hpp"
+#include "functional_common_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

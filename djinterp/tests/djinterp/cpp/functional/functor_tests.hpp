@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/functional/functor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -69,14 +69,14 @@ II.   GENERIC OPERATIONS      (functor_map)
 #define DJINTERP_TEST_FUNCTOR_TESTS_ 1
 
 // std
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <string>  // std::string
+#include <type_traits>  // std::false_type, std::true_type, std::declval
+#include <utility>  // std::forward, std::declval
 // djinterp
 // djinterp (module under test)
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/functor.hpp"
+#include "../../../../inc/djinterp/cpp/functional/functor.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

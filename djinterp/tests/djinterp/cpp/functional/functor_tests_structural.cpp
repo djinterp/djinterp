@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/functor_tests_structural.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functor_tests_structural.cpp
 //   Section 0 - the structural detection vocabulary: functor_value_type,
 //   is_fmappable, and the C++20 concept faces.
 
 // std
-#include <string>
-#include <type_traits>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same
 // djinterp
-#include "functor_tests.hpp"
+#include "functor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

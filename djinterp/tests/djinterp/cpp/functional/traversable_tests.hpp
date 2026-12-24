@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/cpp/functional/traversable_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -74,14 +74,14 @@ II.   GENERIC OPERATIONS     (traverse, sequence)
 #define DJINTERP_TEST_TRAVERSABLE_TESTS_ 1
 
 // std
-#include <optional>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <optional>  // std::optional
+#include <string>  // std::string
+#include <type_traits>  // std::false_type, std::true_type, std::declval
+#include <utility>  // std::declval
+#include <vector>  // std::vector
 // djinterp
 // djinterp (module under test)
-#include "../../../../inc/djinterp/cpp/functional/traversable.hpp"
+#include "../../../../inc/djinterp/cpp/functional/traversable.hpp"  // the header under test
 
 NS_DJINTERP
 NS_TESTING

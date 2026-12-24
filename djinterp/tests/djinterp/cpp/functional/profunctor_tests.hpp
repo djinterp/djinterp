@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/functional/profunctor_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -58,13 +58,13 @@ IV.   INSTANCE (profn<F>)
 
 // std
 #include <string>
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::decay, std::false_type, std::true_type
+#include <utility>  // std::forward
 // djinterp
 // djinterp (module under test)
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/profunctor.hpp"
+#include "../../../../inc/djinterp/cpp/functional/profunctor.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

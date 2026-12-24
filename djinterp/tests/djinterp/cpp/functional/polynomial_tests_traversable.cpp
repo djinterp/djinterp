@@ -6,16 +6,16 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_traversable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_traversable.cpp
 //   Section IV - traversable_traits specialisations, traverse, and sequence.
 //   The effect threaded is the header's DTestMaybe<T>.
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "polynomial_tests.hpp"
+#include "polynomial_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -25,7 +25,7 @@ NS_TESTING
 tests_is_traversable_poly
   Confirms the carriers that ARE Traversable.
   Tests the following:
-  - is_traversable true for poly_var / poly_unit / poly_const
+  - is_traversable true for DPolyVar / DPolyUnit / DPolyConst
   - is_traversable_v agrees (where variable templates exist)
 */
 bool tests_is_traversable_poly()
@@ -46,11 +46,11 @@ bool tests_is_traversable_poly()
 
 /*
 tests_is_traversable_negative
-  Confirms the functor / traversable asymmetry: poly_sum and poly_product are
+  Confirms the functor / traversable asymmetry: DPolySum and DPolyProduct are
   Functors (Section III) but were deliberately NOT given traversable_traits, so
   they are not Traversable.  Also covers non-carriers.
   Tests the following:
-  - is_traversable false for poly_sum and poly_product
+  - is_traversable false for DPolySum and DPolyProduct
   - those same types are nonetheless Functors (contrast)
   - is_traversable false for an unrelated struct and a scalar
 */
@@ -79,7 +79,7 @@ tests_traversable_value_type
   Confirms traversable_value_type_t reports the inner X of each Traversable
   carrier.
   Tests the following:
-  - the inner value type of poly_var / poly_unit / poly_const
+  - the inner value type of DPolyVar / DPolyUnit / DPolyConst
 */
 bool tests_traversable_value_type()
 {
@@ -97,7 +97,7 @@ bool tests_traversable_value_type()
 tests_traverse_poly_var
   Exercises traverse over the recursive position, threading DTestMaybe.
   Tests the following:
-  - a present effect lifts the mapped value into F<poly_var<B>>
+  - a present effect lifts the mapped value into F<DPolyVar<B>>
   - an absent effect short-circuits (nothing propagates)
   - a type-changing effect rebinds the carrier under the effect
 */
@@ -105,7 +105,7 @@ bool tests_traverse_poly_var()
 {
     bool ok = true;
 
-    // present effect -> just(poly_var{mapped}).
+    // present effect -> just(DPolyVar{mapped}).
     auto r = traverse(DPolyVar<int>(5),
                       [](int _x){ return t_just(_x + 1); });
     ok = ok && (std::is_same<decltype(r),
@@ -138,7 +138,7 @@ tests_traverse_poly_unit
   - the effect function is never invoked (no X inhabitants)
   - the result is the empty unit lifted via pure - present regardless of what
     the (uncalled) function would have produced
-  - the result type is F<poly_unit<inner>> keyed on the function's return
+  - the result type is F<DPolyUnit<inner>> keyed on the function's return
 */
 bool tests_traverse_poly_unit()
 {
@@ -165,7 +165,7 @@ tests_traverse_poly_const
   Tests the following:
   - the effect function is never invoked (X is phantom)
   - the constant payload threads through unchanged
-  - the result is present (pure) with type F<poly_const<C, inner>>
+  - the result is present (pure) with type F<DPolyConst<C, inner>>
 */
 bool tests_traverse_poly_const()
 {
@@ -190,16 +190,16 @@ bool tests_traverse_poly_const()
 /*
 tests_sequence_poly_var
   Exercises sequence = traverse(., id) over the recursive position, inverting
-  poly_var<F<A>> into F<poly_var<A>>.
+  DPolyVar<F<A>> into F<DPolyVar<A>>.
   Tests the following:
-  - a present inner effect inverts to a present F holding poly_var<A>
+  - a present inner effect inverts to a present F holding DPolyVar<A>
   - an absent inner effect short-circuits
 */
 bool tests_sequence_poly_var()
 {
     bool ok = true;
 
-    // present -> just(poly_var{7}).
+    // present -> just(DPolyVar{7}).
     auto r = traverse_sequence(DPolyVar<DTestMaybe<int> >(t_just(7)));
     ok = ok && (std::is_same<decltype(r),
                              DTestMaybe<DPolyVar<int> > >::value);
@@ -217,8 +217,8 @@ bool tests_sequence_poly_var()
 tests_sequence_poly_unit_const
   Exercises sequence over the effect-free carriers.
   Tests the following:
-  - sequence(poly_unit<F<A>>) is a present F holding poly_unit<A>
-  - sequence(poly_const<C, F<A>>) is a present F, constant preserved
+  - sequence(DPolyUnit<F<A>>) is a present F holding DPolyUnit<A>
+  - sequence(DPolyConst<C, F<A>>) is a present F, constant preserved
 */
 bool tests_sequence_poly_unit_const()
 {

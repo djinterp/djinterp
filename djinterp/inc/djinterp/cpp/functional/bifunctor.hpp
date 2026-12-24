@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/functional/bifunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -103,6 +103,7 @@ NS_DJINTERP
 // second template parameter is a SFINAE hook used by the family instances
 // that key on a structural trait. The primary is left undefined so a use on a
 // non-bifunctor produces a clean resolution error.
+// forward declarations
 template<typename Bifunctor,
          typename Enable = void>
 struct bifunctor_traits;

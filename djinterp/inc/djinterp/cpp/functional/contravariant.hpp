@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/functional/contravariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -103,6 +103,7 @@ NS_DJINTERP
 //   rebind<U> (= F<U>) is supplied as well by instances for which it is well
 // defined.  contramap is the whole obligation.  The primary is left undefined
 // so a use on a non-contravariant type produces a clean resolution error.
+// forward declarations
 template<typename Contravariant,
          typename Enable = void>
 struct contravariant_traits;

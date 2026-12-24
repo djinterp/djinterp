@@ -35,17 +35,17 @@
 * path:      /tests/djinterp/cpp/functional/predicate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_PREDICATE_TESTS_
 #define DJINTERP_FUNCTIONAL_PREDICATE_TESTS_ 1
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 #include <cstddef>
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/functional/predicate.hpp>
 #endif

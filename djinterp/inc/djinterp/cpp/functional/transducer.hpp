@@ -39,7 +39,7 @@
 *     auto v = transduce_into_vector<int>(xform, std::vector<int>{1,2,3,4,5,6});
 *
 *     // apply to a container -> accumulator
-*     auto s = transduce_into_accumulator(xform, sum<int>(), source_data);
+*     auto s = transduce_into_accumulator(xform, DSum<int>(), source_data);
 *
 *     // apply to a producer -> consumer
 *     transduce_producer_to_consumer(xform, my_producer, my_consumer);
@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/functional/transducer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -199,7 +199,7 @@ struct is_transducer
 // by changing types. This keeps step-function signatures simple
 // (Acc&, const Value&) -> void and works across all sources.
 //
-//   The reduced<Acc> type itself is provided as a convenience
+//   The DReduced<Acc> type itself is provided as a convenience
 // wrapper for callers who want to extract or check termination explicitly.
 template<typename Acc>
 class DReduced

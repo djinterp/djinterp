@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/functional/monad.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -110,6 +110,7 @@ NS_DJINTERP
 // (maybe.hpp, result.hpp, future.hpp, ...). The primary is left
 // undefined so that uses with non-monad types produce a clean
 // template-resolution error.
+// forward declarations
 template<typename Monad>
 struct monad_traits;
 

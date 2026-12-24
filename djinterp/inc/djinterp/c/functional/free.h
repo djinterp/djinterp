@@ -1,8 +1,8 @@
 /*******************************************************************************
 * djinterp [functional]                                                   free.h
 *
-* `free<F,A>` and `cofree<F,A>`: the two recursive carriers of Table 7.2.
-*   `free<F,A> = mu X. (A + F X)` is a tree whose leaves are either a HOLE
+* `DFree<F,A>` and `cofree<F,A>`: the two recursive carriers of Table 7.2.
+*   `DFree<F,A> = mu X. (A + F X)` is a tree whose leaves are either a HOLE
 * carrying an `A` or a NODE carrying a label and its children. The parity
 * assessment calls it "the single most valuable C type in this whole plan -
 * templates, open documents, and the parser all reduce to it", and the reason is
@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/c/functional/free.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -181,7 +181,7 @@ typedef bool (*fn_free_on_node)(const void* _label,
 
 // 1.1.4
 // fn_free_graft
-//   function pointer: the Kleisli arrow of the free monad, `A -> free<F,B>`.
+//   function pointer: the Kleisli arrow of the free monad, `A -> DFree<F,B>`.
 // Returns the subtree a hole is replaced by, allocated from `_arena`, or NULL
 // to leave the hole standing with `_value` carried across.
 typedef struct dj_free* (*fn_free_graft)(const void*           _value,

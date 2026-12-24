@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/functor_tests_bridge.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functor_tests_bridge.cpp
 //   Section I.2 - the blanket monad bridge: every monad is a functor, keyed on
 //   is_monad, with no per-type wiring.
 
 // std
-#include <string>
-#include <type_traits>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same, std::true_type
 // djinterp
-#include "functor_tests.hpp"
+#include "functor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

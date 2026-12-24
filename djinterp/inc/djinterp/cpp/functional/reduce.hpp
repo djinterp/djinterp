@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/reduce.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -177,6 +177,7 @@ NS_INTERNAL
     // reduce_ct_tuple_impl
     //   trait: primary template (declared); specialized on the tuple's element
     // pack so the recursion walks element TYPES (no tuple value is built).
+    // forward declarations
     template<typename Rf,
              typename Acc,
              typename Tuple>

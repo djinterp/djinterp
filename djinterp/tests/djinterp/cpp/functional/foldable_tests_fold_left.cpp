@@ -13,11 +13,11 @@
 * path:      /tests/djinterp/cpp/functional/foldable_tests_fold_left.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "foldable_tests.hpp"
+#include "foldable_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

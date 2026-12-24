@@ -6,13 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/extractor_tests_primitive.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <tuple>
-#include <utility>
+#include <tuple>  // std::tuple
+#include <utility>  // std::pair
 // djinterp
-#include "extractor_tests.hpp"
+#include "extractor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

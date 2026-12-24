@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/functional/result.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -928,8 +928,8 @@ using result_error_type_t = typename result_error_type<Result>::type;
 
 // is_result_value_mapper
 //   trait: true if Fn is callable as Fn(const Type&) - the value-side
-// handler shape accepted by result::map, result::and_then, and the ok
-// arm of result::match. The return type is unconstrained.
+// handler shape accepted by DResult::map, DResult::and_then, and the ok
+// arm of DResult::match. The return type is unconstrained.
 template<typename Fn,
          typename Type>
 struct is_result_value_mapper
@@ -938,8 +938,8 @@ struct is_result_value_mapper
 
 // is_result_error_mapper
 //   trait: true if Fn is callable as Fn(const Error&) - the error-side
-// handler shape accepted by result::map_err, result::or_else, and the
-// err arm of result::match. The return type is unconstrained.
+// handler shape accepted by DResult::map_err, DResult::or_else, and the
+// err arm of DResult::match. The return type is unconstrained.
 template<typename Fn,
          typename Error>
 struct is_result_error_mapper
@@ -1079,7 +1079,7 @@ NS_INTERNAL
 
     // DMapErrCombinator
     //   helper: stores an error-transform function; when piped,
-    // forwards to result::map_err.
+    // forwards to DResult::map_err.
     template<typename Function>
     class DMapErrCombinator
     {
@@ -1375,7 +1375,7 @@ struct bifunctor_traits<
     using second_type    = typename Result::error_type;
 
     // bimap
-    //   result<f(T), g(E)> from DResult<T, E>.
+    //   DResult<f(T), g(E)> from DResult<T, E>.
     template<typename First,
              typename Second>
     static D_CONSTEXPR

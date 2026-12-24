@@ -35,21 +35,21 @@
 * path:      /tests/djinterp/cpp/functional/consumer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_CONSUMER_
 #define DJINTERP_TESTING_FUNCTIONAL_CONSUMER_ 1
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 #include <cstddef>
-#include <string>
-#include <vector>
+#include <string>  // std::string, std::to_string
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/consumer.hpp"
+#include "../../../../inc/djinterp/cpp/functional/consumer.hpp"  // the header under test
 #include "../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // D_TEST_STATIC
 #endif
 #ifdef DTEST_SPEC_MODE

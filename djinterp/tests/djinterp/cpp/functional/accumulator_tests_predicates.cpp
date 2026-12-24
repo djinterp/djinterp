@@ -5,13 +5,13 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/accumulator_tests_predicates.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.05.30
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "accumulator_tests.hpp"
+#include "accumulator_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

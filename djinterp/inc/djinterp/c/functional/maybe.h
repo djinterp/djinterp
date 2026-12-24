@@ -2,14 +2,14 @@
 * djinterp [functional]                                                  maybe.h
 *
 * The `maybe` carrier: nothing, or exactly one value.
-*   Table 7.2 of functional_types.tex gives `maybe<T>` as a kind `* -> *`
+*   Table 7.2 of functional_types.tex gives `DMaybe<T>` as a kind `* -> *`
 * carrier holding 0--1 elements, modelling Functor, Applicative, Monad,
 * Foldable, Traversable and Alternative. This header supplies the carrier and
 * the instances that do not require naming a type constructor generically; see
 * the note on kinds below for what is deliberately absent.
 *
 *   Storage and views. C++ spells the element type as a template parameter, so a
-* `maybe<T>` holds its T by value. C cannot, so the two halves are separated:
+* `DMaybe<T>` holds its T by value. C cannot, so the two halves are separated:
 *   - `D_MAYBE_DECLARE(name, type)` emits a struct holding the tag and the value
 *     BY VALUE, so a maybe cell is byte-determinate and has a known `sizeof`,
 *     as goal 4 requires.
@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/c/functional/maybe.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -215,7 +215,7 @@ d_maybe_is_valid(
 // 1.4.1
 /**
  * @brief Stores a value into the cell and marks it present. This is the `unit`
- *        of the carrier: the introduction form `A -> maybe<A>`.
+ *        of the carrier: the introduction form `A -> DMaybe<A>`.
  *
  * @param[in,out] _maybe  the view to write through.
  * @param[in]     _value  the value to copy in, of `value_size` bytes.
@@ -297,7 +297,7 @@ d_maybe_value_or(
 /**
  * @brief The Functor instance: applies a transform under the carrier, leaving
  *        an empty cell empty. The input and output widths may differ, which is
- *        what makes this `map : (A -> B) -> maybe<A> -> maybe<B>` rather than
+ *        what makes this `map : (A -> B) -> DMaybe<A> -> DMaybe<B>` rather than
  *        an in-place update. A transform that reports failure yields nothing,
  *        so a partial function maps a just into a nothing rather than into an
  *        undefined value.
@@ -320,7 +320,7 @@ d_maybe_map(
 
 // 1.6.2
 /**
- * @brief The Monad instance: applies a Kleisli arrow `A -> maybe<B>` to a held
+ * @brief The Monad instance: applies a Kleisli arrow `A -> DMaybe<B>` to a held
  *        value and flattens, leaving an empty cell empty. The arrow writes
  *        through the output view itself, which is how C returns a carrier
  *        without a template parameter.

@@ -5,20 +5,20 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/reduce_tests_rt.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  reduce_tests_rt.cpp
 //   I. reduce_rt - the runtime driver: a left fold over an iterator range, and
 //   the iterable convenience form over anything with begin()/end().
 
 // std
-#include <array>
+#include <array>  // std::array
 #include <cstddef>
-#include <type_traits>
-#include <vector>
+#include <type_traits>  // std::is_same, std::declval
+#include <vector>  // std::vector
 // djinterp
-#include "reduce_tests.hpp"
+#include "reduce_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

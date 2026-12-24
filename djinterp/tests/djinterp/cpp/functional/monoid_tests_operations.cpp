@@ -5,21 +5,21 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monoid_tests_operations.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  monoid_tests_operations.cpp
 //   Section IV - GENERIC MONOID OPERATIONS (mempty / mconcat / fold_monoid).
 
 // std
-#include <cstddef>
-#include <limits>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstddef>  // std::size_t
+#include <limits>  // std::numeric_limits
+#include <string>  // std::string, std::to_string
+#include <type_traits>  // std::is_same, std::declval
+#include <utility>  // std::declval
+#include <vector>  // std::vector
 // djinterp
-#include "monoid_tests.hpp"
+#include "monoid_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -274,7 +274,7 @@ bool tests_fold_monoid_type_deduction()
 {
     bool ok = true;
 
-    // deduced monoid is sum<long>.
+    // deduced monoid is DSum<long>.
     auto s = fold_monoid(std::vector<int>{ 1, 2, 3 },
                          [](int _x){ return DSum<long>(_x); });
     ok = ok && (std::is_same<decltype(s), DSum<long> >::value);

@@ -5,16 +5,16 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_protocol.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  semigroup_tests_protocol.cpp
 //   Section I - semigroup_traits, is_semigroup, the Semigroup concept.
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same, std::true_type, std::declval
 // djinterp
-#include "semigroup_tests.hpp"
+#include "semigroup_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

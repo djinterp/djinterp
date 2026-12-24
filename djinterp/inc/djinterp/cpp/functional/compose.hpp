@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/functional/compose.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -101,7 +101,7 @@ TABLE OF CONTENTS
 #include <utility>  // std::forward, std::declval
 // djinterp
 #include "../djinterp.hpp"           // framework root
-#include "../meta/type_utility.hpp"  // void_t, self
+#include "../meta/type_utility.hpp"  // void_t, DSelf
 #include "../meta/type_traits.hpp"   // is_invocable, is_invocable_r
 #include "./functional_common.hpp"   // callable_result, callable_result_t
 
@@ -633,6 +633,7 @@ NS_INTERNAL
     // compose_all_fold
     //   helper: right-to-left fold of compose over a function pack
     // (primary template; specialized below).
+    // forward declarations
     template<typename... Functions>
     struct compose_all_fold;
 
@@ -685,6 +686,7 @@ NS_INTERNAL
     // pipe_all_fold
     //   helper: left-to-right fold of pipe over a function pack
     // (primary template; specialized below).
+    // forward declarations
     template<typename... Functions>
     struct pipe_all_fold;
 

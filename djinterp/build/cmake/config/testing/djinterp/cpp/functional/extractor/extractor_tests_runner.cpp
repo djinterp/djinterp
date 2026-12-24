@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [test]                                     extractor_test_runner.cpp
+/*******************************************************************************
+* djinterp [functional]                               extractor_tests_runner.cpp
 *
 *   Enriched runner for the extractor.hpp unit tests.  The suite describes
 * itself: extractor_tests.hpp, compiled with DTEST_SPEC_MODE, exposes
@@ -47,16 +47,23 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/extractor/extractor_tests_runner.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.06
-******************************************************************************/
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
+*                                                            revised: 2026.12.29
+*******************************************************************************/
+#define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
-#define DTEST_SPEC_MODE                    // expose extractor_spec(); omit fixtures
-#include "extractor_tests.hpp"             // resolved via the test include path
+// std
+#include <string>  // std::string
+// djinterp
+#include "extractor_tests.hpp"  // the suite, via INCLUDES (tests dir)
 
-#include <string>
 
-
-int main()
+/*
+main
+  The runner: the default options and the suite's spec, to run_module.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
 

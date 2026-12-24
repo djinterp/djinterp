@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/functional/transducer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -64,9 +64,9 @@ III.  SECTION RUNNERS + TOP-LEVEL AGGREGATE
 
 // std
 #include <cstddef>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
+#include "../../../../inc/djinterp/cpp/functional/transducer.hpp"  // the header under test
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes transducer_spec()

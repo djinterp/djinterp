@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/producer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1461,6 +1461,7 @@ NS_INTERNAL
     //   metafunction: type-level recursion that drives a constexpr unfold Step
     // from a state to exhaustion, growing the accumulated DValueList Acc.
     // Dispatched on the step's result type StepResult (none_t or some_t<V,N>).
+    // forward declarations
     template<typename Step,
              typename Acc,
              typename StepResult>

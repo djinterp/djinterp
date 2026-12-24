@@ -5,17 +5,17 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/structural_traits_tests_aliases.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  structural_traits_tests_aliases.cpp
 //   Section IV - the _v variable-template shorthands (C++14+).
 
 // std
-#include <string>
-#include <type_traits>
+#include <string>  // std::string
+#include <type_traits>  // std::integral_constant, std::is_same
 // djinterp
-#include "structural_traits_tests.hpp"
+#include "structural_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

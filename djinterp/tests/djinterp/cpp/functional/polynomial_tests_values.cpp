@@ -5,16 +5,16 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/polynomial_tests_values.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  polynomial_tests_values.cpp
 //   Section I - value-level poly_* vocabulary (var/unit/const/sum/product).
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same, std::is_constructible
 // djinterp
-#include "polynomial_tests.hpp"
+#include "polynomial_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -22,13 +22,13 @@ NS_TESTING
 
 /*
 tests_poly_var
-  Exercises the recursive-position carrier poly_var<X> (F(X) = X).
+  Exercises the recursive-position carrier DPolyVar<X> (F(X) = X).
   Tests the following:
   - the value_type alias is X
   - default construction value-initialises content
   - the explicit ctor stores its argument
   - content is a public, mutable member
-  - the value ctor is explicit (no implicit X -> poly_var<X>)
+  - the value ctor is explicit (no implicit X -> DPolyVar<X>)
 */
 bool tests_poly_var()
 {
@@ -58,11 +58,11 @@ bool tests_poly_var()
 
 /*
 tests_poly_unit
-  Exercises the unit carrier poly_unit<X> (F(X) = 1, X phantom).
+  Exercises the unit carrier DPolyUnit<X> (F(X) = 1, X phantom).
   Tests the following:
   - the value_type alias is X
   - it is default-constructible and carries no payload
-  - the phantom X distinguishes poly_unit<int> from poly_unit<double>
+  - the phantom X distinguishes DPolyUnit<int> from DPolyUnit<double>
 */
 bool tests_poly_unit()
 {
@@ -84,7 +84,7 @@ bool tests_poly_unit()
 
 /*
 tests_poly_const
-  Exercises the constant carrier poly_const<C, X> (F(X) = K_C, X phantom).
+  Exercises the constant carrier DPolyConst<C, X> (F(X) = K_C, X phantom).
   Tests the following:
   - the constant_type and value_type aliases
   - default construction value-initialises the payload
@@ -123,7 +123,7 @@ bool tests_poly_const()
 
 /*
 tests_poly_sum
-  Exercises the binary-sum carrier poly_sum<L, R> (F = L + R).
+  Exercises the binary-sum carrier DPolySum<L, R> (F = L + R).
   Tests the following:
   - value_type is the arms' shared X
   - default construction selects the left arm
@@ -160,7 +160,7 @@ bool tests_poly_sum()
 
 /*
 tests_poly_product
-  Exercises the binary-product carrier poly_product<F, G> (F = First x Second).
+  Exercises the binary-product carrier DPolyProduct<F, G> (F = First x Second).
   Tests the following:
   - value_type is the components' shared X
   - default construction value-initialises both components
@@ -200,7 +200,7 @@ tests_value_level_value_types
   including propagation of the shared X through the composite carriers.
   Tests the following:
   - the inner value_type of each leaf carrier
-  - poly_sum / poly_product inherit value_type from their arms/components
+  - DPolySum / DPolyProduct inherit value_type from their arms/components
   - nesting composites still propagates the shared X
 */
 bool tests_value_level_value_types()

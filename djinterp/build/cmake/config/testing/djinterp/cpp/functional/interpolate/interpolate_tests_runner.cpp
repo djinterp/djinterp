@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [test]                                    interpolate_tests_runner.cpp
+/*******************************************************************************
+* djinterp [functional]                             interpolate_tests_runner.cpp
 *
 *   Entry point for the interpolate.hpp unit suite.  Assembles the thirteen
 * section blocks - each contributed by its own translation unit through the
@@ -36,15 +36,19 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/interpolate/interpolate_tests_runner.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.07
-******************************************************************************/
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
+*                                                            revised: 2026.12.29
+*******************************************************************************/
+// djinterp
+#include "../../../../../../../../tests/djinterp/cpp/functional/interpolate_tests.hpp"  // the suite
 
-// djinterp - the suite header lives in the tests tree; this relative depth
-// mirrors the per-module runner location under the build/config testing tree.
-#include "../../../../../../../../tests/djinterp/cpp/functional/interpolate_tests.hpp"
 
-
-int main()
+/*
+main
+  The runner: the suite's blocks as a module, handed to run_module.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

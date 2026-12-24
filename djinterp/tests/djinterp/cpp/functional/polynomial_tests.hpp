@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/cpp/functional/polynomial_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -53,13 +53,13 @@ IV.   TRAVERSABLE INSTANCES
 #define DJINTERP_TEST_POLYNOMIAL_TESTS_ 1
 
 // std
-#include <cmath>
-#include <type_traits>
+#include <cmath>  // std::fabs
+#include <type_traits>  // std::true_type
 // djinterp
 // djinterp (module under test; pulls the whole functional + meta closure)
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/polynomial.hpp"
+#include "../../../../inc/djinterp/cpp/functional/polynomial.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -148,7 +148,7 @@ DTestMaybe<_Value> t_nothing()
 
 // nat_f
 //   alias: the Peano base functor 1 + X, assembled from the poly_* vocabulary
-// (poly_unit is the Zero arm, poly_var the Succ arm).  A single-argument
+// (DPolyUnit is the Zero arm, DPolyVar the Succ arm).  A single-argument
 // template, so DMu<nat_f> is a well-formed fixed point whose fold/unfold the
 // cata / ana integration test drives through the poly functor instances.
 template<typename _X>
@@ -159,7 +159,7 @@ using nat_f = DPolySum<DPolyUnit<_X>, DPolyVar<_X> >;
 ///             I.    VALUE-LEVEL POLY VOCABULARY                           ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// poly_var / poly_unit / poly_const / poly_sum / poly_product: construction,
+// DPolyVar / DPolyUnit / DPolyConst / DPolySum / DPolyProduct: construction,
 // members, factories, and the shared-value_type contracts
 bool tests_poly_var();
 bool tests_poly_unit();
@@ -204,8 +204,8 @@ bool tests_functor_cata_integration();
 ///             IV.   TRAVERSABLE INSTANCES                                 ///
 ///////////////////////////////////////////////////////////////////////////////
 
-// traversable_traits specialisations (only poly_var / poly_unit / poly_const -
-// poly_sum / poly_product are Functor-only), traverse, and sequence
+// traversable_traits specialisations (only DPolyVar / DPolyUnit / DPolyConst -
+// DPolySum / DPolyProduct are Functor-only), traverse, and sequence
 bool tests_is_traversable_poly();
 bool tests_is_traversable_negative();
 bool tests_traversable_value_type();

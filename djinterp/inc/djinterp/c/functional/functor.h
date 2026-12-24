@@ -6,9 +6,9 @@
 *   A finding that changes the TIER-3 estimate. `parity_functional_types.md`
 * rates these three harder than Foldable and Alternative because `map` "must
 * name `F<A>`, `F<B>` generically". That is true of the C++ representation,
-* where the element type is a template parameter and `maybe<int>` and
-* `maybe<char>` are different types. It is NOT true of the representation tier 2
-* actually built: a `struct dj_maybe` is a VIEW carrying its element width at
+* where the element type is a template parameter and `DMaybe<int>` and
+* `DMaybe<char>` are different types. It is NOT true of the representation tier
+* 2 actually built: a `struct dj_maybe` is a VIEW carrying its element width at
 * runtime, so `F<A>` and `F<B>` are the same C type holding different widths,
 * and `map` is `(const struct dj_maybe*, struct dj_maybe*, fn_transformer,
 * void*)` - which is the shape `d_maybe_map` already had.
@@ -18,7 +18,7 @@
 * carrier handed to a dictionary is the one the dictionary expects. That cost is
 * uniform across all five protocols and is stated once, here, rather than being
 * discovered per-protocol.
-*   The practical consequence is that `free<F,A>` is NOT blocked on an unmade
+*   The practical consequence is that `DFree<F,A>` is NOT blocked on an unmade
 * encoding decision. It needs a functor, and a functor is a dictionary.
 *
 *   Applicative supplies `pure` and `map2`, not `ap`. Table 7.3 gives the
@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/c/functional/functor.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

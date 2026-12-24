@@ -16,11 +16,11 @@
 * path:      /tests/djinterp/cpp/functional/applicative_tests_lift_a2.cpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "applicative_tests.hpp"
+#include "applicative_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

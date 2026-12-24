@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/functor_tests_map.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  functor_tests_map.cpp
 //   Section II - functor_map (fmap), the one operation, and the functor laws.
 
 // std
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same
+#include <utility>  // std::move
 // djinterp
-#include "functor_tests.hpp"
+#include "functor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

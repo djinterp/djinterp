@@ -22,8 +22,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include it and build layers from poly_var, poly_unit, poly_const, poly_sum
-* and poly_product; their Functor and Traversable instances let recursion.hpp
+*   Include it and build layers from DPolyVar, DPolyUnit, DPolyConst, DPolySum
+* and DPolyProduct; their Functor and Traversable instances let recursion.hpp
 * fold them.
 *
 * OPTIONS
@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/functional/polynomial.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -319,7 +319,7 @@ struct poly_mu_t
 // is never invoked on a phantom or unit value.  This is the same
 // pattern the maybe/result instances use for the empty / err arms.
 
-// --- poly_var --------------------------------------------------
+// --- DPolyVar --------------------------------------------------
 
 // functor_traits<DPolyVar<X>>
 //   specialisation: the identity functor.  map applies f to the stored value.
@@ -381,7 +381,7 @@ struct traversable_traits<DPolyVar<X>, void>
     }
 };
 
-// --- poly_unit -------------------------------------------------
+// --- DPolyUnit -------------------------------------------------
 
 // functor_traits<DPolyUnit<X>>
 //   specialisation: the constant-at-1 functor.  map probes f for
@@ -448,7 +448,7 @@ struct traversable_traits<DPolyUnit<X>, void>
     }
 };
 
-// --- poly_const ------------------------------------------------
+// --- DPolyConst ------------------------------------------------
 
 // functor_traits<DPolyConst<C, X>>
 //   specialisation: the constant-at-C functor.  map preserves the
@@ -516,7 +516,7 @@ struct traversable_traits<DPolyConst<C, X>, void>
     }
 };
 
-// --- poly_sum --------------------------------------------------
+// --- DPolySum --------------------------------------------------
 
 // functor_traits<DPolySum<L, R>>
 //   specialisation: maps through the active arm.  Requires both
@@ -557,7 +557,7 @@ struct functor_traits<DPolySum<L, R>, void>
     }
 };
 
-// --- poly_product ----------------------------------------------
+// --- DPolyProduct ----------------------------------------------
 
 // functor_traits<DPolyProduct<F, G>>
 //   specialisation: maps both components.

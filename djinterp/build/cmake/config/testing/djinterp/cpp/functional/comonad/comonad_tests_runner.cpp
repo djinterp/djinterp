@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [test]                                   comonad_tests_runner.cpp
+/*******************************************************************************
+* djinterp [functional]                                 comonad_tests_runner.cpp
 *
 *   Entry point for the comonad.hpp unit suite.  Assembles the five section
 * blocks - each contributed by its own translation unit through the block-
@@ -26,14 +26,21 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/comonad/comonad_tests_runner.cpp
 * link(s):   TBA
-* author(s): djinterp DTest suite                          created: 2026.07.07
-******************************************************************************/
-
+* author(s): djinterp DTest suite                            created: 2026.07.07
+*                                                            revised: 2026.12.29
+*******************************************************************************/
+// std
+#include <string>  // std::string
 // djinterp
-#include "comonad_tests.hpp"
+#include "comonad_tests.hpp"  // the suite, via INCLUDES (tests dir)
 
 
-int main()
+/*
+main
+  The runner: the suite's blocks as a module, handed to run_module.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;
@@ -53,7 +60,8 @@ int main()
     // written loose (the stored path needs no external library).
     dt::DTestOptionSet opts = dt::default_test_options();
     opts.set<dt::DTestOption::document>(dt::test_doc_type::pdf);
-    opts.set<dt::DTestOption::output_file>(std::string("comonad_tests_report.pdf"));
+    opts.set<dt::DTestOption::output_file>(
+        std::string("comonad_tests_report.pdf"));
     opts.set<dt::DTestOption::split>(dt::DTestOutputSplit::whole_run);
     opts.set<dt::DTestOption::pack>(dt::DTestOutputPack::none);
 

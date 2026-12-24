@@ -6,16 +6,16 @@
 * path:      /tests/djinterp/cpp/functional/filter_tests_filterable.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <list>
-#include <map>
-#include <type_traits>
-#include <vector>
+#include <array>  // std::array
+#include <list>  // std::list
+#include <map>  // std::map
+#include <type_traits>  // std::is_same
+#include <vector>  // std::vector
 // djinterp
-#include "filter_tests.hpp"
+#include "filter_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

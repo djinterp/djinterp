@@ -72,24 +72,24 @@
 * path:      /tests/djinterp/cpp/functional/contravariant_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONTRAVARIANT_TESTS_
 #define DJINTERP_TESTS_CONTRAVARIANT_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <functional>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <cstdio>  // std::printf, std::snprintf
+#include <functional>  // std::function
+#include <string>  // std::string
+#include <type_traits>  // std::decay, std::false_type, std::true_type
+#include <utility>  // std::declval, std::forward
+#include <vector>  // std::vector
 // djinterp
 // - (part 1) mode-gated includes --------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates, void_t), so both faces have it.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/functional/contravariant.hpp"                    // the header under test (normal)
 #endif
@@ -480,6 +480,7 @@ struct plain_probe
 // never_defined
 //   struct: declared and never defined.  contravariant_traits<never_defined> is
 // incomplete either way, so detection is a clean false.
+// forward declarations
 struct never_defined;
 
 ///////////////////////////////////////////////////////////////////////////////

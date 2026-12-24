@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/c/functional/transducer.h
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -124,6 +124,7 @@ D_EXTERN_C_BEGIN
 // The step typedef below names this type, and a struct first named inside a
 // parameter list would be a distinct, file-local type. Declaring it here is
 // what makes `fn_transducer_step` refer to the real chain.
+// forward declarations
 struct dj_transducer;
 
 // 1.1.2

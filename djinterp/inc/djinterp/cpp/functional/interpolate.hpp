@@ -13,7 +13,7 @@
 *                  intermediate structure.  Speaks the framework scanner/token
 *                  vocabulary (input_type / item_type / result_type; a piece is
 *                  the token, with kind_type + value_type).
-*     resolver  - what a key becomes: (key) -> resolution<value>.  A miss
+*     resolver  - what a key becomes: (key) -> DResolution<value>.  A miss
 *                  leaves the placeholder untouched, which is what makes partial
 *                  interpolation well-defined.  Resolvers compose: a chain tries
 *                  each frame in order via the resolution's lazy `or_else` - a
@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/cpp/functional/interpolate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.15
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -515,7 +515,7 @@ private:
 // its pieces replayed - turning per-render cost into lookups + emits with no
 // re-scan.  The pieces hold views into the original template, so that template
 // must outlive the cache.  Cache is any forward-iterable sequence of
-// piece<Type> (std::vector by default).
+// DPiece<Type> (std::vector by default).
 template<typename Type,
          typename Cache = std::vector<DPiece<Type>>>
 class DReplayScanner
@@ -1076,6 +1076,7 @@ recursive(
         _max_depth);
 }
 
+// forward declarations
 // forward declaration: the pre-parsed counterpart of `interpolation` (section
 // VIII).  `interpolation::prepare` (below) returns one.
 template<typename Type,
@@ -1301,7 +1302,7 @@ make_interpolation(
 //
 //   The cache is shared (std::shared_ptr<const Cache>), so threading it through
 // the fluent chain copies only a refcount, never the pieces.  Cache defaults to
-// std::vector<piece<Type>> but is a template knob; for full control of storage
+// std::vector<DPiece<Type>> but is a template knob; for full control of storage
 // and lifetime, fill your own container with prepare_into and render it through
 // a DReplayScanner.  In every case the pieces are views into the template, so
 // the template must outlive the cache.
@@ -1504,7 +1505,7 @@ private:
 // prepare - scan a template ONCE with Scanner and hand back a prepared
 // interpolation (resolver still empty; chain frames with `.interpolate(...)` or
 // supply them per render at a terminal).  The cache is shared, so the result is
-// cheap to copy.  Cache defaults to std::vector<piece<Type>>.  The cache holds
+// cheap to copy.  Cache defaults to std::vector<DPiece<Type>>.  The cache holds
 // views into _template, so _template must outlive the result.
 template<typename Type    = char,
          typename Scanner = DBraceScanner<Type>,
@@ -1553,7 +1554,7 @@ make_prepared(
 // full control of storage and lifetime.  Render it through a DReplayScanner
 // over the same container, e.g.
 //   interpolate_into(sink, DReplayScanner<char>(cache), resolver);
-// Cache is any back-insertable sequence of piece<Type>; the pieces are views
+// Cache is any back-insertable sequence of DPiece<Type>; the pieces are views
 // into _template, so it must outlive the container.
 template<typename Type    = char,
          typename Scanner = DBraceScanner<Type>,

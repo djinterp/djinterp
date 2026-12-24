@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -40,13 +40,13 @@ III.  MODULE ENTRY POINTS
 #define DJINTERP_TESTING_FUNCTIONAL_CURRY_ 1
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 #include <cstddef>
 #include <string>
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/curry.hpp"
+#include "../../../../inc/djinterp/cpp/functional/curry.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

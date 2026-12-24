@@ -38,12 +38,12 @@
 * alternative_traits.
 *     using namespace djinterp;
 *     DMaybe<int> a = nothing<int>(), b = just(7);
-*     maybe<int> r = alt(a, b);                       // just(7)
-*     maybe<int> z = aempty<maybe<int> >();           // nothing
+*     DMaybe<int> r = alt(a, b);                       // just(7)
+*     DMaybe<int> z = aempty<DMaybe<int> >();           // nothing
 *
 *     // first option that holds a value, from a list of options:
 *     std::vector<DMaybe<int> > opts{ nothing<int>(), just(3), just(9) };
-*     maybe<int> first = asum(opts);                  // just(3)
+*     DMaybe<int> first = asum(opts);                  // just(3)
 *
 * OPTIONS
 * -------
@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/functional/alternative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -110,6 +110,7 @@ NS_DJINTERP
 //   The second parameter is a SFINAE hook used by the family instances
 // (view, producer) that key on a structural trait. The primary is left
 // undefined so a use on a non-alternative produces a clean resolution error.
+// forward declarations
 template<typename Alternative,
          typename Enable = void>
 struct alternative_traits;

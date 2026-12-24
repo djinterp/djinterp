@@ -20,16 +20,16 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <stdexcept>
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <stdexcept>  // std::runtime_error
+#include <string>  // std::string
+#include <type_traits>  // std::is_default_constructible
+#include <utility>  // std::move
 // djinterp
-#include "./result_tests.hpp"
+#include "./result_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

@@ -10,14 +10,14 @@
 * path:      /tests/djinterp/cpp/functional/producer_tests_adapters.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <string>
-#include <vector>
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
-#include "./producer_tests.hpp"
+#include "./producer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

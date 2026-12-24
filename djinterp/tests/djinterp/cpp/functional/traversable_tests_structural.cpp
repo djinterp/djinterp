@@ -5,19 +5,19 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/traversable_tests_structural.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  traversable_tests_structural.cpp
 //   Section 0 - traversable_value_type, the internal helpers (identity and
 //   append), and the C++20 Traversable concept.
 
 // std
-#include <string>
-#include <type_traits>
-#include <vector>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same, std::declval
+#include <vector>  // std::vector
 // djinterp
-#include "traversable_tests.hpp"
+#include "traversable_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

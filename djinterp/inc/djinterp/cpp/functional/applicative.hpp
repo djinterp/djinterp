@@ -38,7 +38,7 @@
 *     auto r = ap(f, just(21));                // just(42)
 *
 *     // lift a bare value into a chosen applicative
-*     auto p = pure<maybe<int>>(7);            // just(7)
+*     auto p = pure<DMaybe<int>>(7);            // just(7)
 *
 * OPTIONS
 * -------
@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/functional/applicative.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -158,6 +158,7 @@ NS_END  // internal
 //   pure and ap are the whole obligation; lift_a2 is derived generically
 // below. The primary is left undefined so a use on a non-applicative
 // produces a clean resolution error.
+// forward declarations
 template<typename Applicative,
          typename Enable = void>
 struct applicative_traits;

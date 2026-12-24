@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/maybe.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -799,7 +799,7 @@ struct is_maybe
 // is_maybe_predicate
 //   trait: true if Pred is callable as Pred(const Type&) and the
 // result is convertible to bool - the predicate shape accepted by
-// maybe::filter, from_predicate, and filter_with. False when Pred
+// DMaybe::filter, from_predicate, and filter_with. False when Pred
 // is not callable with a const Type&, or its result is not
 // bool-convertible.
 template<typename Pred,

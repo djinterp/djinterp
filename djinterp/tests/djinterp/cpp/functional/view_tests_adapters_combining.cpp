@@ -16,14 +16,14 @@
 * path:      /tests/djinterp/cpp/functional/view_tests_adapters_combining.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <utility>
-#include <vector>
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "./view_tests.hpp"
+#include "./view_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

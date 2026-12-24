@@ -14,11 +14,11 @@
 * path:      /tests/djinterp/cpp/functional/compose_tests_traits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "compose_tests.hpp"
+#include "compose_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

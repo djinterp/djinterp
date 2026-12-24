@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/cpp/functional/structural_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -376,7 +376,7 @@ NS_INTERNAL
     // optional-like value - contextually convertible to bool (is there a
     // next value?) and dereferenceable (the (value, next_state) pair).
     // This is the unary, state-threaded analog of DProducesOptionalLike:
-    // the pure unfold step `State -> maybe<(value, next_state)>`.
+    // the pure unfold step `State -> DMaybe<(value, next_state)>`.
     template<typename Step,
              typename State>
     struct is_unfold_step_helper<
@@ -450,7 +450,7 @@ struct is_unfold_step
     concept Transducer = is_unary_callable<Xf, Rf>::value;
 
     // UnfoldStep
-    //   concept: a pull-based source step `State -> maybe<(value, state)>`;
+    //   concept: a pull-based source step `State -> DMaybe<(value, state)>`;
     // the compile-time form of a stateful producer.
     template<typename Step,
              typename State>

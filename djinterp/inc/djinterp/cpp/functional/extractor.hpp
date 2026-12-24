@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/functional/extractor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -425,7 +425,7 @@ NS_INTERNAL
     // DFilteredHelper
     //   helper: applies the inner extractor, then returns
     // just(value) when _predicate(value) is true, else nothing.
-    // The result type is maybe<inner-output>.  The predicate
+    // The result type is DMaybe<inner-output>.  The predicate
     // tests the EXTRACTED value, not the source; use
     // DGuardedHelper for source-side gating.
     template<typename Extractor,

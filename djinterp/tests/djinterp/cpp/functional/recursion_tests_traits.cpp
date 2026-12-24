@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/recursion_tests_traits.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  recursion_tests_traits.cpp
 //   Sections II-IV - recursive_traits / corecursive_traits, the detection
 //   traits and concepts, and the canonical DMu<F> instances.
 
 // std
-#include <type_traits>
-#include <vector>
+#include <type_traits>  // std::is_same
+#include <vector>  // std::vector
 // djinterp
-#include "recursion_tests.hpp"
+#include "recursion_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

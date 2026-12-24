@@ -4,7 +4,7 @@
 * maybe-conversion tests for DResult<T, E>: the ok() / err() member accessors
 * (section I) and the free to_maybe (section VI).
 *
-*   test_conversions - result::ok(), result::err(), and to_maybe across both
+*   test_conversions - DResult::ok(), DResult::err(), and to_maybe across both
 *                       branches.
 *
 *
@@ -12,13 +12,13 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_conversions.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "./result_tests.hpp"
+#include "./result_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -52,7 +52,7 @@ bool test_conversions()
     record_assertion(verdict, !err_none.has_value(),
         "convert: ok().err() yields nothing");
 
-    // free to_maybe: discards the error, mirrors result::ok()
+    // free to_maybe: discards the error, mirrors DResult::ok()
     DMaybe<int> tm_ok = to_maybe(okv);
     record_assertion(verdict, tm_ok.has_value() && tm_ok.value() == 5,
         "convert: to_maybe(ok) yields just(value)");

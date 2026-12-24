@@ -5,8 +5,8 @@
 * requires:  C++98 <--> C++26
 * path:      /tests/djinterp/cpp/functional/test_face_laws.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 /*
 test_face_laws.cpp
@@ -26,7 +26,7 @@ someone gives the face its own implementation.
 */
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 #include <cstring>
 // djinterp
 #include "../../../../inc/djinterp/cpp/functional/functional_face.hpp"

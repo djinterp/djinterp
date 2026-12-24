@@ -10,15 +10,15 @@
 * path:      /tests/djinterp/cpp/functional/result_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <cstddef>
-#include <stdexcept>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <stdexcept>  // std::runtime_error
+#include <string>  // std::string
 // djinterp
-#include "./result_tests.hpp"
+#include "./result_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

@@ -36,21 +36,21 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests.hpp
 * link(s):   TBA
 * author(s): djinterp DTest suite                            created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_FUNCTIONAL_COFREE_TESTS_
 #define DJINTERP_FUNCTIONAL_COFREE_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <memory>
-#include <string>
-#include <type_traits>
+#include <cstddef>  // std::size_t
+#include <memory>  // std::shared_ptr
+#include <string>  // std::string, std::to_string
+#include <type_traits>  // std::true_type, std::decay
 #include <utility>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #include <djinterp/cpp/functional/cofree.hpp>
 #include <djinterp/modules/test/cpp/test_defaults.hpp>
 

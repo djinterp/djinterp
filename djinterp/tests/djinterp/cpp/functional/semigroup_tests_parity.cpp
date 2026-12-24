@@ -15,14 +15,14 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_parity.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <cstddef>
+#include <cstddef>  // std::size_t
 // djinterp
-#include "./semigroup_tests.hpp"
-#include "../../../../inc/djinterp/cpp/functional/monoid.hpp"
+#include "./semigroup_tests.hpp"  // the suite's declarations
+#include "../../../../inc/djinterp/cpp/functional/monoid.hpp"  // DSum, DProduct
 #include "../../../../inc/djinterp/c/functional/monoid.h"  // the C kernel
 
 

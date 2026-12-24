@@ -16,12 +16,12 @@
 * semigroup combine and its monoid identity - in one place:
 *     - std::string     : concatenation,   identity "".
 *     - std::vector<T>  : concatenation,   identity {}.
-*     - sum<T>          : addition,        identity 0.
-*     - product<T>      : multiplication,  identity 1.
+*     - DSum<T>          : addition,        identity 0.
+*     - DProduct<T>      : multiplication,  identity 1.
 *     - all             : logical and,     identity true.
 *     - any             : logical or,      identity false.
-*     - min<T>          : minimum,         identity +inf (max).
-*     - max<T>          : maximum,         identity -inf (lowest).
+*     - DMin<T>          : minimum,         identity +inf (max).
+*     - DMax<T>          : maximum,         identity -inf (lowest).
 *   The newtypes live in namespace monoids so they do not collide with the
 * accumulator factories (sum / min / max / mean) that already exist flat in
 * djinterp; a scalar is a monoid in more than one way, so the wrapper names the
@@ -33,13 +33,13 @@
 * values with mconcat, or map and fold with fold_monoid; the monoids:: newtypes
 * pick the monoid a scalar means.
 *     using namespace djinterp;
-*     auto total = mconcat(std::vector<sum<int> >{
-*                      sum<int>(1), sum<int>(2),
-*                      sum<int>(3) }).m_value;                    // 6
+*     auto total = mconcat(std::vector<DSum<int> >{
+*                      DSum<int>(1), DSum<int>(2),
+*                      DSum<int>(3) }).m_value;                    // 6
 *
 *     // fold any Foldable through a monoid:
 *     DMaybe<int> m = just(5);
-*     int s = fold_monoid(m, [](int x){ return sum<int>(x); }).m_value;  // 5
+*     int s = fold_monoid(m, [](int x){ return DSum<int>(x); }).m_value;  // 5
 *
 *     std::string j = mconcat(std::vector<std::string>{ "a", "b", "c" });
 *                                                         // "abc"
@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/functional/monoid.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -234,6 +234,7 @@ struct DMax
 // (every instance below specializes both). The second parameter is a SFINAE
 // hook, mirroring semigroup_traits. The primary is left undefined so a use on
 // a non-monoid produces a clean resolution error.
+// forward declarations
 template<typename Monoid,
          typename Enable = void>
 struct monoid_traits;
@@ -374,7 +375,7 @@ struct monoid_traits<std::vector<Type>, void>
     }
 };
 
-// - sum<T> : addition ---------------------------------------------
+// - DSum<T> : addition ---------------------------------------------
 
 template<typename Type>
 struct semigroup_traits<DSum<Type>, void>
@@ -403,7 +404,7 @@ struct monoid_traits<DSum<Type>, void>
     }
 };
 
-// - product<T> : multiplication -----------------------------------
+// - DProduct<T> : multiplication -----------------------------------
 
 template<typename Type>
 struct semigroup_traits<DProduct<Type>, void>
@@ -490,7 +491,7 @@ struct monoid_traits<DAny, void>
     }
 };
 
-// - min<T> : minimum ----------------------------------------------
+// - DMin<T> : minimum ----------------------------------------------
 
 template<typename Type>
 struct semigroup_traits<DMin<Type>, void>
@@ -519,7 +520,7 @@ struct monoid_traits<DMin<Type>, void>
     }
 };
 
-// - max<T> : maximum ----------------------------------------------
+// - DMax<T> : maximum ----------------------------------------------
 
 template<typename Type>
 struct semigroup_traits<DMax<Type>, void>
@@ -563,7 +564,7 @@ struct monoid_traits<DMax<Type>, void>
 // be supplied explicitly because it cannot be deduced (the dual of how
 // monad_unit / pure take their type explicitly).
 //
-//   Example: mempty<sum<int>>().m_value -> 0
+//   Example: mempty<DSum<int>>().m_value -> 0
 template<typename Monoid>
 D_NODISCARD D_CONSTEXPR
 Monoid
@@ -599,7 +600,7 @@ NS_END  // internal
 // themselves a monoid, into a single value - folding from mempty with
 // mappend. The empty foldable yields mempty.
 //
-//   Example: mconcat(vector<sum<int>>{1,2,3}).m_value -> 6
+//   Example: mconcat(vector<DSum<int>>{1,2,3}).m_value -> 6
 template<typename Foldable>
 D_NODISCARD D_CONSTEXPR
 foldable_value_type_t<Foldable>
@@ -621,8 +622,8 @@ mconcat(
 // result of _function, so - unlike fold_map - no identity or combine need be
 // supplied: they come from the monoid protocol.
 //
-//   Example: fold_monoid(just(5), [](int x){ return sum<int>(x); })
-//            -> sum<int> with value 5
+//   Example: fold_monoid(just(5), [](int x){ return DSum<int>(x); })
+//            -> DSum<int> with value 5
 template<typename Foldable,
          typename Function>
 D_NODISCARD D_CONSTEXPR

@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/test_functional_parity_quantifiers.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 /*
 test_functional_parity_quantifiers.cpp
@@ -40,11 +40,11 @@ errors. The split here is that defect, made visible rather than worked around.
 
 // djinterp
 #include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
-#include "../../../../inc/djinterp/cpp/functional/accumulator.hpp"
+#include "../../../../inc/djinterp/cpp/functional/accumulator.hpp"  // any_match
 #include "../../../../inc/djinterp/c/functional/reducer.h"  // d_reducer_any
 
-#include <vector>
-#include <cstdio>
+#include <vector>  // std::vector
+#include <cstdio>  // std::printf
 #include <cstdint>
 
 

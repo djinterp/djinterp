@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/monoid_tests_protocol.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  monoid_tests_protocol.cpp
 //   Section II - MONOID PROTOCOL (is_monoid / is_monoid_v / Monoid).
 
 // std
-#include <string>
+#include <string>  // std::string
 #include <type_traits>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "monoid_tests.hpp"
+#include "monoid_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests_internal.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <tuple>
-#include <type_traits>
+#include <tuple>  // std::tuple, std::make_tuple
+#include <type_traits>  // std::is_same
 // djinterp
 // djinterp [test] - curry.hpp Section I (internal machinery)
-#include "./curry_tests.hpp"
+#include "./curry_tests.hpp"  // the suite's declarations
 
 NS_DJINTERP
 NS_TESTING

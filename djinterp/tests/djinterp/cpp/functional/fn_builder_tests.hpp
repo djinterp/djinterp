@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/functional/fn_builder_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -40,14 +40,14 @@ III.  MODULE ENTRY POINTS
 #define DJINTERP_TEST_FN_BUILDER_TESTS_ 1
 
 // std
-#include <cstdio>
+#include <cstdio>  // std::printf
 #include <cstddef>
-#include <string>
-#include <vector>
+#include <string>  // std::string, std::to_string
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/fn_builder.hpp"
+#include "../../../../inc/djinterp/cpp/functional/fn_builder.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

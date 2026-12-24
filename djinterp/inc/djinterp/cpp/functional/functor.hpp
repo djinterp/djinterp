@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/functional/functor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -110,6 +110,7 @@ NS_DJINTERP
 // function - a view, a producer - has no single F<U> to name. For those,
 // map's return type follows from the call alone. The primary is left
 // undefined so a use on a non-functor produces a clean resolution error.
+// forward declarations
 template<typename Functor,
          typename Enable = void>
 struct functor_traits;

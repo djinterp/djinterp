@@ -45,7 +45,7 @@
 * path:      /tests/djinterp/cpp/functional/comparator_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -77,7 +77,7 @@ IV.   SPEC PROVIDER                       (DTEST_SPEC_MODE: comparator_spec)
 #define DJINTERP_TESTING_FUNCTIONAL_COMPARATOR_ 1
 
 // djinterp
-#include "../../../../inc/djinterp/cpp/functional/comparator.hpp"
+#include "../../../../inc/djinterp/cpp/functional/comparator.hpp"  // the header under test
 
 #ifdef DTEST_SPEC_MODE
     // The enriched runner defines DTEST_SPEC_MODE and consumes comparator_spec()

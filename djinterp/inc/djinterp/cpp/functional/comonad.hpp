@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/functional/comonad.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -104,6 +104,7 @@ NS_DJINTERP
 // template parameter is a SFINAE hook used by the family instances that key on
 // a structural trait. The primary is left undefined so a use on a non-comonad
 // produces a clean resolution error.
+// forward declarations
 template<typename Comonad,
          typename Enable = void>
 struct comonad_traits;

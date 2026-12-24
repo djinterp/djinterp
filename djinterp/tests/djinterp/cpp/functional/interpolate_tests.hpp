@@ -46,7 +46,7 @@
 * path:      /tests/djinterp/cpp/functional/interpolate_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_FUNCTIONAL_INTERPOLATE_
@@ -54,10 +54,10 @@
 
 // std
 #include <cstddef>
-#include <string>
+#include <string>  // std::string
 #include <string_view>
 #include <utility>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
 #include <djinterp/cpp/functional/interpolate.hpp>
 // DTest framework (spec model: DModuleSpec / DBlockSpec / DTestSpec + run_module)

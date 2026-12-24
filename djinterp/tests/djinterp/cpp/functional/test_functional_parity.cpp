@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/functional/test_functional_parity.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 /*
 test_functional_parity.cpp
@@ -39,17 +39,17 @@ is the layer every other row is specified over.
 */
 
 // djinterp
-#include "../../../../inc/djinterp/cpp/functional/monoid.hpp"
-#include "../../../../inc/djinterp/cpp/functional/reduce.hpp"
-#include "../../../../inc/djinterp/cpp/functional/transducer.hpp"
+#include "../../../../inc/djinterp/cpp/functional/monoid.hpp"  // mconcat
+#include "../../../../inc/djinterp/cpp/functional/reduce.hpp"  // reduce_rt
+#include "../../../../inc/djinterp/cpp/functional/transducer.hpp"  // transduce_into_vector
 #include "../../../../inc/djinterp/c/functional/monoid.h"  // dj_monoid
 #include "../../../../inc/djinterp/c/functional/reducer.h"  // d_fold_left
 #include "../../../../inc/djinterp/c/functional/transducer.h"  // dj_transducer_stage
 #include "../../../../inc/djinterp/c/functional/producer.h"  // nothing named here
 
-#include <vector>
-#include <cstdio>
-#include <cstring>
+#include <vector>  // std::vector
+#include <cstdio>  // std::printf, std::snprintf
+#include <cstring>  // std::memcmp
 #include <cmath>
 
 

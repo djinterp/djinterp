@@ -22,7 +22,7 @@
 *
 * HOW TO USE
 * ----------
-*   Include it, build a free<F, A> with its static pure and roll, sequence it
+*   Include it, build a DFree<F, A> with its static pure and roll, sequence it
 * with free_bind or monad_bind, and interpret it with fold_free.
 *
 * OPTIONS
@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/cpp/functional/free.hpp
 * link(s):   ch-recursion.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -231,7 +231,7 @@ fold_free(
 // 2.2.1
 // free_bind
 //   function: monadic bind - replaces every Pure leaf a with _continue(a),
-// which must return a free<F, B>. The F layers are rebuilt around the grafted
+// which must return a DFree<F, B>. The F layers are rebuilt around the grafted
 // subtrees; a continuation that returns pure(a) leaves the tree unchanged.
 template<template<typename> class F,
          typename                 A,

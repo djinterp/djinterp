@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/functional/profunctor.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -148,6 +148,7 @@ make_profn(
 //   dimap is the whole obligation; lmap and rmap are derived. The second
 // template parameter is a SFINAE hook. The primary is left undefined so a use
 // on a non-profunctor produces a clean resolution error.
+// forward declarations
 template<typename Profunctor,
          typename Enable = void>
 struct profunctor_traits;

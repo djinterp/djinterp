@@ -5,17 +5,17 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/reduce_tests_value.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  reduce_tests_value.cpp
 //   II. reduce_ct over a DValueList - the VALUE domain. The unified entry point;
 //   the recursion itself lives in DValueList's own fold.
 
 // std
-#include <type_traits>
+#include <type_traits>  // std::is_same
 // djinterp
-#include "reduce_tests.hpp"
+#include "reduce_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

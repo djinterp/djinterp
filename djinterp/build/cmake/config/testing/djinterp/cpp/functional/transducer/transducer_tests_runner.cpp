@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [test]                                    transducer_test_runner.cpp
+/*******************************************************************************
+* djinterp [functional]                              transducer_tests_runner.cpp
 *
 *   Enriched runner for the transducer.hpp unit tests.  The suite describes
 * itself: transducer_tests.hpp, compiled with DTEST_SPEC_MODE, exposes
@@ -46,16 +46,23 @@
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/transducer/transducer_tests_runner.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.06
-******************************************************************************/
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
+*                                                            revised: 2026.12.29
+*******************************************************************************/
+#define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
-#define DTEST_SPEC_MODE                    // expose transducer_spec(); omit fixtures
-#include "transducer_tests.hpp"            // resolved via the test include path
+// std
+#include <string>  // std::string
+// djinterp
+#include "transducer_tests.hpp"  // the suite, via INCLUDES (tests dir)
 
-#include <string>
 
-
-int main()
+/*
+main
+  The runner: the default options and the suite's spec, to run_module.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
 

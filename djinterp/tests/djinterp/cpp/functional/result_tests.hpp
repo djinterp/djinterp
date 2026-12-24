@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/functional/result_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -45,13 +45,13 @@ III.  MODULE ENTRY POINTS
 #define DJINTERP_TEST_RESULT_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <cstddef>
-#include <string>
+#include <cstdio>  // std::printf
+#include <cstddef>  // std::size_t
+#include <string>  // std::string, std::to_string
 // djinterp
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/result.hpp"
+#include "../../../../inc/djinterp/cpp/functional/result.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -162,7 +162,7 @@ void run_unit_test(
 // and error (std::string) sides.
 
 // DFnDouble
-//   helper: int -> int value mapper (result::map).
+//   helper: int -> int value mapper (DResult::map).
 struct DFnDouble
 {
     int operator()(
@@ -187,7 +187,7 @@ struct fn_to_string
 
 // DFnErrLen
 //   helper: std::string -> std::size_t, a type-changing error mapper
-// (result::map_err).
+// (DResult::map_err).
 struct DFnErrLen
 {
     std::size_t operator()(
@@ -255,7 +255,7 @@ struct DFnRewrapErr
 };
 
 // DFnOkShow
-//   helper: int -> std::string, the ok arm of result::match.
+//   helper: int -> std::string, the ok arm of DResult::match.
 struct DFnOkShow
 {
     std::string operator()(
@@ -267,7 +267,7 @@ struct DFnOkShow
 };
 
 // DFnErrShow
-//   helper: std::string -> std::string, the err arm of result::match.
+//   helper: std::string -> std::string, the err arm of DResult::match.
 struct DFnErrShow
 {
     std::string operator()(

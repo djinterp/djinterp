@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/cpp/functional/monoid_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -45,12 +45,12 @@ IV.   GENERIC MONOID OPERATIONS
 #define DJINTERP_TEST_MONOID_TESTS_ 1
 
 // std
-#include <cmath>
+#include <cmath>  // std::fabs
 // djinterp
 // djinterp (module under test; pulls semigroup.hpp + foldable.hpp + core)
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/monoid.hpp"
+#include "../../../../inc/djinterp/cpp/functional/monoid.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -80,8 +80,8 @@ struct DNotAMonoid
 };
 
 // close_enough
-//   function: tolerant floating-point equality, so the sum<double> /
-// product<double> checks do not hinge on exact bit patterns.
+//   function: tolerant floating-point equality, so the DSum<double> /
+// DProduct<double> checks do not hinge on exact bit patterns.
 //
 // Parameter(s):
 //   _a:       the first value.

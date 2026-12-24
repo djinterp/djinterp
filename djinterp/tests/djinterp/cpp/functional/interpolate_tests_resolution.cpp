@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [functional]                         interpolate_tests_resolution.cpp
 *
-* Section III.i - resolution<value>: the minimal maybe a resolver answers with.
+* Section III.i - DResolution<value>: the minimal maybe a resolver answers with.
 * Verifies found()/value(), the resolved()/unresolved() factories, and the LAZY
 * or_else combinator that chaining routes through - a hit returns unchanged
 * without invoking the alternative; a miss invokes it; and or_else chains.
@@ -10,12 +10,12 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/interpolate_tests_resolution.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.08
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "interpolate_tests.hpp"
+#include "interpolate_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -98,7 +98,7 @@ bool test_resolution_value_type()
                                sv>::value,
         "resolution value_type is the value");
 
-    // resolved(const view&) decays to resolution<view>
+    // resolved(const view&) decays to DResolution<view>
     const sv   _k = sv("x");
     const auto _r = ::djinterp::resolved(_k);
     static_assert(std::is_same<decltype(_r)::value_type, sv>::value,

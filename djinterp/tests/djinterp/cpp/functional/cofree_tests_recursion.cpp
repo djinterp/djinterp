@@ -28,11 +28,11 @@
 * path:      /tests/djinterp/cpp/functional/cofree_tests_recursion.cpp
 * link(s):   ch-recursion.tex
 * author(s): djinterp DTest suite                            created: 2026.07.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "cofree_tests.hpp"
+#include "cofree_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

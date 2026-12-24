@@ -35,7 +35,7 @@
 * path:      /tests/djinterp/cpp/functional/semigroup_tests.hpp
 * link(s):   TBA
 * author(s): teer                                            created: 2026.07.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -55,14 +55,14 @@ II.   MAPPEND
 #define DJINTERP_TEST_SEMIGROUP_TESTS_ 1
 
 // std
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <string>  // std::string
+#include <type_traits>  // std::false_type, std::true_type, std::declval
+#include <utility>  // std::declval
 // djinterp
 // djinterp (module under test)
-#include "../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../inc/djinterp/cpp/functional/semigroup.hpp"
+#include "../../../../inc/djinterp/cpp/functional/semigroup.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

@@ -10,12 +10,12 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/functional_common/functional_common_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
 #include "functional_common_tests.hpp"  // via INCLUDES (tests dir)
 

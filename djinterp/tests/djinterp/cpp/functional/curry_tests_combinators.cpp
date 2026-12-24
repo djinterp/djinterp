@@ -6,13 +6,13 @@
 * path:      /tests/djinterp/cpp/functional/curry_tests_combinators.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.31
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
 // djinterp [test] - curry.hpp Section VI (constant-valued combinators)
-#include "./curry_tests.hpp"
+#include "./curry_tests.hpp"  // the suite's declarations
 
 NS_DJINTERP
 NS_TESTING

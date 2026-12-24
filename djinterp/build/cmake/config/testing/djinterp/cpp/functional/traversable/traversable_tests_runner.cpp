@@ -28,17 +28,17 @@
 * path:      /build/cmake/config/testing/djinterp/cpp/functional/traversable/traversable_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp - the framework surface (DModuleSpec, run_module, the option set)
 //   full-from-inc, and the suite header (bare, via the CMakeLists INCLUDES) for
 //   the tests_* declarations.  The suite header does not itself pull in
 //   test_defaults.hpp, so the runner includes it explicitly.
-#include "djinterp/modules/test/cpp/test_defaults.hpp"
-#include "traversable_tests.hpp"
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
+#include "traversable_tests.hpp"  // the suite's declarations
 
 // TU-local shorthands: dt names the framework surface (option set, DModuleSpec,
 // run_module); tt names the suite's tests_* predicates.

@@ -5,19 +5,19 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/profunctor_tests_protocol.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  profunctor_tests_protocol.cpp
 //   Section II - profunctor_traits, is_profunctor, the internal helpers, the
 //   Profunctor concept.
 
 // std
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same, std::true_type, std::declval
+#include <utility>  // std::declval
 // djinterp
-#include "profunctor_tests.hpp"
+#include "profunctor_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

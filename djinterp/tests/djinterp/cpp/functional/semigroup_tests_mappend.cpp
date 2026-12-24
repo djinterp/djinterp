@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/functional/semigroup_tests_mappend.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.07.11
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp [test]  semigroup_tests_mappend.cpp
 //   Section II - mappend, the associative combine.
 
 // std
-#include <string>
-#include <type_traits>
-#include <utility>
+#include <string>  // std::string
+#include <type_traits>  // std::is_same, std::declval
+#include <utility>  // std::declval
 // djinterp
-#include "semigroup_tests.hpp"
+#include "semigroup_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

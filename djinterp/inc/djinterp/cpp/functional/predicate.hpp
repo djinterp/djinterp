@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/functional/predicate.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.02.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -763,6 +763,7 @@ NS_INTERNAL
     // all_of_fold
     //   helper: computes the type of, and builds, the left-associated
     // predicate_and fold of a non-empty pack.
+    // forward declarations
     template<typename    First,
              typename... Rest>
     struct all_of_fold;
@@ -817,6 +818,7 @@ NS_INTERNAL
 
     // any_of_fold
     //   helper: same shape as all_of_fold but folds with predicate_or.
+    // forward declarations
     template<typename    First,
              typename... Rest>
     struct any_of_fold;
