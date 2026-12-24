@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/dtime.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dtime.h"  // corresponding header
 // std
@@ -2231,12 +2231,18 @@ d_time_internal_settle(
          (_parse->month)  &&
          (_parse->mday) )
     {
-        const int year = tm->tm_year + 1900;
+        const int        year = tm->tm_year + 1900;
+        const int* const ends = YEAR_DAYS[d_time_internal_leap(year)];
+
+        // a day the month does not have, in this year
+        if (tm->tm_mday > ends[tm->tm_mon + 1] - ends[tm->tm_mon])
+        {
+            return false;
+        }
 
         tm->tm_yday = (_parse->yday)
                           ? tm->tm_yday
-                          : (YEAR_DAYS[d_time_internal_leap(year)][tm->tm_mon] +
-                             tm->tm_mday - 1);
+                          : (ends[tm->tm_mon] + tm->tm_mday - 1);
         tm->tm_wday = (_parse->wday)
                           ? tm->tm_wday
                           : d_time_internal_weekday(year,
