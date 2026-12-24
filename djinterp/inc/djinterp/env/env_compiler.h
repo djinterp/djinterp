@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/env/env_compiler.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -810,7 +810,7 @@ TABLE OF CONTENTS
 //     - a strict ISO mode (__STRICT_ANSI__) whose standard predates
 //       __VA_OPT__ - C++ before C++20, C before C2x - reports 0: it is not
 //       part of the language there, and GCC's -pedantic rejects it even in
-//       a macro that is never expanded.
+//       a macro that is never expanded. GCC before 13 rejects it at C2x too.
 //     - anything else probes: with __VA_OPT__ support, __VA_OPT__(,) in a
 //       non-empty argument list expands to a comma, which shifts which
 //       argument the probe selects. The EXPAND step re-scans the forwarded
@@ -829,6 +829,11 @@ TABLE OF CONTENTS
     #elif ( defined(__STRICT_ANSI__)  &&                                       \
             (!D_ENV_LANG_USING_CPP)   &&                                       \
             (D_ENV_LANG_C_STANDARD <= D_ENV_LANG_C_STANDARD_C17) )
+        #define D_ENV_PP_HAS_VA_OPT 0
+    #elif ( defined(__STRICT_ANSI__)     &&                                    \
+            (!D_ENV_LANG_USING_CPP)      &&                                    \
+            defined(D_ENV_COMPILER_GCC)  &&                                    \
+            (D_ENV_COMPILER_MAJOR < 13) )
         #define D_ENV_PP_HAS_VA_OPT 0
     #else
         //   a dummy argument (~) keeps __VA_ARGS__ non-empty, and the
