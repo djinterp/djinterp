@@ -75,7 +75,7 @@
 * path:      /inc/djinterp/modules/net/cpp/smtp/smtp.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -165,6 +165,7 @@ NS_INTERNAL
 
     // DClientState, DServerState
     //   struct: the kernel sessions behind client and server (smtp.cpp).
+    // forward declarations
     struct DClientState;
     struct DServerState;
 
