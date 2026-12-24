@@ -535,14 +535,22 @@ struct DHtmlDialect
 //==============================================================================
 
 // canonical names for the standard dialects.
-using DHtmlDialectHtml5                = DHtmlDialect<DHtmlVersion::html5>;
-using DHtmlDialectHtml4Strict          = DHtmlDialect<DHtmlVersion::html4_strict>;
-using DHtmlDialectHtml4Transitional    = DHtmlDialect<DHtmlVersion::html4_transitional>;
-using DHtmlDialectHtml4Frameset        = DHtmlDialect<DHtmlVersion::html4_frameset>;
-using DHtmlDialectXhtml1Strict         = DHtmlDialect<DHtmlVersion::xhtml1_strict>;
-using DHtmlDialectXhtml1Transitional   = DHtmlDialect<DHtmlVersion::xhtml1_transitional>;
-using DHtmlDialectXhtml1Frameset       = DHtmlDialect<DHtmlVersion::xhtml1_frameset>;
-using DHtmlDialectXhtml5               = DHtmlDialect<DHtmlVersion::xhtml5>;
+using DHtmlDialectHtml5 =
+    DHtmlDialect<DHtmlVersion::html5>;
+using DHtmlDialectHtml4Strict =
+    DHtmlDialect<DHtmlVersion::html4_strict>;
+using DHtmlDialectHtml4Transitional =
+    DHtmlDialect<DHtmlVersion::html4_transitional>;
+using DHtmlDialectHtml4Frameset =
+    DHtmlDialect<DHtmlVersion::html4_frameset>;
+using DHtmlDialectXhtml1Strict =
+    DHtmlDialect<DHtmlVersion::xhtml1_strict>;
+using DHtmlDialectXhtml1Transitional =
+    DHtmlDialect<DHtmlVersion::xhtml1_transitional>;
+using DHtmlDialectXhtml1Frameset =
+    DHtmlDialect<DHtmlVersion::xhtml1_frameset>;
+using DHtmlDialectXhtml5 =
+    DHtmlDialect<DHtmlVersion::xhtml5>;
 
 
 //==============================================================================

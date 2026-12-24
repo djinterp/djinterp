@@ -369,27 +369,36 @@ html_category_for_kind(
     // constant data: exempt from the 100-line limit
     // void elements: area, base, br, col, embed, hr, img, input,
     // link, meta, param, source, track, wbr.
-    return (_k == DHtmlElementKind::area)    ? (hec_void | hec_phrasing | hec_flow)
+    return (_k == DHtmlElementKind::area)    ? (hec_void | hec_phrasing
+                                                | hec_flow)
          : (_k == DHtmlElementKind::base)    ? (hec_void | hec_metadata)
-         : (_k == DHtmlElementKind::br)      ? (hec_void | hec_phrasing | hec_flow)
+         : (_k == DHtmlElementKind::br)      ? (hec_void | hec_phrasing
+                                                | hec_flow)
          : (_k == DHtmlElementKind::col)     ? (hec_void | hec_table)
-         : (_k == DHtmlElementKind::embed)   ? (hec_void | hec_phrasing | hec_flow
-                                                | hec_embedded | hec_interactive)
+         : (_k == DHtmlElementKind::embed)   ? (hec_void | hec_phrasing
+                                                | hec_flow | hec_embedded
+                                                | hec_interactive)
          : (_k == DHtmlElementKind::hr)      ? (hec_void | hec_block | hec_flow)
-         : (_k == DHtmlElementKind::img)     ? (hec_void | hec_phrasing | hec_flow
-                                                | hec_embedded | hec_palpable)
-         : (_k == DHtmlElementKind::input)   ? (hec_void | hec_phrasing | hec_flow
-                                                | hec_form_assoc | hec_interactive
+         : (_k == DHtmlElementKind::img)     ? (hec_void | hec_phrasing
+                                                | hec_flow | hec_embedded
                                                 | hec_palpable)
-         : (_k == DHtmlElementKind::link_)   ? (hec_void | hec_metadata | hec_flow)
-         : (_k == DHtmlElementKind::meta)    ? (hec_void | hec_metadata | hec_flow)
+         : (_k == DHtmlElementKind::input)   ? (hec_void | hec_phrasing
+                                                | hec_flow | hec_form_assoc
+                                                | hec_interactive
+                                                | hec_palpable)
+         : (_k == DHtmlElementKind::link_)   ? (hec_void | hec_metadata
+                                                | hec_flow)
+         : (_k == DHtmlElementKind::meta)    ? (hec_void | hec_metadata
+                                                | hec_flow)
          : (_k == DHtmlElementKind::param)   ? (hec_void)
          : (_k == DHtmlElementKind::source)  ? (hec_void)
          : (_k == DHtmlElementKind::track)   ? (hec_void)
-         : (_k == DHtmlElementKind::wbr)     ? (hec_void | hec_phrasing | hec_flow)
+         : (_k == DHtmlElementKind::wbr)     ? (hec_void | hec_phrasing
+                                                | hec_flow)
 
          // metadata
-         : (_k == DHtmlElementKind::title)     ? (hec_metadata | hec_escapable_raw)
+         : (_k == DHtmlElementKind::title)     ? (hec_metadata
+                                                  | hec_escapable_raw)
          : (_k == DHtmlElementKind::style)     ? (hec_metadata | hec_raw_text)
          : (_k == DHtmlElementKind::script)    ? (hec_metadata | hec_raw_text
                                                   | hec_phrasing | hec_flow)
@@ -426,8 +435,8 @@ html_category_for_kind(
              (_k == DHtmlElementKind::h5)  ||
              (_k == DHtmlElementKind::h6)  ||
              (_k == DHtmlElementKind::hgroup) )
-                                              ? (hec_block | hec_flow | hec_heading
-                                                 | hec_palpable)
+                                              ? (hec_block | hec_flow
+                                                 | hec_heading | hec_palpable)
 
          // paragraph / list block
          : (_k == DHtmlElementKind::p)          ? (hec_block | hec_flow
@@ -486,8 +495,8 @@ html_category_for_kind(
                                                  | hec_flow)
 
          // tables
-         : (_k == DHtmlElementKind::table)     ? (hec_block | hec_table | hec_flow
-                                                  | hec_palpable)
+         : (_k == DHtmlElementKind::table)     ? (hec_block | hec_table
+                                                  | hec_flow | hec_palpable)
          : (_k == DHtmlElementKind::caption)   ? (hec_block | hec_table)
          : (_k == DHtmlElementKind::colgroup)  ? (hec_table)
          : ( (_k == DHtmlElementKind::tbody)  ||
