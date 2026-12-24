@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_function.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -961,11 +961,11 @@ NS_INTERNAL
         Type _norm
     )
     {
-        const Type small = std::sqrt(std::numeric_limits<Type>::min() /
+        const Type least = std::sqrt((std::numeric_limits<Type>::min)() /
                                      std::numeric_limits<Type>::epsilon());
 
-        return ( (_norm <= std::numeric_limits<Type>::max()) &&
-                 (!(_norm < small)) );
+        return ( (_norm <= (std::numeric_limits<Type>::max)()) &&
+                 (!(_norm < least)) );
     }
 
     // expr_norm_scaled
@@ -1777,7 +1777,7 @@ NS_INTERNAL
         {
             const Type magnitude = ( (_a[i] < Type(0)) ? -_a[i] : _a[i] );
 
-            if (!(magnitude <= std::numeric_limits<Type>::max()))
+            if (!(magnitude <= (std::numeric_limits<Type>::max)()))
             {
                 _values.assign(_n,
                                std::numeric_limits<Type>::quiet_NaN());
@@ -1915,8 +1915,8 @@ NS_INTERNAL
             const Type re = std::fabs(_a[i].real());
             const Type im = std::fabs(_a[i].imag());
 
-            if ( (!(re <= std::numeric_limits<Type>::max())) ||
-                 (!(im <= std::numeric_limits<Type>::max())) )
+            if ( (!(re <= (std::numeric_limits<Type>::max)())) ||
+                 (!(im <= (std::numeric_limits<Type>::max)())) )
             {
                 const Type nan = std::numeric_limits<Type>::quiet_NaN();
 
@@ -2237,7 +2237,7 @@ NS_INTERNAL
             }
 
             if ( (_lcm / common) >
-                 (std::numeric_limits<dj_math_imax>::max() / q.den) )
+                 ((std::numeric_limits<dj_math_imax>::max)() / q.den) )
             {
                 return false;
             }

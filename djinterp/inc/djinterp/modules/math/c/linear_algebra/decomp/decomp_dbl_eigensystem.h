@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl_eigensystem.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_LINEAR_ALGEBRA_DECOMP_DBL_EIGENSYSTEM_H
@@ -1639,7 +1639,7 @@ d_internal_decomp_cnorm_lib_dbl(
     size_t                       _stride
 )
 {
-    const double small   = d_math_sqrt_dbl(DBL_MIN / DBL_EPSILON);
+    const double least   = d_math_sqrt_dbl(DBL_MIN / DBL_EPSILON);
     double       sum     = (double)0;
     double       norm    = (double)0;
     double       largest = (double)0;
@@ -1661,7 +1661,7 @@ d_internal_decomp_cnorm_lib_dbl(
 
     // in range: the sum's root
     if ( (norm <= DBL_MAX) &&
-         (!(norm < small)) )
+         (!(norm < least)) )
     {
         return norm;
     }
@@ -2169,7 +2169,7 @@ d_internal_decomp_eigenvalues_lib_dbl(
     size_t ihi       = 0u;
     size_t i         = 0u;
     bool   converged = true;
-    bool   complex   = false;
+    bool   paired    = false;
 
     // a NaN or an infinity: no eigenvalue
     if (!sc.finite)
@@ -2206,7 +2206,7 @@ d_internal_decomp_eigenvalues_lib_dbl(
     d_decomp_hessenberg_q_dbl(_h, _n, ilo, ihi, NULL);
 
     converged = d_internal_decomp_schur_dbl(_h, _n, ilo, ihi, NULL, NULL,
-                                            _values, &complex, _max_iter,
+                                            _values, &paired, _max_iter,
                                             _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
@@ -2242,7 +2242,7 @@ d_internal_decomp_eigenvalues_lib_dbl(
     }
 
     return ( (converged) &&
-             (!complex) );
+             (!paired) );
 }
 
 // d_decomp_eigenvalues_dbl

@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_LDBL_H
@@ -66,24 +66,39 @@
 //------------------------------------------------------------------------------
 
 // d_internal_complex_exp_times_lib_ldbl
-//   e^_x _c, _x finite, without the overflow of e^_x where the product is in
-// range: past ln(MAX) as (e^(x/2) _c) e^(x/2), x/2 exact, within 3 ulps.
+//   e^_x _c _k, _x finite, _k 1 or 1/2, without the overflow of e^_x where the
+// product is in range: past ln(MAX) as (e^(x/2) _c) (e^(x/2) _k), x/2 exact,
+// within 3 ulps; past twice that, where only a _c near the least value has a
+// product in range, by e^(x/4) four times. _k is taken on the last factor and
+// never on _c, half of whose least value is 0.
 D_INLINE long double
 d_internal_complex_exp_times_lib_ldbl(
     long double _x,
-    long double _c
+    long double _c,
+    long double _k
 )
 {
+    const long double limit =
+        (long double)(LDBL_MAX_EXP - 1) * (long double)0.6931L;
+
     // within range: the exponential itself
-    if (_x <= ((long double)(LDBL_MAX_EXP - 1) * (long double)0.6931L))
+    if (_x <= limit)
     {
-        return d_math_exp_ldbl(_x) * _c;
+        return (d_math_exp_ldbl(_x) * _k) * _c;
     }
 
+    // its square root within range
+    if ((_x / (long double)2) <= limit)
     {
         const long double h = d_math_exp_ldbl(_x / (long double)2);
 
-        return (h * _c) * h;
+        return (h * _c) * (h * _k);
+    }
+
+    {
+        const long double q = d_math_exp_ldbl(_x / (long double)4);
+
+        return (((q * _c) * q) * q) * (q * _k);
     }
 }
 
@@ -94,19 +109,20 @@ d_internal_complex_exp_times_lib_ldbl(
 D_MATH_FN_EITHER long double
 d_internal_complex_exp_times_ldbl(
     long double _x,
-    long double _c
+    long double _c,
+    long double _k
 )
 {
 #if D_MATH_OURS
-    return d_internal_complex_exp_times_pure_ldbl(_x, _c);
+    return d_internal_complex_exp_times_pure_ldbl(_x, _c, _k);
 #else
 #ifdef D_MATH_CONSTANT_EVALUATED
     if (D_MATH_CONSTANT_EVALUATED())
     {
-        return d_internal_complex_exp_times_pure_ldbl(_x, _c);
+        return d_internal_complex_exp_times_pure_ldbl(_x, _c, _k);
     }
 #endif  // D_MATH_CONSTANT_EVALUATED
-    return d_internal_complex_exp_times_lib_ldbl(_x, _c);
+    return d_internal_complex_exp_times_lib_ldbl(_x, _c, _k);
 #endif  // D_MATH_OURS
 }
 
@@ -163,8 +179,10 @@ d_internal_complex_exp_kernel_lib_ldbl(
     }
 
     return d_internal_complex_make_ldbl(
-        d_internal_complex_exp_times_ldbl(x, d_math_cos_ldbl(y)),
-        d_internal_complex_exp_times_ldbl(x, d_math_sin_ldbl(y)));
+        d_internal_complex_exp_times_ldbl(x, d_math_cos_ldbl(y),
+                                          (long double)1),
+        d_internal_complex_exp_times_ldbl(x, d_math_sin_ldbl(y),
+                                          (long double)1));
 }
 
 // d_internal_complex_exp_ldbl
@@ -203,18 +221,18 @@ d_internal_complex_log_modulus_lib_ldbl(
 {
     const long double a = d_internal_complex_abs_ldbl(_x);
     const long double b = d_internal_complex_abs_ldbl(_y);
-    const long double big   = (a > b) ? a : b;
-    const long double small = (a > b) ? b : a;
+    const long double big    = (a > b) ? a : b;
+    const long double lesser = (a > b) ? b : a;
 
     // near the unit circle: |z|^2 - 1 exactly as far as it goes
     if ( (big >= (long double)0.5)  &&
          (big <= (long double)1.5)  &&
-         (small < (long double)1.0) )
+         (lesser < (long double)1.0) )
     {
         const struct dj_internal_math_pair_ldbl bb =
             d_internal_complex_product_ldbl(big, big);
         const struct dj_internal_math_pair_ldbl ss =
-            d_internal_complex_product_ldbl(small, small);
+            d_internal_complex_product_ldbl(lesser, lesser);
         const long double s2 = ss.high + ss.low;
         const long double m2 = bb.high + s2;
 
@@ -710,7 +728,7 @@ d_internal_complex_pow_kernel_lib_ldbl(
                 const struct dj_complex_ldbl c = d_internal_complex_turn_ldbl(
                     d_internal_math_negative_ldbl(y) ? -a : a);
 
-                return d_complex_mul_real_ldbl(c, r);
+                return d_internal_complex_stretched_ldbl(c, r);
             }
         }
 
@@ -725,7 +743,7 @@ d_internal_complex_pow_kernel_lib_ldbl(
                 (y < (long double)0) ?
                 (-a / (long double)2) : (a / (long double)2));
 
-            return d_complex_mul_real_ldbl(c, r);
+            return d_internal_complex_stretched_ldbl(c, r);
         }
     }
 
@@ -795,10 +813,11 @@ d_internal_complex_cosh_sinh_times_lib_ldbl(
     }
 
     {
+        const long double half   = (long double)1 / (long double)2;
         const long double half_c =
-            d_internal_complex_exp_times_ldbl(ax, _c / (long double)2);
+            d_internal_complex_exp_times_ldbl(ax, _c, half);
         const long double half_s =
-            d_internal_complex_exp_times_ldbl(ax, _s / (long double)2);
+            d_internal_complex_exp_times_ldbl(ax, _s, half);
 
         return d_internal_complex_make_ldbl(
             half_c, (_x < (long double)0) ? -half_s : half_s);

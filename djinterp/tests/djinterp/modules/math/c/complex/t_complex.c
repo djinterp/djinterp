@@ -11,23 +11,25 @@
 * bounds are g_bounds below, and each function's largest distance is printed.
 * Then, for each family, its own points at the ends of its range, against the
 * same bounds: parts near its largest value and in its subnormals, and exp,
-* sinh, cosh and tanh past its overflow and underflow. Then, for double and long
-* double, every other shared point widened to the family's precision, against
-* the same bounds: a point exact in float makes every product of two parts exact
-* in double, so that only these round the arithmetic's products and give the
-* kernels' exact steps their low parts; and for log, at each of those
-* precisions, |z| just below 1 with both parts just below 1/sqrt(2), where the
-* larger part's square less 1 is no longer exact in one value. At every
-* reference point, the product's and the quotient's float and double parts are
-* measured too, in ulps of the exact value: rounded once, each is within half an
-* ulp of it and 2^-8 more. Then the whole powers, z^n by repeated squaring in
-* pairs, at the points of math_tests_complex_pow_refs.h, where one part of z^n
-* cancels, at exponents from 2 to 2^30 of both signs: a part at least |n|
-* 2^(4 - P) of the larger within a step of the part correctly rounded, a smaller
-* one within a step or within |n| 2^(3 - 2P) of the larger, P long double's
-* precision; the plain name's the pure body's, bit for bit; and at exact points
-* on and off the axes, z^n for n from -6 to 6 the bits of the family's own
-* products and quotient it stands for, each zero's sign among them (S382).
+* sinh, cosh and tanh past its overflow and underflow; and exp, sinh, cosh, sin
+* and cos with one part near its least value and the other past its overflow.
+* Then, for double and long double, every other shared point widened to the
+* family's precision, against the same bounds: a point exact in float makes
+* every product of two parts exact in double, so that only these round the
+* arithmetic's products and give the kernels' exact steps their low parts; and
+* for log, at each of those precisions, |z| just below 1 with both parts just
+* below 1/sqrt(2), where the larger part's square less 1 is no longer exact in
+* one value. At every reference point, the product's and the quotient's float
+* and double parts are measured too, in ulps of the exact value: rounded once,
+* each is within half an ulp of it and 2^-8 more. Then the whole powers, z^n by
+* repeated squaring in pairs, at the points of math_tests_complex_pow_refs.h,
+* where one part of z^n cancels, at exponents from 2 to 2^30 of both signs: a
+* part at least |n| 2^(4 - P) of the larger within a step of the part correctly
+* rounded, a smaller one within a step or within |n| 2^(3 - 2P) of the larger, P
+* long double's precision; the plain name's the pure body's, bit for bit; and at
+* exact points on and off the axes, z^n for n from -6 to 6 the bits of the
+* family's own products and quotient it stands for, each zero's sign among them
+* (S382).
 *
 *   Then C99's Annex G (G.6), as C17 has it (its DR 471 for cacosh and ctanh):
 * every value its text gives at the zeros, the infinities and the NaNs, with the
@@ -40,13 +42,14 @@
 * Then exact values: the cuts' sides chosen by a zero's sign, the powers that
 * are exact, the operations with a real operand (G.5), the infinities of
 * products and quotients, the modulus past overflow, the argument's quadrants,
-* the five's exact parts, a quotient's zero the formula's (S382). Then the real
-* axis: each of the five, in both bodies, the real function's value in the same
-* form and the zero of y, bit for bit; and expm1's real part on the imaginary
-* axis -0 where it underflows. In C, where the compiler has _Complex, the
-* conversions to and from it; in C++, the one-name overloads; from C++14, every
-* function a constant expression, for every family, with the bits it has at run
-* time, pow_pure's at a whole exponent of each sign among them.
+* the five's exact parts, a quotient's zero the formula's (S382), and a power's
+* zero beside an infinity. Then the real axis: each of the five, in both bodies,
+* the real function's value in the same form and the zero of y, bit for bit; and
+* expm1's real part on the imaginary axis -0 where it underflows. In C, where
+* the compiler has _Complex, the conversions to and from it; in C++, the
+* one-name overloads; from C++14, every function a constant expression, for
+* every family, with the bits it has at run time, pow_pure's at a whole exponent
+* of each sign among them.
 *
 *   Build (from the repo root), at any language level from C99:
 *     cc -std=c99 -O2 -Wall -Wextra -Werror -pedantic-errors -Iinc             \
@@ -57,7 +60,7 @@
 * path:      /tests/djinterp/modules/math/c/complex/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.04
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
 #include <float.h>   // the families' digits and least exponents
@@ -1003,6 +1006,297 @@ d_tests_edges(void)
                worst[2 * e->family],
                worst[(2 * e->family) + 1]);
     }
+
+    return;
+}
+
+// dj_tests_least
+//   struct: one family's point with a part of a few times its least value, for
+// one function.
+struct dj_tests_least
+{
+    int                         family;
+    int                         op;
+    struct dj_tests_complex_ref ref;
+};
+
+// the other part past ln(MAX), past twice that, and just before and after the
+// product leaves the range; the exact values by mpmath, at 600 bits
+static const struct dj_tests_least g_least[] =
+{
+    { 0, D_TESTS_EXP,
+      { 95, 0, 1, -149,
+        "1.81123908288902328219379875809881592504789717e+41",
+        "2.53808654537747838144500355100843854023661796e-4" } },
+    { 0, D_TESTS_EXP,
+      { 1449, -3, -3, -149,
+        "4.58762630976053451967710648836780073929952380e+78",
+        "-1.92859011082906937120146873855036871156155887e+34" } },
+    { 0, D_TESTS_EXP,
+      { 191, 0, 1, -149,
+        "8.91756007059884314207708033249120860632965343e+82",
+        "1.24961632324544661970878698623006753133483715e+38" } },
+    { 0, D_TESTS_EXP,
+      { 200, 0, 5, -149,
+        "7.22597376812574925817747704218930569735687443e+86",
+        "5.06287297226301211413377451095284115858767383e+42" } },
+    { 0, D_TESTS_SINH,
+      { 95, 0, 1, -149,
+        "9.05619541444511641096899379049407962523948587e+40",
+        "1.26904327268873919072250177550421927011830898e-4" } },
+    { 0, D_TESTS_SINH,
+      { -1449, -3, -3, -149,
+        "-2.29381315488026725983855324418390036964976190e+78",
+        "-9.64295055414534685600734369275184355780779434e+33" } },
+    { 0, D_TESTS_SINH,
+      { 191, 0, 1, -149,
+        "4.45878003529942157103854016624560430316482672e+82",
+        "6.24808161622723309854393493115033765667418577e+37" } },
+    { 0, D_TESTS_SINH,
+      { 200, 0, 5, -149,
+        "3.61298688406287462908873852109465284867843721e+86",
+        "2.53143648613150605706688725547642057929383691e+42" } },
+    { 0, D_TESTS_COSH,
+      { 95, 0, 1, -149,
+        "9.05619541444511641096899379049407962523948587e+40",
+        "1.26904327268873919072250177550421927011830898e-4" } },
+    { 0, D_TESTS_COSH,
+      { -1449, -3, -3, -149,
+        "2.29381315488026725983855324418390036964976190e+78",
+        "9.64295055414534685600734369275184355780779434e+33" } },
+    { 0, D_TESTS_COSH,
+      { 191, 0, 1, -149,
+        "4.45878003529942157103854016624560430316482672e+82",
+        "6.24808161622723309854393493115033765667418577e+37" } },
+    { 0, D_TESTS_COSH,
+      { 200, 0, 5, -149,
+        "3.61298688406287462908873852109465284867843721e+86",
+        "2.53143648613150605706688725547642057929383691e+42" } },
+    { 0, D_TESTS_SIN,
+      { 1, -149, 95, 0,
+        "1.26904327268873919072250177550421927011830898e-4",
+        "9.05619541444511641096899379049407962523948587e+40" } },
+    { 0, D_TESTS_SIN,
+      { -3, -149, -1449, -3,
+        "-9.64295055414534685600734369275184355780779434e+33",
+        "-2.29381315488026725983855324418390036964976190e+78" } },
+    { 0, D_TESTS_SIN,
+      { 1, -149, 191, 0,
+        "6.24808161622723309854393493115033765667418577e+37",
+        "4.45878003529942157103854016624560430316482672e+82" } },
+    { 0, D_TESTS_SIN,
+      { 5, -149, 200, 0,
+        "2.53143648613150605706688725547642057929383691e+42",
+        "3.61298688406287462908873852109465284867843721e+86" } },
+    { 0, D_TESTS_COS,
+      { 1, -149, 95, 0,
+        "9.05619541444511641096899379049407962523948587e+40",
+        "-1.26904327268873919072250177550421927011830898e-4" } },
+    { 0, D_TESTS_COS,
+      { -3, -149, -1449, -3,
+        "2.29381315488026725983855324418390036964976190e+78",
+        "-9.64295055414534685600734369275184355780779434e+33" } },
+    { 0, D_TESTS_COS,
+      { 1, -149, 191, 0,
+        "4.45878003529942157103854016624560430316482672e+82",
+        "-6.24808161622723309854393493115033765667418577e+37" } },
+    { 0, D_TESTS_COS,
+      { 5, -149, 200, 0,
+        "3.61298688406287462908873852109465284867843721e+86",
+        "-2.53143648613150605706688725547642057929383691e+42" } },
+    { 1, D_TESTS_EXP,
+      { 800, 0, 1, -1074,
+        "2.72637457211256656736477954636726975796659227e+347",
+        "1.34700801377594740063108382772884595996207273e+24" } },
+    { 1, D_TESTS_EXP,
+      { 11401, -3, -3, -1074,
+        "8.39312173781506715776828704180999038495399827e+618",
+        "-1.24402593360534201084338046872985116843626994e+296" } },
+    { 1, D_TESTS_EXP,
+      { 1452, 0, 1, -1074,
+        "3.94083020779437609152560589127370500342390031e+630",
+        "1.94702882176462224452582589100896155973967528e+307" } },
+    { 1, D_TESTS_EXP,
+      { 1500, 0, 5, -1074,
+        "2.76517648425099711379719083951386483434135483e+651",
+        "6.83089352778248196167906557870080766818912732e+328" } },
+    { 1, D_TESTS_SINH,
+      { 800, 0, 1, -1074,
+        "1.36318728605628328368238977318363487898329613e+347",
+        "6.73504006887973700315541913864422979981036365e+23" } },
+    { 1, D_TESTS_SINH,
+      { -11401, -3, -3, -1074,
+        "-4.19656086890753357888414352090499519247699914e+618",
+        "-6.22012966802671005421690234364925584218134972e+295" } },
+    { 1, D_TESTS_SINH,
+      { 1452, 0, 1, -1074,
+        "1.97041510389718804576280294563685250171195015e+630",
+        "9.73514410882311122262912945504480779869837638e+306" } },
+    { 1, D_TESTS_SINH,
+      { 1500, 0, 5, -1074,
+        "1.38258824212549855689859541975693241717067742e+651",
+        "3.41544676389124098083953278935040383409456366e+328" } },
+    { 1, D_TESTS_COSH,
+      { 800, 0, 1, -1074,
+        "1.36318728605628328368238977318363487898329613e+347",
+        "6.73504006887973700315541913864422979981036365e+23" } },
+    { 1, D_TESTS_COSH,
+      { -11401, -3, -3, -1074,
+        "4.19656086890753357888414352090499519247699914e+618",
+        "6.22012966802671005421690234364925584218134972e+295" } },
+    { 1, D_TESTS_COSH,
+      { 1452, 0, 1, -1074,
+        "1.97041510389718804576280294563685250171195015e+630",
+        "9.73514410882311122262912945504480779869837638e+306" } },
+    { 1, D_TESTS_COSH,
+      { 1500, 0, 5, -1074,
+        "1.38258824212549855689859541975693241717067742e+651",
+        "3.41544676389124098083953278935040383409456366e+328" } },
+    { 1, D_TESTS_SIN,
+      { 1, -1074, 800, 0,
+        "6.73504006887973700315541913864422979981036365e+23",
+        "1.36318728605628328368238977318363487898329613e+347" } },
+    { 1, D_TESTS_SIN,
+      { -3, -1074, -11401, -3,
+        "-6.22012966802671005421690234364925584218134972e+295",
+        "-4.19656086890753357888414352090499519247699914e+618" } },
+    { 1, D_TESTS_SIN,
+      { 1, -1074, 1452, 0,
+        "9.73514410882311122262912945504480779869837638e+306",
+        "1.97041510389718804576280294563685250171195015e+630" } },
+    { 1, D_TESTS_SIN,
+      { 5, -1074, 1500, 0,
+        "3.41544676389124098083953278935040383409456366e+328",
+        "1.38258824212549855689859541975693241717067742e+651" } },
+    { 1, D_TESTS_COS,
+      { 1, -1074, 800, 0,
+        "1.36318728605628328368238977318363487898329613e+347",
+        "-6.73504006887973700315541913864422979981036365e+23" } },
+    { 1, D_TESTS_COS,
+      { -3, -1074, -11401, -3,
+        "4.19656086890753357888414352090499519247699914e+618",
+        "-6.22012966802671005421690234364925584218134972e+295" } },
+    { 1, D_TESTS_COS,
+      { 1, -1074, 1452, 0,
+        "1.97041510389718804576280294563685250171195015e+630",
+        "-9.73514410882311122262912945504480779869837638e+306" } },
+    { 1, D_TESTS_COS,
+      { 5, -1074, 1500, 0,
+        "1.38258824212549855689859541975693241717067742e+651",
+        "-3.41544676389124098083953278935040383409456366e+328" } },
+    { 2, D_TESTS_EXP,
+      { 12000, 0, 1, -16445,
+        "3.41808484721055361468246955154737409861603164e+5211",
+        "1.24596012849864897614413931494195265811439453e+261" } },
+    { 2, D_TESTS_EXP,
+      { 182401, -3, -3, -16445,
+        "9.29981275377362557505251072671693155936138147e+9901",
+        "-1.01699019289950860969477993608458161471609265e+4952" } },
+    { 2, D_TESTS_EXP,
+      { 22749, 0, 1, -16445,
+        "5.82329534403865348180642418681001789833105766e+9879",
+        "2.12270734621030935618883220955283372683558136e+4929" } },
+    { 2, D_TESTS_EXP,
+      { 23000, 0, 5, -16445,
+        "5.93039710069537023096751156219952054264236767e+9988",
+        "1.08087403676659740820329463036546549951041236e+5039" } },
+    { 2, D_TESTS_SINH,
+      { 12000, 0, 1, -16445,
+        "1.70904242360527680734123477577368704930801582e+5211",
+        "6.22980064249324488072069657470976329057197266e+260" } },
+    { 2, D_TESTS_SINH,
+      { -182401, -3, -3, -16445,
+        "-4.64990637688681278752625536335846577968069074e+9901",
+        "-5.08495096449754304847389968042290807358046327e+4951" } },
+    { 2, D_TESTS_SINH,
+      { 22749, 0, 1, -16445,
+        "2.91164767201932674090321209340500894916552883e+9879",
+        "1.06135367310515467809441610477641686341779068e+4929" } },
+    { 2, D_TESTS_SINH,
+      { 23000, 0, 5, -16445,
+        "2.96519855034768511548375578109976027132118383e+9988",
+        "5.40437018383298704101647315182732749755206180e+5038" } },
+    { 2, D_TESTS_COSH,
+      { 12000, 0, 1, -16445,
+        "1.70904242360527680734123477577368704930801582e+5211",
+        "6.22980064249324488072069657470976329057197266e+260" } },
+    { 2, D_TESTS_COSH,
+      { -182401, -3, -3, -16445,
+        "4.64990637688681278752625536335846577968069074e+9901",
+        "5.08495096449754304847389968042290807358046327e+4951" } },
+    { 2, D_TESTS_COSH,
+      { 22749, 0, 1, -16445,
+        "2.91164767201932674090321209340500894916552883e+9879",
+        "1.06135367310515467809441610477641686341779068e+4929" } },
+    { 2, D_TESTS_COSH,
+      { 23000, 0, 5, -16445,
+        "2.96519855034768511548375578109976027132118383e+9988",
+        "5.40437018383298704101647315182732749755206180e+5038" } },
+    { 2, D_TESTS_SIN,
+      { 1, -16445, 12000, 0,
+        "6.22980064249324488072069657470976329057197266e+260",
+        "1.70904242360527680734123477577368704930801582e+5211" } },
+    { 2, D_TESTS_SIN,
+      { -3, -16445, -182401, -3,
+        "-5.08495096449754304847389968042290807358046327e+4951",
+        "-4.64990637688681278752625536335846577968069074e+9901" } },
+    { 2, D_TESTS_SIN,
+      { 1, -16445, 22749, 0,
+        "1.06135367310515467809441610477641686341779068e+4929",
+        "2.91164767201932674090321209340500894916552883e+9879" } },
+    { 2, D_TESTS_SIN,
+      { 5, -16445, 23000, 0,
+        "5.40437018383298704101647315182732749755206180e+5038",
+        "2.96519855034768511548375578109976027132118383e+9988" } },
+    { 2, D_TESTS_COS,
+      { 1, -16445, 12000, 0,
+        "1.70904242360527680734123477577368704930801582e+5211",
+        "-6.22980064249324488072069657470976329057197266e+260" } },
+    { 2, D_TESTS_COS,
+      { -3, -16445, -182401, -3,
+        "4.64990637688681278752625536335846577968069074e+9901",
+        "-5.08495096449754304847389968042290807358046327e+4951" } },
+    { 2, D_TESTS_COS,
+      { 1, -16445, 22749, 0,
+        "2.91164767201932674090321209340500894916552883e+9879",
+        "-1.06135367310515467809441610477641686341779068e+4929" } },
+    { 2, D_TESTS_COS,
+      { 5, -16445, 23000, 0,
+        "2.96519855034768511548375578109976027132118383e+9988",
+        "-5.40437018383298704101647315182732749755206180e+5038" } }
+};
+
+// d_tests_least_parts
+//   exp, sinh, cosh, sin and cos where one part is near the family's least
+// value and the other far out, against the same bounds: the product of a
+// value past the range and one near its other end, in range itself.
+static void
+d_tests_least_parts(void)
+{
+    unsigned long worst[6] = { 0ul, 0ul, 0ul, 0ul, 0ul, 0ul };
+    size_t        k        = 0u;
+
+    for (k = 0u; k < D_TESTS_COUNT(g_least); ++k)
+    {
+        const struct dj_tests_least* p     = &g_least[k];
+        long double                  in[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+
+        // long double of double's range: no such point
+        if ( (p->family == 2) &&
+             (LDBL_MAX_EXP < 16384) )
+        {
+            continue;
+        }
+
+        in[0] = d_tests_point(p->ref.xm, p->ref.xe);
+        in[1] = d_tests_point(p->ref.ym, p->ref.ye);
+        d_tests_check_ref(p->op, in, p->ref.re, p->ref.im, worst, p->family,
+                          p->family);
+    }
+
+    printf("  a part near the least value, _c then plain: float %lu %lu,"
+           " double %lu %lu, long double %lu %lu\n",
+           worst[0], worst[1], worst[2], worst[3], worst[4], worst[5]);
 
     return;
 }
@@ -2905,6 +3199,56 @@ d_tests_paths(void)
     return;
 }
 
+// d_tests_turns
+//   a power that overflows, of a base on the negative real or the imaginary
+// axis, whose turn is a whole number of right angles: an infinity, and beside
+// it a zero and no NaN. The exponents are a half and one past int, which no
+// repeated squaring takes.
+static void
+d_tests_turns(void)
+{
+    const long double past_int = 17179869184.0L;
+    const int         top_e[3] = { FLT_MAX_EXP - 1, DBL_MAX_EXP - 1,
+                                   LDBL_MAX_EXP - 1 };
+    int               family   = 0;
+
+    for (family = 0; family < 3; ++family)
+    {
+        const long double top        = d_tests_point(1L, top_e[family]);
+        const long double in_half[4] = { -top, 0.0L, 1.5L, 0.0L };
+        const long double in_conj[4] = { -top, -0.0L, 1.5L, 0.0L };
+        const long double in_real[4] = { -top, 0.0L, past_int, 0.0L };
+        const long double in_imag[4] = { 0.0L, -top, past_int, 0.0L };
+        int               form       = 0;
+
+        for (form = 0; form < 2; ++form)
+        {
+            const bool pure = (form == 0);
+            const struct dj_tests_result half =
+                d_tests_call(family, D_TESTS_POW, pure, in_half);
+            const struct dj_tests_result conj =
+                d_tests_call(family, D_TESTS_POW, pure, in_conj);
+            const struct dj_tests_result real =
+                d_tests_call(family, D_TESTS_POW, pure, in_real);
+            const struct dj_tests_result imag =
+                d_tests_call(family, D_TESTS_POW, pure, in_imag);
+
+            D_TESTS_EXPECT( ( (d_tests_matches(family, half.part[0], 'z'))  &&
+                              (d_tests_matches(family, half.part[1], 'i'))  &&
+                              (d_tests_matches(family, conj.part[0], 'z'))  &&
+                              (d_tests_matches(family, conj.part[1], 'I')) ),
+                            "(-MAX +- i0)^1.5 is 0 -+ i inf" );
+            D_TESTS_EXPECT( ( (d_tests_matches(family, real.part[0], 'I'))  &&
+                              (d_tests_matches(family, real.part[1], 'z'))  &&
+                              (d_tests_matches(family, imag.part[0], 'I'))  &&
+                              (d_tests_matches(family, imag.part[1], 'z')) ),
+                            "(-MAX)^(2^34) and (-i MAX)^(2^34) are inf + i0" );
+        }
+    }
+
+    return;
+}
+
 
 //==============================================================================
 // 5.  C99'S _Complex (C ONLY)
@@ -3122,6 +3466,7 @@ main(void)
 {
     d_tests_references();
     d_tests_edges();
+    d_tests_least_parts();
     d_tests_full_width();
     d_tests_whole_powers();
     d_tests_annex_g();
@@ -3131,6 +3476,7 @@ main(void)
     d_tests_underflow();
     d_tests_infinities();
     d_tests_paths();
+    d_tests_turns();
 #if ( !defined(__cplusplus)          &&                                       \
       !defined(__STDC_NO_COMPLEX__)  &&                                      \
       !defined(D_ENV_COMPILER_MSVC) )

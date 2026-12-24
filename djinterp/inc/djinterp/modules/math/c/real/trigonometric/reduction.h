@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/reduction.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -769,14 +769,14 @@ d_internal_math_reduce_pair_dbl(
          105312291668557186697918027683670432318895095400549111254310977536.0);
     // x inv exactly, its high part rounded to an integer, and where it lies
     // from that integer: exact, a multiple of the high part's last place
-    const struct dj_math_dd xi   = d_math_dd_two_product(_x, inv);
-    const double            near = (xi.high + shift) - shift;
-    const double            off  = xi.high - near;
+    const struct dj_math_dd xi      = d_math_dd_two_product(_x, inv);
+    const double            nearest = (xi.high + shift) - shift;
+    const double            off     = xi.high - nearest;
     // on a half, the rest says which side the product lies
     const double k = ((off == 0.5) && (xi.low > 0.0))
-                         ? (near + 1.0)
-                         : (((off == -0.5) && (xi.low < 0.0)) ? (near - 1.0)
-                                                              : near);
+                         ? (nearest + 1.0)
+                         : (((off == -0.5) && (xi.low < 0.0)) ? (nearest - 1.0)
+                                                                 : nearest);
     struct dj_internal_math_angle_dbl result = { { 0.0, 0.0 }, 0 };
 
     if (k == 0.0)

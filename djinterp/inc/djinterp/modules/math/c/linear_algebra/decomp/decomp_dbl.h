@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -597,8 +597,8 @@ d_internal_decomp_svd_pure_dbl(
                     const double half  =
                         d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_dbl(twog));
-                    const double zeta  = far ? (double)0 : (diff / twog);
+                    const bool   past  = (cut >= d_internal_math_abs_dbl(twog));
+                    const double zeta  = past ? (double)0 : (diff / twog);
                     double       t     = (double)1;
                     double       c     = (double)0;
                     double       s     = (double)0;
@@ -607,7 +607,7 @@ d_internal_decomp_svd_pure_dbl(
                     // 2^(EMAX / 2), where zeta^2 would overflow, 1 / (2
                     // zeta), gamma / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_dbl(zeta) >= half) )
                     {
                         t = gamma / diff;
@@ -797,8 +797,8 @@ d_internal_decomp_sym_eigensystem_pure_dbl(
                     const double half  =
                         d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_dbl(twoa));
-                    const double theta = far ? (double)0 : (diff / twoa);
+                    const bool   past  = (cut >= d_internal_math_abs_dbl(twoa));
+                    const double theta = past ? (double)0 : (diff / twoa);
                     double       t     = (double)1;
                     double       c     = (double)0;
                     double       s     = (double)0;
@@ -807,7 +807,7 @@ d_internal_decomp_sym_eigensystem_pure_dbl(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), apq / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_dbl(theta) >= half) )
                     {
                         t = apq / diff;
@@ -1183,8 +1183,8 @@ d_internal_decomp_svd_lib_dbl(
                     const double half  =
                         d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_dbl(twog));
-                    const double zeta  = far ? (double)0 : (diff / twog);
+                    const bool   past  = (cut >= d_internal_math_abs_dbl(twog));
+                    const double zeta  = past ? (double)0 : (diff / twog);
                     double       t     = (double)1;
                     double       c     = (double)0;
                     double       s     = (double)0;
@@ -1193,7 +1193,7 @@ d_internal_decomp_svd_lib_dbl(
                     // 2^(EMAX / 2), where zeta^2 would overflow, 1 / (2
                     // zeta), gamma / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_dbl(zeta) >= half) )
                     {
                         t = gamma / diff;
@@ -1414,8 +1414,8 @@ d_internal_decomp_sym_eigensystem_lib_dbl(
                     const double half  =
                         d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_dbl(twoa));
-                    const double theta = far ? (double)0 : (diff / twoa);
+                    const bool   past  = (cut >= d_internal_math_abs_dbl(twoa));
+                    const double theta = past ? (double)0 : (diff / twoa);
                     double       t     = (double)1;
                     double       c     = (double)0;
                     double       s     = (double)0;
@@ -1424,7 +1424,7 @@ d_internal_decomp_sym_eigensystem_lib_dbl(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), apq / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_dbl(theta) >= half) )
                     {
                         t = apq / diff;

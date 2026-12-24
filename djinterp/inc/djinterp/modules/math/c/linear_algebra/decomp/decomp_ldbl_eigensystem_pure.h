@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_ldbl_eigensystem_pure.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_LINEAR_ALGEBRA_DECOMP_LDBL_EIGENSYSTEM_PURE_H
@@ -1510,7 +1510,7 @@ d_internal_decomp_cnorm_pure_ldbl(
     size_t                        _stride
 )
 {
-    const long double small   =
+    const long double least   =
         d_internal_math_sqrt_pure_ldbl(LDBL_MIN / LDBL_EPSILON);
     long double       sum     = (long double)0;
     long double       norm    = (long double)0;
@@ -1533,7 +1533,7 @@ d_internal_decomp_cnorm_pure_ldbl(
 
     // in range: the sum's root
     if ( (norm <= LDBL_MAX) &&
-         (!(norm < small)) )
+         (!(norm < least)) )
     {
         return norm;
     }
@@ -1957,7 +1957,7 @@ d_internal_decomp_eigenvalues_pure_ldbl(
     size_t ihi       = 0u;
     size_t i         = 0u;
     bool   converged = true;
-    bool   complex   = false;
+    bool   paired    = false;
 
     // a NaN or an infinity: no eigenvalue
     if (!sc.finite)
@@ -1994,7 +1994,7 @@ d_internal_decomp_eigenvalues_pure_ldbl(
     d_internal_decomp_hessenberg_q_pure_ldbl(_h, _n, ilo, ihi, NULL);
 
     converged = d_internal_decomp_schur_kernel_pure_ldbl(
-        _h, _n, ilo, ihi, NULL, NULL, _values, &complex, _max_iter, _tol);
+        _h, _n, ilo, ihi, NULL, NULL, _values, &paired, _max_iter, _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
     // underflows
@@ -2029,7 +2029,7 @@ d_internal_decomp_eigenvalues_pure_ldbl(
     }
 
     return ( (converged) &&
-             (!complex) );
+             (!paired) );
 }
 
 // d_internal_decomp_eigenvector_pure_ldbl

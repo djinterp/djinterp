@@ -3625,49 +3625,49 @@ d_internal_quaternion_narrow_d2_f(
     // each pair, rounded once
     for (i = 0u; i < _n; ++i)
     {
-        const double hi    = _p[i].high;
-        const double lo    = _p[i].low;
-        const float  near  = (float)hi;
-        const double rest  = hi - (double)near;
-        float        value = near;
+        const double hi      = _p[i].high;
+        const double lo      = _p[i].low;
+        const float  nearest = (float)hi;
+        const double rest    = hi - (double)nearest;
+        float        value   = nearest;
 
         // a finite sum the conversion took past the largest finite float
-        if ( ( (near > FLT_MAX) ||
-               (near < -FLT_MAX) ) &&
+        if ( ( (nearest > FLT_MAX) ||
+               (nearest < -FLT_MAX) ) &&
              (hi <= DBL_MAX) &&
              (hi >= -DBL_MAX) )
         {
             const double gap = (double)FLT_MAX -
                                (double)d_math_next_down_f(FLT_MAX);
-            const double mid = (near > 0.0f) ?
+            const double mid = (nearest > 0.0f) ?
                                    ((double)FLT_MAX + (gap / 2.0)) :
                                    (-(double)FLT_MAX - (gap / 2.0));
 
             // the midpoint above it, the sum below: the largest float
             if ( (hi == mid) &&
-                 ( (near > 0.0f) ? (lo < 0.0) : (lo > 0.0) ) )
+                 ( (nearest > 0.0f) ? (lo < 0.0) : (lo > 0.0) ) )
             {
-                value = (near > 0.0f) ? FLT_MAX : -FLT_MAX;
+                value = (nearest > 0.0f) ? FLT_MAX : -FLT_MAX;
             }
         }
-        // hi rounded down to near, from the midpoint, the sum above it
+        // hi rounded down to nearest, from the midpoint, the sum above it
         else if ( (rest > 0.0) &&
                   (lo > 0.0) )
         {
-            const float up = d_math_next_up_f(near);
+            const float up = d_math_next_up_f(nearest);
 
-            if ((rest + rest) == ((double)up - (double)near))
+            if ((rest + rest) == ((double)up - (double)nearest))
             {
                 value = up;
             }
         }
-        // hi rounded up to near, from the midpoint, the sum below it
+        // hi rounded up to nearest, from the midpoint, the sum below it
         else if ( (rest < 0.0) &&
                   (lo < 0.0) )
         {
-            const float down = d_math_next_down_f(near);
+            const float down = d_math_next_down_f(nearest);
 
-            if ((rest + rest) == ((double)down - (double)near))
+            if ((rest + rest) == ((double)down - (double)nearest))
             {
                 value = down;
             }

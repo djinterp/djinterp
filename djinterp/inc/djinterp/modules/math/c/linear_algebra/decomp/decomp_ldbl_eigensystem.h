@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_ldbl_eigensystem.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_LINEAR_ALGEBRA_DECOMP_LDBL_EIGENSYSTEM_H
@@ -1647,7 +1647,7 @@ d_internal_decomp_cnorm_lib_ldbl(
     size_t                        _stride
 )
 {
-    const long double small   = d_math_sqrt_ldbl(LDBL_MIN / LDBL_EPSILON);
+    const long double least   = d_math_sqrt_ldbl(LDBL_MIN / LDBL_EPSILON);
     long double       sum     = (long double)0;
     long double       norm    = (long double)0;
     long double       largest = (long double)0;
@@ -1669,7 +1669,7 @@ d_internal_decomp_cnorm_lib_ldbl(
 
     // in range: the sum's root
     if ( (norm <= LDBL_MAX) &&
-         (!(norm < small)) )
+         (!(norm < least)) )
     {
         return norm;
     }
@@ -2179,7 +2179,7 @@ d_internal_decomp_eigenvalues_lib_ldbl(
     size_t ihi       = 0u;
     size_t i         = 0u;
     bool   converged = true;
-    bool   complex   = false;
+    bool   paired    = false;
 
     // a NaN or an infinity: no eigenvalue
     if (!sc.finite)
@@ -2216,7 +2216,7 @@ d_internal_decomp_eigenvalues_lib_ldbl(
     d_decomp_hessenberg_q_ldbl(_h, _n, ilo, ihi, NULL);
 
     converged = d_internal_decomp_schur_ldbl(_h, _n, ilo, ihi, NULL, NULL,
-                                             _values, &complex, _max_iter,
+                                             _values, &paired, _max_iter,
                                              _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
@@ -2252,7 +2252,7 @@ d_internal_decomp_eigenvalues_lib_ldbl(
     }
 
     return ( (converged) &&
-             (!complex) );
+             (!paired) );
 }
 
 // d_decomp_eigenvalues_ldbl

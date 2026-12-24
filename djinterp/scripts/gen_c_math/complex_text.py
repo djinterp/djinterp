@@ -886,6 +886,22 @@ d_cplx_@S@_real_div(
                           _z);
 }
 
+// d_internal_cplx_@S@_stretched
+//   _u _r, for a _u of modulus 1 whose zeros are exact and an _r not negative,
+// which may be infinite: a part that is 0 stays that 0, not 0 times infinity.
+D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
+d_internal_cplx_@S@_stretched(
+    struct dj_cplx_@S@ _u,
+    @T@                _r
+)
+{
+    const @T@ x = _u.part[0];
+    const @T@ y = _u.part[1];
+
+    return d_internal_cplx_@S@_make((x == (@T@)0) ? x : (x * _r),
+                                    (y == (@T@)0) ? y : (y * _r));
+}
+
 // d_cplx_@S@_equal
 //   function: whether _z and _w are equal part by part, as == finds them: a
 // NaN part equals nothing, and -0 equals +0.
@@ -909,24 +925,38 @@ CPLX_KERNELS = r"""
 //------------------------------------------------------------------------------
 
 // d_internal_cplx_@S@_exp_times@KS@
-//   e^_x _c, _x finite, without the overflow of e^_x where the product is in
-// range: past ln(MAX) as (e^(x/2) _c) e^(x/2), x/2 exact, within 3 ulps.
+//   e^_x _c _k, _x finite, _k 1 or 1/2, without the overflow of e^_x where the
+// product is in range: past ln(MAX) as (e^(x/2) _c) (e^(x/2) _k), x/2 exact,
+// within 3 ulps; past twice that, where only a _c near the least value has a
+// product in range, by e^(x/4) four times. _k is taken on the last factor and
+// never on _c, half of whose least value is 0.
 @KQ@ @T@
 d_internal_cplx_@S@_exp_times@KS@(
     @T@ _x,
-    @T@ _c
+    @T@ _c,
+    @T@ _k
 )
 {
+    const @T@ limit = (@T@)(@EMAX@ - 1) * (@T@)0.6931L;
+
     // within range: the exponential itself
-    if (_x <= ((@T@)(@EMAX@ - 1) * (@T@)0.6931L))
+    if (_x <= limit)
     {
-        return d_math_@S@_exp@R@(_x) * _c;
+        return (d_math_@S@_exp@R@(_x) * _k) * _c;
     }
 
+    // its square root within range
+    if ((_x / (@T@)2) <= limit)
     {
         const @T@ h = d_math_@S@_exp@R@(_x / (@T@)2);
 
-        return (h * _c) * h;
+        return (h * _c) * (h * _k);
+    }
+
+    {
+        const @T@ q = d_math_@S@_exp@R@(_x / (@T@)4);
+
+        return (((q * _c) * q) * q) * (q * _k);
     }
 }
 
@@ -982,8 +1012,10 @@ d_internal_cplx_@S@_exp@KS@(
     }
 
     return d_internal_cplx_@S@_make(
-        d_internal_cplx_@S@_exp_times@KS@(x, d_math_@S@_cos@R@(y)),
-        d_internal_cplx_@S@_exp_times@KS@(x, d_math_@S@_sin@R@(y)));
+        d_internal_cplx_@S@_exp_times@KS@(x, d_math_@S@_cos@R@(y),
+                                          (@T@)1),
+        d_internal_cplx_@S@_exp_times@KS@(x, d_math_@S@_sin@R@(y),
+                                          (@T@)1));
 }
 
 // d_internal_cplx_@S@_log_modulus@KS@
@@ -1000,13 +1032,13 @@ d_internal_cplx_@S@_log_modulus@KS@(
 {
     const @T@ a = d_internal_cplx_@S@_abs(_x);
     const @T@ b = d_internal_cplx_@S@_abs(_y);
-    const @T@ big   = (a > b) ? a : b;
-    const @T@ small = (a > b) ? b : a;
+    const @T@ big    = (a > b) ? a : b;
+    const @T@ lesser = (a > b) ? b : a;
 
     // near the unit circle: |z|^2 - 1 exactly as far as it goes
     if ( (big >= (@T@)0.5) &&
          (big <= (@T@)1.5) &&
-         (small < (@T@)1.0) )
+         (lesser < (@T@)1.0) )
     {
 #if @WIDE@
         // the squares and their sums as long double pairs, as the
@@ -1015,8 +1047,8 @@ d_internal_cplx_@S@_log_modulus@KS@(
             d_internal_math_product_exact_ldbl((long double)big,
                                              (long double)big);
         const struct dj_internal_math_pair_ldbl ss =
-            d_internal_math_product_exact_ldbl((long double)small,
-                                             (long double)small);
+            d_internal_math_product_exact_ldbl((long double)lesser,
+                                             (long double)lesser);
         const long double m2 = bb.high + (ss.high + ss.low);
 
         if ( (m2 >= 0.5L) &&
@@ -1039,7 +1071,7 @@ d_internal_cplx_@S@_log_modulus@KS@(
         const struct dj_internal_math_@S@_pair bb =
             d_internal_cplx_@S@_product(big, big);
         const struct dj_internal_math_@S@_pair ss =
-            d_internal_cplx_@S@_product(small, small);
+            d_internal_cplx_@S@_product(lesser, lesser);
         const @T@ s2 = ss.high + ss.low;
         const @T@ m2 = bb.high + s2;
 
@@ -1329,7 +1361,7 @@ d_internal_cplx_@S@_pow@KS@(
                 const struct dj_cplx_@S@ c = d_internal_cplx_@S@_turn@KS@(
                     d_internal_math_@S@_negative(y) ? -a : a);
 
-                return d_cplx_@S@_mul_real(c, r);
+                return d_internal_cplx_@S@_stretched(c, r);
             }
         }
 
@@ -1342,7 +1374,7 @@ d_internal_cplx_@S@_pow@KS@(
             const struct dj_cplx_@S@ c = d_internal_cplx_@S@_turn@KS@(
                 (y < (@T@)0) ? (-a / (@T@)2) : (a / (@T@)2));
 
-            return d_cplx_@S@_mul_real(c, r);
+            return d_internal_cplx_@S@_stretched(c, r);
         }
     }
 
@@ -1389,10 +1421,9 @@ d_internal_cplx_@S@_cosh_sinh_times@KS@(
     }
 
     {
-        const @T@ half_c = d_internal_cplx_@S@_exp_times@KS@(ax,
-                                                             _c / (@T@)2);
-        const @T@ half_s = d_internal_cplx_@S@_exp_times@KS@(ax,
-                                                             _s / (@T@)2);
+        const @T@ half   = (@T@)1 / (@T@)2;
+        const @T@ half_c = d_internal_cplx_@S@_exp_times@KS@(ax, _c, half);
+        const @T@ half_s = d_internal_cplx_@S@_exp_times@KS@(ax, _s, half);
 
         return d_internal_cplx_@S@_make(half_c,
                                         (_x < (@T@)0) ? -half_s : half_s);

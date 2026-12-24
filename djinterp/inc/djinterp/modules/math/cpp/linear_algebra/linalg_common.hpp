@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/linalg_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -521,12 +521,12 @@ NS_INTERNAL
             {
                 const int  top = ka + kx + bits +
                                  std::numeric_limits<T>::digits + 3;
-                const bool far = ( (reach == 1)    &&
-                                   (c[p] != T(0))  &&
-                                   (d_internal_vector_exponent_of(c[p]) >
-                                    top) );
+                const bool above = ( (reach == 1)    &&
+                                     (c[p] != T(0))  &&
+                                     (d_internal_vector_exponent_of(c[p]) >
+                                      top) );
                 acc run = d_internal_vector_acc_of(
-                    far ? T(0) : d_internal_vector_scaled(c[p], ka + kx));
+                    above ? T(0) : d_internal_vector_scaled(c[p], ka + kx));
 
                 // each product of the part's two kinds, the tail's with them
                 for (std::size_t k = 0; k < _n; ++k)
@@ -540,7 +540,8 @@ NS_INTERNAL
                 }
 
                 // a part of _c far above every product: its own
-                out[p] = far ? c[p] : d_internal_vector_acc_round(run, ka + kx);
+                out[p] = above ? c[p]
+                               : d_internal_vector_acc_round(run, ka + kx);
             }
 
             return Type(out[0], out[1]);
@@ -973,13 +974,13 @@ NS_INTERNAL
         }
 
         static D_CONSTEXPR_CPP14 Type
-        min(const Type* _a, std::size_t _n) D_NOEXCEPT
+        (min)(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
             return d_vector_min(_a, _n);
         }
 
         static D_CONSTEXPR_CPP14 Type
-        max(const Type* _a, std::size_t _n) D_NOEXCEPT
+        (max)(const Type* _a, std::size_t _n) D_NOEXCEPT
         {
             return d_vector_max(_a, _n);
         }
@@ -1801,7 +1802,7 @@ NS_INTERNAL
         }
 
         static D_CONSTEXPR_CPP14 Type
-        min(const Type* _a, std::size_t _n)
+        (min)(const Type* _a, std::size_t _n)
         {
             Type m = _a[0];
 
@@ -1817,7 +1818,7 @@ NS_INTERNAL
         }
 
         static D_CONSTEXPR_CPP14 Type
-        max(const Type* _a, std::size_t _n)
+        (max)(const Type* _a, std::size_t _n)
         {
             Type m = _a[0];
 

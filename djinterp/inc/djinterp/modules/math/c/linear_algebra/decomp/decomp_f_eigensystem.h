@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_f_eigensystem.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_LINEAR_ALGEBRA_DECOMP_F_EIGENSYSTEM_H
@@ -1637,7 +1637,7 @@ d_internal_decomp_cnorm_lib_f(
     size_t                     _stride
 )
 {
-    const float small   = d_math_sqrt_f(FLT_MIN / FLT_EPSILON);
+    const float least   = d_math_sqrt_f(FLT_MIN / FLT_EPSILON);
     float       sum     = (float)0;
     float       norm    = (float)0;
     float       largest = (float)0;
@@ -1659,7 +1659,7 @@ d_internal_decomp_cnorm_lib_f(
 
     // in range: the sum's root
     if ( (norm <= FLT_MAX) &&
-         (!(norm < small)) )
+         (!(norm < least)) )
     {
         return norm;
     }
@@ -2167,7 +2167,7 @@ d_internal_decomp_eigenvalues_lib_f(
     size_t ihi       = 0u;
     size_t i         = 0u;
     bool   converged = true;
-    bool   complex   = false;
+    bool   paired    = false;
 
     // a NaN or an infinity: no eigenvalue
     if (!sc.finite)
@@ -2204,7 +2204,7 @@ d_internal_decomp_eigenvalues_lib_f(
     d_decomp_hessenberg_q_f(_h, _n, ilo, ihi, NULL);
 
     converged = d_internal_decomp_schur_f(_h, _n, ilo, ihi, NULL, NULL,
-                                          _values, &complex, _max_iter,
+                                          _values, &paired, _max_iter,
                                           _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
@@ -2240,7 +2240,7 @@ d_internal_decomp_eigenvalues_lib_f(
     }
 
     return ( (converged) &&
-             (!complex) );
+             (!paired) );
 }
 
 // d_decomp_eigenvalues_f

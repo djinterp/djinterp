@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/core/exact_arithmetic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -209,57 +209,57 @@ d_internal_math_round_pair_f(
     long double _lo
 )
 {
-    const float near = (float)_hi;
+    const float nearest = (float)_hi;
     // what the second rounding moved, exactly: at most half a gap
-    const long double rest = _hi - (long double)near;
+    const long double rest = _hi - (long double)nearest;
 
     // a finite _hi the conversion took past the largest finite value
-    if ( ( (near > FLT_MAX) ||
-           (near < -FLT_MAX) )  &&
-         (_hi <= LDBL_MAX)      &&
+    if ( ( (nearest > FLT_MAX) ||
+           (nearest < -FLT_MAX) )  &&
+         (_hi <= LDBL_MAX)         &&
          (_hi >= -LDBL_MAX) )
     {
         const long double gap = (long double)FLT_MAX -
                                 (long double)d_math_next_down_f(FLT_MAX);
-        const long double mid = (near > (float)0) ?
+        const long double mid = (nearest > (float)0) ?
                                     ((long double)FLT_MAX + (gap / 2.0L)) :
                                     (-(long double)FLT_MAX - (gap / 2.0L));
 
         // the midpoint above it, the sum below: the largest finite value
         if ( (_hi == mid) &&
-             ( (near > (float)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
+             ( (nearest > (float)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
         {
-            return (near > (float)0) ? FLT_MAX : -FLT_MAX;
+            return (nearest > (float)0) ? FLT_MAX : -FLT_MAX;
         }
 
-        return near;
+        return nearest;
     }
 
-    // _hi rounded down to near, from the midpoint, and the sum lies above it
+    // _hi rounded down to nearest, from the midpoint, and the sum lies above it
     if ( (rest > 0.0L) &&
          (_lo > 0.0L) )
     {
-        const float up = d_math_next_up_f(near);
+        const float up = d_math_next_up_f(nearest);
 
-        if ((rest + rest) == ((long double)up - (long double)near))
+        if ((rest + rest) == ((long double)up - (long double)nearest))
         {
             return up;
         }
     }
 
-    // _hi rounded up to near, from the midpoint, and the sum lies below it
+    // _hi rounded up to nearest, from the midpoint, and the sum lies below it
     if ( (rest < 0.0L) &&
          (_lo < 0.0L) )
     {
-        const float down = d_math_next_down_f(near);
+        const float down = d_math_next_down_f(nearest);
 
-        if ((rest + rest) == ((long double)down - (long double)near))
+        if ((rest + rest) == ((long double)down - (long double)nearest))
         {
             return down;
         }
     }
 
-    return near;
+    return nearest;
 }
 
 // d_internal_math_abs_f
@@ -868,57 +868,57 @@ d_internal_math_round_pair_dbl(
     long double _lo
 )
 {
-    const double near = (double)_hi;
+    const double nearest = (double)_hi;
     // what the second rounding moved, exactly: at most half a gap
-    const long double rest = _hi - (long double)near;
+    const long double rest = _hi - (long double)nearest;
 
     // a finite _hi the conversion took past the largest finite value
-    if ( ( (near > DBL_MAX) ||
-           (near < -DBL_MAX) )  &&
-         (_hi <= LDBL_MAX)      &&
+    if ( ( (nearest > DBL_MAX) ||
+           (nearest < -DBL_MAX) )  &&
+         (_hi <= LDBL_MAX)         &&
          (_hi >= -LDBL_MAX) )
     {
         const long double gap = (long double)DBL_MAX -
                                 (long double)d_math_next_down_dbl(DBL_MAX);
-        const long double mid = (near > (double)0) ?
+        const long double mid = (nearest > (double)0) ?
                                     ((long double)DBL_MAX + (gap / 2.0L)) :
                                     (-(long double)DBL_MAX - (gap / 2.0L));
 
         // the midpoint above it, the sum below: the largest finite value
         if ( (_hi == mid) &&
-             ( (near > (double)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
+             ( (nearest > (double)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
         {
-            return (near > (double)0) ? DBL_MAX : -DBL_MAX;
+            return (nearest > (double)0) ? DBL_MAX : -DBL_MAX;
         }
 
-        return near;
+        return nearest;
     }
 
-    // _hi rounded down to near, from the midpoint, and the sum lies above it
+    // _hi rounded down to nearest, from the midpoint, and the sum lies above it
     if ( (rest > 0.0L) &&
          (_lo > 0.0L) )
     {
-        const double up = d_math_next_up_dbl(near);
+        const double up = d_math_next_up_dbl(nearest);
 
-        if ((rest + rest) == ((long double)up - (long double)near))
+        if ((rest + rest) == ((long double)up - (long double)nearest))
         {
             return up;
         }
     }
 
-    // _hi rounded up to near, from the midpoint, and the sum lies below it
+    // _hi rounded up to nearest, from the midpoint, and the sum lies below it
     if ( (rest < 0.0L) &&
          (_lo < 0.0L) )
     {
-        const double down = d_math_next_down_dbl(near);
+        const double down = d_math_next_down_dbl(nearest);
 
-        if ((rest + rest) == ((long double)down - (long double)near))
+        if ((rest + rest) == ((long double)down - (long double)nearest))
         {
             return down;
         }
     }
 
-    return near;
+    return nearest;
 }
 
 // d_internal_math_abs_dbl
@@ -1522,35 +1522,35 @@ d_internal_math_round_pair_ldbl(
     long double _lo
 )
 {
-    const long double near = (long double)_hi;
+    const long double nearest = (long double)_hi;
     // what the second rounding moved, exactly: at most half a gap
-    const long double rest = _hi - (long double)near;
+    const long double rest = _hi - (long double)nearest;
 
-    // _hi rounded down to near, from the midpoint, and the sum lies above it
+    // _hi rounded down to nearest, from the midpoint, and the sum lies above it
     if ( (rest > 0.0L) &&
          (_lo > 0.0L) )
     {
-        const long double up = d_math_next_up_ldbl(near);
+        const long double up = d_math_next_up_ldbl(nearest);
 
-        if ((rest + rest) == ((long double)up - (long double)near))
+        if ((rest + rest) == ((long double)up - (long double)nearest))
         {
             return up;
         }
     }
 
-    // _hi rounded up to near, from the midpoint, and the sum lies below it
+    // _hi rounded up to nearest, from the midpoint, and the sum lies below it
     if ( (rest < 0.0L) &&
          (_lo < 0.0L) )
     {
-        const long double down = d_math_next_down_ldbl(near);
+        const long double down = d_math_next_down_ldbl(nearest);
 
-        if ((rest + rest) == ((long double)down - (long double)near))
+        if ((rest + rest) == ((long double)down - (long double)nearest))
         {
             return down;
         }
     }
 
-    return near;
+    return nearest;
 }
 
 // d_internal_math_abs_ldbl

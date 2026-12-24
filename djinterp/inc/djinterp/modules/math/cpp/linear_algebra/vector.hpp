@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/modules/math/cpp/linear_algebra/vector.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -767,13 +767,13 @@ public:
     D_CONSTEXPR_CPP14 Type
     min_coeff() const D_NOEXCEPT
     {
-        return kernel::min(m_data, N);
+        return (kernel::min)(m_data, N);
     }
 
     D_CONSTEXPR_CPP14 Type
     max_coeff() const D_NOEXCEPT
     {
-        return kernel::max(m_data, N);
+        return (kernel::max)(m_data, N);
     }
 
     // equals: every component within _tol of _o's; given none, within four

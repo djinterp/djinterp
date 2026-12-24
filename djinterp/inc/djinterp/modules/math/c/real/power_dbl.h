@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/real/power_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.17
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -402,11 +402,11 @@ d_internal_math_pow_ln1_dbl(
     const double q     =
         q1 + (rh * (q2 + (rh * (q3 + (rh * (q4 + (rh * (q5 +
         (rh * q6)))))))));
-    const double small =
+    const double lower =
         ( (a.low + b.low) + (d_internal_math_ln_t_dbl((3 * _a.i) + 2) +
                              (e * ln2l1)) ) +
         ( (rl * (1.0 - rh)) + ((g * (rh + h)) * -0.5) );
-    const double low   = (c.low + small) + (((rh * rh) * rh) * q);
+    const double low   = (c.low + lower) + (((rh * rh) * rh) * q);
 
     return d_math_dd_fast_two_sum(c.high, low);
 }
@@ -1062,7 +1062,7 @@ d_internal_math_pow_pure_dbl(
     }
 #else
     // 2^-64 and 2^64: |y| between them, the common path's
-    const double small = (1.0 / 18446744073709551616.0);
+    const double least = (1.0 / 18446744073709551616.0);
     const double large = 18446744073709551616.0;
     // 2^64, by which a subnormal is lifted into the normal range: a
     // multiple of 2^5, so that a 2^k-th power, k at most 5, stays one
@@ -1071,7 +1071,7 @@ d_internal_math_pow_pure_dbl(
 
     // the common path: x positive, normal and finite, |y| in [2^-64, 2^64)
     if ( d_internal_math_ln_normal_dbl(_x) &&
-         (ay >= small) && (ay < large) )
+         (ay >= least) && (ay < large) )
     {
         return d_internal_math_pow_of_dbl(_x, 0, _y);
     }
@@ -1151,7 +1151,7 @@ d_internal_math_pow_pure_dbl(
             // (-1)^y, y an integer
             r = 1.0;
         }
-        else if (ay < small)
+        else if (ay < least)
         {
             // |w| = |y log x| below 2^-54.4: x^y within 2^-54.4 of 1, so
             // that it rounds to 1

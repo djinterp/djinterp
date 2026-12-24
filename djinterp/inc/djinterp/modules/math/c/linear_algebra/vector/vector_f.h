@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -1902,10 +1902,10 @@ d_internal_vector_in_range_pure_f(
     float _norm
 )
 {
-    const float small = d_internal_math_sqrt_pure_f(FLT_MIN / FLT_EPSILON);
+    const float least = d_internal_math_sqrt_pure_f(FLT_MIN / FLT_EPSILON);
 
     return ( (_norm <= FLT_MAX) &&
-             (!(_norm < small)) );
+             (!(_norm < least)) );
 }
 
 // d_internal_vector_rescued_pure_f
@@ -1966,10 +1966,10 @@ d_internal_vector_in_range_lib_f(
     float _norm
 )
 {
-    const float small = d_math_sqrt_f(FLT_MIN / FLT_EPSILON);
+    const float least = d_math_sqrt_f(FLT_MIN / FLT_EPSILON);
 
     return ( (_norm <= FLT_MAX) &&
-             (!(_norm < small)) );
+             (!(_norm < least)) );
 }
 
 // d_internal_vector_in_range_f

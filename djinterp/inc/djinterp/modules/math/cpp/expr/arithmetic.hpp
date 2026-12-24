@@ -159,7 +159,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -964,9 +964,9 @@ NS_INTERNAL
         // a negative number: an odd root, of a magnitude a word holds
         if (_q.num < 0)
         {
-            if ( ((_k % 2) == 0)                                       ||
-                 (_q.num == std::numeric_limits<dj_math_imax>::min())  ||
-                 (!expr_whole_root(-_q.num, _k, num_root))             ||
+            if ( ((_k % 2) == 0)                                         ||
+                 (_q.num == (std::numeric_limits<dj_math_imax>::min)())  ||
+                 (!expr_whole_root(-_q.num, _k, num_root))               ||
                  (!expr_whole_root(_q.den, _k, den_root)) )
             {
                 return false;

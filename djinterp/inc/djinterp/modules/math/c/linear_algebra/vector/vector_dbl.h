@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -1750,10 +1750,10 @@ d_internal_vector_in_range_pure_dbl(
     double _norm
 )
 {
-    const double small = d_internal_math_sqrt_pure_dbl(DBL_MIN / DBL_EPSILON);
+    const double least = d_internal_math_sqrt_pure_dbl(DBL_MIN / DBL_EPSILON);
 
     return ( (_norm <= DBL_MAX) &&
-             (!(_norm < small)) );
+             (!(_norm < least)) );
 }
 
 // d_internal_vector_rescued_pure_dbl
@@ -1814,10 +1814,10 @@ d_internal_vector_in_range_lib_dbl(
     double _norm
 )
 {
-    const double small = d_math_sqrt_dbl(DBL_MIN / DBL_EPSILON);
+    const double least = d_math_sqrt_dbl(DBL_MIN / DBL_EPSILON);
 
     return ( (_norm <= DBL_MAX) &&
-             (!(_norm < small)) );
+             (!(_norm < least)) );
 }
 
 // d_internal_vector_in_range_dbl

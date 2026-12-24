@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_pure_functions.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_PURE_FUNCTIONS_H
@@ -84,10 +84,11 @@ d_internal_complex_cosh_sinh_times_pure_ldbl(
     }
 
     {
+        const long double half   = (long double)1 / (long double)2;
         const long double half_c =
-            d_internal_complex_exp_times_pure_ldbl(ax, _c / (long double)2);
+            d_internal_complex_exp_times_pure_ldbl(ax, _c, half);
         const long double half_s =
-            d_internal_complex_exp_times_pure_ldbl(ax, _s / (long double)2);
+            d_internal_complex_exp_times_pure_ldbl(ax, _s, half);
 
         return d_internal_complex_make_ldbl(
             half_c, (_x < (long double)0) ? -half_s : half_s);

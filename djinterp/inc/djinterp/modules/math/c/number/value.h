@@ -92,7 +92,7 @@
 * path:      /inc/djinterp/modules/math/c/number/value.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -1263,7 +1263,7 @@ d_internal_math_value_integer_op(
     unsigned              _flags
 )
 {
-    const dj_math_umax small = (D_INTERNAL_RATIONAL_HALF_MASK >> 1);
+    const dj_math_umax bound = (D_INTERNAL_RATIONAL_HALF_MASK >> 1);
 
     dj_math_imax n = 0;
 
@@ -1281,8 +1281,8 @@ d_internal_math_value_integer_op(
         n = _a - _b;
     }
     else if ( (_op == D_MATH_VALUE_OP_MUL)                  &&
-              (d_internal_rational_magnitude(_a) <= small)  &&
-              (d_internal_rational_magnitude(_b) <= small) )
+              (d_internal_rational_magnitude(_a) <= bound)  &&
+              (d_internal_rational_magnitude(_b) <= bound) )
     {
         n = _a * _b;
     }
@@ -1613,8 +1613,8 @@ d_internal_math_value_cmp_exact(
     struct dj_internal_rational_wide    d       = { 0u, 0u };
     struct dj_internal_rational_rounded rounded = { { 0u, 0u }, 0, 0 };
     enum dj_math_value_order            order   = D_MATH_VALUE_EQUAL;
-    long double                         near    = 0.0L;
-    long double                         far     = 0.0L;
+    long double                         ratio   = 0.0L;
+    long double                         given   = 0.0L;
 
     // a NaN
     if (_f != _f)
@@ -1631,10 +1631,10 @@ d_internal_math_value_cmp_exact(
                                                        : D_MATH_VALUE_EQUAL );
     }
 
-    far = (_f < 0.0L) ? -_f : _f;
+    given = (_f < 0.0L) ? -_f : _f;
 
     // an infinity is past every rational
-    if (far > LDBL_MAX)
+    if (given > LDBL_MAX)
     {
         order = D_MATH_VALUE_LESS;
     }
@@ -1643,14 +1643,14 @@ d_internal_math_value_cmp_exact(
         n.lo    = d_internal_rational_magnitude(_r.num);
         d.lo    = (dj_math_umax)_r.den;
         rounded = d_internal_rational_round(n, d, (unsigned)LDBL_MANT_DIG);
-        near    = d_internal_rational_build_ld(false, rounded);
+        ratio   = d_internal_rational_build_ld(false, rounded);
 
         // the rounded magnitude's order, or the rounding's direction
-        if (near < far)
+        if (ratio < given)
         {
             order = D_MATH_VALUE_LESS;
         }
-        else if (near > far)
+        else if (ratio > given)
         {
             order = D_MATH_VALUE_GREATER;
         }

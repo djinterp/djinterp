@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_arith.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -967,6 +967,22 @@ d_complex_real_div_f(
                            _z);
 }
 
+// d_internal_complex_stretched_f
+//   _u _r, for a _u of modulus 1 whose zeros are exact and an _r not negative,
+// which may be infinite: a part that is 0 stays that 0, not 0 times infinity.
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
+d_internal_complex_stretched_f(
+    struct dj_complex_f _u,
+    float               _r
+)
+{
+    const float x = _u.part[0];
+    const float y = _u.part[1];
+
+    return d_internal_complex_make_f((x == (float)0) ? x : (x * _r),
+                                     (y == (float)0) ? y : (y * _r));
+}
+
 // d_complex_equal_f
 //   function: whether _z and _w are equal part by part, as == finds them: a
 // NaN part equals nothing, and -0 equals +0.
@@ -1853,6 +1869,22 @@ d_complex_real_div_dbl(
                              _z);
 }
 
+// d_internal_complex_stretched_dbl
+//   _u _r, for a _u of modulus 1 whose zeros are exact and an _r not negative,
+// which may be infinite: a part that is 0 stays that 0, not 0 times infinity.
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
+d_internal_complex_stretched_dbl(
+    struct dj_complex_dbl _u,
+    double                _r
+)
+{
+    const double x = _u.part[0];
+    const double y = _u.part[1];
+
+    return d_internal_complex_make_dbl((x == (double)0) ? x : (x * _r),
+                                       (y == (double)0) ? y : (y * _r));
+}
+
 // d_complex_equal_dbl
 //   function: whether _z and _w are equal part by part, as == finds them: a
 // NaN part equals nothing, and -0 equals +0.
@@ -2637,6 +2669,22 @@ d_complex_real_div_ldbl(
 {
     return d_complex_div_ldbl(d_internal_complex_make_ldbl(_x, (long double)0),
                               _z);
+}
+
+// d_internal_complex_stretched_ldbl
+//   _u _r, for a _u of modulus 1 whose zeros are exact and an _r not negative,
+// which may be infinite: a part that is 0 stays that 0, not 0 times infinity.
+D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
+d_internal_complex_stretched_ldbl(
+    struct dj_complex_ldbl _u,
+    long double            _r
+)
+{
+    const long double x = _u.part[0];
+    const long double y = _u.part[1];
+
+    return d_internal_complex_make_ldbl((x == (long double)0) ? x : (x * _r),
+                                        (y == (long double)0) ? y : (y * _r));
 }
 
 // d_complex_equal_ldbl

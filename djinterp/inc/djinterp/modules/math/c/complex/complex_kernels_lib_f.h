@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_F_H
@@ -65,24 +65,38 @@
 //------------------------------------------------------------------------------
 
 // d_internal_complex_exp_times_f
-//   e^_x _c, _x finite, without the overflow of e^_x where the product is in
-// range: past ln(MAX) as (e^(x/2) _c) e^(x/2), x/2 exact, within 3 ulps.
+//   e^_x _c _k, _x finite, _k 1 or 1/2, without the overflow of e^_x where the
+// product is in range: past ln(MAX) as (e^(x/2) _c) (e^(x/2) _k), x/2 exact,
+// within 3 ulps; past twice that, where only a _c near the least value has a
+// product in range, by e^(x/4) four times. _k is taken on the last factor and
+// never on _c, half of whose least value is 0.
 D_INLINE float
 d_internal_complex_exp_times_f(
     float _x,
-    float _c
+    float _c,
+    float _k
 )
 {
+    const float limit = (float)(FLT_MAX_EXP - 1) * (float)0.6931L;
+
     // within range: the exponential itself
-    if (_x <= ((float)(FLT_MAX_EXP - 1) * (float)0.6931L))
+    if (_x <= limit)
     {
-        return d_math_exp_f(_x) * _c;
+        return (d_math_exp_f(_x) * _k) * _c;
     }
 
+    // its square root within range
+    if ((_x / (float)2) <= limit)
     {
         const float h = d_math_exp_f(_x / (float)2);
 
-        return (h * _c) * h;
+        return (h * _c) * (h * _k);
+    }
+
+    {
+        const float q = d_math_exp_f(_x / (float)4);
+
+        return (((q * _c) * q) * q) * (q * _k);
     }
 }
 
@@ -138,8 +152,10 @@ d_internal_complex_exp_f(
     }
 
     return d_internal_complex_make_f(
-        d_internal_complex_exp_times_f(x, d_math_cos_f(y)),
-        d_internal_complex_exp_times_f(x, d_math_sin_f(y)));
+        d_internal_complex_exp_times_f(x, d_math_cos_f(y),
+                                       (float)1),
+        d_internal_complex_exp_times_f(x, d_math_sin_f(y),
+                                       (float)1));
 }
 
 // d_internal_complex_log_modulus_f
@@ -156,13 +172,13 @@ d_internal_complex_log_modulus_f(
 {
     const float a = d_internal_complex_abs_f(_x);
     const float b = d_internal_complex_abs_f(_y);
-    const float big   = (a > b) ? a : b;
-    const float small = (a > b) ? b : a;
+    const float big    = (a > b) ? a : b;
+    const float lesser = (a > b) ? b : a;
 
     // near the unit circle: |z|^2 - 1 exactly as far as it goes
     if ( (big >= (float)0.5)  &&
          (big <= (float)1.5)  &&
-         (small < (float)1.0) )
+         (lesser < (float)1.0) )
     {
 #if D_MATH_FLT_EVAL_WIDE
         // the squares and their sums as long double pairs, as the
@@ -171,8 +187,8 @@ d_internal_complex_log_modulus_f(
             d_internal_math_product_exact_ldbl((long double)big,
                                                (long double)big);
         const struct dj_internal_math_pair_ldbl ss =
-            d_internal_math_product_exact_ldbl((long double)small,
-                                               (long double)small);
+            d_internal_math_product_exact_ldbl((long double)lesser,
+                                               (long double)lesser);
         const long double m2 = bb.high + (ss.high + ss.low);
 
         if ( (m2 >= 0.5L) &&
@@ -195,7 +211,7 @@ d_internal_complex_log_modulus_f(
         const struct dj_internal_math_pair_f bb =
             d_internal_complex_product_f(big, big);
         const struct dj_internal_math_pair_f ss =
-            d_internal_complex_product_f(small, small);
+            d_internal_complex_product_f(lesser, lesser);
         const float s2 = ss.high + ss.low;
         const float m2 = bb.high + s2;
 
@@ -531,7 +547,7 @@ d_internal_complex_pow_f(
                 const struct dj_complex_f c = d_internal_complex_turn_f(
                     d_internal_math_negative_f(y) ? -a : a);
 
-                return d_complex_mul_real_f(c, r);
+                return d_internal_complex_stretched_f(c, r);
             }
         }
 
@@ -544,7 +560,7 @@ d_internal_complex_pow_f(
             const struct dj_complex_f c = d_internal_complex_turn_f(
                 (y < (float)0) ? (-a / (float)2) : (a / (float)2));
 
-            return d_complex_mul_real_f(c, r);
+            return d_internal_complex_stretched_f(c, r);
         }
     }
 
@@ -591,10 +607,9 @@ d_internal_complex_cosh_sinh_times_f(
     }
 
     {
-        const float half_c = d_internal_complex_exp_times_f(ax,
-                                                            _c / (float)2);
-        const float half_s = d_internal_complex_exp_times_f(ax,
-                                                            _s / (float)2);
+        const float half   = (float)1 / (float)2;
+        const float half_c = d_internal_complex_exp_times_f(ax, _c, half);
+        const float half_s = d_internal_complex_exp_times_f(ax, _s, half);
 
         return d_internal_complex_make_f(half_c,
                                          (_x < (float)0) ? -half_s : half_s);

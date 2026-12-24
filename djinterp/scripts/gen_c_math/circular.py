@@ -899,14 +899,14 @@ d_internal_math_reduce_pair_dbl(
     const double c3 = @C3@;
     // x inv exactly, its high part rounded to an integer, and where it lies
     // from that integer: exact, a multiple of the high part's last place
-    const struct dj_math_dd xi   = d_math_dd_two_product(_x, inv);
-    const double            near = (xi.high + shift) - shift;
-    const double            off  = xi.high - near;
+    const struct dj_math_dd xi      = d_math_dd_two_product(_x, inv);
+    const double            nearest = (xi.high + shift) - shift;
+    const double            off     = xi.high - nearest;
     // on a half, the rest says which side the product lies
     const double k = ((off == 0.5) && (xi.low > 0.0))
-                         ? (near + 1.0)
-                         : (((off == -0.5) && (xi.low < 0.0)) ? (near - 1.0)
-                                                              : near);
+                         ? (nearest + 1.0)
+                         : (((off == -0.5) && (xi.low < 0.0)) ? (nearest - 1.0)
+                                                                 : nearest);
     struct dj_internal_math_angle_dbl result = { { 0.0, 0.0 }, 0 };
 
     if (k == 0.0)

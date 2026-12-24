@@ -626,17 +626,17 @@ d_internal_math_stumpff_hyperbola_dbl(
                 d_internal_math_exp_series_dbl(r, !below));
         const struct dj_internal_math_big_dbl big =
             d_internal_math_big_of_fixed_dbl(up, false, e);
-        const struct dj_internal_math_big_dbl small =
+        const struct dj_internal_math_big_dbl lesser =
             d_internal_math_big_of_fixed_dbl(down, false, e2);
         const struct dj_internal_math_big_dbl one =
             d_internal_math_big_of_dbl(1.0);
 
         result.c0    = d_internal_math_big_scale_dbl(
-                           d_internal_math_big_add_dbl(big, small), -1);
+                           d_internal_math_big_add_dbl(big, lesser), -1);
         result.less1 = d_internal_math_big_sub_dbl(result.c0, one);
         result.c1    = d_internal_math_big_div_dbl(
                            d_internal_math_big_scale_dbl(
-                               d_internal_math_big_sub_dbl(big, small), -1),
+                               d_internal_math_big_sub_dbl(big, lesser), -1),
                            _big_s);
     }
 
@@ -1000,7 +1000,7 @@ def stumpff():
         "wider than double, a 32-bit x87, they refuse to compile, as",
         "reduce_half_pi does.",
     ]
-    text = banner("stumpff.h", lines, "2026.12.05", "2026.12.11")
+    text = banner("stumpff.h", lines, "2026.12.05", "2026.12.22")
     text += "\n" + STUMPFF_HEAD
     body = STUMPFF_BODY.replace("@FIRST@", stumpff_first())
     body = body.replace("@TWO_OVER_PI_LIMBS@", stumpff_two_over_pi_limbs())

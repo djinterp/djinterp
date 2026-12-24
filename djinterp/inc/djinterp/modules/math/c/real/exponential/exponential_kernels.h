@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/real/exponential/exponential_kernels.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -146,10 +146,10 @@ d_internal_math_expm1_series_ldbl(
             d_internal_math_two_sum_ldbl(_r, half_hi);
         const struct dj_internal_math_pair_ldbl next =
             d_internal_math_two_sum_ldbl(head.high, third_hi);
-        const long double small = ((head.low + next.low) + half_lo) +
-                                  (third_lo + fourth);
+        const long double lesser = ((head.low + next.low) + half_lo) +
+                                   (third_lo + fourth);
 
-        return d_internal_math_two_sum_ldbl(next.high, small);
+        return d_internal_math_two_sum_ldbl(next.high, lesser);
     }
 }
 
@@ -168,14 +168,14 @@ d_internal_math_exp_reduced_ldbl(
         d_internal_math_expm1_series_ldbl(_r.high);
     const struct dj_internal_math_pair_ldbl one =
         d_internal_math_two_sum_ldbl(1.0L, e.high);
-    const long double small =
+    const long double lesser =
         one.low + (e.low + (_r.low * (1.0L + e.high)));
     struct dj_internal_math_pair_ldbl result = { 1.0L, 0.0L };
 
     // then 1 + (e^r - 1) with them, and what that rounding left (fast
     // two-sum)
-    result.high = one.high + small;
-    result.low  = small - (result.high - one.high);
+    result.high = one.high + lesser;
+    result.low  = lesser - (result.high - one.high);
 
     return result;
 }
@@ -302,11 +302,11 @@ d_internal_math_log_of_ldbl(
     // as a pair
     const struct dj_internal_math_pair_ldbl head =
         d_internal_math_two_sum_ldbl(e * ln2_hi, l.two_s);
-    const long double small = head.low +
-                              (l.two_s_lo + (l.tail + (e * ln2_lo)));
+    const long double lesser = head.low +
+                               (l.two_s_lo + (l.tail + (e * ln2_lo)));
 
     // the head with the small parts, and what that rounding left
-    return d_internal_math_two_sum_ldbl(head.high, small);
+    return d_internal_math_two_sum_ldbl(head.high, lesser);
 }
 
 // 1.3    The base-2 exponential's core
@@ -376,14 +376,14 @@ d_internal_math_log2_of_ldbl(
     // 2s c_hi, exactly; the rest of log(m) log2(e) below it
     const struct dj_internal_math_pair_ldbl p =
         d_internal_math_product_exact_ldbl(l.two_s, c_hi);
-    const long double small = p.low +
-                              ((l.two_s * c_lo) +
-                               ((l.two_s_lo + l.tail) * c));
+    const long double lesser = p.low +
+                               ((l.two_s * c_lo) +
+                                ((l.two_s_lo + l.tail) * c));
     // e + 2s c_hi, exactly
     const struct dj_internal_math_pair_ldbl head =
         d_internal_math_two_sum_ldbl((long double)_exponent, p.high);
 
-    return d_internal_math_two_sum_ldbl(head.high, head.low + small);
+    return d_internal_math_two_sum_ldbl(head.high, head.low + lesser);
 }
 
 // d_internal_math_log10_of_ldbl
@@ -407,15 +407,15 @@ d_internal_math_log10_of_ldbl(
     // 2s b_hi, exactly; the rest of log(m) log10(e) below it
     const struct dj_internal_math_pair_ldbl p =
         d_internal_math_product_exact_ldbl(l.two_s, b_hi);
-    const long double small = p.low +
-                              ((l.two_s * b_lo) +
-                               ((l.two_s_lo + l.tail) * b));
+    const long double lesser = p.low +
+                               ((l.two_s * b_lo) +
+                                ((l.two_s_lo + l.tail) * b));
     // e a_hi (at most 15 bits by 32) + 2s b_hi, exactly
     const struct dj_internal_math_pair_ldbl head =
         d_internal_math_two_sum_ldbl(e * a_hi, p.high);
 
     return d_internal_math_two_sum_ldbl(head.high,
-                                        head.low + (small + (e * a_lo)));
+                                        head.low + (lesser + (e * a_lo)));
 }
 
 // 1.5    The logarithm of 1 + x and the exponential less 1

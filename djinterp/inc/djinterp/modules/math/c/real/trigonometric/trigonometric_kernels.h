@@ -28,7 +28,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/trigonometric_kernels.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_REAL_TRIGONOMETRIC_KERNELS_H
@@ -723,11 +723,11 @@ d_internal_math_atan_reduced_ldbl(
             const struct dj_internal_math_pair_ldbl head =
                 d_internal_math_two_sum_ldbl(base_hi + (sign * at_hi),
                                              sign * t_hi);
-            const long double small = head.low +
-                                      ( (base_lo + (sign * at_lo)) +
-                                        (sign * (t_lo + tail)) );
+            const long double lesser = head.low +
+                                       ( (base_lo + (sign * at_lo)) +
+                                         (sign * (t_lo + tail)) );
 
-            return d_internal_math_two_sum_ldbl(head.high, small);
+            return d_internal_math_two_sum_ldbl(head.high, lesser);
         }
     }
 }

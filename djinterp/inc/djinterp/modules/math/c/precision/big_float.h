@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/math/c/precision/big_float.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.05
-*                                                            revised: 2026.12.05
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -372,8 +372,8 @@ d_internal_math_big_add_dbl(
     struct dj_internal_math_big_dbl _b
 )
 {
-    struct dj_internal_math_big_dbl big   = _a;
-    struct dj_internal_math_big_dbl small = _b;
+    struct dj_internal_math_big_dbl big    = _a;
+    struct dj_internal_math_big_dbl lesser = _b;
     unsigned long x[18] = { 0 };
     unsigned long y[18] = { 0 };
     int i = 0;
@@ -390,8 +390,8 @@ d_internal_math_big_add_dbl(
 
     if (d_internal_math_big_less_dbl(_a, _b))
     {
-        big   = _b;
-        small = _a;
+        big    = _b;
+        lesser = _a;
     }
 
     // x: the larger's significand at limbs 1 to 16, limb 0 the guard and
@@ -402,7 +402,7 @@ d_internal_math_big_add_dbl(
     }
 
     {
-        const int d = big.exponent - small.exponent;
+        const int d = big.exponent - lesser.exponent;
 
         if (d < 272)
         {
@@ -413,9 +413,9 @@ d_internal_math_big_add_dbl(
             {
                 // the smaller's limb i - 1 + q and the next, as placed at 1
                 const unsigned long a =
-                    d_internal_math_big_limb_dbl(small.limb, 16, (i - 1) + q);
+                    d_internal_math_big_limb_dbl(lesser.limb, 16, (i - 1) + q);
                 const unsigned long b =
-                    d_internal_math_big_limb_dbl(small.limb, 16, i + q);
+                    d_internal_math_big_limb_dbl(lesser.limb, 16, i + q);
 
                 y[i] = (o == 0) ? a
                                 : (((a >> o) | (b << (16 - o))) & 0xFFFFul);
@@ -423,7 +423,7 @@ d_internal_math_big_add_dbl(
         }
     }
 
-    if (big.negative == small.negative)
+    if (big.negative == lesser.negative)
     {
         for (i = 0; i < 18; ++i)
         {

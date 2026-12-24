@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -596,8 +596,8 @@ d_internal_decomp_svd_pure_f(
                     const float twog  = (float)2 * gamma;
                     const float half  = d_internal_math_pow2_f(FLT_MAX_EXP / 2);
                     const float cut   = d_internal_math_abs_f(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_f(twog));
-                    const float zeta  = far ? (float)0 : (diff / twog);
+                    const bool   past  = (cut >= d_internal_math_abs_f(twog));
+                    const float zeta  = past ? (float)0 : (diff / twog);
                     float       t     = (float)1;
                     float       c     = (float)0;
                     float       s     = (float)0;
@@ -606,7 +606,7 @@ d_internal_decomp_svd_pure_f(
                     // 2^(EMAX / 2), where zeta^2 would overflow, 1 / (2
                     // zeta), gamma / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_f(zeta) >= half) )
                     {
                         t = gamma / diff;
@@ -795,8 +795,8 @@ d_internal_decomp_sym_eigensystem_pure_f(
                     const float twoa  = (float)2 * apq;
                     const float half  = d_internal_math_pow2_f(FLT_MAX_EXP / 2);
                     const float cut   = d_internal_math_abs_f(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_f(twoa));
-                    const float theta = far ? (float)0 : (diff / twoa);
+                    const bool   past  = (cut >= d_internal_math_abs_f(twoa));
+                    const float theta = past ? (float)0 : (diff / twoa);
                     float       t     = (float)1;
                     float       c     = (float)0;
                     float       s     = (float)0;
@@ -805,7 +805,7 @@ d_internal_decomp_sym_eigensystem_pure_f(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), apq / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_f(theta) >= half) )
                     {
                         t = apq / diff;
@@ -1180,8 +1180,8 @@ d_internal_decomp_svd_lib_f(
                     const float twog  = (float)2 * gamma;
                     const float half  = d_internal_math_pow2_f(FLT_MAX_EXP / 2);
                     const float cut   = d_internal_math_abs_f(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_f(twog));
-                    const float zeta  = far ? (float)0 : (diff / twog);
+                    const bool   past  = (cut >= d_internal_math_abs_f(twog));
+                    const float zeta  = past ? (float)0 : (diff / twog);
                     float       t     = (float)1;
                     float       c     = (float)0;
                     float       s     = (float)0;
@@ -1190,7 +1190,7 @@ d_internal_decomp_svd_lib_f(
                     // 2^(EMAX / 2), where zeta^2 would overflow, 1 / (2
                     // zeta), gamma / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_f(zeta) >= half) )
                     {
                         t = gamma / diff;
@@ -1410,8 +1410,8 @@ d_internal_decomp_sym_eigensystem_lib_f(
                     const float twoa  = (float)2 * apq;
                     const float half  = d_internal_math_pow2_f(FLT_MAX_EXP / 2);
                     const float cut   = d_internal_math_abs_f(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_abs_f(twoa));
-                    const float theta = far ? (float)0 : (diff / twoa);
+                    const bool   past  = (cut >= d_internal_math_abs_f(twoa));
+                    const float theta = past ? (float)0 : (diff / twoa);
                     float       t     = (float)1;
                     float       c     = (float)0;
                     float       s     = (float)0;
@@ -1420,7 +1420,7 @@ d_internal_decomp_sym_eigensystem_lib_f(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), apq / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_f(theta) >= half) )
                     {
                         t = apq / diff;

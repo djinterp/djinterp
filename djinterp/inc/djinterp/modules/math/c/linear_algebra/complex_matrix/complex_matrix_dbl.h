@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -359,13 +359,13 @@ d_internal_complex_matrix_dot2_dbl(
     for (p = 0; p < 2; ++p)
     {
         const double c    = _c.part[p];
-        const bool far =
+        const bool above =
             ( (reach == 1)      &&
               (c != (double)0)  &&
               (d_internal_vector_exponent_of_dbl(c) >
                (ka + kx + bits + DBL_MANT_DIG + 3)) );
         struct dj_internal_vector_acc_dbl acc = d_internal_vector_acc_of_dbl(
-            far ? (double)0 : d_internal_vector_scaled_dbl(c, ka + kx));
+            above ? (double)0 : d_internal_vector_scaled_dbl(c, ka + kx));
 
         // each product of the part's two kinds, the tail's with them
         for (k = 0u; k < _n; ++k)
@@ -381,7 +381,7 @@ d_internal_complex_matrix_dot2_dbl(
         }
 
         // a part of _c far above every product: its own
-        out.part[p] = far ? c : d_internal_vector_acc_round_dbl(acc, ka + kx);
+        out.part[p] = above ? c : d_internal_vector_acc_round_dbl(acc, ka + kx);
     }
 
     return out;
@@ -1222,8 +1222,8 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
                     const double half  =
                         d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
-                    const bool   far   = (cut >= twoa);
-                    const double theta = far ? (double)0 : (diff / twoa);
+                    const bool   past  = (cut >= twoa);
+                    const double theta = past ? (double)0 : (diff / twoa);
                     double       t     = (double)1;
                     double       c     = (double)0;
                     double       s     = (double)0;
@@ -1232,7 +1232,7 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_dbl(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), |a_pq| / diff, which it equals within a part
                     // in 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_dbl(theta) >= half) )
                     {
                         t = r / diff;
@@ -1441,8 +1441,8 @@ d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(
                     const double half  =
                         d_internal_math_pow2_dbl(DBL_MAX_EXP / 2);
                     const double cut   = d_internal_math_abs_dbl(diff) / half;
-                    const bool   far   = (cut >= twoa);
-                    const double theta = far ? (double)0 : (diff / twoa);
+                    const bool   past  = (cut >= twoa);
+                    const double theta = past ? (double)0 : (diff / twoa);
                     double       t     = (double)1;
                     double       c     = (double)0;
                     double       s     = (double)0;
@@ -1451,7 +1451,7 @@ d_internal_complex_matrix_hermitian_eigensystem_lib_dbl(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), |a_pq| / diff, which it equals within a part
                     // in 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_dbl(theta) >= half) )
                     {
                         t = r / diff;

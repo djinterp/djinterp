@@ -1386,8 +1386,8 @@ d_decomp_@S@_svd@F@(
                     const @T@ twog  = (@T@)2 * gamma;
                     const @T@ half  = d_internal_math_@S@_pow2(@EMAX@ / 2);
                     const @T@ cut   = d_internal_math_@S@_abs(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_@S@_abs(twog));
-                    const @T@ zeta  = far ? (@T@)0 : (diff / twog);
+                    const bool   past  = (cut >= d_internal_math_@S@_abs(twog));
+                    const @T@ zeta  = past ? (@T@)0 : (diff / twog);
                     @T@       t     = (@T@)1;
                     @T@       c     = (@T@)0;
                     @T@       s     = (@T@)0;
@@ -1396,7 +1396,7 @@ d_decomp_@S@_svd@F@(
                     // 2^(EMAX / 2), where zeta^2 would overflow, 1 / (2
                     // zeta), gamma / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_@S@_abs(zeta) >= half) )
                     {
                         t = gamma / diff;
@@ -1585,8 +1585,8 @@ d_decomp_@S@_sym_eigen@F@(
                     const @T@ twoa  = (@T@)2 * apq;
                     const @T@ half  = d_internal_math_@S@_pow2(@EMAX@ / 2);
                     const @T@ cut   = d_internal_math_@S@_abs(diff) / half;
-                    const bool   far   = (cut >= d_internal_math_@S@_abs(twoa));
-                    const @T@ theta = far ? (@T@)0 : (diff / twoa);
+                    const bool   past  = (cut >= d_internal_math_@S@_abs(twoa));
+                    const @T@ theta = past ? (@T@)0 : (diff / twoa);
                     @T@       t     = (@T@)1;
                     @T@       c     = (@T@)0;
                     @T@       s     = (@T@)0;
@@ -1595,7 +1595,7 @@ d_decomp_@S@_sym_eigen@F@(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), apq / diff, which it equals within a part in
                     // 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_@S@_abs(theta) >= half) )
                     {
                         t = apq / diff;

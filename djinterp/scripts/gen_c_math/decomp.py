@@ -172,7 +172,7 @@ d_internal_decomp_@S@_norm@F@(
     size_t     _stride
 )
 {
-    const @T@ small   = d_math_@S@_sqrt@F@(@MIN@ / @EPS@);
+    const @T@ least   = d_math_@S@_sqrt@F@(@MIN@ / @EPS@);
     @T@       sum     = (@T@)0;
     @T@       norm    = (@T@)0;
     @T@       largest = (@T@)0;
@@ -190,7 +190,7 @@ d_internal_decomp_@S@_norm@F@(
 
     // in range: the sum's root
     if ( (norm <= @MAX@) &&
-         (!(norm < small)) )
+         (!(norm < least)) )
     {
         return norm;
     }
@@ -2223,7 +2223,7 @@ d_internal_decomp_@S@_cnorm@F@(
     size_t                    _stride
 )
 {
-    const @T@ small   = d_math_@S@_sqrt@F@(@MIN@ / @EPS@);
+    const @T@ least   = d_math_@S@_sqrt@F@(@MIN@ / @EPS@);
     @T@       sum     = (@T@)0;
     @T@       norm    = (@T@)0;
     @T@       largest = (@T@)0;
@@ -2245,7 +2245,7 @@ d_internal_decomp_@S@_cnorm@F@(
 
     // in range: the sum's root
     if ( (norm <= @MAX@) &&
-         (!(norm < small)) )
+         (!(norm < least)) )
     {
         return norm;
     }
@@ -2669,7 +2669,7 @@ d_decomp_@S@_eigenvalues@F@(
     size_t ihi       = 0u;
     size_t i         = 0u;
     bool   converged = true;
-    bool   complex   = false;
+    bool   paired    = false;
 
     // a NaN or an infinity: no eigenvalue
     if (!sc.finite)
@@ -2706,7 +2706,7 @@ d_decomp_@S@_eigenvalues@F@(
     d_decomp_@S@_hessenberg_q@F@(_h, _n, ilo, ihi, NULL);
 
     converged = d_internal_decomp_@S@_schur@F@(_h, _n, ilo, ihi, NULL, NULL,
-                                               _values, &complex, _max_iter,
+                                               _values, &paired, _max_iter,
                                                _tol);
 
     // back to the matrix's scale: exact unless a value overflows or
@@ -2742,7 +2742,7 @@ d_decomp_@S@_eigenvalues@F@(
     }
 
     return ( (converged) &&
-             (!complex) );
+             (!paired) );
 }
 
 // d_decomp_@S@_eigenvector@F@

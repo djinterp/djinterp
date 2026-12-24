@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_DBL_H
@@ -65,24 +65,38 @@
 //------------------------------------------------------------------------------
 
 // d_internal_complex_exp_times_dbl
-//   e^_x _c, _x finite, without the overflow of e^_x where the product is in
-// range: past ln(MAX) as (e^(x/2) _c) e^(x/2), x/2 exact, within 3 ulps.
+//   e^_x _c _k, _x finite, _k 1 or 1/2, without the overflow of e^_x where the
+// product is in range: past ln(MAX) as (e^(x/2) _c) (e^(x/2) _k), x/2 exact,
+// within 3 ulps; past twice that, where only a _c near the least value has a
+// product in range, by e^(x/4) four times. _k is taken on the last factor and
+// never on _c, half of whose least value is 0.
 D_INLINE double
 d_internal_complex_exp_times_dbl(
     double _x,
-    double _c
+    double _c,
+    double _k
 )
 {
+    const double limit = (double)(DBL_MAX_EXP - 1) * (double)0.6931L;
+
     // within range: the exponential itself
-    if (_x <= ((double)(DBL_MAX_EXP - 1) * (double)0.6931L))
+    if (_x <= limit)
     {
-        return d_math_exp_dbl(_x) * _c;
+        return (d_math_exp_dbl(_x) * _k) * _c;
     }
 
+    // its square root within range
+    if ((_x / (double)2) <= limit)
     {
         const double h = d_math_exp_dbl(_x / (double)2);
 
-        return (h * _c) * h;
+        return (h * _c) * (h * _k);
+    }
+
+    {
+        const double q = d_math_exp_dbl(_x / (double)4);
+
+        return (((q * _c) * q) * q) * (q * _k);
     }
 }
 
@@ -138,8 +152,10 @@ d_internal_complex_exp_dbl(
     }
 
     return d_internal_complex_make_dbl(
-        d_internal_complex_exp_times_dbl(x, d_math_cos_dbl(y)),
-        d_internal_complex_exp_times_dbl(x, d_math_sin_dbl(y)));
+        d_internal_complex_exp_times_dbl(x, d_math_cos_dbl(y),
+                                         (double)1),
+        d_internal_complex_exp_times_dbl(x, d_math_sin_dbl(y),
+                                         (double)1));
 }
 
 // d_internal_complex_log_modulus_dbl
@@ -156,13 +172,13 @@ d_internal_complex_log_modulus_dbl(
 {
     const double a = d_internal_complex_abs_dbl(_x);
     const double b = d_internal_complex_abs_dbl(_y);
-    const double big   = (a > b) ? a : b;
-    const double small = (a > b) ? b : a;
+    const double big    = (a > b) ? a : b;
+    const double lesser = (a > b) ? b : a;
 
     // near the unit circle: |z|^2 - 1 exactly as far as it goes
     if ( (big >= (double)0.5)  &&
          (big <= (double)1.5)  &&
-         (small < (double)1.0) )
+         (lesser < (double)1.0) )
     {
 #if D_MATH_DBL_EVAL_WIDE
         // the squares and their sums as long double pairs, as the
@@ -171,8 +187,8 @@ d_internal_complex_log_modulus_dbl(
             d_internal_math_product_exact_ldbl((long double)big,
                                                (long double)big);
         const struct dj_internal_math_pair_ldbl ss =
-            d_internal_math_product_exact_ldbl((long double)small,
-                                               (long double)small);
+            d_internal_math_product_exact_ldbl((long double)lesser,
+                                               (long double)lesser);
         const long double m2 = bb.high + (ss.high + ss.low);
 
         if ( (m2 >= 0.5L) &&
@@ -195,7 +211,7 @@ d_internal_complex_log_modulus_dbl(
         const struct dj_internal_math_pair_dbl bb =
             d_internal_complex_product_dbl(big, big);
         const struct dj_internal_math_pair_dbl ss =
-            d_internal_complex_product_dbl(small, small);
+            d_internal_complex_product_dbl(lesser, lesser);
         const double s2 = ss.high + ss.low;
         const double m2 = bb.high + s2;
 
@@ -531,7 +547,7 @@ d_internal_complex_pow_dbl(
                 const struct dj_complex_dbl c = d_internal_complex_turn_dbl(
                     d_internal_math_negative_dbl(y) ? -a : a);
 
-                return d_complex_mul_real_dbl(c, r);
+                return d_internal_complex_stretched_dbl(c, r);
             }
         }
 
@@ -544,7 +560,7 @@ d_internal_complex_pow_dbl(
             const struct dj_complex_dbl c = d_internal_complex_turn_dbl(
                 (y < (double)0) ? (-a / (double)2) : (a / (double)2));
 
-            return d_complex_mul_real_dbl(c, r);
+            return d_internal_complex_stretched_dbl(c, r);
         }
     }
 
@@ -591,10 +607,9 @@ d_internal_complex_cosh_sinh_times_dbl(
     }
 
     {
-        const double half_c = d_internal_complex_exp_times_dbl(ax,
-                                                               _c / (double)2);
-        const double half_s = d_internal_complex_exp_times_dbl(ax,
-                                                               _s / (double)2);
+        const double half   = (double)1 / (double)2;
+        const double half_c = d_internal_complex_exp_times_dbl(ax, _c, half);
+        const double half_s = d_internal_complex_exp_times_dbl(ax, _s, half);
 
         return d_internal_complex_make_dbl(half_c,
                                            (_x < (double)0) ? -half_s : half_s);

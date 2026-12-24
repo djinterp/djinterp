@@ -304,13 +304,13 @@ d_internal_cmat_@S@_dot2(
     for (p = 0; p < 2; ++p)
     {
         const @T@ c    = _c.part[p];
-        const bool far =
+        const bool above =
             ( (reach == 1) &&
               (c != (@T@)0) &&
               (d_internal_vec_@S@_exponent_of(c) >
                (ka + kx + bits + @P@ + 3)) );
         struct dj_internal_vec_@S@_acc acc = d_internal_vec_@S@_acc_of(
-            far ? (@T@)0 : d_internal_vec_@S@_scaled(c, ka + kx));
+            above ? (@T@)0 : d_internal_vec_@S@_scaled(c, ka + kx));
 
         // each product of the part's two kinds, the tail's with them
         for (k = 0u; k < _n; ++k)
@@ -326,7 +326,7 @@ d_internal_cmat_@S@_dot2(
         }
 
         // a part of _c far above every product: its own
-        out.part[p] = far ? c : d_internal_vec_@S@_acc_round(acc, ka + kx);
+        out.part[p] = above ? c : d_internal_vec_@S@_acc_round(acc, ka + kx);
     }
 
     return out;
@@ -1148,8 +1148,8 @@ d_cmat_@S@_hermitian_eigen@F@(
                     const @T@ twoa  = (@T@)2 * r;
                     const @T@ half  = d_internal_math_@S@_pow2(@EMAX@ / 2);
                     const @T@ cut   = d_internal_math_@S@_abs(diff) / half;
-                    const bool   far   = (cut >= twoa);
-                    const @T@ theta = far ? (@T@)0 : (diff / twoa);
+                    const bool   past  = (cut >= twoa);
+                    const @T@ theta = past ? (@T@)0 : (diff / twoa);
                     @T@       t     = (@T@)1;
                     @T@       c     = (@T@)0;
                     @T@       s     = (@T@)0;
@@ -1158,7 +1158,7 @@ d_cmat_@S@_hermitian_eigen@F@(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), |a_pq| / diff, which it equals within a part
                     // in 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_@S@_abs(theta) >= half) )
                     {
                         t = r / diff;

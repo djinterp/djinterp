@@ -691,11 +691,11 @@ d_internal_math_atan_reduced_ldbl(
             const struct dj_internal_math_pair_ldbl head =
                 d_internal_math_two_sum_ldbl(base_hi + (sign * at_hi),
                                            sign * t_hi);
-            const long double small = head.low +
-                                      ( (base_lo + (sign * at_lo)) +
-                                        (sign * (t_lo + tail)) );
+            const long double lesser = head.low +
+                                       ( (base_lo + (sign * at_lo)) +
+                                         (sign * (t_lo + tail)) );
 
-            return d_internal_math_two_sum_ldbl(head.high, small);
+            return d_internal_math_two_sum_ldbl(head.high, lesser);
         }
     }
 }
@@ -876,59 +876,59 @@ d_internal_math_@S@_round_pair(
     long double _lo
 )
 {
-    const @T@ near = (@T@)_hi;
+    const @T@ nearest = (@T@)_hi;
     // what the second rounding moved, exactly: at most half a gap
-    const long double rest = _hi - (long double)near;
+    const long double rest = _hi - (long double)nearest;
 
 @OVERFLOW{@
     // a finite _hi the conversion took past the largest finite value
-    if ( ( (near > @MAX@) ||
-           (near < -@MAX@) ) &&
+    if ( ( (nearest > @MAX@) ||
+           (nearest < -@MAX@) ) &&
          (_hi <= LDBL_MAX) &&
          (_hi >= -LDBL_MAX) )
     {
         const long double gap = (long double)@MAX@ -
                                 (long double)d_math_@S@_next_down(@MAX@);
-        const long double mid = (near > (@T@)0) ?
+        const long double mid = (nearest > (@T@)0) ?
                                     ((long double)@MAX@ + (gap / 2.0L)) :
                                     (-(long double)@MAX@ - (gap / 2.0L));
 
         // the midpoint above it, the sum below: the largest finite value
         if ( (_hi == mid) &&
-             ( (near > (@T@)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
+             ( (nearest > (@T@)0) ? (_lo < 0.0L) : (_lo > 0.0L) ) )
         {
-            return (near > (@T@)0) ? @MAX@ : -@MAX@;
+            return (nearest > (@T@)0) ? @MAX@ : -@MAX@;
         }
 
-        return near;
+        return nearest;
     }
 @}OVERFLOW@
 
-    // _hi rounded down to near, from the midpoint, and the sum lies above it
+    // _hi rounded down to nearest, from the midpoint, and the sum lies above it
     if ( (rest > 0.0L) &&
          (_lo > 0.0L) )
     {
-        const @T@ up = d_math_@S@_next_up(near);
+        const @T@ up = d_math_@S@_next_up(nearest);
 
-        if ((rest + rest) == ((long double)up - (long double)near))
+        if ((rest + rest) == ((long double)up - (long double)nearest))
         {
             return up;
         }
     }
 
-    // _hi rounded up to near, from the midpoint, and the sum lies below it
+    // _hi rounded up to nearest, from the midpoint, and the sum lies below it
     if ( (rest < 0.0L) &&
          (_lo < 0.0L) )
     {
-        const @T@ down = d_math_@S@_next_down(near);
+        const @T@ down = d_math_@S@_next_down(nearest);
 
-        if ((rest + rest) == ((long double)down - (long double)near))
+        if ((rest + rest) == ((long double)down - (long double)nearest))
         {
             return down;
         }
     }
 
-    return near;
+    return nearest;
 }
 
 // d_internal_math_@S@_abs

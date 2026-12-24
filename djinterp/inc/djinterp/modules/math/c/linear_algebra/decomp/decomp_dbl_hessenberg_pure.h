@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/decomp/decomp_dbl_hessenberg_pure.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_LINEAR_ALGEBRA_DECOMP_DBL_HESSENBERG_PURE_H
@@ -1064,7 +1064,7 @@ d_internal_decomp_norm_pure_dbl(
     size_t        _stride
 )
 {
-    const double small   = d_internal_math_sqrt_pure_dbl(DBL_MIN / DBL_EPSILON);
+    const double least   = d_internal_math_sqrt_pure_dbl(DBL_MIN / DBL_EPSILON);
     double       sum     = (double)0;
     double       norm    = (double)0;
     double       largest = (double)0;
@@ -1082,7 +1082,7 @@ d_internal_decomp_norm_pure_dbl(
 
     // in range: the sum's root
     if ( (norm <= DBL_MAX) &&
-         (!(norm < small)) )
+         (!(norm < least)) )
     {
         return norm;
     }

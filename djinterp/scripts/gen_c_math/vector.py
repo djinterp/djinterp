@@ -1673,10 +1673,10 @@ d_internal_vec_@S@_in_range_c(
     @T@ _norm
 )
 {
-    const @T@ small = d_math_@S@_sqrt_c(@MIN@ / @EPS@);
+    const @T@ least = d_math_@S@_sqrt_c(@MIN@ / @EPS@);
 
     return ( (_norm <= @MAX@) &&
-             (!(_norm < small)) );
+             (!(_norm < least)) );
 }
 
 // d_internal_vec_@S@_rescued_c
@@ -1736,10 +1736,10 @@ d_internal_vec_@S@_in_range(
     @T@ _norm
 )
 {
-    const @T@ small = d_math_@S@_sqrt(@MIN@ / @EPS@);
+    const @T@ least = d_math_@S@_sqrt(@MIN@ / @EPS@);
 
     return ( (_norm <= @MAX@) &&
-             (!(_norm < small)) );
+             (!(_norm < least)) );
 }
 
 // d_internal_vec_@S@_rescued

@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_arithmetic.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -2996,7 +2996,8 @@ NS_INTERNAL
         const value& _exponent
     )
     {
-        const dj_math_imax most     = std::numeric_limits<dj_math_imax>::max();
+        const dj_math_imax most     =
+            (std::numeric_limits<dj_math_imax>::max)();
         dj_math_imax       exponent = 0;
         long double        real     = 0.0L;
         value              base     = _a;

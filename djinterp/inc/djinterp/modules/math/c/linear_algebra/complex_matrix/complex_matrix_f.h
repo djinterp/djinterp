@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_f.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -358,13 +358,13 @@ d_internal_complex_matrix_dot2_f(
     for (p = 0; p < 2; ++p)
     {
         const float c    = _c.part[p];
-        const bool far =
+        const bool above =
             ( (reach == 1)     &&
               (c != (float)0)  &&
               (d_internal_vector_exponent_of_f(c) >
                (ka + kx + bits + FLT_MANT_DIG + 3)) );
         struct dj_internal_vector_acc_f acc = d_internal_vector_acc_of_f(
-            far ? (float)0 : d_internal_vector_scaled_f(c, ka + kx));
+            above ? (float)0 : d_internal_vector_scaled_f(c, ka + kx));
 
         // each product of the part's two kinds, the tail's with them
         for (k = 0u; k < _n; ++k)
@@ -380,7 +380,7 @@ d_internal_complex_matrix_dot2_f(
         }
 
         // a part of _c far above every product: its own
-        out.part[p] = far ? c : d_internal_vector_acc_round_f(acc, ka + kx);
+        out.part[p] = above ? c : d_internal_vector_acc_round_f(acc, ka + kx);
     }
 
     return out;
@@ -1215,8 +1215,8 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_f(
                     const float twoa  = (float)2 * r;
                     const float half  = d_internal_math_pow2_f(FLT_MAX_EXP / 2);
                     const float cut   = d_internal_math_abs_f(diff) / half;
-                    const bool   far   = (cut >= twoa);
-                    const float theta = far ? (float)0 : (diff / twoa);
+                    const bool   past  = (cut >= twoa);
+                    const float theta = past ? (float)0 : (diff / twoa);
                     float       t     = (float)1;
                     float       c     = (float)0;
                     float       s     = (float)0;
@@ -1225,7 +1225,7 @@ d_internal_complex_matrix_hermitian_eigensystem_pure_f(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), |a_pq| / diff, which it equals within a part
                     // in 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_f(theta) >= half) )
                     {
                         t = r / diff;
@@ -1432,8 +1432,8 @@ d_internal_complex_matrix_hermitian_eigensystem_lib_f(
                     const float twoa  = (float)2 * r;
                     const float half  = d_internal_math_pow2_f(FLT_MAX_EXP / 2);
                     const float cut   = d_internal_math_abs_f(diff) / half;
-                    const bool   far   = (cut >= twoa);
-                    const float theta = far ? (float)0 : (diff / twoa);
+                    const bool   past  = (cut >= twoa);
+                    const float theta = past ? (float)0 : (diff / twoa);
                     float       t     = (float)1;
                     float       c     = (float)0;
                     float       s     = (float)0;
@@ -1442,7 +1442,7 @@ d_internal_complex_matrix_hermitian_eigensystem_lib_f(
                     // 2^(EMAX / 2), where theta^2 would overflow, 1 / (2
                     // theta), |a_pq| / diff, which it equals within a part
                     // in 2^EMAX
-                    if ( (far) ||
+                    if ( (past) ||
                          (d_internal_math_abs_f(theta) >= half) )
                     {
                         t = r / diff;

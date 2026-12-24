@@ -88,7 +88,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/render.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -188,7 +188,7 @@ NS_INTERNAL
     )
     {
         // the least: its magnitude no literal of the family
-        if (_n == std::numeric_limits<dj_math_imax>::min())
+        if (_n == (std::numeric_limits<dj_math_imax>::min)())
         {
             return expr_digits(_n + 1) + " - 1";
         }
@@ -372,7 +372,7 @@ NS_INTERNAL
                 return expr_signed_text(exact.num);
             }
 
-            return ( (exact.num == std::numeric_limits<dj_math_imax>::min())
+            return ( (exact.num == (std::numeric_limits<dj_math_imax>::min)())
                          ? ("(" + expr_signed_text(exact.num) + ")/" +
                             expr_digits(exact.den))
                          : (expr_digits(exact.num) + "/" +
@@ -586,7 +586,7 @@ NS_INTERNAL
         }
 
         // a fraction, in brackets; the least numerator in its own
-        if (exact.num == std::numeric_limits<dj_math_imax>::min())
+        if (exact.num == (std::numeric_limits<dj_math_imax>::min)())
         {
             return "((" + expr_signed_text(exact.num) + ")/" +
                    expr_digits(exact.den) + ")";

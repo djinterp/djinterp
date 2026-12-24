@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/rotation.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.07
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -784,9 +784,9 @@ NS_INTERNAL
         {
             static_cast<void>(_m[i].to(r[i]));
 
-            if ( (!(r[i] == r[i]))                          ||
-                 (r[i] > std::numeric_limits<Type>::max())  ||
-                 (r[i] < -std::numeric_limits<Type>::max()) )
+            if ( (!(r[i] == r[i]))                            ||
+                 (r[i] > (std::numeric_limits<Type>::max)())  ||
+                 (r[i] < -(std::numeric_limits<Type>::max)()) )
             {
                 return expr_quaternion_dense(
                     math::quaternion<Type>(nan, nan, nan, nan), _flags);
@@ -845,18 +845,18 @@ NS_INTERNAL
 
         // its constructor takes x, y, z, w
         const math::quaternion<Type> out(q[0], q[1], q[2], q[3]);
-        const linalg::matrix<Type, 3, 3> near = to_matrix3(out);
-        Type far = Type(0);
+        const linalg::matrix<Type, 3, 3> nearest = to_matrix3(out);
+        Type distance = Type(0);
 
         // far from any rotation: a domain error
         for (std::size_t i = 0; i < 9; ++i)
         {
-            const Type d = r[i] - near((i / 3), (i % 3));
+            const Type d = r[i] - nearest((i / 3), (i % 3));
 
-            far += (d * d);
+            distance += (d * d);
         }
 
-        if (!(far <= Type(0.25)))
+        if (!(distance <= Type(0.25)))
         {
             return value(D_MATH_VALUE_ERROR_DOMAIN);
         }

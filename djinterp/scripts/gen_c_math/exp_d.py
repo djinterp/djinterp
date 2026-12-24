@@ -1956,12 +1956,12 @@ d_math_expm1_c_dbl(
         // below 0.00265 in magnitude exp's k is 0: e^x - 1 near 0
         if (xx < 7.0e-6)
         {
-            const struct dj_internal_math_exp_result_dbl near =
+            const struct dj_internal_math_exp_result_dbl tested =
                 d_internal_math_expm1_test_dbl(
                     d_internal_math_expm1_near_dbl(_x));
 
-            return near.decided ? near.value
-                                : d_internal_math_expm1_slow_dbl(_x);
+            return tested.decided ? tested.value
+                                  : d_internal_math_expm1_slow_dbl(_x);
         }
 
         {
