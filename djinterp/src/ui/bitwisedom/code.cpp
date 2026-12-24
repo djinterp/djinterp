@@ -21,7 +21,7 @@
 * path:      /src/ui/bitwisedom/code.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // corresponding header
 
@@ -250,6 +250,198 @@ piece(
 }
 
 /**
+ * @brief Draws the plain text gathered so far, and lets it go.
+ *
+ * @param[in,out] _run    the text, cleared.
+ * @param[in]     _plain  the text's own ink.
+ */
+void
+flush_run(
+    std::string& _run,
+    ImU32        _plain
+)
+{
+    piece(_run,
+          _plain);
+    _run.clear();
+
+    return;
+}
+
+/**
+ * @brief Where a run of a kind of character ends in a line: of letters, and of
+ *        digits and underscores as asked.
+ *
+ * @param[in] _line         the line.
+ * @param[in] _at           where the run begins.
+ * @param[in] _digits       whether digits are in the run.
+ * @param[in] _underscores  whether underscores are.
+ * @return where the run ends.
+ */
+std::size_t
+run_end(
+    const std::string& _line,
+    std::size_t        _at,
+    bool               _digits,
+    bool               _underscores
+)
+{
+    std::size_t end = _at;
+
+    while (end < _line.size())
+    {
+        const unsigned char each = static_cast<unsigned char>(_line[end]);
+        const bool          in   = ( (std::isalpha(each))      ||
+                                     ( (_digits) &&
+                                       (std::isdigit(each)) )  ||
+                                     ( (_underscores) &&
+                                       (each == '_') ) );
+
+        // past the run's last character
+        if (!in)
+        {
+            break;
+        }
+
+        ++end;
+    }
+
+    return end;
+}
+
+/**
+ * @brief Draws the part of a line inside a block comment, faded: through its
+ *        close, or to the line's end.
+ *
+ * @param[in]     _line    the line.
+ * @param[in]     _at      where the part begins.
+ * @param[in]     _muted   the faded ink.
+ * @param[in,out] _inside  cleared if the comment closes on the line.
+ * @return where the line goes on.
+ */
+std::size_t
+paint_comment(
+    const std::string& _line,
+    std::size_t        _at,
+    ImU32              _muted,
+    bool&              _inside
+)
+{
+    const std::size_t close = _line.find("*/",
+                                         _at);
+    const std::size_t end   = (close == std::string::npos)
+                                  ? _line.size()
+                                  : close + 2;
+
+    piece(_line.substr(_at,
+                       end - _at),
+          _muted);
+    _inside = (close == std::string::npos);
+
+    return end;
+}
+
+/**
+ * @brief Draws a token of a line in its own ink, the plain text before it
+ *        drawn first.
+ *
+ * @param[in]     _line   the line.
+ * @param[in]     _at     where the token begins.
+ * @param[in]     _end    where it ends.
+ * @param[in,out] _run    the plain text gathered so far, drawn and cleared.
+ * @param[in]     _plain  the text's own ink.
+ * @param[in]     _ink    the token's.
+ * @return where the line goes on: the token's end.
+ */
+std::size_t
+paint_token(
+    const std::string& _line,
+    std::size_t        _at,
+    std::size_t        _end,
+    std::string&       _run,
+    ImU32              _plain,
+    ImU32              _ink
+)
+{
+    flush_run(_run,
+              _plain);
+    piece(_line.substr(_at,
+                       _end - _at),
+          _ink);
+
+    return _end;
+}
+
+/**
+ * @brief Draws a word of a line - letters, digits and underscores: one of the
+ *        sheet's names in its colour, the plain text before it drawn first;
+ *        any other word, gathered as plain.
+ *
+ * @param[in]     _line   the line.
+ * @param[in]     _at     where the word begins.
+ * @param[in,out] _run    the plain text gathered so far.
+ * @param[in]     _plain  the text's own ink.
+ * @return where the line goes on: the word's end.
+ */
+std::size_t
+paint_word(
+    const std::string& _line,
+    std::size_t        _at,
+    std::string&       _run,
+    ImU32              _plain
+)
+{
+    const code_cache& state = cache();
+    const std::size_t end   = run_end(_line,
+                                      _at,
+                                      true,
+                                      true);
+    const auto        found = state.names.find(_line.substr(_at,
+                                                            end - _at));
+
+    // one of the sheet's names
+    if (found != state.names.end())
+    {
+        paint_token(_line,
+                    _at,
+                    end,
+                    _run,
+                    _plain,
+                    found->second);
+    }
+    else
+    {
+        _run.append(_line,
+                    _at,
+                    end - _at);
+    }
+
+    return end;
+}
+
+/**
+ * @brief The ink of the numbers in the generated code, as the view's ground
+ *        reads it.
+ *
+ * @param[in] _model  the document, for its colours.
+ * @return the ink.
+ */
+ImU32
+number_ink(
+    const model& _model
+)
+{
+    return is_light(_model.shown.colours) ? IM_COL32(176,
+                                                     96,
+                                                     16,
+                                                     255)
+                                          : IM_COL32(242,
+                                                     165,
+                                                     65,
+                                                     255);
+}
+
+/**
  * @brief Draws one line of the generated code, tokenized just enough to colour
  *        it: directives, numbers, comments and the sheet's names each in their
  *        own colour.
@@ -265,142 +457,93 @@ paint_line(
     bool               _comment
 )
 {
-    const code_cache& state     = cache();
-    const ImU32       plain     = ImGui::GetColorU32(ImGuiCol_Text);
-    const ImU32       muted     = ImGui::GetColorU32(ImGuiCol_TextDisabled);
-    const ImU32       directive = to_u32(_model.shown.colours.accent);
-    const ImU32       number    = is_light(_model.shown.colours)
-                                      ? IM_COL32(176,
-                                                 96,
-                                                 16,
-                                                 255)
-                                      : IM_COL32(242,
-                                                 165,
-                                                 65,
-                                                 255);
-    bool              inside    = _comment;
-    std::size_t       at        = 0;
-    std::string       run;
-
-    // flush
-    //   draws the plain text gathered so far.
-    auto flush = [&run, plain]()
-    {
-        piece(run,
-              plain);
-        run.clear();
-    };
+    const ImU32 plain     = ImGui::GetColorU32(ImGuiCol_Text);
+    const ImU32 muted     = ImGui::GetColorU32(ImGuiCol_TextDisabled);
+    const ImU32 directive = to_u32(_model.shown.colours.accent);
+    const ImU32 number    = number_ink(_model);
+    bool        inside    = _comment;
+    std::size_t at        = 0;
+    std::string run;
 
     while (at < _line.size())
     {
+        // inside a block comment
         if (inside)
         {
-            const std::size_t close = _line.find("*/",
-                                                 at);
-            const std::size_t end   = (close == std::string::npos)
-                                          ? _line.size()
-                                          : close + 2;
-
-            piece(_line.substr(at,
-                               end - at),
-                  muted);
-            inside = (close == std::string::npos);
-            at     = end;
+            at = paint_comment(_line,
+                               at,
+                               muted,
+                               inside);
 
             continue;
         }
 
         const char each = _line[at];
 
+        // a comment: a line comment, the rest of the line; a block
+        // comment, opened
         if ( (each == '/')            &&
              (at + 1 < _line.size())  &&
-             (_line[at + 1] == '/') )
+             ( (_line[at + 1] == '/') ||
+               (_line[at + 1] == '*') ) )
         {
-            flush();
-            piece(_line.substr(at),
-                  muted);
+            flush_run(run,
+                      plain);
 
-            break;
-        }
+            if (_line[at + 1] == '/')
+            {
+                piece(_line.substr(at),
+                      muted);
 
-        if ( (each == '/')            &&
-             (at + 1 < _line.size())  &&
-             (_line[at + 1] == '*') )
-        {
-            flush();
+                break;
+            }
+
             inside = true;
 
             continue;
         }
 
+        // a directive, first on its line
         if ( (each == '#') &&
              (run.find_first_not_of(' ') == std::string::npos) )
         {
-            flush();
-
-            std::size_t end = at + 1;
-
-            while ( (end < _line.size()) &&
-                    (std::isalpha(static_cast<unsigned char>(_line[end]))) )
-            {
-                ++end;
-            }
-
-            piece(_line.substr(at,
-                               end - at),
-                  directive);
-            at = end;
+            at = paint_token(_line,
+                             at,
+                             run_end(_line,
+                                     at + 1,
+                                     false,
+                                     false),
+                             run,
+                             plain,
+                             directive);
 
             continue;
         }
 
+        // a word
         if ( (std::isalpha(static_cast<unsigned char>(each))) ||
              (each == '_') )
         {
-            std::size_t end = at;
-
-            while ( (end < _line.size()) &&
-                    ( (std::isalnum(static_cast<unsigned char>(_line[end]))) ||
-                      (_line[end] == '_') ) )
-            {
-                ++end;
-            }
-
-            const std::string word  = _line.substr(at,
-                                                   end - at);
-            const auto        found = state.names.find(word);
-
-            if (found != state.names.end())
-            {
-                flush();
-                piece(word,
-                      found->second);
-            }
-            else
-            {
-                run += word;
-            }
-
-            at = end;
+            at = paint_word(_line,
+                            at,
+                            run,
+                            plain);
 
             continue;
         }
 
+        // a number
         if (std::isdigit(static_cast<unsigned char>(each)))
         {
-            std::size_t end = at;
-
-            while ( (end < _line.size()) &&
-                    (std::isalnum(static_cast<unsigned char>(_line[end]))) )
-            {
-                ++end;
-            }
-
-            flush();
-            piece(_line.substr(at,
-                               end - at),
-                  number);
-            at = end;
+            at = paint_token(_line,
+                             at,
+                             run_end(_line,
+                                     at,
+                                     true,
+                                     false),
+                             run,
+                             plain,
+                             number);
 
             continue;
         }
@@ -409,7 +552,8 @@ paint_line(
         ++at;
     }
 
-    flush();
+    flush_run(run,
+              plain);
     ImGui::NewLine();
 
     return;
@@ -622,6 +766,527 @@ noted_tip(
     return;
 }
 
+// line_read
+//   struct: how a line of a definition file reads: as a directive - or a
+// directive's continuation - or not, and as a comment or not.
+struct line_read
+{
+    bool directive = false;
+    bool comment   = false;
+};
+
+/**
+ * @brief Whether one of a line's notes says the preprocessor could not read
+ *        it.
+ *
+ * @param[in] _notes  the line's notes.
+ * @return `true` if one does.
+ */
+bool
+any_broken(
+    const std::vector<line_note>& _notes
+)
+{
+    bool red = false;
+
+    for (const line_note& one : _notes)
+    {
+        red = ( (red) ||
+                (one.broken) );
+    }
+
+    return red;
+}
+
+/**
+ * @brief Posts an action with a definition file's place among the sheet's.
+ *
+ * @param[in,out] _frame   the frame, posted to.
+ * @param[in]     _action  the action.
+ * @param[in]     _index   the file's place.
+ */
+void
+post_index(
+    imgui_frame& _frame,
+    const char*  _action,
+    std::size_t  _index
+)
+{
+    option_set request;
+
+    request.set("value",
+                static_cast<long>(_index));
+    _frame.post(_action,
+                std::move(request));
+
+    return;
+}
+
+/**
+ * @brief A definition file's view's heading: its path; Edit, or Done; how
+ *        many of its notes say a line cannot be read; and, read, whether its
+ *        other code is shown.
+ *
+ * @param[in,out] _frame    the frame, posted to.
+ * @param[in]     _index    the file's place among the sheet's.
+ * @param[in]     _source   the file.
+ * @param[in]     _editing  whether the view is its editor.
+ * @param[in]     _notes    its notes, by line.
+ */
+void
+definitions_heading(
+    imgui_frame&                                 _frame,
+    std::size_t                                  _index,
+    const DDefinitionSource&                     _source,
+    bool                                         _editing,
+    const std::map<int, std::vector<line_note>>& _notes
+)
+{
+    int broken = 0;
+
+    for (const auto& each : _notes)
+    {
+        for (const line_note& one : each.second)
+        {
+            broken += one.broken ? 1 : 0;
+        }
+    }
+
+    ImGui::TextDisabled("Imported: %s",
+                        _source.path.c_str());
+    ImGui::SameLine();
+
+    if (ImGui::SmallButton(_editing ? "Done##edit" : "Edit##edit"))
+    {
+        post_index(_frame,
+                   "definitions.edit",
+                   _index);
+    }
+
+    ImGui::SameLine();
+
+    // what the preprocessor could not read
+    if (broken > 0)
+    {
+        ImGui::TextColored(ImVec4(0.94f,
+                                  0.36f,
+                                  0.33f,
+                                  1.0f),
+                           "%d line(s) the preprocessor cannot read, "
+                           "underlined: they do nothing",
+                           broken);
+    }
+    else
+    {
+        ImGui::TextDisabled("every directive read");
+    }
+
+    // read: whether its other code is shown
+    if (!_editing)
+    {
+        ImGui::SameLine();
+        ImGui::TextDisabled("(non-preprocessor/comment code %s)",
+                            _source.show_other ? "visible" : "hidden");
+    }
+
+    return;
+}
+
+/**
+ * @brief Underlines a line of the editor that has notes, where it lies in
+ *        the field's own scrolling; the mouse on it says what they are.
+ *
+ * @param[in] _list    the list drawn into, clipped to the field.
+ * @param[in] _row     the line's text.
+ * @param[in] _number  the line's number, from 1.
+ * @param[in] _box     the field.
+ * @param[in] _scroll  the field's scrolling.
+ * @param[in] _notes   the line's notes.
+ */
+void
+editor_underline(
+    ImDrawList*                   _list,
+    const std::string&            _row,
+    int                           _number,
+    const ImRect&                 _box,
+    const ImVec2&                 _scroll,
+    const std::vector<line_note>& _notes
+)
+{
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float       line  = ImGui::GetFontSize();
+    const ImVec2      mouse = ImGui::GetMousePos();
+    const std::size_t first = _row.find_first_not_of(" \t\r");
+    const float       left  = _box.Min.x + style.FramePadding.x - _scroll.x;
+    const float       top   = _box.Min.y + style.FramePadding.y +
+                              static_cast<float>(_number - 1) * line -
+                              _scroll.y;
+    const float       from  = left +
+        ( (first == std::string::npos)
+              ? 0.0f
+              : ImGui::CalcTextSize(_row.c_str(),
+                                    _row.c_str() + first).x );
+    const float       to    = left +
+        std::max(ImGui::CalcTextSize(_row.c_str()).x,
+                 (from - left) + line);
+
+    squiggle(_list,
+             from,
+             to,
+             top + line - 2.0f * std::max(1.0f,
+                                          ui_scale()),
+             any_broken(_notes));
+
+    // the mouse on it, not dragging
+    if ( (mouse.y >= top)        &&
+         (mouse.y < top + line)  &&
+         (_box.Contains(mouse))  &&
+         (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) )
+    {
+        noted_tip(_notes);
+    }
+
+    return;
+}
+
+/**
+ * @brief A definition file's view as an editor of its whole text, each change
+ *        posted; the underlines drawn over it where its lines lie in the
+ *        field's own scrolling.
+ *
+ * @param[in,out] _frame  the frame, posted to.
+ * @param[in]     _index  the file's place among the sheet's.
+ * @param[in]     _text   its text.
+ * @param[in]     _notes  its notes, by line.
+ */
+void
+definitions_editor(
+    imgui_frame&                                 _frame,
+    std::size_t                                  _index,
+    const std::string&                           _text,
+    const std::map<int, std::vector<line_note>>& _notes
+)
+{
+    std::string text = _text;
+
+    ImGui::PushFont(mono_font(),
+                    0.0f);
+
+    const bool    changed = ImGui::InputTextMultiline(
+        "##definition.text",
+        &text,
+        ImVec2(-FLT_MIN,
+               -FLT_MIN),
+        ImGuiInputTextFlags_AllowTabInput);
+    const ImRect  box(ImGui::GetItemRectMin(),
+                      ImGui::GetItemRectMax());
+    const ImGuiID field   = ImGui::GetItemID();
+
+    if (changed)
+    {
+        option_set request;
+
+        request.set("value",
+                    static_cast<long>(_index));
+        request.set("text",
+                    text);
+        _frame.post("definitions.text",
+                    std::move(request));
+    }
+
+    // the field's own window, scrolled as it is
+    ImGuiWindow* parent = ImGui::GetCurrentWindow();
+    char         named[512];  // filled before it is read
+
+    ImFormatString(named,
+                   IM_ARRAYSIZE(named),
+                   "%s/%s_%08X",
+                   parent->Name,
+                   "##definition.text",
+                   field);
+
+    const ImGuiWindow* inside = ImGui::FindWindowByName(named);
+    const ImVec2       scroll = (inside != nullptr) ? inside->Scroll
+                                                    : ImVec2(0.0f,
+                                                             0.0f);
+    ImDrawList*        list   = ImGui::GetWindowDrawList();
+    std::size_t        at     = 0;
+    int                number = 1;
+
+    list->PushClipRect(box.Min,
+                       box.Max,
+                       true);
+
+    while (at <= text.size())
+    {
+        std::size_t end = text.find('\n',
+                                    at);
+
+        if (end == std::string::npos)
+        {
+            end = text.size();
+        }
+
+        const auto found = _notes.find(number);
+
+        // a line with notes
+        if (found != _notes.end())
+        {
+            editor_underline(list,
+                             text.substr(at,
+                                         end - at),
+                             number,
+                             box,
+                             scroll,
+                             found->second);
+        }
+
+        if (end == text.size())
+        {
+            break;
+        }
+
+        at = end + 1;
+        ++number;
+    }
+
+    list->PopClipRect();
+    ImGui::PopFont();
+
+    return;
+}
+
+/**
+ * @brief How a line of a definition file reads, from where the line before
+ *        it left off: a '#' inside a block comment is not a directive.
+ *
+ * @param[in]     _line           the line.
+ * @param[in,out] _continuation   whether the line before it continues a
+ *                                directive; then whether this one does.
+ * @param[in,out] _block_comment  whether it begins inside a block comment;
+ *                                then whether the next one does.
+ * @return how it reads.
+ */
+line_read
+read_line(
+    const std::string& _line,
+    bool&              _continuation,
+    bool&              _block_comment
+)
+{
+    const std::size_t first = _line.find_first_not_of(" \t\r");
+    const std::size_t last  = _line.find_last_not_of(" \t\r");
+    line_read         read;
+
+    read.directive = ( (!_block_comment) &&
+                       ( ( (first != std::string::npos) &&
+                           (_line[first] == '#') ) ||
+                         (_continuation) ) );
+    read.comment   = ( (_block_comment) ||
+                       ( (first != std::string::npos) &&
+                         ( (_line.compare(first,
+                                          2,
+                                          "//") == 0)  ||
+                           (_line.compare(first,
+                                          2,
+                                          "/*") == 0)  ||
+                           (_line.compare(first,
+                                          1,
+                                          "*") == 0) ) ) );
+    _continuation  = ( (read.directive)             &&
+                       (last != std::string::npos)  &&
+                       (_line[last] == '\\') );
+
+    // a block comment opened, or closed
+    if (_line.find("/*") != std::string::npos)
+    {
+        _block_comment = true;
+    }
+
+    if (_line.find("*/") != std::string::npos)
+    {
+        _block_comment = false;
+    }
+
+    return read;
+}
+
+/**
+ * @brief The small expander before a definition file's other code: + while
+ *        it is collapsed, - while it is shown; a press posts the toggle.
+ *
+ * @param[in,out] _frame  the frame, posted to.
+ * @param[in]     _index  the file's place among the sheet's.
+ * @param[in]     _shown  whether the other code is shown.
+ */
+void
+other_expander(
+    imgui_frame& _frame,
+    std::size_t  _index,
+    bool         _shown
+)
+{
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
+                        ImVec2(1.0f,
+                               0.0f));
+    ImGui::PushFont(nullptr,
+                    font_base() * 0.70f);
+
+    if (ImGui::SmallButton(_shown ? "-##other" : "+##other"))
+    {
+        post_index(_frame,
+                   "definitions.toggle",
+                   _index);
+    }
+
+    ImGui::PopFont();
+    ImGui::PopStyleVar();
+    ImGui::SameLine();
+    ImGui::TextDisabled(_shown ? "other code/comments (expanded)"
+                               : "other code/comments (collapsed)");
+
+    return;
+}
+
+/**
+ * @brief Underlines a line of the file read that has notes, from its first
+ *        character; the mouse on it says what they are.
+ *
+ * @param[in] _line   the line, just drawn.
+ * @param[in] _notes  its notes.
+ */
+void
+read_underline(
+    const std::string&            _line,
+    const std::vector<line_note>& _notes
+)
+{
+    const std::size_t first = _line.find_first_not_of(" \t\r");
+    const ImVec2      low   = ImGui::GetItemRectMin();
+    const ImVec2      high  = ImGui::GetItemRectMax();
+    const float       from  = low.x +
+        ( (first == std::string::npos)
+              ? 0.0f
+              : ImGui::CalcTextSize(_line.c_str(),
+                                    _line.c_str() + first).x );
+
+    squiggle(ImGui::GetWindowDrawList(),
+             from,
+             std::max(high.x,
+                      from + ImGui::GetFontSize()),
+             high.y - 1.0f,
+             any_broken(_notes));
+
+    if (ImGui::IsItemHovered())
+    {
+        noted_tip(_notes);
+    }
+
+    return;
+}
+
+/**
+ * @brief A definition file's view read: its directives in the text's own ink,
+ *        the rest behind a small expander, faded when shown; each line with
+ *        notes underlined.
+ *
+ * @param[in,out] _frame   the frame, posted to.
+ * @param[in]     _index   the file's place among the sheet's.
+ * @param[in]     _source  the file.
+ * @param[in]     _notes   its notes, by line.
+ */
+void
+definitions_read(
+    imgui_frame&                                 _frame,
+    std::size_t                                  _index,
+    const DDefinitionSource&                     _source,
+    const std::map<int, std::vector<line_note>>& _notes
+)
+{
+    const std::string& text          = _source.text;
+    std::size_t        at            = 0;
+    int                number        = 0;
+    bool               continuation  = false;
+    bool               block_comment = false;
+    bool               expander      = false;
+
+    ImGui::PushFont(mono_font(),
+                    0.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
+                        ImVec2(0.0f,
+                               1.0f));
+
+    while (at < text.size())
+    {
+        std::size_t end = text.find('\n',
+                                    at);
+
+        if (end == std::string::npos)
+        {
+            end = text.size();
+        }
+
+        const std::string line = text.substr(at,
+                                             end - at);
+        const line_read   read = read_line(line,
+                                           continuation,
+                                           block_comment);
+
+        at = (end == text.size()) ? end : end + 1;
+        ++number;
+
+        const auto noted = _notes.find(number);
+
+        // other code, collapsed: the expander alone, once
+        if ( (!read.directive)      &&
+             (!_source.show_other)  &&
+             (noted == _notes.end()) )
+        {
+            if (!expander)
+            {
+                other_expander(_frame,
+                               _index,
+                               false);
+                expander = true;
+            }
+
+            continue;
+        }
+
+        // other code, shown: the expander before the first of it
+        if ( (!read.directive)     &&
+             (_source.show_other)  &&
+             (!expander) )
+        {
+            other_expander(_frame,
+                           _index,
+                           true);
+            expander = true;
+        }
+
+        ImGui::PushStyleColor(ImGuiCol_Text,
+                              ( (!read.directive) ||
+                                (read.comment) )
+                                  ? ImGui::GetStyleColorVec4(
+                                        ImGuiCol_TextDisabled)
+                                  : ImGui::GetStyleColorVec4(ImGuiCol_Text));
+        ImGui::TextUnformatted(line.c_str());
+        ImGui::PopStyleColor();
+
+        // what the preprocessor could not read, or assumed: underlined
+        if (noted != _notes.end())
+        {
+            read_underline(line,
+                           noted->second);
+        }
+    }
+
+    ImGui::PopStyleVar();
+    ImGui::PopFont();
+
+    return;
+}
+
 }  // anonymous namespace
 
 /**
@@ -657,349 +1322,40 @@ draw_definitions(
                                                   _index);
     const bool               editing =
         (_model.ui.definition_editing == static_cast<int>(_index));
-    int                      broken  = 0;
-
-    for (const auto& each : notes)
-    {
-        for (const line_note& one : each.second)
-        {
-            broken += one.broken ? 1 : 0;
-        }
-    }
 
     ImGui::PushID(static_cast<int>(_index));
-    ImGui::TextDisabled("Imported: %s",
-                        source.path.c_str());
-    ImGui::SameLine();
+    definitions_heading(_frame,
+                        _index,
+                        source,
+                        editing,
+                        notes);
+    ImGui::Separator();
 
-    if (ImGui::SmallButton(editing ? "Done##edit" : "Edit##edit"))
+    // the editor: the whole text; or the file read
+    if (editing)
     {
-        option_set request;
-        request.set("value",
-                    static_cast<long>(_index));
-        _frame.post("definitions.edit",
-                    std::move(request));
-    }
-
-    ImGui::SameLine();
-
-    if (broken > 0)
-    {
-        ImGui::TextColored(ImVec4(0.94f,
-                                  0.36f,
-                                  0.33f,
-                                  1.0f),
-                           "%d line(s) the preprocessor cannot read, "
-                           "underlined: they do nothing",
-                           broken);
+        definitions_editor(_frame,
+                           _index,
+                           source.text,
+                           notes);
     }
     else
     {
-        ImGui::TextDisabled("every directive read");
-    }
-
-    if (!editing)
-    {
-        ImGui::SameLine();
-        ImGui::TextDisabled("(non-preprocessor/comment code %s)",
-                            source.show_other ? "visible" : "hidden");
-    }
-
-    ImGui::Separator();
-
-    // the editor: the whole text, the underlines drawn over it where its
-    // lines lie in the field's own scrolling
-    if (editing)
-    {
-        std::string text = source.text;
-
-        ImGui::PushFont(mono_font(),
-                        0.0f);
-
-        const bool    changed = ImGui::InputTextMultiline(
-            "##definition.text",
-            &text,
-            ImVec2(-FLT_MIN,
-                   -FLT_MIN),
-            ImGuiInputTextFlags_AllowTabInput);
-        const ImRect  frame(ImGui::GetItemRectMin(),
-                            ImGui::GetItemRectMax());
-        const ImGuiID field   = ImGui::GetItemID();
-
-        if (changed)
+        if (ImGui::BeginChild("##imported_code",
+                              ImVec2(0,
+                                     0),
+                              ImGuiChildFlags_None,
+                              ImGuiWindowFlags_HorizontalScrollbar))
         {
-            option_set request;
-            request.set("value",
-                        static_cast<long>(_index));
-            request.set("text",
-                        text);
-            _frame.post("definitions.text",
-                        std::move(request));
+            definitions_read(_frame,
+                             _index,
+                             source,
+                             notes);
         }
 
-        // the field's own window, scrolled as it is
-        ImGuiWindow* parent = ImGui::GetCurrentWindow();
-        char         named[512];  // filled before it is read
-
-        ImFormatString(named,
-                       IM_ARRAYSIZE(named),
-                       "%s/%s_%08X",
-                       parent->Name,
-                       "##definition.text",
-                       field);
-
-        const ImGuiWindow* inside = ImGui::FindWindowByName(named);
-        const ImVec2       scroll = (inside != nullptr) ? inside->Scroll
-                                                        : ImVec2(0.0f,
-                                                                 0.0f);
-        const ImGuiStyle&  style  = ImGui::GetStyle();
-        const float        line   = ImGui::GetFontSize();
-        ImDrawList*        list   = ImGui::GetWindowDrawList();
-        const ImVec2       mouse  = ImGui::GetMousePos();
-        std::size_t        at     = 0;
-        int                number = 1;
-
-        list->PushClipRect(frame.Min,
-                           frame.Max,
-                           true);
-
-        while (at <= text.size())
-        {
-            std::size_t end = text.find('\n',
-                                        at);
-
-            if (end == std::string::npos)
-            {
-                end = text.size();
-            }
-
-            const auto found = notes.find(number);
-
-            if (found != notes.end())
-            {
-                const std::string row   = text.substr(at,
-                                                      end - at);
-                const std::size_t first = row.find_first_not_of(" \t\r");
-                const float       left  = frame.Min.x + style.FramePadding.x -
-                                          scroll.x;
-                const float       top   = frame.Min.y + style.FramePadding.y +
-                                          static_cast<float>(number - 1) *
-                                              line -
-                                          scroll.y;
-                const float       from  = left +
-                    ( (first == std::string::npos)
-                          ? 0.0f
-                          : ImGui::CalcTextSize(row.c_str(),
-                                                row.c_str() + first).x );
-                const float       to    = left +
-                    std::max(ImGui::CalcTextSize(row.c_str()).x,
-                             (from - left) + line);
-                bool              red   = false;
-
-                for (const line_note& one : found->second)
-                {
-                    red = ( (red) ||
-                            (one.broken) );
-                }
-
-                squiggle(list,
-                         from,
-                         to,
-                         top + line - 2.0f * std::max(1.0f,
-                                                      ui_scale()),
-                         red);
-
-                if ( (mouse.y >= top)         &&
-                     (mouse.y < top + line)   &&
-                     (frame.Contains(mouse))  &&
-                     (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) )
-                {
-                    noted_tip(found->second);
-                }
-            }
-
-            if (end == text.size())
-            {
-                break;
-            }
-
-            at = end + 1;
-            ++number;
-        }
-
-        list->PopClipRect();
-        ImGui::PopFont();
-        ImGui::PopID();
-
-        return;
+        ImGui::EndChild();
     }
 
-    if (ImGui::BeginChild("##imported_code",
-                          ImVec2(0,
-                                 0),
-                          ImGuiChildFlags_None,
-                          ImGuiWindowFlags_HorizontalScrollbar))
-    {
-        ImGui::PushFont(mono_font(),
-                        0.0f);
-        ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing,
-                            ImVec2(0.0f,
-                                   1.0f));
-        const std::string& text           = source.text;
-        std::size_t        at             = 0;
-        std::size_t        hidden         = 0;
-        int                number         = 0;
-        bool               continuation   = false;
-        bool               block_comment  = false;
-        bool               shown_expander = false;
-        while (at < text.size())
-        {
-            std::size_t end = text.find('\n',
-                                        at);
-            if (end == std::string::npos)
-            {
-                end = text.size();
-            }
-
-            const std::string line = text.substr(at,
-                                                 end - at);
-            at = (end == text.size()) ? end : end + 1;
-            ++number;
-            const std::size_t first = line.find_first_not_of(" \t\r");
-            // A '#' inside a block comment is not a directive.
-            const bool directive = ( (!block_comment) &&
-                                     ( ( (first != std::string::npos) &&
-                                         (line[first] == '#') ) ||
-                                       (continuation) ) );
-            continuation = ( (directive)         &&
-                             (line.find_last_not_of(" \t\r") !=
-                             std::string::npos)  &&
-                             (line[line.find_last_not_of(" \t\r")] == '\\') );
-            const bool comment = ( (block_comment) ||
-                                   ( (first != std::string::npos) &&
-                                     ( (line.compare(first,
-                                                    2,
-                                                    "//") == 0)  ||
-                                       (line.compare(first,
-                                                    2,
-                                                    "/*") == 0)  ||
-                                       (line.compare(first,
-                                                    1,
-                                                    "*") == 0) ) ) );
-            if (line.find("/*") != std::string::npos)
-            {
-                block_comment = true;
-            }
-
-            if (line.find("*/") != std::string::npos)
-            {
-                block_comment = false;
-            }
-
-            const auto noted = notes.find(number);
-
-            if ( (!directive)          &&
-                 (!source.show_other)  &&
-                 (noted == notes.end()) )
-            {
-                ++hidden;
-                if (!shown_expander)
-                {
-                    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
-                                        ImVec2(1.0f,
-                                               0.0f));
-                    ImGui::PushFont(nullptr,
-                                    font_base() * 0.70f);
-                    if (ImGui::SmallButton("+##other"))
-                    {
-                        option_set request;
-                        request.set("value",
-                                    static_cast<long>(_index));
-                        _frame.post("definitions.toggle",
-                                    std::move(request));
-                    }
-
-                    ImGui::PopFont();
-                    ImGui::PopStyleVar();
-                    ImGui::SameLine();
-                    ImGui::TextDisabled("other code/comments (collapsed)");
-                    shown_expander = true;
-                }
-
-                continue;
-            }
-
-            if ( (!directive)         &&
-                 (source.show_other)  &&
-                 (!shown_expander) )
-            {
-                ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
-                                    ImVec2(1.0f,
-                                           0.0f));
-                ImGui::PushFont(nullptr,
-                                font_base() * 0.70f);
-                if (ImGui::SmallButton("-##other"))
-                {
-                    option_set request;
-                    request.set("value",
-                                static_cast<long>(_index));
-                    _frame.post("definitions.toggle",
-                                std::move(request));
-                }
-
-                ImGui::PopFont();
-                ImGui::PopStyleVar();
-                ImGui::SameLine();
-                ImGui::TextDisabled("other code/comments (expanded)");
-                shown_expander = true;
-            }
-
-            const ImVec4 tone = ( (!directive) ||
-                                  (comment) )
-                ? ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled)
-                : ImGui::GetStyleColorVec4(ImGuiCol_Text);
-            ImGui::PushStyleColor(ImGuiCol_Text,
-                                  tone);
-            ImGui::TextUnformatted(line.c_str());
-            ImGui::PopStyleColor();
-
-            // what the preprocessor could not read, or assumed: underlined
-            if (noted != notes.end())
-            {
-                const ImVec2 low  = ImGui::GetItemRectMin();
-                const ImVec2 high = ImGui::GetItemRectMax();
-                const float  from = low.x +
-                    ( (first == std::string::npos)
-                          ? 0.0f
-                          : ImGui::CalcTextSize(line.c_str(),
-                                                line.c_str() + first).x );
-                bool         red  = false;
-
-                for (const line_note& one : noted->second)
-                {
-                    red = ( (red) ||
-                            (one.broken) );
-                }
-
-                squiggle(ImGui::GetWindowDrawList(),
-                         from,
-                         std::max(high.x,
-                                  from + ImGui::GetFontSize()),
-                         high.y - 1.0f,
-                         red);
-
-                if (ImGui::IsItemHovered())
-                {
-                    noted_tip(noted->second);
-                }
-            }
-        }
-        (void)hidden;
-        ImGui::PopStyleVar();
-        ImGui::PopFont();
-    }
-
-    ImGui::EndChild();
     ImGui::PopID();
 
     return;

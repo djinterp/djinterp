@@ -59,7 +59,7 @@
 * path:      /tests/ui/bitwisedom/ui_smoke.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
 #include <cmath>   // std::fabs
@@ -6827,6 +6827,7 @@ the_keyboard(
  * - the line the preprocessor cannot read named
  * - Edit an editor, what is typed the file's and its notes following, a step to
  *   undo; Done a view
+ * - its other code shown, and hidden again
  * - no ID clash
  */
 void
@@ -6840,7 +6841,8 @@ definition_files(
 
     made.definitions.push_back(
         bitwisedom::DDefinitionSource{ "flags.h",
-                                       "#define GOOD 1\n#define BAD(\n",
+                                       "#define GOOD 1\n#define BAD(\n"
+                                       "/* other */\nint other;\n",
                                        false });
 
     expect(bitwisedom::write_file(path,
@@ -6929,6 +6931,22 @@ definition_files(
            2);
     expect(_window.state().ui.definition_editing == -1,
            "Done: a view");
+
+    post(_window,
+         "definitions.toggle",
+         0L);
+    frames(_window,
+           2);
+    expect(_window.state().doc.definitions.front().show_other,
+           "its other code shown");
+
+    post(_window,
+         "definitions.toggle",
+         0L);
+    frames(_window,
+           2);
+    expect(!_window.state().doc.definitions.front().show_other,
+           "and hidden again");
 
     std::remove(path.c_str());
     expect(clashes == 0,

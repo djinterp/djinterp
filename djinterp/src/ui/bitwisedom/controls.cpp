@@ -45,7 +45,7 @@
 * path:      /src/ui/bitwisedom/controls.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // corresponding header
 
@@ -465,6 +465,119 @@ lay_out(
 }
 
 /**
+ * @brief Docks each window in the middle of a dock space: out of its node
+ *        first - which may merge nodes, the middle among them - then into the
+ *        middle, found afresh.
+ *
+ * @param[in] _root     the dock space's root node.
+ * @param[in] _windows  the windows.
+ */
+void
+to_middle(
+    ImGuiDockNode*                   _root,
+    const std::vector<ImGuiWindow*>& _windows
+)
+{
+    ImGuiContext& context = *GImGui;
+
+    for (ImGuiWindow* each : _windows)
+    {
+        ImGuiDockNode* middle = central(_root);
+
+        // no middle, or the window already there
+        if ( (middle == nullptr) ||
+             (each->DockNode == middle) )
+        {
+            continue;
+        }
+
+        ImGui::DockContextProcessUndockWindow(&context,
+                                              each,
+                                              true);
+        refresh_root(_root);
+        middle = _root->CentralNode;
+
+        if (middle != nullptr)
+        {
+            ImGui::SetWindowDock(each,
+                                 middle->ID,
+                                 ImGuiCond_Always);
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief Splits a dock node into a grid of cells: rows split off downward,
+ *        each split into its cells rightward, every row as even as the
+ *        count allows and the last the shortest.
+ *
+ * @param[in] _node     the node.
+ * @param[in] _count    the cells.
+ * @param[in] _columns  the cells across a full row.
+ * @return the cells, row by row; the first, top left, is what is left of the
+ *         node.
+ */
+std::vector<ImGuiID>
+split_cells(
+    ImGuiID _node,
+    int     _count,
+    int     _columns
+)
+{
+    const int            rows = (_count + _columns - 1) / _columns;
+    std::vector<ImGuiID> cells;
+    ImGuiID              rest = _node;
+
+    for (int r = 0; r < rows; ++r)
+    {
+        ImGuiID line = rest;
+
+        // a row split off the rest, but for the last
+        if (r < rows - 1)
+        {
+            ImGuiID below = 0;
+
+            ImGui::DockBuilderSplitNode(rest,
+                                        ImGuiDir_Down,
+                                        static_cast<float>(rows - r - 1) /
+                                            static_cast<float>(rows - r),
+                                        &below,
+                                        &line);
+            rest = below;
+        }
+
+        const int across = std::min(_columns,
+                                    _count - r * _columns);
+        ImGuiID   left   = line;
+
+        for (int c = 0; c < across; ++c)
+        {
+            ImGuiID cell = left;
+
+            // a cell split off the row, but for the last
+            if (c < across - 1)
+            {
+                ImGuiID right = 0;
+
+                ImGui::DockBuilderSplitNode(left,
+                                            ImGuiDir_Right,
+                                            static_cast<float>(across - c - 1) /
+                                                static_cast<float>(across - c),
+                                            &right,
+                                            &cell);
+                left = right;
+            }
+
+            cells.push_back(cell);
+        }
+    }
+
+    return cells;
+}
+
+/**
  * @brief Lays the documents out afresh in the dock space's middle.
  *
  * @param[in] _space      the dock space's id.
@@ -487,8 +600,7 @@ arrange(
     int                _way
 )
 {
-    ImGuiContext&             context = *GImGui;
-    ImGuiDockNode*            root    = ImGui::DockBuilderGetNode(_space);
+    ImGuiDockNode*            root = ImGui::DockBuilderGetNode(_space);
     std::vector<ImGuiWindow*> windows;
 
     if (root == nullptr)
@@ -514,31 +626,8 @@ arrange(
         return true;
     }
 
-    // every document to the middle: out of its node first - which may
-    // merge nodes, the middle among them - then the middle found afresh
-    for (ImGuiWindow* each : windows)
-    {
-        ImGuiDockNode* middle = central(root);
-
-        if ( (middle == nullptr) ||
-             (each->DockNode == middle) )
-        {
-            continue;
-        }
-
-        ImGui::DockContextProcessUndockWindow(&context,
-                                              each,
-                                              true);
-        refresh_root(root);
-        middle = root->CentralNode;
-
-        if (middle != nullptr)
-        {
-            ImGui::SetWindowDock(each,
-                                 middle->ID,
-                                 ImGuiCond_Always);
-        }
-    }
+    to_middle(root,
+              windows);
 
     ImGuiDockNode* middle = central(root);
 
@@ -558,52 +647,10 @@ arrange(
       : (_way == 2) ? 1
                     : static_cast<int>(std::ceil(std::sqrt(
                           static_cast<double>(count))));
-    const int            rows    = (count + columns - 1) / columns;
-    const ImGuiID        was     = middle->ID;
-    std::vector<ImGuiID> cells;
-    ImGuiID              rest    = was;
-
-    for (int r = 0; r < rows; ++r)
-    {
-        ImGuiID line = rest;
-
-        if (r < rows - 1)
-        {
-            ImGuiID below = 0;
-
-            ImGui::DockBuilderSplitNode(rest,
-                                        ImGuiDir_Down,
-                                        static_cast<float>(rows - r - 1) /
-                                            static_cast<float>(rows - r),
-                                        &below,
-                                        &line);
-            rest = below;
-        }
-
-        const int across = std::min(columns,
-                                    count - r * columns);
-        ImGuiID   left   = line;
-
-        for (int c = 0; c < across; ++c)
-        {
-            ImGuiID cell = left;
-
-            if (c < across - 1)
-            {
-                ImGuiID right = 0;
-
-                ImGui::DockBuilderSplitNode(left,
-                                            ImGuiDir_Right,
-                                            static_cast<float>(across - c - 1) /
-                                                static_cast<float>(across - c),
-                                            &right,
-                                            &cell);
-                left = right;
-            }
-
-            cells.push_back(cell);
-        }
-    }
+    const ImGuiID              was     = middle->ID;
+    const std::vector<ImGuiID> cells   = split_cells(was,
+                                                     count,
+                                                     columns);
 
     // what pointed at the middle points at its first cell; each document
     // goes to its own
@@ -829,6 +876,450 @@ struct zoomed
     ) = delete;
 };
 
+/**
+ * @brief The add control's faces. Split: "+" and the kind it adds, which adds
+ *        it, and flush beside it an arrow; as a menu: "+ Add".
+ *
+ * @param[in]     _attrs  the control's attributes, for its tooltip.
+ * @param[in,out] _frame  the frame, posted to.
+ * @param[in]     _split  whether the control is split.
+ * @param[in]     _kind   the kind the split face adds.
+ * @param[in]     _key    the control's key, each face kept under it.
+ * @return `true` if the face that opens the menu was pressed.
+ */
+bool
+add_faces(
+    const option_set&  _attrs,
+    imgui_frame&       _frame,
+    bool               _split,
+    int                _kind,
+    const std::string& _key
+)
+{
+    bool open = false;
+
+    // as a menu: one face
+    if (!_split)
+    {
+        open = ImGui::SmallButton("+ Add");
+        spot(_key);
+        tip(_attrs);
+
+        return open;
+    }
+
+    const std::string face = std::string("+ ") + add_kind_name(_kind);
+
+    if (ImGui::SmallButton(face.c_str()))
+    {
+        option_set payload;
+
+        payload.set("value",
+                    static_cast<long>(add_kind_of(_kind)));
+        _frame.post("edit.add",
+                    std::move(payload));
+    }
+
+    spot(_key);
+    tip(_attrs);
+    ImGui::SameLine(0.0f,
+                    1.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
+                        ImVec2(ImGui::GetStyle().FramePadding.x,
+                               0.0f));
+    open = ImGui::ArrowButtonEx("##add.more",
+                                ImGuiDir_Down,
+                                ImVec2(ImGui::GetFontSize(),
+                                       ImGui::GetFontSize()));
+    ImGui::PopStyleVar();
+    spot(_key + ".more");
+
+    if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
+    {
+        ImGui::SetTooltip("add something else");
+    }
+
+    return open;
+}
+
+/**
+ * @brief The add menu's kinds, a group last: one chosen is added, and - from a
+ *        split control - is the kind its face adds from then on.
+ *
+ * @param[in,out] _frame  the frame, posted to.
+ * @param[in]     _split  whether the control is split.
+ * @param[in]     _kind   the kind the split face adds.
+ * @param[in]     _key    the control's key, each kind kept under it.
+ */
+void
+add_kinds(
+    imgui_frame&       _frame,
+    bool               _split,
+    int                _kind,
+    const std::string& _key
+)
+{
+    for (int i = 0; i < ADD_KINDS; ++i)
+    {
+        const int made = add_kind_of(i);
+
+        // the group, apart
+        if (made < 0)
+        {
+            ImGui::Separator();
+        }
+
+        const bool chosen = ImGui::MenuItem(add_kind_name(i),
+                                            nullptr,
+                                            ( (_split) &&
+                                              (i == _kind) ));
+
+        spot(_key + ".kind." + std::to_string(i));
+
+        if (chosen)
+        {
+            option_set payload;
+
+            payload.set("value",
+                        static_cast<long>(made));
+            _frame.post("edit.add",
+                        std::move(payload));
+
+            // the split button adds this kind from now on
+            if ( (_split) &&
+                 (i != _kind) )
+            {
+                option_set choice;
+
+                choice.set("target",
+                           std::string("environment.add_kind"));
+                choice.set("value",
+                           static_cast<long>(i));
+                _frame.post("set",
+                            std::move(choice));
+            }
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief The add menu's colours for new rows: none, the palette's, or the
+ *        one colour a swatch there chooses, which choosing also makes the
+ *        way new rows take theirs.
+ *
+ * @param[in]     _attrs   the control's attributes: the one colour, "rgba".
+ * @param[in,out] _frame   the frame, posted to.
+ * @param[in]     _colour  the way new rows take theirs now, 0 to 2.
+ * @param[in]     _key     the control's key, each part kept under it.
+ */
+void
+add_colours(
+    const option_set&  _attrs,
+    imgui_frame&       _frame,
+    long               _colour,
+    const std::string& _key
+)
+{
+    // WAYS
+    //   constant: the colours new rows may take, as new_colour numbers
+    // them.
+    static const char* const WAYS[] = {
+        "None: their bits drawn plain",
+        "Each its own, from the palette",
+        "The colour the Options choose" };
+
+    for (long i = 0; i < 3; ++i)
+    {
+        const bool chosen = ImGui::MenuItem(WAYS[i],
+                                            nullptr,
+                                            _colour == i);
+
+        spot(_key + ".colour." + std::to_string(i));
+
+        if ( (chosen) &&
+             (_colour != i) )
+        {
+            option_set choice;
+
+            choice.set("target",
+                       std::string("environment.new_colour"));
+            choice.set("value",
+                       i);
+            _frame.post("set",
+                        std::move(choice));
+        }
+    }
+
+    // the one colour: chosen here, it is what every new row takes
+    const DRgba packed   = static_cast<DRgba>(_attrs.as_long("rgba",
+                                                             0x4C8DFFFFL));
+    float       shade[4] = { channel(packed,
+                                     0),
+                             channel(packed,
+                                     1),
+                             channel(packed,
+                                     2),
+                             channel(packed,
+                                     3) };
+
+    ImGui::Separator();
+
+    const bool picked = ImGui::ColorEdit4("the colour##add.rgba",
+                                          shade,
+                                          ImGuiColorEditFlags_NoInputs |
+                                          ImGuiColorEditFlags_AlphaBar);
+
+    spot(_key + ".rgba");
+
+    if (!picked)
+    {
+        return;
+    }
+
+    option_set choice;
+
+    choice.set("target",
+               std::string("environment.new_rgba"));
+    choice.set("r",
+               static_cast<double>(shade[0]));
+    choice.set("g",
+               static_cast<double>(shade[1]));
+    choice.set("b",
+               static_cast<double>(shade[2]));
+    choice.set("a",
+               static_cast<double>(shade[3]));
+    _frame.post("set",
+                std::move(choice));
+
+    // the one colour, now the way new rows take theirs
+    if (_colour != 2)
+    {
+        option_set way;
+
+        way.set("target",
+                std::string("environment.new_colour"));
+        way.set("value",
+                2L);
+        _frame.post("set",
+                    std::move(way));
+    }
+
+    return;
+}
+
+/**
+ * @brief The + before a group's or range's add field: it opens the Add node
+ *        window for it, posting "node_action" with its id.
+ *
+ * @param[in]     _attrs   the field's attributes: "node_action".
+ * @param[in,out] _frame   the frame, posted to.
+ * @param[in]     _parent  the group's or range's id.
+ * @param[in]     _where   where the field is, which its spot is kept under.
+ * @param[in]     _tall    the button's side.
+ */
+void
+add_node_button(
+    const option_set&  _attrs,
+    imgui_frame&       _frame,
+    long               _parent,
+    const std::string& _where,
+    float              _tall
+)
+{
+    if (ImGui::Button("+##add_node",
+                      ImVec2(_tall,
+                             _tall)))
+    {
+        option_set payload;
+
+        payload.set("value",
+                    _parent);
+        _frame.post(_attrs.as_string("node_action",
+                                     "node.open"),
+                    std::move(payload));
+    }
+
+    // its tooltip, while it is not held
+    if ( (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) &&
+         (!ImGui::IsItemActive()) )
+    {
+        ImGui::SetTooltip("Add node...: any kind of row, made in full");
+    }
+
+    spot("add_child." + _where + ".plus");
+
+    return;
+}
+
+/**
+ * @brief Before an add field is drawn: the keyboard, and the text to start
+ *        from, when the window gives them; and the field in line with the
+ *        rows above it - where their swatches and names begin - in the tree,
+ *        the grid placing the field itself.
+ *
+ * @param[in]     _attrs  the field's attributes: "focus", "text" and
+ *                        "indent".
+ * @param[in]     _plus   whether a + is drawn before the field.
+ * @param[in]     _field  whether the field is drawn.
+ * @param[in,out] _text   what is typed, replaced by the text to start from.
+ */
+void
+child_start(
+    const option_set& _attrs,
+    bool              _plus,
+    bool              _field,
+    std::string&      _text
+)
+{
+    // the window gives the field the keyboard, and the text to start from
+    if ( (_field) &&
+         (_attrs.as_bool("focus",
+                         false)) )
+    {
+        _text = _attrs.as_string("text",
+                                 "");
+        ImGui::SetKeyboardFocusHere(_plus ? 1 : 0);
+    }
+
+    // in line with the rows above it
+    if (_attrs.as_bool("indent",
+                       true))
+    {
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() +
+                             ImGui::GetTreeNodeToLabelSpacing());
+    }
+
+    return;
+}
+
+/**
+ * @brief An add field's input: as wide as what it holds - the hint, or the
+ *        text and a letter more - unless it fills the room. Escape clears it.
+ *
+ * @param[in]     _attrs  the field's attributes: "fill".
+ * @param[in,out] _text   what is typed.
+ * @param[in]     _room   the room it has.
+ * @return `true` if Enter was pressed in it.
+ */
+bool
+child_input(
+    const option_set& _attrs,
+    std::string&      _text,
+    float             _room
+)
+{
+    const float fitted = std::max(ImGui::CalcTextSize(ADD_CHILD_HINT).x,
+                                  ImGui::CalcTextSize(_text.c_str()).x +
+                                      ImGui::CalcTextSize("M").x) +
+                         ImGui::GetStyle().FramePadding.x * 2.0f;
+
+    ImGui::SetNextItemWidth(std::max(1.0f,
+                                     _attrs.as_bool("fill",
+                                                    true)
+                                         ? _room
+                                         : std::min(_room,
+                                                    fitted)));
+
+    return ImGui::InputTextWithHint("##add_child",
+                                    ADD_CHILD_HINT,
+                                    &_text,
+                                    ImGuiInputTextFlags_EnterReturnsTrue |
+                                        ImGuiInputTextFlags_EscapeClearsAll);
+}
+
+/**
+ * @brief Keeps where an add field is, and where it ends: for a test.
+ *
+ * @param[in] _where  where the field is, which the spots are kept under.
+ */
+void
+spot_field(
+    const std::string& _where
+)
+{
+    spot("add_child." + _where + ".field");
+    spots()["add_child." + _where + ".end"] =
+        spotted{ ImGui::GetCurrentContext(),
+                 ImGui::GetFrameCount(),
+                 ImVec2(ImGui::GetItemRectMax().x,
+                        (ImGui::GetItemRectMin().y +
+                         ImGui::GetItemRectMax().y) * 0.5f) };
+
+    return;
+}
+
+/**
+ * @brief Keeps what is typed in a field until the next frame; forgets it once
+ *        the field is empty.
+ *
+ * @param[in] _id    the field's id.
+ * @param[in] _text  what is typed.
+ */
+void
+keep_draft(
+    ImGuiID            _id,
+    const std::string& _text
+)
+{
+    if (_text.empty())
+    {
+        drafts().erase(_id);
+    }
+    else
+    {
+        drafts()[_id] = _text;
+    }
+
+    return;
+}
+
+/**
+ * @brief The status bar's left: the grid's modes first, as Excel's status bar
+ *        shows them - End Mode, Extend Selection - then what the sheet is,
+ *        faded, cut short of the room.
+ *
+ * @param[in] _mode     the modes on; or empty.
+ * @param[in] _summary  what the sheet is.
+ * @param[in] _room     the room before the message.
+ */
+void
+status_left(
+    const std::string& _mode,
+    const std::string& _summary,
+    float              _room
+)
+{
+    const ImGuiStyle& style = ImGui::GetStyle();
+    std::string       left  = _summary;
+    float             room  = _room;
+
+    // the modes, and the room they take
+    if (!_mode.empty())
+    {
+        ImGui::TextUnformatted(_mode.c_str());
+        ImGui::SameLine(0.0f,
+                        style.ItemSpacing.x * 3.0f);
+        room -= ImGui::CalcTextSize(_mode.c_str()).x +
+                style.ItemSpacing.x * 3.0f;
+    }
+
+    while ( (!left.empty()) &&
+            (ImGui::CalcTextSize(left.c_str()).x > room) )
+    {
+        left.pop_back();
+    }
+
+    ImGui::PushStyleColor(ImGuiCol_Text,
+                          ImGui::GetStyleColorVec4(
+                              ImGuiCol_TextDisabled));
+    ImGui::TextUnformatted(left.c_str());
+    ImGui::PopStyleColor();
+
+    return;
+}
+
 }  // anonymous namespace
 
 /*
@@ -921,47 +1412,11 @@ draw_add_control(
                                               0);
     const std::string key    = _attrs.as_string("key",
                                                 "add");
-    bool              open   = false;
-
-    if (split)
-    {
-        const std::string face = std::string("+ ") + add_kind_name(kind);
-
-        if (ImGui::SmallButton(face.c_str()))
-        {
-            option_set payload;
-
-            payload.set("value",
-                        static_cast<long>(add_kind_of(kind)));
-            _frame.post("edit.add",
-                        std::move(payload));
-        }
-
-        spot(key);
-        tip(_attrs);
-        ImGui::SameLine(0.0f,
-                        1.0f);
-        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding,
-                            ImVec2(ImGui::GetStyle().FramePadding.x,
-                                   0.0f));
-        open = ImGui::ArrowButtonEx("##add.more",
-                                    ImGuiDir_Down,
-                                    ImVec2(ImGui::GetFontSize(),
-                                           ImGui::GetFontSize()));
-        ImGui::PopStyleVar();
-        spot(key + ".more");
-
-        if (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort))
-        {
-            ImGui::SetTooltip("add something else");
-        }
-    }
-    else
-    {
-        open = ImGui::SmallButton("+ Add");
-        spot(key);
-        tip(_attrs);
-    }
+    const bool        open   = add_faces(_attrs,
+                                         _frame,
+                                         split,
+                                         kind,
+                                         key);
 
     if (open)
     {
@@ -974,131 +1429,19 @@ draw_add_control(
     }
 
     ImGui::TextDisabled("add");
-
-    for (int i = 0; i < ADD_KINDS; ++i)
-    {
-        const int made = add_kind_of(i);
-
-        if (made < 0)
-        {
-            ImGui::Separator();
-        }
-
-        const bool chosen = ImGui::MenuItem(add_kind_name(i),
-                                            nullptr,
-                                            ( (split) &&
-                                              (i == kind) ));
-
-        spot(key + ".kind." + std::to_string(i));
-
-        if (chosen)
-        {
-            option_set payload;
-
-            payload.set("value",
-                        static_cast<long>(made));
-            _frame.post("edit.add",
-                        std::move(payload));
-
-            // the split button adds this kind from now on
-            if ( (split) &&
-                 (i != kind) )
-            {
-                option_set choice;
-
-                choice.set("target",
-                           std::string("environment.add_kind"));
-                choice.set("value",
-                           static_cast<long>(i));
-                _frame.post("set",
-                            std::move(choice));
-            }
-        }
-    }
-
+    add_kinds(_frame,
+              split,
+              kind,
+              key);
     ImGui::Separator();
 
+    // the colour new rows take
     if (ImGui::BeginMenu("New rows' colour"))
     {
-        // WAYS
-        //   constant: the colours new rows may take, as new_colour numbers
-        // them.
-        static const char* const WAYS[] = {
-            "None: their bits drawn plain",
-            "Each its own, from the palette",
-            "The colour the Options choose" };
-
-        for (long i = 0; i < 3; ++i)
-        {
-            const bool chosen = ImGui::MenuItem(WAYS[i],
-                                                nullptr,
-                                                colour == i);
-
-            spot(key + ".colour." + std::to_string(i));
-
-            if ( (chosen) &&
-                 (colour != i) )
-            {
-                option_set choice;
-
-                choice.set("target",
-                           std::string("environment.new_colour"));
-                choice.set("value",
-                           i);
-                _frame.post("set",
-                            std::move(choice));
-            }
-        }
-
-        // the one colour: chosen here, it is what every new row takes
-        const DRgba packed   = static_cast<DRgba>(_attrs.as_long("rgba",
-                                                                 0x4C8DFFFFL));
-        float       shade[4] = { channel(packed,
-                                         0), channel(packed,
-                                                     1),
-                                 channel(packed,
-                                         2), channel(packed,
-                                                     3) };
-
-        ImGui::Separator();
-
-        const bool picked = ImGui::ColorEdit4("the colour##add.rgba",
-                                              shade,
-                                              ImGuiColorEditFlags_NoInputs |
-                                              ImGuiColorEditFlags_AlphaBar);
-
-        spot(key + ".rgba");
-
-        if (picked)
-        {
-            option_set choice;
-
-            choice.set("target",
-                       std::string("environment.new_rgba"));
-            choice.set("r",
-                       static_cast<double>(shade[0]));
-            choice.set("g",
-                       static_cast<double>(shade[1]));
-            choice.set("b",
-                       static_cast<double>(shade[2]));
-            choice.set("a",
-                       static_cast<double>(shade[3]));
-            _frame.post("set",
-                        std::move(choice));
-
-            if (colour != 2)
-            {
-                option_set way;
-
-                way.set("target",
-                        std::string("environment.new_colour"));
-                way.set("value",
-                        2L);
-                _frame.post("set",
-                            std::move(way));
-            }
-        }
-
+        add_colours(_attrs,
+                    _frame,
+                    colour,
+                    key);
         ImGui::EndMenu();
     }
 
@@ -1137,31 +1480,15 @@ draw_add_child(
                                               false);
     const bool        field  = _attrs.as_bool("field",
                                               true);
-    const bool        fill   = _attrs.as_bool("fill",
-                                              true);
     const ImGuiID     id     = ImGui::GetID("##add_child");
     const auto        found  = drafts().find(id);
     std::string       text   = (found != drafts().end()) ? found->second
                                                          : std::string();
 
-    // the window gives the field the keyboard, and the text to start from
-    if ( (field) &&
-         (_attrs.as_bool("focus",
-                         false)) )
-    {
-        text = _attrs.as_string("text",
-                                "");
-        ImGui::SetKeyboardFocusHere(plus ? 1 : 0);
-    }
-
-    // in line with the rows above it: where their swatches and names begin
-    // - in the tree; the grid places the field itself
-    if (_attrs.as_bool("indent",
-                       true))
-    {
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() +
-                             ImGui::GetTreeNodeToLabelSpacing());
-    }
+    child_start(_attrs,
+                plus,
+                field,
+                text);
 
     const ImGuiStyle& style = ImGui::GetStyle();
     const float       pad_y = std::max(0.0f,
@@ -1180,26 +1507,11 @@ draw_add_child(
     // the +: the Add node window, for this group or range
     if (plus)
     {
-        if (ImGui::Button("+##add_node",
-                          ImVec2(tall,
-                                 tall)))
-        {
-            option_set payload;
-
-            payload.set("value",
-                        parent);
-            _frame.post(_attrs.as_string("node_action",
-                                         "node.open"),
-                        std::move(payload));
-        }
-
-        if ( (ImGui::IsItemHovered(ImGuiHoveredFlags_DelayNormal)) &&
-             (!ImGui::IsItemActive()) )
-        {
-            ImGui::SetTooltip("Add node...: any kind of row, made in full");
-        }
-
-        spot("add_child." + where + ".plus");
+        add_node_button(_attrs,
+                        _frame,
+                        parent,
+                        where,
+                        tall);
         room -= tall + style.ItemSpacing.x * 0.5f;
 
         if (field)
@@ -1216,35 +1528,12 @@ draw_add_child(
         return;
     }
 
-    // as wide as what it holds - the hint, or the text and a letter more
-    // - unless it fills the room
-    const float fitted = std::max(ImGui::CalcTextSize(ADD_CHILD_HINT).x,
-                                  ImGui::CalcTextSize(text.c_str()).x +
-                                      ImGui::CalcTextSize("M").x) +
-                         style.FramePadding.x * 2.0f;
-
-    ImGui::SetNextItemWidth(std::max(1.0f,
-                                     fill ? room
-                                          : std::min(room,
-                                                     fitted)));
-
-    const bool entered = ImGui::InputTextWithHint(
-        "##add_child",
-        ADD_CHILD_HINT,
-        &text,
-        ImGuiInputTextFlags_EnterReturnsTrue |
-            ImGuiInputTextFlags_EscapeClearsAll);
+    const bool entered = child_input(_attrs,
+                                     text,
+                                     room);
 
     ImGui::PopStyleVar();
-
-    // where it is, and where it ends: for a test
-    spot("add_child." + where + ".field");
-    spots()["add_child." + where + ".end"] =
-        spotted{ ImGui::GetCurrentContext(),
-                 ImGui::GetFrameCount(),
-                 ImVec2(ImGui::GetItemRectMax().x,
-                        (ImGui::GetItemRectMin().y +
-                         ImGui::GetItemRectMax().y) * 0.5f) };
+    spot_field(where);
 
     if (!ImGui::IsItemActive())
     {
@@ -1268,14 +1557,8 @@ draw_add_child(
         text.clear();
     }
 
-    if (text.empty())
-    {
-        drafts().erase(id);
-    }
-    else
-    {
-        drafts()[id] = text;
-    }
+    keep_draft(id,
+               text);
 
     return;
 }
@@ -1439,43 +1722,12 @@ draw_status_bar(
         const float       starts = std::max(ImGui::GetCursorPosX(),
                                             ending - wide);
 
-        // what the sheet is, cut short of the message
-        std::string left = summary;
-        const float room = starts - ImGui::GetCursorPosX() -
-                           style.ItemSpacing.x * 2.0f;
-
-        while ( (!left.empty()) &&
-                (ImGui::CalcTextSize(left.c_str()).x > room) )
-        {
-            left.pop_back();
-        }
-
-        // the grid's modes first, as Excel's status bar shows them: End
-        // Mode, Extend Selection
-        const std::string mode = _attrs.as_string("mode",
-                                                  "");
-
-        if (!mode.empty())
-        {
-            ImGui::TextUnformatted(mode.c_str());
-            ImGui::SameLine(0.0f,
-                            style.ItemSpacing.x * 3.0f);
-
-            const float used = ImGui::CalcTextSize(mode.c_str()).x +
-                               style.ItemSpacing.x * 3.0f;
-
-            while ( (!left.empty()) &&
-                    (ImGui::CalcTextSize(left.c_str()).x > room - used) )
-            {
-                left.pop_back();
-            }
-        }
-
-        ImGui::PushStyleColor(ImGuiCol_Text,
-                              ImGui::GetStyleColorVec4(
-                                  ImGuiCol_TextDisabled));
-        ImGui::TextUnformatted(left.c_str());
-        ImGui::PopStyleColor();
+        // the grid's modes, and what the sheet is, cut short of the message
+        status_left(_attrs.as_string("mode",
+                                     ""),
+                    summary,
+                    starts - ImGui::GetCursorPosX() -
+                        style.ItemSpacing.x * 2.0f);
 
         // the message, at the right end: the console, on a click
         ImGui::SameLine(starts);
@@ -2192,6 +2444,642 @@ place_tab_row(
 
 #endif  // BITWISEDOM_TAB_PLACES >= 1
 
+/**
+ * @brief Posts an action with a window's "value".
+ *
+ * @param[in,out] _inner   the window's frame, posted to.
+ * @param[in]     _action  the action.
+ * @param[in]     _attrs   the window's attributes.
+ */
+void
+post_value(
+    imgui_frame&       _inner,
+    const std::string& _action,
+    const option_set&  _attrs
+)
+{
+    option_set payload;
+
+    payload.set("value",
+                _attrs.as_long("value",
+                               0));
+    _inner.post(_action,
+                std::move(payload));
+
+    return;
+}
+
+/**
+ * @brief Asks where a dock window docks, before it begins: beside the window
+ *        it is told to dock with, where that one is docked, or in the middle.
+ *
+ * @param[in] _attrs   the window's attributes: "dock_with".
+ * @param[in] _space   the dock space's id.
+ * @param[in] _placed  whether it has just been moved to this workspace, which
+ *                     docks it at once; else only the first time it is shown.
+ */
+void
+dock_next(
+    const option_set& _attrs,
+    ImGuiID           _space,
+    bool              _placed
+)
+{
+    const std::string with   = _attrs.as_string("dock_with",
+                                                "");
+    ImGuiID           target = 0;
+
+    // beside the window it is told to dock with
+    if (!with.empty())
+    {
+        const ImGuiWindow* beside =
+            ImGui::FindWindowByName(("###" + with).c_str());
+
+        if ( (beside != nullptr) &&
+             (beside->DockNode != nullptr) )
+        {
+            target = beside->DockNode->ID;
+        }
+    }
+
+    // else in the middle
+    if (target == 0)
+    {
+        ImGuiDockNode* middle = central(ImGui::DockBuilderGetNode(_space));
+
+        target = (middle != nullptr) ? middle->ID : _space;
+    }
+
+    ImGui::SetNextWindowDockID(target,
+                               _placed ? ImGuiCond_Always
+                                       : ImGuiCond_FirstUseEver);
+
+    return;
+}
+
+/**
+ * @brief Places a window of its own, before it begins: in the middle of the
+ *        window, at the size asked, the first time it is shown.
+ *
+ * @param[in] _attrs  the window's attributes: "width" and "height".
+ */
+void
+own_window_place(
+    const option_set& _attrs
+)
+{
+    const ImGuiViewport* viewport = ImGui::GetMainViewport();
+    const float          scale    = ui_scale();
+
+    ImGui::SetNextWindowPos(viewport->GetCenter(),
+                            ImGuiCond_FirstUseEver,
+                            ImVec2(0.5f,
+                                   0.5f));
+    ImGui::SetNextWindowSize(
+        ImVec2(static_cast<float>(_attrs.as_double("width",
+                                                   760.0)) *
+                   scale,
+               static_cast<float>(_attrs.as_double("height",
+                                                   520.0)) *
+                   scale),
+        ImGuiCond_FirstUseEver);
+
+    return;
+}
+
+/**
+ * @brief A dock window's flags: it takes no keyboard when it appears, docked;
+ *        it does not scroll, or scrolls across too, as asked; a window of its
+ *        own neither docks nor collapses; and it is marked unsaved, as asked.
+ *
+ * @param[in] _attrs     the window's attributes: "scroll", "hscroll" and
+ *                       "unsaved".
+ * @param[in] _dockable  whether it docks.
+ * @return the flags.
+ */
+ImGuiWindowFlags
+dock_window_flags(
+    const option_set& _attrs,
+    bool              _dockable
+)
+{
+    ImGuiWindowFlags flags = ImGuiWindowFlags_NoFocusOnAppearing;
+
+    if (!_attrs.as_bool("scroll",
+                        true))
+    {
+        flags |= ImGuiWindowFlags_NoScrollbar |
+                 ImGuiWindowFlags_NoScrollWithMouse;
+    }
+
+    if (_attrs.as_bool("hscroll",
+                       false))
+    {
+        flags |= ImGuiWindowFlags_HorizontalScrollbar;
+    }
+
+    // a window of its own
+    if (!_dockable)
+    {
+        flags |= ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoCollapse;
+        flags &= ~ImGuiWindowFlags_NoFocusOnAppearing;
+    }
+
+    if (_attrs.as_bool("unsaved",
+                       false))
+    {
+        flags |= ImGuiWindowFlags_UnsavedDocument;
+    }
+
+    return flags;
+}
+
+/**
+ * @brief A docked window's tab, as its dock node laid it out this frame,
+ *        clicked: a double-click asks to rename what the window shows; a
+ *        right-click, for the tab's menu - with every tab of the node, in
+ *        order. Its centre is kept, for a test.
+ *
+ * @param[in]     _attrs   the window's attributes: "rename_action" and
+ *                         "tab_menu_action".
+ * @param[in]     _window  the window, docked.
+ * @param[in]     _key     the window's key.
+ * @param[in]     _title   the window's title.
+ * @param[in,out] _inner   the window's frame, posted to.
+ */
+void
+tab_clicks(
+    const option_set&  _attrs,
+    ImGuiWindow*       _window,
+    const std::string& _key,
+    const std::string& _title,
+    imgui_frame&       _inner
+)
+{
+    const ImRect      tab     = _window->DC.DockTabItemRect;
+    const ImGuiIO&    io      = ImGui::GetIO();
+    const std::string renames = _attrs.as_string("rename_action",
+                                                 "");
+    const std::string menus   = _attrs.as_string("tab_menu_action",
+                                                 "");
+
+    if ( (!renames.empty())                                    &&
+         (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))  &&
+         (tab.Contains(io.MouseClickedPos[ImGuiMouseButton_Left])) )
+    {
+        post_value(_inner,
+                   renames,
+                   _attrs);
+    }
+
+    if ( (!menus.empty())                                 &&
+         (ImGui::IsMouseClicked(ImGuiMouseButton_Right))  &&
+         (tab.Contains(io.MouseClickedPos[ImGuiMouseButton_Right])) )
+    {
+        std::string every;
+
+        for (const std::string& each : tab_keys(_window->DockNode))
+        {
+            every += each + "\n";
+        }
+
+        option_set payload;
+
+        payload.set("value",
+                    _attrs.as_long("value",
+                                   0));
+        payload.set("key",
+                    _key);
+        payload.set("title",
+                    _title);
+        payload.set("tabs",
+                    every);
+        _inner.post(menus,
+                    std::move(payload));
+    }
+
+    spots()[_key + ".tab"] = spotted{ ImGui::GetCurrentContext(),
+                                      ImGui::GetFrameCount(),
+                                      tab.GetCenter() };
+
+    return;
+}
+
+/**
+ * @brief What a dock window asks for before it begins: where it docks when it
+ *        is first shown, or has just been moved here; where a window of its
+ *        own stands; and, brought to the front, the keyboard and its tab.
+ *
+ * @param[in] _attrs     the window's attributes: "dockspace", "place" and
+ *                       "focus".
+ * @param[in] _name      the window's name.
+ * @param[in] _dockable  whether it docks.
+ * @return `true` if it is brought to the front.
+ */
+bool
+before_begin(
+    const option_set&  _attrs,
+    const std::string& _name,
+    bool               _dockable
+)
+{
+    const ImGuiID space  = dock_of(_attrs,
+                                   "dockspace");
+    const bool    placed = _attrs.as_bool("place",
+                                          false);
+    const bool    raised = _attrs.as_bool("focus",
+                                          false);
+
+    // where it docks when it is first shown, or has just been moved here
+    if ( (_dockable)   &&
+         (space != 0)  &&
+         ( (placed) ||
+           (ImGui::FindWindowByName(_name.c_str()) == nullptr) ) )
+    {
+        dock_next(_attrs,
+                  space,
+                  placed);
+    }
+
+    // a window of its own: the middle of the window, at the size asked
+    if (!_dockable)
+    {
+        own_window_place(_attrs);
+    }
+
+    // brought to the front: the keyboard given it, and its tab chosen in
+    // its dock - ImGui chooses a docked window's tab by the keyboard only
+    // while nothing else takes it in the same frame
+    if (raised)
+    {
+        choose_tab(ImGui::FindWindowByName(_name.c_str()));
+        ImGui::SetNextWindowFocus();
+    }
+
+    return raised;
+}
+
+/**
+ * @brief Begins a dock window: flush, as asked, and a window of its own
+ *        standing out from the docked ones beneath it, as a dialog does.
+ *
+ * @param[in]  _attrs     the window's attributes: its flags', and "flush".
+ * @param[in]  _name      the window's name.
+ * @param[in]  _dockable  whether it docks.
+ * @param[out] _open      cleared when its x is pressed; or `nullptr`, for a
+ *                        window with no x.
+ * @return `true` if it is shown.
+ */
+bool
+begin_dock_window(
+    const option_set&  _attrs,
+    const std::string& _name,
+    bool               _dockable,
+    bool*              _open
+)
+{
+    const bool flush = _attrs.as_bool("flush",
+                                      false);
+
+    if (flush)
+    {
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,
+                            ImVec2(0.0f,
+                                   0.0f));
+    }
+
+    // a window of its own stands out
+    if (!_dockable)
+    {
+        ImGui::PushStyleColor(ImGuiCol_WindowBg,
+                              ImGui::GetStyleColorVec4(ImGuiCol_PopupBg));
+        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,
+                            1.0f);
+    }
+
+    const bool shown = ImGui::Begin(_name.c_str(),
+                                    _open,
+                                    dock_window_flags(_attrs,
+                                                      _dockable));
+
+    if (!_dockable)
+    {
+        ImGui::PopStyleVar();
+        ImGui::PopStyleColor();
+    }
+
+    if (flush)
+    {
+        ImGui::PopStyleVar();
+    }
+
+    return shown;
+}
+
+/**
+ * @brief A pinned window's pin, in the room its name leaves at its tab's
+ *        left, drawn over the tab where the dock node drew it.
+ *
+ * @param[in] _window  the window, docked, its node in a host window.
+ */
+void
+draw_tab_pin(
+    ImGuiWindow* _window
+)
+{
+    const ImRect tab  = _window->DC.DockTabItemRect;
+    ImDrawList*  list = _window->DockNode->HostWindow->DrawList;
+    const float  room = ImGui::CalcTextSize(PIN_ROOM).x;
+    const float  size = std::min(ImGui::GetFontSize() * 0.85f,
+                                 room * 0.85f);
+
+    list->PushClipRect(tab.Min,
+                       tab.Max,
+                       false);
+    draw_pin(list,
+             ImVec2(tab.Min.x + ImGui::GetStyle().FramePadding.x +
+                        room * 0.45f,
+                    tab.GetCenter().y),
+             size,
+             ImGui::GetColorU32(ImGuiCol_Text));
+    list->PopClipRect();
+
+    return;
+}
+
+/**
+ * @brief A docked window's name typed over its tab, while it is renamed:
+ *        Enter or a click away keeps it, Escape does not.
+ *
+ * @param[in]     _attrs   the window's attributes: "rename_focus",
+ *                         "rename_text", "rename_commit" and
+ *                         "rename_cancel".
+ * @param[in]     _key     the window's key, its draft kept under it.
+ * @param[in]     _window  the window, docked.
+ * @param[in,out] _inner   the window's frame, posted to.
+ */
+void
+tab_rename(
+    const option_set&  _attrs,
+    const std::string& _key,
+    ImGuiWindow*       _window,
+    imgui_frame&       _inner
+)
+{
+    const ImRect tab   = _window->DC.DockTabItemRect;
+    std::string& typed = tab_drafts()[_key];
+    const ImVec2 back  = ImGui::GetCursorScreenPos();
+    const float  wide  = std::max(tab.GetWidth(),
+                                  220.0f * ui_scale());
+    const bool   first = _attrs.as_bool("rename_focus",
+                                        false);
+
+    // the first frame: the name to start from, and the keyboard
+    if (first)
+    {
+        typed = _attrs.as_string("rename_text",
+                                 "");
+        ImGui::SetKeyboardFocusHere();
+    }
+
+    ImGui::PushClipRect(tab.Min,
+                        ImVec2(tab.Min.x + wide,
+                               tab.Max.y),
+                        false);
+    ImGui::SetCursorScreenPos(tab.Min);
+    ImGui::SetNextItemWidth(wide);
+
+    const bool entered = ImGui::InputText(
+        "##tab.rename",
+        &typed,
+        ImGuiInputTextFlags_EnterReturnsTrue |
+            ImGuiInputTextFlags_AutoSelectAll);
+
+    spot(_key + ".rename");
+
+    const bool escaped = ( (ImGui::IsItemActive()) &&
+                           (ImGui::IsKeyPressed(ImGuiKey_Escape)) );
+    const bool left    = ( (!first)                  &&
+                           (!ImGui::IsItemActive())  &&
+                           (!entered) );
+
+    ImGui::PopClipRect();
+    ImGui::SetCursorScreenPos(back);
+
+    // kept, or not
+    if ( (entered) ||
+         ( (left) &&
+           (!escaped) ) )
+    {
+        option_set payload;
+
+        payload.set("value",
+                    _attrs.as_long("value",
+                                   0));
+        payload.set("text",
+                    typed);
+        _inner.post(_attrs.as_string("rename_commit",
+                                     ""),
+                    std::move(payload));
+    }
+    else if (escaped)
+    {
+        post_value(_inner,
+                   _attrs.as_string("rename_cancel",
+                                    ""),
+                   _attrs);
+    }
+
+    return;
+}
+
+/**
+ * @brief A docked window's tab: clicked; its pin, pinned; a document's tab
+ *        row, over the grid's columns the preferences name; and its name
+ *        typed over it, while it is renamed.
+ *
+ * @param[in]     _attrs   the window's attributes: "tab_row", "renaming",
+ *                         "document", and the tab's own.
+ * @param[in]     _window  the window, docked.
+ * @param[in]     _key     the window's key.
+ * @param[in]     _title   the window's title.
+ * @param[in]     _pinned  whether it is pinned.
+ * @param[in]     _shown   whether it is shown.
+ * @param[in,out] _inner   the window's frame, posted to.
+ */
+void
+window_tab(
+    const option_set&  _attrs,
+    ImGuiWindow*       _window,
+    const std::string& _key,
+    const std::string& _title,
+    bool               _pinned,
+    bool               _shown,
+    imgui_frame&       _inner
+)
+{
+    tab_clicks(_attrs,
+               _window,
+               _key,
+               _title,
+               _inner);
+
+    // pinned: its pin
+    if ( (_pinned) &&
+         (_window->DockNode->HostWindow != nullptr) )
+    {
+        draw_tab_pin(_window);
+    }
+
+    // a document's tab row
+    if (_attrs.as_bool("tab_row",
+                       false))
+    {
+        place_tab_row(_attrs,
+                      _key,
+                      _window,
+                      _attrs.as_long("document",
+                                     0),
+                      _shown);
+    }
+
+    // its name typed over its tab, while it is renamed
+    if ( (_shown) &&
+         (_attrs.as_bool("renaming",
+                         false)) )
+    {
+        tab_rename(_attrs,
+                   _key,
+                   _window,
+                   _inner);
+    }
+
+    return;
+}
+
+/**
+ * @brief A shown dock window's content, drawn at its zoom; a step of zoom, on
+ *        Ctrl and the wheel over it; and the keyboard taken - by a click in
+ *        it, or by its coming to the front - said once.
+ *
+ * @param[in]     _attrs     the window's attributes: "zoom",
+ *                           "zoom_action" and "focus_action".
+ * @param[in]     _children  its content.
+ * @param[in]     _key       the window's key.
+ * @param[in,out] _inner     the window's frame, drawn into and posted to.
+ */
+void
+window_content(
+    const option_set&     _attrs,
+    const blueprint_list& _children,
+    const std::string&    _key,
+    imgui_frame&          _inner
+)
+{
+    const ImGuiIO&    io    = ImGui::GetIO();
+    const float       zoom  = std::clamp(static_cast<float>(
+                                             _attrs.as_double("zoom",
+                                                              1.0)),
+                                         0.25f,
+                                         4.0f);
+    const std::string zooms = _attrs.as_string("zoom_action",
+                                               "");
+    const float       was   = zoom_now();
+
+    seen()[_key] = sighting{ ImGui::GetCurrentContext(),
+                             ImGui::GetFrameCount() };
+
+    // the content, at the window's zoom
+    zoom_now() = zoom;
+
+    {
+        const zoomed scope(zoom);
+
+        draw_children(_children,
+                      0,
+                      _children.size(),
+                      _inner);
+    }
+
+    zoom_now() = was;
+
+    // Ctrl and the wheel over it: a step of zoom, in or out
+    if ( (!zooms.empty())         &&
+         (io.KeyCtrl)             &&
+         (io.MouseWheel != 0.0f)  &&
+         (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) )
+    {
+        option_set payload;
+
+        payload.set("target",
+                    _key);
+        payload.set("value",
+                    (io.MouseWheel > 0.0f) ? 1L : -1L);
+        _inner.post(zooms,
+                    std::move(payload));
+    }
+
+    // the keyboard taken, said once
+    if ( (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows)) &&
+         (in_front() != _key) )
+    {
+        const std::string action = _attrs.as_string("focus_action",
+                                                    "");
+        option_set        where;
+
+        in_front() = _key;
+        where.set("target",
+                  _key);
+        _inner.post("window.focus",
+                    std::move(where));
+
+        if (!action.empty())
+        {
+            option_set payload;
+
+            payload.set("value",
+                        _attrs.as_long("value",
+                                       0));
+            payload.set("clicked",
+                        true);
+            _inner.post(action,
+                        std::move(payload));
+        }
+    }
+
+    return;
+}
+
+/**
+ * @brief Passes a window's events on, each with the window's document.
+ *
+ * @param[in,out] _inner     the window's frame, its events taken.
+ * @param[in]     _document  the window's document's id; or 0, for none.
+ * @param[in,out] _frame     the frame they are passed to.
+ */
+void
+pass_on(
+    imgui_frame& _inner,
+    long         _document,
+    imgui_frame& _frame
+)
+{
+    for (uxoxo::event& each : _inner.events)
+    {
+        // the document's id, unless the event names its own
+        if ( (_document != 0) &&
+             (!each.payload.has("document")) )
+        {
+            each.payload.set("document",
+                             _document);
+        }
+
+        _frame.events.push_back(std::move(each));
+    }
+
+    return;
+}
+
 }  // anonymous namespace
 
 /*
@@ -2220,433 +3108,72 @@ draw_dock_window(
     const std::string name     = (pinned ? std::string(PIN_ROOM)
                                          : std::string()) +
                                  title + "###" + key;
-    const ImGuiID     space    = dock_of(_attrs,
-                                         "dockspace");
     const long        document = _attrs.as_long("document",
                                                 0);
     const bool        dockable = _attrs.as_bool("dockable",
                                                 true);
-    const bool        placed   = _attrs.as_bool("place",
-                                                false);
-    const float       zoom     = std::clamp(
-                                          static_cast<float>(_attrs.as_double(
-                                                                        "zoom",
-                                                                        1.0)),
-                                          0.25f,
-                                          4.0f);
     const std::string closing  = _attrs.as_string("close_action",
                                                   "");
+    const bool        raised   = before_begin(_attrs,
+                                              name,
+                                              dockable);
+    bool              open     = true;
     imgui_frame       inner;
 
-    // where it docks when it is first shown, or has just been moved here
-    if ( (dockable)    &&
-         (space != 0)  &&
-         ( (placed) ||
-           (ImGui::FindWindowByName(name.c_str()) == nullptr) ) )
-    {
-        const std::string with   = _attrs.as_string("dock_with",
-                                                    "");
-        ImGuiID           target = 0;
-
-        if (!with.empty())
-        {
-            const ImGuiWindow* beside =
-                ImGui::FindWindowByName(("###" + with).c_str());
-
-            if ( (beside != nullptr) &&
-                 (beside->DockNode != nullptr) )
-            {
-                target = beside->DockNode->ID;
-            }
-        }
-
-        if (target == 0)
-        {
-            ImGuiDockNode* middle = central(ImGui::DockBuilderGetNode(space));
-
-            target = (middle != nullptr) ? middle->ID : space;
-        }
-
-        ImGui::SetNextWindowDockID(target,
-                                   placed ? ImGuiCond_Always
-                                          : ImGuiCond_FirstUseEver);
-    }
-
-    // a window of its own: the middle of the window, at the size asked
-    if (!dockable)
-    {
-        const ImGuiViewport* viewport = ImGui::GetMainViewport();
-        const float          scale    = ui_scale();
-
-        ImGui::SetNextWindowPos(viewport->GetCenter(),
-                                ImGuiCond_FirstUseEver,
-                                ImVec2(0.5f,
-                                       0.5f));
-        ImGui::SetNextWindowSize(
-            ImVec2(static_cast<float>(_attrs.as_double("width",
-                                                       760.0)) *
-                       scale,
-                   static_cast<float>(_attrs.as_double("height",
-                                                       520.0)) *
-                       scale),
-            ImGuiCond_FirstUseEver);
-    }
-
-    // brought to the front: the keyboard given it, and its tab chosen in
-    // its dock - ImGui chooses a docked window's tab by the keyboard only
-    // while nothing else takes it in the same frame
-    const bool raised = _attrs.as_bool("focus",
-                                       false);
-
-    if (raised)
-    {
-        choose_tab(ImGui::FindWindowByName(name.c_str()));
-        ImGui::SetNextWindowFocus();
-    }
-
-    ImGuiWindowFlags flags = ImGuiWindowFlags_NoFocusOnAppearing;
-
-    if (!_attrs.as_bool("scroll",
-                        true))
-    {
-        flags |= ImGuiWindowFlags_NoScrollbar |
-                 ImGuiWindowFlags_NoScrollWithMouse;
-    }
-
-    if (_attrs.as_bool("hscroll",
-                       false))
-    {
-        flags |= ImGuiWindowFlags_HorizontalScrollbar;
-    }
-
-    if (!dockable)
-    {
-        flags |= ImGuiWindowFlags_NoDocking | ImGuiWindowFlags_NoCollapse;
-        flags &= ~ImGuiWindowFlags_NoFocusOnAppearing;
-    }
-
-    if (_attrs.as_bool("unsaved",
-                       false))
-    {
-        flags |= ImGuiWindowFlags_UnsavedDocument;
-    }
-
-    const bool flush = _attrs.as_bool("flush",
-                                      false);
-    bool       open  = true;
-
-    if (flush)
-    {
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding,
-                            ImVec2(0.0f,
-                                   0.0f));
-    }
-
-    // a window of its own stands out from the docked ones beneath it, as a
-    // dialog does
-    if (!dockable)
-    {
-        ImGui::PushStyleColor(ImGuiCol_WindowBg,
-                              ImGui::GetStyleColorVec4(ImGuiCol_PopupBg));
-        ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize,
-                            1.0f);
-    }
-
     // pinned, it has no x: it is closed from its menu
-    const bool shown = ImGui::Begin(name.c_str(),
-                                    ( (closing.empty()) ||
-                                      (pinned) )
-                                        ? nullptr
-                                        : &open,
-                                    flags);
-
-    // its tab, docked, as its dock node laid it out this frame. A
-    // double-click on it asks to rename what the window shows; a
-    // right-click, for the tab's menu - with every tab of the node, in
-    // order
-    ImGuiWindow*      window  = ImGui::GetCurrentWindow();
-    const bool        docked  = ( (window->DockIsActive)                 &&
-                                  (window->DockNode != nullptr)          &&
-                                  (!window->DockNode->IsHiddenTabBar())  &&
-                                  (!window->DockNode->IsNoTabBar()) );
-    const ImRect      tab     = window->DC.DockTabItemRect;
-    const ImGuiIO&    io      = ImGui::GetIO();
-    const std::string renames = _attrs.as_string("rename_action",
-                                                 "");
-    const std::string menus   = _attrs.as_string("tab_menu_action",
-                                                 "");
-
-    if ( (docked)                                              &&
-         (!renames.empty())                                    &&
-         (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))  &&
-         (tab.Contains(io.MouseClickedPos[ImGuiMouseButton_Left])) )
-    {
-        option_set payload;
-
-        payload.set("value",
-                    _attrs.as_long("value",
-                                   0));
-        inner.post(renames,
-                   std::move(payload));
-    }
-
-    if ( (docked)                                         &&
-         (!menus.empty())                                 &&
-         (ImGui::IsMouseClicked(ImGuiMouseButton_Right))  &&
-         (tab.Contains(io.MouseClickedPos[ImGuiMouseButton_Right])) )
-    {
-        std::string every;
-
-        for (const std::string& each : tab_keys(window->DockNode))
-        {
-            every += each + "\n";
-        }
-
-        option_set payload;
-
-        payload.set("value",
-                    _attrs.as_long("value",
-                                   0));
-        payload.set("key",
-                    key);
-        payload.set("title",
-                    title);
-        payload.set("tabs",
-                    every);
-        inner.post(menus,
-                   std::move(payload));
-    }
-
-    if (docked)
-    {
-        spots()[key + ".tab"] = spotted{ ImGui::GetCurrentContext(),
-                                         ImGui::GetFrameCount(),
-                                         tab.GetCenter() };
-    }
-
-    // pinned: a pin in the room its name leaves at its tab's left, drawn
-    // over the tab where the dock node drew it
-    if ( (docked)  &&
-         (pinned)  &&
-         (window->DockNode->HostWindow != nullptr) )
-    {
-        ImDrawList* list = window->DockNode->HostWindow->DrawList;
-        const float room = ImGui::CalcTextSize(PIN_ROOM).x;
-        const float size = std::min(ImGui::GetFontSize() * 0.85f,
-                                    room * 0.85f);
-
-        list->PushClipRect(tab.Min,
-                           tab.Max,
-                           false);
-        draw_pin(list,
-                 ImVec2(tab.Min.x + ImGui::GetStyle().FramePadding.x +
-                            room * 0.45f,
-                        tab.GetCenter().y),
-                 size,
-                 ImGui::GetColorU32(ImGuiCol_Text));
-        list->PopClipRect();
-    }
-
-    if (!dockable)
-    {
-        ImGui::PopStyleVar();
-        ImGui::PopStyleColor();
-    }
-
-    if (flush)
-    {
-        ImGui::PopStyleVar();
-    }
+    const bool   shown  = begin_dock_window(_attrs,
+                                            name,
+                                            dockable,
+                                            ( (closing.empty()) ||
+                                              (pinned) )
+                                                ? nullptr
+                                                : &open);
+    ImGuiWindow* window = ImGui::GetCurrentWindow();
+    const bool   docked = ( (window->DockIsActive)                 &&
+                            (window->DockNode != nullptr)          &&
+                            (!window->DockNode->IsHiddenTabBar())  &&
+                            (!window->DockNode->IsNoTabBar()) );
 
     // a window docked by this Begin, its first, has its tab only now
     if (raised)
     {
-        choose_tab(ImGui::GetCurrentWindow());
+        choose_tab(window);
     }
 
-    // a document's tab row, over the grid's columns the preferences name
-    if ( (docked) &&
-         (_attrs.as_bool("tab_row",
-                         false)) )
+    // its tab, docked
+    if (docked)
     {
-        place_tab_row(_attrs,
-                      key,
-                      window,
-                      document,
-                      shown);
-    }
-
-    // its name typed over its tab, while it is renamed: Enter or a click
-    // away keeps it, Escape does not
-    if ( (shown)   &&
-         (docked)  &&
-         (_attrs.as_bool("renaming",
-                         false)) )
-    {
-        std::string& typed = tab_drafts()[key];
-        const ImVec2 back  = ImGui::GetCursorScreenPos();
-        const float  wide  = std::max(tab.GetWidth(),
-                                      220.0f * ui_scale());
-        const bool   first = _attrs.as_bool("rename_focus",
-                                            false);
-
-        if (first)
-        {
-            typed = _attrs.as_string("rename_text",
-                                     "");
-            ImGui::SetKeyboardFocusHere();
-        }
-
-        ImGui::PushClipRect(tab.Min,
-                            ImVec2(tab.Min.x + wide,
-                                   tab.Max.y),
-                            false);
-        ImGui::SetCursorScreenPos(tab.Min);
-        ImGui::SetNextItemWidth(wide);
-
-        const bool entered = ImGui::InputText(
-            "##tab.rename",
-            &typed,
-            ImGuiInputTextFlags_EnterReturnsTrue |
-                ImGuiInputTextFlags_AutoSelectAll);
-
-        spot(key + ".rename");
-
-        const bool escaped = ( (ImGui::IsItemActive()) &&
-                               (ImGui::IsKeyPressed(ImGuiKey_Escape)) );
-        const bool left    = ( (!first)                  &&
-                               (!ImGui::IsItemActive())  &&
-                               (!entered) );
-
-        ImGui::PopClipRect();
-        ImGui::SetCursorScreenPos(back);
-
-        if ( (entered) ||
-             ( (left) &&
-               (!escaped) ) )
-        {
-            option_set payload;
-
-            payload.set("value",
-                        _attrs.as_long("value",
-                                       0));
-            payload.set("text",
-                        typed);
-            inner.post(_attrs.as_string("rename_commit",
-                                        ""),
-                       std::move(payload));
-        }
-        else if (escaped)
-        {
-            option_set payload;
-
-            payload.set("value",
-                        _attrs.as_long("value",
-                                       0));
-            inner.post(_attrs.as_string("rename_cancel",
-                                        ""),
-                       std::move(payload));
-        }
+        window_tab(_attrs,
+                   window,
+                   key,
+                   title,
+                   pinned,
+                   shown,
+                   inner);
     }
 
     if (shown)
     {
-        seen()[key] = sighting{ ImGui::GetCurrentContext(),
-                                ImGui::GetFrameCount() };
-
-        // the content, at the window's zoom
-        {
-            const float was = zoom_now();
-
-            zoom_now() = zoom;
-
-            {
-                const zoomed scope(zoom);
-
-                draw_children(_children,
-                              0,
-                              _children.size(),
-                              inner);
-            }
-
-            zoom_now() = was;
-        }
-
-        // Ctrl and the wheel over it: a step of zoom, in or out
-        const std::string zooms = _attrs.as_string("zoom_action",
-                                                   "");
-
-        if ( (!zooms.empty())         &&
-             (io.KeyCtrl)             &&
-             (io.MouseWheel != 0.0f)  &&
-             (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows)) )
-        {
-            option_set payload;
-
-            payload.set("target",
-                        key);
-            payload.set("value",
-                        (io.MouseWheel > 0.0f) ? 1L : -1L);
-            inner.post(zooms,
-                       std::move(payload));
-        }
-
-        // the keyboard taken - by a click in it, or by its coming to the
-        // front - said once
-        if ( (ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows)) &&
-             (in_front() != key) )
-        {
-            const std::string action = _attrs.as_string("focus_action",
-                                                        "");
-            option_set        where;
-
-            in_front() = key;
-            where.set("target",
-                      key);
-            inner.post("window.focus",
-                       std::move(where));
-
-            if (!action.empty())
-            {
-                option_set payload;
-
-                payload.set("value",
-                            _attrs.as_long("value",
-                                           0));
-                payload.set("clicked",
-                            true);
-                inner.post(action,
-                           std::move(payload));
-            }
-        }
+        window_content(_attrs,
+                       _children,
+                       key,
+                       inner);
     }
 
     ImGui::End();
 
+    // closed by its x
     if ( (!open) &&
          (!closing.empty()) )
     {
-        option_set payload;
-
-        payload.set("value",
-                    _attrs.as_long("value",
-                                   0));
-        inner.post(closing,
-                   std::move(payload));
+        post_value(inner,
+                   closing,
+                   _attrs);
     }
 
-    // passed on, each with the window's document
-    for (uxoxo::event& each : inner.events)
-    {
-        if ( (document != 0) &&
-             (!each.payload.has("document")) )
-        {
-            each.payload.set("document",
-                             document);
-        }
-
-        _frame.events.push_back(std::move(each));
-    }
+    pass_on(inner,
+            document,
+            _frame);
 
     return;
 }

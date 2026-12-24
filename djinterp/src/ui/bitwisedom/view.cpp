@@ -38,7 +38,7 @@
 * path:      /src/ui/bitwisedom/view.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/view.hpp"  // corresponding header
 
@@ -407,6 +407,48 @@ form_heading(
 }
 
 /**
+ * @brief A setting's value as its control shows it: a colour's or the grid's
+ *        as the theme and scheme give it, an automatic colour as the colour
+ *        it comes to; any other as the document holds it.
+ *
+ * @param[in] _model  the document.
+ * @param[in] _found  the setting.
+ * @param[in] _path   its path.
+ * @return the value.
+ */
+double
+shown_value(
+    const model&       _model,
+    const setting&     _found,
+    const std::string& _path
+)
+{
+    // any other setting: the document's
+    if ( (_path.compare(0,
+                        8,
+                        "colours.") != 0) &&
+         (_path.compare(0,
+                        5,
+                        "grid.") != 0) )
+    {
+        return _found.read(_model.doc);
+    }
+
+    // the palette itself says whether it is the scheme's
+    if (_path == "colours.palette")
+    {
+        return _found.read(_model.doc);
+    }
+
+    DSheet shown;
+
+    shown.colours = _model.shown.colours;
+    shown.grid    = _model.shown.grid;
+
+    return _found.read(shown);
+}
+
+/**
  * @brief The control that edits one of the sheet's settings, as its kind wants:
  *        a toggle, a number, a combo, a colour or a text.
  *
@@ -429,37 +471,13 @@ setting_control(
         return muted("(no setting " + _path + ")");
     }
 
-    // colours and the grid read as they are shown: an automatic colour as
-    // the colour the theme and scheme give it
-    double value = 0.0;
-
-    if ( (_path.compare(0,
-                        8,
-                        "colours.") == 0) ||
-         (_path.compare(0,
-                        5,
-                        "grid.") == 0) )
-    {
-        DSheet shown;
-        shown.colours = _model.shown.colours;
-        shown.grid    = _model.shown.grid;
-
-        value = found->read(shown);
-
-        // the palette itself says whether it is the scheme's
-        if (_path == "colours.palette")
-        {
-            value = found->read(_model.doc);
-        }
-    }
-    else
-    {
-        value = found->read(_model.doc);
-    }
-
-    option_set base = attrs({ { "target", _path },
-                              { "key", _path },
-                              { "tooltip", found->help } });
+    // colours and the grid read as they are shown
+    const double value = shown_value(_model,
+                                     *found,
+                                     _path);
+    option_set   base = attrs({ { "target", _path },
+                                { "key", _path },
+                                { "tooltip", found->help } });
 
     base = ::djinterp::overlay(base,
                                _extra);
@@ -2127,6 +2145,349 @@ value_rows(
 }
 
 /**
+ * @brief An integer field over one of a row's fields, posting a row edit.
+ *
+ * @param[in] _id     the row's id, the edit's target.
+ * @param[in] _act    the prefix of the events it posts.
+ * @param[in] _value  the field's value.
+ * @param[in] _field  the field's name, the event's suffix and the key.
+ * @param[in] _low    the least value it takes.
+ * @param[in] _high   the most.
+ * @return the field.
+ */
+element_template
+definition_number(
+    long               _id,
+    const std::string& _act,
+    long               _value,
+    const std::string& _field,
+    long               _low,
+    long               _high
+)
+{
+    return int_field(_value,
+                     _act + _field,
+                     attrs({ { "target", _id },
+                             { "min", _low },
+                             { "max", _high },
+                             { "width", 1.0 },
+                             { "key", _field } }));
+}
+
+/**
+ * @brief The rows that define a range: its lowest bit, width and highest
+ *        bit, and the bytes it starts and ends in, by the sheet's byte order.
+ *
+ * @param[in] _model  the document.
+ * @param[in] _row    the row.
+ * @param[in] _act    the prefix of the events its editors post.
+ * @return the rows.
+ */
+templates
+range_rows(
+    const model&       _model,
+    const DRow&        _row,
+    const std::string& _act
+)
+{
+    const int  top    = _model.doc.width - 1;
+    const int  msb    = _row.lsb + _row.width - 1;
+    const bool little = (_model.doc.bytes == DByteOrder::little);
+    templates  rows;
+
+    rows.push_back(form_row("lowest bit",
+                            definition_number(_row.id,
+                                              _act,
+                                              _row.lsb,
+                                              "lsb",
+                                              0,
+                                              top)));
+    rows.push_back(form_row("width",
+                            definition_number(_row.id,
+                                              _act,
+                                              _row.width,
+                                              "width",
+                                              1,
+                                              _model.doc.width)));
+    rows.push_back(form_row("highest bit",
+                            definition_number(_row.id,
+                                              _act,
+                                              msb,
+                                              "msb",
+                                              _row.lsb,
+                                              top)));
+    rows.push_back(form_row("from byte",
+                            definition_number(_row.id,
+                                              _act,
+                                              (little) ? _row.lsb / 8
+                                                       : (top - msb) / 8,
+                                              "byte_low",
+                                              0,
+                                              top / 8)));
+    rows.push_back(form_row("to byte",
+                            definition_number(_row.id,
+                                              _act,
+                                              (little) ? msb / 8
+                                                       : (top - _row.lsb) / 8,
+                                              "byte_high",
+                                              0,
+                                              top / 8)));
+
+    return rows;
+}
+
+/**
+ * @brief The field a field value sets, or its own bits where it sets none,
+ *        as a combo and, for its own bits, their lowest bit and width.
+ *
+ * @param[in]     _model  the document.
+ * @param[in]     _row    the row.
+ * @param[in]     _act    the prefix of the events its editors post.
+ * @param[in,out] _rows   the rows, added to.
+ */
+void
+field_rows(
+    const model&       _model,
+    const DRow&        _row,
+    const std::string& _act,
+    templates&         _rows
+)
+{
+    const std::vector<int>   ranges = range_choices(_model.doc);
+    std::vector<std::string> names  = { "(its own bits)" };
+    long                     chosen = 0;
+
+    for (std::size_t i = 0; i < ranges.size(); ++i)
+    {
+        const DResolvedRow* each = _model.res.find(ranges[i]);
+        names.push_back((each != nullptr) ? each->full : "?");
+
+        if (ranges[i] == _row.field)
+        {
+            chosen = static_cast<long>(i) + 1;
+        }
+    }
+
+    _rows.push_back(form_row("field",
+                             combo(names,
+                                   chosen,
+                                   _act + "field",
+                                   attrs({ { "target", _row.id },
+                                           { "width", 1.0 } }))));
+
+    // its own bits
+    if (_row.field == 0)
+    {
+        _rows.push_back(form_row("lowest bit",
+                                 definition_number(_row.id,
+                                                   _act,
+                                                   _row.lsb,
+                                                   "lsb",
+                                                   0,
+                                                   _model.doc.width - 1)));
+        _rows.push_back(form_row("width",
+                                 definition_number(_row.id,
+                                                   _act,
+                                                   _row.width,
+                                                   "width",
+                                                   1,
+                                                   _model.doc.width)));
+    }
+
+    return;
+}
+
+/**
+ * @brief The rows that define a field value: the field it sets, its
+ *        encoding, an offset binary's bias, the number, and what its bits
+ *        can hold.
+ *
+ * @param[in] _model     the document.
+ * @param[in] _row       the row.
+ * @param[in] _resolved  the row, resolved.
+ * @param[in] _act       the prefix of the events its editors post.
+ * @return the rows.
+ */
+templates
+field_value_rows(
+    const model&        _model,
+    const DRow&         _row,
+    const DResolvedRow& _resolved,
+    const std::string&  _act
+)
+{
+    const long               id = _row.id;
+    templates                rows;
+    std::vector<std::string> encodings;
+
+    field_rows(_model,
+               _row,
+               _act,
+               rows);
+
+    for (int i = 0; i < ENCODING_COUNT; ++i)
+    {
+        encodings.emplace_back(
+            encoding_name(static_cast<DEncoding>(i)));
+    }
+
+    rows.push_back(form_row("encoding",
+                            combo(encodings,
+                                  static_cast<long>(_row.enc),
+                                  _act + "encoding",
+                                  attrs({ { "target", id },
+                                          { "width", 1.0 } }))));
+
+    // an offset binary's bias
+    if (_row.enc == DEncoding::offset_binary)
+    {
+        rows.push_back(form_row(
+            "bias",
+            int_field(static_cast<long>(_row.bias),
+                      _act + "bias",
+                      attrs({ { "target", id },
+                              { "width", 1.0 },
+                              { "key", "bias" } }))));
+    }
+
+    rows.push_back(form_row(
+        "number",
+        text_field(format_signed(_row.number),
+                   _act + "number",
+                   attrs({ { "target", id },
+                           { "key", "number" },
+                           { "tooltip", "a signed number: -3, 0x1F, "
+                                        "0b101" } }))));
+
+    const int         width = std::max(1,
+                                       _resolved.span_width);
+    const DValueRange range = range_of(_row.enc,
+                                       width,
+                                       _row.bias);
+
+    rows.push_back(form_row(
+        "holds",
+        muted(format_signed(range.low) + " .. " +
+              format_signed(range.high) + " in " +
+              format_dec(static_cast<DU64>(width)) + " bits")));
+
+    return rows;
+}
+
+/**
+ * @brief The rows that define a literal: its value, whether it is written as
+ *        negative, and the fewest digits the header writes it with.
+ *
+ * @param[in] _model     the document.
+ * @param[in] _row       the row.
+ * @param[in] _resolved  the row, resolved.
+ * @param[in] _act       the prefix of the events its editors post.
+ * @return the rows.
+ */
+templates
+literal_rows(
+    const model&        _model,
+    const DRow&         _row,
+    const DResolvedRow& _resolved,
+    const std::string&  _act
+)
+{
+    const long id = _row.id;
+    templates  rows;
+
+    rows.push_back(form_row(
+        "value",
+        text_field(_row.negative
+                       ? format_signed(sign_extend(_resolved.value,
+                                                   _model.doc.width))
+                       : "0x" + format_hex(_row.literal,
+                                           0,
+                                           true),
+                   _act + "literal",
+                   attrs({ { "target", id },
+                           { "key", "literal" },
+                           { "tooltip", "0x1F, 31, 037, 0b11111, "
+                                        "or a negative number" } }))));
+    rows.push_back(table_row({ label(""),
+                               toggle("written as negative",
+                                      _row.negative,
+                                      _act + "negative",
+                                      attrs({ { "target", id } })) }));
+    rows.push_back(form_row(
+        "least digits",
+        int_field(_row.digits,
+                  _act + "digits",
+                  attrs({ { "target", id },
+                          { "min", 0L },
+                          { "max", 64L },
+                          { "width", 1.0 },
+                          { "key", "digits" },
+                          { "tooltip", "the fewest digits the "
+                                       "header writes it with: "
+                                       "0x0A00 is 4; 0 for as "
+                                       "few as it needs" } }))));
+
+    return rows;
+}
+
+/**
+ * @brief The rows that define a macro: its parameters, whether one with none
+ *        is called with parentheses, and its body.
+ *
+ * @param[in] _row  the row.
+ * @param[in] _act  the prefix of the events its editors post.
+ * @return the rows.
+ */
+templates
+macro_rows(
+    const DRow&        _row,
+    const std::string& _act
+)
+{
+    const long id = _row.id;
+    templates  rows;
+
+    rows.push_back(form_row("parameters",
+                            text_field(_row.params,
+                                       _act + "params",
+                                       attrs({ { "target", id },
+                                               { "key", "params" },
+                                               { "placeholder",
+                                                 "x, v" } }))));
+
+    // no parameters: whether it is called with parentheses
+    if (_row.params.empty())
+    {
+        rows.push_back(table_row({
+            label(""),
+            toggle("function-like: NAME()",
+                   _row.callable,
+                   _act + "callable",
+                   attrs({ { "target", id },
+                           { "tooltip", "a macro that takes no "
+                                        "arguments but is called "
+                                        "with parentheses" } })) }));
+    }
+
+    rows.push_back(form_row("body",
+                            text_field(_row.body,
+                                       _act + "body",
+                                       attrs({ { "target", id },
+                                               { "key", "body" },
+                                               { "multiline", true },
+                                               { "height", 90.0 },
+                                               { "tooltip",
+                                                 "C, with {NAME} "
+                                                 "for a symbol's "
+                                                 "macro name. Its "
+                                                 "lines are kept "
+                                                 "as they are "
+                                                 "written" } }))));
+
+    return rows;
+}
+
+/**
  * @brief The inspector's rows for what defines a row: its kind and, by its
  *        kind, its bits, its range, its value, its literal, its expression or
  *        its macro's body, each an editor posting a row edit.
@@ -2145,201 +2506,40 @@ definition_rows(
     const std::string&  _act = "row."
 )
 {
-    const long id  = _row.id;
-    const int  top = _model.doc.width - 1;
-    templates  rows;
-
-    // number
-    //   an integer field over one of the row's fields.
-    auto number = [id, &_act](long               _value,
-                       const std::string& _field,
-                       long               _low,
-                       long               _high)
-    {
-        return int_field(_value,
-                         _act + _field,
-                         attrs({ { "target", id },
-                                 { "min", _low },
-                                 { "max", _high },
-                                 { "width", 1.0 },
-                                 { "key", _field } }));
-    };
-
     switch (_row.def)
     {
         case DDefKind::bit:
-            rows.push_back(form_row("bit",
-                                    number(_row.bit,
-                                           "bit",
-                                           0,
-                                           top)));
-            break;
+            return { form_row("bit",
+                              definition_number(_row.id,
+                                                _act,
+                                                _row.bit,
+                                                "bit",
+                                                0,
+                                                _model.doc.width - 1)) };
 
         case DDefKind::range:
-        {
-            const int msb = _row.lsb + _row.width - 1;
-
-            rows.push_back(form_row("lowest bit",
-                                    number(_row.lsb,
-                                           "lsb",
-                                           0,
-                                           top)));
-            rows.push_back(form_row("width",
-                                    number(_row.width,
-                                           "width",
-                                           1,
-                                           _model.doc.width)));
-            rows.push_back(form_row("highest bit",
-                                    number(msb,
-                                           "msb",
-                                           _row.lsb,
-                                           top)));
-            rows.push_back(form_row(
-                "from byte",
-                number((_model.doc.bytes == DByteOrder::little)
-                           ? _row.lsb / 8
-                           : (top - msb) / 8,
-                       "byte_low",
-                       0,
-                       top / 8)));
-            rows.push_back(form_row(
-                "to byte",
-                number((_model.doc.bytes == DByteOrder::little)
-                           ? msb / 8
-                           : (top - _row.lsb) / 8,
-                       "byte_high",
-                       0,
-                       top / 8)));
-            break;
-        }
+            return range_rows(_model,
+                              _row,
+                              _act);
 
         case DDefKind::field_value:
-        {
-            const std::vector<int>   ranges = range_choices(_model.doc);
-            std::vector<std::string> names  = { "(its own bits)" };
-            long                     chosen = 0;
-
-            for (std::size_t i = 0; i < ranges.size(); ++i)
-            {
-                const DResolvedRow* each = _model.res.find(ranges[i]);
-                names.push_back((each != nullptr) ? each->full : "?");
-
-                if (ranges[i] == _row.field)
-                {
-                    chosen = static_cast<long>(i) + 1;
-                }
-            }
-
-            rows.push_back(form_row("field",
-                                    combo(names,
-                                          chosen,
-                                          _act + "field",
-                                          attrs({ { "target", id },
-                                                  { "width", 1.0 } }))));
-
-            if (_row.field == 0)
-            {
-                rows.push_back(form_row("lowest bit",
-                                        number(_row.lsb,
-                                               "lsb",
-                                               0,
-                                               top)));
-                rows.push_back(form_row("width",
-                                        number(_row.width,
-                                               "width",
-                                               1,
-                                               _model.doc.width)));
-            }
-
-            std::vector<std::string> encodings;
-
-            for (int i = 0; i < ENCODING_COUNT; ++i)
-            {
-                encodings.emplace_back(
-                    encoding_name(static_cast<DEncoding>(i)));
-            }
-
-            rows.push_back(form_row("encoding",
-                                    combo(encodings,
-                                          static_cast<long>(_row.enc),
-                                          _act + "encoding",
-                                          attrs({ { "target", id },
-                                                  { "width", 1.0 } }))));
-
-            if (_row.enc == DEncoding::offset_binary)
-            {
-                rows.push_back(form_row(
-                    "bias",
-                    int_field(static_cast<long>(_row.bias),
-                              _act + "bias",
-                              attrs({ { "target", id },
-                                      { "width", 1.0 },
-                                      { "key", "bias" } }))));
-            }
-
-            rows.push_back(form_row(
-                "number",
-                text_field(format_signed(_row.number),
-                           _act + "number",
-                           attrs({ { "target", id },
-                                   { "key", "number" },
-                                   { "tooltip", "a signed number: -3, 0x1F, "
-                                                "0b101" } }))));
-
-            const int         width = std::max(1,
-                                               _resolved.span_width);
-            const DValueRange range = range_of(_row.enc,
-                                               width,
-                                               _row.bias);
-
-            rows.push_back(form_row(
-                "holds",
-                muted(format_signed(range.low) + " .. " +
-                      format_signed(range.high) + " in " +
-                      format_dec(static_cast<DU64>(width)) + " bits")));
-            break;
-        }
+            return field_value_rows(_model,
+                                    _row,
+                                    _resolved,
+                                    _act);
 
         case DDefKind::literal:
-            rows.push_back(form_row(
-                "value",
-                text_field(_row.negative
-                               ? format_signed(sign_extend(_resolved.value,
-                                                           _model.doc.width))
-                               : "0x" + format_hex(_row.literal,
-                                                   0,
-                                                   true),
-                           _act + "literal",
-                           attrs({ { "target", id },
-                                   { "key", "literal" },
-                                   { "tooltip", "0x1F, 31, 037, 0b11111, "
-                                                "or a negative number" } }))));
-            rows.push_back(table_row({ label(""),
-                                       toggle("written as negative",
-                                              _row.negative,
-                                              _act + "negative",
-                                              attrs({ { "target", id } })) }));
-            rows.push_back(form_row(
-                "least digits",
-                int_field(_row.digits,
-                          _act + "digits",
-                          attrs({ { "target", id },
-                                  { "min", 0L },
-                                  { "max", 64L },
-                                  { "width", 1.0 },
-                                  { "key", "digits" },
-                                  { "tooltip", "the fewest digits the "
-                                               "header writes it with: "
-                                               "0x0A00 is 4; 0 for as "
-                                               "few as it needs" } }))));
-            break;
+            return literal_rows(_model,
+                                _row,
+                                _resolved,
+                                _act);
 
         case DDefKind::expression:
-            rows.push_back(form_row(
+            return { form_row(
                 "C expression",
                 text_field(_row.expr,
                            _act + "expr",
-                           attrs({ { "target", id },
+                           attrs({ { "target", _row.id },
                                    { "key", "expr" },
                                    { "multiline", true },
                                    { "height", 76.0 },
@@ -2348,48 +2548,14 @@ definition_rows(
                                                 "BIT(n), MASK(w) and "
                                                 "GENMASK(hi, lo). Supports "
                                                 "multiline C-style backslash "
-                                                "continuations." } }))));
-            break;
+                                                "continuations." } }))) };
 
         case DDefKind::macro:
-            rows.push_back(form_row("parameters",
-                                    text_field(_row.params,
-                                               _act + "params",
-                                               attrs({ { "target", id },
-                                                       { "key", "params" },
-                                                       { "placeholder",
-                                                         "x, v" } }))));
-            if (_row.params.empty())
-            {
-                rows.push_back(table_row({
-                    label(""),
-                    toggle("function-like: NAME()",
-                           _row.callable,
-                           _act + "callable",
-                           attrs({ { "target", id },
-                                   { "tooltip", "a macro that takes no "
-                                                "arguments but is called "
-                                                "with parentheses" } })) }));
-            }
-
-            rows.push_back(form_row("body",
-                                    text_field(_row.body,
-                                               _act + "body",
-                                               attrs({ { "target", id },
-                                                       { "key", "body" },
-                                                       { "multiline", true },
-                                                       { "height", 90.0 },
-                                                       { "tooltip",
-                                                         "C, with {NAME} "
-                                                         "for a symbol's "
-                                                         "macro name. Its "
-                                                         "lines are kept "
-                                                         "as they are "
-                                                         "written" } }))));
-            break;
+            return macro_rows(_row,
+                              _act);
     }
 
-    return rows;
+    return templates();
 }
 
 /**
@@ -2527,6 +2693,45 @@ issue_list(
 }
 
 /**
+ * @brief A range's toggles over its children: its name as their prefix,
+ *        their rows collapsed, and their allocations exclusive.
+ *
+ * @param[in]     _row   the range.
+ * @param[in,out] _rows  the form's rows, added to.
+ */
+void
+range_toggles(
+    const DRow& _row,
+    templates&  _rows
+)
+{
+    const long id = static_cast<long>(_row.id);
+
+    _rows.push_back(table_row({ label(""),
+        toggle("Use name as prefix",
+               _row.name_children,
+               "row.name_children",
+               attrs({ { "target", id },
+                       { "tooltip", "Prepend this range name to "
+                                    "nested symbol names" } })) }));
+    _rows.push_back(table_row({ label(""),
+        toggle("Collapse children",
+               _row.collapsed,
+               "row.collapsed",
+               attrs({ { "target", id } })) }));
+    _rows.push_back(table_row({ label(""),
+        toggle("Exclusive children",
+               _row.exclusive,
+               "row.exclusive",
+               attrs({ { "target", id },
+                       { "tooltip", "Warn for conflicting sibling "
+                                    "allocations; contained ranges "
+                                    "are allowed" } })) }));
+
+    return;
+}
+
+/**
  * @brief The inspector for a symbol: one form, top to bottom - its definition,
  *        then the value it comes to, then its naming and format, each part
  *        under a heading of its own - and its issues; a range has the add
@@ -2578,28 +2783,11 @@ symbol_inspector(
         top.push_back(std::move(each));
     }
 
+    // a range's children: named under it, collapsed, exclusive
     if (_row.def == DDefKind::range)
     {
-        top.push_back(table_row({ label(""),
-            toggle("Use name as prefix",
-                   _row.name_children,
-                   "row.name_children",
-                   attrs({ { "target", static_cast<long>(_row.id) },
-                           { "tooltip", "Prepend this range name to "
-                                        "nested symbol names" } })) }));
-        top.push_back(table_row({ label(""),
-            toggle("Collapse children",
-                   _row.collapsed,
-                   "row.collapsed",
-                   attrs({ { "target", static_cast<long>(_row.id) } })) }));
-        top.push_back(table_row({ label(""),
-            toggle("Exclusive children",
-                   _row.exclusive,
-                   "row.exclusive",
-                   attrs({ { "target", static_cast<long>(_row.id) },
-                           { "tooltip", "Warn for conflicting sibling "
-                                        "allocations; contained ranges "
-                                        "are allowed" } })) }));
+        range_toggles(_row,
+                      top);
     }
 
     // a range holds rows: the add control adds into it
@@ -3239,6 +3427,66 @@ issues_tab(
 }
 
 /**
+ * @brief The Grid lines window's cells: proportional, a row is as tall as its
+ *        share of a cell's width, and the cell height waits, unused, for that
+ *        to be turned off; the gap and the rounding wait for the cells to be
+ *        boxes; then the columns' widths, the indent and the indices.
+ *
+ * @param[in] _model  the document in front.
+ * @return the form's rows.
+ */
+templates
+cell_rows(
+    const model& _model
+)
+{
+    const DGridSettings& grid  = _model.doc.grid;
+    templates            cells = setting_rows(_model,
+                                              { "grid.fill",
+                                                "grid.square_cells",
+                                                "grid.cell_width" });
+
+    // waiting
+    //   a setting's row, enabled only while it has an effect.
+    auto waiting = [&_model, &cells](const char* _path,
+                                     bool        _enabled)
+    {
+        const setting* found = find_setting(_path);
+
+        if (found != nullptr)
+        {
+            cells.push_back(form_row(found->label,
+                                     setting_control(_model,
+                                                     _path,
+                                                     attrs({ { "enabled",
+                                                               _enabled } }))));
+        }
+
+        return;
+    };
+
+    waiting("grid.cell_ratio",
+            grid.square_cells);
+    waiting("grid.cell_height",
+            !grid.square_cells);
+    waiting("grid.cell_gap",
+            grid.show_cell_boxes);
+    waiting("grid.rounding",
+            grid.show_cell_boxes);
+
+    for (element_template& each : setting_rows(
+                                      _model,
+                                      {
+                                      "grid.name_width", "grid.value_width",
+                                      "grid.indent", "grid.index_every" }))
+    {
+        cells.push_back(std::move(each));
+    }
+
+    return cells;
+}
+
+/**
  * @brief The Grid lines window, and the grid's cells: each kind of line, shown
  *        or not, its thickness and colour; the cells' shape, and the indices
  *        and digits.
@@ -3282,51 +3530,8 @@ grid_tab(
                             base + ".style") }));
     }
 
-    // the cells: proportional, a row is as tall as its share of a cell's
-    // width, and the cell height waits, unused, for that to be turned off;
-    // the gap and the rounding wait for the cells to be boxes
-    const DGridSettings& grid  = _model.doc.grid;
-    templates            cells = setting_rows(_model,
-                                              { "grid.fill",
-                                                "grid.square_cells",
-                                                "grid.cell_width" });
-
-    // waiting
-    //   a setting's row, enabled only while it has an effect.
-    auto waiting = [&_model, &cells](const char* _path,
-                                     bool        _enabled)
-    {
-        const setting* found = find_setting(_path);
-
-        if (found != nullptr)
-        {
-            cells.push_back(form_row(found->label,
-                                     setting_control(_model,
-                                                     _path,
-                                                     attrs({ { "enabled",
-                                                               _enabled } }))));
-        }
-
-        return;
-    };
-
-    waiting("grid.cell_ratio",
-            grid.square_cells);
-    waiting("grid.cell_height",
-            !grid.square_cells);
-    waiting("grid.cell_gap",
-            grid.show_cell_boxes);
-    waiting("grid.rounding",
-            grid.show_cell_boxes);
-
-    for (element_template& each : setting_rows(
-                                      _model,
-                                      {
-                                      "grid.name_width", "grid.value_width",
-                                      "grid.indent", "grid.index_every" }))
-    {
-        cells.push_back(std::move(each));
-    }
+    // the cells: their shape, and each setting that waits on another
+    templates cells = cell_rows(_model);
 
     return hrow({
         panel("lines",
@@ -4022,13 +4227,501 @@ tab_items(
 }
 
 /**
+ * @brief The popup's first items for a row: its name, then renaming it,
+ *        copying and pasting code, adding, duplicating, deleting and moving
+ *        it; a group's opening and closing; the probe; and its issues.
+ *
+ * @param[in] _front     the document in front.
+ * @param[in] _row       the row.
+ * @param[in] _resolved  the row, resolved; or `nullptr`.
+ * @param[in] _issues    whether the row has issues.
+ * @return the items.
+ */
+templates
+row_edit_items(
+    const model&        _front,
+    const DRow&         _row,
+    const DResolvedRow* _resolved,
+    bool                _issues
+)
+{
+    const ui_state& ui = _front.ui;
+    const long      id = ui.menu_row;
+    templates       items;
+
+    items.push_back(label((_resolved != nullptr) ? _resolved->full
+                                                 : _row.name,
+                          attrs({ { "tone", "muted" } })));
+    items.push_back(separator());
+    items.push_back(menu_item(
+                        "Rename",
+                        (ui.menu_where == "grid") ? "rename.grid"
+                                                  : "rename.tree",
+                        attrs({ { "value", id },
+                                { "shortcut", "F2" } })));
+    items.push_back(menu_item("Copy as code",
+                              "code.copy",
+                              attrs({ { "value", id },
+                                      { "shortcut",
+                                        "Ctrl+Shift+C" } })));
+    items.push_back(menu_item(
+        can_contain(_row) ? "Paste code into it"
+                          : "Paste code after it",
+        "code.paste",
+        attrs({ { "value", id }, { "shortcut", "Ctrl+Shift+V" } })));
+    items.push_back(separator());
+    items.push_back(menu(can_contain(_row)
+                             ? "Add into it"
+                             : "Add after it",
+                         add_items()));
+    items.push_back(menu_item("Duplicate",
+                              "edit.duplicate",
+                              attrs({ { "shortcut", "Ctrl+D" } })));
+    items.push_back(menu_item("Delete",
+                              "edit.delete",
+                              attrs({ { "shortcut", "Del" } })));
+    items.push_back(menu_item("Move up",
+                              "edit.move_up",
+                              attrs({ { "shortcut", "Alt+Up" } })));
+    items.push_back(menu_item("Move down",
+                              "edit.move_down",
+                              attrs({ { "shortcut", "Alt+Down" } })));
+
+    // a group, opened or closed with every group in it
+    if (can_contain(_row))
+    {
+        items.push_back(separator());
+        items.push_back(menu_item("Expand all inside",
+                                  "tree.open_all",
+                                  attrs({ { "value", id } })));
+        items.push_back(menu_item("Collapse all inside",
+                                  "tree.close_all",
+                                  attrs({ { "value", id } })));
+    }
+
+    // a row with a value: into the probe
+    if ( (_resolved != nullptr) &&
+         (_resolved->has_value) )
+    {
+        items.push_back(separator());
+        items.push_back(menu_item("Into the probe",
+                                  "probe.row",
+                                  attrs({ { "value", id } })));
+    }
+
+    // a row with issues: the Issues tab
+    if (_issues)
+    {
+        items.push_back(menu_item("Show its issues",
+                                  "tab.show",
+                                  attrs({ { "value", 3L } })));
+    }
+
+    return items;
+}
+
+/**
+ * @brief The popup's last items for a row: what it shows - it, the rows
+ *        selected with it, or the block selected around it - and the order
+ *        rows are shown in.
+ *
+ * @param[in]     _front     the document in front.
+ * @param[in]     _row       the row.
+ * @param[in]     _resolved  the row, resolved; or `nullptr`.
+ * @param[in,out] _items     the items, added to.
+ */
+void
+row_show_items(
+    const model&        _front,
+    const DRow&         _row,
+    const DResolvedRow* _resolved,
+    templates&          _items
+)
+{
+    const ui_state&   ui     = _front.ui;
+    const bool        many   = ( (is_selected(_front,
+                                              ui.menu_row)) &&
+                                 (ui.selection.size() > 1) );
+    const bool        parent = ( (can_contain(_row)) &&
+                                 (!_row.children.empty()) );
+    const std::string name   =
+        (_resolved == nullptr)     ? _row.name
+      : (_resolved->full.empty())  ? _resolved->local
+                                   : _resolved->full;
+    const std::string what   =
+        many ? format_dec(static_cast<DU64>(ui.selection.size())) +
+                   " rows selected"
+      : (parent) ? name + " and its rows"
+                 : name;
+
+    _items.push_back(separator());
+    _items.push_back(menu(many ? "Show in the rows selected"
+                        : (_row.kind == DRowKind::group)
+                             ? "Show in this group"
+                        : (parent)
+                             ? "Show in this range"
+                             : "Show in this row",
+                          display_items(_front,
+                                        many ? ui.selection
+                                             : std::vector<int>{
+                                                   ui.menu_row },
+                                        0,
+                                        -1,
+                                        what)));
+
+    // a block selected around it
+    if ( (!ui.grid_rect_rows.empty()) &&
+         (std::find(ui.grid_rect_rows.begin(),
+                    ui.grid_rect_rows.end(),
+                    ui.menu_row) != ui.grid_rect_rows.end()) )
+    {
+        _items.push_back(menu("Show in the block selected",
+                              display_items(_front,
+                                            ui.grid_rect_rows,
+                                            ui.grid_rect_low,
+                                            ui.grid_rect_high,
+                                            format_dec(
+                                                static_cast<DU64>(
+                                                    ui.grid_rect_rows
+                                                        .size())) +
+                                                " rows")));
+    }
+
+    _items.push_back(menu("Sort rows by",
+                          sort_items(_front)));
+
+    return;
+}
+
+/**
+ * @brief The popup's items for a row: its edits, then what it shows.
+ *
+ * @param[in] _front  the document in front, its menu opened for a row.
+ * @return the items; none where the row is gone.
+ */
+templates
+row_items(
+    const model& _front
+)
+{
+    const ui_state&     ui       = _front.ui;
+    const DRow*         r        = find_row(_front.doc,
+                                            ui.menu_row);
+    const DResolvedRow* resolved = _front.res.find(ui.menu_row);
+    bool                issues   = false;
+
+    // a row gone since the menu opened
+    if (r == nullptr)
+    {
+        return templates();
+    }
+
+    for (const DIssue& each : _front.res.issues)
+    {
+        issues = ( (issues) ||
+                   (each.row == ui.menu_row) );
+    }
+
+    templates items = row_edit_items(_front,
+                                     *r,
+                                     resolved,
+                                     issues);
+
+    row_show_items(_front,
+                   *r,
+                   resolved,
+                   items);
+
+    return items;
+}
+
+/**
+ * @brief The popup's items for a segment of the grid's columns: its bits;
+ *        renaming, collapsing or removing it; and what its bits show, in
+ *        every row.
+ *
+ * @param[in] _front  the document in front, its menu opened for a segment.
+ * @return the items.
+ */
+templates
+segment_items(
+    const model& _front
+)
+{
+    const ui_state&  ui        = _front.ui;
+    const bool       user      = ( (ui.menu_segment >= 0) &&
+                                   (static_cast<std::size_t>(
+                                        ui.menu_segment) <
+                                    _front.doc.segments.size()) );
+    const bool       collapsed =
+        ( (user) &&
+          (_front.doc.segments[static_cast<std::size_t>(
+               ui.menu_segment)].collapsed) );
+    const long       index     = user ? static_cast<long>(ui.menu_segment)
+                                      : -1L;
+    const option_set band      =
+        attrs({ { "value", index },
+                { "lsb", static_cast<long>(ui.menu_lsb) },
+                { "msb", static_cast<long>(ui.menu_msb) } });
+    templates        items;
+
+    items.push_back(label("bits " +
+                              format_dec(static_cast<DU64>(ui.menu_msb)) +
+                              ".." +
+                              format_dec(static_cast<DU64>(ui.menu_lsb)),
+                          attrs({ { "tone", "muted" } })));
+    items.push_back(separator());
+    items.push_back(menu_item("Rename",
+                              "rename.segment",
+                              band));
+    items.push_back(menu_item(collapsed ? "Expand" : "Collapse",
+                              "grid.segment",
+                              band));
+
+    // a segment of the user's: removed
+    if (user)
+    {
+        items.push_back(menu_item("Remove the segment",
+                                  "segment.remove",
+                                  attrs({ { "value", index } })));
+    }
+
+    // what its bits show, in every row
+    items.push_back(separator());
+    items.push_back(menu("Show in these bits",
+                         display_items(_front,
+                                       {},
+                                       ui.menu_lsb,
+                                       ui.menu_msb,
+                                       "every row")));
+
+    return items;
+}
+
+/**
+ * @brief The popup's items for a probe or usage row: where it is shown,
+ *        another of it, removing it, and clearing the probe.
+ *
+ * @param[in] _front  the document in front, its menu opened for the row.
+ * @return the items; none where the row is gone.
+ */
+templates
+special_items(
+    const model& _front
+)
+{
+    const DSpecialRow* one = find_special(_front.doc.grid,
+                                          _front.ui.menu_special);
+    templates          items;
+
+    // a row gone since the menu opened
+    if (one == nullptr)
+    {
+        return items;
+    }
+
+    const long id    = one->id;
+    const bool probe = (one->kind == DSpecialKind::probe);
+
+    // place
+    //   a "special.place" item, checked where the row is.
+    auto place = [&items, id, one](const char*   _label,
+                                   DSpecialPlace _where)
+    {
+        items.push_back(menu_item(
+            _label,
+            "special.place",
+            attrs({ { "value", id },
+                    { "place", std::string(place_name(_where)) },
+                    { "parent", 0L },
+                    { "before", 0L },
+                    { "ahead", 0L },
+                    { "checkable", true },
+                    { "checked", one->place == _where },
+                    { "enabled", ( (one->place != _where) ||
+                                   (_where !=
+                                    DSpecialPlace::tree) ) } })));
+
+        return;
+    };
+
+    items.push_back(label(probe ? "the probe" : "the usage",
+                          attrs({ { "tone", "muted" } })));
+    items.push_back(separator());
+    place("Pin to the top",
+          DSpecialPlace::top);
+    place("Pin to the bottom",
+          DSpecialPlace::bottom);
+    place("Among the rows",
+          DSpecialPlace::tree);
+    items.push_back(label(probe ? "drag it by its name to place it "
+                                  "among the rows"
+                                : "drag it by its name into a group "
+                                  "to count only the group's",
+                          attrs({ { "tone", "muted" } })));
+    items.push_back(separator());
+    items.push_back(menu_item(probe ? "Add another probe row"
+                                    : "Add another usage row",
+                              "special.duplicate",
+                              attrs({ { "value", id } })));
+    items.push_back(menu_item("Remove this row",
+                              "special.remove",
+                              attrs({ { "value", id } })));
+
+    // the probe: cleared
+    if (probe)
+    {
+        items.push_back(separator());
+        items.push_back(menu_item("Clear the probe",
+                                  "probe.clear",
+                                  attrs({ { "value", 0L } })));
+    }
+
+    return items;
+}
+
+/**
+ * @brief The popup's items for the symbols and value columns' heading: the
+ *        order they show the rows in, what they list them by, and which of
+ *        them are shown.
+ *
+ * @param[in] _front  the document in front.
+ * @return the items.
+ */
+templates
+columns_items(
+    const model& _front
+)
+{
+    templates items = sort_items(_front);
+
+    items.push_back(separator());
+    items.push_back(menu("Symbols by",
+                         names_by_items(_front)));
+    items.push_back(separator());
+    items.push_back(setting_toggle(_front,
+                                   "Symbols column",
+                                   "grid.show_names"));
+    items.push_back(setting_toggle(_front,
+                                   "Value column",
+                                   "grid.show_values"));
+    items.push_back(setting_toggle(_front,
+                                   "Value before Symbols",
+                                   "grid.values_first"));
+
+    return items;
+}
+
+/**
+ * @brief The popup's items for the add control: each kind to add, then the
+ *        probe's and the usage's rows, shown or not.
+ *
+ * @param[in] _front  the document in front.
+ * @return the items.
+ */
+templates
+add_menu_items(
+    const model& _front
+)
+{
+    const bool probe = _front.doc.grid.show_probe;
+    const bool usage = _front.doc.grid.show_usage;
+    templates  items = add_items();
+
+    items.push_back(separator());
+    items.push_back(menu_item(
+                        "Show probe",
+                        "set",
+                        attrs({ { "target", "grid.show_probe" },
+                                { "value", !probe },
+                                { "checkable", true },
+                                { "checked", probe } })));
+    items.push_back(menu_item(
+                        "Show allocated",
+                        "set",
+                        attrs({ { "target", "grid.show_usage" },
+                                { "value", !usage },
+                                { "checkable", true },
+                                { "checked", usage } })));
+
+    return items;
+}
+
+/**
+ * @brief The popup's items for the sheet: adding, pasting and copying code,
+ *        opening and closing every group, the rows' order, and what every
+ *        row shows, with the display rules over them.
+ *
+ * @param[in] _front  the document in front.
+ * @return the items.
+ */
+templates
+sheet_items(
+    const model& _front
+)
+{
+    const long display = static_cast<long>(tool::display);
+    const bool rules   = !_front.doc.grid.rules.empty();
+    templates  items;
+    templates  everywhere;
+
+    items.push_back(menu("Add",
+                         add_items()));
+    items.push_back(menu_item("Paste code",
+                              "code.paste",
+                              attrs({ { "value", 0L },
+                                      { "shortcut", "Ctrl+Shift+V" } })));
+    items.push_back(menu_item("Copy the whole sheet as code",
+                              "code.copy",
+                              attrs({ { "value", 0L } })));
+    items.push_back(separator());
+    items.push_back(menu_item("Expand all groups",
+                              "tree.open_all",
+                              attrs({ { "value", 0L },
+                                      { "shortcut",
+                                        "Ctrl+Shift+Plus" } })));
+    items.push_back(menu_item("Collapse all groups",
+                              "tree.close_all",
+                              attrs({ { "value", 0L },
+                                      { "shortcut",
+                                        "Ctrl+Shift+Minus" } })));
+    items.push_back(separator());
+    items.push_back(menu("Sort rows by",
+                         sort_items(_front)));
+
+    // what every row shows, and the display rules over them
+    everywhere.push_back(setting_toggle(_front,
+                                        "Digits in cells",
+                                        "grid.show_digits"));
+    everywhere.push_back(setting_toggle(_front,
+                                        "Names across ranges",
+                                        "grid.show_labels"));
+    everywhere.push_back(setting_toggle(_front,
+                                        "Colours",
+                                        "grid.show_colours"));
+    everywhere.push_back(separator());
+    everywhere.push_back(menu_item("Every display rule...",
+                                   "tool.open",
+                                   attrs({ { "value", display } })));
+    everywhere.push_back(menu_item("Clear the display rules",
+                                   "display.clear",
+                                   attrs({ { "value", 0L },
+                                           { "enabled", rules } })));
+    items.push_back(menu("Show everywhere",
+                         std::move(everywhere)));
+
+    return items;
+}
+
+/**
  * @brief The one popup the window has.
  *
  * @param[in] _view  the window and the document in front.
  * @return the popup.
  *
  * Its items are made from what the model says it was opened for: a row, a
- * segment of the grid's columns, a tab, or the sheet.
+ * segment of the grid's columns, a probe or usage row, a button over the
+ * symbols column, their heading, the add control, a tab, or the sheet.
  */
 element_template
 context_menu(
@@ -4039,255 +4732,22 @@ context_menu(
     const ui_state& ui    = front.ui;
     templates       items;
 
+    // what it was opened for
     if (ui.menu_kind == "tab")
     {
         items = tab_items(_view);
     }
     else if (ui.menu_kind == "row")
     {
-        const DRow*         r        = find_row(front.doc,
-                                                ui.menu_row);
-        const DResolvedRow* resolved = front.res.find(ui.menu_row);
-        const long          id       = ui.menu_row;
-        bool                issues   = false;
-
-        for (const DIssue& each : front.res.issues)
-        {
-            issues = ( (issues) ||
-                       (each.row == ui.menu_row) );
-        }
-
-        if (r != nullptr)
-        {
-            items.push_back(label((resolved != nullptr) ? resolved->full
-                                                        : r->name,
-                                  attrs({ { "tone", "muted" } })));
-            items.push_back(separator());
-            items.push_back(menu_item(
-                                "Rename",
-                                (ui.menu_where == "grid") ? "rename.grid"
-                                                          : "rename.tree",
-                                attrs({ { "value", id },
-                                        { "shortcut", "F2" } })));
-            items.push_back(menu_item("Copy as code",
-                                      "code.copy",
-                                      attrs({ { "value", id },
-                                              { "shortcut",
-                                                "Ctrl+Shift+C" } })));
-            items.push_back(menu_item(
-                can_contain(*r) ? "Paste code into it"
-                                             : "Paste code after it",
-                "code.paste",
-                attrs({ { "value", id }, { "shortcut", "Ctrl+Shift+V" } })));
-            items.push_back(separator());
-            items.push_back(menu(can_contain(*r)
-                                     ? "Add into it"
-                                     : "Add after it",
-                                 add_items()));
-            items.push_back(menu_item("Duplicate",
-                                      "edit.duplicate",
-                                      attrs({ { "shortcut", "Ctrl+D" } })));
-            items.push_back(menu_item("Delete",
-                                      "edit.delete",
-                                      attrs({ { "shortcut", "Del" } })));
-            items.push_back(menu_item("Move up",
-                                      "edit.move_up",
-                                      attrs({ { "shortcut", "Alt+Up" } })));
-            items.push_back(menu_item("Move down",
-                                      "edit.move_down",
-                                      attrs({ { "shortcut", "Alt+Down" } })));
-
-            // a group, opened or closed with every group in it
-            if (can_contain(*r))
-            {
-                items.push_back(separator());
-                items.push_back(menu_item("Expand all inside",
-                                          "tree.open_all",
-                                          attrs({ { "value", id } })));
-                items.push_back(menu_item("Collapse all inside",
-                                          "tree.close_all",
-                                          attrs({ { "value", id } })));
-            }
-
-            if ( (resolved != nullptr) &&
-                 (resolved->has_value) )
-            {
-                items.push_back(separator());
-                items.push_back(menu_item("Into the probe",
-                                          "probe.row",
-                                          attrs({ { "value", id } })));
-            }
-
-            if (issues)
-            {
-                items.push_back(menu_item("Show its issues",
-                                          "tab.show",
-                                          attrs({ { "value", 3L } })));
-            }
-
-            // what it shows - it, the rows selected with it, or the block
-            // selected around it - and the order rows are shown in
-            const bool        many = ( (is_selected(front,
-                                                    ui.menu_row)) &&
-                                       (ui.selection.size() > 1) );
-            const std::string name =
-                (resolved == nullptr)     ? r->name
-              : (resolved->full.empty())  ? resolved->local
-                                          : resolved->full;
-            const std::string what =
-                many ? format_dec(static_cast<DU64>(ui.selection.size())) +
-                           " rows selected"
-              : ( (can_contain(*r)) &&
-                  (!r->children.empty()) ) ? name + " and its rows"
-                                           : name;
-
-            items.push_back(separator());
-            items.push_back(menu(many ? "Show in the rows selected"
-                               : (r->kind == DRowKind::group)
-                                    ? "Show in this group"
-                               : ( (can_contain(*r)) &&
-                                   (!r->children.empty()) )
-                                    ? "Show in this range"
-                                    : "Show in this row",
-                                 display_items(front,
-                                               many ? ui.selection
-                                                    : std::vector<int>{
-                                                          ui.menu_row },
-                                               0,
-                                               -1,
-                                               what)));
-
-            if ( (!ui.grid_rect_rows.empty()) &&
-                 (std::find(ui.grid_rect_rows.begin(),
-                            ui.grid_rect_rows.end(),
-                            ui.menu_row) != ui.grid_rect_rows.end()) )
-            {
-                items.push_back(menu("Show in the block selected",
-                                     display_items(front,
-                                                   ui.grid_rect_rows,
-                                                   ui.grid_rect_low,
-                                                   ui.grid_rect_high,
-                                                   format_dec(
-                                                       static_cast<DU64>(
-                                                           ui.grid_rect_rows
-                                                               .size())) +
-                                                       " rows")));
-            }
-
-            items.push_back(menu("Sort rows by",
-                                 sort_items(front)));
-        }
+        items = row_items(front);
     }
     else if (ui.menu_kind == "segment")
     {
-        const bool       user = ( (ui.menu_segment >= 0) &&
-                                  (static_cast<std::size_t>(ui.menu_segment) <
-                                   front.doc.segments.size()) );
-        const bool       collapsed =
-            ( (user) &&
-              (front.doc.segments[static_cast<std::size_t>(
-                   ui.menu_segment)].collapsed) );
-        const long       index = user ? static_cast<long>(ui.menu_segment)
-                                      : -1L;
-        const option_set band =
-            attrs({ { "value", index },
-                    { "lsb", static_cast<long>(ui.menu_lsb) },
-                    { "msb", static_cast<long>(ui.menu_msb) } });
-
-        items.push_back(label("bits " +
-                                  format_dec(static_cast<DU64>(ui.menu_msb)) +
-                                  ".." +
-                                  format_dec(static_cast<DU64>(ui.menu_lsb)),
-                              attrs({ { "tone", "muted" } })));
-        items.push_back(separator());
-        items.push_back(menu_item("Rename",
-                                  "rename.segment",
-                                  band));
-        items.push_back(menu_item(collapsed ? "Expand" : "Collapse",
-                                  "grid.segment",
-                                  band));
-
-        if (user)
-        {
-            items.push_back(menu_item("Remove the segment",
-                                      "segment.remove",
-                                      attrs({ { "value", index } })));
-        }
-
-        // what its bits show, in every row
-        items.push_back(separator());
-        items.push_back(menu("Show in these bits",
-                             display_items(front,
-                                           {},
-                                           ui.menu_lsb,
-                                           ui.menu_msb,
-                                           "every row")));
+        items = segment_items(front);
     }
     else if (ui.menu_kind == "special")
     {
-        // a right-click on a probe or usage row: where it is shown, and how
-        // many there are
-        const DSpecialRow* one = find_special(front.doc.grid,
-                                              ui.menu_special);
-
-        if (one != nullptr)
-        {
-            const long id    = one->id;
-            const bool probe = (one->kind == DSpecialKind::probe);
-
-            // place
-            //   a "special.place" item, checked where the row is.
-            auto place = [&items, id, one](const char*   _label,
-                                           DSpecialPlace _where)
-            {
-                items.push_back(menu_item(
-                    _label,
-                    "special.place",
-                    attrs({ { "value", id },
-                            { "place", std::string(place_name(_where)) },
-                            { "parent", 0L },
-                            { "before", 0L },
-                            { "ahead", 0L },
-                            { "checkable", true },
-                            { "checked", one->place == _where },
-                            { "enabled", ( (one->place != _where) ||
-                                           (_where !=
-                                            DSpecialPlace::tree) ) } })));
-
-                return;
-            };
-
-            items.push_back(label(probe ? "the probe" : "the usage",
-                                  attrs({ { "tone", "muted" } })));
-            items.push_back(separator());
-            place("Pin to the top",
-                  DSpecialPlace::top);
-            place("Pin to the bottom",
-                  DSpecialPlace::bottom);
-            place("Among the rows",
-                  DSpecialPlace::tree);
-            items.push_back(label(probe ? "drag it by its name to place it "
-                                          "among the rows"
-                                        : "drag it by its name into a group "
-                                          "to count only the group's",
-                                  attrs({ { "tone", "muted" } })));
-            items.push_back(separator());
-            items.push_back(menu_item(probe ? "Add another probe row"
-                                            : "Add another usage row",
-                                      "special.duplicate",
-                                      attrs({ { "value", id } })));
-            items.push_back(menu_item("Remove this row",
-                                      "special.remove",
-                                      attrs({ { "value", id } })));
-
-            if (probe)
-            {
-                items.push_back(separator());
-                items.push_back(menu_item("Clear the probe",
-                                          "probe.clear",
-                                          attrs({ { "value", 0L } })));
-            }
-        }
+        items = special_items(front);
     }
     else if (ui.menu_kind == "names_by")
     {
@@ -4299,101 +4759,15 @@ context_menu(
     }
     else if (ui.menu_kind == "columns")
     {
-        // a right-click on the symbols and value columns' heading: the
-        // order they show the rows in, what they list them by, and which
-        // of them are shown
-        items = sort_items(front);
-        items.push_back(separator());
-        items.push_back(menu("Symbols by",
-                             names_by_items(front)));
-        items.push_back(separator());
-        items.push_back(setting_toggle(front,
-                                       "Symbols column",
-                                       "grid.show_names"));
-        items.push_back(setting_toggle(front,
-                                       "Value column",
-                                       "grid.show_values"));
-        items.push_back(setting_toggle(front,
-                                       "Value before Symbols",
-                                       "grid.values_first"));
+        items = columns_items(front);
+    }
+    else if (ui.menu_where == "add")
+    {
+        items = add_menu_items(front);
     }
     else
     {
-        if (ui.menu_where == "add")
-        {
-            for (element_template& each : add_items())
-            {
-                items.push_back(std::move(each));
-            }
-            items.push_back(separator());
-            const bool probe = front.doc.grid.show_probe;
-            const bool usage = front.doc.grid.show_usage;
-
-            items.push_back(menu_item(
-                                "Show probe",
-                                "set",
-                                attrs({ { "target", "grid.show_probe" },
-                                        { "value", !probe },
-                                        { "checkable", true },
-                                        { "checked", probe } })));
-            items.push_back(menu_item(
-                                "Show allocated",
-                                "set",
-                                attrs({ { "target", "grid.show_usage" },
-                                        { "value", !usage },
-                                        { "checkable", true },
-                                        { "checked", usage } })));
-        }
-        else
-        {
-        items.push_back(menu("Add",
-                             add_items()));
-        items.push_back(menu_item("Paste code",
-                                  "code.paste",
-                                  attrs({ { "value", 0L },
-                                          { "shortcut", "Ctrl+Shift+V" } })));
-        items.push_back(menu_item("Copy the whole sheet as code",
-                                  "code.copy",
-                                  attrs({ { "value", 0L } })));
-        items.push_back(separator());
-        items.push_back(menu_item("Expand all groups",
-                                  "tree.open_all",
-                                  attrs({ { "value", 0L },
-                                          { "shortcut",
-                                            "Ctrl+Shift+Plus" } })));
-        items.push_back(menu_item("Collapse all groups",
-                                  "tree.close_all",
-                                  attrs({ { "value", 0L },
-                                          { "shortcut",
-                                            "Ctrl+Shift+Minus" } })));
-        items.push_back(separator());
-        items.push_back(menu("Sort rows by",
-                             sort_items(front)));
-        // what every row shows, and the display rules over them
-        templates  everywhere;
-        const long display = static_cast<long>(tool::display);
-        const bool rules   = !front.doc.grid.rules.empty();
-
-        everywhere.push_back(setting_toggle(front,
-                                            "Digits in cells",
-                                            "grid.show_digits"));
-        everywhere.push_back(setting_toggle(front,
-                                            "Names across ranges",
-                                            "grid.show_labels"));
-        everywhere.push_back(setting_toggle(front,
-                                            "Colours",
-                                            "grid.show_colours"));
-        everywhere.push_back(separator());
-        everywhere.push_back(menu_item("Every display rule...",
-                                       "tool.open",
-                                       attrs({ { "value", display } })));
-        everywhere.push_back(menu_item("Clear the display rules",
-                                       "display.clear",
-                                       attrs({ { "value", 0L },
-                                               { "enabled", rules } })));
-        items.push_back(menu("Show everywhere",
-                             std::move(everywhere)));
-        }
+        items = sheet_items(front);
     }
 
     return popup("context",
@@ -5029,6 +5403,98 @@ files_page(
 }
 
 /**
+ * @brief The places a row in the making can go: the sheet's own rows, and
+ *        each group or range, by its full name.
+ *
+ * @param[in]  _model   the document in front.
+ * @param[in]  _parent  the place it goes now.
+ * @param[out] _into    receives that place's index among them.
+ * @return the places' names.
+ */
+std::vector<std::string>
+place_names(
+    const model& _model,
+    int          _parent,
+    long*        _into
+)
+{
+    const std::vector<int>   places = container_choices(_model.doc);
+    std::vector<std::string> names;
+
+    for (std::size_t i = 0; i < places.size(); ++i)
+    {
+        const DResolvedRow* each = _model.res.find(places[i]);
+
+        names.push_back( (places[i] == 0) ? std::string("the sheet's own rows")
+                       : (each == nullptr) ? std::string("?")
+                       : (each->full.empty()) ? each->local
+                                              : each->full);
+
+        // the place it goes now
+        if (places[i] == _parent)
+        {
+            *_into = static_cast<long>(i);
+        }
+    }
+
+    return names;
+}
+
+/**
+ * @brief What a row in the making comes to, tried on a copy of the sheet: its
+ *        name and value, the issues it would have, and why it was refused.
+ *
+ * @param[in] _model  the document in front, whose row in the making it shows.
+ * @param[in] _group  whether the row is a group, which has no value.
+ * @return the parts.
+ */
+templates
+node_result(
+    const model& _model,
+    bool         _group
+)
+{
+    const node_draft& n = _model.ui.node;
+    templates         result;
+
+    // it resolves: its name, and its value
+    if (n.resolves)
+    {
+        const std::string named = n.resolved.full.empty() ? n.resolved.local
+                                                          : n.resolved.full;
+
+        result.push_back(coloured(_model,
+                                  named,
+                                  n.resolved.colour));
+
+        if ( (!_group) &&
+             (n.resolved.has_value) )
+        {
+            result.push_back(shared_form("node.value",
+                                         value_rows(_model,
+                                                    n.resolved)));
+        }
+    }
+
+    for (const DIssue& each : n.issues)
+    {
+        result.push_back(level_label(each.message,
+                                     each.level,
+                                     true));
+    }
+
+    // refused, and why
+    if (!n.refused.empty())
+    {
+        result.push_back(level_label(n.refused,
+                                     DSeverity::error,
+                                     true));
+    }
+
+    return result;
+}
+
+/**
  * @brief The Add node window's form.
  *
  * @param[in] _model  the document in front, whose row in the making it shows.
@@ -5050,25 +5516,10 @@ node_content(
     templates         top;
 
     // where it goes: the sheet's own rows, or a group or range
-    const std::vector<int>   places = container_choices(_model.doc);
-    std::vector<std::string> names;
-    long                     into   = 0;
-
-    for (std::size_t i = 0; i < places.size(); ++i)
-    {
-        const DResolvedRow* each = _model.res.find(places[i]);
-
-        names.push_back( (places[i] == 0) ? std::string("the sheet's own rows")
-                       : (each == nullptr) ? std::string("?")
-                       : (each->full.empty()) ? each->local
-                                              : each->full);
-
-        if (places[i] == n.parent)
-        {
-            into = static_cast<long>(i);
-        }
-    }
-
+    long                           into  = 0;
+    const std::vector<std::string> names = place_names(_model,
+                                                       n.parent,
+                                                       &into);
     const std::vector<std::string> kinds(NODE_KINDS,
                                          NODE_KINDS + NODE_KIND_COUNT);
 
@@ -5114,41 +5565,9 @@ node_content(
     }
 
     // what it comes to
-    templates result;
-
-    if (n.resolves)
-    {
-        const std::string named = n.resolved.full.empty() ? n.resolved.local
-                                                          : n.resolved.full;
-
-        result.push_back(coloured(_model,
-                                  named,
-                                  n.resolved.colour));
-
-        if ( (!group) &&
-             (n.resolved.has_value) )
-        {
-            result.push_back(shared_form("node.value",
-                                         value_rows(_model,
-                                                    n.resolved)));
-        }
-    }
-
-    for (const DIssue& each : n.issues)
-    {
-        result.push_back(level_label(each.message,
-                                     each.level,
-                                     true));
-    }
-
-    if (!n.refused.empty())
-    {
-        result.push_back(level_label(n.refused,
-                                     DSeverity::error,
-                                     true));
-    }
-
-    const bool can = n.refused.empty();
+    templates  result = node_result(_model,
+                                    group);
+    const bool can    = n.refused.empty();
 
     return {
         muted("A row of any kind, made in full before it is added. Each add "
@@ -5333,6 +5752,117 @@ add_node_window(
 }
 
 /**
+ * @brief Every setting the Options window's search finds, under its page's
+ *        title; a word where it finds none.
+ *
+ * @param[in] _view  the window and the document in front.
+ * @return the parts.
+ */
+templates
+found_settings(
+    const shell_view& _view
+)
+{
+    const shell_state& shell = _view.shell;
+    templates          shown;
+
+    for (int i = 0; i < OPTIONS_COUNT; ++i)
+    {
+        std::vector<std::string> hits;
+
+        for (const std::string& path : page_paths(i))
+        {
+            if (matches(path,
+                        shell.options_search))
+            {
+                hits.push_back(path);
+            }
+        }
+
+        // a page with settings the search finds
+        if (!hits.empty())
+        {
+            shown.push_back(separator(OPTIONS_PAGES[i]));
+            shown.push_back(form("options.found." +
+                                     format_dec(static_cast<DU64>(i)),
+                                 option_rows(_view,
+                                             hits),
+                                 170.0));
+        }
+    }
+
+    // none found
+    if (shown.empty())
+    {
+        shown.push_back(muted("No setting is called that."));
+    }
+
+    return shown;
+}
+
+/**
+ * @brief One of the Options window's pages: its title, what it is, its
+ *        settings, and the button its page has.
+ *
+ * @param[in] _view  the window and the document in front.
+ * @param[in] _page  the page, not the files'.
+ * @return the parts.
+ */
+templates
+options_page(
+    const shell_view& _view,
+    int               _page
+)
+{
+    const shell_state& shell = _view.shell;
+    templates          shown;
+
+    shown.push_back(label(OPTIONS_PAGES[_page],
+                          attrs({ { "tone", "heading" } })));
+
+    // what the page is: the sheet's, or the windows'
+    if (_page >= OPTIONS_SHEET)
+    {
+        shown.push_back(muted("The sheet's own, saved with it: " +
+                              _view.front.doc.title + ". Each change "
+                              "is a step to undo."));
+    }
+    else if (_page == 1)
+    {
+        shown.push_back(muted("Windows dock as Visual Studio's do: drag "
+                              "one by its tab onto another's, or to an "
+                              "edge. Window lays the sheets out, and "
+                              "resets the layout."));
+    }
+
+    shown.push_back(form("options.page." +
+                             format_dec(static_cast<DU64>(_page)),
+                         option_rows(_view,
+                                     page_paths(_page)),
+                         170.0));
+
+    // the page's button
+    if (_page == 0)
+    {
+        shown.push_back(hrow({ action_button(
+            "Every window at actual size",
+            "view.zoom_reset_all",
+            attrs({ { "tooltip", "each window's zoom back to 100%" } }),
+            !shell.zoom.empty()) }));
+    }
+    else if (_page == 1)
+    {
+        shown.push_back(hrow({ action_button(
+            "Reset the layout",
+            "window.reset_layout",
+            attrs({ { "tooltip", "this workspace's windows where a new "
+                                 "workspace has them" } })) }));
+    }
+
+    return shown;
+}
+
+/**
  * @brief The Options: every setting in one place, as Visual Studio's are.
  *
  * @param[in] _view  the window and the document in front.
@@ -5375,37 +5905,10 @@ options_window(
                                                static_cast<DU64>(i)) } })));
     }
 
+    // the search's settings, the files, or the page
     if (found)
     {
-        // every setting the search finds, under its page's title
-        for (int i = 0; i < OPTIONS_COUNT; ++i)
-        {
-            std::vector<std::string> hits;
-
-            for (const std::string& path : page_paths(i))
-            {
-                if (matches(path,
-                            shell.options_search))
-                {
-                    hits.push_back(path);
-                }
-            }
-
-            if (!hits.empty())
-            {
-                shown.push_back(separator(OPTIONS_PAGES[i]));
-                shown.push_back(form("options.found." +
-                                         format_dec(static_cast<DU64>(i)),
-                                     option_rows(_view,
-                                                 hits),
-                                     170.0));
-            }
-        }
-
-        if (shown.empty())
-        {
-            shown.push_back(muted("No setting is called that."));
-        }
+        shown = found_settings(_view);
     }
     else if (page == OPTIONS_FILES)
     {
@@ -5413,45 +5916,8 @@ options_window(
     }
     else
     {
-        shown.push_back(label(OPTIONS_PAGES[page],
-                              attrs({ { "tone", "heading" } })));
-
-        if (page >= OPTIONS_SHEET)
-        {
-            shown.push_back(muted("The sheet's own, saved with it: " +
-                                  _view.front.doc.title + ". Each change "
-                                  "is a step to undo."));
-        }
-        else if (page == 1)
-        {
-            shown.push_back(muted("Windows dock as Visual Studio's do: drag "
-                                  "one by its tab onto another's, or to an "
-                                  "edge. Window lays the sheets out, and "
-                                  "resets the layout."));
-        }
-
-        shown.push_back(form("options.page." +
-                                 format_dec(static_cast<DU64>(page)),
-                             option_rows(_view,
-                                         page_paths(page)),
-                             170.0));
-
-        if (page == 0)
-        {
-            shown.push_back(hrow({ action_button(
-                "Every window at actual size",
-                "view.zoom_reset_all",
-                attrs({ { "tooltip", "each window's zoom back to 100%" } }),
-                !shell.zoom.empty()) }));
-        }
-        else if (page == 1)
-        {
-            shown.push_back(hrow({ action_button(
-                "Reset the layout",
-                "window.reset_layout",
-                attrs({ { "tooltip", "this workspace's windows where a new "
-                                     "workspace has them" } })) }));
-        }
+        shown = options_page(_view,
+                             page);
     }
 
     return dock_window(
@@ -5473,6 +5939,38 @@ options_window(
                 { "zoom", static_cast<double>(zoom_of(shell,
                                                       "options")) },
                 { "zoom_action", "view.zoom" } }));
+}
+
+/**
+ * @brief The status bar, of the document in front: what it holds, its
+ *        selection's modes, the last action's words and whether they are an
+ *        error, and whether it is changed; a click opens the console.
+ *
+ * @param[in] _front  the document in front.
+ * @return the bar.
+ */
+element_template
+front_status(
+    const model& _front
+)
+{
+    const ui_state&   ui   = _front.ui;
+    const std::string mode = (ui.extend_mode)
+                             ? ( (ui.end_mode) ? "Extend Selection   End Mode"
+                                               : "Extend Selection" )
+                             : ( (ui.end_mode) ? "End Mode"
+                                               : "" );
+
+    return status_bar(attrs({ { "left", status_text(_front) },
+                              { "mode", mode },
+                              { "right", ui.status },
+                              { "error", ui.status_error },
+                              { "dirty", ui.dirty },
+                              { "action", "tool.open" },
+                              { "value", static_cast<long>(tool::console) },
+                              { "tooltip", "the console: every action so "
+                                           "far" },
+                              { "key", "status" } }));
 }
 
 }  // anonymous namespace
@@ -5525,27 +6023,8 @@ build_ui(
                   slot_name(tool_slot(each)) + "\n";
     }
 
-    const model& front = _view.front;
     templates    whole = { menus(_view),
-                          status_bar(attrs({
-                              { "left", status_text(front) },
-                              { "mode", std::string(
-                                            front.ui.extend_mode
-                                                ? (front.ui.end_mode
-                                                       ? "Extend Selection"
-                                                         "   End Mode"
-                                                       : "Extend Selection")
-                                                : (front.ui.end_mode
-                                                       ? "End Mode"
-                                                       : "")) },
-                              { "right", front.ui.status },
-                              { "error", front.ui.status_error },
-                              { "dirty", front.ui.dirty },
-                              { "action", "tool.open" },
-                              { "value", static_cast<long>(tool::console) },
-                              { "tooltip", "the console: every action so "
-                                           "far" },
-                              { "key", "status" } })),
+                          front_status(_view.front),
                           dock_space(attrs({ { "id", dock_text(here) },
                                              { "layout", layout },
                                              { "pinned", pinned },
