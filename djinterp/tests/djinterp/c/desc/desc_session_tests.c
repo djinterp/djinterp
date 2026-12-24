@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -1411,6 +1411,159 @@ d_tests_desc_french_subjunctive(
     D_TEST_CHECK(_suite,
                  reads);
     d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_none
+  French's where, what and none (DS163 A): "où est la boîte ?", "qu'est-ce
+que la boîte ?" read, "aucune boîte n'est ici" and its kin with "ne", and a
+singular after "pas de".
+  Tests the following:
+  - each read: where a noun or a pronoun is, what a thing is with "est-ce
+    que", none as the subject and as the object, "il n'y a pas de pile"
+  - English's where and none written in French, "ne" before the verb: "Où
+    est la boîte ?", "Aucune boîte n'est ici.", "Vous ne voyez aucune
+    pile.", for "you see no stacks" too, "Il n'y a aucun temps."
+*/
+static void
+d_tests_desc_french_none(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const read[] =
+    {
+        "où est la boîte ?",
+        "(question (clause be (subj (np box (det the))) (wh where)))",
+        "où est-elle ?",
+        "(question (clause be (subj (pronoun it)) (wh where)))",
+        "qu'est-ce que la boîte ?",
+        "(question (clause be (subj (np box (det the))) (comp (wh "
+        "what))))",
+        "aucune boîte n'est ici",
+        "(statement (clause be (subj (np box (det no))) (adv here)))",
+        "aucune pile ne contient 5",
+        "(statement (clause contain (subj (np stack (det no))) (obj 5)))",
+        "vous ne voyez aucune pile",
+        "(statement (clause see (subj (pronoun you)) (obj (np stack (det "
+        "no)))))",
+        "il n'y a pas de pile",
+        "(statement (clause exist (subj (np stack)) (not)))",
+        NULL
+    };
+    static const char* const written[] =
+    {
+        "where is the box?",        "Où est la boîte ?",
+        "where is it?",             "Où est-il ?",
+        "no box is here",           "Aucune boîte n'est ici.",
+        "no stack holds 5",         "Aucune pile ne tient 5.",
+        "you see no stacks",        "Vous ne voyez aucune pile.",
+        "there is no time",         "Il n'y a aucun temps.",
+        NULL
+    };
+    struct dj_desc* const en    = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr    = d_desc_new(&dj_desc_fr);
+    int                   reads = (fr != NULL);
+
+    // each sentence, read as it means
+    for (size_t i = 0;
+         ( (reads) &&
+           (read[i] != NULL) );
+         i += 2u)
+    {
+        reads = (strcmp(d_internal_tests_desc_meaning(fr,
+                                                      read[i]),
+                        read[i + 1u]) == 0);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "French's where, what and none read (DS163 A)");
+    D_TEST_CHECK(_suite,
+                 reads);
+
+    (void)d_test_suite_test(_suite,
+                            "English's where and none written in French, "
+                            "\"ne\" before the verb");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_french_plural
+  A plural costs French nothing it should not (DS163 A): a determiner
+spelled alike in each gender, "les", "ces", read in each; a word of no
+number of its own, "plusieurs", "au moins", plural; "chacun des" one; and a
+form spelled alike in two persons, "je peux", read in each.
+  Tests the following:
+  - each read at no cost, as it means: "les fichiers sont ici", "ces
+    fichiers sont vides", "vous voyez les temps" (its plural, the singular
+    a worse reading), "plusieurs nombres sont sur la pile", "la pile
+    contient au moins 2 nombres", "chacun des nombres est 5", "je peux
+    ajouter 5"
+*/
+static void
+d_tests_desc_french_plural(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const read[] =
+    {
+        "les fichiers sont ici",
+        "(statement (clause be (subj (np file (det the) (plural))) (adv "
+        "here)))",
+        "ces fichiers sont vides",
+        "(statement (clause be (subj (np file (det this) (plural))) (comp "
+        "(adj empty))))",
+        "vous voyez les temps",
+        "(statement (clause see (subj (pronoun you)) (obj (np time (det "
+        "the) (plural)))))",
+        "plusieurs nombres sont sur la pile",
+        "(statement (clause be (subj (np number (det several) (plural))) "
+        "(on (np stack (det the)))))",
+        "la pile contient au moins 2 nombres",
+        "(statement (clause contain (subj (np stack (det the))) (obj (np "
+        "number (num (rel >= 2)) (plural)))))",
+        "chacun des nombres est 5",
+        "(statement (clause be (subj (np one (det each) (of (np number "
+        "(det the) (plural))))) (comp 5)))",
+        "je peux ajouter 5",
+        "(statement (clause add (subj (pronoun I)) (obj 5) (modal can)))",
+        NULL
+    };
+    static struct dj_desc_report report;
+    struct dj_desc* const        fr      = d_desc_new(&dj_desc_fr);
+    int                          no_cost = (fr != NULL);
+
+    // each sentence: its first reading costs nothing, and means it
+    for (size_t i = 0;
+         ( (no_cost) &&
+           (read[i] != NULL) );
+         i += 2u)
+    {
+        no_cost = (d_desc_read(fr,
+                               read[i],
+                               strlen(read[i]),
+                               &report) == D_DESC_OK)  &&
+                  (report.count > 0u)                  &&
+                  (report.readings[0].penalty == 0u)   &&
+                  (strcmp(d_internal_tests_desc_meaning(fr,
+                                                        read[i]),
+                          read[i + 1u]) == 0);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "a plural, a word spelled alike in two genders "
+                            "or persons, read at no cost (DS163 A)");
+    D_TEST_CHECK(_suite,
+                 no_cost);
     d_desc_free(fr);
 
     return;
@@ -3799,6 +3952,8 @@ d_tests_desc(
     d_tests_desc_french_allowed(_suite);
     d_tests_desc_french_each(_suite);
     d_tests_desc_french_subjunctive(_suite);
+    d_tests_desc_french_none(_suite);
+    d_tests_desc_french_plural(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_ways_cost(_suite);
     d_tests_desc_reader(_suite);

@@ -261,3 +261,25 @@ vous voulez dépiler
 vous voulez l'empiler
 vous voulez empiler 5 sur la pile
 vous le prenez comme le sommet
+
+## ce que le français ne lisait pas encore (DS163 A) : « où », « qu'est-ce
+## que », lu, « aucun » avec « ne », un singulier après « pas de » ; et le
+## pluriel, qui ne coûte plus ce qu'il ne doit pas : « les », « ces »,
+## « mes » dans les deux genres, « plusieurs », « beaucoup de », « plus de »
+où est la boîte ?
+où sont les piles ?
+où est-elle ? => où est-il ?
+où êtes-vous ?
+qu'est-ce que la boîte ? => quelle est la boîte ?
+aucune boîte n'est ici
+aucune pile n'est vide
+aucune pile ne contient 5
+aucun nombre ne tombe
+vous ne voyez aucune pile
+il n'y a pas de pile
+les fichiers sont ici
+vous voyez les temps
+ces fichiers sont vides
+mes fichiers sont ici
+beaucoup de piles sont vides
+la pile contient plus de 3 nombres

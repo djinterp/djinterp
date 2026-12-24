@@ -26,7 +26,7 @@
 * path:      /src/djinterp/c/desc/desc_read.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -3533,9 +3533,45 @@ d_internal_desc_lemma_is(
 }
 
 /**
+ * @brief Whether a {=lemma} element's way through an entry, in a form's
+ *        features, is one taken already at the token.
+ *
+ * @param[in] _taken        the entries taken.
+ * @param[in] _taken_have   the features each was taken in.
+ * @param[in] _taken_count  how many were taken.
+ * @param[in] _entry        the entry.
+ * @param[in] _have         the features of its form.
+ * @return 1 when it is, else 0.
+ */
+static int
+d_internal_desc_lemma_taken(
+    const struct dj_desc_entry* const* _taken,
+    const dj_desc_features*            _taken_have,
+    size_t                             _taken_count,
+    const struct dj_desc_entry*        _entry,
+    dj_desc_features                   _have
+)
+{
+    // each way taken, against this one
+    for (size_t k = 0; k < _taken_count; ++k)
+    {
+        // the same entry, in the same features
+        if ( (_taken[k] == _entry) &&
+             (_taken_have[k] == _have) )
+        {
+            return 1;
+        }
+    }
+
+    return 0;
+}
+
+/**
  * @brief Reads a {=lemma} element: a word whose entry has that lemma or
  *        sense, in a form that agrees with what the element wants; one way on
- *        for each entry that reads so, and its agreement recorded.
+ *        for each entry that reads so in each set of features its forms
+ *        there say (French's "les" two, masculine and feminine), and its
+ *        agreement recorded.
  *
  * @note Where none reads, what was wanted is kept as expected
  *       (d_internal_desc_expect_lemma).
@@ -3555,8 +3591,8 @@ d_internal_desc_lemma(
 {
     const struct dj_desc_language*   language = _r->session->language;
     const struct dj_desc_entry*      taken[8] = { 0 };
+    dj_desc_features                 taken_have[8] = { 0 };
     size_t                           taken_count = 0;
-    size_t                           k = 0u;
 
     // past the end: what was expected
     if (d_internal_desc_token(_r,
@@ -3585,21 +3621,18 @@ d_internal_desc_lemma(
                                                                     entry,
                                                                     form);
 
-        // each entry once
-        for (k = 0;
-             ( (k < taken_count) &&
-               (taken[k] != entry) );
-             ++k)
-        {
-        }
-
-        // not the lemma, or taken already
+        // not the lemma, or taken already in these features: each entry
+        // once in each set of features
         if ( (!d_internal_desc_lemma_is(language,
                                         _e,
                                         lemma,
                                         entry,
                                         have)) ||
-             (k < taken_count) )
+             (d_internal_desc_lemma_taken(taken,
+                                          taken_have,
+                                          taken_count,
+                                          entry,
+                                          have)) )
         {
             continue;
         }
@@ -3607,7 +3640,8 @@ d_internal_desc_lemma(
         // noted, while there is room
         if (taken_count < sizeof(taken) / sizeof(taken[0]))
         {
-            taken[taken_count++] = entry;
+            taken_have[taken_count] = have;
+            taken[taken_count++]    = entry;
         }
 
         struct dj_internal_desc_state* c = d_internal_desc_copy_state(_r,
@@ -4437,12 +4471,14 @@ d_internal_desc_tally_slots(
 /**
  * @brief A construction's features read whole, and its number: its lead
  *        slot's features, else its lemma words'; a number read as a thing
- *        one; where they say no number, the meaning's; and its number, where
- *        the features say one.
+ *        one; the number its line says (number=sg or pl; DS151 A), in the
+ *        third person where they say no person; where they say no number,
+ *        the meaning's; and its number, where the features say one.
  *
  * @note A number read as a thing is one ("8 est sur la pile"); only a count,
  *       a number its noun agrees with, says how many. "vacui" is plural
- *       though (adj empty) says nothing of it.
+ *       though (adj empty) says nothing of it. A line's number is read as
+ *       written (DS163 A): "plusieurs", of no number of its own, plural.
  *
  * @param[in]     _r       the reading.
  * @param[in]     _x       the construction.
@@ -4480,6 +4516,22 @@ d_internal_desc_features_of(
                                        _x->lead)) )
     {
         features = sg | third;
+    }
+
+    // a line that says its number: that number, and the third person where
+    // no person is said
+    if (_x->number != 0u)
+    {
+        features = (features & ~D_DESC_DIM(language,
+                                           NUMBER)) |
+                   ( (_x->number == 1u) ? sg : pl );
+
+        // no person said: the third
+        if ((features & D_DESC_DIM(language,
+                                   PERSON)) == 0u)
+        {
+            features |= third;
+        }
     }
 
     // no number said: the third person, plural or singular as read
@@ -5055,8 +5107,8 @@ d_desc_internal_read_number(
 /*
 d_desc_internal_read_lemma
   As d_internal_desc_lemma reads: an entry with that lemma or sense, in a form
-that agrees with what the element wants; one piece an entry, its first such
-form.
+that agrees with what the element wants; one piece an entry in each set of
+features its forms there say.
 */
 size_t
 d_desc_internal_read_lemma(
@@ -5084,7 +5136,8 @@ d_desc_internal_read_lemma(
                                                            _at);
 
     // as d_internal_desc_lemma: an entry with that lemma or sense, in a
-    // form that agrees with what the element wants; its first such form
+    // form that agrees with what the element wants; each set of features
+    // once
     for (size_t i = 0;
          ( (i < spot->count) &&
            (n < _capacity) );
@@ -5097,10 +5150,11 @@ d_desc_internal_read_lemma(
                                           entry,
                                           form);
 
-        // each entry once
+        // each entry once in each set of features
         for (k = 0;
              ( (k < n) &&
-               (_out[k].entry != entry) );
+               ( (_out[k].entry != entry) ||
+                 (_out[k].have != have) ) );
              ++k)
         {
         }

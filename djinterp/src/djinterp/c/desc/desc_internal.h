@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/desc/desc_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -953,7 +953,8 @@ struct dj_desc_construction
     uint8_t                      number;    // number=: 0 none, 1 sg, 2 pl:
                                             // the number of what it makes,
                                             // which a verb agrees with
-                                            // (DS151 A)
+                                            // (DS151 A), read so too
+                                            // (DS163 A)
     uint8_t                      clause;    // where its meaning says a
                                             // clause: 0 nowhere, 1 the
                                             // meaning, 2 + i its item i;
@@ -2028,8 +2029,9 @@ d_desc_internal_read_slot(
 );
 
 /**
- * @brief A lemma's words at a token, one piece an entry: an entry with that
- *        lemma or sense, in a form that agrees with what the element wants.
+ * @brief A lemma's words at a token, one piece an entry in each set of
+ *        features its forms there say: an entry with that lemma or sense, in
+ *        a form that agrees with what the element wants.
  *
  * @param[in,out] _session   the session.
  * @param[in,out] _chart     the chart.
