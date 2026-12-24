@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/c/container/registry/registry.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -1120,7 +1120,7 @@ d_registry_remove_at(
  * @brief Removes all rows and lookup entries from the registry without freeing
  *        the underlying arrays. Capacity is preserved for reuse. If the
  *        OWNS_ROWS flag is set, row_free is called for each row before
- *        clearing.
+ *        clearing. A frozen registry is left as it is.
  *
  * @param[in,out] _registry  the registry to clear; may be NULL.
  */

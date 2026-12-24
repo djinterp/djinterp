@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/registry/registry.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // corresponding header
 // djinterp
@@ -1461,29 +1461,15 @@ d_registry_remove(
 }
 
 /*
-d_registry_clear
-  Removes all rows and lookup entries from the registry without freeing the
-underlying arrays. Capacity is preserved for reuse. If the OWNS_ROWS flag is
-set, row_free is called for each row before clearing.
+d_internal_registry_drop_rows
+  Empties a registry whose rows are its own, calling row_free for each if the
+OWNS_ROWS flag is set. The arrays are kept.
 */
-void
-d_registry_clear(
+static void
+d_internal_registry_drop_rows(
     struct dj_registry* _registry
 )
 {
-    if (!_registry)
-    {
-        return;
-    }
-
-    // static registry tables are immutable; just drop the lookup view
-    if (d_registry_is_static(_registry))
-    {
-        _registry->lookup_count = 0;
-
-        return;
-    }
-
     // call row destructors if OWNS_ROWS is set
     if ( ((_registry->flags & D_REGISTRY_FLAG_OWNS_ROWS) != 0) &&
          (_registry->row_free) )
@@ -1497,6 +1483,37 @@ d_registry_clear(
 
     _registry->count        = 0;
     _registry->lookup_count = 0;
+
+    return;
+}
+
+/*
+d_registry_clear
+  Removes all rows and lookup entries from the registry without freeing the
+underlying arrays. Capacity is preserved for reuse. If the OWNS_ROWS flag is
+set, row_free is called for each row before clearing. A frozen registry is left
+as it is.
+*/
+void
+d_registry_clear(
+    struct dj_registry* _registry
+)
+{
+    if ( (!_registry) ||
+         (d_registry_is_frozen(_registry)) )
+    {
+        return;
+    }
+
+    // static registry tables are immutable; just drop the lookup view
+    if (d_registry_is_static(_registry))
+    {
+        _registry->lookup_count = 0;
+
+        return;
+    }
+
+    d_internal_registry_drop_rows(_registry);
 
     return;
 }
@@ -2546,8 +2563,8 @@ d_registry_get_all_keys(
 /*
 d_registry_free
   Frees a registry and all associated memory. If the OWNS_ROWS flag is set,
-row_free is called for each row via d_registry_clear. Static registries only
-free the dj_registry struct itself, not the row or lookup arrays.
+row_free is called for each row, frozen or not. Static registries only free the
+dj_registry struct itself, not the row or lookup arrays.
 */
 void
 d_registry_free(
@@ -2561,7 +2578,7 @@ d_registry_free(
 
     if (!d_registry_is_static(_registry))
     {
-        d_registry_clear(_registry);
+        d_internal_registry_drop_rows(_registry);
         free(_registry->rows);
         free(_registry->lookup);
     }
