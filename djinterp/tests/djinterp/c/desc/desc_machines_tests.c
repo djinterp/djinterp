@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/desc/desc_machines_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_tests.h"  // corresponding header
 
@@ -1123,6 +1123,7 @@ d_tests_desc_machines_shape(
     return;
 }
 
+#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)
 /**
  * @brief Writes one member, a text with an invalid byte, through the JSON
  *        machine with these switches.
@@ -1165,6 +1166,7 @@ d_internal_tests_desc_machines_utf8_fact(
 
     return os;
 }
+#endif  // D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)
 
 /*
 d_tests_desc_machines_utf8
@@ -1464,16 +1466,23 @@ d_tests_desc_machines_frame(
             "{\"depth\":{\"value\":7},\"mode\":{\"value\":{\"fast\":true,"
             "\"safe\":true}},\"plugin_search\":{\"value\":\"/usr/lib\"}}"));
 
-    // the describer form, and null arguments
+    // the describer form, and null arguments; the options show under the
+    // contents layer (bit 7), so only where the default layers hold it
     D_TEST_CHECK(_suite,
                  d_desc_write_with(d_internal_tests_out_init(&out),
                                    NULL,
                                    d_option_env_describer,
                                    NULL,
                                    &env) == 0);
+#if ((D_CFG_DESC_LAYERS >> 7) & 1)
     D_TEST_CHECK(_suite,
                  strstr(out.text,
                         "depth") != NULL);
+#else
+    D_TEST_CHECK(_suite,
+                 strstr(out.text,
+                        "depth") == NULL);
+#endif  // (D_CFG_DESC_LAYERS >> 7) & 1
     D_TEST_CHECK(_suite,
                  ( (d_option_env_describe(NULL,
                                           &sink,
