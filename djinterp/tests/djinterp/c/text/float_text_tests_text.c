@@ -27,6 +27,8 @@
 
 // D_INTERNAL_FLOAT_TEXT
 //   macro: a string literal and its length less its NUL, as two arguments.
+// A macro because sizeof must see the literal itself: a function would get
+// a pointer, and lose the length of a literal with a NUL inside it.
 #define D_INTERNAL_FLOAT_TEXT(_literal)                                       \
     (_literal), (sizeof(_literal) - 1u)
 
@@ -43,7 +45,7 @@ d_internal_writes(
     const char* _expected
 )
 {
-    char         text[D_FLOAT_TEXT_MAX];
+    char         text[D_FLOAT_TEXT_MAX];  // filled before it is read
     double       back   = 0.0;
     const size_t length = d_float_text_write_double(_value,
                                                     0,
@@ -93,7 +95,7 @@ d_tests_float_text_point
 bool
 d_tests_float_text_point(void)
 {
-    char point[D_FLOAT_TEXT_POINT_MAX];
+    char point[D_FLOAT_TEXT_POINT_MAX];  // filled before it is read
 
     (void)setlocale(LC_NUMERIC,
                     "C");
@@ -169,7 +171,7 @@ d_tests_float_text_read_refused
 bool
 d_tests_float_text_read_refused(void)
 {
-    char   longer[300];
+    char   longer[300];  // filled before it is read
     double value = 42.0;
 
     D_TEST_EXPECT(d_float_text_read_double("",
@@ -246,7 +248,7 @@ d_tests_float_text_locale(void)
         return true;
     }
 
-    char   text[D_FLOAT_TEXT_MAX];
+    char   text[D_FLOAT_TEXT_MAX];  // filled before it is read
     double value = 0.0;
 
     D_TEST_EXPECT( (d_float_text_read_double(D_INTERNAL_FLOAT_TEXT("1.5"),
@@ -306,7 +308,7 @@ d_tests_float_text_types
 bool
 d_tests_float_text_types(void)
 {
-    char        text[D_FLOAT_TEXT_MAX];
+    char        text[D_FLOAT_TEXT_MAX];  // filled before it is read
     float       f = 0.0f;
     double      d = 0.0;
     long double r = 0.0L;
@@ -362,7 +364,7 @@ d_tests_float_text_precision
 bool
 d_tests_float_text_precision(void)
 {
-    char text[D_FLOAT_TEXT_MAX];
+    char text[D_FLOAT_TEXT_MAX];  // filled before it is read
 
     D_TEST_EXPECT( (d_float_text_write_double(3.14159,
                                               3,
@@ -392,7 +394,7 @@ d_tests_float_text_special
 bool
 d_tests_float_text_special(void)
 {
-    char        text[D_FLOAT_TEXT_MAX];
+    char        text[D_FLOAT_TEXT_MAX];  // filled before it is read
     const double inf = HUGE_VAL;
 
     D_TEST_EXPECT( (d_float_text_write_double(inf,
