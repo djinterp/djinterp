@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/modules/test/c/compress/test_compress.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -101,6 +101,7 @@ TABLE OF CONTENTS
 #include "../../../../c/dstring.h"                         // dj_string
 #include "../../../../c/util/ostream/ostream.h"            // the string stream
 #include "../../../../c/util/sink_common.h"               // the sinks
+#include "../../../../c/util/compress/compress_options.h"  // dj_compress_options
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

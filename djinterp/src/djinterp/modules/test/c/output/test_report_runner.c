@@ -33,6 +33,12 @@
 #include "../../../../../../inc/djinterp/env/env.h"  // D_ENV_COMPILER_*
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_packaging.h"  // d_test_report_packaging_init
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_pdf.h"  // d_test_report_render_pdf_table
+#include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../../inc/djinterp/c/util/output/output_packaging.h"  // dj_output_config
+#include "../../../../../../inc/djinterp/modules/test/c/test_common.h"  // dj_test_int
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report.h"  // dj_test_report
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite.h"  // d_test_suite_color_on
+#include "../../../../../../inc/djinterp/modules/test/c/test_suite_options.h"  // dj_test_suite_options
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

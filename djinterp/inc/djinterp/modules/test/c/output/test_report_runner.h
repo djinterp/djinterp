@@ -78,7 +78,7 @@
 * path:      /inc/djinterp/modules/test/c/output/test_report_runner.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.12
-*                                                            revised: 2026.12.13
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*
@@ -109,6 +109,7 @@ TABLE OF CONTENTS
 #include "../test_suite.h"           // dj_test_suite_options, fn_test_case
 #include "../test_common.h"          // dj_test_int, dj_test_uint
 #include "./test_report.h"           // dj_test_report
+#include "../test_suite_options.h"  // dj_test_suite_options
 
 
 D_EXTERN_C_BEGIN

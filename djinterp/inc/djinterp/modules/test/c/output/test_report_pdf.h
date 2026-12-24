@@ -55,7 +55,7 @@ TABLE OF CONTENTS
 #include "../../../../c/dstring.h"   // dj_string
 #include "../../../../c/util/pdf/pdf_canvas_document_renderer.h"  // the canvas's renderer
 #include "./test_report.h"           // dj_test_report
-#include "./test_report_document.h"  // dj_test_report_document_options
+#include "./test_report_document_options.h"  // dj_test_report_document_options
 
 
 D_EXTERN_C_BEGIN

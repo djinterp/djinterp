@@ -21,7 +21,7 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/container/registry/registry.h"  // d_registry_*
-#include "../../../../../inc/djinterp/c/meta/type_info.h"  // D_TYPE_INFO_*
+#include "../../../../../inc/djinterp/c/meta/type_info_common.h"  // D_TYPE_INFO_*
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                           // uint16_t

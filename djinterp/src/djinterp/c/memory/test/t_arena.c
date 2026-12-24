@@ -36,6 +36,9 @@
 #include "../../../../../inc/djinterp/c/memory/arena.h"       // the arena
 #include "../../../../../inc/djinterp/c/memory/mem_common.h"  // d_mem_*
 #include "../../../../../inc/djinterp/c/memory/mem_source.h"  // sources
+#include "../../../../../inc/djinterp/config/c/memory/cfg_arena.h"  // D_INTERNAL_ARENA_*
+#include "../../../../../inc/djinterp/config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_*
+#include "../../../../../inc/djinterp/config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_SOURCE_*
 
 
 // D_TESTS_ARENA_CHECK

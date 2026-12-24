@@ -20,6 +20,7 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
 #include "../../../../../../inc/djinterp/c/util/document/document_format.h"  // D_DOC_FORMAT_*
+#include "../../../../../../inc/djinterp/modules/test/config/c/cfg_test_output.h"  // D_INTERNAL_TEST_OUTPUT_*
 
 
 //==============================================================================

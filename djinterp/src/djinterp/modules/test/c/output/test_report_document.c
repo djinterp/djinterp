@@ -19,6 +19,10 @@
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/document/document_attributes.h"  // dj_doc_attributes
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_content.h"  // the emitters
+#include "../../../../../../inc/djinterp/c/util/document/document_renderer.h"  // dj_doc_renderer
+#include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report.h"  // dj_test_report
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report_document_options.h"  // dj_test_report_document_options
 
 
 //==============================================================================

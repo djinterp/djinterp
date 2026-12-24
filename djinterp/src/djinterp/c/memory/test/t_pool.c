@@ -20,17 +20,24 @@
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
 *                                                            revised: 2026.12.21
 *******************************************************************************/
+// std
+#include <stdio.h>   // printf
+#include <string.h>  // memset
+// djinterp
+#include "../../../../../inc/djinterp/c/memory/arena.h"  // the arena
+#include "../../../../../inc/djinterp/c/memory/mem_common.h"  // dj_mem_size
+#include "../../../../../inc/djinterp/c/memory/mem_source.h"  // dj_mem_source
+#include "../../../../../inc/djinterp/c/memory/pool.h"  // the pool
+#include "../../../../../inc/djinterp/config/c/memory/cfg_arena.h"  // D_INTERNAL_ARENA_*
+#include "../../../../../inc/djinterp/config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_STRICT_ARGS
+#include "../../../../../inc/djinterp/config/c/memory/cfg_pool.h"  // D_INTERNAL_POOL_*
+
 
 /*   Pool conformance harness.
  *   Like the arena harness, this runs against ANY configuration: a policy the
  * build did not compile is skipped rather than failed, and a build with no
  * heap runs the whole thing over a buffer-backed arena instead.
  */
-#include <stdio.h>
-#include <string.h>
-#include "../../../../../inc/djinterp/c/memory/pool.h"
-#include "../../../../../inc/djinterp/c/memory/arena.h"
-
 
 static int dj_internal_tests_fails   = 0;
 static int dj_internal_tests_skipped = 0;

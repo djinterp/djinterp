@@ -21,6 +21,7 @@
 #include <string.h>  // memset
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 

@@ -114,6 +114,7 @@ TABLE OF CONTENTS
                                               // dj_mem_block, dj_mem_stats
 #include "./mem_source.h"                     // struct dj_mem_source
 #include "../../config/c/memory/cfg_arena.h"  // D_INTERNAL_ARENA_*
+#include "../../config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_*
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 

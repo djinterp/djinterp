@@ -60,12 +60,14 @@
 #include "../../../../../../inc/djinterp/modules/test/cpp/output/test_layout.hpp"  // render_test_report
 #include "../../../../../../inc/djinterp/modules/test/cpp/output/test_layout_suite.hpp"  // demo_render
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
+#include "../../../../../../inc/djinterp/c/util/document/document_format.h"  // D_DOC_FORMAT_*
 #include "../../../../../../inc/djinterp/c/util/document/markdown_document_renderer.h"  // the C Markdown renderer
 #include "../../../../../../inc/djinterp/c/util/document/markup_document_renderer.h"  // the C markup renderer
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_layout.h"  // d_test_report_render_layout
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_layout_suite.h"  // d_test_layout_demo_render
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_packaging.h"  // d_test_report_emit_to_buffer
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_content.h"  // the C content
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report_document.h"  // d_test_report_render_document
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_pdf.h"  // the C PDF
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_runner.h"  // the C builder
 

@@ -25,6 +25,10 @@
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_parse.h"  // d_layout_parse_z
 #include "../../../../../../inc/djinterp/c/util/document/report_dialect.h"  // d_report_add_*
 #include "../../../../../../inc/djinterp/c/util/document/report_surfaces.h"  // d_report_cursor_*
+#include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../../inc/djinterp/c/util/document/layout/layout.h"  // dj_layout_atom
+#include "../../../../../../inc/djinterp/modules/test/c/test_common.h"  // dj_test_uint
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report_runner.h"  // dj_test_report_builder
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

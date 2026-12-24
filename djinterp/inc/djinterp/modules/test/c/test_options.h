@@ -174,11 +174,13 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 // djinterp
 #include "../../../c/djinterp.h"                    // framework root
-#include "../../../c/container/map/min_enum_map.h"  // dj_min_enum_map
 #include "./test_cvar.h"                            // registry and its keys
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t
 
+
+// forward declarations
+struct dj_min_enum_map;  // min_enum_map.h's; dj_test_options points at two
 
 D_EXTERN_C_BEGIN
 

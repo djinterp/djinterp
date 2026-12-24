@@ -19,6 +19,9 @@
 #include <string.h>  // memcpy
 // djinterp
 #include "../../../../inc/djinterp/c/djinterp.h"  // framework root
+#include "../../../../inc/djinterp/config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_*
+#include "../../../../inc/djinterp/c/memory/mem_common.h"  // dj_mem_block,
+                                                           // dj_mem_size
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 

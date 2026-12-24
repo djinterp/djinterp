@@ -24,6 +24,8 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/dtime.h"     // d_localtime
+#include "../../../../../../inc/djinterp/c/dstring.h"   // dj_string
+#include "../../../../../../inc/djinterp/modules/test/c/test_common.h"  // dj_test_status
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

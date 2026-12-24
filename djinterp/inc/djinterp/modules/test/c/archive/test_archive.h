@@ -83,6 +83,7 @@ TABLE OF CONTENTS
 #include "../../../../c/dstring.h"                         // dj_string
 #include "../../../../c/util/ostream/ostream.h"            // the string stream
 #include "../../../../c/util/sink_common.h"               // dj_pack_sink
+#include "../../../../c/util/archive/archive_options.h"  // dj_archive_options
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, int64_t
 

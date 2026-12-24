@@ -77,7 +77,8 @@ TABLE OF CONTENTS
 #include <errno.h>        // ERANGE, and EINVAL and EOVERFLOW if defined
 #include <stddef.h>       // size_t
 // djinterp
-#include "../djinterp.h"  // framework root
+#include "../djinterp.h"                 // framework root
+#include "../../env/c/env_attributes.h"  // D_NODISCARD
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // SIZE_MAX, uintptr_t
 

@@ -24,8 +24,8 @@
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/container/container_codes.h"  // d_container_*
 #include "../../../../../inc/djinterp/c/container/map/min_enum_map.h"  // d_min_enum_map_*
-#include "../../../../../inc/djinterp/c/meta/type_info.h"  // D_TYPE_INFO_*
 #include "../../../../../inc/djinterp/modules/test/c/test_cvar.h"  // dj_test_registry_row
+#include "../../../../../inc/djinterp/c/meta/type_info_common.h"  // D_TYPE_INFO_*
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint32_t,
                                                           // uint16_t

@@ -117,10 +117,11 @@ TABLE OF CONTENTS
 // std
 #include <stddef.h>  // offsetof
 // djinterp
-#include "../djinterp.h"                     // framework root
-#include "./mem_common.h"                    // the vocabulary
-#include "./mem_source.h"                    // struct dj_mem_source
-#include "../../config/c/memory/cfg_pool.h"  // D_INTERNAL_POOL_*
+#include "../djinterp.h"                           // framework root
+#include "./mem_common.h"                          // the vocabulary
+#include "./mem_source.h"                          // struct dj_mem_source
+#include "../../config/c/memory/cfg_pool.h"        // D_INTERNAL_POOL_*
+#include "../../config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_*
 // re_std
 #include "../../../re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t, uint32_t,
                                                 // UINT32_MAX

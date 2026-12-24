@@ -70,7 +70,8 @@ TABLE OF CONTENTS
 #include "../../../../c/dstring.h"   // dj_string
 #include "../../../../c/util/document/document_bundle.h"   // dj_doc_bundle
 #include "../../../../c/util/output/output_packaging.h"    // dj_output_config
-#include "../../config/c/cfg_test_output.h"  // D_INTERNAL_TEST_OUTPUT_*
+#include "../../../../c/util/archive/archive_common.h"  // dj_format_id
+#include "../../../../c/util/compress/compress_common.h"  // dj_codec_id
 // re_std
 #include "../../../../../re_std/c/cstdint/dstdint.h"  // int32_t
 

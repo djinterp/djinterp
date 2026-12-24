@@ -20,6 +20,11 @@
 #include "../../../../../../inc/djinterp/c/util/document/layout/layout_interpret.h"  // d_layout_render_document
 #include "../../../../../../inc/djinterp/c/util/document/report_dialect.h"  // the report's constructs
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_report_content.h"  // the keys
+#include "../../../../../../inc/djinterp/c/util/document/document_attributes.h"  // dj_doc_attributes
+#include "../../../../../../inc/djinterp/c/util/document/document_renderer.h"  // dj_doc_renderer
+#include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../../inc/djinterp/c/util/document/layout/layout.h"  // dj_layout_atom
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report.h"  // dj_test_report
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

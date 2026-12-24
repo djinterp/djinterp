@@ -18,8 +18,14 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/text/text_align.h"       // D_TEXT_ALIGN_CENTER
-#include "../../../../../../inc/djinterp/c/util/pdf/pdf_canvas.h"  // dj_pdf_canvas_style
 #include "../../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // d_pdf_color_rgb
+#include "../../../../../../inc/djinterp/c/util/document/document_renderer.h"  // dj_doc_renderer
+#include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../../inc/djinterp/c/util/pdf/pdf_canvas_document_renderer.h"  // dj_pdf_canvas_document_renderer
+#include "../../../../../../inc/djinterp/c/util/pdf/pdf_canvas_options.h"  // dj_pdf_canvas_style
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report.h"  // dj_test_report
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report_document.h"  // d_test_report_render_document
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report_document_options.h"  // dj_test_report_document_options
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

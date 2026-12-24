@@ -206,7 +206,6 @@ TABLE OF CONTENTS
 #include "../../../c/djinterp.h"                   // framework root
 #include "../../../env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
 #include "../../../env/env.h"                       // D_ENV_OS_*, D_ENV_PP_*
-#include "../../../c/util/document/document_format.h"  // dj_doc_format
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*

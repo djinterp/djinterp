@@ -19,6 +19,12 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/document/document_format.h"  // d_doc_format_extension
+#include "../../../../../../inc/djinterp/c/util/archive/archive_common.h"  // dj_format_id
+#include "../../../../../../inc/djinterp/modules/test/config/c/cfg_test_output.h"  // D_INTERNAL_TEST_OUTPUT_*
+#include "../../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_codec_id
+#include "../../../../../../inc/djinterp/c/util/document/document_bundle.h"  // dj_doc_bundle
+#include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../../inc/djinterp/c/util/output/output_packaging.h"  // dj_output_config
 // re_std
 #include "../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t
 

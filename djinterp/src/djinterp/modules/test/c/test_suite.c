@@ -51,12 +51,15 @@
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_write
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
 #include "../../../../../inc/djinterp/env/c/env_vendor_attributes.h"  // D_FORMAT_PRINTF
-#include "../../../../../inc/djinterp/env/env.h"  // D_ENV_OS_*, D_ENV_COMPILER_*
+#include "../../../../../inc/djinterp/env/env.h"  // D_ENV_OS_*,
+                                                  // D_ENV_COMPILER_*
 #include "../../../../../inc/djinterp/modules/test/c/test_event.h"  // D_TEST_EVENT_*
 #include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_event.h"  // the listener cap
 #include "../../../../../inc/djinterp/modules/test/config/c/cfg_test_suite.h"  // the knobs
 #include "../../../../../inc/djinterp/c/dio.h"                                 // d_vformat_length
 #include "../../../../../inc/djinterp/c/text/unicode/utf.h"                    // d_utf8_decode
+#include "../../../../../inc/djinterp/c/util/document/document_format.h"  // dj_doc_format
+#include "../../../../../inc/djinterp/modules/test/c/test_suite_options.h"  // dj_test_suite_options
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t, uint64_t
 #if ( D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64 )

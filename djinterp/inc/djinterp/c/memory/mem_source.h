@@ -97,6 +97,7 @@ TABLE OF CONTENTS
 #include "../djinterp.h"                           // framework root
 #include "./mem_common.h"                          // the vocabulary
 #include "../../config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_SOURCE_*
+#include "../../config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_ASSERT_*
 
 
 D_EXTERN_C_BEGIN

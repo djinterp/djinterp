@@ -20,8 +20,10 @@
 #include "../../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_i64_bounded
 #include "../../../../../../../inc/djinterp/modules/test/config/c/cfg_test_counter.h"  // the knobs
+#include "../../../../../../../inc/djinterp/modules/test/c/util/counter/test_counter_options.h"  // dj_test_counter_options
 // re_std
-#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t, uint64_t
+#include "../../../../../../../inc/re_std/c/cstdint/dstdint.h"  // int64_t,
+                                                                // uint64_t
 #if ( D_INTERNAL_TEST_COUNTER_MACHINE && RE_STD_HAS_INT64 )
     // std
     #include <string.h>  // strlen

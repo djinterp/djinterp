@@ -29,6 +29,9 @@
 #include "../../../../inc/djinterp/c/djinterp.h"           // framework root
 #include "../../../../inc/djinterp/c/memory/mem_common.h"  // d_mem_* kernels
 #include "../../../../inc/djinterp/c/memory/mem_source.h"  // d_mem_source_*
+#include "../../../../inc/djinterp/config/c/memory/cfg_arena.h"  // D_INTERNAL_ARENA_*
+#include "../../../../inc/djinterp/config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_STATS
+#include "../../../../inc/djinterp/config/c/memory/cfg_mem_source.h"  // D_INTERNAL_MEM_SOURCE_*
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uintptr_t
 

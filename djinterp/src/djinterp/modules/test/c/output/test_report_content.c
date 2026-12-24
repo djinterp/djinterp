@@ -22,6 +22,10 @@
 // djinterp
 #include "../../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../../inc/djinterp/c/util/document/document_attributes.h"  // dj_doc_attributes
+#include "../../../../../../inc/djinterp/c/util/document/document_renderer.h"  // dj_doc_renderer
+#include "../../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../../inc/djinterp/modules/test/c/test_common.h"  // dj_test_status
+#include "../../../../../../inc/djinterp/modules/test/c/output/test_report.h"  // dj_test_report
 
 
 //==============================================================================

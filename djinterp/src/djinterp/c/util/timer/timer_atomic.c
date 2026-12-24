@@ -27,6 +27,7 @@
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // dj_timer_ref
 #include "../../../../../inc/djinterp/env/c/env_long_long.h"  // D_ENV_HAS_LONG_LONG
 #include "../../../../../inc/djinterp/c/util/counter/counter.h"  // dj_counter_type
+#include "../../../../../inc/djinterp/c/sync/datomic.h"  // d_atomic_compare_exchange_weak_uint32
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint64_t,
                                                           // UINT32_MAX
