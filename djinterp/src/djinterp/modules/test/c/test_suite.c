@@ -42,7 +42,8 @@
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // FILE, fopen, fputs, fprintf
 #include <stdlib.h>  // malloc, realloc, free
-#include <string.h>  // memchr, memcpy, strerror(_s), strlen, strncmp, strstr
+#include <string.h>  // memchr, memcpy, strchr, strerror(_s), strlen, strncmp,
+                     // strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add
@@ -292,6 +293,10 @@ struct dj_test_suite
     void*                          watchdog;         // the watchdog's state
     size_t                         scope;            // the run's scope's depth
     bool                           leak_told;        // leaks asked, no checker
+    uint32_t                       order_seed;       // add_module's shuffle; 0
+                                                     // for as written
+    bool                           spec_open;        // add_module opening
+    bool                           imperative;       // a test opened by hand
 };
 
 // dj_internal_test_suite_current
@@ -1581,6 +1586,119 @@ d_internal_test_suite_before_failed(
 }
 
 /**
+ * @brief Whether a test's path passes the options' filter (d_test_selects).
+ *
+ * @param[in] _filter  the filter text; `NULL` passes everything.
+ * @param[in] _module  the module's name; may be `NULL`.
+ * @param[in] _block   the block's name; may be `NULL`.
+ * @param[in] _test    the test's name; may be `NULL`.
+ * @return `true` if the test runs.
+ *
+ * The path is module/block/test, so a filter can name a whole module, a block
+ * within it, or one test. A path too long for the buffer is put together in
+ * memory; when there is none, the test runs, as a filter that cannot be
+ * judged leaves nothing out.
+ */
+static
+bool
+d_internal_test_suite_selected(
+    const char* _filter,
+    const char* _module,
+    const char* _block,
+    const char* _test
+)
+{
+    // no filter selects everything
+    if ( (!_filter) ||
+         (_filter[0] == '\0') )
+    {
+        return true;
+    }
+
+    const char* const module = (_module) ? _module : "";
+    const char* const block  = (_block) ? _block : "";
+    const char* const test   = (_test) ? _test : "";
+    const size_t      length = strlen(module) + strlen(block) + strlen(test) +
+                               3u;
+    char              room[512] = {0};
+    char* const       path   = (length <= sizeof(room))
+                                   ? room
+                                   : (char*)malloc(length);
+
+    // no memory for a long path
+    if (!path)
+    {
+        return true;
+    }
+
+    (void)snprintf(path,
+                   length,
+                   "%s/%s/%s",
+                   module,
+                   block,
+                   test);
+
+    const bool selected = d_test_selects(_filter,
+                                         path);
+
+    // a long path's own memory
+    if (path != room)
+    {
+        free(path);
+    }
+
+    return selected;
+}
+
+/**
+ * @brief Whether a test opened by hand is one the filter leaves out, which
+ *        then runs as a paused test left out does: nothing it checks
+ *        counts, and no view shows it. A test a spec opens was picked
+ *        before it opened.
+ *
+ * @param[in,out] _suite  the suite, which learns that a test was opened by
+ *                        hand.
+ * @param[in]     _index  the test.
+ * @return `true` when the filter leaves it out.
+ */
+static
+bool
+d_internal_test_suite_unpicked(
+    struct dj_test_suite* _suite,
+    size_t                _index
+)
+{
+    struct dj_test_suite_node* const test = &_suite->nodes[_index];
+
+    // a spec's test, already picked
+    if (_suite->spec_open)
+    {
+        return false;
+    }
+
+    // opened by hand, in the order of the code
+    _suite->imperative = true;
+
+    if (d_internal_test_suite_selected(
+            _suite->options.filter,
+            (_suite->open_module != D_INTERNAL_TEST_SUITE_NONE)
+                ? _suite->nodes[_suite->open_module].name
+                : NULL,
+            (_suite->open_block != D_INTERNAL_TEST_SUITE_NONE)
+                ? _suite->nodes[_suite->open_block].name
+                : NULL,
+            test->name))
+    {
+        return false;
+    }
+
+    test->paused  = true;
+    test->omitted = true;
+
+    return true;
+}
+
+/**
  * @brief Opens a test's state: paused, not run, guarded by a failed setup,
  *        or running, with its clock, its limit and the block's before_each.
  *
@@ -1598,6 +1716,13 @@ d_internal_test_suite_begin_test(
     const char* const          guard = (_suite->module_guard)
                                            ? _suite->module_guard
                                            : _suite->block_guard;
+
+    // a test opened by hand that the filter leaves out
+    if (d_internal_test_suite_unpicked(_suite,
+                                       _index))
+    {
+        return;
+    }
 
     // a paused run: left out, or skipped "paused"; its clock does not run
     if (_suite->paused)
@@ -2732,6 +2857,9 @@ d_test_suite_options_init(
     _options->break_on        = D_INTERNAL_TEST_SUITE_BREAK;
     _options->keep_temp       = D_INTERNAL_TEST_SUITE_KEEP_TEMP;
     _options->leak_check      = (D_INTERNAL_TEST_SUITE_LEAK_CHECK != 0);
+    _options->list            = false;
+    _options->shuffle         = (D_INTERNAL_TEST_SUITE_SHUFFLE != 0);
+    _options->seed            = (uint32_t)D_INTERNAL_TEST_SUITE_SEED;
 
     return;
 }
@@ -2752,20 +2880,31 @@ d_internal_test_suite_usage(
     d_internal_test_suite_out_printf(
         _out,
         "usage: %s [--failures | --tests | --checks] [--no-table]\n"
-        "          [--filter=TEXT] [--output=WHERE] [--color=WHEN]\n"
+        "          [--filter=LIST] [--output=WHERE] [--color=WHEN]\n"
         "          [--timing] [--time-unit=UNIT] [--stop-on-failure]\n"
         "          [--max-failures=N] [--repeat=N] [--repeat-until=WHEN]\n"
         "          [--update] [--timeout-ms=N] [--timeout-mode=MODE]\n"
         "          [--no-listeners] [--hook-failure=WHAT]\n"
         "          [--paused-tests=WHAT] [--array-diffs=N]\n"
         "          [--report-junit=PATH] [--document=FORMAT]\n"
-        "          [--split=HOW] [--output-file=PATH] [--help]\n"
+        "          [--split=HOW] [--output-file=PATH] [--list]\n"
+        "          [--shuffle] [--seed=N] [--help]\n"
         "  --failures          list only failing and skipped tests\n"
         "  --tests             list every test (the default)\n"
         "  --checks            list every check as well\n"
         "  --no-table          leave out each module's results table\n"
-        "  --filter=TEXT       run only tests whose module/block/test path\n"
-        "                      contains TEXT\n"
+        "  --filter=LIST       run only the tests the patterns pick, each\n"
+        "                      a part of a test's module/block/test path\n"
+        "                      or, with * or ?, a glob over all of it;\n"
+        "                      commas between them, and - before one to\n"
+        "                      leave out what it matches\n"
+        "  --list              name the tests a run would run, a path a\n"
+        "                      line, and run none\n"
+        "  --shuffle           run modules, blocks and tests in a shuffled\n"
+        "                      order, naming its seed; --no-shuffle turns\n"
+        "                      it off\n"
+        "  --seed=N            a shuffled run's seed, 1 to 4294967295, or\n"
+        "                      0 (the default) for one from the clock\n"
         "  --output=WHERE      write the report to stdout (the default),\n"
         "                      stderr, none (no report) or a file's path\n"
         "  --color=WHEN        auto (on a terminal, the default), always\n"
@@ -3046,6 +3185,80 @@ d_internal_test_suite_parse_limit_setting(
     }
 
     return -1;
+}
+
+/**
+ * @brief Reads one of the settings for which tests a run takes and in what
+ *        order: --list, --shuffle and --no-shuffle, and --seed=N.
+ *
+ * @param[in,out] _options  the options.
+ * @param[in]     _arg      the argument.
+ * @return 1 when the argument was such a setting and its value was good, 0
+ *         for a bad seed, and -1 for any other argument.
+ */
+static
+int
+d_internal_test_suite_parse_order_setting(
+    struct dj_test_suite_options* _options,
+    const char*                   _arg
+)
+{
+    unsigned long long seed = 0;
+
+    // a list, and no run
+    if (strcmp(_arg,
+               "--list") == 0)
+    {
+        _options->list = true;
+
+        return 1;
+    }
+
+    // shuffled, or as written
+    if ( (strcmp(_arg,
+                 "--shuffle") == 0) ||
+         (strcmp(_arg,
+                 "--no-shuffle") == 0) )
+    {
+        _options->shuffle = (_arg[2] == 's');
+
+        return 1;
+    }
+
+    // any other argument
+    if (strncmp(_arg,
+                "--seed=",
+                7) != 0)
+    {
+        return -1;
+    }
+
+    // the seed's digits, up to 4294967295
+    for (const char* c = _arg + 7; *c != '\0'; c++)
+    {
+        if ( (*c < '0') ||
+             (*c > '9') )
+        {
+            return 0;
+        }
+
+        seed = (seed * 10u) + (unsigned long long)(*c - '0');
+
+        if (seed > 4294967295ull)
+        {
+            return 0;
+        }
+    }
+
+    // an empty seed is none
+    if (_arg[7] == '\0')
+    {
+        return 0;
+    }
+
+    _options->seed = (uint32_t)seed;
+
+    return 1;
 }
 
 /**
@@ -3406,6 +3619,15 @@ d_internal_test_suite_parse_setting(
         return true;
     }
 
+    const int order = d_internal_test_suite_parse_order_setting(_options,
+                                                                _arg);
+
+    // which tests, and in what order, good or bad
+    if (order >= 0)
+    {
+        return (order == 1);
+    }
+
     const int run = d_internal_test_suite_parse_run_setting(_options,
                                                             _arg);
 
@@ -3611,6 +3833,15 @@ d_test_suite_set_options(
     }
 
     _suite->options = *_options;
+
+    // a list runs quietly: nothing told, nothing stopped in, no leak judged
+    if (_suite->options.list)
+    {
+        _suite->options.listeners    = false;
+        _suite->options.break_on     = D_TEST_SUITE_BREAK_NEVER;
+        _suite->options.leak_check   = false;
+        _suite->options.report_junit = NULL;
+    }
 
     return;
 }
@@ -4344,62 +4575,6 @@ d_test_suite_set_check_sink(
 //==============================================================================
 // 4.  SPECS
 //==============================================================================
-
-/**
- * @brief Whether a spec test's path passes the options' filter.
- *
- * @param[in] _filter  the filter text; `NULL` passes everything.
- * @param[in] _module  the module's name; may be `NULL`.
- * @param[in] _block   the block's name; may be `NULL`.
- * @param[in] _test    the test's name; may be `NULL`.
- * @return `true` if the test runs.
- *
- * The path is module/block/test, so a filter can name a whole module, a block
- * within it, or one test. A path too long for the buffer is matched name by
- * name instead, which can only widen the match.
- */
-static
-bool
-d_internal_test_suite_selected(
-    const char* _filter,
-    const char* _module,
-    const char* _block,
-    const char* _test
-)
-{
-    // no filter selects everything
-    if (!_filter)
-    {
-        return true;
-    }
-
-    char path[512] = {0};
-
-    const int written = snprintf(path,
-                                 sizeof(path),
-                                 "%s/%s/%s",
-                                 (_module) ? _module : "",
-                                 (_block) ? _block : "",
-                                 (_test) ? _test : "");
-
-    // a path too long for the buffer is not selected
-    if ( (written > 0) &&
-         ((size_t)written < sizeof(path)) )
-    {
-        return (strstr(path,
-                       _filter) != NULL);
-    }
-
-    return ( ( (_module) &&
-               (strstr(_module,
-                       _filter)) )  ||
-             ( (_block) &&
-               (strstr(_block,
-                       _filter)) )  ||
-             ( (_test) &&
-               (strstr(_test,
-                       _filter)) ) );
-}
 
 #if D_TEST_SUITE_HAS_ISOLATE
 #if !defined(_WIN32)
@@ -5190,10 +5365,163 @@ d_internal_test_suite_run_case(
     return;
 }
 
+/**
+ * @brief The order a spec run takes a module's blocks or a block's tests
+ *        in: as written, or shuffled by the suite's seed (d_test_order).
+ *
+ * @warning Allocates when the run shuffles: free the result.
+ *
+ * @param[in] _count  how many.
+ * @param[in] _seed   the seed; 0 for as written, and no allocation.
+ * @param[in] _outer  the module's name, the scope's first part.
+ * @param[in] _inner  the block's name for its tests, or `NULL` for the
+ *                    module's blocks.
+ * @return the order, or `NULL` for as written: no shuffle, or none to be had
+ *         (no memory, or a scope too long), which the run then takes.
+ */
+static
+size_t*
+d_internal_test_suite_order(
+    size_t      _count,
+    uint32_t    _seed,
+    const char* _outer,
+    const char* _inner
+)
+{
+    // as written: nothing to keep
+    if ( (_seed == 0u) ||
+         (_count < 2u) )
+    {
+        return NULL;
+    }
+
+    char          scope[512] = {0};
+    size_t* const order      = (size_t*)malloc(_count * sizeof(size_t));
+    const int     written    = (_inner)
+                                   ? snprintf(scope,
+                                              sizeof(scope),
+                                              "%s/%s",
+                                              (_outer) ? _outer : "",
+                                              _inner)
+                                   : snprintf(scope,
+                                              sizeof(scope),
+                                              "%s",
+                                              (_outer) ? _outer : "");
+
+    // no memory, or a scope cut short: as written
+    if ( (!order)       ||
+         (written < 0)  ||
+         ((size_t)written >= sizeof(scope)) )
+    {
+        free(order);
+
+        return NULL;
+    }
+
+    d_test_order(order,
+                 _count,
+                 _seed,
+                 scope);
+
+    return order;
+}
+
+/**
+ * @brief Runs a spec block's tests the filter selects, in the run's order,
+ *        opening the module and the block with the first.
+ *
+ * @param[in,out] _suite        the suite.
+ * @param[in]     _module       the module's spec.
+ * @param[in]     _block        the block's spec.
+ * @param[in,out] _module_open  whether the module is open; set when it opens.
+ * @return `false` when a node could not be opened, which ends the module.
+ */
+static
+bool
+d_internal_test_suite_add_block(
+    struct dj_test_suite*             _suite,
+    const struct dj_test_module_spec* _module,
+    const struct dj_test_block_spec*  _block,
+    bool*                             _module_open
+)
+{
+    size_t* const order      = d_internal_test_suite_order(_block->count,
+                                                           _suite->order_seed,
+                                                           _module->name,
+                                                           _block->name);
+    bool          block_open = false;
+    bool          held       = true;
+
+    // each test of the block, in the run's order
+    for (size_t i = 0; ( (held) && (i < _block->count) ); i++)
+    {
+        const struct dj_test_case_spec* const test =
+            &_block->tests[(order) ? order[i] : i];
+
+        // a test the filter leaves out opens nothing
+        if (!d_internal_test_suite_selected(_suite->options.filter,
+                                            _module->name,
+                                            _block->name,
+                                            test->name))
+        {
+            continue;
+        }
+
+        // the module opens with its first selected test, with its hooks
+        if (!*_module_open)
+        {
+            _suite->next_setup    = _module->setup;
+            _suite->next_teardown = _module->teardown;
+            *_module_open = d_internal_test_suite_open(
+                                _suite,
+                                D_INTERNAL_TEST_SUITE_KIND_MODULE,
+                                _module->name,
+                                _module->descriptor);
+        }
+
+        // the block opens with its first selected test, with its hooks
+        if (!block_open)
+        {
+            _suite->pending.setup       = _block->setup;
+            _suite->pending.teardown    = _block->teardown;
+            _suite->pending.before_each = _block->before_each;
+            _suite->pending.after_each  = _block->after_each;
+            block_open =
+                d_internal_test_suite_open(_suite,
+                                           D_INTERNAL_TEST_SUITE_KIND_BLOCK,
+                                           _block->name,
+                                           _block->descriptor);
+        }
+
+        // the row's own limit, for the test it opens
+        _suite->row_limit = test->timeout_ms;
+        held              = ( (*_module_open)  &&
+                              (block_open)     &&
+                              (d_internal_test_suite_open(
+                                   _suite,
+                                   D_INTERNAL_TEST_SUITE_KIND_TEST,
+                                   test->name,
+                                   test->descriptor)) );
+        _suite->row_limit = 0;
+
+        // a node that could not be opened ends the module
+        if (held)
+        {
+            d_internal_test_suite_run_case(_suite,
+                                           test);
+        }
+    }
+
+    free(order);
+
+    return held;
+}
+
 /*
 d_test_suite_add_module
   Modules and blocks open lazily, at their first selected test, so a filter
-leaves no empty headings behind it.
+leaves no empty headings behind it. A shuffled run takes the blocks, and each
+block's tests, in the order its seed gives (d_test_order).
 */
 bool
 d_test_suite_add_module(
@@ -5208,79 +5536,30 @@ d_test_suite_add_module(
         return false;
     }
 
-    bool module_open = false;
+    size_t* const order       = d_internal_test_suite_order(_module->count,
+                                                            _suite->order_seed,
+                                                            _module->name,
+                                                            NULL);
+    bool          module_open = false;
+    bool          held        = true;
 
-    // each block of the spec
-    for (size_t b = 0; b < _module->count; b++)
+    _suite->spec_open = true;
+
+    // each block of the spec, in the run's order
+    for (size_t i = 0; ( (held) && (i < _module->count) ); i++)
     {
-        const struct dj_test_block_spec* const block      = &_module->blocks[b];
-        bool                                   block_open = false;
-
-        // each test of the block
-        for (size_t t = 0; t < block->count; t++)
-        {
-            const struct dj_test_case_spec* const test = &block->tests[t];
-
-            // a test the filter leaves out opens nothing
-            if (!d_internal_test_suite_selected(_suite->options.filter,
-                                                _module->name,
-                                                block->name,
-                                                test->name))
-            {
-                continue;
-            }
-
-            // the module opens with its first selected test, with its hooks
-            if (!module_open)
-            {
-                _suite->next_setup    = _module->setup;
-                _suite->next_teardown = _module->teardown;
-                module_open = d_internal_test_suite_open(
-                                  _suite,
-                                  D_INTERNAL_TEST_SUITE_KIND_MODULE,
-                                  _module->name,
-                                  _module->descriptor);
-            }
-
-            // the block opens with its first selected test, with its hooks
-            if (!block_open)
-            {
-                _suite->pending.setup       = block->setup;
-                _suite->pending.teardown    = block->teardown;
-                _suite->pending.before_each = block->before_each;
-                _suite->pending.after_each  = block->after_each;
-                block_open =
-                    d_internal_test_suite_open(_suite,
-                                               D_INTERNAL_TEST_SUITE_KIND_BLOCK,
-                                               block->name,
-                                               block->descriptor);
-            }
-
-            // the row's own limit, for the test it opens
-            _suite->row_limit = test->timeout_ms;
-
-            const bool test_open = ( (module_open)  &&
-                                     (block_open)   &&
-                                     (d_internal_test_suite_open(
-                                          _suite,
-                                          D_INTERNAL_TEST_SUITE_KIND_TEST,
-                                          test->name,
-                                          test->descriptor)) );
-
-            _suite->row_limit = 0;
-
-            // a node that could not be opened ends the module
-            if (!test_open)
-            {
-                return false;
-            }
-
-            d_internal_test_suite_run_case(_suite,
-                                           test);
-        }
+        held = d_internal_test_suite_add_block(
+                   _suite,
+                   _module,
+                   &_module->blocks[(order) ? order[i] : i],
+                   &module_open);
     }
 
-    return (!_suite->error);
+    _suite->spec_open = false;
+    free(order);
+
+    return ( (held) &&
+             (!_suite->error) );
 }
 
 
@@ -5802,6 +6081,14 @@ d_internal_test_suite_print_node(
                                                    _index,
                                                    _kept,
                                                    _notes);
+    }
+
+    // a test left out of the report, paused or not picked, prints nothing
+    if (node->omitted)
+    {
+        *_notes = false;
+
+        return false;
     }
 
     const char* const word   = d_internal_test_suite_verdict(node);
@@ -6458,6 +6745,16 @@ d_internal_test_suite_report(
     d_internal_test_suite_print_counts(_out,
                                        _summary);
 
+    // a shuffle asked of tests the code opens in its own order
+    if ( (_suite->options.shuffle) &&
+         (_suite->imperative) )
+    {
+        d_internal_test_suite_out_puts(_out,
+                                       "  order:   as the code opens its "
+                                       "tests: --shuffle reorders spec "
+                                       "tests only\n");
+    }
+
     // leak checks asked for, with nothing to make them
     if (_suite->leak_told)
     {
@@ -6496,6 +6793,58 @@ d_internal_test_suite_report(
     }
 
     return code;
+}
+
+/**
+ * @brief Names a suite's tests, a path a line, in the order they were
+ *        opened, as a list run gives them in place of its report: those the
+ *        filter left out are not named.
+ *
+ * @param[in] _suite   the suite.
+ * @param[in] _out     the destination.
+ * @param[in] _opened  whether the destination could be had.
+ * @return D_TEST_SUITE_EXIT_PASSED, or _ERROR when the destination was not
+ *         had or a node was lost.
+ */
+static
+int
+d_internal_test_suite_list_nodes(
+    const struct dj_test_suite*     _suite,
+    const struct dj_test_suite_out* _out,
+    bool                            _opened
+)
+{
+    const char* module = "";
+    const char* block  = "";
+
+    // each node, the headings remembered for the tests under them
+    for (size_t i = 0; i < _suite->node_count; i++)
+    {
+        const struct dj_test_suite_node* const node = &_suite->nodes[i];
+        const char* const name = (node->name) ? node->name : "";
+
+        if (node->kind == D_INTERNAL_TEST_SUITE_KIND_MODULE)
+        {
+            module = name;
+            block  = "";
+        }
+        else if (node->kind == D_INTERNAL_TEST_SUITE_KIND_BLOCK)
+        {
+            block = name;
+        }
+        else if (!node->omitted)
+        {
+            d_internal_test_suite_out_printf(_out,
+                                             "%s/%s/%s\n",
+                                             module,
+                                             block,
+                                             name);
+        }
+    }
+
+    return ( (_opened) &&
+             (!_suite->error) ) ? D_TEST_SUITE_EXIT_PASSED
+                                : D_TEST_SUITE_EXIT_ERROR;
 }
 
 /*
@@ -6552,10 +6901,15 @@ d_test_suite_run(
                                 out.now_ns,
                                 &summary);
 
-    const int code = d_internal_test_suite_report(_suite,
-                                                  &out,
-                                                  &summary,
-                                                  opened);
+    // a list names the tests in place of the report
+    const int code = (_suite->options.list)
+                         ? d_internal_test_suite_list_nodes(_suite,
+                                                            &out,
+                                                            opened)
+                         : d_internal_test_suite_report(_suite,
+                                                        &out,
+                                                        &summary,
+                                                        opened);
 
     d_internal_test_suite_out_close(&out);
 
@@ -7777,6 +8131,7 @@ d_internal_test_suite_prepare(
  * @param[in]  _modules      the module specs; `NULL` adds none.
  * @param[in]  _count        how many there are.
  * @param[in]  _run          which run this is, from 0.
+ * @param[in]  _seed         the run's seed; 0 for as written.
  * @param[out] _summary      the run's counts.
  * @param[out] _report_lost  `true` when the JUnit report could not be made.
  * @return the run's exit code, or -1 when its suite could not be made.
@@ -7789,6 +8144,7 @@ d_internal_test_suite_run_once(
     const struct dj_test_module_spec* const* _modules,
     size_t                                   _count,
     size_t                                   _run,
+    uint32_t                                 _seed,
     struct dj_test_summary*                  _summary,
     bool*                                    _report_lost
 )
@@ -7826,19 +8182,265 @@ d_internal_test_suite_run_once(
                                          (unsigned long)runs);
     }
 
-    const size_t count = (_modules) ? _count : 0;
+    // a shuffled run's seed, said before its first test, so a run that
+    // crashes still says it
+    if (_seed != 0u)
+    {
+        d_internal_test_suite_out_printf(_out,
+                                         "shuffled with seed %lu (--seed=%lu "
+                                         "runs this order again)\n",
+                                         (unsigned long)_seed,
+                                         (unsigned long)_seed);
+    }
 
-    // every module spec, in order; a NULL array adds nothing
+    const size_t  count = (_modules) ? _count : 0;
+    size_t* const order = d_internal_test_suite_order(count,
+                                                      _seed,
+                                                      "",
+                                                      NULL);
+
+    suite->order_seed = _seed;
+
+    // every module spec, in the run's order; a NULL array adds nothing
     for (size_t i = 0; i < count; i++)
     {
         d_test_suite_add_module(suite,
-                                _modules[i]);
+                                _modules[(order) ? order[i] : i]);
     }
+
+    free(order);
 
     const int code = d_test_suite_run(suite,
                                       _summary);
 
     d_test_suite_free(suite);
+
+    return code;
+}
+
+/**
+ * @brief The seed of one run of a repeated shuffled run: the first run's
+ *        seed, then each next one, never 0.
+ *
+ * @param[in] _first  the first run's seed; 0 for as written.
+ * @param[in] _run    which run, from 0.
+ * @return the run's seed; 0 when the run is not shuffled.
+ */
+static
+uint32_t
+d_internal_test_suite_run_seed(
+    uint32_t _first,
+    size_t   _run
+)
+{
+    const uint32_t seed = _first + (uint32_t)_run;
+
+    // as written, or a seed that wrapped to 0
+    if (_first == 0u)
+    {
+        return 0u;
+    }
+
+    return (seed != 0u) ? seed : 1u;
+}
+
+/**
+ * @brief Names the tests a spec run would run, a path a line, in its order,
+ *        and runs none: no hook, listener or test function is called.
+ *
+ * @param[in] _out      the destination.
+ * @param[in] _filter   the options' filter.
+ * @param[in] _modules  the module specs; `NULL` names none.
+ * @param[in] _count    how many there are.
+ * @param[in] _seed     the seed; 0 for as written.
+ * @param[in] _clocked  whether the clock chose the seed, which then goes to
+ *                      stderr, so the list stays paths.
+ *
+ * The destination is closed after.
+ */
+static
+void
+d_internal_test_suite_list_specs(
+    struct dj_test_suite_out*                _out,
+    const char*                              _filter,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count,
+    uint32_t                                 _seed,
+    bool                                     _clocked
+)
+{
+    const size_t  count   = (_modules) ? _count : 0;
+    size_t* const modules = d_internal_test_suite_order(count,
+                                                        _seed,
+                                                        "",
+                                                        NULL);
+
+    // each module, block and test, in the run's order
+    for (size_t m = 0; m < count; m++)
+    {
+        const struct dj_test_module_spec* const module =
+            _modules[(modules) ? modules[m] : m];
+        size_t* const blocks = d_internal_test_suite_order(module->count,
+                                                           _seed,
+                                                           module->name,
+                                                           NULL);
+
+        for (size_t b = 0; b < module->count; b++)
+        {
+            const struct dj_test_block_spec* const block =
+                &module->blocks[(blocks) ? blocks[b] : b];
+            size_t* const tests = d_internal_test_suite_order(block->count,
+                                                              _seed,
+                                                              module->name,
+                                                              block->name);
+
+            for (size_t i = 0; i < block->count; i++)
+            {
+                const struct dj_test_case_spec* const test =
+                    &block->tests[(tests) ? tests[i] : i];
+
+                // a test the filter picks
+                if (d_internal_test_suite_selected(_filter,
+                                                   module->name,
+                                                   block->name,
+                                                   test->name))
+                {
+                    d_internal_test_suite_out_printf(
+                        _out,
+                        "%s/%s/%s\n",
+                        (module->name) ? module->name : "",
+                        (block->name) ? block->name : "",
+                        (test->name) ? test->name : "");
+                }
+            }
+
+            free(tests);
+        }
+
+        free(blocks);
+    }
+
+    free(modules);
+    d_internal_test_suite_out_close(_out);
+
+    // a seed the clock chose, said where the list is not
+    if ( (_seed != 0u) &&
+         (_clocked) )
+    {
+        fprintf(stderr,
+                "shuffled with seed %lu (--seed=%lu lists this order "
+                "again)\n",
+                (unsigned long)_seed,
+                (unsigned long)_seed);
+    }
+
+    return;
+}
+
+/**
+ * @brief Folds one run's exit code into a repeated run's: an error outranks
+ *        a failure, which outranks a pass.
+ *
+ * @param[in] _code       the runs' exit code so far.
+ * @param[in] _this_code  one run's.
+ * @return the worse of the two.
+ */
+static
+int
+d_internal_test_suite_worse(
+    int _code,
+    int _this_code
+)
+{
+    // an error, either way
+    if ( (_code == D_TEST_SUITE_EXIT_ERROR) ||
+         (_this_code == D_TEST_SUITE_EXIT_ERROR) )
+    {
+        return D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    return ( (_code != D_TEST_SUITE_EXIT_PASSED) ||
+             (_this_code != D_TEST_SUITE_EXIT_PASSED) )
+               ? D_TEST_SUITE_EXIT_FAILED
+               : D_TEST_SUITE_EXIT_PASSED;
+}
+
+/**
+ * @brief Runs a spec run's runs, each a suite of its own, until the last or,
+ *        hunting a flaky test, the first that fails.
+ *
+ * @param[in]  _options  the run's options.
+ * @param[in]  _out      the report's destination.
+ * @param[in]  _modules  the module specs.
+ * @param[in]  _count    how many there are.
+ * @param[in]  _seed     the first run's seed; 0 for as written.
+ * @param[out] _total    the runs' counts, summed.
+ * @param[out] _ran      how many runs ran.
+ * @param[out] _failed   how many of them failed.
+ * @return the runs' exit code, or -1 when a suite could not be made.
+ */
+static
+int
+d_internal_test_suite_runs(
+    const struct dj_test_suite_options*      _options,
+    const struct dj_test_suite_out*          _out,
+    const struct dj_test_module_spec* const* _modules,
+    size_t                                   _count,
+    uint32_t                                 _seed,
+    struct dj_test_summary*                  _total,
+    size_t*                                  _ran,
+    size_t*                                  _failed
+)
+{
+    const size_t runs = (_options->repeat != 0) ? _options->repeat : 1;
+    int          code = D_TEST_SUITE_EXIT_PASSED;
+
+    // each run, a suite of its own
+    for (size_t run = 0; run < runs; run++)
+    {
+        struct dj_test_summary summary     = {0};
+        bool                   report_lost = false;
+        const int              this_code   =
+            d_internal_test_suite_run_once(
+                _options,
+                _out,
+                _modules,
+                _count,
+                run,
+                d_internal_test_suite_run_seed(_seed,
+                                               run),
+                &summary,
+                &report_lost);
+
+        // allocation failed
+        if (this_code < 0)
+        {
+            return -1;
+        }
+
+        // a JUnit report that could not be made is the run's error
+        code = d_internal_test_suite_worse(
+                   code,
+                   (report_lost) ? D_TEST_SUITE_EXIT_ERROR
+                                 : D_TEST_SUITE_EXIT_PASSED);
+        d_internal_test_suite_add_summary(_total,
+                                          &summary);
+        (*_ran)++;
+
+        // a failing run, which counts
+        if (this_code != D_TEST_SUITE_EXIT_PASSED)
+        {
+            (*_failed)++;
+            code = d_internal_test_suite_worse(code,
+                                               this_code);
+
+            // hunting a flaky test ends at its first failing run
+            if (_options->repeat_until == D_TEST_SUITE_REPEAT_UNTIL_FAILURE)
+            {
+                break;
+            }
+        }
+    }
 
     return code;
 }
@@ -7881,65 +8483,48 @@ d_test_run_modules(
     }
 
     const size_t           runs   = (options.repeat != 0) ? options.repeat : 1;
+    const uint32_t         seed   = (options.shuffle)
+                                        ? d_test_seed(options.seed)
+                                        : 0u;
     struct dj_test_summary total  = {0};
     size_t                 ran    = 0;
     size_t                 failed = 0;
-    int                    code   = D_TEST_SUITE_EXIT_PASSED;
+
+    // a list names the tests, in the first run's order, and runs none
+    if (options.list)
+    {
+        d_internal_test_suite_list_specs(&out,
+                                         options.filter,
+                                         _modules,
+                                         _count,
+                                         seed,
+                                         (options.seed == 0u));
+
+        return D_TEST_SUITE_EXIT_PASSED;
+    }
 
     // the heading goes where the report goes
     d_internal_test_suite_out_printf(&out,
                                      "== %s ==\n",
                                      (_title) ? _title : "tests");
 
-    // each run, a suite of its own
-    for (size_t run = 0; run < runs; run++)
+    const int code = d_internal_test_suite_runs(&options,
+                                                &out,
+                                                _modules,
+                                                _count,
+                                                seed,
+                                                &total,
+                                                &ran,
+                                                &failed);
+
+    // allocation failed
+    if (code < 0)
     {
-        struct dj_test_summary summary     = {0};
-        bool                   report_lost = false;
-        const int              this_code   =
-            d_internal_test_suite_run_once(&options,
-                                           &out,
-                                           _modules,
-                                           _count,
-                                           run,
-                                           &summary,
-                                           &report_lost);
+        d_internal_test_suite_out_close(&out);
+        fprintf(stderr,
+                "fatal: could not create the test suite\n");
 
-        // allocation failed
-        if (this_code < 0)
-        {
-            d_internal_test_suite_out_close(&out);
-            fprintf(stderr,
-                    "fatal: could not create the test suite\n");
-
-            return D_TEST_SUITE_EXIT_ERROR;
-        }
-
-        // a JUnit report that could not be made is the run's error
-        if (report_lost)
-        {
-            code = D_TEST_SUITE_EXIT_ERROR;
-        }
-
-        d_internal_test_suite_add_summary(&total,
-                                          &summary);
-        ran++;
-
-        // an error outranks a failure, which outranks a pass
-        if (this_code != D_TEST_SUITE_EXIT_PASSED)
-        {
-            failed++;
-            code = ( (code == D_TEST_SUITE_EXIT_ERROR) ||
-                     (this_code == D_TEST_SUITE_EXIT_ERROR) )
-                       ? D_TEST_SUITE_EXIT_ERROR
-                       : D_TEST_SUITE_EXIT_FAILED;
-
-            // hunting a flaky test ends at its first failing run
-            if (options.repeat_until == D_TEST_SUITE_REPEAT_UNTIL_FAILURE)
-            {
-                break;
-            }
-        }
+        return D_TEST_SUITE_EXIT_ERROR;
     }
 
     // a repeated run's totals
@@ -9870,7 +10455,9 @@ d_test_suite_take_stop(void)
                                "print each module's results table"),
         D_OPTION_ENV_TEXT("filter",
                           NULL,
-                          "run only tests whose path contains this"),
+                          "the tests a run takes: parts of their paths or "
+                          "globs, commas between, - before one to leave "
+                          "out"),
         D_OPTION_ENV_TEXT("output",
                           NULL,
                           "stdout, stderr, none, or a file's path"),
@@ -9959,7 +10546,20 @@ d_test_suite_take_stop(void)
         D_OPTION_ENV_BOOL_KNOB("leak_check",
                                D_CFG_TEST_LEAK_CHECK,
                                "fail a test that leaks memory, where the run "
-                               "has a leak checker")
+                               "has a leak checker"),
+        D_OPTION_ENV_BOOL("list",
+                          0,
+                          "name the tests a run would run, and run none"),
+        D_OPTION_ENV_BOOL_KNOB("shuffle",
+                               D_CFG_TEST_SHUFFLE,
+                               "run modules, blocks and tests in a shuffled "
+                               "order"),
+        D_OPTION_ENV_INT_RANGE_KNOB("seed",
+                                    D_CFG_TEST_SEED,
+                                    0,
+                                    4294967295,
+                                    "a shuffled run's seed; 0 for one from "
+                                    "the clock")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -10355,6 +10955,19 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "leak_check",
                                     _out->leak_check);
+        _out->list            = d_internal_test_suite_env_bool(_env,
+                                                               _scope,
+                                                               "list",
+                                                               _out->list);
+        _out->shuffle         = d_internal_test_suite_env_bool(_env,
+                                                               _scope,
+                                                               "shuffle",
+                                                               _out->shuffle);
+        _out->seed            = (uint32_t)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "seed",
+                                    (int64_t)_out->seed);
         _out->filter          = d_internal_test_suite_env_text(_env,
                                                                _scope,
                                                                "filter");
@@ -11993,4 +12606,289 @@ d_test_leak_found(
     (void)_mark;
 
     return false;
+}
+
+
+//==============================================================================
+// 12. SELECTION AND ORDER
+//==============================================================================
+
+/**
+ * @brief Whether a glob matches the whole of a text: '*' any run of
+ *        characters, '?' any one, and every other character itself.
+ *
+ * @param[in] _glob    the glob.
+ * @param[in] _length  its length; it need not end at a NUL.
+ * @param[in] _text    the text.
+ * @return `true` when it matches.
+ *
+ * One backtrack point, the last '*', is enough: a later '*' can match
+ * anything an earlier one gave up.
+ */
+static
+bool
+d_internal_test_glob(
+    const char* _glob,
+    size_t      _length,
+    const char* _text
+)
+{
+    size_t      g        = 0;
+    const char* t        = _text;
+    size_t      star     = (size_t)-1;
+    const char* star_hit = NULL;
+
+    // each character of the text
+    while (*t != '\0')
+    {
+        if ( (g < _length)         &&
+             ( (_glob[g] == '?') ||
+               (_glob[g] == *t) )  &&
+             (_glob[g] != '*') )
+        {
+            g++;
+            t++;
+        }
+        else if ( (g < _length) &&
+                  (_glob[g] == '*') )
+        {
+            star     = g++;
+            star_hit = t;
+        }
+        else if (star != (size_t)-1)
+        {
+            // the last '*' takes one more character
+            g = star + 1;
+            t = ++star_hit;
+        }
+        else
+        {
+            return false;
+        }
+    }
+
+    // what is left of the glob can only be stars
+    while ( (g < _length) &&
+            (_glob[g] == '*') )
+    {
+        g++;
+    }
+
+    return (g == _length);
+}
+
+/**
+ * @brief Whether one pattern of a filter matches a path: a glob over the
+ *        whole path when it holds '*' or '?', else a part of it.
+ *
+ * @param[in] _pattern  the pattern.
+ * @param[in] _length   its length; it ends at a comma or a NUL.
+ * @param[in] _path     the path.
+ * @return `true` when it matches.
+ */
+static
+bool
+d_internal_test_pattern_matches(
+    const char* _pattern,
+    size_t      _length,
+    const char* _path
+)
+{
+    // a glob, over the whole path
+    if ( (memchr(_pattern,
+                 '*',
+                 _length)) ||
+         (memchr(_pattern,
+                 '?',
+                 _length)) )
+    {
+        return d_internal_test_glob(_pattern,
+                                    _length,
+                                    _path);
+    }
+
+    // a part of the path, wherever it is
+    for (const char* p = _path; *p != '\0'; p++)
+    {
+        if (strncmp(p,
+                    _pattern,
+                    _length) == 0)
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/*
+d_test_selects
+  An empty pattern, between two commas or after a lone '-', picks and leaves
+out nothing, so "a,,b" is "a,b". Without a picking pattern every test not
+left out is picked.
+*/
+bool
+d_test_selects(
+    const char* _filter,
+    const char* _path
+)
+{
+    const char* const path    = (_path) ? _path : "";
+    bool              picking = false;  // a pattern that picks
+    bool              picked  = false;  // one of them matched
+
+    // no filter picks every test
+    if ( (!_filter) ||
+         (_filter[0] == '\0') )
+    {
+        return true;
+    }
+
+    // each pattern, to the next comma
+    for (const char* at = _filter; ; )
+    {
+        const char* const end     = strchr(at,
+                                           ',');
+        const size_t      length  = (end) ? (size_t)(end - at) : strlen(at);
+        const bool        leaving = ( (length != 0) &&
+                                      (at[0] == '-') );
+        const char* const pattern = (leaving) ? (at + 1) : at;
+        const size_t      size    = (leaving) ? (length - 1) : length;
+
+        // an empty pattern says nothing
+        if (size != 0)
+        {
+            const bool matches = d_internal_test_pattern_matches(pattern,
+                                                                 size,
+                                                                 path);
+
+            // a pattern that leaves out is the last word
+            if ( (leaving) &&
+                 (matches) )
+            {
+                return false;
+            }
+
+            if (!leaving)
+            {
+                picking = true;
+                picked  = ( (picked) ||
+                            (matches) );
+            }
+        }
+
+        // the last pattern
+        if (!end)
+        {
+            break;
+        }
+
+        at = end + 1;
+    }
+
+    return ( (!picking) ||
+             (picked) );
+}
+
+/**
+ * @brief The next number of a shuffled order: mulberry32, a 32-bit mixer
+ *        whose every state gives the next.
+ *
+ * @param[in,out] _state  the state.
+ * @return the number.
+ */
+static
+uint32_t
+d_internal_test_order_next(
+    uint32_t* _state
+)
+{
+    uint32_t z = (*_state += 0x6D2B79F5u);
+
+    z = (z ^ (z >> 15)) * (z | 1u);
+    z ^= z + ((z ^ (z >> 7)) * (z | 61u));
+
+    return (z ^ (z >> 14));
+}
+
+/*
+d_test_order
+  The state is the seed mixed with the scope's FNV-1a hash, and the order a
+Fisher-Yates shuffle from the end, so a scope's order is the same in both
+faces and whatever else the run holds. The modulo's bias, under 1 in 2^25 for
+the counts a block holds, does not matter to a test order.
+*/
+void
+d_test_order(
+    size_t*     _order,
+    size_t      _count,
+    uint32_t    _seed,
+    const char* _scope
+)
+{
+    uint32_t state = 2166136261u;
+
+    // parameter validation
+    if (!_order)
+    {
+        return;
+    }
+
+    // as written, first
+    for (size_t i = 0; i < _count; i++)
+    {
+        _order[i] = i;
+    }
+
+    // no seed, no shuffle
+    if (_seed == 0u)
+    {
+        return;
+    }
+
+    // the scope's hash, then the seed
+    for (const char* c = (_scope) ? _scope : ""; *c != '\0'; c++)
+    {
+        state = (state ^ (uint32_t)(unsigned char)*c) * 16777619u;
+    }
+
+    state ^= _seed;
+
+    // each place from the end takes one of those before it, itself included
+    for (size_t i = _count; i > 1; i--)
+    {
+        const size_t j    = (size_t)(d_internal_test_order_next(&state) %
+                                     (uint32_t)i);
+        const size_t kept = _order[i - 1];
+
+        _order[i - 1] = _order[j];
+        _order[j]     = kept;
+    }
+
+    return;
+}
+
+/*
+d_test_seed
+  From the clock's nanoseconds, mixed, so two runs a moment apart differ; kept
+under 100000 so the seed is short enough to read and type.
+*/
+uint32_t
+d_test_seed(
+    uint32_t _seed
+)
+{
+    uint64_t now   = 0;
+    uint32_t state = 0;
+
+    // the options' own seed
+    if (_seed != 0u)
+    {
+        return _seed;
+    }
+
+    now   = d_clock_ns();
+    state = (uint32_t)(now ^ (now >> 32));
+
+    return (d_internal_test_order_next(&state) % 99999u) + 1u;
 }

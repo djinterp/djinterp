@@ -2748,7 +2748,7 @@ NS_INTERNAL
 
     /**
      * @brief Says whether `_filter` selects a test, as the C face's --filter
-     *        does, by its "module/block/test" path.
+     *        does, by its "module/block/test" path (d_test_selects).
      *
      * @warning Allocates.
      *
@@ -2756,7 +2756,7 @@ NS_INTERNAL
      * @param[in] _module  the test's module's name, or `nullptr`.
      * @param[in] _block   its block's name, or `nullptr`.
      * @param[in] _test    its name, or `nullptr`.
-     * @return `true` when the path holds the filter.
+     * @return `true` when the filter picks the path.
      */
     inline
     bool
@@ -2778,7 +2778,8 @@ NS_INTERNAL
                                  "/" + ((_block != nullptr) ? _block : "") +
                                  "/" + ((_test != nullptr) ? _test : "");
 
-        return (path.find(_filter) != std::string::npos);
+        return d_test_selects(_filter.c_str(),
+                              path.c_str());
     }
 
     /**
@@ -6296,6 +6297,185 @@ NS_INTERNAL
     }
 
     /**
+     * @brief Copies a run's specs in a shuffled run's order: the modules,
+     *        each module's blocks and each block's tests, as the C face
+     *        orders them for the same seed (d_test_order).
+     *
+     * @warning Allocates.
+     *
+     * @param[in]  _modules  the specs, as written.
+     * @param[in]  _seed     the seed, not 0.
+     * @param[out] _store    receives the copies, which the result points
+     *                       into, so it must outlive the result.
+     * @return a pointer to each copy, in the run's order.
+     */
+    inline
+    std::vector<const DModuleSpec*>
+    shuffled_modules(
+        const std::vector<const DModuleSpec*>& _modules,
+        re_std::uint32_t                       _seed,
+        std::vector<DModuleSpec>&              _store
+    )
+    {
+        std::vector<std::size_t>        modules(_modules.size());
+        std::vector<const DModuleSpec*> out{};
+        std::size_t                     m = 0;
+
+        d_test_order(modules.data(),
+                     modules.size(),
+                     _seed,
+                     "");
+        _store.clear();
+        _store.reserve(_modules.size());
+
+        // each module, its blocks and their tests in their own orders
+        for (m = 0; m < _modules.size(); ++m)
+        {
+            const DModuleSpec&       written = *_modules[modules[m]];
+            DModuleSpec              copy    = written;
+            std::vector<std::size_t> blocks(written.blocks.size());
+            std::size_t              b       = 0;
+
+            d_test_order(blocks.data(),
+                         blocks.size(),
+                         _seed,
+                         written.name);
+
+            for (b = 0; b < blocks.size(); ++b)
+            {
+                const DBlockSpec&        block = written.blocks[blocks[b]];
+                const std::string        scope = std::string(written.name) +
+                                                 "/" + block.name;
+                std::vector<std::size_t> tests(block.tests.size());
+                std::size_t              i     = 0;
+
+                d_test_order(tests.data(),
+                             tests.size(),
+                             _seed,
+                             scope.c_str());
+                copy.blocks[b] = block;
+
+                for (i = 0; i < tests.size(); ++i)
+                {
+                    copy.blocks[b].tests[i] = block.tests[tests[i]];
+                }
+            }
+
+            _store.push_back(copy);
+        }
+
+        // the copies' addresses, once they no longer move
+        for (m = 0; m < _store.size(); ++m)
+        {
+            out.push_back(&_store[m]);
+        }
+
+        return out;
+    }
+
+    /**
+     * @brief The seed of one run of a repeated shuffled run, as the C face
+     *        gives it: the first run's, then each next one, never 0.
+     *
+     * @param[in] _first  the first run's seed; 0 for as written.
+     * @param[in] _n      the run's place, from 0.
+     * @return the run's seed; 0 when the run is not shuffled.
+     */
+    inline
+    re_std::uint32_t
+    run_seed_of(
+        re_std::uint32_t _first,
+        std::size_t      _n
+    )
+    {
+        const re_std::uint32_t seed =
+            static_cast<re_std::uint32_t>(_first +
+                                          static_cast<re_std::uint32_t>(_n));
+
+        // as written
+        if (_first == 0u)
+        {
+            return 0u;
+        }
+
+        return (seed != 0u) ? seed : 1u;
+    }
+
+    /**
+     * @brief Names the tests a run would run, a path a line, in its first
+     *        run's order, where the report goes, and runs none; a seed the
+     *        clock chose goes to stderr, so the list stays paths, as the C
+     *        face lists them.
+     *
+     * @warning Allocates.
+     *
+     * @param[in] _modules  the specs, as written.
+     * @param[in] _seed     the first run's seed; 0 for as written.
+     * @param[in] _opts     the options: the filter, and where the report
+     *                      goes.
+     */
+    inline
+    void
+    list_specs(
+        const std::vector<const DModuleSpec*>& _modules,
+        re_std::uint32_t                       _seed,
+        const DTestOptionSet&                  _opts
+    )
+    {
+        std::vector<DModuleSpec>              store{};
+        const std::vector<const DModuleSpec*> order =
+            (_seed != 0u) ? shuffled_modules(_modules,
+                                             _seed,
+                                             store)
+                          : _modules;
+        std::size_t                           m     = 0;
+
+        // each module, block and test the filter picks
+        for (m = 0; m < order.size(); ++m)
+        {
+            const DModuleSpec& module = *order[m];
+            std::size_t        b      = 0;
+
+            for (b = 0; b < module.blocks.size(); ++b)
+            {
+                const DBlockSpec& block = module.blocks[b];
+                std::size_t       i     = 0;
+
+                for (i = 0; i < block.tests.size(); ++i)
+                {
+                    if (test_selected(run_filter(_opts),
+                                      module.name,
+                                      block.name,
+                                      block.tests[i].name))
+                    {
+                        write_reportf(_opts,
+                                      stdout,
+                                      "%s/%s/%s\n",
+                                      module.name,
+                                      block.name,
+                                      block.tests[i].name);
+                    }
+                }
+            }
+        }
+
+        flush_report(_opts);
+
+        // a seed the clock chose, said where the list is not
+        if ( (_seed != 0u) &&
+             (run_seed(_opts) == 0u) )
+        {
+            std::fprintf(stderr,
+                         "shuffled with seed %lu (--seed=%lu lists this "
+                         "order again)\n",
+                         static_cast<unsigned long>(_seed),
+                         static_cast<unsigned long>(_seed));
+        }
+
+        return;
+    }
+
+    /**
      * @brief Runs a run's modules once, told as a session to the listeners
      *        and to the JUnit report, then shows them (run_views).
      *
@@ -6313,15 +6493,19 @@ NS_INTERNAL
      *                                   `nullptr`.
      * @param[in]     _n                 the run's place, from 0.
      * @param[in]     _runs              how many runs there are.
+     * @param[in]     _seed              the run's seed; 0 for as written.
      * @param[in,out] _summary           zero, filled with the run's counts.
      * @param[in,out] _unreported        set when a JUnit report asked for
      *                                   could not be made.
      * @return the report's exit code.
+     *
+     * A shuffled run runs and shows copies of the specs in its order
+     * (shuffled_modules), and says its seed before its first test.
      */
     inline
     int
     run_once(
-        const std::vector<const DModuleSpec*>& _modules,
+        const std::vector<const DModuleSpec*>& _modules_written,
         bool                                   _one,
         const char*                            _suite_name,
         const char*                            _suite_descriptor,
@@ -6332,10 +6516,17 @@ NS_INTERNAL
         const DTestListeners*                  _listeners,
         std::size_t                            _n,
         std::size_t                            _runs,
+        re_std::uint32_t                       _seed,
         dj_test_summary&                       _summary,
         bool&                                  _unreported
     )
     {
+        std::vector<DModuleSpec>              store{};
+        const std::vector<const DModuleSpec*> _modules =
+            (_seed != 0u) ? shuffled_modules(_modules_written,
+                                             _seed,
+                                             store)
+                          : _modules_written;
         std::vector<DModuleRun> each{};
         DTestRunControl         control{};
         DTestListeners          told  = (_listeners != nullptr)
@@ -6357,6 +6548,18 @@ NS_INTERNAL
                           "\n-- run %lu of %lu --\n",
                           static_cast<unsigned long>(_n + 1),
                           static_cast<unsigned long>(_runs));
+        }
+
+        // a shuffled run's seed, said before its first test, as the C face
+        // says it
+        if (_seed != 0u)
+        {
+            write_reportf(_opts,
+                          stdout,
+                          "shuffled with seed %lu (--seed=%lu runs this "
+                          "order again)\n",
+                          static_cast<unsigned long>(_seed),
+                          static_cast<unsigned long>(_seed));
         }
 
         each.reserve(_modules.size());
@@ -6444,14 +6647,27 @@ NS_INTERNAL
         const DTestListeners*                  _listeners = nullptr
     )
     {
-        const std::size_t runs       = (run_repeat(_opts) != 0)
-                                           ? run_repeat(_opts)
-                                           : 1;
-        dj_test_summary   total      = {};
-        std::size_t       ran        = 0;
-        std::size_t       failed     = 0;
-        int               code       = 0;
-        bool              unreported = false;  // a JUnit report not made
+        const std::size_t      runs       = (run_repeat(_opts) != 0)
+                                                ? run_repeat(_opts)
+                                                : 1;
+        const re_std::uint32_t first      = (run_shuffle(_opts))
+                                                ? d_test_seed(run_seed(_opts))
+                                                : 0u;
+        dj_test_summary        total      = {};
+        std::size_t            ran        = 0;
+        std::size_t            failed     = 0;
+        int                    code       = 0;
+        bool                   unreported = false;  // a JUnit report not made
+
+        // a list names the tests, in the first run's order, and runs none
+        if (run_list(_opts))
+        {
+            list_specs(_modules,
+                       first,
+                       _opts);
+
+            return 0;
+        }
 
         // a paused run is the last run's own
         d_test_suite_resume(nullptr);
@@ -6473,6 +6689,8 @@ NS_INTERNAL
                                                  _listeners,
                                                  n,
                                                  runs,
+                                                 run_seed_of(first,
+                                                             n),
                                                  summary,
                                                  unreported);
 
@@ -6629,7 +6847,7 @@ run_suite(
  *
  * The options carry the document, output_file, split and show decisions, and
  * the run's settings (colour, timing, stopping, the filter, the table,
- * repeating, updating). A PDF is chosen so:
+ * repeating, updating, listing, shuffling). A PDF is chosen so:
  *
  *     opts.set<DTestOption::document>(test_doc_type::pdf);
  *     opts.set<DTestOption::output_file>("suite.pdf");
@@ -6821,6 +7039,9 @@ NS_INTERNAL
         c.break_on        = static_cast<int>(run_break(_opts));
         c.keep_temp       = static_cast<int>(run_keep_temp(_opts));
         c.leak_check      = run_leak_check(_opts);
+        c.list            = run_list(_opts);
+        c.shuffle         = run_shuffle(_opts);
+        c.seed            = run_seed(_opts);
 
         return c;
     }
@@ -6880,6 +7101,9 @@ NS_INTERNAL
         _opts.break_on        = static_cast<DTestBreak>(_c.break_on);
         _opts.keep_temp       = static_cast<DTestKeepTemp>(_c.keep_temp);
         _opts.leak_check      = _c.leak_check;
+        _opts.list            = _c.list;
+        _opts.shuffle         = _c.shuffle;
+        _opts.seed            = _c.seed;
 
         // the filter, copied
         if (_c.filter != nullptr)
@@ -6943,12 +7167,13 @@ NS_END  // internal
  * @return 0; 1 after --help; or -1 for a refused argument, the usage then
  *         written where the report goes.
  *
- * The flags: --failures, --tests, --checks, --no-table, --filter=TEXT,
+ * The flags: --failures, --tests, --checks, --no-table, --filter=LIST,
  * --output=WHERE, --color=WHEN, --timing, --time-unit=UNIT,
  * --stop-on-failure, --max-failures=N, --repeat=N, --repeat-until=WHEN,
  * --update, --timeout-ms=N, --timeout-mode=MODE, --no-listeners,
  * --hook-failure=WHAT, --paused-tests=WHAT, --array-diffs=N,
- * --report-junit=PATH and --help. --failures shows failures and skips;
+ * --report-junit=PATH, --break[=WHEN], --keep-temp=WHEN, --leak-check,
+ * --list, --shuffle, --seed=N and --help. --failures shows failures and skips;
  * --tests and --checks show every result, the C++ report listing no check by
  * itself. --output=stdout or stderr is the console; none turns the console
  * off. A time limit's mode the build has not got is refused by name.

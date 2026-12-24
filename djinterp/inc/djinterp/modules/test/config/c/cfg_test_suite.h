@@ -10,8 +10,9 @@
 * how a paused run reports, how much an arrays-equal failure says,
 * whether a failing check stops in a debugger, whether a test's temporary
 * directory is kept, what an exception check does in a build without
-* exceptions, what an ending check does where fork does not exist, and
-* whether each test is checked for leaked memory.
+* exceptions, what an ending check does where fork does not exist,
+* whether each test is checked for leaked memory, and whether a run
+* shuffles its tests, and with what seed.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -399,6 +400,31 @@
     #error "D_CFG_TEST_LEAK_CHECK must be 0 (off) or 1 (on)"
 #endif
 
+// D_CFG_TEST_SHUFFLE
+//   brief: whether a spec run takes its modules, blocks and tests in a
+// shuffled order (test_suite.h, 3.15), saying the seed as it starts.
+// Default 0, as they are written; 1, shuffled.
+#ifndef D_CFG_TEST_SHUFFLE
+    #define D_CFG_TEST_SHUFFLE 0
+#endif  // D_CFG_TEST_SHUFFLE
+
+#if ( (D_CFG_NORM(D_CFG_TEST_SHUFFLE) < 0) ||                                 \
+      (D_CFG_NORM(D_CFG_TEST_SHUFFLE) > 1) )
+    #error "D_CFG_TEST_SHUFFLE must be 0 (as written) or 1 (shuffled)"
+#endif
+
+// D_CFG_TEST_SEED
+//   brief: the seed a shuffled run takes, so a build can pin one order.
+// Default 0, a seed from the clock, from 1 to 99999; else 1 to 4294967295.
+#ifndef D_CFG_TEST_SEED
+    #define D_CFG_TEST_SEED 0
+#endif  // D_CFG_TEST_SEED
+
+#if ( (D_CFG_NORM(D_CFG_TEST_SEED) < 0) ||                                    \
+      (D_CFG_NORM(D_CFG_TEST_SEED) > 4294967295) )
+    #error "D_CFG_TEST_SEED must be 0 (the clock's) to 4294967295"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -525,6 +551,14 @@
 // D_INTERNAL_TEST_SUITE_LEAK_CHECK
 //   brief: the resolved leak check.
 #define D_INTERNAL_TEST_SUITE_LEAK_CHECK      D_CFG_NORM(D_CFG_TEST_LEAK_CHECK)
+
+// D_INTERNAL_TEST_SUITE_SHUFFLE
+//   brief: the resolved shuffle.
+#define D_INTERNAL_TEST_SUITE_SHUFFLE         D_CFG_NORM(D_CFG_TEST_SHUFFLE)
+
+// D_INTERNAL_TEST_SUITE_SEED
+//   brief: the resolved seed; 0 for the clock's.
+#define D_INTERNAL_TEST_SUITE_SEED            D_CFG_NORM(D_CFG_TEST_SEED)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

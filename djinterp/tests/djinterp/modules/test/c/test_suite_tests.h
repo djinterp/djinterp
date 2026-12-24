@@ -50,6 +50,7 @@ TABLE OF CONTENTS
     9.  A test's scope
     10. Output and endings
     11. Leaks
+    12. Selection and order
 3.  SPEC
     ----
     1.  The provider
@@ -293,6 +294,20 @@ bool d_tests_test_suite_leaks_flags(void);
 bool d_tests_test_suite_leaks_unchecked(void);
 
 bool d_tests_test_suite_leaks_found(void);
+
+// 2.12   Selection and order
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_selection_filter(void);
+
+bool d_tests_test_suite_selection_flags(void);
+
+bool d_tests_test_suite_selection_list(void);
+
+bool d_tests_test_suite_selection_order(void);
+
+bool d_tests_test_suite_selection_shuffle(void);
+
+bool d_tests_test_suite_selection_imperative(void);
 
 
 //==============================================================================
@@ -548,6 +563,25 @@ dj_internal_tests_test_suite_leaks_rows[] =
                 "a test that leaks fails; one that frees passes")
 };
 
+// dj_internal_tests_test_suite_selection_rows
+//   constant: the selection block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_selection_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_selection_filter,
+                "parts, globs, lists, and patterns that leave out"),
+    D_TEST_CASE(d_tests_test_suite_selection_flags,
+                "--list, --shuffle and --seed, and their knobs"),
+    D_TEST_CASE(d_tests_test_suite_selection_list,
+                "a spec run names its tests and runs none"),
+    D_TEST_CASE(d_tests_test_suite_selection_order,
+                "the order a seed gives, and the run's seed"),
+    D_TEST_CASE(d_tests_test_suite_selection_shuffle,
+                "a shuffled run says its seed and takes its order"),
+    D_TEST_CASE(d_tests_test_suite_selection_imperative,
+                "an imperative suite filters and lists, in its order")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -626,7 +660,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "memory a test leaked, where the run has a checker",
       dj_internal_tests_test_suite_leaks_rows,
       sizeof(dj_internal_tests_test_suite_leaks_rows) /
-          sizeof(dj_internal_tests_test_suite_leaks_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_leaks_rows[0]) },
+    { "selection",
+      "which tests a run takes, and in what order",
+      dj_internal_tests_test_suite_selection_rows,
+      sizeof(dj_internal_tests_test_suite_selection_rows) /
+          sizeof(dj_internal_tests_test_suite_selection_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

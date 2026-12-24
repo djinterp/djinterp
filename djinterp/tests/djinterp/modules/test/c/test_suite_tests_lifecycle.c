@@ -903,10 +903,16 @@ d_tests_test_suite_life_pausing(void)
                                    suite) != 0);
     D_TEST_REQUIRE(d_test_suite_add_module(suite,
                                            &module));
-    free(d_tests_test_suite_report(suite,
-                                   stream,
-                                   NULL,
-                                   &summary));
+    report = d_tests_test_suite_report(suite,
+                                       stream,
+                                       NULL,
+                                       &summary);
+    D_TEST_REQUIRE(report != NULL);
+    D_TEST_EXPECT(!d_tests_test_suite_contains(report,
+                                               "[FAIL]"));
+    D_TEST_EXPECT(!d_tests_test_suite_contains(report,
+                                               "no checks"));
+    free(report);
     D_TEST_REQUIRE( (dj_internal_tests_test_suite_life.ran == 2)  &&
                     (summary.tests == 2)                          &&
                     (summary.tests_skipped == 0) );

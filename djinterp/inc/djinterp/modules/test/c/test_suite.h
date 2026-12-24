@@ -66,6 +66,9 @@
 *   A test may capture what it writes to the standard output and error
 * (d_test_capture, 3.12), and check that an expression ends the process, by
 * exit or by a signal, in a child process (D_TEST_EXPECT_EXIT, 4.4).
+*   A run's tests can be listed without running them, picked by a filter of
+* patterns over their paths, and run in a shuffled order whose seed the run
+* names (3.15).
 * d_test_run_modules reads each from its command-line flag, and a report
 * builder's three more (output/test_report_runner.h); --help lists them.
 *   A run tells its listeners what happens in it, as the event alphabet's
@@ -198,6 +201,7 @@ TABLE OF CONTENTS
     12. Capturing output
     13. Endings
     14. Leaks
+    15. Selection and order
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -1493,10 +1497,10 @@ d_test_suite_take_stop(void);
     // members: show, table, filter, output, color, timing, time_unit,
     // stop_on_failure, max_failures, repeat, repeat_until, update,
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
-    // array_diffs, break_on, keep_temp and leak_check. A time limit's mode
-    // the build has not got is an unbuilt value: binding it is refused by
-    // name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  21u
+    // array_diffs, break_on, keep_temp, leak_check, list, shuffle and seed.
+    // A time limit's mode the build has not got is an unbuilt value: binding
+    // it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  24u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.
@@ -1990,6 +1994,71 @@ d_test_leak_found(
     size_t _mark,
     char*  _message,
     size_t _size
+);
+
+// 3.15   Selection and order
+//------------------------------------------------------------------------------
+// A test's path is module/block/test. The options' filter picks the tests a
+// run reaches: patterns separated by commas, each a part of the path, or,
+// holding '*' (any run of characters, '/' too) or '?' (any one), a glob the
+// whole path must match; a pattern after '-' leaves out the tests it matches,
+// and a filter of such patterns alone keeps every other test. With list on
+// (--list), a spec run names the tests it would run, a path a line, in the
+// order it would run them, and runs none; an imperative suite names its tests
+// as it opens them, so it runs them, quietly, to list them. With shuffle on
+// (--shuffle), a spec run takes its modules, each module's blocks and each
+// block's tests in an order its seed decides, and says the seed as it
+// starts, so --seed=N runs that order again; each run of a repeated run takes
+// the next seed. An imperative suite runs its tests in the order its code
+// opens them. Both faces' runners call the functions below.
+
+/**
+ * @brief Whether a filter picks a test, as the options' filter reads it.
+ *
+ * @param[in] _filter  the filter; `NULL` or empty picks every test.
+ * @param[in] _path    the test's path, module/block/test.
+ * @return `true` when no pattern leaves the test out and, where the filter
+ *         has a pattern that picks tests, one of them matches it.
+ */
+bool
+d_test_selects(
+    const char* _filter,
+    const char* _path
+);
+
+/**
+ * @brief Puts the numbers 0 to `_count - 1` in the order a shuffled run
+ *        takes the things they number.
+ *
+ * @note The order depends only on the seed and the scope, so one module's
+ *       blocks keep their order whatever else the run holds, and both faces
+ *       take the same order from the same seed.
+ *
+ * @param[out] _order  receives the order; `NULL` is ignored.
+ * @param[in]  _count  how many.
+ * @param[in]  _seed   the run's seed; 0 leaves them as they are written.
+ * @param[in]  _scope  what they belong to: "" for a run's modules, a
+ *                     module's name for its blocks, module/block for a
+ *                     block's tests; `NULL` is "".
+ */
+void
+d_test_order(
+    size_t*     _order,
+    size_t      _count,
+    uint32_t    _seed,
+    const char* _scope
+);
+
+/**
+ * @brief The seed a shuffled run takes: the options' seed, or, when that is
+ *        0, one from the clock, from 1 to 99999.
+ *
+ * @param[in] _seed  the options' seed.
+ * @return a seed other than 0.
+ */
+uint32_t
+d_test_seed(
+    uint32_t _seed
 );
 
 

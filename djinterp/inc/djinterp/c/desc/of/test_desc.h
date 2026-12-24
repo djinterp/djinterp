@@ -185,6 +185,9 @@ struct dj_test_desc_options_record
     int           break_on;
     int           keep_temp;
     bool          leak_check;
+    bool          list;
+    bool          shuffle;
+    uint32_t      seed;
 };
 
 // dj_test_desc_case_record
@@ -300,6 +303,9 @@ d_desc_of_test_layout_here(
         D_TEST_DESC_ROW(dj_test_suite_options, options, break_on),
         D_TEST_DESC_ROW(dj_test_suite_options, options, keep_temp),
         D_TEST_DESC_ROW(dj_test_suite_options, options, leak_check),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, list),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, shuffle),
+        D_TEST_DESC_ROW(dj_test_suite_options, options, seed),
         D_DESC_OF_LAYOUT_SIZE(dj_test_case_spec, dj_test_desc_case_record),
         D_TEST_DESC_ROW(dj_test_case_spec, case, name),
         D_TEST_DESC_ROW(dj_test_case_spec, case, descriptor),

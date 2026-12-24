@@ -54,7 +54,7 @@
         "max_failures", "repeat",          "repeat_until", "update",
         "timeout_ms",   "timeout_mode",    "listeners",    "hook_failure",
         "paused_tests", "array_diffs",     "break_on",     "keep_temp",
-        "leak_check"
+        "leak_check",   "list",            "shuffle",      "seed"
     };
 
     /**
@@ -128,16 +128,20 @@
                  (_a->report_junit == _b->report_junit)        &&
                  (_a->break_on == _b->break_on)                &&
                  (_a->keep_temp == _b->keep_temp)              &&
-                 (_a->leak_check == _b->leak_check) );
+                 (_a->leak_check == _b->leak_check)            &&
+                 (_a->list == _b->list)                        &&
+                 (_a->shuffle == _b->shuffle)                  &&
+                 (_a->seed == _b->seed) );
     }
 
     /*
     d_tests_test_suite_machine_schema
       The schema.
       Tests the following:
-      - 21 rows, named as the options' members, in the documented order
+      - 24 rows, named as the options' members, in the documented order
       - each knob row's default is its knob's value, and names the knob; the
-        texts and listeners have no knob
+        texts, listeners and list have no knob
+      - the seed takes 0 to 4294967295, its default the knob's
       - the ranges and the choices' names are the command line's
       - timeout_mode lists the modes built, and the rest as unbuilt
       - a frame declares the schema once; a second declaration is refused
@@ -151,14 +155,15 @@
         struct dj_option_env                       env;
 
         D_TEST_REQUIRE(vars != NULL);
-        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 21u);
+        D_TEST_REQUIRE(D_TEST_SUITE_ENV_VAR_COUNT == 24u);
 
         // each row's name, in order, and whether it names a knob
         for (uint32_t i = 0; i < D_TEST_SUITE_ENV_VAR_COUNT; ++i)
         {
-            const bool unknobbed = ( (i == 2u)  ||
-                                     (i == 3u)  ||
-                                     (i == 14u) );
+            const bool unknobbed = ( (i == 2u)   ||
+                                     (i == 3u)   ||
+                                     (i == 14u)  ||
+                                     (i == 21u) );
 
             D_TEST_REQUIRE(
                 strcmp(vars[i].name,
@@ -194,6 +199,13 @@
         D_TEST_REQUIRE(vars[16].name_count == 2u);
         D_TEST_REQUIRE( (vars[17].minimum == 1) &&
                         (vars[17].maximum == 64) );
+        D_TEST_REQUIRE(vars[21].integer == 0);
+        D_TEST_REQUIRE(vars[22].integer ==
+                       (int64_t)D_INTERNAL_TEST_SUITE_SHUFFLE);
+        D_TEST_REQUIRE( (vars[23].minimum == 0) &&
+                        (vars[23].maximum == 4294967295) );
+        D_TEST_REQUIRE(vars[23].integer ==
+                       (int64_t)D_INTERNAL_TEST_SUITE_SEED);
 
         D_TEST_REQUIRE(d_internal_tests_test_suite_machine_frame(&env,
                                                                  &storage,
@@ -277,7 +289,8 @@
             "listeners=false",      "hook_failure=stop",
             "paused_tests=omit",    "array_diffs=3",
             "break_on=always",      "keep_temp=failed",
-            "leak_check=true"
+            "leak_check=true",      "list=true",
+            "shuffle=true",         "seed=4294967295"
         };
 
         struct dj_tests_test_suite_machine_storage storage;
@@ -322,6 +335,9 @@
         D_TEST_REQUIRE(read.break_on == D_TEST_SUITE_BREAK_ALWAYS);
         D_TEST_REQUIRE(read.keep_temp == D_TEST_SUITE_KEEP_TEMP_FAILED);
         D_TEST_REQUIRE(read.leak_check);
+        D_TEST_REQUIRE(read.list);
+        D_TEST_REQUIRE(read.shuffle);
+        D_TEST_REQUIRE(read.seed == 4294967295u);
 
         D_TEST_REQUIRE(d_option_env_put(&env,
                                         "output=report.txt").is_ok);
@@ -360,7 +376,9 @@
             "hook_failure=retry",  "paused_tests=hide",
             "array_diffs=0",       "array_diffs=65",
             "break_on=sometimes",  "keep_temp=forever",
-            "leak_check=maybe"
+            "leak_check=maybe",    "list=perhaps",
+            "shuffle=often",       "seed=-1",
+            "seed=4294967296"
         };
 
         struct dj_tests_test_suite_machine_storage storage;

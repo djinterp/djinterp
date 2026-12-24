@@ -345,6 +345,36 @@ namespace
         return m;
     }
 
+    // the order the selection tests ran in, by number
+    std::vector<int> g_sel;
+
+    bool lf_sel_1() { g_sel.push_back(1); D_TEST_REQUIRE(true); return true; }
+    bool lf_sel_2() { g_sel.push_back(2); D_TEST_REQUIRE(true); return true; }
+    bool lf_sel_3() { g_sel.push_back(3); D_TEST_REQUIRE(true); return true; }
+    bool lf_sel_4() { g_sel.push_back(4); D_TEST_REQUIRE(true); return true; }
+    bool lf_sel_5() { g_sel.push_back(5); D_TEST_REQUIRE(true); return true; }
+    bool lf_sel_6() { g_sel.push_back(6); D_TEST_REQUIRE(true); return true; }
+
+    // the C face's selection suite's inner module, block for block: sel, with
+    // blocks a and b of three tests each
+    dt::DModuleSpec selection_module()
+    {
+        dt::DModuleSpec m = of("sel", { spec("a1", &lf_sel_1),
+                                        spec("a2", &lf_sel_2),
+                                        spec("a3", &lf_sel_3) });
+        dt::DBlockSpec  b;
+
+        m.blocks[0].name = "a";
+        b.name           = "b";
+        b.descriptor     = "";
+        b.tests          = { spec("b1", &lf_sel_4),
+                             spec("b2", &lf_sel_5),
+                             spec("b3", &lf_sel_6) };
+        m.blocks.push_back(b);
+
+        return m;
+    }
+
     // a run's counts, as the C face's summary keeps them
     struct counts
     {
@@ -981,6 +1011,90 @@ bool tests_life_leaks()
     ok = D_TD_CHECK(g_life.ran == 2)                                   && ok;
     ok = D_TD_CHECK( (c.passed == 1) && (c.failed == 1) )              && ok;
     ok = D_TD_CHECK(has(c.said, "the test leaked no memory"))          && ok;
+
+    return ok;
+}
+
+// tests_life_selection
+//   the C face's filter picks the tests; a list names them in the run's order
+// and runs none; a shuffled run says its seed, and takes, for the same specs
+// and seed, the order the C face takes (its selection suite's shuffle test
+// runs these numbers); a repeated run takes the next seed.
+bool tests_life_selection()
+{
+    bool                  ok = true;
+    held                  out;
+    dt::DTestOptionSet    o  = quiet_options(out);
+    const dt::DModuleSpec m  = selection_module();
+    std::size_t           order[8] = {};
+    char                  a0[] = "tests";
+    char                  a1[] = "--list";
+    char                  a2[] = "--shuffle";
+    char                  a3[] = "--seed=9";
+    char*                 argv[] = { a0, a1, a2, a3 };
+
+    // the filter's patterns
+    g_sel.clear();
+    o.filter = "sel/a/*,-*a2,b3";
+    (void)run_of(m, o);
+    ok = D_TD_CHECK( (g_sel == std::vector<int>{ 1, 3, 6 }) )          && ok;
+
+    // a list, as written, and nothing run
+    held               listed;
+    dt::DTestOptionSet l = quiet_options(listed);
+
+    l.list = true;
+    g_sel.clear();
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, l) == 0)         && ok;
+    ok = D_TD_CHECK(listed.read() == "sel/a/a1\nsel/a/a2\nsel/a/a3\n"
+                                     "sel/b/b1\nsel/b/b2\nsel/b/b3\n")   && ok;
+    ok = D_TD_CHECK(g_sel.empty())                                     && ok;
+
+    // shuffled with seed 3, as the C face orders it, and said
+    held               shuffled;
+    dt::DTestOptionSet s = quiet_options(shuffled);
+
+    s.shuffle = true;
+    s.seed    = 3u;
+    g_sel.clear();
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, s) == 0)         && ok;
+    ok = D_TD_CHECK( (g_sel == std::vector<int>{ 3, 1, 2, 6, 5, 4 }) ) && ok;
+    ok = D_TD_CHECK(has(shuffled.read(),
+                        "shuffled with seed 3 (--seed=3 runs this order "
+                        "again)"))                                      && ok;
+
+    // the same order, listed
+    held               both;
+    dt::DTestOptionSet b = quiet_options(both);
+
+    b.list    = true;
+    b.shuffle = true;
+    b.seed    = 3u;
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, b) == 0)         && ok;
+    ok = D_TD_CHECK(both.read() == "sel/a/a3\nsel/a/a1\nsel/a/a2\n"
+                                   "sel/b/b3\nsel/b/b2\nsel/b/b1\n")     && ok;
+
+    // a repeated run: the next seed for each
+    held               twice;
+    dt::DTestOptionSet r = quiet_options(twice);
+
+    r.shuffle = true;
+    r.seed    = 3u;
+    r.repeat  = 2u;
+    g_sel.clear();
+    ok = D_TD_CHECK(dt::run_module(m, "sel", nullptr, r) == 0)         && ok;
+    ok = D_TD_CHECK(g_sel.size() == 12u)                               && ok;
+    ok = D_TD_CHECK(has(twice.read(), "shuffled with seed 4 "))        && ok;
+
+    // the C face's numbers, and its flags read into the set
+    d_test_order(order, 8u, 1u, "s");
+    ok = D_TD_CHECK( (order[0] == 7u) && (order[1] == 6u)  &&
+                     (order[2] == 3u) && (order[3] == 0u)  &&
+                     (order[4] == 4u) && (order[5] == 1u)  &&
+                     (order[6] == 2u) && (order[7] == 5u) )            && ok;
+    ok = D_TD_CHECK(dt::parse_command_line(4, argv, o) == 0)           && ok;
+    ok = D_TD_CHECK(dt::run_list(o) && dt::run_shuffle(o))             && ok;
+    ok = D_TD_CHECK(dt::run_seed(o) == 9u)                             && ok;
 
     return ok;
 }

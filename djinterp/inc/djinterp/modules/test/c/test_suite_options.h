@@ -67,7 +67,9 @@ TABLE OF CONTENTS
 #include <stddef.h>  // size_t
 #include <stdio.h>   // FILE
 // djinterp
-#include "../../../c/djinterp.h"  // framework root
+#include "../../../c/djinterp.h"                   // framework root
+// re_std
+#include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t
 
 
 D_EXTERN_C_BEGIN
@@ -117,6 +119,9 @@ struct dj_ostream;
 // (test_scope.h) is kept when the test ends (D_TEST_SUITE_KEEP_TEMP_*):
 // never, when the test failed, or always. leak_check says whether each test
 // is checked for memory it leaked, where the run has a leak checker.
+//   list names the tests a run would run, in its order, and runs none
+// (--list). shuffle runs the tests in an order seed decides, the clock
+// choosing one when seed is 0 (--shuffle, --seed); test_suite.h, 3.15.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -146,6 +151,9 @@ struct dj_test_suite_options
     int                break_on;         // D_TEST_SUITE_BREAK_*
     int                keep_temp;        // D_TEST_SUITE_KEEP_TEMP_*
     bool               leak_check;       // check each test for leaks
+    bool               list;             // name the tests, and run none
+    bool               shuffle;          // run the tests in a shuffled order
+    uint32_t           seed;             // its seed; 0 for the clock's
 };
 
 

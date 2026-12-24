@@ -677,7 +677,8 @@ the whole of <code>main</code>.</p>
 (<code>d_test_suite_options_load</code>) and read the C face's flags
 over them (12.7 and 12.8):
 <code>--failures</code>, <code>--no-table</code>,
-<code>--filter=TEXT</code>, <code>--output=WHERE</code>,
+<code>--filter=LIST</code>, <code>--list</code>,
+<code>--shuffle</code>, <code>--output=WHERE</code>,
 <code>--color=WHEN</code>, <code>--timing</code>,
 <code>--stop-on-failure</code>, <code>--repeat=N</code>,
 <code>--update</code>, <code>--timeout-ms=N</code>,
@@ -1109,7 +1110,8 @@ archive)</td>
 <tr class="even">
 <td><code>DTestOption::filter</code></td>
 <td><code>filter</code></td>
-<td>run only the tests whose module/block/test path holds it</td>
+<td>run only the tests its patterns pick, by their module/block/test
+paths (12.10)</td>
 </tr>
 <tr class="odd">
 <td><code>DTestOption::timing</code></td>
@@ -1209,6 +1211,23 @@ none</td>
 <td>whether each test is checked for memory it leaked
 (<code>bool</code>)</td>
 </tr>
+<tr class="even">
+<td><code>DTestOption::list</code></td>
+<td><code>list</code></td>
+<td>name the tests a run would run, and run none (<code>bool</code>)</td>
+</tr>
+<tr class="odd">
+<td><code>DTestOption::shuffle</code></td>
+<td><code>shuffle</code></td>
+<td>run the modules, blocks and tests in a shuffled order
+(<code>bool</code>)</td>
+</tr>
+<tr class="even">
+<td><code>DTestOption::seed</code></td>
+<td><code>seed</code></td>
+<td>a shuffled run's seed; 0 for one from the clock
+(<code>re_std::uint32_t</code>)</td>
+</tr>
 </tbody>
 </table>
 <p>The run's settings, from <code>color</code> on, are the C face's
@@ -1227,9 +1246,10 @@ accessors are <code>run_timeout_ms</code>,
 <code>run_timeout_mode</code>, <code>run_listeners</code>,
 <code>run_hook_failure</code>, <code>run_paused_tests</code>,
 <code>run_array_diffs</code>, <code>report_junit</code>,
-<code>run_break</code>, <code>run_keep_temp</code> and
-<code>run_leak_check</code>; 12.8 and 12.9 say what each does in both
-faces.</p>
+<code>run_break</code>, <code>run_keep_temp</code>,
+<code>run_leak_check</code>, <code>run_list</code>,
+<code>run_shuffle</code> and <code>run_seed</code>; 12.8 to 12.10 say
+what each does in both faces.</p>
 <p>The <code>ostream</code> slot reaches every console writer the
 options drive: <code>run_module</code> and <code>run_suite</code> with
 an option set (the six-kind tree, the report and the <code>|...|</code>
@@ -1761,8 +1781,9 @@ that way keeps the results,
 <span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>d_test_run_modules</code> reads <code>--failures</code>,
 <code>--tests</code> (the default), <code>--checks</code>,
-<code>--no-table</code>, <code>--filter=TEXT</code> (a module/block/test
-path), <code>--output=WHERE</code>, the run's settings (12.7 and 12.8)
+<code>--no-table</code>, <code>--filter=LIST</code> (patterns over a
+test's module/block/test path, 12.10), <code>--list</code>,
+<code>--output=WHERE</code>, the run's settings (12.7 to 12.10)
 and <code>--help</code>, runs every selected test once a run, prints the
 report and returns the exit code:
 <strong>0</strong> every test passed or was skipped, <strong>1</strong>
@@ -2104,8 +2125,10 @@ as the options' members, <code>show</code>, <code>table</code>,
 <code>timeout_ms</code>, <code>timeout_mode</code>,
 <code>listeners</code>, <code>hook_failure</code>,
 <code>paused_tests</code>, <code>array_diffs</code>,
-<code>break_on</code>, <code>keep_temp</code> and
-<code>leak_check</code> (<code>d_test_suite_env_vars</code>), with the counters' four
+<code>break_on</code>, <code>keep_temp</code>,
+<code>leak_check</code>, <code>list</code>, <code>shuffle</code> and
+<code>seed</code> (<code>d_test_suite_env_vars</code>), with the
+counters' four
 (<code>test_counter.h</code>, section 4) beside them, each default its
 knob. A file, a script, the environment or the command line sets them
 by their full names: <code>test.color = never</code>,
@@ -2431,6 +2454,90 @@ neither face's calls <code>d_test_leak_mark</code> before a test and
 <code>d_test_leak_found</code> after it, and
 <code>d_test_leak_checker</code> says which checker the process
 has.</p>
+<h3 id="1210-choosing-and-ordering-tests">12.10 Choosing and ordering
+tests</h3>
+<p>Which tests a run takes, and in what order, the same in both
+faces. A test's path is its module's, block's and own names,
+<code>module/block/test</code>.</p>
+<p><strong>The filter.</strong> <code>--filter=LIST</code>
+(<code>filter</code>) is patterns with commas between them. A pattern
+without <code>*</code> or <code>?</code> is a part of the path, found
+anywhere in it, as the filter has always been read:
+<code>--filter=io</code> picks every test whose path holds
+<code>io</code>. A pattern with them is a glob the whole path must
+match: <code>*</code> any run of characters, <code>/</code> too, and
+<code>?</code> any one. A test is picked when any pattern picks it, and
+<code>-</code> before a pattern leaves out what it matches, whatever
+picks it: <code>--filter=strings/*,-*_slow</code>. A filter of such
+patterns alone keeps every other test, so
+<code>--filter=-*/net/*</code> runs all but a block named
+<code>net</code>. <code>d_test_selects(filter, path)</code> is the
+rule, for a runner of its own. An imperative suite leaves out a test
+its code opens that the filter does not pick: the code still runs, but
+nothing it checks counts and no view shows it.</p>
+<p><strong>Listing.</strong> <code>--list</code> (<code>list</code>)
+names the tests a run would run, a path a line, in the order it would
+run them, where the report would go, and runs none: no hook, listener
+or test is called, and the run passes. IDEs and CI scripts read it.
+An imperative suite names its tests only as its code opens them, so it
+is run, quietly, with nothing told and nothing stopped in, and the list
+is what it opened. A runner without a command line, as most C++
+runners are, lists with the djin row:
+<code>DJINTERP_TEST_LIST=true</code>, where the build has
+<code>D_CFG_TEST_MACHINE</code>.</p>
+<p><strong>A shuffled order.</strong> With <code>--shuffle</code>
+(<code>shuffle</code>, <code>D_CFG_TEST_SHUFFLE</code> 1), a spec run
+takes its modules, each module's blocks and each block's tests in an
+order its seed decides, so a test that leans on one run before it
+shows itself. The run says the seed before its first test, so a run
+that crashes still says it: <code>shuffled with seed 48213
+(--seed=48213 runs this order again)</code>. <code>--seed=N</code>
+(<code>seed</code>, <code>D_CFG_TEST_SEED</code>) gives it, from 1 to
+4294967295; 0, the default, takes one from the clock, from 1 to 99999.
+Each run of a repeated run takes the next seed. A block's order depends
+only on the seed and its own path, so a filter or a module added
+elsewhere leaves it as it was, and the C and C++ faces take the same
+order from the same seed (<code>d_test_order</code>,
+<code>d_test_seed</code>). <code>--list --shuffle</code> names the
+order the run would take, its seed on stderr when the clock chose it.
+An imperative suite runs its tests in the order its code opens them,
+and its summary says so.</p>
+<table>
+<thead>
+<tr class="header">
+<th>Member</th>
+<th>Flag</th>
+<th>Knob</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>filter</code></td>
+<td><code>--filter=LIST</code></td>
+<td>none</td>
+<td>run only the tests its patterns pick</td>
+</tr>
+<tr class="even">
+<td><code>list</code></td>
+<td><code>--list</code></td>
+<td>none</td>
+<td>name the tests a run would run, and run none</td>
+</tr>
+<tr class="odd">
+<td><code>shuffle</code></td>
+<td><code>--shuffle</code>, <code>--no-shuffle</code></td>
+<td><code>D_CFG_TEST_SHUFFLE</code> (0, as written)</td>
+<td>run the modules, blocks and tests in a shuffled order</td>
+</tr>
+<tr class="even">
+<td><code>seed</code></td>
+<td><code>--seed=N</code></td>
+<td><code>D_CFG_TEST_SEED</code> (0, the clock's)</td>
+<td>the shuffled order's seed</td>
+</tr>
+</tbody>
+</table>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -2548,7 +2655,13 @@ with <code>d_test_ending_output</code>
 (<code>d_test_ending_fork</code>, <code>_returned</code>,
 <code>_threw</code> and <code>_check</code> exist for the macros); and
 <code>d_test_leak_checker</code>, <code>d_test_leak_mark</code> and
-<code>d_test_leak_found</code>.</p>
+<code>d_test_leak_found</code>.
+Added 2026-12-28 (12.10), by the owner's ruling of 2026-12-23: the
+options' members <code>list</code>, <code>shuffle</code> and
+<code>seed</code>, with their flags and djin rows;
+<code>D_CFG_TEST_SHUFFLE</code> and <code>D_CFG_TEST_SEED</code>;
+<code>d_test_selects</code>, <code>d_test_order</code> and
+<code>d_test_seed</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -2578,7 +2691,11 @@ the same exception: <code>test_throws.hpp</code>'s
 <code>DTestBreak</code>, <code>DTestKeepTemp</code>, the keys
 <code>break_on</code>, <code>keep_temp</code> and
 <code>leak_check</code>, and <code>run_break</code>,
-<code>run_keep_temp</code> and <code>run_leak_check</code>.</p>
+<code>run_keep_temp</code> and <code>run_leak_check</code>.
+Added 2026-12-28 (12.10), by the owner's ruling of 2026-12-23: the
+keys <code>list</code>, <code>shuffle</code> and <code>seed</code>, and
+<code>run_list</code>, <code>run_shuffle</code> and
+<code>run_seed</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the
