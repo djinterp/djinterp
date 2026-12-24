@@ -23,7 +23,8 @@
 
 // D_INTERNAL_SPAN
 //   macro: a span over a string literal, its length the literal's size less
-// its NUL, so that a NUL written inside it is a byte of the span.
+// its NUL, so that a NUL written inside it is a byte of the span. A macro
+// because sizeof must see the literal itself: a function would get a pointer.
 #define D_INTERNAL_SPAN(_literal)                                             \
     d_pack_text_from_span((_literal),                                         \
                           sizeof(_literal) - 1u)
