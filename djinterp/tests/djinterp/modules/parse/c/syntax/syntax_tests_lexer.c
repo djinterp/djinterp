@@ -626,3 +626,142 @@ d_tests_syntax_lexer_shared(void)
 
     return true;
 }
+
+/*
+d_tests_syntax_lexer_position
+  Where a scanner stands, and what a reset clears; no test called these before.
+  Tests the following:
+  - the offset starts at zero and stands past each token read
+  - an inclusion directive's name makes the next `<` open a header name
+  - under D_LEX_OPT_MANUAL_HEADER only the caller's setting does, and a
+    reset to an offset clears it, lexing resuming there
+  - a NULL scanner stands at zero, with no header expected
+*/
+bool
+d_tests_syntax_lexer_position(void)
+{
+    struct dj_source source = {0};
+    struct dj_token  token  = {0};
+
+    d_source_init(&source,
+                  "#include <a.h>",
+                  strlen("#include <a.h>"),
+                  "t");
+
+    struct dj_lexer* lexer = d_lex_c_create(&source,
+                                            D_LEX_C23,
+                                            0u);
+
+    D_TEST_REQUIRE( (lexer != NULL)                 &&
+                    (d_lex_offset(lexer) == 0u)     &&
+                    (!d_lex_header_context(lexer))  &&
+                    (d_lex_next(lexer,
+                                &token))            &&
+                    (d_lex_offset(lexer) == 1u)     &&
+                    (d_lex_next(lexer,
+                                &token))            &&
+                    (d_lex_offset(lexer) == 8u)     &&
+                    (d_lex_header_context(lexer))   &&
+                    (d_lex_next(lexer,
+                                &token))            &&
+                    (token.kind == D_TOKEN_HEADER_NAME) );
+
+    d_lex_destroy(lexer);
+    d_source_init(&source,
+                  "<a.h>",
+                  strlen("<a.h>"),
+                  "t");
+
+    lexer = d_lex_c_create(&source,
+                           D_LEX_C23,
+                           D_LEX_OPT_MANUAL_HEADER);
+
+    D_TEST_REQUIRE( (lexer != NULL)               &&
+                    (d_lex_next(lexer,
+                                &token))          &&
+                    (token.kind == D_TOKEN_LESS)  &&
+                    (d_lex_offset(lexer) == 1u) );
+
+    d_lex_reset(lexer,
+                0u);
+    d_lex_set_header_context(lexer,
+                             true);
+
+    const bool expected = d_lex_header_context(lexer);
+    const bool header   = ( (d_lex_next(lexer,
+                                        &token))                 &&
+                            (token.kind == D_TOKEN_HEADER_NAME)  &&
+                            (token.span.length == 5u) );
+
+    d_lex_set_header_context(lexer,
+                             true);
+    d_lex_reset(lexer,
+                0u);
+
+    const bool cleared = ( (!d_lex_header_context(lexer))  &&
+                           (d_lex_offset(lexer) == 0u)     &&
+                           (d_lex_next(lexer,
+                                       &token))            &&
+                           (token.kind == D_TOKEN_LESS) );
+
+    d_lex_destroy(lexer);
+    d_lex_reset(NULL,
+                0u);
+    d_lex_set_header_context(NULL,
+                             true);
+    D_TEST_REQUIRE( (expected)                  &&
+                    (header)                    &&
+                    (cleared)                   &&
+                    (d_lex_offset(NULL) == 0u)  &&
+                    (!d_lex_header_context(NULL)) );
+
+    return true;
+}
+
+/*
+d_tests_syntax_lexer_labels
+  What each kind's row says of it; no test read these before.
+  Tests the following:
+  - a punctuator and a keyword have their spellings, and a class none
+  - a class has its label, and a punctuator none
+  - the keyword predicate holds for a keyword of either language only
+  - the literal predicate holds for the four literal classes, the raw string
+    in C++'s range among them, and for nothing else
+  - a kind no table has has neither spelling nor label
+*/
+bool
+d_tests_syntax_lexer_labels(void)
+{
+    D_TEST_REQUIRE( (strcmp(d_token_spelling(D_TOKEN_ELLIPSIS),
+                            "...") == 0)                            &&
+                    (strcmp(d_token_spelling(D_TOKEN_KW_RETURN),
+                            "return") == 0)                         &&
+                    (strcmp(d_token_spelling(D_TOKEN_SCOPE),
+                            "::") == 0)                             &&
+                    (d_token_spelling(D_TOKEN_IDENTIFIER) == NULL)  &&
+                    (strcmp(d_token_class_label(D_TOKEN_IDENTIFIER),
+                            "identifier") == 0)                     &&
+                    (strcmp(d_token_class_label(D_TOKEN_RAW_STRING),
+                            "raw-string-literal") == 0)             &&
+                    (d_token_class_label(D_TOKEN_ELLIPSIS) == NULL) );
+
+    D_TEST_REQUIRE( (d_token_is_keyword(D_TOKEN_KW_RETURN))    &&
+                    (d_token_is_keyword(D_TOKEN_KW_RESTRICT))  &&
+                    (d_token_is_keyword(D_TOKEN_KW_CLASS))     &&
+                    (!d_token_is_keyword(D_TOKEN_IDENTIFIER))  &&
+                    (!d_token_is_keyword(D_TOKEN_SCOPE)) );
+
+    D_TEST_REQUIRE( (d_token_is_literal(D_TOKEN_NUMBER))        &&
+                    (d_token_is_literal(D_TOKEN_CHARACTER))     &&
+                    (d_token_is_literal(D_TOKEN_STRING))        &&
+                    (d_token_is_literal(D_TOKEN_RAW_STRING))    &&
+                    (!d_token_is_literal(D_TOKEN_HEADER_NAME))  &&
+                    (!d_token_is_literal(D_TOKEN_IDENTIFIER)) );
+
+    D_TEST_REQUIRE( (d_token_spelling(-1) == NULL)                    &&
+                    (d_token_class_label(-1) == NULL)                 &&
+                    (d_token_spelling(D_TOKEN_SHARED_COUNT) == NULL)  &&
+                    (!d_token_is_keyword(D_TOKEN_CPP_FIRST - 1)) );
+
+    return true;
+}

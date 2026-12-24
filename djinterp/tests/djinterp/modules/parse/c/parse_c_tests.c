@@ -20,7 +20,8 @@
 // std
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
-#include <string.h>   // strcmp
+#include <stdio.h>    // snprintf
+#include <string.h>   // memset, strcmp, strlen, strncmp
 // djinterp
 #include "../../../../../inc/djinterp/modules/parse/c/charset.h"     // dj_parse_charset
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
@@ -241,7 +242,7 @@ d_internal_c_diagnostics_tally(void)
                                               2u),
                             "careful");
 
-    // a toy program that does not verify
+    // a warning alone is no failure
     if (d_parse_diag_failed(&sink))
     {
         return false;
@@ -309,6 +310,179 @@ d_internal_c_diagnostics_identity(void)
                                                           0u)),
                      "careful") == 0)       );
 }
+
+/*
+d_internal_c_diagnostics_render
+  How a diagnostic renders as one line.
+  Tests the following:
+  - each severity has its name, and one outside the enum is "?"
+  - a record with a line renders `line:column: severity: message
+    [domain/code]`, and one without renders without the position
+  - a short buffer is cut and terminated, and the whole length still comes
+    back, as snprintf reports it
+  - no record renders nothing
+*/
+static bool
+d_internal_c_diagnostics_render(void)
+{
+    struct dj_parse_diagnostic items[2]  = { 0 };
+    char                       text[128] = { 0 };
+    char                       line[128] = { 0 };
+    char                       want[128] = { 0 };
+    char                       cut[8]    = { 0 };
+    struct dj_parse_diag_sink  sink      = { 0 };
+
+    d_parse_diag_sink_init(&sink,
+                           items,
+                           2u,
+                           text,
+                           (uint32_t)sizeof(text));
+
+    (void)d_parse_diag_emit(&sink,
+                            (int)D_PARSE_SEVERITY_WARNING,
+                            (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
+                            (uint16_t)7u,
+                            d_parse_span_located(0u,
+                                                 10u,
+                                                 1u,
+                                                 3u,
+                                                 2u),
+                            "careful");
+    (void)d_parse_diag_emit(&sink,
+                            (int)D_PARSE_SEVERITY_FATAL,
+                            (uint16_t)D_PARSE_DIAG_DOMAIN_MACHINE,
+                            (uint16_t)9u,
+                            d_parse_span_unknown(),
+                            "broken");
+
+    const struct dj_parse_diagnostic* const first  = d_parse_diag_at(&sink,
+                                                                     0u);
+    const struct dj_parse_diagnostic* const second = d_parse_diag_at(&sink,
+                                                                     1u);
+    const size_t                            length =
+        d_parse_diag_format(&sink,
+                            first,
+                            line,
+                            sizeof(line));
+
+    (void)snprintf(want,
+                   sizeof(want),
+                   "3:2: warning: %s [%u/7]",
+                   d_parse_diag_message(&sink,
+                                        first),
+                   (unsigned)D_PARSE_DIAG_DOMAIN_CORE);
+
+    // the names, and a line with its position
+    if ( (strcmp(d_parse_severity_name((int)D_PARSE_SEVERITY_NOTE),
+                 "note") != 0)     ||
+         (strcmp(d_parse_severity_name((int)D_PARSE_SEVERITY_ERROR),
+                 "error") != 0)    ||
+         (strcmp(d_parse_severity_name(-1),
+                 "?") != 0)        ||
+         (strcmp(d_parse_severity_name((int)D_PARSE_SEVERITY_COUNT),
+                 "?") != 0)        ||
+         (length != strlen(want))  ||
+         (strcmp(line,
+                 want) != 0)       )
+    {
+        return false;
+    }
+
+    (void)snprintf(want,
+                   sizeof(want),
+                   "fatal: %s [%u/9]",
+                   d_parse_diag_message(&sink,
+                                        second),
+                   (unsigned)D_PARSE_DIAG_DOMAIN_MACHINE);
+    (void)d_parse_diag_format(&sink,
+                              second,
+                              line,
+                              sizeof(line));
+
+    const size_t whole = d_parse_diag_format(&sink,
+                                             second,
+                                             cut,
+                                             sizeof(cut));
+
+    return ( (strcmp(line,
+                     want) == 0)                        &&
+             (whole == strlen(want))                    &&
+             (strlen(cut) == (sizeof(cut) - 1u))        &&
+             (strncmp(cut,
+                      want,
+                      sizeof(cut) - 1u) == 0)           &&
+             (d_parse_diag_format(&sink,
+                                  NULL,
+                                  line,
+                                  sizeof(line)) == 0u)  );
+}
+
+#if ( (D_INTERNAL_PARSE_DIAG_FORMAT == 1)  &&  \
+      (D_INTERNAL_PARSE_DIAG_TEXT == 1)    )
+/*
+d_internal_c_diagnostics_formatted
+  The printf-style emitter, where the build has it and carries text.
+  Tests the following:
+  - the message is the format with its arguments
+  - no format stores a record with no message
+  - a message longer than D_PARSE_DIAG_MESSAGE_MAX is cut to one byte less
+*/
+static bool
+d_internal_c_diagnostics_formatted(void)
+{
+    static char                long_text[D_PARSE_DIAG_MESSAGE_MAX + 16u];
+    struct dj_parse_diagnostic items[4] = { 0 };
+    static char                text[(2u * D_PARSE_DIAG_MESSAGE_MAX) + 64u];
+    struct dj_parse_diag_sink  sink     = { 0 };
+
+    memset(long_text,
+           'x',
+           sizeof(long_text) - 1u);
+    long_text[sizeof(long_text) - 1u] = '\0';
+    memset(text,
+           0,
+           sizeof(text));
+    d_parse_diag_sink_init(&sink,
+                           items,
+                           4u,
+                           text,
+                           (uint32_t)sizeof(text));
+
+    (void)d_parse_diag_emitf(&sink,
+                             (int)D_PARSE_SEVERITY_ERROR,
+                             (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
+                             (uint16_t)3u,
+                             d_parse_span_unknown(),
+                             "%s %d",
+                             "rule",
+                             42);
+    (void)d_parse_diag_emitf(&sink,
+                             (int)D_PARSE_SEVERITY_NOTE,
+                             (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
+                             (uint16_t)4u,
+                             d_parse_span_unknown(),
+                             NULL);
+    (void)d_parse_diag_emitf(&sink,
+                             (int)D_PARSE_SEVERITY_NOTE,
+                             (uint16_t)D_PARSE_DIAG_DOMAIN_CORE,
+                             (uint16_t)5u,
+                             d_parse_span_unknown(),
+                             "%s",
+                             long_text);
+
+    return ( (sink.count == 3u)                                         &&
+             (strcmp(d_parse_diag_message(&sink,
+                                          d_parse_diag_at(&sink,
+                                                          0u)),
+                     "rule 42") == 0)                                   &&
+             (d_parse_diag_at(&sink,
+                              1u)->message == D_PARSE_DIAG_NO_MESSAGE)  &&
+             (strlen(d_parse_diag_message(&sink,
+                                          d_parse_diag_at(&sink,
+                                                          2u))) ==
+              (size_t)(D_PARSE_DIAG_MESSAGE_MAX - 1u))                  );
+}
+#endif  // D_INTERNAL_PARSE_DIAG_FORMAT && D_INTERNAL_PARSE_DIAG_TEXT
 
 /*
 d_internal_c_machine_dispatch
@@ -496,6 +670,57 @@ d_internal_c_program_identity(void)
                                      (uint32_t)OP_COUNT,
                                      NULL) == 0)                        &&
              (d_parse_program_hash(&toy.program) == digest)             );
+}
+
+/*
+d_internal_c_program_reset
+  What a reset clears, and what it keeps.
+  Tests the following:
+  - the count and the entry go to zero, and VERIFIED is cleared
+  - the family and the code array stay
+  - the program takes instructions again from the first, and verifies
+  - a NULL program is ignored
+*/
+static bool
+d_internal_c_program_reset(void)
+{
+    struct dj_tests_parse_c_toy toy = { 0 };
+
+    // the toy built, and its program verified
+    if ( (!d_internal_c_toy_build(&toy))                              ||
+         (d_parse_program_verify(&toy.program,
+                                 &toy.ops,
+                                 dj_internal_toy_shapes,
+                                 (uint32_t)OP_COUNT,
+                                 NULL) != 0)                             )
+    {
+        return false;
+    }
+
+    d_parse_program_reset(NULL);
+    d_parse_program_reset(&toy.program);
+
+    const bool cleared =
+        ( (toy.program.count == 0u)                               &&
+          (toy.program.entry == 0u)                               &&
+          ((toy.program.flags & D_PARSE_PROGRAM_VERIFIED) == 0u)  &&
+          (toy.program.family == TOY_FAMILY)                      &&
+          (toy.program.code == toy.code)                          );
+
+    const int32_t halt = d_parse_program_emit(&toy.program,
+                                              OP_HALT,
+                                              D_PARSE_NO_OPERAND,
+                                              D_PARSE_NO_OPERAND);
+
+    return ( (cleared)                                               &&
+             (halt == 0)                                             &&
+             (toy.program.count == 1u)                               &&
+             (d_parse_program_verify(&toy.program,
+                                     &toy.ops,
+                                     dj_internal_toy_shapes,
+                                     (uint32_t)OP_COUNT,
+                                     NULL) == 0)                     &&
+             ((toy.program.flags & D_PARSE_PROGRAM_VERIFIED) != 0u)  );
 }
 
 #if (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)
@@ -811,6 +1036,12 @@ const struct dj_tests_section d_tests_parse_c[] =
 {
     { "parse_c_diagnostics_tally",    d_internal_c_diagnostics_tally    },
     { "parse_c_diagnostics_identity", d_internal_c_diagnostics_identity },
+    { "parse_c_diagnostics_render",   d_internal_c_diagnostics_render   },
+#if ( (D_INTERNAL_PARSE_DIAG_FORMAT == 1)  &&  \
+      (D_INTERNAL_PARSE_DIAG_TEXT == 1)    )
+    { "parse_c_diagnostics_formatted",
+      d_internal_c_diagnostics_formatted                                },
+#endif  // D_INTERNAL_PARSE_DIAG_FORMAT && D_INTERNAL_PARSE_DIAG_TEXT
     { "parse_c_machine_dispatch",     d_internal_c_machine_dispatch     },
     { "parse_c_machine_faults",       d_internal_c_machine_faults       },
     { "parse_c_program_verify",       d_internal_c_program_verify       },
@@ -818,6 +1049,7 @@ const struct dj_tests_section d_tests_parse_c[] =
     { "parse_c_program_measure",      d_internal_c_program_measure      },
 #endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT
     { "parse_c_program_identity",     d_internal_c_program_identity     },
+    { "parse_c_program_reset",        d_internal_c_program_reset        },
     { "parse_c_source_lines",         d_internal_c_source_lines         },
     { "parse_c_source_reader",        d_internal_c_source_reader        },
     { "parse_c_source_match",         d_internal_c_source_match         },

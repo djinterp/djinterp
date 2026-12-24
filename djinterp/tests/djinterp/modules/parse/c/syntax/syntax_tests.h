@@ -311,6 +311,12 @@ d_tests_syntax_lexer_cpp_alternatives(void);
 bool
 d_tests_syntax_lexer_shared(void);
 
+bool
+d_tests_syntax_lexer_position(void);
+
+bool
+d_tests_syntax_lexer_labels(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -473,7 +479,13 @@ static const struct dj_test_case_spec d_tests_parse_syntax_lexer_rows[] =
       d_tests_syntax_lexer_cpp_alternatives, 0 },
     { "d_tests_syntax_lexer_shared",
       "the kinds C and C++ share, and those each has alone",
-      d_tests_syntax_lexer_shared, 0 }
+      d_tests_syntax_lexer_shared, 0 },
+    { "d_tests_syntax_lexer_position",
+      "where a scanner stands, and what a reset clears",
+      d_tests_syntax_lexer_position, 0 },
+    { "d_tests_syntax_lexer_labels",
+      "what each kind's row says of it",
+      d_tests_syntax_lexer_labels, 0 }
 };
 
 // d_tests_parse_syntax_blocks

@@ -22,7 +22,7 @@
 #include <stdbool.h>  // bool, true, false
 #include <stddef.h>   // size_t, NULL
 #include <stdio.h>    // snprintf
-#include <string.h>   // memset, strcmp, strlen, strstr
+#include <string.h>   // memcmp, memset, strcmp, strlen, strstr
 // djinterp
 #include "../../../../../inc/djinterp/c/memory/arena.h"                // dj_arena
 #include "../../../../../inc/djinterp/modules/parse/c/charset.h"       // dj_parse_charset
@@ -75,6 +75,15 @@ struct dj_tests_general_kit
     struct dj_parse_diag_sink  sink;
     struct dj_parse_diagnostic items[D_INTERNAL_TESTS_GENERAL_ITEMS];
     char                       text[D_INTERNAL_TESTS_GENERAL_TEXT];
+};
+
+// dj_tests_general_emitted
+//   struct: what a backend written here was handed: the last plan, and how
+// many times it was called.
+struct dj_tests_general_emitted
+{
+    const void* plan;
+    uint32_t    calls;
 };
 
 // dj_tests_general_spec
@@ -911,6 +920,146 @@ bool d_internal_stages(void)
     d_parsegen_grammar_release(&other);
     d_parsegen_grammar_release(&grammar);
     d_parsegen_grammar_release(&lowered);
+
+    return ok;
+}
+
+/*
+d_internal_toy_emit
+  A backend written here: counts its calls and keeps the plan it was handed in
+its context, a dj_tests_general_emitted, and hands back the two bytes "ok".
+*/
+static
+int d_internal_toy_emit(
+    void*                      _ctx,
+    const void*                _plan,
+    struct dj_arena*           _arena,
+    const void**               _bytes,
+    size_t*                    _size,
+    struct dj_parse_diag_sink* _diag
+)
+{
+    struct dj_tests_general_emitted* const emitted =
+        (struct dj_tests_general_emitted*)_ctx;
+
+    (void)_arena;
+    (void)_diag;
+    emitted->plan = _plan;
+    emitted->calls++;
+    *_bytes       = "ok";
+    *_size        = 2u;
+
+    return 0;
+}
+
+/*
+d_internal_stage_calls
+  The family and backend calls, through the LR stage and a backend written
+here; no test called either before.
+  Tests the following:
+  - the LR stage is a family that provides left recursion and rejects an
+    ordered choice
+  - a plan through it is the grammar's tables, with no conflict
+  - a backend's emit is handed the plan and its own context, and its bytes
+    come back
+  - each call refuses a stage of the other kind, a table whose size does not
+    reach its entry, and a NULL entry, calling nothing and reporting why
+*/
+static
+bool d_internal_stage_calls(void)
+{
+    static const struct dj_parsegen_backend_ops toy_ops =
+    {
+        (uint32_t)sizeof(struct dj_parsegen_backend_ops),
+        d_internal_toy_emit
+    };
+    static const struct dj_parsegen_backend_ops no_emit =
+    {
+        (uint32_t)sizeof(struct dj_parsegen_backend_ops),
+        NULL
+    };
+    static const struct dj_parsegen_family_ops short_ops =
+    {
+        (uint32_t)sizeof(uint32_t),
+        NULL
+    };
+    struct dj_tests_general_kit      kit;
+    struct dj_tests_general_emitted  emitted = { NULL, 0u };
+    struct dj_parsegen_grammar       grammar;
+    struct dj_parsegen_grammar       lowered;
+    const struct dj_parsegen_stage   lr      = d_parsegen_lr_stage();
+    struct dj_parsegen_stage         family  = d_parsegen_lr_stage();
+    struct dj_parsegen_stage         backend;
+    const void*                      plan    = NULL;
+    const void*                      bytes   = NULL;
+    size_t                           size    = 0u;
+    bool                             ok;
+
+    if (!d_internal_kit_open(&kit))
+    {
+        return false;
+    }
+
+    memset(&backend, 0, sizeof(backend));
+    backend.name  = "toy";
+    backend.kind  = (uint32_t)D_PARSEGEN_STAGE_BACKEND;
+    backend.table = &toy_ops;
+    backend.ctx   = &emitted;
+    family.table  = &short_ops;
+    ok = ( (strcmp(lr.name, "lr") == 0)                                  &&
+           (lr.kind == (uint32_t)D_PARSEGEN_STAGE_FAMILY)                &&
+           ((lr.provides & D_PARSEGEN_LEFT_RECURSION) != 0u)             &&
+           ((lr.rejects & D_PARSEGEN_ORDERED_CHOICE) != 0u)              &&
+           (d_parsegen_grammar_init_heap(&grammar, 0u, 0u) == 0)         &&
+           (d_parsegen_grammar_init_heap(&lowered, 0u, 0u) == 0)         &&
+           (d_internal_words(&grammar, "S = a S | b ;", false))          &&
+           (d_parsegen_lower(&grammar, &lowered, NULL, &kit.sink) == 0)  &&
+           (d_parsegen_family_plan(&lr, &lowered, NULL, &kit.arena,
+                                   &plan, &kit.sink) == 0)               &&
+           (plan != NULL)                                                &&
+           (((const struct dj_parsegen_tables*)plan)->conflict_count ==
+            0u)                                                          &&
+           (d_parsegen_backend_emit(&backend, plan, &kit.arena, &bytes,
+                                    &size, &kit.sink) == 0)              &&
+           (emitted.plan == plan) && (emitted.calls == 1u)               &&
+           (size == 2u) && (memcmp(bytes, "ok", 2u) == 0)                &&
+           (kit.sink.count == 0u)                                        );
+
+    // a stage of the other kind, each way, then a short table
+    ok = ( ok                                                 &&
+           (d_parsegen_family_plan(&backend, &lowered, NULL, &kit.arena,
+                                   &plan, &kit.sink) == -1)   &&
+           (d_parsegen_backend_emit(&lr, plan, &kit.arena, &bytes,
+                                    &size, &kit.sink) == -1)  &&
+           (d_parsegen_family_plan(&family, &lowered, NULL, &kit.arena,
+                                   &plan, &kit.sink) == -1)   );
+
+    // a table long enough whose entry is NULL
+    backend.table = &no_emit;
+    ok = ( ok                                                 &&
+           (d_parsegen_backend_emit(&backend, plan, &kit.arena, &bytes,
+                                    &size, &kit.sink) == -1)  &&
+           (emitted.calls == 1u) && (kit.sink.count == 4u)    &&
+           (d_parse_diag_find(&kit.sink,
+                              (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
+                              (uint16_t)D_PARSEGEN_DIAG_REGISTRY_WRONG_KIND,
+                              0u) == 0)                       &&
+           (d_parse_diag_find(&kit.sink,
+                              (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
+                              (uint16_t)D_PARSEGEN_DIAG_REGISTRY_WRONG_KIND,
+                              1u) == 1)                       &&
+           (d_parse_diag_find(&kit.sink,
+                              (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
+                              (uint16_t)D_PARSEGEN_DIAG_REGISTRY_NO_OPERATIONS,
+                              0u) == 2)                       &&
+           (d_parse_diag_find(&kit.sink,
+                              (uint16_t)D_PARSEGEN_DIAG_DOMAIN_REGISTRY,
+                              (uint16_t)D_PARSEGEN_DIAG_REGISTRY_NO_OPERATIONS,
+                              3u) == 3)                       );
+
+    d_parsegen_grammar_release(&grammar);
+    d_parsegen_grammar_release(&lowered);
+    d_internal_kit_close(&kit);
 
     return ok;
 }
@@ -4079,6 +4228,7 @@ const struct dj_tests_section d_tests_parsegen_general[] =
     { "parsegen_general_tokens",         d_internal_tokens         },
     { "parsegen_general_termset",        d_internal_termset        },
     { "parsegen_general_stages",         d_internal_stages         },
+    { "parsegen_general_stage_calls",    d_internal_stage_calls    },
     { "parsegen_general_lower",          d_internal_lower          },
     { "parsegen_general_compose",        d_internal_compose        },
     { "parsegen_general_packs",          d_internal_packs          },

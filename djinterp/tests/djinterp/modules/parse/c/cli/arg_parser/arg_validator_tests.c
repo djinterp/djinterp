@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_validator_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./arg_validator_tests.h"  // corresponding header
 // std
@@ -1597,24 +1597,36 @@ d_tests_arg_validator_range_int(void)
 
 /*
 d_tests_arg_validator_range_uint
-  CLI11's Range(0u, 10u) over `unsigned int`.
+  CLI11's Range(0u, 10u) over `unsigned int`, and over `unsigned long`.
   Tests the following:
   - a negative value, `-0` included, is out of range for an unsigned type
+  - d_arg_validator_range_ulong's check reads every value as the `unsigned
+    int` one does; no test made it before
 */
 bool
 d_tests_arg_validator_range_uint(void)
 {
-    const unsigned int low  = 0u;
-    const unsigned int high = 10u;
+    const unsigned int low     = 0u;
+    const unsigned int high    = 10u;
+    const bool         natural =
+        d_tests_arg_holds("RANGE_UINT",
+                          d_arg_validator_range(
+                              d_arg_type_builtin(D_ARG_BUILTIN_UNSIGNED_INT),
+                              &low,
+                              &high),
+                          dj_internal_numbers,
+                          NUMBER_COUNT,
+                          dj_internal_range_uint);
+    const bool         longer  =
+        d_tests_arg_holds("RANGE_ULONG",
+                          d_arg_validator_range_ulong(0UL,
+                                                      10UL),
+                          dj_internal_numbers,
+                          NUMBER_COUNT,
+                          dj_internal_range_uint);
 
-    return d_tests_arg_holds("RANGE_UINT",
-                             d_arg_validator_range(
-                                 d_arg_type_builtin(D_ARG_BUILTIN_UNSIGNED_INT),
-                                 &low,
-                                 &high),
-                             dj_internal_numbers,
-                             NUMBER_COUNT,
-                             dj_internal_range_uint);
+    return ( (natural)  &&
+             (longer) );
 }
 
 /*

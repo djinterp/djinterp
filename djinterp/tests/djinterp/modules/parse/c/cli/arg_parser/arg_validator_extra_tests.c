@@ -1676,14 +1676,16 @@ d_tests_arg_extra_type_custom(void)
 
 /*
 d_tests_arg_extra_bound_integers
-  CLI11's Bound over `int`, `unsigned int`, `long` and `long long`, and its
-one-bound form.
+  CLI11's Bound over `int`, `unsigned int`, `long`, `unsigned long` and
+`long long`, and its one-bound form.
   Tests the following:
   - described as "<TYPE> bounded to [<low> - <high>]"
   - a value outside the bounds becomes the nearer bound; one inside stands
     as it was given
   - one that does not convert is refused with "Value <value> could not be
     converted", a `-0` for an unsigned type included
+  - d_arg_validator_bound_ulong's check reads every value as the `unsigned
+    int` one does; no test made it before
 */
 bool
 d_tests_arg_extra_bound_integers(void)
@@ -1712,6 +1714,11 @@ d_tests_arg_extra_bound_integers(void)
                                  d_arg_validator_bound_long(-5L,
                                                             5L),
                                  dj_internal_b_long);
+    const bool                      ulong        =
+        d_internal_extra_numbers("B_ULONG",
+                                 d_arg_validator_bound_ulong(0UL,
+                                                             10UL),
+                                 dj_internal_b_uint);
     const bool                      wide         =
         d_internal_extra_numbers("B_LL",
                                  d_arg_validator_bound(wide_type,
@@ -1727,6 +1734,7 @@ d_tests_arg_extra_bound_integers(void)
     return ( (whole)    &&
              (natural)  &&
              (longer)   &&
+             (ulong)    &&
              (wide)     &&
              (one) );
 }
