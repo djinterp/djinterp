@@ -53,7 +53,7 @@
 * path:      /inc/re_std/cpp/algorithm/sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -504,9 +504,9 @@ sort(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type value_type;
-    sort(_first,
-         _last,
-         re_std::less<value_type>());
+    re_std::sort(_first,
+                 _last,
+                 re_std::less<value_type>());
 
     return;
 }

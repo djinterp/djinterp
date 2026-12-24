@@ -46,7 +46,7 @@
 * path:      /inc/re_std/cpp/utility/pair_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -66,9 +66,7 @@ TABLE OF CONTENTS
 
 // re_std
 #include "./pair.hpp"                      // pair, operator
-#include "./declval.hpp"                   // declval
-#include "../compare/strong_ordering.hpp"  // strong_ordering
-#include "../compare/common_comparison_category.hpp"  // common_comparison_category
+#include "../compare/synth_three_way.hpp"  // internal::synth_three_way
 
 
 namespace re_std
@@ -84,33 +82,38 @@ namespace re_std
  *
  * @param[in] _lhs  the left pair.
  * @param[in] _rhs  the right pair.
- * @return first's <=> result when not equal, else second's, in the common
- *         comparison category of the two.
+ * @return first's ordering when not equal, else second's, in std's common
+ *         comparison category of the two; each by its <=>, or its < where it
+ *         has none.
  */
 template<typename T1,
          typename T2,
          typename U1,
          typename U2>
 constexpr
-common_comparison_category_t<
-    decltype(re_std::declval<const T1&>() <=> re_std::declval<const U1&>()),
-    decltype(re_std::declval<const T2&>() <=> re_std::declval<const U2&>())>
+::std::common_comparison_category_t<
+    internal::synth_three_way_result<T1, U1>,
+    internal::synth_three_way_result<T2, U2> >
 operator<=>(
     const pair<T1, T2>& _lhs,
     const pair<U1, U2>& _rhs
 )
 {
-    typedef common_comparison_category_t<
-                decltype(re_std::declval<const T1&>() <=> re_std::declval<const U1&>()),
-                decltype(re_std::declval<const T2&>() <=> re_std::declval<const U2&>())
+    typedef ::std::common_comparison_category_t<
+                internal::synth_three_way_result<T1, U1>,
+                internal::synth_three_way_result<T2, U2>
             > result_type;
-    result_type r = static_cast<result_type>(_lhs.first <=> _rhs.first);
+
+    const result_type r = internal::synth_three_way(_lhs.first,
+                                                    _rhs.first);
+
     if (r != 0)
     {
         return r;
     }
 
-    return static_cast<result_type>(_lhs.second <=> _rhs.second);
+    return internal::synth_three_way(_lhs.second,
+                                     _rhs.second);
 }
 
 }  // re_std

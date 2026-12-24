@@ -53,7 +53,7 @@
 * path:      /inc/re_std/cpp/compare/three_way_comparable.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_COMPARE_THREE_WAY_COMPARABLE_HPP
@@ -90,24 +90,10 @@ namespace internal
     // Cat. If Comp were weaker, the fold would produce Comp and the
     // same_as check would fail.
     //
-    //   THE CATEGORIES HERE ARE std::, NOT re_std::, AND THEY MUST BE:
-    //   re_std::partial_ordering is re_std's OWN class, back-ported to
-    // C++11. The builtin operator<=> is a LANGUAGE feature and yields
-    // std::strong_ordering - the language will never produce an re_std
-    // category, so a concept whose entire subject is `decltype(a <=> b)`
-    // has to speak std's vocabulary or match nothing at all. That was the
-    // first version of this file: it folded a std category against an
-    // re_std one, got void, and rejected `int`.
-    //
-    //   This is consistent with the rest of the module rather than a
-    // departure from it - compare_three_way_result already documents its
-    // result as std::strong_ordering, for the same reason.
-    //
-    //   The consequence to know: pass std::weak_ordering as the category
-    // argument, not re_std::weak_ordering. re_std's own category types
-    // remain the right choice for a hand-written operator<=> return type
-    // on a C++11-compatible class; they are simply not what the builtin
-    // operator deals in.
+    //   The categories are std's, which the builtin operator<=> yields: it is
+    // a language feature. At this level re_std's names are the same classes
+    // (strong_ordering.hpp), so either spelling is a category argument here;
+    // the classes re_std defines under those names are for C++11 to C++17.
     template<typename Comp,
              typename Cat>
     concept compares_as

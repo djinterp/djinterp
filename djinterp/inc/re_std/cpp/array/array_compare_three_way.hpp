@@ -45,7 +45,7 @@
 * path:      /inc/re_std/cpp/array/array_compare_three_way.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -67,9 +67,9 @@ TABLE OF CONTENTS
 // std
 #include <compare>  // strong_ordering
 #include <cstddef>  // size_t
-#include <utility>  // declval
-
-#include "./array.hpp"  // array
+// re_std
+#include "./array.hpp"                     // array
+#include "../compare/synth_three_way.hpp"  // internal::synth_three_way
 
 
 namespace re_std
@@ -80,11 +80,10 @@ namespace internal
 
     // array_3way_result
     //   alias: element-wise three-way comparison result type for
-    // two same-type, same-extent arrays. Equivalent to
-    // compare_three_way_result_t<Type> for the homogeneous case.
+    // two same-type, same-extent arrays: by the elements' <=>, or by their <
+    // where they have none.
     template<typename Type>
-    using array_3way_result =
-        decltype(std::declval<Type const&>() <=> std::declval<Type const&>());
+    using array_3way_result = internal::synth_three_way_result<Type>;
 
 }  // internal
 
@@ -114,7 +113,9 @@ operator<=>(
 
     for (std::size_t i = 0; i < Size; ++i)
     {
-        result_t cmp = _lhs[i] <=> _rhs[i];
+        const result_t cmp = internal::synth_three_way(_lhs[i],
+                                                       _rhs[i]);
+
         if (cmp != 0)
         {
             return cmp;

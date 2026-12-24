@@ -47,7 +47,7 @@
 * path:      /inc/re_std/cpp/algorithm/partial_sort_copy.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -239,8 +239,8 @@ partial_sort_copy(
 {
     typedef typename iterator_traits<RandomIt>::value_type value_type;
 
-    return partial_sort_copy(_first, _last, _d_first, _d_last,
-                             re_std::less<value_type>());
+    return re_std::partial_sort_copy(_first, _last, _d_first, _d_last,
+                                     re_std::less<value_type>());
 }
 
 }  // re_std

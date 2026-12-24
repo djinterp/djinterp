@@ -53,7 +53,7 @@
 * path:      /inc/re_std/cpp/algorithm/stable_partition.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -227,9 +227,9 @@ _stable_partition_impl_(
     // rotate [_left_cut, _mid, _right_cut): brings the right-half
     // trues forward, the left-half falses backward. Returns the new
     // partition point.
-    return rotate(left_cut,
-                  mid,
-                  right_cut);
+    return re_std::rotate(left_cut,
+                          mid,
+                          right_cut);
 }
 
 

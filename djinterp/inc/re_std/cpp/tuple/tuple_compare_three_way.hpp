@@ -21,17 +21,15 @@
 *
 *   IMPLEMENTATION:
 *   Recursive helper internal::tuple_3way_impl walks indices 0..N-1
-* via `if constexpr`. At each index, computes get<I>(t) <=> get<I>(u)
+* via `if constexpr`. At each index, computes the elements' synth-three-way
 * cast to the precomputed common result type; returns the first
 * non-equal-to-0 result, or the identity (strong_ordering::equal
 * cast to the result type) after the last index.
 *
-*   The synth-three-way machinery from the std spec (which falls
-* back to weak_ordering from `<` and `==` when `<=>` is ill-formed)
-* is NOT implemented in this back-port — element types without
-* operator<=> will cause a compile error at the decltype site.
-* Users needing the synth-fallback can apply compare_weak_order_fallback
-* element-wise via a custom routine.
+*   An element is ordered by the standard's synth-three-way
+* (compare/synth_three_way.hpp): by its <=>, or by a weak ordering made of its
+* < where it has none. The result is one of std's categories, since the built-in
+* <=> gives those.
 *
 *   PORTABILITY:
 *   Entire file gated on RE_STD_LANG_IS_CPP20_OR_HIGHER. On C++11-17
@@ -57,7 +55,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_compare_three_way.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -82,9 +80,7 @@ TABLE OF CONTENTS
 // re_std
 #include "./tuple.hpp"                     // tuple
 #include "./tuple_get.hpp"                 // get
-#include "../compare/strong_ordering.hpp"  // strong_ordering, internal
-#include "../compare/common_comparison_category.hpp"  // common_comparison_category
-#include "../utility/declval.hpp"          // declval
+#include "../compare/synth_three_way.hpp"  // internal::synth_three_way
 
 
 namespace re_std
@@ -135,7 +131,9 @@ namespace internal
         }
         else
         {
-            ResultT c = static_cast<ResultT>(get<I>(_t) <=> get<I>(_u));
+            ResultT c = static_cast<ResultT>(
+                            internal::synth_three_way(get<I>(_t),
+                                                      get<I>(_u)));
             if (c != 0)
             {
                 return c;
@@ -162,28 +160,28 @@ namespace internal
  *
  * @param[in] _lhs  the left tuple.
  * @param[in] _rhs  the right tuple.
- * @return the ordering, in the common comparison category of the elements' <=>
- *         results.
+ * @return the ordering, in std's common comparison category of what the
+ *         elements' synth-three-way gives.
  */
 template<typename... A,
          typename... B>
 requires (sizeof...(A) == sizeof...(B))
 constexpr
-common_comparison_category_t<
-    decltype(re_std::declval<const A&>() <=> re_std::declval<const B&>())...>
+::std::common_comparison_category_t<
+    internal::synth_three_way_result<A, B>...>
 operator<=>(
     const tuple<A...>& _lhs,
     const tuple<B...>& _rhs
 )
 {
-    typedef common_comparison_category_t<
-                decltype(re_std::declval<const A&>() <=> re_std::declval<const B&>())...
+    typedef ::std::common_comparison_category_t<
+                internal::synth_three_way_result<A, B>...
             > result_type;
 
     return internal::tuple_3way_impl<0, sizeof...(A), result_type>(
         _lhs,
         _rhs,
-        static_cast<result_type>(strong_ordering::equal));
+        static_cast<result_type>(::std::strong_ordering::equal));
 }
 
 }  // re_std

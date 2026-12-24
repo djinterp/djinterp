@@ -64,7 +64,7 @@
 * path:      /inc/re_std/cpp/algorithm/stable_sort.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -339,9 +339,9 @@ _stable_in_place_merge_(
 
     // rotate the inner segment [_cut1, _cut2): the new boundary
     // between merged halves moves to _first + _len11 + _len22
-    rotate(cut1,
-           _middle,
-           cut2);
+    re_std::rotate(cut1,
+                   _middle,
+                   cut2);
     RandomIt new_middle = _first + (len11 + len22);
 
     _stable_in_place_merge_(_first,
@@ -480,9 +480,9 @@ stable_sort(
 )
 {
     typedef typename iterator_traits<RandomIt>::value_type value_type;
-    stable_sort(_first,
-                _last,
-                re_std::less<value_type>());
+    re_std::stable_sort(_first,
+                        _last,
+                        re_std::less<value_type>());
 
     return;
 }

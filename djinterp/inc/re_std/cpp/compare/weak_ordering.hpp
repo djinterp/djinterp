@@ -25,6 +25,12 @@
 *      0 : equivalent
 *     +1 : greater
 *
+*   FROM C++20 IT IS STD'S:
+*   The language's own <=> gives std::weak_ordering, and no other class of the
+* name can stand for it, so there re_std::weak_ordering is that class, by a
+* using-declaration, as re_std::initializer_list is std's. Below C++20, where
+* the language gives none, it is the class this header defines.
+*
 *   PORTABILITY:
 *   C++11+ (constexpr ctors and static members). The conversion to
 * partial_ordering requires partial_ordering's complete type, which
@@ -49,7 +55,7 @@
 * path:      /inc/re_std/cpp/compare/weak_ordering.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -65,12 +71,27 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"  // RE_STD_* configuration
 
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+// std
+#include <compare>  // weak_ordering
+
+
+namespace re_std
+{
+
+    // weak_ordering
+    //   type: std's own class: from C++20 the built-in <=> gives it, and so
+    // does every <=> a program or std writes.
+    using ::std::weak_ordering;
+
+}  // re_std
+
+#elif RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
 #include "./literal_zero_helper.hpp"  // literal_zero_helper
 #include "./partial_ordering.hpp"     // partial_ordering, internal
-
 
 namespace re_std
 {
@@ -383,7 +404,7 @@ internal::weak_ordering_values<Unused>::greater = weak_ordering(1);
 
 }  // re_std
 
-#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER, RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 
 #endif  // RE_STD_COMPARE_WEAK_ORDERING_HPP

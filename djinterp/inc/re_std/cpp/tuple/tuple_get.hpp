@@ -39,7 +39,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_get.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -287,17 +287,24 @@ namespace internal
              typename... Pack>
     struct first_index_of;
 
+    // first_index_of<T, T, Tail...>
+    //   trait: 0, where T is first.
+    template<typename T,
+             typename... Tail>
+    struct first_index_of<T, T, Tail...>
+        : integral_constant<std::size_t, 0>
+    {};
+
     // first_index_of<T, Head, Tail...>
-    //   trait: the index of T in Head and Tail...: 0 where Head is T, else one
-    // more than its index in Tail....
+    //   trait: one more than the index of T in Tail..., where T is not first.
+    // The two are apart because an expression would ask for that index in both
+    // cases, and in an empty Tail... there is none.
     template<typename T,
              typename Head,
              typename... Tail>
     struct first_index_of<T, Head, Tail...>
         : integral_constant<std::size_t,
-              is_same<T, Head>::value
-                  ? 0
-                  : 1 + first_index_of<T, Tail...>::value>
+              1 + first_index_of<T, Tail...>::value>
     {};
 
 }  // internal
