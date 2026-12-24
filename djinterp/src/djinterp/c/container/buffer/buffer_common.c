@@ -11,11 +11,12 @@
 * path:      /src/djinterp/c/container/buffer/buffer_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/buffer_common.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+#include "../container_internal.h"  // d_internal_container_put
 
 
 //==============================================================================
@@ -910,6 +911,12 @@ d_buffer_common_prepend_element(
         return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
+    // of elements of its own, where they are before the others move
+    const size_t own = d_internal_container_own_offset(_elements,
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     // shift existing elements
     d_internal_buffer_common_move_elements(_elements,
                                            _element_size,
@@ -918,9 +925,11 @@ d_buffer_common_prepend_element(
                                            *(_count));
 
     // copy new element
-    d_memcpy(_elements,
-             _value,
-             _element_size);
+    d_internal_container_put(_elements,
+                             0,
+                             _value,
+                             own,
+                             _element_size);
 
     ++(*(_count));
 
@@ -972,6 +981,12 @@ d_buffer_common_prepend_data(
         return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
+    // of elements of its own, where they are before the others move
+    const size_t own = d_internal_container_own_offset(_elements,
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _data);
+
     // shift existing elements
     d_internal_buffer_common_move_elements(_elements,
                                            _element_size,
@@ -980,9 +995,11 @@ d_buffer_common_prepend_data(
                                            *(_count));
 
     // copy new data
-    d_memcpy(_elements,
-             _data,
-             (_data_count * _element_size));
+    d_internal_container_put(_elements,
+                             0,
+                             _data,
+                             own,
+                             _data_count * _element_size);
 
     *(_count) += _data_count;
 
@@ -1030,6 +1047,12 @@ d_buffer_common_insert_element(
         return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
+    // of elements of its own, where they are before the others move
+    const size_t own = d_internal_container_own_offset(_elements,
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     // shift elements if inserting before end
     if (idx < *(_count))
     {
@@ -1041,11 +1064,11 @@ d_buffer_common_insert_element(
     }
 
     // copy new element
-    d_memcpy(d_internal_buffer_common_element_at(_elements,
-                                                 idx,
-                                                 _element_size),
-             _value,
-             _element_size);
+    d_internal_container_put(_elements,
+                             idx * _element_size,
+                             _value,
+                             own,
+                             _element_size);
 
     ++(*(_count));
 
@@ -1107,6 +1130,12 @@ d_buffer_common_insert_data(
         return d_container_status_of(D_CONTAINER_STATUS_FULL);
     }
 
+    // of elements of its own, where they are before the others move
+    const size_t own = d_internal_container_own_offset(_elements,
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _data);
+
     // shift elements if inserting before end
     if (idx < *(_count))
     {
@@ -1118,11 +1147,11 @@ d_buffer_common_insert_data(
     }
 
     // copy new data
-    d_memcpy(d_internal_buffer_common_element_at(_elements,
-                                                 idx,
-                                                 _element_size),
-             _data,
-             _data_count * _element_size);
+    d_internal_container_put(_elements,
+                             idx * _element_size,
+                             _data,
+                             own,
+                             _data_count * _element_size);
 
     *(_count) += _data_count;
 

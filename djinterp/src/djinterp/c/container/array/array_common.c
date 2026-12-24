@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/container/array/array_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_common.h"  // corresponding header
 // std
@@ -21,6 +21,7 @@
 #include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
+#include "../container_internal.h"  // d_internal_container_put
 
 
 /*
@@ -814,6 +815,12 @@ d_array_common_append_element(
         return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
+    // of elements of its own, where they are before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_elements),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     // reallocate to hold one more element
     void* new_elements = realloc(*(_elements),
                                  bytes);
@@ -826,11 +833,11 @@ d_array_common_append_element(
 
     *(_elements) = new_elements;
 
-    char* elem_ptr = (char*)(*_elements) + (*_count * _element_size);
-
-    d_memcpy(elem_ptr,
-             _value,
-             _element_size);
+    d_internal_container_put(*(_elements),
+                             *(_count) * _element_size,
+                             _value,
+                             own,
+                             _element_size);
 
     (*_count)++;
 
@@ -898,6 +905,12 @@ d_array_common_append_elements(
         return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
+    // of elements of its own, where they are before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_elements),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     // reallocate to hold additional elements
     void* new_elements = realloc(*(_elements),
                                  bytes);
@@ -911,10 +924,11 @@ d_array_common_append_elements(
     *(_elements) = new_elements;
 
     // the appended run fits: it is part of the size checked above
-    char* elem_ptr = (char*)(*_elements) + (*(_count) * _element_size);
-    d_memcpy(elem_ptr,
-             _value,
-             (_source_count * _element_size));
+    d_internal_container_put(*(_elements),
+                             *(_count) * _element_size,
+                             _value,
+                             own,
+                             _source_count * _element_size);
 
     *(_count) += _source_count;
 
@@ -1224,6 +1238,12 @@ d_array_common_insert_element(
         return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
+    // of elements of its own, where they are before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_elements),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     // reallocate to hold one more element
     void* new_elements = realloc(*_elements,
                                  bytes);
@@ -1246,9 +1266,11 @@ d_array_common_insert_element(
     }
 
     // insert the new element
-    d_memcpy(elem_ptr + (insert_idx * _element_size),
-             _value,
-             _element_size);
+    d_internal_container_put(elem_ptr,
+                             insert_idx * _element_size,
+                             _value,
+                             own,
+                             _element_size);
 
     (*_count)++;
 
@@ -1334,6 +1356,12 @@ d_array_common_insert_elements(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
+    // of elements of its own, where they are before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_elements),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     // reallocate to hold additional elements
     void* new_elements = realloc(*_elements,
                                  bytes);
@@ -1356,9 +1384,11 @@ d_array_common_insert_elements(
     }
 
     // insert the new elements
-    d_memcpy(elem_ptr + (insert_idx * _element_size),
-             _value,
-             (_source_count * _element_size));
+    d_internal_container_put(elem_ptr,
+                             insert_idx * _element_size,
+                             _value,
+                             own,
+                             _source_count * _element_size);
 
     *(_count) += _source_count;
 

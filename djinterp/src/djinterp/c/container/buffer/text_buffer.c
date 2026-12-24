@@ -15,10 +15,8 @@
 *                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
-// std
-#include <stdbool.h>  // bool
-#include <stdint.h>   // uintptr_t
 // djinterp
+#include "../container_internal.h"  // d_internal_container_put
 #include "../../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_sub,
                                                        // d_ckd_mul
 #include "../../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
@@ -793,13 +791,12 @@ d_internal_text_buffer_make_room(
     const char**           _source
 )
 {
-    const uintptr_t data   = (uintptr_t)_buffer->data;
-    const uintptr_t source = (_source) ? (uintptr_t)*_source : 0;
-    const bool      own    = ( (_source)          &&
-                               (_buffer->data)    &&
-                               (source >= data)   &&
-                               (source - data < _buffer->capacity) );
-    size_t          bytes  = 0;
+    const size_t own   = (_source)
+                         ? d_internal_container_own_offset(_buffer->data,
+                                                           _buffer->count,
+                                                           *_source)
+                         : D_INTERNAL_CONTAINER_NOT_OWN;
+    size_t       bytes = 0;
 
     if ( (d_ckd_add(&bytes,
                     d_text_buffer_total_length(_buffer),
@@ -820,13 +817,63 @@ d_internal_text_buffer_make_room(
         status = d_text_buffer_consolidate(_buffer);
     }
 
-    if ( (own) &&
+    if ( (own != D_INTERNAL_CONTAINER_NOT_OWN) &&
          (!d_container_failed(status)) )
     {
-        *_source = _buffer->data + (source - data);
+        *_source = _buffer->data + own;
     }
 
     return status;
+}
+
+/**
+ * @brief Puts characters into a text, before those from a position on.
+ *
+ * @param[in,out] _buffer    the text buffer.
+ * @param[in]     _position  the position, from 0 to the count.
+ * @param[in]     _data      the characters; they may be the text's own.
+ * @param[in]     _length    how many.
+ * @return D_CONTAINER_STATUS_OK, or NO_MEMORY when the buffer cannot grow.
+ */
+static
+dj_container_status_t
+d_internal_text_buffer_insert(
+    struct dj_text_buffer* _buffer,
+    size_t                 _position,
+    const char*            _data,
+    size_t                 _length
+)
+{
+    const size_t own = d_internal_container_own_offset(_buffer->data,
+                                                       _buffer->count,
+                                                       _data);
+
+    if (_length == 0)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    dj_container_status_t status =
+        d_text_buffer_ensure_capacity(_buffer,
+                                      _buffer->count + _length + 1);
+
+    if (d_container_failed(status))
+    {
+        return status;
+    }
+
+    memmove(_buffer->data + _position + _length,
+            _buffer->data + _position,
+            _buffer->count - _position);
+    d_internal_container_put(_buffer->data,
+                             _position,
+                             _data,
+                             own,
+                             _length);
+    _buffer->count += _length;
+    _buffer->data[_buffer->count] = '\0';
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
 
 /*
@@ -1111,35 +1158,10 @@ d_text_buffer_prepend_string(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    size_t len = strlen(_string);
-    if (len == 0)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_OK);
-    }
-
-    dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + len + 1);
-
-    if (d_container_failed(status))
-    {
-        return status;
-    }
-
-    if (_buffer->count > 0)
-    {
-        memmove(_buffer->data + len,
-                _buffer->data,
-                _buffer->count);
-    }
-
-    d_memcpy(_buffer->data,
-             _string,
-             len);
-    _buffer->count += len;
-    _buffer->data[_buffer->count] = '\0';
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_internal_text_buffer_insert(_buffer,
+                                         0,
+                                         _string,
+                                         strlen(_string));
 }
 
 /*
@@ -1171,30 +1193,10 @@ d_text_buffer_prepend_buffer(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + _length + 1);
-
-    if (d_container_failed(status))
-    {
-        return status;
-    }
-
-    if (_buffer->count > 0)
-    {
-        memmove(_buffer->data + _length,
-                _buffer->data,
-                _buffer->count);
-    }
-
-    d_memcpy(_buffer->data,
-             _data,
-             _length);
-
-    _buffer->count += _length;
-    _buffer->data[_buffer->count] = '\0';
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_internal_text_buffer_insert(_buffer,
+                                         0,
+                                         _data,
+                                         _length);
 }
 
 /*
@@ -1261,35 +1263,10 @@ d_text_buffer_insert_string(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    size_t len = strlen(_string);
-    if (len == 0)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_OK);
-    }
-
-    dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + len + 1);
-
-    if (d_container_failed(status))
-    {
-        return status;
-    }
-
-    if (insert_pos < _buffer->count)
-    {
-        memmove(_buffer->data + insert_pos + len,
-                _buffer->data + insert_pos,
-                _buffer->count - insert_pos);
-    }
-
-    d_memcpy(_buffer->data + insert_pos,
-             _string,
-             len);
-    _buffer->count += len;
-    _buffer->data[_buffer->count] = '\0';
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_internal_text_buffer_insert(_buffer,
+                                         insert_pos,
+                                         _string,
+                                         strlen(_string));
 }
 
 /*
@@ -1329,29 +1306,10 @@ d_text_buffer_insert_buffer(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
-    dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + _length + 1);
-
-    if (d_container_failed(status))
-    {
-        return status;
-    }
-
-    if (insert_pos < _buffer->count)
-    {
-        memmove(_buffer->data + insert_pos + _length,
-                _buffer->data + insert_pos,
-                _buffer->count - insert_pos);
-    }
-
-    d_memcpy(_buffer->data + insert_pos,
-             _data,
-             _length);
-    _buffer->count += _length;
-    _buffer->data[_buffer->count] = '\0';
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_internal_text_buffer_insert(_buffer,
+                                         insert_pos,
+                                         _data,
+                                         _length);
 }
 
 /*

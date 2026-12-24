@@ -817,47 +817,9 @@ d_ptr_array_prepend_element(
     const void*          _element
 )
 {
-    if (!_ptr_array)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    size_t bytes     = 0;
-    size_t new_count = 0;
-
-    // a count or a size that wraps would shrink the buffer it grows
-    if ( (d_ckd_add(&new_count,
-                    _ptr_array->count,
-                    1)) ||
-         (d_ckd_mul(&bytes,
-                    new_count,
-                    sizeof(void*))) )
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
-    }
-
-    // reallocate the array with space for one more element
-    void** new_elements = (void**)realloc(_ptr_array->elements,
-                                          bytes);
-
-    if (!new_elements)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
-    }
-
-    // shift existing elements to the right
-    for (size_t i = _ptr_array->count; i > 0; i--)
-    {
-        new_elements[i] = new_elements[i - 1];
-    }
-
-    // insert the new element at the beginning
-    new_elements[0] = (void*)_element;
-
-    _ptr_array->elements = new_elements;
-    _ptr_array->count    = new_count;
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_ptr_array_insert_element(_ptr_array,
+                                      _element,
+                                      0);
 }
 
 /*
@@ -871,63 +833,10 @@ d_ptr_array_prepend_elements(
     size_t               _count
 )
 {
-    size_t i = 0;
-
-    if (!_ptr_array)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    // prepending zero elements is a no-op success
-    if (_count == 0)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_OK);
-    }
-
-    if (!_elements)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    size_t bytes     = 0;
-    size_t new_count = 0;
-
-    // a count or a size that wraps would shrink the buffer it grows
-    if ( (d_ckd_add(&new_count,
-                    _ptr_array->count,
-                    _count)) ||
-         (d_ckd_mul(&bytes,
-                    new_count,
-                    sizeof(void*))) )
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
-    }
-
-    // reallocate the array
-    void** new_elements = (void**)realloc(_ptr_array->elements,
-                                          bytes);
-
-    if (!new_elements)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
-    }
-
-    // shift existing elements to the right by _count positions
-    for (i = _ptr_array->count; i > 0; i--)
-    {
-        new_elements[i + _count - 1] = new_elements[i - 1];
-    }
-
-    // copy the new elements to the beginning
-    for (i = 0; i < _count; i++)
-    {
-        new_elements[i] = (void*)_elements[i];
-    }
-
-    _ptr_array->elements = new_elements;
-    _ptr_array->count    = new_count;
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_ptr_array_insert_elements(_ptr_array,
+                                       _elements,
+                                       _count,
+                                       0);
 }
 
 /*

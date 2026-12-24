@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/vector/vector_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.12.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // corresponding header
 // std
@@ -20,6 +20,7 @@
 #include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+#include "../container_internal.h"  // d_internal_container_put
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
@@ -869,6 +870,12 @@ d_vector_common_push_back(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
+    // of an element of its own, where it is before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_elements),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     dj_container_status_t status =
         d_vector_common_ensure_capacity(_elements,
                                         *(_count),
@@ -881,9 +888,11 @@ d_vector_common_push_back(
         return status;
     }
 
-    d_memcpy((char*)*(_elements)+(*(_count)*_element_size),
-             _value,
-             _element_size);
+    d_internal_container_put(*(_elements),
+                             *(_count) * _element_size,
+                             _value,
+                             own,
+                             _element_size);
 
     (*_count)++;
 
@@ -922,6 +931,12 @@ d_vector_common_push_front(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
+    // of an element of its own, where it is before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_elements),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     // ensure we have space for one more element
     dj_container_status_t status =
         d_vector_common_ensure_capacity(_elements,
@@ -946,9 +961,11 @@ d_vector_common_push_front(
     }
 
     // copy the new element to the front
-    d_memcpy(elem_ptr,
-             _value,
-             _element_size);
+    d_internal_container_put(elem_ptr,
+                             0,
+                             _value,
+                             own,
+                             _element_size);
 
     (*_count)++;
 
@@ -1109,6 +1126,12 @@ d_vector_common_insert_element(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
+    // of an element of its own, where it is before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_destination),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _value);
+
     dj_container_status_t status =
         d_vector_common_ensure_capacity(_destination,
                                         *(_count),
@@ -1132,9 +1155,11 @@ d_vector_common_insert_element(
     }
 
     // insert the new element
-    if (!d_memcpy(elem_ptr + (insert_idx * _element_size),
-                  _value,
-                  _element_size))
+    if (!d_internal_container_put(elem_ptr,
+                                  insert_idx * _element_size,
+                                  _value,
+                                  own,
+                                  _element_size))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
@@ -1199,6 +1224,12 @@ d_vector_common_insert_elements(
         return d_container_status_of(D_CONTAINER_STATUS_INDEX_RANGE);
     }
 
+    // of an element of its own, where it is before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_destination),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _source);
+
     dj_container_status_t status =
         d_vector_common_ensure_capacity(_destination,
                                         *(_count),
@@ -1222,9 +1253,11 @@ d_vector_common_insert_elements(
     }
 
     // insert the new elements
-    if (!d_memcpy(elem_ptr + (insert_idx * _element_size),
-                  _source,
-                  _source_count * _element_size) )
+    if (!d_internal_container_put(elem_ptr,
+                                  insert_idx * _element_size,
+                                  _source,
+                                  own,
+                                  _source_count * _element_size))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
@@ -1404,6 +1437,12 @@ d_vector_common_append_element(
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
 
+    // of an element of its own, where it is before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_destination),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _element);
+
     dj_container_status_t status =
         d_vector_common_ensure_capacity(_destination,
                                         *(_count),
@@ -1417,9 +1456,11 @@ d_vector_common_append_element(
     }
 
     // ensure that memory copying was successful
-    if (!d_memcpy((char*)*(_destination) + (*(_count) * _element_size),
-                  _element,
-                  _element_size))
+    if (!d_internal_container_put(*(_destination),
+                                  *(_count) * _element_size,
+                                  _element,
+                                  own,
+                                  _element_size))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
@@ -1468,6 +1509,12 @@ d_vector_common_append_elements(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
+    // of elements of its own, where they are before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_destination),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _source);
+
     // ensure there is space for the new elements
     dj_container_status_t status =
         d_vector_common_ensure_capacity(_destination,
@@ -1482,9 +1529,11 @@ d_vector_common_append_elements(
     }
 
     // ensure that memory copying was successful
-    if (!d_memcpy((char*)*(_destination) + (*(_count) * _element_size),
-                  _source,
-                  (_source_count * _element_size)))
+    if (!d_internal_container_put(*(_destination),
+                                  *(_count) * _element_size,
+                                  _source,
+                                  own,
+                                  _source_count * _element_size))
     {
         return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
     }
@@ -1658,6 +1707,12 @@ d_vector_common_resize_fill(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
+    // of an element of its own, where it is before the storage moves
+    const size_t own = d_internal_container_own_offset(*(_destination),
+                                                       *(_count) *
+                                                       _element_size,
+                                                       _fill_value);
+
     dj_container_status_t status =
         d_vector_common_ensure_capacity(_destination,
                                         *(_count),
@@ -1675,9 +1730,11 @@ d_vector_common_resize_fill(
 
     for (size_t i = *(_count); i < _new_count; i++)
     {
-        if (!d_memcpy(elem_ptr + (i * _element_size),
-                      _fill_value,
-                      _element_size))
+        if (!d_internal_container_put(elem_ptr,
+                                      i * _element_size,
+                                      _fill_value,
+                                      own,
+                                      _element_size))
         {
             return d_container_status_of(D_CONTAINER_STATUS_INVALID_ARGUMENT);
         }
