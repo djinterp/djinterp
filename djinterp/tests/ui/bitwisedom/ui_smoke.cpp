@@ -3765,7 +3765,8 @@ symbols_by(
  *   round again
  * - a run of presses is one step to undo
  * - a right-click lists every way, and a way chosen lists the rows so
- * - a macro with no bits is written over its cells as the header writes it
+ * - a macro with no bits is written over its cells as the header writes it,
+ *   and writes no digits in them
  * - a sheet wider than an integer passes over decimal and binary
  * - no ID clash
  */
@@ -3941,6 +3942,22 @@ values_every_way(
               "UART_CR_IS_ENABLED(x) (((x) & UART_CR_EN) != 0)") ),
            "a macro with no bits is written over its cells as the header "
            "writes it");
+
+    // ... and writes no digits in them, though the grid shows digits
+    post(_window,
+         "set",
+         true,
+         std::string("grid.show_digits"));
+    frames(_window,
+           2);
+    expect(( (grid_written(presets).found) &&
+             (grid_written(presets).digits == 0) ),
+           "and writes no digits in its cells");
+    post(_window,
+         "edit.undo",
+         0L);
+    frames(_window,
+           2);
 
     // a sheet wider than an integer passes over decimal and binary
     post(_window,
@@ -7042,8 +7059,8 @@ show_in(
  *   then the last first, the sheet's own order untouched
  * - the order made the sheet's own, as it was shown; each a step to undo
  * - digits in a group's rows from the row's menu, and nowhere else
- * - no colour in a segment's bits from the band's menu; colours nowhere, and
- *   back
+ * - no colour in a segment's bits from the band's menu; colours nowhere - a
+ *   range named across its bits with no plain fill under it - and back
  * - digits in a block selected, and nowhere else
  * - the Display window showing the rules, removing one and every one; each a
  *   step to undo
@@ -7246,6 +7263,14 @@ sorted_and_shown(
     expect(( (grid_written(en).coloured == 0) &&
              (grid_written(en).plain == 1) ),
            "colours nowhere");
+
+    const int parity = id_of(_window,
+                             "UART_CR_PARITY");
+
+    expect(( (grid_written(parity).found)          &&
+             (grid_written(parity).coloured == 0)  &&
+             (grid_written(parity).plain == 0) ),
+           "a range named across its bits draws no plain fill under it");
     post(_window,
          "edit.undo",
          0L);
