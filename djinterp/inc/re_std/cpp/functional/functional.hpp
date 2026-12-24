@@ -9,11 +9,6 @@
 * tight and the dependency graph explicit; this file is for callers
 * that prefer convenience.
 *
-*   Symbols deferred to later milestones (`move_only_function`,
-* `copyable_function`, `function_ref`, `bind`, `bind_front`,
-* `bind_back`, the `placeholders::_N`, the searchers) are not part of
-* this umbrella because their granular headers do not yet exist.
-*
 * HOW TO USE
 * ----------
 *   Include this header for every facility of re_std's <functional> at once: it
@@ -33,7 +28,7 @@
 * path:      /inc/re_std/cpp/functional/functional.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_HPP
@@ -86,14 +81,26 @@
 // bind support traits (primary templates only - bind itself deferred) -
 #include "./is_bind_expression.hpp"  // is_bind_expression
 #include "./is_placeholder.hpp"      // is_placeholder
+#include "./placeholders.hpp"        // placeholders::_1 to _10
+#include "./bind.hpp"                // bind
+#include "./bind_front.hpp"          // bind_front
+#include "./bind_back.hpp"           // bind_back
 // exception types -------------------------------------------------------
 #include "./bad_function_call.hpp"  // bad_function_call
 // callable wrappers -----------------------------------------------------
 // (function throws bad_function_call above; include order is otherwise
 //  immaterial thanks to the include guards.)
-#include "./function.hpp"  // function
+#include "./function.hpp"            // function
+#include "./move_only_function.hpp"  // move_only_function
+#include "./copyable_function.hpp"   // copyable_function
+#include "./function_ref.hpp"        // function_ref
 // hashing ---------------------------------------------------------------
 #include "./hash.hpp"  // hash
+
+// the searchers
+#include "./default_searcher.hpp"
+#include "./boyer_moore_searcher.hpp"
+#include "./boyer_moore_horspool_searcher.hpp"
 
 #endif  // floor, for now
 

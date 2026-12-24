@@ -58,6 +58,15 @@
 #include "../../config.hpp"  // RE_STD_* configuration
 #include "swap.hpp"          // swap
 
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    #include "special_member_param.hpp"  // copy_param, move_param
+    #include "../type_traits/enable_if.hpp"           // enable_if
+    #include "../type_traits/is_constructible.hpp"    // is_constructible
+    #include "../type_traits/is_assignable.hpp"       // is_assignable
+    #include "../type_traits/is_copy_assignable.hpp"  // is_copy_assignable
+    #include "../type_traits/is_move_assignable.hpp"  // is_move_assignable
+#endif
+
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
     #include "move.hpp"     // move
     #include "forward.hpp"  // forward
@@ -135,8 +144,16 @@ struct pair
      *
      * @param[in] _other  the pair to copy.
      */
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    template<typename U1,
+             typename U2,
+             typename = typename enable_if<
+                 ( is_constructible<T1, const U1&>::value &&
+                   is_constructible<T2, const U2&>::value )>::type>
+#else
     template<typename U1,
              typename U2>
+#endif
     RE_STD_CONSTEXPR
     pair(
         const pair<U1, U2>& _other
@@ -164,8 +181,16 @@ struct pair
      * @param[in] _x  the first value, forwarded.
      * @param[in] _y  the second value, forwarded.
      */
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    template<typename U1,
+             typename U2,
+             typename = typename enable_if<
+                 ( is_constructible<T1, U1&&>::value &&
+                   is_constructible<T2, U2&&>::value )>::type>
+#else
     template<typename U1,
              typename U2>
+#endif
     RE_STD_CONSTEXPR
     pair(
         U1&& _x,
@@ -203,8 +228,16 @@ is_nothrow_move_constructible<T2>::value)
      *
      * @param[in] _other  the pair to move from.
      */
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    template<typename U1,
+             typename U2,
+             typename = typename enable_if<
+                 ( is_constructible<T1, U1&&>::value &&
+                   is_constructible<T2, U2&&>::value )>::type>
+#else
     template<typename U1,
              typename U2>
+#endif
     RE_STD_CONSTEXPR
     pair(
         pair<U1, U2>&& _other
@@ -237,8 +270,16 @@ is_nothrow_move_constructible<T2>::value)
      *
      * @param[in] _other  the pair to move from.
      */
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    template<typename U1,
+             typename U2,
+             typename = typename enable_if<
+                 ( is_constructible<T1, U1&&>::value &&
+                   is_constructible<T2, U2&&>::value )>::type>
+#else
     template<typename U1,
              typename U2>
+#endif
     RE_STD_CONSTEXPR
     pair(
         pair<U1, U2>&& _other
@@ -262,7 +303,14 @@ is_nothrow_move_constructible<T2>::value)
      * @return *this.
      */
     pair& operator=(
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        typename internal::copy_param<
+            pair,
+            ( is_copy_assignable<T1>::value &&
+              is_copy_assignable<T2>::value )>::type _other
+#else
         const pair& _other
+#endif
     )
     {
         first = _other.first;
@@ -277,8 +325,16 @@ is_nothrow_move_constructible<T2>::value)
      * @param[in] _other  the pair to copy.
      * @return *this.
      */
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    template<typename U1,
+             typename U2,
+             typename = typename enable_if<
+                 ( is_assignable<T1&, const U1&>::value &&
+                   is_assignable<T2&, const U2&>::value )>::type>
+#else
     template<typename U1,
              typename U2>
+#endif
     pair& operator=(
         const pair<U1, U2>& _other
     )
@@ -317,8 +373,16 @@ is_nothrow_move_assignable<T2>::value)
      * @param[in] _other  the pair to move from.
      * @return *this.
      */
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    template<typename U1,
+             typename U2,
+             typename = typename enable_if<
+                 ( is_assignable<T1&, U1&&>::value &&
+                   is_assignable<T2&, U2&&>::value )>::type>
+#else
     template<typename U1,
              typename U2>
+#endif
     pair& operator=(
         pair<U1, U2>&& _other
     ) noexcept(

@@ -60,7 +60,7 @@
 * path:      /inc/re_std/cpp/optional/optional_base.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_BASE_HPP
@@ -75,10 +75,11 @@
                                            // is_trivially_copyable,
                                            // is_nothrow_move_constructible,
                                            // is_nothrow_move_assignable
-#include "../utility/utility.hpp"          // operator
-#include "../memory/addressof.hpp"         // addressof
-#include "./in_place.hpp"                  // in_place_t
-#include "./nullopt.hpp"                   // nullopt
+#include "../utility/special_member_param.hpp"  // copy_param, move_param
+#include "../utility/utility.hpp"               // operator
+#include "../memory/addressof.hpp"              // addressof
+#include "./in_place.hpp"                       // in_place_t
+#include "./nullopt.hpp"                        // nullopt
 
 
 namespace re_std
@@ -318,8 +319,10 @@ struct optional_base : optional_storage<Type>
      * @param[in] _other  the base to copy.
      */
     optional_base(
-        const optional_base& _other
+        typename copy_param<optional_base,
+                            is_copy_constructible<Type>::value>::type _other
     )
+        : storage_type()
     {
         if (_other.m_engaged)
         {
@@ -337,6 +340,7 @@ struct optional_base : optional_storage<Type>
     optional_base(
         optional_base&& _other
     ) RE_STD_NOEXCEPT_IF(is_nothrow_move_constructible<Type>::value)
+        : storage_type()
     {
         if (_other.m_engaged)
         {
@@ -357,7 +361,9 @@ struct optional_base : optional_storage<Type>
      * @return *this.
      */
     optional_base& operator=(
-        const optional_base& _other
+        typename copy_param<optional_base,
+                            ( is_copy_constructible<Type>::value &&
+                              is_copy_assignable<Type>::value )>::type _other
     )
     {
         //   four cases, and the engaged-to-engaged one must ASSIGN rather than
@@ -387,7 +393,9 @@ struct optional_base : optional_storage<Type>
      * @return *this.
      */
     optional_base& operator=(
-        optional_base&& _other
+        typename move_param<optional_base,
+                            ( is_move_constructible<Type>::value &&
+                              is_move_assignable<Type>::value )>::type _other
     ) RE_STD_NOEXCEPT_IF(   is_nothrow_move_constructible<Type>::value
                     && is_nothrow_move_assignable<Type>::value)
     {

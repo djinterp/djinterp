@@ -1,0 +1,381 @@
+/*******************************************************************************
+* djinterp [re_std]                                         vocabulary_tests.cpp
+*
+*   What re_std's optional, variant, expected, tuple and pair are held to one
+* by one: what each can be made from and what it cannot, which alternative a
+* value makes, that what cannot be copied is moved, and that an expected whose
+* new member could not be made still has the old one. At every level each has
+* code for, C++98 for expected among them.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /tests/re_std/cpp/vocabulary/vocabulary_tests.cpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
+*                                                            revised: 2026.12.22
+*******************************************************************************/
+// std
+#include <string>  // std::string
+#include <vector>  // std::vector
+// djinterp
+#include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
+#include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
+// re_std
+#include "../../../../inc/re_std/cpp/expected/expected_umbrella"
+#include "../../../../inc/re_std/cpp/utility/pair.hpp"
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // std
+    #include <memory>       // std::unique_ptr
+    #include <type_traits>  // std::is_copy_constructible
+    // re_std
+    #include "../../../../inc/re_std/cpp/optional/optional"
+    #include "../../../../inc/re_std/cpp/tuple/tuple"
+    #include "../../../../inc/re_std/cpp/variant/variant_umbrella"
+#endif
+
+
+NS_DJINTERP
+NS_TESTING
+
+namespace
+{
+    // fragile
+    //   fixture: a number whose copies throw when they are told to, and which
+    // counts those alive.
+    struct fragile
+    {
+        static int  alive;
+        static bool breaks;
+
+        int number;
+
+        explicit fragile(
+            int _number = 0
+        )
+            : number(_number)
+        {
+            ++alive;
+        }
+
+        fragile(
+            const fragile& _other
+        )
+            : number(_other.number)
+        {
+            if ( (breaks) &&
+                 (number == 13) )
+            {
+                throw number;
+            }
+            ++alive;
+        }
+
+        fragile& operator=(
+            const fragile& _other
+        )
+        {
+            number = _other.number;
+
+            return *this;
+        }
+
+        ~fragile()
+        {
+            --alive;
+        }
+    };
+
+    int  fragile::alive  = 0;
+    bool fragile::breaks = false;
+
+    // throws
+    //   function: whether assigning throws.
+    template<typename To,
+             typename From>
+    bool throws(
+        To&         _to,
+        const From& _from
+    )
+    {
+        fragile::breaks = true;
+        bool thrown = false;
+        try
+        {
+            _to = _from;
+        }
+        catch (int)
+        {
+            thrown = true;
+        }
+        fragile::breaks = false;
+
+        return thrown;
+    }
+
+    bool tests_expected_keeps()
+    {
+        {
+            typedef re_std::expected<fragile, std::string> value_type;
+            typedef re_std::expected<std::string, fragile> error_type;
+
+            const value_type bad_value    = value_type(fragile(13));
+            value_type       error        = value_type(
+                re_std::unexpected<std::string>("the old error"));
+            value_type       value        = value_type(fragile(1));
+            const error_type bad_error    = error_type(
+                re_std::unexpected<fragile>(fragile(13)));
+            error_type       text         = error_type(
+                std::string("the old text"));
+
+            // the member that could not be made is not there, and the one it
+            // was to replace is
+            D_TEST_REQUIRE(throws(error, bad_value));
+            D_TEST_REQUIRE(!error.has_value());
+            D_TEST_REQUIRE(error.error() == "the old error");
+            D_TEST_REQUIRE(throws(error, fragile(13)));
+            D_TEST_REQUIRE(error.error() == "the old error");
+            D_TEST_REQUIRE(throws(text, bad_error));
+            D_TEST_REQUIRE(text.has_value());
+            D_TEST_REQUIRE(*text == "the old text");
+
+            // and from one to the other and back
+            value = error;
+            D_TEST_REQUIRE(value.error() == "the old error");
+            value = fragile(2);
+            D_TEST_REQUIRE(value.value().number == 2);
+            value.swap(error);
+            D_TEST_REQUIRE(error.value().number == 2);
+            D_TEST_REQUIRE(value.error() == "the old error");
+            value = *&value;
+            D_TEST_REQUIRE(value.error() == "the old error");
+        }
+        D_TEST_REQUIRE(fragile::alive == 0);
+
+        return true;
+    }
+
+    bool tests_pair_converts()
+    {
+        const re_std::pair<const char*, int> from("a", 1);
+        re_std::pair<std::string, long>      to(from);
+        D_TEST_REQUIRE(to.first == "a");
+        D_TEST_REQUIRE(to.second == 1L);
+        to = re_std::pair<const char*, int>("b", 2);
+        D_TEST_REQUIRE(to.first == "b");
+
+        return true;
+    }
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    using only_moved = std::unique_ptr<int>;
+
+    // named
+    //   fixture: a type an int makes only by name.
+    struct named
+    {
+        explicit named(int) {}
+    };
+
+    // moves
+    //   function: whether a vector of what holds only_moved grows, and gives an
+    // element up; which it can only when the holder says it cannot be copied.
+    template<typename Holder>
+    bool moves()
+    {
+        std::vector<Holder> held;
+        for (int i = 0; i < 5; ++i)
+        {
+            held.push_back(Holder(only_moved(new int(i))));
+        }
+        held.erase(held.begin());
+        Holder last(std::move(held.back()));
+        held.front() = std::move(last);
+
+        return ( (held.size() == 4u)                           &&
+                 (!std::is_copy_constructible<Holder>::value)  &&
+                 (!std::is_copy_assignable<Holder>::value)     &&
+                 (std::is_nothrow_move_constructible<Holder>::value) );
+    }
+
+    // with
+    //   function: a pair or a tuple of only_moved and a number.
+    template<typename Both>
+    struct with : Both
+    {
+        with(only_moved&& _pointer) : Both(std::move(_pointer), 7) {}
+    };
+
+    bool tests_holders_move()
+    {
+        D_TEST_REQUIRE((moves<re_std::optional<only_moved> >()));
+        D_TEST_REQUIRE((moves<re_std::variant<only_moved, int> >()));
+        D_TEST_REQUIRE((moves<re_std::expected<only_moved, int> >()));
+        D_TEST_REQUIRE((moves<with<re_std::pair<only_moved, int> > >()));
+        D_TEST_REQUIRE((moves<with<re_std::tuple<only_moved, int> > >()));
+
+        D_TEST_REQUIRE((!std::is_constructible<re_std::pair<int, int>,
+                                               std::string, int>::value));
+        D_TEST_REQUIRE((!std::is_copy_assignable<
+                           re_std::variant<const int, char> >::value));
+
+        return true;
+    }
+
+    int doubled(int _x) { return 2 * _x; }
+
+    re_std::optional<int> halved(
+        int _x
+    )
+    {
+        return ((_x % 2) == 0) ? re_std::optional<int>(_x / 2)
+                               : re_std::optional<int>();
+    }
+
+    re_std::optional<int> nine() { return re_std::optional<int>(9); }
+
+    bool tests_optional_rules()
+    {
+        using re_std::optional;
+
+        // from another optional: its value, or nothing
+        const optional<int> none;
+        const optional<int> three(3);
+        optional<long>      wide(three);
+        D_TEST_REQUIRE(*wide == 3L);
+        wide = none;
+        D_TEST_REQUIRE(!wide.has_value());
+        optional<bool> truth(none);
+        D_TEST_REQUIRE(!truth.has_value());
+        truth = optional<int>(0);
+        D_TEST_REQUIRE( (truth.has_value()) && (!*truth) );
+        optional<optional<int> > nested = none;
+        D_TEST_REQUIRE( (nested.has_value()) && (!nested->has_value()) );
+
+        // nothing, and not a zero
+        optional<int> number(4);
+        number = {};
+        D_TEST_REQUIRE(!number.has_value());
+
+        // by name where the value is made by name
+        D_TEST_REQUIRE((!std::is_convertible<int, optional<named> >::value));
+        D_TEST_REQUIRE((std::is_constructible<optional<named>, int>::value));
+
+        optional<std::vector<int> > list(re_std::in_place, { 1, 2, 3 });
+        D_TEST_REQUIRE(list->size() == 3u);
+        list.emplace({ 4, 5 });
+        D_TEST_REQUIRE(list->back() == 5);
+
+        D_TEST_REQUIRE(*three.transform(doubled) == 6);
+        D_TEST_REQUIRE(!three.and_then(halved).has_value());
+        D_TEST_REQUIRE(*optional<int>(8).and_then(halved) == 4);
+        D_TEST_REQUIRE(!none.transform(doubled).has_value());
+        D_TEST_REQUIRE(*none.or_else(nine) == 9);
+        D_TEST_REQUIRE(*three.or_else(nine) == 3);
+
+        return true;
+    }
+
+    bool tests_variant_rules()
+    {
+        using re_std::variant;
+
+        // the alternative std would choose
+        D_TEST_REQUIRE((variant<bool, std::string>("abc").index() == 1u));
+        D_TEST_REQUIRE((variant<float, long>(3).index() == 1u));
+        D_TEST_REQUIRE((variant<char, double>(1.5f).index() == 1u));
+        D_TEST_REQUIRE((!std::is_constructible<variant<int, int>,
+                                               int>::value));
+        D_TEST_REQUIRE((!std::is_constructible<variant<named>, int>::value));
+
+        // its own value given back to it
+        variant<std::string, int> text(std::string(40u, 'x'));
+        text = re_std::get<std::string>(text);
+        D_TEST_REQUIRE((re_std::get<0>(text) == std::string(40u, 'x')));
+
+        {
+            // a copy that throws: no alternative is there to be destroyed
+            variant<int, fragile>       number(1);
+            const variant<int, fragile> bad(fragile(13));
+            D_TEST_REQUIRE(throws(number, bad));
+            D_TEST_REQUIRE(number.valueless_by_exception());
+            number = 5;
+            D_TEST_REQUIRE((re_std::get<0>(number) == 5));
+        }
+        D_TEST_REQUIRE(fragile::alive == 0);
+
+        return true;
+    }
+
+    bool tests_expected_rules()
+    {
+        using re_std::expected;
+
+        const expected<int, const char*> from(3);
+        expected<long, std::string>      to(from);
+        D_TEST_REQUIRE(*to == 3L);
+        const expected<int, const char*> failed(re_std::unexpect, "no");
+        to = failed;
+        D_TEST_REQUIRE(to.error() == "no");
+        D_TEST_REQUIRE(to.error_or("none") == "no");
+        D_TEST_REQUIRE(from.error_or("none") == std::string("none"));
+        const expected<bool, const char*> truth(failed);
+        D_TEST_REQUIRE(!truth.has_value());
+
+        return true;
+    }
+
+#endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+}  // namespace
+
+NS_END  // testing
+NS_END  // djinterp
+
+int main(
+    int   _argc,
+    char* _argv[]
+)
+{
+    using namespace ::djinterp::testing;
+
+    static const struct dj_test_case_spec ROWS[] =
+    {
+        D_TEST_CASE(tests_expected_keeps,
+                    "an expected keeps the member it could not replace"),
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        D_TEST_CASE(tests_holders_move, "what cannot be copied is moved"),
+        D_TEST_CASE(tests_optional_rules, "what an optional is made from"),
+        D_TEST_CASE(tests_variant_rules, "which alternative a value makes"),
+        D_TEST_CASE(tests_expected_rules, "what an expected is made from"),
+#endif
+        D_TEST_CASE(tests_pair_converts, "a pair of what converts")
+    };
+    static const struct dj_test_block_spec BLOCKS[] =
+    {
+        { "vocabulary",
+          "the rules of each",
+          ROWS,
+          sizeof(ROWS) / sizeof(ROWS[0]),
+          D_NULLPTR,
+          D_NULLPTR,
+          D_NULLPTR,
+          D_NULLPTR }
+    };
+    static const struct dj_test_module_spec MODULE =
+    {
+        "vocabulary",
+        "optional, variant, expected, tuple and pair",
+        BLOCKS,
+        sizeof(BLOCKS) / sizeof(BLOCKS[0]),
+        D_NULLPTR,
+        D_NULLPTR
+    };
+    const struct dj_test_module_spec* modules[1] = { &MODULE };
+
+    return d_test_run_modules(_argc,
+                              _argv,
+                              "re_std's vocabulary types",
+                              modules,
+                              1);
+}

@@ -11,10 +11,12 @@
 *   FILES PULLED IN:
 *     optional/nullopt.hpp              -- nullopt_t, nullopt
 *     optional/bad_optional_access.hpp  -- the exception type
-*     optional/optional.hpp             -- the optional<T> class
-*                                          template + comparison ops
+*     optional/optional.hpp             -- the optional<T> class template
 *     optional/make_optional.hpp        -- make_optional factories
 *     optional/optional_swap.hpp        -- non-member swap overload
+*     optional/optional_equal.hpp and the five beside it, and
+*     optional/optional_three_way.hpp   -- the comparisons
+*     optional/optional_hash.hpp        -- hash<optional<T>>
 *
 *   The in_place_t / in_place tag (which optional consumes) is
 * technically a <utility> symbol and is included transitively via
@@ -27,7 +29,7 @@
 * path:      /inc/re_std/optional/optional
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_OPTIONAL_OPTIONAL
@@ -38,5 +40,13 @@
 #include "./optional.hpp"
 #include "./make_optional.hpp"
 #include "./optional_swap.hpp"
+#include "./optional_equal.hpp"
+#include "./optional_not_equal.hpp"
+#include "./optional_less.hpp"
+#include "./optional_less_equal.hpp"
+#include "./optional_greater.hpp"
+#include "./optional_greater_equal.hpp"
+#include "./optional_three_way.hpp"  // C++20 operator<=>; self-gated
+#include "./optional_hash.hpp"
 
 #endif  // RE_STD_OPTIONAL_OPTIONAL

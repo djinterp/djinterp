@@ -18,6 +18,9 @@
 *     visit.hpp                           - single-variant visit
 *     variant_compare.hpp                 - ==  !=  <  <=  >  >=
 *     variant_swap.hpp                    - non-member swap
+*     variant_visit.hpp                   - visit<R>, and visit of several
+*     variant_three_way.hpp               - <=> (C++20)
+*     variant_hash.hpp                    - hash<variant<Ts...>>
 *
 *   PORTABILITY:
 *   The entire module is gated on C++11+. No C++98 back-port path —
@@ -26,10 +29,6 @@
 * members.
 *
 *   NOT SHIPPED (deferred to a follow-up phase):
-*     - operator<=> (C++20 three-way comparison)
-*     - visit<R> (C++20 explicit return type)
-*     - Multi-variant visit(vis, v1, v2, ...) — recursive expansion
-*     - hash<variant<Ts...>> (blocked on <functional>)
 *     - Reference alternatives variant<T&, U> — rebinding semantics
 *     - Allocator-aware ctors
 *     - Conditional triviality of special member functions
@@ -39,7 +38,7 @@
 * path:      /inc/re_std/variant/variant_umbrella
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_VARIANT_VARIANT_UMBRELLA
@@ -57,6 +56,9 @@
 #include "./visit.hpp"
 #include "./variant_compare.hpp"
 #include "./variant_swap.hpp"
+#include "./variant_visit.hpp"
+#include "./variant_three_way.hpp"
+#include "./variant_hash.hpp"
 
 
 #endif  // RE_STD_VARIANT_VARIANT_UMBRELLA

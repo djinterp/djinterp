@@ -1,0 +1,97 @@
+#!/usr/bin/env python3
+#*******************************************************************************
+# djinterp [ci]                                               check_umbrellas.py
+#
+# Each of re_std's umbrella headers brings in its whole folder. A header that
+# stands for a module, <optional>'s or <functional>'s, promises everything the
+# module has; one added later and not named there is missing from it without a
+# word, until a program that includes the umbrella does not compile.
+#   An umbrella is a header without an extension, or one of the few with one
+# that say so (NAMED). It passes when every header of its folder is among what
+# it includes, itself or through another.
+#   What an umbrella leaves out on purpose is listed here with why (LEFT_OUT).
+#
+#   usage:   python3 scripts/ci/check_umbrellas.py [--tree DIR]
+#   options: --tree DIR   the tree (default: the one this script is in)
+#   exit:    0 when every umbrella covers its folder; 1 when one does not
+#
+#
+# path:      /scripts/ci/check_umbrellas.py
+# link(s):   TBA
+# author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
+#                                                            revised: 2026.12.22
+#*******************************************************************************
+import argparse
+import os
+import re
+import sys
+
+INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
+
+# the umbrellas that have an extension
+NAMED = {
+    'functional': 'functional.hpp',
+    'memory':     'memory.hpp',
+    'numeric':    'numeric.hpp',
+}
+
+# what an umbrella does not bring in, by folder
+LEFT_OUT = {
+    # the workings of <=> below the names std has
+    'compare': {'synth_three_way.hpp'},
+    # two traits of std's <iterator>, and one that needs what is not here yet
+    'ranges':  {'basic_const_iterator.hpp', 'iter_move.hpp',
+                'range_common_reference.hpp'},
+    # span as a view: it brings all of <ranges> in, so it is asked for
+    'span':    {'span_range_opt_in.hpp', 'span_range_traits.hpp'},
+}
+
+
+def closure(path, seen):
+    """Every header `path` includes by name, itself among them."""
+    path = os.path.normpath(path)
+    if path in seen or not os.path.isfile(path):
+        return seen
+    seen.add(path)
+    with open(path, encoding='utf-8') as file:
+        text = file.read()
+    for name in INCLUDE.findall(text):
+        closure(os.path.join(os.path.dirname(path), name), seen)
+    return seen
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--tree', default=os.path.join(
+        os.path.dirname(os.path.abspath(__file__)), '..', '..'))
+    root = os.path.join(parser.parse_args().tree, 'inc', 're_std', 'cpp')
+
+    umbrellas = 0
+    missing = 0
+    for folder in sorted(os.listdir(root)):
+        where = os.path.join(root, folder)
+        if not os.path.isdir(where):
+            continue
+        headers = [name for name in os.listdir(where)
+                   if name.endswith('.hpp')]
+        tops = [name for name in sorted(os.listdir(where)) if '.' not in name]
+        if folder in NAMED:
+            tops.append(NAMED[folder])
+        for top in tops:
+            umbrellas += 1
+            covered = closure(os.path.join(where, top), set())
+            for name in sorted(headers):
+                if name in LEFT_OUT.get(folder, ()) or name == top:
+                    continue
+                if os.path.normpath(os.path.join(where, name)) not in covered:
+                    missing += 1
+                    print('FAIL inc/re_std/cpp/%s/%s: %s is not in it'
+                          % (folder, top, name))
+
+    print('check_umbrellas: %d umbrellas, %d headers missing'
+          % (umbrellas, missing))
+    return 1 if missing or not umbrellas else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

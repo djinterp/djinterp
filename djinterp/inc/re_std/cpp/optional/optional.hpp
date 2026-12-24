@@ -5,7 +5,8 @@
 *   optional<T> - a value that may or may not be there, with no allocation and
 * no sentinel value stolen from T's range.
 *
-*   STD IS C++17; re_std IS C++11.
+*   STD IS C++17; re_std IS C++11. and_then, transform and or_else, which std
+* has from C++23, are here from C++11 as well.
 *   A six-year back-port, and constexpr six years early with it: because
 * storage is a union rather than a byte buffer, construction and observation
 * are constant expressions from C++11.
@@ -70,16 +71,71 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"  // remove_cv, remove_reference,
-                                           // is_same, is_constructible
-#include "../utility/utility.hpp"     // operator, is_nothrow_move_constructible
-#include "./optional_base.hpp"        // optional_base
-#include "./nullopt.hpp"              // nullopt_t
-#include "./bad_optional_access.hpp"  // bad_optional_access
+// std
+#include <initializer_list>  // initializer_list
+// re_std
+#include "../type_traits/type_traits.hpp"  // remove_cv, is_constructible
+#include "../utility/utility.hpp"          // in_place_t, declval
+#include "../functional/invoke.hpp"        // invoke
+#include "./optional_base.hpp"             // optional_base
+#include "./nullopt.hpp"                   // nullopt_t
+#include "./bad_optional_access.hpp"       // bad_optional_access
 
 
 namespace re_std
 {
+
+template<typename Type>
+class optional;
+
+namespace internal
+{
+
+// is_optional
+//   trait: whether Type is an optional, cv apart.
+template<typename Type>
+struct is_optional
+    : false_type
+{};
+
+// is_optional<optional<Type>>
+//   struct: it is.
+template<typename Type>
+struct is_optional<optional<Type> >
+    : true_type
+{};
+
+// converts_from_optional
+//   trait: whether Type can be made from an optional<Other> itself, in which
+// case an optional<Type> takes it as a value and does not look inside.
+template<typename Type,
+         typename Other>
+struct converts_from_optional
+    : integral_constant<bool,
+          ( is_constructible<Type, optional<Other>&>::value         ||
+            is_constructible<Type, const optional<Other>&>::value   ||
+            is_constructible<Type, optional<Other>&&>::value        ||
+            is_constructible<Type, const optional<Other>&&>::value  ||
+            is_convertible<optional<Other>&, Type>::value           ||
+            is_convertible<const optional<Other>&, Type>::value     ||
+            is_convertible<optional<Other>&&, Type>::value          ||
+            is_convertible<const optional<Other>&&, Type>::value )>
+{};
+
+// assigns_from_optional
+//   trait: whether Type can be made or assigned from an optional<Other> itself.
+template<typename Type,
+         typename Other>
+struct assigns_from_optional
+    : integral_constant<bool,
+          ( converts_from_optional<Type, Other>::value           ||
+            is_assignable<Type&, optional<Other>&>::value        ||
+            is_assignable<Type&, const optional<Other>&>::value  ||
+            is_assignable<Type&, optional<Other>&&>::value       ||
+            is_assignable<Type&, const optional<Other>&&>::value )>
+{};
+
+}  // internal
 
 // optional
 //   class: holds either a value of Type or nothing.
@@ -102,10 +158,59 @@ class optional : private internal::optional_base<Type>
         typedef typename remove_cv<
             typename remove_reference<Other>::type>::type bare_type;
         static const bool value =
-               !is_same<bare_type, optional>::value
-            && !is_same<bare_type, in_place_t>::value
-            && !is_same<bare_type, nullopt_t>::value
-            &&  is_constructible<Type, Other&&>::value;
+            ( (!is_same<bare_type, optional>::value)          &&
+              (!is_same<bare_type, in_place_t>::value)        &&
+              (!is_same<bare_type, nullopt_t>::value)         &&
+              ( (!is_same<typename remove_cv<Type>::type, bool>::value) ||
+                (!internal::is_optional<bare_type>::value) )  &&
+              (is_constructible<Type, Other&&>::value) );
+    };
+
+    // allows_value_assign
+    //   trait: guards the assignment of a value. A scalar of its own type goes
+    // through the constructor, so that `o = {}` empties the optional.
+    template<typename Other>
+    struct allows_value_assign
+    {
+        // value
+        //   constant: whether assignment may take Other.
+        static const bool value =
+            ( (allows_value_ctor<Other>::value)                         &&
+              ( (!is_scalar<Type>::value) ||
+                (!is_same<Type, typename decay<Other>::type>::value) )  &&
+              (is_assignable<Type&, Other>::value) );
+    };
+
+    // allows_optional_ctor
+    //   trait: guards the constructor that looks inside another optional: Given
+    // is how its value comes, Other&& or const Other&.
+    template<typename Other,
+             typename Given>
+    struct allows_optional_ctor
+    {
+        // value
+        //   constant: whether the constructor may take an optional<Other>.
+        static const bool value =
+            ( (!is_same<Type, Other>::value)          &&
+              (is_constructible<Type, Given>::value)  &&
+              ( (is_same<typename remove_cv<Type>::type, bool>::value) ||
+                (!internal::converts_from_optional<Type,
+                                                   Other>::value) ) );
+    };
+
+    // allows_optional_assign
+    //   trait: guards the assignment that looks inside another optional.
+    template<typename Other,
+             typename Given>
+    struct allows_optional_assign
+    {
+        // value
+        //   constant: whether assignment may take an optional<Other>.
+        static const bool value =
+            ( (!is_same<Type, Other>::value)          &&
+              (is_constructible<Type, Given>::value)  &&
+              (is_assignable<Type&, Given>::value)    &&
+              (!internal::assigns_from_optional<Type, Other>::value) );
     };
 
 public:
@@ -150,6 +255,29 @@ public:
     {}
 
     /**
+     * @brief Constructs an engaged optional whose value is made in place from a
+     *        list and the rest of _args.
+     *
+     * @param[in] _list  the list.
+     * @param[in] _args  the arguments after it, forwarded.
+     */
+    template<typename    Item,
+             typename... Args,
+             typename enable_if<
+                 is_constructible<Type,
+                                  std::initializer_list<Item>&,
+                                  Args&&...>::value,
+                 int>::type = 0>
+    RE_STD_CONSTEXPR explicit
+    optional(
+        in_place_t,
+        std::initializer_list<Item> _list,
+        Args&&...                   _args
+    )
+        : base_type(in_place, _list, static_cast<Args&&>(_args)...)
+    {}
+
+    /**
      * @brief Makes an engaged optional whose value is built from _value.
      *
      * @note    Not for an optional or a cv-qualified one: the guard keeps the
@@ -158,13 +286,123 @@ public:
      * @param[in] _value  the value, forwarded.
      */
     template<typename Other = Type,
-             typename enable_if<allows_value_ctor<Other>::value, int>::type = 0>
+             typename enable_if<
+                 ( (allows_value_ctor<Other>::value) &&
+                   (is_convertible<Other&&, Type>::value) ),
+                 int>::type = 0>
     RE_STD_CONSTEXPR
     optional(
         Other&& _value
     )
         : base_type(in_place, static_cast<Other&&>(_value))
     {}
+
+    /**
+     * @brief Constructs an engaged optional from a value that Type takes only
+     *        by name: explicit, as Type's own constructor is.
+     *
+     * @param[in] _value  the value, forwarded.
+     */
+    template<typename Other = Type,
+             typename enable_if<
+                 ( (allows_value_ctor<Other>::value) &&
+                   (!is_convertible<Other&&, Type>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR explicit
+    optional(
+        Other&& _value
+    )
+        : base_type(in_place, static_cast<Other&&>(_value))
+    {}
+
+    /**
+     * @brief Constructs from an optional of another type: from its value, or
+     *        empty when it is.
+     *
+     * @note Where Type could be made from the other optional itself, that is a
+     *       value and is taken as one. This and the three after it are not
+     *       constant expressions, since they begin a lifetime in place.
+     *
+     * @param[in] _other  the other optional.
+     */
+    template<typename Other,
+             typename enable_if<
+                 ( (allows_optional_ctor<Other, const Other&>::value) &&
+                   (is_convertible<const Other&, Type>::value) ),
+                 int>::type = 0>
+    optional(
+        const optional<Other>& _other
+    )
+    {
+        if (_other.has_value())
+        {
+            this->construct(*_other);
+        }
+    }
+
+    /**
+     * @brief Constructs from an optional whose value Type takes only by name.
+     *
+     * @param[in] _other  the other optional.
+     */
+    template<typename Other,
+             typename enable_if<
+                 ( (allows_optional_ctor<Other, const Other&>::value) &&
+                   (!is_convertible<const Other&, Type>::value) ),
+                 int>::type = 0>
+    explicit
+    optional(
+        const optional<Other>& _other
+    )
+    {
+        if (_other.has_value())
+        {
+            this->construct(*_other);
+        }
+    }
+
+    /**
+     * @brief Constructs from an optional of another type, moving its value.
+     *
+     * @param[in] _other  the other optional; it stays engaged, its value moved
+     *                    from.
+     */
+    template<typename Other,
+             typename enable_if<
+                 ( (allows_optional_ctor<Other, Other&&>::value) &&
+                   (is_convertible<Other&&, Type>::value) ),
+                 int>::type = 0>
+    optional(
+        optional<Other>&& _other
+    )
+    {
+        if (_other.has_value())
+        {
+            this->construct(static_cast<Other&&>(*_other));
+        }
+    }
+
+    /**
+     * @brief Constructs from an optional whose value Type takes only by name,
+     *        moving it.
+     *
+     * @param[in] _other  the other optional.
+     */
+    template<typename Other,
+             typename enable_if<
+                 ( (allows_optional_ctor<Other, Other&&>::value) &&
+                   (!is_convertible<Other&&, Type>::value) ),
+                 int>::type = 0>
+    explicit
+    optional(
+        optional<Other>&& _other
+    )
+    {
+        if (_other.has_value())
+        {
+            this->construct(static_cast<Other&&>(*_other));
+        }
+    }
 
     // ---- assignment --------------------------------------------------
 
@@ -190,7 +428,8 @@ public:
      * @return *this.
      */
     template<typename Other = Type,
-             typename enable_if<allows_value_ctor<Other>::value, int>::type = 0>
+             typename enable_if<allows_value_assign<Other>::value,
+                                int>::type = 0>
     optional& operator=(
         Other&& _value
     )
@@ -202,6 +441,68 @@ public:
         else
         {
             this->construct(static_cast<Other&&>(_value));
+        }
+
+        return *this;
+    }
+
+    /**
+     * @brief Assigns from an optional of another type: its value, or empty when
+     *        it is.
+     *
+     * @param[in] _other  the other optional.
+     * @return *this.
+     */
+    template<typename Other,
+             typename enable_if<
+                 allows_optional_assign<Other, const Other&>::value,
+                 int>::type = 0>
+    optional& operator=(
+        const optional<Other>& _other
+    )
+    {
+        // nothing there: nothing here
+        if (!_other.has_value())
+        {
+            this->destroy();
+        }
+        else if (this->m_engaged)
+        {
+            this->m_value = *_other;
+        }
+        else
+        {
+            this->construct(*_other);
+        }
+
+        return *this;
+    }
+
+    /**
+     * @brief Assigns from an optional of another type, moving its value.
+     *
+     * @param[in] _other  the other optional.
+     * @return *this.
+     */
+    template<typename Other,
+             typename enable_if<allows_optional_assign<Other, Other&&>::value,
+                                int>::type = 0>
+    optional& operator=(
+        optional<Other>&& _other
+    )
+    {
+        // nothing there: nothing here
+        if (!_other.has_value())
+        {
+            this->destroy();
+        }
+        else if (this->m_engaged)
+        {
+            this->m_value = static_cast<Other&&>(*_other);
+        }
+        else
+        {
+            this->construct(static_cast<Other&&>(*_other));
         }
 
         return *this;
@@ -389,6 +690,266 @@ public:
                    : static_cast<Type>(static_cast<Other&&>(_fallback));
     }
 
+    // ---- monadic operations --------------------------------------------
+
+    /**
+     * @brief Calls _f on the value and returns what it returns, an optional; an
+     *        empty optional of that type when there is no value.
+     *
+     * @param[in] _f  the function, forwarded.
+     * @return what _f returned, or an empty one.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR_CPP14
+    auto and_then(
+        Func&& _f
+    ) &
+        -> typename remove_cv<typename remove_reference<
+               decltype(re_std::invoke(
+                   re_std::declval<Func>(),
+                   re_std::declval<Type&>()))>::type>::type
+    {
+        typedef typename remove_cv<typename remove_reference<
+            decltype(re_std::invoke(
+                re_std::declval<Func>(),
+                re_std::declval<Type&>()))>::type>::type result_type;
+
+        return this->m_engaged
+                   ? re_std::invoke(static_cast<Func&&>(_f), this->m_value)
+                   : result_type();
+    }
+
+    /**
+     * @brief and_then for a const optional.
+     *
+     * @param[in] _f  the function, forwarded.
+     * @return what _f returned, or an empty one.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR
+    auto and_then(
+        Func&& _f
+    ) const&
+        -> typename remove_cv<typename remove_reference<
+               decltype(re_std::invoke(
+                   re_std::declval<Func>(),
+                   re_std::declval<const Type&>()))>::type>::type
+    {
+        typedef typename remove_cv<typename remove_reference<
+            decltype(re_std::invoke(
+                re_std::declval<Func>(),
+                re_std::declval<const Type&>()))>::type>::type result_type;
+
+        return this->m_engaged
+                   ? re_std::invoke(static_cast<Func&&>(_f), this->m_value)
+                   : result_type();
+    }
+
+    /**
+     * @brief and_then for an rvalue, whose value goes to _f moved.
+     *
+     * @param[in] _f  the function, forwarded.
+     * @return what _f returned, or an empty one.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR_CPP14
+    auto and_then(
+        Func&& _f
+    ) &&
+        -> typename remove_cv<typename remove_reference<
+               decltype(re_std::invoke(
+                   re_std::declval<Func>(),
+                   re_std::declval<Type&&>()))>::type>::type
+    {
+        typedef typename remove_cv<typename remove_reference<
+            decltype(re_std::invoke(
+                re_std::declval<Func>(),
+                re_std::declval<Type&&>()))>::type>::type result_type;
+
+        return this->m_engaged
+                   ? re_std::invoke(static_cast<Func&&>(_f),
+                                    static_cast<Type&&>(this->m_value))
+                   : result_type();
+    }
+
+    /**
+     * @brief and_then for a const rvalue.
+     *
+     * @param[in] _f  the function, forwarded.
+     * @return what _f returned, or an empty one.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR
+    auto and_then(
+        Func&& _f
+    ) const&&
+        -> typename remove_cv<typename remove_reference<
+               decltype(re_std::invoke(
+                   re_std::declval<Func>(),
+                   re_std::declval<const Type&&>()))>::type>::type
+    {
+        typedef typename remove_cv<typename remove_reference<
+            decltype(re_std::invoke(
+                re_std::declval<Func>(),
+                re_std::declval<const Type&&>()))>::type>::type result_type;
+
+        return this->m_engaged
+                   ? re_std::invoke(
+                         static_cast<Func&&>(_f),
+                         static_cast<const Type&&>(this->m_value))
+                   : result_type();
+    }
+
+    /**
+     * @brief Calls _f on the value and returns an optional of what it returns;
+     *        an empty one when there is no value.
+     *
+     * @param[in] _f  the function, forwarded.
+     * @return an optional of the result, or an empty one.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR_CPP14
+    auto transform(
+        Func&& _f
+    ) &
+        -> optional<typename remove_cv<
+               decltype(re_std::invoke(
+                   re_std::declval<Func>(),
+                   re_std::declval<Type&>()))>::type>
+    {
+        typedef optional<typename remove_cv<
+            decltype(re_std::invoke(
+                re_std::declval<Func>(),
+                re_std::declval<Type&>()))>::type> result_type;
+
+        return this->m_engaged
+                   ? result_type(in_place,
+                                 re_std::invoke(static_cast<Func&&>(_f),
+                                                this->m_value))
+                   : result_type();
+    }
+
+    /**
+     * @brief transform for a const optional.
+     *
+     * @param[in] _f  the function, forwarded.
+     * @return an optional of the result, or an empty one.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR
+    auto transform(
+        Func&& _f
+    ) const&
+        -> optional<typename remove_cv<
+               decltype(re_std::invoke(
+                   re_std::declval<Func>(),
+                   re_std::declval<const Type&>()))>::type>
+    {
+        typedef optional<typename remove_cv<
+            decltype(re_std::invoke(
+                re_std::declval<Func>(),
+                re_std::declval<const Type&>()))>::type> result_type;
+
+        return this->m_engaged
+                   ? result_type(in_place,
+                                 re_std::invoke(static_cast<Func&&>(_f),
+                                                this->m_value))
+                   : result_type();
+    }
+
+    /**
+     * @brief transform for an rvalue, whose value goes to _f moved.
+     *
+     * @param[in] _f  the function, forwarded.
+     * @return an optional of the result, or an empty one.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR_CPP14
+    auto transform(
+        Func&& _f
+    ) &&
+        -> optional<typename remove_cv<
+               decltype(re_std::invoke(
+                   re_std::declval<Func>(),
+                   re_std::declval<Type&&>()))>::type>
+    {
+        typedef optional<typename remove_cv<
+            decltype(re_std::invoke(
+                re_std::declval<Func>(),
+                re_std::declval<Type&&>()))>::type> result_type;
+
+        return this->m_engaged
+                   ? result_type(in_place,
+                                 re_std::invoke(
+                                     static_cast<Func&&>(_f),
+                                     static_cast<Type&&>(this->m_value)))
+                   : result_type();
+    }
+
+    /**
+     * @brief transform for a const rvalue.
+     *
+     * @param[in] _f  the function, forwarded.
+     * @return an optional of the result, or an empty one.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR
+    auto transform(
+        Func&& _f
+    ) const&&
+        -> optional<typename remove_cv<
+               decltype(re_std::invoke(
+                   re_std::declval<Func>(),
+                   re_std::declval<const Type&&>()))>::type>
+    {
+        typedef optional<typename remove_cv<
+            decltype(re_std::invoke(
+                re_std::declval<Func>(),
+                re_std::declval<const Type&&>()))>::type> result_type;
+
+        return this->m_engaged
+                   ? result_type(in_place,
+                                 re_std::invoke(
+                                     static_cast<Func&&>(_f),
+                                     static_cast<const Type&&>(this->m_value)))
+                   : result_type();
+    }
+
+    /**
+     * @brief Returns this optional when it has a value, and otherwise what _f
+     *        returns.
+     *
+     * @param[in] _f  the function, called with nothing.
+     * @return this optional, or what _f returned.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR
+    optional or_else(
+        Func&& _f
+    ) const&
+    {
+        return this->m_engaged
+                   ? *this
+                   : static_cast<optional>(static_cast<Func&&>(_f)());
+    }
+
+    /**
+     * @brief or_else for an rvalue, which is moved from.
+     *
+     * @param[in] _f  the function, called with nothing.
+     * @return this optional, or what _f returned.
+     */
+    template<typename Func>
+    RE_STD_CONSTEXPR_CPP14
+    optional or_else(
+        Func&& _f
+    ) &&
+    {
+        return this->m_engaged
+                   ? static_cast<optional&&>(*this)
+                   : static_cast<optional>(static_cast<Func&&>(_f)());
+    }
+
     // ---- modifiers ---------------------------------------------------
 
     /**
@@ -417,6 +978,30 @@ public:
         // and constructing over a live object would leak it.
         this->destroy();
         this->construct(static_cast<Args&&>(_args)...);
+
+        return this->m_value;
+    }
+
+    /**
+     * @brief Destroys any value and builds a new one in place from a list and
+     *        the rest of _args.
+     *
+     * @param[in] _list  the list.
+     * @param[in] _args  the arguments after it, forwarded.
+     * @return a reference to the new value.
+     */
+    template<typename    Item,
+             typename... Args>
+    typename enable_if<
+        is_constructible<Type, std::initializer_list<Item>&, Args&&...>::value,
+        Type&>::type
+    emplace(
+        std::initializer_list<Item> _list,
+        Args&&...                   _args
+    )
+    {
+        this->destroy();
+        this->construct(_list, static_cast<Args&&>(_args)...);
 
         return this->m_value;
     }

@@ -103,19 +103,23 @@ TABLE OF CONTENTS
 #include "./unexpect.hpp"             // unexpect, unexpect_t
 #include "./bad_expected_access.hpp"  // bad_expected_access
 #include "./unexpected.hpp"           // unexpected, error_type, swap
+#include "./expected_reinit.hpp"      // expected_reinit
 
-#include "../optional/in_place.hpp"  // in_place, in_place_t
+#include "../optional/in_place.hpp"             // in_place, in_place_t
+#include "../utility/special_member_param.hpp"  // copy_param, move_param
 
-#include "../type_traits/enable_if.hpp"         // enable_if
-#include "../type_traits/is_same.hpp"           // is_same
-#include "../type_traits/is_void.hpp"           // is_void
-#include "../type_traits/is_constructible.hpp"  // is_constructible
-#include "../type_traits/is_convertible.hpp"    // is_convertible
-#include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
-#include "../type_traits/is_nothrow_copy_constructible.hpp"  // is_nothrow_copy_constructible
-#include "../type_traits/is_default_constructible.hpp"  // is_default_constructible
-#include "../type_traits/decay.hpp"             // decay, U
-#include "../type_traits/remove_cv.hpp"         // remove_cv
+#include "../type_traits/type_traits.hpp"  // the traits that follow
+#include "../type_traits/enable_if.hpp"                      // enable_if
+#include "../memory/addressof.hpp"                           // addressof
+#include "../type_traits/is_same.hpp"                        // is_same
+#include "../type_traits/is_void.hpp"                        // is_void
+#include "../type_traits/is_constructible.hpp"               // is_constructible
+#include "../type_traits/is_convertible.hpp"                 // is_convertible
+#include "../type_traits/is_nothrow_move_constructible.hpp"
+#include "../type_traits/is_nothrow_copy_constructible.hpp"
+#include "../type_traits/is_default_constructible.hpp"
+#include "../type_traits/decay.hpp"                          // decay, U
+#include "../type_traits/remove_cv.hpp"                      // remove_cv
 
 
 //==============================================================================
@@ -130,6 +134,62 @@ namespace re_std
 //==============================================================================
 // 1.  EXPECTED<T, E>
 //==============================================================================
+
+template<typename T,
+         typename E>
+class expected;
+
+namespace internal
+{
+
+// is_unexpected
+//   trait: whether Type is an unexpected.
+template<typename Type>
+struct is_unexpected
+    : re_std::false_type
+{};
+
+// is_unexpected<unexpected<E>>
+//   struct: it is.
+template<typename E>
+struct is_unexpected<unexpected<E> >
+    : re_std::true_type
+{};
+
+// is_expected
+//   trait: whether Type is an expected.
+template<typename Type>
+struct is_expected
+    : re_std::false_type
+{};
+
+// is_expected<expected<T, E>>
+//   struct: it is.
+template<typename T,
+         typename E>
+struct is_expected<expected<T, E> >
+    : re_std::true_type
+{};
+
+// converts_from_expected
+//   trait: whether Type can be made from an expected<U, G> itself, in which
+// case it is taken as a value. Not for bool, which can be made from any.
+template<typename Type,
+         typename U,
+         typename G>
+struct converts_from_expected
+    : re_std::integral_constant<bool,
+          ( (!re_std::is_same<typename re_std::remove_cv<Type>::type,
+                              bool>::value) &&
+            ( (re_std::is_constructible<Type, expected<U, G>&>::value) ||
+              (re_std::is_constructible<Type,
+                                        const expected<U, G>&>::value) ||
+              (re_std::is_constructible<Type, expected<U, G>&&>::value) ||
+              (re_std::is_constructible<Type,
+                                        const expected<U, G>&&>::value) ) )>
+{};
+
+}  // internal
 
 // expected
 //   class: holds either a value of type T or an error of type E.
@@ -192,7 +252,10 @@ public:
      */
     RE_STD_CONSTEXPR_CPP20
     expected(
-        expected const& _other
+        typename internal::copy_param<
+            expected,
+            ( re_std::is_copy_constructible<T>::value &&
+              re_std::is_copy_constructible<E>::value )>::type _other
     )
         : m_storage(),
           m_has_value(_other.m_has_value)
@@ -245,6 +308,12 @@ public:
                  !re_std::is_same<typename re_std::decay<U>::type, expected>::value &&
                  !re_std::is_same<typename re_std::decay<U>::type, in_place_t>::value &&
                  !re_std::is_same<typename re_std::decay<U>::type, unexpect_t>::value &&
+                 !internal::is_unexpected<
+                     typename re_std::decay<U>::type>::value &&
+                 ( (!re_std::is_same<typename re_std::remove_cv<T>::type,
+                                     bool>::value) ||
+                   (!internal::is_expected<
+                        typename re_std::decay<U>::type>::value) ) &&
                  re_std::is_constructible<T, U>::value
              >::type>
     RE_STD_CONSTEXPR_CPP20
@@ -256,6 +325,70 @@ public:
     {
         new (static_cast<void*>(&m_storage.m_val))
             T(static_cast<U&&>(_v));
+    }
+
+    /**
+     * @brief Constructs from an expected of other types: a T from its value, or
+     *        an E from its error.
+     *
+     * @param[in] _other  the other expected.
+     */
+    template<typename U,
+             typename G,
+             typename = typename re_std::enable_if<
+                 ( (!re_std::is_same<expected<U, G>, expected>::value) &&
+                   (re_std::is_constructible<T, U const&>::value) &&
+                   (re_std::is_constructible<E, G const&>::value) &&
+                   (!internal::converts_from_expected<T, U, G>::value) )
+             >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        expected<U, G> const& _other
+    )
+        : m_storage(),
+          m_has_value(_other.has_value())
+    {
+        if (m_has_value)
+        {
+            new (static_cast<void*>(&m_storage.m_val)) T(*_other);
+        }
+        else
+        {
+            new (static_cast<void*>(&m_storage.m_err)) E(_other.error());
+        }
+    }
+
+    /**
+     * @brief Constructs from an expected of other types: a T from its value, or
+     *        an E from its error, moved.
+     *
+     * @param[in] _other  the other expected.
+     */
+    template<typename U,
+             typename G,
+             typename = typename re_std::enable_if<
+                 ( (!re_std::is_same<expected<U, G>, expected>::value) &&
+                   (re_std::is_constructible<T, U&&>::value) &&
+                   (re_std::is_constructible<E, G&&>::value) &&
+                   (!internal::converts_from_expected<T, U, G>::value) )
+             >::type>
+    RE_STD_CONSTEXPR_CPP20
+    expected(
+        expected<U, G>&& _other
+    )
+        : m_storage(),
+          m_has_value(_other.has_value())
+    {
+        if (m_has_value)
+        {
+            new (static_cast<void*>(&m_storage.m_val))
+                T(static_cast<U&&>(*_other));
+        }
+        else
+        {
+            new (static_cast<void*>(&m_storage.m_err))
+                E(static_cast<G&&>(_other.error()));
+        }
     }
 
     /**
@@ -407,110 +540,140 @@ public:
     // =================================================================
 
     /**
-     * @brief Copy-assigns: destroys what it holds, then copies _other's value
-     *        or error.
+     * @brief Copy-assigns _other's value or error: to its own where it holds
+     *        the same of the two, and in its place where it holds the other.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _other  the expected to copy.
      * @return *this.
      */
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
-        expected const& _other
+        typename internal::copy_param<
+            expected,
+            ( re_std::is_copy_constructible<T>::value &&
+              re_std::is_copy_constructible<E>::value &&
+              re_std::is_copy_assignable<T>::value    &&
+              re_std::is_copy_assignable<E>::value )>::type _other
     )
     {
-        if (this != &_other)
+        if (m_has_value && _other.m_has_value)
         {
-            m_destroy();
-            m_has_value = _other.m_has_value;
-            if (_other.m_has_value)
-            {
-                new (static_cast<void*>(&m_storage.m_val))
-                    T(_other.m_storage.m_val);
-            }
-            else
-            {
-                new (static_cast<void*>(&m_storage.m_err))
-                    E(_other.m_storage.m_err);
-            }
+            m_storage.m_val = _other.m_storage.m_val;
+        }
+        else if (m_has_value)
+        {
+            internal::expected_reinit(m_storage.m_err,
+                                      m_storage.m_val,
+                                      _other.m_storage.m_err);
+            m_has_value = false;
+        }
+        else if (_other.m_has_value)
+        {
+            internal::expected_reinit(m_storage.m_val,
+                                      m_storage.m_err,
+                                      _other.m_storage.m_val);
+            m_has_value = true;
+        }
+        else
+        {
+            m_storage.m_err = _other.m_storage.m_err;
         }
 
         return *this;
     }
 
     /**
-     * @brief Move-assigns: destroys what it holds, then moves _other's value or
-     *        error.
+     * @brief Move-assigns _other's value or error: to its own where it holds
+     *        the same of the two, and in its place where it holds the other.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _other  the expected to move from.
      * @return *this.
      */
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
-        expected&& _other
+        typename internal::move_param<
+            expected,
+            ( re_std::is_move_constructible<T>::value &&
+              re_std::is_move_constructible<E>::value &&
+              re_std::is_move_assignable<T>::value    &&
+              re_std::is_move_assignable<E>::value )>::type _other
     ) RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<T>::value &&
-                         re_std::is_nothrow_move_constructible<E>::value)
+                         re_std::is_nothrow_move_constructible<E>::value &&
+                         re_std::is_nothrow_move_assignable<T>::value    &&
+                         re_std::is_nothrow_move_assignable<E>::value)
     {
-        if (this != &_other)
+        if (m_has_value && _other.m_has_value)
         {
-            m_destroy();
-            m_has_value = _other.m_has_value;
-            if (_other.m_has_value)
-            {
-                new (static_cast<void*>(&m_storage.m_val))
-                    T(static_cast<T&&>(_other.m_storage.m_val));
-            }
-            else
-            {
-                new (static_cast<void*>(&m_storage.m_err))
-                    E(static_cast<E&&>(_other.m_storage.m_err));
-            }
+            m_storage.m_val = static_cast<T&&>(_other.m_storage.m_val);
+        }
+        else if (m_has_value)
+        {
+            internal::expected_reinit(m_storage.m_err,
+                                      m_storage.m_val,
+                                      static_cast<E&&>(_other.m_storage.m_err));
+            m_has_value = false;
+        }
+        else if (_other.m_has_value)
+        {
+            internal::expected_reinit(m_storage.m_val,
+                                      m_storage.m_err,
+                                      static_cast<T&&>(_other.m_storage.m_val));
+            m_has_value = true;
+        }
+        else
+        {
+            m_storage.m_err = static_cast<E&&>(_other.m_storage.m_err);
         }
 
         return *this;
     }
 
     /**
-     * @brief Assigns a value: destroys what it holds, then builds a T from _v.
+     * @brief Assigns a value: to the one it holds, or in the place of the
+     *        error.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _v  the value, forwarded.
      * @return *this.
      */
     template<typename U = T,
              typename = typename re_std::enable_if<
-                 !re_std::is_same<typename re_std::decay<U>::type, expected>::value &&
-                 re_std::is_constructible<T, U>::value
+                 ( (!re_std::is_same<typename re_std::decay<U>::type,
+                                     expected>::value) &&
+                   (!internal::is_unexpected<
+                        typename re_std::decay<U>::type>::value) &&
+                   (re_std::is_constructible<T, U>::value) &&
+                   (re_std::is_assignable<T&, U>::value) )
              >::type>
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
         U&& _v
     )
     {
-        m_destroy();
-        new (static_cast<void*>(&m_storage.m_val))
-            T(static_cast<U&&>(_v));
-        m_has_value = true;
+        if (m_has_value)
+        {
+            m_storage.m_val = static_cast<U&&>(_v);
+        }
+        else
+        {
+            internal::expected_reinit(m_storage.m_val,
+                                      m_storage.m_err,
+                                      static_cast<U&&>(_v));
+            m_has_value = true;
+        }
 
         return *this;
     }
 
     /**
-     * @brief Assigns an error: destroys what it holds, then copies _u's error.
+     * @brief Assigns _u's error: to the one it holds, or in the value's place.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _u  the unexpected.
      * @return *this.
@@ -524,19 +687,26 @@ public:
         unexpected<G> const& _u
     )
     {
-        m_destroy();
-        new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
-        m_has_value = false;
+        if (!m_has_value)
+        {
+            m_storage.m_err = _u.error();
+        }
+        else
+        {
+            internal::expected_reinit(m_storage.m_err,
+                                      m_storage.m_val,
+                                      _u.error());
+            m_has_value = false;
+        }
 
         return *this;
     }
 
     /**
-     * @brief Assigns an error: destroys what it holds, then moves _u's error.
+     * @brief Assigns _u's error, moved: to the one it holds, or in the value's
+     *        place.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _u  the unexpected.
      * @return *this.
@@ -550,10 +720,17 @@ public:
         unexpected<G>&& _u
     )
     {
-        m_destroy();
-        new (static_cast<void*>(&m_storage.m_err))
-            E(static_cast<G&&>(_u.error()));
-        m_has_value = false;
+        if (!m_has_value)
+        {
+            m_storage.m_err = static_cast<G&&>(_u.error());
+        }
+        else
+        {
+            internal::expected_reinit(m_storage.m_err,
+                                      m_storage.m_val,
+                                      static_cast<G&&>(_u.error()));
+            m_has_value = false;
+        }
 
         return *this;
     }
@@ -565,9 +742,7 @@ public:
     /**
      * @brief Destroys what it holds and builds a T in place from _args.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _args  T's constructor's arguments, forwarded.
      * @return a reference to the new value.
@@ -578,10 +753,20 @@ public:
         Args&&... _args
     )
     {
-        m_destroy();
-        new (static_cast<void*>(&m_storage.m_val))
-            T(static_cast<Args&&>(_args)...);
-        m_has_value = true;
+        // over a value as over an error: the old one stands until the new does
+        if (m_has_value)
+        {
+            internal::expected_reinit(m_storage.m_val,
+                                      m_storage.m_val,
+                                      static_cast<Args&&>(_args)...);
+        }
+        else
+        {
+            internal::expected_reinit(m_storage.m_val,
+                                      m_storage.m_err,
+                                      static_cast<Args&&>(_args)...);
+            m_has_value = true;
+        }
 
         return m_storage.m_val;
     }
@@ -590,9 +775,7 @@ public:
      * @brief Destroys what it holds and builds a T in place from an initializer
      *        list and _args.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _il    the initializer list.
      * @param[in] _args  the rest, forwarded.
@@ -606,10 +789,22 @@ public:
         Args&&...                _args
     )
     {
-        m_destroy();
-        new (static_cast<void*>(&m_storage.m_val))
-            T(_il, static_cast<Args&&>(_args)...);
-        m_has_value = true;
+        // over a value as over an error: the old one stands until the new does
+        if (m_has_value)
+        {
+            internal::expected_reinit(m_storage.m_val,
+                                      m_storage.m_val,
+                                      _il,
+                                      static_cast<Args&&>(_args)...);
+        }
+        else
+        {
+            internal::expected_reinit(m_storage.m_val,
+                                      m_storage.m_err,
+                                      _il,
+                                      static_cast<Args&&>(_args)...);
+            m_has_value = true;
+        }
 
         return m_storage.m_val;
     }
@@ -622,8 +817,8 @@ public:
      * @brief Exchanges the states of this expected and _other: two values or
      *        two errors by swap, a value and an error by moves.
      *
-     * @warning In the mixed case a move that throws leaves the two broken; std
-     *          requires one of the moves not to throw.
+     * @note In the mixed case one of the moves must not throw, as std requires:
+     *       if the other does, neither is broken.
      *
      * @param[in,out] _other  the expected to exchange with.
      */
@@ -642,17 +837,19 @@ public:
             internal::swap_values(m_storage.m_err,
                                   _other.m_storage.m_err);
         }
-        else if (m_has_value)  // && !_other.m_has_value
+        else if (m_has_value)
         {
-            E tmp_err = static_cast<E&&>(_other.m_storage.m_err);
-            _other.m_storage.m_err.~E();
-            new (static_cast<void*>(&_other.m_storage.m_val))
-                T(static_cast<T&&>(m_storage.m_val));
-            m_storage.m_val.~T();
-            new (static_cast<void*>(&m_storage.m_err))
-                E(static_cast<E&&>(tmp_err));
-            m_has_value = false;
+            // the one whose move cannot throw goes last
+            E error(static_cast<E&&>(_other.m_storage.m_err));
+
+            internal::expected_reinit(_other.m_storage.m_val,
+                                      _other.m_storage.m_err,
+                                      static_cast<T&&>(m_storage.m_val));
             _other.m_has_value = true;
+            internal::expected_reinit(m_storage.m_err,
+                                      m_storage.m_val,
+                                      static_cast<E&&>(error));
+            m_has_value = false;
         }
         else  // !m_has_value && _other.m_has_value
         {
@@ -934,6 +1131,40 @@ public:
         return m_has_value
             ? static_cast<T&&>(m_storage.m_val)
             : static_cast<T>(static_cast<U&&>(_default));
+    }
+
+    /**
+     * @brief Returns the error, or _default when there is none.
+     *
+     * @param[in] _default  what to return with a value.
+     * @return an E.
+     */
+    template<typename G>
+    RE_STD_CONSTEXPR
+    E error_or(
+        G&& _default
+    ) const &
+    {
+        return m_has_value
+            ? static_cast<E>(static_cast<G&&>(_default))
+            : m_storage.m_err;
+    }
+
+    /**
+     * @brief Returns the error, moved, or _default when there is none.
+     *
+     * @param[in] _default  what to return with a value.
+     * @return an E.
+     */
+    template<typename G>
+    RE_STD_CONSTEXPR_CPP20
+    E error_or(
+        G&& _default
+    ) &&
+    {
+        return m_has_value
+            ? static_cast<E>(static_cast<G&&>(_default))
+            : static_cast<E&&>(m_storage.m_err);
     }
 
     // =================================================================
@@ -1287,7 +1518,9 @@ public:
      */
     RE_STD_CONSTEXPR_CPP20
     expected(
-        expected const& _other
+        typename internal::copy_param<
+            expected,
+            re_std::is_copy_constructible<E>::value>::type _other
     )
         : m_storage(),
           m_has_value(_other.m_has_value)
@@ -1434,27 +1667,33 @@ public:
     /**
      * @brief Copy-assigns: drops any error, then copies _other's state.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _other  the expected to copy.
      * @return *this.
      */
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
-        expected const& _other
+        typename internal::copy_param<
+            expected,
+            ( re_std::is_copy_constructible<E>::value &&
+              re_std::is_copy_assignable<E>::value )>::type _other
     )
     {
-        if (this != &_other)
+        if (_other.m_has_value)
         {
             m_destroy();
-            m_has_value = _other.m_has_value;
-            if (!_other.m_has_value)
-            {
-                new (static_cast<void*>(&m_storage.m_err))
-                    E(_other.m_storage.m_err);
-            }
+            m_has_value = true;
+        }
+        else if (m_has_value)
+        {
+            ::new (static_cast<void*>(re_std::addressof(m_storage.m_err)))
+                E(_other.m_storage.m_err);
+            m_has_value = false;
+        }
+        else
+        {
+            m_storage.m_err = _other.m_storage.m_err;
         }
 
         return *this;
@@ -1463,27 +1702,34 @@ public:
     /**
      * @brief Move-assigns: drops any error, then moves _other's state.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _other  the expected to move from.
      * @return *this.
      */
     RE_STD_CONSTEXPR_CPP20
     expected& operator=(
-        expected&& _other
-    ) RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<E>::value)
+        typename internal::move_param<
+            expected,
+            ( re_std::is_move_constructible<E>::value &&
+              re_std::is_move_assignable<E>::value )>::type _other
+    ) RE_STD_NOEXCEPT_IF(re_std::is_nothrow_move_constructible<E>::value &&
+                         re_std::is_nothrow_move_assignable<E>::value)
     {
-        if (this != &_other)
+        if (_other.m_has_value)
         {
             m_destroy();
-            m_has_value = _other.m_has_value;
-            if (!_other.m_has_value)
-            {
-                new (static_cast<void*>(&m_storage.m_err))
-                    E(static_cast<E&&>(_other.m_storage.m_err));
-            }
+            m_has_value = true;
+        }
+        else if (m_has_value)
+        {
+            ::new (static_cast<void*>(re_std::addressof(m_storage.m_err)))
+                E(static_cast<E&&>(_other.m_storage.m_err));
+            m_has_value = false;
+        }
+        else
+        {
+            m_storage.m_err = static_cast<E&&>(_other.m_storage.m_err);
         }
 
         return *this;
@@ -1492,9 +1738,7 @@ public:
     /**
      * @brief Assigns an error copied from _u's.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _u  the unexpected.
      * @return *this.
@@ -1508,9 +1752,16 @@ public:
         unexpected<G> const& _u
     )
     {
-        m_destroy();
-        new (static_cast<void*>(&m_storage.m_err)) E(_u.error());
-        m_has_value = false;
+        if (m_has_value)
+        {
+            ::new (static_cast<void*>(re_std::addressof(m_storage.m_err)))
+                E(_u.error());
+            m_has_value = false;
+        }
+        else
+        {
+            m_storage.m_err = _u.error();
+        }
 
         return *this;
     }
@@ -1518,9 +1769,7 @@ public:
     /**
      * @brief Assigns an error moved from _u's.
      *
-     * @warning Not exception-safe: the old member is destroyed first, so a
-     *          constructor that throws leaves the expected broken, which std's
-     *          rules prevent.
+     * @note If making the new one throws, the old one is still there.
      *
      * @param[in] _u  the unexpected.
      * @return *this.
@@ -1534,10 +1783,16 @@ public:
         unexpected<G>&& _u
     )
     {
-        m_destroy();
-        new (static_cast<void*>(&m_storage.m_err))
-            E(static_cast<G&&>(_u.error()));
-        m_has_value = false;
+        if (m_has_value)
+        {
+            ::new (static_cast<void*>(re_std::addressof(m_storage.m_err)))
+                E(static_cast<G&&>(_u.error()));
+            m_has_value = false;
+        }
+        else
+        {
+            m_storage.m_err = static_cast<G&&>(_u.error());
+        }
 
         return *this;
     }
@@ -1721,6 +1976,40 @@ public:
     // =================================================================
     // MONADIC OPERATIONS  (void specialisation)
     // =================================================================
+
+    /**
+     * @brief Returns the error, or _default when there is none.
+     *
+     * @param[in] _default  what to return with a value.
+     * @return an E.
+     */
+    template<typename G>
+    RE_STD_CONSTEXPR
+    E error_or(
+        G&& _default
+    ) const &
+    {
+        return m_has_value
+            ? static_cast<E>(static_cast<G&&>(_default))
+            : m_storage.m_err;
+    }
+
+    /**
+     * @brief Returns the error, moved, or _default when there is none.
+     *
+     * @param[in] _default  what to return with a value.
+     * @return an E.
+     */
+    template<typename G>
+    RE_STD_CONSTEXPR_CPP20
+    E error_or(
+        G&& _default
+    ) &&
+    {
+        return m_has_value
+            ? static_cast<E>(static_cast<G&&>(_default))
+            : static_cast<E&&>(m_storage.m_err);
+    }
 
     /**
      * @brief In the success state, calls _f with no arguments and returns what
@@ -1917,13 +2206,14 @@ private:
 
 
 // std
-#include <cstddef>    // std::size_t
-#include <cstdlib>    // std::abort, where exceptions are off
-#include <new>        // placement new
+#include <cstddef>  // std::size_t
+#include <cstdlib>  // std::abort, where exceptions are off
+#include <new>      // placement new
 // re_std
 #include "./unexpect.hpp"                   // unexpect, unexpect_t
 #include "./bad_expected_access.hpp"        // bad_expected_access
 #include "./unexpected.hpp"                 // unexpected, error_type, swap
+#include "./expected_reinit.hpp"            // expected_keeper
 #include "../type_traits/alignment_of.hpp"  // alignment_of
 #include "../type_traits/conditional.hpp"   // conditional
 
@@ -2156,9 +2446,15 @@ public:
             return *this;
         }
 
-        m_destroy();
-        m_has_value = _other.m_has_value;
-        m_copy_from(_other);
+        // one of each: the old one stands until the new one does
+        if (_other.m_has_value)
+        {
+            m_put_value(*_other.m_value());
+        }
+        else
+        {
+            m_put_error(*_other.m_error());
+        }
 
         return *this;
     }
@@ -2185,9 +2481,7 @@ public:
             return *this;
         }
 
-        m_destroy();
-        new (m_raw()) T(_value);
-        m_has_value = true;
+        m_put_value(_value);
 
         return *this;
     }
@@ -2215,9 +2509,7 @@ public:
             return *this;
         }
 
-        m_destroy();
-        new (m_raw()) E(_unexpected.error());
-        m_has_value = false;
+        m_put_error(E(_unexpected.error()));
 
         return *this;
     }
@@ -2234,9 +2526,7 @@ public:
      */
     T& emplace()
     {
-        m_destroy();
-        new (m_raw()) T();
-        m_has_value = true;
+        m_put_value(T());
 
         return *m_value();
     }
@@ -2255,9 +2545,7 @@ public:
         const A1& _a1
     )
     {
-        m_destroy();
-        new (m_raw()) T(_a1);
-        m_has_value = true;
+        m_put_value(T(_a1));
 
         return *m_value();
     }
@@ -2279,10 +2567,8 @@ public:
         const A2& _a2
     )
     {
-        m_destroy();
-        new (m_raw()) T(_a1,
-                        _a2);
-        m_has_value = true;
+        m_put_value(T(_a1,
+                      _a2));
 
         return *m_value();
     }
@@ -2320,12 +2606,8 @@ public:
         expected& failed = m_has_value ? _other : *this;
         const T   held(*valued.m_value());
 
-        valued.m_destroy();
-        new (valued.m_raw()) E(*failed.m_error());
-        valued.m_has_value = false;
-        failed.m_destroy();
-        new (failed.m_raw()) T(held);
-        failed.m_has_value = true;
+        valued.m_put_error(*failed.m_error());
+        failed.m_put_value(held);
 
         return;
     }
@@ -2523,6 +2805,51 @@ private:
     }
 
     /**
+     * @brief Puts a value in the place of whichever of the two it holds, which
+     *        is back there if copying the value throws.
+     *
+     * @param[in] _value  the value to copy.
+     */
+    void m_put_value(
+        const T& _value
+    )
+    {
+        if (m_has_value)
+        {
+            internal::expected_keeper<T> keeper(*m_value());
+            new (m_raw()) T(_value);
+            keeper.release();
+        }
+        else
+        {
+            internal::expected_keeper<E> keeper(*m_error());
+            new (m_raw()) T(_value);
+            keeper.release();
+        }
+        m_has_value = true;
+
+        return;
+    }
+
+    /**
+     * @brief Puts an error in the value's place, which the value is back in if
+     *        copying the error throws.
+     *
+     * @param[in] _error  the error to copy.
+     */
+    void m_put_error(
+        const E& _error
+    )
+    {
+        internal::expected_keeper<T> keeper(*m_value());
+        new (m_raw()) E(_error);
+        keeper.release();
+        m_has_value = false;
+
+        return;
+    }
+
+    /**
      * @brief Builds, in the storage, a copy of the member _other holds.
      *
      * @param[in] _other  the expected to copy.
@@ -2679,14 +3006,21 @@ public:
             return *this;
         }
 
-        m_destroy();
-        m_has_value = _other.m_has_value;
-
-        // only an error has anything to copy
-        if (!m_has_value)
+        // two values, of nothing
+        if (m_has_value && _other.m_has_value)
+        {
+            return *this;
+        }
+        // one of each: nothing to destroy, or nothing to make
+        if (m_has_value)
         {
             new (m_raw()) E(*_other.m_error());
         }
+        else
+        {
+            m_destroy();
+        }
+        m_has_value = _other.m_has_value;
 
         return *this;
     }

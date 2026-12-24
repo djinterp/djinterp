@@ -7,11 +7,8 @@
 *
 *   Contents:
 *     re_std/typeindex/type_index.hpp   - type_index (C++11; op<=> C++20+)
+*     re_std/typeindex/type_index_hash.hpp  - hash<type_index>
 *
-*   Deferred (pending re_std::hash from <functional>, not yet shipped):
-*     - hash<type_index>, the std::hash specialisation. Tracked as
-*       depends_on "<functional>" in the coverage data; it will be a small
-*       follow-up file (forwards to type_index::hash_code()).
 *
 *   Requires RTTI / <typeinfo>: the class is gated on
 * RE_STD_HAS_RTTI and is absent where that is unavailable.
@@ -20,12 +17,13 @@
 * path:      /inc/re_std/typeindex/typeindex
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.05
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_TYPEINDEX_TYPEINDEX
 #define RE_STD_TYPEINDEX_TYPEINDEX 1
 
 #include "./type_index.hpp"
+#include "./type_index_hash.hpp"
 
 #endif  // RE_STD_TYPEINDEX_TYPEINDEX

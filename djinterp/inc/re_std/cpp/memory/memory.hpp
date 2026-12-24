@@ -68,7 +68,7 @@
 * path:      /inc/re_std/cpp/memory/memory.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_HPP
@@ -123,6 +123,7 @@
 #include "./align.hpp"                          // align
 #include "./to_address.hpp"                     // to_address
 #include "./assume_aligned.hpp"                 // assume_aligned
+#include "./smart_pointer_hash.hpp"             // hash of the two pointers
 
 #endif  // floor, for now
 

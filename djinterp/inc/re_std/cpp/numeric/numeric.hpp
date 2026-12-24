@@ -11,17 +11,16 @@
 *   sequence generation:
 *     iota (C++11).
 *   number theory:
-*     gcd (C++17), lcm (C++17), midpoint (C++20, integer + pointer).
+*     gcd (C++17), lcm (C++17), midpoint (C++20).
+*   saturation arithmetic:
+*     add_sat, sub_sat, mul_sat, div_sat, saturate_cast (C++26).
 *   parallel-friendly folds (serial implementations):
 *     reduce (C++17), transform_reduce (C++17),
 *     inclusive_scan (C++17), exclusive_scan (C++17),
 *     transform_inclusive_scan (C++17), transform_exclusive_scan (C++17).
 *
-* not yet implemented:
-*   midpoint(float/double/long double)              - focused phase pending
+* not here:
 *   parallel-execution-policy overloads             - await <execution>
-*   C++26 saturation arithmetic: add_sat, sub_sat,
-*     mul_sat, div_sat, saturate_cast               - focused phase pending
 *
 * design notes:
 *   - reduce() and the scan family REQUIRE associative ops; the
@@ -51,7 +50,7 @@
 * path:      /inc/re_std/cpp/numeric/numeric.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_NUMERIC_HPP
@@ -66,7 +65,9 @@
 #include "./iota.hpp"                      // iota
 #include "./gcd.hpp"                       // gcd
 #include "./lcm.hpp"                       // lcm
-#include "./midpoint.hpp"                  // midpoint
+#include "./midpoint.hpp"                  // midpoint, of integers, pointers
+#include "./midpoint_floating.hpp"         // midpoint, of floating-point
+#include "./saturation_arith.hpp"          // add_sat and its like
 #include "./reduce.hpp"                    // reduce
 #include "./transform_reduce.hpp"          // transform_reduce
 #include "./inclusive_scan.hpp"            // inclusive_scan

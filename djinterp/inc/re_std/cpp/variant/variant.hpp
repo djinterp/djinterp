@@ -24,22 +24,16 @@
 * This is rare in practice (requires throwing move ctors), but the
 * state must be representable per the standard.
 *
-*   FORWARDING CTOR — SIMPLIFICATION:
-*   The standard's "imaginary function overload set" (P0608) picks
-* the alternative whose construction from the forwarded argument
-* would not be a narrowing conversion. re_std's back-port simplifies:
-* selects the FIRST alternative T_i such that
-* is_constructible<T_i, Arg> is true. Common cases (an integer
-* constructs the int alternative, a string-literal constructs the
-* string alternative when there's no overlap) work identically;
-* edge cases where multiple alternatives are convertible from the
-* same source diverge. Documented.
+*   WHICH ALTERNATIVE A VALUE MAKES:
+*   As std has it since C++20 (P0608): the one overload resolution would call,
+* among those that take the value without narrowing. variant<bool, string> of
+* "abc" holds the string.
+*
+*   ELSEWHERE:
+*   visit<R> and visit of several variants are variant_visit.hpp's, <=> is
+* variant_three_way.hpp's and hash<variant> variant_hash.hpp's.
 *
 *   NOT IMPLEMENTED:
-*   - operator<=> (C++20) — separate deferred phase
-*   - visit<R> (C++20 explicit return) — deferred
-*   - Multi-variant visit — deferred
-*   - hash<variant> — blocked on <functional>
 *   - Reference alternatives — deferred (rebinding semantics)
 *   - Allocator-aware ctors — niche, skipped
 *   - Conditional triviality — always emits user-defined SMFs
@@ -94,15 +88,18 @@ TABLE OF CONTENTS
 #include "./bad_variant_access.hpp"  // bad_variant_access
 #include "./variant_npos.hpp"        // variant_npos
 
-#include "../optional/in_place.hpp"             // in_place
-#include "../utility/in_place_type.hpp"         // in_place_type_t
-#include "../utility/in_place_index.hpp"        // in_place_index_t
-#include "../type_traits/enable_if.hpp"         // enable_if
-#include "../type_traits/is_same.hpp"           // is_same
-#include "../type_traits/is_constructible.hpp"  // is_constructible
-#include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
-#include "../type_traits/decay.hpp"             // decay, U
-#include "../utility/swap.hpp"                  // internal::swap_values
+#include "../optional/in_place.hpp"                          // in_place
+#include "../utility/in_place_type.hpp"                      // in_place_type_t
+#include "../utility/in_place_index.hpp"                     // in_place_index_t
+#include "../utility/declval.hpp"                            // declval
+#include "../utility/special_member_param.hpp"  // copy_param, move_param
+#include "../type_traits/type_traits.hpp"  // void_t, the traits
+#include "../type_traits/enable_if.hpp"                      // enable_if
+#include "../type_traits/is_same.hpp"                        // is_same
+#include "../type_traits/is_constructible.hpp"               // is_constructible
+#include "../type_traits/is_nothrow_move_constructible.hpp"
+#include "../type_traits/decay.hpp"                          // decay, U
+#include "../utility/swap.hpp"  // internal::swap_values
 
 
 namespace re_std
@@ -308,100 +305,132 @@ namespace internal
     };
 
     // ------------------------------------------------------------------
-    // first_constructible<U, Types...> — finds the FIRST index k such
-    // that is_constructible<T_k, U>::value is true. Returns sizeof...(Types)
-    // if none match. Used as the fallback layer of best_match below.
-    // ------------------------------------------------------------------
+    // one_of
+    //   struct: an aggregate of one T, which a value is put in by list
+    // initialization: that refuses what loses a number's value or makes a bool
+    // of a pointer.
+    template<typename T>
+    struct one_of
+    {
+        T element[1];
+    };
 
-    template<typename U,
+    // alternative_call<I, T, U>
+    //   struct: the overload pick for the alternative at I. Only a value that
+    // converts to T without narrowing has it.
+    template<std::size_t I,
+             typename    T,
+             typename    U,
+             typename = void>
+    struct alternative_call
+    {
+        // pick
+        //   function: keeps the name in sight of the using-declarations.
+        static void pick();
+    };
+
+    // alternative_call<I, T, U>
+    //   struct: the alternative can take the value.
+    template<std::size_t I,
+             typename    T,
+             typename    U>
+    struct alternative_call<
+        I, T, U,
+        typename re_std::void_t<decltype(
+            one_of<T>{{ re_std::declval<U>() }})> >
+    {
+        // pick
+        //   function: overload resolution over every alternative's chooses the
+        // best conversion, as it would for functions that take each.
+        static re_std::integral_constant<std::size_t, I> pick(T);
+    };
+
+    // alternative_calls<U, I, Types...>
+    //   struct: the overloads of every alternative from I on.
+    template<typename    U,
+             std::size_t I,
              typename... Types>
-    struct first_constructible;
+    struct alternative_calls;
 
-    // first_constructible<U>
-    //   trait: no alternative constructible from U: the index is past the end.
-    template<typename U>
-    struct first_constructible<U>
+    // alternative_calls<U, I, Last>
+    //   struct: the last one.
+    template<typename    U,
+             std::size_t I,
+             typename    Last>
+    struct alternative_calls<U, I, Last>
+        : alternative_call<I, Last, U>
     {
-        static const std::size_t value = 0;
+        using alternative_call<I, Last, U>::pick;
     };
 
-    // first_constructible<U, Head, Tail...>
-    //   trait: the first alternative constructible from U.
-    template<typename U,
-             typename Head,
+    // alternative_calls<U, I, Head, Next, Tail...>
+    //   struct: Head's, and the rest's.
+    template<typename    U,
+             std::size_t I,
+             typename    Head,
+             typename    Next,
              typename... Tail>
-    struct first_constructible<U, Head, Tail...>
+    struct alternative_calls<U, I, Head, Next, Tail...>
+        : alternative_call<I, Head, U>,
+          alternative_calls<U, I + 1, Next, Tail...>
     {
-        static const std::size_t value =
-            re_std::is_constructible<Head, U>::value
-                ? 0
-                : 1 + first_constructible<U, Tail...>::value;
+        using alternative_call<I, Head, U>::pick;
+        using alternative_calls<U, I + 1, Next, Tail...>::pick;
     };
 
-    // ------------------------------------------------------------------
-    // exact_match<U, Types...> — finds the index k such that
-    // is_same<decay_t<U>, T_k>::value is true. Returns sizeof...(Types)
-    // if no exact match exists (caller falls through to first_constructible).
-    // ------------------------------------------------------------------
-
-    template<typename U,
+    // best_match_index
+    //   trait: no alternative takes U, or no one of them best: one past the
+    // last index.
+    template<typename    Void,
+             typename    U,
              typename... Types>
-    struct exact_match;
+    struct best_match_index
+        : re_std::integral_constant<std::size_t, sizeof...(Types)>
+    {};
 
-    // exact_match<U>
-    //   trait: no alternative is U decayed: the index is past the end.
-    template<typename U>
-    struct exact_match<U>
-    {
-        static const std::size_t value = 0;
-    };
+    // best_match_index<void, U, Types...>
+    //   struct: the index the overloads agree on.
+    template<typename    U,
+             typename... Types>
+    struct best_match_index<
+        typename re_std::void_t<decltype(
+            alternative_calls<U, 0, Types...>::pick(re_std::declval<U>()))>,
+        U, Types...>
+        : decltype(alternative_calls<U, 0, Types...>::pick(
+              re_std::declval<U>()))
+    {};
 
-    // exact_match<U, Head, Tail...>
-    //   trait: the alternative that is U decayed.
-    template<typename U,
-             typename Head,
-             typename... Tail>
-    struct exact_match<U, Head, Tail...>
-    {
-        static const std::size_t value =
-            re_std::is_same<
-                typename re_std::decay<U>::type, Head
-            >::value
-                ? 0
-                : 1 + exact_match<U, Tail...>::value;
-    };
-
-    // ------------------------------------------------------------------
-    // best_match<U, Types...> — picks the alternative for a forwarding
-    // ctor. Two-pass: exact-match preferred, falls through to
-    // first-constructible. Documented divergence from std's full
-    // "imaginary function" rule (P0608), but handles the common
-    // narrowing-rejection cases correctly:
-    //
-    //   variant<int, double, string> v = 3.14;
-    //     exact_match     -> double (index 1) -> selected.
-    //
-    //   variant<int, string> v = "literal";
-    //     exact_match     -> none (decay<const char[N]> = const char*)
-    //     first_constructible -> string (index 1) -> selected.
-    //
-    //   Edge cases that diverge from std (multiple convertible-from-
-    //   the-same-source alternatives with no exact match) are
-    //   documented in the variant header subtitle.
-    // ------------------------------------------------------------------
-
-    // best_match
-    //   trait: the alternative a forwarding constructor picks: the exact match,
-    // else the first constructible.
-    template<typename U,
+    // best_match<U, Types...>
+    //   trait: picks the alternative for a value, as std does (P0608): the one
+    // whose conversion from U overload resolution likes best, among those that
+    // take it without narrowing.
+    //   For variant<bool, string> and "abc" that is the string, since a bool of
+    // a pointer is narrowing; for variant<float, long> and an int the long.
+    template<typename    U,
              typename... Types>
     struct best_match
     {
-        static const std::size_t exact    = exact_match<U, Types...>::value;
-        static const std::size_t fallback = first_constructible<U, Types...>::value;
+        // value
+        //   constant: the index, or sizeof...(Types) when there is none.
         static const std::size_t value =
-            (exact < sizeof...(Types)) ? exact : fallback;
+            best_match_index<void, U, Types...>::value;
     };
+
+    // all_of
+    //   trait: whether every one of the constants is true.
+    template<bool... Values>
+    struct all_of
+        : re_std::true_type
+    {};
+
+    // all_of<Head, Tail...>
+    //   struct: Head and the rest.
+    template<bool    Head,
+             bool... Tail>
+    struct all_of<Head, Tail...>
+        : re_std::integral_constant<bool,
+                                    ( (Head) && (all_of<Tail...>::value) )>
+    {};
 
 }  // internal
 
@@ -448,7 +477,11 @@ public:
      * @param[in] _other  the variant to copy.
      */
     variant(
-        variant const& _other
+        typename internal::copy_param<
+            variant,
+            internal::all_of<
+                re_std::is_copy_constructible<Types>::value...>::value>::type
+            _other
     )
         : m_storage(),
           m_index(_other.m_index)
@@ -468,7 +501,8 @@ public:
      */
     variant(
         variant&& _other
-    )
+    ) RE_STD_NOEXCEPT_IF((internal::all_of<
+          re_std::is_nothrow_move_constructible<Types>::value...>::value))
         : m_storage(),
           m_index(_other.m_index)
     {
@@ -576,61 +610,77 @@ public:
     // =================================================================
 
     /**
-     * @brief Copy-assigns: destroys the alternative held, then copies _other's.
+     * @brief Copy-assigns _other's alternative: to its own where both hold the
+     *        same one, and in its place where they do not.
      *
-     * @warning A copy that throws leaves this variant valueless.
+     * @warning A copy that throws leaves this variant valueless when the
+     *          alternative's move can throw as well, and as it was otherwise.
      *
      * @param[in] _other  the variant to copy.
      * @return *this.
      */
     variant& operator=(
-        variant const& _other
+        typename internal::copy_param<
+            variant,
+            internal::all_of<
+                ( re_std::is_copy_constructible<Types>::value &&
+                  re_std::is_copy_assignable<Types>::value )...>::value>::type
+            _other
     )
     {
-        if (this != &_other)
+        if (_other.m_index == variant_npos)
         {
             m_destroy();
-            m_index = _other.m_index;
-            if (_other.m_index != variant_npos)
-            {
-                m_copy_construct_from(_other.m_index, _other.m_storage,
-                                      m_index_seq());
-            }
+        }
+        else
+        {
+            m_copy_assign_from(_other.m_index, _other.m_storage,
+                               m_index_seq());
         }
 
         return *this;
     }
 
     /**
-     * @brief Move-assigns: destroys the alternative held, then moves _other's.
+     * @brief Move-assigns _other's alternative: to its own where both hold the
+     *        same one, and in its place where they do not.
      *
      * @warning A move that throws leaves this variant valueless.
      *
      * @param[in] _other  the variant to move from.
      * @return *this.
      */
-    variant& operator=(variant&& _other)
-        RE_STD_NOEXCEPT_IF(false /* simplified: not promising the noexcept */)
+    variant& operator=(
+        typename internal::move_param<
+            variant,
+            internal::all_of<
+                ( re_std::is_move_constructible<Types>::value &&
+                  re_std::is_move_assignable<Types>::value )...>::value>::type
+            _other
+    ) RE_STD_NOEXCEPT_IF((internal::all_of<
+          ( re_std::is_nothrow_move_constructible<Types>::value &&
+            re_std::is_nothrow_move_assignable<Types>::value )...>::value))
     {
-        if (this != &_other)
+        if (_other.m_index == variant_npos)
         {
             m_destroy();
-            m_index = _other.m_index;
-            if (_other.m_index != variant_npos)
-            {
-                m_move_construct_from(_other.m_index, _other.m_storage,
-                                      m_index_seq());
-            }
+        }
+        else
+        {
+            m_move_assign_from(_other.m_index, _other.m_storage,
+                               m_index_seq());
         }
 
         return *this;
     }
 
     /**
-     * @brief Assigns _u: destroys the alternative held, then builds the one
-     *        best_match picks.
+     * @brief Assigns _u to the alternative best_match picks: to the one held if
+     *        it is that one, and in its place if it is not.
      *
-     * @warning A construction that throws leaves this variant valueless.
+     * @warning A construction that throws leaves this variant valueless when
+     *          the alternative's move can throw as well, and as it was
+     *          otherwise.
      *
      * @param[in] _u  the value, forwarded.
      * @return *this.
@@ -646,13 +696,23 @@ public:
         U&& _u
     )
     {
-        m_destroy();
         static const std::size_t idx =
             internal::best_match<U, Types...>::value;
         typedef typename internal::va_type_at<idx, Types...>::type T;
-        new (static_cast<void*>(&internal::storage_at<idx>::get(m_storage)))
-            T(static_cast<U&&>(_u));
-        m_index = idx;
+
+        if (m_index == idx)
+        {
+            internal::storage_at<idx>::get(m_storage) = static_cast<U&&>(_u);
+        }
+        else
+        {
+            m_replace<idx>(
+                re_std::integral_constant<
+                    bool,
+                    ( (re_std::is_nothrow_constructible<T, U&&>::value) ||
+                      (!re_std::is_nothrow_move_constructible<T>::value) )>(),
+                static_cast<U&&>(_u));
+        }
 
         return *this;
     }
@@ -902,6 +962,151 @@ private:
         {
             typedef typename internal::va_type_at<I, Types...>::type T;
             internal::storage_at<I>::get(m_storage).~T();
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Puts alternative I in the place of the one held, made there: where
+     *        making it cannot throw, or making it elsewhere would not help.
+     *
+     * @param[in] _from  what to make it from, forwarded.
+     */
+    template<std::size_t I,
+             typename    From>
+    void m_replace(
+        re_std::true_type,
+        From&& _from
+    )
+    {
+        this->template emplace<I>(static_cast<From&&>(_from));
+
+        return;
+    }
+
+    /**
+     * @brief Puts alternative I in the place of the one held, made before that
+     *        one is destroyed.
+     *
+     * @param[in] _from  what to make it from, forwarded.
+     */
+    template<std::size_t I,
+             typename    From>
+    void m_replace(
+        re_std::false_type,
+        From&& _from
+    )
+    {
+        typedef typename internal::va_type_at<I, Types...>::type T;
+
+        T made(static_cast<From&&>(_from));
+        this->template emplace<I>(static_cast<T&&>(made));
+
+        return;
+    }
+
+    /**
+     * @brief Copy-assigns from _src's alternative.
+     *
+     * @param[in] _i    the index of _src's alternative.
+     * @param[in] _src  the storage to copy from.
+     */
+    template<std::size_t... Is>
+    void m_copy_assign_from(
+        std::size_t                                _i,
+        internal::variant_storage<Types...> const& _src,
+        index_seq<Is...>
+    )
+    {
+        using expander = int[];
+        (void)expander{ 0, (m_copy_assign_one<Is>(_i, _src), 0)... };
+
+        return;
+    }
+
+    /**
+     * @brief Copy-assigns alternative I from _src when I is the index held.
+     *
+     * @param[in] _active  the index _src holds.
+     * @param[in] _src     the storage to copy from.
+     */
+    template<std::size_t I>
+    void m_copy_assign_one(
+        std::size_t                                _active,
+        internal::variant_storage<Types...> const& _src
+    )
+    {
+        typedef typename internal::va_type_at<I, Types...>::type T;
+
+        if (_active != I)
+        {
+            return;
+        }
+        if (m_index == I)
+        {
+            internal::storage_at<I>::get(m_storage) =
+                internal::storage_at<I>::get(_src);
+        }
+        else
+        {
+            m_replace<I>(
+                re_std::integral_constant<
+                    bool,
+                    ( (re_std::is_nothrow_copy_constructible<T>::value) ||
+                      (!re_std::is_nothrow_move_constructible<T>::value) )>(),
+                internal::storage_at<I>::get(_src));
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Move-assigns from _src's alternative.
+     *
+     * @param[in]     _i    the index of _src's alternative.
+     * @param[in,out] _src  the storage to move from.
+     */
+    template<std::size_t... Is>
+    void m_move_assign_from(
+        std::size_t                          _i,
+        internal::variant_storage<Types...>& _src,
+        index_seq<Is...>
+    )
+    {
+        using expander = int[];
+        (void)expander{ 0, (m_move_assign_one<Is>(_i, _src), 0)... };
+
+        return;
+    }
+
+    /**
+     * @brief Move-assigns alternative I from _src when I is the index held.
+     *
+     * @param[in]     _active  the index _src holds.
+     * @param[in,out] _src     the storage to move from.
+     */
+    template<std::size_t I>
+    void m_move_assign_one(
+        std::size_t                          _active,
+        internal::variant_storage<Types...>& _src
+    )
+    {
+        typedef typename internal::va_type_at<I, Types...>::type T;
+
+        if (_active != I)
+        {
+            return;
+        }
+        if (m_index == I)
+        {
+            internal::storage_at<I>::get(m_storage) =
+                static_cast<T&&>(internal::storage_at<I>::get(_src));
+        }
+        else
+        {
+            this->template emplace<I>(
+                static_cast<T&&>(internal::storage_at<I>::get(_src)));
         }
 
         return;

@@ -528,6 +528,7 @@ def gates(written, head, messages=()):
             ('the C headers\' functions, defined',
              own('check_definitions.py') and
              own('check_definitions.py') + known('definitions_known.txt')),
+            ('re_std\'s umbrella headers', own('check_umbrellas.py')),
             ('every header in one program', own('check_one_program.py')),
             ('every header without exceptions',
              own('check_one_program.py') and

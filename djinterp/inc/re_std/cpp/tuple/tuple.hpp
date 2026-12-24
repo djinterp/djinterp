@@ -90,20 +90,24 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>  // size_t
 // re_std
-#include "../type_traits/integral_constant.hpp"      // integral_constant
-#include "../type_traits/conditional.hpp"            // conditional
-#include "../type_traits/enable_if.hpp"              // enable_if
-#include "../type_traits/is_same.hpp"                // is_same
-#include "../type_traits/is_constructible.hpp"       // is_constructible
-#include "../type_traits/is_assignable.hpp"          // is_assignable
-#include "../type_traits/is_convertible.hpp"         // is_convertible
-#include "../type_traits/is_nothrow_constructible.hpp"  // is_nothrow_constructible
-#include "../type_traits/is_nothrow_assignable.hpp"  // is_nothrow_assignable
-#include "../type_traits/is_empty.hpp"               // is_empty
-#include "../type_traits/is_final.hpp"               // is_final
-#include "../type_traits/decay.hpp"                  // U
-#include "../type_traits/remove_reference.hpp"       // remove_reference
-#include "../utility/swap.hpp"  // internal::swap_values
+#include "../utility/special_member_param.hpp"    // copy_param, move_param
+#include "../type_traits/integral_constant.hpp"   // integral_constant
+#include "../type_traits/conditional.hpp"         // conditional
+#include "../type_traits/enable_if.hpp"           // enable_if
+#include "../type_traits/is_same.hpp"             // is_same
+#include "../type_traits/is_constructible.hpp"    // is_constructible
+#include "../type_traits/is_assignable.hpp"       // is_assignable
+#include "../type_traits/is_copy_assignable.hpp"  // is_copy_assignable
+#include "../type_traits/is_move_assignable.hpp"  // is_move_assignable
+#include "../type_traits/is_nothrow_move_assignable.hpp"
+#include "../type_traits/is_convertible.hpp"            // is_convertible
+#include "../type_traits/is_nothrow_constructible.hpp"
+#include "../type_traits/is_nothrow_assignable.hpp"     // is_nothrow_assignable
+#include "../type_traits/is_empty.hpp"                  // is_empty
+#include "../type_traits/is_final.hpp"                  // is_final
+#include "../type_traits/decay.hpp"                     // U
+#include "../type_traits/remove_reference.hpp"          // remove_reference
+#include "../utility/swap.hpp"                          // internal::swap_values
 
 
 //==============================================================================
@@ -499,7 +503,10 @@ public:
      * @return *this.
      */
     tuple& operator=(
-        const tuple& _other
+        typename re_std::internal::copy_param<
+            tuple,
+            ( is_copy_assignable<Head>::value &&
+              is_copy_assignable<tail_base>::value )>::type _other
     )
     {
         head_ref() = _other.head_ref();
@@ -515,8 +522,12 @@ public:
      * @return *this.
      */
     tuple& operator=(
-        tuple&& _other
-    )
+        typename re_std::internal::move_param<
+            tuple,
+            ( is_move_assignable<Head>::value &&
+              is_move_assignable<tail_base>::value )>::type _other
+    ) RE_STD_NOEXCEPT_IF(is_nothrow_move_assignable<Head>::value &&
+                         is_nothrow_move_assignable<tail_base>::value)
     {
         head_ref() = static_cast<Head&&>(_other.head_ref());
         tail_ref() = static_cast<tail_base&&>(_other.tail_ref());
@@ -533,6 +544,13 @@ public:
      */
     tuple(
         const tuple&
+    ) = default;
+
+    /**
+     * @brief Moves element by element; noexcept when no element's move throws.
+     */
+    tuple(
+        tuple&&
     ) = default;
 
     /**
