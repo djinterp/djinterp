@@ -446,11 +446,11 @@ public:
         ::dj_parse_expr_token* _out
     )
     {
-        try
+        D_TRY
         {
             return static_cast<Source*>(_ctx)->next(_position, _mode, *_out);
         }
-        catch (...)
+        D_CATCH_ALL
         {
             return -1;
         }

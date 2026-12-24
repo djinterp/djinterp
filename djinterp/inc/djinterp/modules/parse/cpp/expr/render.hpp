@@ -93,13 +93,13 @@ public:
         std::size_t _length
     )
     {
-        try
+        D_TRY
         {
             return ((*static_cast<Writer*>(_ctx))(_bytes, _length))
                    ? _length
                    : 0u;
         }
-        catch (...)
+        D_CATCH_ALL
         {
             return 0u;
         }
@@ -115,7 +115,7 @@ public:
         void*                       _write_ctx
     )
     {
-        try
+        D_TRY
         {
             std::string text;
 
@@ -129,7 +129,7 @@ public:
                      (_write(_write_ctx, text.data(), text.size()) ==
                       text.size()) );
         }
-        catch (...)
+        D_CATCH_ALL
         {
             return false;
         }

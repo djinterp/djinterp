@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_stress.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -288,12 +288,12 @@ NS_INTERNAL
         std::size_t    _iteration
     ) D_NOEXCEPT
     {
-        try
+        D_TRY
         {
             _shared.operations[_index](_id,
                                        _iteration);
         }
-        catch (...)
+        D_CATCH_ALL
         {
             _shared.exceptions[_id] = std::current_exception();
 
@@ -619,7 +619,7 @@ public:
         if (!d_test_stress_run(&options,
                                &c.report))
         {
-            internal::concurrent_cannot_start("DStressRunner");
+            internal::fail_resource("DStressRunner");
         }
 
         return internal::stress_report(c.report,
@@ -798,7 +798,7 @@ public:
         if (!d_test_stress_run_timed(&options,
                                      &c.report))
         {
-            internal::concurrent_cannot_start("DTimedStress");
+            internal::fail_resource("DTimedStress");
         }
 
         return internal::stress_report(c.report,
@@ -1087,7 +1087,7 @@ public:
         if (!d_test_stress_run_chaos(&options,
                                      &c.report))
         {
-            internal::concurrent_cannot_start("DChaosRunner");
+            internal::fail_resource("DChaosRunner");
         }
 
         return internal::stress_report(c.report,

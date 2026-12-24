@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_concurrent.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -92,11 +92,11 @@ TABLE OF CONTENTS
     #include <chrono>        // std::chrono::duration
     #include <functional>    // std::function
     #include <memory>        // std::shared_ptr, std::make_shared
-    #include <system_error>  // std::system_error, std::make_error_code
     #include <vector>        // std::vector
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"  // framework root
+#include "../test_exception.hpp"         // internal::fail_resource
 #include "../test_common.hpp"            // DTestTypeId
 #include "../test_object.hpp"            // DBasicTest
 #include "./test_thread.hpp"             // DTestThread, DTestThreadState
@@ -320,11 +320,11 @@ NS_INTERNAL
         DConcurrentShared& shared =
             **static_cast<DConcurrentHandle*>(_handle);
 
-        try
+        D_TRY
         {
             shared.workers[_id](_id);
         }
-        catch (...)
+        D_CATCH_ALL
         {
             shared.exceptions[_id] = std::current_exception();
 
@@ -355,12 +355,12 @@ NS_INTERNAL
         DConcurrentShared& shared =
             **static_cast<DConcurrentHandle*>(_handle);
 
-        try
+        D_TRY
         {
             shared.phases[_phase](_id,
                                   _phase);
         }
-        catch (...)
+        D_CATCH_ALL
         {
             shared.exceptions[_id] = std::current_exception();
 
@@ -414,41 +414,6 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Gives the message of a captured exception, for reports.
-     *
-     * @warning Allocates.
-     *
-     * @param[in] _captured  the exception.
-     * @return the message; empty for none, and "unknown exception" for one
-     *         that is not a std::exception.
-     */
-    inline
-    std::string
-    concurrent_what(
-        const std::exception_ptr& _captured
-    )
-    {
-        // nothing was captured
-        if (!_captured)
-        {
-            return std::string();
-        }
-
-        try
-        {
-            std::rethrow_exception(_captured);
-        }
-        catch (const std::exception& e)
-        {
-            return std::string(e.what());
-        }
-        catch (...)
-        {
-            return std::string("unknown exception");
-        }
-    }
-
-    /**
      * @brief Turns a C run's report into a DConcurrentRunReport, each failed
      *        thread with its exception.
      *
@@ -496,7 +461,7 @@ NS_INTERNAL
             if ( (t.failed) &&
                  (t.id < _exceptions.size()) )
             {
-                row.exception_message = concurrent_what(_exceptions[t.id]);
+                row.exception_message = captured_what(_exceptions[t.id]);
 
                 // none was kept yet
                 if (!report.first_exception)
@@ -509,24 +474,6 @@ NS_INTERNAL
         }
 
         return report;
-    }
-
-    /**
-     * @brief Throws for a run the C could not start though its options were
-     *        whole: a thread, or the memory for one, could not be had.
-     *
-     * @param[in] _what  the runner.
-     */
-    D_NORETURN
-    inline
-    void
-    concurrent_cannot_start(
-        const char* _what
-    )
-    {
-        throw std::system_error(
-            std::make_error_code(std::errc::resource_unavailable_try_again),
-            _what);
     }
 
 NS_END  // internal
@@ -784,7 +731,7 @@ public:
         if (!d_test_concurrent_run(&options,
                                    &c.report))
         {
-            internal::concurrent_cannot_start("DConcurrentRunner");
+            internal::fail_resource("DConcurrentRunner");
         }
 
         return internal::concurrent_report(c.report,
@@ -1105,7 +1052,7 @@ public:
         if (!d_test_pipeline_run(&options,
                                  &c.report))
         {
-            internal::concurrent_cannot_start("DPipelineRunner");
+            internal::fail_resource("DPipelineRunner");
         }
 
         return internal::concurrent_report(c.report,

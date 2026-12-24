@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/util/output/output_stream_std.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -126,13 +126,13 @@ NS_INTERNAL
             std::size_t _size
         )
         {
-            try
+            D_TRY
             {
                 static_cast<std::string*>(_context)->append(
                     static_cast<const char*>(_data),
                     _size);
             }
-            catch (...)
+            D_CATCH_ALL
             {
                 return 0;
             }
@@ -157,7 +157,7 @@ NS_INTERNAL
             std::size_t _size
         )
         {
-            try
+            D_TRY
             {
                 std::ostream* const out   =
                     static_cast<std::ostream*>(_context);
@@ -183,7 +183,7 @@ NS_INTERNAL
                     at += chunk;
                 }
             }
-            catch (...)
+            D_CATCH_ALL
             {
                 return 0;
             }
@@ -203,7 +203,7 @@ NS_INTERNAL
             void* _context
         )
         {
-            try
+            D_TRY
             {
                 std::ostream* const out = static_cast<std::ostream*>(_context);
 
@@ -211,7 +211,7 @@ NS_INTERNAL
 
                 return out->fail() ? 0 : 1;
             }
-            catch (...)
+            D_CATCH_ALL
             {
                 return 0;
             }

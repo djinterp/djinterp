@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_thread.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -112,14 +112,13 @@ TABLE OF CONTENTS
     #include <deque>         // std::deque
     #include <functional>    // std::function
     #include <memory>        // std::shared_ptr, std::make_shared
-    #include <new>           // std::bad_alloc
-    #include <system_error>  // std::system_error, std::make_error_code
     #include <thread>        // std::thread, for the sync headers over this
     #include <type_traits>   // std::false_type, std::true_type
     #include <utility>       // std::declval
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"            // framework root
+#include "../test_exception.hpp"                   // internal::fail_resource
 #include "../../../../cpp/meta/type_utility.hpp"  // void_t
 #include "../../../../cpp/sync/condvar.hpp"       // d_thread_yield
 #include "../../../../c/util/timer/timer.h"       // d_clock_ns
@@ -442,7 +441,7 @@ public:
             delete held;
             m_clear();
 
-            throw std::bad_alloc();
+            internal::fail_alloc();
         }
 
         m_offset_ns = m_steady_ns() -
@@ -455,10 +454,7 @@ public:
             d_test_thread_destroy(&m_thread);
             m_clear();
 
-            throw std::system_error(
-                std::make_error_code(
-                    std::errc::resource_unavailable_try_again),
-                "DTestThread: no thread could be made");
+            internal::fail_resource("DTestThread");
         }
 
         return;
@@ -555,26 +551,7 @@ public:
      */
     std::string exception_what() const
     {
-        const std::exception_ptr captured = exception();
-
-        // nothing was captured
-        if (!captured)
-        {
-            return std::string();
-        }
-
-        try
-        {
-            std::rethrow_exception(captured);
-        }
-        catch (const std::exception& e)
-        {
-            return std::string(e.what());
-        }
-        catch (...)
-        {
-            return std::string("unknown exception");
-        }
+        return internal::captured_what(exception());
     }
 
     /**
@@ -737,11 +714,11 @@ private:
 
         delete held;
 
-        try
+        D_TRY
         {
             work->worker(_id);
         }
-        catch (...)
+        D_CATCH_ALL
         {
             work->exception = std::current_exception();
 
@@ -936,11 +913,11 @@ public:
      */
     ~DTestThreadGroup()
     {
-        try
+        D_TRY
         {
             join_all();
         }
-        catch (...)
+        D_CATCH_ALL
         {
             // swallowed: a destructor must not throw
         }

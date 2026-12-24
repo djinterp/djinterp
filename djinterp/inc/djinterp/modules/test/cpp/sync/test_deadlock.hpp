@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_deadlock.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -91,12 +91,11 @@ TABLE OF CONTENTS
     #include <functional>    // std::function
     #include <memory>        // std::unique_ptr
     #include <mutex>         // std::mutex, std::lock_guard
-    #include <new>           // std::bad_alloc
-    #include <system_error>  // std::system_error
     #include <utility>       // std::move
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"       // framework root
+#include "../test_exception.hpp"              // internal::fail_resource
 #include "../../../../c/util/timer/timer.h"  // d_clock_ns
 #include "../../c/sync/test_deadlock.h"      // the C watchdog and tracker
 #include "../test_common.hpp"                // DTestTypeId
@@ -266,18 +265,6 @@ NS_INTERNAL
         return event;
     }
 
-    /**
-     * @brief Throws what std::mutex and std::thread throw when the system
-     *        cannot give one.
-     */
-    [[noreturn]] D_INLINE
-    void
-    deadlock_no_resource()
-    {
-        throw std::system_error(
-            std::make_error_code(std::errc::resource_unavailable_try_again));
-    }
-
 NS_END  // internal
 
 
@@ -330,7 +317,7 @@ public:
         // its mutex or its gate could not be made
         if (!d_test_watchdog_init(&m_watchdog))
         {
-            internal::deadlock_no_resource();
+            internal::fail_resource("a watchdog or a tracker");
         }
 
         m_watchdog.on_fire         = &DDeadlockWatchdog::m_fired_c;
@@ -457,7 +444,7 @@ public:
         // the thread could not be had
         if (!d_test_watchdog_arm(&m_watchdog))
         {
-            internal::deadlock_no_resource();
+            internal::fail_resource("a watchdog or a tracker");
         }
 
         return;
@@ -559,7 +546,7 @@ private:
             static_cast<DDeadlockWatchdog*>(_context);
 
         // nothing may leave through the C's frames
-        try
+        D_TRY
         {
             DDeadlockEvent event{};
 
@@ -582,7 +569,7 @@ private:
                 self->m_on_fire();
             }
         }
-        catch (...)
+        D_CATCH_ALL
         {
             std::terminate();
         }
@@ -642,7 +629,7 @@ public:
         // its mutex could not be made
         if (!d_test_lock_tracker_init(&m_tracker))
         {
-            internal::deadlock_no_resource();
+            internal::fail_resource("a watchdog or a tracker");
         }
 
         return;
@@ -689,7 +676,7 @@ public:
                                             _thread,
                                             _lock))
         {
-            throw std::bad_alloc();
+            internal::fail_alloc();
         }
 
         m_sync_unlocked();

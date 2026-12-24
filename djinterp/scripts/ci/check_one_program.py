@@ -25,6 +25,8 @@
 #            --first H    a system header to include ahead of them all; may be
 #                         given again
 #            --names      define what other systems' headers define, first
+#            --flag F     hand the compiler F too, as --flag=-fno-exceptions
+#                         does; may be given again
 #            --tree DIR   the tree (default: the one this script is in)
 #   LEVEL    a level, as -std= takes it (default: c99, c17, c++98, c++11, c++17
 #            and c++20)
@@ -159,11 +161,11 @@ def system_headers(compiler, level, root, source):
     return found
 
 
-def refusals(compiler, level, root, source):
+def refusals(compiler, level, root, source, flags=()):
     """What the compiler refuses at a level: (place, message), once each."""
     language = 'c++' if '++' in level else 'c'
     command = [compiler, '-std=' + level, '-w', '-fsyntax-only', '-I', root]
-    command += list(MACROS) + ['-x', language, '-']
+    command += list(MACROS) + list(flags) + ['-x', language, '-']
     if 'clang' in os.path.basename(compiler):
         command.append('-ferror-limit=0')
     result = subprocess.run(command, input=source, stdout=subprocess.PIPE,
@@ -187,6 +189,8 @@ def main():
                         metavar='HEADER',
                         help='a header to include ahead of them all; may be '
                              'given again')
+    parser.add_argument('--flag', action='append', default=[],
+                        help='a flag for the compiler; may be given again')
     parser.add_argument('--names', action='store_true',
                         help="define what other systems' headers define")
     parser.add_argument('levels', nargs='*')
@@ -204,7 +208,7 @@ def main():
                 first += re.sub(r'(?m)^#define (\w+)', r'#undef \1\n#define \1',
                                 NAMES)
             source = first + source
-            found = refusals(options.cxx, level, root, source)
+            found = refusals(options.cxx, level, root, source, options.flag)
         except OSError as error:
             print('check_one_program: %s: %s' % (options.cxx, error))
             return 2

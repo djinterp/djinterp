@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/matrix_kind_storage.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -488,11 +488,11 @@ NS_INTERNAL
         }
 
         // -A, or no storage for it
-        try
+        D_TRY
         {
             return expr_matrix_negated(value(_x)).detach();
         }
-        catch (const std::bad_alloc&)
+        D_CATCH(const std::bad_alloc&)
         {
             return d_math_value_from_error(D_MATH_VALUE_ERROR_MEMORY);
         }
@@ -506,13 +506,13 @@ NS_INTERNAL
     )
     {
         // the operation, or no storage for it
-        try
+        D_TRY
         {
             return expr_matrix_operation(_op,
                                          value(_a),
                                          value(_b)).detach();
         }
-        catch (const std::bad_alloc&)
+        D_CATCH(const std::bad_alloc&)
         {
             return d_math_value_from_error(D_MATH_VALUE_ERROR_MEMORY);
         }

@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/c/djinterp_cpp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -100,6 +100,11 @@ TABLE OF CONTENTS
          6.  D_DELETED_FN_MSG
          7.  D_NULLPTR
          8.  D_OVERRIDE
+    5.  Exceptions
+         1.  D_TRY
+         2.  D_CATCH
+         3.  D_CATCH_ALL
+         4.  D_RETHROW
 */
 
 #ifndef DJINTERP_C_DJINTERP_CPP_H
@@ -109,6 +114,7 @@ TABLE OF CONTENTS
 #include "./djinterp.h"  // framework root
 #include "../env/env.h"  // D_ENV_LANG_*, read by the floor and the kit
 #include "../config/cfg_qualifiers.h"  // qualifier configuration
+#include "../env/cpp/env_cpp98.h"         // D_ENV_CPP98_HAS_EXCEPTION
 #include "../env/cpp/env_cpp_features.h"  // D_ENV_CPP_FEATURE_*
 
 #if D_ENV_LANG_USING_CPP
@@ -785,6 +791,49 @@ TABLE OF CONTENTS
         #define D_OVERRIDE
     #endif
 #endif  // D_OVERRIDE
+
+// 2.5    Exceptions
+//------------------------------------------------------------------------------
+// what a header catches at a boundary an exception must not cross, a C
+// callback's or a thread's, spelled so that the header also compiles where
+// exceptions are off (-fno-exceptions, /EHs-c-). There nothing throws, so the
+// guarded block runs as it stands and no handler does.
+//       D_TRY
+//       {
+//           _writer(_bytes);
+//       }
+//       D_CATCH_ALL
+//       {
+//           return 0;
+//       }
+
+// 2.5.1
+// D_TRY
+//   macro: opens a guarded block: `try`; `if (true)` where exceptions are off.
+
+// 2.5.2
+// D_CATCH
+//   macro: a handler for one type, after D_TRY's block: `catch (_type)`. The
+// exception has no name in it, since where exceptions are off there is none.
+
+// 2.5.3
+// D_CATCH_ALL
+//   macro: the last handler, for anything: `catch (...)`.
+
+// 2.5.4
+// D_RETHROW
+//   macro: throws the caught exception on, from inside a handler: `throw`.
+#if (D_ENV_CPP98_HAS_EXCEPTION == 1)
+    #define D_TRY                           try
+    #define D_CATCH(_type)                  catch (_type)
+    #define D_CATCH_ALL                     catch (...)
+    #define D_RETHROW                       throw
+#else
+    #define D_TRY                           if (true)
+    #define D_CATCH(_type)                  else if (false)
+    #define D_CATCH_ALL                     else
+    #define D_RETHROW                       static_cast<void>(0)
+#endif
 
 #endif  // D_ENV_LANG_USING_CPP
 

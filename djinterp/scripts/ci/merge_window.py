@@ -529,6 +529,10 @@ def gates(written, head, messages=()):
              own('check_definitions.py') and
              own('check_definitions.py') + known('definitions_known.txt')),
             ('every header in one program', own('check_one_program.py')),
+            ('every header without exceptions',
+             own('check_one_program.py') and
+             own('check_one_program.py') + ['--flag=-fno-exceptions', 'c++98',
+                                            'c++11', 'c++17', 'c++20']),
             ('single hyphens in prose', own('check_hyphens.py')),
             ('each folder\'s kinds of file', own('check_file_kinds.py')),
             ('the nested modules\' manifests', own('check_modules.py')),

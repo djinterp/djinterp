@@ -102,7 +102,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.17
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -140,7 +140,6 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>      // std::size_t
-#include <exception>    // std::exception
 #include <functional>   // std::function
 #include <string>       // std::string
 #include <type_traits>  // std::false_type
@@ -148,6 +147,7 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../../../cpp/djinterp.hpp"                // framework root
+#include "./test_exception.hpp"                     // internal::caught_what
 #include "../../../cpp/meta/type_utility.hpp"       // void_t
 #include "../../../cpp/event/event_dispatcher.hpp"  // DEventDispatcher
 #include "./test_common.hpp"                        // DTestTypeId
@@ -1349,11 +1349,11 @@ private:
                                         _name);
 
         // evaluate now; an inline thunk that throws records error
-        try
+        D_TRY
         {
             leaf.evaluate(_thunk());
         }
-        catch (...)
+        D_CATCH_ALL
         {
             leaf.set_status(value_type::status_error);
         }
@@ -1564,19 +1564,14 @@ private:
         Args&&... _args
     )
     {
-        try
+        D_TRY
         {
             m_events.fire<Event>(std::forward<Args>(_args)...);
         }
-        catch (const std::exception& _e)
+        D_CATCH_ALL
         {
             m_guarded_listener_threw(Event::name(),
-                                     _e.what());
-        }
-        catch (...)
-        {
-            m_guarded_listener_threw(Event::name(),
-                                     "unknown exception");
+                                     internal::caught_what().c_str());
         }
 
         return;
@@ -1596,12 +1591,12 @@ private:
         const char* _what
     )
     {
-        try
+        D_TRY
         {
             m_events.fire<DOnListenerThrew>(_event_name,
                                             _what);
         }
-        catch (...)
+        D_CATCH_ALL
         {
             // ignored, on purpose
         }
@@ -1624,23 +1619,17 @@ private:
         value_type& _node
     )
     {
-        try
+        D_TRY
         {
             const bool result = m_callables.invoke(_node.callable_id());
 
             _node.evaluate(result);
         }
-        catch (const std::exception& _e)
+        D_CATCH_ALL
         {
             _node.set_status(value_type::status_error);
             _node.metadata().set("error",
-                                 _e.what());
-        }
-        catch (...)
-        {
-            _node.set_status(value_type::status_error);
-            _node.metadata().set("error",
-                                 "unknown exception");
+                                 internal::caught_what().c_str());
         }
 
         return;

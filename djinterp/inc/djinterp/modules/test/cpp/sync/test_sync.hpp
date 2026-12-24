@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_sync.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -77,10 +77,10 @@ TABLE OF CONTENTS
     #include <chrono>        // std::chrono::duration, system_clock
     #include <ctime>         // struct timespec, time_t
     #include <functional>    // std::function
-    #include <system_error>  // std::system_error, std::make_error_code
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"   // framework root
+#include "../test_exception.hpp"          // internal::fail_resource
 #include "../../../../c/sync/dcoord.h"   // dj_latch, dj_barrier, dj_gate
 
 
@@ -143,25 +143,6 @@ NS_INTERNAL
         return true;
     }
 
-    /**
-     * @brief Throws for a meeting point whose mutex or condition variable
-     *        could not be made: the platform's error for a resource it could
-     *        not give.
-     *
-     * @param[in] _what  what could not be made.
-     */
-    D_NORETURN
-    inline
-    void
-    sync_cannot_make(
-        const char* _what
-    )
-    {
-        throw std::system_error(
-            std::make_error_code(std::errc::resource_unavailable_try_again),
-            _what);
-    }
-
 NS_END  // internal
 
 
@@ -208,7 +189,7 @@ public:
         if (!d_latch_init(&m_latch,
                           _count))
         {
-            internal::sync_cannot_make("DTestLatch");
+            internal::fail_resource("DTestLatch");
         }
     }
 
@@ -401,7 +382,7 @@ public:
                             &DTestBarrier::m_run_completion,
                             this))
         {
-            internal::sync_cannot_make("DTestBarrier");
+            internal::fail_resource("DTestBarrier");
         }
     }
 
@@ -516,11 +497,11 @@ private:
         // the completion, when there is one
         if (self->m_completion)
         {
-            try
+            D_TRY
             {
                 self->m_completion();
             }
-            catch (...)
+            D_CATCH_ALL
             {
                 // swallowed: a throwing completion would strand the others
             }
@@ -568,7 +549,7 @@ public:
         // its mutex and condition variable, or nothing
         if (!d_gate_init(&m_gate))
         {
-            internal::sync_cannot_make("DTestGate");
+            internal::fail_resource("DTestGate");
         }
     }
 
@@ -712,7 +693,7 @@ public:
         // its mutex and condition variables, or nothing
         if (!d_rendezvous_init(&m_rendezvous))
         {
-            internal::sync_cannot_make("DTestRendezvous");
+            internal::fail_resource("DTestRendezvous");
         }
     }
 
@@ -862,7 +843,7 @@ public:
         if (!d_start_line_init(&m_line,
                                _expected))
         {
-            internal::sync_cannot_make("DSimultaneousStart");
+            internal::fail_resource("DSimultaneousStart");
         }
     }
 

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_race.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -96,12 +96,11 @@ TABLE OF CONTENTS
     #include <functional>    // std::function
     #include <memory>        // std::unique_ptr
     #include <mutex>         // std::mutex, std::lock_guard
-    #include <new>           // std::bad_alloc
-    #include <system_error>  // std::system_error
     #include <vector>        // std::vector
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"       // framework root
+#include "../test_exception.hpp"              // internal::fail_resource
 #include "../../../../c/util/timer/timer.h"  // d_clock_ns
 #include "../test_common.hpp"                // DTestTypeId
 #include "../test_object.hpp"                // DBasicTest
@@ -137,17 +136,6 @@ NS_INTERNAL
 
         return (count > 0) ? static_cast<uint64_t>(count)
                            : 0u;
-    }
-
-    /**
-     * @brief Throws what std::mutex throws when the system cannot give one.
-     */
-    [[noreturn]] D_INLINE
-    void
-    race_no_resource()
-    {
-        throw std::system_error(
-            std::make_error_code(std::errc::resource_unavailable_try_again));
     }
 
 NS_END  // internal
@@ -500,11 +488,11 @@ private:
         }
 
         // nothing may leave through the C's frames
-        try
+        D_TRY
         {
             state->setup();
         }
-        catch (...)
+        D_CATCH_ALL
         {
             state->failure = std::current_exception();
             state->stopped.store(true);
@@ -537,12 +525,12 @@ private:
         }
 
         // nothing may leave through the C's frames
-        try
+        D_TRY
         {
             state->operation(_id,
                              _iteration);
         }
-        catch (...)
+        D_CATCH_ALL
         {
             return false;
         }
@@ -570,11 +558,11 @@ private:
         }
 
         // nothing may leave through the C's frames
-        try
+        D_TRY
         {
             return state->invariant();
         }
-        catch (...)
+        D_CATCH_ALL
         {
             return false;
         }
@@ -857,13 +845,13 @@ private:
             static_cast<const DObserverState*>(_context);
 
         // nothing may leave through the C's frames
-        try
+        D_TRY
         {
             const snapshot_type snap = state->reader();
 
             return state->allowed(snap);
         }
-        catch (...)
+        D_CATCH_ALL
         {
             return false;
         }
@@ -957,7 +945,7 @@ public:
         // its mutex could not be made
         if (!d_test_lin_log_init(&m_log))
         {
-            internal::race_no_resource();
+            internal::fail_resource("a race log");
         }
 
         return;
@@ -1010,7 +998,7 @@ public:
         // memory could not be had
         if (handle.index == D_TEST_LIN_NO_EVENT)
         {
-            throw std::bad_alloc();
+            internal::fail_alloc();
         }
 
         return handle;
@@ -1046,7 +1034,7 @@ public:
                                   _result.data(),
                                   _result.size()))
         {
-            throw std::bad_alloc();
+            internal::fail_alloc();
         }
 
         return;
@@ -1083,7 +1071,7 @@ public:
                                      now,
                                      now))
         {
-            throw std::bad_alloc();
+            internal::fail_alloc();
         }
 
         return;
@@ -1112,11 +1100,11 @@ public:
         if ( (events == NULL) &&
              (d_test_lin_log_size(&m_log) != 0u) )
         {
-            throw std::bad_alloc();
+            internal::fail_alloc();
         }
 
         // each event, in C++; the C's array goes back either way
-        try
+        D_TRY
         {
             out.reserve(n);
 
@@ -1125,11 +1113,11 @@ public:
                 out.push_back(m_event(events[i]));
             }
         }
-        catch (...)
+        D_CATCH_ALL
         {
             std::free(events);
 
-            throw;
+            D_RETHROW;
         }
 
         std::free(events);
@@ -1342,7 +1330,7 @@ public:
         if (!d_test_consistency_check(&_log.m_log,
                                       &report))
         {
-            throw std::bad_alloc();
+            internal::fail_alloc();
         }
 
         return report;

@@ -50,7 +50,7 @@
 * path:      /inc/djinterp/modules/test/cpp/sync/test_invariant.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -89,12 +89,12 @@ TABLE OF CONTENTS
     #include <cstdlib>       // std::free
     #include <functional>    // std::function
     #include <mutex>         // std::mutex, std::lock_guard
-    #include <system_error>  // std::system_error
     #include <utility>       // std::move
     #include <vector>        // std::vector
 #endif
 // djinterp
 #include "../../../../cpp/djinterp.hpp"       // framework root
+#include "../test_exception.hpp"              // internal::fail_resource
 #include "../../../../cpp/sync/atomic.hpp"   // DAtomicSize
 #include "../../../../c/util/timer/timer.h"  // d_clock_ns
 #include "../../c/sync/test_invariant.h"     // the C monitor
@@ -279,9 +279,7 @@ public:
                                            &DInvariantMonitor::m_check_c,
                                            this))
         {
-            throw std::system_error(
-                std::make_error_code(
-                    std::errc::resource_unavailable_try_again));
+            internal::fail_resource("DInvariantMonitor");
         }
 
         m_monitor.detail       = &DInvariantMonitor::m_detail_c;
@@ -422,9 +420,7 @@ public:
         // the thread could not be had
         if (!d_test_invariant_monitor_start(&m_monitor))
         {
-            throw std::system_error(
-                std::make_error_code(
-                    std::errc::resource_unavailable_try_again));
+            internal::fail_resource("DInvariantMonitor");
         }
 
         return;
@@ -488,7 +484,7 @@ public:
                                                 &found);
 
         // each failure kept, with its whole detail where there is one
-        try
+        D_TRY
         {
             std::lock_guard<std::mutex> lock(m_details_mutex);
             const bool                  whole = !m_details_lost.load();
@@ -507,11 +503,11 @@ public:
                         : std::string(found.violations[i].detail));
             }
         }
-        catch (...)
+        D_CATCH_ALL
         {
             d_test_invariant_report_free(&found);
 
-            throw;
+            D_RETHROW;
         }
 
         d_test_invariant_report_free(&found);
@@ -554,12 +550,12 @@ private:
             static_cast<DInvariantMonitor*>(_context);
 
         // nothing may leave through the C's frames
-        try
+        D_TRY
         {
             return self->m_predicate ? self->m_predicate()
                                      : true;
         }
-        catch (...)
+        D_CATCH_ALL
         {
             return false;
         }
@@ -588,14 +584,14 @@ private:
         std::size_t              length = 0;
 
         // the provider says what it was, if it can
-        try
+        D_TRY
         {
             if (self->m_detail)
             {
                 detail = self->m_detail();
             }
         }
-        catch (...)
+        D_CATCH_ALL
         {
             detail.clear();
         }
@@ -611,13 +607,13 @@ private:
         }
 
         // kept whole; without memory, the report falls back on the notes
-        try
+        D_TRY
         {
             std::lock_guard<std::mutex> lock(self->m_details_mutex);
 
             self->m_details.push_back(std::move(detail));
         }
-        catch (...)
+        D_CATCH_ALL
         {
             self->m_details_lost.store(true);
         }
