@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/env/env_arch.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2023.03.27
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -63,6 +63,7 @@ TABLE OF CONTENTS
               1.  D_ENV_ARCH_ENDIAN_UNKNOWN
               2.  D_ENV_ARCH_ENDIAN_LITTLE
               3.  D_ENV_ARCH_ENDIAN_BIG
+         2.  D_INTERNAL_ENV_ARCH_STATED_ENDIAN
 2.  ARCHITECTURE DETECTION
     ----------------------
     1.  Automatic detection
@@ -215,6 +216,36 @@ TABLE OF CONTENTS
 //   constant: endianness identifier for big-endian byte order.
 #define D_ENV_ARCH_ENDIAN_BIG     2
 
+// 1.2.2
+// D_INTERNAL_ENV_ARCH_STATED_ENDIAN
+//   constant (internal): the byte order as the target itself states it,
+// D_ENV_ARCH_ENDIAN_UNKNOWN where it does not: __BYTE_ORDER__ (GCC, Clang and
+// the compilers that emulate them), else the names older ones have for it.
+// ARM, RISC-V, PowerPC, MIPS and Itanium run in either order, so the
+// architecture alone does not settle it: Linux on PowerPC 64 is little-endian
+// today.
+#if ( defined(__BYTE_ORDER__)           &&                                     \
+      defined(__ORDER_LITTLE_ENDIAN__)  &&                                     \
+      defined(__ORDER_BIG_ENDIAN__) )
+    #if (__BYTE_ORDER__ == __ORDER_LITTLE_ENDIAN__)
+        #define D_INTERNAL_ENV_ARCH_STATED_ENDIAN D_ENV_ARCH_ENDIAN_LITTLE
+    #elif (__BYTE_ORDER__ == __ORDER_BIG_ENDIAN__)
+        #define D_INTERNAL_ENV_ARCH_STATED_ENDIAN D_ENV_ARCH_ENDIAN_BIG
+    #else
+        #define D_INTERNAL_ENV_ARCH_STATED_ENDIAN D_ENV_ARCH_ENDIAN_UNKNOWN
+    #endif
+#elif ( defined(__LITTLE_ENDIAN__)  ||                                         \
+        defined(__ARMEL__)          ||                                         \
+        defined(__MIPSEL__) )
+    #define D_INTERNAL_ENV_ARCH_STATED_ENDIAN D_ENV_ARCH_ENDIAN_LITTLE
+#elif ( defined(__BIG_ENDIAN__)  ||                                            \
+        defined(__ARMEB__)       ||                                            \
+        defined(__MIPSEB__) )
+    #define D_INTERNAL_ENV_ARCH_STATED_ENDIAN D_ENV_ARCH_ENDIAN_BIG
+#else
+    #define D_INTERNAL_ENV_ARCH_STATED_ENDIAN D_ENV_ARCH_ENDIAN_UNKNOWN
+#endif
+
 
 //==============================================================================
 // 2.  ARCHITECTURE DETECTION
@@ -304,8 +335,13 @@ TABLE OF CONTENTS
         #define D_ENV_ARCH_BITS    64
 
         // D_ENV_ARCH_ENDIAN
-        //   constant: byte-order identifier for the detected architecture.
-        #define D_ENV_ARCH_ENDIAN  D_ENV_ARCH_ENDIAN_LITTLE
+        //   constant: byte-order identifier for the detected architecture,
+        // which runs in either order: the one the target states.
+        #if (D_INTERNAL_ENV_ARCH_STATED_ENDIAN != D_ENV_ARCH_ENDIAN_UNKNOWN)
+            #define D_ENV_ARCH_ENDIAN D_INTERNAL_ENV_ARCH_STATED_ENDIAN
+        #else
+            #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_LITTLE
+        #endif
 
     // 2.1.1.4
     // ARM
@@ -329,8 +365,13 @@ TABLE OF CONTENTS
         #define D_ENV_ARCH_BITS    32
 
         // D_ENV_ARCH_ENDIAN
-        //   constant: byte-order identifier for the detected architecture.
-        #define D_ENV_ARCH_ENDIAN  D_ENV_ARCH_ENDIAN_LITTLE
+        //   constant: byte-order identifier for the detected architecture,
+        // which runs in either order: the one the target states.
+        #if (D_INTERNAL_ENV_ARCH_STATED_ENDIAN != D_ENV_ARCH_ENDIAN_UNKNOWN)
+            #define D_ENV_ARCH_ENDIAN D_INTERNAL_ENV_ARCH_STATED_ENDIAN
+        #else
+            #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_LITTLE
+        #endif
 
     // 2.1.1.5
     // RISC-V
@@ -371,8 +412,13 @@ TABLE OF CONTENTS
         #define D_ENV_ARCH_TYPE   D_ENV_ARCH_TYPE_RISCV
 
         // D_ENV_ARCH_ENDIAN
-        //   constant: byte-order identifier for the detected architecture.
-        #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_LITTLE
+        //   constant: byte-order identifier for the detected architecture,
+        // which runs in either order: the one the target states.
+        #if (D_INTERNAL_ENV_ARCH_STATED_ENDIAN != D_ENV_ARCH_ENDIAN_UNKNOWN)
+            #define D_ENV_ARCH_ENDIAN D_INTERNAL_ENV_ARCH_STATED_ENDIAN
+        #else
+            #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_LITTLE
+        #endif
 
     // 2.1.1.6
     // PowerPC
@@ -416,8 +462,13 @@ TABLE OF CONTENTS
         #define D_ENV_ARCH_TYPE   D_ENV_ARCH_TYPE_POWERPC
 
         // D_ENV_ARCH_ENDIAN
-        //   constant: byte-order identifier for the detected architecture.
-        #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_BIG
+        //   constant: byte-order identifier for the detected architecture,
+        // which runs in either order: the one the target states.
+        #if (D_INTERNAL_ENV_ARCH_STATED_ENDIAN != D_ENV_ARCH_ENDIAN_UNKNOWN)
+            #define D_ENV_ARCH_ENDIAN D_INTERNAL_ENV_ARCH_STATED_ENDIAN
+        #else
+            #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_BIG
+        #endif
 
     // 2.1.1.7
     // MIPS
@@ -460,8 +511,13 @@ TABLE OF CONTENTS
         #define D_ENV_ARCH_TYPE   D_ENV_ARCH_TYPE_MIPS
 
         // D_ENV_ARCH_ENDIAN
-        //   constant: byte-order identifier for the detected architecture.
-        #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_BIG
+        //   constant: byte-order identifier for the detected architecture,
+        // which runs in either order: the one the target states.
+        #if (D_INTERNAL_ENV_ARCH_STATED_ENDIAN != D_ENV_ARCH_ENDIAN_UNKNOWN)
+            #define D_ENV_ARCH_ENDIAN D_INTERNAL_ENV_ARCH_STATED_ENDIAN
+        #else
+            #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_BIG
+        #endif
 
     // 2.1.1.8
     // SPARC
@@ -567,8 +623,13 @@ TABLE OF CONTENTS
         #define D_ENV_ARCH_BITS   64
 
         // D_ENV_ARCH_ENDIAN
-        //   constant: byte-order identifier for the detected architecture.
-        #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_LITTLE
+        //   constant: byte-order identifier for the detected architecture,
+        // which runs in either order: the one the target states.
+        #if (D_INTERNAL_ENV_ARCH_STATED_ENDIAN != D_ENV_ARCH_ENDIAN_UNKNOWN)
+            #define D_ENV_ARCH_ENDIAN D_INTERNAL_ENV_ARCH_STATED_ENDIAN
+        #else
+            #define D_ENV_ARCH_ENDIAN D_ENV_ARCH_ENDIAN_LITTLE
+        #endif
 
     // 2.1.1.11
     // Alpha
@@ -654,8 +715,9 @@ TABLE OF CONTENTS
         // is the pointer's width where that is (2.3.3), else 0.
 
         // D_ENV_ARCH_ENDIAN
-        //   constant: byte-order identifier for the detected architecture.
-        #define D_ENV_ARCH_ENDIAN  D_ENV_ARCH_ENDIAN_UNKNOWN
+        //   constant: byte-order identifier for the detected architecture:
+        // the one the target states, if it does.
+        #define D_ENV_ARCH_ENDIAN  D_INTERNAL_ENV_ARCH_STATED_ENDIAN
     #endif
 
 #else
