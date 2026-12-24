@@ -38,7 +38,7 @@
 * path:      /inc/djinterp/tools/cli/cli_plugin.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -290,10 +290,10 @@ find_plugin(
                                    ? _executable.get()
                                    : D_NULLPTR;
     const DStatus      result(d_cli_plugin_find(_program.get(),
-                                               _name.get(),
-                                               executable,
-                                               found.get(),
-                                               searched.get()));
+                                                _name.get(),
+                                                executable,
+                                                found.get(),
+                                                searched.get()));
 
     _found    = found.str();
     _searched = searched.str();
@@ -343,10 +343,10 @@ DStatus DPluginModule::load(
     d_cli_module_unload(&m_module);
 
     const DStatus result(d_cli_module_load(&m_module,
-                                          _path.get(),
-                                          _program.get(),
-                                          _version.get(),
-                                          why.get()));
+                                           _path.get(),
+                                           _program.get(),
+                                           _version.get(),
+                                           why.get()));
 
     _why = why.str();
 

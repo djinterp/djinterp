@@ -30,7 +30,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_sweep_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./cli_sweep_tests.h"  // corresponding header
 // std
@@ -641,7 +641,7 @@ d_internal_cli_sweep_sink(
 )
 {
     const struct dj_pack_sink sink = { d_internal_cli_sweep_write,
-                                      _text };
+                                       _text };
 
     return sink;
 }
@@ -852,7 +852,7 @@ d_internal_cli_sweep_keep(
 // d_cli_program_init, then the program's own definitions - and returns
 // whether everything was made.
 typedef bool (*dj_tests_cli_sweep_make_fn)(struct dj_cli_program* _program,
-                                          struct dj_arg_parser*  _parser);
+                                           struct dj_arg_parser*  _parser);
 
 struct dj_tests_cli_sweep_case;
 

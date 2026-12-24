@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/tools/ui/lenses/slice.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENSES_SLICE_HPP
@@ -254,12 +254,11 @@ private:
             {
                 const DAxis& ax = _state.axis_at(_display[d]);
 
-                coords[d] = internal::place(
-                    ax,
-                    internal::grid_value(ax,
-                                         grid_index[d],
-                                         _divs[d]),
-                    _spacing);
+                coords[d] = internal::place(ax,
+                                            internal::grid_value(ax,
+                                                                 grid_index[d],
+                                                                 _divs[d]),
+                                            _spacing);
             }
 
             DVec<3, DScalar> pos = _mapper.to_cartesian(coords);

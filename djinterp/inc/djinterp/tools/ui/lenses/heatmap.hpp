@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/tools/ui/lenses/heatmap.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENSES_HEATMAP_HPP
@@ -267,9 +267,9 @@ private:
             for (std::size_t i = 0; i < _grid.width; ++i)
             {
                 DMaybe<DScalar> v = _state.value_at(m_address(_grid,
-                                                             i,
-                                                             j),
-                                                   _frame);
+                                                              i,
+                                                              j),
+                                                    _frame);
 
                 // no value here: the cell stays absent
                 if (!v.has_value())

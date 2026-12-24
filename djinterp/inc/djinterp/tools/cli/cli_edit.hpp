@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/tools/cli/cli_edit.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -264,10 +264,10 @@ cli::DOption DEdit::add_operand(
 ) D_NOEXCEPT
 {
     return cli::DOption(d_cli_edit_add_operand(&_program.kit(),
-                                              _command.get(),
-                                              &m_edit,
-                                              _name.get(),
-                                              _what.get()));
+                                               _command.get(),
+                                               &m_edit,
+                                               _name.get(),
+                                               _what.get()));
 }
 
 /*
@@ -284,9 +284,9 @@ cli::DOption DEdit::add_operand(
 )
 {
     cli::DOption operand = add_operand(_program,
-                                      _command,
-                                      _name,
-                                      _what);
+                                       _command,
+                                       _name,
+                                       _what);
 
     // the string the name is read into
     if (operand.valid())
@@ -309,9 +309,9 @@ cli::DStatus DEdit::add_options(
 ) D_NOEXCEPT
 {
     return cli::DStatus(d_cli_edit_add_options(&_program.kit(),
-                                              _command.get(),
-                                              &m_edit,
-                                              _what.get()));
+                                               _command.get(),
+                                               &m_edit,
+                                               _what.get()));
 }
 
 // 3.3    Writing

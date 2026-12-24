@@ -26,7 +26,7 @@
 * path:      /src/djinterp/tools/bitwisedom/cli/cli_common.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./cli_internal.hpp"  // corresponding header
 
@@ -1598,17 +1598,34 @@ const struct dj_option_env_name djin_sheets[] =
 //   constant: the djin's rows, each a choice whose default is its knob.
 const struct dj_option_env_var djin_rows[] =
 {
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE, "keys", djin_keys,
-                     sizeof(djin_keys) / sizeof(djin_keys[0]), nullptr, 0u,
-                     nullptr, D_INTERNAL_BITWISEDOM_KEYS, INT64_MIN,
-                     INT64_MAX, 0.0, nullptr, "D_CFG_BITWISEDOM_KEYS",
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,
+                     "keys",
+                     djin_keys,
+                     sizeof(djin_keys) / sizeof(djin_keys[0]),
+                     nullptr,
+                     0u,
+                     nullptr,
+                     D_INTERNAL_BITWISEDOM_KEYS,
+                     INT64_MIN,
+                     INT64_MAX,
+                     0.0,
+                     nullptr,
+                     "D_CFG_BITWISEDOM_KEYS",
                      "what set and get take as a KEY: names, as the "
                      "window's Options show; paths, as a sheet file "
                      "holds; or both"),
-    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE, "sheets", djin_sheets,
-                     sizeof(djin_sheets) / sizeof(djin_sheets[0]), nullptr,
-                     0u, nullptr, D_INTERNAL_BITWISEDOM_GUI_SHEETS,
-                     INT64_MIN, INT64_MAX, 0.0, nullptr,
+    D_OPTION_ENV_ROW(D_OPTION_ENV_KIND_CHOICE,
+                     "sheets",
+                     djin_sheets,
+                     sizeof(djin_sheets) / sizeof(djin_sheets[0]),
+                     nullptr,
+                     0u,
+                     nullptr,
+                     D_INTERNAL_BITWISEDOM_GUI_SHEETS,
+                     INT64_MIN,
+                     INT64_MAX,
+                     0.0,
+                     nullptr,
                      "D_CFG_BITWISEDOM_GUI_SHEETS",
                      "what the window does with a SHEET it cannot open: "
                      "report it and open the rest, or refuse it")
@@ -1617,7 +1634,10 @@ const struct dj_option_env_var djin_rows[] =
 // DDjinStorage
 //   type: the storage the djin's frame points into, as D_OPTION_ENV_DECLARE
 // makes it.
-D_OPTION_ENV_DECLARE(DDjinStorage, 8u, 2u, 64u);
+D_OPTION_ENV_DECLARE(DDjinStorage,
+                     8u,
+                     2u,
+                     64u);
 
 // DDjinFrame
 //   struct: the djin's frame, its storage, and whether it is made.
@@ -1701,9 +1721,10 @@ register_djin()
     if (!made.made)
     {
         made.made =
-            ( (D_OPTION_ENV_VIEW(&made.frame, made.storage).is_ok)  &&
+            ( (D_OPTION_ENV_VIEW(&made.frame,
+                                 made.storage).is_ok)   &&
               (d_option_env_set_name(&made.frame,
-                                     DJIN_NAME).is_ok)              &&
+                                     DJIN_NAME).is_ok)  &&
               (d_option_env_declare_all(
                    &made.frame,
                    djin_rows,

@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/interp/cpp/spine_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 // std
 #include <cstddef>  // std::size_t
@@ -265,20 +265,20 @@ fold_threads()
 {
     const DCommandRegistry<int> r = registry();
     DResult<int, DCliStatus>     a = evaluate("add --n=2 | twice | add",
-                                             r,
-                                             1);
+                                              r,
+                                              1);
     DResult<int, DCliStatus>     b = evaluate("add | nonesuch | add",
-                                             r,
-                                             0);
+                                              r,
+                                              0);
     DResult<int, DCliStatus>     c = evaluate("add | fail | add",
-                                             r,
-                                             0);
+                                              r,
+                                              0);
     DResult<int, DCliStatus>     d = evaluate("| add",
-                                             r,
-                                             0);
+                                              r,
+                                              0);
     DResult<int, DCliStatus>     e = evaluate_argv({ "twice", "|", "twice" },
-                                                  r,
-                                                  3);
+                                                   r,
+                                                   3);
 
     D_SP_CHECK(( (a.is_ok()) &&
                  (a.value() == 7) ),

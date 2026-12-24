@@ -30,7 +30,7 @@
 * path:      /src/djinterp/tools/cli/c/cli_program.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/tools/cli/c/cli_program.h"  // corresponding header
 // std
@@ -1754,12 +1754,12 @@ d_internal_cli_spare_failure(
         ( (_error == NULL) ||
           (_error->status != (int)D_ARG_ERROR_OUT_OF_MEMORY) );
     const struct dj_cli_internal_shape shape   = { (int)D_CLI_SEVERITY_ERROR,
-                                                  NULL,
-                                                  0L,
-                                                  0L,
-                                                  _command,
-                                                  true,
-                                                  pointer };
+                                                   NULL,
+                                                   0L,
+                                                   0L,
+                                                   _command,
+                                                   true,
+                                                   pointer };
     const char* const                  text    = (said != NULL) ? said : "";
     const char* const                  end     = strchr(text,
                                                         '\n');
@@ -1915,7 +1915,7 @@ d_cli_program_watched(
     _watch->errnum = 0;
 
     const struct dj_pack_sink sink = { d_internal_cli_watch_write,
-                                      _watch };
+                                       _watch };
 
     return sink;
 }
@@ -3540,8 +3540,8 @@ d_internal_cli_arguments(
 )
 {
     const char* const* const argv = d_internal_cli_utf8_arguments(_program,
-                                                                   _argc,
-                                                                   _argv);
+                                                                  _argc,
+                                                                  _argv);
 
 #if (D_ENV_CLI_HELP_SLASH == 1)
     return (d_internal_cli_asks_slash(_argc,
@@ -4711,12 +4711,12 @@ d_internal_cli_no_work(
 )
 {
     const struct dj_cli_internal_shape shape = { (int)D_CLI_SEVERITY_ERROR,
-                                                NULL,
-                                                0L,
-                                                0L,
-                                                _command,
-                                                false,
-                                                true };
+                                                 NULL,
+                                                 0L,
+                                                 0L,
+                                                 _command,
+                                                 false,
+                                                 true };
     struct dj_arg_buffer               out   = D_ARG_BUFFER_INIT;
 
     // written whole, or in a room of its own

@@ -27,7 +27,7 @@
 * path:      /tests/djinterp/tools/cli/c/cli_program_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./cli_program_tests.h"  // corresponding header
 // std
@@ -2698,7 +2698,7 @@ d_internal_cli_unwritable(
     struct dj_cli_program     program = {0};
     struct dj_arg_parser      parser  = {0};
     const struct dj_pack_sink refuse  = { d_internal_cli_refusing_write,
-                                         (void*)_reason };
+                                          (void*)_reason };
     int                       status  = -1;
     const bool                made    = ( (d_tests_cli_split(_line,
                                                              &words)) &&
@@ -3810,10 +3810,10 @@ d_internal_cli_version_run(
     d_cli_free(exe);
 
     const struct dj_tests_cli_case one = { _case->tag,
-                                          _case->line,
-                                          D_CLI_EXIT_OK,
-                                          out,
-                                          "" };
+                                           _case->line,
+                                           D_CLI_EXIT_OK,
+                                           out,
+                                           "" };
 
     return d_tests_cli_case_run(&one,
                                 _case->make);

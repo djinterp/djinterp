@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/tools/bitwisedom/model_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 // std
 #include <cmath>    // std::fabs
@@ -1282,9 +1282,9 @@ resolve_names_and_values()
                  (restored.trim_left == names.trim_left)    &&
                  (restored.trim_right == names.trim_right)  &&
                  (find_row(restored,
-                          foo_id)->name_children)           &&
+                           foo_id)->name_children)          &&
                  (find_row(restored,
-                          bar_id)->name_children) ),
+                           bar_id)->name_children) ),
                "trim lists and per-group inheritance survive roundtrip");
     D_BM_CHECK(resolve(restored).by_full.count("D_FOOBAREXAMPLE") == 1,
                "roundtrip preserves effective descendant names");
@@ -1680,7 +1680,7 @@ groups_opened_and_closed()
                            true) == 1,
                "a group opened alone");
     D_BM_CHECK(( (!find_row(s,
-                           isolated)->collapsed) &&
+                            isolated)->collapsed) &&
                  (find_row(s,
                            flags)->collapsed) ),
                "and not the group around it");
@@ -4870,24 +4870,24 @@ settings_by_path()
                  (s.gen.level == DStandard::cpp17) ),
                "a choice by its word");
     D_BM_CHECK(( (!set_setting(s,
-                              *level,
+                               *level,
                                "c13",
                                error)) &&
                  (s.gen.level == DStandard::cpp17) ),
                "a word it does not take, the sheet as it was");
     D_BM_CHECK(( (set_setting(s,
-                            *lines,
+                              *lines,
                               "off",
                               error))  &&
                  (!s.grid.lines)       &&
                  (set_setting(s,
-                             *lines,
+                              *lines,
                               "YES",
                               error))  &&
                  (s.grid.lines) ),
                "a flag in its words, any case");
     D_BM_CHECK(( (!set_setting(s,
-                              *every,
+                               *every,
                                "99",
                                error)) &&
                  (setting_values(*every) == "an integer from 2 to 32") ),

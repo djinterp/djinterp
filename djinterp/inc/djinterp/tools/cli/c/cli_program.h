@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_program.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.07
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -266,8 +266,8 @@ enum dj_cli_severity
 // or D_CLI_EXIT_TROUBLE - having said what went wrong, if anything, through
 // the reports of section 7.
 typedef int (*dj_cli_command_fn)(struct dj_cli_program* _program,
-                                struct dj_arg_command* _command,
-                                void*                 _context);
+                                 struct dj_arg_command* _command,
+                                 void*                 _context);
 
 // 1.4.2
 // dj_cli_help_json_fn

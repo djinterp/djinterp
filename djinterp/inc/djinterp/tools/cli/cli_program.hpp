@@ -60,7 +60,7 @@
 * path:      /inc/djinterp/tools/cli/cli_program.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.12.10
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -975,12 +975,12 @@ cli::DCommand DProgram::add_command(
 )
 {
     return cli::DCommand(d_cli_program_add_command(&m_program,
-                                                  _parent.get(),
-                                                  _name.get(),
-                                                  _description.get(),
-                                                  D_NULLPTR,
-                                                  D_NULLPTR,
-                                                  D_NULLPTR));
+                                                   _parent.get(),
+                                                   _name.get(),
+                                                   _description.get(),
+                                                   D_NULLPTR,
+                                                   D_NULLPTR,
+                                                   D_NULLPTR));
 }
 
 /*
@@ -1031,9 +1031,9 @@ cli::DCommand DProgram::add_plugin(
 )
 {
     return cli::DCommand(d_cli_program_add_plugin(&m_program,
-                                                 _parent.get(),
-                                                 _name.get(),
-                                                 _description.get()));
+                                                  _parent.get(),
+                                                  _name.get(),
+                                                  _description.get()));
 }
 
 // 4.3    Running
@@ -1177,8 +1177,8 @@ DStatus DProgram::add_build(
 ) D_NOEXCEPT
 {
     return DStatus(d_cli_program_add_build(&m_program,
-                                          _key.get(),
-                                          _value.get()));
+                                           _key.get(),
+                                           _value.get()));
 }
 
 /*
@@ -1191,7 +1191,7 @@ DStatus DProgram::plugin_path(
 ) D_NOEXCEPT
 {
     return DStatus(d_cli_program_set_plugin_path(&m_program,
-                                                _path.get()));
+                                                 _path.get()));
 }
 
 /*

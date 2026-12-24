@@ -79,7 +79,7 @@
 * path:      /inc/djinterp/tools/cli/c/cli_plugin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.22
-*                                                            revised: 2026.11.25
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -203,8 +203,8 @@ struct dj_cli_plugin_host
 // command's name - `_argv[0]` the host's `command`, `_argv[_argc]` NULL -
 // it returns the status the program exits with (GRAMMAR.html, section 8).
 typedef int (*dj_cli_plugin_run_fn)(const struct dj_cli_plugin_host* _host,
-                                   int                             _argc,
-                                   const char* const*              _argv);
+                                    int                             _argc,
+                                    const char* const*              _argv);
 
 // 1.2.4
 // dj_cli_plugin
