@@ -1,0 +1,131 @@
+/*******************************************************************************
+* djinterp [re_std]                                                       format
+*
+* format umbrella header:
+*   Every facility of re_std's <format>: format and its kin, the format string
+* that is checked as the program compiles, the arguments, the contexts, and the
+* formatters of the language's own types, of strings, ranges, pairs and tuples.
+*
+*   format gives a string, so the whole of <string> comes with it.
+*
+*   FROM C++11, though std has it from C++20: below that the string is checked
+* as it is read. With it come C++23's ranges and the type ?, and C++26's
+* dynamic_format and the pointers' type P.
+*
+*   ONE PART IS LEFT OUT: the overloads that take a std::locale, which are in
+* ./format_locale.hpp, for they bring <locale> in.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <format>, or one of the
+* headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /inc/re_std/cpp/format/format
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
+*                                                            revised: 2026.12.23
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+I.    WRITING TEXT
+      ------------
+
+II.   THE FORMAT STRING
+      -----------------
+
+III.  ARGUMENTS
+      ---------
+
+IV.   FORMATTERS
+      ----------
+
+V.    CONTEXTS
+      --------
+
+VI.   THE EXCEPTION
+      -------------
+
+VII.  STRINGS
+      -------
+*/
+
+#ifndef RE_STD_FORMAT_FORMAT
+#define RE_STD_FORMAT_FORMAT 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+
+// =============================================================================
+// I.   WRITING TEXT
+// =============================================================================
+
+#include "./format.hpp"
+#include "./format_to.hpp"
+#include "./formatted_size.hpp"
+#include "./vformat.hpp"
+
+
+// =============================================================================
+// II.  THE FORMAT STRING
+// =============================================================================
+
+#include "./format_string.hpp"
+
+
+// =============================================================================
+// III. ARGUMENTS
+// =============================================================================
+
+#include "./format_arg.hpp"
+#include "./format_args.hpp"
+#include "./make_format_args.hpp"
+
+
+// =============================================================================
+// IV.  FORMATTERS
+// =============================================================================
+
+#include "./formatter.hpp"
+#include "./range_formatter.hpp"
+#include "./tuple_formatter.hpp"
+#include "./formattable.hpp"
+#include "./format_traits.hpp"
+
+
+// =============================================================================
+// V.   CONTEXTS
+// =============================================================================
+
+#include "./format_context.hpp"
+#include "./format_parse_context.hpp"
+
+
+// =============================================================================
+// VI.  THE EXCEPTION
+// =============================================================================
+
+#include "./format_error.hpp"
+
+
+// =============================================================================
+// VII. STRINGS
+// =============================================================================
+
+#include "../string/string"
+
+
+#endif  // RE_STD_FORMAT_FORMAT

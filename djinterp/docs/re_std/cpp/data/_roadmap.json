@@ -114,7 +114,7 @@
   {
     "priority": 0,
     "header": "<optional>",
-    "summary": "CORRECTION 2026-12-21: the comparisons, the hash and <=> work and the umbrella still does not include them (8 headers). SHIPPED 2026-08-25. <optional> comparisons/swap/hash/<=>. optional<T> container itself, plus make_optional, comparisons, swap, hash specialisation. Tag types and exception have already shipped. NOTE: the implementation files already existed; what was missing was the module umbrella include, so the symbols were unreachable and catalogued as unimplemented. Found by a corpus-wide orphan sweep -- see the entry at priority 43.",
+    "summary": "SHIPPED 2026-08-25. <optional> comparisons/swap/hash/<=>. optional<T> container itself, plus make_optional, comparisons, swap, hash specialisation. Tag types and exception have already shipped. NOTE: the implementation files already existed; what was missing was the module umbrella include, so the symbols were unreachable and catalogued as unimplemented. Found by a corpus-wide orphan sweep -- see the entry at priority 43.",
     "blockers": "—",
     "est_min_cpp": "C++11"
   },
@@ -163,7 +163,7 @@
   {
     "priority": 0,
     "header": "<tuple>",
-    "summary": "CORRECTION 2026-12-21: operator<=> does not instantiate, and at C++20 takes <, <=, > and >= with it; get<T> does not instantiate at any level. SHIPPED 2026-08-25. <tuple> operator<=>. Full tuple implementation. operator<=> blocked on re_std::compare; allocator-aware ctors blocked on re_std::memory. NOTE: the implementation files already existed; what was missing was the module umbrella include, so the symbols were unreachable and catalogued as unimplemented. Found by a corpus-wide orphan sweep -- see the entry at priority 43.",
+    "summary": "SHIPPED 2026-08-25. <tuple> operator<=>. Full tuple implementation. operator<=> blocked on re_std::compare; allocator-aware ctors blocked on re_std::memory. NOTE: the implementation files already existed; what was missing was the module umbrella include, so the symbols were unreachable and catalogued as unimplemented. Found by a corpus-wide orphan sweep -- see the entry at priority 43.",
     "blockers": "re_std::compare (memory now satisfied), re_std::reference_wrapper, re_std::utility integer_sequence",
     "est_min_cpp": "C++11"
   },
@@ -287,6 +287,13 @@
     "est_min_cpp": "C++98"
   },
   {
+    "priority": 0,
+    "header": "<format>",
+    "summary": "SHIPPED 2026-12-24. The whole of <format> through C++26, C++11 up and constexpr from C++20: format, format_to, format_to_n, formatted_size, vformat and vformat_to, for char and wchar_t and with a std::locale; the format string that is checked as the program compiles from C++20 on; and the formatters of the language's types, of std's strings and re_std's, of ranges, pairs and tuples, and the type ?. Widths are in columns by Unicode 18.0's tables, which gen_format_characters.py makes.",
+    "blockers": "—",
+    "est_min_cpp": "C++11"
+  },
+  {
     "priority": 2,
     "header": "<algorithm> min, max, equal",
     "summary": "Catalogued as shipped until 2026-12-21, and not in the tree.",
@@ -294,16 +301,9 @@
     "est_min_cpp": "C++98"
   },
   {
-    "priority": 2,
-    "header": "defect: the built-in <=> folded as re_std's",
-    "summary": "tuple, pair and variant: use std::common_comparison_category_t, as compare/compare says.",
-    "blockers": "—",
-    "est_min_cpp": "C++20"
-  },
-  {
     "priority": 3,
     "header": "defect: <type_traits> answers",
-    "summary": "is_swappable and its family; is_nothrow_destructible and is_trivially_destructible with GCC; function types with a cv-qualifier; make_signed and make_unsigned on an enumeration.",
+    "summary": "is_nothrow_destructible and is_trivially_destructible with GCC; function types with a cv-qualifier; make_signed and make_unsigned on an enumeration.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
@@ -353,13 +353,13 @@
     "priority": 37,
     "header": "<stacktrace>",
     "summary": "stacktrace_entry, basic_stacktrace, stacktrace = basic_stacktrace<allocator<stacktrace_entry>>. C++23. Heavily platform-dependent — needs DWARF/PDB symbolisation or the libbacktrace / libunwind path.",
-    "blockers": "Platform unwinder (libunwind / Windows DbgHelp); symbol resolution table; <format> for formatter<stacktrace_entry> specialisation.",
+    "blockers": "Platform unwinder (libunwind / Windows DbgHelp); symbol resolution table; <format> (shipped 2026-12-24) for formatter<stacktrace_entry> specialisation.",
     "est_min_cpp": "C++23"
   },
   {
     "header": "<chrono> calendar and time zones",
     "priority": 39,
-    "blockers": "tzdata source for the zone database and the leap-second table; <format> and <locale> for the formatter specialisations, parse and from_stream; <ostream> for the duration and time_point stream operators.",
+    "blockers": "tzdata source for the zone database and the leap-second table; <format> (shipped 2026-12-24) and <locale> for the formatter specialisations, parse and from_stream; <ostream> for the duration and time_point stream operators.",
     "est_min_cpp": "C++20 / C++11",
     "summary": "NOT STARTED. The half of <chrono> the core deliberately left out: the C++20 civil calendar (year, month, day, weekday, year_month_day and the rest -- roughly thirty types, about forty operator/ overloads for the y/m/d syntax, hh_mm_ss and the civil-calendar algorithms), the utc / tai / gps / file clock family with clock_cast and leap seconds, and time_zone / zoned_time / tzdb. Split from the core entry because it is a separate module's worth of work with a separate blocker set, not a loose end. THE CIVIL CALENDAR IS DEFERRED, NOT BLOCKED -- it needs nothing that has not shipped, and could be written against the existing duration and sys_days. It was held back because a PARTIAL calendar is worse than none: a year_month_day that is right about leap years and wrong about the Gregorian reform is a bug that reaches production. THE ZONE HALF IS GENUINELY BLOCKED, and on a deployment dependency rather than a coding problem: zone rules and the leap-second table are DATA that changes several times a year, and a utc_clock without the table is wrong by exactly the 27 seconds it exists to account for. ONE EXISTING DECISION MUST BE REVISITED WHEN THIS LANDS: the shipped operator\"\"d and operator\"\"y are the duration forms (days, years); in C++20 those suffixes are also the calendar's day and year, so 15d and 2020y become ambiguous and the literals will need splitting by context."
   },
@@ -383,13 +383,6 @@
     "blockers": "—",
     "est_min_cpp": "n/a",
     "summary": "MEASURED 2026-12-21. 50 headers are in a module that has an umbrella and are not reached by it: functional 12, ranges 9, optional 8, utility 6, tuple 4, memory 3, variant 3, numeric 2, span 2, typeindex 1. 179 more are in the eight modules that have no umbrella: algorithm, any, concepts, exception, ios, iterator, stdexception, streambuf. At C++98 the umbrellas of functional, memory, ranges and type_traits bring in nothing, though 97 of their headers work there. re_std_modules.html lists them."
-  },
-  {
-    "priority": 44,
-    "header": "<format>",
-    "summary": "format / format_to / format_to_n / formatted_size / vformat, format_string, format_args, basic_format_arg, basic_format_context, formatter<T> per-type specs (arithmetic / strings / chrono / ranges / pointers / etc.). Large. Anchor for <print> and <chrono> formatters.",
-    "blockers": "<string_view>, <string> (shipped 2026-12-23), <utility>; type-erased visitor for format_args; <charconv> (shipped 2026-12-23) for the numeric paths.",
-    "est_min_cpp": "C++20"
   },
   {
     "priority": 45,
@@ -562,7 +555,7 @@
   {
     "priority": 77,
     "header": "<streambuf>",
-    "summary": "PARTLY THERE: streambuf/basic_streambuf.hpp declares the class and does not instantiate: re_std::char_traits has no pos_type. basic_streambuf<CharT, Traits>. The buffer ABC that every iostream sits on. Virtual interface; concrete derived buffers live in <fstream>, <sstream>, <syncstream>, <spanstream>.",
+    "summary": "PARTLY THERE: streambuf/basic_streambuf.hpp is the class, from C++11, held to std's by a suite; it has no umbrella and no page in the catalogue. basic_streambuf<CharT, Traits>. The buffer ABC that every iostream sits on. Virtual interface; concrete derived buffers live in <fstream>, <sstream>, <syncstream>, <spanstream>.",
     "blockers": "<ios>, <locale>.",
     "est_min_cpp": "C++98"
   },
@@ -626,7 +619,7 @@
     "priority": 86,
     "header": "<print>",
     "summary": "std::print / std::println / std::vprint_unicode / std::vprint_nonunicode. C++23 — std::format-based formatted I/O, the closest std equivalent to printf.",
-    "blockers": "<format>; platform Unicode-stdout detection (IsConsole + GetConsoleMode on Windows).",
+    "blockers": "<format> (shipped 2026-12-24); platform Unicode-stdout detection (IsConsole + GetConsoleMode on Windows).",
     "est_min_cpp": "C++23"
   },
   {
@@ -752,7 +745,7 @@
     "priority": 106,
     "header": "<text_encoding>",
     "summary": "std::text_encoding. C++26 identification of named character encodings (mostly IANA names).",
-    "blockers": "<string_view>; embedded encoding registry (could share data with <format>'s Unicode width tables).",
+    "blockers": "<string_view>; embedded encoding registry (could share data with <format> (shipped 2026-12-24)'s Unicode width tables).",
     "est_min_cpp": "C++26"
   },
   {

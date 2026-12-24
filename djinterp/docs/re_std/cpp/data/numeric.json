@@ -1,6 +1,6 @@
 {
   "header": "<numeric>",
-  "subtitle": "Measured 2026-12-21: 18 of 19 rows work (5 from C++98, 13 from C++11). Per-symbol coverage of the C++ <numeric> header. Serial folds (accumulate, inner_product), sequence folds (partial_sum, adjacent_difference), iota, gcd/lcm/midpoint, and the C++17 parallel-friendly fold family (reduce, transform_reduce, scans).",
+  "subtitle": "Measured 2026-12-24: 18 of 19 rows work (5 from C++98, 13 from C++11). Per-symbol coverage of the C++ <numeric> header. Serial folds (accumulate, inner_product), sequence folds (partial_sum, adjacent_difference), iota, gcd/lcm/midpoint, and the C++17 parallel-friendly fold family (reduce, transform_reduce, scans).",
   "legend_blurb": "Per-symbol coverage of the C++ <numeric> header. Folds, scans, gcd/lcm, integer/pointer midpoint — shipped 2026-05-09 (Phase 8). Floating-point midpoint, parallel exec policies, and C++26 saturation arithmetic deferred.",
   "symbols": [
     {
@@ -178,7 +178,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Float/double/long double overload deferred — has subtle rounding/inf/NaN requirements that benefit from focused testing. Measured 2026-12-21: works from C++11. Its umbrella, numeric.hpp, does not include it.",
+      "notes": "Float, double and long double.",
       "depends_on": [],
       "failure_reason": "Gated on C++11.",
       "reexport": false
@@ -325,7 +325,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Saturating integer arithmetic. Each op clamps to type bounds rather than wrapping. Measured 2026-12-21: works from C++11. Its umbrella, numeric.hpp, does not include it.",
+      "notes": "Saturating integer arithmetic. Each op clamps to type bounds rather than wrapping.",
       "depends_on": [],
       "failure_reason": "Gated on C++11.",
       "reexport": false
@@ -343,7 +343,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Saturating cast between integer types. Measured 2026-12-21: works from C++11. Its umbrella, numeric.hpp, does not include it.",
+      "notes": "Saturating cast between integer types.",
       "depends_on": [],
       "failure_reason": "Gated on C++11.",
       "reexport": false

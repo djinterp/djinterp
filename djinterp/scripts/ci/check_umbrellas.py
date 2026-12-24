@@ -39,6 +39,9 @@ NAMED = {
 LEFT_OUT = {
     # the workings of <=> below the names std has
     'compare': {'synth_three_way.hpp'},
+    # the overloads that take a std::locale: it brings <locale> in, so it is
+    # asked for
+    'format':  {'format_locale.hpp'},
     # two traits of std's <iterator>, and one that needs what is not here yet
     'ranges':  {'basic_const_iterator.hpp', 'iter_move.hpp',
                 'range_common_reference.hpp'},

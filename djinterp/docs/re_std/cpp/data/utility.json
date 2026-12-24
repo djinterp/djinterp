@@ -1,6 +1,6 @@
 {
   "header": "<utility>",
-  "subtitle": "Measured 2026-12-21: 42 of 43 rows work (11 from C++98, 28 from C++11, 3 from C++14). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept.",
+  "subtitle": "Measured 2026-12-24: 43 of 43 rows work (11 from C++98, 28 from C++11, 3 from C++14, 1 from C++20). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept.",
   "legend_blurb": "Per-symbol coverage of the C++ <utility> header. Foundational symbols shipped 2026-04-30; tail shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept (blocked on is_copy_constructible).",
   "symbols": [
     {
@@ -370,18 +370,18 @@
       "name": "operator<=> (pair)",
       "group": "Pair comparisons",
       "primary_in": "C++20",
-      "secondary_min": null,
+      "secondary_min": "C++20",
       "constexpr_in_primary": "C++20",
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++20",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Shipped 2026-05-17 in utility/pair_compare_three_way.hpp. Two-step lexicographic three-way comparison written inline (pair has fixed arity 2 — no recursive helper needed). Result type is common_comparison_category_t over the two per-element <=> result types. Each per-element <=> result is static_cast'd to the common type before comparison-vs-0 and return. Measured 2026-12-21: refuses to instantiate: it folds the std:: categories the built-in <=> gives with re_std's fold, which ranks re_std's own and answers void.",
+      "notes": "By first and then by second. Of the common category of the two; an element that has < and no <=> is ordered by it.",
       "depends_on": [],
-      "failure_reason": "TODO - not yet documented.",
+      "failure_reason": "operator<=>: C++20 language feature.",
       "reexport": false
     },
     {

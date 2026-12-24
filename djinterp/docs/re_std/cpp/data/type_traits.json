@@ -1979,7 +1979,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": "Forwards add_lvalue_reference<T>::type to is_swappable_with on both sides; non-referenceable types yield false_type via SFINAE. Measured 2026-12-21: answers true for types that cannot be swapped (const int, a function, a type whose move is deleted), because re_std::swap is not constrained.",
+      "notes": "Forwards add_lvalue_reference<T>::type to is_swappable_with on both sides; non-referenceable types yield false_type via SFINAE.",
       "depends_on": [],
       "failure_reason": "SFINAE probe requires decltype + declval + rvalue refs (C++11+); a static false_type fallback would be wrong for built-in types.",
       "reexport": false
@@ -1997,7 +1997,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": "Bidirectional swap-call SFINAE probe in a dedicated lookup namespace with `using re_std::swap;`. Both directions must be well-formed. Measured 2026-12-21: as is_swappable.",
+      "notes": "Bidirectional swap-call SFINAE probe in a dedicated lookup namespace with `using re_std::swap;`. Both directions must be well-formed.",
       "depends_on": [],
       "failure_reason": "SFINAE probe requires decltype + declval + rvalue refs (C++11+).",
       "reexport": false
@@ -2015,7 +2015,7 @@
       "t_alias_in": null,
       "v_var_in": "C++17",
       "deprecated_in": null,
-      "notes": "Forwards add_lvalue_reference<T>::type to is_nothrow_swappable_with. Measured 2026-12-21: answers false for an array of int, where std says true.",
+      "notes": "Forwards add_lvalue_reference<T>::type to is_nothrow_swappable_with.",
       "depends_on": [],
       "failure_reason": "Requires noexcept operator + is_swappable_with machinery (C++11+).",
       "reexport": false

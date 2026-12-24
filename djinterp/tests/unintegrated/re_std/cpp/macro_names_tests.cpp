@@ -159,6 +159,8 @@
 #include "../../../../inc/re_std/cpp/cstdint/cstdint"
 #include "../../../../inc/re_std/cpp/cstdlib/cstdlib"
 #include "../../../../inc/re_std/cpp/expected/expected_umbrella"
+#include "../../../../inc/re_std/cpp/format/format"
+#include "../../../../inc/re_std/cpp/format/format_locale.hpp"
 #include "../../../../inc/re_std/cpp/initializer_list/initializer_list"
 #include "../../../../inc/re_std/cpp/limits/limits"
 #include "../../../../inc/re_std/cpp/new/new_umbrella"

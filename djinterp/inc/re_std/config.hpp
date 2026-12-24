@@ -38,7 +38,7 @@
 * path:      /inc/re_std/config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -112,7 +112,8 @@ TABLE OF CONTENTS
 //------------------------------------------------------------------------------
 // 2.1.1
 // RE_STD_LANG_HAS_RVALUE_REFERENCES, ..._VARIADIC_TEMPLATES,
-// ..._ALIAS_TEMPLATES, ..._VARIABLE_TEMPLATES, ..._INLINE_VARIABLES
+// ..._ALIAS_TEMPLATES, ..._VARIABLE_TEMPLATES, ..._INLINE_VARIABLES,
+// ..._CONSTEVAL
 //   macro: 1 when the compiler reports the feature through its standard
 // feature-test macro (__cpp_rvalue_references, ...), else 0.
 #ifndef RE_STD_LANG_HAS_RVALUE_REFERENCES
@@ -154,6 +155,14 @@ TABLE OF CONTENTS
         #define RE_STD_LANG_HAS_INLINE_VARIABLES 0
     #endif  // __cpp_inline_variables
 #endif  // RE_STD_LANG_HAS_INLINE_VARIABLES
+
+#ifndef RE_STD_LANG_HAS_CONSTEVAL
+    #ifdef __cpp_consteval
+        #define RE_STD_LANG_HAS_CONSTEVAL 1
+    #else
+        #define RE_STD_LANG_HAS_CONSTEVAL 0
+    #endif  // __cpp_consteval
+#endif  // RE_STD_LANG_HAS_CONSTEVAL
 
 
 //==============================================================================

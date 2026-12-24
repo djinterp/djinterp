@@ -1,6 +1,6 @@
 {
   "header": "<variant>",
-  "subtitle": "Measured 2026-12-21: 14 of 15 rows work (14 from C++11). std::variant<Ts...> — C++17's type-safe discriminated union. re_std back-ports to C++11 (runtime correctness) across 12 granular headers. SHIPPED: variant<Ts...> with all 6 ctor flavours (default, copy, move, forwarding-from-U with two-pass exact-match preference, in_place_type, in_place_index), complete assignment + emplace + member swap, observers (index, valueless_by_exception), monostate unit type, bad_variant_access exception with three-fallback inheritance chain, variant_npos sentinel, variant_size + variant_alternative traits with cv-qualified passthrough, holds_alternative<T> with exactly-once enforcement, get<I>/get<T> (8 ref-qualified overloads each), get_if<I>/get_if<T> (4 overloads each, pointer-returning non-throwing), single-variant visit with recursive index-dispatch (works for void and non-void return types), the six legacy relational operators with valueless-state semantics per [variant.relops], non-member swap, deduction guides... DEFERRED: operator<=> (separate C++20 phase), visit<R> explicit return type, multi-variant visit (recursive expansion), hash<variant> (blocked on <functional>), reference alternatives, allocator-aware ctors, conditional triviality, full constexpr surface. FORWARDING CTOR DIVERGENCE: re_std uses two-pass exact-match-preferred / first-constructible-fallback selection. Matches std for the common cases (variant<int,double,string> v=3.14 -> double; variant<int,string> v=\"literal\" -> string); diverges only when multiple alternatives are convertible from the same source with no exact match.",
+  "subtitle": "Measured 2026-12-24: 15 of 15 rows work (14 from C++11, 1 from C++20). std::variant<Ts...> — C++17's type-safe discriminated union. re_std back-ports to C++11 (runtime correctness) across 12 granular headers. SHIPPED: variant<Ts...> with all 6 ctor flavours (default, copy, move, forwarding-from-U with two-pass exact-match preference, in_place_type, in_place_index), complete assignment + emplace + member swap, observers (index, valueless_by_exception), monostate unit type, bad_variant_access exception with three-fallback inheritance chain, variant_npos sentinel, variant_size + variant_alternative traits with cv-qualified passthrough, holds_alternative<T> with exactly-once enforcement, get<I>/get<T> (8 ref-qualified overloads each), get_if<I>/get_if<T> (4 overloads each, pointer-returning non-throwing), single-variant visit with recursive index-dispatch (works for void and non-void return types), the six legacy relational operators with valueless-state semantics per [variant.relops], non-member swap, deduction guides... DEFERRED: operator<=> (separate C++20 phase), visit<R> explicit return type, multi-variant visit (recursive expansion), hash<variant> (blocked on <functional>), reference alternatives, allocator-aware ctors, conditional triviality, full constexpr surface. FORWARDING CTOR DIVERGENCE: re_std uses two-pass exact-match-preferred / first-constructible-fallback selection. Matches std for the common cases (variant<int,double,string> v=3.14 -> double; variant<int,string> v=\"literal\" -> string); diverges only when multiple alternatives are convertible from the same source with no exact match.",
   "legend_blurb": "Per-symbol coverage of the C++17 <variant> header. Shipped on C++11+ (no C++98 path — needs variadic templates + union-with-non-trivial-members). 6-year back-port to C++11. Constexpr surface and operator<=> deferred.",
   "symbols": [
     {
@@ -223,21 +223,21 @@
       "name": "operator<=> (variant)",
       "group": "Comparisons",
       "primary_in": "C++20",
-      "secondary_min": null,
+      "secondary_min": "C++20",
       "constexpr_in_primary": "C++20",
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++20",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Deferred to a follow-up phase. The recursive index-dispatch pattern used by the legacy operators generalises, but the result-type plumbing (common_comparison_category_t over all alternatives) interacts with the deferred <compare> Phase C6 work. Tracked here so the Coverage Failures sheet surfaces it. Measured 2026-12-21: declared at C++20, and refuses to instantiate: it folds the std:: categories the built-in <=> gives with re_std's fold, which ranks re_std's own and answers void.",
+      "notes": "By index first, a valueless variant before every other, and then by the alternative. Of the common category of the alternatives' own.",
       "depends_on": [
         "<compare>"
       ],
       "dep_status": "stale",
-      "failure_reason": "Deferred — needs common_comparison_category_t over all alternatives' <=> result types (interacts with deferred <compare> Phase C6 floating-point total-order work). C++20 spaceship operator itself is a language feature; can ship from C++20.",
+      "failure_reason": "operator<=>: C++20 language feature.",
       "reexport": false
     },
     {

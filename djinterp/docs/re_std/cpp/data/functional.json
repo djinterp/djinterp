@@ -1,6 +1,6 @@
 {
   "header": "<functional>",
-  "subtitle": "Measured 2026-12-21: 44 of 44 rows work (22 from C++98, 22 from C++11). Per-symbol coverage of the C++ <functional> header. 34 of 44 symbols shipped: the 33-symbol first batch (function objects, reference wrappers, invoke family, bind-support trait primaries, bad_function_call, hash) plus re_std::function. The remaining 10 are deferred — move_only_function / copyable_function / function_ref pending signature-qualifier parsing, the bind family pending re_std::tuple, and the searchers pending re_std::algorithm.",
+  "subtitle": "Measured 2026-12-24: 44 of 44 rows work (22 from C++98, 22 from C++11). Per-symbol coverage of the C++ <functional> header. 34 of 44 symbols shipped: the 33-symbol first batch (function objects, reference wrappers, invoke family, bind-support trait primaries, bad_function_call, hash) plus re_std::function. The remaining 10 are deferred — move_only_function / copyable_function / function_ref pending signature-qualifier parsing, the bind family pending re_std::tuple, and the searchers pending re_std::algorithm.",
   "legend_blurb": "Per-symbol coverage of C++ <functional>. 34/44 shipped (function objects, reference wrappers, the invoke family, hash, and re_std::function); move_only_function / copyable_function / function_ref, the bind family, and the searchers are deferred.",
   "symbols": [
     {
@@ -520,7 +520,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Move-only counterpart to function. Supports cv-, ref-, and noexcept-qualified call signatures. Measured 2026-12-21: works from C++11. Its umbrella, functional.hpp, does not include it.",
+      "notes": "Move-only counterpart to function. Supports cv-, ref-, and noexcept-qualified call signatures.",
       "depends_on": [],
       "failure_reason": "Variadic templates and rvalue references.",
       "reexport": false
@@ -538,7 +538,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "C++26 successor to function with the same qualifier surface as move_only_function. Measured 2026-12-21: works from C++11. Its umbrella, functional.hpp, does not include it.",
+      "notes": "C++26 successor to function with the same qualifier surface as move_only_function.",
       "depends_on": [],
       "failure_reason": "Variadic templates and rvalue references.",
       "reexport": false
@@ -556,7 +556,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Non-owning callable view. Trivially constexpr-friendly (no allocation). Measured 2026-12-21: works from C++11. Its umbrella, functional.hpp, does not include it.",
+      "notes": "Non-owning callable view. Trivially constexpr-friendly (no allocation).",
       "depends_on": [],
       "failure_reason": "Variadic templates and rvalue references.",
       "reexport": false
@@ -574,7 +574,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Partial-application binder. Result is callable; not constexpr in std (the call uses invoke + tuple-like storage of arguments). Measured 2026-12-21: works from C++11. Its umbrella, functional.hpp, does not include it.",
+      "notes": "Partial-application binder. Result is callable; not constexpr in std (the call uses invoke + tuple-like storage of arguments).",
       "depends_on": [],
       "dep_status": "shipped",
       "failure_reason": "Variadic templates and rvalue references.",
@@ -667,7 +667,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Inline-namespace constants used by bind. The standard guarantees at least _1 through _10. re_std will provide the same range. Measured 2026-12-21: works from C++11. Its umbrella, functional.hpp, does not include it.",
+      "notes": "Inline-namespace constants used by bind. The standard guarantees at least _1 through _10. re_std will provide the same range.",
       "depends_on": [],
       "failure_reason": "Variadic templates and rvalue references.",
       "reexport": false
@@ -757,7 +757,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Trivial naive searcher. The default for std::search. Measured 2026-12-21: works from C++11. Its umbrella, functional.hpp, does not include it.",
+      "notes": "Trivial naive searcher. The default for std::search.",
       "depends_on": [],
       "dep_status": "shipped",
       "failure_reason": "Variadic templates and rvalue references.",
@@ -776,7 +776,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Boyer-Moore string searcher. Precomputes bad-character and good-suffix tables in its ctor; never constexpr (heap-allocated tables). Measured 2026-12-21: works from C++11. Its umbrella, functional.hpp, does not include it.",
+      "notes": "Boyer-Moore string searcher. Precomputes bad-character and good-suffix tables in its ctor; never constexpr (heap-allocated tables).",
       "depends_on": [],
       "dep_status": "shipped",
       "failure_reason": "Variadic templates and rvalue references.",
@@ -795,7 +795,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Boyer-Moore-Horspool string searcher. Smaller table than full BM; never constexpr. Measured 2026-12-21: works from C++11. Its umbrella, functional.hpp, does not include it.",
+      "notes": "Boyer-Moore-Horspool string searcher. Smaller table than full BM; never constexpr.",
       "depends_on": [],
       "dep_status": "shipped",
       "failure_reason": "Variadic templates and rvalue references.",

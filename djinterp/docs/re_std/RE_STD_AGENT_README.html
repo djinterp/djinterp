@@ -232,8 +232,8 @@
 <h1 id="re_std---agent-implementation-guide">re_std - Agent
 Implementation Guide</h1>
 <blockquote>
-<p><strong>Last updated:</strong> 2026-12-22, against the tree at
-5626c770e. <strong>For:</strong> whoever writes or changes a header
+<p><strong>Last updated:</strong> 2026-12-24, against the tree at
+fa5de1993. <strong>For:</strong> whoever writes or changes a header
 under <code>inc/re_std/</code>. <strong>What is true now:</strong>
 counts, floors and known defects are measured, and live in <a
 href="re_std_modules.html">re_std_modules.html</a> and <a
@@ -285,8 +285,10 @@ whose rules the body meets.</li>
 src/re_std/c/cstdint/dstdint.c   dstdint.h&#39;s compile-time checks
 tests/re_std/                    the suites
 docs/re_std/                     these pages, the catalogue, the workbooks
-scripts/re_std/                  the workbook tool, measure_re_std.py, and
-                                 port_math_kernels.py</code></pre>
+scripts/re_std/                  the workbook tool, measure_re_std.py,
+                                 port_math_kernels.py,
+                                 gen_charconv_powers.py and
+                                 gen_format_characters.py</code></pre>
 <p>There is no <code>internal/</code> folder. Helpers live in
 <code>namespace internal</code> beside what uses them.</p>
 <p><strong>Umbrella names are not uniform.</strong> Most have no
@@ -350,7 +352,10 @@ language and the runtime own (<code>&lt;cstddef&gt;</code>,
 headers a module re-exports or, as <code>&lt;cmath&gt;</code>, calls at
 run time. For an operator on std's streams, <code>&lt;iosfwd&gt;</code>
 alone: the operator's body is a template, and whoever has a stream has
-its header.</li>
+its header. It names no <code>streamsize</code>, which is
+<code>&lt;ios&gt;</code>'s. For what re_std has no
+container of, std's: <code>&lt;vector&gt;</code>, in
+<code>&lt;random&gt;</code>'s seeds and weights.</li>
 <li>Fixed-width integers come from <code>cpp/cstdint/cstdint.hpp</code>.
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
@@ -361,15 +366,20 @@ its own.</li>
 <code>reference_wrapper</code> rather than include it, for that
 reason.</li>
 </ul>
-<p>Fourteen includes break the rule today:
+<p>Nineteen includes break the rule today:
 <code>&lt;type_traits&gt;</code> in <code>gcd</code>, <code>lcm</code>,
-<code>midpoint</code> and <code>intcmp</code>;
-<code>&lt;utility&gt;</code> in <code>any</code>, <code>array</code>,
-<code>expected</code> and <code>variant</code>;
-<code>&lt;algorithm&gt;</code> in <code>expected</code>;
-<code>&lt;string&gt;</code> in <code>string_view</code>; and
-<code>&lt;iterator&gt;</code> in <code>iterator_traits</code>, which
-needs it to read the tags of std's iterators.</p>
+<code>midpoint</code> and <code>intcmp</code>, and
+<code>&lt;limits&gt;</code> in the last; <code>&lt;utility&gt;</code> in
+<code>any</code>, <code>expected</code> and <code>variant</code>, and,
+for <code>std::tuple_size</code> and <code>std::tuple_element</code>, in
+<code>array</code>, <code>tuple</code> and <code>format_traits</code>;
+and <code>&lt;iterator&gt;</code> in <code>iterator_traits</code>,
+<code>reverse_iterator</code>, <code>pointer_iterator</code>,
+<code>basic_string_view</code> and <code>format_sink</code>, which read
+or give the tags of std's iterators, ask its concepts, or know its
+<code>back_insert_iterator</code>. <code>format_locale.hpp</code>
+includes <code>&lt;locale&gt;</code> and <code>&lt;string&gt;</code>,
+which is what it is for; the umbrella leaves it out.</p>
 <hr />
 <h2 id="configuration">Configuration</h2>
 <p>Everything is in <code>config.h</code> and <code>config.hpp</code>.
@@ -409,8 +419,8 @@ C++11</td>
 <tbody>
 <tr class="odd">
 <td><code>RE_STD_LANG_IS_CPP11_OR_HIGHER</code>, <code>_CPP14_</code>,
-<code>_CPP17_</code>, <code>_CPP20_</code></td>
-<td>the level is at least that one</td>
+<code>_CPP17_</code>, <code>_CPP20_</code>, <code>_CPP26_</code></td>
+<td>the level is at least that one; there is none for C++23</td>
 </tr>
 <tr class="even">
 <td><code>RE_STD_LANG_IS_C99_OR_HIGHER</code></td>
@@ -623,15 +633,27 @@ or <code>constant_real</code>.</p></li>
 <p><strong>Not edited here:</strong> <code>kernel_*.hpp</code>, in
 <code>cmath/</code> and <code>complex/</code>.
 <code>scripts/re_std/port_math_kernels.py</code> writes them from
-djinterp's math module. Fix a kernel there and run the script. Where a
-fix there has to wait, its <code>COMPLEX_MENDS</code> holds it, and the
-script stops once it is no longer needed.</p>
+djinterp's math module. Fix a kernel there and run the script. Where that
+text computes a NaN, which no constant expression may, its
+<code>COMPLEX_MENDS</code> has the NaN returned instead, and the script
+stops once a change there is no longer needed. Nor
+<code>charconv/charconv_powers.hpp</code>, which
+<code>scripts/re_std/gen_charconv_powers.py</code> writes, or
+<code>format/format_characters.hpp</code>, which
+<code>gen_format_characters.py</code> writes from Unicode's data. All
+three scripts take <code>--check</code>.</p>
 <h3 id="names-a-macro-may-have">Names a macro may have</h3>
 <p><code>&lt;windows.h&gt;</code> defines <code>near</code>,
 <code>far</code> and <code>small</code>, and <code>min</code> and
 <code>max</code> too. A variable with one of those names does not
 compile after it, so take another, and write
-<code>(limits::max)()</code>.</p>
+<code>(limits::max)()</code>, where a class declares a <code>min</code>
+or <code>max</code> of its own too.
+<code>tests/unintegrated/re_std/cpp/macro_names_tests.cpp</code> reads
+every umbrella after those words: add a new one to it. It takes in the
+standard library first, for libstdc++ undefines <code>min</code> and
+<code>max</code> at the first of its headers and hides the fault from a
+shorter test.</p>
 <h3 id="one-template-for-an-overload-set">One template for an overload
 set</h3>
 <p><code>&lt;cmath&gt;</code>'s functions are one template each over
@@ -640,6 +662,14 @@ in: an integer counts as <code>double</code>, and the widest type wins.
 Being a template, re_std's <code>floor(double)</code> also loses to the
 C library's <code>::floor</code> where a using-directive makes both
 visible, so the call is not ambiguous.</p>
+<h3 id="operators-of-many-classes">Operators of many classes</h3>
+<p>Where many classes need the same <code>==</code>, <code>!=</code>,
+<code>&lt;&lt;</code> and <code>&gt;&gt;</code>, write them once.
+<code>&lt;random&gt;</code>'s engines and distributions derive from
+<code>internal::random_object</code>, whose operators call the class's
+own <code>same</code>, <code>write</code> and <code>read</code>; the
+class names one friend. <code>&gt;&gt;</code> reads into a copy, so a
+text that is wrong leaves the object as it was.</p>
 <h3 id="marking-re-exports">Marking re-exports</h3>
 <p>Some entities cannot be reimplemented: <code>operator new</code>,
 <code>type_info</code>, <code>bad_cast</code>, the
@@ -681,6 +711,13 @@ operator disappears or stops compiling. <code>tuple</code>,
 <li><strong>Both arms of a conditional expression are
 instantiated.</strong> Drive compile-time recursion with a
 specialization.</li>
+<li><p><strong><code>long long</code> has no traits at C++98.</strong>
+<code>is_integral</code>, <code>is_unsigned</code> and
+<code>numeric_limits</code> know it from C++11, though
+<code>RE_STD_HAS_LONG_LONG</code> may be 1 below, and
+<code>uint64_t</code> is it on a 32-bit target.
+<code>&lt;random&gt;</code>'s <code>internal::random_integer</code> does
+know it.</p></li>
 <li><strong>Narrow types promote to <code>int</code> before a
 shift.</strong> Cast back.</li>
 <li><strong>A forwarding constructor can take a copy's place.</strong>
@@ -691,6 +728,28 @@ is an alias.</li>
 there.</strong> <code>elements_view</code> calls <code>get</code> on a
 pair without including <code>pair_get.hpp</code>, and works or not by
 include order.</li>
+<li><strong>A type that does not depend on the parameters has to be
+whole where a template is written.</strong> <code>valarray</code>'s
+operators return <code>valarray&lt;bool&gt;</code>, from a base of
+<code>valarray</code>, before there is one. Name such a type through a
+trait of the parameter.</li>
+<li><strong>What is written in a constant expression may be an extended
+value on the x87.</strong> <code>f() == 0.1</code> compares with a long
+double there. Cast the literal, or keep it in an object.</li>
+<li><strong>In a constant expression two pointers into different arrays
+have no order,</strong> and Clang does not compare the address of a
+literal with <code>==</code> either. Ask
+<code>internal::char_traits_holds</code>, which asks the
+compiler.</li>
+<li><strong>A member of a union begins to live in a constant expression
+by a plain assignment only if its type is trivial.</strong> GCC lets a
+class with constructors through, and Clang does not. Keep a struct of
+its parts in the union, and make the class of them when it is
+asked for.</li>
+<li><strong>A macro that does not exist is 0 in an
+<code>#if</code>,</strong> without a word:
+<code>#if !RE_STD_LANG_IS_CPP26_OR_HIGHER</code> was true at C++26 until
+<code>config.h</code> had it. There is none for C++23.</li>
 </ol>
 <hr />
 <h2 id="adding-a-facility">Adding a facility</h2>
@@ -735,8 +794,13 @@ tested everywhere. A type that is std's own where std has it is a
 different promise, and the backport library's to make (LIB4).</p>
 <p><strong>May <code>re_std::</code> and <code>std::</code> types be
 mixed?</strong> They are different types.
-<code>re_std::string_view</code> converts from <code>std::string</code>;
-the other way there is no conversion.</p>
+<code>re_std::string_view</code> converts from <code>std::string</code>,
+and <code>re_std::string</code> takes one wherever it takes a view; the
+other way there is no conversion, but there are iterators. An iterator
+or a <code>reverse_iterator</code> of re_std's goes to std's algorithms
+and containers: a new iterator class gives std's tag for its
+<code>iterator_category</code>, which re_std's
+<code>iterator_traits</code> reads as its own.</p>
 <p><strong>Where do macros for language features go?</strong> Not here.
 re_std takes std's surface alone. Concept macros, a <code>typeof</code>,
 closure macros and the like are the backport library's (LIB2).</p>

@@ -1,6 +1,6 @@
 {
   "header": "<compare>",
-  "subtitle": "Measured 2026-12-21: 11 of 17 rows work (8 from C++11, 3 from C++20). Per-symbol coverage of the C++ <compare> header (C++20). Phases C1-C5 (2026-05-17) shipped all 17 catalogued symbols: ordering category classes (C1) back-ported to C++11+ via the literal_zero_helper trick; helper meta-functions common_comparison_category + compare_three_way_result (C2); concepts three_way_comparable / three_way_comparable_with as SFINAE traits (C3); compare_three_way function object and the strong_order/weak_order/partial_order niebloids using the priority<N> + ADL-poison-pill pattern (C4); compare_*_order_fallback CPOs synthesising the appropriate category from `==` and `<` when the primary niebloid is ill-formed (C5). Phase C6 deferred — the floating-point special case in the strong_order / weak_order niebloids (deterministic total order over NaN bit patterns).",
+  "subtitle": "Measured 2026-12-24: 14 of 17 rows work (8 from C++11, 6 from C++20). Per-symbol coverage of the C++ <compare> header (C++20). Phases C1-C5 (2026-05-17) shipped all 17 catalogued symbols: ordering category classes (C1) back-ported to C++11+ via the literal_zero_helper trick; helper meta-functions common_comparison_category + compare_three_way_result (C2); concepts three_way_comparable / three_way_comparable_with as SFINAE traits (C3); compare_three_way function object and the strong_order/weak_order/partial_order niebloids using the priority<N> + ADL-poison-pill pattern (C4); compare_*_order_fallback CPOs synthesising the appropriate category from `==` and `<` when the primary niebloid is ill-formed (C5). Phase C6 deferred — the floating-point special case in the strong_order / weak_order niebloids (deterministic total order over NaN bit patterns).",
   "legend_blurb": "Per-symbol coverage of the C++ <compare> header (C++20). Phases C1-C5 (2026-05-17) shipped all 17 catalogued symbols: ordering category classes (C1) back-ported to C++11+; helper meta-functions (C2); concepts three_way_comparable / three_way_comparable_with as SFINAE traits (C3); compare_three_way + strong_order/weak_order/partial_order niebloids (C4); the three compare_*_order_fallback synthesising CPOs (C5). Phase C6 deferred — FP-only special case in strong_order / weak_order for deterministic total order over NaN bit patterns.",
   "symbols": [
     {
@@ -205,7 +205,7 @@
       "name": "strong_order",
       "group": "Customisation point objects",
       "primary_in": "C++20",
-      "secondary_min": null,
+      "secondary_min": "C++20",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -214,16 +214,16 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Shipped Phase C4. Niebloid using the same priority<N> + ADL-poison-pill pattern as the ranges:: CPOs (R24). Dispatch hierarchy: priority<2> for ADL strong_order(t, u) cast through strong_ordering ctor; priority<1> for built-in <=> cast through strong_ordering ctor; otherwise ill-formed. The std-mandated floating-point special case (deterministic total order over NaN bit patterns) is NOT shipped — FP inputs that compare unordered will fail to convert from partial_ordering to strong_ordering. Definition gated on C++20 since the body uses <=>. Measured 2026-12-21: declared, and refuses every type: the call finds no overload even for two ints.",
+      "notes": "Shipped Phase C4. Niebloid using the same priority<N> + ADL-poison-pill pattern as the ranges:: CPOs (R24). Dispatch hierarchy: priority<2> for ADL strong_order(t, u) cast through strong_ordering ctor; priority<1> for built-in <=> cast through strong_ordering ctor; otherwise ill-formed. The std-mandated floating-point special case (deterministic total order over NaN bit patterns) is NOT shipped — FP inputs that compare unordered will fail to convert from partial_ordering to strong_ordering. Definition gated on C++20 since the body uses <=>. Measured 2026-12-24: works for a type with a <=> of its own strength. It refuses a floating-point number, which std orders by totalOrder.",
       "depends_on": [],
-      "failure_reason": "Body requires C++20 operator<=>. FP special case deferred to Phase C5.",
+      "failure_reason": "Concepts: C++20 language feature.",
       "reexport": false
     },
     {
       "name": "weak_order",
       "group": "Customisation point objects",
       "primary_in": "C++20",
-      "secondary_min": null,
+      "secondary_min": "C++20",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -232,16 +232,16 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Shipped Phase C4 alongside strong_order. Same priority<N> + ADL pattern; result-cast target is weak_ordering. FP special case deferred (same scope notes as strong_order). Body gated on C++20. Measured 2026-12-21: declared, and refuses every type: the call finds no overload even for two ints.",
+      "notes": "Shipped Phase C4 alongside strong_order. Same priority<N> + ADL pattern; result-cast target is weak_ordering. FP special case deferred (same scope notes as strong_order). Body gated on C++20. Measured 2026-12-24: works for a type with a <=> of its own strength. It refuses a floating-point number, which std orders by totalOrder.",
       "depends_on": [],
-      "failure_reason": "Body requires C++20 operator<=>. FP special case deferred to Phase C5.",
+      "failure_reason": "Concepts: C++20 language feature.",
       "reexport": false
     },
     {
       "name": "partial_order",
       "group": "Customisation point objects",
       "primary_in": "C++20",
-      "secondary_min": null,
+      "secondary_min": "C++20",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -250,9 +250,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Shipped Phase C4. Same priority<N> + ADL pattern; result-cast target is partial_ordering. Most permissive of the three _order niebloids: every category converts to partial_ordering via the implicit operator partial_ordering() on weak_ordering and strong_ordering, so user types whose <=> returns strong or weak ordering still work through path (c). Body gated on C++20. Measured 2026-12-21: declared, and refuses every type: the call finds no overload even for two ints.",
+      "notes": "Shipped Phase C4. Same priority<N> + ADL pattern; result-cast target is partial_ordering. Most permissive of the three _order niebloids: every category converts to partial_ordering via the implicit operator partial_ordering() on weak_ordering and strong_ordering, so user types whose <=> returns strong or weak ordering still work through path (c). Body gated on C++20. Measured 2026-12-24: works for a type with a <=> of its own strength.",
       "depends_on": [],
-      "failure_reason": "Body requires C++20 operator<=>.",
+      "failure_reason": "Concepts: C++20 language feature.",
       "reexport": false
     },
     {
