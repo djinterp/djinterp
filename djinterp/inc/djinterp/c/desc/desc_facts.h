@@ -268,7 +268,9 @@ typedef int (*fn_desc_describer)(const void*          _object,
 // 3.1.3
 // fn_desc_put
 //   function pointer: where a text describer's words go. It returns 0 to go
-// on, and anything else to stop.
+// on, and anything else to stop. Each piece holds whole UTF-8 characters: the
+// JSON machine and the text machine's line escape a piece at a time, so a
+// character cut between two pieces comes out as two invalid ones.
 typedef int (*fn_desc_put)(void*       _context,
                            const char* _text,
                            size_t      _size);

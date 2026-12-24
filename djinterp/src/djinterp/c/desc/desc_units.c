@@ -15,7 +15,7 @@
 * path:      /src/djinterp/c/desc/desc_units.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_units.h"  // corresponding header
 
@@ -87,17 +87,20 @@ d_internal_desc_put(
         return;
     }
 
-    // a sentence's first letter goes up to a capital
-    if (_run->capital != 0u)
+    // a sentence's first letter goes up to a capital; a first character
+    // past ASCII is left whole, since toupper knows bytes, not characters,
+    // and a character cut in two reaches a machine as two invalid pieces
+    if ( (_run->capital != 0u) &&
+         (((unsigned char)_text[0]) < 0x80u) )
     {
-        first         = (char)toupper((unsigned char)_text[0]);
-        _run->capital = 0u;
+        first = (char)toupper((unsigned char)_text[0]);
 
         // a put that refuses the capital stops the run
         if (_run->put(_run->context,
                       &first,
                       1u) != 0)
         {
+            _run->capital = 0u;
             _run->stopped = 1u;
 
             return;
@@ -106,6 +109,8 @@ d_internal_desc_put(
         ++_text;
         --_size;
     }
+
+    _run->capital = 0u;
 
     // the rest of the text; a put that refuses it stops the run
     if ( (_size != 0u) &&

@@ -576,6 +576,7 @@ d_internal_dcc_put_stop(
 
     return 1;
 }
+
 #endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS && D_DESC_BUILT(NAME, TYPE)
 
 // 1.4    A box
@@ -646,6 +647,108 @@ static const struct dj_desc_type dj_internal_dcc_box =
     d_internal_dcc_box_read,
     NULL
 };
+
+#if ( (D_CFG_DESC_ENABLED)  &&                                                 \
+      (D_CFG_DESC_UNITS)    &&                                                 \
+      D_DESC_BUILT(NAME, TYPE) )
+// dj_internal_dcc_etui_noun
+//   variable: a case's noun, "\u00e9tui", whose first character is two
+// bytes.
+static const struct dj_desc_op dj_internal_dcc_etui_noun[] =
+    { D_DESC_T("\xC3\xA9tui"), D_DESC_END };
+
+// dj_internal_dcc_etui_units
+//   variable: the case's units: its noun, at every ring.
+static const struct dj_desc_unit dj_internal_dcc_etui_units[] =
+{
+    D_DESC_UNIT(D_DESC_RING_NAME,
+                D_DESC_LAYER_TYPE,
+                D_DESC_SLOT_NOUN,
+                0u,
+                0u,
+                dj_internal_dcc_etui_noun)
+};
+
+// dj_internal_dcc_etui
+//   variable: the case's description: units alone.
+static const struct dj_desc_type dj_internal_dcc_etui =
+{
+    "dcc_etui",
+    "\xC3\xA9tui",
+    D_DESC_UNITS_TABLE(dj_internal_dcc_etui_units),
+    NULL,
+    0u,
+    NULL,
+    NULL,
+    NULL
+};
+
+// dj_tests_dcc_whole
+//   struct: a buffer, and whether a piece put into it began inside a
+// character.
+struct dj_tests_dcc_whole
+{
+    struct dj_desc_buffer buffer;
+    int                   cut;
+};
+
+/**
+ * @brief A put into a buffer that notes a piece beginning with a UTF-8
+ *        continuation byte: a character cut between two pieces.
+ *
+ * @param[in,out] _context  a struct dj_tests_dcc_whole.
+ * @param[in]     _text     the words.
+ * @param[in]     _size     their length.
+ * @return what d_desc_put_buffer says.
+ */
+static
+int
+d_internal_dcc_put_whole(
+    void*       _context,
+    const char* _text,
+    size_t      _size
+)
+{
+    struct dj_tests_dcc_whole* const whole =
+        (struct dj_tests_dcc_whole*)_context;
+
+    // a piece that begins inside a character
+    if ( (_size != 0u) &&
+         ((((unsigned char)_text[0]) & 0xC0u) == 0x80u) )
+    {
+        whole->cut = 1;
+    }
+
+    return d_desc_put_buffer(&whole->buffer,
+                             _text,
+                             _size);
+}
+
+/**
+ * @brief A text describer that says the case, its name ring, with a capital.
+ *
+ * @param[in]     _object   the case, unused but passed on.
+ * @param[in]     _put      where the words go.
+ * @param[in,out] _context  the put's own state.
+ * @return what d_desc_units_say says.
+ */
+static
+int
+d_internal_dcc_say_etui(
+    const void* _object,
+    fn_desc_put _put,
+    void*       _context
+)
+{
+    return d_desc_units_say(&dj_internal_dcc_etui,
+                            _object,
+                            D_DESC_RING_NAME,
+                            D_DESC_LAYERS_ALL,
+                            D_DESC_CAPITAL,
+                            _put,
+                            _context);
+}
+#endif  // D_CFG_DESC_ENABLED && D_CFG_DESC_UNITS && D_DESC_BUILT(NAME, TYPE)
 
 
 //==============================================================================
@@ -1614,7 +1717,9 @@ d_tests_dcc_units
   Tests the following:
   - units_say refuses a null type, object or put with -1
   - a put that asks to stop ends the prose with 1, after one call
-  - D_DESC_CAPITAL begins the sentence with a capital
+  - D_DESC_CAPITAL begins the sentence with a capital, and leaves a first
+    character past ASCII whole: no piece begins inside a character, and
+    the JSON machine, refusing invalid UTF-8, writes it as it is
 */
 static
 void
@@ -1628,9 +1733,10 @@ d_tests_dcc_units(
       (D_CFG_DESC_UNITS)    &&                                                 \
       D_DESC_BUILT(NAME, TYPE) )
     char                  text[32];
-    struct dj_desc_buffer buffer;
-    unsigned              box   = 3u;
-    unsigned              calls = 0u;
+    struct dj_desc_buffer     buffer;
+    struct dj_tests_dcc_whole whole;
+    unsigned                  box   = 3u;
+    unsigned                  calls = 0u;
 
     (void)d_test_suite_describe(_suite,
                                 "units_say's refusals, stop and capital");
@@ -1681,6 +1787,43 @@ d_tests_dcc_units(
                                      d_desc_put_buffer,
                                      &buffer) == 0) &&
                    (strcmp(text, "Box") == 0) ));
+
+    // a first character past ASCII: whole, in one piece
+    whole.cut = 0;
+    d_desc_buffer_init(&whole.buffer,
+                       text,
+                       sizeof(text));
+    D_TEST_CHECK(_suite,
+                 ( (d_internal_dcc_say_etui(&box,
+                                            d_internal_dcc_put_whole,
+                                            &whole) == 0)  &&
+                   (whole.cut == 0)                        &&
+                   (strcmp(text, "\xC3\xA9tui") == 0) ));
+
+#if D_DESC_MACHINE_BUILT(D_DESC_FORMAT_JSON)
+    {
+        struct dj_tests_dcc_out   out;
+        struct dj_desc_json_state state;
+        struct dj_desc_sink       sink;
+        int                       well = 0;
+
+        // through the JSON machine, refusing invalid UTF-8
+        d_desc_json_init(&state,
+                         d_internal_dcc_out_init(&out),
+                         D_DESC_JSON_UTF8_REFUSE);
+        d_desc_sink_init(&sink,
+                         d_desc_json_machine(),
+                         &state);
+        (void)d_desc_run_text(&sink,
+                              d_internal_dcc_say_etui,
+                              &box);
+        well = d_ostream_is_ok(&out.os);
+        D_TEST_CHECK(_suite,
+                     ( (well != 0) &&
+                       (strstr(d_internal_dcc_out_text(&out),
+                               "\"\xC3\xA9tui\"") != NULL) ));
+    }
+#endif
 #else
     (void)d_test_suite_skip(_suite,
                             "the name ring's type units are not built");
@@ -1699,6 +1842,8 @@ d_tests_dcc_buffer
   - a put that does not fit is cut to the room, the NUL kept, truncated
     set, and returns 1; and every put after it returns 1
   - with no room, a put returns 1 and writes nothing
+  - a cut never falls inside a UTF-8 character: it backs off to the
+    character's start
 */
 static
 void
@@ -1761,6 +1906,17 @@ d_tests_dcc_buffer(
                                       "",
                                       0u) == 1) &&
                    (buffer.size == 7u) ));
+
+    // room for "caf" and half of the e: the cut at the e's start
+    d_desc_buffer_init(&buffer,
+                       text,
+                       5u);
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_put_buffer(&buffer,
+                                      "caf\xC3\xA9",
+                                      5u) == 1)  &&
+                   (buffer.size == 3u)           &&
+                   (strcmp(text, "caf") == 0) ));
 
     return;
 }

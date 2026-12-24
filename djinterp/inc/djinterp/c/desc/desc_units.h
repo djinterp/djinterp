@@ -619,7 +619,8 @@ struct dj_desc_type
  * @param[in] _layers   the layers wanted, bits of enum dj_desc_layer; or
  *                      D_DESC_LAYERS_OPTION for desc.layers. Layers not built
  *                      are never shown.
- * @param[in] _flags    D_DESC_CAPITAL, or 0.
+ * @param[in] _flags    D_DESC_CAPITAL, or 0. A first character past ASCII
+ *                      is left as it is, whole.
  * @param[in] _put      where the text goes; it is only ever appended to.
  * @param[in] _context  the put's.
  * @return 0 once written; 1 when the put asked to stop; -1 for a null type,
@@ -641,7 +642,8 @@ d_desc_units_say(
 // 3.2.1
 // dj_desc_buffer
 //   struct: a caller's buffer as a put's context: text goes in as far as it
-// fits, always followed by a NUL, and `truncated` says whether all of it did.
+// fits, cut at a character's start, never inside a UTF-8 character; always
+// followed by a NUL; and `truncated` says whether all of it went in.
 struct dj_desc_buffer
 {
     char*    data;
@@ -683,6 +685,8 @@ d_desc_buffer_init(
  * @brief A put into a struct dj_desc_buffer, its context.
  *
  * @note Inline, but never forced: a caller passes its address.
+ * @note What does not fit is cut where a character starts, never inside a
+ *       UTF-8 character, so the text kept stays whole.
  *
  * @param[in,out] _context  the buffer, a struct dj_desc_buffer.
  * @param[in]     _text     the words.
@@ -706,10 +710,24 @@ d_desc_put_buffer(
         room = buffer->capacity - buffer->size - 1u;
     }
 
-    // what does not fit is cut
+    // what does not fit is cut where a character starts
     if (_size > room)
     {
-        _size             = room;
+        size_t keep = room;
+
+        // back off the continuation bytes the cut falls among: three at
+        // most, as many as a character has after its first byte
+        while ( (keep > 0u)           &&
+                ((room - keep) < 3u)  &&
+                ((((unsigned char)_text[keep]) & 0xC0u) == 0x80u) )
+        {
+            --keep;
+        }
+
+        // past three, the text is not UTF-8 there: cut where the room ends
+        _size             = ((((unsigned char)_text[keep]) & 0xC0u) == 0x80u)
+                                ? room
+                                : keep;
         buffer->truncated = 1u;
     }
 
