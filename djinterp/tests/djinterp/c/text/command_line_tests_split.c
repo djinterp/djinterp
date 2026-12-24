@@ -29,6 +29,8 @@
 
 // D_INTERNAL_TEXT
 //   macro: a string literal and its length less its NUL, as two arguments.
+// A macro because sizeof must see the literal itself: a function would get
+// a pointer, and lose the length of a literal with a NUL inside it.
 #define D_INTERNAL_TEXT(_literal)                                             \
     (_literal), (sizeof(_literal) - 1u)
 
@@ -159,8 +161,8 @@ d_internal_quotes(
     const char* _expected
 )
 {
-    char                       out[128];
-    struct dj_pack_buffer_sink buffer;
+    char                       out[128];  // filled before it is read
+    struct dj_pack_buffer_sink buffer;  // filled before it is read
 
     d_pack_buffer_sink_init(&buffer,
                             out,
@@ -250,8 +252,8 @@ d_tests_command_line_windows(void)
                                     0u,
                                     D_COMMAND_LINE_OK,
                                     "a\"b||"));
-    D_TEST_EXPECT(d_internal_splits(D_INTERNAL_TEXT("\"C:\\Program Files\\x.exe\""
-                                                    " -v"),
+    D_TEST_EXPECT(d_internal_splits(D_INTERNAL_TEXT("\"C:\\Program Files"
+                                                    "\\x.exe\" -v"),
                                     D_COMMAND_LINE_WINDOWS,
                                     D_COMMAND_LINE_PROGRAM_NAME,
                                     D_COMMAND_LINE_OK,
@@ -281,7 +283,8 @@ d_tests_command_line_gnu
 bool
 d_tests_command_line_gnu(void)
 {
-    D_TEST_EXPECT(d_internal_splits(D_INTERNAL_TEXT("-o 'a b' \"c\\\"d\" e\\ f"),
+    D_TEST_EXPECT(d_internal_splits(D_INTERNAL_TEXT("-o 'a b' \"c\\\"d\""
+                                                    " e\\ f"),
                                     D_COMMAND_LINE_GNU,
                                     0u,
                                     D_COMMAND_LINE_OK,
@@ -422,9 +425,9 @@ d_tests_command_line_round_trip(void)
         // a sweep of random words
         for (unsigned n = 0u; n < 3000u; ++n)
         {
-            char                       word[12];
-            char                       quoted[160];
-            struct dj_pack_buffer_sink buffer;
+            char                       word[12];  // filled before it is read
+            char                       quoted[160];  // filled before it is read
+            struct dj_pack_buffer_sink buffer;  // filled before it is read
             const size_t               length = n % sizeof(word);
 
             // random bytes, a third of them from the specials
