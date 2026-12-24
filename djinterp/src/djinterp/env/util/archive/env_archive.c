@@ -11,7 +11,7 @@
 * path:      /src/djinterp/env/util/archive/env_archive.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "../../../../../inc/djinterp/env/util/archive/env_archive.h"  // corresponding header
@@ -21,9 +21,11 @@
 #include <stdlib.h>  // getenv, or _dupenv_s and free (the Microsoft runtime)
 #include <string.h>  // memcpy, strchr, strlen
 #if D_INTERNAL_ENV_ARCHIVE_OS_WINDOWS
-    #include <io.h>      // _access
+    #include <io.h>        // _access
+    #include <sys/stat.h>  // _stat
 #elif !D_INTERNAL_ENV_ARCHIVE_OS_WASM_HOST
-    #include <unistd.h>  // access, X_OK
+    #include <sys/stat.h>  // stat, S_ISREG
+    #include <unistd.h>    // access, X_OK
 #endif
 
 
@@ -114,6 +116,39 @@ d_env_archive_libarchive_runtime_version(void)
 }
 
 /**
+ * @brief Says whether a path is a program: a file, and one the process may
+ *        execute. A directory passes the second test alone, being searched
+ *        with the same permission.
+ *
+ * @param[in] _path  the path.
+ * @return 1 when it is, 0 when it is not or can't be asked.
+ */
+static
+int
+internal_tool_runs(
+    const char* _path
+)
+{
+#if D_INTERNAL_ENV_ARCHIVE_OS_WINDOWS
+    struct _stat status;
+
+    return ( (D_INTERNAL_ENV_ARCHIVE_ACCESS(_path) == 0)  &&
+             (_stat(_path,
+                    &status) == 0)                        &&
+             ((status.st_mode & _S_IFMT) == _S_IFREG) ) ? 1 : 0;
+#elif D_INTERNAL_ENV_ARCHIVE_OS_WASM_HOST
+    return (D_INTERNAL_ENV_ARCHIVE_ACCESS(_path) == 0) ? 1 : 0;
+#else
+    struct stat status;
+
+    return ( (D_INTERNAL_ENV_ARCHIVE_ACCESS(_path) == 0)  &&
+             (stat(_path,
+                   &status) == 0)                         &&
+             S_ISREG(status.st_mode) ) ? 1 : 0;
+#endif
+}
+
+/**
  * @brief Says whether a directory holds the named file, with a suffix if one is
  *        given.
  *
@@ -161,7 +196,7 @@ internal_tool_exists_at(
 
     path[_dir_len + 1u + tool_len + suf_len] = '\0';
 
-    return (D_INTERNAL_ENV_ARCHIVE_ACCESS(path) == 0) ? 1 : 0;
+    return internal_tool_runs(path);
 }
 
 /**
@@ -259,7 +294,7 @@ d_env_archive_has_tool(
          (strchr(_tool_name,
                  '\\') != NULL) )
     {
-        return (D_INTERNAL_ENV_ARCHIVE_ACCESS(_tool_name) == 0) ? 1 : 0;
+        return internal_tool_runs(_tool_name);
     }
 
 #if D_ENV_COMPILER_MSVC_FAMILY
