@@ -35,7 +35,7 @@
 * path:      /inc/re_std/config.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -147,9 +147,11 @@ TABLE OF CONTENTS
 #endif
 
 // 2.2.2
-// RE_STD_LANG_IS_CPP11_OR_HIGHER, ..._CPP14_..., ..._CPP17_..., ..._CPP20_...
-//   macro: 1 when compiling C++11 (C++14, C++17, C++20) or later, else 0 -
-// in C too. As djinterp's D_ENV_LANG_IS_CPP*_OR_HIGHER.
+// RE_STD_LANG_IS_CPP11_OR_HIGHER, ..._CPP14_..., ..._CPP17_..., ..._CPP20_...,
+// ..._CPP26_...
+//   macro: 1 when compiling C++11 (C++14, C++17, C++20, C++26) or later, else
+// 0 - in C too. As djinterp's D_ENV_LANG_IS_CPP*_OR_HIGHER. A compiler says
+// C++26 with any number above C++23's until the standard's own is out.
 #ifndef RE_STD_LANG_IS_CPP11_OR_HIGHER
     #define RE_STD_LANG_IS_CPP11_OR_HIGHER                                     \
         (RE_STD_INTERNAL_CPLUSPLUS >= 201103L)
@@ -169,6 +171,11 @@ TABLE OF CONTENTS
     #define RE_STD_LANG_IS_CPP20_OR_HIGHER                                     \
         (RE_STD_INTERNAL_CPLUSPLUS >= 202002L)
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+#ifndef RE_STD_LANG_IS_CPP26_OR_HIGHER
+    #define RE_STD_LANG_IS_CPP26_OR_HIGHER                                     \
+        (RE_STD_INTERNAL_CPLUSPLUS > 202302L)
+#endif  // RE_STD_LANG_IS_CPP26_OR_HIGHER
 
 // 2.2.3
 // RE_STD_LANG_IS_C99_OR_HIGHER

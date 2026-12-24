@@ -412,7 +412,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Off-by-one: base() points one past the dereferenced element. Mutating ops (op++, op*, op->, op+=, op[]) are constexpr only on C++14+ via local RE_STD_CONSTEXPR_CPP14 macro. operator-> uses & on the dereference for non-pointer iterators (no addressof — would create a <memory> dependency). Std uses addressof in the reference branch; re_std matches std for raw pointers and most class iterators with operator->(). Measured 2026-12-21: works at C++98.",
+      "notes": "Off-by-one: base() points one past the dereferenced element. Mutating ops (op++, op*, op->, op+=, op[]) are constexpr only on C++14+ via local RE_STD_CONSTEXPR_CPP14 macro. operator-> uses & on the dereference for non-pointer iterators (no addressof — would create a <memory> dependency). Std uses addressof in the reference branch; re_std matches std for raw pointers and most class iterators with operator->(). Measured 2026-12-21: works at C++98. Its iterator_category is the iterator's own, and std's tag for a pointer, so that std's algorithms and containers take it (from 2026-12-23).",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false

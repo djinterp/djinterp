@@ -68,7 +68,7 @@
 * path:      /inc/re_std/cpp/chrono/chrono_literals.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_LITERALS_HPP
@@ -85,16 +85,6 @@
 #include "../ratio/ratio.hpp"           // ratio
 #include "../ratio/ratio_typedefs.hpp"  // milli, micro, nano
 
-
-// RE_STD_CHRONO_OPERATOR_MIN
-//   macro: the literal operator's name. In one token with its quotes, min is not
-// taken by the function-like macro <windows.h> defines unless NOMINMAX is; but
-// C++11 asks for a space there, so at that level a program needs NOMINMAX.
-#if RE_STD_LANG_IS_CPP14_OR_HIGHER
-    #define RE_STD_CHRONO_OPERATOR_MIN  operator""min
-#else
-    #define RE_STD_CHRONO_OPERATOR_MIN  operator"" min
-#endif
 
 namespace re_std
 {
@@ -156,14 +146,17 @@ inline namespace chrono_literals
      * @brief Makes a duration of minutes from an integer literal: minutes(_v).
      *
      * @note    Spelled min, not m, which would collide with a program's own
-     *          metres suffix.
+     *          metres suffix. The operator's name is in parentheses, so that
+     *          the function-like macro <windows.h> defines does not take it.
+     *          Without a space, "" and min are one token only where min is no
+     *          macro: GCC parts them where it is.
      *
      * @param[in] _v  the literal's value.
      * @return chrono::minutes(_v).
      */
     RE_STD_CONSTEXPR
     chrono::minutes
-    RE_STD_CHRONO_OPERATOR_MIN(
+    (operator"" min)(
         unsigned long long _v
     )
     {
@@ -179,7 +172,7 @@ inline namespace chrono_literals
      */
     RE_STD_CONSTEXPR
     chrono::duration<long double, ratio<60> >
-    RE_STD_CHRONO_OPERATOR_MIN(
+    (operator"" min)(
         long double _v
     )
     {

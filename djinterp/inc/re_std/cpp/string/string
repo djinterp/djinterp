@@ -1,0 +1,151 @@
+/*******************************************************************************
+* djinterp [re_std]                                                       string
+*
+* string umbrella header:
+*   Every facility of re_std's <string>: basic_string and the strings of the
+* standard's characters, their operators, their reading and writing, the numbers
+* in them, their hash and their literals. As std's does, it brings char_traits;
+* and it brings the whole of <string_view>, which a string converts to.
+*
+*   FROM C++98, with what a later standard added there too wherever the language
+* allows it. Each header says what a level changes.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <string>, or one of the
+* headers it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/string/string
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
+*                                                            revised: 2026.12.23
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+I.    CHARACTER TRAITS
+      ----------------
+
+II.   BASIC_STRING
+      ------------
+
+III.  THE STANDARD'S STRINGS
+      ----------------------
+
+IV.   OPERATORS AND SWAP
+      ------------------
+
+V.    ERASE
+      -----
+
+VI.   STREAMS
+      -------
+
+VII.  NUMBERS
+      -------
+
+VIII. HASH
+      ----
+
+IX.   LITERALS
+      --------
+
+X.    VIEWS
+      -----
+*/
+
+#ifndef RE_STD_STRING_STRING
+#define RE_STD_STRING_STRING 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+
+// =============================================================================
+// I.   CHARACTER TRAITS
+// =============================================================================
+
+#include "../string_view/char_traits.hpp"
+
+
+// =============================================================================
+// II.  BASIC_STRING
+// =============================================================================
+
+#include "./basic_string.hpp"
+
+
+// =============================================================================
+// III. THE STANDARD'S STRINGS
+// =============================================================================
+
+#include "./string_typedefs.hpp"
+
+
+// =============================================================================
+// IV.  OPERATORS AND SWAP
+// =============================================================================
+
+#include "./string_concatenate.hpp"
+#include "./string_compare.hpp"
+#include "./string_swap.hpp"
+
+
+// =============================================================================
+// V.   ERASE
+// =============================================================================
+
+#include "./string_erase.hpp"
+
+
+// =============================================================================
+// VI.  STREAMS
+// =============================================================================
+
+#include "./string_stream.hpp"
+
+
+// =============================================================================
+// VII. NUMBERS
+// =============================================================================
+
+#include "./string_to_integer.hpp"
+#include "./string_to_floating.hpp"
+#include "./to_string.hpp"
+#include "./to_wstring.hpp"
+
+
+// =============================================================================
+// VIII.HASH
+// =============================================================================
+
+#include "./string_hash.hpp"
+
+
+// =============================================================================
+// IX.  LITERALS
+// =============================================================================
+
+#include "./string_literals.hpp"
+
+
+// =============================================================================
+// X.   VIEWS
+// =============================================================================
+
+#include "../string_view/string_view"
+
+
+#endif  // RE_STD_STRING_STRING

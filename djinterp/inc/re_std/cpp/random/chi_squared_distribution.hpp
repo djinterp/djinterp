@@ -1,0 +1,231 @@
+/*******************************************************************************
+* djinterp [re_std]                                 chi_squared_distribution.hpp
+*
+* The class template chi_squared_distribution:
+*   The sum of the squares of n standard normal numbers, and what that becomes
+* for an n that is not whole.
+*
+* HOW TO USE
+* ----------
+*   Include this header for re_std::chi_squared_distribution, part of re_std's
+* <random>.
+*
+*     re_std::chi_squared_distribution<double> misfit(4.0);
+*
+*     misfit(engine);    // 4 on average
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/random/chi_squared_distribution.hpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
+*                                                            revised: 2026.12.23
+*******************************************************************************/
+
+#ifndef RE_STD_RANDOM_CHI_SQUARED_DISTRIBUTION_HPP
+#define RE_STD_RANDOM_CHI_SQUARED_DISTRIBUTION_HPP 1
+
+// re_std
+#include "../../config.hpp"                      // RE_STD_* configuration
+#include "../limits/numeric_limits.hpp"          // numeric_limits
+#include "../type_traits/is_floating_point.hpp"  // is_floating_point
+#include "./distribution_internal.hpp"           // random_distribution
+
+
+namespace re_std
+{
+
+// chi_squared_distribution
+//   class: defined below; named by its parameters.
+template<typename RealType = double>
+class chi_squared_distribution;
+
+namespace internal
+{
+
+    // chi_squared_parameters
+    //   class: chi_squared_distribution's parameters.
+    template<typename RealType>
+    class chi_squared_parameters
+        : public random_single<chi_squared_parameters<RealType>, RealType>
+    {
+        // base_type
+        //   type: the class that keeps them.
+        typedef random_single<chi_squared_parameters<RealType>, RealType>
+            base_type;
+
+    public:
+        // distribution_type
+        //   type: the distribution they are of.
+        typedef chi_squared_distribution<RealType> distribution_type;
+
+        /**
+         * @brief Takes the default parameters.
+         */
+        RE_STD_CONSTEXPR
+        chi_squared_parameters()
+            : base_type(static_cast<RealType>(1))
+        {}
+
+        /**
+         * @brief Takes the parameters.
+         *
+         * @param[in] _n  the degrees of freedom; above 0.
+         */
+        explicit RE_STD_CONSTEXPR
+        chi_squared_parameters(
+            RealType _n
+        )
+            : base_type(_n)
+        {}
+
+        /**
+         * @brief Gets the degrees of freedom.
+         *
+         * @return it.
+         */
+        RE_STD_NODISCARD RE_STD_CONSTEXPR
+        RealType
+        n() const
+        {
+            return this->m_first;
+        }
+    };
+
+}  // internal
+
+// chi_squared_distribution
+//   class: a sum of n squared normals.
+template<typename RealType>
+class chi_squared_distribution
+    : public internal::random_distribution<
+          chi_squared_distribution<RealType>,
+          internal::chi_squared_parameters<RealType>,
+          RealType>
+{
+    RE_STD_STATIC_ASSERT(is_floating_point<RealType>::value,
+                         "the type is a floating-point one");
+
+    // base_type
+    //   type: the class with the members every distribution has.
+    typedef internal::random_distribution<
+        chi_squared_distribution<RealType>,
+        internal::chi_squared_parameters<RealType>,
+        RealType> base_type;
+
+public:
+    // result_type
+    //   type: what a draw gives.
+    typedef RealType result_type;
+
+    // param_type
+    //   type: the parameters.
+    typedef internal::chi_squared_parameters<RealType> param_type;
+
+    // operator()
+    //   function: a draw with the parameters the distribution has.
+    using base_type::operator();
+
+    /**
+     * @brief Makes a distribution of the default parameters.
+     */
+    RE_STD_CONSTEXPR
+    chi_squared_distribution()
+        : base_type(param_type())
+    {}
+
+    /**
+     * @brief Makes a distribution.
+     *
+     * @param[in] _n  the degrees of freedom; above 0.
+     */
+    explicit RE_STD_CONSTEXPR
+    chi_squared_distribution(
+        RealType _n
+    )
+        : base_type(param_type(_n))
+    {}
+
+    /**
+     * @brief Makes a distribution of parameters taken from one.
+     *
+     * @param[in] _parameters  them.
+     */
+    explicit RE_STD_CONSTEXPR
+    chi_squared_distribution(
+        const param_type& _parameters
+    )
+        : base_type(_parameters)
+    {}
+
+    /**
+     * @brief Gets the degrees of freedom.
+     *
+     * @return it.
+     */
+    RE_STD_NODISCARD RE_STD_CONSTEXPR
+    RealType
+    n() const
+    {
+        return this->m_parameters.n();
+    }
+
+    /**
+     * @brief Finds the least number a draw gives.
+     *
+     * @return 0.
+     */
+    RE_STD_NODISCARD RE_STD_CONSTEXPR
+    result_type
+    (min)() const
+    {
+        return static_cast<result_type>(0);
+    }
+
+    /**
+     * @brief Finds the largest number a draw gives.
+     *
+     * @return the type's largest.
+     */
+    RE_STD_NODISCARD RE_STD_CONSTEXPR
+    result_type
+    (max)() const
+    {
+        return (numeric_limits<result_type>::max)();
+    }
+
+    /**
+     * @brief Draws a number with other parameters.
+     *
+     * @param[in,out] _generator   the generator.
+     * @param[in]     _parameters  the parameters.
+     * @return the number.
+     */
+    template<typename Generator>
+    RE_STD_CONSTEXPR_CPP14
+    result_type
+    operator()(
+        Generator&        _generator,
+        const param_type& _parameters
+    )
+    {
+        return static_cast<result_type>(2) *
+               internal::random_gamma<result_type>(
+                   _generator,
+                   _parameters.n() / static_cast<result_type>(2));
+    }
+};
+
+}  // re_std
+
+
+#endif  // RE_STD_RANDOM_CHI_SQUARED_DISTRIBUTION_HPP

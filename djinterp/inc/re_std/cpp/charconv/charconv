@@ -1,0 +1,57 @@
+/*******************************************************************************
+* djinterp [re_std]                                                     charconv
+*
+* <charconv>, complete:
+*   Every header of re_std's charconv module: numbers to text and text to
+* numbers with no locale, no allocation and no exception.
+*
+*     #include <re_std/cpp/charconv/charconv>
+*
+*     char   text[32];
+*     double value = 0.0;
+*
+*     re_std::to_chars_result end = re_std::to_chars(text, text + 32, 0.1);
+*
+*     re_std::from_chars(text, end.ptr, value);    // 0.1 again, to the bit
+*
+*   THE SAME CHARACTERS EVERYWHERE. A value is written and read by integers
+* alone, so that no compiler, library, processor or rounding mode changes a
+* digit.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module, or one of the headers below for
+* its part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/charconv/charconv
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
+*                                                            revised: 2026.12.23
+*******************************************************************************/
+
+#ifndef RE_STD_CHARCONV_CHARCONV
+#define RE_STD_CHARCONV_CHARCONV 1
+
+// re_std
+#include "../../config.hpp"           // RE_STD_* configuration
+#include "./chars_format.hpp"         // chars_format
+#include "./to_chars_result.hpp"      // to_chars_result
+#include "./from_chars_result.hpp"    // from_chars_result
+#include "./to_chars.hpp"             // to_chars of an integer
+#include "./to_chars_floating.hpp"    // to_chars of a floating-point value
+#include "./from_chars.hpp"           // from_chars of an integer
+#include "./from_chars_floating.hpp"  // from_chars of a floating-point value
+
+
+#endif  // RE_STD_CHARCONV_CHARCONV

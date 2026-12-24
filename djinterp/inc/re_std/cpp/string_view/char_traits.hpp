@@ -4,13 +4,17 @@
 * character traits header:
 *   Provides re_std::char_traits<CharT> — the generic primary template
 * plus the standard specialisations (char, wchar_t, char8_t, char16_t,
-* char32_t). This is the string-view-supporting subset of the standard
-* char_traits surface: it carries char_type, int_type, and the static
-* comparison / search / copy operations that basic_string_view relies
-* on. The off_type / pos_type / state_type members (used only by the
-* iostream subsystem) and the C++20 comparison_category member are
-* deliberately omitted — they are outside what <string_view> needs and
-* would pull in <iosfwd> / <cwchar> / <compare>. See the module notes.
+* char32_t): the character's types and the comparison, search and copy
+* operations that basic_string_view and basic_string rest on. state_type
+* is there at every level, off_type and pos_type from C++11, where
+* re_std's stream positions begin, and comparison_category from C++20.
+*
+*   AT RUN TIME THE LIBRARY DOES THE WORK. copy, move, compare, length and
+* find of the standard's own characters call memcpy, memmove, memcmp,
+* strlen and memchr, or the wide functions, which take many characters at
+* a time; a constant expression cannot call those, and gets the plain
+* loops. A compiler that cannot tell the two apart gets the loops wherever
+* the operations are constexpr, from C++14.
 *
 *   PORTABILITY:
 *   char_traits has existed since C++98 for char / wchar_t; the
@@ -24,8 +28,10 @@
 *
 *   DEPENDENCIES:
 *   <cstddef> for size_t. re_std's cstdint.hpp for the char16_t /
-* char32_t int_type aliases (uint_least16_t / uint_least32_t). <cwchar>
-* for wchar_t's int_type (wint_t) and WEOF.
+* char32_t int_type aliases (uint_least16_t / uint_least32_t), and its
+* stream_types.hpp for off_type and pos_type. <cstring> and <cwchar> for
+* what is called at run time, wchar_t's int_type (wint_t), WEOF and
+* mbstate_t, and <compare> for strong_ordering.
 *
 * HOW TO USE
 * ----------
@@ -46,7 +52,7 @@
 * path:      /inc/re_std/cpp/string_view/char_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -54,15 +60,17 @@ TABLE OF CONTENTS
 =================
 1.  INTERNAL: SHARED TRAITS BASE
     ----------------------------
-2.  GENERIC PRIMARY TEMPLATE
+2.  INTERNAL: THE LIBRARY'S COPIES
+    ------------------------------
+3.  GENERIC PRIMARY TEMPLATE
     ------------------------
-3.  char SPECIALISATION  (C++98)
+4.  char SPECIALISATION  (C++98)
     ----------------------------
-4.  wchar_t SPECIALISATION  (C++98)
+5.  wchar_t SPECIALISATION  (C++98)
     -------------------------------
-5.  char16_t / char32_t SPECIALISATIONS  (C++11)
+6.  char16_t / char32_t SPECIALISATIONS  (C++11)
     --------------------------------------------
-6.  char8_t SPECIALISATION  (C++20)
+7.  char8_t SPECIALISATION  (C++20)
     -------------------------------
 */
 
@@ -70,11 +78,23 @@ TABLE OF CONTENTS
 #define RE_STD_STRING_VIEW_CHAR_TRAITS_HPP 1
 
 // std
-// std (fundamental types only)
 #include <cstddef>  // size_t
+#include <cstring>  // memcpy, memmove, memcmp, memchr, strlen
+#include <cwchar>   // mbstate_t, wint_t, WEOF, wmemcmp, wmemchr, wcslen
 // re_std
-#include "../../config.hpp"        // RE_STD_* configuration
-#include "../ios/stream_types.hpp"  // streamoff, fpos
+#include "../../config.hpp"  // RE_STD_* configuration
+#include "../type_traits/is_constant_evaluated.hpp"  // is_constant_evaluated
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // re_std
+    #include "../cstdint/cstdint.hpp"   // uint_least16_t, uint_least32_t
+    #include "../ios/stream_types.hpp"  // streamoff, streampos
+#endif
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // std
+    #include <compare>  // strong_ordering
+#endif
 
 
 namespace re_std
@@ -91,6 +111,55 @@ namespace re_std
 
 namespace internal
 {
+
+    /**
+     * @brief Tells whether a pointer is to one of some characters, or to what
+     *        is behind the last.
+     *
+     * @param[in] _text   the characters.
+     * @param[in] _count  how many.
+     * @param[in] _at     the pointer.
+     * @return true if it is.
+     */
+    template<typename CharT>
+    RE_STD_CONSTEXPR_CPP14
+    bool
+    char_traits_holds(
+        const CharT* _text,
+        std::size_t  _count,
+        const CharT* _at
+    ) RE_STD_NOEXCEPT
+    {
+        #if RE_STD_HAS_IS_CONSTANT_EVALUATED
+            // in a constant expression pointers into different arrays have no
+            // order
+            if (re_std::is_constant_evaluated())
+            {
+                #if ( defined(__GNUC__) || defined(__clang__) )
+                    // the compiler says which have one
+                    if (!__builtin_constant_p( (_text <= _at) &&
+                                               (_at <= _text + _count) ))
+                    {
+                        return false;
+                    }
+                #else
+                    // they may be compared with == there
+                    for (std::size_t i = 0; i <= _count; ++i)
+                    {
+                        if (_text + i == _at)
+                        {
+                            return true;
+                        }
+                    }
+
+                    return false;
+                #endif
+            }
+        #endif
+
+        return ( (!(_at < _text)) &&
+                 (!(_text + _count < _at)) );
+    }
 
     // char_traits_base
     //   class: parameterised implementation of the char_traits static
@@ -110,16 +179,20 @@ namespace internal
         //   type: IntT, a type that holds every character and eof.
         typedef IntT int_type;
 
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER
-        // off_type, pos_type, state_type
-        //   type: an offset in a stream of these characters, a position in
-        // one, and the state of a multibyte conversion there, which a stream
-        // buffer reads its own from ([char.traits.require]). From C++11, as
-        // the stream types are.
-        typedef streamoff            off_type;
-        typedef fpos<std::mbstate_t> pos_type;
-        typedef std::mbstate_t       state_type;
-#endif
+        // state_type
+        //   type: std::mbstate_t, where a conversion between narrow and wide
+        // characters stands.
+        typedef std::mbstate_t state_type;
+
+        #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+            // off_type
+            //   type: streamoff, a distance in a stream.
+            typedef streamoff off_type;
+
+            // pos_type
+            //   type: streampos, a place in a stream.
+            typedef streampos pos_type;
+        #endif
 
         /**
          * @brief Assigns the character _c to _r.
@@ -265,12 +338,7 @@ namespace internal
             std::size_t      _count
         ) RE_STD_NOEXCEPT
         {
-            if (_count == 0 || _dst == _src)
-            {
-                return _dst;
-            }
-
-            if (_dst < _src)
+            if (!internal::char_traits_holds(_src, _count, _dst))
             {
                 for (std::size_t i = 0; i < _count; ++i)
                 {
@@ -389,7 +457,119 @@ namespace internal
 
 
 //==============================================================================
-// 2.  GENERIC PRIMARY TEMPLATE
+// 2.  INTERNAL: THE LIBRARY'S COPIES
+//==============================================================================
+
+namespace internal
+{
+
+    /**
+     * @brief Tells whether a function of the C library may be called: at run
+     *        time, and in what no constant expression can reach.
+     *
+     * @return true where it may.
+     */
+    RE_STD_CONSTEXPR_INLINE
+    bool
+    char_traits_may_call() RE_STD_NOEXCEPT
+    {
+        #if !RE_STD_LANG_IS_CPP14_OR_HIGHER
+            return true;
+        #elif RE_STD_HAS_IS_CONSTANT_EVALUATED
+            return !re_std::is_constant_evaluated();
+        #else
+            return false;
+        #endif
+    }
+
+    // char_traits_fast
+    //   class: char_traits_base for a character that is a number, whose copies
+    // memcpy and memmove can make.
+    template<typename CharT,
+             typename IntT>
+    struct char_traits_fast
+        : char_traits_base<CharT, IntT>
+    {
+        // base
+        //   type: the plain operations.
+        typedef char_traits_base<CharT, IntT> base;
+
+        #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+            // comparison_category
+            //   type: strong_ordering: equal characters are the same one.
+            typedef std::strong_ordering comparison_category;
+        #endif
+
+        /**
+         * @brief Copies _count characters from _src to _dst, the ranges allowed
+         *        to overlap.
+         *
+         * @param[out] _dst    where to write.
+         * @param[in]  _src    what to copy.
+         * @param[in]  _count  how many characters.
+         * @return _dst.
+         */
+        static RE_STD_CONSTEXPR_CPP14
+        CharT*
+        move(
+            CharT*       _dst,
+            const CharT* _src,
+            std::size_t  _count
+        ) RE_STD_NOEXCEPT
+        {
+            if ( (_count != 0) &&
+                 (char_traits_may_call()) )
+            {
+                std::memmove(_dst,
+                             _src,
+                             _count * sizeof(CharT));
+
+                return _dst;
+            }
+
+            return base::move(_dst,
+                              _src,
+                              _count);
+        }
+
+        /**
+         * @brief Copies _count characters from _src to _dst.
+         *
+         * @param[out] _dst    where to write.
+         * @param[in]  _src    what to copy.
+         * @param[in]  _count  how many characters.
+         * @pre    The two ranges do not overlap.
+         * @return _dst.
+         */
+        static RE_STD_CONSTEXPR_CPP14
+        CharT*
+        copy(
+            CharT*       _dst,
+            const CharT* _src,
+            std::size_t  _count
+        ) RE_STD_NOEXCEPT
+        {
+            if ( (_count != 0) &&
+                 (char_traits_may_call()) )
+            {
+                std::memcpy(_dst,
+                            _src,
+                            _count * sizeof(CharT));
+
+                return _dst;
+            }
+
+            return base::copy(_dst,
+                              _src,
+                              _count);
+        }
+    };
+
+}  // internal
+
+
+//==============================================================================
+// 3.  GENERIC PRIMARY TEMPLATE
 //==============================================================================
 
 // char_traits
@@ -443,7 +623,7 @@ struct char_traits
 
 
 //==============================================================================
-// 3.  char SPECIALISATION  (C++98)
+// 4.  char SPECIALISATION  (C++98)
 //==============================================================================
 
 // char_traits<char>
@@ -452,7 +632,7 @@ struct char_traits
 // compare as unsigned char, so the comparison overrides the base.
 template<>
 struct char_traits<char>
-    : internal::char_traits_base<char, int>
+    : internal::char_traits_fast<char, int>
 {
     /**
      * @brief Tests whether _a orders before _b, compared as unsigned char, as
@@ -472,8 +652,8 @@ struct char_traits<char>
     }
 
     /**
-     * @brief Compares the _count characters from _s1 and from _s2 as unsigned
-     *        char, by lt above.
+     * @brief Compares the _count characters from _s1 and from _s2
+     *        lexicographically as unsigned char, by lt above.
      *
      * @param[in] _s1     the first characters.
      * @param[in] _s2     the second characters.
@@ -482,12 +662,21 @@ struct char_traits<char>
      *         equal or after _s2's.
      */
     static RE_STD_CONSTEXPR_CPP14
-    int compare(
+    int
+    compare(
         const char* _s1,
         const char* _s2,
         std::size_t _count
     ) RE_STD_NOEXCEPT
     {
+        if ( (_count != 0) &&
+             (internal::char_traits_may_call()) )
+        {
+            return std::memcmp(_s1,
+                               _s2,
+                               _count);
+        }
+
         for (std::size_t i = 0; i < _count; ++i)
         {
             if (lt(_s1[i], _s2[i]))
@@ -502,6 +691,55 @@ struct char_traits<char>
         }
 
         return 0;
+    }
+
+    /**
+     * @brief Counts the characters before the null terminator.
+     *
+     * @param[in] _s  the string, null-terminated.
+     * @return the number of characters before the first null.
+     */
+    static RE_STD_CONSTEXPR_CPP14
+    std::size_t
+    length(
+        const char* _s
+    ) RE_STD_NOEXCEPT
+    {
+        if (internal::char_traits_may_call())
+        {
+            return std::strlen(_s);
+        }
+
+        return internal::char_traits_base<char, int>::length(_s);
+    }
+
+    /**
+     * @brief Finds _c among the first _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _count  how many characters.
+     * @param[in] _c      the character.
+     * @return a pointer to the first _c found, or null.
+     */
+    static RE_STD_CONSTEXPR_CPP14
+    const char*
+    find(
+        const char* _s,
+        std::size_t _count,
+        const char& _c
+    ) RE_STD_NOEXCEPT
+    {
+        if ( (_count != 0) &&
+             (internal::char_traits_may_call()) )
+        {
+            return static_cast<const char*>(
+                std::memchr(_s,
+                            static_cast<unsigned char>(_c),
+                            _count));
+        }
+
+        return internal::char_traits_base<char, int>
+            ::find(_s, _count, _c);
     }
 
     /**
@@ -548,27 +786,94 @@ struct char_traits<char>
 
 
 //==============================================================================
-// 4.  wchar_t SPECIALISATION  (C++98)
+// 5.  wchar_t SPECIALISATION  (C++98)
 //==============================================================================
-
-}  // re_std
-
-// std (fundamental types — wchar_t int_type / WEOF)
-#include <cwchar>  // wint_t, WEOF
-
-namespace re_std
-{
-//   reopened 2026-08-25. The closing brace above exists so <cwchar> is
-// included at global scope, but nothing reopened re_std afterwards,
-// leaving char_traits<wchar_t> at global scope.
 
 // char_traits<wchar_t>
 //   class: traits for the wide character type. int_type is wint_t and
 // eof() is WEOF, both from <cwchar>.
 template<>
 struct char_traits<wchar_t>
-    : internal::char_traits_base<wchar_t, wint_t>
+    : internal::char_traits_fast<wchar_t, wint_t>
 {
+    /**
+     * @brief Compares the _count characters from _s1 and from _s2
+     *        lexicographically.
+     *
+     * @param[in] _s1     the first characters.
+     * @param[in] _s2     the second characters.
+     * @param[in] _count  how many characters.
+     * @return negative, zero or positive as _s1's characters order before,
+     *         equal or after _s2's.
+     */
+    static RE_STD_CONSTEXPR_CPP14
+    int
+    compare(
+        const wchar_t* _s1,
+        const wchar_t* _s2,
+        std::size_t    _count
+    ) RE_STD_NOEXCEPT
+    {
+        if ( (_count != 0) &&
+             (internal::char_traits_may_call()) )
+        {
+            return std::wmemcmp(_s1,
+                                _s2,
+                                _count);
+        }
+
+        return internal::char_traits_base<wchar_t, wint_t>
+            ::compare(_s1, _s2, _count);
+    }
+
+    /**
+     * @brief Counts the characters before the null terminator.
+     *
+     * @param[in] _s  the string, null-terminated.
+     * @return the number of characters before the first null.
+     */
+    static RE_STD_CONSTEXPR_CPP14
+    std::size_t
+    length(
+        const wchar_t* _s
+    ) RE_STD_NOEXCEPT
+    {
+        if (internal::char_traits_may_call())
+        {
+            return std::wcslen(_s);
+        }
+
+        return internal::char_traits_base<wchar_t, wint_t>::length(_s);
+    }
+
+    /**
+     * @brief Finds _c among the first _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _count  how many characters.
+     * @param[in] _c      the character.
+     * @return a pointer to the first _c found, or null.
+     */
+    static RE_STD_CONSTEXPR_CPP14
+    const wchar_t*
+    find(
+        const wchar_t* _s,
+        std::size_t    _count,
+        const wchar_t& _c
+    ) RE_STD_NOEXCEPT
+    {
+        if ( (_count != 0) &&
+             (internal::char_traits_may_call()) )
+        {
+            return std::wmemchr(_s,
+                                _c,
+                                _count);
+        }
+
+        return internal::char_traits_base<wchar_t, wint_t>
+            ::find(_s, _count, _c);
+    }
+
     /**
      * @brief Returns the end-of-file value for wchar_t.
      *
@@ -598,20 +903,8 @@ struct char_traits<wchar_t>
 
 
 //==============================================================================
-// 5.  char16_t / char32_t SPECIALISATIONS  (C++11)
+// 6.  char16_t / char32_t SPECIALISATIONS  (C++11)
 //==============================================================================
-
-}  // re_std
-
-// re_std (uint_least16_t / uint_least32_t), at global scope: the header
-// opens namespace re_std itself
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    #include "../cstdint/cstdint.hpp"  // uint_least16_t, uint_least32_t
-#endif
-
-// opened outside the C++11 gate below: the brace closing it is outside it
-namespace re_std
-{
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
@@ -620,7 +913,7 @@ namespace re_std
 // the all-ones sentinel.
 template<>
 struct char_traits<char16_t>
-    : internal::char_traits_base<char16_t, uint_least16_t>
+    : internal::char_traits_fast<char16_t, uint_least16_t>
 {
     /**
      * @brief Returns the end-of-file value for char16_t.
@@ -655,7 +948,7 @@ struct char_traits<char16_t>
 // the all-ones sentinel.
 template<>
 struct char_traits<char32_t>
-    : internal::char_traits_base<char32_t, uint_least32_t>
+    : internal::char_traits_fast<char32_t, uint_least32_t>
 {
     /**
      * @brief Returns the end-of-file value for char32_t.
@@ -689,7 +982,7 @@ struct char_traits<char32_t>
 
 
 //==============================================================================
-// 6.  char8_t SPECIALISATION  (C++20)
+// 7.  char8_t SPECIALISATION  (C++20)
 //==============================================================================
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -699,8 +992,87 @@ struct char_traits<char32_t>
 // unsigned int per the standard; eof() is the all-ones sentinel.
 template<>
 struct char_traits<char8_t>
-    : internal::char_traits_base<char8_t, unsigned int>
+    : internal::char_traits_fast<char8_t, unsigned int>
 {
+    /**
+     * @brief Compares the _count characters from _s1 and from _s2
+     *        lexicographically.
+     *
+     * @param[in] _s1     the first characters.
+     * @param[in] _s2     the second characters.
+     * @param[in] _count  how many characters.
+     * @return negative, zero or positive as _s1's characters order before,
+     *         equal or after _s2's.
+     */
+    static RE_STD_CONSTEXPR_CPP14
+    int
+    compare(
+        const char8_t* _s1,
+        const char8_t* _s2,
+        std::size_t    _count
+    ) RE_STD_NOEXCEPT
+    {
+        if ( (_count != 0) &&
+             (internal::char_traits_may_call()) )
+        {
+            return std::memcmp(_s1,
+                               _s2,
+                               _count);
+        }
+
+        return internal::char_traits_base<char8_t, unsigned int>
+            ::compare(_s1, _s2, _count);
+    }
+
+    /**
+     * @brief Counts the characters before the null terminator.
+     *
+     * @param[in] _s  the string, null-terminated.
+     * @return the number of characters before the first null.
+     */
+    static RE_STD_CONSTEXPR_CPP14
+    std::size_t
+    length(
+        const char8_t* _s
+    ) RE_STD_NOEXCEPT
+    {
+        if (internal::char_traits_may_call())
+        {
+            return std::strlen(reinterpret_cast<const char*>(_s));
+        }
+
+        return internal::char_traits_base<char8_t, unsigned int>::length(_s);
+    }
+
+    /**
+     * @brief Finds _c among the first _count characters from _s.
+     *
+     * @param[in] _s      the characters.
+     * @param[in] _count  how many characters.
+     * @param[in] _c      the character.
+     * @return a pointer to the first _c found, or null.
+     */
+    static RE_STD_CONSTEXPR_CPP14
+    const char8_t*
+    find(
+        const char8_t* _s,
+        std::size_t    _count,
+        const char8_t& _c
+    ) RE_STD_NOEXCEPT
+    {
+        if ( (_count != 0) &&
+             (internal::char_traits_may_call()) )
+        {
+            return static_cast<const char8_t*>(
+                std::memchr(_s,
+                            static_cast<int>(_c),
+                            _count));
+        }
+
+        return internal::char_traits_base<char8_t, unsigned int>
+            ::find(_s, _count, _c);
+    }
+
     /**
      * @brief Returns the end-of-file value for char8_t.
      *

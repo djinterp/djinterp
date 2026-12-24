@@ -1,6 +1,6 @@
 {
   "header": "<bitset>",
-  "subtitle": "Measured 2026-12-21: 14 of 17 rows work (14 from C++11). Per-symbol coverage of the C++ <bitset> header. SHIPPED 2026-08-25. 14 of 17 catalogued symbols across 3 headers. Back-ported to C++11; most const observers are constexpr from C++11 and the mutators from C++14, where std did not reach constexpr until C++23. THREE SYMBOLS ARE DELIBERATELY ABSENT: the basic_string constructor, to_string, and the stream operators, all of which need headers that have not shipped. They are absent rather than approximated. The const char* constructor is provided and covers the common case. Verified against libstdc++ std::bitset at C++14/17/20.",
+  "subtitle": "Measured 2026-12-23: 17 of 17 rows work (17 from C++11). Per-symbol coverage of the C++ <bitset> header. SHIPPED 2026-08-25, and its strings and streams 2026-12-23, with re_std's <string>. Back-ported to C++11; most const observers are constexpr from C++11 and the mutators from C++14, where std did not reach constexpr until C++23.",
   "legend_blurb": "<bitset> is a fixed-size sequence of bits with the full bitwise operator surface. Its correctness rests on one invariant: the unused high bits of the last storage word are always zero.",
   "symbols": [
     {
@@ -73,7 +73,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Leftmost character is the HIGHEST index, matching std's string constructor. Throws invalid_argument on any character other than 0 or 1. Provided because it needs no string type -- see the basic_string entries below.",
+      "notes": "From characters of any type, with a count and with characters of their own for the bits. The first is the highest bit. Until 2026-12-23 a text longer than the bitset gave its last N characters, where std takes the first.",
       "depends_on": [],
       "dep_status": null,
       "failure_reason": "Ships at C++11, below the workbook C++98 floor. Floor question, not a coverage gap -- see the OPEN tier-floor item.",
@@ -83,49 +83,49 @@
       "name": "bitset(const basic_string&)",
       "group": "construction",
       "primary_in": "C++98",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++20",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "BLOCKED: needs re_std::basic_string, which has not shipped. Absent rather than approximated -- a substitute API would be worse than a missing one.",
+      "notes": "And from a view, as in C++26. Of a text longer than the bitset the first N characters count, and the rest are only looked at.",
       "depends_on": [
         "re_std::basic_string"
       ],
       "dep_status": "blocked",
-      "failure_reason": "BLOCKED: needs re_std::basic_string, which has not shipped. Absent rather than approximated -- a substitute API would be worse than a missing one.",
+      "failure_reason": "Ships at C++11 with the rest of <bitset>.",
       "reexport": false
     },
     {
       "name": "to_string",
       "group": "conversion",
       "primary_in": "C++98",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
-      "constexpr_in_secondary": null,
+      "constexpr_in_secondary": "C++20",
       "intrinsic_required": false,
       "intrinsic_names": "",
       "detection_macro": "",
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "BLOCKED: needs re_std::basic_string, which has not shipped. Absent rather than approximated -- a substitute API would be worse than a missing one.",
+      "notes": "",
       "depends_on": [
         "re_std::basic_string"
       ],
       "dep_status": "blocked",
-      "failure_reason": "BLOCKED: needs re_std::basic_string, which has not shipped. Absent rather than approximated -- a substitute API would be worse than a missing one.",
+      "failure_reason": "Ships at C++11 with the rest of <bitset>.",
       "reexport": false
     },
     {
       "name": "operator<< / >> (stream)",
       "group": "stream",
       "primary_in": "C++98",
-      "secondary_min": null,
+      "secondary_min": "C++11",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -134,13 +134,13 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "BLOCKED: needs re_std::basic_istream / basic_ostream, which have not shipped.",
+      "notes": "With std's streams, which it names and does not include. A reading that finds no bit leaves every bit clear, as the standard's text has it; libstdc++ leaves the bitset as it was.",
       "depends_on": [
         "re_std::<istream>",
         "re_std::<ostream>"
       ],
       "dep_status": "blocked",
-      "failure_reason": "BLOCKED: needs re_std::basic_istream / basic_ostream, which have not shipped.",
+      "failure_reason": "Ships at C++11 with the rest of <bitset>.",
       "reexport": false
     },
     {
@@ -232,7 +232,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Throw out_of_range when the value does not fit, per [bitset.members].",
+      "notes": "Throw overflow_error when the value does not fit; until 2026-12-23 it was out_of_range.",
       "depends_on": [],
       "dep_status": null,
       "failure_reason": "Ships at C++11, below the workbook C++98 floor. Floor question, not a coverage gap -- see the OPEN tier-floor item.",

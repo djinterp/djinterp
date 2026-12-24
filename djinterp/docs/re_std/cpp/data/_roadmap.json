@@ -23,8 +23,8 @@
   {
     "priority": 0,
     "header": "<bitset>",
-    "summary": "SHIPPED 2026-08-25. 14 of 17 symbols. The basic_string ctor, to_string and the stream operators are blocked on <string> / <ostream> and are absent rather than approximated.",
-    "blockers": "<string> for to_string and the string-ctor; <functional> hash for the hash spec.",
+    "summary": "SHIPPED 2026-08-25, and completed 2026-12-23 with re_std's <string>. 17 of 17 symbols, C++11 up.",
+    "blockers": "—",
     "est_min_cpp": "C++98 / C++11"
   },
   {
@@ -149,7 +149,7 @@
   {
     "priority": 0,
     "header": "<string_view>",
-    "summary": "SHIPPED 2026-06-04. Seven granular headers under string_view/. All 16 catalogued symbols: char_traits (generic primary + char/wchar_t/char16_t/char32_t/char8_t specialisations; char/wchar_t reach C++98, char16/char32 C++11, char8 C++20; string-view-supporting subset only — no off_type/pos_type/state_type/comparison_category), basic_string_view<CharT,Traits> with the complete C++17 member surface (construction incl. the back-ported C++23 deleted nullptr_t ctor, iterators + reverse via re_std::reverse_iterator, capacity, access with throwing at(), modifiers, copy, substr, the six compare() overloads, and all six find-family operations with four overloads each), the four C++11 view aliases + u8string_view (C++20), starts_with/ends_with (back-ported from C++20) and contains (back-ported from C++23), the comparison operators (six legacy relational on C++11-C++17 with a sv_identity non-deduced operand, operator== + operator<=> on C++20+), the operator\"\"sv literals in re_std::literals::string_view_literals, and re_std::hash specialisations for all five aliases. RE_STD AHEAD OF STD: 6-year back-port of the C++17 surface to C++11; constexpr from C++14 (std reached full constexpr in C++17), with trivial observers and the sv literals constexpr from C++11. Compile-tested clean under -Wall -Wextra across C++11/14/17/20/23. THREE DEFERRED SYMBOLS tracked on Coverage Failures: operator<< (needs <ostream>), the C++20 contiguous-iterator/sentinel constructor (needs the contiguous_iterator concept), and the C++23 range constructor (scope deferral — ranges::data/size are shipped). DOCUMENTED DIVERGENCES: char_traits is the minimal string-view-supporting subset; operator<=> yields strong_ordering directly rather than consulting Traits::comparison_category; hash values are self-contained (polynomial roll) and not required to match any std::hash.",
+    "summary": "SHIPPED 2026-06-04, and completed 2026-12-23. Eight granular headers under string_view/, all 17 catalogued rows: char_traits with the five specialisations, basic_string_view with the whole member surface through C++26, the aliases, the comparison operators with a view on either side, the sv literals, the hashes, and operator<< for std's streams. C++98 up, constexpr from C++14.",
     "blockers": "—",
     "est_min_cpp": "C++98 / C++11 / C++20"
   },
@@ -254,7 +254,35 @@
   {
     "priority": 0,
     "header": "<complex>",
-    "summary": "SHIPPED 2026-12-22. 28 of 29 rows, 26 of them at C++98, in 13 headers, four of generated kernels and two of internals aside, and the umbrella complex/complex. The functions' kernels are ported from djinterp's math module, whose pure and library texts are one here, a template over the real functions it calls. The port mends three places of that text (COMPLEX_MENDS in scripts/re_std/port_math_kernels.py says which), until they are mended there. LEFT: the extended floating-point types; a power of a long double, or of a double where nothing wider is in hardware, more accurate than std's formula.",
+    "summary": "SHIPPED 2026-12-22. 28 of 29 rows, 26 of them at C++98, in 13 headers, four of generated kernels and two of internals aside, and the umbrella complex/complex. The functions' kernels are ported from djinterp's math module, whose pure and library texts are one here, a template over the real functions it calls. Where that text computes a NaN, which no constant expression may, the port returns one instead (COMPLEX_MENDS in scripts/re_std/port_math_kernels.py says where). LEFT: the extended floating-point types; a power of a long double, or of a double where nothing wider is in hardware, more accurate than std's formula.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
+    "priority": 0,
+    "header": "<random>",
+    "summary": "SHIPPED 2026-12-23. 42 of 42 rows, 38 of them at C++98, in 33 headers, three of internals aside, and the umbrella random/random. The engines give the standard's numbers, bit for bit, philox_engine after LWG 4134; generate_canonical is C++26's at every level; the distributions have one algorithm each, stateless, so that a program gets the same numbers with every library. The engines, and the distributions but the weighted three, are constexpr from C++14. random_device reads /dev/urandom, or calls rand_s on Windows. LEFT: a faster normal, by a table; the vector members P1068 left to implementations; the extended floating-point types.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
+    "priority": 0,
+    "header": "<valarray>",
+    "summary": "SHIPPED 2026-12-23. Complete through C++26, C++98 up and constexpr from C++20: valarray and its operators, slice and gslice, the four parts of an array, the functions, swap, and begin and end as members. An expression is an array and no proxy, so auto x = a + b may be kept; the price is a loop an operator, where libstdc++ makes one of a whole expression.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
+    "priority": 0,
+    "header": "<charconv>",
+    "summary": "SHIPPED 2026-12-23. to_chars and from_chars of the integers and of float, double and long double, in every notation and precision, C++98 up and constexpr from C++14. Exact by big numbers, with fast paths by one 128-bit product (Schubfach for the shortest digits); without a 64-bit integer it is the big numbers alone. Not written: the extended floating-point types of C++23. errc has a class in its place at C++98, for the results.",
+    "blockers": "—",
+    "est_min_cpp": "C++20"
+  },
+  {
+    "priority": 0,
+    "header": "<string>",
+    "summary": "SHIPPED 2026-12-23. The whole of <string> through C++26 but the pmr strings, C++98 up and constexpr from C++20: basic_string with 15 characters of char in the string itself, the strings of the five character types, the operators, erase, hash, literals, the numbers read by stoi to stold and written by to_string, and operator<<, operator>> and getline for std's streams. With it came the strings of <bitset>, and the last three rows of <string_view>.",
     "blockers": "—",
     "est_min_cpp": "C++98"
   },
@@ -331,23 +359,9 @@
   {
     "header": "<chrono> calendar and time zones",
     "priority": 39,
-    "blockers": "tzdata source for the zone database and the leap-second table; re_std::basic_string for zone names; <format> and <locale> for the formatter specialisations, parse and from_stream; <ostream> for the duration and time_point stream operators.",
+    "blockers": "tzdata source for the zone database and the leap-second table; <format> and <locale> for the formatter specialisations, parse and from_stream; <ostream> for the duration and time_point stream operators.",
     "est_min_cpp": "C++20 / C++11",
-    "summary": "NOT STARTED. The half of <chrono> the core deliberately left out: the C++20 civil calendar (year, month, day, weekday, year_month_day and the rest -- roughly thirty types, about forty operator/ overloads for the y/m/d syntax, hh_mm_ss and the civil-calendar algorithms), the utc / tai / gps / file clock family with clock_cast and leap seconds, and time_zone / zoned_time / tzdb. Split from the core entry because it is a separate module's worth of work with a separate blocker set, not a loose end. THE CIVIL CALENDAR IS DEFERRED, NOT BLOCKED -- it needs nothing that has not shipped, and could be written against the existing duration and sys_days. It was held back because a PARTIAL calendar is worse than none: a year_month_day that is right about leap years and wrong about the Gregorian reform is a bug that reaches production. Same call as <bitset>'s string constructor. THE ZONE HALF IS GENUINELY BLOCKED, and on a deployment dependency rather than a coding problem: zone rules and the leap-second table are DATA that changes several times a year, and a utc_clock without the table is wrong by exactly the 27 seconds it exists to account for. ONE EXISTING DECISION MUST BE REVISITED WHEN THIS LANDS: the shipped operator\"\"d and operator\"\"y are the duration forms (days, years); in C++20 those suffixes are also the calendar's day and year, so 15d and 2020y become ambiguous and the literals will need splitting by context."
-  },
-  {
-    "priority": 40,
-    "header": "<random>",
-    "summary": "Engines (linear_congruential_engine, mersenne_twister_engine, subtract_with_carry_engine, the named typedefs mt19937 etc., random_device); adaptors (discard_block_engine, independent_bits_engine, shuffle_order_engine); distributions (uniform_int/real, bernoulli, binomial, geometric, negative_binomial, poisson, exponential, gamma, weibull, extreme_value, normal, lognormal, chi_squared, cauchy, fisher_f, student_t, discrete, piecewise_constant, piecewise_linear); seed_seq, generate_canonical. Large.",
-    "blockers": "<limits>, <type_traits>; for random_device, a platform entropy source.",
-    "est_min_cpp": "C++11"
-  },
-  {
-    "priority": 41,
-    "header": "<valarray>",
-    "summary": "valarray<T>, slice / gslice, slice_array / gslice_array / mask_array / indirect_array, transcendentals on valarrays. Specialised; rarely used but still in the standard.",
-    "blockers": "<cmath> (shipped 2026-12-22) for the elementwise transcendentals.",
-    "est_min_cpp": "C++98"
+    "summary": "NOT STARTED. The half of <chrono> the core deliberately left out: the C++20 civil calendar (year, month, day, weekday, year_month_day and the rest -- roughly thirty types, about forty operator/ overloads for the y/m/d syntax, hh_mm_ss and the civil-calendar algorithms), the utc / tai / gps / file clock family with clock_cast and leap seconds, and time_zone / zoned_time / tzdb. Split from the core entry because it is a separate module's worth of work with a separate blocker set, not a loose end. THE CIVIL CALENDAR IS DEFERRED, NOT BLOCKED -- it needs nothing that has not shipped, and could be written against the existing duration and sys_days. It was held back because a PARTIAL calendar is worse than none: a year_month_day that is right about leap years and wrong about the Gregorian reform is a bug that reaches production. THE ZONE HALF IS GENUINELY BLOCKED, and on a deployment dependency rather than a coding problem: zone rules and the leap-second table are DATA that changes several times a year, and a utc_clock without the table is wrong by exactly the 27 seconds it exists to account for. ONE EXISTING DECISION MUST BE REVISITED WHEN THIS LANDS: the shipped operator\"\"d and operator\"\"y are the duration forms (days, years); in C++20 those suffixes are also the calendar's day and year, so 15d and 2020y become ambiguous and the literals will need splitting by context."
   },
   {
     "header": "C++98 paths for the 2026-08-25 batch",
@@ -364,20 +378,6 @@
     "summary": "NOT STARTED. std::chrono is C++11, which makes a C++98 duration and time_point exactly the kind of back-port this library exists for -- and the largest single coverage win still available in the module. The core needs no C++11 feature: duration is a class template over a ratio, and RE_STD_CONSTEXPR already degrades to nothing. What must change: constexpr disappears (so the special values become static member functions returning by value rather than constant expressions); the literals go, since user-defined literals are C++11; the defaulted/deleted members need the private-undeclared idiom; and is_clock needs a void_t substitute. Estimated at roughly the size of the original core. Shipped 2026-08-25 gated on C++11 under the false premise recorded in the entry at priority 41."
   },
   {
-    "priority": 42,
-    "header": "<string>",
-    "summary": "basic_string<CharT, Traits, Allocator>, the four char specialisations (string / wstring / u8string (C++20) / u16string / u32string), char_traits<CharT> per-char-type, std::stoX number parsers, std::to_string, the C++17 std::string_view interop, operator+ overloads, hash<string>. Large core component.",
-    "blockers": "<memory> for allocator; <iterator>; <functional> hash for the hash specs; <limits>.",
-    "est_min_cpp": "C++98 / C++11 / C++17 / C++20"
-  },
-  {
-    "priority": 43,
-    "header": "<charconv>",
-    "summary": "to_chars / from_chars + chars_format enum. C++17 fast numeric ↔ string conversion (locale-independent). Performance-critical; the integer paths are simple but the FP paths (Ryu / Dragonbox) are substantial.",
-    "blockers": "—",
-    "est_min_cpp": "C++17 / C++20 (FP)"
-  },
-  {
     "header": "orphaned headers (corpus-wide)",
     "priority": 43,
     "blockers": "—",
@@ -388,7 +388,7 @@
     "priority": 44,
     "header": "<format>",
     "summary": "format / format_to / format_to_n / formatted_size / vformat, format_string, format_args, basic_format_arg, basic_format_context, formatter<T> per-type specs (arithmetic / strings / chrono / ranges / pointers / etc.). Large. Anchor for <print> and <chrono> formatters.",
-    "blockers": "<string_view>, <string>, <utility>; type-erased visitor for format_args; <charconv> for the numeric paths.",
+    "blockers": "<string_view>, <string> (shipped 2026-12-23), <utility>; type-erased visitor for format_args; <charconv> (shipped 2026-12-23) for the numeric paths.",
     "est_min_cpp": "C++20"
   },
   {
@@ -521,7 +521,7 @@
     "priority": 70,
     "header": "<locale>",
     "summary": "std::locale, facet ABC, the named facets (collate, ctype, codecvt, numpunct, num_get/put, money_get/put, time_get/put, messages, money_punct), use_facet / has_facet. Locale-aware character conversion + numeric / time formatting. Large.",
-    "blockers": "<string>; platform locale database (the C locale at minimum).",
+    "blockers": "<string> (shipped 2026-12-23); platform locale database (the C locale at minimum).",
     "est_min_cpp": "C++98 / C++11"
   },
   {
@@ -535,14 +535,14 @@
     "priority": 72,
     "header": "<regex>",
     "summary": "basic_regex<CharT, Traits>, regex / wregex typedefs, regex_match / regex_search / regex_replace / regex_iterator / regex_token_iterator, match_results / sub_match, regex_constants, regex_error, the regex_traits<CharT> trait. Significant — the parser + NFA/DFA engine is the bulk of the work.",
-    "blockers": "<string>, <iterator>, <locale> for collation.",
+    "blockers": "<string> (shipped 2026-12-23), <iterator>, <locale> for collation.",
     "est_min_cpp": "C++11"
   },
   {
     "priority": 73,
     "header": "<filesystem>",
     "summary": "filesystem::path, directory_entry, directory_iterator / recursive_directory_iterator, file_status, perms, file_type, the filesystem free functions (canonical, absolute, copy / copy_file, create_directory, current_path, exists, file_size, hard_link_count, is_*, last_write_time, permissions, read_symlink, remove / remove_all, rename, resize_file, space, status, symlink_status, temp_directory_path, weakly_canonical), filesystem_error.",
-    "blockers": "Platform stat / opendir / NTFS bindings; <system_error>; <string>, <string_view>.",
+    "blockers": "Platform stat / opendir / NTFS bindings; <system_error>; <string> (shipped 2026-12-23), <string_view>.",
     "est_min_cpp": "C++17"
   },
   {
@@ -570,14 +570,14 @@
     "priority": 78,
     "header": "<istream>",
     "summary": "basic_istream<CharT, Traits>, basic_iostream<CharT, Traits>, operator>> overloads for the arithmetic types and std::string, ws / getline manipulators.",
-    "blockers": "<ios>, <streambuf>, <string>.",
+    "blockers": "<ios>, <streambuf>, <string> (shipped 2026-12-23).",
     "est_min_cpp": "C++98 / C++11"
   },
   {
     "priority": 79,
     "header": "<ostream>",
     "summary": "basic_ostream<CharT, Traits>, operator<< overloads for the arithmetic types and std::string, endl / ends / flush / emit_on_flush / noemit_on_flush / flush_emit manipulators.",
-    "blockers": "<ios>, <streambuf>, <string>.",
+    "blockers": "<ios>, <streambuf>, <string> (shipped 2026-12-23).",
     "est_min_cpp": "C++98 / C++20"
   },
   {
@@ -598,7 +598,7 @@
     "priority": 82,
     "header": "<sstream>",
     "summary": "basic_stringbuf, basic_istringstream / basic_ostringstream / basic_stringstream. String-backed streams; common for parsing and formatting.",
-    "blockers": "<streambuf>, <string>.",
+    "blockers": "<streambuf>, <string> (shipped 2026-12-23).",
     "est_min_cpp": "C++98 / C++20 (view), C++26 (string_view)"
   },
   {

@@ -11,20 +11,12 @@
 *     b[0];             // true
 *     (b << 1).to_ulong();
 *
-*   WHAT IS DELIBERATELY MISSING, AND WHY:
-*   std::bitset has three members that traffic in std::string -
-* the string constructor, to_string, and the stream operators. re_std
-* has no <string>, so those cannot be provided without either pulling
-* in a dependency that does not exist or inventing a substitute API.
-* Neither is acceptable, so they are ABSENT rather than approximated:
-*
-*     bitset(const char*)      - PROVIDED (needs no string type)
-*     bitset(const string&)    - absent until <string> ships
-*     to_string()              - absent until <string> ships
-*     operator<< / >>          - absent until <ostream> ships
-*
-*   The char-pointer constructor covers the common case, so a caller
-* can still build a bitset from a literal. Everything else waits.
+*   TEXT:
+*   A bitset is made from a string, a view or a character array, and
+* to_string() writes one, of re_std's <string>. The first character is
+* the highest bit; of a text longer than N the first N characters count
+* and the rest are only looked at, as the standard has it. The stream
+* operators are in bitset_stream.hpp.
 *
 *   STORAGE:
 *   An array of unsigned long long words, ceil(N / 64) of them. A
@@ -70,7 +62,7 @@
 * path:      /inc/re_std/cpp/bitset/bitset.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -101,8 +93,9 @@ TABLE OF CONTENTS
 // re_std
 #include "../type_traits/integral_constant.hpp"  // integral_constant
 #include "../stdexception/out_of_range.hpp"      // out_of_range
-#include "../stdexception/overflow_error.hpp"    // overflow_error
 #include "../stdexception/invalid_argument.hpp"  // invalid_argument
+#include "../stdexception/overflow_error.hpp"    // overflow_error
+#include "../string/basic_string.hpp"            // basic_string
 
 
 // RE_STD_INTERNAL_BITSET_THROW
@@ -148,6 +141,53 @@ private:
             : 1;
 
     word_type m_w[m_words];
+
+    /**
+     * @brief Sets the bits that a text says, the first character the highest:
+     *        of a longer text the first N characters.
+     *
+     * @param[in] _text   the characters.
+     * @param[in] _count  how many.
+     * @param[in] _zero   what a clear bit is written as.
+     * @param[in] _one    what a set bit is written as.
+     * @pre    Every bit is clear.
+     * @throws re_std::invalid_argument if a character is neither.
+     */
+    template<typename CharT,
+             typename Traits>
+    RE_STD_CONSTEXPR_CPP14
+    void
+    m_read(
+        const CharT* _text,
+        std::size_t  _count,
+        CharT        _zero,
+        CharT        _one
+    )
+    {
+        const std::size_t used = (_count < N) ? _count : N;
+
+        for (std::size_t i = 0; i < _count; ++i)
+        {
+            const bool one = Traits::eq(_text[i],
+                                        _one);
+
+            if ( (!one) &&
+                 (!Traits::eq(_text[i], _zero)) )
+            {
+                RE_STD_INTERNAL_BITSET_THROW(
+                    invalid_argument,
+                    "re_std::bitset: character is not a zero or a one");
+            }
+
+            if ( (one) &&
+                 (i < used) )
+            {
+                const std::size_t at = used - 1 - i;
+
+                m_w[at / m_word_bits] |= (1ull << (at % m_word_bits));
+            }
+        }
+    }
 
     /**
      * @brief Clears the bits above N - 1 in the top word.
@@ -346,45 +386,107 @@ public:
     }
 
     /**
-     * @brief Makes a bitset from a string of '0' and '1', the last character
-     *        it reads the lowest bit, as std's string constructor does.
+     * @brief Makes a bitset from a string, its first character the highest bit.
      *
-     * @note    Of a string longer than N it reads the first N characters
-     *          ([bitset.cons]); each of the rest must still be '0' or '1'.
-     * @note    There is no std::string overload; the header says why.
      * @warning With exceptions off it aborts instead of throwing.
      *
-     * @param[in] _s  the string, null-terminated.
+     * @param[in] _text   the string.
+     * @param[in] _pos    the first character's place.
+     * @param[in] _count  the most characters.
+     * @param[in] _zero   what a clear bit is written as.
+     * @param[in] _one    what a set bit is written as.
+     * @throws re_std::out_of_range if _pos is past the end.
+     * @throws re_std::invalid_argument if a character is neither.
      */
-    RE_STD_CONSTEXPR_CPP14 explicit
+    template<typename CharT,
+             typename Traits,
+             typename Allocator>
+    RE_STD_CONSTEXPR_CPP20 explicit
     bitset(
-        const char* _s
+        const basic_string<CharT, Traits, Allocator>& _text,
+        std::size_t                                   _pos   = 0,
+        std::size_t                                   _count =
+            static_cast<std::size_t>(-1),
+        CharT                                         _zero  = CharT('0'),
+        CharT                                         _one   = CharT('1')
     )
         : m_w()
     {
-        std::size_t len = 0;
-        while (_s[len] != '\0')
-        {
-            ++len;
-        }
+        const basic_string_view<CharT, Traits> text =
+            basic_string_view<CharT, Traits>(_text).substr(_pos,
+                                                           _count);
 
-        const std::size_t read = (len < N) ? len : N;
+        m_read<CharT, Traits>(text.data(),
+                              text.size(),
+                              _zero,
+                              _one);
+    }
 
-        for (std::size_t i = 0; i < len; ++i)
-        {
-            const char c = _s[i];
-            if (c != '0' && c != '1')
-            {
-                RE_STD_INTERNAL_BITSET_THROW(invalid_argument,
-                                        "re_std::bitset: character is not '0' or '1'");
-            }
+    /**
+     * @brief Makes a bitset from a view, its first character the highest bit
+     *        (C++26).
+     *
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @param[in] _text   the view.
+     * @param[in] _pos    the first character's place.
+     * @param[in] _count  the most characters.
+     * @param[in] _zero   what a clear bit is written as.
+     * @param[in] _one    what a set bit is written as.
+     * @throws re_std::out_of_range if _pos is past the end.
+     * @throws re_std::invalid_argument if a character is neither.
+     */
+    template<typename CharT,
+             typename Traits>
+    RE_STD_CONSTEXPR_CPP14 explicit
+    bitset(
+        basic_string_view<CharT, Traits> _text,
+        std::size_t                      _pos   = 0,
+        std::size_t                      _count = static_cast<std::size_t>(-1),
+        CharT                            _zero  = CharT('0'),
+        CharT                            _one   = CharT('1')
+    )
+        : m_w()
+    {
+        const basic_string_view<CharT, Traits> text = _text.substr(_pos,
+                                                                   _count);
 
-            if (i < read && c == '1')
-            {
-                set(read - 1 - i,
-                    true);
-            }
-        }
+        m_read<CharT, Traits>(text.data(),
+                              text.size(),
+                              _zero,
+                              _one);
+    }
+
+    /**
+     * @brief Makes a bitset from an array of characters, the first the highest
+     *        bit.
+     *
+     * @warning With exceptions off it aborts instead of throwing.
+     *
+     * @param[in] _text   the characters, with a null after the last where
+     *                    _count does not say how many there are.
+     * @param[in] _count  the most characters.
+     * @param[in] _zero   what a clear bit is written as.
+     * @param[in] _one    what a set bit is written as.
+     * @throws re_std::invalid_argument if a character is neither.
+     */
+    template<typename CharT>
+    RE_STD_CONSTEXPR_CPP14 explicit
+    bitset(
+        const CharT* _text,
+        std::size_t  _count = static_cast<std::size_t>(-1),
+        CharT        _zero  = CharT('0'),
+        CharT        _one   = CharT('1')
+    )
+        : m_w()
+    {
+        m_read<CharT, char_traits<CharT> >(
+            _text,
+            (_count == static_cast<std::size_t>(-1))
+                ? char_traits<CharT>::length(_text)
+                : _count,
+            _zero,
+            _one);
     }
 
     // -----------------------------------------------------------------
@@ -641,7 +743,6 @@ public:
     /**
      * @brief Returns the bits as an unsigned long long.
      *
-     * @note    There is no to_string; the header says why.
      * @warning With exceptions off it aborts instead of throwing.
      *
      * @return the value; throws overflow_error when a bit at 64 or above is set
@@ -654,8 +755,9 @@ public:
         {
             if (m_w[i] != 0)
             {
-                RE_STD_INTERNAL_BITSET_THROW(overflow_error,
-                                        "re_std::bitset::to_ullong: value does not fit");
+                RE_STD_INTERNAL_BITSET_THROW(
+                    overflow_error,
+                    "re_std::bitset::to_ullong: value does not fit");
             }
         }
 
@@ -676,11 +778,44 @@ public:
         if (v > static_cast<unsigned long long>(
                      static_cast<unsigned long>(-1)))
         {
-            RE_STD_INTERNAL_BITSET_THROW(overflow_error,
-                                    "re_std::bitset::to_ulong: value does not fit");
+            RE_STD_INTERNAL_BITSET_THROW(
+                overflow_error,
+                "re_std::bitset::to_ulong: value does not fit");
         }
 
         return static_cast<unsigned long>(v);
+    }
+
+    /**
+     * @brief Writes the bits as characters, the highest first.
+     *
+     * @param[in] _zero  what a clear bit is written as.
+     * @param[in] _one   what a set bit is written as.
+     * @return the string, N characters long.
+     */
+    template<typename CharT     = char,
+             typename Traits    = char_traits<CharT>,
+             typename Allocator = allocator<CharT>>
+    RE_STD_CONSTEXPR_CPP20
+    basic_string<CharT, Traits, Allocator>
+    to_string(
+        CharT _zero = CharT('0'),
+        CharT _one  = CharT('1')
+    ) const
+    {
+        basic_string<CharT, Traits, Allocator> text(N,
+                                                    _zero);
+
+        for (std::size_t i = 0; i < N; ++i)
+        {
+            if (test_unchecked_(i))
+            {
+                Traits::assign(text[N - 1 - i],
+                               _one);
+            }
+        }
+
+        return text;
     }
 
     // -----------------------------------------------------------------

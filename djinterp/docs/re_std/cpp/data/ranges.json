@@ -1,6 +1,6 @@
 {
   "header": "<ranges>",
-  "subtitle": "Measured 2026-12-21: 71 of 78 rows work (3 from C++98, 67 from C++11, 1 from C++20). Per-symbol coverage of the C++ <ranges> header (C++20+). Phases R1-R29 (2026-05-13) shipped 65 of 78 catalogued symbols. Foundations + concept layer + factories + adaptors + pipe machinery (R1-R10); the full C++23 adaptor batch (R11-R19); output_range / viewable_range / lazy_split_view (R21); internal utilities non_propagating_cache + movable_box (R22, plus iter_move CPO and basic_const_iterator in <iterator>); three one-liner traits range_rvalue_reference_t / range_const_reference_t / constant_range (R23); the 13 ranges:: niebloid CPOs begin/end/cbegin/cend/rbegin/rend/crbegin/crend/size/ssize/empty/data/cdata (R24); prvalue-inner support for join_view (R25); movable_box wrapping in repeat_view (R26) and the 5 callable-storing adaptors (R27); bidirectional upgrades for all 7+ forward-only adaptors (R28); RA optimisation for stride_view/chunk_view/slide_view (R29). The 13 remaining deferred symbols are all blocked on external modules — range_common_reference_t (full common_reference chain); basic_istream_view (<iostream>); common_view (common_iterator from iterator Phase 7c); the seven tuple-dependent C++23 views (elements/enumerate/zip/zip_transform/adjacent/adjacent_transform/cartesian_product); concat_view (<variant>); generator (<coroutine>); ranges::to (concepts + concrete containers). REPAIRED 2026-08-25: 28 C++11 conformance defects fixed (hard-won rule 2 -- constexpr implies const on a C++11 member -- plus one constexpr constructor with a non-empty body). The module claims a C++11 floor for 59 symbols but did not compile at C++11 at all before this.",
+  "subtitle": "Measured 2026-12-23: 72 of 79 rows work (3 from C++98, 68 from C++11, 1 from C++20). Per-symbol coverage of the C++ <ranges> header (C++20+). Phases R1-R29 (2026-05-13) shipped 65 of 78 catalogued symbols. Foundations + concept layer + factories + adaptors + pipe machinery (R1-R10); the full C++23 adaptor batch (R11-R19); output_range / viewable_range / lazy_split_view (R21); internal utilities non_propagating_cache + movable_box (R22, plus iter_move CPO and basic_const_iterator in <iterator>); three one-liner traits range_rvalue_reference_t / range_const_reference_t / constant_range (R23); the 13 ranges:: niebloid CPOs begin/end/cbegin/cend/rbegin/rend/crbegin/crend/size/ssize/empty/data/cdata (R24); prvalue-inner support for join_view (R25); movable_box wrapping in repeat_view (R26) and the 5 callable-storing adaptors (R27); bidirectional upgrades for all 7+ forward-only adaptors (R28); RA optimisation for stride_view/chunk_view/slide_view (R29). The 13 remaining deferred symbols are all blocked on external modules — range_common_reference_t (full common_reference chain); basic_istream_view (<iostream>); common_view (common_iterator from iterator Phase 7c); the seven tuple-dependent C++23 views (elements/enumerate/zip/zip_transform/adjacent/adjacent_transform/cartesian_product); concat_view (<variant>); generator (<coroutine>); ranges::to (concepts + concrete containers). REPAIRED 2026-08-25: 28 C++11 conformance defects fixed (hard-won rule 2 -- constexpr implies const on a C++11 member -- plus one constexpr constructor with a non-empty body). The module claims a C++11 floor for 59 symbols but did not compile at C++11 at all before this.",
   "legend_blurb": "Per-symbol coverage of the C++ <ranges> header (C++20+). Phases R1-R29 (2026-05-13) shipped 65 of 78 catalogued symbols — foundations + concept layer + factories + adaptors + pipe machinery (R1-R10), the full C++23 adaptor batch (R11-R19), output_range / viewable_range / lazy_split_view (R21), internal utilities non_propagating_cache + movable_box plus iter_move CPO and basic_const_iterator (R22), the three one-liner traits unblocked by R22 (R23), the 13 ranges:: niebloid CPOs (R24), and a series of view upgrades — prvalue inner join_view (R25), movable_box wrapping in repeat_view and 5 callable-storing adaptors (R26+R27), bidi upgrades for all 7+ forward-only adaptors (R28), RA optimisation for stride/chunk/slide (R29). The 13 remaining deferred symbols are all blocked on external re_std modules — see Roadmap and Pending Dependencies for details.",
   "symbols": [
     {
@@ -19,6 +19,24 @@
       "notes": "Empty placeholder returned by range algorithms when the source is an rvalue non-borrowed range.",
       "depends_on": [],
       "failure_reason": null,
+      "reexport": false
+    },
+    {
+      "name": "from_range_t / from_range",
+      "group": "Utility types",
+      "primary_in": "C++23",
+      "secondary_min": "C++11",
+      "constexpr_in_primary": "C++23",
+      "constexpr_in_secondary": "C++11",
+      "intrinsic_required": false,
+      "intrinsic_names": "",
+      "detection_macro": "",
+      "t_alias_in": null,
+      "v_var_in": null,
+      "deprecated_in": null,
+      "notes": "The tag of a constructor that takes a range; basic_string has one.",
+      "depends_on": [],
+      "failure_reason": "re_std's ranges begin at C++11.",
       "reexport": false
     },
     {

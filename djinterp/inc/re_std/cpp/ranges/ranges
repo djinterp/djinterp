@@ -98,7 +98,7 @@
 * path:      /inc/re_std/cpp/ranges/ranges
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_RANGES
@@ -113,6 +113,7 @@
 
 // I.    foundations (no concept dependencies, available C++98+)
 #include "./dangling.hpp"
+#include "./from_range.hpp"
 #include "./view_base.hpp"
 #include "./enable_view.hpp"
 #include "./enable_borrowed_range.hpp"

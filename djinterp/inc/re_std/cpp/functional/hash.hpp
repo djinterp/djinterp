@@ -36,13 +36,14 @@
 * path:      /inc/re_std/cpp/functional/hash.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_HASH_HPP
 #define RE_STD_FUNCTIONAL_HASH_HPP 1
 
 // std
+#include <cfloat>    // LDBL_MANT_DIG
 #include <cstddef>   // size_t, nullptr_t (gated below)
 #include <cstring>   // memcpy for fp hashing
 // re_std
@@ -100,13 +101,18 @@ namespace internal
             return 0;
         }
 
-        std::size_t result = 0;
+        // the bytes that hold the value: x87's 80-bit format is stored in 12 or
+        // 16, and what is in the others is not said
+        const std::size_t count  = ( (LDBL_MANT_DIG == 64) &&
+                                     (sizeof(Type) > 10) ) ? 10 : sizeof(Type);
+        std::size_t       result = 0;
 
         if (sizeof(Type) <= sizeof(std::size_t))
         {
             std::memcpy(&result,
                         &_v,
-                        sizeof(Type));
+                        (count < sizeof(std::size_t)) ? count
+                                                      : sizeof(std::size_t));
         }
         else
         {
@@ -115,7 +121,7 @@ namespace internal
             std::memcpy(bytes,
                         &_v,
                         sizeof(Type));
-            for (std::size_t i = 0; i < sizeof(Type); ++i)
+            for (std::size_t i = 0; i < count; ++i)
             {
                 result = (result * 131u) + bytes[i];
             }

@@ -1,0 +1,94 @@
+/*******************************************************************************
+* djinterp [re_std]                                                       random
+*
+* <random>, complete:
+*   Every header of re_std's random module: the engines and the adaptors, the
+* operating system's own numbers, seed sequences, generate_canonical and the
+* twenty distributions.
+*
+*     #include <re_std/cpp/random/random>
+*
+*     re_std::mt19937                       engine(42u);
+*     re_std::uniform_int_distribution<int> die(1, 6);
+*
+*     die(engine);    // 1, 2, 3, 4, 5 or 6
+*
+*   THE SAME NUMBERS EVERYWHERE is what this module adds to std's. The standard
+* fixes what an engine gives, bit for bit, and re_std's give that; what a
+* distribution makes of it the standard leaves open, and libstdc++, libc++ and
+* MSVC differ. re_std's have one algorithm each, written down in its header.
+*
+*   FOR WHAT MUST NOT BE FORETOLD - a key, a password, a token - no engine here
+* will do: each can be worked out from its own numbers. random_device's are the
+* system's.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module, or one of the headers below for
+* its part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   RE_STD_HAS_RANDOM_DEVICE, in random_device.hpp. The language level
+* config.hpp finds chooses the rest.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/random/random
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
+*                                                            revised: 2026.12.23
+*******************************************************************************/
+
+#ifndef RE_STD_RANDOM_RANDOM
+#define RE_STD_RANDOM_RANDOM 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+// what gives bits
+#include "./uniform_random_bit_generator.hpp"  // the concept
+#include "./linear_congruential_engine.hpp"    // minstd_rand0, minstd_rand
+#include "./mersenne_twister_engine.hpp"       // mt19937, mt19937_64
+#include "./subtract_with_carry_engine.hpp"    // ranlux24_base and 48
+#include "./philox_engine.hpp"                 // philox4x32, philox4x64
+#include "./discard_block_engine.hpp"          // ranlux24, ranlux48
+#include "./independent_bits_engine.hpp"       // independent_bits_engine
+#include "./shuffle_order_engine.hpp"          // knuth_b
+#include "./default_random_engine.hpp"         // default_random_engine
+#include "./random_device.hpp"                 // random_device
+// what an engine starts from, and what a real number is made with
+#include "./seed_seq.hpp"            // seed_seq
+#include "./generate_canonical.hpp"  // generate_canonical
+#include "./generate_random.hpp"     // ranges::generate_random
+// even
+#include "./uniform_int_distribution.hpp"   // uniform_int_distribution
+#include "./uniform_real_distribution.hpp"  // uniform_real_distribution
+// of trials
+#include "./bernoulli_distribution.hpp"          // bernoulli_distribution
+#include "./binomial_distribution.hpp"           // binomial_distribution
+#include "./geometric_distribution.hpp"          // geometric_distribution
+#include "./negative_binomial_distribution.hpp"  // and its failures
+// of events in time
+#include "./poisson_distribution.hpp"        // poisson_distribution
+#include "./exponential_distribution.hpp"    // exponential_distribution
+#include "./gamma_distribution.hpp"          // gamma_distribution
+#include "./weibull_distribution.hpp"        // weibull_distribution
+#include "./extreme_value_distribution.hpp"  // extreme_value_distribution
+// about the normal
+#include "./normal_distribution.hpp"       // normal_distribution
+#include "./lognormal_distribution.hpp"    // lognormal_distribution
+#include "./chi_squared_distribution.hpp"  // chi_squared_distribution
+#include "./cauchy_distribution.hpp"       // cauchy_distribution
+#include "./fisher_f_distribution.hpp"     // fisher_f_distribution
+#include "./student_t_distribution.hpp"    // student_t_distribution
+// by weight
+#include "./discrete_distribution.hpp"            // discrete_distribution
+#include "./piecewise_constant_distribution.hpp"  // a histogram
+#include "./piecewise_linear_distribution.hpp"    // a line graph
+
+
+#endif  // RE_STD_RANDOM_RANDOM

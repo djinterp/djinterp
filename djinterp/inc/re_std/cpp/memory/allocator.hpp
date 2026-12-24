@@ -40,7 +40,11 @@
 *   C++11+        Variadic construct via perfect forwarding.
 *                 propagate_on_container_move_assignment = true_type.
 *                 is_always_equal = true_type.
-*   C++20+        allocate/deallocate are constexpr (matches std).
+*   C++20+        constexpr: the allocator itself, and allocate and
+*                 deallocate. In a constant expression allocate makes an
+*                 array of T, since only std's own allocator may call
+*                 ::operator new there; so T must be trivially default
+*                 constructible, as the characters of a string are.
 *
 * dependencies:
 *   <new>                       gated on RE_STD_HAS_HEADER_NEW. allocate
@@ -69,7 +73,7 @@
 * path:      /inc/re_std/cpp/memory/allocator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_HPP
@@ -95,6 +99,11 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     #include "../type_traits/integral_constant.hpp"  // integral_constant
     #include "../utility/forward.hpp"                // forward
+#endif
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    #include "../type_traits/is_constant_evaluated.hpp"  // the function
+    #include "../type_traits/is_trivially_default_constructible.hpp"  // trait
 #endif
 
 
@@ -173,6 +182,7 @@ public:
     /**
      * @brief Makes an allocator; it has no state.
      */
+    RE_STD_CONSTEXPR_CPP20
     allocator() RE_STD_NOEXCEPT
     {
     }
@@ -180,6 +190,7 @@ public:
     /**
      * @brief Copies an allocator; it has no state.
      */
+    RE_STD_CONSTEXPR_CPP20
     allocator(
         const allocator&
     ) RE_STD_NOEXCEPT
@@ -190,15 +201,28 @@ public:
      * @brief Makes an allocator<T> from an allocator<U>; both have no state.
      */
     template<typename U>
+    RE_STD_CONSTEXPR_CPP20
     allocator(
         const allocator<U>&
     ) RE_STD_NOEXCEPT
     {
     }
 
+    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        /**
+         * @brief Assigns an allocator; it has no state.
+         *
+         * @return *this.
+         */
+        allocator& operator=(
+            const allocator&
+        ) = default;
+    #endif
+
     /**
      * @brief Destroys the allocator.
      */
+    RE_STD_CONSTEXPR_CPP20
     ~allocator()
     {
     }
@@ -277,6 +301,18 @@ public:
             #endif
         }
 
+        #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+            // a constant expression may not call ::operator new, but may make
+            // an array
+            if (re_std::is_constant_evaluated())
+            {
+                if constexpr (is_trivially_default_constructible<T>::value)
+                {
+                    return new T[_n];
+                }
+            }
+        #endif
+
         #if RE_STD_HAS_HEADER_NEW
             return static_cast<pointer>(::operator new(_n * sizeof(T)));
         #else
@@ -304,6 +340,20 @@ public:
     #endif
     {
         (void)_n;
+
+        #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+            // an array, as allocate() made it
+            if (re_std::is_constant_evaluated())
+            {
+                if constexpr (is_trivially_default_constructible<T>::value)
+                {
+                    delete[] _p;
+
+                    return;
+                }
+            }
+        #endif
+
         #if RE_STD_HAS_HEADER_NEW
             ::operator delete(_p);
         #else
@@ -323,6 +373,7 @@ public:
      *
      * @return size_type(-1) / sizeof(T), size_type being unsigned.
      */
+    RE_STD_CONSTEXPR_CPP20
     size_type max_size() const RE_STD_NOEXCEPT
     {
         return static_cast<size_type>(-1) / sizeof(T);
@@ -457,6 +508,7 @@ public:
     /**
      * @brief Makes an allocator<void>.
      */
+    RE_STD_CONSTEXPR_CPP20
     allocator() RE_STD_NOEXCEPT
     {
     }
@@ -464,6 +516,7 @@ public:
     /**
      * @brief Copies an allocator<void>.
      */
+    RE_STD_CONSTEXPR_CPP20
     allocator(
         const allocator&
     ) RE_STD_NOEXCEPT
@@ -474,6 +527,7 @@ public:
      * @brief Makes an allocator<void> from an allocator<U>.
      */
     template<typename U>
+    RE_STD_CONSTEXPR_CPP20
     allocator(
         const allocator<U>&
     ) RE_STD_NOEXCEPT

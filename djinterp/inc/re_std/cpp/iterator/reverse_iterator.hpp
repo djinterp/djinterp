@@ -60,7 +60,7 @@
 * path:      /inc/re_std/cpp/iterator/reverse_iterator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_REVERSE_ITERATOR_HPP
@@ -69,6 +69,9 @@
 // re_std
 #include "../../config.hpp"       // RE_STD_* configuration
 #include "./iterator_traits.hpp"  // iterator_traits
+
+// std
+#include <iterator>  // iterator_traits
 
 
 namespace re_std
@@ -85,8 +88,11 @@ public:
     typedef Iter iterator_type;
 
     // iterator_category
-    //   type: Iter's iterator category.
-    typedef typename iterator_traits<Iter>::iterator_category iterator_category;
+    //   type: Iter's iterator category as Iter gives it, and std's own tag for
+    // a pointer, so that std's algorithms and containers take the adaptor;
+    // re_std's iterator_traits reads std's tags as its own.
+    typedef typename std::iterator_traits<Iter>::iterator_category
+        iterator_category;
 
     // value_type
     //   type: Iter's value type.

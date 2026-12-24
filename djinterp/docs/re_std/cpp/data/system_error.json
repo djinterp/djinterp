@@ -79,7 +79,7 @@
       "name": "errc",
       "group": "Enum",
       "primary_in": "C++11",
-      "secondary_min": "C++11",
+      "secondary_min": "C++98",
       "constexpr_in_primary": null,
       "constexpr_in_secondary": null,
       "intrinsic_required": false,
@@ -88,9 +88,9 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Re-export of the std::errc scoped enumeration (enumerators mirror the POSIX errno constants). errc is the canonical error_CONDITION enum — is_error_condition_enum<errc> is true while is_error_code_enum<errc> is false. Meaningful only with the runtime category machinery, so re_std re-exports rather than back-porting a struct-wrapper enum to C++98. Lives in system_error/errc.hpp.",
+      "notes": "From C++11 std::errc itself, which is_error_condition_enum<errc> and make_error_code are about. At C++98, for <charconv>'s results, a class around an enumeration of <cerrno>'s numbers: errc::invalid_argument, comparisons, a switch and errc() read as they do above.",
       "depends_on": [],
-      "failure_reason": "Cannot reach C++98. <system_error> is a C++11 header: error_category is a runtime-provided abstract polymorphic facility whose category singletons are compared by address identity, and errc is a C++11 scoped enumeration — neither has a portable C++98 implementation. re_std re-exports the std types (identity-preserving) on C++11+; the whole module is gated on RE_STD_LANG_IS_CPP11_OR_HIGHER and expands to nothing on C++98/03.",
+      "failure_reason": null,
       "reexport": true
     },
     {

@@ -21,31 +21,28 @@
 * C++17: trivial observers (size, data, operator[], begin/end, front,
 * back) are constexpr from C++11.
 *
-*   DEFERRED (vs the latest standard):
-*   The contiguous-iterator / sentinel constructor (std C++20) and the
-* range constructor (std C++23) are NOT shipped — they require the
-* contiguous_iterator concept and ranges::data / ranges::size, which
-* live in <iterator> / <ranges> machinery beyond this module's scope.
-* The C++23 deleted basic_string_view(nullptr_t) constructor IS
-* provided (back-ported). operator<< (std C++17) is deferred pending
-* the iostream subsystem. The C++20 Traits::comparison_category hook is
-* not consulted; operator<=> yields strong_ordering directly.
+*   FROM ITERATORS AND RANGES, from C++20: a view of what two contiguous
+* iterators have between them, and, said explicitly, of a contiguous range
+* of characters, C++23's. Below C++20 no iterator can say that it is
+* contiguous, and a pointer and a count do.
 *
 *   FROM A STD::STRING:
 *   std::basic_string_view takes a std::basic_string through the
 * string's own conversion operator, which re_std cannot add to the
 * standard's type; so re_std's view has a converting constructor from
-* std::basic_string<CharT, T, A> instead, at every level from C++98. It
-* takes a string whose traits are the view's, or std::char_traits<CharT>
-* when the view has re_std's own char_traits<CharT>, which compare
-* characters alike: re_std::string_view takes a std::string.
+* a string instead, at every level from C++98. It takes a class that says
+* it is a string, by naming its traits_type and its allocator_type, whose
+* traits are the view's, or std::char_traits<CharT> when the view has
+* re_std's own char_traits<CharT>, which compare characters alike:
+* re_std::string_view takes a std::string, and does not include <string>
+* for it.
 *
 *   DEPENDENCIES:
 *   ./char_traits.hpp (default traits + the operations used here),
 * ../iterator/reverse_iterator.hpp (rbegin / rend), <cstddef> for
-* size_t / ptrdiff_t, <string> for the std::basic_string a view can be
-* made from, and <stdexcept> (when available) for the out_of_range
-* thrown by at / substr / copy.
+* size_t / ptrdiff_t, <iosfwd> for the name of std::char_traits, and
+* <stdexcept> (when available) for the out_of_range thrown by at / substr
+* / copy.
 *
 * HOW TO USE
 * ----------
@@ -67,7 +64,7 @@
 * path:      /inc/re_std/cpp/string_view/basic_string_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -89,9 +86,26 @@ TABLE OF CONTENTS
 #include "./char_traits.hpp"  // char_traits, length, copy, compare
 #include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
 
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // re_std
+    #include "../iterator/iterator_traits.hpp"    // iterator_traits
+    #include "../memory/to_address.hpp"           // to_address
+    #include "../ranges/iterator_t.hpp"           // iterator_t
+    #include "../ranges/ranges_access.hpp"        // data, size
+    #include "../ranges/sized_range.hpp"          // sized_range
+    #include "../type_traits/is_convertible.hpp"  // is_convertible
+    #include "../type_traits/is_same.hpp"         // is_same
+    #include "../type_traits/remove_cvref.hpp"    // remove_cvref
+#endif
+
 // std
 #include <cstddef>  // size_t, ptrdiff_t
-#include <string>   // char_traits, basic_string
+#include <iosfwd>   // char_traits
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // std
+    #include <iterator>  // contiguous_iterator, sized_sentinel_for
+#endif
 
 #if defined(RE_STD_HAS_EXCEPTIONS) && RE_STD_HAS_EXCEPTIONS
     // std
@@ -165,6 +179,61 @@ namespace internal
         // type
         //   type: std::char_traits<CharT>.
         typedef std::char_traits<CharT> type;
+    };
+
+    // sv_same
+    //   trait: whether two types are one: false here.
+    template<typename First,
+             typename Second>
+    struct sv_same
+    {
+        // value
+        //   constant: false.
+        static const bool value = false;
+    };
+
+    // sv_same<Type, Type>
+    //   trait: true.
+    template<typename Type>
+    struct sv_same<Type, Type>
+    {
+        // value
+        //   constant: true.
+        static const bool value = true;
+    };
+
+    // sv_if
+    //   trait: a type where the condition holds, and none elsewhere.
+    template<bool Holds>
+    struct sv_if
+    {
+    };
+
+    // sv_if<true>
+    //   trait: int: the condition holds.
+    template<>
+    struct sv_if<true>
+    {
+        // type
+        //   type: int.
+        typedef int type;
+    };
+
+    // sv_string_like
+    //   trait: a type where String says it is a string of CharT that a view
+    // with traits Traits may take, and none elsewhere.
+    template<typename String,
+             typename CharT,
+             typename Traits,
+             typename StringTraits,
+             typename StringMemory>
+    struct sv_string_like
+        : sv_if< (sv_same<typename String::value_type, CharT>::value) &&
+                 ( (sv_same<StringTraits, Traits>::value) ||
+                   (sv_same<StringTraits,
+                            typename sv_std_traits<CharT, Traits>::type>
+                        ::value) ) >
+    {
     };
 
 }  // internal
@@ -310,36 +379,78 @@ public:
     ) = delete;
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+
     /**
-     * @brief Makes a view of a std::basic_string's characters, as
-     *        std::basic_string_view does.
+     * @brief Makes a view of what two contiguous iterators have between them
+     *        (C++20).
      *
-     * @warning The view is valid only while the string lives and is unchanged.
-     *
-     * @param[in] _s  the string.
+     * @param[in] _first  the first character.
+     * @param[in] _last   the end.
+     * @pre    [_first, _last) is a valid range.
      */
-    template<typename Alloc>
+    template<std::contiguous_iterator Iterator,
+             std::sized_sentinel_for<Iterator> End>
+    requires ( (is_same<typename iterator_traits<Iterator>::value_type,
+                        CharT>::value) &&
+               (!is_convertible<End, size_type>::value) )
+    constexpr
     basic_string_view(
-        const std::basic_string<CharT, Traits, Alloc>& _s
-    ) RE_STD_NOEXCEPT
-        : m_data(_s.data()),
-          m_size(_s.size())
+        Iterator _first,
+        End      _last
+    )
+        : m_data(re_std::to_address(_first)),
+          m_size(static_cast<size_type>(_last - _first))
     {}
 
     /**
-     * @brief Makes a view of a std::basic_string with std's char_traits, where
-     *        the view has re_std's: a std::string.
+     * @brief Makes a view of a contiguous range's characters (C++23).
+     *
+     * @warning The view is valid only while the characters are.
+     *
+     * @param[in] _range  the range.
+     */
+    template<typename Range>
+    requires ( (!is_same<typename remove_cvref<Range>::type,
+                         basic_string_view>::value)            &&
+               (std::contiguous_iterator<iterator_t<Range> >)  &&
+               (sized_range<Range>::value)                     &&
+               (is_same<typename iterator_traits
+                        <
+                            iterator_t<Range>
+                        >::value_type,
+                        CharT>::value)                         &&
+               (!is_convertible<Range, const CharT*>::value) )
+    constexpr explicit
+    basic_string_view(
+        Range&& _range
+    )
+        : m_data(ranges::data(_range)),
+          m_size(static_cast<size_type>(ranges::size(_range)))
+    {}
+
+#endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+    /**
+     * @brief Makes a view of a string's characters: a std::string, or another
+     *        class that names its traits_type and allocator_type as one does.
      *
      * @warning The view is valid only while the string lives and is unchanged.
      *
      * @param[in] _s  the string.
      */
-    template<typename Alloc>
+    template<typename String>
+    RE_STD_CONSTEXPR_CPP14
     basic_string_view(
-        const std::basic_string<CharT,
-                                typename internal::sv_std_traits<CharT,
-                                                                 Traits>::type,
-                                Alloc>&  _s
+        const String& _s,
+        typename internal::sv_string_like
+            <
+                String,
+                CharT,
+                Traits,
+                typename String::traits_type,
+                typename String::allocator_type
+            >::type = 0
     ) RE_STD_NOEXCEPT
         : m_data(_s.data()),
           m_size(_s.size())
@@ -713,6 +824,25 @@ public:
     }
 
     /**
+     * @brief Returns a view of the _count characters from _pos: substr, under
+     *        the name that C++26 gives it in the string too.
+     *
+     * @param[in] _pos    the first character's index.
+     * @param[in] _count  the most characters.
+     * @return the view; throws std::out_of_range when _pos > size().
+     */
+    RE_STD_CONSTEXPR_CPP14
+    basic_string_view
+    subview(
+        size_type _pos   = 0,
+        size_type _count = npos
+    ) const
+    {
+        return substr(_pos,
+                      _count);
+    }
+
+    /**
      * @brief Compares this view with _other lexicographically.
      *
      * @param[in] _other  the view to compare with.
@@ -1015,13 +1145,27 @@ public:
             return npos;
         }
 
-        const size_type last = m_size - _x.m_size;
-        for (size_type i = _pos; i <= last; ++i)
+        // the first character's places, each tried
+        const CharT*       at   = m_data + _pos;
+        const CharT* const last = m_data + (m_size - _x.m_size);
+
+        while (at <= last)
         {
-            if (traits_type::compare(m_data + i, _x.m_data, _x.m_size) == 0)
+            at = traits_type::find(at,
+                                   static_cast<size_type>(last - at) + 1,
+                                   _x.m_data[0]);
+
+            if (at == 0)
             {
-                return i;
+                return npos;
             }
+
+            if (traits_type::compare(at, _x.m_data, _x.m_size) == 0)
+            {
+                return static_cast<size_type>(at - m_data);
+            }
+
+            ++at;
         }
 
         return npos;
@@ -1040,15 +1184,16 @@ public:
         size_type _pos = 0
     ) const RE_STD_NOEXCEPT
     {
-        for (size_type i = _pos; i < m_size; ++i)
+        if (_pos >= m_size)
         {
-            if (traits_type::eq(m_data[i], _c))
-            {
-                return i;
-            }
+            return npos;
         }
 
-        return npos;
+        const CharT* const at = traits_type::find(m_data + _pos,
+                                                  m_size - _pos,
+                                                  _c);
+
+        return (at == 0) ? npos : static_cast<size_type>(at - m_data);
     }
 
     /**

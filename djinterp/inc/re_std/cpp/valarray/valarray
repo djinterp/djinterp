@@ -1,0 +1,60 @@
+/*******************************************************************************
+* djinterp [re_std]                                                     valarray
+*
+* <valarray>, complete:
+*   Every header of re_std's valarray module: the class template valarray and
+* its operators, slices of one and of several dimensions, the functions of an
+* array, swap, and begin and end.
+*
+*     #include <re_std/cpp/valarray/valarray>
+*
+*     re_std::valarray<double> x(0.5, 1000u);
+*     re_std::valarray<double> y = re_std::exp(-x * x);
+*
+*     y[y < 0.1] = 0.0;
+*
+*   EVERY OPERATION IS A LOOP OVER ALL OF THE ARRAY, one after another. For a
+* long expression over arrays larger than the cache, a loop written by hand does
+* all of it in one pass, and is faster.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module, or one of the headers below for
+* its part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/valarray/valarray
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
+*                                                            revised: 2026.12.23
+*******************************************************************************/
+
+#ifndef RE_STD_VALARRAY_VALARRAY
+#define RE_STD_VALARRAY_VALARRAY 1
+
+// re_std
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./valarray.hpp"           // valarray and its operators
+#include "./slice.hpp"              // slice
+#include "./slice_array.hpp"        // slice_array
+#include "./gslice.hpp"             // gslice
+#include "./gslice_array.hpp"       // gslice_array
+#include "./mask_array.hpp"         // mask_array
+#include "./indirect_array.hpp"     // indirect_array
+#include "./transcendentals.hpp"    // abs, sin, pow and the rest
+#include "./valarray_swap.hpp"      // swap
+#include "../iterator/begin.hpp"    // begin
+#include "../iterator/end.hpp"      // end
+
+
+#endif  // RE_STD_VALARRAY_VALARRAY
