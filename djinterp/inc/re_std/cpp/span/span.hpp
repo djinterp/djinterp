@@ -12,8 +12,7 @@
 * C++11. constexpr coverage widens with the language tier (C++11 single-
 * return members are constexpr; reverse-iterator factories become
 * constexpr from C++17, matching std::reverse_iterator's constexpr-ness).
-* The contiguous-range constructor and the ranges borrowed/view opt-ins
-* are deferred pending re_std::ranges (see span umbrella notes).
+* The ranges borrowed/view opt-ins are span_range_opt_in.hpp's.
 *
 * HOW TO USE
 * ----------
@@ -34,7 +33,7 @@
 * path:      /inc/re_std/cpp/span/span.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_HPP
@@ -68,12 +67,74 @@
 namespace re_std
 {
 
+template<typename    Type,
+         std::size_t Extent = dynamic_extent>
+class span;
+
 // =============================================================================
 // INTERNAL STORAGE
 // =============================================================================
 
 namespace internal
 {
+
+    // is_span
+    //   trait: whether a type is a span or an array, which have constructors
+    // of their own.
+    template<typename Type>
+    struct is_span
+        : re_std::is_array<Type>
+    {};
+
+    // is_span<span<Type, Extent>>
+    //   struct: it is.
+    template<typename    Type,
+             std::size_t Extent>
+    struct is_span<span<Type, Extent> >
+        : re_std::true_type
+    {};
+
+    // is_span<array<Type, Size>>
+    //   struct: it is an array.
+    template<typename    Type,
+             std::size_t Size>
+    struct is_span<array<Type, Size> >
+        : re_std::true_type
+    {};
+
+    // spans_range
+    //   trait: whether a span of Element can view a Range: it has data() and
+    // size(), its elements are Element's, but for const, and it outlives the
+    // call or is only read.
+    template<typename Range,
+             typename Element,
+             typename = void>
+    struct spans_range
+        : re_std::false_type
+    {};
+
+    // spans_range<Range, Element>
+    //   struct: Range has both.
+    template<typename Range,
+             typename Element>
+    struct spans_range<
+        Range, Element,
+        typename re_std::void_t<
+            decltype(re_std::declval<Range&>().data()),
+            decltype(re_std::declval<Range&>().size())> >
+        : re_std::integral_constant<
+              bool,
+              ( (!is_span<typename re_std::remove_cv<
+                     typename re_std::remove_reference<Range>::type>::type
+                     >::value)               &&
+                (re_std::is_convertible<
+                     typename re_std::remove_pointer<
+                         decltype(re_std::declval<Range&>().data())
+                     >::type (*)[],
+                     Element (*)[]>::value)  &&
+                ( (re_std::is_lvalue_reference<Range>::value) ||
+                  (re_std::is_const<Element>::value) ) )>
+    {};
 
     // span_storage
     //   struct: holds the pointer and, for the dynamic case, the size.
@@ -172,7 +233,7 @@ namespace internal
 //   class: non-owning view over Extent contiguous Type objects (or a
 // run-time count when Extent == dynamic_extent).
 template<typename Type,
-         std::size_t Extent = dynamic_extent>
+         std::size_t Extent>
 class span
 {
 public:
@@ -348,6 +409,46 @@ public:
         const span<U, N>& _other
     ) noexcept
         : m_store(_other.data(), _other.size())
+    {}
+
+    /**
+     * @brief Views a range that has data() and size(), such as a std::vector.
+     *
+     * @note Its elements must be this span's, but for const; a range that ends
+     *       with the call is taken only by a span that reads.
+     *
+     * @param[in] _range  the range.
+     */
+    template<typename Range,
+             typename re_std::enable_if<
+                 ( (Extent == dynamic_extent) &&
+                   (internal::spans_range<Range, element_type>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR
+    span(
+        Range&& _range
+    )
+        : m_store(_range.data(), static_cast<size_type>(_range.size()))
+    {}
+
+    /**
+     * @brief Views a range of a known length, by name.
+     *
+     * @note Its elements must be this span's, but for const; a range that ends
+     *       with the call is taken only by a span that reads.
+     *
+     * @param[in] _range  the range. It must have Extent elements.
+     */
+    template<typename Range,
+             typename re_std::enable_if<
+                 ( (Extent != dynamic_extent) &&
+                   (internal::spans_range<Range, element_type>::value) ),
+                 int>::type = 0>
+    RE_STD_CONSTEXPR explicit
+    span(
+        Range&& _range
+    )
+        : m_store(_range.data(), static_cast<size_type>(_range.size()))
     {}
 
     // copy ctor / copy assignment are the implicit, defaulted versions

@@ -12,11 +12,8 @@
 *     re_std/span/as_bytes.hpp           - as_bytes            (C++17+)
 *     re_std/span/as_writable_bytes.hpp  - as_writable_bytes   (C++17+)
 *
-*   Deferred (pending re_std::ranges, not yet shipped):
-*     - the contiguous-range constructor span(R&&)
-*     - the ranges::enable_borrowed_range<span> / enable_view<span> opt-ins
-*   These are tracked as depends_on "<ranges>" in the coverage data and
-*   will land with that module.
+*   Beside it, and not brought in, since it brings all of <ranges> in:
+*     re_std/span/span_range_opt_in.hpp  - span as a view and a borrowed range
 *
 *   Not a dependency: <string_view>. span has no relationship to
 *   basic_string_view; the two modules are independent.
@@ -25,7 +22,7 @@
 * path:      /inc/re_std/span/span
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.06.04
-*                                                            revised: 2026.10.01
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_SPAN_SPAN
