@@ -26,6 +26,8 @@
 
 // D_INTERNAL_UTF_TEXT
 //   macro: a string literal and its length less its NUL, as two arguments.
+// A macro because sizeof must see the literal itself: a function would get
+// a pointer, and lose the length of a literal with a NUL inside it.
 #define D_INTERNAL_UTF_TEXT(_literal)                                         \
     (_literal), (sizeof(_literal) - 1u)
 
@@ -452,7 +454,7 @@ d_tests_utf_round_trip(void)
             continue;
         }
 
-        char         bytes[D_UTF8_MAX_BYTES];
+        char         bytes[D_UTF8_MAX_BYTES];  // filled before it is read
         uint16_t     units[2];
         uint32_t     back8  = 0u;
         uint32_t     back16 = 0u;
@@ -545,9 +547,9 @@ d_tests_utf_from_utf16(void)
 {
     const uint16_t             good[3] = { 0x0041u, 0xD83Du, 0xDE00u };
     const uint16_t             bad[2]  = { 0x0041u, 0xDC00u };
-    unsigned char              out[16];
-    unsigned char              tiny[2];
-    struct dj_pack_buffer_sink buffer;
+    unsigned char              out[16];  // filled before it is read
+    unsigned char              tiny[2];  // filled before it is read
+    struct dj_pack_buffer_sink buffer;  // filled before it is read
     const struct dj_pack_sink  refusing = { d_internal_refuse,
                                             NULL };
 
@@ -636,8 +638,8 @@ d_tests_utf_from_utf16_bytes(void)
                                              0xDEu, 0x00u };
     const unsigned char        broken[7] = { 0x3Du, 0xD8u, 0x42u, 0x00u,
                                              0x3Du, 0xD8u, 0x43u };
-    unsigned char              out[24];
-    struct dj_pack_buffer_sink buffer;
+    unsigned char              out[24];  // filled before it is read
+    struct dj_pack_buffer_sink buffer;  // filled before it is read
 
     d_pack_buffer_sink_init(&buffer,
                             out,
