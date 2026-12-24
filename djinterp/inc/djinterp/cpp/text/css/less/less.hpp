@@ -299,30 +299,39 @@ less_category_for_rule_kind(
     return (_k == K::variable_declaration)          ? (lrc_declaration)
          : (_k == K::property_variable)             ? (lrc_property_ref)
 
-         : (_k == K::mixin_definition)              ? (lrc_declaration | lrc_mixin
+         : (_k == K::mixin_definition)              ? (lrc_declaration
+                                                       | lrc_mixin
                                                        | lrc_grouping)
-         : (_k == K::mixin_call)                    ? (lrc_invocation | lrc_mixin)
-         : (_k == K::parametric_mixin)              ? (lrc_declaration | lrc_mixin
+         : (_k == K::mixin_call)                    ? (lrc_invocation
+                                                       | lrc_mixin)
+         : (_k == K::parametric_mixin)              ? (lrc_declaration
+                                                       | lrc_mixin
                                                        | lrc_grouping)
-         : (_k == K::rule_set_alias)                ? (lrc_declaration | lrc_mixin
+         : (_k == K::rule_set_alias)                ? (lrc_declaration
+                                                       | lrc_mixin
                                                        | lrc_grouping)
 
          : (_k == K::extend_statement)              ? (lrc_extension)
          : (_k == K::extend_inside_selector)        ? (lrc_extension)
 
-         : (_k == K::guarded_mixin)                 ? (lrc_declaration | lrc_mixin
-                                                       | lrc_guard | lrc_grouping)
+         : (_k == K::guarded_mixin)                 ? (lrc_declaration
+                                                       | lrc_mixin | lrc_guard
+                                                       | lrc_grouping)
          : (_k == K::guard_condition)               ? (lrc_guard | lrc_grouping)
 
          : (_k == K::import_with_options)           ? (lrc_import)
          : (_k == K::plugin_import)                 ? (lrc_import)
 
-         : (_k == K::namespace_definition)          ? (lrc_namespace | lrc_grouping)
-         : (_k == K::namespace_access)              ? (lrc_namespace | lrc_invocation)
-
-         : (_k == K::detached_ruleset_declaration)  ? (lrc_declaration | lrc_detached
+         : (_k == K::namespace_definition)          ? (lrc_namespace
                                                        | lrc_grouping)
-         : (_k == K::detached_ruleset_call)         ? (lrc_invocation | lrc_detached)
+         : (_k == K::namespace_access)              ? (lrc_namespace
+                                                       | lrc_invocation)
+
+         : (_k == K::detached_ruleset_declaration)  ? (lrc_declaration
+                                                       | lrc_detached
+                                                       | lrc_grouping)
+         : (_k == K::detached_ruleset_call)         ? (lrc_invocation
+                                                       | lrc_detached)
 
          : (_k == K::interpolated_selector)         ? (lrc_interpolation)
          : (_k == K::interpolated_property)         ? (lrc_interpolation)
