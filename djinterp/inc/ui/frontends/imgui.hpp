@@ -16,20 +16,20 @@
 * C++17, and below that it is empty.
 *
 *   USAGE (per frame, inside an ImGui frame):
-*     static viewer view;                  // camera + hover/selection, persists
+*     static DViewer view;                 // camera + hover/selection, persists
 *     DScene s = vis.build_scene(frame);   // rebuilt when the data changes
 *     draw_scene(s, view, cfg);            // or show_scene("title", ...)
-*     field_hit hit = draw_field(s, scale_of(s.field.value()));
+*     DFieldHit hit = draw_field(s, scale_of(s.field.value()));
 *
 * HOW TO USE
 * ----------
-*   A viewer holds the camera; draw_scene() draws a DDrawList (draw.hpp)
+*   A DViewer holds the camera; draw_scene() draws a DDrawList (draw.hpp)
 * on its canvas and moves the camera from the mouse, and the two panels show
 * what the scene holds and what lies under the cursor.
 *
 * OPTIONS
 * -------
-*   The viewer's members: its camera and what the panels show.
+*   A DViewer's members: its camera and what the panels show.
 *
 * CONFIGURATION
 * -------------
@@ -247,12 +247,12 @@ imgui_text_metrics()
     return out;
 }
 
-// viewer
+// DViewer
 //   struct: the persistent per-panel view state - the orbit camera, the
 // hovered and selected cell indices (no_cell when none), and whether the
 // camera has been framed on the scene yet.  Hold one per scene panel, across
 // frames; clear `framed` to frame the camera again.
-struct viewer
+struct DViewer
 {
     DCamera<DScalar> cam;
     std::size_t      hovered  = no_cell;
@@ -273,9 +273,9 @@ NS_INTERNAL
     inline
     void
     scene_input(
-        viewer& _view,
-        bool    _hovered,
-        bool    _active
+        DViewer& _view,
+        bool     _hovered,
+        bool     _active
     )
     {
         const DScalar orbit_rate = static_cast<DScalar>(0.01);
@@ -328,7 +328,7 @@ NS_INTERNAL
     void
     scene_pick(
         const DScene&             _scene,
-        viewer&                   _view,
+        DViewer&                  _view,
         const DViewport<DScalar>& _vp,
         const ImVec2&             _origin,
         bool                      _hovered,
@@ -444,7 +444,7 @@ inline
 void
 draw_scene(
     const DScene&  _scene,
-    viewer&        _view,
+    DViewer&       _view,
     const DConfig& _config
 )
 {
@@ -528,7 +528,7 @@ void
 show_scene(
     const char*    _label,
     const DScene&  _scene,
-    viewer&        _view,
+    DViewer&       _view,
     const DConfig& _config
 )
 {
@@ -541,10 +541,10 @@ show_scene(
     return;
 }
 
-// field_hit
+// DFieldHit
 //   struct: what the mouse is doing over a field panel - the cell under it,
 // if any, and whether that cell was clicked this frame.
-struct field_hit
+struct DFieldHit
 {
     DMaybe<DFieldCell> hovered;
     bool               clicked = false;
@@ -689,7 +689,7 @@ NS_END  // internal
  * @return the cell under the mouse, if any, and whether it was clicked.
  */
 inline
-field_hit
+DFieldHit
 draw_field(
     const DScene&        _scene,
     const DFieldScale&   _scale,
@@ -723,7 +723,7 @@ draw_field(
                      dl,
                      origin);
 
-    field_hit hit;
+    DFieldHit hit;
 
     // hit-test only a field the mouse is actually over
     if ( (hovered) &&

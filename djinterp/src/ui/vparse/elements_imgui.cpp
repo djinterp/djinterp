@@ -19,7 +19,7 @@
 * path:      /src/ui/vparse/elements_imgui.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../inc/ui/vparse/elements.hpp"  // corresponding header
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER  // the floor the header has
@@ -1088,7 +1088,7 @@ heat_click draw_heat(
     style.show_titles = false;
     style.tooltip     = false;
 
-    const ui::field_hit hit = ui::draw_field(heat_scene(space, _arrivals,
+    const ui::DFieldHit hit = ui::draw_field(heat_scene(space, _arrivals,
                                                         step),
                                              scale,
                                              style,
