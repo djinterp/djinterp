@@ -246,9 +246,9 @@ d_tests_text_distance_long
 bool
 d_tests_text_distance_long(void)
 {
-    char a[300];
-    char b[300];
-    char c[600];
+    char a[300];  // filled before it is read
+    char b[300];  // filled before it is read
+    char c[600];  // filled before it is read
 
     memset(a,
            'x',
@@ -303,7 +303,9 @@ d_tests_text_distance_sweep(void)
     // each pair of texts
     for (unsigned pair = 0u; pair < 4000u; ++pair)
     {
+        // filled before it is read
         char         a[D_INTERNAL_DISTANCE_SWEEP_LENGTH];
+        // filled before it is read
         char         b[D_INTERNAL_DISTANCE_SWEEP_LENGTH];
         const size_t a_length = (size_t)(pair % 10u) %
                                 (D_INTERNAL_DISTANCE_SWEEP_LENGTH + 1u);
