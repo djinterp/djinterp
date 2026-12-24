@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -16,9 +16,9 @@ NS_TESTING
 
 /*
 tests_encode_convenience
-  encode(value) is enc_tau realised as a total map to a fresh byte_string
+  encode(value) is enc_tau realised as a total map to a fresh DByteString
   Tests the following:
-  - encode returns a byte_string holding exactly what encode_into would append
+  - encode returns a DByteString holding exactly what encode_into would append
   - it allocates a fresh buffer each call (successive calls do not accumulate)
   - it agrees with encode_into across the leaf families (bool, integral, float,
     enum, member surface)

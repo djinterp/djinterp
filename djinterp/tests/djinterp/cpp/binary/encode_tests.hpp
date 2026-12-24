@@ -2,7 +2,7 @@
 * djinterp [binary]                                             encode_tests.hpp
 *
 *   Declarations, fixtures, and the per-suite assertion macro for the encode.hpp
-* unit tests.  encode.hpp owns the binary medium (byte / byte_string), the leaf
+* unit tests.  encode.hpp owns the binary medium (byte / DByteString), the leaf
 * element encoder enc_tau (encode_into) for the built-in leaf families and the
 * member customization surface, the convenience total map (encode), and the
 * leaf-encodability trait (is_leaf_encodable).  Every tests_* predicate here is
@@ -11,7 +11,7 @@
 *
 *   The section .cpp files that DEFINE these predicates mirror encode.hpp's own
 * section structure:
-*     encode_tests_medium.cpp        - 1.        the medium (byte / byte_string)
+*     encode_tests_medium.cpp        - 1.        the medium (byte / DByteString)
 *     encode_tests_detection.cpp     - 2, 3.     sink probe + member probe
 *     encode_tests_leaves.cpp        - 4, 5.     fixed-width writers + enc_tau
 *     encode_tests_convenience.cpp   - 6.        encode(value) -> B*
@@ -22,7 +22,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_TESTS_
@@ -72,7 +72,7 @@ NS_TESTING
 // DRecordingSink
 //   type: a minimal byte sink - it exposes exactly the one surface encode.hpp
 // requires (push_back(byte)) and nothing else, so it proves enc_tau writes
-// through any push_back sink, not merely the default byte_string.
+// through any push_back sink, not merely the default DByteString.
 struct DRecordingSink
 {
     DByteString m_data;
@@ -155,7 +155,7 @@ enum DEncEnumUnscoped : re_std::uint8_t
 // Declarations  (grouped by the section of encode.hpp they exercise)
 // ===========================================================================
 
-// 1.   the medium (byte / byte_string / encode_length_type)
+// 1.   the medium (byte / DByteString / DEncodeLengthType)
 bool tests_encode_medium_types();
 
 // 2.   byte-sink detection (has_push_back_byte + _v)
@@ -173,7 +173,7 @@ bool tests_encode_floating();
 bool tests_encode_member_surface();
 bool tests_encode_writer_accumulation();
 
-// 6.   convenience: encode(value) -> byte_string
+// 6.   convenience: encode(value) -> DByteString
 bool tests_encode_convenience();
 
 // 7.   leaf-encodability trait (is_leaf_encodable + _v)

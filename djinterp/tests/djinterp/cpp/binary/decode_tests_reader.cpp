@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_reader.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 
@@ -24,7 +24,7 @@ tests_decode_reader_construction
   - a default reader is immediately exhausted, has zero remaining, and is good
   - a raw-range reader reports the full width as remaining and is not exhausted
   - a zero-width raw-range reader is exhausted with zero remaining
-  - a byte_string reader reports the string's size as remaining
+  - a DByteString reader reports the string's size as remaining
   - all fresh readers start good()
 */
 bool tests_decode_reader_construction()
@@ -48,7 +48,7 @@ bool tests_decode_reader_construction()
     D_DE_CHECK(_z.remaining() == 0);
     D_DE_CHECK(_z.exhausted());
 
-    // byte_string constructor
+    // DByteString constructor
     const DByteString _bytes = { 0xAA, 0xBB, 0xCC, 0xDD };
     DByteReader _b(_bytes);
     D_DE_CHECK(_b.good());

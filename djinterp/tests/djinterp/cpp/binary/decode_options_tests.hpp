@@ -4,7 +4,7 @@
 *   Declarations, fixtures, and the per-suite assertion macro for the
 * decode_options.hpp unit tests.  decode_options.hpp owns the parameterised byte
 * readers (get_uint<E> / get_varint / get_length<L,E>), the parameterised leaf
-* decoder dec_tau<E> (decode_leaf), and its convenience over a byte_string.  The
+* decoder dec_tau<E> (decode_leaf), and its convenience over a DByteString.  The
 * reader / result / member-surface machinery is reused from decode.hpp and the
 * serial enums from encode_options.hpp; the focus here is byte order and length
 * decoding, and the round trip against the parameterised encoder.  Every tests_*
@@ -17,14 +17,14 @@
 *     get_length decode_options_tests_leaves.cpp       - 2.   dec_tau<E> leaf
 *     families, both orders decode_options_tests_roundtrip.cpp    - the
 *     encode_leaf<E> <-> decode_leaf<E> identity
-*     decode_options_tests_convenience.cpp  - 3.   decode_leaf<E>(byte_string)
+*     decode_options_tests_convenience.cpp  - 3.   decode_leaf<E>(DByteString)
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/binary/decode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_DECODE_OPTIONS_TESTS_
@@ -162,7 +162,7 @@ bool tests_decode_options_roundtrip_scalars();
 bool tests_decode_options_roundtrip_both_orders();
 bool tests_decode_options_roundtrip_length();
 
-// 3.   convenience: decode_leaf<E>(byte_string)
+// 3.   convenience: decode_leaf<E>(DByteString)
 bool tests_decode_options_convenience();
 
 // ===========================================================================

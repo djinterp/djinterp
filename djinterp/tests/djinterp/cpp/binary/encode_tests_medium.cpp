@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_medium.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -19,9 +19,9 @@ tests_encode_medium_types
   the three medium type aliases are exactly what the model's B* requires
   Tests the following:
   - byte is an unsigned octet (unsigned char, one byte wide)
-  - byte_string is the flat run of bytes std::vector<byte>
-  - encode_length_type is an 8-byte unsigned integer (the leading-count width)
-  - a byte_string composes from byte values and reads them back in order
+  - DByteString is the flat run of bytes std::vector<byte>
+  - DEncodeLengthType is an 8-byte unsigned integer (the leading-count width)
+  - a DByteString composes from byte values and reads them back in order
 */
 bool tests_encode_medium_types()
 {
@@ -30,15 +30,15 @@ bool tests_encode_medium_types()
     D_EN_CHECK(sizeof(DByte) == 1);
     D_EN_CHECK(!std::is_signed<DByte>::value);
 
-    // byte_string: the concrete B* - a growable run of bytes
+    // DByteString: the concrete B* - a growable run of bytes
     D_EN_CHECK((std::is_same<DByteString, std::vector<DByte>>::value));
 
-    // encode_length_type: the width-fixed unsigned leading count
+    // DEncodeLengthType: the width-fixed unsigned leading count
     D_EN_CHECK((std::is_same<DEncodeLengthType, re_std::uint64_t>::value));
     D_EN_CHECK(sizeof(DEncodeLengthType) == 8);
     D_EN_CHECK(!std::is_signed<DEncodeLengthType>::value);
 
-    // a byte_string carries byte values in order
+    // a DByteString carries byte values in order
     DByteString _b;
     _b.push_back(static_cast<DByte>(0x01));
     _b.push_back(static_cast<DByte>(0xFE));

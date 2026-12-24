@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/binary/decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -386,7 +386,7 @@ NS_INTERNAL
         DDecodeLengthType& _out
     )
     {
-        // a width beyond the buffer of a decode_length_type cannot be read
+        // a width beyond the buffer of a DDecodeLengthType cannot be read
         if (_width > 8)
         {
             return false;
@@ -508,6 +508,7 @@ NS_INTERNAL
     // four built-in specializations and the member surface cover every
     // decodable leaf. The category booleans are mutually exclusive, so at
     // most one specialization is viable.
+    // forward declarations
     template<typename Type,
              bool     Member =
                  has_member_decode<Type>::value,

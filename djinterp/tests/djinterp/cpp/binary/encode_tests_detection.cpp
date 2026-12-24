@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_detection.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -21,7 +21,7 @@ NS_TESTING
 tests_encode_has_push_back_byte
   the sink probe recognises exactly a push_back(byte) surface
   Tests the following:
-  - has_push_back_byte is true for the default byte_string sink
+  - has_push_back_byte is true for the default DByteString sink
   - it is true for a minimal user sink exposing only push_back(byte)
   - it is false for a type with no push_back at all
   - it is false for a fundamental type (int) that cannot be a sink
@@ -51,7 +51,7 @@ tests_encode_has_member_encode_into
   the member-encoder probe recognises exactly a member encode_into(sink)
   Tests the following:
   - has_member_encode_into is true for a leaf carrying encode_into, per sink
-  - it holds for both the default byte_string sink and a minimal sink
+  - it holds for both the default DByteString sink and a minimal sink
   - it is false for a plain aggregate with no such member
   - it is false for a fundamental type (int)
   - the probe inspects a const object (a const value can still encode itself)

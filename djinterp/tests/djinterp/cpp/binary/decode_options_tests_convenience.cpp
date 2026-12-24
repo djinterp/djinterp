@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_options_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "decode_options_tests.hpp"  // corresponding header
 
@@ -16,7 +16,7 @@ NS_TESTING
 
 /*
 tests_decode_options_convenience
-  decode_leaf<E>(byte_string) wraps a reader and reads one leaf from the front
+  decode_leaf<E>(DByteString) wraps a reader and reads one leaf from the front
   Tests the following:
   - a whole-buffer decode returns the leading value in the chosen order
   - only the leading leaf is consumed; trailing bytes are ignored

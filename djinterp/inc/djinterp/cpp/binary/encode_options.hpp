@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/binary/encode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -102,7 +102,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../djinterp.hpp"           // framework root
 #include "../meta/type_utility.hpp"  // clean_t
-#include "./encode.hpp"              // byte, DByteString, the member surface
+#include "./encode.hpp"              // DByte, DByteString, the member surface
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // uint32_t, uint64_t
 

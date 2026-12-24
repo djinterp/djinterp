@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_writers.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 
@@ -15,7 +15,7 @@ NS_DJINTERP
 NS_TESTING
 
 // pu / pv / pl
-//   helpers: run each internal writer into a fresh byte_string so a test can
+//   helpers: run each internal writer into a fresh DByteString so a test can
 // compare the produced bytes directly.  These writers are internal and (for
 // put_varint / put_length) are not reached through the public leaf encoder, so
 // they are exercised here by direct call.

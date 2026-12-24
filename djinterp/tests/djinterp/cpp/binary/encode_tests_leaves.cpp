@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_tests_leaves.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "encode_tests.hpp"  // corresponding header
 
@@ -21,7 +21,7 @@ tests_encode_bool
   - encode(true) is the single byte 0x01
   - encode(false) is the single byte 0x00
   - the bool overload writes through an arbitrary push_back sink, not only
-    byte_string
+    DByteString
 */
 bool tests_encode_bool()
 {
@@ -197,7 +197,7 @@ tests_encode_member_surface
   a leaf carrying its own encode_into writes itself, taking precedence
   Tests the following:
   - the custom leaf emits exactly its three-byte signature
-  - it writes through the default byte_string convenience wrapper
+  - it writes through the default DByteString convenience wrapper
   - it writes through a minimal push_back sink as well
 */
 bool tests_encode_member_surface()
@@ -215,7 +215,7 @@ bool tests_encode_member_surface()
 tests_encode_writer_accumulation
   successive encode_into calls concatenate into one sink, no per-leaf temporary
   Tests the following:
-  - three leaves of different families written into the same byte_string append
+  - three leaves of different families written into the same DByteString append
     in call order with no separators
   - the same holds for a minimal push_back sink
   - this is the container-encoder use of the sink (component bits into one

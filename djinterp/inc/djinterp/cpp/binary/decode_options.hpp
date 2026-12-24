@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/binary/decode_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -507,7 +507,7 @@ decode_leaf(
 /**
  * @brief dec_tau<E> over a whole byte string: reads one leaf `Type` from its
  *        front. The endian-parameterised counterpart to decode.hpp's
- *        `decode(byte_string)`.
+ *        `decode(DByteString)`.
  *
  * @param[in] _bytes  the bytes.
  * @return the value, or a failure if the bytes run out.

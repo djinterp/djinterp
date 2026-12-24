@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests.hpp
 * link(s):   TBA
 * author(s): unit-test generator                             created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_BINARY_ENCODE_OPTIONS_TESTS_
@@ -75,7 +75,7 @@ NS_TESTING
 // DEoSink
 //   type: a minimal byte sink (push_back(byte) only), proving the parameterised
 // writers and enc_tau<E> write through any push_back sink, not only
-// byte_string.
+// DByteString.
 struct DEoSink
 {
     DByteString m_data;

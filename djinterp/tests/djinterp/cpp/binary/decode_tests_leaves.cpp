@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/decode_tests_leaves.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "decode_tests.hpp"  // corresponding header
 
@@ -306,7 +306,7 @@ bool tests_decode_failure_paths()
 
 /*
 tests_decode_byte_string_convenience
-  decode(byte_string) wraps a reader and reads one leaf from the front
+  decode(DByteString) wraps a reader and reads one leaf from the front
   Tests the following:
   - a whole-buffer decode returns the leading value
   - only the leading leaf is consumed; trailing bytes are ignored

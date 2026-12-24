@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/binary/encode_options_tests_convenience.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "encode_options_tests.hpp"  // corresponding header
 
@@ -16,7 +16,7 @@ NS_TESTING
 
 /*
 tests_encode_options_convenience
-  encode_leaf<E>(value) is enc_tau<E> realised as a fresh byte_string
+  encode_leaf<E>(value) is enc_tau<E> realised as a fresh DByteString
   Tests the following:
   - it returns exactly what encode_leaf_into<E> would append (per byte order)
   - it allocates a fresh buffer each call (no accumulation across calls)
