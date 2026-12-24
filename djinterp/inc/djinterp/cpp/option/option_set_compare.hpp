@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/option/option_set_compare.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -345,6 +345,29 @@ NS_INTERNAL
         std::integral_constant<bool, (LV == RV)>
     {};
 
+    // 4.1.6
+    // carriers_match
+    //   trait: whether an option carries what B's option of its key does.
+    // Extract is asked only for options: where B has no such key the answer is
+    // no, and it is not asked for what a search that found nothing gives.
+    template<typename                 Opt,
+             typename                 B,
+             template<typename> typename Extract,
+             bool                     InB>
+    struct carriers_match : std::false_type
+    {};
+
+    // 4.1.7
+    // carriers_match<...>
+    //   trait: a key both have.
+    template<typename                 Opt,
+             typename                 B,
+             template<typename> typename Extract>
+    struct carriers_match<Opt, B, Extract, true> :
+        carrier_eq<typename Extract<Opt>::type,
+                   typename Extract<option_set_find_t<B, Opt::key>>::type>
+    {};
+
 NS_END  // internal
 
 
@@ -378,12 +401,10 @@ struct option_set_value_eq<DOptionSet<AOpts...>, B, Extract>
 private:
     template<typename AOpt>
     static constexpr bool at_key =
-        ( option_set_contains_v<B, AOpt::key> &&
-          internal::carrier_eq<
-              typename Extract<AOpt>::type,
-              typename Extract<
-                  option_set_find_t<B, AOpt::key>>::type
-          >::value );
+        internal::carriers_match<AOpt,
+                                 B,
+                                 Extract,
+                                 option_set_contains_v<B, AOpt::key>>::value;
 
 public:
     static constexpr bool value =
