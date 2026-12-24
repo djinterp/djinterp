@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/c/container/array/array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -1101,7 +1101,7 @@ d_array_prepend_array(
 // 1.4.14
 /**
  * @brief Resizes the array by a specific amount (positive to grow, negative to
- *        shrink).
+ *        shrink). Its storage is resized with it, and new elements are zeros.
  *
  * @param[in,out] _array         pointer to the dj_array to resize.
  * @param[in]     _element_size  the size, in bytes, of each individual element.
@@ -1109,8 +1109,8 @@ d_array_prepend_array(
  *                               to shrink).
  * @return D_CONTAINER_STATUS_OK if the array was resized; NULL_ARGUMENT if
  *         _array is NULL; INVALID_ARGUMENT if _element_size is 0; INDEX_RANGE
- *         if an index or a range is past the end; OVERFLOW if a size computed
- *         from a count does not fit.
+ *         if an index or a range is past the end; NO_MEMORY if an allocation
+ *         fails; OVERFLOW if a size computed from a count does not fit.
  */
 dj_container_status_t
 d_array_resize_amount(
@@ -1121,15 +1121,16 @@ d_array_resize_amount(
 
 // 1.4.15
 /**
- * @brief Resizes the array by a multiplicative factor.
+ * @brief Resizes the array by a multiplicative factor. Its storage is resized
+ *        with it, and new elements are zeros.
  *
  * @param[in,out] _array         pointer to the dj_array to resize.
  * @param[in]     _element_size  the size, in bytes, of each individual element.
  * @param[in]     _factor        multiplicative factor to resize by.
  * @return D_CONTAINER_STATUS_OK if the array was resized; NULL_ARGUMENT if
  *         _array is NULL; INVALID_ARGUMENT if _element_size is 0 or _factor is
- *         negative or not a number; OVERFLOW if a size computed from a count
- *         does not fit.
+ *         not above 0; NO_MEMORY if an allocation fails; OVERFLOW if a size
+ *         computed from a count does not fit.
  */
 dj_container_status_t
 d_array_resize_factor(

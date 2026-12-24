@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/c/container/array/ptr_array.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -558,7 +558,7 @@ d_ptr_array_reverse(
 
 // 1.6.3
 /**
- * @brief Resizes the array by a specified amount.
+ * @brief Resizes the array by a specified amount. New pointers are NULL.
  *
  * @param[in,out] _ptr_array  pointer to the `dj_ptr_array` to resize.
  * @param[in]     _amount     amount to change the size by (positive to grow,
@@ -576,7 +576,7 @@ d_ptr_array_resize_amount(
 
 // 1.6.4
 /**
- * @brief Resizes the array by a multiplication factor.
+ * @brief Resizes the array by a multiplication factor. New pointers are NULL.
  *
  * @param[in,out] _ptr_array  pointer to the `dj_ptr_array` to resize.
  * @param[in]     _factor     multiplication factor (> 1.0 to grow, < 1.0 to

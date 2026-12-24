@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/array/array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.01.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array.h"  // corresponding header
 // djinterp
@@ -2099,6 +2099,69 @@ d_array_prepend_array(
                                     _source->count);
 }
 
+/**
+ * @brief Gives an array another number of elements, and the storage for them.
+ *
+ * @param[in,out] _array         the array.
+ * @param[in]     _element_size  the size, in bytes, of each element; not 0.
+ * @param[in]     _new_count     how many elements it is to have. Those there
+ *                               are more are zeros.
+ * @return D_CONTAINER_STATUS_OK; or, with the array as it was, OVERFLOW if
+ *         their size does not fit, or NO_MEMORY if it is not to be had.
+ */
+static
+dj_container_status_t
+d_internal_array_resize(
+    struct dj_array* _array,
+    size_t           _element_size,
+    size_t           _new_count
+)
+{
+    size_t bytes = 0;
+
+    if (d_ckd_mul(&bytes,
+                  _new_count,
+                  _element_size))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
+    }
+
+    if (_new_count == _array->count)
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_OK);
+    }
+
+    void* new_elements = NULL;
+
+    // an array of no elements has no storage
+    if (bytes == 0)
+    {
+        free(_array->elements);
+    }
+    else
+    {
+        new_elements = realloc(_array->elements,
+                               bytes);
+
+        if (!new_elements)
+        {
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+        }
+    }
+
+    if (_new_count > _array->count)
+    {
+        d_memset((char*)new_elements + (_array->count * _element_size),
+                 0,
+                 (_new_count - _array->count) * _element_size);
+    }
+
+    _array->elements = new_elements;
+    _array->count    = _new_count;
+
+    return d_container_status_of(D_CONTAINER_STATUS_OK);
+}
+
 /*
 d_array_resize_amount
   Resize the array by a specific amount (positive to grow, negative to shrink).
@@ -2139,9 +2202,9 @@ d_array_resize_amount(
         return status;
     }
 
-    _array->count = new_count;
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_internal_array_resize(_array,
+                                   _element_size,
+                                   new_count);
 }
 
 /*
@@ -2180,9 +2243,9 @@ d_array_resize_factor(
         return status;
     }
 
-    _array->count = new_count;
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_internal_array_resize(_array,
+                                   _element_size,
+                                   new_count);
 }
 
 /*

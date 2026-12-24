@@ -11,7 +11,7 @@
 * path:      /src/djinterp/c/container/array/ptr_array.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/ptr_array.h"  // corresponding header
 // djinterp
@@ -1008,18 +1008,33 @@ d_ptr_array_resize_amount(
         return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
-    // reallocate
-    void* new_elements = realloc(_ptr_array->elements,
-                                 bytes);
+    void* new_elements = NULL;
 
-    if ( (!new_elements) &&
-         (new_count > 0) )
+    // an array of no pointers has no storage
+    if (new_count == 0)
     {
-        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+        free(_ptr_array->elements);
+    }
+    else
+    {
+        new_elements = realloc(_ptr_array->elements,
+                               bytes);
+
+        if (!new_elements)
+        {
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+        }
     }
 
     _ptr_array->elements = (void**)new_elements;
-    _ptr_array->count    = new_count;
+
+    // those there are more are NULL
+    for (size_t i = _ptr_array->count; i < new_count; ++i)
+    {
+        _ptr_array->elements[i] = NULL;
+    }
+
+    _ptr_array->count = new_count;
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
@@ -1076,18 +1091,33 @@ d_ptr_array_resize_factor(
         return d_container_status_of(D_CONTAINER_STATUS_OVERFLOW);
     }
 
-    // reallocate
-    void* new_elements = realloc(_ptr_array->elements,
-                                 bytes);
+    void* new_elements = NULL;
 
-    if ( (!new_elements) &&
-         (new_count > 0) )
+    // an array of no pointers has no storage
+    if (new_count == 0)
     {
-        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+        free(_ptr_array->elements);
+    }
+    else
+    {
+        new_elements = realloc(_ptr_array->elements,
+                               bytes);
+
+        if (!new_elements)
+        {
+            return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+        }
     }
 
     _ptr_array->elements = (void**)new_elements;
-    _ptr_array->count    = new_count;
+
+    // those there are more are NULL
+    for (size_t i = _ptr_array->count; i < new_count; ++i)
+    {
+        _ptr_array->elements[i] = NULL;
+    }
+
+    _ptr_array->count = new_count;
 
     return d_container_status_of(D_CONTAINER_STATUS_OK);
 }
