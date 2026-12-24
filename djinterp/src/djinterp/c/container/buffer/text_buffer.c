@@ -15,6 +15,9 @@
 *                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
+// std
+#include <stdbool.h>  // bool
+#include <stdint.h>   // uintptr_t
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"     // d_ckd_add, d_ckd_sub,
                                                        // d_ckd_mul
@@ -523,8 +526,16 @@ d_text_buffer_new_fill(
     }
 
     struct dj_text_buffer* buffer = NULL;
+    size_t                 bytes  = 0;
 
-    dj_container_status_t status = d_text_buffer_new(_length + 1,
+    if (d_ckd_add(&bytes,
+                  _length,
+                  1))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
+    dj_container_status_t status = d_text_buffer_new(bytes,
                                                      &buffer);
     if (d_container_failed(status))
     {
@@ -729,13 +740,69 @@ d_text_buffer_reserve(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
+    size_t required = 0;
+
+    if (d_ckd_add(&required,
+                  _buffer->capacity,
+                  _additional_capacity))
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
     return d_text_buffer_ensure_capacity(_buffer,
-                                         _buffer->capacity +
-                                         _additional_capacity);
+                                         required);
 }
 
 // 1.3    string operations (resize mode)
 //------------------------------------------------------------------------------
+/**
+ * @brief Makes room for more characters after a text, and its terminator.
+ *
+ * @param[in,out] _buffer  the text buffer.
+ * @param[in]     _more    how many characters.
+ * @param[in,out] _source  if not NULL, where they are to be copied from. If
+ *                         that is the buffer's own storage, which growing it
+ *                         may move, it is moved along.
+ * @return D_CONTAINER_STATUS_OK, or NO_MEMORY when the buffer cannot grow.
+ */
+static
+dj_container_status_t
+d_internal_text_buffer_make_room(
+    struct dj_text_buffer* _buffer,
+    size_t                 _more,
+    const char**           _source
+)
+{
+    const uintptr_t data   = (uintptr_t)_buffer->data;
+    const uintptr_t source = (_source) ? (uintptr_t)*_source : 0;
+    const bool      own    = ( (_source)          &&
+                               (_buffer->data)    &&
+                               (source >= data)   &&
+                               (source - data < _buffer->capacity) );
+    size_t          bytes  = 0;
+
+    if ( (d_ckd_add(&bytes,
+                    _buffer->count,
+                    _more))  ||
+         (d_ckd_add(&bytes,
+                    bytes,
+                    1)) )
+    {
+        return d_container_status_of(D_CONTAINER_STATUS_NO_MEMORY);
+    }
+
+    dj_container_status_t status = d_text_buffer_ensure_capacity(_buffer,
+                                                                 bytes);
+
+    if ( (own) &&
+         (!d_container_failed(status)) )
+    {
+        *_source = _buffer->data + (source - data);
+    }
+
+    return status;
+}
+
 /*
 d_text_buffer_append_string
   Appends a null-terminated string to the end of a text buffer.
@@ -753,29 +820,9 @@ d_text_buffer_append_string(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    size_t len = strlen(_string);
-
-    if (len == 0)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_OK);
-    }
-
-    dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + len + 1);
-
-    if (d_container_failed(status))
-    {
-        return status;
-    }
-
-    d_memcpy(_buffer->data + _buffer->count,
-             _string,
-             len);
-    _buffer->count += len;
-    _buffer->data[_buffer->count] = '\0';
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_text_buffer_append_buffer(_buffer,
+                                       _string,
+                                       strlen(_string));
 }
 
 /*
@@ -789,41 +836,9 @@ d_text_buffer_append_string_n(
     size_t                 _length
 )
 {
-
-    if (!_buffer)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    // nothing to add
-    if (_length == 0)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_OK);
-    }
-
-    // a source may be NULL only when it has no elements
-    if (!_string)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
-    }
-
-    dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + _length + 1);
-
-    if (d_container_failed(status))
-    {
-        return status;
-    }
-
-    d_memcpy(_buffer->data + _buffer->count,
-             _string,
-             _length);
-
-    _buffer->count += _length;
-    _buffer->data[_buffer->count] = '\0';
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_text_buffer_append_buffer(_buffer,
+                                       _string,
+                                       _length);
 }
 
 /*
@@ -856,8 +871,9 @@ d_text_buffer_append_buffer(
     }
 
     dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + _length + 1);
+        d_internal_text_buffer_make_room(_buffer,
+                                         _length,
+                                         &_data);
 
     if (d_container_failed(status))
     {
@@ -927,8 +943,9 @@ d_text_buffer_append_chars(
     }
 
     dj_container_status_t status =
-        d_text_buffer_ensure_capacity(_buffer,
-                                      _buffer->count + _count + 1);
+        d_internal_text_buffer_make_room(_buffer,
+                                         _count,
+                                         NULL);
 
     if (d_container_failed(status))
     {
@@ -3350,8 +3367,9 @@ d_text_buffer_pad_left(
 
     size_t pad = _width - _buffer->count;
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(_buffer,
-                                                                 _width + 1);
+    dj_container_status_t status = d_internal_text_buffer_make_room(_buffer,
+                                                                    pad,
+                                                                    NULL);
 
     if (d_container_failed(status))
     {
@@ -3393,8 +3411,9 @@ d_text_buffer_pad_right(
 
     size_t pad = (_width - _buffer->count);
 
-    dj_container_status_t status = d_text_buffer_ensure_capacity(_buffer,
-                                                                 _width + 1);
+    dj_container_status_t status = d_internal_text_buffer_make_room(_buffer,
+                                                                    pad,
+                                                                    NULL);
 
     if (d_container_failed(status))
     {
