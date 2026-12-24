@@ -12,8 +12,8 @@
 * directory is kept, what an exception check does in a build without
 * exceptions, what an ending check does where fork does not exist,
 * whether each test is checked for leaked memory, whether a run
-* shuffles its tests, and with what seed, and whether it runs the tests
-* that failed last time first.
+* shuffles its tests, and with what seed, whether it runs the tests that
+* failed last time first, and how a test registers itself.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -439,6 +439,20 @@
     #error "D_CFG_TEST_FAILED_FIRST must be 0 (the run's order) or 1 (first)"
 #endif
 
+// D_CFG_TEST_REGISTER
+//   brief: how D_TEST registers a test (test_register.h): 0 not at all, 1 by
+// section, 2 by constructor, 3 (the default) by section where the toolchain
+// has a form for one, else by constructor. C++ registers by a static
+// object's constructor whatever is chosen but 0.
+#ifndef D_CFG_TEST_REGISTER
+    #define D_CFG_TEST_REGISTER 3
+#endif  // D_CFG_TEST_REGISTER
+
+#if ( (D_CFG_NORM(D_CFG_TEST_REGISTER) < 0) ||                                \
+      (D_CFG_NORM(D_CFG_TEST_REGISTER) > 3) )
+    #error "D_CFG_TEST_REGISTER must be 0 (none), 1, 2 or 3 (the best there is)"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -578,6 +592,11 @@
 //   brief: the resolved failed-first order.
 #define D_INTERNAL_TEST_SUITE_FAILED_FIRST                                     \
     D_CFG_NORM(D_CFG_TEST_FAILED_FIRST)
+
+// D_INTERNAL_TEST_SUITE_REGISTER
+//   brief: the resolved registration knob, before test_register.h fits it to
+// the toolchain.
+#define D_INTERNAL_TEST_SUITE_REGISTER  D_CFG_NORM(D_CFG_TEST_REGISTER)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

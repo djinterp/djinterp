@@ -208,6 +208,7 @@ bool tests_life_selection();
 bool tests_life_junit();
 bool tests_life_streams();
 bool tests_life_memory();
+bool tests_life_registered();
 bool tests_life_parse();
 
 #ifdef DTEST_SPEC_MODE
@@ -466,6 +467,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_memory",
                       "a state file's rerun and order, as the C face's",
                       &tests_life_memory },
+                    { "tests_life_registered",
+                      "registered tests listed, run and filtered",
+                      &tests_life_registered },
                     { "tests_life_parse",
                       "the lifecycle's flags reach the set; an unbuilt mode "
                       "is refused", &tests_life_parse },

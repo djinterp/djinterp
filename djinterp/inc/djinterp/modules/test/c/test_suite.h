@@ -259,6 +259,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
+#include "./test_register.h"                       // D_TEST, D_TEST_MAIN
 #include "./test_scope.h"                          // d_test_temp_dir
 #include "./test_suite_options.h"                  // dj_test_suite_options
 // re_std

@@ -2690,6 +2690,68 @@ did</td>
 </tr>
 </tbody>
 </table>
+<h3 id="1213-registered-tests">12.13 Registered tests</h3>
+<p>A test can enter itself in the run, with no row in a table and no
+module spec to keep, the same in both faces.
+<code>test_register.h</code>, which <code>test_suite.h</code> includes,
+gives <code>D_TEST(block, name, "what it verifies")</code>, followed by
+the test's body: a <code>bool (void)</code>, as a row's test is, which
+checks with <code>D_TEST_REQUIRE</code> and <code>D_TEST_EXPECT</code>
+and ends <code>return true;</code>. A test moves between a table and
+registration as it is. <code>D_TEST_TIMEOUT(block, name, "...",
+ms)</code> gives it a time limit of its own, as
+<code>D_TEST_CASE_TIMEOUT</code> does a row.</p>
+<pre><code>#define D_TEST_MODULE strings
+#include &quot;djinterp/modules/test/c/test_suite.h&quot;
+
+D_TEST(compare, empty_first, &quot;an empty string sorts first&quot;)
+{
+    D_TEST_REQUIRE(d_strcmp(&quot;&quot;, &quot;a&quot;) &lt; 0);
+
+    return true;
+}
+
+D_TEST_MAIN</code></pre>
+<p><strong>Where it runs.</strong> A test's module is its file's
+<code>D_TEST_MODULE</code>, defined before its first
+<code>D_TEST</code>, or else the program's name (argv[0], its folders
+and extension dropped); its block is the first argument, and a block of
+one name gathers its tests from every file. The test above is
+<code>strings/compare/empty_first</code> to <code>--filter</code>,
+<code>--list</code> and every report. The run takes the modules, then
+each module's blocks, by name, and each block's tests by file and
+line: the file by its name first and its folders after, so the order is
+the same on every toolchain. A registered test lands in the module and
+block trees both faces already run, so filters, hooks, isolation,
+listeners, the streams and the state file see it as a row; registered
+blocks have no hooks of their own.</p>
+<p><strong>The main.</strong> <code>D_TEST_MAIN</code> defines a main
+that runs every registered test, reading the command line as
+<code>d_test_run_modules</code> does; a program that links
+<code>djinterp_c_test_main</code> has that main and no other source of
+its own. A main of one's own calls
+<code>D_TEST_RUN_REGISTERED(argc, argv)</code>. The C++ face runs the
+same tests through itself: <code>run_registered</code>,
+<code>D_TEST_CPP_RUN_REGISTERED(argc, argv)</code> and
+<code>D_TEST_CPP_MAIN</code>.</p>
+<p><strong>How a test reaches the run.</strong> No code of the test's
+own runs before main. In C, <code>D_TEST</code> puts a pointer to the test's record
+in a section of its own, which the run reads from the executable: on
+ELF and Mach-O with GCC and Clang, and on Windows with MSVC, GCC and
+Clang. Where a toolchain has no section form, a constructor hands the
+record over before main. In C++, a static object's constructor does.
+<code>D_CFG_TEST_REGISTER</code> chooses: 0 registers nothing, 1
+sections, 2 constructors, 3 (the default) sections where there are
+any, else constructors. The section is read where
+<code>D_TEST_RUN_REGISTERED</code> or <code>D_TEST_MAIN</code> is
+written, in the executable, so a shared DTest finds the program's
+tests. A test in a static library that nothing else reaches is left out
+by the linker, as any unreferenced object is: put registered tests in
+the executable, or link the library whole. With MSVC, each test's entry
+is named for its block, its name and its line, so two files of one
+program that write one block and name at one line do not link; rename
+one. <code>d_test_registered</code> gives every record in the run's
+order, and <code>d_test_register</code> hands one over by hand.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>
@@ -2829,7 +2891,19 @@ Added 2026-12-28 (12.12), by the same ruling:
 <code>_save</code>, <code>_free</code>, <code>_record</code>,
 <code>_last</code>, <code>_failed_at</code>, <code>_failures</code> and
 <code>_listen</code>, and <code>d_test_suite_remember</code>; and the
-event node's <code>not_run</code>.</p>
+event node's <code>not_run</code>.
+Added 2026-12-28 (12.13), by the owner's ruling of 2026-12-23:
+<code>test_register.h</code>'s <code>D_TEST</code>,
+<code>D_TEST_TIMEOUT</code>, <code>D_TEST_MODULE</code> as a file
+defines it, <code>D_TEST_RUN_REGISTERED</code> and
+<code>D_TEST_MAIN</code>; <code>D_TEST_REGISTER_NONE</code>,
+<code>_SECTIONS</code>, <code>_CONSTRUCTORS</code>, <code>_AUTO</code>
+and <code>D_TEST_REGISTER_FORM</code>; <code>dj_test_registration</code>,
+<code>d_test_register</code>, <code>d_test_registered</code>,
+<code>d_test_registered_module</code>,
+<code>d_test_program_name</code> and
+<code>d_test_run_registered</code>; <code>D_CFG_TEST_REGISTER</code>;
+and the library <code>djinterp_c_test_main</code>.</p>
 <p><strong>C++ face</strong>
 (<code>modules/test/cpp/test_defaults.hpp</code>, C++17 and up): the
 suite layout of Sections 2 to 7 and its <code>DTEST_SPEC_MODE</code>
@@ -2870,7 +2944,10 @@ accessors of those names.
 Added 2026-12-28 (12.12), by the same ruling: the keys
 <code>state</code>, <code>rerun_failed</code> and
 <code>failed_first</code>, and <code>run_state</code>,
-<code>run_rerun_failed</code> and <code>run_failed_first</code>.</p>
+<code>run_rerun_failed</code> and <code>run_failed_first</code>.
+Added 2026-12-28 (12.13), by the same ruling:
+<code>run_registered</code>, <code>D_TEST_CPP_RUN_REGISTERED</code> and
+<code>D_TEST_CPP_MAIN</code>.</p>
 <p><strong>Shared</strong>: the status values of
 <code>modules/test/c/test_common.h</code> (<code>D_TEST_STATUS_*</code>,
 with C++'s <code>DTestStatus</code> over the same values), and the

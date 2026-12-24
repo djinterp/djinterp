@@ -15331,3 +15331,563 @@ d_test_suite_remember(
 
     return true;
 }
+
+
+//==============================================================================
+// 14. REGISTERED TESTS
+//==============================================================================
+
+// dj_internal_test_handed
+//   variable: the records constructors handed over, the last first.
+static struct dj_test_registration* dj_internal_test_handed = NULL;
+
+/*
+d_test_register
+  A record handed over twice is found on the list and left; the list is
+walked once a record, before main, which is cheap beside the run.
+*/
+void
+d_test_register(
+    struct dj_test_registration* _record
+)
+{
+    // parameter validation
+    if (!_record)
+    {
+        return;
+    }
+
+    // a record handed over already
+    for (const struct dj_test_registration* r = dj_internal_test_handed;
+         r != NULL;
+         r = r->next)
+    {
+        if (r == _record)
+        {
+            return;
+        }
+    }
+
+    _record->next           = dj_internal_test_handed;
+    dj_internal_test_handed = _record;
+
+    return;
+}
+
+/*
+d_test_registered_module
+  "D_TEST_MODULE" is the stringized macro's own name: the file defined none.
+*/
+char*
+d_test_registered_module(
+    const char* _module,
+    const char* _program,
+    char*       _out,
+    size_t      _size
+)
+{
+    const char* text   = (_module) ? _module : "";
+    size_t      length = strlen(text);
+
+    // parameter validation
+    if ( (!_out) ||
+         (_size == 0u) )
+    {
+        return _out;
+    }
+
+    // none defined: the program's
+    if ( (strcmp(text,
+                 "D_TEST_MODULE") == 0) &&
+         (_program) )
+    {
+        text   = _program;
+        length = strlen(text);
+    }
+    // a module written in quotes loses them
+    else if ( (length >= 2u)    &&
+              (text[0] == '"')  &&
+              (text[length - 1u] == '"') )
+    {
+        text   += 1;
+        length -= 2u;
+    }
+
+    if (length >= _size)
+    {
+        length = _size - 1u;
+    }
+
+    memcpy(_out,
+           text,
+           length);
+    _out[length] = '\0';
+
+    return _out;
+}
+
+/*
+d_test_program_name
+  Both kinds of separator are folders' ends, so a Windows path reads the
+same on any platform; a leading dot is not an extension.
+*/
+char*
+d_test_program_name(
+    const char* _argv0,
+    char*       _out,
+    size_t      _size
+)
+{
+    const char* base   = (_argv0) ? _argv0 : "";
+    size_t      length = 0u;
+
+    // parameter validation
+    if ( (!_out) ||
+         (_size == 0u) )
+    {
+        return _out;
+    }
+
+    // after the last folder
+    for (const char* c = base; *c != '\0'; c++)
+    {
+        if ( (*c == '/') ||
+             (*c == '\\') )
+        {
+            base = c + 1;
+        }
+    }
+
+    length = strlen(base);
+
+    // before the extension
+    for (size_t i = length; i > 1u; i--)
+    {
+        if (base[i - 1u] == '.')
+        {
+            length = i - 1u;
+
+            break;
+        }
+    }
+
+    // nothing left: a name of its own
+    if (length == 0u)
+    {
+        base   = "tests";
+        length = 5u;
+    }
+
+    if (length >= _size)
+    {
+        length = _size - 1u;
+    }
+
+    memcpy(_out,
+           base,
+           length);
+    _out[length] = '\0';
+
+    return _out;
+}
+
+// dj_internal_test_sorted
+//   struct: a record with the module it runs in, for the sort.
+struct dj_internal_test_sorted
+{
+    struct dj_test_registration* record;
+    char                         module[128];
+};
+
+/**
+ * @brief A file's name, its folders dropped.
+ *
+ * @param[in] _path  the path; may be `NULL`.
+ * @return its name.
+ */
+static
+const char*
+d_internal_test_file_base(
+    const char* _path
+)
+{
+    const char* base = (_path) ? _path : "";
+
+    for (const char* c = base; *c != '\0'; c++)
+    {
+        if ( (*c == '/') ||
+             (*c == '\\') )
+        {
+            base = c + 1;
+        }
+    }
+
+    return base;
+}
+
+/**
+ * @brief The run's order of two records: module, block, file's name, file's
+ *        path, line, then name.
+ *
+ * @param[in] _a  one, a dj_internal_test_sorted.
+ * @param[in] _b  the other.
+ * @return below, at or above 0, as qsort reads it.
+ */
+static
+int
+d_internal_test_sorted_compare(
+    const void* _a,
+    const void* _b
+)
+{
+    const struct dj_internal_test_sorted* const a =
+        (const struct dj_internal_test_sorted*)_a;
+    const struct dj_internal_test_sorted* const b =
+        (const struct dj_internal_test_sorted*)_b;
+    int                                         order = strcmp(a->module,
+                                                               b->module);
+
+    // each key in turn, while they tie
+    if (order == 0)
+    {
+        order = strcmp((a->record->block) ? a->record->block : "",
+                       (b->record->block) ? b->record->block : "");
+    }
+
+    if (order == 0)
+    {
+        order = strcmp(d_internal_test_file_base(a->record->file),
+                       d_internal_test_file_base(b->record->file));
+    }
+
+    if (order == 0)
+    {
+        order = strcmp((a->record->file) ? a->record->file : "",
+                       (b->record->file) ? b->record->file : "");
+    }
+
+    if (order == 0)
+    {
+        order = (a->record->line > b->record->line) -
+                (a->record->line < b->record->line);
+    }
+
+    if (order == 0)
+    {
+        order = strcmp((a->record->name) ? a->record->name : "",
+                       (b->record->name) ? b->record->name : "");
+    }
+
+    return order;
+}
+
+/*
+d_test_registered
+  The section's pointers come first, then the list's; sorted, a record
+there twice is kept once.
+*/
+struct dj_test_registration**
+d_test_registered(
+    struct dj_test_registration* const* _begin,
+    struct dj_test_registration* const* _end,
+    const char*                         _program,
+    size_t*                             _count
+)
+{
+    size_t                          total  = 0u;
+    size_t                          kept   = 0u;
+    struct dj_internal_test_sorted* sorted = NULL;
+    struct dj_test_registration**   out    = NULL;
+
+    if (_count)
+    {
+        *_count = 0u;
+    }
+
+    // how many there are
+    for (struct dj_test_registration* const* p = _begin;
+         ( (_begin) && (_end) && (p < _end) );
+         p++)
+    {
+        total += (*p != NULL) ? 1u : 0u;
+    }
+
+    for (const struct dj_test_registration* r = dj_internal_test_handed;
+         r != NULL;
+         r = r->next)
+    {
+        total++;
+    }
+
+    if (total == 0u)
+    {
+        return NULL;
+    }
+
+    sorted = (struct dj_internal_test_sorted*)malloc(total * sizeof(*sorted));
+    out    = (struct dj_test_registration**)malloc(total * sizeof(*out));
+
+    // no memory: none
+    if ( (!sorted) ||
+         (!out) )
+    {
+        free(sorted);
+        free(out);
+
+        return NULL;
+    }
+
+    // each with its module, then in the run's order
+    for (struct dj_test_registration* const* p = _begin;
+         ( (_begin) && (_end) && (p < _end) );
+         p++)
+    {
+        if (*p)
+        {
+            sorted[kept++].record = *p;
+        }
+    }
+
+    for (struct dj_test_registration* r = dj_internal_test_handed;
+         r != NULL;
+         r = r->next)
+    {
+        sorted[kept++].record = r;
+    }
+
+    for (size_t i = 0u; i < kept; i++)
+    {
+        (void)d_test_registered_module(sorted[i].record->module,
+                                       _program,
+                                       sorted[i].module,
+                                       sizeof(sorted[i].module));
+    }
+
+    qsort(sorted,
+          kept,
+          sizeof(*sorted),
+          d_internal_test_sorted_compare);
+    total = 0u;
+
+    for (size_t i = 0u; i < kept; i++)
+    {
+        if ( (total == 0u) ||
+             (out[total - 1u] != sorted[i].record) )
+        {
+            out[total++] = sorted[i].record;
+        }
+    }
+
+    free(sorted);
+
+    if (_count)
+    {
+        *_count = total;
+    }
+
+    return out;
+}
+
+// dj_internal_test_tree
+//   struct: the spec trees made from a run's records, and what they point
+// into, freed together.
+struct dj_internal_test_tree
+{
+    struct dj_test_module_spec*        modules;
+    const struct dj_test_module_spec** pointers;
+    struct dj_test_block_spec*         blocks;
+    struct dj_test_case_spec*          cases;
+    char*                              names;     // each module's, 128 a
+                                                  // module
+    size_t                             count;     // modules
+};
+
+/**
+ * @brief Frees a tree's parts.
+ *
+ * @param[in,out] _tree  the tree.
+ */
+static
+void
+d_internal_test_tree_free(
+    struct dj_internal_test_tree* _tree
+)
+{
+    free(_tree->modules);
+    free(_tree->pointers);
+    free(_tree->blocks);
+    free(_tree->cases);
+    free(_tree->names);
+
+    return;
+}
+
+/**
+ * @brief Makes the module and block specs sorted records run as: a module
+ *        a module name, a block a block name within it, a row a record.
+ *
+ * @warning Allocates: free with d_internal_test_tree_free.
+ *
+ * @param[out] _tree     the tree.
+ * @param[in]  _records  the records, sorted (d_test_registered).
+ * @param[in]  _count    how many.
+ * @param[in]  _program  the program's name.
+ * @return `false` when there was no memory.
+ */
+static
+bool
+d_internal_test_tree_make(
+    struct dj_internal_test_tree*             _tree,
+    struct dj_test_registration* const*       _records,
+    size_t                                    _count,
+    const char*                               _program
+)
+{
+    char   module[128] = {0};
+    size_t m           = 0u;
+    size_t b           = 0u;
+
+    memset(_tree,
+           0,
+           sizeof(*_tree));
+
+    if (_count == 0u)
+    {
+        return true;
+    }
+
+    // as many modules and blocks as records, at most
+    _tree->modules  = (struct dj_test_module_spec*)calloc(
+                          _count,
+                          sizeof(*_tree->modules));
+    _tree->pointers = (const struct dj_test_module_spec**)calloc(
+                          _count,
+                          sizeof(*_tree->pointers));
+    _tree->blocks   = (struct dj_test_block_spec*)calloc(
+                          _count,
+                          sizeof(*_tree->blocks));
+    _tree->cases    = (struct dj_test_case_spec*)calloc(
+                          _count,
+                          sizeof(*_tree->cases));
+    _tree->names    = (char*)calloc(_count,
+                                    128u);
+
+    if ( (!_tree->modules) || (!_tree->pointers) || (!_tree->blocks) ||
+         (!_tree->cases)   || (!_tree->names) )
+    {
+        d_internal_test_tree_free(_tree);
+
+        return false;
+    }
+
+    // each record a row; a new module or block where the name changes
+    for (size_t i = 0u; i < _count; i++)
+    {
+        const struct dj_test_registration* const r = _records[i];
+
+        (void)d_test_registered_module(r->module,
+                                       _program,
+                                       module,
+                                       sizeof(module));
+
+        if ( (m == 0u) ||
+             (strcmp(_tree->modules[m - 1u].name,
+                     module) != 0) )
+        {
+            char* const name = _tree->names + (m * 128u);
+
+            memcpy(name,
+                   module,
+                   strlen(module) + 1u);
+            _tree->modules[m].name       = name;
+            _tree->modules[m].descriptor = name;
+            _tree->modules[m].blocks     = &_tree->blocks[b];
+            _tree->pointers[m]           = &_tree->modules[m];
+            m++;
+            b++;
+            _tree->blocks[b - 1u].name       = r->block;
+            _tree->blocks[b - 1u].descriptor = r->block;
+            _tree->blocks[b - 1u].tests      = &_tree->cases[i];
+            _tree->modules[m - 1u].count     = 1u;
+        }
+        else if (strcmp(_tree->blocks[b - 1u].name,
+                        r->block) != 0)
+        {
+            _tree->blocks[b].name       = r->block;
+            _tree->blocks[b].descriptor = r->block;
+            _tree->blocks[b].tests      = &_tree->cases[i];
+            b++;
+            _tree->modules[m - 1u].count++;
+        }
+
+        _tree->cases[i].name       = r->name;
+        _tree->cases[i].descriptor = r->descriptor;
+        _tree->cases[i].fn         = r->fn;
+        _tree->cases[i].timeout_ms = r->timeout_ms;
+        _tree->blocks[b - 1u].count++;
+    }
+
+    _tree->count = m;
+
+    return true;
+}
+
+/*
+d_test_run_registered
+  The program's name titles the run and names the modules of files that
+define none.
+*/
+int
+d_test_run_registered(
+    int                                 _argc,
+    char**                              _argv,
+    struct dj_test_registration* const* _begin,
+    struct dj_test_registration* const* _end
+)
+{
+    char                          program[128] = {0};
+    size_t                        count        = 0u;
+    struct dj_internal_test_tree  tree         = {0};
+    struct dj_test_registration** records      = NULL;
+    int                           code         = 0;
+
+    (void)d_test_program_name( ( (_argc > 0) && (_argv) ) ? _argv[0] : NULL,
+                              program,
+                              sizeof(program));
+    records = d_test_registered(_begin,
+                                _end,
+                                program,
+                                &count);
+
+    // nothing registered, and why where the build says so
+    if (count == 0u)
+    {
+        fprintf(stderr,
+                "note: no test is registered%s\n",
+                (D_INTERNAL_TEST_SUITE_REGISTER == 0)
+                    ? " (D_CFG_TEST_REGISTER 0 registers none)"
+                    : "");
+    }
+
+    if (!d_internal_test_tree_make(&tree,
+                                   records,
+                                   count,
+                                   program))
+    {
+        free(records);
+        fprintf(stderr,
+                "fatal: could not make the registered tests' specs\n");
+
+        return D_TEST_SUITE_EXIT_ERROR;
+    }
+
+    code = d_test_run_modules(_argc,
+                              _argv,
+                              program,
+                              tree.pointers,
+                              tree.count);
+    d_internal_test_tree_free(&tree);
+    free(records);
+
+    return code;
+}

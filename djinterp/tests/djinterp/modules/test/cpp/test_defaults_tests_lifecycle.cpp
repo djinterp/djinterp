@@ -1282,6 +1282,65 @@ bool tests_life_memory()
     return ok;
 }
 
+// the registered tests tests_life_registered runs: written second first,
+// so the run's order is the blocks', in a module of their own
+static std::vector<int> g_registered;
+
+#define D_TEST_MODULE life_registered
+
+D_TEST(second_block, runs_second, "registered, run second")
+{
+    g_registered.push_back(2);
+
+    return true;
+}
+
+D_TEST(first_block, runs_first, "registered, run first")
+{
+    D_TEST_EXPECT(g_registered.size() < 2u);
+    g_registered.push_back(1);
+
+    return true;
+}
+
+#undef D_TEST_MODULE
+
+// tests_life_registered
+//   tests that register themselves run through this face: listed, run and
+// filtered, in the order the C face gives them.
+bool tests_life_registered()
+{
+    bool              ok     = true;
+    const std::string path   = out_path("dtest_registered_cpp.txt");
+    std::string       output = "--output=" + path;
+    char              a0[]   = "tests";
+    char              list[] = "--list";
+    char              none[] = "--output=none";
+    char              only[] = "--filter=*/second_block/*";
+    char*             argv[3] = { a0, list, &output[0] };
+
+    // the list, in the run's order
+    (void)std::remove(path.c_str());
+    ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(3, argv) == 0)           && ok;
+    ok = D_TD_CHECK(read_file(path) ==
+                    "life_registered/first_block/runs_first\n"
+                    "life_registered/second_block/runs_second\n")      && ok;
+    ok = D_TD_CHECK(g_registered.empty())                              && ok;
+    (void)std::remove(path.c_str());
+
+    // every test, then a part
+    argv[1] = none;
+    ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(2, argv) == 0)           && ok;
+    ok = D_TD_CHECK( (g_registered == std::vector<int>{ 1, 2 }) )      && ok;
+    g_registered.clear();
+    argv[2] = only;
+    ok = D_TD_CHECK(D_TEST_CPP_RUN_REGISTERED(3, argv) == 0)           && ok;
+    ok = D_TD_CHECK( (g_registered == std::vector<int>{ 2 }) )         && ok;
+    g_registered.clear();
+
+    return ok;
+}
+
 // tests_life_parse
 //   the lifecycle's flags reach the set; an unbuilt mode is refused.
 bool tests_life_parse()

@@ -81,7 +81,9 @@
 *     }
 *
 *   run_suite runs several modules as one; build_enriched_tree and
-* describe_tree are the lower-level pieces.
+* describe_tree are the lower-level pieces. Tests that register themselves
+* (test_register.h's D_TEST) run through this face by run_registered, or
+* D_TEST_CPP_MAIN for a main that does nothing else.
 *
 * OPTIONS
 * -------
@@ -161,6 +163,7 @@ TABLE OF CONTENTS
     ----------------
     1.  parse_command_line
     2.  The whole runners
+    3.  Registered tests
 */
 
 #ifndef DJINTERP_TEST_DEFAULTS_HPP
@@ -179,6 +182,8 @@ TABLE OF CONTENTS
 #include <atomic>      // std::atomic, std::atomic_flag
 #include <cstddef>     // std::size_t, std::ptrdiff_t
 #include <cstdio>      // std::printf, std::snprintf, std::FILE
+#include <cstdlib>     // std::free
+#include <cstring>     // std::strcmp
 #include <functional>  // std::function
 #include <memory>      // std::shared_ptr
 #include <string>      // std::string, std::to_string
@@ -7855,8 +7860,137 @@ run_suite(
                               &_listeners);
 }
 
+// 12.3   Registered tests
+//------------------------------------------------------------------------------
+
+/**
+ * @brief The whole runner for every registered test (test_register.h), as
+ *        the C face's d_test_run_registered is, through this face: the
+ *        records made into module specs, a module a module name and a block
+ *        a block name within it, in the run's order.
+ *
+ * @warning Allocates.
+ *
+ * @param[in] _argc   the argument count.
+ * @param[in] _argv   the arguments.
+ * @param[in] _begin  the section's first pointer (D_TEST_CPP_RUN_REGISTERED
+ *                    gives it).
+ * @param[in] _end    past its last.
+ * @return the run's exit code.
+ *
+ * The program's name titles the run and names the modules of files that
+ * define none; a build that registers nothing says so on stderr.
+ */
+inline
+int
+run_registered(
+    int                                 _argc,
+    char**                              _argv,
+    struct dj_test_registration* const* _begin,
+    struct dj_test_registration* const* _end
+)
+{
+    char                          program[128] = {0};
+    char                          module[128]  = {0};
+    std::size_t                   count        = 0;
+    std::vector<std::string>      names{};
+    std::vector<DModuleSpec>      modules{};
+    struct dj_test_registration** records      = nullptr;
+
+    (void)d_test_program_name( ( (_argc > 0) &&
+                                 (_argv != nullptr) ) ? _argv[0] : nullptr,
+                              program,
+                              sizeof(program));
+    records = d_test_registered(_begin,
+                                _end,
+                                program,
+                                &count);
+
+    // nothing registered
+    if (count == 0)
+    {
+        std::fprintf(stderr,
+                     "note: no test is registered\n");
+    }
+
+    // room for every name first, so none moves while the specs point at it
+    names.reserve(count);
+
+    // each record a test; a new module or block where the name changes
+    for (std::size_t i = 0; i < count; i++)
+    {
+        const struct dj_test_registration* const r = records[i];
+        DTestSpec                                 test{};
+
+        (void)d_test_registered_module(r->module,
+                                       program,
+                                       module,
+                                       sizeof(module));
+
+        if ( (names.empty()) ||
+             (names.back() != module) )
+        {
+            DModuleSpec spec{};
+
+            names.emplace_back(module);
+            spec.name       = names.back().c_str();
+            spec.descriptor = spec.name;
+            modules.push_back(spec);
+        }
+
+        if ( (modules.back().blocks.empty()) ||
+             (std::strcmp(modules.back().blocks.back().name,
+                          r->block) != 0) )
+        {
+            DBlockSpec block{};
+
+            block.name       = r->block;
+            block.descriptor = r->block;
+            modules.back().blocks.push_back(block);
+        }
+
+        test.name       = r->name;
+        test.descriptor = r->descriptor;
+        test.fn         = r->fn;
+        test.timeout_ms = r->timeout_ms;
+        modules.back().blocks.back().tests.push_back(test);
+    }
+
+    std::free(records);
+
+    return run_suite(_argc,
+                     _argv,
+                     program,
+                     program,
+                     modules,
+                     program);
+}
+
 NS_END  // test
 NS_END  // djinterp
+
+// D_TEST_CPP_RUN_REGISTERED
+//   macro: runs every registered test through the C++ face (run_registered),
+// the section read in the unit that calls it, which is the executable's.
+#define D_TEST_CPP_RUN_REGISTERED(_argc, _argv)                                \
+    ::djinterp::test::run_registered((_argc),                                  \
+                                     (_argv),                                  \
+                                     D_INTERNAL_TEST_SECTION_BEGIN,            \
+                                     D_INTERNAL_TEST_SECTION_END)
+
+// D_TEST_CPP_MAIN
+//   macro: a main that runs every registered test through the C++ face, at
+// file scope.
+#define D_TEST_CPP_MAIN                                                        \
+    int                                                                        \
+    main(                                                                      \
+        int   _argc,                                                           \
+        char* _argv[]                                                          \
+    )                                                                          \
+    {                                                                          \
+        return D_TEST_CPP_RUN_REGISTERED(_argc,                                \
+                                         _argv);                               \
+    }
 
 #endif  // D_ENV_LANG_IS_CPP17_OR_HIGHER
 
