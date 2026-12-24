@@ -283,3 +283,19 @@ ces fichiers sont vides
 mes fichiers sont ici
 beaucoup de piles sont vides
 la pile contient plus de 3 nombres
+
+## l'infinitif après un verbe, par le mot que dit sa ligne du lexique, de, à
+## ou aucun (DS164 A) ; et un pronom objet, qu'aucune contraction ne prend :
+## « de le », « de les »
+vous essayez d'empiler 5
+vous essayez de le dépiler
+vous commencez à dépiler
+vous commencez à les empiler
+vous aimez empiler 5
+vous m'aidez à empiler 5
+vous me permettez d'empiler 5
+vous oubliez d'empiler 5 sur la pile
+essayez d'empiler 5
+commencez à le dépiler
+est-ce que vous essayez d'empiler 5 ?
+vous êtes en train de les dépiler

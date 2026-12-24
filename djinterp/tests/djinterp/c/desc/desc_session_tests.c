@@ -1669,6 +1669,183 @@ d_tests_desc_french_none_many(
 }
 
 /*
+d_tests_desc_french_to
+  French's infinitive after a verb, by the word its lexicon line says before
+it (DS164 A): to=de, to=à, or none, read and written by a verb slot's .to=.
+  Tests the following:
+  - English's "you try to push 5", "you begin to pop", "you like to push
+    5", "try to push 5", "you try to pop it", "you help me to push 5", "you
+    allow me to push 5" and "you agree to push 5" written "Vous essayez
+    d'empiler 5.", "Vous commencez à dépiler.", "Vous aimez empiler 5.",
+    "Essayez d'empiler 5.", "Vous essayez de le dépiler.", "Vous m'aidez à
+    empiler 5.", "Vous me permettez d'empiler 5." and "Vous convenez
+    d'empiler 5."; and "you are popping it", "Vous êtes en train de le
+    dépiler.", no contraction taking in an object pronoun
+  - "you allow it to push 5" and "I want you to push 2" not written: le
+    would be lui after permettre, and vouloir takes no object before its
+    infinitive
+  - "vous essayez d'empiler 5", "vous commencez à dépiler", "vous aimez
+    empiler 5", "vous l'aidez à empiler 5", "essayez d'empiler 5" and
+    "commencez à le dépiler" read at no cost; "vous essayez empiler 5",
+    "vous aimez d'empiler 5", "je vous veux empiler 2" and "essayez
+    d'empilez 5" not read
+  - .to= on a slot that is no verb's, on a lemma's, and twice, refused
+*/
+static void
+d_tests_desc_french_to(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "you try to push 5",      "Vous essayez d'empiler 5.",
+        "you begin to pop",       "Vous commencez à dépiler.",
+        "you like to push 5",     "Vous aimez empiler 5.",
+        "try to push 5",          "Essayez d'empiler 5.",
+        "you try to pop it",      "Vous essayez de le dépiler.",
+        "you help me to push 5",  "Vous m'aidez à empiler 5.",
+        "you allow me to push 5", "Vous me permettez d'empiler 5.",
+        "you agree to push 5",    "Vous convenez d'empiler 5.",
+        "you are popping it",     "Vous êtes en train de le dépiler.",
+        NULL
+    };
+    static const char* const unwritten[] =
+    {
+        "you allow it to push 5",
+        "I want you to push 2"
+    };
+    static const char* const free_read[] =
+    {
+        "vous essayez d'empiler 5",
+        "vous commencez à dépiler",
+        "vous aimez empiler 5",
+        "vous l'aidez à empiler 5",
+        "essayez d'empiler 5",
+        "commencez à le dépiler"
+    };
+    static const char* const unread[] =
+    {
+        "vous essayez empiler 5",
+        "vous aimez d'empiler 5",
+        "je vous veux empiler 2",
+        "essayez d'empilez 5"
+    };
+    static const char* const refused[] =
+    {
+        "CL x : {SUBJ} {noun.to=de} => (x $1 $2)\n",
+        "CL x : {SUBJ} {=vouloir.to=de@1} {verb.inf} => (x $1 $2)\n",
+        "CL x : {SUBJ} {verb.to=de.to=à@1} => (x $1 $2)\n"
+    };
+    static struct dj_desc_report report;
+    struct dj_desc* const        en        = d_desc_new(&dj_desc_en);
+    struct dj_desc* const        fr        = d_desc_new(&dj_desc_fr);
+    char                         said[256] = { 0 };
+    char                         why[256]  = { 0 };
+    int                          none      = ( (en != NULL) &&
+                                               (fr != NULL) );
+    int                          no_cost   = none;
+    int                          not_read  = none;
+    int                          refuses   = none;
+
+    (void)d_test_suite_test(_suite,
+                            "English's infinitives written in French, by "
+                            "each verb's to= (DS164 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+
+    // each meaning French has no line for: nothing written
+    for (size_t i = 0;
+         ( (none) &&
+           (i < sizeof(unwritten) / sizeof(unwritten[0])) );
+         ++i)
+    {
+        const char* const          meant =
+            d_internal_tests_desc_meaning(en,
+                                          unwritten[i]);
+        const struct dj_desc_term* term  = d_desc_term_read(fr,
+                                                            meant,
+                                                            strlen(meant));
+
+        said[0] = '\0';
+        (void)d_desc_say(fr,
+                         term,
+                         NULL,
+                         said,
+                         sizeof(said));
+        none    = ( (term != NULL) &&
+                    (said[0] == '\0') );
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "an object pronoun that would be lui, and one "
+                            "before vouloir, not written");
+    D_TEST_CHECK(_suite,
+                 none);
+
+    // each read at no cost
+    for (size_t i = 0;
+         ( (no_cost) &&
+           (i < sizeof(free_read) / sizeof(free_read[0])) );
+         ++i)
+    {
+        no_cost = (d_desc_read(fr,
+                               free_read[i],
+                               strlen(free_read[i]),
+                               &report) == D_DESC_OK)  &&
+                  (report.count > 0u)                  &&
+                  (report.readings[0].penalty == 0u);
+    }
+
+    // each not read at all
+    for (size_t i = 0;
+         ( (not_read) &&
+           (i < sizeof(unread) / sizeof(unread[0])) );
+         ++i)
+    {
+        not_read = (d_desc_read(fr,
+                                unread[i],
+                                strlen(unread[i]),
+                                &report) != D_DESC_OK)  ||
+                   (report.count == 0u);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "French's infinitive read by its verb's to=, "
+                            "and not by another's");
+    D_TEST_CHECK(_suite,
+                 ( (no_cost) &&
+                   (not_read) ));
+
+    // each grammar line refused for its .to=
+    for (size_t i = 0;
+         ( (refuses) &&
+           (i < sizeof(refused) / sizeof(refused[0])) );
+         ++i)
+    {
+        why[0]  = '\0';
+        refuses = (d_desc_grammar(fr,
+                                  refused[i],
+                                  strlen(refused[i]),
+                                  why,
+                                  sizeof(why)) == 1)  &&
+                  (strstr(why,
+                          "to= is a verb slot's") != NULL);
+    }
+
+    (void)d_test_suite_test(_suite,
+                            ".to= on a slot that is no verb's, on a "
+                            "lemma's, and twice, refused");
+    D_TEST_CHECK(_suite,
+                 refuses);
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
 d_tests_desc_french_ways
   How French writes a command and a question, as a style asks (DS123 B), and
   French's gaps built (DS128 A).
@@ -4130,6 +4307,7 @@ d_tests_desc(
     d_tests_desc_french_plural(_suite);
     d_tests_desc_french_participle(_suite);
     d_tests_desc_french_none_many(_suite);
+    d_tests_desc_french_to(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_ways_cost(_suite);
     d_tests_desc_adverb_first(_suite);

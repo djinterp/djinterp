@@ -888,6 +888,13 @@ d_desc_internal_flag_find(
 // the past (DS141 A).
 #define D_DESC_MODE_PASSIVE      0x800u
 
+// D_DESC_MODE_TO
+//   constant: a verb whose to= is the slot's word (its symbol), or none where
+// the slot names none (.to=): French's "vous essayez d'empiler" after
+// essayer to=de, "vous voulez empiler" after vouloir, which says none
+// (DS164 A).
+#define D_DESC_MODE_TO           0x1000u
+
 // dj_desc_elem
 //   struct: one element of a pattern. A slot's number is 0-based; an OPT's or
 // ALT's words are elements lo to hi, an ALT's alternatives split at LIT
@@ -903,7 +910,9 @@ struct dj_desc_elem
     uint16_t           take;        // D_DESC_TAKE_*
     uint16_t           mode;        // D_DESC_MODE_*
     uint32_t           symbol;      // LIT: its word; LIST: its conjunction;
-                                    // LEMMA: the word's lemma or sense
+                                    // LEMMA: the word's lemma or sense; a
+                                    // verb SLOT .to=: its verb's to=, 0
+                                    // for none (DS164 A)
     uint32_t           separator;   // LIST: between items; AGREE: the plural
                                     // form
     dj_desc_features   want;        // SLOT, LEMMA: D_DESC_FEATURE_* it wants
@@ -1114,7 +1123,7 @@ d_desc_internal_grammar_category(
 /**
  * @brief A terminal's name, as step 4's frontend and an expect line give it:
  *        a word or a mark, folded; the article "a"; a word slot
- *        {take[.new][.base][.features]}; a lemma
+ *        {take[.new][.base][.features][.to=word]}; a lemma
  *        {=lemma[.new][.base][.features]}.
  *
  * @note The features are those the reader reads by: a verb slot that agrees
@@ -1136,6 +1145,23 @@ d_desc_internal_terminal_name(
     const struct dj_desc_elem* _e,
     char*                      _out,
     size_t                     _capacity
+);
+
+/**
+ * @brief Whether a slot's .to= takes a verb (DS164 A): a slot without it takes
+ *        any; one with it, a verb whose to= is its word, or one with none
+ *        where it names none. A verb no lexicon has says none.
+ *
+ * @param[in] _session  the session: its names.
+ * @param[in] _e        the slot.
+ * @param[in] _entry    the verb's entry, or NULL for none.
+ * @return 1 when it does, else 0.
+ */
+int
+d_desc_internal_to_takes(
+    const struct dj_desc*       _session,
+    const struct dj_desc_elem*  _e,
+    const struct dj_desc_entry* _entry
 );
 
 /**

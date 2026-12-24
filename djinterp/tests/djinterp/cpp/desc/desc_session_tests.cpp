@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/desc/desc_session_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./desc_session_tests.hpp"  // corresponding header
 // std
@@ -527,8 +527,8 @@ d_tests_desc_face_lexicons(
                  ::d_desc_lexicon_hash(solids.core()));
 
     (void)d_test_suite_test(_suite,
-                            "a verb's frames, one string each, and the "
-                            "phrases it refuses");
+                            "a verb's frames, one string each, the phrases "
+                            "it refuses, and its to=");
     {
         DLexicon verbs(english(),
                        "verbs");
@@ -536,6 +536,7 @@ d_tests_desc_face_lexicons(
         D_TEST_CHECK(_suite,
                      verbs.load("verb call frame=\"obj? as?\" frame=obj\n"
                                 "verb wait frame=\"\" refuses=\"at during\"\n"
+                                "verb try frame=to? to=de\n"
                                 "verb go\n") == 0);
         std::vector<std::string> call =
             verbs.find("call",
@@ -563,6 +564,11 @@ d_tests_desc_face_lexicons(
                         "during")  &&
                        (verbs.find("call",
                                    D_DESC_CATEGORY_VERB).refuses().empty()) ));
+        D_TEST_CHECK(_suite,
+                     ( (verbs.find("try",
+                                   D_DESC_CATEGORY_VERB).to() == "de") &&
+                       (verbs.find("go",
+                                   D_DESC_CATEGORY_VERB).to().empty()) ));
     }
 
     (void)d_test_suite_test(_suite,

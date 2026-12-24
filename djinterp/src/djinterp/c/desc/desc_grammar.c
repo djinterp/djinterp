@@ -14,21 +14,24 @@
 * categories a pack may add to; and "adjunct [passive] [cost=N]
 * PREP[>ROLE]..." the phrases any verb with frames may take besides its
 * frames' (DS27 A), a passive line's in a passive clause only (DS32 A). A
-* slot's .framed mode takes a verb with frames only (desc_frames.c).
+* slot's .framed mode takes a verb with frames only (desc_frames.c), and a
+* verb slot's .to=WORD a verb whose lexicon line says to=WORD, .to= one whose
+* line says none (DS164 A).
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_grammar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
 #include <stddef.h>  // NULL, size_t
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // realloc, strtol
-#include <string.h>  // memchr, memcmp, strlen
+#include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strcmp,
+                     // strlen
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint8_t, uint16_t,
                                                        // uint32_t, uint64_t
@@ -616,11 +619,83 @@ dj_internal_desc_slot_modes[] =
 };
 
 /**
+ * @brief A verb slot's .to= (DS164 A): the word its verb's to= is, after "to=",
+ *        or none where it names none; a word written as a preposition is,
+ *        lower-case letters, '-' and UTF-8's other characters.
+ *
+ * @param[in,out] _c     the compiling.
+ * @param[in]     _text  the spec, for why.
+ * @param[in]     _size  its size in bytes.
+ * @param[in]     _word  the word, after "to=".
+ * @param[in]     _n     its size in bytes; 0 for none.
+ * @param[in,out] _e     the slot's element: its modes and symbol.
+ * @return 0, or -1 with why.
+ */
+static int
+d_internal_desc_spec_to(
+    struct dj_internal_desc_compile* _c,
+    const char*                      _text,
+    size_t                           _size,
+    const char*                      _word,
+    size_t                           _n,
+    struct dj_desc_elem*             _e
+)
+{
+    int word = 1;
+
+    // each byte of the word: a lower-case letter, a hyphen or UTF-8's
+    for (size_t i = 0; i < _n; ++i)
+    {
+        const unsigned char b = (unsigned char)_word[i];
+
+        word &= ( ( (b >= (unsigned char)'a') &&
+                    (b <= (unsigned char)'z') )  ||
+                  (b == (unsigned char)'-')      ||
+                  (b >= 0x80u) );
+    }
+
+    // a word slot's of a verb only, once, and a word or none
+    if ( (_e->type != D_DESC_ELEM_SLOT)       ||
+         (_e->take != D_DESC_TAKE_VERB)       ||
+         ((_e->mode & D_DESC_MODE_TO) != 0u)  ||
+         (!word) )
+    {
+        d_internal_desc_refuse(_c,
+                               (!word) ? "not a word"
+                                       : "to= is a verb slot's, given once",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    _e->symbol = (_n != 0u) ? d_desc_symbol(_c->session,
+                                            _word,
+                                            _n)
+                            : 0u;
+    _e->mode  |= D_DESC_MODE_TO;
+
+    // no room for the word
+    if ( (_n != 0u) &&
+         (_e->symbol == 0u) )
+    {
+        d_internal_desc_refuse(_c,
+                               "no memory",
+                               _text,
+                               _size);
+
+        return -1;
+    }
+
+    return 0;
+}
+
+/**
  * @brief One of a slot's modes (dj_internal_desc_slot_modes): .new, .base,
- *        .silent, .framed, .state, .ordinal, .unaccusative or .passive; or a
- *        feature
- *        it wants by the language's names (pl, acc, imp, 3.sg); English's
- *        three features are the modes they were as well.
+ *        .silent, .framed, .state, .ordinal, .unaccusative or .passive; a
+ *        verb's .to= (d_internal_desc_spec_to; DS164 A); or a feature it
+ *        wants by the language's names (pl, acc, imp, 3.sg); English's three
+ *        features are the modes they were as well.
  *
  * @param[in,out] _c     the compiling.
  * @param[in]     _text  the spec, for why.
@@ -641,6 +716,20 @@ d_internal_desc_spec_mode(
 )
 {
     dj_desc_features features = 0u;
+
+    // .to=: the word a verb's to= is, or none (DS164 A)
+    if ( (_n >= 3u) &&
+         (memcmp(_mode,
+                 "to=",
+                 3) == 0) )
+    {
+        return d_internal_desc_spec_to(_c,
+                                       _text,
+                                       _size,
+                                       _mode + 3,
+                                       _n - 3u,
+                                       _e);
+    }
 
     // a mode by its name: new, base, silent, framed, state, ordinal,
     // unaccusative or passive
@@ -2479,11 +2568,85 @@ dj_internal_desc_terminal_modes[] =
     { 0u,                       NULL            }
 };
 
+/**
+ * @brief Puts a word slot's or a lemma's name past what it takes: each mode a
+ *        terminal tells apart, in order (dj_internal_desc_terminal_modes),
+ *        the features it wants (d_internal_desc_terminal_want), and a verb's
+ *        .to= (DS164 A), its word or none.
+ *
+ * @param[in]     _session   the session.
+ * @param[in]     _e         the element.
+ * @param[out]    _out       the buffer; `NULL` counts alone.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _length    the bytes counted so far.
+ */
+static void
+d_internal_desc_terminal_tail(
+    const struct dj_desc*      _session,
+    const struct dj_desc_elem* _e,
+    char*                      _out,
+    size_t                     _capacity,
+    size_t*                    _length
+)
+{
+    const dj_desc_features want = d_internal_desc_terminal_want(_session,
+                                                                _e);
+    char                   features[128] = { 0 };
+
+    // each mode a terminal tells apart, in order
+    for (size_t k = 0u; dj_internal_desc_terminal_modes[k].name != NULL; ++k)
+    {
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            (_e->mode & dj_internal_desc_terminal_modes[k].mode)
+                                ? dj_internal_desc_terminal_modes[k].name
+                                : "");
+    }
+
+    // the features it wants
+    if ( (want != 0u) &&
+         (d_desc_features_write(_session->language,
+                                want,
+                                features,
+                                sizeof(features)) < sizeof(features)) )
+    {
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            ".");
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            features);
+    }
+
+    // a verb's to=: its word, or none
+    if ( (_e->type == D_DESC_ELEM_SLOT) &&
+         ((_e->mode & D_DESC_MODE_TO) != 0u) )
+    {
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            ".to=");
+        d_internal_desc_put(_out,
+                            _capacity,
+                            _length,
+                            (_e->symbol != 0u)
+                                ? d_desc_symbol_text(_session,
+                                                     _e->symbol)
+                                : "");
+    }
+
+    return;
+}
+
 /*
 d_desc_internal_terminal_name
   A terminal's name, one for each way of reading the same words: a word or a
 mark as it is, the article as "a"; a word slot or a lemma in braces, with its
-modes and the features it wants ({noun.new.pl}, {=be.past}). A verb slot that
+modes, the features it wants and a verb's to= ({noun.new.pl}, {=be.past},
+{verb.inf.to=de}; DS164 A). A verb slot that
 agrees reads the present indicative where it says no tense or mood
 (d_internal_desc_terminal_want): its terminal is that one, and a verb slot that
 agrees with nothing and wants nothing, which reads only the lemma, is another.
@@ -2497,11 +2660,8 @@ d_desc_internal_terminal_name(
     size_t                     _capacity
 )
 {
-    const dj_desc_features   want = d_internal_desc_terminal_want(_session,
-                                                                  _e);
-    char                     features[128] = { 0 };
-    size_t                   length = 0;
-    size_t                   k = 0u;
+    size_t length = 0;
+    size_t k      = 0u;
 
     // an empty name first
     if ( (_out != NULL) &&
@@ -2555,40 +2715,49 @@ d_desc_internal_terminal_name(
                             : (dj_internal_desc_takes[k].name != NULL)
                                   ? dj_internal_desc_takes[k].name : "?");
 
-    // each mode a terminal tells apart, in order
-    for (k = 0u; dj_internal_desc_terminal_modes[k].name != NULL; ++k)
-    {
-        d_internal_desc_put(_out,
-                            _capacity,
-                            &length,
-                            (_e->mode & dj_internal_desc_terminal_modes[k].mode)
-                                ? dj_internal_desc_terminal_modes[k].name
-                                : "");
-    }
-
-    // the features it wants
-    if ( (want != 0u) &&
-         (d_desc_features_write(_session->language,
-                                want,
-                                features,
-                                sizeof(features)) < sizeof(features)) )
-    {
-        d_internal_desc_put(_out,
-                            _capacity,
-                            &length,
-                            ".");
-        d_internal_desc_put(_out,
-                            _capacity,
-                            &length,
-                            features);
-    }
-
+    d_internal_desc_terminal_tail(_session,
+                                  _e,
+                                  _out,
+                                  _capacity,
+                                  &length);
     d_internal_desc_put(_out,
                         _capacity,
                         &length,
                         "}");
 
     return length;
+}
+
+/*
+d_desc_internal_to_takes
+  The slot's word is its symbol, 0 for none; a verb's to= is its entry's, NULL
+for none, so that a verb no lexicon has says none.
+*/
+int
+d_desc_internal_to_takes(
+    const struct dj_desc*       _session,
+    const struct dj_desc_elem*  _e,
+    const struct dj_desc_entry* _entry
+)
+{
+    const char* to = (_entry != NULL) ? _entry->to : NULL;
+
+    // no .to=: any verb
+    if ((_e->mode & D_DESC_MODE_TO) == 0u)
+    {
+        return 1;
+    }
+
+    // .to= naming none: a verb that says none
+    if (_e->symbol == 0u)
+    {
+        return (to == NULL);
+    }
+
+    return ( (to != NULL) &&
+             (strcmp(to,
+                     d_desc_symbol_text(_session,
+                                        _e->symbol)) == 0) );
 }
 
 /*

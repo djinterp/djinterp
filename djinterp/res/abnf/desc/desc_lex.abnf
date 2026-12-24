@@ -14,8 +14,9 @@
 ; is the word's features, by the value names of res/desc/features.dims that
 ; the language uses (3.sg); a form's key (s, past, plural, acc, am, ...) is a
 ; name language.def's form lines give the entry's category, and none of
-; sense, gloss, domain, class, rank, frame and refuses. This spec takes any
-; lower-case name but those seven; the reader takes only the language's.
+; sense, gloss, domain, class, rank, frame, refuses and to. This spec takes
+; any lower-case name but those eight; the reader takes only the
+; language's.
 ;   A verb's frames (DS26 A): frame= says what it takes besides its subject -
 ; obj, that, to (and a verb) or as, each with a "?" where it may be left out -
 ; and the phrases it takes, PREPOSITION>ROLE: frame="obj? onto>onto on>onto",
@@ -32,10 +33,13 @@
 ; refuses="at during". The reader also refuses it on another category, a
 ; second refuses= on one line, a preposition twice and more than its
 ; lexicon's frames may list.
+;   A verb's to= (DS164 A) is the word its language says before its
+; infinitive, one word, quoted or not: French's essayer to=de. The reader
+; also refuses it on another category and a second to= on one line.
 ;   Where the reader takes more. It also reads: a quote that opens or closes
 ; in the middle of a field; a @domain that is any word; and the same key
 ; twice, the last one kept, but for frame=, of which a line has any number,
-; and refuses=, of which it has one.
+; and refuses= and to=, of which it has one.
 ;   Limits: a quoted lemma holds at most six words (D_DESC_LEMMA_WORDS),
 ; which this spec counts; the reader refuses a line of more than 64 fields
 ; (D_DESC_LEX_FIELDS) and a class over 255, which it does not.
@@ -44,7 +48,7 @@
 ; path:      /res/abnf/desc/desc_lex.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.22
+;                                                            revised: 2026.12.24
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
@@ -80,11 +84,12 @@ lex-field    = %s"plural-only" / feature-set / lex-form / lex-key
 lex-form     = lex-form-key "=" lex-value
 
 ; sense=, gloss=, domain=: a text; class=, rank=: a number; frame=: a frame;
-; refuses=: prepositions, one or more
+; refuses=: prepositions, one or more; to=: a word (DS164 A)
 lex-key      = ( %s"sense" / %s"gloss" / %s"domain" ) "=" lex-value
              / ( %s"class" / %s"rank" ) "=" 1*DIGIT
              / %s"frame" "=" lex-frame
              / %s"refuses" "=" lex-refuses
+             / %s"to" "=" lex-to
 
 ; a frame: one item bare, or none or more quoted, one space or more apart
 lex-frame    = lex-fitem / DQUOTE *SP [ lex-fitem *( 1*SP lex-fitem ) *SP ]
@@ -98,6 +103,9 @@ lex-fword    = 1*( LCALPHA / "-" / %x80-D7FF / %xE000-10FFFF )
 ; by their prepositions: one bare, or one or more quoted, a space or more apart
 lex-refuses  = lex-fword / DQUOTE *SP lex-fword *( 1*SP lex-fword ) *SP DQUOTE
 
+; to: the word said before the verb's infinitive, bare or quoted
+lex-to       = lex-fword / DQUOTE lex-fword DQUOTE
+
 lex-value    = 1*lex-wchar / DQUOTE *lex-qchar DQUOTE
 lex-qchar    = HTAB / %x20-21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
 
@@ -109,8 +117,8 @@ lex-qchar    = HTAB / %x20-21 / %x23-7E / %x80-D7FF / %xE000-10FFFF
 
 lex-form-key = lex-other *LCALPHA / "c" lex-not-lass / "d" lex-not-omain
              / "f" lex-not-rame / "g" lex-not-loss / "r" lex-not-r
-             / "s" lex-not-ense
-lex-other    = %x61-62 / %x65 / %x68-71 / %x74-7A
+             / "s" lex-not-ense / "t" lex-not-o
+lex-other    = %x61-62 / %x65 / %x68-71 / %x75-7A
 lex-not-lass = [ lex-but-l *LCALPHA / "l" lex-not-ass ]
 lex-not-ass  = [ lex-but-a *LCALPHA / "a" lex-not-ss ]
 lex-not-ss   = [ lex-but-s *LCALPHA / "s" lex-not-s ]
@@ -120,6 +128,7 @@ lex-not-main = [ lex-but-m *LCALPHA / "m" lex-not-ain ]
 lex-not-ain  = [ lex-but-a *LCALPHA / "a" lex-not-in ]
 lex-not-in   = [ lex-but-i *LCALPHA / "i" lex-not-n ]
 lex-not-n    = [ lex-but-n *LCALPHA / "n" 1*LCALPHA ]
+lex-not-o    = [ lex-but-o *LCALPHA / "o" 1*LCALPHA ]
 lex-not-rame = [ lex-but-r *LCALPHA / "r" lex-not-ame ]
 lex-not-ame  = [ lex-but-a *LCALPHA / "a" lex-not-me ]
 lex-not-me   = [ lex-but-m *LCALPHA / "m" lex-not-e ]

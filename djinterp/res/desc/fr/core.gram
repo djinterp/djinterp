@@ -137,7 +137,17 @@ IMP imp.clitic      : {IMPV} - {pronoun.acc} {many ARG}         => (clause $1 (o
 IMP imp.clitic.inf say address=infinitive : {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
 IMP imp.be          : {=être.imp.2.pl} {COMP}    => (clause be (comp $1))
 IMP imp.that        : {IMPV} {que|qu'} {CL}      => (clause $1 (that $2))
-IMP imp.to          : {IMPV} {de|d'} {IMP}       => (clause $1 (to $2))
+# a command to do another thing: its verb, in each address, and the word its
+# lexicon line says before the infinitive (DS164 A): "essayez d'empiler 5",
+# "commencez à dépiler"
+IMP imp.to.de       : {verb.imp.2.pl.to=de} {de|d'} {INF} => (clause $1 (to $2))
+IMP imp.to.de.tu address=familiar : {verb.imp.2.sg.to=de} {de|d'} {INF} => (clause $1 (to $2))
+IMP imp.to.de.nous read : {verb.imp.1.pl.to=de} {de|d'} {INF} => (clause $1 (to $2))
+IMP imp.to.de.inf address=infinitive : {verb.inf.to=de} {de|d'} {INF} => (clause $1 (to $2))
+IMP imp.to.a        : {verb.imp.2.pl.to=à} à {INF}        => (clause $1 (to $2))
+IMP imp.to.a.tu address=familiar : {verb.imp.2.sg.to=à} à {INF} => (clause $1 (to $2))
+IMP imp.to.a.nous read : {verb.imp.1.pl.to=à} à {INF}     => (clause $1 (to $2))
+IMP imp.to.a.inf address=infinitive : {verb.inf.to=à} à {INF} => (clause $1 (to $2))
 
 # a command not to: "ne" before its verb, and "pas" after it ("n'empilez
 # pas 5"), an object pronoun before the verb ("ne le dépilez pas")
@@ -295,22 +305,26 @@ CL cl.modal         : {SUBJ} {MOD@1} {verb.inf} {OBJ} {many ARG}            => (
 CL cl.modal.intr    : {SUBJ} {MOD@1} {verb.inf} {many ARG}                  => (clause $3 (subj $1) $2 $4...)
 CL cl.modal.not     : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {OBJ} {many ARG} => (clause $3 (subj $1) (obj $4) $2 $5... (not))
 CL cl.modal.not.intr : {SUBJ} {ne|n'} {MOD@1} pas {verb.inf} {many ARG}    => (clause $3 (subj $1) $2 $4... (not))
-# what one wants to do, the infinitive after vouloir, written so: its
-# object after it, or none, or an object pronoun before the infinitive
-# ("vous voulez l'empiler"; DS160 A). An infinitive after any verb whose
-# frame takes one is read, as its frame lets (DS160 A); since the lexicon
-# does not say which verbs take "à" or "de" before it, only vouloir's is
-# written
-CL cl.want say      : {SUBJ} {=vouloir.pres.ind@1} {verb.inf} {OBJ} {many ARG} => (clause want (subj $1) (to (clause $2 (obj $3) $4...)))
-CL cl.want.intr say : {SUBJ} {=vouloir.pres.ind@1} {verb.inf} {many ARG} => (clause want (subj $1) (to (clause $2 $3...)))
-CL cl.want.clitic say : {SUBJ} {=vouloir.pres.ind@1} {pronoun.acc} {verb.inf} {many ARG} => (clause want (subj $1) (to (clause $3 (obj (pronoun $2)) $4...)))
-CL cl.to read       : {SUBJ} {verb.pres.ind@1} {verb.inf} {OBJ} {many ARG} => (clause $2 (subj $1) (to (clause $3 (obj $4) $5...)))
-CL cl.to.intr read  : {SUBJ} {verb.pres.ind@1} {verb.inf} {many ARG} => (clause $2 (subj $1) (to (clause $3 $4...)))
-CL cl.to.clitic read : {SUBJ} {verb.pres.ind@1} {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (subj $1) (to (clause $4 (obj (pronoun $3)) $5...)))
+# what one does to do another thing: an infinitive after the verb, with the
+# word its lexicon line says before it, de or à, or none (to=; DS164 A):
+# "vous essayez d'empiler 5", "vous commencez à dépiler", "vous voulez
+# l'empiler" (DS160 A)
+CL cl.to            : {SUBJ} {verb.pres.ind.to=@1} {INF}           => (clause $2 (subj $1) (to $3))
+CL cl.to.de         : {SUBJ} {verb.pres.ind.to=de@1} {de|d'} {INF} => (clause $2 (subj $1) (to $3))
+CL cl.to.a          : {SUBJ} {verb.pres.ind.to=à@1} à {INF}        => (clause $2 (subj $1) (to $3))
 # what one has another do, the other an object pronoun before the verb
-# ("vous le laissez arrêter"; DS160 A), read
-CL cl.obj.to read   : {SUBJ} {pronoun.acc} {verb.pres.ind@1} {verb.inf} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (to (clause $4 $5...)))
-CL cl.obj.to.obj read : {SUBJ} {pronoun.acc} {verb.pres.ind@1} {verb.inf} {OBJ} {many ARG} => (clause $3 (subj $1) (obj (pronoun $2)) (to (clause $4 (obj $5) $6...)))
+# ("vous le laissez arrêter", "vous l'aidez à empiler 5"; DS160 A, DS164
+# A), read; written only where the other is me, te, nous or vous, which a
+# verb that gives to the other takes too ("vous me permettez d'empiler
+# 5"): the lexicon does not say which verbs do, and theirs would be lui,
+# not le
+CL cl.obj.to read   : {SUBJ} {pronoun.acc} {verb.pres.ind.to=@1} {INF}           => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
+CL cl.obj.to.de read : {SUBJ} {pronoun.acc} {verb.pres.ind.to=de@1} {de|d'} {INF} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
+CL cl.obj.to.a read : {SUBJ} {pronoun.acc} {verb.pres.ind.to=à@1} à {INF}        => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
+CL cl.obj.to.de.1 say : {SUBJ} {pronoun.acc.1} {verb.pres.ind.to=de@1} {de|d'} {INF} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
+CL cl.obj.to.de.2 say : {SUBJ} {pronoun.acc.2} {verb.pres.ind.to=de@1} {de|d'} {INF} => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
+CL cl.obj.to.a.1 say : {SUBJ} {pronoun.acc.1} {verb.pres.ind.to=à@1} à {INF}     => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
+CL cl.obj.to.a.2 say : {SUBJ} {pronoun.acc.2} {verb.pres.ind.to=à@1} à {INF}     => (clause $3 (subj $1) (obj (pronoun $2)) (to $4))
 # what one tells another, an object pronoun, is so ("vous le prévenez que
 # la pile est vide"; DS160 A), read
 CL cl.verb.clitic.that read : {SUBJ} {pronoun.acc} {verb.pres.ind@1} {que|qu'} {CL} => (clause $3 (subj $1) (obj (pronoun $2)) (that $4))
@@ -372,6 +386,13 @@ CLS cls.verb.ne.intr read : {SUBJ} {ne|n'} {verb.pres.subj@1} {many ARG} => (cla
 # the one given to, after a command's hyphen ("montrez-moi"): a phrase, as
 # "à moi" is, so that the verb's frames govern it (desc_frames.c)
 PP   pp.to.me       : {pronoun.stressed}             => (to (pronoun $1))
+
+# an infinitive and what it takes, after the word a verb says before it, or
+# none (DS164 A): its object after it, or none, or an object pronoun before
+# it ("empiler 5", "dépiler", "l'empiler")
+INF  inf.obj        : {verb.inf} {OBJ} {many ARG}         => (clause $1 (obj $2) $3...)
+INF  inf            : {verb.inf} {many ARG}               => (clause $1 $2...)
+INF  inf.clitic     : {pronoun.acc} {verb.inf} {many ARG} => (clause $2 (obj (pronoun $1)) $3...)
 
 # a modal: pouvoir (can; could, its conditional), devoir (must; should)
 MOD  mod.can        : {=pouvoir.pres.ind}        => (modal can)
@@ -676,8 +697,6 @@ expect cl.modal.not shift on jusqu' jusque à # the same
 expect cl.modal.not.intr shift on jusqu' jusque à # the same
 expect cl.no-longer shift on jusqu' jusque à # the same
 expect cl.no-longer.intr shift on jusqu' jusque à # the same
-expect cl.obj.to shift on jusqu' jusque à # the same
-expect cl.obj.to.obj shift on jusqu' jusque à # the same
 expect cl.pass shift on jusqu' jusque à # the same
 expect cl.pass.modal shift on jusqu' jusque à # the same
 expect cl.pass.modal.not shift on jusqu' jusque à # the same
@@ -699,9 +718,6 @@ expect cl.prog.clitic shift on jusqu' jusque à # the same
 expect cl.prog.intr shift on jusqu' jusque à # the same
 expect cl.right shift on jusqu' jusque à # the same
 expect cl.right.intr shift on jusqu' jusque à # the same
-expect cl.to shift on jusqu' jusque à # the same
-expect cl.to.clitic shift on jusqu' jusque à # the same
-expect cl.to.intr shift on jusqu' jusque à # the same
 expect cl.verb shift on jusqu' jusque à # the same
 expect cl.verb.as.clitic shift on jusqu' jusque à # the same
 expect cl.verb.as.intr shift on jusqu' jusque à # the same
@@ -718,3 +734,6 @@ expect imp.clitic shift on jusqu' jusque à # the same
 expect imp.clitic.to.me shift on jusqu' jusque à # the same
 expect imp.obj shift on jusqu' jusque à # the same
 expect imp.to.me shift on jusqu' jusque à # the same
+expect inf shift on jusqu' jusque à # the same
+expect inf.clitic shift on jusqu' jusque à # the same
+expect inf.obj shift on jusqu' jusque à # the same

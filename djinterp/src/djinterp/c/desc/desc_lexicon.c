@@ -7,7 +7,8 @@
 * moved, so the index needs no rebuilding; the text written skips it. A verb's
 * frame= fields (DS26 A) are read as frames and kept on its entry, "|"
 * between, and written back as they were; its refuses= field (DS37 A), the
-* phrases any verb may take that it does not, is kept one space apart. A line
+* phrases any verb may take that it does not, is kept one space apart, and
+* its to= (DS164 A) is the word said before its infinitive. A line
 * is placed in a .lex text where a person would put it (DS51 B), the rest of
 * the text kept byte for byte.
 *
@@ -16,7 +17,7 @@
 * path:      /src/djinterp/c/desc/desc_lexicon.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -1251,6 +1252,9 @@ d_desc_lexicon_add(
     entry->refuses = d_internal_desc_copy(_lexicon,
                                           _entry->refuses,
                                           &failed);
+    entry->to      = d_internal_desc_copy(_lexicon,
+                                          _entry->to,
+                                          &failed);
 
     // no memory for a copy
     if (failed)
@@ -2145,6 +2149,155 @@ d_internal_desc_refuses_field(
 }
 
 /**
+ * @brief A verb's to= field (DS164 A): the word its language says before its
+ *        infinitive, French's de for essayer, quoted or not.
+ *
+ * @note One field an entry, one word, written as a preposition is
+ *       (d_internal_desc_refused_word). Whether the language's grammar has
+ *       a line for it is the grammar's to know, not the lexicon's: a verb
+ *       whose word no line says takes no infinitive there.
+ *
+ * @param[in,out] _lexicon       the lexicon: its arena keeps the word.
+ * @param[in,out] _entry         the entry being read.
+ * @param[in]     _text          the value.
+ * @param[in]     _size          its size in bytes.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or -1 for an entry not a verb's, a second field, a value not one
+ *         word, or a full arena.
+ */
+static int
+d_internal_desc_to_field(
+    struct dj_desc_lexicon* _lexicon,
+    struct dj_desc_entry*   _entry,
+    const char*             _text,
+    size_t                  _size,
+    char*                   _why,
+    size_t                  _why_capacity
+)
+{
+    // only a verb says a word before its infinitive
+    if (_entry->category != D_DESC_CATEGORY_VERB)
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "to= is a verb's",
+                                   _text,
+                                   _size);
+    }
+
+    // a second to= on the line
+    if (_entry->to != NULL)
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "to= is given once",
+                                   _text,
+                                   _size);
+    }
+
+    const char* value = d_internal_desc_unquote(_lexicon,
+                                                _text,
+                                                _size);
+
+    // no memory for the word
+    if (value == NULL)
+    {
+        return -1;
+    }
+
+    // no word, or one not written as one
+    if ( (value[0] == '\0') ||
+         (!d_internal_desc_refused_word(value,
+                                        strlen(value))) )
+    {
+        return d_internal_desc_why(_why,
+                                   _why_capacity,
+                                   "not a word",
+                                   _text,
+                                   _size);
+    }
+
+    _entry->to = value;
+
+    return 0;
+}
+
+/**
+ * @brief A verb's field, read as its own: a frame (d_internal_desc_frame_field;
+ *        DS26 A), the words it refuses (d_internal_desc_refuses_field; DS37
+ *        A), or the word before its infinitive (d_internal_desc_to_field;
+ *        DS164 A).
+ *
+ * @param[in,out] _lexicon       the lexicon.
+ * @param[in,out] _entry         the entry being read.
+ * @param[in]     _key           the field's key.
+ * @param[in]     _eq            its size in bytes.
+ * @param[in]     _text          the value.
+ * @param[in]     _size          its size in bytes.
+ * @param[out]    _why           why it is refused.
+ * @param[in]     _why_capacity  _why's size in bytes.
+ * @return 0, or -1 as the field's reader refuses it; 1 for a key that is
+ *         none of frame, refuses and to.
+ */
+static int
+d_internal_desc_verb_keyed(
+    struct dj_desc_lexicon* _lexicon,
+    struct dj_desc_entry*   _entry,
+    const char*             _key,
+    size_t                  _eq,
+    const char*             _text,
+    size_t                  _size,
+    char*                   _why,
+    size_t                  _why_capacity
+)
+{
+    // frame=: a frame
+    if ( (_eq == 5u) &&
+         (memcmp(_key,
+                 "frame",
+                 5) == 0) )
+    {
+        return d_internal_desc_frame_field(_lexicon,
+                                           _entry,
+                                           _text,
+                                           _size,
+                                           _why,
+                                           _why_capacity);
+    }
+
+    // refuses=: the phrases it does not take
+    if ( (_eq == 7u) &&
+         (memcmp(_key,
+                 "refuses",
+                 7) == 0) )
+    {
+        return d_internal_desc_refuses_field(_lexicon,
+                                             _entry,
+                                             _text,
+                                             _size,
+                                             _why,
+                                             _why_capacity);
+    }
+
+    // to=: the word before its infinitive
+    if ( (_eq == 2u) &&
+         (memcmp(_key,
+                 "to",
+                 2) == 0) )
+    {
+        return d_internal_desc_to_field(_lexicon,
+                                        _entry,
+                                        _text,
+                                        _size,
+                                        _why,
+                                        _why_capacity);
+    }
+
+    return 1;
+}
+
+/**
  * @brief A number field's value: class=, a number to 255, or rank=, one to
  *        0xFFFFFFFF.
  *
@@ -2194,13 +2347,12 @@ d_internal_desc_keyed_number(
 
 /**
  * @brief A field KEY=VALUE: a form the rules do not give, or sense, gloss,
- *        domain, class, rank, or a verb's frame or refuses.
+ *        domain, class, rank, or a verb's frame, refuses or to.
  *
  * @note class is a number to 255, rank one to 0xFFFFFFFF
- *       (d_internal_desc_keyed_number); a frame is read as one
- *       (d_internal_desc_frame_field), and refuses as a list
- *       (d_internal_desc_refuses_field); the others' values are copied into
- *       the lexicon's arena, their quotes off.
+ *       (d_internal_desc_keyed_number); a verb's frame, refuses and to are
+ *       read as theirs (d_internal_desc_verb_keyed); the others' values are
+ *       copied into the lexicon's arena, their quotes off.
  *
  * @param[in,out] _lexicon       the lexicon.
  * @param[in,out] _entry         the entry being read.
@@ -2231,6 +2383,7 @@ d_internal_desc_keyed(
                                    key,
                                    _eq);
 
+    // class= or rank=, where no form is so named: a number
     if ( ((spec == NULL) ||
           (spec->form == D_DESC_WORD_FORM_BASE)) &&
          ( ((_eq == 5u) &&
@@ -2249,35 +2402,31 @@ d_internal_desc_keyed(
                                             _why_capacity);
     }
 
-    if ( ((spec == NULL) ||
-          (spec->form == D_DESC_WORD_FORM_BASE)) &&
-         ( ( (_eq == 5u) &&
-             (memcmp(key,
-                     "frame",
-                     5) == 0) ) ||
-           ( (_eq == 7u) &&
-             (memcmp(key,
-                     "refuses",
-                     7) == 0) ) ) )
+    // a verb's frame, refuses or to, where no form is so named
+    if ( (spec == NULL) ||
+         (spec->form == D_DESC_WORD_FORM_BASE) )
     {
-        return (_eq == 5u) ? d_internal_desc_frame_field(_lexicon,
-                                                         _entry,
-                                                         text,
-                                                         size,
-                                                         _why,
-                                                         _why_capacity)
-                           : d_internal_desc_refuses_field(_lexicon,
-                                                           _entry,
-                                                           text,
-                                                           size,
-                                                           _why,
-                                                           _why_capacity);
+        const int verbal = d_internal_desc_verb_keyed(_lexicon,
+                                                      _entry,
+                                                      key,
+                                                      _eq,
+                                                      text,
+                                                      size,
+                                                      _why,
+                                                      _why_capacity);
+
+        // one of them, read or refused
+        if (verbal != 1)
+        {
+            return verbal;
+        }
     }
 
     const char* value = d_internal_desc_unquote(_lexicon,
                                                 text,
                                                 size);
 
+    // no memory for the value
     if (value == NULL)
     {
         return -1;
@@ -3494,9 +3643,59 @@ d_internal_desc_entry_head(
 }
 
 /**
+ * @brief Writes a verb's own fields of its .lex line: its frames, a frame=
+ *        each (DS26 A), its refuses= (DS37 A) and its to= (DS164 A).
+ *
+ * @param[in]     _e         the entry.
+ * @param[out]    _out       the buffer.
+ * @param[in]     _capacity  its size in bytes.
+ * @param[in,out] _at        the bytes asked for so far.
+ */
+static void
+d_internal_desc_put_verbal(
+    const struct dj_desc_entry* _e,
+    char*                       _out,
+    size_t                      _capacity,
+    size_t*                     _at
+)
+{
+    // the frames
+    if (_e->frames != NULL)
+    {
+        d_internal_desc_put_frames(_out,
+                                   _capacity,
+                                   _at,
+                                   _e->frames);
+    }
+
+    // the words refused
+    if (_e->refuses != NULL)
+    {
+        d_internal_desc_put_pair(_out,
+                                 _capacity,
+                                 _at,
+                                 "refuses",
+                                 _e->refuses);
+    }
+
+    // the word before its infinitive
+    if (_e->to != NULL)
+    {
+        d_internal_desc_put_pair(_out,
+                                 _capacity,
+                                 _at,
+                                 "to",
+                                 _e->to);
+    }
+
+    return;
+}
+
+/**
  * @brief Writes an entry's .lex line: its head (d_internal_desc_entry_head),
  *        its forms that are not the rules', its sense, its domain but core,
- *        its rank, its frames and its gloss, and the line's end.
+ *        its rank, its frames, refuses= and to= (d_internal_desc_put_verbal),
+ *        its gloss, and the line's end.
  *
  * @param[in]     _lexicon   the lexicon: its language.
  * @param[in]     _e         the entry.
@@ -3576,24 +3775,10 @@ d_internal_desc_entry_write(
                                     number);
     }
 
-    // the frames
-    if (_e->frames != NULL)
-    {
-        d_internal_desc_put_frames(_out,
-                                   _capacity,
-                                   _at,
-                                   _e->frames);
-    }
-
-    // the words refused
-    if (_e->refuses != NULL)
-    {
-        d_internal_desc_put_pair(_out,
-                                 _capacity,
-                                 _at,
-                                 "refuses",
-                                 _e->refuses);
-    }
+    d_internal_desc_put_verbal(_e,
+                               _out,
+                               _capacity,
+                               _at);
 
     // the gloss
     if (_e->gloss != NULL)

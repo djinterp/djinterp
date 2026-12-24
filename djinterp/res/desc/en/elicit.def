@@ -30,7 +30,10 @@
 #                             question that sets a value is asked first, then
 #                             one that sets aspirate, by which a word before
 #                             it elides or not, each of its choices said as
-#                             its answer would have it (DS161 A)
+#                             its answer would have it (DS161 A); or, for a
+#                             verb's question, to=WORD, the word it says
+#                             before its infinitive, the first line's whose
+#                             answer is said (French's to=de; DS164 A)
 #     asked QUESTION begins "TEXT"...
 #                             QUESTION is asked only of a word that begins
 #                             with one of the texts ("h"), and is none the
@@ -86,7 +89,9 @@ choice ing "you are {ing} it"
 ask verb.form type "How is it said? {blank}"
 
 # what it takes besides its subject: each choice's name says what its
-# sentence has (bare for none, or obj, that, to and as joined by +)
+# sentence has (bare for none, or obj, that, to and as joined by +, each of
+# which may end in "_" and a variant's name, which a sets line may give a
+# to=: French's to_de; DS164 A)
 ask verb.takes pick "Which of these can you say?"
 choice bare "you {base}"
 choice obj "you {base} it"

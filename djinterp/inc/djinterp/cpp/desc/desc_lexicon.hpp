@@ -20,7 +20,8 @@
 * session.use(words). words.find("push", D_DESC_CATEGORY_VERB).form(
 * D_DESC_WORD_FORM_PAST) is "pushed", and its frames() what it takes, as its
 * lexicon line's frame= fields say (DS26 A); refuses() the phrases any verb
-* may take that it does not (DS37 A).
+* may take that it does not (DS37 A), and to() the word it says before its
+* infinitive (DS164 A).
 *
 * OPTIONS
 * -------
@@ -36,7 +37,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_lexicon.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -294,6 +295,19 @@ public:
         }
 
         return out;
+    }
+
+    /**
+     * @brief A verb's word said before its infinitive, as its lexicon line's
+     *        to= gives it (DS164 A): French's "de" for essayer.
+     *
+     * @return the word; "" where it says none, a bare infinitive, or for a
+     *         word that is no verb.
+     */
+    std::string
+    to() const
+    {
+        return internal::or_empty(valid() ? m_entry->to : D_NULLPTR);
     }
 
     /**

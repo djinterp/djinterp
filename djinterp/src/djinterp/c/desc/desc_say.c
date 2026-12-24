@@ -387,6 +387,8 @@ struct dj_internal_desc_said
     uint16_t    size;   // its size in bytes
     uint16_t    kind;   // D_INTERNAL_DESC_SAY_*
     uint16_t    flags;  // the word's entry's flags, for its article
+    uint16_t    apart;  // 1 for an object pronoun, which no contraction
+                        // takes in: "de le dépiler" (DS164 A)
 };
 
 // dj_internal_desc_writer
@@ -462,6 +464,7 @@ d_internal_desc_put(
     _w->said[_w->count].size  = (uint16_t)_size;
     _w->said[_w->count].kind  = (uint16_t)_kind;
     _w->said[_w->count].flags = (uint16_t)_flags;
+    _w->said[_w->count].apart = 0u;
     ++_w->count;
 
     return 1;
@@ -1757,17 +1760,66 @@ d_internal_desc_word_text(
 }
 
 /**
+ * @brief Whether a word slot says an entry, as it reads one: a .state or
+ *        .unaccusative slot a verb so flagged only (DS121 B, DS128 A), a
+ *        .passive slot one not flagged unaccusative (DS141 A), a .to= slot
+ *        one whose to= is its word (d_desc_internal_to_takes; DS164 A), and
+ *        a pronoun slot that wants a person, number or gender a pronoun of
+ *        them only: {pronoun.acc.1} says me or nous, never le (DS164 A).
+ *
+ * @param[in] _w         the writer.
+ * @param[in] _e         the slot's element.
+ * @param[in] _category  the category it takes.
+ * @param[in] _entry     the word's entry, or NULL for one no lexicon has.
+ * @return 1 when it does, else 0.
+ */
+static int
+d_internal_desc_word_takes(
+    const struct dj_internal_desc_writer* _w,
+    const struct dj_desc_elem*            _e,
+    unsigned                              _category,
+    const struct dj_desc_entry*           _entry
+)
+{
+    // a .state or .unaccusative slot says a verb so flagged only, a .passive
+    // slot one not flagged unaccusative, and a .to= slot one whose to= is
+    // its word
+    if ( ( (_e->mode & D_DESC_MODE_STATE) &&
+           ( (_entry == NULL) ||
+             ((_entry->flags & D_DESC_FLAG_STATE) == 0u) ) )         ||
+         ( (_e->mode & D_DESC_MODE_UNACCUSATIVE) &&
+           ( (_entry == NULL) ||
+             ((_entry->flags & D_DESC_FLAG_UNACCUSATIVE) == 0u) ) )  ||
+         ( (_e->mode & D_DESC_MODE_PASSIVE)  &&
+           (_entry != NULL)                  &&
+           ((_entry->flags & D_DESC_FLAG_UNACCUSATIVE) != 0u) )      ||
+         (!d_desc_internal_to_takes(_w->session,
+                                    _e,
+                                    _entry)) )
+    {
+        return 0;
+    }
+
+    // a pronoun of the person, number and gender the slot wants only
+    return ( (_category != D_DESC_CATEGORY_PRONOUN)  ||
+             (_entry == NULL)                        ||
+             (d_desc_features_agree(_w->session->language,
+                                    _entry->features,
+                                    _e->want)) );
+}
+
+/**
  * @brief A word slot's part: the entry the symbol names, in the form the slot
  *        asks for (d_internal_desc_word_form). A noun or verb no lexicon has
  *        is made by the language's rule; a word of a closed class must be in a
  *        lexicon (d_internal_desc_word_text).
  *
  * @note A silent slot is bound and agreed with, and not written. A .framed
- *       slot says a verb with frames only, as it reads one; a .state slot a
- *       verb flagged state only (DS121 B), an .unaccusative slot one flagged
- *       unaccusative only (DS128 A). A pronoun is the word flagged familiar
- *       for its sense where the style addresses its hearer familiarly
- *       (DS123 B).
+ *       slot says a verb with frames only, as it reads one, and the slot's
+ *       other modes the words d_internal_desc_word_takes says. A pronoun is
+ *       the word flagged familiar for its sense where the style addresses
+ *       its hearer familiarly (DS123 B); an object pronoun, said, is marked
+ *       apart, for no contraction to take it in (DS164 A).
  *
  * @param[in,out] _w      the writer.
  * @param[in]     _x      the construction.
@@ -1827,17 +1879,11 @@ d_internal_desc_say_word(
                                             category,
                                             &lexicon);
 
-    // a .state or .unaccusative slot says a verb so flagged only, and a
-    // .passive slot one not flagged unaccusative, as each reads one
-    if ( ( (_e->mode & D_DESC_MODE_STATE) &&
-           ( (entry == NULL) ||
-             ((entry->flags & D_DESC_FLAG_STATE) == 0u) ) )         ||
-         ( (_e->mode & D_DESC_MODE_UNACCUSATIVE) &&
-           ( (entry == NULL) ||
-             ((entry->flags & D_DESC_FLAG_UNACCUSATIVE) == 0u) ) )  ||
-         ( (_e->mode & D_DESC_MODE_PASSIVE)  &&
-           (entry != NULL)                   &&
-           ((entry->flags & D_DESC_FLAG_UNACCUSATIVE) != 0u) ) )
+    // a word the slot's modes do not say
+    if (!d_internal_desc_word_takes(_w,
+                                    _e,
+                                    category,
+                                    entry))
     {
         return 0;
     }
@@ -1864,13 +1910,27 @@ d_internal_desc_say_word(
         return 0;
     }
 
-    return d_internal_desc_put(_w,
-                               text,
-                               size,
-                               (category == D_DESC_CATEGORY_NAME)
-                                   ? D_INTERNAL_DESC_SAY_NAME
-                                   : D_INTERNAL_DESC_SAY_WORD,
-                               (entry != NULL) ? entry->flags : 0u);
+    const int said = d_internal_desc_put(_w,
+                                         text,
+                                         size,
+                                         (category == D_DESC_CATEGORY_NAME)
+                                             ? D_INTERNAL_DESC_SAY_NAME
+                                             : D_INTERNAL_DESC_SAY_WORD,
+                                         (entry != NULL) ? entry->flags : 0u);
+
+    // an object pronoun, which no contraction takes in: "de le dépiler", not
+    // "du dépiler" (DS164 A)
+    if ( (said)                                 &&
+         (category == D_DESC_CATEGORY_PRONOUN)  &&
+         (D_DESC_IS(_w->session->language,
+                    _e->want,
+                    CASE,
+                    ACC)) )
+    {
+        _w->said[_w->count - 1u].apart = 1u;
+    }
+
+    return said;
 }
 
 /**
@@ -3611,7 +3671,8 @@ d_internal_desc_meet_elide(
 
 /**
  * @brief Contractions on the page: "à le" is "au", where neither was elided
- *        or glued.
+ *        or glued, and the second is no object pronoun ("à le dépiler";
+ *        DS164 A).
  *
  * @param[in]     _w     the writer.
  * @param[in,out] _page  the words as they meet.
@@ -3632,6 +3693,7 @@ d_internal_desc_meet_contract(
     {
         if ( (!d_internal_desc_wordlike(_w->said[i].kind))       ||
              (!d_internal_desc_wordlike(_w->said[i + 1u].kind))  ||
+             (_w->said[i + 1u].apart)                            ||
              (_page->glued[i + 1u])                              ||
              (_page->size[i] == 0u)                              ||
              (_page->size[i] + _page->size[i + 1u] + 2u > sizeof(both)) )

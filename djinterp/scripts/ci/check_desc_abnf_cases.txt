@@ -161,6 +161,16 @@ S st	: {CL} => (statement $1)
 S st : "no one {CL} => (statement $1)
 === gram no: a bracket closed by a brace
 S st : [the} {CL} => (statement $1)
+=== gram ok: a verb slot's to=, a word or none (DS164 A)
+CL x : {SUBJ} {verb.to=de@1} {de|d'} {verb.base} => (clause $2 (subj $1) (to $3))
+CL y : {SUBJ} {verb.past.to=à} à {verb.base} => (clause $2 (subj $1) (to $3))
+CL z : {SUBJ} {verb.to=.past@1} {verb.base} => (clause $2 (subj $1) (to $3))
+=== gram no: a verb slot's to= twice
+CL x : {SUBJ} {verb.to=de.to=à@1} => (clause $2 (subj $1))
+=== gram no: a to= on a slot of another take
+CL x : {SUBJ} {noun.to=de} => (clause be (subj $1) (comp $2))
+=== gram no: a to= on a lemma slot
+CL x : {SUBJ} {=want.to=de@1} {verb.inf} => (clause want (subj $1) (to $2))
 === gram ok: thirteen slots [a limit]
 S x : {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} {noun} => (x $1)
 === gram ok: a line of more than 1,023 octets [a limit]
@@ -278,6 +288,17 @@ verb drop refuses=At
 verb drop refuses=on>onto
 === lex ok: refuses= naming a preposition twice [a limit]
 verb drop refuses="at at"
+=== lex ok: a verb's to=, bare and quoted: the word before its infinitive (DS164 A)
+verb try frame=to? to=de
+verb begin frame=to? to="à"
+=== lex no: to= empty, unquoted
+verb try to=
+=== lex no: to= empty, quoted
+verb try to=""
+=== lex no: to= of two words
+verb try to="de à"
+=== lex no: to= of a word not lower case
+verb try to=De
 
 === dims ok: the registry's shape
 # a comment
@@ -594,6 +615,16 @@ asked adj.aspirate begins "h" "H"
 word sign "a|b ~ “c” #d"
 === elicit ok: a name with digits and "_"
 word subject_2 "you"
+=== elicit ok: a takes choice's variant, and the to= its sets lines give (DS164 A)
+ask verb.takes pick "Lesquelles pouvez-vous dire ?"
+choice to_de "vous {vous} d'arrêter"
+choice obj+to_a "vous me {vous} à arrêter"
+sets verb.takes to_de to=de
+sets verb.takes obj+to_a to=à
+=== elicit no: a sets line's to= with no word
+sets verb.takes to_de to=
+=== elicit no: a sets line's key that is not to=
+sets verb.takes to_de of=de
 === elicit ok: a question with 64 choices, D_CFG_DESC_ELICIT_CHOICES's default
 ask x.y pick "pick"
 choice c0 "sentence 0"

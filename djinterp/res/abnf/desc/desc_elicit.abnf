@@ -31,13 +31,15 @@
 ;     form CATEGORY NAME [FORM]  a form asked about: its name in a choice and
 ;                              {NAME}, and language.def's name for it (DS127 A)
 ;     sets QUESTION ANSWER WHAT  where QUESTION is answered ANSWER, the word
-;                              has WHAT, a flag or a feature's value
+;                              has WHAT, a flag or a feature's value, or a
+;                              verb's to=WORD (DS164 A)
 ;     asked QUESTION begins "TEXT"...  QUESTION is asked only of a word that
 ;                              begins with one of the texts (DS161 A)
 ; So a choice and a pattern come after a question. A phrase line that ends in
 ; perfect has its sentences made from a question's pattern in the perfect
 ; ("you have pushed it since the start", DS68 A). A question's name is
-; names joined by dots (verb.takes), a choice's by "+" (obj+that). A text is
+; names joined by dots (verb.takes), a choice's by "+" (obj+that, obj+to_de:
+; a name's "_" may begin a variant's, DS164 A). A text is
 ; quoted, and holds no quote, no backslash and no control character; a brace
 ; in it opens a slot, a name and "?" or not, that a brace closes: {base},
 ; {object?}.
@@ -50,7 +52,8 @@
 ; form one language.def gives that category; that a sets line's question is
 ; one the file asks, its answer one that question may have (yes or no, or a
 ; choice's name where it has choice lines), and what it sets a flag or a
-; value of the language's features; that a word's other texts follow
+; value of the language's features, or a key where the question is a
+; verb's; that a word's other texts follow
 ; values of the language's features (DS127 A); and that an asked line's
 ; question is one the file asks, and none its category's form asks of every
 ; word (DS161 A).
@@ -66,7 +69,7 @@
 ; path:      /res/abnf/desc/desc_elicit.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-;                                                            revised: 2026.12.23
+;                                                            revised: 2026.12.24
 ;*******************************************************************************
 
 elicit-file  = *( skip-line / el-free ) *( el-asked *( skip-line / el-free /
@@ -89,7 +92,8 @@ el-mark      = %s"mark" fsp el-prep 1*( fsp el-name )
 el-phrase    = %s"phrase" fsp el-prep fsp el-text [ fsp %s"perfect" ]
 el-group     = %s"group" fsp el-name 1*( fsp el-prep )
 el-form      = %s"form" fsp el-name fsp el-name [ fsp el-name ]
-el-sets      = %s"sets" fsp el-ask-name fsp el-choice-name fsp el-flag-name
+el-sets      = %s"sets" fsp el-ask-name fsp el-choice-name fsp
+               ( el-flag-name / el-key )
 el-where     = %s"asked" fsp el-ask-name fsp %s"begins" 1*( fsp el-begin )
 
 ; ---- names, words and texts ------------------------------------------------
@@ -100,6 +104,8 @@ el-ask-name  = el-name *( "." el-name )
 el-choice-name = el-name *( "+" el-name )
 ; state, plural-only: a flag's .lex name, or a feature's value
 el-flag-name = el-name *( "-" el-name )
+; to=de: a verb's to=, the word it says before its infinitive (DS164 A)
+el-key       = %s"to=" el-prep
 
 ; a word of the language, as a preposition: onto, out-of, or one past ASCII
 el-prep      = el-letter *( el-letter / "-" / "'" )

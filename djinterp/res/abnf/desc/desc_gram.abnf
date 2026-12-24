@@ -26,6 +26,10 @@
 ; space after it, and the meaning's "=>" as the first after that, so a
 ; pattern can hold no "=>" at all, quoted or not: this spec keeps "=" out of
 ; a pattern's words for that reason.
+;   A verb slot's .to=WORD takes a verb whose lexicon line says to=WORD, the
+; word said before its infinitive, and .to= one whose line says none
+; (DS164 A): {verb.pres.ind.to=de@1}. This spec gives it to a word slot of
+; a verb and to an expect line's, once each, as the reader does.
 ;   Limits the reader holds a construction to, and refuses past, which ABNF
 ; does not count: D_CFG_DESC_SLOTS (12) slots; 32 bits of choices, one for
 ; each [ ] and two for each { | }; a word of at most 63 octets;
@@ -36,7 +40,7 @@
 ; path:      /res/abnf/desc/desc_gram.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.30
-;                                                            revised: 2026.12.22
+;                                                            revised: 2026.12.24
 ;*******************************************************************************
 
 ; ---- the file ----------------------------------------------------------------
@@ -167,7 +171,7 @@ e-inner      = 1*( e-pchar / SP / e-piece )
 e-pchar      = %x21-22 / %x24-5A / %x5C / %x5E-7A / %x7C / %x7E
              / %x80-D7FF / %xE000-10FFFF
 e-word       = e-slot / e-lemma / e-quoted / g-word
-e-slot       = "{" g-take *( "." g-mode ) "}"
+e-slot       = "{" ( g-take *( "." g-mode ) / g-vmodes ) "}"
 e-lemma      = "{=" 1*g-lchar *( "." g-mode ) "}"
 e-quoted     = DQUOTE 1*( %x21 / %x23-7E / %x80-D7FF / %xE000-10FFFF ) DQUOTE
 
@@ -192,7 +196,7 @@ g-piece      = g-slot / g-lemma / g-many / g-list / g-alt / g-agree / g-opt
 
 ; {noun.new.pl}, {verb@1}, {CL}, {WHO.3.sg}: what the slot takes, its modes
 ; and the features it wants, and the slot it agrees with
-g-slot       = "{" g-spec "}"
+g-slot       = "{" ( g-spec / g-vmodes [ "@" slot-number ] ) "}"
 g-spec       = ( g-take / gram-cat ) *( "." g-mode ) [ "@" slot-number ]
 g-take       = %s"noun" / %s"name" / %s"adj" / %s"verb" / %s"number"
              / %s"text" / %s"word" / %s"unit" / %s"pronoun" / %s"adv"
@@ -200,6 +204,12 @@ g-take       = %s"noun" / %s"name" / %s"adj" / %s"verb" / %s"number"
 ; new, base, silent, framed, state and ordinal, and a feature's value,
 ; are each a value-name: the reader tells which a mode is
 g-mode       = value-name
+
+; a verb slot's modes with its .to=, once: the word its verb says before its
+; infinitive, or none (DS164 A): verb.pres.ind.to=de, verb.to=
+g-vmodes     = %s"verb" *( "." g-mode ) "." %s"to=" *g-tochar
+               *( "." g-mode )
+g-tochar     = LCALPHA / "-" / %x80-D7FF / %xE000-10FFFF
 
 ; {=be.past@1}: a word by its lemma, which binds no slot
 g-lemma      = "{=" 1*g-lchar *( "." g-mode ) [ "@" slot-number ] "}"

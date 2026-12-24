@@ -2,20 +2,21 @@
 * djinterp [desc]                                    desc_session_tests_frames.c
 *
 *   desc's verb frames tested (DS26 A to DS28 A; L31 B, L32 B, L59 B): a
-* verb's frame= fields read, refused and written back; adjunct lines, and a
-* line of a keyword alone; readings held to a verb's frames, a phrase in its
-* frame's role, an adjunct at its cost, a complement taken or needed, and why
-* a sentence nothing reads did not; a relative clause's verb and its phrases;
-* roles written as frames mark them, and read back; the lookups a session
-* keeps, dropped once a layer changes; the stack's frames; and how many
-* phrases a frame may list, as the knob and a lexicon's own limit say (DS67 A).
+* verb's frame= fields read, refused and written back, and its to= (DS164 A);
+* adjunct lines, and a line of a keyword alone; readings held to a verb's
+* frames, a phrase in its frame's role, an adjunct at its cost, a complement
+* taken or needed, and why a sentence nothing reads did not; a relative
+* clause's verb and its phrases; roles written as frames mark them, and read
+* back; the lookups a session keeps, dropped once a layer changes; the
+* stack's frames; and how many phrases a frame may list, as the knob and a
+* lexicon's own limit say (DS67 A).
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/desc/desc_session_tests_frames.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -324,10 +325,11 @@ struct dj_tests_desc_frame_refusal
 //   constant: frame= fields a lexicon refuses: on a word that is no verb, an
 // empty value unquoted, a complement twice, a preposition twice, "|" (which a
 // lexicon keeps between frames), an item no frame has, and a "!" anywhere but
-// after a phrase's role, once (DS79 A); and refuses=
-// fields (DS37 A): on a word that is no verb, twice on a line, a preposition
-// twice, none, and one not lower case. Lines past a limit are the knob's
-// tests' (d_tests_desc_frames_limit).
+// after a phrase's role, once (DS79 A); refuses= fields (DS37 A): on a word
+// that is no verb, twice on a line, a preposition twice, none, and one not
+// lower case; and to= fields (DS164 A): on a word that is no verb, twice on
+// a line, empty, quoted or not, two words, and one not lower case. Lines
+// past a limit are the knob's tests' (d_tests_desc_frames_limit).
 static const struct dj_tests_desc_frame_refusal
     dj_internal_tests_desc_frame_refusals[] =
 {
@@ -346,16 +348,23 @@ static const struct dj_tests_desc_frame_refusal
     { "verb drop refuses=\"at at\"",              "not a list of prep" },
     { "verb drop refuses=\"\"",                   "not a list of prep" },
     { "verb drop refuses=\" \"",                  "not a list of prep" },
-    { "verb drop refuses=At",                     "not a list of prep" }
+    { "verb drop refuses=At",                     "not a list of prep" },
+    { "noun box to=de",                           "to= is a verb's" },
+    { "verb drop to=de to=a",                     "to= is given once" },
+    { "verb drop to=",                            "not a word" },
+    { "verb drop to=\"\"",                        "not a word" },
+    { "verb drop to=\"de la\"",                   "not a word" },
+    { "verb drop to=De",                          "not a word" }
 };
 
 /*
 d_tests_desc_frames_lexicon
-  A verb's frames in its lexicon line (DS26 A).
+  A verb's frames in its lexicon line (DS26 A), and its refuses= (DS37 A) and
+to= (DS164 A).
   Tests the following:
-  - frame= and refuses= read, kept, and written back as they were
+  - frame=, refuses= and to= read, kept, and written back as they were
   - refuses= kept one space apart, however it was spaced
-  - frame= and refuses= refused, saying why, and nothing added
+  - frame=, refuses= and to= refused, saying why, and nothing added
 */
 static void
 d_tests_desc_frames_lexicon(
@@ -368,6 +377,7 @@ d_tests_desc_frames_lexicon(
         "verb push frame=\"obj? onto>onto on>onto to>onto\"\n"
         "verb seem frame=to frame=like>like!\n"
         "verb stay frame=\"\" refuses=near\n"
+        "verb try frame=to? to=de\n"
         "verb wait frame=\"\" refuses=\"at during\"\n";
     struct dj_desc_lexicon* lexicon = d_desc_lexicon_new(&dj_desc_en,
                                                          "frames");
@@ -376,8 +386,8 @@ d_tests_desc_frames_lexicon(
     int                     all = 1;
 
     (void)d_test_suite_test(_suite,
-                            "frame= and refuses= read, kept, and written "
-                            "back as they were");
+                            "frame=, refuses= and to= read, kept, and "
+                            "written back as they were");
 
     D_TEST_CHECK(_suite,
                  d_desc_lexicon_load(lexicon,
@@ -417,6 +427,19 @@ d_tests_desc_frames_lexicon(
     D_TEST_CHECK(_suite,
                  ( (call != NULL) &&
                    (call->refuses == NULL) ));
+
+    const struct dj_desc_entry* try_to =
+        d_desc_lexicon_find(lexicon,
+                            "try",
+                            D_DESC_CATEGORY_VERB);
+
+    D_TEST_CHECK(_suite,
+                 ( (try_to != NULL)      &&
+                   (try_to->to != NULL)  &&
+                   (strcmp(try_to->to,
+                           "de") == 0)   &&
+                   (call != NULL)        &&
+                   (call->to == NULL) ));
     d_desc_lexicon_free(lexicon);
 
     (void)d_test_suite_test(_suite,
@@ -444,8 +467,8 @@ d_tests_desc_frames_lexicon(
     d_desc_lexicon_free(lexicon);
 
     (void)d_test_suite_test(_suite,
-                            "frame= and refuses= refused, saying why, and "
-                            "nothing added");
+                            "frame=, refuses= and to= refused, saying why, "
+                            "and nothing added");
 
     // each frame line that must be refused
     for (size_t i = 0;

@@ -10,11 +10,12 @@
 * the flag double where it makes every form they gave; the frames, the fewest
 * that let exactly the sentences people accepted, each with the phrases they
 * took and the role each marks; refuses=, the phrases any verb may take that
-* they did not take (DS37 A). For a noun: its plural, the same way, or the
-* flag invariant where it is the word itself; mass or plural-only, by whether
-* it is counted; an or a, where people chose otherwise than the language's
-* rules; and the sense it is, where the lexicons have more than one. For every
-* word, its gloss, only in words a lexicon has (L23 A).
+* they did not take (DS37 A); to=, the word said before its infinitive, where
+* the sentence they took has one (DS164 A). For a noun: its plural, the same
+* way, or the flag invariant where it is the word itself; mass or plural-only,
+* by whether it is counted; an or a, where people chose otherwise than the
+* language's rules; and the sense it is, where the lexicons have more than
+* one. For every word, its gloss, only in words a lexicon has (L23 A).
 *   The next question is the one whose answer the words already settled
 * foresee least: the sum, over its choices, of the entropy of how many of
 * those words take each; a question with no such count is worth a bit a
@@ -28,24 +29,24 @@
 * its first reading puts the word where the sentence puts it, as its choice
 * says (at "(subj (np {base} ...))"), or anywhere where it says nothing, and
 * holds no word desc does not know, whatever its cost (DS104 A).
-*   The questions are the language's, and so are the forms it asks about,
-* each a form line's, by the name language.def gives it; what an answer sets
-* besides (a sets line's: a flag, or a value of a feature, which is asked
-* first, since the word's sentences agree with it: "une table"); the words a
-* sentence says otherwise where the word has a value ("une" where it is
-* feminine); and what a word means, where the language says its meanings in
-* another's words (French's in English's). Its sentences are said as the
-* language writes them where words meet ("l'arbre", "du sable"), and a
-* preposition in a frame or a role is said by what it means ("dans", in); a
-* question the form has no use of its own for is asked as it is, and kept
-* (DS127 A).
+*   The questions are the language's, and so are the forms it asks about, each a
+* form line's, by the name language.def gives it; what an answer sets besides (a
+* sets line's: a flag, or a value of a feature, which is asked first, since the
+* word's sentences agree with it: "une table"; or a verb's to=, the word before
+* its infinitive, "vous essayez d'empiler", DS164 A); the words a sentence says
+* otherwise where the word has a value ("une" where it is feminine); and what a
+* word means, where the language says its meanings in another's words (French's
+* in English's). Its sentences are said as the language writes them where words
+* meet ("l'arbre", "du sable"), and a preposition in a frame or a role is said
+* by what it means ("dans", in); a question the form has no use of its own for
+* is asked as it is, and kept (DS127 A).
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/desc/desc_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // corresponding header
 // std
@@ -57,7 +58,7 @@
 #include "./desc_internal.h"  // dj_desc, dj_desc_frame,
                               // d_desc_internal_frame_read
 // re_std
-#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // uint16_t, uint32_t
 
 
 //==============================================================================
@@ -744,6 +745,44 @@ d_internal_desc_elicit_lang_word(
 }
 
 /**
+ * @brief Whether a word is a key a sets line may set (DS164 A): to= and a word
+ *        of the language, the word a verb says before its infinitive
+ *        ("to=de").
+ *
+ * @param[in]  _s     the word.
+ * @param[out] _word  the word after "to=", where it is one; empty for none.
+ * @return 1 when it is, else 0.
+ */
+static
+int
+d_internal_desc_elicit_key(
+    struct dj_internal_desc_slice  _s,
+    struct dj_internal_desc_slice* _word
+)
+{
+    struct dj_internal_desc_slice w = { NULL, 0u };
+
+    // to=, and the word after it
+    if ( (_s.n > 3u) &&
+         (memcmp(_s.at,
+                 "to=",
+                 3) == 0) )
+    {
+        w.at = _s.at + 3;
+        w.n  = _s.n - 3u;
+    }
+
+    // where it is asked for
+    if (_word != NULL)
+    {
+        *_word = w;
+    }
+
+    return ( (w.n != 0u) &&
+             (d_internal_desc_elicit_lang_word(w)) );
+}
+
+/**
  * @brief Whether a quoted text's bytes are those a text may hold: none of a
  *        quote, a backslash or a control byte, and a brace only around a
  *        slot's name, {NAME} or {NAME?}.
@@ -995,6 +1034,8 @@ d_internal_desc_elicit_text(
  * @param[in,out] _at     where to read from.
  * @param[in]     _joins  the bytes that may join a name's parts, or NULL
  *                        for words of the language.
+ * @param[in]     _keys   1 where a word may be a key instead
+ *                        (d_internal_desc_elicit_key; DS164 A), else 0.
  * @param[in]     _bad    why a word that is neither is refused.
  * @param[out]    _out    the words.
  * @param[out]    _count  how many.
@@ -1005,6 +1046,7 @@ const char*
 d_internal_desc_elicit_list(
     const char**                   _at,
     const char*                    _joins,
+    int                            _keys,
     const char*                    _bad,
     struct dj_internal_desc_slice* _out,
     size_t*                        _count
@@ -1021,11 +1063,15 @@ d_internal_desc_elicit_list(
     // each word of the list
     while (got != 0)
     {
-        // a word that is no name, or no language word
-        if ( (got != 1)                                      ||
-             ( (_joins != NULL) &&
+        // a word that is no name, or no language word, and no key where
+        // one may be
+        if ( (got != 1)                                   ||
+             ( (_joins != NULL)                            &&
                (!d_internal_desc_elicit_named_so(w,
-                                                 _joins)) )  ||
+                                                 _joins))  &&
+               ( (!_keys) ||
+                 (!d_internal_desc_elicit_key(w,
+                                              NULL)) ) )  ||
              ( (_joins == NULL) &&
                (!d_internal_desc_elicit_lang_word(w)) ) )
         {
@@ -1195,11 +1241,13 @@ d_internal_desc_elicit_listed(
         : (_kind == D_INTERNAL_DESC_ELICIT_GROUP)
             ? "a group's prepositions are words of the language"
             : "a form or a sets line's words are names";
-    const char* bad   = d_internal_desc_elicit_list(_at,
-                                                    joins,
-                                                    why,
-                                                    &_p->text,
-                                                    &count);
+    const char* bad   = d_internal_desc_elicit_list(
+                            _at,
+                            joins,
+                            (_kind == D_INTERNAL_DESC_ELICIT_SETS),
+                            why,
+                            &_p->text,
+                            &count);
 
     struct dj_internal_desc_slice answer = { NULL, 0u };
     struct dj_internal_desc_slice what   = { NULL, 0u };
@@ -1210,7 +1258,7 @@ d_internal_desc_elicit_listed(
 
     // a form line of more than a name and a form, or a sets line of other
     // than an answer, a choice's names joined by "+", and what it sets, a
-    // flag's joined by "-"
+    // flag's joined by "-" or a key (DS164 A)
     if ( (bad == NULL) &&
          ( ( (_kind == D_INTERNAL_DESC_ELICIT_FORM) &&
              (count > 2u) ) ||
@@ -1218,8 +1266,10 @@ d_internal_desc_elicit_listed(
              ( (count != 2u)                            ||
                (!d_internal_desc_elicit_named_so(answer,
                                                  "+"))  ||
-               (!d_internal_desc_elicit_named_so(what,
-                                                 "-")) ) ) ) )
+               ( (!d_internal_desc_elicit_named_so(what,
+                                                   "-"))  &&
+                 (!d_internal_desc_elicit_key(what,
+                                              NULL)) ) ) ) ) )
     {
         bad = (_kind == D_INTERNAL_DESC_ELICIT_FORM)
                   ? "a form line holds its category, its name and the "
@@ -2076,7 +2126,8 @@ d_internal_desc_elicit_own_asked(
  * @brief Holds the sets lines to the questions (DS127 A): each names an ask,
  *        an answer it may have (yes or no for a judge question, one of its
  *        choices' names for one with choice lines), and a flag or a value of
- *        one of the language's features; then the asked lines
+ *        one of the language's features, or, for a verb's question, a key,
+ *        to= (d_internal_desc_elicit_key; DS164 A); then the asked lines
  *        (d_internal_desc_elicit_own_asked; DS161 A).
  *
  * @param[in] _form  the form, its questions read.
@@ -2141,16 +2192,27 @@ d_internal_desc_elicit_own_sets(
             }
         }
 
-        // no such question or answer, or nothing it sets
-        if ( (!holds) ||
-             (!d_internal_desc_elicit_sets_what(lang,
-                                                what,
-                                                &flag,
-                                                &value,
-                                                &dim)) )
+        const int keyed = d_internal_desc_elicit_key(what,
+                                                     NULL);
+
+        // no such question or answer, or nothing it sets; a key, a verb
+        // question's only (DS164 A)
+        if ( (!holds)                                       ||
+             ( (!keyed) &&
+               (!d_internal_desc_elicit_sets_what(lang,
+                                                  what,
+                                                  &flag,
+                                                  &value,
+                                                  &dim)) )  ||
+             ( (keyed) &&
+               ( (line->name.n < 5u) ||
+                 (memcmp(line->name.at,
+                         "verb.",
+                         5) != 0) ) ) )
         {
             return "a sets line names a question, an answer it may have and "
-                   "a flag or a feature's value of the language's";
+                   "a flag or a feature's value of the language's, or a "
+                   "verb question's to=";
         }
     }
 
@@ -2552,7 +2614,9 @@ d_internal_desc_elicit_adjunct_taken(
 //------------------------------------------------------------------------------
 /**
  * @brief The complements a takes choice's name says: bare for none, or obj,
- *        that, to and as joined by "+", as D_DESC_FRAME_* bits.
+ *        that, to and as joined by "+", as D_DESC_FRAME_* bits; each may end
+ *        in "_" and a variant's name, which a sets line may give a key
+ *        ("to_de", to=de; DS164 A).
  *
  * @param[in]  _s     the name.
  * @param[out] _bits  the bits.
@@ -2593,8 +2657,9 @@ d_internal_desc_elicit_combo(
     // each name between the + marks
     while (at < _s.n)
     {
-        size_t end = at;
-        size_t i   = 0u;
+        size_t end  = at;
+        size_t stem = at;
+        size_t i    = 0u;
 
         // up to the next +
         while ( (end < _s.n) &&
@@ -2603,19 +2668,28 @@ d_internal_desc_elicit_combo(
             ++end;
         }
 
+        // the complement's name, up to a "_" before its variant's
+        while ( (stem < end) &&
+                (_s.at[stem] != '_') )
+        {
+            ++stem;
+        }
+
         // which complement it is
         while ( (i < 4u) &&
-                ( (strlen(names[i]) != end - at) ||
+                ( (strlen(names[i]) != stem - at) ||
                   (memcmp(names[i],
                           _s.at + at,
-                          end - at) != 0) ) )
+                          stem - at) != 0) ) )
         {
             ++i;
         }
 
-        // a name that is none, or one twice
-        if ( (i == 4u) ||
-             ( (*_bits & bits[i]) != 0u ) )
+        // a name that is none, one twice, or a variant with no name
+        if ( (i == 4u)                     ||
+             ( (*_bits & bits[i]) != 0u )  ||
+             ( (stem < end) &&
+               (stem + 1u == end) ) )
         {
             return -1;
         }
@@ -2974,7 +3048,9 @@ d_internal_desc_elicit_degree(
  * @brief Sets what the sets lines of the form's category say (DS127 A): for
  *        each whose question is answered, a flag, set where the answer is the
  *        line's and cleared where it is not; a feature's value, in place of
- *        any other of its dimension, where the answer is the line's.
+ *        any other of its dimension, where the answer is the line's; a
+ *        verb's to=, where the answer is the line's, the first such line's
+ *        (DS164 A).
  *
  * @param[in]     _form  the form.
  * @param[in,out] _e     the entry as settled.
@@ -3014,6 +3090,35 @@ d_internal_desc_elicit_sets(
         d_internal_desc_elicit_two(line->text,
                                    &answer,
                                    &what);
+
+        struct dj_internal_desc_slice word = { NULL, 0u };
+
+        // a verb's key, to=: the first whose answer is said, kept in the
+        // session's names (DS164 A)
+        if ( (_form->kind->category == D_DESC_CATEGORY_VERB)  &&
+             (said != NULL)                                   &&
+             (d_internal_desc_elicit_key(what,
+                                         &word)) )
+        {
+            const uint32_t symbol =
+                ( (_e->to == NULL) &&
+                  (d_internal_desc_elicit_has(said,
+                                              answer.at,
+                                              answer.n)) )
+                    ? d_desc_symbol(_form->session,
+                                    word.at,
+                                    word.n)
+                    : 0u;
+
+            // the line's answer said, and its word kept
+            if (symbol != 0u)
+            {
+                _e->to = d_desc_symbol_text(_form->session,
+                                            symbol);
+            }
+
+            continue;
+        }
 
         // another category's, not answered, or naming nothing
         if ( (line->name.n <= length + 1u)   ||
@@ -5672,11 +5777,67 @@ d_internal_desc_elicit_frame_takes(
 }
 
 /**
+ * @brief Whether a verb's to= is the one a takes choice sets (DS164 A): the
+ *        word of the sets line of verb.takes that gives the choice a key, or
+ *        none where no line does.
+ *
+ * @param[in] _form    the form.
+ * @param[in] _choice  the choice's name.
+ * @param[in] _to      the verb's to=, or NULL for none.
+ * @return 1 when it is, else 0.
+ */
+static
+int
+d_internal_desc_elicit_to_is(
+    const struct dj_desc_elicit*  _form,
+    struct dj_internal_desc_slice _choice,
+    const char*                   _to
+)
+{
+    // each sets line, for the one of verb.takes that gives the choice a key
+    for (size_t i = 0; i < _form->q.counts[D_INTERNAL_DESC_ELICIT_SETS]; ++i)
+    {
+        const struct dj_internal_desc_pair* line   =
+            &_form->q.tables[D_INTERNAL_DESC_ELICIT_SETS][i];
+        struct dj_internal_desc_slice       answer = { NULL, 0u };
+        struct dj_internal_desc_slice       what   = { NULL, 0u };
+        struct dj_internal_desc_slice       word   = { NULL, 0u };
+
+        d_internal_desc_elicit_two(line->text,
+                                   &answer,
+                                   &what);
+
+        // another question's, another choice's, or no key
+        if ( (!d_internal_desc_elicit_is(line->name,
+                                         "verb.takes"))  ||
+             (answer.n != _choice.n)                     ||
+             (memcmp(answer.at,
+                     _choice.at,
+                     _choice.n) != 0)                    ||
+             (!d_internal_desc_elicit_key(what,
+                                          &word)) )
+        {
+            continue;
+        }
+
+        return ( (_to != NULL)            &&
+                 (strlen(_to) == word.n)  &&
+                 (memcmp(_to,
+                         word.at,
+                         word.n) == 0) );
+    }
+
+    return (_to == NULL);
+}
+
+/**
  * @brief How many words like the form's the session's layers hold, and how
  *        many of them take a choice: for verb.takes and verb.preps, the verbs
- *        with frames (d_internal_desc_elicit_frame_takes); for noun.count, the
- *        nouns, of which those not mass and not plural-only are said one,
- *        and those mass an amount; 0 for any other question.
+ *        with frames (d_internal_desc_elicit_frame_takes), a takes choice
+ *        with "to" those whose to= it sets too (d_internal_desc_elicit_to_is;
+ *        DS164 A); for noun.count, the nouns, of which those not mass and not
+ *        plural-only are said one, and those mass an amount; 0 for any other
+ *        question.
  *
  * @param[in]  _form    the form.
  * @param[in]  _q       the question, made.
@@ -5746,12 +5907,17 @@ d_internal_desc_elicit_known(
                     ? ( (e->flags & D_DESC_FLAG_MASS) != 0u )
                     : ( (e->flags & (D_DESC_FLAG_MASS |
                                      D_DESC_FLAG_PLURAL_ONLY)) == 0u ) )
-                : (unsigned)d_internal_desc_elicit_frame_takes(
-                      e,
-                      bits,
-                      preps ? d_internal_desc_elicit_meant(_form,
-                                                           s.at)
-                            : NULL);
+                : (unsigned)( (d_internal_desc_elicit_frame_takes(
+                                   e,
+                                   bits,
+                                   preps ? d_internal_desc_elicit_meant(_form,
+                                                                        s.at)
+                                         : NULL))                 &&
+                              ( (!takes)                          ||
+                                ((bits & D_DESC_FRAME_TO) == 0u)  ||
+                                (d_internal_desc_elicit_to_is(_form,
+                                                              s,
+                                                              e->to)) ) );
         }
     }
 
@@ -8133,7 +8299,7 @@ d_internal_desc_elicit_prepositions(
 /**
  * @brief The entry the form starts from: the one of the sense picked, or the
  *        first of the session's layers that has the word, or its lemma alone,
- *        its frames and refuses= left for the form to ask.
+ *        its frames, refuses= and to= left for the form to ask.
  *
  * @param[in,out] _form   the form.
  * @param[in]     _sense  the entry of the sense picked, or NULL for a new
@@ -8167,6 +8333,7 @@ d_internal_desc_elicit_start(
     _form->had.category = (uint16_t)_form->kind->category;
     _form->had.frames   = NULL;
     _form->had.refuses  = NULL;
+    _form->had.to       = NULL;
 
     return;
 }

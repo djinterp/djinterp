@@ -857,7 +857,16 @@ refused. One <code>refuses=</code> a line; the reader refuses it on
 another category, a preposition twice, none, and more than its lexicon's
 frames may list. The word
 form writes it from people's answers, and the list's own lines change by
-the answers over every verb.</li>
+the answers over every verb.
+A verb's <code>to=</code> is the word its language says before its
+infinitive, where it says one (DS164 A): French's <code>verb essayer
+frame=to? to=de</code> reads and writes &quot;vous essayez d'empiler
+5&quot;, <code>verb commencer frame=to? to=à</code> &quot;vous commencez
+à dépiler&quot;, and a verb with none, vouloir, its infinitive bare,
+&quot;vous voulez empiler 5&quot;, each by the grammar's lines for it (a
+slot's <code>.to=</code>). One word, one <code>to=</code> a line; the
+reader refuses it on another category. The word form writes it from the
+sentence people took (Q6).</li>
 <li><strong>L10.</strong> <code>op</code> is a word of a sum
 (desc_calc.h), its <code>sense=</code> the operator it says:
 <code>+ - * / % ^</code> between two numbers, <code>neg</code> before
@@ -939,6 +948,21 @@ written so (DS141 A). <code>{verb.passive.part@1}</code> reads and writes a
 verb only when its entry is not flagged <code>unaccusative</code>, one with a
 passive: French's passive, "la pile est vidée", is every other verb's, so
 "5 est allé" reads one way (DS141 A).</li>
+<li><code>{verb.pres.ind.to=de@1}</code> reads and writes a verb only
+when its lexicon entry says <code>to=de</code>, the word before its
+infinitive, and <code>{verb.pres.ind.to=@1}</code> one whose entry says
+none (DS164 A): French's lines of an infinitive after a verb are one for
+each, &quot;vous essayez d'empiler 5&quot;, &quot;vous commencez à
+dépiler&quot;, &quot;vous voulez empiler 5&quot;, so that each verb's is
+read and written as it says it and no other. <code>.to=</code> is a verb
+word slot's, once; a terminal's name says it, <code>{verb.inf.to=à}</code>.
+French writes one that has another do it, an object pronoun before the
+verb, only where that is me, te, nous or vous, which are also the
+pronouns of one given to: &quot;vous me permettez d'empiler 5&quot;, where
+le would be lui. A pronoun slot that wants a person, as
+<code>{pronoun.acc.1}</code> does, says a pronoun of that person only, as
+it reads one; and no contraction takes in an object pronoun, &quot;de le
+dépiler&quot;, not &quot;du dépiler&quot; (DS164 A).</li>
 <li><code>{SUBJ.sg}</code> and <code>{SUBJ.pl}</code> write a part of
 that number only, so a line can agree with it: "la pile est-elle", "les
 nombres sont-ils" (DS123 B).</li>
@@ -1221,7 +1245,8 @@ group NAME PREP...      ; phrases any verb may take, asked about together
 form CATEGORY NAME [FORM]  ; a form asked about, by its name and
                         ; language.def's (DS127 A)
 sets QUESTION ANSWER WHAT  ; where QUESTION is answered ANSWER, the word
-                        ; has WHAT: a flag, or a feature's value
+                        ; has WHAT: a flag, or a feature's value, or a
+                        ; verb's to=WORD (DS164 A)
 word NAME &quot;TEXT&quot; VALUE &quot;TEXT&quot;...  ; a word said otherwise where the
                         ; word asked about has VALUE
 asked QUESTION begins &quot;TEXT&quot;...  ; QUESTION asked only of a word that
@@ -1268,7 +1293,15 @@ unaccusative</code>; a question that sets a value is asked first, since
 the word&#39;s sentences agree with it, and a word line&#39;s other texts
 say those words so (<code>word un &quot;un&quot; f &quot;une&quot;</code>).
 A question the form has no use of its own for is asked as its lines
-say, and kept in the review row (DS127 A, built 2026-12-23).</li>
+say, and kept in the review row (DS127 A, built 2026-12-23). A verb
+question's <code>sets</code> line may give a choice a <code>to=</code>,
+the word the verb says before its infinitive (DS164 A): French's takes
+question offers the infinitive bare, &quot;vous {vous} arrêter&quot;,
+after de, <code>choice to_de &quot;vous {vous} d'arrêter&quot;</code>
+with <code>sets verb.takes to_de to=de</code>, and after à; a takes
+choice's complement may end in <code>_</code> and a variant's name, which
+only its sets lines tell apart. Where people take more than one, the
+first sets line's whose choice they took is the verb's.</li>
 <li><strong>Q7.</strong> A sentence&#39;s words are said as the language
 writes them where they meet: French&#39;s &quot;le arbre&quot; is
 &quot;l&#39;arbre&quot;, &quot;de le sable&quot; &quot;du sable&quot;. Where

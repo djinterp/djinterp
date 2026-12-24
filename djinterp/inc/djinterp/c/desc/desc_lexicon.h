@@ -35,7 +35,9 @@
 * (like>like!: "you seem like the box", DS79 A). A lexicon takes as many in
 * each as d_desc_lexicon_set_frame_phrases lets, D_CFG_DESC_FRAME_PHRASES by
 * default, and refuses a line or an entry with more, saying how many it
-* lists (DS67 A).
+* lists (DS67 A). A verb's to= is the word said before its infinitive,
+* where its language says one: French's essayer to=de, commencer to=à
+* (DS164 A).
 *
 * OPTIONS
 * -------
@@ -55,7 +57,7 @@
 * path:      /inc/djinterp/c/desc/desc_lexicon.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -395,6 +397,10 @@ struct dj_desc_entry
                                            // take that this verb does not,
                                            // their prepositions one space
                                            // apart; NULL for none (DS37 A)
+    const char*      to;                   // a verb's: the word said
+                                           // before its infinitive, "de" or
+                                           // "à"; NULL for none, a bare
+                                           // infinitive (DS164 A)
     uint16_t         category;             // D_DESC_CATEGORY_*
     uint16_t         flags;                // D_DESC_FLAG_*
     uint32_t         rank;                 // how common: 1 the commonest; 0

@@ -78,17 +78,27 @@ ask verb.form type "Comment le dit-on ? {blank}"
 
 # what it takes besides its subject: each choice's name says what its
 # sentence has (bare for none, or obj, that, to and as joined by +); to is an
-# infinitive after it, which French's frames do not tell apart from one
-# after à or de
+# infinitive after it, bare, or after de or à, which its sets lines give the
+# verb as its to= (DS164 A); with an object, the object is me, which a verb
+# that gives to the one who does it takes as one that has it do so does
+# ("vous me permettez d'arrêter", "vous m'aidez à arrêter")
 ask verb.takes pick "Lesquelles pouvez-vous dire ?"
 choice bare "vous {vous}"
 choice obj "vous le {vous}"
 choice that "vous {vous} que la pile est vide"
 choice to "vous {vous} arrêter"
+choice to_de "vous {vous} d'arrêter"
+choice to_a "vous {vous} à arrêter"
 choice as "vous {vous} comme le sommet"
 choice obj+that "vous le {vous} que la pile est vide"
 choice obj+to "vous le {vous} arrêter"
+choice obj+to_de "vous me {vous} d'arrêter"
+choice obj+to_a "vous me {vous} à arrêter"
 choice obj+as "vous le {vous} comme le sommet"
+sets verb.takes to_de to=de
+sets verb.takes to_a to=à
+sets verb.takes obj+to_de to=de
+sets verb.takes obj+to_a to=à
 
 # the phrases it takes: one choice for each of the lexicon's prepositions of
 # one word but comme, which means as and is a complement
