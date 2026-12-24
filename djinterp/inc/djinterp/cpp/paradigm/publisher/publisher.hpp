@@ -26,9 +26,17 @@
 * default and needs no overrides at all.
 *   The topic type need only be copy-constructible and equality-comparable
 * (operator==). The payload type need only be copyable. The handler type need
-* only be invocable as void(topic, payload); it defaults to std::function but
-* may be overridden with a raw function pointer or any custom functor for
-* tighter control.
+* only be invocable as void(topic, payload) and movable; it defaults to
+* std::function but may be overridden with a raw function pointer or any
+* custom functor for tighter control.
+*   Edits during a publish: a handler may subscribe, unsubscribe, revoke and
+* compact, on its own broker or another, while it runs. Each publish walks a
+* copy of the topic's live subscribers taken when it began, so a
+* subscription made meanwhile waits for the next publish, and one revoked
+* before its turn is skipped, so a scoped subscription still guards an
+* object destroyed during a publish. Each handler is shared between the
+* registry and the copy, so it lives until it returns though it unsubscribes
+* itself.
 *   Contents:
 *   - DPubSubStatus            delivery outcome codes
 *   - DSubscriptionToken       opaque per-broker registration id
@@ -654,6 +662,8 @@ struct DPubsubMessage
 //   class: the shared storage core of every broker.  Maps each topic to
 // an ordered list of (token, handler, alive-flag) entries and provides
 // registration, revocation, bookkeeping, and a generic dispatch loop.
+// dispatch walks a copy of a topic's live entries, each handler shared
+// with it: a handler may edit the registry while it runs.
 //
 //   Topics are stored in insertion order and matched with operator==,
 // so the topic type need only be copy-constructible and equality-
@@ -677,9 +687,9 @@ private:
     //   struct: a single subscriber registration within one topic.
     struct entry
     {
-        token_type            m_token;
-        handler_type          m_handler;
-        std::shared_ptr<bool> m_alive;
+        token_type                    m_token;
+        std::shared_ptr<handler_type> m_handler;
+        std::shared_ptr<bool>         m_alive;
 
         // entry
         /**
@@ -695,7 +705,7 @@ private:
             std::shared_ptr<bool> _alive
         )
             : m_token  (_token),
-              m_handler(std::move(_handler)),
+              m_handler(std::make_shared<handler_type>(std::move(_handler))),
               m_alive  (std::move(_alive))
         {}
     };
@@ -927,7 +937,10 @@ public:
      * @return the number of handlers visited.
      *
      * The registry performs no delivery itself - the supplied function decides
-     * what "deliver" means.
+     * what "deliver" means. It walks a copy of the topic's live entries taken
+     * when it began: a subscription made while it runs waits for the next
+     * dispatch, one revoked before its turn is skipped, and each handler
+     * lives while it runs, shared with the copy.
      */
     template<typename Fn>
     size_type dispatch(
@@ -943,15 +956,28 @@ public:
             return 0;
         }
 
-        size_type delivered = 0;
+        std::vector<entry> word;
+        size_type          delivered = 0;
 
-        // visit each live handler in order.
-        for (entry& e : b->m_entries)
+        // the live entries, copied: edits reach the next dispatch, and the
+        // bucket may move or go while a handler runs
+        word.reserve(b->m_entries.size());
+
+        for (const entry& e : b->m_entries)
         {
             if ( (e.m_alive) &&
                  (*e.m_alive) )
             {
-                _fn(e.m_handler);
+                word.push_back(e);
+            }
+        }
+
+        // visit each in order; one revoked before its turn is skipped
+        for (const entry& e : word)
+        {
+            if (*e.m_alive)
+            {
+                _fn(*e.m_handler);
                 ++delivered;
             }
         }
@@ -1184,11 +1210,12 @@ private:
 //   A derived type that overrides nothing - as DBus<> does - is a
 // synchronous, immediate, single-threaded broker.
 //
-//   RE-ENTRANCY: the default routing does not snapshot the subscriber
-// list, so a handler that subscribes to or unsubscribes from the same
-// broker mid-delivery invokes undefined behaviour under the default
-// policy.  Derived policies that require re-entrant mutation should
-// override do_publish to dispatch against a snapshot.
+//   EDITS DURING A PUBLISH: the default routing dispatches over the
+// registry's copy of the topic's live subscribers, so a handler may
+// subscribe, unsubscribe and revoke while it runs: a subscription made
+// meanwhile waits for the next publish, and one revoked before its turn
+// is skipped.  A derived do_publish that walks the registry itself keeps
+// that rule by going through dispatch.
 template<typename Derived,
          typename Topic,
          typename Payload,
@@ -1396,7 +1423,8 @@ public:
      *
      * The default consults should_publish, then dispatches every live
      * subscriber through do_deliver, reporting whether anyone received the
-     * message. Override to change routing wholesale.
+     * message; the subscribers are those live when it began. Override to
+     * change routing wholesale.
      */
     status_type
     do_publish(

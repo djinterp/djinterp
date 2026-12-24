@@ -249,6 +249,14 @@ bool tests_make_bus();
 bool tests_make_bus_custom_handler();
 bool tests_make_message();
 
+// - section: edits during a publish (publisher_tests_reentrant.cpp)
+bool tests_reentrant_publish_subscribe_waits();
+bool tests_reentrant_publish_unsubscribe_self();
+bool tests_reentrant_publish_unsubscribe_later_skipped();
+bool tests_reentrant_publish_unsubscribe_topic();
+bool tests_reentrant_publish_scoped_guard();
+bool tests_reentrant_publish_move_only_handler();
+
 ///////////////////////////////////////////////////////////////////////////////
 ///                SPEC-PROVIDER FACE  (DTEST_SPEC_MODE)                     ///
 ///////////////////////////////////////////////////////////////////////////////
@@ -588,7 +596,30 @@ inline
                                           &tests_make_bus_custom_handler },
                                         { "make_message",
                                           "builds a topic/payload envelope.",
-                                          &tests_make_message } } }
+                                          &tests_make_message } } },
+        dt::DBlockSpec{
+            "edits during a publish",
+            "a handler that edits its broker: the subscribers live when the "
+            "publish began are walked.",
+            std::vector<dt::DTestSpec>{
+                { "subscribe waits",
+                  "a subscription made mid-publish waits for the next.",
+                  &tests_reentrant_publish_subscribe_waits },
+                { "unsubscribe self",
+                  "a handler may unsubscribe itself; it lives on.",
+                  &tests_reentrant_publish_unsubscribe_self },
+                { "unsubscribe later",
+                  "a handler unsubscribed before its turn is skipped.",
+                  &tests_reentrant_publish_unsubscribe_later_skipped },
+                { "unsubscribe topic",
+                  "a handler may drop its whole topic.",
+                  &tests_reentrant_publish_unsubscribe_topic },
+                { "scoped guard",
+                  "an object destroyed mid-publish is not called.",
+                  &tests_reentrant_publish_scoped_guard },
+                { "move-only handler",
+                  "a handler that only moves works.",
+                  &tests_reentrant_publish_move_only_handler } } }
     };
 
     return m;
