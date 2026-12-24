@@ -14,6 +14,10 @@
 #       whole build's (ruled 2026.11.26), so the describers and the
 #       runtime lay memory's types out alike; the suite checks that they
 #       agree (d_desc_of_mem_agrees and its kin).
+#     - c_desc_core_contracts_tests: desc_facts.h's, desc_machines.h's and
+#       desc_units.h's functions, each held to its header, with its runner
+#       in this directory and the units c_desc_tests links but the
+#       describers'.
 #     - c_desc_session_tests: the engine (tokens, exact numbers, lexicons,
 #       English, the grammar, reading and writing) and its first receiver,
 #       container/stack/min_stack_desc, in English, and desc's data as
@@ -43,7 +47,7 @@
 #
 # path:      /build/cmake/config/testing/djinterp/c/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.23
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/c/desc")
@@ -73,6 +77,23 @@ djinterp_add_test_executable(c_desc_tests
         "${_desc}/of/mem_desc.c"
         "${_desc}/of/filesys_desc.c"
         "${_desc}/of/test_desc.c"
+        "${_dtest}"
+    INCLUDES  "${_tests_dir}")
+
+# the core's contracts: its three headers, each function held to its words
+djinterp_add_test_executable(c_desc_core_contracts_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/desc_core_contracts_tests_runner.c"
+        "${_tests_dir}/desc_core_contracts_tests.c"
+        "${_desc}/desc_units.c"
+        "${_desc}/desc_options.c"
+        "${_desc}/desc_machines.c"
+        "${DJINTERP_SRC_ROOT}/djinterp/c/text/ostream_template.c"
+        "${_option}/option_env_desc.c"
+        "${_option}/option_env.c"
+        "${_option}/option_env_registry.c"
+        "${_option}/option_set_common.c"
+        "${_option}/option_common.c"
         "${_dtest}"
     INCLUDES  "${_tests_dir}")
 

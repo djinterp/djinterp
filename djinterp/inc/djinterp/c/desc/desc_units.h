@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/c/desc/desc_units.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -777,9 +777,12 @@ d_desc_run_facts(
  *        name becomes a scope of desc's djin. Declare a type before reading
  *        the settings that name it.
  *
- * @param[in] _type  the type; its name must be an identifier.
+ * @param[in] _type  the type; its name must be an identifier, and is kept,
+ *                   not copied, so it must last while desc's options are
+ *                   read.
  * @return 0 when declared, already declared, or options are not built; -1
- *         for a null type or name, or when D_CFG_DESC_SCOPES are taken.
+ *         for a null type, a name that is null or no identifier, or when
+ *         D_CFG_DESC_SCOPES are taken.
  */
 int
 d_desc_declare(
