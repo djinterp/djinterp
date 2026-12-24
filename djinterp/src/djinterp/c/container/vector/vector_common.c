@@ -15,6 +15,9 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/vector/vector_common.h"  // corresponding header
+// std
+#include <stdlib.h>  // calloc, free, malloc, realloc
+#include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
 // re_std

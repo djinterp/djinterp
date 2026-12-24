@@ -76,8 +76,6 @@ TABLE OF CONTENTS
 // std
 #include <errno.h>        // ERANGE, and EINVAL and EOVERFLOW if defined
 #include <stddef.h>       // size_t
-#include <stdlib.h>       // malloc
-#include <string.h>       // memcpy, memset
 // djinterp
 #include "../djinterp.h"  // framework root
 // re_std

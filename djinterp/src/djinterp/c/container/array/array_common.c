@@ -16,6 +16,9 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/array_common.h"  // corresponding header
+// std
+#include <stdlib.h>  // calloc, free, malloc, qsort, realloc
+#include <string.h>  // memmove
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_add, d_ckd_mul
 

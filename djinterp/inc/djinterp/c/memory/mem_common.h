@@ -98,7 +98,6 @@ TABLE OF CONTENTS
 
 // std
 #include <stddef.h>  // size_t, offsetof
-#include <string.h>  // memset
 // djinterp
 #include "../djinterp.h"                           // framework root
 #include "../../config/c/memory/cfg_mem_common.h"  // D_INTERNAL_MEM_*

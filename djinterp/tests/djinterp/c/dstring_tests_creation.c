@@ -21,6 +21,9 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 
+// std
+#include <stdlib.h>  // free
+#include <string.h>  // strchr
 // djinterp
 #include "dstring_tests.h"
 
