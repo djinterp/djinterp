@@ -59,7 +59,7 @@
 * path:      /inc/re_std/cpp/ranges/lazy_split_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -188,7 +188,7 @@ public:
         )
             : m_current(_begin),
               m_base_end(_end),
-              m_trailing(false),
+              m_trailing(_begin == _end),
               m_parent(_parent)
         {}
 
@@ -736,8 +736,8 @@ public:
     {
         return outer_iterator(
             this,
-            re_std::begin(const_cast<View&>(m_base)),
-            re_std::end(const_cast<View&>(m_base))
+            re_std::begin(m_range()),
+            re_std::end(m_range())
         );
     }
 
@@ -753,6 +753,18 @@ public:
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
     View  m_base;
     Delim m_delim;
 };

@@ -52,7 +52,7 @@
 * path:      /inc/re_std/cpp/ranges/join_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -74,19 +74,19 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"   // remove_reference, conditional,
+#include "./common_range.hpp"              // common_range
+#include "../type_traits/type_traits.hpp"  // remove_reference, conditional,
                                             // is_lvalue_reference,
                                             // is_rvalue_reference, is_base_of
 #include "../iterator/iterator_traits.hpp"  // iterator_traits,
                                             // bidirectional_iterator_tag
-#include "./view_interface.hpp"             // view_interface
-#include "./iterator_t.hpp"                 // iterator_t
-#include "./sentinel_t.hpp"                 // sentinel_t
-#include "./range_reference_t.hpp"          // range_reference_t
-#include "./non_propagating_cache.hpp"      // non_propagating_cache
-#include "./all.hpp"                        // all_dispatch
-#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
-
+#include "./view_interface.hpp"         // view_interface
+#include "./iterator_t.hpp"             // iterator_t
+#include "./sentinel_t.hpp"             // sentinel_t
+#include "./range_reference_t.hpp"      // range_reference_t
+#include "./non_propagating_cache.hpp"  // non_propagating_cache
+#include "./all.hpp"                    // all_dispatch
+#include "./range_adaptor_closure.hpp"  // range_adaptor_closure
 
 namespace re_std
 {
@@ -216,12 +216,27 @@ public:
         iterator(
             join_view const* _parent
         )
-            : m_outer(re_std::begin(_parent->m_base)),
+            : m_outer(re_std::begin(_parent->m_range())),
               m_inner(),
               m_parent(_parent)
         {
             m_satisfy();
         }
+
+        /**
+         * @brief Constructs an iterator at the end of the outer range.
+         *
+         * @param[in] _parent  the view the iterator walks; it must outlive the
+         *                     iterator.
+         */
+        iterator(
+            join_view const* _parent,
+            true_type
+        )
+            : m_outer(re_std::end(_parent->m_range())),
+              m_inner(),
+              m_parent(_parent)
+        {}
 
         /**
          * @brief Returns the element of the current inner range.
@@ -288,7 +303,7 @@ public:
          */
         iterator& operator--()
         {
-            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
+            sentinel_t<View> outer_end = re_std::end(m_parent->m_range());
 
             // case (a): past-end. Back up.
             if (m_outer == outer_end)
@@ -367,8 +382,8 @@ public:
         ) const
         {
             return ( (m_outer == _rhs.m_outer) &&
-                     ( (m_parent == RE_STD_NULLPTR)                ||
-                       (m_outer == re_std::end(m_parent->m_base))  ||
+                     ( (m_parent == RE_STD_NULLPTR)                   ||
+                       (m_outer == re_std::end(m_parent->m_range()))  ||
                        (m_inner == _rhs.m_inner) ) );
         }
 
@@ -489,7 +504,7 @@ public:
          */
         void m_satisfy()
         {
-            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
+            sentinel_t<View> outer_end = re_std::end(m_parent->m_range());
             // walk the outer range to the first non-empty inner range
             while (m_outer != outer_end)
             {
@@ -623,6 +638,19 @@ public:
         sentinel_t<View> m_outer_end;
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              common_range<View>::value> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -660,45 +688,60 @@ public:
      *
      * @return that iterator, or the end.
      */
-    iterator begin()
-    {
-        return iterator(this);
-    }
-
-    /**
-     * @brief Returns an iterator to the first element of the first non-empty
-     *        inner range.
-     *
-     * @return that iterator, or the end.
-     */
     iterator begin() const
     {
         return iterator(this);
     }
 
     /**
-     * @brief Returns a sentinel at the outer range's end.
+     * @brief Returns the end of the view.
      *
-     * @return the sentinel.
+     * @return the position past the last element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    sentinel end()
+    end_type end() const
     {
-        return sentinel(re_std::end(m_base));
-    }
-
-    /**
-     * @brief Returns a sentinel at the outer range's end.
-     *
-     * @return the sentinel.
-     */
-    RE_STD_CONSTEXPR
-    sentinel end() const
-    {
-        return sentinel(re_std::end(m_base));
+        return m_make_end(is_common());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        return iterator(this,
+                        true_type());
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(re_std::end(m_range()));
+    }
+
     View m_base;
 
     // m_inner_cache

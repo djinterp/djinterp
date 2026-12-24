@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_element.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -48,6 +48,8 @@ TABLE OF CONTENTS
     -------------
 2.  TUPLE_ELEMENT_T (C++14+ alias)
     ------------------------------
+4.  STD::TUPLE_ELEMENT (C++17+)
+    ---------------------------
 */
 
 #ifndef RE_STD_TUPLE_ELEMENT_HPP
@@ -61,6 +63,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // size_t
+#include <utility>  // tuple_element
 // re_std
 #include "../type_traits/add_const.hpp"     // add_const
 #include "../type_traits/add_volatile.hpp"  // add_volatile
@@ -163,6 +166,28 @@ struct tuple_element<I, const volatile Tuple>
 #endif
 
 }  // re_std
+
+
+//==============================================================================
+// 4.  STD::TUPLE_ELEMENT (C++17+)
+//==============================================================================
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+namespace std
+{
+
+// tuple_element<_, re_std::tuple>
+//   trait: the same type under std's name, for `auto [a, b] = t;`.
+template<size_t I,
+         typename... Types>
+struct tuple_element<I, re_std::tuple<Types...> >
+    : re_std::tuple_element<I, re_std::tuple<Types...> >
+{};
+
+}  // std
+
+#endif  // C++17
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 

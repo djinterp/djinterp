@@ -82,19 +82,23 @@
 *                boundary; chunk_view + slide_view shift their cached
 *                endpoints by n with clamping at m_base_end.
 *
-*   Deferred: common_view (blocked on common_iterator);
-* range_common_reference_t (needs full common_reference chain);
-* basic_istream_view (needs iostream); elements_view / keys_view /
-* values_view, enumerate_view, zip_view, zip_transform_view, adjacent_view,
-* adjacent_transform_view, cartesian_product_view (all need <tuple>);
-* concat_view (needs variant); generator (needs coroutine); ranges::to
-* (needs concepts + concrete container types).
+*   - Phase R30: common_view, elements_view (keys, values), enumerate_view,
+*                zip_view, zip_transform_view, adjacent_view and
+*                adjacent_transform_view join this header, each with its
+*                views:: name. The end of a view is an iterator wherever the
+*                end of its base is, or its size is known, so that any view
+*                whose elements can be walked back goes into views::reverse.
+*
+*   Not here: range_common_reference_t (needs the full common_reference chain);
+* basic_istream_view (needs iostream); views::counted; cartesian_product_view;
+* concat_view (needs variant); generator (needs coroutine); ranges::to (needs
+* concepts and concrete container types).
 *
 *
 * path:      /inc/re_std/cpp/ranges/ranges
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_RANGES
@@ -150,9 +154,9 @@
 #include "./contiguous_range.hpp"  // C++20+ only
 
 // VI.b  additional concept traits (Phase R21)
-#include "./output_range.hpp"     // R21 (two-parameter trait)
-#include "./viewable_range.hpp"   // R21 (disjunction trait)
-#include "./constant_range.hpp"   // R23 (depends on range_const_reference_t)
+#include "./output_range.hpp"    // R21 (two-parameter trait)
+#include "./viewable_range.hpp"  // R21 (disjunction trait)
+#include "./constant_range.hpp"  // R23 (depends on range_const_reference_t)
 
 // VII.  pipe infrastructure (Phase R10)
 #include "./range_adaptor_closure.hpp"
@@ -195,15 +199,23 @@
 #include "./lazy_split_view.hpp"
 
 // XIV.  C++23 adaptors (Phases R11+)
-#include "./as_rvalue_view.hpp"   // R11
-#include "./stride_view.hpp"      // R12 (forward category only)
-#include "./chunk_view.hpp"       // R13 (forward category only)
-#include "./chunk_by_view.hpp"    // R14 (forward category only)
-#include "./slide_view.hpp"       // R15 (forward category only)
-#include "./split_view.hpp"       // R16 (single delimiter, forward category)
-#include "./repeat_view.hpp"      // R17 (bounded + unbounded)
-#include "./join_with_view.hpp"   // R18 (single separator)
-#include "./as_const_view.hpp"    // R19 (simplified)
+#include "./as_rvalue_view.hpp"  // R11
+#include "./stride_view.hpp"     // R12
+#include "./chunk_view.hpp"      // R13
+#include "./chunk_by_view.hpp"   // R14
+#include "./slide_view.hpp"      // R15
+#include "./split_view.hpp"      // R16 (single delimiter)
+#include "./repeat_view.hpp"     // R17 (bounded + unbounded)
+#include "./join_with_view.hpp"  // R18 (single separator)
+#include "./as_const_view.hpp"   // R19 (simplified)
+
+// XV.   the views of tuples, and a common end (Phase R30)
+#include "./common_view.hpp"
+#include "./elements_view.hpp"
+#include "./enumerate_view.hpp"
+#include "./zip_view.hpp"
+#include "./zip_transform_view.hpp"
+#include "./adjacent_view.hpp"
 
 #endif  // floor, for now
 

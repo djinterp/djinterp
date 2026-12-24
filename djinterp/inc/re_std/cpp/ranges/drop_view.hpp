@@ -43,7 +43,7 @@
 * path:      /inc/re_std/cpp/ranges/drop_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -65,6 +65,7 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./non_propagating_cache.hpp"      // non_propagating_cache
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../iterator/advance.hpp"          // advance
 #include "../utility/declval.hpp"           // declval
@@ -108,7 +109,6 @@ public:
     drop_view()
         : m_base(),
           m_count(0),
-          m_cache_init(false),
           m_cache()
     {}
 
@@ -125,7 +125,6 @@ public:
     )
         : m_base(static_cast<View&&>(_base)),
           m_count(_n),
-          m_cache_init(false),
           m_cache()
     {}
 
@@ -149,13 +148,13 @@ public:
      *
      * @return an iterator to the first element not dropped.
      */
-    iterator_t<View> begin()
+    iterator_t<View> begin() const
     {
         // the first call works out the position; later ones reuse it
-        if (!m_cache_init)
+        if (!m_cache.has_value())
         {
-            iterator_t<View> it = re_std::begin(m_base);
-            sentinel_t<View> e  = re_std::end(m_base);
+            iterator_t<View> it = re_std::begin(m_range());
+            sentinel_t<View> e  = re_std::end(m_range());
             difference_type   n  = m_count;
             // drop up to the count, stopping at the end
             while ( (n > 0) &&
@@ -164,11 +163,10 @@ public:
                 ++it;
                 --n;
             }
-            m_cache      = it;
-            m_cache_init = true;
+            m_cache.emplace_deref(it);
         }
 
-        return m_cache;
+        return *m_cache;
     }
 
     /**
@@ -176,9 +174,9 @@ public:
      *
      * @return the underlying end.
      */
-    sentinel_t<View> end()
+    sentinel_t<View> end() const
     {
-        return re_std::end(m_base);
+        return re_std::end(m_range());
     }
 
     /**
@@ -190,26 +188,38 @@ public:
      *
      * @return the number of elements left.
      */
+    template<typename Base = View>
     RE_STD_CONSTEXPR_CPP14
-    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
     {
-        typedef decltype(re_std::size(m_base)) size_type;
-        size_type s = re_std::size(m_base);
+        typedef decltype(re_std::size(m_range())) size_type;
+        size_type s = re_std::size(m_range());
         size_type n = static_cast<size_type>(m_count);
 
         return (s > n) ? (s - n) : static_cast<size_type>(0);
     }
 
 private:
-    // ---- mutable cache for the first-call advance ----
-    // we don't have re_std::optional yet, so we use a manual
-    // initialised-flag + storage pair. The cache is mutable so
-    // begin() const can populate it.
-    View m_base;
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
 
-    difference_type          m_count;
-    mutable bool             m_cache_init;
-    mutable iterator_t<View> m_cache;
+    View            m_base;
+    difference_type m_count;
+
+    // m_cache
+    //   variable: the position begin() found. Mutable, so that begin() const
+    // can fill it; it does not travel with a copy of the view, whose base may
+    // hold its elements in itself.
+    mutable internal::non_propagating_cache<iterator_t<View> > m_cache;
 };
 
 

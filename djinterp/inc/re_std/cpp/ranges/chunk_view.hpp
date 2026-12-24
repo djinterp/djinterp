@@ -47,7 +47,7 @@
 * path:      /inc/re_std/cpp/ranges/chunk_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -71,6 +71,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./common_range.hpp"               // common_range
+#include "./sized_range.hpp"                // sized_range
 #include "../type_traits/type_traits.hpp"   // remove_reference, decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../utility/declval.hpp"           // declval
@@ -167,7 +169,9 @@ public:
             : m_start(),
               m_chunk_end(),
               m_base_end(),
-              m_n(1)
+              m_n(1),
+              m_missing(0),
+              m_short(0)
         {}
 
         /**
@@ -177,16 +181,21 @@ public:
          * @param[in] _start  the chunk's first position.
          * @param[in] _base_end  the underlying view's end.
          * @param[in] _n  the chunk size; positive.
+         * @param[in] _missing  at the end, how many elements short the last
+         *                      chunk is; 0 elsewhere.
          */
         iterator(
             iterator_t<View> _start,
             sentinel_t<View> _base_end,
-            difference_type  _n
+            difference_type  _n,
+            difference_type  _missing = 0
         )
             : m_start(_start),
               m_chunk_end(),
               m_base_end(_base_end),
-              m_n(_n)
+              m_n(_n),
+              m_missing(_missing),
+              m_short(0)
         {
             m_compute_chunk_end();
         }
@@ -223,7 +232,8 @@ public:
          */
         iterator& operator++()
         {
-            m_start = m_chunk_end;
+            m_start   = m_chunk_end;
+            m_missing = m_short;
             m_compute_chunk_end();
 
             return *this;
@@ -256,11 +266,13 @@ public:
         iterator& operator--()
         {
             m_chunk_end = m_start;
-            // step back a whole chunk
-            for (difference_type k = m_n; k > 0; --k)
+            // step back a whole chunk, or a short last one from the end
+            for (difference_type k = m_n - m_missing; k > 0; --k)
             {
                 --m_start;
             }
+            m_short   = m_missing;
+            m_missing = 0;
 
             return *this;
         }
@@ -300,26 +312,28 @@ public:
             difference_type _n
         )
         {
-            const difference_type shift = _n * m_n;
             // forward: no further than the underlying end
-            if (shift >= 0)
+            if (_n > 0)
             {
+                const difference_type shift     = _n * m_n;
                 const difference_type available = m_base_end - m_start;
                 // the whole shift fits before the end
                 if (shift <= available)
                 {
                     m_start += shift;
+                    m_missing = 0;
                 }
                 else
                 {
                     m_start = m_base_end;
+                    m_missing = shift - available;
                 }
             }
-            else
+            // back: from the end, the last chunk is short by what is missing
+            else if (_n < 0)
             {
-                // backward — assume the caller doesn't retreat past
-                // the chunk_view's begin.
-                m_start += shift;
+                m_start += _n * m_n + m_missing;
+                m_missing = 0;
             }
 
             // recompute chunk_end for the new start.
@@ -395,8 +409,7 @@ public:
         /**
          * @brief Measures the distance between two iterators, in chunks.
          *
-         * @note It rounds up, so that the end, past a short last chunk, counts
-         *       one more than that chunk.
+         * @note The end counts as if its last chunk were whole.
          *
          * @param[in] _rhs  the iterator to measure from.
          * @return the number of chunks from _rhs to this one.
@@ -406,7 +419,8 @@ public:
             iterator const& _rhs
         ) const
         {
-            return (m_start - _rhs.m_start + m_n - 1) / m_n;
+            return ( (m_start - _rhs.m_start) +
+                     (m_missing - _rhs.m_missing) ) / m_n;
         }
 
         /**
@@ -515,13 +529,13 @@ public:
         void m_compute_chunk_end()
         {
             m_chunk_end = m_start;
+            m_short     = m_n;
             // step to the chunk size, or to the end if it comes first
-            for (difference_type k = m_n;
-                 ( (k > 0) &&
-                   (m_chunk_end != m_base_end) );
-                 --k)
+            while ( (m_short > 0) &&
+                    (m_chunk_end != m_base_end) )
             {
                 ++m_chunk_end;
+                --m_short;
             }
 
             return;
@@ -531,6 +545,14 @@ public:
         iterator_t<View> m_chunk_end;
         sentinel_t<View> m_base_end;
         difference_type  m_n;
+
+        // m_missing
+        //   variable: at the end, how many elements short the last chunk is.
+        difference_type  m_missing;
+
+        // m_short
+        //   variable: how many elements short the current chunk is.
+        difference_type  m_short;
     };
 
     // 1.2  Nested sentinel
@@ -639,6 +661,21 @@ public:
         sentinel_t<View> m_end;
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator and the
+    // size is known, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              ( common_range<View>::value &&
+                                sized_range<View>::value )> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -693,10 +730,10 @@ public:
      *
      * @return an iterator to the first chunk.
      */
-    iterator begin()
+    iterator begin() const
     {
-        return iterator(re_std::begin(m_base),
-                        re_std::end(m_base),
+        return iterator(re_std::begin(m_range()),
+                        re_std::end(m_range()),
                         m_n);
     }
 
@@ -705,10 +742,9 @@ public:
      *
      * @return the position past the last element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    sentinel end()
+    end_type end() const
     {
-        return sentinel(re_std::end(m_base));
+        return m_make_end(is_common());
     }
 
     /**
@@ -720,17 +756,61 @@ public:
      *
      * @return the chunk count.
      */
+    template<typename Base = View>
     RE_STD_CONSTEXPR_CPP14
-    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
     {
-        typedef decltype(re_std::size(m_base)) size_type;
-        size_type s = re_std::size(m_base);
+        typedef decltype(re_std::size(m_range())) size_type;
+        size_type s = re_std::size(m_range());
         size_type n = static_cast<size_type>(m_n);
 
         return (s + n - 1) / n;
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        const difference_type past =
+            static_cast<difference_type>(re_std::size(m_range())) % m_n;
+
+        return iterator(re_std::end(m_range()),
+                        re_std::end(m_range()),
+                        m_n,
+                        (past == 0) ? 0 : (m_n - past));
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(re_std::end(m_range()));
+    }
+
     View            m_base;
     difference_type m_n;
 };

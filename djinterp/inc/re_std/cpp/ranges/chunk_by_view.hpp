@@ -42,7 +42,7 @@
 * path:      /inc/re_std/cpp/ranges/chunk_by_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -66,16 +66,17 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./common_range.hpp"               // common_range
 #include "../type_traits/type_traits.hpp"   // decay, conditional, is_base_of
 #include "../iterator/iterator_traits.hpp"  // iterator_traits,
                                             // bidirectional_iterator_tag
-#include "./view_interface.hpp"             // view_interface
-#include "./iterator_t.hpp"                 // iterator_t
-#include "./sentinel_t.hpp"                 // sentinel_t
-#include "./subrange.hpp"                   // subrange, prev
-#include "./movable_box.hpp"                // movable_box
-#include "./all.hpp"                        // all_dispatch
-#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
+#include "./view_interface.hpp"         // view_interface
+#include "./iterator_t.hpp"             // iterator_t
+#include "./sentinel_t.hpp"             // sentinel_t
+#include "./subrange.hpp"               // subrange, prev
+#include "./movable_box.hpp"            // movable_box
+#include "./all.hpp"                    // all_dispatch
+#include "./range_adaptor_closure.hpp"  // range_adaptor_closure
 
 
 namespace re_std
@@ -334,7 +335,7 @@ public:
          */
         void m_find_chunk_end()
         {
-            sentinel_t<View> base_end = re_std::end(m_parent->m_base);
+            sentinel_t<View> base_end = re_std::end(m_parent->m_range());
             // at the underlying end there is no chunk to scan
             if (m_start == base_end)
             {
@@ -481,6 +482,19 @@ public:
         sentinel_t<View> m_end;
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              common_range<View>::value> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -537,8 +551,8 @@ public:
     iterator begin() const
     {
         return iterator(this,
-                        re_std::begin(m_base),
-                        re_std::begin(m_base));
+                        re_std::begin(m_range()),
+                        re_std::begin(m_range()));
     }
 
     /**
@@ -546,13 +560,51 @@ public:
      *
      * @return the position past the last element.
      */
-    RE_STD_CONSTEXPR
-    sentinel end() const
+    end_type end() const
     {
-        return sentinel(re_std::end(m_base));
+        return m_make_end(is_common());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        return iterator(this,
+                        re_std::end(m_range()),
+                        re_std::begin(m_range()));
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(re_std::end(m_range()));
+    }
+
     View                        m_base;
     internal::movable_box<Pred> m_pred;
 };

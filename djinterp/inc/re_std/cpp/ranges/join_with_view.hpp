@@ -6,7 +6,8 @@
 * flattens a range-of-ranges V, inserting a separator value S
 * between consecutive inner ranges (but not before the first or
 * after the last). For V = {{1,2},{3},{4,5}} and S = 0 the result
-* is {1, 2, 0, 3, 0, 4, 5}.
+* is {1, 2, 0, 3, 0, 4, 5}. An empty inner range has its separators
+* like any other: {{1},{},{2}} gives {1, 0, 0, 2}.
 *
 *   SCOPE LIMITATION RELATIVE TO C++23:
 *   The C++23 std::ranges::join_with_view accepts a separator that
@@ -20,7 +21,7 @@
 *   - C++11+; CRTP + view_interface + custom iterator + sentinel.
 *   - Same lvalue-reference inner constraint as join_view (no
 *     non-propagating-cache for prvalue inners).
-*   - Forward-iterator-strength only.
+*   - Forward, or bidirectional where both ranges are.
 *   - The separator is stored by value; the iterator alternates
 *     between "iterating an inner range" and "yielding the separator"
 *     via an internal state flag.
@@ -48,7 +49,7 @@
 * path:      /inc/re_std/cpp/ranges/join_with_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -72,20 +73,20 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-#include "../type_traits/type_traits.hpp"   // remove_reference,
+#include "./common_range.hpp"              // common_range
+#include "../type_traits/type_traits.hpp"  // remove_reference,
                                             // is_lvalue_reference,
                                             // is_rvalue_reference, decay,
                                             // conditional, is_base_of
 #include "../type_traits/common_type.hpp"   // common_type
 #include "../iterator/iterator_traits.hpp"  // iterator_traits,
                                             // bidirectional_iterator_tag
-#include "./view_interface.hpp"             // view_interface
-#include "./iterator_t.hpp"                 // iterator_t
-#include "./sentinel_t.hpp"                 // sentinel_t
-#include "./range_reference_t.hpp"          // range_reference_t
-#include "./all.hpp"                        // all_dispatch
-#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
-
+#include "./view_interface.hpp"         // view_interface
+#include "./iterator_t.hpp"             // iterator_t
+#include "./sentinel_t.hpp"             // sentinel_t
+#include "./range_reference_t.hpp"      // range_reference_t
+#include "./all.hpp"                    // all_dispatch
+#include "./range_adaptor_closure.hpp"  // range_adaptor_closure
 
 namespace re_std
 {
@@ -202,8 +203,8 @@ public:
         {}
 
         /**
-         * @brief Constructs an iterator at the first element of _parent's first
-         *        non-empty inner range.
+         * @brief Constructs an iterator at the view's first element: of the
+         *        first inner range, or the separator after it if it is empty.
          *
          * @param[in] _parent  the join_with_view the iterator walks; it must
          *                     outlive the iterator.
@@ -211,13 +212,41 @@ public:
         iterator(
             join_with_view const* _parent
         )
-            : m_outer(re_std::begin(_parent->m_base)),
+            : m_outer(re_std::begin(_parent->m_range())),
               m_inner(),
               m_in_sep(false),
               m_parent(_parent)
         {
-            m_satisfy_outer();
+            // no inner range: the end
+            if (m_outer == re_std::end(_parent->m_range()))
+            {
+                return;
+            }
+
+            inner_range& inner = *m_outer;
+            m_inner = re_std::begin(inner);
+            // an empty one still has a separator after it
+            if (m_inner == re_std::end(inner))
+            {
+                m_next_range();
+            }
         }
+
+        /**
+         * @brief Constructs an iterator at the end of the outer range.
+         *
+         * @param[in] _parent  the view the iterator walks; it must outlive the
+         *                     iterator.
+         */
+        iterator(
+            join_with_view const* _parent,
+            true_type
+        )
+            : m_outer(re_std::end(_parent->m_range())),
+              m_inner(),
+              m_in_sep(false),
+              m_parent(_parent)
+        {}
 
         /**
          * @brief Returns the position in the outer range.
@@ -248,44 +277,31 @@ public:
         }
 
         /**
-         * @brief Advances to the next element: the separator when an inner
-         *        range ends and a non-empty one follows, the next inner element
-         *        otherwise.
+         * @brief Advances to the next element: the separator where an inner
+         *        range ends and another follows, empty or not.
          *
-         * @note At the separator the outer iterator already stands at the next
-         *       non-empty inner range, so that walking forward and walking back
-         *       reach the same state there, and equal iterators compare equal.
+         * @note At the separator the outer iterator already stands at the range
+         *       after it, so that walking forward and walking back reach the
+         *       same state there, and equal iterators compare equal.
          *
          * @return *this.
          */
         iterator& operator++()
         {
-            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
+            inner_range& inner = *m_outer;
             // leaving the separator: into the inner range it precedes
             if (m_in_sep)
             {
                 m_in_sep = false;
-                // state (m_outer / m_inner) already at the next
-                // inner's begin — set by the previous ++ pass.
             }
             else
             {
-                inner_range& inner = *m_outer;
                 ++m_inner;
-                // the inner range is spent: move to the next one
-                if (m_inner == re_std::end(inner))
-                {
-                    ++m_outer;
-                    // skip empties; positions m_inner if found
-                    m_satisfy_outer();
-                    // another inner range follows: the separator comes first
-                    if (m_outer != outer_end)
-                    {
-                        m_in_sep = true;
-                    }
-
-                    // else: done; m_outer == outer_end.
-                }
+            }
+            // that range is over, or was empty
+            if (m_inner == re_std::end(inner))
+            {
+                m_next_range();
             }
 
             return *this;
@@ -307,55 +323,34 @@ public:
         }
 
         /**
-         * @brief Moves back to the previous element.
+         * @brief Moves back to the previous element: the separator from an
+         *        inner range's first element, and the last element of the range
+         *        before it, or the separator before that if it is empty, from a
+         *        separator or the end.
          *
-         * @note From the end, it backs up to the last element of the last
-         *       non-empty inner range; from the separator, to the last element
-         *       of the inner range before it; from an inner range's first
-         *       element, to the separator before it; otherwise one inner
-         *       element back.
-         *
-         * @note It compiles only where the outer and inner iterators can step
-         *       back and the outer range is a common_range.
+         * @note It compiles only where both iterators can step back, and must
+         *       not be called at the first element.
          *
          * @return *this.
          */
         iterator& operator--()
         {
-            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
-
-            // from the end: back to the end of the last non-empty inner range
-            if (m_outer == outer_end)
+            // from the end or a separator: to the end of the range before it
+            if ( (m_in_sep) ||
+                 (m_outer == re_std::end(m_parent->m_range())) )
             {
-                // (a) past-end
-                m_back_up_to_inner_last();
-                m_in_sep = false;
-
-                return *this;
-            }
-
-            // from the separator: back to the end of the inner range before it
-            if (m_in_sep)
-            {
-                // (b) was at separator
-                m_in_sep = false;
-                m_back_up_to_inner_last();
-
-                return *this;
+                --m_outer;
+                inner_range& before = *m_outer;
+                m_inner = re_std::end(before);
             }
 
             inner_range& inner = *m_outer;
-            // at an inner range's start: back onto the separator before it
-            if (m_inner == re_std::begin(inner))
+            m_in_sep = (m_inner == re_std::begin(inner));
+            // not at the range's start: an element of it
+            if (!m_in_sep)
             {
-                // (c) previous element is separator
-                m_in_sep = true;
-
-                return *this;
+                --m_inner;
             }
-
-            // (d) general retreat
-            --m_inner;
 
             return *this;
         }
@@ -387,8 +382,8 @@ public:
         ) const
         {
             return ( (m_outer == _rhs.m_outer) &&
-                     ( (m_parent == RE_STD_NULLPTR)                ||
-                       (m_outer == re_std::end(m_parent->m_base))  ||
+                     ( (m_parent == RE_STD_NULLPTR)                   ||
+                       (m_outer == re_std::end(m_parent->m_range()))  ||
                        ( (m_in_sep == _rhs.m_in_sep) &&
                          (m_inner == _rhs.m_inner) ) ) );
         }
@@ -409,54 +404,18 @@ public:
 
     private:
         /**
-         * @brief Skips the empty inner ranges from the outer position, and sets
-         *        the inner iterator to the start of the next non-empty one.
+         * @brief Steps the outer iterator to the next inner range, and stands
+         *        at the separator before it, or at the end if there is none.
          */
-        void m_satisfy_outer()
+        void m_next_range()
         {
-            sentinel_t<View> outer_end = re_std::end(m_parent->m_base);
-            // walk the outer range to the first non-empty inner range
-            while (m_outer != outer_end)
+            ++m_outer;
+            m_in_sep = (m_outer != re_std::end(m_parent->m_range()));
+            // the separator's place holds the start of the range after it
+            if (m_in_sep)
             {
                 inner_range& inner = *m_outer;
                 m_inner = re_std::begin(inner);
-                // this inner range has an element: stop here
-                if (m_inner != re_std::end(inner))
-                {
-                    return;
-                }
-
-                ++m_outer;
-            }
-
-            return;
-        }
-
-        /**
-         * @brief Steps the outer iterator back past empty inner ranges, and
-         *        sets the inner iterator to the last element of the first
-         *        non-empty one.
-         *
-         * @note There must be a non-empty inner range before the outer
-         *       position.
-         */
-        void m_back_up_to_inner_last()
-        {
-            // step back until a non-empty inner range is found
-            while (true)
-            {
-                --m_outer;
-                inner_range& inner = *m_outer;
-                iterator_t<inner_range> inner_begin = re_std::begin(inner);
-                iterator_t<inner_range> inner_end   = re_std::end(inner);
-                // a non-empty inner range: stand at its last element
-                if (inner_begin != inner_end)
-                {
-                    m_inner = inner_end;
-                    --m_inner;
-
-                    return;
-                }
             }
 
             return;
@@ -566,6 +525,19 @@ public:
         sentinel_t<View> m_outer_end;
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              common_range<View>::value> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -628,13 +600,50 @@ public:
      *
      * @return the position past the last element.
      */
-    RE_STD_CONSTEXPR
-    sentinel end() const
+    end_type end() const
     {
-        return sentinel(re_std::end(m_base));
+        return m_make_end(is_common());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        return iterator(this,
+                        true_type());
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(re_std::end(m_range()));
+    }
+
     View m_base;
     Sep  m_sep;
 };

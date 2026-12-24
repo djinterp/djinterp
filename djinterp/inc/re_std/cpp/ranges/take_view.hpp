@@ -45,7 +45,7 @@
 * path:      /inc/re_std/cpp/ranges/take_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -69,6 +69,10 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "../type_traits/type_traits.hpp"   // conditional, integral_constant
+#include "./common_range.hpp"               // common_range
+#include "./random_access_range.hpp"        // random_access_range
+#include "./sized_range.hpp"                // sized_range
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "./view_interface.hpp"             // view_interface
 #include "./iterator_t.hpp"                 // iterator_t
@@ -234,6 +238,149 @@ public:
         }
 
         /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @note This and what follows compile only where the underlying
+         *       iterator has the operation.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator--()
+        {
+            --m_it;
+            ++m_remaining;
+
+            return *this;
+        }
+
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return the iterator as it was before the decrement.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator operator--(
+            int
+        )
+        {
+            iterator tmp = *this;
+            --(*this);
+
+            return tmp;
+        }
+
+        /**
+         * @brief Advances the iterator by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator+=(
+            difference_type _n
+        )
+        {
+            m_it        += _n;
+            m_remaining -= _n;
+
+            return *this;
+        }
+
+        /**
+         * @brief Moves the iterator back by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator-=(
+            difference_type _n
+        )
+        {
+            m_it        -= _n;
+            m_remaining += _n;
+
+            return *this;
+        }
+
+        /**
+         * @brief Returns an iterator _n elements ahead.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator+(
+            difference_type _n
+        ) const
+        {
+            return iterator(m_it + _n,
+                            m_remaining - _n);
+        }
+
+        /**
+         * @brief Returns an iterator _n elements ahead.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @param[in] _it  the iterator to start from.
+         * @return the moved iterator.
+         */
+        friend RE_STD_CONSTEXPR
+        iterator operator+(
+            difference_type _n,
+            iterator const& _it
+        )
+        {
+            return _it + _n;
+        }
+
+        /**
+         * @brief Returns an iterator _n elements back.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator-(
+            difference_type _n
+        ) const
+        {
+            return iterator(m_it - _n,
+                            m_remaining + _n);
+        }
+
+        /**
+         * @brief Measures the distance between two iterators, by their counts.
+         *
+         * @param[in] _rhs  the iterator to measure from.
+         * @return the number of elements from _rhs to this one.
+         */
+        RE_STD_CONSTEXPR
+        difference_type operator-(
+            iterator const& _rhs
+        ) const
+        {
+            return _rhs.m_remaining - m_remaining;
+        }
+
+        /**
+         * @brief Returns the element _n positions from the iterator.
+         *
+         * @param[in] _n  the offset.
+         * @return the element there.
+         */
+        RE_STD_CONSTEXPR
+        reference operator[](
+            difference_type _n
+        ) const
+        {
+            return m_it[_n];
+        }
+
+        /**
          * @brief Compares two iterators for equality.
          *
          * @param[in] _rhs  the iterator to compare with.
@@ -259,6 +406,62 @@ public:
         ) const
         {
             return (m_it != _rhs.m_it);
+        }
+
+        /**
+         * @brief Tests whether the iterator is before _rhs.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is before _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<(
+            iterator const& _rhs
+        ) const
+        {
+            return (_rhs.m_remaining < m_remaining);
+        }
+
+        /**
+         * @brief Tests whether the iterator is not after _rhs.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is not after _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<=(
+            iterator const& _rhs
+        ) const
+        {
+            return (_rhs.m_remaining <= m_remaining);
+        }
+
+        /**
+         * @brief Tests whether the iterator is after _rhs.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is after _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>(
+            iterator const& _rhs
+        ) const
+        {
+            return (_rhs.m_remaining > m_remaining);
+        }
+
+        /**
+         * @brief Tests whether the iterator is not before _rhs.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is not before _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>=(
+            iterator const& _rhs
+        ) const
+        {
+            return (_rhs.m_remaining >= m_remaining);
         }
 
     private:
@@ -377,6 +580,20 @@ public:
         sentinel_t<View> m_end;
     };
 
+    // is_common
+    //   type: true_type where the end can be reached in one step, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              ( random_access_range<View>::value &&
+                                sized_range<View>::value )> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -419,25 +636,83 @@ public:
      *
      * @return an iterator to the first element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    iterator begin()
+    RE_STD_CONSTEXPR
+    iterator begin() const
     {
-        return iterator(re_std::begin(m_base),
+        return iterator(re_std::begin(m_range()),
                         m_count);
     }
 
     /**
-     * @brief Returns a sentinel holding the underlying view's end.
+     * @brief Returns the end of the view: the count from the start, or the
+     *        underlying end if that comes first.
      *
-     * @return the sentinel.
+     * @return the position past the last element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    sentinel end()
+    end_type end() const
     {
-        return sentinel(re_std::end(m_base));
+        return m_make_end(is_common());
+    }
+
+    /**
+     * @brief Returns the count, or the underlying view's size if that is less.
+     *
+     * @note It exists only where the underlying view is sized.
+     *
+     * @return the number of elements.
+     */
+    template<typename Base = View>
+    RE_STD_CONSTEXPR_CPP14
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
+    {
+        typedef decltype(re_std::size(m_range())) size_type;
+        size_type s = re_std::size(m_range());
+        size_type n = static_cast<size_type>(m_count);
+
+        return (s < n) ? s : n;
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        const difference_type taken = static_cast<difference_type>(size());
+
+        return iterator(re_std::begin(m_range()) + taken,
+                        m_count - taken);
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(re_std::end(m_range()));
+    }
+
     View            m_base;
     difference_type m_count;
 };

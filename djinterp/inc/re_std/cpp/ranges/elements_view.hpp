@@ -43,7 +43,7 @@
 * path:      /inc/re_std/cpp/ranges/elements_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_ELEMENTS_VIEW_HPP
@@ -54,6 +54,12 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "../iterator/size.hpp"                // size
+#include "../utility/declval.hpp"              // declval
+#include "./all.hpp"                           // all_dispatch
+#include "./range_adaptor_closure.hpp"         // range_adaptor_closure
+#include "./common_range.hpp"                  // common_range
+#include "../iterator/iterator_traits.hpp"     // iterator_traits
 #include "../type_traits/type_traits.hpp"      // remove_cv, remove_reference
 #include "../tuple/tuple.hpp"                  // tuple
 #include "../tuple/tuple_get.hpp"              // get
@@ -67,8 +73,35 @@
 
 namespace re_std
 {
+
 namespace ranges
 {
+
+namespace internal
+{
+
+    // the name, for a get that only the argument's namespace has; a call that
+    // spells its template argument out needs one to be in sight
+    using re_std::get;
+
+    /**
+     * @brief Returns an element of a tuple or a pair, re_std's or std's: a
+     *        map's elements are std::pair.
+     *
+     * @param[in] _t  the tuple or pair.
+     * @return what get<Index> gives.
+     */
+    template<size_t Index,
+             typename Tuple>
+    RE_STD_CONSTEXPR
+    auto adl_get(
+        Tuple&& _t
+    ) -> decltype(get<Index>(static_cast<Tuple&&>(_t)))
+    {
+        return get<Index>(static_cast<Tuple&&>(_t));
+    }
+
+}  // internal
 
 // elements_view
 //   class: projects each element onto its N'th tuple member.
@@ -134,8 +167,8 @@ public:
         //   type: re_std::get<Index> of the underlying reference, worked out,
         // not named: of a pair<const K, V>&, the first member is const K& and
         // the second V&.
-        typedef decltype(re_std::get<Index>(*declval<base_iterator&>()))
-            reference;
+        typedef decltype(internal::adl_get<Index>(
+            *declval<base_iterator&>())) reference;
 
         // value_type
         //   type: the type of an element.
@@ -144,15 +177,19 @@ public:
 
         // difference_type
         //   type: the signed distance between two iterators.
-        typedef ptrdiff_t difference_type;
+        typedef typename iterator_traits<
+                              base_iterator
+                          >::difference_type     difference_type;
 
         // pointer
         //   type: void: the iterator has no operator->.
         typedef void pointer;
 
         // iterator_category
-        //   type: the iterator's category tag.
-        typedef input_iterator_tag iterator_category;
+        //   type: the underlying iterator's category tag.
+        typedef typename iterator_traits<
+                              base_iterator
+                          >::iterator_category   iterator_category;
 
         /**
          * @brief Constructs an iterator that refers to no element.
@@ -191,7 +228,7 @@ public:
          */
         reference operator*() const
         {
-            return re_std::get<Index>(*m_it);
+            return internal::adl_get<Index>(*m_it);
         }
 
         /**
@@ -199,6 +236,7 @@ public:
          *
          * @return *this.
          */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
         iterator& operator++()
         {
             ++m_it;
@@ -211,46 +249,222 @@ public:
          *
          * @return the iterator as it was before the increment.
          */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
         iterator operator++(
             int
         )
         {
-            iterator t = *this;
-            ++(*this);
+            iterator tmp = *this;
+            ++m_it;
 
-            return t;
+            return tmp;
+        }
+
+        /**
+         * @brief Moves the iterator back to the previous element. It compiles
+         *        only where the underlying iterator can step back.
+         *
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator--()
+        {
+            --m_it;
+
+            return *this;
+        }
+
+        /**
+         * @brief Moves the iterator back to the previous element.
+         *
+         * @return the iterator as it was before the decrement.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator operator--(
+            int
+        )
+        {
+            iterator tmp = *this;
+            --m_it;
+
+            return tmp;
+        }
+
+        /**
+         * @brief Advances the iterator by _n elements. Like the other
+         *        random-access operations, it compiles only where the
+         *        underlying iterator is random-access.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator+=(
+            difference_type _n
+        )
+        {
+            m_it += _n;
+
+            return *this;
+        }
+
+        /**
+         * @brief Moves the iterator back by _n elements.
+         *
+         * @param[in] _n  the number of elements to move; a negative one moves
+         *                the other way.
+         * @return *this.
+         */
+        RE_STD_CONSTEXPR_CPP14 RE_STD_INLINE
+        iterator& operator-=(
+            difference_type _n
+        )
+        {
+            m_it -= _n;
+
+            return *this;
+        }
+
+        /**
+         * @brief Returns an iterator _n elements past this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator+(
+            difference_type _n
+        ) const
+        {
+            return iterator(m_it + _n);
+        }
+
+        /**
+         * @brief Returns an iterator _n elements before this one.
+         *
+         * @param[in] _n  the number of elements to move.
+         * @return the moved iterator.
+         */
+        RE_STD_CONSTEXPR
+        iterator operator-(
+            difference_type _n
+        ) const
+        {
+            return iterator(m_it - _n);
+        }
+
+        /**
+         * @brief Measures the distance between two positions.
+         *
+         * @param[in] _rhs  the position to measure from.
+         * @return the number of elements from _rhs to this.
+         */
+        RE_STD_CONSTEXPR
+        difference_type operator-(
+            iterator const& _rhs
+        ) const
+        {
+            return (m_it - _rhs.m_it);
+        }
+
+        /**
+         * @brief Applies the view's function to the element _n positions from
+         *        the iterator.
+         *
+         * @param[in] _n  the offset from the current position.
+         * @return what the function returns.
+         */
+        RE_STD_CONSTEXPR
+        reference operator[](
+            difference_type _n
+        ) const
+        {
+            return internal::adl_get<Index>(m_it[_n]);
         }
 
         /**
          * @brief Compares two iterators for equality.
          *
-         * @param[in] _a  the iterator on the left.
-         * @param[in] _b  the iterator on the right.
+         * @param[in] _rhs  the iterator to compare with.
          * @return true when both refer to the same position.
          */
-        friend
+        RE_STD_CONSTEXPR
         bool operator==(
-            const iterator& _a,
-            const iterator& _b
-        )
+            iterator const& _rhs
+        ) const
         {
-            return _a.m_it == _b.m_it;
+            return (m_it == _rhs.m_it);
         }
 
         /**
          * @brief Compares two iterators for inequality.
          *
-         * @param[in] _a  the iterator on the left.
-         * @param[in] _b  the iterator on the right.
+         * @param[in] _rhs  the iterator to compare with.
          * @return true when they refer to different positions.
          */
-        friend
+        RE_STD_CONSTEXPR
         bool operator!=(
-            const iterator& _a,
-            const iterator& _b
-        )
+            iterator const& _rhs
+        ) const
         {
-            return !(_a.m_it == _b.m_it);
+            return (m_it != _rhs.m_it);
+        }
+
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is before _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<(
+            iterator const& _rhs
+        ) const
+        {
+            return (m_it < _rhs.m_it);
+        }
+
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is not after _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator<=(
+            iterator const& _rhs
+        ) const
+        {
+            return (m_it <= _rhs.m_it);
+        }
+
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is after _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>(
+            iterator const& _rhs
+        ) const
+        {
+            return (m_it > _rhs.m_it);
+        }
+
+        /**
+         * @brief Orders two iterators by position.
+         *
+         * @param[in] _rhs  the iterator to compare with.
+         * @return true when this iterator is not before _rhs.
+         */
+        RE_STD_CONSTEXPR
+        bool operator>=(
+            iterator const& _rhs
+        ) const
+        {
+            return (m_it >= _rhs.m_it);
         }
 
         /**
@@ -321,6 +535,19 @@ public:
         base_iterator m_it;
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              common_range<View>::value> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -346,22 +573,71 @@ public:
      *
      * @return an iterator to the first element's member.
      */
-    iterator begin()
+    iterator begin() const
     {
-        return iterator(ranges::begin(m_base));
+        return iterator(ranges::begin(m_range()));
     }
 
     /**
-     * @brief Returns a sentinel at the underlying view's end.
+     * @brief Returns the end of the view.
      *
-     * @return the underlying end, wrapped.
+     * @return the position past the last element.
      */
-    sentinel end()
+    end_type end() const
     {
-        return sentinel(ranges::end(m_base));
+        return m_make_end(is_common());
+    }
+
+    /**
+     * @brief Returns the underlying view's size, where it has one.
+     *
+     * @return re_std::size of the underlying view.
+     */
+    template<typename Base = View>
+    RE_STD_CONSTEXPR
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
+    {
+        return re_std::size(m_range());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        return iterator(ranges::end(m_range()));
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(ranges::end(m_range()));
+    }
+
     View m_base;
 };
 
@@ -386,8 +662,84 @@ struct values_view_of
     typedef elements_view<View, 1> type;
 };
 
+// keys_view
+//   type: the view of each element's first member, a map's keys.
+template<typename View>
+using keys_view = elements_view<View, 0>;
+
+// values_view
+//   type: the view of each element's second member, a map's values.
+template<typename View>
+using values_view = elements_view<View, 1>;
+
 }  // ranges
-}
+
+
+//==============================================================================
+// 2.  VIEWS::ELEMENTS, KEYS, VALUES
+//==============================================================================
+
+namespace views
+{
+    // elements_fn
+    //   class: closure-fn for elements: the member at Index of each element.
+    template<size_t Index>
+    struct elements_fn : range_adaptor_closure<elements_fn<Index>>
+    {
+        /**
+         * @brief Projects each element of _r onto its member at Index, as
+         *        views::elements does.
+         *
+         * @param[in] _r  the range: a view, or a range views::all can wrap.
+         * @return the view over _r.
+         */
+        template<typename R>
+        RE_STD_CONSTEXPR_INLINE
+        ranges::elements_view<
+            typename internal::all_dispatch<R>::type,
+            Index> operator()(
+            R&& _r
+        ) const
+        {
+            typedef typename internal::all_dispatch<R>::type view_type;
+
+            return ranges::elements_view<
+            view_type,
+            Index>(
+                internal::all_dispatch<R>::call(static_cast<R&&>(_r)));
+        }
+    };
+
+#if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
+    // elements<Index>
+    //   variable: the adaptor for the members at Index.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    template<size_t Index>
+    inline RE_STD_CONSTEXPR elements_fn<Index> elements = elements_fn<Index>();
+#else
+    template<size_t Index>
+    RE_STD_CONSTEXPR elements_fn<Index> elements = elements_fn<Index>();
+#endif
+#endif  // variable templates
+
+    // keys
+    //   variable: the adaptor for the first members, a map's keys.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    inline RE_STD_CONSTEXPR elements_fn<0> keys = elements_fn<0>();
+#else
+    static RE_STD_CONSTEXPR elements_fn<0> keys = elements_fn<0>();
+#endif
+
+    // values
+    //   variable: the adaptor for the second members, a map's values.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    inline RE_STD_CONSTEXPR elements_fn<1> values = elements_fn<1>();
+#else
+    static RE_STD_CONSTEXPR elements_fn<1> values = elements_fn<1>();
+#endif
+}  // namespace views
+
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

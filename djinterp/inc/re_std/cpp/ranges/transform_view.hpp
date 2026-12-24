@@ -50,7 +50,7 @@
 * path:      /inc/re_std/cpp/ranges/transform_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -74,6 +74,7 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./common_range.hpp"               // common_range
 #include "../type_traits/type_traits.hpp"   // decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../utility/declval.hpp"           // declval
@@ -327,11 +328,9 @@ public:
          * @return the number of elements from _rhs to this.
          */
         RE_STD_CONSTEXPR
-        auto operator-(
+        difference_type operator-(
             iterator const& _rhs
         ) const
-            -> decltype(re_std::declval<iterator_t<View> const&>() -
-                        re_std::declval<iterator_t<View> const&>())
         {
             return (m_it - _rhs.m_it);
         }
@@ -547,6 +546,19 @@ public:
         sentinel_t<View> m_end;
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              common_range<View>::value> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -589,11 +601,11 @@ public:
      *
      * @return an iterator to the first element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    iterator begin()
+    RE_STD_CONSTEXPR
+    iterator begin() const
     {
         return iterator(this,
-                        re_std::begin(m_base));
+                        re_std::begin(m_range()));
     }
 
     /**
@@ -601,10 +613,10 @@ public:
      *
      * @return the position past the last element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    sentinel end()
+    RE_STD_CONSTEXPR
+    end_type end() const
     {
-        return sentinel(re_std::end(m_base));
+        return m_make_end(is_common());
     }
 
     /**
@@ -612,13 +624,53 @@ public:
      *
      * @return re_std::size of the underlying view.
      */
+    template<typename Base = View>
     RE_STD_CONSTEXPR
-    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
     {
-        return re_std::size(m_base);
+        return re_std::size(m_range());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    RE_STD_CONSTEXPR
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        return iterator(this,
+                        re_std::end(m_range()));
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(re_std::end(m_range()));
+    }
+
     View                      m_base;
     internal::movable_box<Fn> m_fn;
 };

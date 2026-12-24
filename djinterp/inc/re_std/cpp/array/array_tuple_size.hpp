@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/array/array_tuple_size.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -44,6 +44,8 @@ TABLE OF CONTENTS
 =================
 1.  tuple_size<array>
     -----------------
+2.  std::tuple_size (C++17+)
+    ------------------------
 */
 
 #ifndef RE_STD_ARRAY_TUPLE_SIZE_HPP
@@ -57,6 +59,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // size_t
+#include <utility>  // tuple_size
 // re_std
 #include "./array.hpp"              // array
 #include "../tuple/tuple_size.hpp"  // tuple_size
@@ -79,6 +82,29 @@ struct tuple_size<array<Type, Size> >
 {};
 
 }  // re_std
+
+
+//==============================================================================
+// 2.  std::tuple_size (C++17+)
+//==============================================================================
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+namespace std
+{
+
+// tuple_size<re_std::array>
+//   trait: the same count under std's name, which is where the language looks
+// for it: `auto [a, b] = t;`.
+template<typename Type,
+         size_t Size>
+struct tuple_size<re_std::array<Type, Size> >
+    : re_std::tuple_size<re_std::array<Type, Size> >
+{};
+
+}  // std
+
+#endif  // C++17
 
 #endif  // floor, for now
 

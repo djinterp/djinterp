@@ -47,7 +47,7 @@
 * path:      /inc/re_std/cpp/ranges/zip_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_ZIP_VIEW_HPP
@@ -58,6 +58,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "../tuple/tuple_compare.hpp"            // operator==
+#include "./all.hpp"                             // all_dispatch
 #include "../type_traits/type_traits.hpp"        // remove_reference
 #include "../utility/utility.hpp"                // index_sequence, operator
 #include "../utility/make_integer_sequence.hpp"  // make_index_sequence
@@ -472,7 +474,7 @@ public:
      *
      * @return an iterator at each range's first element.
      */
-    iterator begin()
+    iterator begin() const
     {
         return iterator(m_make_begin(indices()));
     }
@@ -482,12 +484,23 @@ public:
      *
      * @return the sentinel.
      */
-    sentinel end()
+    sentinel end() const
     {
         return sentinel(m_make_end(indices()));
     }
 
 private:
+    /**
+     * @brief Returns the views as the ranges the iterators walk, which begin()
+     *        needs on a const view as well.
+     *
+     * @return the views, not const.
+     */
+    tuple<Views...>& m_ranges() const
+    {
+        return const_cast<tuple<Views...>&>(m_views);
+    }
+
     /**
      * @brief Gives a tuple of the ranges' begins.
      *
@@ -496,9 +509,9 @@ private:
     template<size_t... I>
     iterator_tuple m_make_begin(
         index_sequence<I...>
-    )
+    ) const
     {
-        return iterator_tuple(ranges::begin(re_std::get<I>(m_views))...);
+        return iterator_tuple(ranges::begin(re_std::get<I>(m_ranges()))...);
     }
 
     /**
@@ -509,16 +522,55 @@ private:
     template<size_t... I>
     sentinel_tuple m_make_end(
         index_sequence<I...>
-    )
+    ) const
     {
-        return sentinel_tuple(ranges::end(re_std::get<I>(m_views))...);
+        return sentinel_tuple(ranges::end(re_std::get<I>(m_ranges()))...);
     }
 
     tuple<Views...> m_views;
 };
 
 }  // ranges
-}
+
+
+//==============================================================================
+// 2.  VIEWS::ZIP
+//==============================================================================
+
+namespace views
+{
+    // zip_fn
+    //   class: views::zip, called with the ranges.
+    struct zip_fn
+    {
+        /**
+         * @brief Walks the ranges together, as views::zip does: each element is
+         *        a tuple of theirs, and the shortest ends it.
+         *
+         * @param[in] _rs  the ranges: views, or ranges views::all can wrap.
+         * @return the view over them.
+         */
+        template<typename... Rs>
+        RE_STD_CONSTEXPR_INLINE
+        ranges::zip_view<typename internal::all_dispatch<Rs>::type...>
+        operator()(
+            Rs&&... _rs
+        ) const
+        {
+            return ranges::zip_view<
+                typename internal::all_dispatch<Rs>::type...>(
+                internal::all_dispatch<Rs>::call(static_cast<Rs&&>(_rs))...);
+        }
+    };
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    inline RE_STD_CONSTEXPR zip_fn zip = zip_fn();
+#else
+    static RE_STD_CONSTEXPR zip_fn zip = zip_fn();
+#endif
+}  // namespace views
+
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

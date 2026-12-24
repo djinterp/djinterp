@@ -47,7 +47,7 @@
 * path:      /inc/re_std/cpp/ranges/filter_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -73,6 +73,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./non_propagating_cache.hpp"      // non_propagating_cache
+#include "./common_range.hpp"               // common_range
 #include "../type_traits/type_traits.hpp"   // conditional, is_base_of, decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "./view_interface.hpp"             // view_interface
@@ -234,7 +236,7 @@ public:
          */
         iterator& operator++()
         {
-            sentinel_t<View> e = re_std::end(m_parent->m_base);
+            sentinel_t<View> e = re_std::end(m_parent->m_range());
             ++m_it;
             // skip the elements the predicate rejects
             while ( (m_it != e) &&
@@ -436,6 +438,19 @@ public:
         sentinel_t<View> m_end;
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              common_range<View>::value> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -443,7 +458,6 @@ public:
     filter_view()
         : m_base(),
           m_pred(),
-          m_cache_init(false),
           m_cache()
     {}
 
@@ -461,7 +475,6 @@ public:
     )
         : m_base(static_cast<View&&>(_base)),
           m_pred(static_cast<Pred&&>(_pred)),
-          m_cache_init(false),
           m_cache()
     {}
 
@@ -500,20 +513,60 @@ public:
         m_find_first();
 
         return iterator(this,
-                        m_cache);
+                        *m_cache);
     }
 
     /**
      * @brief Returns the end of the view.
      *
-     * @return a sentinel at the underlying view's end.
+     * @return the position past the last element.
      */
-    sentinel end() const
+    RE_STD_CONSTEXPR
+    end_type end() const
     {
-        return sentinel(re_std::end(m_base));
+        return m_make_end(is_common());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    RE_STD_CONSTEXPR
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        return iterator(this,
+                        re_std::end(m_range()));
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(re_std::end(m_range()));
+    }
+
     /**
      * @brief Scans the underlying view for its first element the predicate
      *        accepts, and caches the position.
@@ -521,29 +574,32 @@ private:
     void m_find_first() const
     {
         // the position is already cached
-        if (m_cache_init)
+        if (m_cache.has_value())
         {
             return;
         }
 
-        iterator_t<View> it = re_std::begin(m_base);
-        sentinel_t<View> e  = re_std::end(m_base);
+        iterator_t<View> it = re_std::begin(m_range());
+        sentinel_t<View> e  = re_std::end(m_range());
         // skip the elements the predicate rejects
         while ( (it != e) &&
                 (!(*m_pred)(*it)) )
         {
             ++it;
         }
-        m_cache      = it;
-        m_cache_init = true;
+        m_cache.emplace_deref(it);
 
         return;
     }
 
     View                        m_base;
     internal::movable_box<Pred> m_pred;
-    mutable bool                m_cache_init;
-    mutable iterator_t<View>    m_cache;
+
+    // m_cache
+    //   variable: the position begin() found. Mutable, so that begin() const
+    // can fill it; it does not travel with a copy of the view, whose base may
+    // hold its elements in itself.
+    mutable internal::non_propagating_cache<iterator_t<View> > m_cache;
 };
 
 

@@ -45,7 +45,7 @@
 * path:      /inc/re_std/cpp/ranges/adjacent_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_ADJACENT_VIEW_HPP
@@ -56,6 +56,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./all.hpp"                             // all_dispatch
+#include "./range_adaptor_closure.hpp"           // range_adaptor_closure
 #include "../type_traits/type_traits.hpp"        // remove_cv, remove_reference
 #include "../utility/utility.hpp"                // index_sequence, operator
 #include "../utility/make_integer_sequence.hpp"  // make_index_sequence
@@ -464,10 +466,10 @@ public:
      *
      * @return an iterator to the first window.
      */
-    iterator begin()
+    iterator begin() const
     {
-        return iterator(ranges::begin(m_base),
-                        ranges::end(m_base));
+        return iterator(ranges::begin(m_range()),
+                        ranges::end(m_range()));
     }
 
     /**
@@ -475,12 +477,24 @@ public:
      *
      * @return the sentinel.
      */
-    sentinel end()
+    sentinel end() const
     {
-        return sentinel(ranges::end(m_base));
+        return sentinel(ranges::end(m_range()));
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
     View m_base;
 };
 
@@ -738,7 +752,7 @@ public:
      *
      * @return an iterator to the first window.
      */
-    iterator begin()
+    iterator begin() const
     {
         return iterator(m_func,
                         m_adjacent.begin());
@@ -749,7 +763,7 @@ public:
      *
      * @return the sentinel.
      */
-    sentinel end()
+    sentinel end() const
     {
         return m_adjacent.end();
     }
@@ -760,7 +774,181 @@ private:
 };
 
 }  // ranges
-}
+
+
+//==============================================================================
+// 3.  VIEWS::ADJACENT, ADJACENT_TRANSFORM
+//==============================================================================
+
+namespace views
+{
+    // adjacent_fn
+    //   class: closure-fn for adjacent: windows of Count elements.
+    template<size_t Count>
+    struct adjacent_fn : range_adaptor_closure<adjacent_fn<Count>>
+    {
+        /**
+         * @brief Windows _r as tuples of Count neighbors, as views::adjacent
+         *        does.
+         *
+         * @param[in] _r  the range: a view, or a range views::all can wrap.
+         * @return the view over _r.
+         */
+        template<typename R>
+        RE_STD_CONSTEXPR_INLINE
+        ranges::adjacent_view<
+            typename internal::all_dispatch<R>::type,
+            Count> operator()(
+            R&& _r
+        ) const
+        {
+            typedef typename internal::all_dispatch<R>::type view_type;
+
+            return ranges::adjacent_view<
+            view_type,
+            Count>(
+                internal::all_dispatch<R>::call(static_cast<R&&>(_r)));
+        }
+    };
+
+    // adjacent_transform_closure
+    //   class: the bound form of views::adjacent_transform: holds the function.
+    template<size_t   Count,
+             typename Func>
+    struct adjacent_transform_closure
+        : range_adaptor_closure<adjacent_transform_closure<Count, Func> >
+    {
+        /**
+         * @brief Binds a function.
+         *
+         * @param[in] _f  the function of Count neighbors.
+         */
+        RE_STD_CONSTEXPR explicit
+        adjacent_transform_closure(
+            Func _f
+        )
+            : m_func(static_cast<Func&&>(_f))
+        {}
+
+        /**
+         * @brief Views the function's result over each Count neighbors of _r.
+         *
+         * @param[in] _r  the range: a view, or a range views::all can wrap.
+         * @return the view over _r.
+         */
+        template<typename R>
+        RE_STD_CONSTEXPR_INLINE
+        ranges::adjacent_transform_view<
+            typename internal::all_dispatch<R>::type,
+            Func,
+            Count> operator()(
+            R&& _r
+        ) const
+        {
+            typedef typename internal::all_dispatch<R>::type view_type;
+
+            return ranges::adjacent_transform_view<view_type, Func, Count>(
+                internal::all_dispatch<R>::call(static_cast<R&&>(_r)),
+                m_func);
+        }
+
+        Func m_func;
+    };
+
+    // adjacent_transform_fn
+    //   class: views::adjacent_transform, called with a range and a function or
+    // with the function alone.
+    template<size_t Count>
+    struct adjacent_transform_fn
+    {
+        /**
+         * @brief Views the function's result over each Count neighbors of _r.
+         *
+         * @param[in] _r  the range.
+         * @param[in] _f  the function of Count neighbors.
+         * @return the view over _r.
+         */
+        template<typename R,
+                 typename Func>
+        RE_STD_CONSTEXPR_INLINE
+        ranges::adjacent_transform_view<
+            typename internal::all_dispatch<R>::type,
+            typename decay<Func>::type,
+            Count> operator()(
+            R&&    _r,
+            Func&& _f
+        ) const
+        {
+            return adjacent_transform_closure<Count,
+                                              typename decay<Func>::type>(
+                static_cast<Func&&>(_f))(static_cast<R&&>(_r));
+        }
+
+        /**
+         * @brief Binds a function, for a range to be piped into.
+         *
+         * @param[in] _f  the function of Count neighbors.
+         * @return the closure.
+         */
+        template<typename Func>
+        RE_STD_CONSTEXPR_INLINE
+        adjacent_transform_closure<Count, typename decay<Func>::type>
+        operator()(
+            Func&& _f
+        ) const
+        {
+            return adjacent_transform_closure<Count,
+                                              typename decay<Func>::type>(
+                static_cast<Func&&>(_f));
+        }
+    };
+
+#if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
+    // adjacent<Count>
+    //   variable: the adaptor for windows of Count.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    template<size_t Count>
+    inline RE_STD_CONSTEXPR adjacent_fn<Count> adjacent = adjacent_fn<Count>();
+#else
+    template<size_t Count>
+    RE_STD_CONSTEXPR adjacent_fn<Count> adjacent = adjacent_fn<Count>();
+#endif
+#endif  // variable templates
+
+#if RE_STD_LANG_HAS_VARIABLE_TEMPLATES
+    // adjacent_transform<Count>
+    //   variable: the adaptor for a function of Count.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    template<size_t Count>
+    inline RE_STD_CONSTEXPR adjacent_transform_fn<Count> adjacent_transform =
+        adjacent_transform_fn<Count>();
+#else
+    template<size_t Count>
+    RE_STD_CONSTEXPR adjacent_transform_fn<Count> adjacent_transform =
+        adjacent_transform_fn<Count>();
+#endif
+#endif  // variable templates
+
+    // pairwise
+    //   variable: the adaptor for windows of two.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    inline RE_STD_CONSTEXPR adjacent_fn<2> pairwise = adjacent_fn<2>();
+#else
+    static RE_STD_CONSTEXPR adjacent_fn<2> pairwise = adjacent_fn<2>();
+#endif
+
+    // pairwise_transform
+    //   variable: the adaptor for a function of two neighbors.
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    inline RE_STD_CONSTEXPR adjacent_transform_fn<2> pairwise_transform =
+        adjacent_transform_fn<2>();
+#else
+    static RE_STD_CONSTEXPR adjacent_transform_fn<2> pairwise_transform =
+        adjacent_transform_fn<2>();
+#endif
+}  // namespace views
+
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

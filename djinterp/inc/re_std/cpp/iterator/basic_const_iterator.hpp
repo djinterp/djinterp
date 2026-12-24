@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/iterator/basic_const_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -359,10 +359,9 @@ public:
      * @return base() - _rhs.base().
      */
     RE_STD_CONSTEXPR
-    auto operator-(
+    difference_type operator-(
         basic_const_iterator const& _rhs
     ) const
-        -> decltype(m_it - _rhs.m_it)
     {
         return m_it - _rhs.m_it;
     }

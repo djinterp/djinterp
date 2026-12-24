@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/tuple/tuple_size.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -47,6 +47,8 @@ TABLE OF CONTENTS
     ----------
 2.  TUPLE_SIZE_V (C++17+ variable template)
     ---------------------------------------
+4.  STD::TUPLE_SIZE (C++17+)
+    ------------------------
 */
 
 #ifndef RE_STD_TUPLE_SIZE_HPP
@@ -60,6 +62,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // size_t
+#include <utility>  // tuple_size
 // re_std
 #include "../type_traits/integral_constant.hpp"  // integral_constant
 
@@ -126,6 +129,28 @@ struct tuple_size<const volatile Tuple>
 #endif
 
 }  // re_std
+
+
+//==============================================================================
+// 4.  STD::TUPLE_SIZE (C++17+)
+//==============================================================================
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+namespace std
+{
+
+// tuple_size<re_std::tuple>
+//   trait: the same count under std's name, which is where the language looks
+// for it: `auto [a, b] = t;`.
+template<typename... Types>
+struct tuple_size<re_std::tuple<Types...> >
+    : re_std::tuple_size<re_std::tuple<Types...> >
+{};
+
+}  // std
+
+#endif  // C++17
 
 #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
 

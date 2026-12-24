@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/ranges/stride_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -68,6 +68,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./common_range.hpp"               // common_range
+#include "./sized_range.hpp"                // sized_range
 #include "../type_traits/type_traits.hpp"   // remove_reference, decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../utility/declval.hpp"           // declval
@@ -180,17 +182,20 @@ public:
          * @param[in] _it  the position in the underlying range.
          * @param[in] _end  the underlying view's end.
          * @param[in] _step  the step; positive.
+         * @param[in] _missing  at the end, how far short of a whole step the
+         *                      last one fell; 0 elsewhere.
          */
         RE_STD_CONSTEXPR
         iterator(
             iterator_t<View> _it,
             sentinel_t<View> _end,
-            difference_type  _step
+            difference_type  _step,
+            difference_type  _missing = 0
         )
             : m_it(_it),
               m_end(_end),
               m_step(_step),
-              m_missing(0)
+              m_missing(_missing)
         {}
 
         /**
@@ -301,8 +306,8 @@ public:
          * @brief Advances by _n steps, no further than the end, or back where
          *        _n is negative.
          *
-         * @note It counts from the position the shortfall leaves out, and keeps
-         *       any new shortfall at the end.
+         * @note It keeps how far short of a whole step the end is, and takes
+         *       that off the way back.
          *
          * @param[in] _n  the number of elements to move; a negative one moves
          *                the other way.
@@ -312,10 +317,10 @@ public:
             difference_type _n
         )
         {
-            const difference_type shift = _n * m_step - m_missing;
             // forward: no further than the end
-            if (shift >= 0)
+            if (_n > 0)
             {
+                const difference_type shift     = _n * m_step;
                 const difference_type available = m_end - m_it;
                 // the whole shift fits
                 if (shift <= available)
@@ -325,15 +330,14 @@ public:
                 }
                 else
                 {
-                    // overshoot: land at end, record new missing.
                     m_it = m_end;
                     m_missing = shift - available;
                 }
             }
-            else
+            // back: the first of the steps is short by what the end was
+            else if (_n < 0)
             {
-                // backward motion. shift is negative.
-                m_it += shift;
+                m_it += _n * m_step + m_missing;
                 m_missing = 0;
             }
 
@@ -648,6 +652,21 @@ public:
         sentinel_t<View> m_end;
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator and the
+    // size is known, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              ( common_range<View>::value &&
+                                sized_range<View>::value )> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -702,11 +721,11 @@ public:
      *
      * @return an iterator to the first element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    iterator begin()
+    RE_STD_CONSTEXPR
+    iterator begin() const
     {
-        return iterator(re_std::begin(m_base),
-                        re_std::end(m_base),
+        return iterator(re_std::begin(m_range()),
+                        re_std::end(m_range()),
                         m_step);
     }
 
@@ -715,10 +734,9 @@ public:
      *
      * @return the position past the last element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    sentinel end()
+    end_type end() const
     {
-        return sentinel(re_std::end(m_base));
+        return m_make_end(is_common());
     }
 
     /**
@@ -730,11 +748,12 @@ public:
      *
      * @return the element count.
      */
+    template<typename Base = View>
     RE_STD_CONSTEXPR_CPP14
-    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
     {
-        typedef decltype(re_std::size(m_base)) size_type;
-        size_type s    = re_std::size(m_base);
+        typedef decltype(re_std::size(m_range())) size_type;
+        size_type s    = re_std::size(m_range());
         size_type step = static_cast<size_type>(m_step);
 
         // ceiling division
@@ -742,6 +761,49 @@ public:
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        const difference_type past =
+            static_cast<difference_type>(re_std::size(m_range())) % m_step;
+
+        return iterator(re_std::end(m_range()),
+                        re_std::end(m_range()),
+                        m_step,
+                        (past == 0) ? 0 : (m_step - past));
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel(re_std::end(m_range()));
+    }
+
     View            m_base;
     difference_type m_step;
 };

@@ -43,7 +43,7 @@
 * path:      /inc/re_std/cpp/ranges/zip_transform_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_ZIP_TRANSFORM_VIEW_HPP
@@ -54,13 +54,14 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./all.hpp"                       // all_dispatch
 #include "../type_traits/type_traits.hpp"  // remove_cv, remove_reference
-#include "../utility/utility.hpp"  // index_sequence, operator
-#include "../tuple/tuple.hpp"  // tuple
-#include "../functional/invoke.hpp"  // invoke
-#include "../utility/declval.hpp"  // declval
-#include "./view_interface.hpp"  // view_interface
-#include "./zip_view.hpp"  // iterator_tuple, sentinel_tuple, zip_ops, ops
+#include "../utility/utility.hpp"          // index_sequence, operator
+#include "../tuple/tuple.hpp"              // tuple
+#include "../functional/invoke.hpp"        // invoke
+#include "../utility/declval.hpp"          // declval
+#include "./view_interface.hpp"            // view_interface
+#include "./zip_view.hpp"                  // zip_ops
 
 
 namespace re_std
@@ -384,7 +385,7 @@ public:
      *
      * @return an iterator at each range's first element.
      */
-    iterator begin()
+    iterator begin() const
     {
         return iterator(m_func,
                         m_make_begin(indices()));
@@ -395,12 +396,23 @@ public:
      *
      * @return the sentinel.
      */
-    sentinel end()
+    sentinel end() const
     {
         return sentinel(m_make_end(indices()));
     }
 
 private:
+    /**
+     * @brief Returns the views as the ranges the iterators walk, which begin()
+     *        needs on a const view as well.
+     *
+     * @return the views, not const.
+     */
+    tuple<Views...>& m_ranges() const
+    {
+        return const_cast<tuple<Views...>&>(m_views);
+    }
+
     /**
      * @brief Gives a tuple of the ranges' begins.
      *
@@ -409,9 +421,9 @@ private:
     template<size_t... I>
     iterator_tuple m_make_begin(
         index_sequence<I...>
-    )
+    ) const
     {
-        return iterator_tuple(ranges::begin(re_std::get<I>(m_views))...);
+        return iterator_tuple(ranges::begin(re_std::get<I>(m_ranges()))...);
     }
 
     /**
@@ -422,9 +434,9 @@ private:
     template<size_t... I>
     sentinel_tuple m_make_end(
         index_sequence<I...>
-    )
+    ) const
     {
-        return sentinel_tuple(ranges::end(re_std::get<I>(m_views))...);
+        return sentinel_tuple(ranges::end(re_std::get<I>(m_ranges()))...);
     }
 
     Func m_func;
@@ -432,7 +444,52 @@ private:
 };
 
 }  // ranges
-}
+
+
+//==============================================================================
+// 2.  VIEWS::ZIP_TRANSFORM
+//==============================================================================
+
+namespace views
+{
+    // zip_transform_fn
+    //   class: views::zip_transform, called with a function and the ranges.
+    struct zip_transform_fn
+    {
+        /**
+         * @brief Views the function's result over an element of each range, as
+         *        views::zip_transform does; the shortest ends it.
+         *
+         * @param[in] _f  the function of one element of each.
+         * @param[in] _rs  the ranges: views, or ranges views::all can wrap.
+         * @return the view over them.
+         */
+        template<typename Func,
+                 typename... Rs>
+        RE_STD_CONSTEXPR_INLINE
+        ranges::zip_transform_view<
+            typename decay<Func>::type,
+            typename internal::all_dispatch<Rs>::type...> operator()(
+            Func&&  _f,
+            Rs&&... _rs
+        ) const
+        {
+            return ranges::zip_transform_view<
+                typename decay<Func>::type,
+                typename internal::all_dispatch<Rs>::type...>(
+                static_cast<Func&&>(_f),
+                internal::all_dispatch<Rs>::call(static_cast<Rs&&>(_rs))...);
+        }
+    };
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    inline RE_STD_CONSTEXPR zip_transform_fn zip_transform = zip_transform_fn();
+#else
+    static RE_STD_CONSTEXPR zip_transform_fn zip_transform = zip_transform_fn();
+#endif
+}  // namespace views
+
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

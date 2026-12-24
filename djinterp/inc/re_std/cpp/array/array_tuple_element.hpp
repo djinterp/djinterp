@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/array/array_tuple_element.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -45,6 +45,8 @@ TABLE OF CONTENTS
 =================
 1.  tuple_element<I, array>
     -----------------------
+2.  std::tuple_element (C++17+)
+    ---------------------------
 */
 
 #ifndef RE_STD_ARRAY_TUPLE_ELEMENT_HPP
@@ -58,6 +60,7 @@ TABLE OF CONTENTS
 
 // std
 #include <cstddef>  // size_t
+#include <utility>  // tuple_element
 // re_std
 #include "./array.hpp"                 // array
 #include "../tuple/tuple_element.hpp"  // tuple_element
@@ -89,6 +92,29 @@ struct tuple_element<Index, array<Type, Size> >
 };
 
 }  // re_std
+
+
+//==============================================================================
+// 2.  std::tuple_element (C++17+)
+//==============================================================================
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+namespace std
+{
+
+// tuple_element<_, re_std::array>
+//   trait: the same type under std's name, for `auto [a, b] = t;`.
+template<size_t   Index,
+         typename Type,
+         size_t   Size>
+struct tuple_element<Index, re_std::array<Type, Size> >
+    : re_std::tuple_element<Index, re_std::array<Type, Size> >
+{};
+
+}  // std
+
+#endif  // C++17
 
 #endif  // floor, for now
 

@@ -66,6 +66,7 @@ TABLE OF CONTENTS
 // re_std
 #include "./tuple.hpp"                           // tuple
 #include "./tuple_element.hpp"                   // tuple_element
+#include "./tuple_size.hpp"                      // tuple_size
 #include "../type_traits/integral_constant.hpp"  // integral_constant
 #include "../type_traits/is_same.hpp"            // is_same
 #include "../type_traits/enable_if.hpp"          // enable_if

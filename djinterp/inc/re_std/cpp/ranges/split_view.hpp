@@ -44,7 +44,7 @@
 * path:      /inc/re_std/cpp/ranges/split_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -68,15 +68,17 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./common_range.hpp"               // common_range
+#include "./bidirectional_range.hpp"        // bidirectional_range
 #include "../type_traits/type_traits.hpp"   // decay, conditional, is_base_of
 #include "../iterator/iterator_traits.hpp"  // iterator_traits,
                                             // bidirectional_iterator_tag
-#include "./view_interface.hpp"             // view_interface
-#include "./iterator_t.hpp"                 // iterator_t
-#include "./sentinel_t.hpp"                 // sentinel_t
-#include "./subrange.hpp"                   // subrange, prev
-#include "./all.hpp"                        // all_dispatch
-#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
+#include "./view_interface.hpp"         // view_interface
+#include "./iterator_t.hpp"             // iterator_t
+#include "./sentinel_t.hpp"             // sentinel_t
+#include "./subrange.hpp"               // subrange, prev
+#include "./all.hpp"                    // all_dispatch
+#include "./range_adaptor_closure.hpp"  // range_adaptor_closure
 
 
 namespace re_std
@@ -187,6 +189,28 @@ public:
               m_parent(_parent)
         {
             m_find_chunk_end();
+            // nothing to split: no chunk, not an empty one
+            m_at_end = (m_chunk_start == re_std::end(_parent->m_range()));
+        }
+
+        /**
+         * @brief Constructs an iterator at the end: past the last chunk, which
+         *        it finds from the underlying view's end.
+         *
+         * @param[in] _parent  the split_view the iterator walks; it must
+         *                     outlive the iterator.
+         */
+        iterator(
+            split_view const* _parent,
+            true_type
+        )
+            : m_chunk_start(re_std::end(_parent->m_range())),
+              m_chunk_end(m_chunk_start),
+              m_base_begin(re_std::begin(_parent->m_range())),
+              m_at_end(true),
+              m_parent(_parent)
+        {
+            m_find_chunk_start();
         }
 
         /**
@@ -231,7 +255,7 @@ public:
          */
         iterator& operator++()
         {
-            iterator_t<View> base_end = re_std::end(m_parent->m_base);
+            sentinel_t<View> base_end = re_std::end(m_parent->m_range());
             // no delimiter after this chunk: it is the last
             if (m_chunk_end == base_end)
             {
@@ -294,24 +318,9 @@ public:
             // walk back from the delimiter to find the previous
             // chunk's start: either at base_begin, or just past
             // a second delimiter.
-            iterator_t<View> walker = new_chunk_end;
-            // walk back to the delimiter before the chunk, or to the start
-            while (walker != m_base_begin)
-            {
-                iterator_t<View> prev = walker;
-                --prev;
-                // just past a delimiter: the chunk starts here
-                if (*prev == m_parent->m_delim)
-                {
-                    // walker is just past the delimiter — chunk start.
-                    break;
-                }
-
-                walker = prev;
-            }
-
-            m_chunk_start = walker;
-            m_chunk_end = new_chunk_end;
+            m_chunk_start = new_chunk_end;
+            m_chunk_end   = new_chunk_end;
+            m_find_chunk_start();
 
             return *this;
         }
@@ -365,12 +374,33 @@ public:
 
     private:
         /**
+         * @brief Walks the chunk's start back to the delimiter before it, or to
+         *        the underlying view's first position.
+         */
+        void m_find_chunk_start()
+        {
+            while (m_chunk_start != m_base_begin)
+            {
+                iterator_t<View> prev = m_chunk_start;
+                --prev;
+                // the delimiter before the chunk
+                if (*prev == m_parent->m_delim)
+                {
+                    break;
+                }
+                m_chunk_start = prev;
+            }
+
+            return;
+        }
+
+        /**
          * @brief Scans from the chunk's start to the next delimiter, or to the
          *        underlying end, and keeps where the chunk ends.
          */
         void m_find_chunk_end()
         {
-            iterator_t<View> base_end = re_std::end(m_parent->m_base);
+            sentinel_t<View> base_end = re_std::end(m_parent->m_range());
             m_chunk_end = m_chunk_start;
             // scan to the next delimiter or the underlying end
             while ( (m_chunk_end != base_end) &&
@@ -468,6 +498,21 @@ public:
         }
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator that
+    // steps back, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              ( common_range<View>::value &&
+                                bidirectional_range<View>::value )> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -523,8 +568,8 @@ public:
     iterator begin() const
     {
         return iterator(this,
-                        re_std::begin(m_base),
-                        re_std::begin(m_base));
+                        re_std::begin(m_range()),
+                        re_std::begin(m_range()));
     }
 
     /**
@@ -532,13 +577,50 @@ public:
      *
      * @return the position past the last element.
      */
+    end_type end() const
+    {
+        return m_make_end(is_common());
+    }
+
+private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
     RE_STD_CONSTEXPR
-    sentinel end() const
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        return iterator(this,
+                        true_type());
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
     {
         return sentinel();
     }
 
-private:
     View  m_base;
     Delim m_delim;
 };

@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/ranges/drop_while_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -60,6 +60,7 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./non_propagating_cache.hpp"     // non_propagating_cache
 #include "../type_traits/type_traits.hpp"  // decay
 #include "../utility/declval.hpp"          // declval
 #include "./view_interface.hpp"            // view_interface
@@ -101,7 +102,6 @@ public:
     drop_while_view()
         : m_base(),
           m_pred(),
-          m_cache_init(false),
           m_cache()
     {}
 
@@ -118,7 +118,6 @@ public:
     )
         : m_base(static_cast<View&&>(_base)),
           m_pred(static_cast<Pred&&>(_pred)),
-          m_cache_init(false),
           m_cache()
     {}
 
@@ -156,7 +155,7 @@ public:
     {
         m_find_first_false();
 
-        return m_cache;
+        return *m_cache;
     }
 
     /**
@@ -165,12 +164,24 @@ public:
      * @return the underlying end.
      */
     RE_STD_CONSTEXPR
-    auto end() const -> decltype(re_std::end(re_std::declval<View const&>()))
+    sentinel_t<View> end() const
     {
-        return re_std::end(m_base);
+        return re_std::end(m_range());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
     /**
      * @brief Scans the underlying view for its first element the predicate
      *        rejects, and caches the position.
@@ -178,29 +189,32 @@ private:
     void m_find_first_false() const
     {
         // the position is already cached
-        if (m_cache_init)
+        if (m_cache.has_value())
         {
             return;
         }
 
-        iterator_t<View> it = re_std::begin(m_base);
-        sentinel_t<View> e  = re_std::end(m_base);
+        iterator_t<View> it = re_std::begin(m_range());
+        sentinel_t<View> e  = re_std::end(m_range());
         // skip the leading elements the predicate accepts
         while ( (it != e) &&
                 ((*m_pred)(*it)) )
         {
             ++it;
         }
-        m_cache      = it;
-        m_cache_init = true;
+        m_cache.emplace_deref(it);
 
         return;
     }
 
     View                        m_base;
     internal::movable_box<Pred> m_pred;
-    mutable bool                m_cache_init;
-    mutable iterator_t<View>    m_cache;
+
+    // m_cache
+    //   variable: the position begin() found. Mutable, so that begin() const
+    // can fill it; it does not travel with a copy of the view, whose base may
+    // hold its elements in itself.
+    mutable internal::non_propagating_cache<iterator_t<View> > m_cache;
 };
 
 

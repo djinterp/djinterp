@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/ranges/ref_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -142,8 +142,9 @@ public:
      *
      * @return re_std::empty of the range.
      */
+    template<typename Base = Range>
     RE_STD_CONSTEXPR
-    auto empty() const -> decltype(re_std::empty(re_std::declval<Range&>()))
+    auto empty() const -> decltype(re_std::empty(re_std::declval<Base&>()))
     {
         return re_std::empty(*m_range);
     }
@@ -153,8 +154,9 @@ public:
      *
      * @return re_std::size of the range.
      */
+    template<typename Base = Range>
     RE_STD_CONSTEXPR
-    auto size() const -> decltype(re_std::size(re_std::declval<Range&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
     {
         return re_std::size(*m_range);
     }
@@ -164,8 +166,9 @@ public:
      *
      * @return re_std::data of the range.
      */
+    template<typename Base = Range>
     RE_STD_CONSTEXPR
-    auto data() const -> decltype(re_std::data(re_std::declval<Range&>()))
+    auto data() const -> decltype(re_std::data(re_std::declval<Base&>()))
     {
         return re_std::data(*m_range);
     }

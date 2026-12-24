@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/ranges/subrange.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -187,15 +187,17 @@ public:
     /**
      * @brief Returns the sentinel minus the iterator.
      *
-     * @note It exists only where that subtraction does: its return type names
-     *       it.
+     * @note A template, so that it is checked only when called: it exists where
+     *       that subtraction does.
      *
      * @return the element count.
      */
+    template<typename Last = Sent,
+             typename First = Iter>
     RE_STD_CONSTEXPR
     auto size() const
-        -> decltype(re_std::declval<Sent const&>() -
-                    re_std::declval<Iter const&>())
+        -> decltype(re_std::declval<Last const&>() -
+                    re_std::declval<First const&>())
     {
         return (m_end - m_begin);
     }

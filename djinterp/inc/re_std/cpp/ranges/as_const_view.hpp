@@ -43,7 +43,7 @@
 * path:      /inc/re_std/cpp/ranges/as_const_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -65,6 +65,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "../type_traits/type_traits.hpp"        // conditional
+#include "./common_range.hpp"                    // common_range
 #include "../iterator/basic_const_iterator.hpp"  // basic_const_iterator
 #include "../utility/declval.hpp"                // declval
 #include "./view_interface.hpp"                  // view_interface
@@ -100,9 +102,11 @@ public:
     typedef basic_const_iterator<iterator_t<View> > iterator;
 
     // sentinel
-    //   type: the underlying view's sentinel, which basic_const_iterator
-    // compares with.
-    typedef sentinel_t<View> sentinel;
+    //   type: the iterator again where the underlying end is one, and the
+    // underlying sentinel, which basic_const_iterator compares with, elsewhere.
+    typedef typename conditional<common_range<View>::value,
+                                 iterator,
+                                 sentinel_t<View> >::type sentinel;
 
     /**
      * @brief Constructs the view over a value-initialized base.
@@ -139,50 +143,23 @@ public:
      * @brief Returns a basic_const_iterator over the underlying view's first
      *        element.
      *
-     * @note end() gives the underlying sentinel itself: basic_const_iterator
-     *       compares with it, whether or not the underlying view is a
-     *       common_range.
-     *
-     * @return a const iterator to the first element.
-     */
-    RE_STD_CONSTEXPR_CPP14
-    iterator begin()
-    {
-        return iterator(re_std::begin(m_base));
-    }
-
-    /**
-     * @brief Returns a basic_const_iterator over the underlying view's first
-     *        element.
-     *
      * @return a const iterator to the first element.
      */
     RE_STD_CONSTEXPR
     iterator begin() const
     {
-        return iterator(re_std::begin(m_base));
+        return iterator(re_std::begin(m_range()));
     }
 
     /**
-     * @brief Returns the underlying view's sentinel.
-     *
-     * @return the underlying end.
-     */
-    RE_STD_CONSTEXPR_CPP14
-    sentinel end()
-    {
-        return re_std::end(m_base);
-    }
-
-    /**
-     * @brief Returns the underlying view's sentinel.
+     * @brief Returns the end of the view.
      *
      * @return the underlying end.
      */
     RE_STD_CONSTEXPR
     sentinel end() const
     {
-        return re_std::end(m_base);
+        return sentinel(re_std::end(m_range()));
     }
 
     /**
@@ -190,24 +167,26 @@ public:
      *
      * @return re_std::size of the underlying view.
      */
-    RE_STD_CONSTEXPR_CPP14
-    auto size() -> decltype(re_std::size(re_std::declval<View&>()))
-    {
-        return re_std::size(m_base);
-    }
-
-    /**
-     * @brief Returns the underlying view's size, where it has one.
-     *
-     * @return re_std::size of the underlying view.
-     */
+    template<typename Base = View>
     RE_STD_CONSTEXPR
-    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
     {
-        return re_std::size(m_base);
+        return re_std::size(m_range());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
     View m_base;
 };
 

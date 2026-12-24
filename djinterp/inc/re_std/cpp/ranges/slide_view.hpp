@@ -50,7 +50,7 @@
 * path:      /inc/re_std/cpp/ranges/slide_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -74,6 +74,8 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./common_range.hpp"               // common_range
+#include "./bidirectional_range.hpp"        // bidirectional_range
 #include "../type_traits/type_traits.hpp"   // remove_reference, decay
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
 #include "../utility/declval.hpp"           // declval
@@ -204,6 +206,38 @@ public:
             if (advanced < _n)
             {
                 m_exhausted = true;
+            }
+        }
+
+        /**
+         * @brief Constructs an iterator at the end: past the last window, which
+         *        stops where the underlying view does.
+         *
+         * @note Over a view with no room for a window it is the position the
+         *       first constructor gives.
+         *
+         * @param[in] _begin  the underlying view's first position.
+         * @param[in] _base_end  the underlying view's end.
+         * @param[in] _n  the window size; positive.
+         */
+        iterator(
+            iterator_t<View> _begin,
+            iterator_t<View> _base_end,
+            difference_type  _n,
+            true_type
+        )
+            : m_start(_base_end),
+              m_window_end(_base_end),
+              m_base_end(_base_end),
+              m_exhausted(true)
+        {
+            difference_type back = 0;
+            // back over the last window, stopping at the start
+            while ( (back < _n) &&
+                    (m_start != _begin) )
+            {
+                --m_start;
+                ++back;
             }
         }
 
@@ -674,6 +708,21 @@ public:
         }
     };
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator that
+    // steps back, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              ( common_range<View>::value &&
+                                bidirectional_range<View>::value )> is_common;
+
+    // end_type
+    //   type: what end() gives: an iterator where the end can be one, and a
+    // sentinel elsewhere.
+    typedef typename conditional<is_common::value,
+                                 iterator,
+                                 sentinel>::type end_type;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -726,10 +775,10 @@ public:
      *
      * @return an iterator to the first window.
      */
-    iterator begin()
+    iterator begin() const
     {
-        return iterator(re_std::begin(m_base),
-                        re_std::end(m_base),
+        return iterator(re_std::begin(m_range()),
+                        re_std::end(m_range()),
                         m_n);
     }
 
@@ -738,10 +787,9 @@ public:
      *
      * @return the position past the last element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    sentinel end()
+    end_type end() const
     {
-        return sentinel();
+        return m_make_end(is_common());
     }
 
     /**
@@ -753,17 +801,58 @@ public:
      *
      * @return the window count.
      */
+    template<typename Base = View>
     RE_STD_CONSTEXPR_CPP14
-    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
     {
-        typedef decltype(re_std::size(m_base)) size_type;
-        size_type s = re_std::size(m_base);
+        typedef decltype(re_std::size(m_range())) size_type;
+        size_type s = re_std::size(m_range());
         size_type n = static_cast<size_type>(m_n);
 
         return (s >= n) ? (s - n + 1) : static_cast<size_type>(0);
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the end as an iterator.
+     *
+     * @return an iterator past the last element.
+     */
+    iterator m_make_end(
+        true_type
+    ) const
+    {
+        return iterator(re_std::begin(m_range()),
+                        re_std::end(m_range()),
+                        m_n,
+                        true_type());
+    }
+
+    /**
+     * @brief Returns the end as a sentinel.
+     *
+     * @return a sentinel past the last element.
+     */
+    RE_STD_CONSTEXPR
+    sentinel m_make_end(
+        false_type
+    ) const
+    {
+        return sentinel();
+    }
+
     View            m_base;
     difference_type m_n;
 };

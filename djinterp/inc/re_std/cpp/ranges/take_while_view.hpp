@@ -41,7 +41,7 @@
 * path:      /inc/re_std/cpp/ranges/take_while_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -269,39 +269,14 @@ public:
     }
 
     /**
-     * @brief Returns the underlying view's begin, unwrapped.
+     * @brief Returns an iterator to the underlying view's first element.
      *
-     * @return the underlying iterator to the first element.
-     */
-    RE_STD_CONSTEXPR_CPP14
-    iterator_t<View> begin()
-    {
-        return re_std::begin(m_base);
-    }
-
-    /**
-     * @brief Returns the underlying view's begin, unwrapped.
-     *
-     * @return the underlying iterator to the first element.
+     * @return an iterator to the first element.
      */
     RE_STD_CONSTEXPR
-    auto begin() const
-        -> decltype(re_std::begin(re_std::declval<View const&>()))
+    iterator_t<View> begin() const
     {
-        return re_std::begin(m_base);
-    }
-
-    /**
-     * @brief Returns a sentinel holding the underlying end and this view, for
-     *        the predicate.
-     *
-     * @return the sentinel.
-     */
-    RE_STD_CONSTEXPR_CPP14
-    sentinel end()
-    {
-        return sentinel(re_std::end(m_base),
-                        this);
+        return re_std::begin(m_range());
     }
 
     /**
@@ -313,11 +288,23 @@ public:
     RE_STD_CONSTEXPR
     sentinel end() const
     {
-        return sentinel(re_std::end(m_base),
+        return sentinel(re_std::end(m_range()),
                         this);
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
     View                        m_base;
     internal::movable_box<Pred> m_pred;
 };

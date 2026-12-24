@@ -42,7 +42,7 @@
 * path:      /inc/re_std/cpp/ranges/common_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_COMMON_VIEW_HPP
@@ -53,6 +53,9 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "./all.hpp"                        // all_dispatch
+#include "./range_adaptor_closure.hpp"      // range_adaptor_closure
+#include "./common_range.hpp"               // common_range
 #include "../type_traits/type_traits.hpp"   // type_traits
 #include "../iterator/common_iterator.hpp"  // common_iterator
 #include "./view_interface.hpp"             // view_interface
@@ -100,9 +103,9 @@ public:
      *
      * @return an iterator of the type end() returns.
      */
-    iterator begin()
+    iterator begin() const
     {
-        return iterator(ranges::begin(m_base));
+        return iterator(ranges::begin(m_range()));
     }
 
     /**
@@ -110,17 +113,76 @@ public:
      *
      * @return the end, of the same type as begin().
      */
-    iterator end()
+    iterator end() const
     {
-        return iterator(ranges::end(m_base));
+        return iterator(ranges::end(m_range()));
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
     View m_base;
 };
 
 }  // ranges
-}
+
+
+//==============================================================================
+// 2.  VIEWS::COMMON
+//==============================================================================
+
+namespace views
+{
+    // common_fn
+    //   class: closure-fn for common.
+    struct common_fn : range_adaptor_closure<common_fn>
+    {
+        /**
+         * @brief Gives _r an end that is an iterator, as views::common does: a
+         *        range that has one already is only wrapped by views::all.
+         *
+         * @param[in] _r  the range: a view, or a range views::all can wrap.
+         * @return the view over _r.
+         */
+        template<typename R>
+        RE_STD_CONSTEXPR_INLINE
+        typename conditional<
+            common_range<typename internal::all_dispatch<R>::type>::value,
+            typename internal::all_dispatch<R>::type,
+            ranges::common_view<
+                typename internal::all_dispatch<R>::type> >::type operator()(
+            R&& _r
+        ) const
+        {
+            typedef typename internal::all_dispatch<R>::type view_type;
+            typedef typename conditional<
+                common_range<view_type>::value,
+                view_type,
+                ranges::common_view<view_type> >::type result_type;
+
+            return result_type(
+                internal::all_dispatch<R>::call(static_cast<R&&>(_r)));
+        }
+    };
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+    inline RE_STD_CONSTEXPR common_fn common = common_fn();
+#else
+    static RE_STD_CONSTEXPR common_fn common = common_fn();
+#endif
+}  // namespace views
+
+}  // re_std
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
 

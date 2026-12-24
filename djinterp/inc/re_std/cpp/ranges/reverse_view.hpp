@@ -46,7 +46,7 @@
 * path:      /inc/re_std/cpp/ranges/reverse_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -68,6 +68,9 @@ TABLE OF CONTENTS
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
+#include "../type_traits/type_traits.hpp"    // conditional, integral_constant
+#include "./common_range.hpp"                // common_range
+#include "./sentinel_t.hpp"                  // sentinel_t
 #include "../iterator/reverse_iterator.hpp"  // reverse_iterator, operator
 #include "../utility/declval.hpp"            // declval
 #include "./view_interface.hpp"              // view_interface
@@ -104,6 +107,12 @@ public:
     //   type: the iterator type again: a reversed view is a common range.
     typedef iterator sentinel;
 
+    // is_common
+    //   type: true_type where the underlying end is an iterator, so that the
+    // view can be walked back from its end.
+    typedef integral_constant<bool,
+                              common_range<View>::value> is_common;
+
     /**
      * @brief Constructs the view over a value-initialized base.
      */
@@ -138,37 +147,11 @@ public:
     /**
      * @brief Returns a reverse_iterator over the underlying view's end.
      *
-     * @note The underlying view must be a common_range, its end an
-     *       iterator_t<View>.
-     *
      * @return an iterator to the last underlying element.
      */
-    RE_STD_CONSTEXPR_CPP14
-    iterator begin()
-    {
-        return iterator(re_std::end(m_base));
-    }
-
-    /**
-     * @brief Returns a reverse_iterator over the underlying view's end.
-     *
-     * @return an iterator to the last underlying element.
-     */
-    RE_STD_CONSTEXPR
     iterator begin() const
     {
-        return iterator(re_std::end(m_base));
-    }
-
-    /**
-     * @brief Returns a reverse_iterator over the underlying view's begin.
-     *
-     * @return the position before the first underlying element.
-     */
-    RE_STD_CONSTEXPR_CPP14
-    iterator end()
-    {
-        return iterator(re_std::begin(m_base));
+        return iterator(m_last(is_common()));
     }
 
     /**
@@ -179,7 +162,7 @@ public:
     RE_STD_CONSTEXPR
     iterator end() const
     {
-        return iterator(re_std::begin(m_base));
+        return iterator(re_std::begin(m_range()));
     }
 
     /**
@@ -187,24 +170,59 @@ public:
      *
      * @return re_std::size of the underlying view.
      */
-    RE_STD_CONSTEXPR_CPP14
-    auto size() -> decltype(re_std::size(re_std::declval<View&>()))
-    {
-        return re_std::size(m_base);
-    }
-
-    /**
-     * @brief Returns the underlying view's size, where it has one.
-     *
-     * @return re_std::size of the underlying view.
-     */
+    template<typename Base = View>
     RE_STD_CONSTEXPR
-    auto size() const -> decltype(re_std::size(re_std::declval<View const&>()))
+    auto size() const -> decltype(re_std::size(re_std::declval<Base&>()))
     {
-        return re_std::size(m_base);
+        return re_std::size(m_range());
     }
 
 private:
+    /**
+     * @brief Returns the base as the range this view's iterators walk, which
+     *        begin() needs on a const view as well.
+     *
+     * @return the base, not const.
+     */
+    RE_STD_CONSTEXPR
+    View& m_range() const
+    {
+        return const_cast<View&>(m_base);
+    }
+
+    /**
+     * @brief Returns the underlying end, where it is an iterator.
+     *
+     * @return the position past the last underlying element.
+     */
+    RE_STD_CONSTEXPR
+    iterator_t<View> m_last(
+        true_type
+    ) const
+    {
+        return re_std::end(m_range());
+    }
+
+    /**
+     * @brief Walks to the underlying end, where it is a sentinel.
+     *
+     * @return the position past the last underlying element.
+     */
+    iterator_t<View> m_last(
+        false_type
+    ) const
+    {
+        iterator_t<View> it = re_std::begin(m_range());
+        sentinel_t<View> e  = re_std::end(m_range());
+        // the only way to the end is through the elements
+        while (it != e)
+        {
+            ++it;
+        }
+
+        return it;
+    }
+
     View m_base;
 };
 
