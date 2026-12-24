@@ -9,7 +9,7 @@
 * path:      /src/djinterp/c/option/option_set_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_set_common.h"  // corresponding header
 
@@ -323,15 +323,21 @@ d_option_set_add_cell(
         return result;
     }
 
-    // a value given is copied in
+    //   a value given is copied in; the result stays the new cell's index, as
+    // it is without a value, and not the width the write reports.
     if (_value != NULL)
     {
-        struct dj_option* placed = &_set->options[result.payload.value];
+        struct dj_option*       placed  = &_set->options[result.payload.value];
+        struct dj_option_result written = d_option_write(
+                                              placed,
+                                              _set->values,
+                                              _value,
+                                              (size_t)_option->value_size);
 
-        return d_option_write(placed,
-                              _set->values,
-                              _value,
-                              (size_t)_option->value_size);
+        if (!written.is_ok)
+        {
+            return written;
+        }
     }
 
     return result;
@@ -860,8 +866,8 @@ d_option_set_equal(
 
 /*
 d_option_set_key_intersection
-  The two-call protocol: measure when _out is null, and keep counting when the
-buffer is short, so the failure carries its own remedy.
+  The two-call protocol: measure when _out is null, then call again with room
+for that many. A buffer too short still takes the keys it has room for.
 */
 struct dj_option_result
 d_option_set_key_intersection(
@@ -889,8 +895,8 @@ d_option_set_key_intersection(
             continue;
         }
 
-        //   the two-call protocol: measure when _out is NULL, and still count
-        // when the buffer is short, so the failure carries its own remedy.
+        //   the two-call protocol: measure when _out is NULL; a buffer too
+        // short still takes the keys it has room for.
         if ( (_out != NULL) &&
              (n < _capacity) )
         {

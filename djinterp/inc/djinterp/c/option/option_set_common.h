@@ -94,7 +94,7 @@
 * path:      /inc/djinterp/c/option/option_set_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -250,7 +250,8 @@ d_option_set_is_valid(
  *
  * @note The offset is assigned here from the running high-water mark; the
  *       caller never computes one. A duplicate key is
- *       D_OPTION_STATUS_KEY_DUPLICATE (formal, the multiplicity invariant);
+ *       D_OPTION_STATUS_KEY_DUPLICATE (formal, the multiplicity invariant), and
+ *       a key of another type than the set's D_OPTION_STATUS_KEY_TYPE_MISMATCH;
  *       running out of either block is D_OPTION_STATUS_CAPACITY or
  *       D_OPTION_STATUS_VALUE_CAPACITY (mechanical). On success the result
  *       carries the new option's index.
@@ -261,8 +262,8 @@ d_option_set_is_valid(
  * @param[in]     _value_type   the value's declared type.
  * @param[in]     _value_size   the value's width in bytes.
  * @param[in]     _value_align  its alignment, a power of two.
- * @return the new cell's index; KEY_DUPLICATE, CAPACITY or VALUE_CAPACITY, or
- *         INVALID_ARGUMENT for a null set.
+ * @return the new cell's index; KEY_DUPLICATE, KEY_TYPE_MISMATCH, CAPACITY or
+ *         VALUE_CAPACITY, or INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_add(
@@ -282,8 +283,8 @@ d_option_set_add(
  * @param[in,out] _set       the set.
  * @param[in]     _key       the key.
  * @param[in]     _key_type  the key's declared type.
- * @return the new cell's index; KEY_DUPLICATE or CAPACITY, or INVALID_ARGUMENT
- *         for a null set.
+ * @return the new cell's index; KEY_DUPLICATE, KEY_TYPE_MISMATCH or CAPACITY,
+ *         or INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_add_unary(
@@ -302,7 +303,9 @@ d_option_set_add_unary(
  * @param[in,out] _set     the set.
  * @param[in]     _option  the cell.
  * @param[in]     _value   its value's bytes; null for a unary cell.
- * @return the new cell's index, or the failure d_option_set_add reports.
+ * @return the new cell's index, given its bytes or not; the failure
+ *         d_option_set_add reports, or INVALID_ARGUMENT for a null set or
+ *         cell.
  */
 struct dj_option_result
 d_option_set_add_cell(
@@ -715,7 +718,8 @@ d_option_set_intersection(
  * @param[out] _out       the shared keys; null to measure.
  * @param[in]  _capacity  its room, in keys.
  * @return the count of shared keys; BUFFER_TOO_SMALL for a buffer too short,
- *         the count still reported; INVALID_ARGUMENT for a null set.
+ *         which holds the first `_capacity` of them - a call with a null
+ *         `_out` measures; INVALID_ARGUMENT for a null set.
  */
 struct dj_option_result
 d_option_set_key_intersection(
@@ -752,7 +756,8 @@ d_option_set_key_intersection(
  * @param[in]  _project  the projection; null for pi = id.
  * @param[in]  _compare  the value comparator; null to compare bytes.
  * @param[in]  _context  passed to _project and _compare.
- * @return the output's count; CONFLICT for sets that conflict; CAPACITY or
+ * @return the output's count; CONFLICT for sets that conflict;
+ *         KEY_TYPE_MISMATCH for sets of two key types; CAPACITY or
  *         VALUE_CAPACITY; INVALID_ARGUMENT for a null set or an output that is
  *         an input.
  */
