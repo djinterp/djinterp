@@ -1,0 +1,45 @@
+# =============================================================================
+# djinterp-config.cmake: what find_package(djinterp) reads. Written by
+# build/cmake/djinterp/install.cmake, which says what the targets are.
+#   Each of the targets may be asked for as a component, by its name without
+# djinterp:: ; one that this install lacks fails the find.
+# =============================================================================
+include(CMakeFindDependencyMacro)
+
+find_dependency(Threads)
+if ("@ZLIB_FOUND@")
+    find_dependency(ZLIB)
+endif()
+
+# the codecs this build found, where they are on the machine that asks
+foreach (_djinterp_codec IN ITEMS @DJINTERP_CODECS@)
+    if (NOT TARGET djinterp::codec_${_djinterp_codec})
+        find_library(DJINTERP_CODEC_${_djinterp_codec} ${_djinterp_codec})
+        if (NOT DJINTERP_CODEC_${_djinterp_codec})
+            set(djinterp_FOUND FALSE)
+            set(djinterp_NOT_FOUND_MESSAGE
+                "djinterp was built with ${_djinterp_codec}, which is not here")
+            return()
+        endif()
+        add_library(djinterp::codec_${_djinterp_codec} UNKNOWN IMPORTED)
+        set_target_properties(djinterp::codec_${_djinterp_codec} PROPERTIES
+            IMPORTED_LOCATION "${DJINTERP_CODEC_${_djinterp_codec}}")
+    endif()
+endforeach()
+unset(_djinterp_codec)
+
+include("${CMAKE_CURRENT_LIST_DIR}/djinterp-targets.cmake")
+
+foreach (_djinterp_component IN LISTS djinterp_FIND_COMPONENTS)
+    if (TARGET djinterp::${_djinterp_component})
+        set(djinterp_${_djinterp_component}_FOUND TRUE)
+    else()
+        set(djinterp_${_djinterp_component}_FOUND FALSE)
+        if (djinterp_FIND_REQUIRED_${_djinterp_component})
+            set(djinterp_FOUND FALSE)
+            set(djinterp_NOT_FOUND_MESSAGE
+                "this install of djinterp has no ${_djinterp_component}")
+        endif()
+    endif()
+endforeach()
+unset(_djinterp_component)

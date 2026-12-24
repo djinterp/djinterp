@@ -1,0 +1,11 @@
+# djinterp.pc: every library of the C and C++ core, parse, desc and the rest,
+# as build/cmake/djinterp/install.cmake says
+prefix=@_djinterp_pc_prefix@
+libdir=@_djinterp_pc_libdir@
+includedir=@_djinterp_pc_includedir@
+
+Name: djinterp
+Description: C and C++ library
+Version: @PROJECT_VERSION@
+Libs: -L${libdir} @_djinterp_pc_libs@
+Cflags: -I${includedir} @_djinterp_pc_defines@

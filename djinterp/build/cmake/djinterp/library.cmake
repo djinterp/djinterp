@@ -19,13 +19,26 @@
 # public header declares them with D_<NAME>_API, made from D_EXPORT and
 # D_IMPORT as inc/djinterp/env/c/env_vendor_attributes.h shows (6.1.4). A
 # library without an API name has no marked symbols yet, so it stays static.
+#
+#     djinterp_claim_sources(<target> <file>...)
+#
+#   records that a library holds each source, and stops where another does.
+# djinterp_add_library calls it, as does a library made without it.
+#
+#     djinterp_unclaimed_sources(<variable> <file>...)
+#
+#   leaves out of a list the sources some library holds: what a library that
+# takes the rest of a folder is made of (core.cmake, parse.cmake).
+#
+#   Every library so made is listed in the global property
+# DJINTERP_LIBRARIES, which install.cmake installs.
 # =============================================================================
 
-function(djinterp_add_library _target)
+include(GNUInstallDirs)
 
-    cmake_parse_arguments(_arg "" "API" "SOURCES;LINKS" ${ARGN})
+function(djinterp_claim_sources _target)
 
-    foreach(_source IN LISTS _arg_SOURCES)
+    foreach(_source IN LISTS ARGN)
         get_filename_component(_path "${_source}" ABSOLUTE)
         string(MD5 _key "${_path}")
         get_property(_owner GLOBAL PROPERTY "DJINTERP_LIBRARY_OF_${_key}")
@@ -37,13 +50,48 @@ function(djinterp_add_library _target)
         set_property(GLOBAL PROPERTY "DJINTERP_LIBRARY_OF_${_key}" ${_target})
     endforeach()
 
+    set_property(GLOBAL APPEND PROPERTY DJINTERP_LIBRARIES ${_target})
+
+endfunction()
+
+function(djinterp_unclaimed_sources _out)
+
+    set(_free "")
+    foreach(_source IN LISTS ARGN)
+        get_filename_component(_path "${_source}" ABSOLUTE)
+        string(MD5 _key "${_path}")
+        get_property(_owner GLOBAL PROPERTY "DJINTERP_LIBRARY_OF_${_key}")
+        if (NOT _owner)
+            list(APPEND _free "${_source}")
+        endif()
+    endforeach()
+    set(${_out} "${_free}" PARENT_SCOPE)
+
+endfunction()
+
+# djinterp_library_includes: a target's header folder, the tree's while it is
+# built and the installed one after
+function(djinterp_library_includes _target)
+
+    target_include_directories(${_target} PUBLIC
+        "$<BUILD_INTERFACE:${DJINTERP_INC_ROOT}>"
+        "$<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>")
+
+endfunction()
+
+function(djinterp_add_library _target)
+
+    cmake_parse_arguments(_arg "" "API" "SOURCES;LINKS" ${ARGN})
+
+    djinterp_claim_sources(${_target} ${_arg_SOURCES})
+
     if (_arg_API)
         add_library(${_target} ${_arg_SOURCES})
     else()
         add_library(${_target} STATIC ${_arg_SOURCES})
     endif()
 
-    target_include_directories(${_target} PUBLIC "${DJINTERP_INC_ROOT}")
+    djinterp_library_includes(${_target})
     target_compile_features(${_target} PRIVATE c_std_17)
     if (_arg_LINKS)
         target_link_libraries(${_target} PUBLIC ${_arg_LINKS})

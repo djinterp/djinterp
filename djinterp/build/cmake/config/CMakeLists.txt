@@ -134,8 +134,14 @@ include("${DJINTERP_LIBRARY_ROOT}/dynload.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/test.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/net.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/standards.cmake")
-include("${DJINTERP_LIBRARY_ROOT}/desc_of.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/log_codes.cmake")
+# these take what is left of their folders, so they come after the rest
+include("${DJINTERP_LIBRARY_ROOT}/core.cmake")
+include("${DJINTERP_LIBRARY_ROOT}/parse.cmake")
+include("${DJINTERP_LIBRARY_ROOT}/interp.cmake")
+include("${DJINTERP_LIBRARY_ROOT}/jit.cmake")
+# desc's describers link desc's units, which the core holds, so after it
+include("${DJINTERP_LIBRARY_ROOT}/desc_of.cmake")
 
 # -----------------------------------------------------------------------------
 # 3a. the nested modules: their manifests, and their own libraries
@@ -147,6 +153,12 @@ include("${DJINTERP_LIBRARY_ROOT}/log_codes.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/manifest.cmake")
 djinterp_load_modules()
 
+# -----------------------------------------------------------------------------
+# 3b. what is installed: once every library is made, and before the testing
+# tree, whose install leaf asks
+# -----------------------------------------------------------------------------
+include("${DJINTERP_LIBRARY_ROOT}/install.cmake")
+
 
 # -----------------------------------------------------------------------------
 # 4. recurse into the testing tree
@@ -155,8 +167,12 @@ djinterp_load_modules()
 # Each directory either calls djinterp_add_test_executable() (leaf) or
 # djinterp_add_test_subtree() (aggregate).  Recursion is handled by the
 # subtree helper, so this root only needs to enter the top of the tree.
-add_subdirectory(testing)
-djinterp_add_module_test_targets()
+#   -DBUILD_TESTING=OFF leaves the tree out and builds the libraries alone,
+# which is what an install wants.
+if(BUILD_TESTING)
+    add_subdirectory(testing)
+    djinterp_add_module_test_targets()
+endif()
 
 
 # -----------------------------------------------------------------------------

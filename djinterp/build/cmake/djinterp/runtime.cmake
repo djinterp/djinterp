@@ -26,7 +26,7 @@
 
 include("${CMAKE_CURRENT_LIST_DIR}/runtime_forms_sources.cmake")
 
-add_library(djinterp_c_runtime STATIC
+set(_djinterp_runtime_sources
     # env moved from core/env/ to the top of the tree; its archive and
     # compress units are the util/ ones, whose headers the tree includes
     "${DJINTERP_SRC_ROOT}/djinterp/env/env.c"
@@ -86,6 +86,8 @@ add_library(djinterp_c_runtime STATIC
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/timer/timer.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/util/timer/timer_event.c"
 )
+add_library(djinterp_c_runtime STATIC ${_djinterp_runtime_sources})
+djinterp_claim_sources(djinterp_c_runtime ${_djinterp_runtime_sources})
 
 # ---------------------------------------------------------------------------
 # Compression backends.  compress_common.c (in the runtime) and the
@@ -95,8 +97,15 @@ add_library(djinterp_c_runtime STATIC
 # it does not, the codec's knob in cfg_compress.h is set off, which that
 # header supports ("turning one OFF while it is installed").  Both are PUBLIC,
 # so every unit that links djinterp_c_runtime sees the same choice.
+#   DJINTERP_CODECS is what was found besides zlib, and
+# DJINTERP_OUTSIDE_LIBRARIES every library the runtime links, by name, for the
+# installed package (install.cmake): a codec's file is this machine's, so the
+# installed runtime links djinterp::codec_<name>, which the package makes.
+set(DJINTERP_CODECS "")
+set(DJINTERP_OUTSIDE_LIBRARIES "")
 find_package(ZLIB)
 if(ZLIB_FOUND)
+    list(APPEND DJINTERP_OUTSIDE_LIBRARIES z)
     target_link_libraries(djinterp_c_runtime PUBLIC ZLIB::ZLIB)
 else()
     target_compile_definitions(djinterp_c_runtime PUBLIC
@@ -109,7 +118,9 @@ foreach(_codec bz2:BZIP2 lzma:LZMA zstd:ZSTD lz4:LZ4)
     find_library(DJINTERP_CODEC_${_lib} ${_lib})
     if(DJINTERP_CODEC_${_lib})
         target_link_libraries(djinterp_c_runtime PUBLIC
-            ${DJINTERP_CODEC_${_lib}})
+            "$<BUILD_INTERFACE:${DJINTERP_CODEC_${_lib}}>"
+            "$<INSTALL_INTERFACE:djinterp::codec_${_lib}>")
+        list(APPEND DJINTERP_CODECS ${_lib})
     else()
         target_compile_definitions(djinterp_c_runtime PUBLIC
             D_CFG_COMPRESS_CODEC_${_knob}=0)
@@ -117,19 +128,24 @@ foreach(_codec bz2:BZIP2 lzma:LZMA zstd:ZSTD lz4:LZ4)
 endforeach()
 # brotli is three libraries: all three, or the codec is off
 set(_brotli_libs "")
+set(_brotli_count 0)
 foreach(_lib brotlienc brotlidec brotlicommon)
     find_library(DJINTERP_CODEC_${_lib} ${_lib})
     if(DJINTERP_CODEC_${_lib})
-        list(APPEND _brotli_libs ${DJINTERP_CODEC_${_lib}})
+        list(APPEND _brotli_libs
+            "$<BUILD_INTERFACE:${DJINTERP_CODEC_${_lib}}>"
+            "$<INSTALL_INTERFACE:djinterp::codec_${_lib}>")
+        math(EXPR _brotli_count "${_brotli_count} + 1")
     endif()
 endforeach()
-list(LENGTH _brotli_libs _brotli_count)
 if(_brotli_count EQUAL 3)
     target_link_libraries(djinterp_c_runtime PUBLIC ${_brotli_libs})
+    list(APPEND DJINTERP_CODECS brotlienc brotlidec brotlicommon)
 else()
     target_compile_definitions(djinterp_c_runtime PUBLIC
         D_CFG_COMPRESS_CODEC_BROTLI=0)
 endif()
+list(APPEND DJINTERP_OUTSIDE_LIBRARIES ${DJINTERP_CODECS})
 
 #   The build links each codec it found, above, so MSVC's auto-link
 # requests (env_compress_link.h), which name a library by its file and its
@@ -142,9 +158,7 @@ if(MSVC)
 endif()
 
 
-target_include_directories(djinterp_c_runtime PUBLIC
-    "${DJINTERP_INC_ROOT}"
-)
+djinterp_library_includes(djinterp_c_runtime)
 
 # ---------------------------------------------------------------------------
 # Memory's layout knobs, one value for the whole build. Each moves a field of
@@ -191,6 +205,9 @@ endif()
 if (NOT MSVC)
     find_library(DJINTERP_LIBM m)
     if (DJINTERP_LIBM)
-        target_link_libraries(djinterp_c_runtime PUBLIC "${DJINTERP_LIBM}")
+        target_link_libraries(djinterp_c_runtime PUBLIC
+            "$<BUILD_INTERFACE:${DJINTERP_LIBM}>"
+            "$<INSTALL_INTERFACE:m>")
+        list(APPEND DJINTERP_OUTSIDE_LIBRARIES m)
     endif()
 endif()

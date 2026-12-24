@@ -1,0 +1,8 @@
+# djinterp-headers.pc: the headers alone, with no library to link
+prefix=@_djinterp_pc_prefix@
+includedir=@_djinterp_pc_includedir@
+
+Name: djinterp-headers
+Description: C and C++ library, its headers alone
+Version: @PROJECT_VERSION@
+Cflags: -I${includedir}
