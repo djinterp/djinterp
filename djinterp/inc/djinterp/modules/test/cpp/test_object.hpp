@@ -86,7 +86,7 @@
 * path:      /inc/djinterp/modules/test/cpp/test_object.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.14
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -167,11 +167,11 @@ NS_TEST
 // Lookup is a linear scan, so an ordered or associative container is neither
 // needed nor used.
 //
-//   The scan compares keys with Key's own operator==; it never calls DKvPair's
-// relational operators (which do not compile when instantiated, for now), and
-// makes rows only through the value constructor. get() gives a
-// value-initialized mapped_type for a missing key, so Value must be default
-// constructible.
+//   The scan compares keys with Key's own operator==. DKvPair's operators
+// compile: its == compares the key and the value, and key_eq the key alone,
+// as the scan does; the scan calls neither. It makes rows only through the
+// value constructor. get() gives a value-initialized mapped_type for a
+// missing key, so Value must be default constructible.
 //
 //   The default arguments are declared once, on the declaration in
 // test_common.hpp; this definition leaves them out.
