@@ -1,7 +1,7 @@
 # =============================================================================
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/event/CMakeLists.txt
 #
-#   Test leaf for c/event's core, four CTest tests:
+#   Test leaf for c/event's core, five CTest tests:
 #     - c_event_core_tests: t_event_core.c, the conformance harness for the
 #       five event_*_common.h headers - the monoid laws, the table's word
 #       order, the mask, merge, dispatch and its snapshot rule, run, the
@@ -17,6 +17,8 @@
 #     - c_event_table_contracts_tests: each function of
 #       event_table_common.h held to its header, in DTest's C face, with
 #       its runner in this directory and the same five units.
+#     - c_event_registry_contracts_tests: the same for
+#       event_registry_common.h.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/c/event/CMakeLists.txt
@@ -61,6 +63,14 @@ djinterp_add_test_executable(c_event_table_contracts_tests
     SOURCES
         "${CMAKE_CURRENT_SOURCE_DIR}/event_table_contracts_tests_runner.c"
         "${_tests_dir}/event_table_contracts_tests.c"
+        ${_event_units}
+        "${_dtest}"
+    INCLUDES  "${_tests_dir}")
+
+djinterp_add_test_executable(c_event_registry_contracts_tests
+    SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/event_registry_contracts_tests_runner.c"
+        "${_tests_dir}/event_registry_contracts_tests.c"
         ${_event_units}
         "${_dtest}"
     INCLUDES  "${_tests_dir}")

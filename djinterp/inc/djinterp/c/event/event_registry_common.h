@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/c/event/event_registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -201,12 +201,12 @@ struct dj_event_registry
  *
  * @param[in,out] _registry      the registry.
  * @param[in,out] _entries       the entries' storage, the caller's.
- * @param[in]     _capacity      the entries it holds; 0 for the default.
+ * @param[in]     _capacity      the entries it holds.
  * @param[in,out] _bucket_head   each bucket's first entry, the caller's
  *                               storage.
  * @param[in,out] _bucket_tail   each bucket's last entry, the caller's
  *                               storage.
- * @param[in]     _bucket_count  the buckets; 0 for the default.
+ * @param[in]     _bucket_count  the buckets they hold; at least one.
  * @return D_EVENT_ERR_NULL for a null registry; else as
  *         d_event_table_init_fixed.
  */
@@ -466,8 +466,9 @@ struct dj_event_word
  *
  * @param[in]     _registry  the registry.
  * @param[in]     _key       the event's key.
- * @param[in,out] _steps     the steps.
- * @param[in]     _capacity  the entries it holds; 0 for the default.
+ * @param[in,out] _steps     the steps; may be null when _capacity is 0.
+ * @param[in]     _capacity  the steps it holds; 0 for none, so that only an
+ *                           empty word fits.
  * @param[out]    _word_out  the word.
  * @return D_EVENT_OK, D_EVENT_ERR_NULL, or D_EVENT_ERR_CAPACITY.
  */

@@ -250,8 +250,9 @@ struct dj_event_table_stats
  * @param[in,out] _bucket_tail   each bucket's last entry, the caller's
  *                               storage.
  * @param[in]     _bucket_count  the buckets _bucket_head and _bucket_tail
- *                               hold.
- * @return D_EVENT_OK, or D_EVENT_ERR_NULL on a missing argument.
+ *                               hold; at least one.
+ * @return D_EVENT_OK, or D_EVENT_ERR_NULL on a missing argument, a zero
+ *         bucket count among them.
  */
 int
 d_event_table_init_fixed(
