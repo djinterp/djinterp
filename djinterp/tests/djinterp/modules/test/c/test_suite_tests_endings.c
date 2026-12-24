@@ -1,0 +1,240 @@
+/*******************************************************************************
+* djinterp [test]                                     test_suite_tests_endings.c
+*
+* test_suite.h's suite, section 10: a test's output and how an expression
+* ends. A test captures what it writes to the standard output and error, and
+* compares it; an ending check runs an expression in a child process, and
+* judges whether it exited, with which code, or ended by a signal.
+*
+*
+* requires:  C17
+* path:      /tests/djinterp/modules/test/c/test_suite_tests_endings.c
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
+*                                                            revised: 2026.12.22
+*******************************************************************************/
+#include "./test_suite_tests.h"  // corresponding header
+
+// std
+#include <signal.h>  // SIGABRT
+#include <stdio.h>   // printf, fprintf, fputs, fflush
+#include <stdlib.h>  // abort, exit, free
+
+
+// the inner tests' helpers
+//------------------------------------------------------------------------------
+
+// exits with a code, saying so on stderr first
+static int
+d_internal_tests_test_suite_end_exit(
+    int _code
+)
+{
+    fprintf(stderr,
+            "leaving with %d\n",
+            _code);
+    exit(_code);
+}
+
+// aborts, after a line on stdout, flushed, since an abort loses what is not
+static int
+d_internal_tests_test_suite_end_abort(void)
+{
+    fputs("about to abort\n",
+          stdout);
+    (void)fflush(stdout);
+    abort();
+}
+
+// returns, as an expression that does not end the process does
+static int
+d_internal_tests_test_suite_end_none(void)
+{
+    return 0;
+}
+
+// the inner tests
+//------------------------------------------------------------------------------
+
+static bool
+d_internal_tests_test_suite_end_captures(void)
+{
+    D_TEST_REQUIRE(d_test_capture(D_TEST_STDOUT | D_TEST_STDERR));
+    D_TEST_REQUIRE(d_test_capture(D_TEST_STDOUT));
+    printf("out %d\n",
+           1);
+    fputs("err\n",
+          stderr);
+    D_TEST_REQUIRE_TEXT(d_test_captured(D_TEST_STDOUT),
+                        d_test_text_cstr("out 1\n"));
+    D_TEST_REQUIRE_TEXT(d_test_captured(D_TEST_STDERR),
+                        d_test_text_cstr("err\n"));
+    printf("more\n");
+    D_TEST_REQUIRE_TEXT(d_test_captured(D_TEST_STDOUT),
+                        d_test_text_cstr("out 1\nmore\n"));
+
+    return true;
+}
+
+static bool
+d_internal_tests_test_suite_end_holds(void)
+{
+    D_TEST_REQUIRE_EXIT(3,
+                        d_internal_tests_test_suite_end_exit(3));
+    D_TEST_REQUIRE_TEXT(d_test_ending_output(D_TEST_STDERR),
+                        d_test_text_cstr("leaving with 3\n"));
+    D_TEST_REQUIRE_EXIT(D_TEST_ENDS_ANY,
+                        d_internal_tests_test_suite_end_exit(9));
+    D_TEST_REQUIRE_SIGNAL(SIGABRT,
+                          d_internal_tests_test_suite_end_abort());
+    D_TEST_REQUIRE_TEXT(d_test_ending_output(D_TEST_STDOUT),
+                        d_test_text_cstr("about to abort\n"));
+    D_TEST_REQUIRE_SIGNAL(D_TEST_ENDS_ANY,
+                          d_internal_tests_test_suite_end_abort());
+
+    return true;
+}
+
+static bool
+d_internal_tests_test_suite_end_fails(void)
+{
+    (void)D_TEST_EXPECT_EXIT(1,
+                             d_internal_tests_test_suite_end_none());
+    (void)D_TEST_EXPECT_EXIT(1,
+                             d_internal_tests_test_suite_end_exit(2));
+    (void)D_TEST_EXPECT_SIGNAL(SIGABRT,
+                               d_internal_tests_test_suite_end_exit(0));
+    (void)D_TEST_EXPECT_EXIT(0,
+                             d_internal_tests_test_suite_end_abort());
+
+    return true;
+}
+
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_end_capture_rows[] =
+{
+    D_TEST_CASE(d_internal_tests_test_suite_end_captures,
+                "captures both streams")
+};
+
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_end_hold_rows[] =
+{
+    D_TEST_CASE(d_internal_tests_test_suite_end_holds,
+                "endings that are as asked")
+};
+
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_end_fail_rows[] =
+{
+    D_TEST_CASE(d_internal_tests_test_suite_end_fails,
+                "endings that are not")
+};
+
+/*
+d_tests_test_suite_endings_capture
+  A test's output, captured.
+  Tests the following:
+  - what a test writes to stdout and stderr is kept, each apart, and compared
+    as a text, growing as the test writes more
+  - capturing a stream twice in a scope keeps the first capture
+  - outside the test's scope, a stream is not captured: no text
+*/
+bool
+d_tests_test_suite_endings_capture(void)
+{
+    struct dj_test_summary summary = {0};
+    int                    code    = 0;
+    char* const            report  = d_tests_test_suite_run_row(
+                                         dj_internal_tests_test_suite_end_capture_rows,
+                                         NULL,
+                                         &summary,
+                                         &code);
+
+    D_TEST_REQUIRE(report != NULL);
+    free(report);
+    D_TEST_EXPECT(summary.tests_failed == 0);
+    D_TEST_EXPECT(summary.checks == 5);
+    D_TEST_EXPECT(d_test_captured(D_TEST_STDOUT).text == NULL);
+
+    return true;
+}
+
+/*
+d_tests_test_suite_endings_hold
+  Ending checks that hold.
+  Tests the following:
+  - an exit with the code asked for, and with any code
+  - an abort, as SIGABRT asked for, and as any signal
+  - what the child wrote to stderr and stdout is the ending's output
+*/
+bool
+d_tests_test_suite_endings_hold(void)
+{
+#if !defined(_WIN32)
+    struct dj_test_summary summary = {0};
+    int                    code    = 0;
+    char* const            report  = d_tests_test_suite_run_row(
+                                         dj_internal_tests_test_suite_end_hold_rows,
+                                         NULL,
+                                         &summary,
+                                         &code);
+
+    D_TEST_REQUIRE(report != NULL);
+    D_TEST_EXPECT(summary.tests_failed == 0);
+    D_TEST_EXPECT(summary.checks == 6);
+    free(report);
+#else
+    D_TEST_SKIP("an ending check needs fork");
+#endif  // !defined(_WIN32)
+
+    return true;
+}
+
+/*
+d_tests_test_suite_endings_fail
+  Ending checks that fail, and what each says.
+  Tests the following:
+  - an expression that returned: "it returned"
+  - an exit with another code: "it exited with 2"
+  - an exit where a signal was asked for: "it exited with 0"
+  - a signal where an exit was asked for: "it ended with signal 6"
+*/
+bool
+d_tests_test_suite_endings_fail(void)
+{
+#if !defined(_WIN32)
+    struct dj_test_summary summary = {0};
+    int                    code    = 0;
+    char                   text[48] = {0};
+    char* const            report  = d_tests_test_suite_run_row(
+                                         dj_internal_tests_test_suite_end_fail_rows,
+                                         NULL,
+                                         &summary,
+                                         &code);
+
+    (void)snprintf(text,
+                   sizeof(text),
+                   "it ended with signal %d",
+                   SIGABRT);
+    D_TEST_REQUIRE(report != NULL);
+    D_TEST_EXPECT(summary.checks == 4);
+    D_TEST_EXPECT(summary.checks_failed == 4);
+    D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                              "it returned"));
+    D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                              "it exited with 2"));
+    D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                              "it exited with 0"));
+    D_TEST_EXPECT(d_tests_test_suite_contains(report,
+                                              text));
+    D_TEST_EXPECT(d_tests_test_suite_contains(
+                      report,
+                      "d_internal_tests_test_suite_end_none() exits with 1"));
+    free(report);
+#else
+    D_TEST_SKIP("an ending check needs fork");
+#endif  // !defined(_WIN32)
+
+    return true;
+}

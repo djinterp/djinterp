@@ -9,8 +9,8 @@
 * run, whether listeners and hooks are built and what a failed hook does,
 * how a paused run reports, how much an arrays-equal failure says,
 * whether a failing check stops in a debugger, whether a test's temporary
-* directory is kept, and what an exception check does in a build without
-* exceptions.
+* directory is kept, what an exception check does in a build without
+* exceptions, and what an ending check does where fork does not exist.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -47,7 +47,7 @@
 * it goes, colour and timing, stopping early, repeating, the update mode, time
 * limits and whether the watchdog and isolation are built, listeners and hooks,
 * paused tests, array diffs, the debugger stop, kept temporary directories,
-* unchecked exception checks, and the test djin.
+* unchecked exception and ending checks, and the test djin.
 *
 *
 * requires:  C99   <--> C23, or
@@ -371,6 +371,20 @@
     #error "D_CFG_TEST_THROWS_UNCHECKED must be 0 (a note) or 1 (a failure)"
 #endif
 
+// D_CFG_TEST_ENDINGS_UNCHECKED
+//   brief: what an ending check (D_TEST_EXPECT_EXIT, D_TEST_EXPECT_SIGNAL)
+// does where fork does not exist, so its expression cannot be run in a child
+// process. Default 0: it notes that it was not checked and counts no check;
+// 1: it is a failed check.
+#ifndef D_CFG_TEST_ENDINGS_UNCHECKED
+    #define D_CFG_TEST_ENDINGS_UNCHECKED 0
+#endif  // D_CFG_TEST_ENDINGS_UNCHECKED
+
+#if ( (D_CFG_NORM(D_CFG_TEST_ENDINGS_UNCHECKED) < 0) ||                       \
+      (D_CFG_NORM(D_CFG_TEST_ENDINGS_UNCHECKED) > 1) )
+    #error "D_CFG_TEST_ENDINGS_UNCHECKED must be 0 (a note) or 1 (a failure)"
+#endif
+
 // D_CFG_TEST_MACHINE
 //   brief: compile the test djin, the run's settings as option_env rows (1),
 // or leave it out (0, the default). Opt-in: it pulls in c/option/option_env.h,
@@ -488,6 +502,11 @@
 //   brief: the resolved answer of an exception check that cannot run.
 #define D_INTERNAL_TEST_SUITE_THROWS_UNCHECKED                                 \
     D_CFG_NORM(D_CFG_TEST_THROWS_UNCHECKED)
+
+// D_INTERNAL_TEST_SUITE_ENDINGS_UNCHECKED
+//   brief: the resolved answer of an ending check that cannot run.
+#define D_INTERNAL_TEST_SUITE_ENDINGS_UNCHECKED                                \
+    D_CFG_NORM(D_CFG_TEST_ENDINGS_UNCHECKED)
 
 // D_INTERNAL_TEST_SUITE_MACHINE
 //   brief: the resolved machine switch.

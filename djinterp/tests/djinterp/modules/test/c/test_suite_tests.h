@@ -48,6 +48,7 @@ TABLE OF CONTENTS
     7.  Settings
     8.  Lifecycle
     9.  A test's scope
+    10. Output and endings
 3.  SPEC
     ----
     1.  The provider
@@ -275,6 +276,14 @@ bool d_tests_test_suite_scope_env(void);
 bool d_tests_test_suite_scope_cwd(void);
 
 bool d_tests_test_suite_scope_setup(void);
+
+// 2.10   Output and endings
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_endings_capture(void);
+
+bool d_tests_test_suite_endings_hold(void);
+
+bool d_tests_test_suite_endings_fail(void);
 
 
 //==============================================================================
@@ -504,6 +513,19 @@ dj_internal_tests_test_suite_scope_rows[] =
                 "a setup's changes last for the run")
 };
 
+// dj_internal_tests_test_suite_endings_rows
+//   constant: the output and endings block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_endings_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_endings_capture,
+                "a test's stdout and stderr, captured and compared"),
+    D_TEST_CASE(d_tests_test_suite_endings_hold,
+                "exits and signals that are as asked, and their output"),
+    D_TEST_CASE(d_tests_test_suite_endings_fail,
+                "endings that are not, and what each check says")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -572,7 +594,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "what a test changes, undone as it ends",
       dj_internal_tests_test_suite_scope_rows,
       sizeof(dj_internal_tests_test_suite_scope_rows) /
-          sizeof(dj_internal_tests_test_suite_scope_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_scope_rows[0]) },
+    { "endings",
+      "a test's output, and how an expression ends",
+      dj_internal_tests_test_suite_endings_rows,
+      sizeof(dj_internal_tests_test_suite_endings_rows) /
+          sizeof(dj_internal_tests_test_suite_endings_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

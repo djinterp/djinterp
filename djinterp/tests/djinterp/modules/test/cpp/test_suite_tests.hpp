@@ -34,6 +34,7 @@ TABLE OF CONTENTS
     4.  The check sink
     5.  C linkage
     6.  Exceptions
+    7.  Endings
 3.  SPEC
     ----
     1.  The provider
@@ -212,6 +213,16 @@ bool tests_suite_throws_cpp_run();
 
 bool tests_suite_throws_in_suite();
 
+// 2.7    Endings
+//------------------------------------------------------------------------------
+bool tests_suite_endings_capture();
+
+bool tests_suite_endings_hold();
+
+bool tests_suite_endings_throw();
+
+bool tests_suite_endings_cpp_run();
+
 
 //==============================================================================
 // 3.  SPEC
@@ -298,6 +309,20 @@ suite_spec()
                                 "run_test counts them through its sink"),
                     D_TEST_CASE(tests_suite_throws_in_suite,
                                 "CHECK records in the suite given")
+                }
+            },
+            ::djinterp::test::DBlockSpec{
+                "endings",
+                "a test's output, and how an expression ends, from C++",
+                {
+                    D_TEST_CASE(tests_suite_endings_capture,
+                                "std::cout and std::cerr are captured"),
+                    D_TEST_CASE(tests_suite_endings_hold,
+                                "std::exit and std::abort, judged in a child"),
+                    D_TEST_CASE(tests_suite_endings_throw,
+                                "a throw ends the child; the check says so"),
+                    D_TEST_CASE(tests_suite_endings_cpp_run,
+                                "run_test counts them through its sink")
                 }
             }
         }

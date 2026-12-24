@@ -47,7 +47,7 @@
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_setenv
-#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal, d_file_dup_fd
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create, d_dir_remove_all
 #include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists
 #include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
@@ -120,6 +120,12 @@
 #ifndef D_INTERNAL_TEST_SUITE_ASKS_TRACER
     #define D_INTERNAL_TEST_SUITE_ASKS_TRACER 0
 #endif
+// an ending check's child process; a capture's descriptors are filesys's
+#if !defined(_WIN32)
+    // posix
+    #include <sys/wait.h>  // waitpid, WIFEXITED, WIFSIGNALED
+    #include <unistd.h>    // fork, pipe, read, write, close, _exit
+#endif  // !_WIN32
 #if D_TEST_SUITE_HAS_ISOLATE
     // std
     #include <poll.h>      // poll
@@ -10217,6 +10223,10 @@ d_test_suite_take_stop(void)
 //   constant: a change that is the working directory moved.
 #define D_INTERNAL_TEST_SCOPE_CWD    2
 
+// D_INTERNAL_TEST_SCOPE_CAPTURE
+//   constant: a change that is a standard stream captured.
+#define D_INTERNAL_TEST_SCOPE_CAPTURE  3
+
 // D_INTERNAL_TEST_SCOPE_NONE
 //   constant: no scope, as d_test_scope_open answers when it could not open
 // one.
@@ -10231,6 +10241,9 @@ struct dj_internal_test_scope_change
     void*           context;  // its context
     char*           name;     // a variable's name
     char*           before;   // its value, or the directory, before; or NULL
+    int             stream;   // a captured stream: D_TEST_STDOUT or _STDERR
+    int             saved;    // its descriptor before, duplicated
+    FILE*           file;     // where it goes while captured
 };
 
 // dj_internal_test_scope_frame
@@ -10333,6 +10346,52 @@ d_internal_test_scope_add(
 }
 
 /**
+ * @brief The C stream and descriptor of a standard stream.
+ *
+ * @param[in]  _stream  D_TEST_STDOUT or D_TEST_STDERR.
+ * @param[out] _fd      receives its descriptor.
+ * @return its C stream.
+ */
+static
+FILE*
+d_internal_test_capture_stream(
+    int  _stream,
+    int* _fd
+)
+{
+    *_fd = (_stream == D_TEST_STDERR) ? 2 : 1;
+
+    return (_stream == D_TEST_STDERR) ? stderr : stdout;
+}
+
+/**
+ * @brief Gives a captured stream back: flushed into its file, then its
+ *        descriptor as it was, and the file closed.
+ *
+ * @param[in,out] _change  the capture.
+ */
+static
+void
+d_internal_test_capture_end(
+    struct dj_internal_test_scope_change* _change
+)
+{
+    int         fd     = 1;
+    FILE* const stream = d_internal_test_capture_stream(_change->stream,
+                                                        &fd);
+
+    (void)fflush(stream);
+    (void)d_file_dup2_fd(_change->saved,
+                         fd);
+    (void)d_file_close_fd(_change->saved);
+    (void)fclose(_change->file);
+    _change->file  = NULL;
+    _change->saved = -1;
+
+    return;
+}
+
+/**
  * @brief Undoes one change and frees what it held.
  *
  * @param[in,out] _change  the change.
@@ -10364,6 +10423,10 @@ d_internal_test_scope_undo(
 
         case D_INTERNAL_TEST_SCOPE_CWD:
             (void)d_dir_set_current(_change->before);
+            break;
+
+        case D_INTERNAL_TEST_SCOPE_CAPTURE:
+            d_internal_test_capture_end(_change);
             break;
 
         default:
@@ -10682,7 +10745,7 @@ d_test_defer(
 )
 {
     struct dj_internal_test_scope_change change =
-        { D_INTERNAL_TEST_SCOPE_DEFER, NULL, NULL, NULL, NULL };
+        { D_INTERNAL_TEST_SCOPE_DEFER, NULL, NULL, NULL, NULL, 0, -1, NULL };
 
     // outside a run, or no cleanup
     if ( (dj_internal_test_scope.depth == 0u) ||
@@ -10769,7 +10832,7 @@ d_test_setenv(
 )
 {
     struct dj_internal_test_scope_change change =
-        { D_INTERNAL_TEST_SCOPE_ENV, NULL, NULL, NULL, NULL };
+        { D_INTERNAL_TEST_SCOPE_ENV, NULL, NULL, NULL, NULL, 0, -1, NULL };
 
     // outside a run, or no name
     if ( (dj_internal_test_scope.depth == 0u) ||
@@ -10834,7 +10897,7 @@ d_test_chdir(
 )
 {
     struct dj_internal_test_scope_change change =
-        { D_INTERNAL_TEST_SCOPE_CWD, NULL, NULL, NULL, NULL };
+        { D_INTERNAL_TEST_SCOPE_CWD, NULL, NULL, NULL, NULL, 0, -1, NULL };
     char where[4096] = {0};
 
     // outside a run, or nowhere to go
@@ -10874,4 +10937,699 @@ d_test_chdir(
     }
 
     return true;
+}
+
+/**
+ * @brief A temporary file, open for update, removed as it is closed.
+ *
+ * @return the file, or `NULL`.
+ */
+static
+FILE*
+d_internal_test_capture_file(void)
+{
+#if D_ENV_COMPILER_MSVC_FAMILY
+    FILE* file = NULL;
+
+    // tmpfile_s answers with the reason; the file is NULL on failure
+    if (tmpfile_s(&file) != 0)
+    {
+        return NULL;
+    }
+
+    return file;
+#else
+    return tmpfile();
+#endif  // D_ENV_COMPILER_MSVC_FAMILY
+}
+
+/**
+ * @brief The last capture of a stream in the open scopes.
+ *
+ * @param[in] _stream  D_TEST_STDOUT or D_TEST_STDERR.
+ * @return the capture, or `NULL`.
+ */
+static
+struct dj_internal_test_scope_change*
+d_internal_test_capture_find(
+    int _stream
+)
+{
+    // the last first: an inner scope's capture over an outer's
+    for (size_t i = dj_internal_test_scope.count; i > 0u; i--)
+    {
+        struct dj_internal_test_scope_change* const change =
+            &dj_internal_test_scope.changes[i - 1u];
+
+        if ( (change->kind == D_INTERNAL_TEST_SCOPE_CAPTURE) &&
+             (change->stream == _stream) )
+        {
+            return change;
+        }
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief Captures one standard stream for the open scope.
+ *
+ * @param[in] _stream  D_TEST_STDOUT or D_TEST_STDERR.
+ * @return `true` when it is captured.
+ */
+static
+bool
+d_internal_test_capture_one(
+    int _stream
+)
+{
+    struct dj_internal_test_scope_change change =
+        { D_INTERNAL_TEST_SCOPE_CAPTURE, NULL, NULL, NULL, NULL, 0, -1, NULL };
+    int         fd     = 1;
+    FILE* const stream = d_internal_test_capture_stream(_stream,
+                                                        &fd);
+    const size_t mark  = dj_internal_test_scope.frames[
+                             dj_internal_test_scope.depth - 1u].mark;
+    const struct dj_internal_test_scope_change* const held =
+        d_internal_test_capture_find(_stream);
+
+    // captured in this scope already
+    if ( (held) &&
+         ( (size_t)(held - dj_internal_test_scope.changes) >= mark ) )
+    {
+        return true;
+    }
+
+    change.stream = _stream;
+    change.file   = d_internal_test_capture_file();
+
+    // no file to capture into
+    if (!change.file)
+    {
+        return false;
+    }
+
+    (void)fflush(stream);
+
+    // the descriptor kept, then the file's in its place
+    change.saved = d_file_dup_fd(fd);
+
+    if ( (change.saved < 0) ||
+         (d_file_dup2_fd(d_file_descriptor_stream(change.file),
+                         fd) < 0) )
+    {
+        if (change.saved >= 0)
+        {
+            (void)d_file_close_fd(change.saved);
+        }
+
+        (void)fclose(change.file);
+
+        return false;
+    }
+
+    // a capture that cannot be kept is given back at once
+    if (!d_internal_test_scope_add(change))
+    {
+        d_internal_test_capture_end(&change);
+
+        return false;
+    }
+
+    return true;
+}
+
+/*
+d_test_capture
+  Each stream asked for in turn; both are tried even when the first fails.
+*/
+bool
+d_test_capture(
+    int _streams
+)
+{
+    bool captured = true;
+
+    // outside a run, or no stream asked for
+    if ( (dj_internal_test_scope.depth == 0u) ||
+         ( (_streams & (D_TEST_STDOUT | D_TEST_STDERR)) == 0 ) )
+    {
+        return false;
+    }
+
+    // each asked for
+    if (_streams & D_TEST_STDOUT)
+    {
+        captured = d_internal_test_capture_one(D_TEST_STDOUT);
+    }
+
+    if ( (_streams & D_TEST_STDERR) &&
+         (!d_internal_test_capture_one(D_TEST_STDERR)) )
+    {
+        captured = false;
+    }
+
+    return captured;
+}
+
+/**
+ * @brief Reads a file whole from its start, leaving its position at its end
+ *        for what is written next.
+ *
+ * @param[in]  _file    the file.
+ * @param[out] _length  receives how many bytes were read.
+ * @return the bytes and a NUL, the caller's to free; or `NULL`.
+ */
+static
+char*
+d_internal_test_capture_read(
+    FILE*   _file,
+    size_t* _length
+)
+{
+    *_length = 0u;
+
+    // its length, from where writes left it
+    if (fseek(_file,
+              0L,
+              SEEK_END) != 0)
+    {
+        return NULL;
+    }
+
+    const long end = ftell(_file);
+
+    if ( (end < 0L) ||
+         (fseek(_file,
+                0L,
+                SEEK_SET) != 0) )
+    {
+        return NULL;
+    }
+
+    char* const bytes = (char*)malloc((size_t)end + 1u);
+
+    // the bytes, then the position back at the end
+    if (bytes)
+    {
+        *_length          = fread(bytes,
+                                  1u,
+                                  (size_t)end,
+                                  _file);
+        bytes[*_length] = '\0';
+    }
+
+    (void)fseek(_file,
+                0L,
+                SEEK_END);
+
+    return bytes;
+}
+
+/*
+d_test_captured
+  The bytes are kept in the capture, replaced at each call, and freed with it.
+*/
+struct dj_test_text
+d_test_captured(
+    int _stream
+)
+{
+    int                                         fd     = 1;
+    struct dj_internal_test_scope_change* const change =
+        d_internal_test_capture_find(_stream);
+
+    // not captured: no text
+    if (!change)
+    {
+        return d_test_text_cstr(NULL);
+    }
+
+    (void)fflush(d_internal_test_capture_stream(_stream,
+                                                &fd));
+
+    size_t      length = 0u;
+    char* const bytes  = d_internal_test_capture_read(change->file,
+                                                      &length);
+
+    // kept for the caller until the next call or the scope's end
+    free(change->before);
+    change->before = bytes;
+
+    return (bytes) ? d_test_text_buffer(bytes,
+                                        length)
+                   : d_test_text_cstr(NULL);
+}
+
+
+//==============================================================================
+// 10. ENDINGS
+//==============================================================================
+
+// dj_internal_test_ending
+//   variable: the ending check under way: its child, the pipe it says it
+// returned on, and where its output goes; and the last check's output.
+static struct
+{
+    bool   forked;     // a child was made, and not yet judged
+    int    child;      // its process id
+    int    said;       // the pipe's reading end, in the parent
+    int    tell;       // its writing end, in the child
+    int    status;     // how the last child ended, as waitpid gave it
+    FILE*  out;        // the child's standard output
+    FILE*  err;        // its standard error
+    char*  out_text;   // the last check's child's standard output
+    size_t out_length;
+    char*  err_text;   // its standard error
+    size_t err_length;
+} dj_internal_test_ending =
+    { false, 0, -1, -1, 0, NULL, NULL, NULL, 0u, NULL, 0u };
+
+/*
+d_test_ending_fork
+  The parent keeps the child and the pipe for d_test_ending_check; the child's
+standard output and error go to files the parent reads after.
+*/
+bool
+d_test_ending_fork(void)
+{
+    dj_internal_test_ending.forked = false;
+
+#if defined(_WIN32)
+    return false;
+#else
+    int fds[2] = { -1, -1 };
+
+    dj_internal_test_ending.out = d_internal_test_capture_file();
+    dj_internal_test_ending.err = d_internal_test_capture_file();
+
+    // no files, or no pipe: no child
+    if ( (!dj_internal_test_ending.out)  ||
+         (!dj_internal_test_ending.err)  ||
+         (pipe(fds) != 0) )
+    {
+        if (dj_internal_test_ending.out)
+        {
+            (void)fclose(dj_internal_test_ending.out);
+        }
+
+        if (dj_internal_test_ending.err)
+        {
+            (void)fclose(dj_internal_test_ending.err);
+        }
+
+        dj_internal_test_ending.out = NULL;
+        dj_internal_test_ending.err = NULL;
+
+        return false;
+    }
+
+    (void)fflush(NULL);
+
+    const pid_t child = fork();
+
+    // no child
+    if (child < 0)
+    {
+        (void)close(fds[0]);
+        (void)close(fds[1]);
+        (void)fclose(dj_internal_test_ending.out);
+        (void)fclose(dj_internal_test_ending.err);
+        dj_internal_test_ending.out = NULL;
+        dj_internal_test_ending.err = NULL;
+
+        return false;
+    }
+
+    // the child: its output to the files, the pipe kept to say it returned
+    if (child == 0)
+    {
+        (void)close(fds[0]);
+        (void)d_file_dup2_fd(d_file_descriptor_stream(
+                                 dj_internal_test_ending.out),
+                             1);
+        (void)d_file_dup2_fd(d_file_descriptor_stream(
+                                 dj_internal_test_ending.err),
+                             2);
+        dj_internal_test_ending.tell = fds[1];
+
+        return true;
+    }
+
+    (void)close(fds[1]);
+    dj_internal_test_ending.forked = true;
+    dj_internal_test_ending.child  = (int)child;
+    dj_internal_test_ending.said   = fds[0];
+
+    return false;
+#endif  // _WIN32
+}
+
+/*
+d_test_ending_returned
+  The child says it returned, then leaves without the parent's exit handlers
+or buffers.
+*/
+bool
+d_test_ending_returned(void)
+{
+#if !defined(_WIN32)
+    const char returned = 'R';
+
+    (void)fflush(NULL);
+    (void)write(dj_internal_test_ending.tell,
+                &returned,
+                1u);
+    _exit(0);
+#endif  // !_WIN32
+
+    return false;
+}
+
+/*
+d_test_ending_threw
+  As d_test_ending_returned, with 'T' for the parent.
+*/
+bool
+d_test_ending_threw(void)
+{
+#if !defined(_WIN32)
+    const char threw = 'T';
+
+    (void)fflush(NULL);
+    (void)write(dj_internal_test_ending.tell,
+                &threw,
+                1u);
+    _exit(0);
+#endif  // !_WIN32
+
+    return false;
+}
+
+/**
+ * @brief An ending check's text: the expression, and how it should end.
+ *
+ * @param[out] _text   receives the text.
+ * @param[in]  _size   its size.
+ * @param[in]  _how    D_TEST_ENDS_EXIT or D_TEST_ENDS_SIGNAL.
+ * @param[in]  _value  the code or signal, or D_TEST_ENDS_ANY.
+ * @param[in]  _expr   the expression.
+ */
+static
+void
+d_internal_test_ending_text(
+    char*       _text,
+    size_t      _size,
+    int         _how,
+    int         _value,
+    const char* _expr
+)
+{
+    const char* const expr = (_expr) ? _expr : "";
+
+    // by exit, or by a signal; a given one, or any
+    if (_how == D_TEST_ENDS_EXIT)
+    {
+        (void)( (_value == D_TEST_ENDS_ANY)
+                    ? snprintf(_text,
+                               _size,
+                               "%s exits",
+                               expr)
+                    : snprintf(_text,
+                               _size,
+                               "%s exits with %d",
+                               expr,
+                               _value) );
+    }
+    else
+    {
+        (void)( (_value == D_TEST_ENDS_ANY)
+                    ? snprintf(_text,
+                               _size,
+                               "%s ends with a signal",
+                               expr)
+                    : snprintf(_text,
+                               _size,
+                               "%s ends with signal %d",
+                               expr,
+                               _value) );
+    }
+
+    return;
+}
+
+#if ( !defined(_WIN32) ||                                                      \
+      (D_INTERNAL_TEST_SUITE_ENDINGS_UNCHECKED != 0) )
+/**
+ * @brief Records an ending check.
+ *
+ * @param[in,out] _suite    as for d_test_ending_check.
+ * @param[in]     _in_run   as for d_test_ending_check.
+ * @param[in]     _held     whether it held.
+ * @param[in]     _text     its text.
+ * @param[in]     _message  what was found; may be `NULL`.
+ * @param[in]     _file     its file.
+ * @param[in]     _line     its line.
+ * @return `_held`.
+ */
+static
+bool
+d_internal_test_ending_record(
+    struct dj_test_suite* _suite,
+    bool                  _in_run,
+    bool                  _held,
+    const char*           _text,
+    const char*           _message,
+    const char*           _file,
+    int                   _line
+)
+{
+    return (_in_run) ? d_test_suite_require_msg(_held,
+                                                _text,
+                                                _message,
+                                                _file,
+                                                _line)
+                     : d_test_suite_check_msg(_suite,
+                                              _held,
+                                              _text,
+                                              _message,
+                                              _file,
+                                              _line);
+}
+#endif  // a child, or unchecked endings that fail
+
+#if !defined(_WIN32)
+/**
+ * @brief Waits for an ending check's child: what it said on the pipe, its
+ *        end, and its output, kept for d_test_ending_output.
+ *
+ * @return 'R' when it said its expression returned, 'T' when it threw, or
+ *         0; the child's status is kept for d_internal_test_ending_judge.
+ */
+static
+char
+d_internal_test_ending_wait(void)
+{
+    char    said   = 0;
+    ssize_t got    = 0;
+    int     status = 0;
+
+    dj_internal_test_ending.forked = false;
+
+    // whether it said how its expression went, until it closes its end
+    while ( ( (got = read(dj_internal_test_ending.said,
+                          &said,
+                          1u)) < 0 ) &&
+            (errno == EINTR) )
+    {
+    }
+
+    (void)close(dj_internal_test_ending.said);
+
+    // its end, waited for through signals
+    while ( (waitpid((pid_t)dj_internal_test_ending.child,
+                     &status,
+                     0) < 0) &&
+            (errno == EINTR) )
+    {
+    }
+
+    dj_internal_test_ending.status = status;
+
+    // its output, kept for d_test_ending_output
+    free(dj_internal_test_ending.out_text);
+    free(dj_internal_test_ending.err_text);
+    dj_internal_test_ending.out_text =
+        d_internal_test_capture_read(dj_internal_test_ending.out,
+                                     &dj_internal_test_ending.out_length);
+    dj_internal_test_ending.err_text =
+        d_internal_test_capture_read(dj_internal_test_ending.err,
+                                     &dj_internal_test_ending.err_length);
+    (void)fclose(dj_internal_test_ending.out);
+    (void)fclose(dj_internal_test_ending.err);
+    dj_internal_test_ending.out = NULL;
+    dj_internal_test_ending.err = NULL;
+
+    return (got == 1) ? said : (char)0;
+}
+
+/**
+ * @brief Judges how an ending check's child ended against how it should
+ *        have, and says how it did.
+ *
+ * @param[in]  _said     what the child said: 'R', 'T' or 0.
+ * @param[in]  _how      D_TEST_ENDS_EXIT or D_TEST_ENDS_SIGNAL.
+ * @param[in]  _value    the code or signal, or D_TEST_ENDS_ANY.
+ * @param[out] _message  receives how it ended.
+ * @param[in]  _size     its size.
+ * @return `true` when it ended as asked.
+ */
+static
+bool
+d_internal_test_ending_judge(
+    char   _said,
+    int    _how,
+    int    _value,
+    char*  _message,
+    size_t _size
+)
+{
+    const int status = dj_internal_test_ending.status;
+    bool      held   = false;
+
+    // its expression returned or threw, so it ended neither way asked
+    if ( (_said == 'R') ||
+         (_said == 'T') )
+    {
+        (void)snprintf(_message,
+                       _size,
+                       (_said == 'R') ? "it returned"
+                                      : "it threw an exception");
+    }
+    else if (WIFEXITED(status))
+    {
+        held = ( (_how == D_TEST_ENDS_EXIT) &&
+                 ( (_value == D_TEST_ENDS_ANY) ||
+                   (WEXITSTATUS(status) == _value) ) );
+        (void)snprintf(_message,
+                       _size,
+                       "it exited with %d",
+                       WEXITSTATUS(status));
+    }
+    else if (WIFSIGNALED(status))
+    {
+        held = ( (_how == D_TEST_ENDS_SIGNAL) &&
+                 ( (_value == D_TEST_ENDS_ANY) ||
+                   (WTERMSIG(status) == _value) ) );
+        (void)snprintf(_message,
+                       _size,
+                       "it ended with signal %d",
+                       WTERMSIG(status));
+    }
+    else
+    {
+        (void)snprintf(_message,
+                       _size,
+                       "it ended in a way it could not be told");
+    }
+
+    return held;
+}
+#endif  // !_WIN32
+
+/*
+d_test_ending_check
+  With no child, the check was not run: a note, or a failure, as
+D_CFG_TEST_ENDINGS_UNCHECKED says.
+*/
+bool
+d_test_ending_check(
+    struct dj_test_suite* _suite,
+    bool                  _in_run,
+    int                   _how,
+    int                   _value,
+    const char*           _expr,
+    const char*           _file,
+    int                   _line
+)
+{
+    char text[1024] = {0};
+
+    d_internal_test_ending_text(text,
+                                sizeof(text),
+                                _how,
+                                _value,
+                                _expr);
+
+    // no child: not checked
+    if (!dj_internal_test_ending.forked)
+    {
+#if (D_INTERNAL_TEST_SUITE_ENDINGS_UNCHECKED == 0)
+        (void)( (_in_run)
+                    ? d_test_suite_note_current("not checked: %s (no child "
+                                                "process to run it in)",
+                                                text)
+                    : d_test_suite_note(_suite,
+                                        "not checked: %s (no child "
+                                        "process to run it in)",
+                                        text) );
+
+        return true;
+#else
+        return d_internal_test_ending_record(_suite,
+                                             _in_run,
+                                             false,
+                                             text,
+                                             "not checked: no child process "
+                                             "to run it in",
+                                             _file,
+                                             _line);
+#endif  // D_INTERNAL_TEST_SUITE_ENDINGS_UNCHECKED == 0
+    }
+
+#if defined(_WIN32)
+    // no child is made here, so none is judged
+    (void)_file;
+    (void)_line;
+
+    return false;
+#else
+    char       message[128] = {0};
+    const char said         = d_internal_test_ending_wait();
+    const bool held         = d_internal_test_ending_judge(said,
+                                                           _how,
+                                                           _value,
+                                                           message,
+                                                           sizeof(message));
+
+    return d_internal_test_ending_record(_suite,
+                                         _in_run,
+                                         held,
+                                         text,
+                                         (held) ? NULL : message,
+                                         _file,
+                                         _line);
+#endif  // _WIN32
+}
+
+/*
+d_test_ending_output
+  The last check's child's output, kept until the next check; before any, or
+where it could not be read, no text.
+*/
+struct dj_test_text
+d_test_ending_output(
+    int _stream
+)
+{
+    const char* const text   = (_stream == D_TEST_STDERR)
+                                   ? dj_internal_test_ending.err_text
+                                   : dj_internal_test_ending.out_text;
+    const size_t      length = (_stream == D_TEST_STDERR)
+                                   ? dj_internal_test_ending.err_length
+                                   : dj_internal_test_ending.out_length;
+
+    return (text) ? d_test_text_buffer(text,
+                                       length)
+                  : d_test_text_cstr(NULL);
 }

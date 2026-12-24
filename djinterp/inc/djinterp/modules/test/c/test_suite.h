@@ -63,6 +63,9 @@
 * mode, time limits, listeners, hooks, paused tests, array diffs, whether a
 * failing check stops in a debugger (--break), and whether a test's temporary
 * directory is kept (--keep-temp).
+*   A test may capture what it writes to the standard output and error
+* (d_test_capture, 3.12), and check that an expression ends the process, by
+* exit or by a signal, in a child process (D_TEST_EXPECT_EXIT, 4.4).
 * d_test_run_modules reads each from its command-line flag, and a report
 * builder's three more (output/test_report_runner.h); --help lists them.
 *   A run tells its listeners what happens in it, as the event alphabet's
@@ -146,6 +149,12 @@ TABLE OF CONTENTS
          1.  D_TEST_SUITE_KEEP_TEMP_NEVER
          2.  D_TEST_SUITE_KEEP_TEMP_FAILED
          3.  D_TEST_SUITE_KEEP_TEMP_ALWAYS
+    14. Output and endings
+         1.  D_TEST_STDOUT
+         2.  D_TEST_STDERR
+         3.  D_TEST_ENDS_EXIT
+         4.  D_TEST_ENDS_SIGNAL
+         5.  D_TEST_ENDS_ANY
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -182,6 +191,8 @@ TABLE OF CONTENTS
     9.  Listeners, hooks and pausing
     10. Comparing arrays
     11. Breaking into a debugger
+    12. Capturing output
+    13. Endings
 4.  CHECK MACROS
     ------------
     1.  Imperative checks
@@ -204,6 +215,13 @@ TABLE OF CONTENTS
     3.  Spec rows
          1.  D_TEST_CASE
          2.  D_TEST_CASE_TIMEOUT
+    4.  Endings
+         1.  D_TEST_EXPECT_EXIT
+         2.  D_TEST_REQUIRE_EXIT
+         3.  D_TEST_CHECK_EXIT
+         4.  D_TEST_EXPECT_SIGNAL
+         5.  D_TEST_REQUIRE_SIGNAL
+         6.  D_TEST_CHECK_SIGNAL
 */
 
 #ifndef DJINTERP_C_TEST_SUITE_H
@@ -228,6 +246,9 @@ TABLE OF CONTENTS
     #include "../../../c/option/option_env.h"           // dj_option_env
     #include "../../../c/option/option_env_registry.h"  // the registry
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE
+#if defined(__cplusplus)
+    #include "../../../env/cpp/env_cpp98.h"  // D_ENV_CPP98_HAS_EXCEPTION
+#endif  // __cplusplus
 
 
 D_EXTERN_C_BEGIN
@@ -516,6 +537,37 @@ struct dj_ostream;
 // D_TEST_SUITE_KEEP_TEMP_ALWAYS
 //   constant: every test's temporary directory is kept, and named.
 #define D_TEST_SUITE_KEEP_TEMP_ALWAYS  2
+
+// 1.14   Output and endings
+//------------------------------------------------------------------------------
+// 1.14.1
+// D_TEST_STDOUT
+//   constant: the standard output, for d_test_capture and the outputs an
+// ending check keeps; a bit, so it combines with D_TEST_STDERR.
+#define D_TEST_STDOUT       1
+
+// 1.14.2
+// D_TEST_STDERR
+//   constant: the standard error.
+#define D_TEST_STDERR       2
+
+// 1.14.3
+// D_TEST_ENDS_EXIT
+//   constant: an ending check asks that its expression end the process by
+// exit, with a code.
+#define D_TEST_ENDS_EXIT    1
+
+// 1.14.4
+// D_TEST_ENDS_SIGNAL
+//   constant: an ending check asks that its expression end the process by a
+// signal: a crash, an abort, a kill.
+#define D_TEST_ENDS_SIGNAL  2
+
+// 1.14.5
+// D_TEST_ENDS_ANY
+//   constant: an ending check's code or signal: any, so long as the process
+// ends that way.
+#define D_TEST_ENDS_ANY     (-1)
 
 
 //==============================================================================
@@ -1751,6 +1803,123 @@ d_test_suite_set_break_default(
 bool
 d_test_suite_debugger_attached(void);
 
+// 3.12   Capturing output
+//------------------------------------------------------------------------------
+// A test captures what it writes to the standard output or error, for the
+// open scope's length (test_scope.h), and compares it as any text: what the
+// stream got goes to a temporary file in its place, and is read back as a
+// text, until the scope ends and the stream is as it was.
+
+/**
+ * @brief Captures the standard output, error or both, until the open scope
+ *        ends: what is written to them is kept instead of shown.
+ *
+ * @note A C stream is flushed before it is captured and read. A C++ program
+ *       that turned std::ios::sync_with_stdio off flushes std::cout itself
+ *       before d_test_captured.
+ *
+ * @param[in] _streams  D_TEST_STDOUT, D_TEST_STDERR, or both or'd; one
+ *                      captured already in the scope is left as it is.
+ * @return `true` when each asked for is captured; `false` outside a run, or
+ *         when a stream could not be, and then that one is not.
+ */
+bool
+d_test_capture(
+    int _streams
+);
+
+/**
+ * @brief What a captured stream got since d_test_capture.
+ *
+ * @param[in] _stream  D_TEST_STDOUT or D_TEST_STDERR.
+ * @return the bytes, as a text for d_test_suite_check_text, valid until the
+ *         next call for the stream or the scope's end; no text, which fails
+ *         a comparison, for a stream not captured.
+ */
+struct dj_test_text
+d_test_captured(
+    int _stream
+);
+
+// 3.13   Endings
+//------------------------------------------------------------------------------
+// An ending check (D_TEST_EXPECT_EXIT, D_TEST_EXPECT_SIGNAL, 4.4) runs its
+// expression in a child process and judges how the child ended: by exit
+// with a code, by a signal, or by returning, which ends neither way. The
+// child's standard output and error are kept, for d_test_ending_output. A
+// child that ends by a signal keeps only what it flushed: its standard output
+// goes to a file, so it is fully buffered, and a crash loses what is unflushed.
+// Where fork does not exist the expression is not run, and the check notes
+// that, or fails, as D_CFG_TEST_ENDINGS_UNCHECKED says. In C++11 and later
+// with exceptions, an exception that leaves the expression ends the child
+// too, and the check fails saying so; in C++98 the expression must not
+// throw. The macros call the functions below; a test does not.
+
+/**
+ * @brief Starts an ending check: forks, the child's output going to files
+ *        the parent reads.
+ *
+ * @return `true` in the child, which runs the expression; `false` in the
+ *         parent, and where there was no child.
+ */
+bool
+d_test_ending_fork(void);
+
+/**
+ * @brief Ends the child of an ending check whose expression returned,
+ *        telling the parent so.
+ *
+ * @return never; `false`, for the macros' expression.
+ */
+bool
+d_test_ending_returned(void);
+
+/**
+ * @brief Ends the child of an ending check whose expression threw, telling
+ *        the parent so; the C++ forms of the macros call it.
+ *
+ * @return never; `false`, for the macros' expression.
+ */
+bool
+d_test_ending_threw(void);
+
+/**
+ * @brief Judges the child of an ending check, and records the check.
+ *
+ * @param[in,out] _suite   the suite, when `_in_run` is `false`.
+ * @param[in]     _in_run  `true` for the suite being run or the sink (the
+ *                         EXPECT and REQUIRE forms); `false` for `_suite`.
+ * @param[in]     _how     D_TEST_ENDS_EXIT or D_TEST_ENDS_SIGNAL.
+ * @param[in]     _value   the code or signal, or D_TEST_ENDS_ANY.
+ * @param[in]     _expr    the expression, as written.
+ * @param[in]     _file    the check's file.
+ * @param[in]     _line    its line.
+ * @return `true` when the child ended as asked.
+ */
+bool
+d_test_ending_check(
+    struct dj_test_suite* _suite,
+    bool                  _in_run,
+    int                   _how,
+    int                   _value,
+    const char*           _expr,
+    const char*           _file,
+    int                   _line
+);
+
+/**
+ * @brief What the last ending check's child wrote to its standard output or
+ *        error.
+ *
+ * @param[in] _stream  D_TEST_STDOUT or D_TEST_STDERR.
+ * @return the bytes, as a text, valid until the next ending check; no text,
+ *         which fails a comparison, before any.
+ */
+struct dj_test_text
+d_test_ending_output(
+    int _stream
+);
+
 
 //==============================================================================
 // 4.  CHECK MACROS
@@ -2019,6 +2188,200 @@ d_test_suite_debugger_attached(void);
 //   macro: D_TEST_CASE with the test's own time limit, in milliseconds.
 #define D_TEST_CASE_TIMEOUT(_fn, _descriptor, _timeout_ms)                    \
     { #_fn, (_descriptor), &_fn, (unsigned long)(_timeout_ms) }
+
+// 4.4    Endings
+//------------------------------------------------------------------------------
+// Each runs its expression once, in a child process, and judges how the child
+// ended (3.13). The code or signal comes first and the expression last, which
+// may hold commas where the preprocessor has variadic macros (everywhere but
+// ISO C++98).
+#if D_ENV_PP_HAS_VARIADIC_MACROS
+    D_ENV_PP_VARIADIC_QUIET_BEGIN
+
+    // D_INTERNAL_TEST_ENDING_RUN
+    //   macro: the child's part of an ending check: the expression, and in
+    // C++11 and later with exceptions, any exception that leaves it caught
+    // and told to the parent, so the child never goes on into the test.
+    #if ( defined(__cplusplus)           &&                                   \
+          D_ENV_LANG_IS_CPP11_OR_HIGHER  &&                                   \
+          D_ENV_CPP98_HAS_EXCEPTION )
+        #define D_INTERNAL_TEST_ENDING_RUN(...)                               \
+            ( [&]() -> void                                                   \
+              {                                                               \
+                  try                                                         \
+                  {                                                           \
+                      (void)(__VA_ARGS__);                                    \
+                  }                                                           \
+                  catch (...)                                                 \
+                  {                                                           \
+                      (void)d_test_ending_threw();                            \
+                  }                                                           \
+              }() )
+    #else
+        #define D_INTERNAL_TEST_ENDING_RUN(...)                               \
+            ( (void)(__VA_ARGS__) )
+    #endif  // C++11 with exceptions
+
+    // 4.4.1
+    // D_TEST_EXPECT_EXIT
+    //   macro: checks that the expression ends the process by exit with
+    // `_code`, or D_TEST_ENDS_ANY for any; gives the check's result.
+    #define D_TEST_EXPECT_EXIT(_code, ...)                                    \
+        ( (d_test_ending_fork())                                              \
+              ? ( D_INTERNAL_TEST_ENDING_RUN(__VA_ARGS__),                    \
+                  d_test_ending_returned() )                                  \
+              : d_test_ending_check(NULL,                                     \
+                                    true,                                     \
+                                    D_TEST_ENDS_EXIT,                         \
+                                    (_code),                                  \
+                                    #__VA_ARGS__,                             \
+                                    __FILE__,                                 \
+                                    __LINE__) )
+
+    // 4.4.2
+    // D_TEST_REQUIRE_EXIT
+    //   macro: D_TEST_EXPECT_EXIT, returning false from the test when it
+    // fails.
+    #define D_TEST_REQUIRE_EXIT(_code, ...)                                   \
+        do                                                                    \
+        {                                                                     \
+            if (!D_TEST_EXPECT_EXIT(_code,                                    \
+                                    __VA_ARGS__))                             \
+            {                                                                 \
+                return false;                                                 \
+            }                                                                 \
+        } while (0)
+
+    // 4.4.3
+    // D_TEST_CHECK_EXIT
+    //   macro: D_TEST_EXPECT_EXIT, recorded in the suite given.
+    #define D_TEST_CHECK_EXIT(_suite, _code, ...)                             \
+        ( (d_test_ending_fork())                                              \
+              ? ( D_INTERNAL_TEST_ENDING_RUN(__VA_ARGS__),                    \
+                  d_test_ending_returned() )                                  \
+              : d_test_ending_check((_suite),                                 \
+                                    false,                                    \
+                                    D_TEST_ENDS_EXIT,                         \
+                                    (_code),                                  \
+                                    #__VA_ARGS__,                             \
+                                    __FILE__,                                 \
+                                    __LINE__) )
+
+    // 4.4.4
+    // D_TEST_EXPECT_SIGNAL
+    //   macro: checks that the expression ends the process by `_signal`, or
+    // D_TEST_ENDS_ANY for any; gives the check's result.
+    #define D_TEST_EXPECT_SIGNAL(_signal, ...)                                \
+        ( (d_test_ending_fork())                                              \
+              ? ( D_INTERNAL_TEST_ENDING_RUN(__VA_ARGS__),                    \
+                  d_test_ending_returned() )                                  \
+              : d_test_ending_check(NULL,                                     \
+                                    true,                                     \
+                                    D_TEST_ENDS_SIGNAL,                       \
+                                    (_signal),                                \
+                                    #__VA_ARGS__,                             \
+                                    __FILE__,                                 \
+                                    __LINE__) )
+
+    // 4.4.5
+    // D_TEST_REQUIRE_SIGNAL
+    //   macro: D_TEST_EXPECT_SIGNAL, returning false from the test when it
+    // fails.
+    #define D_TEST_REQUIRE_SIGNAL(_signal, ...)                               \
+        do                                                                    \
+        {                                                                     \
+            if (!D_TEST_EXPECT_SIGNAL(_signal,                                \
+                                      __VA_ARGS__))                           \
+            {                                                                 \
+                return false;                                                 \
+            }                                                                 \
+        } while (0)
+
+    // 4.4.6
+    // D_TEST_CHECK_SIGNAL
+    //   macro: D_TEST_EXPECT_SIGNAL, recorded in the suite given.
+    #define D_TEST_CHECK_SIGNAL(_suite, _signal, ...)                         \
+        ( (d_test_ending_fork())                                              \
+              ? ( D_INTERNAL_TEST_ENDING_RUN(__VA_ARGS__),                    \
+                  d_test_ending_returned() )                                  \
+              : d_test_ending_check((_suite),                                 \
+                                    false,                                    \
+                                    D_TEST_ENDS_SIGNAL,                       \
+                                    (_signal),                                \
+                                    #__VA_ARGS__,                             \
+                                    __FILE__,                                 \
+                                    __LINE__) )
+
+    D_ENV_PP_VARIADIC_QUIET_END
+#else
+    #define D_TEST_EXPECT_EXIT(_code, _expr)                                  \
+        ( (d_test_ending_fork())                                              \
+              ? ( (void)(_expr),                                              \
+                  d_test_ending_returned() )                                  \
+              : d_test_ending_check(NULL,                                     \
+                                    true,                                     \
+                                    D_TEST_ENDS_EXIT,                         \
+                                    (_code),                                  \
+                                    #_expr,                                   \
+                                    __FILE__,                                 \
+                                    __LINE__) )
+
+    #define D_TEST_CHECK_EXIT(_suite, _code, _expr)                           \
+        ( (d_test_ending_fork())                                              \
+              ? ( (void)(_expr),                                              \
+                  d_test_ending_returned() )                                  \
+              : d_test_ending_check((_suite),                                 \
+                                    false,                                    \
+                                    D_TEST_ENDS_EXIT,                         \
+                                    (_code),                                  \
+                                    #_expr,                                   \
+                                    __FILE__,                                 \
+                                    __LINE__) )
+
+    #define D_TEST_EXPECT_SIGNAL(_signal, _expr)                              \
+        ( (d_test_ending_fork())                                              \
+              ? ( (void)(_expr),                                              \
+                  d_test_ending_returned() )                                  \
+              : d_test_ending_check(NULL,                                     \
+                                    true,                                     \
+                                    D_TEST_ENDS_SIGNAL,                       \
+                                    (_signal),                                \
+                                    #_expr,                                   \
+                                    __FILE__,                                 \
+                                    __LINE__) )
+
+    #define D_TEST_CHECK_SIGNAL(_suite, _signal, _expr)                       \
+        ( (d_test_ending_fork())                                              \
+              ? ( (void)(_expr),                                              \
+                  d_test_ending_returned() )                                  \
+              : d_test_ending_check((_suite),                                 \
+                                    false,                                    \
+                                    D_TEST_ENDS_SIGNAL,                       \
+                                    (_signal),                                \
+                                    #_expr,                                   \
+                                    __FILE__,                                 \
+                                    __LINE__) )
+
+    #define D_TEST_REQUIRE_EXIT(_code, _expr)                                 \
+        do                                                                    \
+        {                                                                     \
+            if (!D_TEST_EXPECT_EXIT(_code,                                    \
+                                    _expr))                                   \
+            {                                                                 \
+                return false;                                                 \
+            }                                                                 \
+        } while (0)
+
+    #define D_TEST_REQUIRE_SIGNAL(_signal, _expr)                             \
+        do                                                                    \
+        {                                                                     \
+            if (!D_TEST_EXPECT_SIGNAL(_signal,                                \
+                                      _expr))                                 \
+            {                                                                 \
+                return false;                                                 \
+            }                                                                 \
+        } while (0)
+#endif  // D_ENV_PP_HAS_VARIADIC_MACROS
 
 D_EXTERN_C_END
 

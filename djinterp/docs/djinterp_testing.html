@@ -2361,6 +2361,39 @@ nothing and answer <code>false</code> or <code>NULL</code>. A runner
 that is neither face's opens and closes the scopes itself with
 <code>d_test_scope_open</code> and <code>d_test_scope_close</code>.
 Scopes are not thread-safe, as a suite is not.</p>
+<p><strong>Output and endings.</strong>
+<code>d_test_capture(D_TEST_STDOUT | D_TEST_STDERR)</code> captures the
+standard output, error or both for the test's scope: what is written
+goes to a temporary file in the stream's place, and
+<code>d_test_captured(stream)</code> gives what it got so far as a
+text, to compare with <code>D_TEST_REQUIRE_TEXT</code> (12.6). A second
+call in the same scope keeps the first capture, and as the test ends
+the stream is as it was; a stream not captured gives no text, which
+fails a comparison. A C stream is flushed before it is captured and
+read. C++'s <code>std::cout</code> and <code>std::cerr</code> go
+through them unless <code>sync_with_stdio(false)</code> was called, and
+then the test flushes them itself.
+<code>D_TEST_REQUIRE_EXIT(code, expr)</code> runs the expression once,
+in a child process, and checks that it ends the process by exit with
+the code, or with any for <code>D_TEST_ENDS_ANY</code>;
+<code>D_TEST_REQUIRE_SIGNAL(signal, expr)</code> checks that it ends by
+the signal, or by any. Each has an <code>EXPECT</code> form and a
+<code>CHECK(suite, ...)</code> form, as the exception checks do; the
+code or signal comes first, and the expression may hold commas where
+the preprocessor has variadic macros. A failure says how the child did
+end: <code>it returned</code>, <code>it exited with N</code>,
+<code>it ended with signal N</code>, or <code>it threw an
+exception</code>. In C++11 and up with exceptions, an exception that
+leaves the expression ends the child there, so the child never goes on
+into the test; in C++98 the expression must not throw. What the child
+wrote is kept: <code>d_test_ending_output(stream)</code> gives the last
+check's, until the next. Its standard output goes to a file, so it is
+fully buffered: a child that ends by a signal keeps only what it
+flushed. An ending check needs no <code>isolate</code> mode, since it
+forks for its expression alone. Where fork does not exist, as on
+Windows, the expression is not run: the check notes <code>not checked:
+... (no child process to run it in)</code> and counts nothing, or, with
+<code>D_CFG_TEST_ENDINGS_UNCHECKED</code> 1, fails.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>

@@ -599,6 +599,9 @@ d_internal_tests_test_suite_limits_has(
         return true;
     }
 
+    // the marks are written and read with fopen, off Windows, where no
+    // child process runs a test
+    #if !defined(_WIN32)
     // dj_internal_tests_test_suite_limits_marks
     //   variable: the outer test's directory, where the inner tests' child
     // processes leave what the parent then reads.
@@ -714,6 +717,8 @@ d_internal_tests_test_suite_limits_has(
 
         return true;
     }
+
+    #endif  // !defined(_WIN32)
 
     /*
     d_tests_test_suite_limits_isolate_scope

@@ -19,7 +19,7 @@
 #include <errno.h>   // ENOENT
 #include <stdio.h>   // FILE, fopen, fputs, fclose, snprintf
 #include <stdlib.h>  // free
-#include <string.h>  // strcmp, strlen, strncpy
+#include <string.h>  // strcmp, strlen
 // djinterp
 #include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_dup, d_setenv
 #include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_get_current
@@ -127,9 +127,10 @@ d_internal_tests_test_suite_scope_dir_one(void)
     D_TEST_REQUIRE(dir == again);
     D_TEST_REQUIRE(d_dir_exists(dir));
     D_TEST_REQUIRE(d_internal_tests_test_suite_scope_touch(dir));
-    (void)strncpy(dj_internal_tests_test_suite_scope_seen.first,
-                  dir,
-                  sizeof(dj_internal_tests_test_suite_scope_seen.first) - 1u);
+    (void)snprintf(dj_internal_tests_test_suite_scope_seen.first,
+                   sizeof(dj_internal_tests_test_suite_scope_seen.first),
+                   "%s",
+                   dir);
 
     return true;
 }
@@ -140,9 +141,10 @@ d_internal_tests_test_suite_scope_dir_two(void)
     const char* const dir = d_test_temp_dir();
 
     D_TEST_REQUIRE(dir != NULL);
-    (void)strncpy(dj_internal_tests_test_suite_scope_seen.second,
-                  dir,
-                  sizeof(dj_internal_tests_test_suite_scope_seen.second) - 1u);
+    (void)snprintf(dj_internal_tests_test_suite_scope_seen.second,
+                   sizeof(dj_internal_tests_test_suite_scope_seen.second),
+                   "%s",
+                   dir);
 
     return true;
 }
@@ -153,9 +155,10 @@ d_internal_tests_test_suite_scope_dir_fails(void)
     const char* const dir = d_test_temp_dir();
 
     D_TEST_REQUIRE(dir != NULL);
-    (void)strncpy(dj_internal_tests_test_suite_scope_seen.first,
-                  dir,
-                  sizeof(dj_internal_tests_test_suite_scope_seen.first) - 1u);
+    (void)snprintf(dj_internal_tests_test_suite_scope_seen.first,
+                   sizeof(dj_internal_tests_test_suite_scope_seen.first),
+                   "%s",
+                   dir);
     D_TEST_EXPECT(1 + 1 == 3);
 
     return true;
