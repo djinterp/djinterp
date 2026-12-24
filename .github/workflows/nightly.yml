@@ -70,7 +70,14 @@ jobs:
             flags: >-
               -fsanitize=address,undefined -fno-sanitize-recover=undefined
               -fno-sanitize=enum
-            tests: --label-exclude needs-server
+            # dawk's check of its tokens against clang's, over all 6,605 C
+            # and C++ files of the tree, takes five minutes as built and
+            # more than its hour under these two. The other jobs run it;
+            # here dawk's lexer runs in its own suites, same_tokens and
+            # rules among them
+            tests: >-
+              --label-exclude needs-server
+              --exclude-regex '^djinterp_dawk_clang_tokens$'
             suites: all
           - name: thread
             # it follows POSIX threads and their locks, and not C11's, which
