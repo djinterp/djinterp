@@ -2799,6 +2799,138 @@ bool d_internal_linear(void)
 }
 
 /*
+d_internal_family_rank
+  How two families of one node compare in the forest's order: by production,
+then child count, then each child in turn by where it ends and then by its
+index. -1, 0 or 1.
+*/
+static
+int d_internal_family_rank(
+    const struct dj_parsegen_forest*        _forest,
+    const struct dj_parsegen_forest_family* _a,
+    const struct dj_parsegen_forest_family* _b
+)
+{
+    // the production, then the child count
+    if ( (_a->production != _b->production)    ||
+         (_a->child_count != _b->child_count)  )
+    {
+        return ( (_a->production < _b->production)  ||
+                 ( (_a->production == _b->production) &&
+                   (_a->child_count < _b->child_count) ) ) ? -1 : 1;
+    }
+
+    // each child, by where it ends, then by its index
+    for (uint32_t at = 0u; at < _a->child_count; at++)
+    {
+        const uint32_t x = _forest->children[_a->first_child + at];
+        const uint32_t y = _forest->children[_b->first_child + at];
+
+        // a child that ends sooner, or has the lower index, comes first
+        if ( (_forest->nodes[x].end != _forest->nodes[y].end)  ||
+             (x != y)                                          )
+        {
+            return ( (_forest->nodes[x].end < _forest->nodes[y].end)  ||
+                     ( (_forest->nodes[x].end == _forest->nodes[y].end) &&
+                       (x < y) ) ) ? -1 : 1;
+        }
+    }
+
+    return 0;
+}
+
+/*
+d_internal_families_rise
+  Whether every node's families rise in the forest's order, two never equal;
+`_shared` receives how many neighbours share their production and first child,
+so that a later child decides.
+*/
+static
+bool d_internal_families_rise(
+    const struct dj_parsegen_forest* _forest,
+    uint32_t*                        _shared
+)
+{
+    *_shared = 0u;
+
+    // each node's neighbouring families
+    for (uint32_t node = 0u; node < _forest->node_count; node++)
+    {
+        const struct dj_parsegen_forest_node* const n = &_forest->nodes[node];
+
+        // each family after the first, against the one before it
+        for (uint32_t at = 1u; at < n->family_count; at++)
+        {
+            const struct dj_parsegen_forest_family* const a =
+                &_forest->families[n->first_family + at - 1u];
+            const struct dj_parsegen_forest_family* const b =
+                &_forest->families[n->first_family + at];
+
+            // out of order, or two the same
+            if (d_internal_family_rank(_forest, a, b) >= 0)
+            {
+                return false;
+            }
+
+            // the same production and first child: a later child decided
+            if ( (a->production == b->production)     &&
+                 (a->child_count > 1u)                &&
+                 (_forest->children[a->first_child] ==
+                  _forest->children[b->first_child])  )
+            {
+                (*_shared)++;
+            }
+        }
+    }
+
+    return true;
+}
+
+/*
+d_internal_seal_order
+  Each node's families come in the forest's order, child by child.
+  Tests the following:
+  - in `s = a a a a` with `a = "x" / "x" "x" / "x" "x" "x"`, over eight
+    "x", every node's families rise by production, child count, and each
+    child's end and index in turn
+  - s's families split the eight four ways, so many share their first child
+    and some their second as well: a later child decides their order
+*/
+static
+bool d_internal_seal_order(void)
+{
+    struct dj_tests_general_kit  kit;
+    struct dj_tests_general_spec spec;
+    struct dj_parsegen_forest    forest;
+    uint32_t                     shared = 0u;
+    bool                         ok     = false;
+
+    // the kit the spec and the parse live in
+    if (!d_internal_kit_open(&kit))
+    {
+        return false;
+    }
+
+    // the spec read, and eight x parsed by it
+    if ( (d_internal_spec_open(&kit, &spec,
+                               "s = a a a a\n"
+                               "a = \"x\" / \"x\" \"x\" / \"x\" \"x\" \"x\"\n",
+                               NULL, 0u, NULL, 0u))                         &&
+         (d_parsegen_parse_bytes(spec.reader.tables, "xxxxxxxx", 8u, NULL,
+                                 &kit.arena, &forest, NULL) == 0)           )
+    {
+        ok = ( (forest.status == (uint32_t)D_PARSEGEN_PARSE_OK)  &&
+               (d_internal_families_rise(&forest, &shared))      &&
+               (shared >= 8u)                                    );
+    }
+
+    d_internal_spec_close(&spec);
+    d_internal_kit_close(&kit);
+
+    return ok;
+}
+
+/*
 d_internal_sentence
   Parses words, each a terminal's name, with tables. `_edges` holds the
 lattice, which outlives the forest. False when a word names no terminal or the
@@ -3965,6 +4097,7 @@ const struct dj_tests_section d_tests_parsegen_general[] =
     { "parsegen_general_stacks",         d_internal_stacks         },
     { "parsegen_general_limits",         d_internal_limits         },
     { "parsegen_general_linear",         d_internal_linear         },
+    { "parsegen_general_seal_order",     d_internal_seal_order     },
     { "parsegen_general_abnf_read",      d_internal_abnf_read      },
     { "parsegen_general_utf8",           d_internal_utf8           },
     { "parsegen_general_abnf_checks",    d_internal_abnf_checks    },

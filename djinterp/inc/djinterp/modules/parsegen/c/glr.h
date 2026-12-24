@@ -32,7 +32,10 @@
 * handle and its children's attribute values, the hook rejects the reduction
 * or gives the new node's value and a cost. A constraint between children
 * therefore prunes during the parse, not after it. Values are PODs of a size
-* the caller sets, at least 64 bits; with no hook there are none.
+* the caller sets, at least 64 bits; with no hook there are none. The hook's
+* answer must be a function of its arguments: a reduction found on several
+* stacks at once - the same production over the same children - may be
+* offered to it once, and its answer then stands for every stack.
 *
 *   THE FOREST is keyed by symbol, span and value: reductions whose
 * values differ are never packed into one node, so a constraint checked at a
@@ -90,7 +93,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/glr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

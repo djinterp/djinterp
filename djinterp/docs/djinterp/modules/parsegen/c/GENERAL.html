@@ -411,6 +411,24 @@ them.</li>
 <li><strong>Empty derivations are evaluated once per parse.</strong> They
 are shared by every position, keyed by value, and their spans are
 <code>D_PARSEGEN_NO_POSITION</code>; a tree places them where the walk is.</li>
+<li><strong>A reduction delivers each run of children once.</strong> The
+paths of one reduction that pass through different stack nodes at the same
+positions often carry the same children. The first of them runs the reduce
+hook and finds its nodes and families; the rest only link those nodes, and
+a link made already is not sought again. Nothing is made in another order,
+so the forest and the stacks are those a path-by-path walk makes, node for
+node; the hook, which may see a run once for all its stacks, must answer
+the same arguments the same way. A walk of one path, as every walk is on tables without
+conflicts, starts no memo. Forty parses of the fuzzer's slowest grammar
+take 3 to 4 seconds, where they took 9 to 10; with a value hook, the fuzz
+corpus's grammars take 105 seconds, where they took 233 (gcc 13,
+<code>-O2</code>).</li>
+<li><strong>A node's families are sealed level by level.</strong> Their
+order is by production and child count, then by each child in turn, by
+where it ends and then by its index, then by the family's own index. The
+seal sorts a node's families by the first of these, then each stretch that
+ties by the next, on packed 64-bit keys, so no comparison reads the forest:
+a forest of eight million families seals in 4 seconds, not 16.</li>
 <li><strong>Headers name the arena only by pointer.</strong> Parsegen's
 headers declare <code>struct dj_arena;</code> rather than include
 <code>memory/arena.h</code>. That is why they compile at C++98: the memory
@@ -488,6 +506,12 @@ and a half times as long.</p>
 <h2>Open, and not done</h2>
 
 <ul>
+<li><strong>The forest is not binarized.</strong> A reduction still walks
+every path of its length, and a family holds all of a production's
+children, so on a grammar with many conflicts the work grows as a power of
+the input set by the longest rule. A binarized forest (BRNGLR), cubic on
+any grammar, is to be designed after 0.9.0, as an option beside the forest
+here (the owner's choice of 12-22).</li>
 <li><strong>C++98.</strong> Every parsegen header compiles at C++98 and
 C++03. The suites do not run there: the runner's C++ floor is C++11, and
 <code>arena.h</code>, which the tests include, does not compile below

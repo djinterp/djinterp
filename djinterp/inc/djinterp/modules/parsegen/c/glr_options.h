@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/modules/parsegen/c/glr_options.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -78,7 +78,9 @@ TABLE OF CONTENTS
 //   type: called at each reduction: the production, its handle,
 // its children's values in order, and the span; writes the new node's value
 // and a cost. Returns 1 to accept the reduction, 0 to reject it. An empty
-// derivation's span is D_PARSEGEN_NO_POSITION at both ends.
+// derivation's span is D_PARSEGEN_NO_POSITION at both ends. The same
+// arguments must give the same answer: a reduction found on several stacks at
+// once may be offered once, and the answer then stands for each.
 typedef int (*dj_parsegen_reduce_fn)(void*              _ctx,
                                      uint32_t           _production,
                                      uint32_t           _handle,
