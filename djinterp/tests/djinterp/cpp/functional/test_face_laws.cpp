@@ -80,15 +80,15 @@ int main()
     std::printf("djinterp [functional] C++ face: Layout / Cost / Parity\n");
 
     // ---- Cost law: a wrapper adds nothing -------------------------------
-    ck(sizeof(reducer)   == sizeof(dj_reducer),   "reducer costs its C struct");
-    ck(sizeof(semigroup) == sizeof(dj_semigroup), "semigroup costs its C struct");
-    ck(sizeof(monoid)    == sizeof(dj_monoid),    "monoid costs its C struct");
-    ck(sizeof(producer)  == sizeof(dj_producer),  "producer costs its C struct");
+    ck(sizeof(DReducer)   == sizeof(dj_reducer),   "reducer costs its C struct");
+    ck(sizeof(DSemigroup) == sizeof(dj_semigroup), "semigroup costs its C struct");
+    ck(sizeof(DMonoid)    == sizeof(dj_monoid),    "monoid costs its C struct");
+    ck(sizeof(DProducer)  == sizeof(dj_producer),  "producer costs its C struct");
 
     // ---- Layout law: the cell IS the C layout, from the shared macro ----
     {
         D_MAYBE_DECLARE(c_cell, intmax_t);
-        typedef maybe<intmax_t>::cell cpp_cell;
+        typedef DMaybe<intmax_t>::cell cpp_cell;
 
         ck(sizeof(cpp_cell) == sizeof(struct c_cell),
            "maybe cell: C and C++ agree on size");
@@ -99,7 +99,7 @@ int main()
     }
     {
         D_RESULT_DECLARE(c_rcell, intmax_t, intmax_t);
-        typedef result<intmax_t, intmax_t>::cell cpp_rcell;
+        typedef DResult<intmax_t, intmax_t>::cell cpp_rcell;
 
         ck(sizeof(cpp_rcell) == sizeof(struct c_rcell),
            "result cell: C and C++ agree on size");
@@ -110,7 +110,7 @@ int main()
     }
 
     // ---- no vtable anywhere in the face --------------------------------
-    ck(sizeof(reducer) == sizeof(fn_reducer_step) + sizeof(void*),
+    ck(sizeof(DReducer) == sizeof(fn_reducer_step) + sizeof(void*),
        "no virtual functions in core types");
 
     // ---- Parity: face result == core result, same inputs ---------------
@@ -119,7 +119,7 @@ int main()
         intmax_t via_face = 0;
         intmax_t via_core = 0;
 
-        monoid   m = monoid::sum_intmax();
+        DMonoid   m = DMonoid::sum_intmax();
         dj_monoid c = d_monoid_sum_intmax();
 
         m.mconcat(data, 4, &via_face);
@@ -134,7 +134,7 @@ int main()
     }
     {
         // the forgetful map must land on the same semigroup the C one does
-        monoid m = monoid::sum_intmax();
+        DMonoid m = DMonoid::sum_intmax();
         dj_monoid c = d_monoid_sum_intmax();
 
         ck(m.forget().core().value_size ==
@@ -145,26 +145,26 @@ int main()
     }
     {
         // a face maybe and a C maybe, same transform, same answer
-        maybe<intmax_t> a(21);
-        maybe<intmax_t> b;
+        DMaybe<intmax_t> a(21);
+        DMaybe<intmax_t> b;
 
         a.map(b, face_double);
         ck(b.is_just() && b.value_or(0) == 42, "parity: maybe map");
 
-        maybe<intmax_t> c;
+        DMaybe<intmax_t> c;
         a.bind(c, face_k_inc);
         ck(c.is_just() && c.value_or(0) == 22, "parity: maybe bind");
 
         // both arms must hold DISTINCT values, or swapping them is invisible
-        maybe<intmax_t> left(1);
-        maybe<intmax_t> right(2);
-        maybe<intmax_t> chosen;
+        DMaybe<intmax_t> left(1);
+        DMaybe<intmax_t> right(2);
+        DMaybe<intmax_t> chosen;
         left.alt(right, chosen);
         ck(chosen.value_or(0) == 1, "parity: alt is left-biased through the face");
         right.alt(left, chosen);
         ck(chosen.value_or(0) == 2, "parity: alt order is observable");
 
-        maybe<intmax_t> empty;
+        DMaybe<intmax_t> empty;
         empty.alt(a, chosen);
         ck(chosen.value_or(0) == 21, "parity: alt falls through an empty left");
     }
@@ -173,8 +173,8 @@ int main()
         intmax_t data[3] = {2, 4, 6};
         intmax_t acc     = 0;
 
-        monoid            m = monoid::sum_intmax();
-        reducer           r = m.as_reducer();
+        DMonoid            m = DMonoid::sum_intmax();
+        DReducer           r = m.as_reducer();
         dj_reducing_state  st;
 
         d_reducing_state_init(&st, &acc);
@@ -183,9 +183,9 @@ int main()
     }
     {
         // a carrier folded through the face equals the same carrier in C
-        maybe<intmax_t> cell(9);
-        monoid   m   = monoid::sum_intmax();
-        reducer  r   = m.as_reducer();
+        DMaybe<intmax_t> cell(9);
+        DMonoid   m   = DMonoid::sum_intmax();
+        DReducer  r   = m.as_reducer();
         intmax_t acc = 0;
         dj_reducing_state st;
 
