@@ -212,6 +212,26 @@ namespace
         return same;
     }
 
+    // is_streamed
+    //   function: whether std's own stream writes a number of a type and reads
+    // it back. With Clang on Windows it does not for a long double, which the C
+    // library there takes for a double.
+    template<typename Type>
+    bool
+    is_streamed()
+    {
+        const Type        written = static_cast<Type>(3);
+        Type              read    = static_cast<Type>(0);
+        std::stringstream text;
+
+        text << written;
+        text >> read;
+
+        return ( (!text.fail())       &&
+                 (!(read < written))  &&
+                 (!(written < read)) );
+    }
+
     // moments
     //   function: whether the mean and the variance of fifty thousand draws are
     // as the formulas say, to six standard errors, the variance's taken for a
@@ -257,9 +277,11 @@ namespace
                    (re_std::fabs(spread - _variance) <=
                     (6.0 * _variance *
                      re_std::sqrt((_kurtosis - 1.0) / count)))  &&
-                   (!text.fail())                               &&
-                   (other == _distribution)                     &&
-                   (other.param() == _distribution.param()) );
+                   ( (!is_streamed<
+                          typename Distribution::result_type>()) ||
+                     ( (!text.fail())            &&
+                       (other == _distribution)  &&
+                       (other.param() == _distribution.param()) ) ) );
 
         {
             // a draw with parameters given is one with the same kept

@@ -220,15 +220,17 @@ namespace internal
     };
 
     // sv_string_like
-    //   trait: a type where String says it is a string of CharT that a view
-    // with traits Traits may take, and none elsewhere.
-    template<typename String,
+    //   trait: a type where a class is a string of CharT that a view with
+    // traits Traits may take, and none elsewhere. It is asked by the class's
+    // members, each named where it is asked: a class that has not all of them,
+    // as a stream has no value_type, is no string and no error.
+    template<typename StringCharT,
              typename CharT,
              typename Traits,
              typename StringTraits,
              typename StringMemory>
     struct sv_string_like
-        : sv_if< (sv_same<typename String::value_type, CharT>::value) &&
+        : sv_if< (sv_same<StringCharT, CharT>::value) &&
                  ( (sv_same<StringTraits, Traits>::value) ||
                    (sv_same<StringTraits,
                             typename sv_std_traits<CharT, Traits>::type>
@@ -445,7 +447,7 @@ public:
         const String& _s,
         typename internal::sv_string_like
             <
-                String,
+                typename String::value_type,
                 CharT,
                 Traits,
                 typename String::traits_type,

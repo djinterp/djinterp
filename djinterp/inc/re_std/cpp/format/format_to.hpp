@@ -207,9 +207,9 @@ format_to_n(
         (_count > 0) ? static_cast<std::size_t>(_count) : 0u);
 
     internal::format_write_into<char>(sink,
-                                    _format.get(),
-                                    re_std::make_format_args(_args...),
-                                    nullptr);
+                                      _format.get(),
+                                      re_std::make_format_args(_args...),
+                                      nullptr);
 
     Out out = sink.finish();
 
@@ -251,9 +251,9 @@ format_to_n(
         (_count > 0) ? static_cast<std::size_t>(_count) : 0u);
 
     internal::format_write_into<wchar_t>(sink,
-                                    _format.get(),
-                                    re_std::make_wformat_args(_args...),
-                                    nullptr);
+                                         _format.get(),
+                                         re_std::make_wformat_args(_args...),
+                                         nullptr);
 
     Out out = sink.finish();
 

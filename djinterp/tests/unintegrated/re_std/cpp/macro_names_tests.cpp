@@ -166,6 +166,8 @@
 #include "../../../../inc/re_std/cpp/new/new_umbrella"
 #include "../../../../inc/re_std/cpp/numbers/numbers"
 #include "../../../../inc/re_std/cpp/optional/optional"
+#include "../../../../inc/re_std/cpp/print/print"
+#include "../../../../inc/re_std/cpp/print/print_ostream.hpp"
 #include "../../../../inc/re_std/cpp/random/random"
 #include "../../../../inc/re_std/cpp/ranges/ranges"
 #include "../../../../inc/re_std/cpp/ratio/ratio"

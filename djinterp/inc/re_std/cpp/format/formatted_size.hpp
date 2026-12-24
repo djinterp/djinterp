@@ -74,9 +74,9 @@ formatted_size(
                                                0);
 
     internal::format_write_into<char>(sink,
-                                    _format.get(),
-                                    re_std::make_format_args(_args...),
-                                    nullptr);
+                                      _format.get(),
+                                      re_std::make_format_args(_args...),
+                                      nullptr);
     sink.finish();
 
     return sink.count();
@@ -105,9 +105,9 @@ formatted_size(
                                                0);
 
     internal::format_write_into<wchar_t>(sink,
-                                    _format.get(),
-                                    re_std::make_wformat_args(_args...),
-                                    nullptr);
+                                         _format.get(),
+                                         re_std::make_wformat_args(_args...),
+                                         nullptr);
     sink.finish();
 
     return sink.count();

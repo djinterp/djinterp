@@ -239,8 +239,8 @@ compiler.</p>
 <p><strong>State of 2026-12-24,</strong> measured on the tree at
 fa5de1993 with <code>&lt;random&gt;</code>,
 <code>&lt;valarray&gt;</code>, <code>&lt;charconv&gt;</code>,
-<code>&lt;string&gt;</code> and <code>&lt;format&gt;</code> added, with
-GCC 13.3 and Clang 18.1. The numbers here and on the two generated pages
+<code>&lt;string&gt;</code>, <code>&lt;format&gt;</code> and
+<code>&lt;print&gt;</code> added, with GCC 13.3 and Clang 18.1. The numbers here and on the two generated pages
 come from <code>scripts/re_std/measure_re_std.py</code>.</p>
 </blockquote>
 <h2 id="using-it">Using it</h2>
@@ -266,24 +266,24 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>853 in 48 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>858 in 49 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>364 declare something at C++98, 415 from C++11, 62 from C++20</td>
+<td>364 declare something at C++98, 420 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1099 rows in 46 headers; 1062 work, 489 of them at C++98; 98 of the
-1062 have a noted fault or difference</td>
+<td>1110 rows in 47 headers; 1073 work, 489 of them at C++98; 99 of the
+1073 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
 <td>Those that the build knows, <code>all_re_std</code>, pass:
 <code>&lt;algorithm&gt;</code>, <code>any</code>,
 <code>&lt;bitset&gt;</code>, <code>&lt;format&gt;</code>,
-<code>function</code>, the smart pointers, the views of
+<code>&lt;print&gt;</code>, <code>function</code>, the smart pointers, the views of
 <code>&lt;ranges&gt;</code>, <code>basic_streambuf</code>,
 <code>&lt;string_view&gt;</code>, <code>optional</code>,
 <code>variant</code> and <code>expected</code>, the numeric headers, the
@@ -294,11 +294,14 @@ move family and the integers. <code>&lt;cmath&gt;</code>,
 <code>&lt;string&gt;</code> and <code>&lt;bitset&gt;</code> have
 standalone ones in <code>tests/unintegrated/re_std/cpp/</code>, passing
 at every level, and <code>macro_names_tests.cpp</code> there reads every
-umbrella after Microsoft's <code>min</code> and <code>max</code></td>
+umbrella after Microsoft's <code>min</code> and <code>max</code>. These,
+and the suites of <code>&lt;format&gt;</code> and
+<code>&lt;print&gt;</code>, pass on Windows too, built by Clang with
+libc++ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>596; 572 work at C++23 with GCC and with Clang</td>
+<td>606; 582 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -341,6 +344,12 @@ and tuples as well as re_std's. A type of a program's own needs a
 <code>re_std::formatter</code>: one of <code>std::formatter</code> is not
 seen. The overloads that take a <code>std::locale</code> are in
 <code>format/format_locale.hpp</code>, which the umbrella leaves
+out.</li>
+<li><code>re_std::print</code> makes its text whole and gives it to the C
+library in one call, so that two threads do not mix, and a formatter that
+throws leaves the file as it was. On a console of Windows Unicode is
+shown whatever the code page. What prints to a <code>std::ostream</code>
+is in <code>print/print_ostream.hpp</code>, which the umbrella leaves
 out.</li>
 <li>An expression of re_std's <code>valarray</code> is an array, not a
 proxy, so <code>auto sum = a + b</code> may be kept. Each operator is a

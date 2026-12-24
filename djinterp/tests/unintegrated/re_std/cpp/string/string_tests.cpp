@@ -1078,6 +1078,18 @@ namespace
         return passed;
     }
 
+    // is_viewed
+    //   function: whether a view takes what is given.
+    bool is_viewed(re_std::string_view)
+    {
+        return true;
+    }
+
+    bool is_viewed(const std::ios&)
+    {
+        return false;
+    }
+
     /**
      * @brief Tests that a string hashes as its view does, what a view of it is,
      *        and the literals.
@@ -1100,6 +1112,11 @@ namespace
         passed = passed && (view == other) && (other == view);
         passed = passed && (a == re_std::string_view(other));
 
+        // a stream has traits and an allocator, as a string has, and is none
+        std::ostringstream stream;
+
+        passed = passed && (is_viewed(other)) && (!is_viewed(stream));
+
         // a class of a std::string's kind converts, and is not copied
         std::string               later("later");
         const re_std::string_view seen = later;
@@ -1116,7 +1133,11 @@ namespace
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         using namespace re_std::string_literals;
 
+    // Clang takes a literal without an underscore from C++14 on
+    #if ( RE_STD_LANG_IS_CPP14_OR_HIGHER ||                                    \
+          !defined(__clang__) )
         passed = passed && ("a\0b"s.size() == 3u) && (L"w"s == L"w");
+    #endif
         passed = passed && (re_std::u16string(u"ab").size() == 2u);
         passed = passed && (re_std::u32string(U"abcd").capacity() >= 4u);
 #endif

@@ -196,8 +196,8 @@ vformat(
         internal::format_keep_locale<char>(_locale);
 
     return internal::format_write_string<char>(_format,
-                                             _args,
-                                             &locale);
+                                               _args,
+                                               &locale);
 }
 
 /**
@@ -224,8 +224,8 @@ vformat(
         internal::format_keep_locale<wchar_t>(_locale);
 
     return internal::format_write_string<wchar_t>(_format,
-                                             _args,
-                                             &locale);
+                                                  _args,
+                                                  &locale);
 }
 
 /**
@@ -253,9 +253,9 @@ vformat_to(
         internal::format_keep_locale<char>(_locale);
 
     return internal::format_write_out<char>(re_std::move(_out),
-                                          _format,
-                                          _args,
-                                          &locale);
+                                            _format,
+                                            _args,
+                                            &locale);
 }
 
 /**
@@ -283,9 +283,9 @@ vformat_to(
         internal::format_keep_locale<wchar_t>(_locale);
 
     return internal::format_write_out<wchar_t>(re_std::move(_out),
-                                          _format,
-                                          _args,
-                                          &locale);
+                                               _format,
+                                               _args,
+                                               &locale);
 }
 
 
@@ -434,9 +434,9 @@ format_to_n(
         (_count > 0) ? static_cast<std::size_t>(_count) : 0u);
 
     internal::format_write_into<char>(sink,
-                                    _format.get(),
-                                    re_std::make_format_args(_args...),
-                                    &locale);
+                                      _format.get(),
+                                      re_std::make_format_args(_args...),
+                                      &locale);
 
     Out out = sink.finish();
 
@@ -482,9 +482,9 @@ format_to_n(
         (_count > 0) ? static_cast<std::size_t>(_count) : 0u);
 
     internal::format_write_into<wchar_t>(sink,
-                                    _format.get(),
-                                    re_std::make_wformat_args(_args...),
-                                    &locale);
+                                         _format.get(),
+                                         re_std::make_wformat_args(_args...),
+                                         &locale);
 
     Out out = sink.finish();
 
@@ -522,9 +522,9 @@ formatted_size(
                                                0);
 
     internal::format_write_into<char>(sink,
-                                    _format.get(),
-                                    re_std::make_format_args(_args...),
-                                    &locale);
+                                      _format.get(),
+                                      re_std::make_format_args(_args...),
+                                      &locale);
     sink.finish();
 
     return sink.count();
@@ -557,9 +557,9 @@ formatted_size(
                                                0);
 
     internal::format_write_into<wchar_t>(sink,
-                                    _format.get(),
-                                    re_std::make_wformat_args(_args...),
-                                    &locale);
+                                         _format.get(),
+                                         re_std::make_wformat_args(_args...),
+                                         &locale);
     sink.finish();
 
     return sink.count();

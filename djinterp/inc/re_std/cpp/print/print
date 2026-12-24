@@ -1,0 +1,73 @@
+/*******************************************************************************
+* djinterp [re_std]                                                        print
+*
+* print umbrella header:
+*   Every facility of re_std's <print>: print and println, to stdout and to a
+* file of the C library, and vprint_unicode and vprint_nonunicode, which take
+* their arguments as make_format_args keeps them.
+*
+*   What print takes is what format takes, so the whole of <format> comes with
+* it.
+*
+*   FROM C++11, though std has it from C++23: below C++20 the format string is
+* checked as it is read. With it come C++26's println() and the buffered ones.
+*
+*   ONE PART IS LEFT OUT: the overloads that take a std::ostream, which are in
+* ./print_ostream.hpp, for they bring <locale> in.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole of re_std's <print>, or one of the headers
+* it includes for a part.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it. The language level config.hpp finds
+* chooses what it declares.
+*
+*
+* requires:  C++11 <--> C++26
+* path:      /inc/re_std/cpp/print/print
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
+*                                                            revised: 2026.12.24
+*******************************************************************************/
+
+/*
+TABLE OF CONTENTS
+=================
+I.    PRINTING
+      --------
+
+II.   FORMATTING
+      ----------
+*/
+
+#ifndef RE_STD_PRINT_PRINT
+#define RE_STD_PRINT_PRINT 1
+
+// re_std
+#include "../../config.hpp"  // RE_STD_* configuration
+
+
+// =============================================================================
+// I.   PRINTING
+// =============================================================================
+
+#include "./print.hpp"
+#include "./println.hpp"
+#include "./vprint.hpp"
+
+
+// =============================================================================
+// II.  FORMATTING
+// =============================================================================
+
+#include "../format/format"
+
+
+#endif  // RE_STD_PRINT_PRINT

@@ -357,8 +357,8 @@ vformat(
 )
 {
     return internal::format_write_string<char>(_format,
-                                             _args,
-                                             nullptr);
+                                               _args,
+                                               nullptr);
 }
 
 /**
@@ -380,8 +380,8 @@ vformat(
 )
 {
     return internal::format_write_string<wchar_t>(_format,
-                                             _args,
-                                             nullptr);
+                                                  _args,
+                                                  nullptr);
 }
 
 
@@ -410,9 +410,9 @@ vformat_to(
 )
 {
     return internal::format_write_out<char>(re_std::move(_out),
-                                          _format,
-                                          _args,
-                                          nullptr);
+                                            _format,
+                                            _args,
+                                            nullptr);
 }
 
 /**
@@ -436,9 +436,9 @@ vformat_to(
 )
 {
     return internal::format_write_out<wchar_t>(re_std::move(_out),
-                                          _format,
-                                          _args,
-                                          nullptr);
+                                               _format,
+                                               _args,
+                                               nullptr);
 }
 
 }  // re_std

@@ -294,6 +294,13 @@
     "est_min_cpp": "C++11"
   },
   {
+    "priority": 0,
+    "header": "<print>",
+    "summary": "SHIPPED 2026-12-24. The whole of <print> through C++26, C++11 up: print and println to stdout and to a FILE*, println(), and vprint_unicode and vprint_nonunicode with the buffered ones; and those that take a std::ostream. A text goes out whole in one call. On a console of Windows it goes out in UTF-16, whatever the code page.",
+    "blockers": "—",
+    "est_min_cpp": "C++11"
+  },
+  {
     "priority": 2,
     "header": "<algorithm> min, max, equal",
     "summary": "Catalogued as shipped until 2026-12-21, and not in the tree.",
@@ -569,7 +576,7 @@
   {
     "priority": 79,
     "header": "<ostream>",
-    "summary": "basic_ostream<CharT, Traits>, operator<< overloads for the arithmetic types and std::string, endl / ends / flush / emit_on_flush / noemit_on_flush / flush_emit manipulators.",
+    "summary": "basic_ostream<CharT, Traits>, operator<< overloads for the arithmetic types and std::string, endl / ends / flush / emit_on_flush / noemit_on_flush / flush_emit manipulators. Its print and println are there already, in print/print_ostream.hpp.",
     "blockers": "<ios>, <streambuf>, <string> (shipped 2026-12-23).",
     "est_min_cpp": "C++98 / C++20"
   },
@@ -613,13 +620,6 @@
     "header": "<spanstream>",
     "summary": "basic_spanstream and basic_spanbuf. C++23 — span-backed stream (alternative to stringstream for fixed-buffer use cases).",
     "blockers": "<streambuf>, <span>.",
-    "est_min_cpp": "C++23"
-  },
-  {
-    "priority": 86,
-    "header": "<print>",
-    "summary": "std::print / std::println / std::vprint_unicode / std::vprint_nonunicode. C++23 — std::format-based formatted I/O, the closest std equivalent to printf.",
-    "blockers": "<format> (shipped 2026-12-24); platform Unicode-stdout detection (IsConsole + GetConsoleMode on Windows).",
     "est_min_cpp": "C++23"
   },
   {

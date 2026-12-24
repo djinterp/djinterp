@@ -379,7 +379,9 @@ and <code>&lt;iterator&gt;</code> in <code>iterator_traits</code>,
 or give the tags of std's iterators, ask its concepts, or know its
 <code>back_insert_iterator</code>. <code>format_locale.hpp</code>
 includes <code>&lt;locale&gt;</code> and <code>&lt;string&gt;</code>,
-which is what it is for; the umbrella leaves it out.</p>
+which is what it is for, and <code>print_ostream.hpp</code>
+<code>&lt;locale&gt;</code> and, on Windows,
+<code>&lt;iostream&gt;</code>; the umbrellas leave both out.</p>
 <hr />
 <h2 id="configuration">Configuration</h2>
 <p>Everything is in <code>config.h</code> and <code>config.hpp</code>.
@@ -405,6 +407,15 @@ C++11</td>
 <tr class="odd">
 <td><code>RE_STD_CFG_STDINT_BACKEND</code></td>
 <td>whose integer types <code>dstdint.h</code> gives</td>
+</tr>
+<tr class="even">
+<td><code>RE_STD_HAS_RANDOM_DEVICE</code></td>
+<td>whether the system has a source for <code>random_device</code></td>
+</tr>
+<tr class="odd">
+<td><code>RE_STD_HAS_NATIVE_CONSOLE</code></td>
+<td>whether <code>&lt;print&gt;</code> writes to a console by the calls of
+Windows; 0 for a program that may not call them</td>
 </tr>
 </tbody>
 </table>
@@ -746,6 +757,15 @@ by a plain assignment only if its type is trivial.</strong> GCC lets a
 class with constructors through, and Clang does not. Keep a struct of
 its parts in the union, and make the class of them when it is
 asked for.</li>
+<li><strong>A member type is asked for in the signature.</strong> A
+constructor that takes any string names <code>typename
+String::value_type</code> among its own parameters. Named inside a trait
+the signature uses, a class that lacks it stops the compiler, where it
+should only not fit.</li>
+<li><strong>A build for Windows can be run on Linux.</strong>
+<code>x86_64-w64-mingw32-g++-posix</code> and <code>wine64</code>, both
+packages of Ubuntu, run a suite, and a pseudo-terminal gives it a
+console.</li>
 <li><strong>A macro that does not exist is 0 in an
 <code>#if</code>,</strong> without a word:
 <code>#if !RE_STD_LANG_IS_CPP26_OR_HIGHER</code> was true at C++26 until
