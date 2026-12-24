@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/tools/ui/lens.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_LENS_HPP
@@ -49,7 +49,7 @@
 // std
 #include <cstddef>  // std::size_t
 // djinterp
-#include "../../cpp/functional/result.hpp"  // result<T,E>, ok, err
+#include "../../cpp/functional/result.hpp"  // DResult<T,E>, ok, err
 #include "./types.hpp"                      // DLensMode
 #include "./state.hpp"                      // DStateSource
 #include "./config.hpp"                     // DConfig

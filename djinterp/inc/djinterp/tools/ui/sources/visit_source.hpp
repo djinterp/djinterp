@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/tools/ui/sources/visit_source.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_SOURCES_VISIT_SOURCE_HPP
@@ -61,7 +61,8 @@
 #include <utility>     // std::move
 #include <vector>      // std::vector
 // djinterp [ui]
-#include "../state.hpp"  // DStateSource, DAxis, DCellAddress, DPath, maybe
+#include "../state.hpp"  // DStateSource, DAxis, DCellAddress, DPath,
+                         // DMaybe
 
 
 NS_DJINTERP

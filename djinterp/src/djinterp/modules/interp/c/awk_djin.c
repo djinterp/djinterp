@@ -20,7 +20,7 @@
 * path:      /src/djinterp/modules/interp/c/awk_djin.c
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/c/awk_djin.h"  // corresponding header
 // std
@@ -81,9 +81,9 @@ struct dj_internal_awk_djin_items
 //   struct: what a run holds while it is made and while it runs: the
 // program's text, owned where a block's braces were put round it, or read
 // whole from -f's file by filesys, which frees its own; the first of the
-// operands that are awk's; the program; the run; a list's records and their source,
-// which the run borrows; and the room a value that is a number takes as
-// text.
+// operands that are awk's; the program; the run; a list's records and
+// their source, which the run borrows; and the room a value that is a
+// number takes as text.
 struct dj_internal_awk_djin_run
 {
     char*                             owned;

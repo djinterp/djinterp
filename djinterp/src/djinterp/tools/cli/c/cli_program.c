@@ -57,7 +57,7 @@
 #include "../../../../../inc/djinterp/tools/cli/c/cli_help.h"  // d_cli_help_json
 #include "../../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // settings
 #include "./cli_internal.h"  // copies, the system
-#include "../../../../../inc/djinterp/c/dio.h"                     // d_vformat_length
+#include "../../../../../inc/djinterp/c/dio.h"  // d_vformat_length
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // uint32_t
 

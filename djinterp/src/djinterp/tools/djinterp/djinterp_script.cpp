@@ -22,7 +22,7 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_script.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./djinterp_script.h"  // corresponding header
 // std
@@ -33,12 +33,13 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
-#include "../../../../inc/djinterp/modules/interp/c/djin.h"  // dj_djin_set
+#include "../../../../inc/djinterp/c/util/sink_common.h"          // d_sink_emit
+#include "../../../../inc/djinterp/modules/interp/c/djin.h"       // dj_djin_set
 #include "../../../../inc/djinterp/modules/interp/cpp/djins.hpp"  // add_djins
 #include "../../../../inc/djinterp/modules/interp/cpp/evaluate.hpp"  // evaluate_each
 #include "../../../../inc/djinterp/modules/interp/cpp/language.hpp"  // parse_script
-#include "../../../../inc/djinterp/tools/cli/c/cli_program.h"  // reports, output
+#include "../../../../inc/djinterp/tools/cli/c/cli_program.h"     // reports,
+                                                                  // output
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // RE_STD_HAS_INT64
 
@@ -405,7 +406,7 @@ read_line(
     std::string* _line
 )
 {
-    char room[D_INTERNAL_DJINTERP_LINE_ROOM];
+    char room[D_INTERNAL_DJINTERP_LINE_ROOM];  // filled before it is read
     bool any = false;
 
     _line->clear();

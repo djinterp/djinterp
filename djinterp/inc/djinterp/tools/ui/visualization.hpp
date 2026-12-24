@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/tools/ui/visualization.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_VISUALIZATION_HPP
@@ -50,7 +50,7 @@
 #include <cstddef>  // std::size_t
 #include <memory>   // std::unique_ptr
 // djinterp
-#include "../../cpp/functional/result.hpp"  // result<T,E>, err
+#include "../../cpp/functional/result.hpp"  // DResult<T,E>, err
 #include "./state.hpp"                      // DStateSource
 #include "./config.hpp"                     // DConfig
 #include "./scene.hpp"                      // DScene

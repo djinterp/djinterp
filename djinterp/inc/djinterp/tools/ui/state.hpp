@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/tools/ui/state.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_STATE_HPP
@@ -55,7 +55,7 @@
 #include <string>      // std::string
 #include <vector>      // std::vector
 // djinterp
-#include "../../cpp/functional/maybe.hpp"  // maybe<T>, just, nothing<T>
+#include "../../cpp/functional/maybe.hpp"  // DMaybe<T>, just, nothing<T>
 #include "./types.hpp"                     // DScalar
 // re_std
 #include "../../../re_std/cpp/cstdint/cstdint.hpp"  // re_std::uint32_t

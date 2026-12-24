@@ -54,10 +54,9 @@
 * path:      /src/djinterp/tools/djinterp/djinterp_commands.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./djinterp_commands.h"  // corresponding header
-#include "./djinterp_script.h"  // scripts
 // std
 #include <errno.h>    // ENOENT, ENOTDIR, ENOMEM, errno
 #include <stdbool.h>  // bool
@@ -93,6 +92,7 @@
 #include "../../../../inc/djinterp/tools/cli/c/cli_io.h"  // files
 #include "../../../../inc/djinterp/tools/cli/c/cli_settings.h"  // the user's file
 #include "../../../../inc/djinterp/tools/dawk/dframe.h"  // awk's frame
+#include "./djinterp_script.h"  // scripts
 // re_std
 #include "../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, int64_t,
                                                        // uint32_t, INT64_MAX,

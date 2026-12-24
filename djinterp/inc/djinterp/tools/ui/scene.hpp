@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/tools/ui/scene.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_SCENE_HPP
@@ -51,7 +51,7 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../cpp/functional/maybe.hpp"  // maybe<T>
+#include "../../cpp/functional/maybe.hpp"  // DMaybe<T>
 #include "./types.hpp"                     // DVec, DAabb3, DRgba
 #include "./state.hpp"                     // DCellAddress
 // re_std

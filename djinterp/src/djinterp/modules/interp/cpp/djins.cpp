@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/interp/cpp/djins.cpp
 * link(s):   /docs/djinterp/modules/interp/cpp/DESIGN.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/interp/cpp/djins.hpp"  // corresponding header
 
@@ -30,9 +30,11 @@
 #include <string>   // std::string
 #include <vector>   // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/c/util/dvalue.h"  // d_value_move
+#include "../../../../../inc/djinterp/c/util/dvalue.h"       // d_value_move
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // dj_pack_sink
 #include "../../../../../inc/djinterp/modules/parse/c/cli/arg_parser/arg_parser.h"  // the kit's parser
+// re_std
+#include "../../../../../inc/re_std/cpp/cstdint/cstdint.hpp"  // uint32_t
 
 
 NS_DJINTERP

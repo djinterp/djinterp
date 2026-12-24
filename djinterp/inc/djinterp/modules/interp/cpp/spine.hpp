@@ -16,13 +16,13 @@
 *   THE SPINE, END TO END.
 *     line / argv  --reader-->  Σ*            (a vector of arg_tokens)
 *     Σ*           --grammar->  command term  (a pipeline of invocations)
-*     term         --fold----->  result<Value>
+*     term         --fold----->  DResult<Value>
 *
 * Each leg leans on an existing subframework: the reader is a small
 * deterministic lexer; the grammar is a combinator parser over the token
 * alphabet (parser/combinators.hpp); the fold is an ordered walk that
-* resolves each command's head and threads the value through result /
-* maybe (core/functional).
+* resolves each command's head and threads the value through DResult /
+* DMaybe (core/functional).
 *
 *   SURFACE (POSIX + GNU).  The reader classifies each word by shape:
 * `--name` and `--name=value` long options, bundled `-xvf` short clusters,
@@ -34,7 +34,7 @@
 *
 *   VALUE PIPE.  `verb-a args | verb-b | verb-c` threads a *value*, not
 * text: each command receives the previous command's output and returns
-* result<Value, DCliStatus>; the interpreter stops at the first error.
+* DResult<Value, DCliStatus>; the interpreter stops at the first error.
 * The seed value opens the pipeline.
 *
 *   TWO DELIBERATE CALLS (see the delivery notes):
@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/modules/interp/cpp/spine.hpp
 * link(s):   ch-command.tex, ch-behavior.tex, ch-synthesis.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -120,8 +120,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../cpp/djinterp.hpp"               // framework root
 #include "../../../cpp/meta/type_utility.hpp"      // void_t
-#include "../../../cpp/functional/maybe.hpp"       // maybe
-#include "../../../cpp/functional/result.hpp"      // result
+#include "../../../cpp/functional/maybe.hpp"       // DMaybe
+#include "../../../cpp/functional/result.hpp"      // DResult
 #include "../../parse/cpp/parse.hpp"               // DParseState, DParseResult
 #include "../../parse/cpp/parser/parser.hpp"       // DParser, bind
 #include "../../parse/cpp/primitives.hpp"          // satisfy, eof
@@ -138,7 +138,7 @@ NS_INTERP
 //   the spine introduces no new carrier: tokens are lexed into a
 // plain vector, the grammar is composed from parser/combinators.hpp, the
 // command term is a std::vector of invocations, and the interpreter folds
-// it into result / maybe (core/functional).  Everything here is wiring
+// it into DResult / DMaybe (core/functional).  Everything here is wiring
 // over surfaces defined elsewhere.
 
 
@@ -1149,7 +1149,7 @@ private:
 //==============================================================================
 // 8.  INTERPRETER
 //==============================================================================
-// a command term folded into a result<Value>
+// a command term folded into a DResult<Value>
 
 /**
  * @brief Interprets a command term: the fold.
