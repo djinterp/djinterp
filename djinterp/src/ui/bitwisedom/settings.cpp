@@ -19,7 +19,7 @@
 * path:      /src/ui/bitwisedom/settings.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/settings.hpp"  // corresponding header
 
@@ -339,20 +339,19 @@ make_environment()
         kinds.emplace_back(each);
     }
 
-    out.push_back(env_choice(
-        "environment.theme",
-        "Theme",
-        themes,
-        "the window's theme: every sheet is drawn in it",
-        [](const DShellState& _shell)
-        {
-            return _shell.theme;
-        },
-        [](DShellState& _shell,
-           int          _index)
-        {
-            _shell.theme = _index;
-        }));
+    out.push_back(env_choice("environment.theme",
+                             "Theme",
+                             themes,
+                             "the window's theme: every sheet is drawn in it",
+                             [](const DShellState& _shell)
+                             {
+                                 return _shell.theme;
+                             },
+                             [](DShellState& _shell,
+                                int          _index)
+                             {
+                                 _shell.theme = _index;
+                             }));
     out.push_back(env_choice(
         "environment.scheme",
         "Colour scheme",

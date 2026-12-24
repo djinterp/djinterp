@@ -6745,7 +6745,7 @@ value_tooltip(
         ImGui::TextUnformatted(("expands to " +
                                 ( (_row.expansion.size() > 96)
                                       ? _row.expansion.substr(0,
-                                                           94) + ".."
+                                                              94) + ".."
                                       : _row.expansion )).c_str());
     }
 

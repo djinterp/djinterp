@@ -662,12 +662,12 @@ first_frames(
     expect(clashes == 0,
            "the first frames have no ID clash");
     expect(( (tool_is_open(_window,
-                          DTool::inspector)) &&
+                           DTool::inspector)) &&
              (tool_in_view(_window,
                            DTool::inspector)) ),
            "the Inspector is present");
     expect(( (tool_is_open(_window,
-                          DTool::macros)) &&
+                           DTool::macros)) &&
              (tool_is_open(_window,
                            DTool::templates)) ),
            "the macros and the templates are among the sheets");
@@ -736,7 +736,7 @@ every_tab(
             frames(_window,
                    3);
             expect(( (tool_is_open(_window,
-                                  which)) &&
+                                   which)) &&
                      (tool_in_view(_window,
                                    which)) ),
                    "the tool window asked for is in view");
@@ -1318,7 +1318,7 @@ a_rename_in_the_grid(
     const bitwisedom::DSheet& doc = _window.state().doc;
 
     expect(( (id_of(_window,
-                   "UART_CR_ENABLE") == en) &&
+                    "UART_CR_ENABLE") == en) &&
              (id_of(_window,
                     "UART_CR_EN") == 0) ),
            "what was typed is its name");
@@ -1373,7 +1373,7 @@ a_rename_in_the_grid(
          "9 lives");
 
     expect(( (id_of(_window,
-                   "UART_CR_EN") == en) &&
+                    "UART_CR_EN") == en) &&
              (_window.state().ui.status_error) ),
            "a name that is no identifier is refused");
 
@@ -1953,7 +1953,7 @@ the_tool_windows(
     frames(_window,
            3);
     expect(( (!tool_is_open(_window,
-                           DTool::issues)) &&
+                            DTool::issues)) &&
              (!window_shown(("###" + tool_key(_window,
                                               DTool::issues)).c_str())) ),
            "closed, it is gone");
@@ -1964,7 +1964,7 @@ the_tool_windows(
     frames(_window,
            3);
     expect(( (tool_is_open(_window,
-                          DTool::issues)) &&
+                           DTool::issues)) &&
              (tool_in_view(_window,
                            DTool::issues)) ),
            "View opens it again, in front");
@@ -1986,9 +1986,9 @@ the_tool_windows(
     frames(_window,
            2);
     expect(( (!tool_is_open(_window,
-                           DTool::operations))  &&
+                            DTool::operations))  &&
              (!tool_is_open(_window,
-                            DTool::issues))     &&
+                            DTool::issues))      &&
              (tool_is_open(_window,
                            DTool::inspector)) ),
            "Ctrl+J puts the windows below the sheets away");
@@ -1999,9 +1999,9 @@ the_tool_windows(
     frames(_window,
            2);
     expect(( (tool_is_open(_window,
-                          DTool::operations))  &&
+                           DTool::operations))  &&
              (tool_is_open(_window,
-                           DTool::issues))     &&
+                           DTool::issues))      &&
              (!tool_is_open(_window,
                             DTool::naming)) ),
            "and brings back those it put away");
@@ -2020,7 +2020,7 @@ the_tool_windows(
     frames(_window,
            3);
     expect(( (tool_in_view(_window,
-                          DTool::symbols)) &&
+                           DTool::symbols)) &&
              (!tool_is_open(_window,
                             DTool::inspector)) ),
            "the symbols tree opens in a window of its own");
@@ -2034,7 +2034,7 @@ the_tool_windows(
     frames(_window,
            3);
     expect(( (!tool_is_open(_window,
-                           DTool::symbols)) &&
+                            DTool::symbols)) &&
              (tool_in_view(_window,
                            DTool::inspector)) ),
            "and closes again, the inspector back");
@@ -2643,7 +2643,7 @@ a_wide_sheet(
     frames(_window,
            2);
     expect(( (bitwisedom::find_row(state.doc,
-                                  rom) != nullptr)    &&
+                                   rom) != nullptr)   &&
              (bitwisedom::find_row(state.doc,
                                    rom)->bit == 385)  &&
              (defined_as(state.header.text,
@@ -2718,13 +2718,13 @@ json_out_and_in(
     std::string error;
 
     expect(( (bitwisedom::read_file("ui_json.bitfield.json",
-                                   text,
-                                   error)) &&
+                                    text,
+                                    error)) &&
              (text.find("\"bitwisedom.bitfield\"") != std::string::npos) ),
            "the bitfield is written beside the sheet");
     expect(( (bitwisedom::read_file("ui_json.export.json",
-                                   text,
-                                   error)) &&
+                                    text,
+                                    error)) &&
              (text.find("\"bitwisedom.export\"") != std::string::npos) ),
            "and everything");
 
@@ -2882,8 +2882,8 @@ a_new_sheet(
              (state.res.find(flag)->value == 0x1u) ),
            "and holds one bit, FLAG, at bit 0");
     expect(( (grid_spot("name",
-                       root.id,
-                       0).found) &&
+                        root.id,
+                        0).found) &&
              (grid_spot("cell",
                         flag,
                         0).found) ),
@@ -3060,7 +3060,7 @@ children_added(
     frames(_window,
            2);
     expect(( (id_of(_window,
-                   "INNER") == 0) &&
+                    "INNER") == 0) &&
              (id_of(_window,
                     "THIRD") != 0) ),
            "a child added is one step of undo");
@@ -3627,7 +3627,7 @@ symbols_by(
     const float      over   = (names.x + values.x) * 0.5f;
 
     expect(( (move_to(_window,
-                     chosen)) &&
+                      chosen)) &&
              (values.found) ),
            "with the value column shown, the buttons are still drawn");
     drag_by(_window,
@@ -4441,8 +4441,8 @@ zoom_like_a_browser(
     const float larger = depth();
 
     expect(( (std::fabs(zoom_of(_window.shell(),
-                               own) - 1.2f) < 0.01f)  &&
-             (plain > 0.0f)                           &&
+                                own) - 1.2f) < 0.01f)  &&
+             (plain > 0.0f)                            &&
              (larger > plain + 2.0f) ),
            "two steps in: 120%, and the sheet drawn larger");
 
@@ -4491,7 +4491,7 @@ zoom_like_a_browser(
     frames(_window,
            2);
     expect(( (std::fabs(zoom_of(_window.shell(),
-                               inspector) - 0.7f) < 0.01f) &&
+                                inspector) - 0.7f) < 0.01f) &&
              (std::fabs(zoom_of(_window.shell(),
                                 own) -
                         bitwisedom::gui::ZOOM_MOST) < 0.01f) ),
@@ -4511,7 +4511,7 @@ zoom_like_a_browser(
     frames(_window,
            3);
     expect(( (zoom_of(_window.shell(),
-                     own) == 1.0f) &&
+                      own) == 1.0f) &&
              (std::fabs(depth() - plain) < 0.5f) ),
            "Ctrl+0 puts the window in front back to its actual size");
 
@@ -4911,8 +4911,8 @@ the_options(
     std::string error;
 
     expect(( (bitwisedom::read_file(path,
-                                   text,
-                                   error))                                &&
+                                    text,
+                                    error))                               &&
              (text.find("\"bitwisedom.settings\"") != std::string::npos)  &&
              (text.find("\"grid.lines\"") != std::string::npos)           &&
              (text.find("\"environment.add\"") != std::string::npos)      &&
@@ -4977,8 +4977,8 @@ the_options(
     frames(_window,
            2);
     expect(( (!bitwisedom::read_file(path,
-                                    text,
-                                    error)) &&
+                                     text,
+                                     error)) &&
              ( (shell.prefs.settings_files.empty()) ||
                (shell.prefs.settings_files.front() != path) ) ),
            "deleted: gone, and off the list");
@@ -5159,7 +5159,7 @@ the_grid_as_the_tree(
     frames(_window,
            2);
     expect(( (id_of(_window,
-                   "UART_CR_MORE") != 0) &&
+                    "UART_CR_MORE") != 0) &&
              (_window.state().res.find(id_of(_window,
                                              "UART_CR_MORE"))
                   ->parent == enables) ),
@@ -5180,7 +5180,7 @@ the_grid_as_the_tree(
     frames(_window,
            3);
     expect(( (id_of(_window,
-                   "UART_CR_EXTRA") == 0) &&
+                    "UART_CR_EXTRA") == 0) &&
              (id_of(_window,
                     "UART_CR_MORE") == 0) ),
            "each a step to undo");
@@ -5199,7 +5199,7 @@ the_grid_as_the_tree(
                       en,
                       0));
     expect(( (order_of(_window,
-                      loopback) >= 0)             &&
+                       loopback) >= 0)            &&
              (order_of(_window,
                        loopback) < order_of(_window,
                                             en))  &&
@@ -5339,8 +5339,8 @@ special_rows(
            "a short sheet leaves room below its rows");
 
     expect(( (grid_spot("special",
-                       probe,
-                       0).found)   &&
+                        probe,
+                        0).found)  &&
              (grid_spot("special",
                         usage,
                         0).found)  &&
@@ -5378,8 +5378,8 @@ special_rows(
              (moved->parent == enables) ),
            "dragged onto a group's name, the usage row goes into it");
     expect(( (grid_spot("special",
-                       usage,
-                       0).y >
+                        usage,
+                        0).y >
              grid_spot("name",
                        loopback,
                        0).y) &&
@@ -5407,13 +5407,13 @@ special_rows(
                       loopback,
                       0));
     expect(( (bitwisedom::find_special(grid,
-                                      probe)->before == loopback)  &&
+                                       probe)->before == loopback)  &&
              (grid_spot("special",
                         probe,
                         0).y <
               grid_spot("name",
                         loopback,
-                        0).y)                                      &&
+                        0).y)                                       &&
              (grid_spot("special",
                         probe,
                         0).y >
@@ -5446,7 +5446,7 @@ special_rows(
     }
 
     expect(( (bitwisedom::find_special(grid,
-                                      probe)->place ==
+                                       probe)->place ==
              DSpecialPlace::top) &&
              (grid_spot("special",
                         probe,
@@ -5836,7 +5836,7 @@ the_status_bar(
     frames(_window,
            4);
     expect(( (tool_is_open(_window,
-                          DTool::console)) &&
+                           DTool::console)) &&
              (tool_in_view(_window,
                            DTool::console)) ),
            "a click on the message opens the console");
@@ -6390,7 +6390,7 @@ the_keyboard(
     press(_window,
           ImGuiKey_UpArrow);
     expect(( (at(txen,
-                CURSOR_NAME))                            &&
+                 CURSOR_NAME))                           &&
              (_window.state().ui.selection.size() == 1)  &&
              (_window.state().ui.selection.front() == txen) ),
            "Up moves it back, the row it is on selected");
@@ -6507,7 +6507,7 @@ the_keyboard(
     press(_window,
           ImGuiKey_RightArrow);
     expect(( (at(preset,
-                values ? CURSOR_VALUE : 9)) &&
+                 values ? CURSOR_VALUE : 9)) &&
              (!_window.state().ui.end_mode) ),
            "then an arrow goes as Ctrl's does, and End mode ends");
     press(_window,
@@ -6526,7 +6526,7 @@ the_keyboard(
     press(_window,
           ImGuiMod_Shift | ImGuiKey_DownArrow);
     expect(( (at(txen,
-                CURSOR_NAME))                            &&
+                 CURSOR_NAME))                           &&
              (_window.state().ui.selection.size() == 3)  &&
              (_window.state().ui.grid_rect_rows.empty()) ),
            "Shift+Down extends the range, the rows selected");
@@ -6538,7 +6538,7 @@ the_keyboard(
     }
 
     expect(( (at(txen,
-                CURSOR_NAME))                                 &&
+                 CURSOR_NAME))                                &&
              (_window.state().ui.grid_rect_rows.size() == 3)  &&
              (_window.state().ui.grid_rect_low == cols[3])    &&
              (_window.state().ui.grid_rect_high == 31) ),
@@ -6548,7 +6548,7 @@ the_keyboard(
     press(_window,
           ImGuiKey_Enter);
     expect(( (at(rxen,
-                CURSOR_NAME)) &&
+                 CURSOR_NAME)) &&
              (_window.state().ui.selection.size() == 3) ),
            "Enter moves down inside the range, which stays");
     press(_window,
@@ -6578,7 +6578,7 @@ the_keyboard(
     press(_window,
           ImGuiMod_Ctrl | ImGuiKey_Period);
     expect(( (at(txen,
-                cols[3])) &&
+                 cols[3])) &&
              (_window.state().ui.grid_rect_rows.size() == 3) ),
            "Ctrl+. moves the cursor to the range's next corner");
 
@@ -6586,7 +6586,7 @@ the_keyboard(
     press(_window,
           ImGuiMod_Shift | ImGuiKey_Backspace);
     expect(( (at(txen,
-                cols[3]))                                &&
+                 cols[3]))                               &&
              (_window.state().ui.selection.size() == 1)  &&
              (_window.state().ui.grid_rect_rows.empty()) ),
            "Shift+Backspace leaves the cursor's cell alone selected");
@@ -6649,7 +6649,7 @@ the_keyboard(
     press(_window,
           ImGuiKey_DownArrow);
     expect(( (at(txen,
-                CURSOR_NAME)) &&
+                 CURSOR_NAME)) &&
              (_window.state().ui.selection.size() == 2) ),
            "in which an arrow extends the range");
     press(_window,
@@ -6708,13 +6708,13 @@ the_keyboard(
     press(_window,
           ImGuiMod_Shift | ImGuiKey_UpArrow);
     expect(( (at(bitwisedom::gui::special_cursor(probe),
-                4)) &&
+                 4)) &&
              (_window.state().ui.selection.size() == 2) ),
            "a range from the probe's row selects the rows, the cursor kept");
     press(_window,
           ImGuiMod_Shift | ImGuiKey_UpArrow);
     expect(( (at(bitwisedom::gui::special_cursor(probe),
-                4)) &&
+                 4)) &&
              (_window.state().ui.selection.size() == 3) ),
            "and grows from there");
 
@@ -7097,7 +7097,7 @@ sorted_and_shown(
                                    "UART_CR_DIV"))->parent;
 
     expect(( (above(en,
-                   txen)) &&
+                    txen)) &&
              (above(enables,
                     baud)) ),
            "at first, the sheet's own order");
@@ -7124,11 +7124,11 @@ sorted_and_shown(
     frames(_window,
            3);
     expect(( (above(en,
-                   loopback))  &&
+                    loopback))  &&
              (above(loopback,
-                    rxen))     &&
+                    rxen))      &&
              (above(rxen,
-                    txen))     &&
+                    txen))      &&
              (above(baud,
                     enables)) ),
            "sorted by name: the groups, and each group's rows");
@@ -7140,9 +7140,9 @@ sorted_and_shown(
     frames(_window,
            3);
     expect(( (above(txen,
-                   rxen))  &&
+                    rxen))  &&
              (above(loopback,
-                    en))   &&
+                    en))    &&
              (above(enables,
                     baud)) ),
            "and the last first");
@@ -7327,7 +7327,7 @@ sorted_and_shown(
     frames(_window,
            3);
     expect(( (tool_in_view(_window,
-                          bitwisedom::gui::DTool::display)) &&
+                           bitwisedom::gui::DTool::display)) &&
              (_window.state().doc.grid.rules.size() == 2) ),
            "the Display window shows the two rules");
 
@@ -7577,8 +7577,8 @@ the_add_control(
     frames(_window,
            2);
     expect(( (added_where(_window,
-                         DDefKind::literal,
-                         enables)) &&
+                          DDefKind::literal,
+                          enables)) &&
              (shell.prefs.add_kind == 3) ),
            "chosen, a literal is added, and is the face's kind now");
 
@@ -7635,8 +7635,8 @@ the_add_control(
     frames(_window,
            2);
     expect(( (added_where(_window,
-                         DDefKind::bit,
-                         enables))                  &&
+                          DDefKind::bit,
+                          enables))                 &&
              (!selected_row(_window)->transparent)  &&
              (selected_row(_window)->colour == 0u) ),
            "new rows' colour the palette's: each its own");

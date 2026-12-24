@@ -1037,7 +1037,7 @@ read_definitions(
     while (begin < _paths.size())
     {
         const std::size_t finish = _paths.find('\n',
-                                                begin);
+                                               begin);
         std::string       path   = _paths.substr(begin,
                                                  finish - begin);
 

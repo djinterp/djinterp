@@ -495,8 +495,8 @@ post_sheets(
         if (_report)
         {
             _unopened = ( (!bitwisedom::window_sheet_opens(_program,
-                                                          each,
-                                                          sheet)) ||
+                                                           each,
+                                                           sheet)) ||
                           (_unopened) );
         }
         else if (!bitwisedom::window_sheet_of(_program,

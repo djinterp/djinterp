@@ -2343,13 +2343,12 @@ field_value_rows(
     // an offset binary's bias
     if (_row.enc == DEncoding::offset_binary)
     {
-        rows.push_back(form_row(
-            "bias",
-            int_field(static_cast<long>(_row.bias),
-                      _act + "bias",
-                      attrs({ { "target", id },
-                              { "width", 1.0 },
-                              { "key", "bias" } }))));
+        rows.push_back(form_row("bias",
+                                int_field(static_cast<long>(_row.bias),
+                                          _act + "bias",
+                                          attrs({ { "target", id },
+                                                  { "width", 1.0 },
+                                                  { "key", "bias" } }))));
     }
 
     rows.push_back(form_row(
@@ -2584,8 +2583,8 @@ common_rows(
     // text
     //   a text field over one of the row's fields.
     auto text = [id, &_act](const std::string& _value,
-                     const std::string& _field,
-                     const std::string& _tip)
+                            const std::string& _field,
+                            const std::string& _tip)
     {
         return text_field(_value,
                           _act + _field,
@@ -2629,17 +2628,17 @@ common_rows(
                                    3),
                            _act + "colour",
                            attrs({ { "target", id } })),
-              action_button("Auto",
-                            _act + "auto_colour",
-                            attrs({ { "target", id }, { "small", true } }),
-                            ( (_row.colour != 0) ||
-                              (_row.transparent) )),
-              toggle("No fill",
-                     _row.transparent,
-                     _act + "transparent",
-                     attrs({ { "target", id },
-                             { "tooltip", "Transparent cells: no row "
-                                          "fill or range tint" } })) })));
+               action_button("Auto",
+                             _act + "auto_colour",
+                             attrs({ { "target", id }, { "small", true } }),
+                             ( (_row.colour != 0) ||
+                               (_row.transparent) )),
+               toggle("No fill",
+                      _row.transparent,
+                      _act + "transparent",
+                      attrs({ { "target", id },
+                              { "tooltip", "Transparent cells: no row "
+                                           "fill or range tint" } })) })));
     rows.push_back(form_row(
         "literals",
         combo({ "as the group", "hex", "decimal", "octal", "binary",
@@ -2709,26 +2708,28 @@ range_toggles(
 {
     const long id = static_cast<long>(_row.id);
 
-    _rows.push_back(table_row({ label(""),
-        toggle("Use name as prefix",
-               _row.name_children,
-               "row.name_children",
-               attrs({ { "target", id },
-                       { "tooltip", "Prepend this range name to "
-                                    "nested symbol names" } })) }));
-    _rows.push_back(table_row({ label(""),
-        toggle("Collapse children",
-               _row.collapsed,
-               "row.collapsed",
-               attrs({ { "target", id } })) }));
-    _rows.push_back(table_row({ label(""),
-        toggle("Exclusive children",
-               _row.exclusive,
-               "row.exclusive",
-               attrs({ { "target", id },
-                       { "tooltip", "Warn for conflicting sibling "
-                                    "allocations; contained ranges "
-                                    "are allowed" } })) }));
+    _rows.push_back(form_row("",
+                             toggle("Use name as prefix",
+                                    _row.name_children,
+                                    "row.name_children",
+                                    attrs({ { "target", id },
+                                            { "tooltip",
+                                              "Prepend this range name to "
+                                              "nested symbol names" } }))));
+    _rows.push_back(form_row("",
+                             toggle("Collapse children",
+                                    _row.collapsed,
+                                    "row.collapsed",
+                                    attrs({ { "target", id } }))));
+    _rows.push_back(form_row("",
+                             toggle("Exclusive children",
+                                    _row.exclusive,
+                                    "row.exclusive",
+                                    attrs({ { "target", id },
+                                            { "tooltip",
+                                              "Warn for conflicting sibling "
+                                              "allocations; contained ranges "
+                                              "are allowed" } }))));
 
     return;
 }
@@ -2838,12 +2839,12 @@ symbol_inspector(
         separator(),
         hrow({ action_button("Duplicate",
                              "edit.duplicate"),
-              action_button("Delete",
-                            "edit.delete"),
-              action_button("Up",
-                            "edit.move_up"),
-              action_button("Down",
-                            "edit.move_down") }) });
+               action_button("Delete",
+                             "edit.delete"),
+               action_button("Up",
+                             "edit.move_up"),
+               action_button("Down",
+                             "edit.move_down") }) });
 }
 
 /**
@@ -3109,23 +3110,23 @@ operations_tab(
                      _model.ui.op,
                      "ops.op",
                      attrs({ { "width", 220.0 } })),
-              text_field(_model.ui.operand,
-                         "ops.operand",
-                         attrs({ { "width", 110.0 },
-                                 { "key", "operand" },
-                                 { "enabled", operand },
-                                 { "placeholder", info.operand } })),
-              toggle("the probe too",
-                     _model.ui.op_probe,
-                     "ops.probe"),
-              toggle("show in the grid",
-                     _model.ui.op_preview,
-                     "ops.preview"),
-              action_button("Apply",
-                            "ops.apply",
-                            attrs({ { "tone", "accent" } }),
-                            ( (!targets.empty()) ||
-                              (_model.ui.op_probe) )) }),
+               text_field(_model.ui.operand,
+                          "ops.operand",
+                          attrs({ { "width", 110.0 },
+                                  { "key", "operand" },
+                                  { "enabled", operand },
+                                  { "placeholder", info.operand } })),
+               toggle("the probe too",
+                      _model.ui.op_probe,
+                      "ops.probe"),
+               toggle("show in the grid",
+                      _model.ui.op_preview,
+                      "ops.preview"),
+               action_button("Apply",
+                             "ops.apply",
+                             attrs({ { "tone", "accent" } }),
+                             ( (!targets.empty()) ||
+                               (_model.ui.op_probe) )) }),
         muted(targets.empty()
                   ? std::string("Select rows to operate on -- a group stands "
                                 "for every symbol in it -- or include the "
@@ -3207,22 +3208,22 @@ macros_tab(
     return column({
         hrow({ narrow("gen.level",
                       90.0),
-              narrow("gen.form",
-                     130.0),
-              narrow("gen.style",
-                     100.0),
-              narrow("gen.base",
-                     90.0),
-              narrow("gen.suffix",
-                     64.0),
-              label("file"),
-              narrow("gen.file_name",
-                     160.0),
-              action_button("Copy",
-                            "gen.copy"),
-              action_button("Export",
-                            "file.export",
-                            attrs({ { "tone", "accent" } })) }),
+               narrow("gen.form",
+                      130.0),
+               narrow("gen.style",
+                      100.0),
+               narrow("gen.base",
+                      90.0),
+               narrow("gen.suffix",
+                      64.0),
+               label("file"),
+               narrow("gen.file_name",
+                      160.0),
+               action_button("Copy",
+                             "gen.copy"),
+               action_button("Export",
+                             "file.export",
+                             attrs({ { "tone", "accent" } })) }),
         hrow(std::move(second)),
         column(std::move(notes),
                1,
@@ -3327,8 +3328,8 @@ templates_tab(
         muted(help),
         hrow({ action_button("Add a template",
                              "template.add"),
-              action_button("Restore the defaults",
-                            "template.defaults") }),
+               action_button("Restore the defaults",
+                             "template.defaults") }),
         table("templates",
               { "on", "name", "parameters", "body", "applies to", "note",
                 "" },
@@ -3861,8 +3862,8 @@ sheet_tab(
                                   "probe.text",
                                   attrs({ { "width", 200.0 },
                                           { "key", "probe" } })),
-                      action_button("Clear",
-                                    "probe.clear") }),
+                       action_button("Clear",
+                                     "probe.clear") }),
                 label(is_wide(_model.doc.width)
                           ? runs_text(_model.doc.probe,
                                       12)
@@ -4255,12 +4256,11 @@ row_edit_items(
                                                  : _row.name,
                           attrs({ { "tone", "muted" } })));
     items.push_back(separator());
-    items.push_back(menu_item(
-                        "Rename",
-                        (ui.menu_where == "grid") ? "rename.grid"
-                                                  : "rename.tree",
-                        attrs({ { "value", id },
-                                { "shortcut", "F2" } })));
+    items.push_back(menu_item("Rename",
+                              (ui.menu_where == "grid") ? "rename.grid"
+                                                        : "rename.tree",
+                              attrs({ { "value", id },
+                                      { "shortcut", "F2" } })));
     items.push_back(menu_item("Copy as code",
                               "code.copy",
                               attrs({ { "value", id },
@@ -4631,20 +4631,18 @@ add_menu_items(
     DTemplates items = add_items();
 
     items.push_back(separator());
-    items.push_back(menu_item(
-                        "Show probe",
-                        "set",
-                        attrs({ { "target", "grid.show_probe" },
-                                { "value", !probe },
-                                { "checkable", true },
-                                { "checked", probe } })));
-    items.push_back(menu_item(
-                        "Show allocated",
-                        "set",
-                        attrs({ { "target", "grid.show_usage" },
-                                { "value", !usage },
-                                { "checkable", true },
-                                { "checked", usage } })));
+    items.push_back(menu_item("Show probe",
+                              "set",
+                              attrs({ { "target", "grid.show_probe" },
+                                      { "value", !probe },
+                                      { "checkable", true },
+                                      { "checked", probe } })));
+    items.push_back(menu_item("Show allocated",
+                              "set",
+                              attrs({ { "target", "grid.show_usage" },
+                                      { "value", !usage },
+                                      { "checkable", true },
+                                      { "checked", usage } })));
 
     return items;
 }
@@ -4871,7 +4869,7 @@ document_window(
     const std::string  preview =
         ( (front) &&
           (ops) ) ? tool_window_key(here.id,
-                                               DTool::operations)
+                                    DTool::operations)
                   : std::string();
 
     return dock_window(key,
@@ -6026,15 +6024,15 @@ build_ui(
     }
 
     DTemplates  whole = { menus(_view),
-                         front_status(_view.front),
-                         dock_space(attrs({ { "id", dock_text(here) },
-                                            { "layout", layout },
-                                            { "pinned", pinned },
-                                            { "reset", here.reset },
-                                            { "arrange", static_cast<long>(
-                                                             here.arrange) },
-                                            { "documents", documents },
-                                            { "key", "dock" } })) };
+                          front_status(_view.front),
+                          dock_space(attrs({ { "id", dock_text(here) },
+                                             { "layout", layout },
+                                             { "pinned", pinned },
+                                             { "reset", here.reset },
+                                             { "arrange", static_cast<long>(
+                                                              here.arrange) },
+                                             { "documents", documents },
+                                             { "key", "dock" } })) };
     std::string with;
 
     for (const DModel* each : _view.here)

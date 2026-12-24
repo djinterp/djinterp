@@ -456,7 +456,7 @@ cannot_open(
     unsigned long        _code
 )
 {
-    char words[96];
+    char words[96];  // filled before it is read
 
     (void)std::snprintf(words,
                         sizeof(words),
@@ -577,7 +577,7 @@ bool
 take_messages()
 {
     bool running = true;
-    MSG  message;
+    MSG  message = {};
 
     while (::PeekMessage(&message,
                          nullptr,
