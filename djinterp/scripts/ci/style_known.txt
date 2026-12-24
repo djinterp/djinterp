@@ -111,7 +111,6 @@ inc/djinterp/c/util/macro/for_each_pair_msvc.h	B	1
 inc/djinterp/c/util/macro/for_each_pair_msvc.h	H	1
 inc/djinterp/c/util/nest.h	H	1
 inc/djinterp/c/util/swap.h	H	1
-inc/djinterp/c/util/type_info_common.h	H	1
 inc/djinterp/config/c/util/cfg_dmacro.h	H	1
 inc/djinterp/config/cpp/container/iterator/cfg_container_iterator.h	H	1
 inc/djinterp/config/cpp/container/iterator/container_iterator_config.h	H	1
