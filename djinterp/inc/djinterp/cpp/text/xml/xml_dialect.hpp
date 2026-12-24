@@ -522,15 +522,24 @@ struct DXmlDialect
 // canonical names for the standard dialects. Use these where
 // readability matters; both forms are interchangeable since
 // every alias is just `DXmlDialect<...>`.
-using DXmlDialect1_0                 = DXmlDialect<DXmlDialectFlag::xml_1_0>;
-using DXmlDialect1_1                 = DXmlDialect<DXmlDialectFlag::xml_1_1>;
-using DXmlDialectCanonical1_0        = DXmlDialect<DXmlDialectFlag::canonical_1_0>;
-using DXmlDialectCanonical1_1        = DXmlDialect<DXmlDialectFlag::canonical_1_1>;
-using DXmlDialectCanonicalExcl1_0    = DXmlDialect<DXmlDialectFlag::canonical_exclusive_1_0>;
-using DXmlDialectSoap                = DXmlDialect<DXmlDialectFlag::soap_envelope>;
-using DXmlDialectXhtml               = DXmlDialect<DXmlDialectFlag::xhtml_compatible>;
-using DXmlDialectSvg                 = DXmlDialect<DXmlDialectFlag::svg>;
-using DXmlDialectXslt                = DXmlDialect<DXmlDialectFlag::xslt>;
+using DXmlDialect1_0 =
+    DXmlDialect<DXmlDialectFlag::xml_1_0>;
+using DXmlDialect1_1 =
+    DXmlDialect<DXmlDialectFlag::xml_1_1>;
+using DXmlDialectCanonical1_0 =
+    DXmlDialect<DXmlDialectFlag::canonical_1_0>;
+using DXmlDialectCanonical1_1 =
+    DXmlDialect<DXmlDialectFlag::canonical_1_1>;
+using DXmlDialectCanonicalExcl1_0 =
+    DXmlDialect<DXmlDialectFlag::canonical_exclusive_1_0>;
+using DXmlDialectSoap =
+    DXmlDialect<DXmlDialectFlag::soap_envelope>;
+using DXmlDialectXhtml =
+    DXmlDialect<DXmlDialectFlag::xhtml_compatible>;
+using DXmlDialectSvg =
+    DXmlDialect<DXmlDialectFlag::svg>;
+using DXmlDialectXslt =
+    DXmlDialect<DXmlDialectFlag::xslt>;
 
 
 //==============================================================================
