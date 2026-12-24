@@ -913,3 +913,22 @@ the stack no longer holds 5
 the file no longer opens
 you are allowed to push 5 => you may push 5
 you are permitted to pop => you may pop
+
+## an adverb said first, or before its verb or its participle, as the word
+## form asks (DS165 A): read, and written after the clause
+now you push it => you push it now
+now, you push it => you push it now
+quickly you push it => you push it quickly
+you now push it => you push it now
+you quickly push it => you push it quickly
+you quickly pushed 5 => you pushed 5 quickly
+you can now push it => you can push it now
+you will now push it => you will push it now
+you are now pushing it => you are pushing it now
+you were now pushing it => you were pushing it now
+you have now pushed it => you have pushed it now
+you had now pushed it => you had pushed it now
+the stack now holds 5 => the stack holds 5 now
+now the stack is empty => the stack is empty now
+now push 5 => push 5 now
+quickly, push 5 => push 5 quickly

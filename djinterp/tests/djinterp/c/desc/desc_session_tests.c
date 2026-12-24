@@ -2265,6 +2265,81 @@ d_tests_desc_ways_cost(
 }
 
 /*
+d_tests_desc_adverb_first
+  English's adverb said first, or before its verb or its participle, as the
+word form asks (DS165 A): read, and written after the clause.
+  Tests the following:
+  - "now you push it", "now, you push it", "you now push it", "you quickly
+    pushed 5", "you have now pushed it", "you can now push it" and "now push
+    5" read as the clause with its adverb after it does, and written so:
+    "You push it now."
+  - "the stack still holds 5 on top": still, a word MID holds, read where
+    it is said, the tie parted by rank
+*/
+static void
+d_tests_desc_adverb_first(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const said[] =
+    {
+        "now you push it",        "you push it now",
+        "now, you push it",       "you push it now",
+        "you now push it",        "you push it now",
+        "you quickly pushed 5",   "you pushed 5 quickly",
+        "you have now pushed it", "you have pushed it now",
+        "you can now push it",    "you can push it now",
+        "now push 5",             "push 5 now",
+        NULL
+    };
+    struct dj_desc* const session   = d_desc_new(&dj_desc_en);
+    int                   same      = (session != NULL);
+    char                  was[1024] = { 0 };
+
+    // each sentence: read as its adverb said after the clause reads
+    for (size_t i = 0;
+         ( (same) &&
+           (said[i] != NULL) );
+         i += 2u)
+    {
+        (void)d_strcpy_s(was,
+                         sizeof(was),
+                         d_internal_tests_desc_meaning(session,
+                                                       said[i + 1u]));
+        same = ( (was[0] != '\0') &&
+                 (strcmp(d_internal_tests_desc_meaning(session,
+                                                       said[i]),
+                         was) == 0) );
+    }
+
+    (void)d_test_suite_test(_suite,
+                            "an adverb said first or before its verb read "
+                            "as after the clause (DS165 A)");
+    D_TEST_CHECK(_suite,
+                 ( (same) &&
+                   (d_internal_tests_desc_says(
+                        session,
+                        "(statement (clause push (subj (pronoun you)) (obj "
+                        "(pronoun it)) (adv now)))",
+                        "You push it now.")) ));
+
+    (void)d_test_suite_test(_suite,
+                            "\"the stack still holds 5 on top\": still where "
+                            "it is said, the tie parted by rank");
+    D_TEST_CHECK(_suite,
+                 ( (session != NULL) &&
+                   (strcmp(d_internal_tests_desc_meaning(
+                               session,
+                               "the stack still holds 5 on top"),
+                           "(statement (clause hold (subj (np stack (det "
+                           "the))) (obj 5) (adv still) (on (np top))))") ==
+                    0) ));
+    d_desc_free(session);
+
+    return;
+}
+
+/*
 d_tests_desc_reader
   The reader's tables, as a host asked of them on 12-22 (DS142, DS147).
   Tests the following:
@@ -3956,6 +4031,7 @@ d_tests_desc(
     d_tests_desc_french_plural(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_ways_cost(_suite);
+    d_tests_desc_adverb_first(_suite);
     d_tests_desc_reader(_suite);
     d_tests_desc_fold_classes(_suite);
     d_tests_desc_number_head(_suite);

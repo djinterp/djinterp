@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_lr.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.06
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -451,10 +451,11 @@ d_tests_desc_lr_core(
     // "as well" or a count with a bound may begin (DS114 A); and 1 where a
     // command's range or its times begin (DS118 A); and 2 where a phrase may
     // go with the verb of a clause about what is not done to a thing (DS152
-    // A)
+    // A); and 1 where a clause after its verb may begin with an adverb
+    // (DS165 A)
     D_TEST_CHECK(_suite,
                  ( (d_desc_lr_failing(lr) == 0u) &&
-                   (declared == 94u) ));
+                   (declared == 95u) ));
     d_desc_lr_free(lr);
     lr = NULL;
 
