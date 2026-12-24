@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/c/util/pdf/pdf_builtin_backend.h
 * link(s):   ch-pdf.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.09
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -193,8 +193,9 @@ d_pdf_set_color(
 /**
  * @brief Writes an instant as a PDF date, "D:YYYYMMDDHHmmSS".
  *
- * @note Not safe to call from two threads at once: localtime and gmtime share
- *       static storage in C99.
+ * @note Safe to call from two threads at once where dtime breaks a time down
+ *       thread-safely: d_localtime and d_gmtime fill storage of the call's
+ *       own, by localtime_r and gmtime_r or localtime_s and gmtime_s.
  *
  * @param[in]  _unix_seconds    the instant, in seconds since 1970.
  * @param[in]  _use_local_time  non-zero for local time, 0 for UTC.

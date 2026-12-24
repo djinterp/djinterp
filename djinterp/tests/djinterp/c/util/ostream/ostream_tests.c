@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/c/util/ostream/ostream_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "./ostream_tests.h"  // corresponding header
 // std
@@ -34,7 +34,7 @@
 #include <locale.h>   // setlocale
 #include <math.h>     // NAN, INFINITY
 #include <stdbool.h>  // bool
-#include <stdio.h>    // printf, snprintf, fopen, FILE
+#include <stdio.h>    // printf, snprintf, fread, FILE
 #include <stdlib.h>   // malloc, free
 #include <string.h>   // memcmp, memset, strlen, strcmp
 // djinterp
@@ -44,16 +44,18 @@
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"  // doubles
 #include "../../../../../inc/djinterp/c/util/sink_common.h"  // spans, sinks
 #include "../../../../../inc/djinterp/c/dstring.h"  // dj_string
+#include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_dup_fd
+#include "../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // dj_test_suite
 #include "../../../../../inc/djinterp/config/c/util/ostream/cfg_ostream.h"  // D_CFG_OSTREAM_CONSOLE_POSIX
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // INT64_MIN
 
 #if (D_INTERNAL_OSTREAM_CONSOLE == D_CFG_OSTREAM_CONSOLE_POSIX)
-    #include <fcntl.h>     // open, O_WRONLY, O_CREAT, O_TRUNC
+    #include <fcntl.h>     // O_WRONLY, O_CREAT, O_TRUNC
     #include <pthread.h>   // pthread_create, pthread_join
     #include <sys/wait.h>  // waitpid, WIFEXITED, WEXITSTATUS
-    #include <unistd.h>    // dup, dup2, close, fork, _exit
+    #include <unistd.h>    // fork, _exit
 
 
     // D_TESTS_OSTREAM_THREADS
@@ -1432,8 +1434,8 @@ d_tests_ostream_file(void)
                                "second\n");
     D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
 
-    FILE* const file = fopen(path,
-                             "rb");
+    FILE* const file = d_file_open_stream(path,
+                                          "rb");
 
     D_TESTS_OSTREAM_CHECK(file != NULL);
 
@@ -1452,7 +1454,7 @@ d_tests_ostream_file(void)
                                                   file,
                                                   0) == 1);
         D_TESTS_OSTREAM_CHECK(d_ostream_close(&os) == 1);
-        D_TESTS_OSTREAM_CHECK(fclose(file) == 0);
+        D_TESTS_OSTREAM_CHECK(d_file_close_stream(file) == 0);
     }
 
     (void)remove(path);
@@ -1588,8 +1590,8 @@ d_tests_ostream_append_torn(
     size_t      _size
 )
 {
-    FILE* const file   = fopen(_path,
-                               "rb");
+    FILE* const file   = d_file_open_stream(_path,
+                                            "rb");
     char* const record = (char*)malloc(_size);
     char* const want   = (char*)malloc(_size);
     size_t      next[2] = { 0u, 0u };
@@ -1625,7 +1627,7 @@ d_tests_ostream_append_torn(
 
     if (file != NULL)
     {
-        (void)fclose(file);
+        (void)d_file_close_stream(file);
     }
 
     free(record);
@@ -1733,16 +1735,16 @@ d_tests_ostream_console(void)
     (void)fflush(stdout);
 
     // stdout's descriptor, pointed at a file; the FILE* stays the same
-    const int saved = dup(1);
-    const int file  = open(path,
-                           O_WRONLY | O_CREAT | O_TRUNC,
-                           0600);
+    const int saved = d_file_dup_fd(1);
+    const int file  = d_file_open(path,
+                                  O_WRONLY | O_CREAT | O_TRUNC,
+                                  0600);
 
     D_TESTS_OSTREAM_CHECK( (saved >= 0)  &&
                            (file >= 0)   &&
-                           (dup2(file,
-                                 1) == 1) );
-    (void)close(file);
+                           (d_file_dup2_fd(file,
+                                           1) == 1) );
+    (void)d_file_close_fd(file);
     struct dj_ostream         os;  // filled before it is read
     struct dj_ostream_console console;  // filled before it is read
     D_TESTS_OSTREAM_CHECK(d_ostream_init_console(&os,
@@ -1767,12 +1769,12 @@ d_tests_ostream_console(void)
                           &info);
     (void)d_ostream_close(&os);
     (void)fflush(stdout);
-    (void)dup2(saved,
-               1);
-    (void)close(saved);
+    (void)d_file_dup2_fd(saved,
+                         1);
+    (void)d_file_close_fd(saved);
 
-    FILE* const in = fopen(path,
-                           "rb");
+    FILE* const in = d_file_open_stream(path,
+                                        "rb");
 
     if (in != NULL)
     {
@@ -1782,7 +1784,7 @@ d_tests_ostream_console(void)
                                  in);
 
         text[got] = '\0';
-        (void)fclose(in);
+        (void)d_file_close_stream(in);
     }
 
     D_TESTS_OSTREAM_CHECK(strcmp(text,

@@ -16,15 +16,16 @@
 * path:      /src/djinterp/c/util/pdf/pdf_builtin_backend.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_builtin_backend.h"  // corresponding header
 // std
 #include <stddef.h>  // size_t, NULL
 #include <stdio.h>   // snprintf
 #include <string.h>  // memcpy
-#include <time.h>    // time, localtime, gmtime, strftime
+#include <time.h>    // time, strftime
 // djinterp
+#include "../../../../../inc/djinterp/c/dtime.h"  // d_localtime, d_gmtime
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // dj_ostream
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"   // dj_ostream
 #include "../../../../../inc/djinterp/c/util/pdf/pdf_primitives.h"  // dj_pdf_color
@@ -360,8 +361,8 @@ d_pdf_set_color(
 d_pdf_format_date
   "D:YYYYMMDDHHmmSS" for the given instant, in local time or UTC. A time that
 does not fit the platform's time_t, or that the C library cannot break
-down, yields nothing. localtime and gmtime share static storage in C99, so
-this is not safe to call from two threads at once.
+down, yields nothing. dtime breaks it down into storage of the call's own,
+so two threads may call this at once wherever dtime is thread-safe.
 */
 size_t
 d_pdf_format_date(
@@ -383,8 +384,12 @@ d_pdf_format_date(
         return 0u;
     }
 
-    const struct tm* const parts = _use_local_time ? localtime(&seconds)
-                                                   : gmtime(&seconds);
+    struct tm              broken;  // filled before it is read
+    const struct tm* const parts = _use_local_time
+                                       ? d_localtime(&seconds,
+                                                     &broken)
+                                       : d_gmtime(&seconds,
+                                                  &broken);
 
     char stamp[D_PDF_DATE_MAX + 1] = { 0 };
     if ( (!parts) ||
