@@ -144,6 +144,7 @@ install(FILES
     DESTINATION "${_djinterp_package_dir}"
     COMPONENT   djinterp_libraries)
 
+# -----------------------------------------------------------------------------
 # 4. pkg-config
 # -----------------------------------------------------------------------------
 #   The archives in an order that a linker which reads each once can follow:
@@ -175,15 +176,24 @@ set(_djinterp_pc_defines
     "$<$<BOOL:${_djinterp_pc_defines}>:-D$<JOIN:${_djinterp_pc_defines}, -D>>")
 
 # the prefix is where the file is found, so that an install can be moved; a
-# folder given as an absolute path stays that
+# folder given as an absolute path stays that, and one that leads out of the
+# prefix names the prefix configured. The way up from the file's folder is
+# worked out on the path's words alone, under a stand-in for the prefix, since
+# file(RELATIVE_PATH) takes only whole paths and on Windows "/" is not one
 if (IS_ABSOLUTE "${CMAKE_INSTALL_LIBDIR}")
     set(_djinterp_pc_prefix "${CMAKE_INSTALL_PREFIX}")
     set(_djinterp_pc_libdir "${CMAKE_INSTALL_LIBDIR}")
 else()
-    file(RELATIVE_PATH _djinterp_pc_prefix
-         "/${CMAKE_INSTALL_LIBDIR}/pkgconfig" "/")
-    string(REGEX REPLACE "/$" "" _djinterp_pc_prefix "${_djinterp_pc_prefix}")
-    set(_djinterp_pc_prefix "\${pcfiledir}/${_djinterp_pc_prefix}")
+    cmake_path(SET _djinterp_pc_where NORMALIZE
+               "prefix/${CMAKE_INSTALL_LIBDIR}/pkgconfig")
+    if (_djinterp_pc_where MATCHES "^prefix/")
+        set(_djinterp_pc_prefix "prefix")
+        cmake_path(RELATIVE_PATH _djinterp_pc_prefix
+                   BASE_DIRECTORY "${_djinterp_pc_where}")
+        set(_djinterp_pc_prefix "\${pcfiledir}/${_djinterp_pc_prefix}")
+    else()
+        set(_djinterp_pc_prefix "${CMAKE_INSTALL_PREFIX}")
+    endif()
     set(_djinterp_pc_libdir "\${prefix}/${CMAKE_INSTALL_LIBDIR}")
 endif()
 if (IS_ABSOLUTE "${CMAKE_INSTALL_INCLUDEDIR}")
