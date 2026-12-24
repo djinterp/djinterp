@@ -160,6 +160,14 @@ endif()
 
 djinterp_library_includes(djinterp_c_runtime)
 
+# A 32-bit POSIX system's off_t and time_t, 64 bits wide in the library as
+# c/filesys asserts, are so in whatever links it.
+if (UNIX AND NOT APPLE AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+    target_compile_definitions(djinterp_c_runtime PUBLIC
+        _FILE_OFFSET_BITS=64
+        _TIME_BITS=64)
+endif()
+
 # ---------------------------------------------------------------------------
 # Memory's layout knobs, one value for the whole build. Each moves a field of
 # memory's public types (the tally's block, its peaks) or the bytes a request

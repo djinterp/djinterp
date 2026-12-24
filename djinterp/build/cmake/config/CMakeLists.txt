@@ -123,6 +123,13 @@ include(CTest)
 # -----------------------------------------------------------------------------
 #   djinterp_c_runtime is linked into every test and program; the others are
 # linked by the leaves that use them.
+#   A 32-bit POSIX system's off_t and time_t are 32 bits wide unless the build
+# asks for wider ones, and c/filesys asserts that it has (file_common.h, 6.4.1).
+# Asked for the whole tree, since leaves compile those sources too, and so that
+# every unit has the two types alike. runtime.cmake asks for whoever links it.
+if (UNIX AND NOT APPLE AND CMAKE_SIZEOF_VOID_P EQUAL 4)
+    add_compile_definitions(_FILE_OFFSET_BITS=64 _TIME_BITS=64)
+endif()
 set(DJINTERP_LIBRARY_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/../djinterp")
 include("${DJINTERP_LIBRARY_ROOT}/library.cmake")
 include("${DJINTERP_LIBRARY_ROOT}/runtime.cmake")
