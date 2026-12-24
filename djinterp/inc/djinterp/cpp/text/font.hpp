@@ -1895,10 +1895,18 @@ fn_convert_size(
 
     switch (_from)
     {
-        case DFontSizeUnit::points:         pts = _value;                        break;
-        case DFontSizeUnit::pixels:         pts = _value * 72.0f / _dpi;         break;
-        case DFontSizeUnit::em:             pts = _value * _em_pts;              break;
-        case DFontSizeUnit::percent:        pts = _value * 0.01f * _em_pts;      break;
+        case DFontSizeUnit::points:
+            pts = _value;
+            break;
+        case DFontSizeUnit::pixels:
+            pts = _value * 72.0f / _dpi;
+            break;
+        case DFontSizeUnit::em:
+            pts = _value * _em_pts;
+            break;
+        case DFontSizeUnit::percent:
+            pts = _value * 0.01f * _em_pts;
+            break;
         case DFontSizeUnit::device_units:   return _value;  // opaque; no-op
     }
 
