@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_merge_kind.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "container_copy_merge_traits_tests.hpp"
+#include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -30,10 +30,10 @@ tests_merge_kind_enum
   Tests the following:
   - the five enumerators are pairwise distinct
   - the walker visits each exactly once
-  - concatenation is the ZERO value, so a default-initialised merge_kind is
+  - concatenation is the ZERO value, so a default-initialised DMergeKind is
     concatenation rather than incompatible - the opposite of the discipline
     enum's arrangement, where the safe value sits at zero.  Worth pinning:
-    a merge_kind that is default-initialised or zero-filled reads as a defined
+    a DMergeKind that is default-initialised or zero-filled reads as a defined
     merge, not as a refusal
 */
 bool tests_merge_kind_enum()
@@ -110,12 +110,12 @@ tests_enum_names_fall_through
   Neither enumerator count is a power of two - six disciplines and five kinds -
   so the representable range of each enum is strictly larger than its declared
   set and the out-of-range values are genuinely reachable by a cast.  A
-  merge_discipline of 6 or 7 reads as "multimap"; a merge_kind of 5, 6 or 7
+  DMergeDiscipline of 6 or 7 reads as "multimap"; a DMergeKind of 5, 6 or 7
   reads as "incompatible".
 
-  The consequences differ.  For merge_kind the default is the refusal value, so
+  The consequences differ.  For DMergeKind the default is the refusal value, so
   a corrupted kind reads as a refusal - a safe direction.  For
-  merge_discipline the default is multimap, the most permissive associative
+  DMergeDiscipline the default is multimap, the most permissive associative
   discipline, so a corrupted discipline reads as something that MERGES rather
   than as unknown.  Putting the fall-through on `unknown` instead - by testing
   multimap explicitly and defaulting to "unknown" - would cost nothing and

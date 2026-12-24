@@ -5,19 +5,19 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_signals.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <deque>
-#include <list>
+#include <array>  // std::array
+#include <deque>  // std::deque
+#include <list>  // std::list
 #include <string>
-#include <tuple>
-#include <utility>
-#include <vector>
+#include <tuple>  // std::tuple
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "constexpr_container_traits_tests.hpp"
+#include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

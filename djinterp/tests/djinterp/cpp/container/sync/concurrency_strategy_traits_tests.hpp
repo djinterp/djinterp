@@ -52,7 +52,7 @@
 * path:      /tests/djinterp/cpp/container/sync/concurrency_strategy_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_CONCURRENCY_STRATEGY_TRAITS_TESTS_
@@ -64,24 +64,24 @@
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <cstdio>
-#include <cstddef>
-#include <atomic>
+#include <cstdio>  // std::printf
+#include <cstddef>  // std::size_t
+#include <atomic>  // std::atomic
 
 
 // - (part 1) mode-gated includes ------------------------------------------
 // djinterp core is ALWAYS first and unconditional (NS_*, D_* qualifiers,
 // language gates), so both faces have it.
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 // normal face: the header under test, plus the real /core/sync/ primitives the
 // real_primitives block classifies (full-from-inc; the sync slug is reached
 // through the inc/ root, not an extra INCLUDES entry).
-#include "../../../../../inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp"
-#include "../../../../../inc/djinterp/cpp/sync/atomic.hpp"
-#include "../../../../../inc/djinterp/cpp/sync/cow.hpp"
-#include "../../../../../inc/djinterp/cpp/sync/rcu.hpp"
-#include "../../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp"  // the header under test
+#include "../../../../../inc/djinterp/cpp/sync/atomic.hpp"  // DAtomicSize
+#include "../../../../../inc/djinterp/cpp/sync/cow.hpp"  // DCowState
+#include "../../../../../inc/djinterp/cpp/sync/rcu.hpp"  // DRcuProtected
+#include "../../../../../inc/djinterp/cpp/sync/hazard_pointer.hpp"  // DHazardDomain
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"     // DModuleSpec + run_module

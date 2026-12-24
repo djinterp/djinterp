@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <array>  // std::array
+#include <type_traits>  // std::declval
+#include <utility>  // std::declval
+#include <vector>  // std::vector
 // djinterp
-#include "bounded_container_traits_tests.hpp"
+#include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -438,7 +438,7 @@ bool tests_trait_shape()
                                           bounded_verdict>::value));
 
     // capacity_bound_of is a VALUE trait by design: it supplies ::type but does
-    // not derive from it, and its `value` is a capacity_bound, not a bool.  It
+    // not derive from it, and its `value` is a DCapacityBound, not a bool.  It
     // is therefore correctly NOT a bool trait - a different thing from the two
     // above, which are bool traits that forgot to be
     D_BCT_CHECK((::djinterp::is_detected<p_trait_type,

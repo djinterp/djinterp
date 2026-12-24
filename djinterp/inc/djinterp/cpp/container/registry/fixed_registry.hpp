@@ -2,7 +2,7 @@
 * djinterp [container]                                        fixed_registry.hpp
 *
 * DFixedRegistry: a registry whose keys are fixed at construction.
-*   fixed_registry - a registry whose key set is settled at construction and
+*   DFixedRegistry - a registry whose key set is settled at construction and
 * never grows or shrinks thereafter: Structurally fixed. On the Mutability axis
 * it is the value-mutable grade with the map's key-const access restriction -
 * element mutation (overwrite a value in place) without structural mutation (no
@@ -14,8 +14,8 @@
 *   Fixity forces reject. A registry's guarded update fold offers two answers to
 * an edit that moves a key: reject (leave the entry) or reposition (erase the
 * stale slot and reinsert at the new key). Reposition is structural mutation -
-* it changes the set of positions - so it is unavailable here: a fixed_registry
-* pins the rekey policy to reject_rekey and exposes update() (reject-only) and
+* it changes the set of positions - so it is unavailable here: a DFixedRegistry
+* pins the rekey policy to DRejectRekey and exposes update() (reject-only) and
 * try_update(), but not update_or_move(). A key move is therefore always
 * refused, the entry left untouched.
 *   What is and is not offered. Re-exported from the base verbatim: the whole
@@ -27,7 +27,7 @@
 * admits element mutation), distinguished from a plain value, yet fixed in
 * shape.
 *   Note on lifetime vs mutability. "Fixed" here is a mutability statement
-* (which changes the interface admits), not a Lifetime one: a fixed_registry is
+* (which changes the interface admits), not a Lifetime one: a DFixedRegistry is
 * still built at runtime with a runtime-expressible size; its size simply cannot
 * change once built. A fully const, observation-only registry (the immutable
 * grade, withholding even value writes) is a further tightening of this one.
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/registry/fixed_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -60,9 +60,9 @@ TABLE OF CONTENTS
 =================
 1.  is_fixed_registry (detection trait)
     -----------------------------------
-2.  fixed_registry (class)
+2.  DFixedRegistry (class)
     ----------------------
-3.  fixed_kv_registry
+3.  DFixedKvRegistry
     -----------------
 */
 
@@ -82,7 +82,7 @@ TABLE OF CONTENTS
 #include <type_traits>       // std::false_type, std::true_type
 // djinterp
 #include "../../djinterp.hpp"  // framework root
-#include "./registry.hpp"      // registry (base), DKvPair, reject_rekey
+#include "./registry.hpp"      // DRegistry (base), DKvPair, DRejectRekey
 
 
 NS_DJINTERP
@@ -92,6 +92,7 @@ NS_DJINTERP
 // 1.  is_fixed_registry (detection trait)
 //==============================================================================
 
+// forward declarations
 // DFixedRegistry (fwd)
 template<typename    Record,
          typename    KeyProj,
@@ -137,7 +138,7 @@ inline constexpr bool is_fixed_registry_v = is_fixed_registry<Type>::value;
 
 
 //==============================================================================
-// 2.  fixed_registry (class)
+// 2.  DFixedRegistry (class)
 //==============================================================================
 
 // DFixedRegistry
@@ -176,7 +177,7 @@ public:
     using typename base::key_projection;
     using typename base::value_projection;
     using typename base::key_compare;
-    using typename base::rekey_policy;      // reject_rekey (pinned)
+    using typename base::rekey_policy;      // DRejectRekey (pinned)
     using typename base::key_type;
     using typename base::mapped_type;
 
@@ -310,7 +311,7 @@ public:
 
 
 //==============================================================================
-// 3.  fixed_kv_registry
+// 3.  DFixedKvRegistry
 //==============================================================================
 
 // DFixedKvRegistry

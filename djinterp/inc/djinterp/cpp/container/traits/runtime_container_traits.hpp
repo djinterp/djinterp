@@ -7,13 +7,13 @@
 * expression - heap-backed dynamic storage, virtual functions, or accessors not
 * declared constexpr - so its defining data come into being only as the program
 * runs. This module is the structural complement of
-* constexpr_container_traits.hpp and shares its container_lifetime verdict:
+* constexpr_container_traits.hpp and shares its DContainerLifetime verdict:
 *       is_runtime_container<T> == "looks like a container" and
 *                                  container_lifetime_of<T> is runtime-only
 * i.e. the container shape is present but the compile-time bit is absent.
 *   Detection signals:
 *     1. the type "looks like a container" - exposes a size() accessor;
-*     2. its container_lifetime carries no compile-time bit (dynamic
+*     2. its DContainerLifetime carries no compile-time bit (dynamic
 *        lifetime);
 *     3. (stronger) heap-storage indicators - an allocator_type alias, or a
 *        reserve(size_type) member - which actively require runtime storage.
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/traits/runtime_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -73,8 +73,8 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                // framework root
 #include "../../meta/trait_detect.hpp"       // D_TYPE_TRAIT_* macros
-#include "../../meta/lifetime.hpp"           // lifetime, is_runtime_only
-#include "./constexpr_container_traits.hpp"  // container_lifetime
+#include "../../meta/lifetime.hpp"           // DLifetime, is_runtime_only
+#include "./constexpr_container_traits.hpp"  // DContainerLifetime
 
 
 NS_DJINTERP
@@ -111,7 +111,7 @@ D_TYPE_TRAIT_TRUE(has_reserve_method_signal,
 
 // is_runtime_container
 //   trait: true iff Type is container-shaped yet NOT constexpr-capable - its
-// container_lifetime is the runtime stage exclusively (a DYNAMIC lifetime).
+// DContainerLifetime is the runtime stage exclusively (a DYNAMIC lifetime).
 template<typename Type>
 struct is_runtime_container
 {

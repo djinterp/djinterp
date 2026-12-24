@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/mutable_container_traits_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "mutable_container_traits_tests.hpp"
+#include "mutable_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -324,7 +324,7 @@ bool tests_access_restriction_of()
 tests_access_restriction_of_companions
   Verifies the ::type member and the `_v` companion of access_restriction_of.
   Tests the following:
-  - ::type is exactly integral_constant<access_restriction, value>, for each of
+  - ::type is exactly integral_constant<DAccessRestriction, value>, for each of
     the three restrictions
   - access_restriction_of_t names that same type and carries the same value
   - the `_v` companion agrees with ::value and is usable in a constant

@@ -7,14 +7,14 @@
 * Predicates operate on (const file_tree&, DFileNodeId) pairs, capturing the
 * tree reference so they compose freely with predicate_and, predicate_or,
 * predicate_not, and the variadic all_of / any_of / none_of combinators.
-*   The query class (file_tree_query) produces DFunctionPipeline<DFileNodeId>
+*   The query class (DFileTreeQuery) produces DFunctionPipeline<DFileNodeId>
 * results, enabling full pipeline chaining (map, take, skip, fold, group_by,
 * etc.) on the filtered node set.
 *   Contents:
-*     - file_node_predicate     typedef for the predicate signature
+*     - DFileNodePredicate      typedef for the predicate signature
 *     - predicate factories     by_name, by_ext, by_type, by_size, etc.
 *     - glob matching           by_glob with *, ?, ** support
-*     - file_tree_query         pipeline-producing query interface
+*     - DFileTreeQuery          pipeline-producing query interface
 *     - collect / visit helpers  direct traversal with predicates
 *
 * HOW TO USE
@@ -58,13 +58,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_filter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  file_node_predicate
+1.  DFileNodePredicate
     -------------------
 2.  PREDICATE FACTORIES - NAME MATCHING
     -----------------------------------
@@ -89,7 +89,7 @@ TABLE OF CONTENTS
     ----------------------------
 12. COLLECT / VISIT HELPERS
     -----------------------
-13. file_tree_query
+13. DFileTreeQuery
     ---------------
     1.  Construction
     2.  Filtering
@@ -150,7 +150,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  file_node_predicate
+// 1.  DFileNodePredicate
 //==============================================================================
 
 // DFileNodePredicate
@@ -1043,7 +1043,7 @@ first_matching(
 
 
 //==============================================================================
-// 13.  file_tree_query
+// 13.  DFileTreeQuery
 //==============================================================================
 
 // DFileTreeQuery
@@ -1052,7 +1052,7 @@ first_matching(
 // that returns DFunctionPipeline<DFileNodeId> results compatible with the full
 // functional module pipeline API.
 //   TEMPLATED ON THE TREE. file_tree is a template ALIAS (file_tree.hpp maps
-// an operating_system onto a scanner policy), so the bare `const file_tree&`
+// a DOperatingSystem onto a scanner policy), so the bare `const file_tree&`
 // this class used to hold was ill-formed - an alias template named with no
 // argument list. Every use site in this header was a hard error; the header was
 // simply never instantiated, and an uninstantiated header template is never
@@ -1065,7 +1065,7 @@ public:
 
     // 13.1   Construction
     //--------------------------------------------------------------------------
-    // file_tree_query
+    // DFileTreeQuery
     //   constructs a query over the entire tree, or over the subtree at _root
     // when one is given.
     explicit
@@ -1089,7 +1089,7 @@ public:
         }
     }
 
-    // file_tree_query (from existing id set)
+    // DFileTreeQuery (from existing id set)
     //   constructs a query from a pre-collected set of ids.
     DFileTreeQuery
     (

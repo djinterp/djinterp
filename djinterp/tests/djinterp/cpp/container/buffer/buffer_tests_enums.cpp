@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                                    buffer_tests_enums.cpp
 *
-*   Unit tests for the buffer_growth_strategy and buffer_cursor_model
+*   Unit tests for the DBufferGrowthStrategy and DBufferCursorModel
 * enumerations (sections 1 and 2 of buffer.hpp).  Both enums exist purely
 * as compile-time classifiers; the assertions here confirm value distinctness,
 * underlying type stability, and switch-statement reachability.
@@ -11,18 +11,18 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_enums.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "buffer_tests.hpp"
+#include "buffer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
 /*
 tests_buffer_growth_strategy
-  buffer_growth_strategy enum sanity coverage.
+  DBufferGrowthStrategy enum sanity coverage.
   Tests the following:
   - all four declared values (none, linear, exponential, page_aligned)
     are reachable
@@ -121,7 +121,7 @@ bool tests_buffer_growth_strategy()
 
 /*
 tests_buffer_cursor_model
-  buffer_cursor_model enum sanity coverage.
+  DBufferCursorModel enum sanity coverage.
   Tests the following:
   - both declared values (write_only, dual) are reachable
   - the two values are distinct

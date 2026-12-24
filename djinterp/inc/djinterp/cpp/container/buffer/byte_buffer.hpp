@@ -25,7 +25,7 @@
 * The default configuration is exponential growth with a write-only cursor - the
 * "encode, then hand off / extract" workflow, matching text_buffer's default. A
 * producer/consumer configuration (encode in, decode out) is the `DByteStream`
-* alias below, or any instantiation with dual_cursor_policy; the read-cursor
+* alias below, or any instantiation with DDualCursorPolicy; the read-cursor
 * operations (get<T>, advance, ...) light up only then.
 *   Serialization contract:
 *     put<T>(v)             - encode a leaf value into the buffer (this is a
@@ -38,7 +38,7 @@
 *     reader()              - a detached DByteReader over the readable region;
 *                             the general decode entry (pair with the container
 *                             decoder for nested shapes).
-*     to_byte_string()      - the readable region as a byte_string (the model's
+*     to_byte_string()      - the readable region as a DByteString (the model's
 *                             B* as a value); `bytes()` is an alias.
 *     stream_to(buf, cap)   - copy up to `cap` bytes out without consuming.
 *     take()                - to_byte_string() followed by reset() (a drain).
@@ -59,7 +59,7 @@
 *   Dependencies:
 *     djinterp.hpp    - namespace macros, clean_t, feature macros
 *     buffer.hpp      - DBufferBase (CRTP), growth/cursor policies
-*     encode.hpp      - byte, byte_string, encode_into (sink), enc length type
+*     encode.hpp      - byte, DByteString, encode_into (sink), enc length type
 *     decode.hpp      - DByteReader, DDecodeResult, decode<T>
 *
 * HOW TO USE
@@ -81,7 +81,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/byte_buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -124,8 +124,8 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::enable_if, std::enable_if_t
 // djinterp
 #include "../../djinterp.hpp"       // framework root
-#include "../../binary/encode.hpp"  // byte, byte_string, encode_into,
-                                    // encode_length_type
+#include "../../binary/encode.hpp"  // DByte, DByteString, encode_into,
+                                    // DEncodeLengthType
 #include "../../binary/decode.hpp"  // DByteReader, DDecodeResult, decode<T>
 #include "./buffer.hpp"             // DDefaultGrowthPolicy, DBufferBase
 
@@ -216,8 +216,8 @@ public:
         }
     }
 
-    // byte_string constructor
-    //   creates a byte buffer initialized from a byte_string (the medium B* as
+    // DByteString constructor
+    //   creates a byte buffer initialized from a DByteString (the medium B* as
     // a value).
     explicit
     DByteBuffer(
@@ -374,8 +374,8 @@ public:
         return _len;
     }
 
-    // append (byte_string)
-    //   appends the contents of a byte_string.
+    // append (DByteString)
+    //   appends the contents of a DByteString.
     size_type append(
         const DByteString& _bytes
     ) noexcept
@@ -494,7 +494,7 @@ public:
     // read cursor advances past the consumed bytes; on failure the cursor is
     // left unchanged so the caller may inspect or retry.
     // Available only under a cursor policy with a read cursor
-    // (dual_cursor_policy).
+    // (DDualCursorPolicy).
     template<typename Type,
              typename CP = CursorPolicy>
     std::enable_if_t<CP::has_read_cursor, DDecodeResult<clean_t<Type>>> get()
@@ -519,7 +519,7 @@ public:
     // 1.6    Byte Extraction
     //--------------------------------------------------------------------------
     // to_byte_string
-    //   returns the readable region as a byte_string - the model's medium B*
+    //   returns the readable region as a DByteString - the model's medium B*
     // materialized as a value.
     DByteString to_byte_string() const
     {
@@ -561,11 +561,11 @@ public:
     }
 
     // take
-    //   returns the readable region as a byte_string and then resets the
+    //   returns the readable region as a DByteString and then resets the
     // buffer to empty (storage retained) - a drain, fitting the buffer's
     // write-then-consume temporality. This is a copy followed by reset(), not
     // a cheap move: the underlying storage is a raw byte array, not a
-    // byte_string.
+    // DByteString.
     DByteString take()
     {
         DByteString _out = to_byte_string();
@@ -963,7 +963,7 @@ make_byte_buffer(
     return DByteBuffer<>(_capacity);
 }
 
-// make_byte_buffer (from a byte_string)
+// make_byte_buffer (from a DByteString)
 //   creates a byte_buffer initialized with a copy of _bytes.
 inline
 DByteBuffer<>

@@ -13,7 +13,7 @@
 *   The overlay adds no virtual functions, no RTTI, and no heap allocations of
 * its own. Strategy selection is fully constexpr; dead branches are eliminated
 * by if-constexpr dispatch.
-*   The backing container must store elements convertible to map_entry<Key,
+*   The backing container must store elements convertible to DMapEntry<Key,
 * Value> (a std::pair<const Key, Value> alias) and must be iterable with at
 * least forward iteration. Additional capabilities (random-access, sorted
 * invariant, native find) unlock more efficient overlay strategies.
@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/cpp/container/map/map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -147,7 +147,7 @@ NS_CONTAINER
 // 2.  VOCABULARY TYPES
 //==============================================================================
 // djinterp::container::map.
-// map_entry is the canonical element type stored by any map
+// DMapEntry is the canonical element type stored by any map
 // overlay.  It is a type alias for std::pair<const Key, Value>,
 // matching the STL convention.  Defined here so that backing
 // containers, overlay bases, and bimap can all reference the
@@ -216,7 +216,7 @@ enum class DMapOverlayStrategy
 // store for a map overlay.  Requirements are tiered:
 //   Minimum:   iterable + value_type exists
 //   Writable:  minimum + (push_back or insert) + erase
-//   Full:      writable + element compatible with map_entry
+//   Full:      writable + element compatible with DMapEntry
 
 // --- element pair detection ---
 
@@ -452,7 +452,7 @@ inline constexpr bool has_compatible_map_value_v =
 
 // has_compatible_map_entry
 //   trait: true if the backing container's pair element is compatible with
-// map_entry<Key, Value>.
+// DMapEntry<Key, Value>.
 template<typename Container,
          typename Key,
          typename Value>
@@ -957,7 +957,7 @@ public:
 
     // insert
     //   inserts a key-value pair if the key does not already exist. Returns a
-    // map_result with an iterator and a boolean indicating whether insertion
+    // DMapResult with an iterator and a boolean indicating whether insertion
     // occurred.
     constexpr
     insert_result insert(
@@ -1339,7 +1339,7 @@ private:
 // 11.  KEY-PROJECTED ITERATORS
 //==============================================================================
 // djinterp::container::map.
-// Wraps an iterator over map_entry elements and yields only
+// Wraps an iterator over DMapEntry elements and yields only
 // the key (first) on dereference.
 
 template<typename Iterator>
@@ -1453,7 +1453,7 @@ private:
 // 12.  VALUE-PROJECTED ITERATORS
 //==============================================================================
 // djinterp::container::map.
-// Wraps an iterator over map_entry elements and yields only
+// Wraps an iterator over DMapEntry elements and yields only
 // the mapped value (second) on dereference.
 
 template<typename Iterator>

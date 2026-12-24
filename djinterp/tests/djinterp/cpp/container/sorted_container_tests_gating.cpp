@@ -13,8 +13,8 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/sorted_container_tests_gating.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp

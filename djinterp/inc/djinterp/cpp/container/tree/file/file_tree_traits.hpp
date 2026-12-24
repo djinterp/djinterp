@@ -10,7 +10,7 @@
 * `scan(const char*)`?", "does it expose a `resolve(...)`?", "does it carry a
 * `DFileEntry`-shaped payload (name_offset / name_length / type / size)?".
 * Policy decisions are left to the consumer; classification is aggregated into
-* file_tree_class at the bottom of the header.
+* DFileTreeClass at the bottom of the header.
 *   Detection axes:
 *     - core alias detection      (node_type)
 *     - scanning surface          (scan)
@@ -19,7 +19,7 @@
 *     - traversal surface         (visit_depth_first / visit_breadth_first)
 *     - mutation surface          (add_child / clear)
 *     - payload shape             (file_entry-like: offset/length/type/size)
-*     - aggregate classification  (file_tree_class)
+*     - aggregate classification  (DFileTreeClass)
 *
 * HOW TO USE
 * ----------
@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

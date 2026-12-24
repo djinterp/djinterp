@@ -3,16 +3,16 @@
 *
 * DIosScanner: the iOS backend, the Darwin scanner inside a sandbox.
 *   iOS runs the Darwin kernel, so the directory-enumeration machinery is
-* identical to macOS - this header reuses apple_scanner underneath. What differs
+* identical to macOS - this header reuses DAppleScanner underneath. What differs
 * is the *reachable* filesystem: an iOS app is confined to its container
 * (Documents, Library, tmp, plus security-scoped bookmarks it has been granted).
 * Walking outside the sandbox fails with EPERM rather than returning entries.
-*   ios_scanner therefore adds one sandbox-aware guard: it treats an
+*   DIosScanner therefore adds one sandbox-aware guard: it treats an
 * opendir/open failure on the *root* path as a definitive "not permitted" result
 * (producing a root-only tree) rather than a transient error, and otherwise
-* delegates entirely to apple_scanner. This keeps the iOS backend a thin,
+* delegates entirely to DAppleScanner. This keeps the iOS backend a thin,
 * documented specialization instead of a copy.
-*   getattrlistbulk is available on iOS 8+, so the batch path in apple_scanner
+*   getattrlistbulk is available on iOS 8+, so the batch path in DAppleScanner
 * applies here too.
 *
 * HOW TO USE
@@ -33,13 +33,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_ios.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  ios_scanner
+1.  DIosScanner
     -----------
 */
 
@@ -67,18 +67,18 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  ios_scanner
+// 1.  DIosScanner
 //==============================================================================
 
 // DIosScanner
 //   policy: Darwin enumeration confined to the app sandbox. Shares
-// apple_scanner's batch backend; the distinction is documentary and behavioral
+// DAppleScanner's batch backend; the distinction is documentary and behavioral
 // at the sandbox boundary, not in the per-entry path.
 struct DIosScanner
 {
     // scan
-    //   delegates to apple_scanner. An inaccessible directory simply yields no
-    // children (apple_scanner / bsd_scanner already return on open failure),
+    //   delegates to DAppleScanner. An inaccessible directory simply yields no
+    // children (DAppleScanner / DBsdScanner already return on open failure),
     // which on iOS is the correct response to a sandbox denial.
     template<typename Ctx>
     static

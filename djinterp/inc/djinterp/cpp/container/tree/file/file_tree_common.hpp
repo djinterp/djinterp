@@ -7,16 +7,16 @@
 * (parent, name) hash index, addressing, traversal, filtering, and manual
 * mutation. None of this code touches an OS API.
 *   The platform seam is a single customization point: a *scanner policy*.
-* file_tree_core is templated on that policy and exposes a scan_context to it -
+* DFileTreeCore is templated on that policy and exposes a DScanContext to it -
 * a narrow interface granting exactly the operations a scanner needs (intern a
 * name, link a child, recurse) without exposing core internals. Each OS header
 * supplies one scanner policy; the file_tree.hpp umbrella maps an
-* operating_system enum value onto the right policy.
+* DOperatingSystem enum value onto the right policy.
 *   What changed, and why:
 *     1. It did not compile. full_path(), visit_depth_first(), and
-*        visit_breadth_first() reached arena_node's links as though they were
+*        visit_breadth_first() reached DArenaNode's links as though they were
 *        accessor functions - id->parent(), .last_child(), .prev_sibling(),
-*        .next_sibling() - but arena_node exposes them as public members, which
+*        .next_sibling() - but DArenaNode exposes them as public members, which
 *        is how file_tree_path.hpp and file_tree_filter.hpp read them, and how
 *        this file itself read .data and (in one place) .first_child. The error
 *        is latent because members of a class template are only checked when
@@ -68,7 +68,7 @@
 * named *.cpp. Keeping only the matching nodes would therefore return a tree
 * with no directories and no paths. filter() keeps the ancestor-closure: the
 * matches and the directories that lead to them. That is `tree -P '*.cpp'`, and
-* it is the only total, addressability-preserving reading. file_tree_query
+* it is the only total, addressability-preserving reading. DFileTreeQuery
 * (file_tree_filter.hpp) is the other reading - a flat gather that builds no
 * tree and so raises no structural question. Both are wanted; they are not the
 * same operation.
@@ -88,12 +88,12 @@
 *   Contents:
 *     - DFileType           kind of filesystem entry
 *     - file_entry          fixed-size arena payload (pooled name + type + size)
-*     - scan_context        narrow builder interface handed to a scanner policy
-*     - null_scanner        fallback policy (no OS support; scans nothing)
-*     - file_tree_core      the OS-independent tree, templated on a scanner
+*     - DScanContext        narrow builder interface handed to a scanner policy
+*     - DNullScanner        fallback policy (no OS support; scans nothing)
+*     - DFileTreeCore       the OS-independent tree, templated on a scanner
 *   Encoding:
 *     - All names are stored as UTF-8. Wide-character platforms convert at the
-*       scanner boundary before calling scan_context::intern_child.
+*       scanner boundary before calling DScanContext::intern_child.
 *
 * HOW TO USE
 * ----------
@@ -114,7 +114,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -126,11 +126,11 @@ TABLE OF CONTENTS
     ----------
 3.  NODE STORAGE (arena -> pool)
     ----------------------------
-4.  scan_context
+4.  DScanContext
     ------------
-5.  null_scanner
+5.  DNullScanner
     ------------
-6.  file_tree_core
+6.  DFileTreeCore
     --------------
     1.  The guard
     2.  Axes and options surface
@@ -141,7 +141,7 @@ TABLE OF CONTENTS
     7.  Filterability
     8.  Transformability
     9.  Mutation
-    10. Scanner-facing builder (used via scan_context)
+    10. Scanner-facing builder (used via DScanContext)
     11. Node creation (was arena.allocate + arena.append_child)
     12. String pool
     13. Addressing helpers
@@ -279,7 +279,7 @@ struct DFileEntry
 //       pointer indexes nothing, so the keep-set is now a hash set.
 //
 //   AND ONE THING THAT MATTERS FAR MORE THAN EITHER  ->  see the static_assert
-// in file_tree_core.  A pool is only pointer-stable under SOME block policies.
+// in DFileTreeCore.  A pool is only pointer-stable under SOME block policies.
 
 // DFileNode
 //   struct: a node of the tree. Lives in the pool; linked to its neighbours by
@@ -312,10 +312,11 @@ D_STATIC_CONSTEXPR DFileNodeId null_file_node = nullptr;
 
 
 //==============================================================================
-// 4.  scan_context
+// 4.  DScanContext
 //==============================================================================
 
-// forward declaration so scan_context can name the core. The trailing option
+// forward declarations
+// forward declaration so DScanContext can name the core. The trailing option
 // pack carries the framework's per-axis options (container_options.hpp) into
 // the container; it must appear here or the friendship below names a DIFFERENT
 // template and grants nothing.
@@ -327,7 +328,7 @@ class DFileTreeCore;
 // DScanContext
 //   class: the narrow interface a scanner policy uses to build the tree. It
 // owns no state of its own - it is a thin, non-owning view onto a
-// file_tree_core that exposes exactly two operations: intern_child(parent,
+// DFileTreeCore that exposes exactly two operations: intern_child(parent,
 // name, len, type, size) -> DFileNodeId interns the UTF-8 name, allocates a
 // node, links it under parent, registers the (parent, name) lookup, and returns
 // the new node id. recurse(dir_path, node) re-enters the active scanner policy
@@ -384,13 +385,13 @@ private:
 
 
 //==============================================================================
-// 5.  null_scanner
+// 5.  DNullScanner
 //==============================================================================
 
 // DNullScanner
 //   policy: the fallback scanner. Compiles everywhere and scans nothing.
-// Selected when a requested operating_system has no backend compiled into the
-// current build, so that DFileTree<operating_system::X> always instantiates.
+// Selected when a requested DOperatingSystem has no backend compiled into the
+// current build, so that DFileTree<DOperatingSystem::X> always instantiates.
 struct DNullScanner
 {
     // scan
@@ -409,7 +410,7 @@ struct DNullScanner
 
 
 //==============================================================================
-// 6.  file_tree_core
+// 6.  DFileTreeCore
 //==============================================================================
 
 // DFileTreeCore
@@ -417,7 +418,7 @@ struct DNullScanner
 // scan root, and the (parent, name) hash index, and implements everything that
 // does not require an OS call: ADDRESSING, name access, traversal, filtering,
 // renaming, and manual mutation. Directory population is delegated to the
-// Scanner policy through a scan_context.
+// Scanner policy through a DScanContext.
 //
 //   Options... is a TRAILING pack carrying the framework's per-axis options
 // (container_options.hpp), so every existing instantiation keeps compiling
@@ -1187,7 +1188,7 @@ public:
     // survivor keeps its address and full_path() still names it on disk. This
     // is `tree -P '*.cpp'`. select(p) a flat gather of the matching ids. Builds
     // no tree, so it raises no structural question. This is `find -name`, and
-    // it is what file_tree_query (file_tree_filter.hpp) does at greater length.
+    // it is what DFileTreeQuery (file_tree_filter.hpp) does at greater length.
     // Both are wanted. They are not the same operation, and the difference is
     // not a matter of taste - one of them preserves addressability and the
     // other does not build a tree to preserve it in. TWO PREDICATE SHAPES. A
@@ -1526,7 +1527,7 @@ public:
 
 private:
 
-    // 6.10   Scanner-facing builder (used via scan_context)
+    // 6.10   Scanner-facing builder (used via DScanContext)
     //--------------------------------------------------------------------------
     // intern_child
     //   interns _name, allocates a node, links it under _parent, and registers

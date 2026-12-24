@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -63,16 +63,16 @@ VIII. default policy aliases             (buffer_tests_defaults.cpp)
 #define DJINTERP_TEST_CONTAINER_BUFFER_ 1
 
 // std
-#include <cstdio>
-#include <cstddef>
-#include <cstring>
-#include <new>
+#include <cstdio>  // std::printf
+#include <cstddef>  // std::size_t
+#include <cstring>  // std::memset, std::memcpy
+#include <new>  // std::nothrow
 #include <type_traits>
 #include <utility>
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/buffer/buffer.hpp"
+#include "../../../../../inc/djinterp/cpp/container/buffer/buffer.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

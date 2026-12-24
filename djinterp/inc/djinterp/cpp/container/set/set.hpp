@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/set/set.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -80,7 +80,7 @@ TABLE OF CONTENTS
     --------------------------
 5.  COMPOUND CLASSIFICATIONS
     ------------------------
-6.  OVERLAY BRIDGE (canonical_overlay)
+6.  OVERLAY BRIDGE (DCanonicalOverlay)
     ----------------------------------
 7.  SET-SPECIFIC METHOD DETECTION
     -----------------------------
@@ -127,8 +127,8 @@ TABLE OF CONTENTS
                                            // D_VOID_T
 #include "../../meta/member_types.hpp"     // has_key_type / has_value_type /
                                            // has_mapped_type
-#include "../../meta/multiplicity.hpp"     // multiplicity_kind vocabulary
-#include "../../meta/flat.hpp"             // flat tag (structure_category
+#include "../../meta/multiplicity.hpp"     // DMultiplicityKind vocabulary
+#include "../../meta/flat.hpp"             // DFlat tag (structure_category
                                            // opt-in)
 #include "../traits/container_traits.hpp"  // DContainerClass + the ordered /
                                            // sorted /
@@ -346,7 +346,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_flat_multi_set)
 
 
 //==============================================================================
-// 6.  OVERLAY BRIDGE (canonical_overlay)
+// 6.  OVERLAY BRIDGE (DCanonicalOverlay)
 //==============================================================================
 //   A set IS a canonical overlay; these traits tie the set-local classification
 // to the subframework's overlay verdict (container_overlay_traits.hpp), so a
@@ -357,7 +357,7 @@ D_TYPE_TRAIT_VALUE_BOOL(is_flat_multi_set)
 
 // wears_set_overlay
 //   trait: true iff Type wears the canonical set overlay {mu_1^E} - unkeyed,
-// unique. (The subframework's own name is canonical_overlay::set.)
+// unique. (The subframework's own name is DCanonicalOverlay::set.)
 template<typename Type>
 struct wears_set_overlay
     : std::integral_constant<bool,
@@ -755,11 +755,11 @@ concept FlatMultiSet = is_flat_multi_set_v<Type>;
 
 // --- overlay bridge -------------------------------------------------------
 
-// SetOverlay        face of wears_set_overlay (canonical_overlay::set).
+// SetOverlay        face of wears_set_overlay (DCanonicalOverlay::set).
 template<typename Type>
 concept SetOverlay = wears_set_overlay_v<Type>;
 
-// MultisetOverlay face of wears_multiset_overlay (canonical_overlay::multiset).
+// MultisetOverlay face of wears_multiset_overlay (DCanonicalOverlay::multiset).
 template<typename Type>
 concept MultisetOverlay = wears_multiset_overlay_v<Type>;
 

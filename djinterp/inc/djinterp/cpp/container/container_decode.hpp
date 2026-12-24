@@ -67,7 +67,7 @@
 * path:      /inc/djinterp/cpp/container/container_decode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
     ---------------------------------------------
 5.  THE CONTAINER DECODER (definition)
     ----------------------------------
-6.  CONVENIENCE OVER A WHOLE byte_string
+6.  CONVENIENCE OVER A WHOLE DByteString
     ------------------------------------
 */
 
@@ -410,7 +410,7 @@ decode_container(
 
 
 //==============================================================================
-// 6.  CONVENIENCE OVER A WHOLE byte_string
+// 6.  CONVENIENCE OVER A WHOLE DByteString
 //==============================================================================
 
 // decode_container

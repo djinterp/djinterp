@@ -35,7 +35,7 @@
 *                                        bounded_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -61,13 +61,13 @@ III.  TEST DECLARATIONS
 #define DJINTERP_TESTING_BOUNDED_CONTAINER_TRAITS_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <tuple>
 #include <type_traits>
 #include <utility>
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/bounded_container_traits.hpp"      // the header under test
 #include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit

@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/table/keyed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -97,6 +97,7 @@ NS_DJINTERP
 // 1.  is_keyed_table (detection trait)
 //==============================================================================
 
+// forward declarations
 // DKeyedTable (fwd)
 template<typename    RowType,
          typename    KeyProj,

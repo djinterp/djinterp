@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/ordered_container_traits_tests_ordering_kind.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "ordered_container_traits_tests.hpp"
+#include "ordered_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -19,7 +19,7 @@ NS_TESTING
 // II.  The ordering kind
 // ===========================================================================
 //   The two predicates of section 1 are complementary only over containers, so
-// the axis needs a third state for everything that is not one.  ordering_kind
+// the axis needs a third state for everything that is not one.  DOrderingKind
 // supplies it, and ordering_kind_of collapses the pair of predicates into a
 // single total classification.
 

@@ -34,7 +34,7 @@
 *        the tree had no way to ask for the second. level() and height() now
 *        both exist; depth() is retained as a spelling of level().
 *     4. It had no options surface, though container_options.hpp calls
-*        options_container_base "the canonical base mixin every container in the
+*        DOptionsContainerBase "the canonical base mixin every container in the
 *        framework inherits". It does now, and it declares its position on every
 *        configurable axis.
 *   The spec: what a tree's filter actually means. A hierarchical container is
@@ -101,7 +101,7 @@
 *     ValueType         - user-facing element type
 *     Allocator         - node allocator (default std::allocator<node_type>)
 *     LockPolicy        - threading policy (default void = no locking)
-*     OwnershipPolicy   - entry point ownership (default unique_owning_policy)
+*     OwnershipPolicy   - entry point ownership (default DUniqueOwningPolicy)
 *     Options...        - the framework's per-axis options
 *                         (container_options.hpp). A trailing pack, so every
 *                         existing instantiation keeps compiling untouched; the
@@ -127,7 +127,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.22
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -169,7 +169,7 @@ TABLE OF CONTENTS
 #define DJINTERP_CONTAINER_TREE_NARY_TREE_HPP 1
 
 // FLOOR, FOR NOW: below C++17 this file is empty, rather than an error (round
-// 2's rule): node_container.hpp, whose unique_owning_policy holds the nodes,
+// 2's rule): node_container.hpp, whose DUniqueOwningPolicy holds the nodes,
 // is empty below C++17. The owner's ruling: compile at every level first;
 // port down only where something needs it.
 #include "../../../../env/env.h"  // D_ENV_LANG_*
@@ -187,7 +187,7 @@ TABLE OF CONTENTS
 #include "../../../meta/hierarchical.hpp"             // the structure_category
                                                       // opt-in tag
 #include "../../../functional/functional_common.hpp"  // is_predicate
-#include "../../container_options.hpp"                // options_container_base,
+#include "../../container_options.hpp"                // DOptionsContainerBase,
                                                       // the axes
 #include "../tree_container.hpp"                      // DTreeContainer
 #include "./nary_tree_node.hpp"                       // THE node. No local
@@ -314,7 +314,7 @@ NS_END  // internal
 // DSiblingRange
 //   class: lightweight forward range over an LCRS sibling chain. Holds a
 // single node pointer and exposes begin/end/empty. Returned by
-// nary_tree::children(node).
+// DNaryTree::children(node).
 template<typename NodeType>
 class DSiblingRange
 {
@@ -381,7 +381,7 @@ private:
 //   class: heap-allocated, owning n-ary tree using the LCRS topology with
 // auxiliary parent / last_child / prev_sibling links. Inherits DTreeContainer
 // for entry-point storage, size tracking, allocator management, and
-// Rule-of-Five behavior, and options_container_base for the per-axis options
+// Rule-of-Five behavior, and DOptionsContainerBase for the per-axis options
 // surface; layers hierarchical access, addressing, iteration in four orders,
 // O(1) subtree mutation, filtering, and transformation on top.
 template<typename    ValueType,
@@ -548,17 +548,17 @@ public:
     // 2.6    Move semantics
     //--------------------------------------------------------------------------
     //
-    //   nary_tree must declare its move operations EXPLICITLY.  The
+    //   DNaryTree must declare its move operations EXPLICITLY.  The
     // user-declared destructor below suppresses implicit move generation per
-    // the Rule of Five, and the default unique_owning_policy deletes the
+    // the Rule of Five, and the default DUniqueOwningPolicy deletes the
     // implicit copy operations - leaving the type both non-copyable and
     // non-movable if no explicit move is provided.  That breaks every consumer
-    // that returns an nary_tree by value.
+    // that returns a DNaryTree by value.
     //
     //   Move-from state: the source's entry pointer is released (transferred to
     // *this) and its size is reset to zero.  The source remains a valid empty
-    // nary_tree whose destructor's destroy_all() walks zero nodes - no
-    // double-free, no undefined behaviour.  options_container_base is
+    // DNaryTree whose destructor's destroy_all() walks zero nodes - no
+    // double-free, no undefined behaviour.  DOptionsContainerBase is
     // stateless, so it default-constructs and needs no naming here.
 
     DNaryTree(
@@ -585,7 +585,7 @@ public:
 
     // 2.7    Copy semantics - explicitly deleted
     //--------------------------------------------------------------------------
-    //   With the default unique_owning_policy a tree OWNS the entire node
+    //   With the default DUniqueOwningPolicy a tree OWNS the entire node
     // graph. A defaulted copy would duplicate the entry POINTER, not the graph,
     // and both trees' destructors would then sweep the same nodes: a double
     // free. Copying a tree requires a deep walk plus a per-node clone, which is
@@ -1006,7 +1006,7 @@ public:
     // resolve(address(n)) == n holds for every n.
     //
     //   Separation is the multiplicity restriction mu_1 read sibling-wise. It
-    // is NOT a property of the type - an nary_tree labels by its PAYLOAD, so
+    // is NOT a property of the type - a DNaryTree labels by its PAYLOAD, so
     // it is a property of the VALUES currently in it, and a transformation can
     // destroy it (see transform_preserves_separation). Hence a runtime query,
     // not a trait. O(n * k^2).
@@ -1960,7 +1960,7 @@ private:
 
     // destroy_all
     //   destroys every node owned by this tree. Two paths:
-    //     - unique_owning_policy: release the head from the
+    //     - DUniqueOwningPolicy: release the head from the
     //       unique_ptr (which does NOT destroy it) and sweep
     //       the entire graph through the allocator. This is
     //       the only ownership mode that cleans descendants reliably.
@@ -1971,7 +1971,7 @@ private:
     //       head is destroyed but raw-pointer descendants
     //       leak - that combination is not recommended for
     //       this node design and the user should pick
-    //       unique_owning_policy if they want automatic
+    //       DUniqueOwningPolicy if they want automatic
     //       cleanup.
     void m_destroy_all() noexcept
     {
@@ -2396,7 +2396,7 @@ private:
 //==============================================================================
 
 // DOwningNaryTree
-//   alias: nary_tree with unique_owning_policy. Move-only RAII semantics. This
+//   alias: DNaryTree with DUniqueOwningPolicy. Move-only RAII semantics. This
 // is the same as the default - provided for symmetry with DNodeContainer's
 // family of aliases.
 template<typename    ValueType,
@@ -2410,7 +2410,7 @@ using DOwningNaryTree = DNaryTree<ValueType,
                                    Options...>;
 
 // DSharedNaryTree
-//   alias: nary_tree with shared_owning_policy. Copyable; multiple trees may
+//   alias: DNaryTree with DSharedOwningPolicy. Copyable; multiple trees may
 // share refcounted ownership of a graph.
 template<typename    ValueType,
          typename    Allocator  = std::allocator<DNaryTreeNode<ValueType>>,
@@ -2423,7 +2423,7 @@ using DSharedNaryTree = DNaryTree<ValueType,
                                    Options...>;
 
 // DNonOwningNaryTree
-//   alias: nary_tree with non_owning_policy. The container does not destroy
+//   alias: DNaryTree with DNonOwningPolicy. The container does not destroy
 // nodes; useful when nodes live in an external arena or pool.
 template<typename    ValueType,
          typename    Allocator  = std::allocator<DNaryTreeNode<ValueType>>,

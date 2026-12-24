@@ -7,12 +7,12 @@
 * (std::variant) and policy-driven state management to achieve zero-cost
 * abstractions over complex graphs.
 *   Traversal policies:
-*     - dfs_policy         - depth-first (pre-order) via LIFO stack
-*     - bfs_policy         - breadth-first (level-order) via FIFO queue
-*     - post_order_policy  - depth-first post-order via dual-stack
+*     - DDfsPolicy         - depth-first (pre-order) via LIFO stack
+*     - DBfsPolicy         - breadth-first (level-order) via FIFO queue
+*     - DPostOrderPolicy   - depth-first post-order via dual-stack
 *   Iterator types:
-*     - arena_iterator       - mutable forward iterator over variant arenas
-*     - const_arena_iterator - const forward iterator over variant arenas
+*     - DArenaIterator       - mutable forward iterator over variant arenas
+*     - DConstArenaIterator - const forward iterator over variant arenas
 *
 * HOW TO USE
 * ----------
@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -274,7 +274,7 @@ NS_DJINTERP
     //   ArenaType — the container of variant nodes (e.g.
     // std::vector<variant>)
     //   ValueType — the value type yielded on dereference
-    //   Policy — traversal policy (dfs_policy, bfs_policy, etc.)
+    //   Policy — traversal policy (DDfsPolicy, DBfsPolicy, etc.)
     //   IsConst — when true, yields const references
     template<typename ArenaType,
              typename ValueType,
@@ -317,7 +317,7 @@ NS_DJINTERP
     public:
         // 3.1    constructors
         //----------------------------------------------------------------------
-        // arena_iterator
+        // DArenaIterator
         //   constructor: default. Constructs an end() iterator.
         D_CONSTEXPR
         DArenaIterator()
@@ -325,7 +325,7 @@ NS_DJINTERP
               m_current_id(npos)
         {}
 
-        // arena_iterator
+        // DArenaIterator
         //   constructor: constructs from an arena and a starting root ID.
         D_CONSTEXPR
         DArenaIterator(
@@ -487,7 +487,7 @@ NS_DJINTERP
     //==========================================================================
 
     // DConstArenaIterator
-    //   type: const variant of arena_iterator.
+    //   type: const variant of DArenaIterator.
     template<typename ArenaType,
              typename ValueType,
              typename Policy = DDfsPolicy>

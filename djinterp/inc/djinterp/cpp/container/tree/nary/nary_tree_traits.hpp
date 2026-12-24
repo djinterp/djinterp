@@ -6,7 +6,7 @@
 * n-ary tree implementation, regardless of memory strategy, node representation,
 * or linking mechanism. Detection is purely structural - no tagging, no
 * base-class checks, no template-argument introspection.
-*   Covered implementations. arena_tree, arena, DTreeContainer, poly_tree,
+*   Covered implementations. arena_tree, arena, DTreeContainer, DPolyTree,
 * DLinkedNode derivatives, DDynamicNode, raw user structs with parent/child
 * fields, std:: containers with tree adapters, Qt QObject trees, and any
 * structural conformant.
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -835,7 +835,7 @@ struct DUsesPointerHandles
         DUsesPointerHandles<Type>::value;
 #endif
 
-// uses_smart_pointer_handles
+// DUsesSmartPointerHandles
 //   trait: true if root() returns a smart pointer type.
 NS_INTERNAL
 
@@ -1358,7 +1358,7 @@ struct is_nary_tree_node
 
 // DNaryTreeClass
 //   struct: comprehensive n-ary tree classification.
-// Works on any tree implementation: arena_tree, poly_tree, DTreeContainer,
+// Works on any tree implementation: arena_tree, DPolyTree, DTreeContainer,
 // pointer-based custom trees, etc.
 template<typename Type>
 struct DNaryTreeClass

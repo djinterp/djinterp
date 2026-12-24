@@ -10,12 +10,12 @@
 *       array_spec(), the module -> block -> test description.
 *
 *   WHAT IS UNDER TEST.
-*     array.hpp           array<Options...>: six lifetime x iterability
+*     array.hpp           DArray<Options...>: six lifetime x iterability
 *                         cells, the element-list constructor, gated
 *                         accessors and iteration, the D* aliases,
 *                         make_array / make_immutable_array, and
 *                         array_equal / array_copy / array_swap.
-*     array_options.hpp   array_opt_type, DArrayOptExtent,
+*     array_options.hpp   DArrayOptType, DArrayOptExtent,
 *                         array_from_options_t, make_array_from_options.
 *     array_traits.hpp    the classification traits, on every cell, on
 *                         std::array, std::vector, std::string, std::span,
@@ -40,22 +40,22 @@
 *       returned torn arrays under a concurrent writer;
 *     - DCowArray defaulted to DNullLockPolicy: two threads, its
 *       purpose, corrupted the heap;
-*     - array<>'s element-list constructor was unconstrained, so
+*     - DArray<>'s element-list constructor was unconstrained, so
 *       std::is_constructible said yes to too many or unconvertible
 *       values, and it was noexcept even when a conversion could throw;
-*     - is_dynamic_capacity was true for array<> (it has capacity());
+*     - is_dynamic_capacity was true for DArray<> (it has capacity());
 *       has_static_extent was true for std::span<T> and std::pair; int[4]
-*       read immutable; a non-iterable array<> read non-contiguous; an
+*       read immutable; a non-iterable DArray<> read non-contiguous; an
 *       immutable array read shiftable; a wrapper's specializations
 *       didn't answer for `const W&`.
 *
 *   THE FIXTURE VOCABULARY (normal mode only)
 *     mi4, mni4, ii4, ini4, ci4, cni4
-*                     the six cells of array<int> with extent 4:
+*                     the six cells of DArray<int> with extent 4:
 *                     {mutable, immutable, constexpr} x
 *                     {iterable, non-iterable}.
-*     mi0             a mutable iterable array<int> with extent 0.
-*     ms3             a mutable iterable array<std::string> with extent 3.
+*     mi0             a mutable iterable DArray<int> with extent 0.
+*     ms3             a mutable iterable DArray<std::string> with extent 3.
 *     atomic4, cow4, rcu4, ts4
 *                     the wrappers over DArrayOptType<int>, extent 4.
 *     ay_throws       a value type whose converting constructor may throw.
@@ -79,7 +79,7 @@
 * path:      /tests/djinterp/cpp/container/array/array_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.14
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

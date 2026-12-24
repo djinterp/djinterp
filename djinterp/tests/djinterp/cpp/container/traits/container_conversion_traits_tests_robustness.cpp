@@ -9,13 +9,13 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::declval
+#include <utility>  // std::declval
 // djinterp
-#include "container_conversion_traits_tests.hpp"
+#include "container_conversion_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -267,7 +267,7 @@ tests_incomplete_type
     cannot be checked here at all
 
   WHY.  The view predicate reads lifetime_relation, which routes through
-  container_lifetime (constexpr_container_traits.hpp) -> lifetime_of
+  DContainerLifetime (constexpr_container_traits.hpp) -> lifetime_of
   (meta/lifetime.hpp) -> is_literal_type, which on C++17+ goes through
   std::is_trivially_destructible, whose mandate is a complete type.  libstdc++
   enforces it with a static_assert.

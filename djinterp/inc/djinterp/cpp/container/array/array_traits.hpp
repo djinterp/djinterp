@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -245,6 +245,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// forward declarations
 template<typename Type>
 struct has_static_extent;
 
@@ -419,6 +420,7 @@ struct capacity_model_of
 // 3.  CONTIGUITY DETECTION
 //==============================================================================
 
+// forward declarations
 template<typename Type>
 struct is_contiguous_array;
 
@@ -447,7 +449,7 @@ NS_END  // internal
 
 // is_contiguous_array
 //   trait: true if the container is contiguous (data() + random-access
-// iterators), or is a raw C array.  array<> specializes it true in every
+// iterators), or is a raw C array.  DArray<> specializes it true in every
 // cell, iterable or not (array.hpp).
 template<typename Type>
 struct is_contiguous_array
@@ -733,6 +735,7 @@ D_TYPE_TRAIT_DETECTED(has_rotate_method,
     decltype(std::declval<Type&>().rotate(
         std::declval<std::size_t>())))
 
+// forward declarations
 template<typename Type>
 struct is_immutable_array;
 
@@ -1125,6 +1128,7 @@ NS_INTERNAL
 
 NS_END  // internal
 
+// forward declarations
 template<typename Type>
 struct is_iterable_array;
 

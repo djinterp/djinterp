@@ -10,26 +10,26 @@
 *   The design is enum-centric - attribute flags are bitfields, metadata
 * categories are strongly-typed enumerations, and text encodings are a closed
 * enum. All types are trivially copyable and fixed-size, suitable for storage in
-* arena_node payloads.
+* DArenaNode payloads.
 *   Metadata population is OS-selectable, mirroring DFileTree<>. The backend is
-* a policy chosen by an operating_system selector and gated by cfg_filesys.h:
+* a policy chosen by a DOperatingSystem selector and gated by cfg_filesys.h:
 * the native backend is always available, and naming a foreign one (e.g. the
 * Win32 populator on Linux) is a compile error unless the matching
 * D_CFG_FILESYS_ALLOW_* flag is set. This keeps the attribute layer consistent
 * with the file_tree layer and prevents compiling code that can never run on the
 * current host.
 *   Contents:
-*     - file_encoding          text encoding identification
-*     - file_attr_flag         NTFS/POSIX attribute bitfield
-*     - file_detail            extended metadata category enum
-*     - file_detail_group      grouping of detail categories
-*     - file_timestamps        creation, modification, access times
-*     - file_metadata          composite descriptor
-*     - win32_attr_populator   Win32 metadata backend (policy)
-*     - posix_attr_populator   POSIX metadata backend (policy)
-*     - null_attr_populator    no-op backend (policy)
-*     - basic_file_attributes  population class, templated on a populator
-*     - DFileAttributes<OS>    OS-selectable alias over basic_file_attributes
+*     - DFileEncoding          text encoding identification
+*     - DFileAttrFlag          NTFS/POSIX attribute bitfield
+*     - DFileDetail            extended metadata category enum
+*     - DFileDetailGroup       grouping of detail categories
+*     - DFileTimestamps        creation, modification, access times
+*     - DFileMetadata          composite descriptor
+*     - DWin32AttrPopulator    Win32 metadata backend (policy)
+*     - DPosixAttrPopulator    POSIX metadata backend (policy)
+*     - DNullAttrPopulator     no-op backend (policy)
+*     - DBasicFileAttributes   population class, templated on a populator
+*     - DFileAttributes<OS>    OS-selectable alias over DBasicFileAttributes
 *     - file_attributes        back-compat alias = detected-backend form
 *   Platform support:
 *     - Win32    GetFileAttributesExW, GetFileInformationByHandle
@@ -39,7 +39,7 @@
 * ----------
 *   Include it and read a file's attributes with
 * DFileAttributes<DOperatingSystem::X> (or the detected-backend form), getting
-* its file_attr_flag bits, DFileTimestamps and DFileMetadata.
+* its DFileAttrFlag bits, DFileTimestamps and DFileMetadata.
 *
 * OPTIONS
 * -------
@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_attributes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -63,16 +63,16 @@ TABLE OF CONTENTS
 =================
 1.  PLATFORM HEADERS
     ----------------
-2.  file_encoding
+2.  DFileEncoding
     -------------
-3.  file_encoding UTILITIES
+3.  DFileEncoding UTILITIES
     -----------------------
-4.  file_attr_flag
+4.  DFileAttrFlag
     --------------
     1.  NTFS-mapped flags (low 16 bits)
     2.  POSIX-only flags (bits 16-23)
     3.  Synthetic / derived (bits 24-31)
-5.  file_detail
+5.  DFileDetail
     -----------
     1.  Core / filesystem (0x00-)
     2.  Document (0x01-)
@@ -84,30 +84,30 @@ TABLE OF CONTENTS
     8.  Gps / location (0x07-)
     9.  Version / executable (0x08-)
     10. Sentinel
-6.  file_detail_group
+6.  DFileDetailGroup
     -----------------
-7.  file_timestamps
+7.  DFileTimestamps
     ---------------
-8.  file_metadata
+8.  DFileMetadata
     -------------
     1.  Core
     2.  Permissions (POSIX)
     3.  Identity
     4.  Padding / reserved
     5.  Flag queries
-9.  basic_file_attributes (population)
+9.  DBasicFileAttributes (population)
     ----------------------------------
     1.  Populate
     2.  Encoding detection
-10. win32_attr_populator
+10. DWin32AttrPopulator
     --------------------
     1.  Win32 constants
-11. posix_attr_populator
+11. DPosixAttrPopulator
     --------------------
     1.  Posix implementation
-12. null_attr_populator
+12. DNullAttrPopulator
     -------------------
-13. attr_populator (operating_system -> populator policy)
+13. attr_populator (DOperatingSystem -> populator policy)
     -----------------------------------------------------
 14. file_attributes
     ---------------
@@ -173,7 +173,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 2.  file_encoding
+// 2.  DFileEncoding
 //==============================================================================
 
 // DFileEncoding
@@ -210,7 +210,7 @@ enum DFileEncoding : re_std::uint8_t
 
 
 //==============================================================================
-// 3.  file_encoding UTILITIES
+// 3.  DFileEncoding UTILITIES
 //==============================================================================
 
 // file_encoding_name
@@ -311,7 +311,7 @@ detect_bom(
 
 
 //==============================================================================
-// 4.  file_attr_flag
+// 4.  DFileAttrFlag
 //==============================================================================
 
 // DFileAttrFlag
@@ -452,7 +452,7 @@ enum DFileAttrFlag : re_std::uint32_t
 
 
 //==============================================================================
-// 5.  file_detail
+// 5.  DFileDetail
 //==============================================================================
 
 // DFileDetail
@@ -460,7 +460,7 @@ enum DFileAttrFlag : re_std::uint32_t
 // Shell property system. On POSIX, a subset of these can be populated from
 // xattr, EXIF, ID3, or similar sources — most will simply report as
 // unavailable. Values are grouped by domain. The grouping enum
-// file_detail_group provides the domain classification.
+// DFileDetailGroup provides the domain classification.
 //
 // The enumerators below correspond to the columns available in the Windows
 // Explorer "Choose Details" dialog.
@@ -648,12 +648,12 @@ enum DFileDetail : re_std::uint16_t
 
 
 //==============================================================================
-// 6.  file_detail_group
+// 6.  DFileDetailGroup
 //==============================================================================
 
 // DFileDetailGroup
-//   enum: the domain group that a file_detail belongs to. Derived by masking
-// the high byte of the file_detail value.
+//   enum: the domain group that a DFileDetail belongs to. Derived by masking
+// the high byte of the DFileDetail value.
 enum DFileDetailGroup : re_std::uint8_t
 {
     file_detail_group_core          = 0x00,
@@ -669,7 +669,7 @@ enum DFileDetailGroup : re_std::uint8_t
 };
 
 // file_detail_to_group
-//   returns the group of a file_detail value.
+//   returns the group of a DFileDetail value.
 D_STATIC_INLINE
 DFileDetailGroup
 file_detail_to_group(
@@ -713,7 +713,7 @@ file_detail_group_name(
 
 
 //==============================================================================
-// 7.  file_timestamps
+// 7.  DFileTimestamps
 //==============================================================================
 
 // DFileTimestamps
@@ -727,7 +727,7 @@ struct DFileTimestamps
     re_std::uint64_t m_accessed;       // last access
     re_std::uint64_t m_changed;        // last metadata change (POSIX ctime)
 
-    // file_timestamps (default)
+    // DFileTimestamps (default)
     DFileTimestamps
     ()
         : m_created   (0),
@@ -739,13 +739,13 @@ struct DFileTimestamps
 
 
 //==============================================================================
-// 8.  file_metadata
+// 8.  DFileMetadata
 //==============================================================================
 
 // DFileMetadata
 //   struct: composite descriptor holding all portable file attributes.
 // Fixed-size and trivially copyable —
-// suitable for storage in arena_node payloads alongside or replacing
+// suitable for storage in DArenaNode payloads alongside or replacing
 // file_entry.
 struct DFileMetadata
 {
@@ -754,7 +754,7 @@ struct DFileMetadata
     //--------------------------------------------------------------------------
     re_std::uint64_t    size;
     DFileTimestamps     m_timestamps;
-    re_std::uint32_t    m_attr_flags;     // OR'd file_attr_flag
+    re_std::uint32_t    m_attr_flags;     // OR'd DFileAttrFlag
     DFileEncoding       m_encoding;
 
     // 8.2    Permissions (POSIX)
@@ -773,7 +773,7 @@ struct DFileMetadata
     //--------------------------------------------------------------------------
     re_std::uint8_t     m_pad[3];
 
-    // file_metadata (default)
+    // DFileMetadata (default)
     DFileMetadata
     ()
         : size          (0),
@@ -851,7 +851,7 @@ struct DFileMetadata
 
 
 //==============================================================================
-// 9.  basic_file_attributes (population)
+// 9.  DBasicFileAttributes (population)
 //==============================================================================
 
 // DBasicFileAttributes
@@ -859,7 +859,7 @@ struct DFileMetadata
 // populator supplies populate_impl(path, out); this class adds the public,
 // OS-independent surface (the populate() entry points and the
 // encoding-detection helpers). DFileAttributes<OS> below binds a concrete
-// populator chosen by an operating_system selector.
+// populator chosen by a DOperatingSystem selector.
 template<typename Populator>
 class DBasicFileAttributes
 {
@@ -988,13 +988,13 @@ public:
 
 
 //==============================================================================
-// 10.  win32_attr_populator
+// 10.  DWin32AttrPopulator
 //==============================================================================
 
 #if D_FILESYS_ENABLE_WINDOWS && defined(_WIN32)
 
 // DWin32AttrPopulator
-//   policy: populates file_metadata from Win32 queries (GetFileAttributesExW +
+//   policy: populates DFileMetadata from Win32 queries (GetFileAttributesExW +
 // GetFileInformationByHandle).
 struct DWin32AttrPopulator
 {
@@ -1193,7 +1193,7 @@ struct DWin32AttrPopulator
 
 
 //==============================================================================
-// 11.  posix_attr_populator
+// 11.  DPosixAttrPopulator
 //==============================================================================
 
 #if ( D_FILESYS_ENABLE_POSIX || D_FILESYS_ENABLE_BSD    || \
@@ -1201,7 +1201,7 @@ struct DWin32AttrPopulator
       D_FILESYS_ENABLE_IOS ) && !defined(_WIN32)
 
 // DPosixAttrPopulator
-//   policy: populates file_metadata from POSIX queries (lstat plus optional
+//   policy: populates DFileMetadata from POSIX queries (lstat plus optional
 // listxattr). Birth time is filled on platforms that expose it (macOS
 // st_birthtimespec); plain Linux leaves created == 0 unless a statx layer is
 // added separately.
@@ -1366,13 +1366,13 @@ struct DPosixAttrPopulator
 
 
 //==============================================================================
-// 12.  null_attr_populator
+// 12.  DNullAttrPopulator
 //==============================================================================
 
 // DNullAttrPopulator
 //   policy: the fallback populator. Compiles everywhere and reports failure
 // (leaving _out default-constructed). Bound to
-// operating_system::none, and used as the dependent type past the
+// DOperatingSystem::none, and used as the dependent type past the
 // disabled-selector static_assert below so diagnostics stay focused.
 struct DNullAttrPopulator
 {
@@ -1388,7 +1388,7 @@ struct DNullAttrPopulator
 
 
 //==============================================================================
-// 13.  attr_populator (operating_system -> populator policy)
+// 13.  attr_populator (DOperatingSystem -> populator policy)
 //==============================================================================
 
 // disabled_attr_backend_selected
@@ -1424,7 +1424,7 @@ template<> struct attr_populator<DOperatingSystem::none>
 // The Win32 and POSIX populators are real types only on their native host
 // (they wrap host-only APIs). A selector is mapped to its real populator when
 // (a) its backend is enabled AND (b) that populator's struct actually exists
-// in this translation unit; otherwise the selector maps to null_attr_populator
+// in this translation unit; otherwise the selector maps to DNullAttrPopulator
 // so that naming an enabled-but- non-native backend still compiles into a
 // no-op (matching the off-platform stub behavior of the file_tree scanners).
 
@@ -1495,7 +1495,7 @@ template<> struct attr_populator<DOperatingSystem::none>
 NS_INTERNAL
 
     // detected_attr_os
-    //   resolves the native operating_system selector for this build, matching
+    //   resolves the native DOperatingSystem selector for this build, matching
     // the native backend cfg_filesys.h forced on.
     D_STATIC_CONSTEXPR DOperatingSystem detected_attr_os =
 #if   D_FILESYS_NATIVE_WINDOWS
@@ -1523,7 +1523,7 @@ NS_INTERNAL
         using type = typename attr_populator<OS>::type;
     };
 
-    // resolve_attr_os<operating_system::automatic>
+    // resolve_attr_os<DOperatingSystem::automatic>
     //   trait: the `DOperatingSystem::automatic` case; it maps to `typename
     // attr_populator<detected_attr_os>::type`.
     template<>
@@ -1542,7 +1542,7 @@ NS_END  // internal
 // DFileAttributes
 //   alias: the public, OS-parameterized attribute populator. Selects the
 // populator backend named by OS (defaulting to the detected backend) and
-// exposes basic_file_attributes' surface: populate() and the static
+// exposes DBasicFileAttributes' surface: populate() and the static
 // detect_encoding()/detect_bom() helpers.
 //
 //   Naming a disabled foreign backend is a compile error; see cfg_filesys.h to
@@ -1550,11 +1550,11 @@ NS_END  // internal
 //
 // Usage:
 //   DFileAttributes<> fa; // detected backend
-//   file_metadata m;
+//   DFileMetadata m;
 //   DFileAttributes<>::populate("/etc/hosts", m);
 //
 //   // explicit (requires opt-in if foreign):
-//   DFileAttributes<operating_system::windows>::populate(p, m);
+//   DFileAttributes<DOperatingSystem::windows>::populate(p, m);
 template<DOperatingSystem OS = DOperatingSystem::automatic>
 using DFileAttributes =
     DBasicFileAttributes<

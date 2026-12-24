@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [testing]                         ordered_container_tests_runner.cpp
+/*******************************************************************************
+* djinterp [container]                        ordered_container_tests_runner.cpp
 *
 *   Thin runner for the ordered_container suite.  It defines DTEST_SPEC_MODE so
 * the suite header presents its spec provider, builds a default option set, and
@@ -8,19 +8,25 @@
 *
 *
 * requires:  C++20
-* path:  /build/cmake/config/testing/djinterp/cpp/container/ordered_container/ordered_container_tests_runner.cpp
-*        ordered_container_tests_runner.cpp
-******************************************************************************/
-
-#define DTEST_SPEC_MODE            // spec-provider face, not fixtures
+* path:      /build/cmake/config/testing/djinterp/cpp/container/ordered_container/ordered_container_tests_runner.cpp
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
+*                                                            revised: 2026.12.29
+*******************************************************************************/
+#define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
 // std
-#include <string>
-// djinterp (resolved through the INCLUDES the CMakeLists adds)
-#include "ordered_container_tests.hpp"
+#include <string>  // std::string
+// djinterp
+#include "ordered_container_tests.hpp"  // the suite, via INCLUDES (tests dir)
 
 
-int main()
+/*
+main
+  The runner: the default options and the suite's spec, to run_module.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

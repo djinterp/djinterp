@@ -25,10 +25,10 @@
 *   Dependencies:
 *     djinterp.hpp          - namespace macros, D_CONSTEXPR
 *     options/option.hpp    - DOption<...>
-*     container_options.hpp - container_lifetime,
-*                             container_iterability, keys,
+*     container_options.hpp - DContainerLifetime,
+*                             DContainerIterability, keys,
 *                             container_opt_* aliases
-*     array.hpp             - array<...>, array_type_key,
+*     array.hpp             - DArray<...>, array_type_key,
 *                             array_extent_key,
 *                             internal::DArrayAxesResolver
 *
@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/array/array_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -152,13 +152,13 @@ using array_from_options_t = typename array_from_options<Options...>::type;
 //
 // Example (extent deduced from args):
 //   auto a = make_array_from_options<DArrayOptType<int>>(1, 2, 3);
-//   // a is array<DArrayOptType<int>, ...> with extent 3
+//   // a is DArray<DArrayOptType<int>, ...> with extent 3
 //
 // Example (extent supplied explicitly):
 //   auto b = make_array_from_options<
 //                DArrayOptType<int>,
 //                DArrayOptExtent<8>,
-//                DContainerOptLifetime<container_lifetime::immutable>>();
+//                DContainerOptLifetime<DContainerLifetime::immutable>>();
 //   // b is the immutable, extent-8 array
 template<typename... Options,
          typename... Args>

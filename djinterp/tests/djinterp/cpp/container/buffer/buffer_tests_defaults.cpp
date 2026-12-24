@@ -3,8 +3,8 @@
 *
 *   Unit tests for the default policy aliases declared in section
 * VIII of buffer.hpp:
-*     default_growth_policy = exponential_growth_policy
-*     DDefaultCursorPolicy = dual_cursor_policy
+*     DDefaultGrowthPolicy = DExponentialGrowthPolicy
+*     DDefaultCursorPolicy = DDualCursorPolicy
 *
 *   The mappings are compile-time, so each check is anchored by a
 * static_assert with std::is_same and mirrored by a runtime
@@ -21,25 +21,25 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_defaults.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "buffer_tests.hpp"
+#include "buffer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
 /*
 tests_default_policy_aliases
-  Covers the default_growth_policy and DDefaultCursorPolicy
+  Covers the DDefaultGrowthPolicy and DDefaultCursorPolicy
   aliases.
   Tests the following:
-  - default_growth_policy is exactly exponential_growth_policy
-  - DDefaultCursorPolicy is exactly dual_cursor_policy
-  - default_growth_policy::strategy == buffer_growth_strategy::exponential
-  - DDefaultCursorPolicy::model    == buffer_cursor_model::dual
-  - default_growth_policy::can_grow is true
+  - DDefaultGrowthPolicy is exactly DExponentialGrowthPolicy
+  - DDefaultCursorPolicy is exactly DDualCursorPolicy
+  - DDefaultGrowthPolicy::strategy == DBufferGrowthStrategy::exponential
+  - DDefaultCursorPolicy::model    == DBufferCursorModel::dual
+  - DDefaultGrowthPolicy::can_grow is true
   - DDefaultCursorPolicy::has_read_cursor is true
   - the default growth policy agrees with
     select_growth_policy_t<exponential>
@@ -52,7 +52,7 @@ bool tests_default_policy_aliases()
 {
     bool ok = true;
 
-    // --- identity: default_growth_policy == exponential_growth_policy ---
+    // --- identity: DDefaultGrowthPolicy == DExponentialGrowthPolicy ---
     {
         static_assert(
             std::is_same<DDefaultGrowthPolicy,
@@ -65,7 +65,7 @@ bool tests_default_policy_aliases()
             "default_growth_policy == exponential_growth_policy");
     }
 
-    // --- identity: DDefaultCursorPolicy == dual_cursor_policy ---
+    // --- identity: DDefaultCursorPolicy == DDualCursorPolicy ---
     {
         static_assert(
             std::is_same<DDefaultCursorPolicy,

@@ -6,16 +6,16 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
+#include <array>  // std::array
 #include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <type_traits>  // std::declval
+#include <utility>  // std::declval
+#include <vector>  // std::vector
 // djinterp
-#include "constexpr_container_traits_tests.hpp"
+#include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -139,7 +139,7 @@ tests_cvref_verdicts
   Tests the following:
   - is_constexpr_container and is_not_constexpr_container agree across all eight
     cv-ref forms
-  - DSizeLifetime and container_lifetime do the same - they are not bool traits,
+  - DSizeLifetime and DContainerLifetime do the same - they are not bool traits,
     so they cannot go through trait_across_cvref and are checked cell by cell
   - DConstexprContainerClass does the same
 */
@@ -303,7 +303,7 @@ tests_incomplete_type
   - DSizeLifetime does too - it consults only the signals
   - and everything downstream HARD-ERRORS, so it cannot be checked here at all
 
-  WHY.  container_lifetime routes through lifetime_of (meta/lifetime.hpp), which
+  WHY.  DContainerLifetime routes through lifetime_of (meta/lifetime.hpp), which
   routes through is_literal_type, which on C++17+ is spelled
 
       std::is_scalar<T> ||
@@ -381,8 +381,8 @@ tests_trait_shape
     carrying only `static constexpr bool value`, exactly like the two verdicts in
     bounded_container_traits.hpp.  It lives in constexpr_iterator_traits.hpp, so
     the fix is not here, but this header consumes it and the defect is inherited
-  - DSizeLifetime and container_lifetime are VALUE traits, not bool traits, and
-    correctly so - but note that container_lifetime supplies a `::type` and
+  - DSizeLifetime and DContainerLifetime are VALUE traits, not bool traits, and
+    correctly so - but note that DContainerLifetime supplies a `::type` and
     DSizeLifetime does not
 */
 bool tests_trait_shape()

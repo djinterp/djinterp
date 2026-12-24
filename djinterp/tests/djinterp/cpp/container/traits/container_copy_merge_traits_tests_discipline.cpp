@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/container_copy_merge_traits_tests_discipline.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "container_copy_merge_traits_tests.hpp"
+#include "container_copy_merge_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -175,7 +175,7 @@ tests_merge_discipline_enum
   - the walker visits each exactly once, so the loops elsewhere in this suite
     cover the whole enum rather than a subset
   - unknown is the first enumerator, so it is the value a default-initialised
-    merge_discipline takes - the safe default for a classification
+    DMergeDiscipline takes - the safe default for a classification
 */
 bool tests_merge_discipline_enum()
 {

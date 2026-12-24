@@ -1,5 +1,5 @@
-/******************************************************************************
-* djinterp [tests]                       read_only_container_tests_runner.cpp
+/*******************************************************************************
+* djinterp [container]                      read_only_container_tests_runner.cpp
 *
 *   The runner for the read_only_container.hpp suite: a thin main() that
 * selects the suite header's provider face, builds a DTestOptionSet, and hands
@@ -13,21 +13,24 @@
 *
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/read_only_container/read_only_container_tests_runner.cpp
-*                read_only_container/read_only_container_tests_runner.cpp
 * link(s):   TBA
-* author(s): DTest contributors                            created: 2026.07.23
-******************************************************************************/
-
-#define DTEST_SPEC_MODE   // the suite exposes its spec provider, not fixtures
+* author(s): DTest contributors                              created: 2026.07.23
+*                                                            revised: 2026.12.29
+*******************************************************************************/
+#define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "read_only_container_tests.hpp"   // resolved via the INCLUDES the
-                                           //   CMakeLists adds (tests dir)
+#include "read_only_container_tests.hpp"  // the suite, via INCLUDES (tests dir)
 
 
-int main()
+/*
+main
+  The runner: the default options and the suite's spec, to run_module.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

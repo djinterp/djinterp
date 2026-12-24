@@ -55,7 +55,7 @@
 * path:      /inc/djinterp/cpp/container/node/node_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -631,7 +631,7 @@ struct has_right_method<N,
 
 // has_parent_method (and has_parent_method_v)
 //   trait: in node_container_traits.hpp, with the other tree probes, so that
-// container_traits' has_parent_accessor can be its alias. The question is
+// container_traits' has_parent_method can be its alias. The question is
 // unchanged: a callable parent() on an N rvalue.
 
 // has_next_method

@@ -2,7 +2,7 @@
 * djinterp [container]                                             tree_path.hpp
 *
 * Path resolution over an arena, through container_path.
-*   This header provides the arena_path_policy - a container_path accessor
+*   This header provides the DArenaPathPolicy - a container_path accessor
 * policy for arena<Payload> - and convenience wrappers that eliminate the need
 * to specify the policy at every call site.
 *   The policy is parameterized on Payload and a ComponentAccessor callable that
@@ -11,7 +11,7 @@
 * strings. The caller provides the accessor at construction time, and the policy
 * carries it as an instance member through all container_path operations.
 *   Contents:
-*     - arena_path_policy      accessor policy for container_path
+*     - DArenaPathPolicy       accessor policy for container_path
 *     - tree_path              convenience class wrapping arena + policy
 *     - make_tree_path         factory with deduced template types
 *
@@ -35,13 +35,13 @@
 * path:      /inc/djinterp/cpp/container/tree/tree_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  arena_path_policy
+1.  DArenaPathPolicy
     -----------------
     1.  Construction
     2.  Policy interface
@@ -78,7 +78,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"            // framework root
 #include "../../paradigm/path/path.hpp"  // path_separator
-#include "../arena/arena.hpp"            // node_id, DNodeArena, null_node
+#include "../arena/arena.hpp"            // DNodeId, DNodeArena, null_node
 #include "../container_path.hpp"         // container_path_resolve, DPathAddress
 
 
@@ -86,7 +86,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  arena_path_policy
+// 1.  DArenaPathPolicy
 //==============================================================================
 
 // DArenaPathPolicy
@@ -96,7 +96,7 @@ NS_DJINTERP
 // ComponentAccessor must be a callable with signature:
 //   ComponentType (const arena<Payload>&, node_id) The returned component is
 // compared via operator== during resolve operations. For string-based trees,
-// ComponentType is typically component_view; for other trees it may be an
+// ComponentType is typically DComponentView; for other trees it may be an
 // integer, bitset, or any equality-comparable type.
 //
 // The component accessor is stored as an instance member, making the policy
@@ -113,7 +113,7 @@ public:
 
     // 1.1    Construction
     //--------------------------------------------------------------------------
-    // arena_path_policy
+    // DArenaPathPolicy
     //   constructs a policy bound to a component accessor.
     explicit
     DArenaPathPolicy(
@@ -195,13 +195,13 @@ private:
 // to specify the policy or pass it manually. Usage (string components):
 //   auto comp_fn = [&pool](
 //       const arena<my_payload>& a,
-//       node_id id) -> component_view
+//       node_id id) -> DComponentView
 //   {
 //       return {pool.data() + a[id].data.name_offset,
 //               a[id].data.name_length};
 //   };
 //
-//   tree_path<my_payload, decltype(comp_fn), component_view>
+//   tree_path<my_payload, decltype(comp_fn), DComponentView>
 //       tp(my_arena, comp_fn);
 //   node_id n = tp.resolve(root, "src/core/main.cpp");
 //   std::string p = tp.build(n); Usage (integer components):
@@ -295,7 +295,7 @@ public:
     //--------------------------------------------------------------------------
     // resolve
     //   resolves a string path from _root. Requires component_type to be
-    // comparable with component_view.
+    // comparable with DComponentView.
     DNodeId resolve(
         DNodeId     _root,
         const char* _path,
@@ -338,7 +338,7 @@ public:
     //--------------------------------------------------------------------------
     // build
     //   constructs the full path string from root to _id. Requires
-    // component_type to be component_view.
+    // component_type to be DComponentView.
     std::string build(
         DNodeId _id,
         char    _sep = path_separator
@@ -410,7 +410,7 @@ public:
     // 2.9    Relative
     //--------------------------------------------------------------------------
     // relative
-    //   computes the relative path from _from to _to as a path_address.
+    //   computes the relative path from _from to _to as a DPathAddress.
     DPathAddress<component_type> relative(
         DNodeId _from,
         DNodeId _to
@@ -425,7 +425,7 @@ public:
 
     // relative_string
     //   computes the relative path as a string with ".." segments. Requires
-    // component_type to be component_view.
+    // component_type to be DComponentView.
     std::string relative_string(
         DNodeId _from,
         DNodeId _to,
@@ -488,7 +488,7 @@ private:
 // since it cannot be deduced.
 //
 // Usage:
-//   auto tp = make_tree_path<component_view>(
+//   auto tp = make_tree_path<DComponentView>(
 //       my_arena, my_accessor);
 template<typename ComponentType,
          typename Payload,

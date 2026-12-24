@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/array/atomic_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -97,7 +97,7 @@ class DAtomicArray
 private:
     using options_type = DOptionSet<Options...>;
 
-    // Reuse the array<> resolver for element type / extent / lifetime /
+    // Reuse the DArray<> resolver for element type / extent / lifetime /
     // iterability. DAtomicArray's storage is
     // std::atomic<element_type>, but the element_type itself is what callers
     // care about for compatibility checks.

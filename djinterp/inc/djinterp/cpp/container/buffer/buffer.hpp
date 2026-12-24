@@ -12,14 +12,14 @@
 *   The design is policy-based along two orthogonal axes:
 *     growth policy - how the buffer acquires more storage when the
 *       write cursor reaches capacity:
-*         fixed_growth_policy       - compile-time capacity, no growth
+*         DFixedGrowthPolicy        - compile-time capacity, no growth
 *         DLinearGrowthPolicy       - grow by a constant increment
-*         exponential_growth_policy - double capacity on exhaustion
+*         DExponentialGrowthPolicy - double capacity on exhaustion
 *         DPageGrowthPolicy         - grow in OS page-aligned chunks
 *     cursor policy - how the buffer tracks read/write positions:
-*         write_only_cursor_policy  - single write cursor; consumer
+*         DWriteOnlyCursorPolicy    - single write cursor; consumer
 *                                     manages read position externally
-*         dual_cursor_policy        - paired write + read cursors for
+*         DDualCursorPolicy         - paired write + read cursors for
 *                                     producer/consumer patterns
 *   DBufferBase<Derived> is a CRTP base providing the storage-agnostic cursor
 * arithmetic, state predicates, and growth dispatch. The derived type owns the
@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/cpp/container/buffer/buffer.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -945,6 +945,7 @@ protected:
 //==============================================================================
 // Compile-time selection of growth policy by enum value.
 
+// forward declarations
 template<DBufferGrowthStrategy Strategy>
 struct select_growth_policy;
 
@@ -985,6 +986,7 @@ using select_growth_policy_t =
 //==============================================================================
 // Compile-time selection of cursor policy by enum value.
 
+// forward declarations
 template<DBufferCursorModel Model>
 struct select_cursor_policy;
 

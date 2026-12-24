@@ -2,9 +2,9 @@
 * djinterp [container]                         buffer_tests_buffer_base_read.cpp
 *
 *   Unit tests for DBufferBase's read surface, which is only available
-* when the cursor policy exposes a read cursor (dual_cursor_policy).
+* when the cursor policy exposes a read cursor (DDualCursorPolicy).
 * Each test in this translation unit operates on a buffer instantiated
-* with dual_cursor_policy.
+* with DDualCursorPolicy.
 *
 *   Operations covered:
 *     - read()           - destructive copy-out
@@ -19,11 +19,11 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_buffer_base_read.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "buffer_tests.hpp"
+#include "buffer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_summary.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <cstring>
-#include <list>
-#include <tuple>
-#include <type_traits>
-#include <vector>
+#include <array>  // std::array
+#include <cstring>  // std::strcmp
+#include <list>  // std::list
+#include <tuple>  // std::tuple
+#include <type_traits>  // std::underlying_type, std::is_enum
+#include <vector>  // std::vector
 // djinterp
-#include "bounded_container_traits_tests.hpp"
+#include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -24,7 +24,7 @@ NS_TESTING
 
 /*
 tests_capacity_bound_enumerators
-  The capacity_bound enum itself.
+  The DCapacityBound enum itself.
   Tests the following:
   - it is a scoped enum (no implicit conversion to its underlying type), so a
     caller cannot accidentally compare it against an int
@@ -181,7 +181,7 @@ bool tests_capacity_bound_of()
 tests_capacity_bound_of_type
   The nested ::type and the capacity_bound_of_t alias.
   Tests the following:
-  - ::type is exactly std::integral_constant<capacity_bound, value>
+  - ::type is exactly std::integral_constant<DCapacityBound, value>
   - capacity_bound_of_t<T> names that same type
   - the constant's ::value round-trips to the trait's ::value
 
@@ -283,7 +283,7 @@ tests_capacity_bound_of_value_companion
   on C++14, and absent below that.
   Tests the following:
   - the shorthand carries the same value as the trait
-  - it is typed capacity_bound, not bool: this is the one `_v` in the header
+  - it is typed DCapacityBound, not bool: this is the one `_v` in the header
     that is not a boolean, so a caller cannot fold it into a boolean expression
     by accident
 */

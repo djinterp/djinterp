@@ -47,11 +47,11 @@
 * elsewhere.
 *   Note (stage source). The stage mirrors filter's is_compile_time(...) form
 * but reads the compile-time lifetime from the meta-level lifetime_of rather
-* than the container-trait container_lifetime, because
+* than the container-trait DContainerLifetime, because
 * constexpr_container_traits.hpp cannot at present be included alongside
 * iterator_category_traits.hpp (the two iterator-category layers define
 * overlapping symbols). The two classifiers agree on every container tested;
-* swapping in container_lifetime is a one-line change once that overlap is
+* swapping in DContainerLifetime is a one-line change once that overlap is
 * reconciled.
 *
 * HOW TO USE
@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_transform_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

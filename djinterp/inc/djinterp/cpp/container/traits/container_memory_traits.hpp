@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_memory_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -106,9 +106,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                // framework root
 #include "../../meta/trait_detect.hpp"       // D_TYPE_TRAIT_* detection macros
-#include "../../meta/memory_discipline.hpp"  // memory_discipline,
+#include "../../meta/memory_discipline.hpp"  // DMemoryDiscipline,
                                              // discipline_of, storage bridge
-#include "../../meta/storage.hpp"            // storage_duration (siting
+#include "../../meta/storage.hpp"            // DStorageDuration (siting
                                              // consistency)
 #include "./container_storage_traits.hpp"    // has_static_storage_signal,
                                              // has_dynamic_storage_signal,

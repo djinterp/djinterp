@@ -58,13 +58,13 @@
 * path:      /inc/djinterp/cpp/container/table/table_parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  grid_line
+1.  DGridLine
     ---------
 2.  SCANNING
     --------
@@ -98,8 +98,8 @@ TABLE OF CONTENTS
 #include "../../../modules/parse/cpp/parse.hpp"  // DParseState, DParseResult,
                                                  // DParseError, DParseStatus +
                                                  // DParseStatus* codes
-#include "./table_model.hpp"                     // table_model_value, render,
-                                                 // render_options
+#include "./table_model.hpp"                     // DTableModelValue, render,
+                                                 // DRenderOptions
 #include "./table_options.hpp"                   // the strictness vocabulary
 #include "./table_parser_options.hpp"            // DParseGridOptions
 
@@ -108,7 +108,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  grid_line
+// 1.  DGridLine
 //==============================================================================
 
 // DGridLine
@@ -263,7 +263,7 @@ scan_line(
 
 // scan_grid
 //   function: the input's lines, scanned. Blank lines are skipped when the
-// dialect says so; every other line becomes a grid_line, separator or not.
+// dialect says so; every other line becomes a DGridLine, separator or not.
 D_NODISCARD inline
 std::vector<DGridLine>
 scan_grid(
@@ -515,7 +515,7 @@ NS_END  // internal
 // parse_table
 //   function: text -> the model. The PARSE leg: scan the grid, take the finest
 // line's delimiters as the column boundaries, read every other line's spans
-// against them, and fill a table_model_value - the same carrier table_builder
+// against them, and fill a DTableModelValue - the same carrier table_builder
 // folds a type declaration into.
 //
 //   The rows above a separator become the column-header stack (outermost

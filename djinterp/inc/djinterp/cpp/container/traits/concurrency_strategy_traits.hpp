@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/cpp/container/traits/concurrency_strategy_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -141,9 +141,9 @@ enum class DConcurrencyStrategy
 
 // concurrency_strategy_name
 //   function: a stable spelling, for diagnostics and agent-facing summaries.
-// ADDED. Every other axis enum in the framework carries one - capacity_bound,
-// storage_duration, memory_discipline, ordering_kind, sortedness,
-// multiplicity_kind, DStructureKind, iteration_mode, mutability, merge_kind,
+// ADDED. Every other axis enum in the framework carries one - DCapacityBound,
+// DStorageDuration, memory_discipline, DOrderingKind, sortedness,
+// DMultiplicityKind, DStructureKind, DIterationMode, mutability, DMergeKind,
 // DFilterStage, DConversionTier. Concurrency was the only axis a summary could
 // not print, so an audit of every axis had to fall back to an integer for this
 // one.

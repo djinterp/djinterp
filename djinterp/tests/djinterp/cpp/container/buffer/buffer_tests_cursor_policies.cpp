@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]                          buffer_tests_cursor_policies.cpp
 *
-*   Unit tests for write_only_cursor_policy and dual_cursor_policy
+*   Unit tests for DWriteOnlyCursorPolicy and DDualCursorPolicy
 * (section 4 of buffer.hpp).  Each policy is exercised directly by
 * operating on its static helpers and cursor_state struct, without going
 * through DBufferBase - so any regression in the policy itself is caught
@@ -16,20 +16,20 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_cursor_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "buffer_tests.hpp"
+#include "buffer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
 /*
 tests_write_only_cursor_policy
-  Covers the write_only_cursor_policy struct.
+  Covers the DWriteOnlyCursorPolicy struct.
   Tests the following:
-  - model constant equals buffer_cursor_model::write_only
+  - model constant equals DBufferCursorModel::write_only
   - has_read_cursor constant is false
   - cursor_state has a single write_pos member
   - init() returns {0}
@@ -143,9 +143,9 @@ bool tests_write_only_cursor_policy()
 
 /*
 tests_dual_cursor_policy
-  Covers the dual_cursor_policy struct.
+  Covers the DDualCursorPolicy struct.
   Tests the following:
-  - model constant equals buffer_cursor_model::dual
+  - model constant equals DBufferCursorModel::dual
   - has_read_cursor constant is true
   - cursor_state has both write_pos and read_pos members
   - init() returns {0, 0}

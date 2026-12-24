@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/node_container_traits_tests_ownership_model.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "node_container_traits_tests.hpp"
+#include "node_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -135,7 +135,7 @@ tests_ownership_model_absent_policy
   - the answer is non_owning, not unknown.  A type with no ownership story at
     all is therefore reported as positively non-owning, which is
     indistinguishable from a container that deliberately names
-    non_owning_policy: only has_ownership_policy separates the two
+    DNonOwningPolicy: only has_ownership_policy separates the two
   - this holds for containers, for scalars and for void alike, so the model is
     total but not discriminating at its default
   - the internal implementation's two forms agree with the published trait, and
@@ -304,7 +304,7 @@ bool tests_is_owning_container_completeness()
 tests_is_unique_owning_container
   Verifies the predicate for the exclusive-ownership model.
   Tests the following:
-  - the containers naming unique_owning_policy qualify
+  - the containers naming DUniqueOwningPolicy qualify
   - no other model does, including unknown and non_owning
   - the predicate equals its definition - the model IS unique
   - it does not consult is_owning_container, so it holds even where the policy
@@ -351,7 +351,7 @@ tests_is_shared_owning_container
   in the monograph's terms, admits a node reached by several references and so
   a DAG or general graph rather than a tree.
   Tests the following:
-  - the container naming shared_owning_policy qualifies
+  - the container naming DSharedOwningPolicy qualifies
   - no other model does
   - the predicate equals its definition
   - shared and unique are mutually exclusive, and both are false for every

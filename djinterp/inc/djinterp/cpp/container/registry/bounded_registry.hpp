@@ -2,10 +2,10 @@
 * djinterp [container]                                      bounded_registry.hpp
 *
 * DBoundedRegistry: a registry with a compile-time capacity.
-*   bounded_registry - a registry carrying a capacity (the Boundedness axis).
+*   DBoundedRegistry - a registry carrying a capacity (the Boundedness axis).
 * The Boundedness section fixes a capacity
 *       kappa in |N u {inf},      c valid  <=>  |c| <= kappa,
-* the type being bounded exactly when kappa < inf. bounded_registry pins a
+* the type being bounded exactly when kappa < inf. DBoundedRegistry pins a
 * compile-time kappa = Capacity and enforces |c| <= kappa at the one place size
 * can grow: insertion. Everything else - the keyed/sorted/multiplicity overlay,
 * the key-const value surface, the guarded update fold - is the base registry
@@ -26,7 +26,7 @@
 * key-class; the realised per-class count obeys #_E(c,x) <= min(m, kappa) (the
 * Boundedness/Multiplicity interplay). Domain-boundedness - restricting the
 * values to a closed interval - is the other, independent Boundedness axis and
-* is not imposed here (a bounded_registry is size-bounded, domain-free).
+* is not imposed here (a DBoundedRegistry is size-bounded, domain-free).
 *   Storage. The cap is a logical bound, kept independent of Storage: the
 * backing is still the base's out-of-line vector (dynamic storage), merely never
 * grown past kappa. A truly inline, static-storage bounded registry (cells
@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/registry/bounded_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -61,9 +61,9 @@ TABLE OF CONTENTS
 =================
 1.  is_bounded_registry (detection trait)
     -------------------------------------
-2.  bounded_registry (class)
+2.  DBoundedRegistry (class)
     ------------------------
-3.  bounded_kv_registry
+3.  DBoundedKvRegistry
     -------------------
 */
 
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
 #include <type_traits>       // std::enable_if, std::false_type
 // djinterp
 #include "../../djinterp.hpp"                      // framework root
-#include "./registry.hpp"                          // registry (base), DKvPair,
+#include "./registry.hpp"                          // DRegistry (base), DKvPair,
                                                    // rekey policies
 #include "../../../c/container/container_codes.h"  // dj_container_status
 // re_std
@@ -98,6 +98,7 @@ NS_DJINTERP
 // 1.  is_bounded_registry (detection trait)
 //==============================================================================
 
+// forward declarations
 // DBoundedRegistry (fwd)
 template<typename    Record,
          typename    KeyProj,
@@ -147,7 +148,7 @@ inline constexpr bool is_bounded_registry_v = is_bounded_registry<Type>::value;
 
 
 //==============================================================================
-// 2.  bounded_registry (class)
+// 2.  DBoundedRegistry (class)
 //==============================================================================
 
 // DBoundedRegistry
@@ -400,11 +401,11 @@ public:
 
 
 //==============================================================================
-// 3.  bounded_kv_registry
+// 3.  DBoundedKvRegistry
 //==============================================================================
 
 // DBoundedKvRegistry
-//   alias: a capacity-capped kv map/multimap - kv_registry with kappa. Value
+//   alias: a capacity-capped kv map/multimap - DKvRegistry with kappa. Value
 // region disjoint from the key (the direct setters are available; edits skip
 // the re-key check).
 template<typename    Key,

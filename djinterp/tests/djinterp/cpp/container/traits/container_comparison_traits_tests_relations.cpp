@@ -5,14 +5,14 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_relations.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <cstring>
-#include <type_traits>
+#include <cstring>  // std::strcmp
+#include <type_traits>  // std::underlying_type, std::is_enum
 // djinterp
-#include "container_comparison_traits_tests.hpp"
+#include "container_comparison_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -20,7 +20,7 @@ NS_TESTING
 
 /*
 tests_order_relation_enum
-  The order_relation enum itself.
+  The DOrderRelation enum itself.
   Tests the following:
   - it is a scoped enum, so a caller cannot compare it against an int by accident
   - the four enumerators are distinct
@@ -191,7 +191,7 @@ tests_order_relation_meet_laws
     incomparable
   - IDEMPOTENT: meet(a, a) == a
 
-  Together these make (order_relation, meet) a commutative monoid with a zero,
+  Together these make (DOrderRelation, meet) a commutative monoid with a zero,
   which is exactly what a product-order fold requires and exactly what nobody
   checks.
 */

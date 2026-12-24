@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/sorted_container_traits_tests_signals.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "sorted_container_traits_tests.hpp"
+#include "sorted_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

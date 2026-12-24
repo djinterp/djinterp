@@ -93,7 +93,7 @@
 * path:      /inc/djinterp/cpp/container/graph/graph.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1441,6 +1441,7 @@ NS_INTERNAL
     //   class: the index a graph keeps of each vertex's neighbours, as Policy
     // says: DGraphNoIndex or DGraphSortedIndex, and no other. Its slots are
     // Index values; its storage is from Allocator, rebound.
+    // forward declarations
     template<typename Policy,
              typename Index,
              typename Allocator>

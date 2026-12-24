@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/container/write_only_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_WRITE_ONLY_CONTAINER_HPP
@@ -58,7 +58,7 @@
 #include <utility>      // std::declval
 // djinterp
 #include "../djinterp.hpp"         // framework root
-#include "../meta/write_only.hpp"  // write_only capability tag
+#include "../meta/write_only.hpp"  // DWriteOnly capability tag
 
 
 // DJINTERP_ACCESS_MUT_CONSTEXPR

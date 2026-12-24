@@ -41,7 +41,7 @@
 *                                       write_only_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -70,19 +70,19 @@ VI.   Test declarations
 #define DJINTERP_TESTS_WRITE_ONLY_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
-#include <map>
-#include <set>
-#include <string>
+#include <array>  // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <map>  // std::map
+#include <set>  // std::set
+#include <string>  // std::string
 #include <type_traits>
-#include <utility>
-#include <vector>
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/write_only_container_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/write_only_container_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

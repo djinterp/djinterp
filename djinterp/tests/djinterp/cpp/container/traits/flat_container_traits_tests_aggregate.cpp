@@ -1,23 +1,24 @@
 /*******************************************************************************
 * djinterp [container]                 flat_container_traits_tests_aggregate.cpp
 *
-*   Section 2 - flat_container_class, the assembled snapshot: is_container, depth,
-* is_flat, is_strictly_flat, and the shared DStructureKind summary (kind + name),
-* checked member-for-member across a representative of every case - an ordinary flat
-* container, a depth-heuristic hierarchy, a node_type hierarchy, a hierarchical-tag
-* hierarchy, the tag-flat divergence (is_flat true, is_strictly_flat false, depth 2,
-* kind flat), and non-containers.  The `_v` companions are verified too.
+*   Section 2 - DFlatContainerClass, the assembled snapshot: is_container,
+* depth, is_flat, is_strictly_flat, and the shared DStructureKind summary (kind
+* + name), checked member-for-member across a representative of every case - an
+* ordinary flat container, a depth-heuristic hierarchy, a node_type hierarchy, a
+* hierarchical-tag hierarchy, the tag-flat divergence (is_flat true,
+* is_strictly_flat false, depth 2, kind flat), and non-containers.  The `_v`
+* companions are verified too.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/flat_container_traits_tests_aggregate.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.21
+* author(s): unit-test suite                                 created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "flat_container_traits_tests.hpp"
+#include "flat_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

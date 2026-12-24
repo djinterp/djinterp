@@ -45,14 +45,14 @@
 *       container_path_relative stops at the lca, and path_split("/a/b") yields
 *       ["a","b"].)
 *     - relative() returned {0, {}} when the lca was null - the same value it
-*       returns for relative(a, a). path_address now carries `valid`.
+*       returns for relative(a, a). DPathAddress now carries `valid`.
 *     - The sibling scan was open-coded twice here and once more in the iterator
 *       header. Resolution now folds tree_find_child, which is the descent step.
-*     - component_view::operator== called memcmp(null, null, 0) on two empty
+*     - DComponentView::operator== called memcmp(null, null, 0) on two empty
 *       views.
 *   Contents. Types:
-*     - component_view                  non-owning view for string components
-*     - path_address                    relative address: up_count + labels
+*     - DComponentView                  non-owning view for string components
+*     - DPathAddress                    relative address: up_count + labels
 *   Generic operations:
 *     - container_path_resolve          resolve a label word to a component
 *     - container_path_address          the label word root-->node (root
@@ -99,7 +99,7 @@
 * path:      /inc/djinterp/cpp/container/container_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -107,9 +107,9 @@ TABLE OF CONTENTS
 =================
 1.  container_path_policy CONCEPT
     -----------------------------
-2.  component_view
+2.  DComponentView
     --------------
-3.  path_address
+3.  DPathAddress
     ------------
 4.  container_path_resolve (generic)
     --------------------------------
@@ -187,7 +187,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 2.  component_view
+// 2.  DComponentView
 //==============================================================================
 
 // DComponentView
@@ -232,7 +232,7 @@ struct DComponentView
 
 
 //==============================================================================
-// 3.  path_address
+// 3.  DPathAddress
 //==============================================================================
 
 // DPathAddress
@@ -262,7 +262,7 @@ struct DPathAddress
     std::vector<Component> m_components;
     bool                    m_valid;
 
-    // path_address (default)
+    // DPathAddress (default)
     //   an INVALID address: no relation between the two nodes has been
     // established. container_path_relative sets valid explicitly.
     DPathAddress()
@@ -933,7 +933,7 @@ container_path_round_trips(
 //==============================================================================
 //
 // The following are convenience wrappers for policies whose component_type is
-// component_view.  They render an address into a separated string and parse one
+// DComponentView.  They render an address into a separated string and parse one
 // back - which is, in the spec's reading, the RENDER FOLD at the text target,
 // restricted to addresses.
 //

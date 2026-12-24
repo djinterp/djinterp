@@ -46,7 +46,7 @@
 *   The five signals and DSizeLifetime all tolerate an INCOMPLETE type.  Nothing
 * downstream does: lifetime_of routes through is_literal_type, which routes
 * through std::is_trivially_destructible, whose mandate is a complete type.  So
-* container_lifetime, is_constexpr_container, is_not_constexpr_container and
+* DContainerLifetime, is_constexpr_container, is_not_constexpr_container and
 * DConstexprContainerClass hard-error on an incomplete type.  The batteries
 * below therefore run the signals over D_TEST_HOSTILE_TYPES and the umbrella
 * over D_TEST_HOSTILE_TYPES_COMPLETE, and tests_incomplete_type pins exactly
@@ -65,7 +65,7 @@
 *                                      constexpr_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -95,14 +95,14 @@ IV.   TEST DECLARATIONS
 #define DJINTERP_TESTING_CONSTEXPR_CONTAINER_TRAITS_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <string>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <string>  // std::string
 #include <tuple>
-#include <type_traits>
+#include <type_traits>  // std::true_type, std::false_type
 #include <utility>
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp"    // the header under test
 #include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit
@@ -278,7 +278,7 @@ private:
 // tag_true_nonliteral
 //   struct: claims static-lifetime capability while holding a std::string.  It
 // is not constexpr-constructible in any meaningful sense, and the tag is
-// believed anyway: container_lifetime short-circuits to `both` without ever
+// believed anyway: DContainerLifetime short-circuits to `both` without ever
 // consulting lifetime_of.  The tag is an UNCHECKED assertion, and this is the
 // fixture that says so.
 struct tag_true_nonliteral
@@ -710,11 +710,11 @@ struct DIterEndOnly
 
 // vi.  lifetime_category drivers
 //////////////////////////////////////////
-//   container_lifetime is the MEET of two lattice values, and the only way to
+//   DContainerLifetime is the MEET of two lattice values, and the only way to
 // exercise the meet table is to steer both operands independently.  These four
 // pin lifetime_of via the opt-in `lifetime_category` member (lifetime.hpp's
 // highest-priority signal) while carrying an extent, which pins DSizeLifetime
-// to `both`.  meet(both, X) = X, so each drives container_lifetime to a
+// to `both`.  meet(both, X) = X, so each drives DContainerLifetime to a
 // different corner of the lattice.
 
 // life_both_sized

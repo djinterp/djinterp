@@ -5,17 +5,17 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_signals.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <list>
-#include <tuple>
-#include <utility>
-#include <vector>
+#include <array>  // std::array
+#include <list>  // std::list
+#include <tuple>  // std::tuple
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "bounded_container_traits_tests.hpp"
+#include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

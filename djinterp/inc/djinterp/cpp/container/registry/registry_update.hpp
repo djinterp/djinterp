@@ -22,10 +22,10 @@
 * is disjoint from the key, step 5 is dead code and the recompute is skipped
 * entirely - a static short-circuit, not a runtime branch.
 *   The two strategies (step 5):
-*     reject_rekey      guarded - a key change is refused; the entry is left
+*     DRejectRekey      guarded - a key change is refused; the entry is left
 *                       exactly as it was (the mutation is performed on a copy,
 *                       so "reject" truly un-rings it).
-*     reposition_rekey  relaxed - the stale slot is erased and the mutated
+*     DRepositionRekey  relaxed - the stale slot is erased and the mutated
 *                       record reinserted at its new key's sorted position (a
 *                       re-sort + mu re-validation, composed from the
 *                       erase/insert primitives).
@@ -39,7 +39,7 @@
 * HOW TO USE
 * ----------
 *   Used by registry.hpp; name a registry's rekey policy as DRejectRekey or
-* DRepositionRekey, and its value projection as DTupleAt<J> or whole_record.
+* DRepositionRekey, and its value projection as DTupleAt<J> or DWholeRecord.
 *
 * OPTIONS
 * -------
@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/cpp/container/registry/registry_update.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -84,7 +84,7 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>     // std::size_t, std::ptrdiff_t
 #include <functional>  // std::invoke
-#include <tuple>       // std::get (tuple_at projection)
+#include <tuple>       // std::get (DTupleAt projection)
 // djinterp
 #include "../../djinterp.hpp"               // framework root
 #include "../../functional/comparator.hpp"  // equal_under (E_key), by_key
@@ -172,7 +172,7 @@ key_equivalent(
 //==============================================================================
 //   The runtime realisation of the sorted invariant: a binary search over a
 // contiguous record store keyed by a projection.  Shared by the registry's
-// lookup surface AND by reposition_rekey, so ordered insert / erase are written
+// lookup surface AND by DRepositionRekey, so ordered insert / erase are written
 // once.  A record's key is read with std::invoke(_proj, record); order is the
 // caller's strict-weak _cmp on the projected keys; equivalence is equal_under.
 
@@ -356,8 +356,8 @@ NS_END  // internal
 // DUpdateStatus
 //   enum: how an update_at resolved.
 //     committed - the value was written (key unchanged, or provably immovable).
-//     rejected - a key change was refused (reject_rekey); store untouched.
-//     moved - a key change was honoured (reposition_rekey); entry relocated.
+//     rejected - a key change was refused (DRejectRekey); store untouched.
+//     moved - a key change was honoured (DRepositionRekey); entry relocated.
 enum class DUpdateStatus
 {
     committed,

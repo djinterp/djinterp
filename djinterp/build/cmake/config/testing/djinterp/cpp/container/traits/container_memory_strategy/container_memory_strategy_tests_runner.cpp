@@ -1,5 +1,5 @@
-/*****************************************************************************
-* djinterp [testing]                container_memory_strategy_tests_runner.cpp
+/*******************************************************************************
+* djinterp [container]                container_memory_strategy_tests_runner.cpp
 *
 * Thin runner for the DContainerMemoryStrategy suite.  Defines DTEST_SPEC_MODE so the suite
 * header presents its spec-provider face, seeds a DTestOptionSet for a PDF
@@ -9,20 +9,24 @@
 *
 * requires:  C++20
 * path:      /build/cmake/config/testing/djinterp/cpp/container/traits/container_memory_strategy/container_memory_strategy_tests_runner.cpp
-*                                          container_memory_strategy_tests_runner.cpp
 * link(s):   TBA
-* author(s): Samuel 'teer' Neal-Blim                       created: 2026.07.22
-******************************************************************************/
-
-#define DTEST_SPEC_MODE            // suite exposes its spec provider, not fixtures
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
+*                                                            revised: 2026.12.29
+*******************************************************************************/
+#define DTEST_SPEC_MODE  // the suite header shows its spec provider
 
 // std
-#include <string>
+#include <string>  // std::string
 // djinterp
-#include "container_memory_strategy_tests.hpp"    // resolved via INCLUDES (the tests dir)
+#include "container_memory_strategy_tests.hpp"  // the suite
 
 
-int main()
+/*
+main
+  The runner: the default options and the suite's spec, to run_module.
+*/
+int
+main()
 {
     namespace dt = ::djinterp::test;
     namespace tt = ::djinterp::testing;

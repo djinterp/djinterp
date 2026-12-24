@@ -2,7 +2,7 @@
 * djinterp [container]                                       file_tree_linux.hpp
 *
 * DLinuxScanner: the Linux backend, d_type plus statx.
-*   Defines linux_scanner, which builds on the BSD d_type fast path and upgrades
+*   Defines DLinuxScanner, which builds on the BSD d_type fast path and upgrades
 * the per-entry metadata call from fstatat to statx where the kernel and libc
 * provide it (Linux 4.11+, glibc 2.28+). statx lets the scanner request only the
 * fields file_entry needs via a mask (STATX_TYPE | STATX_SIZE), and - unlike
@@ -30,13 +30,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_linux.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  linux_scanner
+1.  DLinuxScanner
     -------------
 */
 
@@ -75,7 +75,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  linux_scanner
+// 1.  DLinuxScanner
 //==============================================================================
 
 // DLinuxScanner

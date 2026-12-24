@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_hazards.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <memory>
-#include <string>
+#include <array>  // std::array
+#include <memory>  // std::unique_ptr
+#include <string>  // std::string
 #include <vector>
 // djinterp
-#include "constexpr_container_traits_tests.hpp"
+#include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -153,7 +153,7 @@ bool tests_hazard_destructor()
 
     //   And the same hazard in a type with NO tuple_size specialization, where
     // the disjunction cannot short-circuit past it - so DSizeLifetime,
-    // container_lifetime, is_constexpr_container and DConstexprContainerClass
+    // DContainerLifetime, is_constexpr_container and DConstexprContainerClass
     // all inherit the break.
     struct hazard_no_tuple_size
     {

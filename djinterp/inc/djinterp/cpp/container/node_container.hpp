@@ -15,9 +15,9 @@
 *   The ownership policy is the central design axis. It controls root/
 * head/entry storage, destruction semantics, and Rule of Five behavior. Three
 * policies are provided:
-*     non_owning_policy    - raw pointer entry, no destruction (default)
-*     unique_owning_policy - unique_ptr entry, move-only, RAII destruction
-*     shared_owning_policy - shared_ptr entry, refcounted, copyable
+*     DNonOwningPolicy     - raw pointer entry, no destruction (default)
+*     DUniqueOwningPolicy - unique_ptr entry, move-only, RAII destruction
+*     DSharedOwningPolicy - shared_ptr entry, refcounted, copyable
 *   Derived containers add topology:
 *     DTreeContainer           - inherits DNodeContainer, adds root()/has_root()
 *     (future) list_container  - adds head()/tail()
@@ -27,7 +27,7 @@
 *     NodeType         - the internal node structure
 *     Allocator        - allocator for nodes (default: std::allocator<N>)
 *     LockPolicy       - threading policy (default: void = no locking)
-*     OwnershipPolicy  - entry point ownership (default: non_owning_policy)
+*     OwnershipPolicy  - entry point ownership (default: DNonOwningPolicy)
 *
 * HOW TO USE
 * ----------
@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/node_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -114,7 +114,7 @@ NS_DJINTERP
 //     move_from(src, dst)    - transfers between storages
 //     clone(src)             - copies (only if copyable)
 
-// ─── non_owning_policy ──────────────────────────────────────────────────────
+// ─── DNonOwningPolicy ──────────────────────────────────────────────────────
 
 // DNonOwningPolicy
 //   struct: entry point held as a raw pointer. The container does NOT destroy
@@ -221,7 +221,7 @@ struct DNonOwningPolicy
     }
 };
 
-// ─── unique_owning_policy ───────────────────────────────────────────────────
+// ─── DUniqueOwningPolicy ───────────────────────────────────────────────────
 
 // DUniqueOwningPolicy
 //   struct: entry point held via std::unique_ptr. The container exclusively
@@ -341,7 +341,7 @@ struct DUniqueOwningPolicy
     }
 };
 
-// ─── shared_owning_policy ───────────────────────────────────────────────────
+// ─── DSharedOwningPolicy ───────────────────────────────────────────────────
 
 // DSharedOwningPolicy
 //   struct: entry point held via std::shared_ptr. Multiple containers can
@@ -705,7 +705,7 @@ public:
     }
 
     // adopt_entry (unique_ptr)
-    //   only available with unique_owning_policy.
+    //   only available with DUniqueOwningPolicy.
     template<typename Dummy = OwnershipPolicy,
              std::enable_if_t<
                  std::is_same<Dummy,
@@ -721,7 +721,7 @@ public:
     }
 
     // share_entry (shared_ptr)
-    //   only available with shared_owning_policy.
+    //   only available with DSharedOwningPolicy.
     template<typename Dummy = OwnershipPolicy,
              std::enable_if_t<
                  std::is_same<Dummy,
@@ -845,7 +845,7 @@ private:
 //==============================================================================
 
 // DOwningNodeContainer
-//   alias: DNodeContainer with unique_owning_policy.
+//   alias: DNodeContainer with DUniqueOwningPolicy.
 template<typename ValueType,
          typename NodeType,
          typename Allocator  = std::allocator<NodeType>,
@@ -858,7 +858,7 @@ using DOwningNodeContainer =
                    DUniqueOwningPolicy>;
 
 // DSharedNodeContainer
-//   alias: DNodeContainer with shared_owning_policy.
+//   alias: DNodeContainer with DSharedOwningPolicy.
 template<typename ValueType,
          typename NodeType,
          typename Allocator  = std::allocator<NodeType>,

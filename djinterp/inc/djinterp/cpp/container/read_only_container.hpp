@@ -41,7 +41,7 @@
 * path:      /inc/djinterp/cpp/container/read_only_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_READ_ONLY_CONTAINER_HPP
@@ -59,7 +59,7 @@
 #include <utility>      // std::declval
 // djinterp
 #include "../djinterp.hpp"        // framework root
-#include "../meta/read_only.hpp"  // read_only capability tag
+#include "../meta/read_only.hpp"  // DReadOnly capability tag
 
 
 NS_DJINTERP

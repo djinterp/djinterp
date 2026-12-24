@@ -12,7 +12,7 @@
 * platform separator normalization, and bulk path queries (all_paths,
 * resolve_many).
 *   Contents:
-*     - file_tree_path_policy   path policy for file_tree
+*     - DFileTreePathPolicy     path policy for file_tree
 *     - file_tree_path          convenience class
 *     - free functions          resolve, build, lca, etc.
 *
@@ -41,13 +41,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_path.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  file_tree_path_policy
+1.  DFileTreePathPolicy
     ---------------------
     1.  Construction
     2.  Policy interface
@@ -104,31 +104,31 @@ NS_DJINTERP
 // path_common_prefix - a meet is what it computes; the old spelling still
 // resolves), path_level (was path_depth - it counts UPWARD, which is the
 // level; depth is a node's height).
-//   container_path.hpp: component_view, path_address, container_path_resolve,
+//   container_path.hpp: DComponentView, DPathAddress, container_path_resolve,
 // container_path_collect, container_path_build, container_path_level,
 // container_path_lca, container_path_relative, container_path_relative_string,
 // container_path_ancestors, container_path_ancestor_chain,
 // container_path_is_ancestor.
-//   arena.hpp: file_node_id, null_file_node, arena.
+//   arena.hpp: DFileNodeId, null_file_node, arena.
 // (these ARE nested, in djinterp::container, and are imported below)
 
-// file_node_id / null_file_node / file_node come from file_tree_common.hpp now.
-// The arena is GONE - nodes live in a djinterp pool and a file_node_id is a
+// DFileNodeId / null_file_node / file_node come from file_tree_common.hpp now.
+// The arena is GONE - nodes live in a djinterp pool and a DFileNodeId is a
 // POINTER, not an index - so there is no arena<file_entry> to name and nothing
 // to import from djinterp::container.
 
 
 //==============================================================================
-// 1.  file_tree_path_policy
+// 1.  DFileTreePathPolicy
 //==============================================================================
 
 // DFileTreePathPolicy
 //   class: a concrete container_path policy for file_tree's arena. Reads
 // element names directly from the file_tree's string pool via a bound pointer
-// stored as an instance member. Returns component_view values for efficient
+// stored as an instance member. Returns DComponentView values for efficient
 // zero-copy comparison during path resolution. TEMPLATED ON THE TREE. The
 // policy's "container" used to be the arena; there
-// is no arena now, and a file_node_id dereferences directly, so the container
+// is no arena now, and a DFileNodeId dereferences directly, so the container
 // is the TREE and the link accessors just follow pointers.
 template<typename Tree>
 class DFileTreePathPolicy
@@ -140,7 +140,7 @@ public:
 
     // 1.1    Construction
     //--------------------------------------------------------------------------
-    // file_tree_path_policy
+    // DFileTreePathPolicy
     //   constructs a policy bound to a string pool.
     explicit
     DFileTreePathPolicy(
@@ -204,7 +204,7 @@ public:
     }
 
     // component
-    //   returns a component_view of the element at _id from the bound string
+    //   returns a DComponentView of the element at _id from the bound string
     // pool.
     component_type component(
         const container_type& _arena,
@@ -235,7 +235,7 @@ private:
 // free functions with the file_tree- specific policy, constructed once and
 // passed through all operations.
 //   TEMPLATED ON THE TREE. It used to say `const file_tree&` - but file_tree
-// is a template ALIAS (file_tree.hpp maps an operating_system onto a scanner
+// is a template ALIAS (file_tree.hpp maps a DOperatingSystem onto a scanner
 // policy), and naming an alias template with no argument list is ill-formed.
 // Every one of these three sites was a hard error; the header simply was never
 // instantiated, and a header that is never instantiated is never checked.
@@ -317,7 +317,7 @@ public:
     // 2.3    Collect
     //--------------------------------------------------------------------------
     // collect
-    //   returns the component_view sequence from root to _id.
+    //   returns the DComponentView sequence from root to _id.
     std::vector<component_type> collect(
         DFileNodeId _id
     ) const
@@ -467,7 +467,7 @@ public:
     // 2.8    Relative
     //--------------------------------------------------------------------------
     // relative
-    //   computes the relative path from _from to _to as a path_address.
+    //   computes the relative path from _from to _to as a DPathAddress.
     DPathAddress<component_type> relative(
         DFileNodeId _from,
         DFileNodeId _to

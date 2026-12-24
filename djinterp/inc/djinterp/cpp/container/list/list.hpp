@@ -6,14 +6,14 @@
 * with O(1) splice / arbitrary-position insert / arbitrary-position erase given
 * an iterator handle. This distinguishes list containers from sequence
 * containers (vector-like, contiguous storage with O(n) middle insertions).
-*   This header provides the abstract interface - list_base<Derived> - that
+*   This header provides the abstract interface - DListBase<Derived> - that
 * every concrete list type inherits from. Concrete derivations live in:
 *     linked_list.hpp            singly / doubly / xor / circular / etc.
 *     skip_list.hpp              probabilistic skip list (planned)
 *     unrolled_linked_list.hpp   block-wise linked list  (planned)
-*   list_base<Derived> extends DSequentialBase<Derived>, so all the
+*   DListBase<Derived> extends DSequentialBase<Derived>, so all the
 * DSequentialBase algorithms (rotate, reverse, is_palindrome, ...) are inherited
-* automatically. list_base adds the algorithms that lists implement more
+* automatically. DListBase adds the algorithms that lists implement more
 * efficiently than sequences, expressed over begin() / end():
 *     - merge        (in-place merge of two sorted lists)
 *     - unique       (remove consecutive equal elements)
@@ -45,13 +45,13 @@
 * path:      /inc/djinterp/cpp/container/list/list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  list_base - CRTP FOUNDATION FOR LIST-LIKE CONTAINERS
+1.  DListBase - CRTP FOUNDATION FOR LIST-LIKE CONTAINERS
     ----------------------------------------------------
     1.  Unique - remove consecutive equal elements
     2.  Remove - erase all elements equal to _value
@@ -82,7 +82,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  list_base - CRTP FOUNDATION FOR LIST-LIKE CONTAINERS
+// 1.  DListBase - CRTP FOUNDATION FOR LIST-LIKE CONTAINERS
 //==============================================================================
 
 // DListBase

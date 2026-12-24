@@ -54,17 +54,17 @@
 * path:      /inc/djinterp/cpp/container/table/table_template.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  template_syntax
+1.  DTemplateSyntax
     ---------------
 2.  PLACEHOLDER DETECTION
     ---------------------
-3.  multi_bindings
+3.  DMultiBindings
     --------------
 4.  expand_multi_placeholders
     -------------------------
@@ -92,8 +92,8 @@ TABLE OF CONTENTS
 #include <vector>   // std::vector
 // djinterp
 #include "../../djinterp.hpp"   // framework root
-#include "./table_model.hpp"    // table_model_value
-#include "./table_options.hpp"  // table_strictness (placeholder_fit)
+#include "./table_model.hpp"    // DTableModelValue
+#include "./table_options.hpp"  // DTableStrictness (placeholder_fit)
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
@@ -111,7 +111,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  template_syntax
+// 1.  DTemplateSyntax
 //==============================================================================
 
 // DTemplateSyntax
@@ -220,7 +220,7 @@ iteration_of(
 
 
 //==============================================================================
-// 3.  multi_bindings
+// 3.  DMultiBindings
 //==============================================================================
 
 // DMultiBindings

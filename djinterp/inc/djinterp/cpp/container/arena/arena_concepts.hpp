@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/arena/arena_concepts.hpp
 * link(s):   TBA
 * author(s): OpenAI ChatGPT                                  created: 2026.04.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -152,7 +152,7 @@ concept right_link_policy =
 //------------------------------------------------------------------------------
 // binary_link_policy_type
 //   concept: a link policy with the binary left and right links. Not named
-// binary_link_policy, which arena.hpp gives the concrete binary policy, in
+// DBinaryLinkPolicy, which arena.hpp gives the concrete binary policy, in
 // the same namespace.
 template<typename Type>
 concept binary_link_policy_type =
@@ -188,7 +188,7 @@ concept o1_append_link_policy =
 //==============================================================================
 
 // arena_node_type
-//   concept: a type with the arena node protocol. Not named arena_node,
+//   concept: a type with the arena node protocol. Not named DArenaNode,
 // which was DArenaNode's old name.
 template<typename Type>
 concept arena_node_type = is_arena_node<clean_t<Type>>::value;

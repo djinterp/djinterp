@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "runtime_container_traits_tests.hpp"
+#include "runtime_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -445,7 +445,7 @@ tests_classification_cv_ref
   Tests the following:
   - each is identical across all seven cv- and reference-qualified spellings,
     true and false alike
-  - the shared container_lifetime verdict likewise, since the umbrella reads it
+  - the shared DContainerLifetime verdict likewise, since the umbrella reads it
   - the volatile spellings in particular
 */
 bool tests_classification_cv_ref()

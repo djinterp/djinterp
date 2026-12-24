@@ -21,7 +21,7 @@
 *   How it is used. Container modules consume an arbitrary user pack of options
 * by inheriting `DOptionsContainerBase<Options...>` and querying per-axis keys.
 * A per-axis position is read with `container_axis_value_v<options_type,
-* container_axis::<axis>, <default>>`, which yields the configured enum value or
+* DContainerAxis::<axis>, <default>>`, which yields the configured enum value or
 * the supplied default when the axis is absent. Axes that do not apply to a
 * given container are silently ignored - no static_assert fires when a user
 * passes `DContainerOptThreadSafety<...>` to a container with no lock policy
@@ -46,7 +46,7 @@
 *     djinterp.hpp             - NS_*, D_ENV_* language macros
 *     option/option.hpp        - DOption<...> for the canonical aliases (C++17+)
 *     option/DOptionSet.hpp    - DOptionSet<...> + queries for the
-*                                options_container_base surface (C++17+)
+*                                DOptionsContainerBase surface (C++17+)
 *
 * HOW TO USE
 * ----------
@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/container/container_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -83,7 +83,7 @@ TABLE OF CONTENTS
     -----------------------------
 4.  TYPE-CARRYING KEYS
     ------------------
-5.  options_container_base
+5.  DOptionsContainerBase
     ----------------------
 6.  container_axis_value
     --------------------
@@ -215,7 +215,7 @@ enum class DContainerAxis
     lock_policy,
 
     // keys a container consumes only if it has the matching hook (Section
-    // IV); array<> reads both, every other container ignores them
+    // IV); DArray<> reads both, every other container ignores them
     element_type,
     extent
 };
@@ -226,7 +226,7 @@ enum class DContainerAxis
 //==============================================================================
 // 3.  CANONICAL-FORM OPTION ALIASES
 //==============================================================================
-//   Each wraps an axis position into DOption<container_axis::<axis>,
+//   Each wraps an axis position into DOption<DContainerAxis::<axis>,
 // integral_constant<enum, value>> - a fully-formed, NTTP-keyed DOption<> ready
 // to drop into a container's Options pack.
 
@@ -281,7 +281,7 @@ using DContainerOptIterability = DOption<
 //==============================================================================
 
 // DContainerOptLockPolicy
-//   alias: `DOption<container_axis::lock_policy, Policy>` for the lock-policy
+//   alias: `DOption<DContainerAxis::lock_policy, Policy>` for the lock-policy
 // axis. The value position is a class, not an integral_constant. This key
 // complements `DContainerAxis::thread_safety` (enum-valued): the enum names a
 // category, the class delivers the implementation. When both appear in the
@@ -289,18 +289,18 @@ using DContainerOptIterability = DOption<
 template<typename Policy>
 using DContainerOptLockPolicy = DOption<DContainerAxis::lock_policy, Policy>;
 
-//   container_axis::element_type and container_axis::extent are the two keys
+//   DContainerAxis::element_type and DContainerAxis::extent are the two keys
 // of a container whose element type and capacity are options rather than
-// template parameters - array<>, whose module spells them array_type_key and
+// template parameters - DArray<>, whose module spells them array_type_key and
 // array_extent_key and wraps them as DArrayOptType<T> (the value position is
 // the element type) and DArrayOptExtent<N> (an integral_constant<size_t, N>).
-// They are container_axis enumerators, not keys of an array-local enum,
+// They are DContainerAxis enumerators, not keys of an array-local enum,
 // because DOptionSet takes one key type per set and an array's pack mixes
 // them with the universal axes above.
 
 
 //==============================================================================
-// 5.  options_container_base
+// 5.  DOptionsContainerBase
 //==============================================================================
 
 // DOptionsContainerBase
@@ -317,9 +317,9 @@ using DContainerOptLockPolicy = DOption<DContainerAxis::lock_policy, Policy>;
 //
 //     template<typename... Options>
 //     class my_container
-//         : public options_container_base<Options...>
+//         : public DOptionsContainerBase<Options...>
 //     {
-//         using contract_base = options_container_base<Options...>;
+//         using contract_base = DOptionsContainerBase<Options...>;
 //         // ::options_type, ::option_count, ::has_option_v<>, ::option_t<>
 //     };
 template<typename... Options>
@@ -406,9 +406,9 @@ NS_END  // internal
 // option_list_lookup_t<list, key, default>.
 //
 // Usage:
-//   static constexpr container_structure s =
-//       container_axis_value<options_type, container_axis::structure,
-//                            container_structure::flat>::value;
+//   static constexpr DContainerStructure s =
+//       container_axis_value<options_type, DContainerAxis::structure,
+//                            DContainerStructure::flat>::value;
 template<typename       Set,
          DContainerAxis Axis,
          auto           Default>
@@ -465,7 +465,7 @@ NS_END  // internal
 //
 // Usage:
 //   using policy = container_axis_type_t<options_type,
-//                                        container_axis::lock_policy,
+//                                        DContainerAxis::lock_policy,
 //                                        DNullLockPolicy>;
 template<typename       Set,
          DContainerAxis Axis,

@@ -2,7 +2,7 @@
 * djinterp [container]                                         file_tree_bsd.hpp
 *
 * DBsdScanner: the BSD backend, reading d_type to skip stat calls.
-*   Defines bsd_scanner, used by the BSD-derived systems (FreeBSD, OpenBSD,
+*   Defines DBsdScanner, used by the BSD-derived systems (FreeBSD, OpenBSD,
 * NetBSD, DragonFly) and any host whose dirent carries a populated d_type field.
 * It reads the entry type directly from the directory stream, skipping fstatat
 * entirely for everything except regular files - where a stat is still issued to
@@ -31,13 +31,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_bsd.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  bsd_scanner
+1.  DBsdScanner
     -----------
 */
 
@@ -70,7 +70,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  bsd_scanner
+// 1.  DBsdScanner
 //==============================================================================
 
 // DBsdScanner

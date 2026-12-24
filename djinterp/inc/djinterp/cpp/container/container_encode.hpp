@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/container_encode.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.06
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -108,7 +108,7 @@ TABLE OF CONTENTS
 #include "../djinterp.hpp"                         // framework root
 #include "../meta/trait_detect.hpp"                // D_VOID_T,
                                                    // D_TYPE_TRAIT_VALUE_BOOL
-#include "../binary/encode.hpp"                    // byte, byte_string, enc_tau
+#include "../binary/encode.hpp"  // DByte, DByteString, enc_tau
                                                    // (encode_into)
 #include "./traits/iterable_container_traits.hpp"  // is_iterable_container
 #include "./traits/element_relation_traits.hpp"    // element_type_of_t

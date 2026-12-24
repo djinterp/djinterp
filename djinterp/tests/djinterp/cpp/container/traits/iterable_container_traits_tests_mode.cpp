@@ -23,12 +23,12 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_mode.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.21
+* author(s): unit-test suite                                 created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "iterable_container_traits_tests.hpp"
+#include "iterable_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

@@ -10,25 +10,25 @@
 * parent / first-child / next-sibling links, an arena or a linked tree, whose
 * depth is a property of the value and is not recoverable from the type.
 *   The three iterators are therefore complementary, not competing:
-*     flat_iterator          positions of a flat container      (depth 1)
-*     hierarchical_iterator  leaves beneath nested values (uniform nesting)
-*     tree_iterator          nodes of a linked tree, via policy (general case)
+*     DFlatIterator          positions of a flat container      (depth 1)
+*     DHierarchicalIterator  leaves beneath nested values (uniform nesting)
+*     DTreeIterator          nodes of a linked tree, via policy (general case)
 *   Navigation is by policy. This header takes the same accessor policy that
 * container_path.hpp defines, and requires nothing beyond it:
 *     container_type / index_type / component_type
 *     null_index()  is_null(i)  parent(c,i)  first_child(c,i)
 *     next_sibling(c,i)         component(c,i)
-* so a tree_iterator navigates any container - arena, vector of records, flat
+* so a DTreeIterator navigates any container - arena, vector of records, flat
 * array of links - that an accessor policy can present as a hierarchy. The
 * policy is held by value and must therefore be cheap to copy.
 *   The spec (Structure, Addressability). A container is a finite tree of
 * components rooted at c, and n |> n' ("n' is a child of n") is its descent
 * relation. This header realises that relation and the traversals of it:
-*     tree_child_iterator    the descent relation itself, one level: the
+*     DTreeChildIterator     the descent relation itself, one level: the
 *                            children of a node, in sibling order. This is the
 *                            scanning strategy of the Addressability axis, and
 *                            the primitive on which resolution is built.
-*     tree_iterator          a traversal of the whole subtree beneath a node, in
+*     DTreeIterator          a traversal of the whole subtree beneath a node, in
 *                            pre-order, post-order, or leaf (frontier) order.
 *   The ascent direction - the unique path root |> ... |> n, the ancestor chain,
 * the level and the address - is the business of path_iterator.hpp, which reads
@@ -73,7 +73,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/tree/tree_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -329,7 +329,7 @@ tree_children_separating(
 //==============================================================================
 
 // tree_child_iterator_end_tag
-//   struct: disambiguates the past-the-end constructor of tree_child_iterator.
+//   struct: disambiguates the past-the-end constructor of DTreeChildIterator.
 struct tree_child_iterator_end_tag
 {};
 
@@ -360,7 +360,7 @@ public:
 
     // 3.1    Construction
     //--------------------------------------------------------------------------
-    // tree_child_iterator (default)
+    // DTreeChildIterator (default)
     //   a singular iterator addressing nothing. It compares equal only to
     // another singular iterator, never to a traversal's end.
     DTreeChildIterator()
@@ -369,7 +369,7 @@ public:
           m_node()
     {}
 
-    // tree_child_iterator (begin)
+    // DTreeChildIterator (begin)
     //   an iterator at the first child of _parent.
     D_CONSTEXPR_CPP14
     DTreeChildIterator(
@@ -382,7 +382,7 @@ public:
           m_node(_policy.first_child(_container, _parent))
     {}
 
-    // tree_child_iterator (end)
+    // DTreeChildIterator (end)
     //   the past-the-end iterator of the children of any node of _container.
     D_CONSTEXPR_CPP14
     DTreeChildIterator(
@@ -497,7 +497,7 @@ private:
 //==============================================================================
 
 // tree_iterator_end_tag
-//   struct: disambiguates the past-the-end constructor of tree_iterator.
+//   struct: disambiguates the past-the-end constructor of DTreeIterator.
 struct tree_iterator_end_tag
 {};
 
@@ -516,7 +516,7 @@ struct tree_iterator_end_tag
 // node, and hence the length of its address.
 //
 //   Dereference yields the current node's INDEX, by const reference to the
-// iterator's own state (see tree_child_iterator).
+// iterator's own state (see DTreeChildIterator).
 template<typename   Policy,
          typename   Container,
          DTreeOrder Order = DTreeOrder::pre>
@@ -547,7 +547,7 @@ public:
 
     // 4.1    Construction
     //--------------------------------------------------------------------------
-    // tree_iterator (default)
+    // DTreeIterator (default)
     //   a singular iterator addressing nothing. It compares equal only to
     // another singular iterator, never to a traversal's end.
     DTreeIterator()
@@ -558,7 +558,7 @@ public:
           m_level(0)
     {}
 
-    // tree_iterator (begin)
+    // DTreeIterator (begin)
     //   an iterator at the first node of the traversal of the subtree rooted
     // at _root: _root itself in pre-order, its leftmost leaf otherwise. A null
     // root yields an iterator already at its end.
@@ -577,7 +577,7 @@ public:
         m_settle_begin();
     }
 
-    // tree_iterator (end)
+    // DTreeIterator (end)
     //   the past-the-end iterator of the traversal rooted at _root.
     D_CONSTEXPR_CPP14
     DTreeIterator(
@@ -923,7 +923,7 @@ public:
     using iterator     = DTreeChildIterator<Policy, Container>;
     using index_type   = typename Policy::index_type;
 
-    // tree_child_view
+    // DTreeChildView
     //   constructs a view of the children of _parent.
     DTreeChildView(
         Policy            _policy,
@@ -994,7 +994,7 @@ public:
         return Order;
     }
 
-    // tree_view
+    // DTreeView
     //   constructs a view of the subtree rooted at _root.
     DTreeView(
         Policy            _policy,

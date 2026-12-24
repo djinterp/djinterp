@@ -2,7 +2,7 @@
 * djinterp [container]                                                 fs_os.hpp
 *
 * DOperatingSystem: the selector that picks a filesystem backend.
-*   Defines the operating_system enum - the public selector shared by the
+*   Defines the DOperatingSystem enum - the public selector shared by the
 * filesystem layer (DFileTree<>, DFileAttributes<>) to choose a backend. Its
 * values mirror the env.h D_ENV_OS_FLAG_* families so a detected D_ENV_OS_ID can
 * be folded onto one of them, and so cfg_filesys.h's D_CFG_FILESYS_ALLOW_*
@@ -29,13 +29,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/fs_os.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  operating_system
+1.  DOperatingSystem
     ----------------
 */
 
@@ -62,7 +62,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  operating_system
+// 1.  DOperatingSystem
 //==============================================================================
 
 // DOperatingSystem

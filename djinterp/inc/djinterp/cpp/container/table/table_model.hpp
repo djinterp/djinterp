@@ -19,7 +19,7 @@
 *     - table_model<...>        a type: the shape (I_T + the cell types) and
 *                               the layout (Gamma) the builder folds, plus the
 *                               option packs. Pure compile time; no storage.
-*     - table_model_value<...>  a value: the same three layers as data -
+*     - DTableModelValue<...>  a value: the same three layers as data -
 *                               cells, a runtime_layout, and the headers / open
 *                               key-value metadata of table_metadata. What the
 *                               parser fills.
@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
     -----------
 2.  model_of
     --------
-3.  table_model_value
+3.  DTableModelValue
     -----------------
 4.  RENDER
     ------
@@ -97,11 +97,11 @@ TABLE OF CONTENTS
 #include <vector>       // std::vector
 // djinterp
 #include "../../djinterp.hpp"   // framework root
-#include "./table_shape.hpp"    // table_shape, realization_of
-#include "./table_layout.hpp"   // layout, runtime_layout, region_value
+#include "./table_shape.hpp"    // DTableShape, realization_of
+#include "./table_layout.hpp"   // DTableLayout, DRuntimeLayout, DRegionValue
 #include "./table_options.hpp"  // the policy vocabulary (+ surface)
 #include "./table_model_options.hpp"  // DRenderOptions
-#include "table_metadata.hpp"   // table_metadata: headers + metadata
+#include "table_metadata.hpp"   // DTableMetadata: headers + metadata
 // config
 #include "../../../config/cpp/container/table/cfg_table.h"  // the dialect +
                                                             // gates
@@ -122,7 +122,7 @@ NS_DJINTERP
 // keeping it a separate type lets the parser name the same thing.
 //
 //   Shape : a DTableShape<Height, Cols...>
-//   Layout : a layout<Regions...> (trivial_layout = the ordinary table)
+//   Layout : a DTableLayout<Regions...> (DTrivialLayout = the ordinary table)
 //   TableOpts : the table policy set (an DOptionSet; C++17)
 //   AxisOpts : the container axis set (an DOptionSet; C++17)
 template<typename Shape,
@@ -205,8 +205,9 @@ struct DTableModel
 // that can name a shape and a layout can produce a model the same way.
 //
 // Usage:
-//   using t = DTableBuilder<columns<int,int>, row<a, b>>;
+//   using t = DTableBuilder<DColumns<int,int>, DRow<a, b>>;
 //   using m = model_of_t<t>; // == table_model<DTableShape<1,int,int>, ...>
+// forward declarations
 template<typename Builder,
          typename = void>
 struct model_of;
@@ -250,7 +251,7 @@ using model_of_t = typename model_of<Builder>::type;
 
 
 //==============================================================================
-// 3.  table_model_value
+// 3.  DTableModelValue
 //==============================================================================
 
 // DTableModelValue
@@ -1029,7 +1030,7 @@ struct is_table_model : internal::is_table_model_impl<clean_t<Type>>
 {};
 
 // is_table_model_value
-//   trait: true iff Type (after stripping cv/ref) is a table_model_value.
+//   trait: true iff Type (after stripping cv/ref) is a DTableModelValue.
 template<typename Type>
 struct is_table_model_value
     : internal::is_table_model_value_impl<clean_t<Type>>
@@ -1056,7 +1057,7 @@ template<typename Type>
 concept TableModel = is_table_model_v<Type>;
 
 // TableModelValue
-//   concept: satisfied iff Type is a table_model_value (the runtime carrier).
+//   concept: satisfied iff Type is a DTableModelValue (the runtime carrier).
 template<typename Type>
 concept TableModelValue = is_table_model_value_v<Type>;
 

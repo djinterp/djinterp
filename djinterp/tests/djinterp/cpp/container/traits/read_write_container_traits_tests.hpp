@@ -38,7 +38,7 @@
 *                                       read_write_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -70,24 +70,24 @@ VII.  Test declarations
 #define DJINTERP_TESTS_READ_WRITE_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <deque>
-#include <forward_list>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
+#include <array>  // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <cstring>  // std::strcmp
+#include <deque>  // std::deque
+#include <forward_list>  // std::forward_list
+#include <list>  // std::list
+#include <map>  // std::map
+#include <set>  // std::set
+#include <string>  // std::string
 #include <type_traits>
-#include <unordered_map>
-#include <utility>
-#include <vector>
+#include <unordered_map>  // std::unordered_map
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/read_write_container_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/read_write_container_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -171,7 +171,7 @@ bool rw_check_failed(
 static const int rw_capability_count = 4;
 
 // rw_capability_at
-//   function: the _i-th access_capability, in declaration order.  Out-of-range
+//   function: the _i-th DAccessCapability, in declaration order.  Out-of-range
 // indices clamp to none so a loop bug cannot read past the enum.
 inline
 DAccessCapability rw_capability_at(

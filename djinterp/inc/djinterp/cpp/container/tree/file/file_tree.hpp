@@ -11,7 +11,7 @@
 * selects DOperatingSystem::automatic, which resolves at compile time to the
 * backend matching the detected D_ENV_OS_ID. A trailing Options... pack carries
 * the framework's per-axis options (container_options.hpp) through to
-* file_tree_core; it is trailing, so every existing instantiation keeps
+* DFileTreeCore; it is trailing, so every existing instantiation keeps
 * compiling untouched.
 *   Fail-safe backend selection. A foreign backend is hidden by default. Naming
 * a backend that has not been enabled is a compile error, not a silent no-op -
@@ -53,13 +53,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  os_scanner (operating_system -> scanner policy)
+1.  os_scanner (DOperatingSystem -> scanner policy)
     -----------------------------------------------
 2.  file_tree
     ---------
@@ -122,7 +122,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  os_scanner (operating_system -> scanner policy)
+// 1.  os_scanner (DOperatingSystem -> scanner policy)
 //==============================================================================
 
 // disabled_backend_selected
@@ -238,7 +238,7 @@ template<> struct os_scanner<DOperatingSystem::none>
 NS_INTERNAL
 
     // resolve_os
-    //   maps an operating_system selector onto its scanner policy, routing
+    //   maps a DOperatingSystem selector onto its scanner policy, routing
     // `automatic` through detected_os.
     template<DOperatingSystem OS>
     struct resolve_os
@@ -246,7 +246,7 @@ NS_INTERNAL
         using type = typename os_scanner<OS>::type;
     };
 
-    // resolve_os<operating_system::automatic>
+    // resolve_os<DOperatingSystem::automatic>
     //   trait: the `DOperatingSystem::automatic` case; it maps to `typename
     // os_scanner<detected_os>::type`.
     template<>
@@ -265,14 +265,14 @@ NS_END  // internal
 // DFileTree
 //   alias: the public, OS-parameterized file tree. Selects the scanner backend
 // named by OS (defaulting to the detected backend) and inherits the full
-// OS-independent surface from file_tree_core: scan / resolve / name / name_str
+// OS-independent surface from DFileTreeCore: scan / resolve / name / name_str
 // / full_path / visit_* / add_child / clear / operator[] / size / empty /
 // nodes.
 //
 //   Naming a disabled foreign backend is a compile error; see cfg_filesys.h to
 // opt in. Pool selects the node store. It sits BEFORE Options because
-// file_tree_core takes it there, and it must be pointer-stable: every node
-// link and every file_node_id is a raw pointer into it. A djinterp pool
+// DFileTreeCore takes it there, and it must be pointer-stable: every node
+// link and every DFileNodeId is a raw pointer into it. A djinterp pool
 // (memory/pool.hpp) never moves a slot; any other pool is a compile error (see
 // the guard in file_tree_common.hpp), not a crash later.
 template<DOperatingSystem OS      = DOperatingSystem::automatic,

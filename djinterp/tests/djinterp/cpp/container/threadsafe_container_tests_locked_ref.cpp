@@ -8,15 +8,15 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/threadsafe_container_tests_locked_ref.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::is_move_constructible
+#include <utility>  // std::move
 // djinterp
-#include "threadsafe_container_tests.hpp"
+#include "threadsafe_container_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

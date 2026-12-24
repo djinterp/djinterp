@@ -6,7 +6,7 @@
 * fixed-extent contiguous container. It satisfies the options-container
 * contract: inheriting from `DOptionsContainerBase<Options...>` surfaces the
 * four contract members (`options_type`, `option_count`, `has_option_v<>`,
-* `option_t<>`) and the four positional axes that array<>'s storage depends on
+* `option_t<>`) and the four positional axes that DArray<>'s storage depends on
 * (element type, extent, lifetime, iterability) are resolved internally from the
 * same DOptionSet.
 *   Six configuration cells from the lifetime / iterability cube are reachable
@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/cpp/container/array/array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -131,10 +131,10 @@ using re_std::dynamic_extent;
 
 // array_type_key, array_extent_key
 //   constants: the array's own two option keys - the element type (the
-// option's value position is the type, as for container_axis::lock_policy)
+// option's value position is the type, as for DContainerAxis::lock_policy)
 // and the extent (an integral_constant<size_t, N>). DOptionSet takes one key
 // type per set, and an array's pack mixes these with the universal axes
-// (lifetime, iterability), so both are container_axis enumerators, named
+// (lifetime, iterability), so both are DContainerAxis enumerators, named
 // here as the module has always named them: `DOption<array_type_key, T>` is
 // what DArrayOptType<T> spells.
 D_CONSTEXPR_INLINE_VAR DContainerAxis array_type_key =
@@ -174,7 +174,7 @@ NS_INTERNAL
 
     // array_is_self_arg
     //   trait: true iff the pack is exactly one argument whose decayed type is
-    // Self - the copy or move that array<>'s element-list constructor must
+    // Self - the copy or move that DArray<>'s element-list constructor must
     // leave to the implicit constructors. Chosen by the pack's shape, so an
     // empty pack never asks for its first element (std::tuple_element<0,
     // std::tuple<>> is a hard error, not a substitution failure).
@@ -192,7 +192,7 @@ NS_INTERNAL
 
     // array_arg_casts
     //   trait: true when `static_cast<Value>(std::declval<Arg>())` is
-    // well-formed: what array<>'s element-list constructor does with each
+    // well-formed: what DArray<>'s element-list constructor does with each
     // argument.
     template<typename Value,
              typename Arg,
@@ -281,7 +281,7 @@ NS_INTERNAL
     }
 
     // DArrayAxesResolver
-    //   helper: reads the four positional values that array<>'s storage and
+    //   helper: reads the four positional values that DArray<>'s storage and
     // SFINAE depend on out of the pack's DOptionSet, each falling back to its
     // default when the pack leaves the axis out.
     template<typename    Set,
@@ -290,7 +290,7 @@ NS_INTERNAL
     {
         // element_type
         //   type: the type under array_type_key; void when absent, which
-        // array<> rejects with a static_assert.
+        // DArray<> rejects with a static_assert.
         using element_type = container_axis_type_t<
             Set,
             array_type_key,
@@ -702,8 +702,8 @@ private:
     >::type m_data;
 };
 
-// is_contiguous_array<array<Options...>>
-//   trait: every cell of array<> stores its elements in one contiguous
+// is_contiguous_array<DArray<Options...>>
+//   trait: every cell of DArray<> stores its elements in one contiguous
 // block reached through data(), iterable or not; it reports true.
 template<typename... Options>
 struct is_contiguous_array<DArray<Options...>> : std::true_type

@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/traits/iterable_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -210,7 +210,7 @@ iteration_mode_name(
 }
 
 // is_no_iteration_mode / is_const_only_mode / is_non_const_mode
-//   function: value-level predicates over an iteration_mode.
+//   function: value-level predicates over a DIterationMode.
 constexpr
 bool
 is_no_iteration_mode(

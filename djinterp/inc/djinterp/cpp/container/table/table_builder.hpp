@@ -4,7 +4,7 @@
 * The type DSL: a table declared as a C++ type and folded to its model.
 *   The type DSL - the compile-time front end for declaring a table. A
 * DTableBuilder<...> is a table written as a type: a list of declarators naming
-* the axes (columns<> / rows<>) and the cells (row<>, cell<>, DMergedCell<>,
+* the axes (DColumns<> / DRows<>) and the cells (DRow<>, DCell<>, DMergedCell<>,
 * DSplitCell<>), which this header folds into the table model - a table_shape
 * (the domain I_T and the cell types tau_c) and a layout (the overlay Gamma) -
 * whence a concrete container is realized. It is the compose leg of the prism
@@ -20,19 +20,19 @@
 *   A cell advances the column cursor by its span. This is the whole fold. A
 * plain cell spans one column; a DMergedCell<R, C, V> spans C of them (and R
 * rows). So
-*       row<a, merged_cell<1, 2, b>, w, x, y, z> // 1+2+1+1+1+1 = 7 columns
+*       DRow<a, DMergedCell<1, 2, b>, w, x, y, z> // 1+2+1+1+1+1 = 7 columns
 * is a row of a seven-column table, and a merge is registered at the cursor
 * position it is declared at, its anchor - min_lex R_C, exactly as the formalism
-* names a layout cell (containers.tex). A flat rows<...> is walked the same way
+* names a layout cell (containers.tex). A flat DRows<...> is walked the same way
 * and wraps at the table's width, so the rows it holds are inferred, spans and
 * all, rather than counted.
-*   The independent axis is the first axis declarator: leading with columns<>
+*   The independent axis is the first axis declarator: leading with DColumns<>
 * declares the table column-wise (the ordinary reading, rows dependent), leading
-* with rows<> declares its transpose. Since a table is an indexed tuple, a
+* with DRows<> declares its transpose. Since a table is an indexed tuple, a
 * transposed declaration is a pure re-reading of the same object - the
 * coordinate swap tau_{r,c} <-> tau_{c,r} - so every declaration below has an
 * inverse for free, with no second code path.
-*   Rank. Each top-level columns<> group contributes one dimension and the cell
+*   Rank. Each top-level DColumns<> group contributes one dimension and the cell
 * data contributes the dependent one, so k = (column groups) + 1; the leading
 * rank-2 case (one group) is fully folded here, and a multi-group declaration
 * records its group structure and its flattened rank-2 view (the data spans the
@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_builder.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -109,9 +109,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"      // framework root
 #include "../../meta/carrier.hpp"  // val_t (the value cell)
-#include "./table_shape.hpp"       // table_shape, dynamic_extent,
+#include "./table_shape.hpp"       // DTableShape, dynamic_extent,
                                    // realization_of
-#include "./table_layout.hpp"      // region, layout, layout_valid, split
+#include "./table_layout.hpp"  // DRegion, DTableLayout, layout_valid, DSplit
 #include "./table_options.hpp"     // the strictness vocabulary (C++11) + the
                                    // option surface / pack partition (C++17)
 
@@ -128,8 +128,8 @@ NS_DJINTERP
 // DColumns
 //   type: one axis of the table, given by its cell types - the axis-typed
 // reading tau_{r,c} = tau_c, of extent sizeof...(Types). Leading a
-// declaration with columns<> makes the columns the INDEPENDENT axis (the
-// ordinary reading). A second columns<> group adds a dimension (k = groups +
+// declaration with DColumns<> makes the columns the INDEPENDENT axis (the
+// ordinary reading). A second DColumns<> group adds a dimension (k = groups +
 // 1).
 template<typename... Types>
 struct DColumns
@@ -140,7 +140,7 @@ struct DColumns
 };
 
 // DRows
-//   type: the transposed counterpart of columns<> when it LEADS a declaration
+//   type: the transposed counterpart of DColumns<> when it LEADS a declaration
 // (the rows become the independent axis); otherwise, a flat run of cell
 // entries, wrapped at the table's width, so the individual rows are inferred
 // - the "every four entries is a row" reading of a four-column table.
@@ -154,7 +154,7 @@ struct DRows
 
 // DRow
 //   type: exactly one row of the table, given by its cell entries. An entry
-// may be a bare cell type, a cell<>, a DMergedCell<>, or a DSplitCell<>; the
+// may be a bare cell type, a DCell<>, a DMergedCell<>, or a DSplitCell<>; the
 // row's width is the sum of their column spans.
 template<typename... Cells>
 struct DRow
@@ -164,8 +164,8 @@ struct DRow
 
 // DColumn
 //   type: exactly one COLUMN of the table, given by its cell entries - the
-// transpose of row<>, used to fill a declaration whose independent axis is the
-// rows (one that leads with rows<>).
+// transpose of DRow<>, used to fill a declaration whose independent axis is the
+// rows (one that leads with DRows<>).
 template<typename... Cells>
 struct DColumn
 {
@@ -174,7 +174,7 @@ struct DColumn
 
 // DCell
 //   type: one atomic cell holding Value - the trivial layout cell (Gamma_0,
-// span 1x1). Superfluous inside a row<> (a bare entry is already a cell) and
+// span 1x1). Superfluous inside a DRow<> (a bare entry is already a cell) and
 // accepted for symmetry with the merged / split forms.
 template<typename Value>
 struct DCell
@@ -199,7 +199,7 @@ struct DMergedCell
 
 // DSplitCell
 //   type: a cell spanning Rows x Cols, refined into Pieces sub-cells whose
-// contents are Content (typically a row<>). The refinement of a layout cell:
+// contents are Content (typically a DRow<>). The refinement of a layout cell:
 // its region is partitioned into finer pieces.
 template<std::size_t Rows,
          std::size_t Cols,
@@ -239,6 +239,7 @@ NS_INTERNAL
 
     // list_cat
     //   trait: concatenate two type_lists.
+    // forward declarations
     template<typename A,
              typename B>
     struct list_cat;
@@ -258,8 +259,9 @@ NS_INTERNAL
     using list_cat_t = typename list_cat<A, B>::type;
 
     // list_to_layout
-    //   trait: reinterpret a collected type_list of regions as a layout<> (the
-    // fold accumulates a list; the model wants the cover).
+    //   trait: reinterpret a collected type_list of regions as a DTableLayout<>
+    // (the fold accumulates a list; the model wants the cover).
+    // forward declarations
     template<typename List>
     struct list_to_layout;
 
@@ -275,6 +277,7 @@ NS_INTERNAL
     // list_to_shape
     //   trait: reinterpret a collected type_list of column types as a
     // table_shape of height Height.
+    // forward declarations
     template<std::size_t Height,
              typename    List>
     struct list_to_shape;
@@ -342,8 +345,8 @@ struct cell_cols<DSplitCell<R, C, P, Content>>
 {};
 
 // cell_value_t
-//   type: the value a cell entry holds. A bare entry is its own value; cell<>,
-// DMergedCell<> unwrap to their Value. (A split_cell holds a refinement, not
+//   type: the value a cell entry holds. A bare entry is its own value; DCell<>,
+// DMergedCell<> unwrap to their Value. (A DSplitCell holds a refinement, not
 // a single value, so it keeps its content type.)
 template<typename Cell>
 struct cell_value
@@ -420,12 +423,12 @@ struct is_row : internal::is_row_impl<clean_t<Type>>
 
 // DTableAxis
 //   enum: which axis a declaration makes independent - read from its FIRST
-// axis declarator. Leading with columns<> is the ordinary column-wise reading;
-// leading with rows<> declares the transpose.
+// axis declarator. Leading with DColumns<> is the ordinary column-wise reading;
+// leading with DRows<> declares the transpose.
 enum class DTableAxis
 {
-    column_major,   // columns<> leads: the columns are the independent axis
-    row_major       // rows<> leads: the transpose reading
+    column_major,   // DColumns<> leads: the columns are the independent axis
+    row_major       // DRows<> leads: the transpose reading
 };
 
 
@@ -434,11 +437,11 @@ enum class DTableAxis
 //==============================================================================
 //   The free symmetry.  A table is an indexed tuple, so exchanging its two
 // coordinates is a pure RE-READING of the same object - there is no second
-// table and no second fold. A declaration that leads with rows<> is therefore
-// NORMALIZED by transposing every declarator (columns<> <-> rows<>, row<> <->
-// column<>, and a spanning cell's box), which yields the equivalent column-wise
-// declaration; the one fold then runs on that. This is what buys "every example
-// may be declared inversely" for one price.
+// table and no second fold. A declaration that leads with DRows<> is therefore
+// NORMALIZED by transposing every declarator (DColumns<> <-> DRows<>, DRow<>
+// <-> DColumn<>, and a spanning cell's box), which yields the equivalent
+// column-wise declaration; the one fold then runs on that. This is what buys
+// "every example may be declared inversely" for one price.
 
 // transpose_decl
 //   trait: the transpose of a declarator - the same declaration read with its
@@ -451,7 +454,7 @@ struct transpose_decl
     using type = Decl;
 };
 
-// transpose_decl<columns<Ts...>>
+// transpose_decl<DColumns<Ts...>>
 //   trait: the `DColumns<Ts...>` case; it maps to `DRows<Ts...>`.
 template<typename... Ts>
 struct transpose_decl<DColumns<Ts...>>
@@ -459,7 +462,7 @@ struct transpose_decl<DColumns<Ts...>>
     using type = DRows<Ts...>;
 };
 
-// transpose_decl<rows<Ts...>>
+// transpose_decl<DRows<Ts...>>
 //   trait: the `DRows<Ts...>` case; it maps to `DColumns<Ts...>`.
 template<typename... Ts>
 struct transpose_decl<DRows<Ts...>>
@@ -468,8 +471,8 @@ struct transpose_decl<DRows<Ts...>>
 };
 
 // a line of cells and its opposite (its entries transpose with it)
-// transpose_decl<row<Cells...>>
-//   trait: the `DRow<Cells...>` case; it maps to `column<typename
+// transpose_decl<DRow<Cells...>>
+//   trait: the `DRow<Cells...>` case; it maps to `DColumn<typename
 // transpose_decl<Cells>::type...>`.
 template<typename... Cells>
 struct transpose_decl<DRow<Cells...>>
@@ -512,8 +515,8 @@ using transpose_decl_t = typename transpose_decl<Decl>::type;
 //==============================================================================
 //   The span walk. Every cell entry advances a column cursor by its column span
 // and, when it covers more than one atomic position, registers a region at the
-// cursor - its anchor. A row<> walks its entries once; a flat rows<> walks and
-// WRAPS at the table's width, inferring the rows it holds.
+// cursor - its anchor. A DRow<> walks its entries once; a flat DRows<> walks
+// and WRAPS at the table's width, inferring the rows it holds.
 
 NS_INTERNAL
 
@@ -568,7 +571,7 @@ NS_INTERNAL
     // flat_walk
     //   trait: walk a flat run of entries from (Row, Col), wrapping at
     // Width. Yields the collected merges and the row cursor the run ends at
-    // - the inference that turns a flat rows<> into rows.
+    // - the inference that turns a flat DRows<> into rows.
     template<std::size_t Width,
              std::size_t Row,
              std::size_t Col,
@@ -616,7 +619,7 @@ NS_INTERNAL
     };
 
     // decl_walk
-    //   trait: walk the DATA declarators (row<> / rows<>) in order from row
+    //   trait: walk the DATA declarators (DRow<> / DRows<>) in order from row
     // Row, collecting every merge and the final height. Non-data declarators
     // (the axis groups) are skipped - they shape the table, they do not fill
     // it.
@@ -630,7 +633,7 @@ NS_INTERNAL
         static D_CONSTEXPR std::size_t end_row = Row;
     };
 
-    // decl_walk: a row<> - exactly one row, walked from column 0.
+    // decl_walk: a DRow<> - exactly one row, walked from column 0.
     template<std::size_t Width,
              std::size_t Row,
              typename... Cells,
@@ -647,7 +650,7 @@ NS_INTERNAL
         static D_CONSTEXPR std::size_t end_row = rest::end_row;
     };
 
-    // decl_walk: a rows<> - a flat run, wrapped at the width.
+    // decl_walk: a DRows<> - a flat run, wrapped at the width.
     template<std::size_t Width,
              std::size_t Row,
              typename... Cells,
@@ -664,7 +667,7 @@ NS_INTERNAL
         static D_CONSTEXPR std::size_t end_row = rest::end_row;
     };
 
-    // decl_walk: anything else (a columns<> group, an option) - skipped.
+    // decl_walk: anything else (a DColumns<> group, an option) - skipped.
     template<std::size_t Width,
              std::size_t Row,
              typename    D0,
@@ -688,15 +691,15 @@ NS_END  // internal
 NS_INTERNAL
 
     // collect_columns
-    //   trait: the concatenated column types of every columns<> (or leading
-    // rows<>) group among the declarators, in declaration order.
+    //   trait: the concatenated column types of every DColumns<> (or leading
+    // DRows<>) group among the declarators, in declaration order.
     template<typename... Decls>
     struct collect_columns
     {
         using type = type_list<>;
     };
 
-    // collect_columns<columns<Ts...>, Rest...>
+    // collect_columns<DColumns<Ts...>, Rest...>
     //   trait: the `DColumns<Ts...>` case; it maps to
     // `list_cat_t<type_list<Ts...>, typename
     // collect_columns<Rest...>::type>`.
@@ -715,7 +718,7 @@ NS_INTERNAL
     {};
 
     // count_groups
-    //   trait: the number of top-level columns<> groups - the dimension count
+    //   trait: the number of top-level DColumns<> groups - the dimension count
     // is this plus one (the dependent data axis).
     template<typename... Decls>
     struct count_groups : std::integral_constant<std::size_t, 0>
@@ -735,20 +738,20 @@ NS_INTERNAL
     {};
 
     // has_data
-    //   trait: whether any row<> / rows<> declarator is present (an empty
+    //   trait: whether any DRow<> / DRows<> declarator is present (an empty
     // typed table declares a shape and no contents).
     template<typename... Decls>
     struct has_data : std::false_type
     {};
 
-    // has_data<row<Cs...>, Rest...>
+    // has_data<DRow<Cs...>, Rest...>
     //   trait: the `DRow<Cs...>` case; it reports true.
     template<typename... Cs,
              typename... Rest>
     struct has_data<DRow<Cs...>, Rest...> : std::true_type
     {};
 
-    // has_data<rows<Cs...>, Rest...>
+    // has_data<DRows<Cs...>, Rest...>
     //   trait: the `DRows<Cs...>` case; it reports true.
     template<typename... Cs,
              typename... Rest>
@@ -762,14 +765,14 @@ NS_INTERNAL
 
     // leading_axis
     //   trait: the axis the FIRST axis declarator makes independent. A leading
-    // columns<> is the ordinary column-wise reading; a leading rows<> is the
+    // DColumns<> is the ordinary column-wise reading; a leading DRows<> is the
     // transpose. With no axis declarator at all, column-major is assumed.
     template<typename... Decls>
     struct leading_axis
         : std::integral_constant<DTableAxis, DTableAxis::column_major>
     {};
 
-    // leading_axis<columns<Ts...>, Rest...>
+    // leading_axis<DColumns<Ts...>, Rest...>
     //   trait: the `DColumns<Ts...>` case; it reports
     // `DTableAxis::column_major`.
     template<typename... Ts,
@@ -778,7 +781,7 @@ NS_INTERNAL
         : std::integral_constant<DTableAxis, DTableAxis::column_major>
     {};
 
-    // leading_axis<rows<Ts...>, Rest...>
+    // leading_axis<DRows<Ts...>, Rest...>
     //   trait: the `DRows<Ts...>` case; it reports `DTableAxis::row_major`.
     template<typename... Ts,
              typename... Rest>
@@ -830,8 +833,8 @@ NS_INTERNAL
     }
 
     // check_decl_widths
-    //   trait: every data declarator fits the table's width under S. A row<>
-    // is checked against the width directly; a flat rows<> against whole rows.
+    //   trait: every data declarator fits the table's width under S. A DRow<>
+    // is checked against the width directly; a flat DRows<> against whole rows.
     // Non-data declarators are skipped.
     template<DTableStrictness S,
              std::size_t      Width,
@@ -875,8 +878,8 @@ NS_INTERNAL
 
     // normalize_decls
     //   trait: the declaration in its canonical column-wise form - as written
-    // when it already leads with columns<>, transposed when it leads with
-    // rows<>. Yields a type_list so the fold has a single entry point.
+    // when it already leads with DColumns<>, transposed when it leads with
+    // DRows<>. Yields a type_list so the fold has a single entry point.
     template<bool        Transpose,
              typename... Decls>
     struct normalize_decls
@@ -896,6 +899,7 @@ NS_INTERNAL
     // assembles the shape and the cover. Everything table_builder exposes is
     // read from here, so the transposed and untransposed declarations share
     // one engine.
+    // forward declarations
     template<typename NormalizedList>
     struct builder_model;
 
@@ -943,14 +947,14 @@ NS_END  // internal
 // shape and a layout, and exposes the model the realization consumes.
 //
 //   Decls...: the declarators, in order -
-//     columns<...> an axis group (its types are the column types)
-//     rows<...> a flat run of cell entries (wrapped at the width), or,
+//     DColumns<...> an axis group (its types are the column types)
+//     DRows<...> a flat run of cell entries (wrapped at the width), or,
 //                       when it LEADS, the transposed axis declarator
-//     row<...> exactly one row of cell entries
-//   with DMergedCell<> / DSplitCell<> / cell<> / bare types as the entries.
+//     DRow<...> exactly one row of cell entries
+//   with DMergedCell<> / DSplitCell<> / DCell<> / bare types as the entries.
 // Example (a 3-column table, one row, with a two-column merge):
-//   using t = DTableBuilder<columns<int, int, int>,
-//                           row<val_t<1>, DMergedCell<1, 2, val_t<2>>>>;
+//   using t = DTableBuilder<DColumns<int, int, int>,
+//                           DRow<val_t<1>, DMergedCell<1, 2, val_t<2>>>>;
 //   static_assert(t::width == 3, "");
 //   static_assert(t::height == 1, "");
 //   static_assert(t::has_merges, "");
@@ -977,7 +981,7 @@ public:
     // in two vocabularies that cannot share a set (DOptionSet resolves keys
     // with == and so takes one key_type per set), so the pack is PARTITIONED:
     // the table policies here, the universal container axes there. Following
-    // the framework's own degradation (options_container_base,
+    // the framework's own degradation (DOptionsContainerBase,
     // container_options.hpp), the surface is C++17; below it the fold still
     // runs, at the default grades.
 
@@ -1013,7 +1017,7 @@ public:
     // --- the declaration, read back ---
 
     // independent_axis - which axis the declaration LEADS with. Leading with
-    // columns<> is the ordinary reading; leading with rows<> declares the
+    // DColumns<> is the ordinary reading; leading with DRows<> declares the
     // transpose, and the canonical model below is that transpose (a row-typed
     // table is a column-typed one read the other way).
     static D_CONSTEXPR DTableAxis independent_axis = declared_axis_;
@@ -1038,8 +1042,8 @@ public:
     // summed: the flattened rank-2 view a rank-k declaration's rows fill).
     static D_CONSTEXPR std::size_t width = model_::width;
 
-    // height - the rows the data declarators fill, INFERRED: each row<> is one
-    // row, and a flat rows<> is walked and wrapped at the width, spans
+    // height - the rows the data declarators fill, INFERRED: each DRow<> is one
+    // row, and a flat DRows<> is walked and wrapped at the width, spans
     // included.
     static D_CONSTEXPR std::size_t height = model_::height;
 

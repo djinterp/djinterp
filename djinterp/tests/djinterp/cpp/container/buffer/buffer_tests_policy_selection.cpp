@@ -3,10 +3,10 @@
 *
 *   Unit tests for the compile-time policy-selection traits:
 *     - select_growth_policy<_Strategy>::type / select_growth_policy_t
-*       maps each buffer_growth_strategy enumerator to the
+*       maps each DBufferGrowthStrategy enumerator to the
 *       corresponding growth policy type.
 *     - select_cursor_policy<_Model>::type / select_cursor_policy_t
-*       maps each buffer_cursor_model enumerator to the
+*       maps each DBufferCursorModel enumerator to the
 *       corresponding cursor policy type.
 *
 *   Because every mapping is decided at compile time, each case is
@@ -19,11 +19,11 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_policy_selection.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "buffer_tests.hpp"
+#include "buffer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -32,10 +32,10 @@ NS_TESTING
 tests_select_growth_policy
   Covers select_growth_policy and its alias select_growth_policy_t.
   Tests the following:
-  - buffer_growth_strategy::none         -> fixed_growth_policy
-  - buffer_growth_strategy::linear       -> DLinearGrowthPolicy<>
-  - buffer_growth_strategy::exponential  -> exponential_growth_policy
-  - buffer_growth_strategy::page_aligned -> DPageGrowthPolicy<>
+  - DBufferGrowthStrategy::none         -> DFixedGrowthPolicy
+  - DBufferGrowthStrategy::linear       -> DLinearGrowthPolicy<>
+  - DBufferGrowthStrategy::exponential  -> DExponentialGrowthPolicy
+  - DBufferGrowthStrategy::page_aligned -> DPageGrowthPolicy<>
   - select_growth_policy_t<S> is identical to
     typename select_growth_policy<S>::type for every strategy
   - the selected policy carries the matching ::strategy constant
@@ -44,7 +44,7 @@ bool tests_select_growth_policy()
 {
     bool ok = true;
 
-    // --- none -> fixed_growth_policy ---
+    // --- none -> DFixedGrowthPolicy ---
     {
         using selected =
             typename select_growth_policy<
@@ -95,7 +95,7 @@ bool tests_select_growth_policy()
             "select_growth_policy<linear>::type::increment == 4096");
     }
 
-    // --- exponential -> exponential_growth_policy ---
+    // --- exponential -> DExponentialGrowthPolicy ---
     {
         using selected =
             typename select_growth_policy<
@@ -275,8 +275,8 @@ bool tests_select_growth_policy()
 tests_select_cursor_policy
   Covers select_cursor_policy and its alias select_cursor_policy_t.
   Tests the following:
-  - buffer_cursor_model::write_only -> write_only_cursor_policy
-  - buffer_cursor_model::dual       -> dual_cursor_policy
+  - DBufferCursorModel::write_only -> DWriteOnlyCursorPolicy
+  - DBufferCursorModel::dual       -> DDualCursorPolicy
   - select_cursor_policy_t<M> is identical to
     typename select_cursor_policy<M>::type for both models
   - the selected policy carries the matching ::model constant
@@ -287,7 +287,7 @@ bool tests_select_cursor_policy()
 {
     bool ok = true;
 
-    // --- write_only -> write_only_cursor_policy ---
+    // --- write_only -> DWriteOnlyCursorPolicy ---
     {
         using selected =
             typename select_cursor_policy<
@@ -311,7 +311,7 @@ bool tests_select_cursor_policy()
             "select_cursor_policy<write_only>::type::has_read_cursor == false");
     }
 
-    // --- dual -> dual_cursor_policy ---
+    // --- dual -> DDualCursorPolicy ---
     {
         using selected =
             typename select_cursor_policy<

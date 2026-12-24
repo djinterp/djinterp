@@ -40,7 +40,7 @@
 * path:      /inc/djinterp/cpp/container/traits/read_only_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_TRAITS_READ_ONLY_CONTAINER_TRAITS_HPP
@@ -57,7 +57,7 @@
 // djinterp
 #include "../../djinterp.hpp"                 // framework root
 #include "../../meta/trait_detect.hpp"        // D_TYPE_TRAIT_VALUE_BOOL
-#include "./read_write_container_traits.hpp"  // access_capability,
+#include "./read_write_container_traits.hpp"  // DAccessCapability,
                                               // access_capability_of
 
 

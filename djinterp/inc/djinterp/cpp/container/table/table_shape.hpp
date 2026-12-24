@@ -13,7 +13,7 @@
 *       table (every tau_c equal) is the special case S = empty.
 *   What a shape decides. A shape names width, height, and the column types, and
 * from those the framework reads which container the built table realizes into
-* (realization_kind): a static or dynamic height crossed with a homogeneous or
+* (DRealizationKind): a static or dynamic height crossed with a homogeneous or
 * heterogeneous column list picks static_table / table / record_table. The shape
 * is thus the pivot between the surface DSL and the container trio - the builder
 * computes a shape, and the realization kind names its backing.
@@ -33,7 +33,7 @@
 * HOW TO USE
 * ----------
 *   Include it and describe a table with DTableShape<Height, Cols...>, one type
-* per column; realization_kind names the container it builds into.
+* per column; DRealizationKind names the container it builds into.
 *
 * OPTIONS
 * -------
@@ -49,7 +49,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_shape.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -61,7 +61,7 @@ TABLE OF CONTENTS
     ------------
 3.  table_shape
     -----------
-4.  realization_kind
+4.  DRealizationKind
     ----------------
 5.  realization_of
     --------------
@@ -231,7 +231,7 @@ struct DTableShape
 
 
 //==============================================================================
-// 4.  realization_kind
+// 4.  DRealizationKind
 //==============================================================================
 
 // DRealizationKind
@@ -259,8 +259,9 @@ enum class DRealizationKind
 //==============================================================================
 
 // realization_of
-//   trait: the realization_kind a table_shape backs onto - the pivot the
+//   trait: the DRealizationKind a table_shape backs onto - the pivot the
 // builder reads to pick a concrete container for a computed shape.
+// forward declarations
 template<typename Shape>
 struct realization_of;
 

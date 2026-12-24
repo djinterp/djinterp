@@ -25,7 +25,7 @@
 *   Detection of a compile-time-expressible size (any one suffices):
 *     1. opt-in `is_constexpr_container` member alias equal to std::true_type
 *        - an explicit claim of static-lifetime capability (forces `both`);
-*     2. a static `extent` member (our array<>::extent, std::span<>::extent);
+*     2. a static `extent` member (our DArray<>::extent, std::span<>::extent);
 *     3. a structural probe that `T{}.size()` is a constant expression;
 *     4. has_constexpr_iteration (constexpr_iterator_traits.hpp).
 *   Orthogonality. The compile-time axis is independent of mutability
@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/traits/constexpr_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -119,7 +119,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_constexpr_container_tag)
 
 // has_constexpr_extent
 //   trait: detects a compile-time `extent` static member (mirrors our
-// array<>::extent and std::span<>::extent conventions). The same probe as
+// DArray<>::extent and std::span<>::extent conventions). The same probe as
 // bounded_container_traits.hpp's has_fixed_extent_signal: `extent` as a
 // std::size_t template argument, so only a constant does - a static constant
 // or an enumerator, not a data member or a function named `extent`.

@@ -74,7 +74,7 @@
 * path:      /inc/djinterp/c/container/graph/graph.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -211,6 +211,7 @@ D_EXTERN_C_BEGIN
 // dj_graph
 //   struct: the graph. Its fields are its source's alone (graph.c): every
 // change goes through the functions below, which keep its lists consistent.
+// forward declarations
 struct dj_graph;
 
 // 1.1.2

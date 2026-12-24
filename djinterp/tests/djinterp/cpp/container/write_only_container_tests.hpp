@@ -53,7 +53,7 @@
 *                write_only_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest contributors                              created: 2026.07.23
-*                                                            revised: 2026.12.06
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -79,25 +79,25 @@ V.    SEAL          (write_only_container_tests_seal.cpp)
 #define DJINTERP_CORE_CONTAINER_WRITE_ONLY_CONTAINER_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <type_traits>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <type_traits>  // std::false_type, std::true_type, std::declval
 // djinterp
 // - (part 1) mode-gated includes ------------------------------------------
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <array>
 #include <deque>
 #include <list>
 #include <string>
 #include <vector>
-#include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"
+#include "../../../../inc/djinterp/cpp/container/write_only_container.hpp"  // the header under test
 // the sibling overlays, for the contrast tests that show what this one seals
 #include "../../../../inc/djinterp/cpp/container/read_only_container.hpp"
 #include "../../../../inc/djinterp/cpp/container/read_write_container.hpp"
 #endif
 #ifdef DTEST_SPEC_MODE
-#include "djinterp/modules/test/cpp/test_defaults.hpp"
+#include "djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec
 #endif
 
 // the name ::djinterp::test exists in both faces for the dt alias below

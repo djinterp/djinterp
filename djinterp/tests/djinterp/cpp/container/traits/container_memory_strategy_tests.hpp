@@ -30,21 +30,21 @@
 *                                        container_memory_strategy_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CONTAINER_MEMORY_STRATEGY_TESTS_
 #define DJINTERP_TESTING_CONTAINER_MEMORY_STRATEGY_TESTS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
-#include <memory>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <memory>  // std::allocator
 // djinterp
 // - mode-gated includes ----------------------------------------------------
 // djinterp core is always first and unconditional (NS_*, D_* qualifiers), so
 // both faces have it.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #include <djinterp/modules/test/cpp/test_defaults.hpp>
 #ifndef DTEST_SPEC_MODE
 // normal mode (the section TUs): the header under test + the fixtures.

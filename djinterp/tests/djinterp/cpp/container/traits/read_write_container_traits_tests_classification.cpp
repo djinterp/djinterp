@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/read_write_container_traits_tests_classification.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "read_write_container_traits_tests.hpp"
+#include "read_write_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

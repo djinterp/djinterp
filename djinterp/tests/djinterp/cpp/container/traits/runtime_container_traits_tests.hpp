@@ -9,7 +9,7 @@
 *   WHAT IS UNDER TEST.  The Lifetime axis asks WHEN a container's value can
 * be settled - in a constant expression, at run time, or either.  This header
 * names the runtime end of it: a type is a runtime container when it looks
-* like a container AND its shared container_lifetime verdict is the runtime
+* like a container AND its shared DContainerLifetime verdict is the runtime
 * stage EXCLUSIVELY.
 *
 *   TWO CONJUNCTS, AND BOTH MATTER.  The shape half and the lifetime half fail
@@ -17,11 +17,11 @@
 * other: DRtNoSize has the lifetime but not the shape, DRtConstexprSize has
 * the shape but not the lifetime.
 *
-*   is_runtime_only IS EXACT EQUALITY with lifetime::runtime, not a test of the
+*   is_runtime_only IS EXACT EQUALITY with DLifetime::runtime, not a test of the
 * runtime bit - so a verdict of `both`, `compile_time` or `none` all read
 * false.  The last two are reachable only through the opt-in lifetime_category
 * member, which rt_category_* supply; without them a suite would never see a
-* container_lifetime outside {runtime, both} and the exactness would go
+* DContainerLifetime outside {runtime, both} and the exactness would go
 * unexercised.
 *
 *   THE SECOND UMBRELLA IS NOT WHAT ITS NAME SUGGESTS.
@@ -41,7 +41,7 @@
 *                                          runtime_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -70,22 +70,22 @@ VI.   Test declarations
 #define DJINTERP_TESTS_RUNTIME_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <deque>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>
-#include <utility>
-#include <vector>
+#include <array>  // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <cstring>  // std::strcmp
+#include <deque>  // std::deque
+#include <list>  // std::list
+#include <map>  // std::map
+#include <set>  // std::set
+#include <string>  // std::string
+#include <type_traits>  // std::false_type, std::true_type
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/runtime_container_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/runtime_container_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -381,7 +381,7 @@ struct DRtReserveConst
 // ===========================================================================
 // IV.  LIFETIME-VERDICT FIXTURES
 // ===========================================================================
-//   Carriers for each of the four container_lifetime verdicts.  Two of them
+//   Carriers for each of the four DContainerLifetime verdicts.  Two of them
 // are reachable only through the opt-in lifetime_category member: the shared
 // verdict is the lattice MEET of the size lifetime and the contents lifetime,
 // and without an opt-in neither operand ever clears the runtime bit.

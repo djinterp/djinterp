@@ -26,10 +26,10 @@
 *         descriptor and its partition check are here; splitting a singleton
 *         (which needs the atomic domain refined by a projection pi) is
 *         deferred.
-*   Two incarnations. A compile-time layout<Regions...> (the type the builder
-* computes from merged_cell declarations) and a runtime_layout value (the parser
-* accumulates from a spanning text grid) share the same vocabulary - owner,
-* anchor, extent, validity - so the two front ends describe one overlay.
+*   Two incarnations. A compile-time DTableLayout<Regions...> (the type the
+* builder computes from DMergedCell declarations) and a runtime_layout value
+* (the parser accumulates from a spanning text grid) share the same vocabulary -
+* owner, anchor, extent, validity - so the two front ends describe one overlay.
 *   Rectangular, k = 2, for now, as table_shape; the region generalises to a
 * k-box (two corner tuples) without disturbing the surface.
 *   Portability. C++11 baseline (regions are std::size_t-parameterised; the
@@ -56,7 +56,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_layout.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -150,7 +150,7 @@ struct DRegion
 //   type: a region intended as a merged cell - an alias for region, named for
 // the call site (a DMergedCell<Rows, Cols, V> declaration places one of these
 // at the atomic position it is declared at). It carries no extra data; whether
-// it is truly a merge (extent > 1) is region::is_merge.
+// it is truly a merge (extent > 1) is DRegion::is_merge.
 template<std::size_t Row0,
          std::size_t Col0,
          std::size_t Rows,
@@ -240,7 +240,7 @@ NS_END  // internal
 // laid-out table's Gamma with the trivial cover filling the rest. The empty
 // layout is the ordinary (un-merged) table, Gamma_0.
 //
-//   Regions...: the declared merges (region<>s).
+//   Regions...: the declared merges (DRegion<>s).
 template<typename... Regions>
 struct DTableLayout
 {
@@ -326,6 +326,7 @@ NS_INTERNAL
     //   trait: the declared merges of a layout are within an H x W table and
     // pairwise disjoint - the condition for the merges-plus-singletons cover
     // to partition the atomic domain.
+    // forward declarations
     template<typename    Layout,
              std::size_t H,
              std::size_t W>
@@ -405,7 +406,7 @@ NS_END  // internal
 
 // DSplit
 //   type: a refinement of a cell - its region Parent partitioned into pieces
-// Pieces... (s >= 2 sub-regions). The descriptor the builder's split_cell and
+// Pieces... (s >= 2 sub-regions). The descriptor the builder's DSplitCell and
 // the parser's sub-cell grid map onto. Splitting a cell whose region is already
 // a singleton cannot partition it and needs the atomic domain refined by a
 // projection pi (containers.tex); that case is deferred.
@@ -429,6 +430,7 @@ NS_INTERNAL
     //   trait: the pieces lie within the parent, are pairwise disjoint, and
     // their extents sum to the parent's - for integer boxes, exactly a
     // partition.
+    // forward declarations
     template<typename Split>
     struct split_valid_impl;
 

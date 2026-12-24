@@ -32,7 +32,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_concepts.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -378,7 +378,7 @@ concept o1_sibling_insert_nary_tree =
 //==============================================================================
 
 // classified_nary_tree
-//   concept: shorthand for any type recognized by nary_tree_class.
+//   concept: shorthand for any type recognized by DNaryTreeClass.
 template<typename Type>
 concept classified_nary_tree =
     DNaryTreeClass<Type>::is_nary;

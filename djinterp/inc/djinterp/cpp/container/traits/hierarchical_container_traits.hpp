@@ -51,7 +51,7 @@
 * path:      /inc/djinterp/cpp/container/traits/hierarchical_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -86,9 +86,9 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_* detection macros,
                                         // D_VOID_T
-#include "../../meta/hierarchical.hpp"  // hierarchical tag (structure_category
+#include "../../meta/hierarchical.hpp"  // DHierarchical tag (structure_category
                                         // opt-in)
-#include "../../meta/flat.hpp"          // flat tag (structure_category opt-in)
+#include "../../meta/flat.hpp"          // DFlat tag (structure_category opt-in)
 
 
 NS_DJINTERP

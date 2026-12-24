@@ -2,7 +2,7 @@
 * djinterp [container]                                       file_tree_apple.hpp
 *
 * DAppleScanner: the Darwin backend, batched by getattrlistbulk.
-*   Defines apple_scanner, which uses getattrlistbulk to read directory entries
+*   Defines DAppleScanner, which uses getattrlistbulk to read directory entries
 * and their attributes in batches - returning the name, object type, and data
 * size for many entries in a single syscall, the pattern purpose-built for tree
 * indexing on Apple platforms.
@@ -34,13 +34,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_apple.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  apple_scanner
+1.  DAppleScanner
     -------------
 */
 
@@ -88,7 +88,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  apple_scanner
+// 1.  DAppleScanner
 //==============================================================================
 
 // DAppleScanner

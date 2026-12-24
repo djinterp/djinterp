@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/hierarchical_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -105,7 +105,7 @@ public:
 
     // construction
 
-    // hierarchical_iterator (default)
+    // DHierarchicalIterator (default)
     //   a singular past-the-end iterator.
     DHierarchicalIterator()
         : m_outer(),
@@ -113,7 +113,7 @@ public:
           m_inner()
     {}
 
-    // hierarchical_iterator (range)
+    // DHierarchicalIterator (range)
     //   an iterator at the first leaf of [_outer, _outer_end), skipping any
     // leading empty inner ranges. (Constexpr from C++14 - it settles by
     // looping.)
@@ -245,7 +245,7 @@ private:
 public:
     using iterator = DHierarchicalIterator<outer_iterator, Const>;
 
-    // hierarchical_view (container)
+    // DHierarchicalView (container)
     explicit
     DHierarchicalView(
         Container& _c

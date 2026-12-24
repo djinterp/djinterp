@@ -18,7 +18,7 @@
 *        - DEnumMapStrategy: dense_array, sparse_sorted, sparse_hashed,
 *          sparse_linear - determines the optimal backing layout.
 *        - Strategy deduction based on enum and backing properties.
-*     3. Combined classification: enum_map_class<T> aggregates all
+*     3. Combined classification: DEnumMapClass<T> aggregates all
 *        detection into a single struct, following DContainerClass<T>.
 *   Enum cardinality protocol. The framework needs to know how many enumerators
 * exist. Three mechanisms are supported, checked in priority order:
@@ -70,7 +70,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -97,7 +97,7 @@ TABLE OF CONTENTS
     1.  Enum type identity
     2.  Enum-map container identity
     3.  Enum-map capabilities
-10. COMBINED CLASSIFICATION (enum_map_class)
+10. COMBINED CLASSIFICATION (DEnumMapClass)
     ----------------------------------------
 */
 
@@ -990,7 +990,7 @@ constexpr bool enum_map_does_know_cardinality =
 
 
 //==============================================================================
-// 10.  COMBINED CLASSIFICATION (enum_map_class)
+// 10.  COMBINED CLASSIFICATION (DEnumMapClass)
 //==============================================================================
 
 // DEnumMapClass

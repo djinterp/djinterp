@@ -37,7 +37,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_multiplicity_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_MULTIPLICITY_TRAITS_TESTS_
@@ -45,8 +45,8 @@
 
 // std
 #include <array>
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <deque>
 #include <forward_list>
 #include <list>
@@ -57,9 +57,9 @@
 #include <vector>
 // djinterp
 // djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/container_multiplicity_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

@@ -5,11 +5,11 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/observational_comparison_traits_tests_level_algebra.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "observational_comparison_traits_tests.hpp"
+#include "observational_comparison_traits_tests.hpp"  // the suite
 
 
 NS_DJINTERP

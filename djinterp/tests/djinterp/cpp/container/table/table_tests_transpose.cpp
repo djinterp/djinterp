@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_transpose.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -54,8 +54,8 @@ using rowmajor = DTableBuilder< DRows<T1,T2,T3>, DColumn<a1,b1,c1>, DColumn<a2,b
 
 // a column-major declaration normalizes to itself
 
-//    column-wise: row<a1, DMergedCell<1,2,b1>>  -> a 1x2 merge at (0,1)
-//    row-wise:    column<a1, DMergedCell<2,1,b1>> -> transposes to the same
+//    column-wise: DRow<a1, DMergedCell<1,2,b1>>  -> a 1x2 merge at (0,1)
+//    row-wise:    DColumn<a1, DMergedCell<2,1,b1>> -> transposes to the same
 using merged_col = DTableBuilder< DColumns<T1,T2,T3>, DRow<a1, DMergedCell<1,2,b1>> >;
 
 using merged_row = DTableBuilder< DRows<T1,T2,T3>, DColumn<a1, DMergedCell<2,1,b1>> >;

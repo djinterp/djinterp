@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/flat_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -94,14 +94,14 @@ public:
 
     // construction
 
-    // flat_iterator (default)
+    // DFlatIterator (default)
     //   a singular iterator addressing nothing.
     constexpr
     DFlatIterator() noexcept
         : m_ptr(nullptr)
     {}
 
-    // flat_iterator (pointer)
+    // DFlatIterator (pointer)
     //   an iterator addressing the position at _ptr.
     constexpr explicit
     DFlatIterator(
@@ -110,7 +110,7 @@ public:
         : m_ptr(_ptr)
     {}
 
-    // flat_iterator (const conversion)
+    // DFlatIterator (const conversion)
     //   a non-const iterator converts to its const counterpart (never the
     // reverse). Enabled only when THIS is the const flavour, taking the
     // non-const.

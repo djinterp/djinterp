@@ -2,7 +2,7 @@
 * djinterp [container]                                           linked_list.hpp
 *
 * DLinkedList: one template for every shape of linked list.
-*   This header defines a single class template, linked_list, parameterized on a
+*   This header defines a single class template, DLinkedList, parameterized on a
 * payload type, an option-flag set, an optional fixed capacity, and an
 * allocator. By varying the option flags, the same template covers:
 *     - singly / doubly / xor-linked direction
@@ -17,15 +17,15 @@
 *     - fixed_size / dynamic_size storage strategy    (DContainerOption)
 *     - unique / multi multiplicity                   (DContainerOption)
 *   Concrete configurations are provided as named convenience aliases near the
-* end of this header (singly_linked_list, doubly_linked_list,
-* circular_doubly_linked_list, intrusive_linked_list, ...).
+* end of this header (DSinglyLinkedList, DDoublyLinkedList,
+* DCircularDoublyLinkedList, intrusive_linked_list, ...).
 *   Three node types are provided here:
-*     - singly_linked_list_node<Value>      one .next pointer
-*     - doubly_linked_list_node<Value>      .next + .prev pointers
-*     - xor_linked_list_node<Value>         single .link = xor(prev,next)
+*     - DSinglyLinkedListNode<Value>      one .next pointer
+*     - DDoublyLinkedListNode<Value>      .next + .prev pointers
+*     - DXorLinkedListNode<Value>         single .link = xor(prev,next)
 *   The container picks one based on the direction axis bits in the
-* linked_list_option flag set. All three nodes inherit from a small CRTP base,
-* linked_list_node_base, that supplies the parent / sentinel bookkeeping bits.
+* DLinkedListOption flag set. All three nodes inherit from a small CRTP base,
+* DLinkedListNodeBase, that supplies the parent / sentinel bookkeeping bits.
 *   Every member is defined here. A list's nodes are its own (an intrusive
 * list's are its user's): a dynamic list makes each with its allocator, a
 * fixed list in a pool inside the list, which ends the program, or throws
@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
     ----------------
 2.  DEFAULT RESOLUTION
     ------------------
-3.  linked_list CLASS TEMPLATE
+3.  DLinkedList CLASS TEMPLATE
     --------------------------
     1.  Option resolution - private, computed at compile time
     2.  Public type aliases - standard container interface
@@ -151,7 +151,7 @@ public:
     // members on a sentinel are unspecified.
     bool m_is_sentinel;
 
-    // linked_list_node_base
+    // DLinkedListNodeBase
     //   constructor: default — non-sentinel.
     constexpr
     DLinkedListNodeBase() noexcept
@@ -179,7 +179,7 @@ public:
     //   field: forward link; nullptr at end of a linear list.
     node_type* next;
 
-    // singly_linked_list_node
+    // DSinglyLinkedListNode
     //   constructor: default.
     DSinglyLinkedListNode() noexcept
         : DLinkedListNodeBase<node_type>(),
@@ -187,7 +187,7 @@ public:
           next(nullptr)
     {}
 
-    // singly_linked_list_node
+    // DSinglyLinkedListNode
     //   constructor: copies a payload value.
     explicit
     DSinglyLinkedListNode(
@@ -198,7 +198,7 @@ public:
           next(nullptr)
     {}
 
-    // singly_linked_list_node
+    // DSinglyLinkedListNode
     //   constructor: moves a payload value.
     explicit
     DSinglyLinkedListNode(
@@ -377,7 +377,7 @@ public:
 NS_INTERNAL
 
     // ll_pick_node
-    //   trait: maps a linked_list_option flag set to the appropriate node
+    //   trait: maps a DLinkedListOption flag set to the appropriate node
     // type. Direction-axis bits select the layout; ties are broken in favor of
     // doubly (the standard list behavior).
     template<typename          Value,
@@ -448,19 +448,19 @@ linked_list_option_resolve(
 
 
 //==============================================================================
-// 3.  linked_list CLASS TEMPLATE
+// 3.  DLinkedList CLASS TEMPLATE
 //==============================================================================
 
 // DLinkedList
 //   class: parameterized linked list covering every permutation described in
-// the file header. The class inherits the abstract list_base CRTP foundation,
+// the file header. The class inherits the abstract DListBase CRTP foundation,
 // which in turn inherits DSequentialBase. Mutating methods are SFINAE-gated on
 // the resolved compile-time flag bits.
 //
 //   Template parameters:
 //     Value element payload type
 //     LinkFlags direction / ends / topology / sentinel /
-//                    ownership / structure (linked_list_option)
+//                    ownership / structure (DLinkedListOption)
 //     ContainerFlags lifetime / iteration / ordering / multiplicity
 //                    / storage (DContainerOption — defined elsewhere)
 //     Capacity 0 for dynamic; non-zero for a fixed node pool
@@ -2727,10 +2727,10 @@ using DImmutableDoublyLinkedList = DLinkedList<
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
-// linked_list{x, y, z, ...} deduces a doubly_linked_list of the element type.
+// DLinkedList{x, y, z, ...} deduces a DDoublyLinkedList of the element type.
 // A guide must name the class template itself, not an alias of it (clang++
 // holds to this; g++ let the alias through), so the target is spelt as the
-// specialization doubly_linked_list<First> stands for.
+// specialization DDoublyLinkedList<First> stands for.
 template<typename    First,
          typename... Rest>
 DLinkedList(

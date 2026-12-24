@@ -47,7 +47,7 @@
 *   COMPLETENESS.
 *   native_content_level_of, discipline_relation and storage_relation all tolerate
 * an INCOMPLETE type.  lifetime_relation, DIterabilityRelation, DComparisonProfile
-* and refinement_of do not: they route through container_lifetime -> lifetime_of
+* and refinement_of do not: they route through DContainerLifetime -> lifetime_of
 * -> is_literal_type -> std::is_trivially_destructible, whose mandate is a complete
 * type.  The batteries therefore run the first three over D_TEST_HOSTILE_TYPES and
 * the rest over D_TEST_HOSTILE_TYPES_COMPLETE, and tests_incomplete_type pins where
@@ -60,7 +60,7 @@
 *                                   container_comparison_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.13
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -86,20 +86,20 @@ III.  TEST DECLARATIONS
 #define DJINTERP_TESTING_CONTAINER_COMPARISON_TRAITS_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
-#include <deque>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <type_traits>
-#include <unordered_set>
-#include <utility>
-#include <vector>
+#include <array>  // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <deque>  // std::deque
+#include <list>  // std::list
+#include <map>  // std::map
+#include <set>  // std::set, std::multiset
+#include <string>  // std::string
+#include <type_traits>  // std::true_type
+#include <unordered_set>  // std::unordered_set
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/cpp/container/traits/container_comparison_traits.hpp"   // the header under test
 #include "djinterp/modules/test/cpp/test_traits.hpp"     // the trait-testing toolkit
@@ -205,7 +205,7 @@ DOrderRelation ccm_dual(
     } while (false)
 
 // D_CCM_REL
-//   macro: an order_relation check that, on failure, PRINTS the relation it
+//   macro: a DOrderRelation check that, on failure, PRINTS the relation it
 // actually got.  There are four of them and the interesting failures are the ones
 // that land on the wrong one - `expected greater, got incomparable` is a bug
 // report; `false` is a puzzle.
@@ -230,7 +230,7 @@ DOrderRelation ccm_dual(
     } while (false)
 
 // D_CCM_LEVEL
-//   macro: the same, for content_level.  Five rungs, and a wrong one is a wrong
+//   macro: the same, for DContentLevel.  Five rungs, and a wrong one is a wrong
 // rung, not a false.
 #define D_CCM_LEVEL(EXPECTED, ...)                                            \
     do                                                                        \

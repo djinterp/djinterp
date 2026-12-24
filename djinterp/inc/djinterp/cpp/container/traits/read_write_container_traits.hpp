@@ -66,7 +66,7 @@
 * path:      /inc/djinterp/cpp/container/traits/read_write_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -98,9 +98,9 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../../meta/trait_detect.hpp"  // D_TYPE_TRAIT_VALUE_BOOL, D_VOID_T
-#include "../../meta/read_write.hpp"    // read_write capability tag
-#include "../../meta/read_only.hpp"     // read_only capability tag
-#include "../../meta/write_only.hpp"    // write_only capability tag
+#include "../../meta/read_write.hpp"    // DReadWrite capability tag
+#include "../../meta/read_only.hpp"     // DReadOnly capability tag
+#include "../../meta/write_only.hpp"    // DWriteOnly capability tag
 
 
 NS_DJINTERP

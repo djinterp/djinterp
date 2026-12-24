@@ -6,17 +6,17 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_classification.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <list>
-#include <string>
-#include <tuple>
+#include <array>  // std::array
+#include <list>  // std::list
+#include <string>  // std::string
+#include <tuple>  // std::tuple
 #include <utility>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "constexpr_container_traits_tests.hpp"
+#include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

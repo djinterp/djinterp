@@ -13,7 +13,7 @@
 * path:      /tests/djinterp/cpp/container/graph/graph_tests_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #include "./graph_tests.hpp"  // corresponding header
@@ -28,8 +28,8 @@
 #endif  // D_ENV_LANG_IS_CPP11_OR_HIGHER
 // djinterp
 #include "../../../../../inc/djinterp/cpp/container/graph/graph.hpp"  // DGraph
-#include "../../../../../inc/djinterp/cpp/container/graph/graph_path.hpp"
-#include "../../../../../inc/djinterp/cpp/container/graph/graph_traverse.hpp"
+#include "../../../../../inc/djinterp/cpp/container/graph/graph_path.hpp"  // DGraphPaths
+#include "../../../../../inc/djinterp/cpp/container/graph/graph_traverse.hpp"  // graph_is_reachable
 
 
 NS_DJINTERP

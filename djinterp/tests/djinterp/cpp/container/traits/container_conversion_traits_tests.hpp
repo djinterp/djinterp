@@ -30,28 +30,28 @@
 * path:      /tests/djinterp/cpp/container/traits/container_conversion_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_CONVERSION_TRAITS_TESTS_
 #define DJINTERP_CONTAINER_CONVERSION_TRAITS_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
-#include <deque>
-#include <forward_list>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <vector>
+#include <array>  // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <deque>  // std::deque
+#include <forward_list>  // std::forward_list
+#include <list>  // std::list
+#include <map>  // std::map
+#include <set>  // std::set, std::multiset
+#include <string>  // std::string
+#include <vector>  // std::vector
 // djinterp
 // djinterp (bare include; the leaf CMakeLists adds inc/djinterp/cpp/container/traits)
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/container_conversion_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/container_conversion_traits.hpp"  // the header under test
 #include "../../../../../inc/djinterp/modules/test/cpp/test_traits.hpp"  // the type-testing kit
 #endif
 #ifdef DTEST_SPEC_MODE
@@ -197,7 +197,7 @@ struct DSortedVec
                  (EXPECTED)))
 
 // D_CVT_LEVEL
-//   macro: checks a content_level reading against an expected rung.
+//   macro: checks a DContentLevel reading against an expected rung.
 #define D_CVT_LEVEL(EXPECTED, ...)                                            \
     D_CVT_CHECK(((__VA_ARGS__) == (EXPECTED)))
 

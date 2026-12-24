@@ -10,11 +10,11 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests_store.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "container_metadata_tests.hpp"  // corresponding header
 // std
-#include <stdexcept>
+#include <stdexcept>  // std::out_of_range
 
 
 NS_DJINTERP

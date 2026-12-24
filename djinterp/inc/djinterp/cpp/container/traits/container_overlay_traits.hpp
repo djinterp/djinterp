@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_overlay_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -92,7 +92,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"                   // framework root
 #include "../../meta/trait_detect.hpp"          // D_TYPE_TRAIT_* detection
                                                 // macros, D_VOID_T
-#include "../../meta/multiplicity.hpp"          // multiplicity_kind + ranks
+#include "../../meta/multiplicity.hpp"          // DMultiplicityKind + ranks
 #include "./container_multiplicity_traits.hpp"  // multiplicity_kind_of (mu, the
                                                 // E+m parameter)
 #include "./bounded_container_traits.hpp"       // is_bounded_container (gamma),
@@ -208,7 +208,7 @@ NS_END  // internal
 
 // DOverlay
 //   value type: the restrictions a container's contents bear. mu is carried as
-// its multiplicity_kind (the E + m parameterisation - sequence is the vacuous
+// its DMultiplicityKind (the E + m parameterisation - sequence is the vacuous
 // cap); the remaining restrictions are present/absent flags. A literal type,
 // so it composes and compares at compile time.
 struct DOverlay

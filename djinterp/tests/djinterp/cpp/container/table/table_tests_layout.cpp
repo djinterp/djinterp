@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_layout.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -66,7 +66,7 @@ using outside_split = DSplit<wide, DRegion<0,1,1,1>, DRegion<0,2,1,1>, DRegion<5
 // 2x2 block split into two 1x2 halves
 using half_split = DSplit<block, DRegion<2,0,1,2>, DRegion<3,0,1,2>>;
 
-// constexpr region_value works at compile time too
+// constexpr DRegionValue works at compile time too
 constexpr
 DRegionValue rv(
     0,
@@ -202,7 +202,7 @@ bool tests_table_layout_split()
 
 /*
 tests_table_layout_detection
-  the detection traits, and constexpr region_value
+  the detection traits, and constexpr DRegionValue
   Tests the following:
   - each assertion of the original block, as one check, in its order
 */

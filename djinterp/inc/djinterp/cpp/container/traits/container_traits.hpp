@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2024.03.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -827,7 +827,7 @@ struct is_interval_bounded
 // is_static_storage / is_dynamic_storage
 //   DELETED - they SHADOWED the predicate they were meant to agree with.
 // meta/storage.hpp declares `constexpr bool
-// is_static_storage(storage_duration)` and container_storage_traits.hpp
+// is_static_storage(DStorageDuration)` and container_storage_traits.hpp
 // defines its trait BY CALLING it:
 //     is_static_storage_container<T>
 //         : integral_constant<bool,

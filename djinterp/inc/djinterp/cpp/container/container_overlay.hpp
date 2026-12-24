@@ -10,10 +10,10 @@
 *   Because djinterp classification is purely structural (no base class, no
 * tags), an overlay changes an axis simply by choosing which nested aliases it
 * re-exposes. The free-view conversions become named types:
-*     - mutable   -> immutable  (immutable_overlay)
-*     - sorted    -> unsorted   (unsorted_overlay)
-*     - unique    -> multi      (multi_overlay)
-*     - bounded   -> unbounded  (unbounded_overlay)
+*     - mutable   -> immutable  (DImmutableOverlay)
+*     - sorted    -> unsorted   (DUnsortedOverlay)
+*     - unique    -> multi      (DMultiOverlay)
+*     - bounded   -> unbounded  (DUnboundedOverlay)
 *   Zero-overhead guarantees:
 *     - one reference-sized member; empty mixins fold away under EBO
 *     - every forwarder is `D_CONSTEXPR_INLINE` and propagates `noexcept`
@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/container_overlay.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -223,7 +223,7 @@ D_INTERNAL_OVERLAY_FORWARD_ALIAS(forward_depth_type,
 
 // ordering aliases: presence of `key_compare` without `hasher` is what the
 // trait system reads as the sorted invariant. Omitting this group is how
-// `unsorted_overlay` performs the sorted -> unsorted view.
+// `DUnsortedOverlay` performs the sorted -> unsorted view.
 D_INTERNAL_OVERLAY_FORWARD_ALIAS(forward_key_compare,
                                  key_compare,
                                  probe_key_compare)
@@ -264,7 +264,7 @@ D_INTERNAL_OVERLAY_FORWARD_ALIAS(forward_multiplicity_interval,
 
 // forward_common_aliases
 //   type: every alias that does not by itself flip a toggled axis. Inherited
-// by overlay_base, hence by all overlays.
+// by DOverlayBase, hence by all overlays.
 template<typename Container>
 struct forward_common_aliases
     : forward_value_type<Container>,

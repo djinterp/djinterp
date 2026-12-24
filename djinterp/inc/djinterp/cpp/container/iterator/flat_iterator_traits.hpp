@@ -35,7 +35,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/flat_iterator_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -214,7 +214,7 @@ inline constexpr bool
     has_deeply_nested_elements_v =
         has_deeply_nested_elements<Type>::value;
 
-// nesting_depth
+// DNestingDepth
 //   type trait: compile-time nesting depth. 0 = flat, 1 = vector<vector<T>>, 2
 // = vector<vector<vector<T>>>
 NS_INTERNAL
@@ -418,7 +418,7 @@ struct DLeafElementType
 };
 
 // leaf_element_type_t
-//   type: the carrier of leaf_element_type - its `::type`, for use where a
+//   type: the carrier of DLeafElementType - its `::type`, for use where a
 // type rather than a value is wanted.
 template<typename Type>
 using leaf_element_type_t =

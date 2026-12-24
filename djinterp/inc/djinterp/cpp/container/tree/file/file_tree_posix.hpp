@@ -2,7 +2,7 @@
 * djinterp [container]                                       file_tree_posix.hpp
 *
 * DPosixScanner: the portable Unix backend, opendir and fstatat.
-*   Defines posix_scanner, the portable directory-walk backend used by every
+*   Defines DPosixScanner, the portable directory-walk backend used by every
 * Unix-like target unless a more specialized header overrides it. It opens each
 * directory once with opendir, then resolves child metadata relative to the
 * directory fd with fstatat - avoiding the repeated full-path string
@@ -10,7 +10,7 @@
 * on deep trees.
 *   Type and size come from a single fstatat per entry; the size is a regular
 * file's, and 0 for anything else, as in every scanner. Where the platform
-* populates dirent::d_type, bsd_scanner (file_tree_bsd.hpp) specializes this to
+* populates dirent::d_type, DBsdScanner (file_tree_bsd.hpp) specializes this to
 * skip the stat for non-size queries; this baseline stays correct everywhere by
 * always stat-ing.
 *   This header is self-contained: it pulls in <dirent.h>, <fcntl.h>,
@@ -36,13 +36,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_posix.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  posix_scanner
+1.  DPosixScanner
     -------------
 */
 
@@ -74,7 +74,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  posix_scanner
+// 1.  DPosixScanner
 //==============================================================================
 
 // DPosixScanner

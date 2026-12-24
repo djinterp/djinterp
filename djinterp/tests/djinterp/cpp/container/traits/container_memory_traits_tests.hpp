@@ -50,7 +50,7 @@
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.16
-*                                                            revised: 2026.11.09
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTING_CONTAINER_MEMORY_TRAITS_TESTS_
@@ -58,19 +58,19 @@
 
 // std
 #include <array>
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <deque>
 #include <forward_list>
 #include <list>
 #include <map>
-#include <memory>
+#include <memory>  // std::allocator
 #include <set>
 #include <string>
 #include <unordered_set>
 #include <vector>
 // djinterp
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include <djinterp/cpp/container/buffer/byte_buffer.hpp>
 #include <djinterp/cpp/container/traits/container_memory_traits.hpp>

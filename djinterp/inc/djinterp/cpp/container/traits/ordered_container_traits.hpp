@@ -4,9 +4,9 @@
 * The order axis: whether a container's positions carry meaning.
 *   The order axis, container-side traits: is a container's iteration order a
 * meaningful, stable property (is_ordered_container), what kind of order is it
-* (ordering_kind: sequence-position vs sorted-by-key), and - for code that must
+* (DOrderingKind: sequence-position vs sorted-by-key), and - for code that must
 * dispatch on physical shape - how is that order laid out in memory
-* (sequential_layout: contiguous / linked / tree / hashed). These are the
+* (DSequentialLayout: contiguous / linked / tree / hashed). These are the
 * compile-time classifiers of the order axis and nothing else; the order
 * operations (the DOrderedBase CRTP mixin and the free order algorithms) live in
 * container/ordered_container.hpp, which includes this header. A downstream unit
@@ -36,7 +36,7 @@
 * path:      /inc/djinterp/cpp/container/traits/ordered_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*

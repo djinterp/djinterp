@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/array/threadsafe_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -113,7 +113,7 @@ NS_DJINTERP
 NS_INTERNAL
 
     // ts_strip_lp_helper
-    //   metafunction: filters `DOption<container_axis::lock_policy, _>` entries
+    //   metafunction: filters `DOption<DContainerAxis::lock_policy, _>` entries
     // out of a
     // parameter pack and emits an `DArray<Filtered...>`. Used by
     // `DThreadsafeArray` to strip the lock-policy option that the convenience
@@ -130,7 +130,7 @@ NS_INTERNAL
     //     `DThreadsafeArray<DArrayOptType<int>,
     //                       DArrayOptExtent<8>>::
     //                       underlying_type` is expected to
-    //     equal `array<DArrayOptType<int>,
+    //     equal `DArray<DArrayOptType<int>,
     //                  DArrayOptExtent<8>>`).
     //   - At the same time, the lambda-parameter contract
     //     for `apply()` / `apply_read()` / `optimistic()` /
@@ -155,6 +155,7 @@ NS_INTERNAL
     struct DTsKept
     {};
 
+    // forward declarations
     // accumulator-style recursion: `Accum` collects the non-lock-policy
     // options seen so far; `Rest...` is the unexamined tail of the original
     // pack.

@@ -32,7 +32,7 @@
 *                                       chain.
 *   Column safety, for free. The value is always written through set()/update(),
 * which target the value column and hold the key const - so an option can never
-* rewrite a key. For a whole-record registry (value projection = whole_record, a
+* rewrite a key. For a whole-record registry (value projection = DWholeRecord, a
 * tuple whose columns share one record), place_at<J> directs a value into column
 * J of the located row through the update fold: land it in a value column and it
 * commits; land it on the key column and the rekey strategy (reject /
@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/container/registry/option_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -105,7 +105,7 @@ TABLE OF CONTENTS
 #include <utility>      // std::index_sequence, std::make_index_sequence
 // djinterp
 #include "../../djinterp.hpp"           // framework root
-#include "./registry.hpp"               // registry, is_registry, DKvPair
+#include "./registry.hpp"               // DRegistry, is_registry, DKvPair
 #include "../../option/option.hpp"      // DOption<>, is_option_v
 #include "../../option/option_set.hpp"  // DOptionSet<>, option_field_t, unit,
                                         // field<>
@@ -463,7 +463,7 @@ apply_all(
 
 // place_at
 //   direct _value into COLUMN J of the row keyed by _key, for a whole-record
-// registry (value projection = whole_record). Routed through update(), so the
+// registry (value projection = DWholeRecord). Routed through update(), so the
 // key stays guarded: a value column commits; the key column trips the rekey
 // strategy (Policy, defaulting to the registry's). For a
 // distinct-value-column registry, "the value column" is already the target -

@@ -39,7 +39,7 @@
 * path:      /tests/djinterp/cpp/container/traits/hierarchical_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): unit-test suite                                 created: 2026.07.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_HIERARCHICAL_CONTAINER_TRAITS_TESTS_
@@ -47,18 +47,18 @@
 
 // std
 #include <array>
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <forward_list>
 #include <map>
 #include <set>
 #include <string>
 #include <type_traits>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/hierarchical_container_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/hierarchical_container_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

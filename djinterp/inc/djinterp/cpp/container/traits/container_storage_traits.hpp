@@ -5,8 +5,8 @@
 *   Container-side classification on the storage axis: given a container type,
 * is its storage static (cells inline, in-object) or dynamic (cells out of line,
 * allocator-backed)? Where meta/storage.hpp owns the siting vocabulary
-* (storage_duration and its algebra), this header is the one place that reads a
-* container's shape and reports its siting as a storage_duration. It is the
+* (DStorageDuration and its algebra), this header is the one place that reads a
+* container's shape and reports its siting as a DStorageDuration. It is the
 * spatial sibling of constexpr_container_traits.hpp /
 * runtime_container_traits.hpp (the Lifetime axis): those answer when a
 * container's data are fixed, this answers where its cells reside.
@@ -35,7 +35,7 @@
 * never synthesises hybrid; small-storage (SBO) siting is not legible from a
 * public surface and is declared, not detected, through the opt-in below.
 *   Priority: a type that exposes the meta opt-in
-*       static constexpr djinterp::storage_duration::value
+*       static constexpr djinterp::DStorageDuration::value
 *           storage_duration_category = ...;
 * overrides shape inference entirely (this is how an SBO container pins
 * hybrid_storage, or any type corrects a misread).
@@ -84,7 +84,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_storage_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -116,7 +116,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"              // framework root
 #include "../../meta/trait_detect.hpp"     // D_TYPE_TRAIT_* detection macros
-#include "../../meta/storage.hpp"          // storage_duration, algebra,
+#include "../../meta/storage.hpp"          // DStorageDuration, algebra,
                                            // storage_of, bridge
 #include "./runtime_container_traits.hpp"  // has_allocator_alias,
                                            // has_reserve_method_signal,
@@ -171,7 +171,7 @@ D_TYPE_TRAIT_VALUE_BOOL(has_dynamic_storage_signal)
 //==============================================================================
 
 // storage_duration_of
-//   trait: the storage_duration of a CONTAINER - its opt-in
+//   trait: the DStorageDuration of a CONTAINER - its opt-in
 // storage_duration_category if it declares one (highest priority, via the meta
 // layer's storage_of), else the siting built from its two shape signals. Both
 // signals yield hybrid_storage; neither yields unknown. Exposes the value plus
@@ -199,7 +199,7 @@ template<typename Type>
 using storage_duration_of_t = typename storage_duration_of<Type>::type;
 
 // storage_duration_of_v
-//   value: the `_v` companion (a storage_duration, emitted by hand as it is
+//   value: the `_v` companion (a DStorageDuration, emitted by hand as it is
 // not a bool; same language degradation as the meta layer's storage_of_v).
 #if D_ENV_CPP_FEATURE_LANG_INLINE_VARIABLES
     template<typename Type>

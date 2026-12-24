@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -59,7 +59,7 @@ TABLE OF CONTENTS
     -------------------
 7.  COMPOSITE LIST CLASSIFICATION
     -----------------------------
-8.  linked_list_option ENUM
+8.  DLinkedListOption ENUM
     -----------------------
 9.  AGGREGATE CLASSIFICATION STRUCT
     -------------------------------
@@ -726,12 +726,12 @@ struct is_linked_list
 
 
 //==============================================================================
-// 8.  linked_list_option ENUM
+// 8.  DLinkedListOption ENUM
 //==============================================================================
 //   Axis-organized bitmask describing every linked-list-specific
 // permutation orthogonal to the framework-wide DContainerOption.
 // Combined with DContainerOption, these together describe a fully
-// qualified linked_list configuration.
+// qualified DLinkedList configuration.
 
 // DLinkedListOption
 //   enum: linked-list-specific axis bits.
@@ -773,7 +773,7 @@ enum class DLinkedListOption : unsigned
 };
 
 // operator|
-//   operator: bitwise OR of linked_list_option flags.
+//   operator: bitwise OR of DLinkedListOption flags.
 inline constexpr
 DLinkedListOption
 operator|(
@@ -787,7 +787,7 @@ operator|(
 }
 
 // operator&
-//   operator: bitwise AND of linked_list_option flags.
+//   operator: bitwise AND of DLinkedListOption flags.
 inline constexpr
 DLinkedListOption
 operator&(
@@ -800,7 +800,7 @@ operator&(
 }
 
 // operator~
-//   operator: bitwise NOT of a linked_list_option flag.
+//   operator: bitwise NOT of a DLinkedListOption flag.
 inline constexpr
 DLinkedListOption
 operator~(

@@ -6,15 +6,15 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_lifetime.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
+#include <array>  // std::array
 #include <string>
-#include <type_traits>
-#include <vector>
+#include <type_traits>  // std::is_same
+#include <vector>  // std::vector
 // djinterp
-#include "constexpr_container_traits_tests.hpp"
+#include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -23,7 +23,7 @@ NS_TESTING
 // p_nested_type
 //   probe: does the instantiated trait carry a nested `type`?  Probed rather
 // than named, because naming a member that is not there is a hard error, not a
-// false - which is the whole reason the DSizeLifetime / container_lifetime
+// false - which is the whole reason the DSizeLifetime / DContainerLifetime
 // asymmetry below is checkable at all.
 D_TEST_TYPE_PROBE(p_nested_type, typename Type::type)
 
@@ -118,12 +118,12 @@ tests_size_lifetime_is_binary
   Tests the following:
   - it yields `both` or `runtime`, and never `compile_time` or `none`
 
-  Worth stating outright, because it is what makes the meet in container_lifetime
-  well-behaved: meet(both, X) = X, and meet(runtime, X) is X with the
-  compile-time bit cleared.  A DSizeLifetime that could return `compile_time`
-  would be claiming a container whose size exists at compile time and NOT at
-  runtime, which is not a thing; the trait's shape rules it out by construction,
-  and this check keeps it ruled out.
+  Worth stating outright, because it is what makes the meet in
+  DContainerLifetime well-behaved: meet(both, X) = X, and meet(runtime, X) is X
+  with the compile-time bit cleared.  A DSizeLifetime that could return
+  `compile_time` would be claiming a container whose size exists at compile time
+  and NOT at runtime, which is not a thing; the trait's shape rules it out by
+  construction, and this check keeps it ruled out.
 */
 bool tests_size_lifetime_is_binary()
 {
@@ -167,7 +167,7 @@ tests_size_lifetime_opt_out_ignored
   A false_type is naturally read as an explicit DENIAL of that capability, and
   it has no such effect: the four structural disjuncts are ORed alongside it,
   not gated by it.  If the denial is meant to be authoritative, the tag needs to
-  be consulted BEFORE the disjunction (as container_lifetime already consults it
+  be consulted BEFORE the disjunction (as DContainerLifetime already consults it
   for the positive case) rather than inside it.  Pinned as it stands.
 */
 bool tests_size_lifetime_opt_out_ignored()
@@ -192,7 +192,7 @@ bool tests_size_lifetime_opt_out_ignored()
 
 /*
 tests_container_lifetime_meet
-  container_lifetime = meet( DSizeLifetime, lifetime_of ) - the composition the
+  DContainerLifetime = meet( DSizeLifetime, lifetime_of ) - the composition the
   header's opening formula names.
   Tests the following:
   - the four fixtures below all have DSizeLifetime = both (they carry an
@@ -351,7 +351,7 @@ tests_container_lifetime_type
   - the named carriers from lifetime.hpp (DBothLifetime, DRuntimeLifetime, ...)
     are the same types, so tag dispatch on them works
 
-  NOTE the asymmetry: container_lifetime exposes a ::type, and DSizeLifetime -
+  NOTE the asymmetry: DContainerLifetime exposes a ::type, and DSizeLifetime -
   its own input - does not.  A caller who wants to tag-dispatch on the size
   contribution alone has to build the carrier by hand.
 */

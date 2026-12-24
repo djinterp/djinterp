@@ -5,27 +5,27 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_stdlib.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <bitset>
-#include <deque>
-#include <forward_list>
-#include <initializer_list>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <tuple>
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>
+#include <array>  // std::array
+#include <bitset>  // std::bitset
+#include <deque>  // std::deque
+#include <forward_list>  // std::forward_list
+#include <initializer_list>  // std::initializer_list
+#include <list>  // std::list
+#include <map>  // std::map
+#include <set>  // std::set
+#include <string>  // std::string
+#include <tuple>  // std::tuple
+#include <unordered_map>  // std::unordered_map
+#include <unordered_set>  // std::unordered_set
+#include <utility>  // std::pair
 #include <valarray>
-#include <vector>
+#include <vector>  // std::vector
 // djinterp
-#include "bounded_container_traits_tests.hpp"
+#include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -118,7 +118,7 @@ tests_stdlib_node_containers
   in is_unbounded_container is has_size_signal, so the guard never opens and a
   genuine, growable, standard sequence container classifies as `unknown` - the
   state reserved for "not a container".  Anything that dispatches on
-  capacity_bound will silently take the not-a-container branch for it.
+  DCapacityBound will silently take the not-a-container branch for it.
 
   Widening the guard - to `size() || begin()/end()`, say, or to an iterable
   probe - would fix it.  Pinned here as it stands.

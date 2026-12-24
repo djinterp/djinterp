@@ -20,7 +20,7 @@
 * path:      /tests/djinterp/cpp/container/sorted_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SORTED_CONTAINER_TESTS_
@@ -29,21 +29,21 @@
 // std
 #include <array>
 #include <cstddef>
-#include <cstdio>
+#include <cstdio>  // std::printf
 #include <deque>
 #include <functional>
 #include <list>
 #include <map>
 #include <set>
 #include <string>
-#include <type_traits>
+#include <type_traits>  // std::false_type, std::void_t, std::declval
 #include <unordered_map>
 #include <unordered_set>
-#include <utility>
+#include <utility>  // std::declval
 #include <vector>
 // djinterp
 // djinterp core is ALWAYS first and unconditional.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/container/sorted_container.hpp"                     // the header under test
 #endif

@@ -29,10 +29,10 @@
 * interface. observational_level_of<C> reports the finest a single type
 * resolves; shared_observational_level<A,B> takes the coarser of the two - the
 * principle in one operation.
-*   Relation to the abstract levels. observational_level's set/bag/seq/str name
-* and rank the identically-named content_level values of
+*   Relation to the abstract levels. DObservationalLevel's set/bag/seq/str name
+* and rank the identically-named DContentLevel values of
 * container_comparison_traits.hpp, with an extra coarsest content step, size,
-* below them (equal-size, which no content_level names). The two enums are kept
+* below them (equal-size, which no DContentLevel names). The two enums are kept
 * distinct - and this header takes no #include on the abstract-comparison header
 * - because the axes are distinct: a std::set's native content level is set, yet
 * its interface (via iteration) observationally resolves seq, since iterating a
@@ -42,7 +42,7 @@
 * when both are), which is the lattice meet of meta/lifetime.hpp - see the note
 * there. The compile-time-iterability of an operand is proxied here by a static
 * size signal (so std::array reads as compile-stage and std::vector as runtime);
-* the finer container_lifetime lives in constexpr_container_traits.hpp.
+* the finer DContainerLifetime lives in constexpr_container_traits.hpp.
 *   Portability. C++11 baseline. contains(x) is a C++20 member for the standard
 * associative containers; the probe is generic and simply reads false for them
 * pre-C++20, which does not change any observational_level_of (an iterable
@@ -68,7 +68,7 @@
 * path:      /inc/djinterp/cpp/container/traits/observational_comparison_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.02
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -103,7 +103,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                 // framework root
 #include "../../meta/trait_detect.hpp"        // D_TYPE_TRAIT_* macros
-#include "../../meta/lifetime.hpp"            // lifetime, lifetime_meet,
+#include "../../meta/lifetime.hpp"            // DLifetime, lifetime_meet,
                                               // is_compile_time
 #include "./iterable_container_traits.hpp"    // is_iterable_container (const
                                               // iteration)
@@ -184,7 +184,7 @@ D_TYPE_TRAIT_TRUE(has_contains_member,
 // DObservationalLevel
 //   enum: the finest content level an interface can DECIDE. A refinement
 // order, coarsest to finest: none < size < set < bag < seq < str. The four
-// finest name the content_level values of container_comparison_traits.hpp;
+// finest name the DContentLevel values of container_comparison_traits.hpp;
 // size is the extra coarsest content step (equal-size only) that observation
 // adds.
 enum class DObservationalLevel
@@ -374,7 +374,7 @@ using shared_observational_level_t =
 // lifetime.hpp: the meet composes stages so that a composite is compile-time
 // only when every part is).  Each operand's access stage is proxied by a static
 // size signal - the compile-time-iterability tell std::array carries and
-// std::vector does not; the finer container_lifetime is in
+// std::vector does not; the finer DContainerLifetime is in
 // constexpr_container_traits.hpp.
 
 NS_INTERNAL
@@ -389,8 +389,8 @@ NS_END  // internal
 
 // observed_access_stage_of
 //   trait: the Lifetime stage at which a type's contents are observable -
-// lifetime::both (compile-time and runtime) when it carries a static size,
-// lifetime::runtime otherwise.
+// DLifetime::both (compile-time and runtime) when it carries a static size,
+// DLifetime::runtime otherwise.
 template<typename Type>
 struct observed_access_stage_of
 {

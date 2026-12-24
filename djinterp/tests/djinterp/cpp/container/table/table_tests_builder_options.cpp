@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_builder_options.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -52,7 +52,7 @@ using exactly = DTableBuilder< DColumns<int,int,int>, DRow<A,B,C> >;
 // a merged cell counts for its whole box when fitting the width
 using merged_fit = DTableBuilder< DColumns<int,int,int>, DRow<A, DMergedCell<1,2,B>> >;
 
-// a flat rows<> must fill whole rows under exact
+// a flat DRows<> must fill whole rows under exact
 using flat_ok = DTableBuilder< DColumns<int,int>, DRows<A,B,C,D> >;
 using flat_partial = DTableBuilder< DColumns<int,int>, DLenientCounts, DRows<A,B,C> >;
 

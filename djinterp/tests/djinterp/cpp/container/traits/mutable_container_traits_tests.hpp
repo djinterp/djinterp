@@ -40,33 +40,33 @@
 *                                          mutable_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_MUTABLE_CONTAINER_TRAITS_TESTS_
 #define DJINTERP_MUTABLE_CONTAINER_TRAITS_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
+#include <array>  // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <cstring>
-#include <deque>
-#include <forward_list>
-#include <initializer_list>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <tuple>
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>
-#include <vector>
+#include <deque>  // std::deque
+#include <forward_list>  // std::forward_list
+#include <initializer_list>  // std::initializer_list
+#include <list>  // std::list
+#include <map>  // std::map, std::multimap
+#include <set>  // std::set, std::multiset
+#include <string>  // std::string
+#include <tuple>  // std::tuple
+#include <unordered_map>  // std::unordered_map
+#include <unordered_set>  // std::unordered_set
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/mutable_container_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/mutable_container_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -76,12 +76,12 @@
 
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
     // std
-    #include <string_view>
+    #include <string_view>  // std::string_view
 #endif
 
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // std
-    #include <span>
+    #include <span>  // std::span
 #endif
 
 #endif  // !DTEST_SPEC_MODE

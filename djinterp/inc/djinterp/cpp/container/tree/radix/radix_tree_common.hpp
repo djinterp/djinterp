@@ -24,7 +24,7 @@
 *        axes. The three DContainerOption axes are not merely similar to three
 *        of them, they are the same three, re-encoded as bits:
 *            writable / immutable / compile_time
-*                ==  container_lifetime{mutable_storage, immutable,
+*                ==  DContainerLifetime{mutable_storage, immutable,
 *                                       constexpr_storage}
 *            ordered / unordered
 *                ==  DContainerOrdering{ordered, unordered}
@@ -110,7 +110,7 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/radix_tree_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -646,7 +646,7 @@ D_STATIC_CONSTEXPR DContainerMultiplicity radix_axis_multiplicity =
 //   enum: the legacy bitmask. Each axis maps ONTO the framework's, exactly:
 //
 //       writable / immutable / compile_time
-//           -> container_lifetime{mutable_storage, immutable,
+//           -> DContainerLifetime{mutable_storage, immutable,
 //                                 constexpr_storage}
 //       ordered / unordered
 //           -> DContainerOrdering{ordered, unordered}
@@ -658,7 +658,7 @@ enum class DContainerOption : unsigned
 {
     none         = 0x00u,
 
-    // mutability axis (bits 0-2)   -> container_lifetime
+    // mutability axis (bits 0-2)   -> DContainerLifetime
     writable     = 0x01u,
     immutable    = 0x02u,
     compile_time = 0x04u,
@@ -836,7 +836,7 @@ NS_END  // internal
 //   true when at most one bit is set within each axis. This is the bitmask's
 // hand-rolled restatement of what the framework's type-level axes make
 // structurally impossible: you cannot pass two lifetimes to
-// options_container_base, so there is nothing to validate.
+// DOptionsContainerBase, so there is nothing to validate.
 D_CONSTEXPR_CPP14_INLINE
 bool
 container_option_axis_valid(

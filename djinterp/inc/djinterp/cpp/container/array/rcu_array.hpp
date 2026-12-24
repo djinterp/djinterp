@@ -69,7 +69,7 @@
 * path:      /inc/djinterp/cpp/container/array/rcu_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -375,7 +375,7 @@ NS_DJINTERP namespace internal { namespace rcu_array_verify {
         array_lifetime_of<base>::value,
         "rcu_array drifted on lifetime");
 
-    // axis 8: rcu_array registers as an RCU container; array<> does not
+    // axis 8: rcu_array registers as an RCU container; DArray<> does not
     static_assert(
         is_rcu_container_v<rcu>,
         "rcu_array failed to register as rcu");

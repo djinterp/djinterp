@@ -43,7 +43,7 @@
 *                                   container_copy_merge_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -78,25 +78,25 @@ VIII. Test declarations
 #define DJINTERP_TESTS_CONTAINER_COPY_MERGE_TRAITS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <deque>
-#include <list>
-#include <map>
-#include <memory>
-#include <set>
-#include <string>
+#include <array>  // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
+#include <cstring>  // std::strcmp
+#include <deque>  // std::deque
+#include <list>  // std::list
+#include <map>  // std::map, std::multimap
+#include <memory>  // std::unique_ptr
+#include <set>  // std::set, std::multiset
+#include <string>  // std::string
 #include <type_traits>
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>
-#include <vector>
+#include <unordered_map>  // std::unordered_map
+#include <unordered_set>  // std::unordered_set
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/container_copy_merge_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

@@ -2,10 +2,10 @@
 * djinterp [container]                                     file_tree_windows.hpp
 *
 * DWindowsScanner and DWindows10Scanner: the Win32 backends.
-*   Defines windows_scanner and windows10_scanner. The Win32 directory APIs
+*   Defines DWindowsScanner and DWindows10Scanner. The Win32 directory APIs
 * return size, type, and timestamps inline with enumeration, so - unlike the
-* POSIX baseline - no second metadata call per entry is needed. windows_scanner
-* uses FindFirstFileExW / FindNextFileW; windows10_scanner additionally passes
+* POSIX baseline - no second metadata call per entry is needed. DWindowsScanner
+* uses FindFirstFileExW / FindNextFileW; DWindows10Scanner additionally passes
 * FindExInfoBasic and FIND_FIRST_EX_LARGE_FETCH to skip 8.3 short-name
 * generation and pull larger batches per call, which measurably speeds
 * enumeration on modern Windows.
@@ -32,13 +32,13 @@
 * path:      /inc/djinterp/cpp/container/tree/file/file_tree_windows.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.03.22
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  windows_scanner
+1.  DWindowsScanner
     ---------------
 */
 
@@ -73,15 +73,15 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  windows_scanner
+// 1.  DWindowsScanner
 //==============================================================================
 
-// windows_scanner
+// DWindowsScanner
 //   policy: Win32 directory walk via FindFirstFileExW. Pulls type and size
 // from WIN32_FIND_DATAW with no per-entry stat.
 //
 //   The LargeFetch template parameter selects the modern enumeration hints;
-// windows10_scanner is the specialization with it enabled.
+// DWindows10Scanner is the specialization with it enabled.
 template<bool LargeFetch>
 struct DBasicWindowsScanner
 {

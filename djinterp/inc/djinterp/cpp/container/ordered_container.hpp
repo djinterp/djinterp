@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/cpp/container/ordered_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -89,7 +89,7 @@ NS_DJINTERP
 // 1.  ORDER-AXIS TRAITS + SEQUENTIAL LAYOUT
 //==============================================================================
 //   The order-axis CLASSIFIERS - is_ordered_container / is_unordered_container,
-// the ordering_kind enum + ordering_kind_of, and the sequential_layout enum +
+// the DOrderingKind enum + ordering_kind_of, and the DSequentialLayout enum +
 // sequential_layout_of - are owned by ordered_container_traits.hpp (included
 // above) and re-exported through it.  This file provides the order OPERATIONS
 // (the DOrderedBase CRTP mixin and the free order algorithms) only.  Earlier

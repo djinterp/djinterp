@@ -2,7 +2,7 @@
 * djinterp [container]                          buffer_tests_growth_policies.cpp
 *
 *   Unit tests for the four growth-policy structs (section 3 of buffer.hpp):
-* fixed_growth_policy, DLinearGrowthPolicy, exponential_growth_policy, and
+* DFixedGrowthPolicy, DLinearGrowthPolicy, DExponentialGrowthPolicy, and
 * DPageGrowthPolicy.  Each policy is covered for its declared constants
 * (strategy / can_grow / additional fields) and for every branch of its
 * compute() method, including no-growth-needed, single-step growth, multi-
@@ -13,20 +13,20 @@
 * path:      /tests/djinterp/cpp/container/buffer/buffer_tests_growth_policies.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "buffer_tests.hpp"
+#include "buffer_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
 NS_TESTING
 /*
 tests_fixed_growth_policy
-  Covers the fixed_growth_policy struct.
+  Covers the DFixedGrowthPolicy struct.
   Tests the following:
-  - strategy constant equals buffer_growth_strategy::none
+  - strategy constant equals DBufferGrowthStrategy::none
   - can_grow constant is false
   - compute() returns the current capacity unchanged when the
     required capacity is less than, equal to, or greater than
@@ -102,7 +102,7 @@ bool tests_fixed_growth_policy()
 tests_linear_growth_policy
   Covers the DLinearGrowthPolicy template.
   Tests the following:
-  - strategy constant equals buffer_growth_strategy::linear
+  - strategy constant equals DBufferGrowthStrategy::linear
   - can_grow constant is true
   - default increment is 4096
   - a custom increment is honored
@@ -216,9 +216,9 @@ bool tests_linear_growth_policy()
 
 /*
 tests_exponential_growth_policy
-  Covers the exponential_growth_policy struct.
+  Covers the DExponentialGrowthPolicy struct.
   Tests the following:
-  - strategy constant equals buffer_growth_strategy::exponential
+  - strategy constant equals DBufferGrowthStrategy::exponential
   - can_grow constant is true
   - min_capacity constant equals 64
   - compute(0, r) bootstraps from min_capacity and doubles until
@@ -328,7 +328,7 @@ bool tests_exponential_growth_policy()
 tests_page_growth_policy
   Covers the DPageGrowthPolicy template.
   Tests the following:
-  - strategy constant equals buffer_growth_strategy::page_aligned
+  - strategy constant equals DBufferGrowthStrategy::page_aligned
   - can_grow constant is true
   - default page_size is 4096
   - a custom page_size (still power-of-two) is honored

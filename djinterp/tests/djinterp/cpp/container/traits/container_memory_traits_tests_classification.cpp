@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]          container_memory_traits_tests_classification.cpp
 *
-*   Section 5 - container_memory_class, the assembled memory snapshot (resolved
+*   Section 5 - DContainerMemoryClass, the assembled memory snapshot (resolved
 * discipline and its name, the discipline predicates, the paired siting and its
 * name, and the cross-axis consistency bit), checked member-for-member against
 * the standalone traits across a representative of every discipline - plus a
@@ -14,12 +14,12 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_memory_traits_tests_classification.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.21
+* author(s): unit-test suite                                 created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "container_memory_traits_tests.hpp"
+#include "container_memory_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

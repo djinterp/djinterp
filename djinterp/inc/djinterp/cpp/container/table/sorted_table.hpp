@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/container/table/sorted_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.05
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -85,7 +85,7 @@ TABLE OF CONTENTS
 #include <type_traits>       // std::false_type, std::true_type
 // djinterp
 #include "../../djinterp.hpp"        // framework root
-#include "./table.hpp"               // table backing (+ hierarchical tag)
+#include "./table.hpp"               // DTable backing (+ hierarchical tag)
 #include "../container_options.hpp"  // axis enums, options base
 
 
@@ -96,6 +96,7 @@ NS_DJINTERP
 // 1.  is_sorted_table (detection trait)
 //==============================================================================
 
+// forward declarations
 // DSortedTable (fwd)
 template<typename    Type,
          std::size_t KeyCol,

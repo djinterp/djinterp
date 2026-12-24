@@ -47,7 +47,7 @@
 * path:      /inc/djinterp/c/container/graph/graph_algo.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -102,6 +102,7 @@ D_EXTERN_C_BEGIN
 //   struct: a graph's vertices, each in one component: what
 // d_graph_connected_components and d_graph_strong_components make. Its
 // fields are its source's alone (graph_algo.c).
+// forward declarations
 struct dj_graph_partition;
 
 

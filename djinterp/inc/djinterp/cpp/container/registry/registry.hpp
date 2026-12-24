@@ -20,11 +20,11 @@
 * writable - exactly std::map's placement.
 *   The trichotomy. A record's key and value regions are named by two open
 * projections, so one class serves every entry shape:
-*     (A) DKvPair rows           - key = .key, value = .value (see kv_registry
-*                                  / kv_key / kv_value below).
+*     (A) DKvPair rows           - key = .key, value = .value (see DKvRegistry
+*                                  / DKvKey / DKvValue below).
 *     (B) projected-key records  - key at any tuple index / any accessor, value
-*                                  a disjoint sub-region (tuple_at<J>).
-*     (C) whole-record value     - value is the record (whole_record); here a
+*                                  a disjoint sub-region (DTupleAt<J>).
+*     (C) whole-record value     - value is the record (DWholeRecord); here a
 *                                  value edit can move the key, so it is gated
 *                                  behind the guarded update() family.
 *   When the value region is disjoint from the key ((A)/(B)), KeyDisjoint is
@@ -59,7 +59,7 @@
 * path:      /inc/djinterp/cpp/container/registry/registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.11
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -69,7 +69,7 @@ TABLE OF CONTENTS
     -----------------------------
 2.  REGISTRY (class)
     ----------------
-3.  KV PROJECTIONS + kv_registry
+3.  KV PROJECTIONS + DKvRegistry
     ----------------------------
 4.  make_registry
     -------------
@@ -97,8 +97,8 @@ TABLE OF CONTENTS
 #include "../container_failure.hpp"  // internal::container_fail
 #include "./registry_update.hpp"     // update_at, rekey strategies, sorted-key
                                      // kernel
-#include "../container_options.hpp"  // axis enums, options_container_base
-#include "../../meta/kv_pair.hpp"    // DKvPair (kv_registry)
+#include "../container_options.hpp"  // axis enums, DOptionsContainerBase
+#include "../../meta/kv_pair.hpp"    // DKvPair (DKvRegistry)
 
 
 NS_DJINTERP
@@ -108,6 +108,7 @@ NS_DJINTERP
 // 1.  is_registry (detection trait)
 //==============================================================================
 
+// forward declarations
 // DRegistry (fwd)
 template<typename    Record,
          typename    KeyProj,
@@ -655,10 +656,10 @@ private:
 
 
 //==============================================================================
-// 3.  KV PROJECTIONS + kv_registry
+// 3.  KV PROJECTIONS + DKvRegistry
 //==============================================================================
 
-// DKvKey / kv_value
+// DKvKey / DKvValue
 //   projections: the canonical Key x Val projections for a DKvPair record -
 // the key (.key, read only) and the value (.value, writable). Forwarding
 // call operators keep const-ness, so one functor serves reads and writes.
@@ -710,7 +711,7 @@ using DKvRegistry = DRegistry<DKvPair<Key, Value>,
 //==============================================================================
 
 // make_registry (kv)
-//   function: a unique-key kv_registry from a list of kv_pairs, deducing the
+//   function: a unique-key DKvRegistry from a list of kv_pairs, deducing the
 // key and value types.
 template<typename Key,
          typename Value>

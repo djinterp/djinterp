@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/cpp/container/array/cow_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -265,8 +265,8 @@ private:
 // 2.  TRAIT SPECIALIZATIONS (AXIS PRESERVATION)
 //==============================================================================
 //   the DCowArray's positional axes are inherited from the wrapped
-// array<...>, so each trait specialization defers to the trait's
-// value on the inner array<...>.
+// DArray<...>, so each trait specialization defers to the trait's
+// value on the inner DArray<...>.
 
 template<typename... Options>
 struct is_contiguous_array<DCowArray<Options...>> : is_contiguous_array<

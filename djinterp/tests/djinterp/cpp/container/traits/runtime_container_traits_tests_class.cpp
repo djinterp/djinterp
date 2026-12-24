@@ -6,10 +6,10 @@
 * path:      /tests/djinterp/cpp/container/traits/runtime_container_traits_tests_class.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // djinterp
-#include "runtime_container_traits_tests.hpp"
+#include "runtime_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -150,7 +150,7 @@ bool tests_runtime_container_class_verdicts()
 tests_runtime_container_class_life
   Verifies the one non-boolean member - the shared lifetime verdict itself.
   Tests the following:
-  - life restates container_lifetime, on a carrier for each of the four
+  - life restates DContainerLifetime, on a carrier for each of the four
     verdicts
   - it is the raw verdict and not a reduction of it: the aggregate carries the
     distinction between `none` and `compile_time` that is_runtime collapses,

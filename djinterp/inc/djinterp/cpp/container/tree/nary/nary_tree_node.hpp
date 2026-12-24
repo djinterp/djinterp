@@ -32,7 +32,7 @@
 *     - is_leaf(), is_root()        structural queries
 *     - child_count()               O(child_count) sibling walk
 *     - null_link()                 sentinel value (from DLinkedNode)
-*   Private interface (friended to nary_tree):
+*   Private interface (friended to DNaryTree):
 *     - parent_slot(), first_child_slot(),
 *       last_child_slot(), next_sibling_slot(),
 *       prev_sibling_slot()         mutable slot references for the
@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/cpp/container/tree/nary/nary_tree_node.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -92,12 +92,14 @@ TABLE OF CONTENTS
 
 NS_DJINTERP
 
+    // forward declarations
     // forward declaration so the base specialisation can name the
     // derived class as its link type
     template<typename Type>
     class DNaryTreeNode;
 
-    // forward declaration of nary_tree to friend it for slot access; the
+    // forward declarations
+    // forward declaration of DNaryTree to friend it for slot access; the
     // template parameters mirror nary_tree.hpp's signature - THREE POSITIONAL
     // POLICIES AND A TRAILING OPTION PACK. The pack is what carries the
     // framework's per-axis options (container_options.hpp) into the container,
@@ -115,7 +117,7 @@ NS_DJINTERP
         // DNaryLinkIndex
         //   enum: stable slot indices for the LCRS topology.
         // Names match the public link accessors and are used throughout
-        // nary_tree's link helpers.
+        // DNaryTree's link helpers.
         enum DNaryLinkIndex : std::size_t
         {
             nary_link_parent       = 0,
@@ -151,7 +153,7 @@ NS_DJINTERP
 
         // tree is friended so its link helpers can write the mutable slot
         // references without leaking those into the public API. The trailing
-        // pack matches nary_tree's option parameters; without it this names a
+        // pack matches DNaryTree's option parameters; without it this names a
         // DIFFERENT template and befriends nothing.
         template<typename, typename, typename, typename, typename...>
         friend class DNaryTree;
@@ -232,7 +234,7 @@ NS_DJINTERP
 
         // last_child
         //   returns the rightmost child link. Maintained eagerly by
-        // nary_tree's link helpers so that O(1) append is available.
+        // DNaryTree's link helpers so that O(1) append is available.
         D_CONSTEXPR
         link_type last_child() noexcept
         {

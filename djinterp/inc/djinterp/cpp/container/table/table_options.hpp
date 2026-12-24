@@ -10,11 +10,11 @@
 * strictness options, expressed in the [option] subframework's own DOption<> /
 * DOptionSet<> machinery.
 *   Two layers:
-*     1. The vocabulary - a family of plain enums (table_strictness,
-*        shape_policy, ...) naming the graded choices. Available on every
+*     1. The vocabulary - a family of plain enums (DTableStrictness,
+*        DShapePolicy, ...) naming the graded choices. Available on every
 *        standard, so a runtime parse context may read the same grades a
 *        compile-time option pack carries.
-*     2. The option surface - one key type (table_opt_key), a value carrier,
+*     2. The option surface - one key type (DTableOptKey), a value carrier,
 *        the DOption<> aliases, ready-made named options, defaults, and the
 *        compile-time readers (table_option_value + the per-category *_of<>
 *        shorthands) the two front ends consume. This layer rides on DOption<>'s
@@ -27,9 +27,9 @@
 * they tune independently (the "strictness for certain/all categories" of the
 * sketch). The open question a `| headers... ||||` (a multi-cell placeholder
 * over five cells) raises - error on a bad fit, ignore the overflow, or pad the
-* shortfall - is exactly table_strictness on the placeholder_fit key.
+* shortfall - is exactly DTableStrictness on the placeholder_fit key.
 *   One key type. DOptionSet requires every option in a set to share a key_type,
-* so every table option is an enumerator of the single table_opt_key enum; the
+* so every table option is an enumerator of the single DTableOptKey enum; the
 * value rides in the option's arg as an integral_constant. Container axis
 * options (container_options.hpp) carry a different key_type and so form a
 * separate pack - table_builder partitions the two before consuming each.
@@ -64,7 +64,7 @@
 * path:      /inc/djinterp/cpp/container/table/table_options.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.14
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -74,7 +74,7 @@ TABLE OF CONTENTS
     ------------------------------
 2.  DEFAULTS
     --------
-3.  table_opt_key
+3.  DTableOptKey
     -------------
 4.  OPTION SURFACE
     --------------
@@ -84,7 +84,7 @@ TABLE OF CONTENTS
     -----------
 7.  is_table_option
     ---------------
-8.  table_option_set
+8.  DTableOptionSet
     ----------------
 9.  AXIS PASS-THROUGH (the mixed-pack partition)
     --------------------------------------------
@@ -118,7 +118,7 @@ TABLE OF CONTENTS
     #include "../../option/option.hpp"      // DOption<>, is_option, is_option_v
     #include "../../option/option_set.hpp"  // DOptionSet<>, option_set_find /
                                             // contains
-    #include "../container_options.hpp"     // container_axis (the axis key
+    #include "../container_options.hpp"     // DContainerAxis (the axis key
                                             // type)
 #endif
 
@@ -225,7 +225,7 @@ enum class DAnchorPolicy
 //   These sit with the VOCABULARY, not with the option surface, and
 // deliberately: they are plain enum constants needing no DOption<> machinery,
 // and BOTH surfaces must read the same ones - the compile-time readers and the
-// text front end's runtime dialect (parse_grid_options), which is C++11. Gating
+// text front end's runtime dialect (DParseGridOptions), which is C++11. Gating
 // them on C++17 would have forced the runtime side to spell its own copy, which
 // is exactly the drift a single source of truth exists to prevent.
 
@@ -266,7 +266,7 @@ D_CONSTEXPR_INLINE_VAR DAnchorPolicy default_anchor =
 
 
 //==============================================================================
-// 3.  table_opt_key
+// 3.  DTableOptKey
 //==============================================================================
 
 // DTableOptKey
@@ -275,17 +275,17 @@ D_CONSTEXPR_INLINE_VAR DAnchorPolicy default_anchor =
 // value travels in the option's arg (section 4).
 enum class DTableOptKey
 {
-    cell_count,        // table_strictness: a row's width vs the declared
+    cell_count,        // DTableStrictness: a row's width vs the declared
                        // columns
-    placeholder_fit,   // table_strictness: a multi-cell placeholder vs its
+    placeholder_fit,   // DTableStrictness: a multi-cell placeholder vs its
                        // cells
-    type_conformance,  // type_policy:      text cell -> column type
-    shape,             // shape_policy:     admissible domain I_T
-    header,            // header_policy:    header rows and separator
-    domain,            // domain_policy:    cell-value interval
-    trim,              // trim_policy:      cell whitespace
-    pipe,              // pipe_policy:      row border delimiters
-    anchor             // anchor_policy:    merged-cell anchor
+    type_conformance,  // DTypePolicy:      text cell -> column type
+    shape,             // DShapePolicy:     admissible domain I_T
+    header,            // DHeaderPolicy:    header rows and separator
+    domain,            // DDomainPolicy:    cell-value interval
+    trim,              // DTrimPolicy:      cell whitespace
+    pipe,              // DPipePolicy:      row border delimiters
+    anchor             // DAnchorPolicy:    merged-cell anchor
 };
 
 
@@ -301,8 +301,8 @@ enum class DTableOptKey
 template<auto V>
 using table_opt_arg = std::integral_constant<decltype(V), V>;
 
-// DCellCountOpt / placeholder_fit_opt
-//   option: bind a table_strictness grade to a count-matching category.
+// DCellCountOpt / DPlaceholderFitOpt
+//   option: bind a DTableStrictness grade to a count-matching category.
 template<DTableStrictness S>
 using DCellCountOpt =
     DOption<DTableOptKey::cell_count, table_opt_arg<S>>;
@@ -311,8 +311,8 @@ template<DTableStrictness S>
 using DPlaceholderFitOpt =
     DOption<DTableOptKey::placeholder_fit, table_opt_arg<S>>;
 
-// DTypeOpt / shape_opt / header_opt / domain_opt / trim_opt / pipe_opt /
-//   anchor_opt option: bind a policy grade to its category.
+// DTypeOpt / DShapeOpt / DHeaderOpt / DDomainOpt / DTrimOpt / DPipeOpt /
+//   DAnchorOpt option: bind a policy grade to its category.
 template<DTypePolicy P>
 using DTypeOpt =
     DOption<DTableOptKey::type_conformance, table_opt_arg<P>>;
@@ -346,7 +346,7 @@ using DAnchorOpt =
 // 5.  NAMED OPTIONS
 //==============================================================================
 //   Ready-made options for the common choices, so a declaration reads plainly:
-//     DTableBuilder<columns<...>, allow_jagged, lenient_counts>
+//     DTableBuilder<DColumns<...>, DAllowJagged, DLenientCounts>
 //   Only the frequent picks are named; the section-4 aliases cover the rest.
 
 using DStrictCounts     = DCellCountOpt<DTableStrictness::exact>;
@@ -529,7 +529,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // is_table_option
-//   trait: true iff Type is an DOption<> keyed by table_opt_key - a member of
+//   trait: true iff Type is a DOption<> keyed by DTableOptKey - a member of
 // this vocabulary, as opposed to a container axis option or a foreign option.
 // table_builder partitions a mixed option pack on this trait.
 template<typename Type>
@@ -544,7 +544,7 @@ D_CONSTEXPR bool is_table_option_v = is_table_option<Type>::value;
 
 
 //==============================================================================
-// 8.  table_option_set
+// 8.  DTableOptionSet
 //==============================================================================
 
 NS_INTERNAL
@@ -587,14 +587,14 @@ D_CONSTEXPR bool is_table_option_pack_v =
 //   type: the set of table options. A plain alias over DOptionSet<> -
 // IDENTITY, not a subclass - so the section-6 readers (which pattern-match
 // DOptionSet<>) consume it directly. Every entry shares key_type
-// table_opt_key, so DOptionSet's single-key-type check rejects a stray foreign
+// DTableOptKey, so DOptionSet's single-key-type check rejects a stray foreign
 // option for free; is_table_option_pack above is the tighter, intent-pinning
 // check for table_builder to assert on.
 //
 // Example:
-//   using opts = table_option_set<allow_jagged, lenient_counts, trim_cells>;
-//   static_assert(shape_of<opts> == shape_policy::jagged);
-//   static_assert(cell_count_of<opts> == table_strictness::lenient);
+//   using opts = DTableOptionSet<DAllowJagged, DLenientCounts, DTrimCells>;
+//   static_assert(shape_of<opts> == DShapePolicy::jagged);
+//   static_assert(cell_count_of<opts> == DTableStrictness::lenient);
 template<typename... Options>
 using DTableOptionSet = DOptionSet<Options...>;
 
@@ -607,7 +607,7 @@ using DTableOptionSet = DOptionSet<Options...>;
 // positions of container_options.hpp - lifetime, bounds, ordering, ...). They
 // cannot share a set: DOptionSet resolves keys with == and so requires one
 // key_type per set, and the two vocabularies key off different enums
-// (table_opt_key vs container_axis). A mixed pack is therefore PARTITIONED -
+// (DTableOptKey vs DContainerAxis). A mixed pack is therefore PARTITIONED -
 // each half lifted into its own set - and each half read by its own reader (the
 // section-6 *_of<> shorthands here; container_axis_value_v there).
 //
@@ -617,12 +617,12 @@ using DTableOptionSet = DOptionSet<Options...>;
 //
 // Example:
 //   //   a jagged-tolerant declaration whose container must read as bounded
-//   using pack = ...<allow_jagged,
+//   using pack = ...<DAllowJagged,
 // DContainerOptBounds<DContainerBounds::bounded>>;
 //   using t_opts = select_table_options_t<pack...>;   // -> the table policies
 //   using a_opts = select_axis_options_t<pack...>;    // -> the container axes
 //   shape_of<t_opts>;                                  // jagged
-//   container_axis_value_v<a_opts, container_axis::bounds,
+//   container_axis_value_v<a_opts, DContainerAxis::bounds,
 // DContainerBounds::unbounded>;
 
 NS_INTERNAL
@@ -646,7 +646,7 @@ NS_INTERNAL
 NS_END  // internal
 
 // is_container_axis_option
-//   trait: true iff Type is an DOption<> keyed by container_axis - a
+//   trait: true iff Type is a DOption<> keyed by DContainerAxis - a
 // universal axis position (container_options.hpp), as opposed to a table
 // policy.
 template<typename Type>
@@ -668,6 +668,7 @@ NS_INTERNAL
     // option subframework's own tuple_to_option_set_t lives in
     // option_builder.hpp, which drags in the meta partition machinery this
     // header does not need).
+    // forward declarations
     template<typename Tuple>
     struct lift_to_set;
 
@@ -685,6 +686,7 @@ NS_INTERNAL
     // The
     // conditional picks the recursive step WITHOUT instantiating the branch
     // not taken, so a rejected entry costs nothing.
+    // forward declarations
     template<template<typename> class Pred,
              typename                 Acc,
              typename...              Rest>
@@ -757,14 +759,14 @@ D_CONSTEXPR bool is_any_table_config_v = is_any_table_config<Type>::value;
 #if D_INTERNAL_TABLE_CONCEPTS
 
 // TableOption
-//   concept: satisfied iff Type is a table option (keyed by table_opt_key).
+//   concept: satisfied iff Type is a table option (keyed by DTableOptKey).
 // Parallels is_table_option_v.
 template<typename Type>
 concept TableOption = is_table_option_v<Type>;
 
 // ContainerAxisOption
 //   concept: satisfied iff Type is a universal axis option (keyed by
-// container_axis). Parallels is_container_axis_option_v.
+// DContainerAxis). Parallels is_container_axis_option_v.
 template<typename Type>
 concept ContainerAxisOption = is_container_axis_option_v<Type>;
 

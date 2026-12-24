@@ -58,7 +58,7 @@
 * path:      /inc/djinterp/cpp/container/traits/container_comparison_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -92,9 +92,9 @@ TABLE OF CONTENTS
 #include <type_traits>  // std::integral_constant
 // djinterp
 #include "../../djinterp.hpp"                   // framework root
-#include "../../meta/lifetime.hpp"              // lifetime, is_compile_time
-#include "../../meta/storage.hpp"               // storage_duration, storage_of
-#include "../../meta/multiplicity.hpp"          // multiplicity_kind
+#include "../../meta/lifetime.hpp"              // DLifetime, is_compile_time
+#include "../../meta/storage.hpp"               // DStorageDuration, storage_of
+#include "../../meta/multiplicity.hpp"          // DMultiplicityKind
 #include "./constexpr_container_traits.hpp"     // container_lifetime_of
 #include "./iterable_container_traits.hpp"      // is_iterable_container,
                                                 // iteration_mode_of

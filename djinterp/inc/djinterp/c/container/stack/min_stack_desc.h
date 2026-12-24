@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/c/container/stack/min_stack_desc.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -88,6 +88,7 @@ D_EXTERN_C_BEGIN
 //------------------------------------------------------------------------------
 // dj_min_stack_desc
 //   struct: a stack of numbers and the receiver that speaks for it.
+// forward declarations
 struct dj_min_stack_desc;
 
 // 1.2    Making and freeing

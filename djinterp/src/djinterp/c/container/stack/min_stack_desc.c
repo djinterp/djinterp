@@ -17,7 +17,7 @@
 * path:      /src/djinterp/c/container/stack/min_stack_desc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // corresponding header
 // std
@@ -144,6 +144,7 @@ d_internal_min_stack_put(
                ? -1 : 0;
 }
 
+// forward declarations
 /**
  * @brief The stack's values, bottom first, as copies (DS118 A): each taken
  *        off, then put back.
@@ -315,6 +316,7 @@ d_internal_min_stack_same(
     return 1;
 }
 
+// forward declarations
 /**
  * @brief The stack's receiver: a meaning taken as a command, a sequence of
  *        commands, the stack's naming, or a question, and answered, done or
@@ -343,6 +345,7 @@ d_internal_min_stack_accept(
     struct dj_desc_reply*      _reply
 );
 
+// forward declarations
 /**
  * @brief What a question that asks which of several is meant calls the stack
  *        (DS92 A): its name, (name todo), while it has one.
@@ -3084,6 +3087,7 @@ d_internal_min_stack_np_of(
                                        _dets) == NULL);
 }
 
+// forward declarations
 /**
  * @brief How many numbers are on the stack, said: "There are two numbers on
  *        the stack." (defined in section 5).

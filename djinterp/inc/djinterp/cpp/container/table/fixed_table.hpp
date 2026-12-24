@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/table/fixed_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -78,10 +78,10 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../djinterp.hpp"                      // framework root
 #include "../container_failure.hpp"                // internal::container_fail
-#include "./table_base.hpp"                        // table_base, row/column
+#include "./table_base.hpp"                        // DTableBase, row/column
                                                    // views
 #include "../container_options.hpp"                // axis enums, options base
-#include "../traits/mutable_container_traits.hpp"  // mutability grade
+#include "../traits/mutable_container_traits.hpp"  // DMutability grade
 #include "../../binary/encode_options.hpp"         // enc_tau<E>,
                                                    // put_length<L,E>, serial
                                                    // enums
@@ -109,6 +109,7 @@ NS_DJINTERP
 
 // DFixedTable (fwd)
 //   class: forward declaration for the detection trait below.
+// forward declarations
 template<typename    Type,
          std::size_t Rows,
          std::size_t Cols,

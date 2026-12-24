@@ -23,15 +23,15 @@
 *     - Constexpr option queries: compile-time option lookup
 *       and validation over data()
 *   Design. Three layers, following the array CRTP pattern:
-*     array_options_constexpr_base<D> - constexpr layer
+*     DArrayOptionsConstexprBase<D> - constexpr layer
 *       Compile-time option predicates over data(): constexpr_find_option,
 *       constexpr_has_option, constexpr_count_options,
 *       constexpr_all_configured.
-*     array_options_immutable_base<D> - read-only runtime layer
+*     DArrayOptionsImmutableBase<D> - read-only runtime layer
 *       Option lookup, export, and query without modification: option_at,
 *       find_option, find_option_index, count_options, option_range,
 *       to_option_vector, has_option, options_match.
-*     array_options_mutable_base<D> - mutating layer
+*     DArrayOptionsMutableBase<D> - mutating layer
 *       In-place option modification and bulk application: set_option_at,
 *       apply_option_range, bulk_set_options, clear_options, remove_option_at,
 *       configure_from.
@@ -61,17 +61,17 @@
 * path:      /inc/djinterp/cpp/container/array/array_option_view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.29
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  array_options_constexpr_base (CRTP) - CONSTEXPR LAYER
+1.  DArrayOptionsConstexprBase (CRTP) - CONSTEXPR LAYER
     -----------------------------------------------------
-2.  array_options_immutable_base (CRTP) - RUNTIME IMMUTABLE
+2.  DArrayOptionsImmutableBase (CRTP) - RUNTIME IMMUTABLE
     -------------------------------------------------------
-3.  array_options_mutable_base (CRTP) - MUTATING LAYER
+3.  DArrayOptionsMutableBase (CRTP) - MUTATING LAYER
     --------------------------------------------------
 4.  FREE-FUNCTION OPTION LOOKUP
     ---------------------------
@@ -105,7 +105,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  array_options_constexpr_base (CRTP) - CONSTEXPR LAYER
+// 1.  DArrayOptionsConstexprBase (CRTP) - CONSTEXPR LAYER
 //==============================================================================
 // Compile-time option predicates.  All methods operate via
 // data() + size() and are fully constexpr.
@@ -274,7 +274,7 @@ public:
 
 
 //==============================================================================
-// 2.  array_options_immutable_base (CRTP) - RUNTIME IMMUTABLE
+// 2.  DArrayOptionsImmutableBase (CRTP) - RUNTIME IMMUTABLE
 //==============================================================================
 // Read-only option operations that query, look up, and export
 // option data.  No modification of the source.
@@ -554,7 +554,7 @@ public:
 
 
 //==============================================================================
-// 3.  array_options_mutable_base (CRTP) - MUTATING LAYER
+// 3.  DArrayOptionsMutableBase (CRTP) - MUTATING LAYER
 //==============================================================================
 // In-place option modification and bulk application.
 

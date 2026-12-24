@@ -7,7 +7,7 @@
 * O(1) splice / per-iterator erase / per-iterator insert given an iterator
 * handle.
 *   The traits are independent of any specific list implementation. They detect
-* std::list and std::forward_list as readily as our djinterp::linked_list, and
+* std::list and std::forward_list as readily as our djinterp::DLinkedList, and
 * will detect skip_list / unrolled_linked_list when those land - anything that
 * exposes the canonical list operation set.
 *   list_traits.hpp sits one level above linked_list_traits.hpp:
@@ -16,7 +16,7 @@
 * which list operations are supported (splice, merge, sort, unique, remove). A
 * type that satisfies is_linked_list will normally also satisfy
 * is_list_container, but the inverse does not hold - std::list is a
-* list_container but is not a linked_list under our trait family because its
+* list_container but is not a DLinkedList under our trait family because its
 * node type is implementation-private.
 *   Portability. C++11 baseline. All `_v` aliases gated on
 * D_ENV_CPP_FEATURE_LANG_VARIABLE_TEMPLATES. C++20 concepts live in
@@ -28,7 +28,7 @@
 * ----------
 *   Include it and ask is_list_container, is_spliceable_list, is_mergeable_list,
 * is_sortable_list, is_node_stable_list and the rest (of std::list as readily as
-* of a linked_list), or use the enable_if_*_list_t aliases.
+* of a DLinkedList), or use the enable_if_*_list_t aliases.
 *
 * OPTIONS
 * -------
@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/cpp/container/list/list_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -134,7 +134,7 @@ NS_INTERNAL
         }
     };
 
-    // splice — std::list / linked_list signature: void splice(iterator,
+    // splice — std::list / DLinkedList signature: void splice(iterator,
     // list&) — the core list operation that makes a container "list-
     // like".  We probe the (it, list&) form; lists that only expose
     // splice_after (std::forward_list-style) are caught by a separate
@@ -720,7 +720,7 @@ struct is_full_list
 
 // list_class
 //   struct: comprehensive aggregation of a type's list-related classification.
-// Mirrors linked_list_class<T> / radix_tree_class<T> /
+// Mirrors DLinkedListClass<T> / radix_tree_class<T> /
 // tree_container_class<T>.
 template<typename Type>
 struct list_class

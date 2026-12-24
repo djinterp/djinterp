@@ -4,12 +4,12 @@
 * DEnumMap: a map keyed by an enumeration, over any backing.
 *   A map whose key type is constrained to be an enumeration (scoped or
 * unscoped). Values have a fixed, template-parameterized type - consequently, an
-* enum_map always has homogeneous values.
-*   enum_map participates fully in the djinterp container trait system:
-*     - DContainerClass<enum_map<E,V>>   classifies along the 12 axes.
-*     - map_class<enum_map<E,V>>         classifies map-specific capabilities.
+* DEnumMap always has homogeneous values.
+*   DEnumMap participates fully in the djinterp container trait system:
+*     - DContainerClass<DEnumMap<E,V>>   classifies along the 12 axes.
+*     - DMapClass<DEnumMap<E,V>>         classifies map-specific capabilities.
 *     - container_cast, views, iterators all work.
-*   An enum_map is a backed container. It delegates storage to a Backing
+*   A DEnumMap is a backed container. It delegates storage to a Backing
 * template parameter, defaulting to std::vector<DEnumStored<Enum, Value>>, a
 * vector of std::pair<Enum, Value>: the stored key is not const, so the vector
 * can move its elements down when one is erased.
@@ -21,12 +21,12 @@
 * enum to its underlying index. This module provides the general sparse-enum
 * case.
 *   Element types:
-*     enum_entry<E, V>   - type alias for std::pair<const E, V>.
+*     DEnumEntry<E, V>   - type alias for std::pair<const E, V>.
 *                            This is the value_type of the container.
 *     DEnumStored<E, V>  - type alias for std::pair<E, V>, the element the
 *                            default backing stores; iterators yield it.
 *     The user may insert elements as:
-*       - enum_entry<E, V> directly,
+*       - DEnumEntry<E, V> directly,
 *       - std::pair<const E, V> (identical to above),
 *       - via insert(key, value) convenience overload.
 *   Template parameters:
@@ -40,7 +40,7 @@
 *     djinterp.hpp                   - namespace macros, clean_t
 *     type_traits.hpp                - detection idiom
 *     container_traits.hpp           - container classification
-*     map.hpp                        - map_overlay_base, vocabulary types
+*     map.hpp                        - DMapOverlayBase, vocabulary types
 *     map_traits.hpp                 - map structural traits
 *     enum_map_traits.hpp            - enum-keyed map traits, enum_info
 *
@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/enum_map.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -71,7 +71,7 @@ TABLE OF CONTENTS
 =================
 1.  VOCABULARY TYPES
     ----------------
-2.  enum_map CLASS
+2.  DEnumMap CLASS
     --------------
 3.  DEDUCTION GUIDES (C++17)
     ------------------------
@@ -99,9 +99,9 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"              // framework root
 #include "../traits/container_traits.hpp"  // forward, through
                                            // iterator_traits.hpp
-#include "map_traits.hpp"                  // re-exported: map_class
+#include "map_traits.hpp"                  // re-exported: DMapClass
 #include "enum_map_traits.hpp"             // re-exported: enum_info,
-                                           // enum_map_class
+                                           // DEnumMapClass
 #include "./map.hpp"                       // DMapOverlayBase, DMapEntry, NS_MAP
 
 
@@ -116,7 +116,7 @@ NS_MAP
 
 // DEnumEntry
 //   type: canonical entry type for an enum-keyed map. Identical to
-// map_entry<E, V> but provided for clarity at the call site.
+// DMapEntry<E, V> but provided for clarity at the call site.
 template<typename Enum,
          typename Value>
 using DEnumEntry = DMapEntry<Enum, Value>;
@@ -132,13 +132,13 @@ using DEnumStored = std::pair<Enum, Value>;
 
 
 //==============================================================================
-// 2.  enum_map CLASS
+// 2.  DEnumMap CLASS
 //==============================================================================
 
 // DEnumMap
 //   class: a map container with an enumeration key type.
 // Delegates storage to Backing and inherits map semantics from
-// map_overlay_base via CRTP. static_assert enforces that Enum is an
+// DMapOverlayBase via CRTP. static_assert enforces that Enum is an
 // enumeration type. All map operations (find, insert, erase, contains, at,
 // count) are provided by the CRTP base.
 // This class adds:
@@ -426,7 +426,7 @@ DEnumMap(
 //==============================================================================
 
 // make_enum_map
-//   factory: creates an enum_map from an initializer list.
+//   factory: creates a DEnumMap from an initializer list.
 template<typename Enum,
          typename Value>
 constexpr
@@ -439,7 +439,7 @@ make_enum_map(
 }
 
 // make_enum_map (empty)
-//   factory: creates an empty enum_map.
+//   factory: creates an empty DEnumMap.
 template<typename Enum,
          typename Value>
 constexpr

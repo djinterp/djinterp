@@ -27,7 +27,7 @@
 *                                              node_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -59,13 +59,13 @@ VII.  Test declarations
 #define DJINTERP_TESTS_NODE_CONTAINER_TRAITS_ 1
 
 // std
-#include <cstddef>
-#include <cstdio>
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <type_traits>
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/node_container_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/node_container_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module
@@ -612,6 +612,7 @@ struct DNctPolicyNonstaticOwns
 // nct_policy_incomplete
 //   struct: declared and never defined - the local stand-in for djinterp's
 // three forward-declared policies.
+// forward declarations
 struct nct_policy_incomplete;
 
 // DNctWithOwningPolicy

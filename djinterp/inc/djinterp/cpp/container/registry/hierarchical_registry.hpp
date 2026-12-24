@@ -2,7 +2,7 @@
 * djinterp [container]                                 hierarchical_registry.hpp
 *
 * DHierarchicalRegistry: a registry whose cells are values or sub-registries.
-*   hierarchical_registry - a registry that nests (the Structure axis). The
+*   DHierarchicalRegistry - a registry that nests (the Structure axis). The
 * Structure section factors a container's component type as the composite
 *       T  ~=  tau  +  F[T]        (a leaf summand + a node summand),
 * the node summand present exactly where nesting occurs; the depth d counts
@@ -11,7 +11,7 @@
 * the F[T] summand) - the composite pattern, so navigation treats a value and a
 * sub-registry alike. A real registry (HKEY\..., a config tree, a filesystem) is
 * exactly this: keys naming values or further keyed sub-trees.
-*   Flat is the degenerate case. A hierarchical_registry all of whose cells are
+*   Flat is the degenerate case. A DHierarchicalRegistry all of whose cells are
 * leaves has depth 1 - the single element-level L_1 - and behaves as a flat
 * keyed map. Depth grows only where a cell is a node; the general (composite)
 * depth is a property of values, a runtime quantity (depth()), not fixed by the
@@ -61,7 +61,7 @@
 * path:      /inc/djinterp/cpp/container/registry/hierarchical_registry.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -69,9 +69,9 @@ TABLE OF CONTENTS
 =================
 1.  is_hierarchical_registry (detection trait)
     ------------------------------------------
-2.  hierarchical_registry (class)
+2.  DHierarchicalRegistry (class)
     -----------------------------
-3.  hkey_registry
+3.  DHkeyRegistry
     -------------
 */
 
@@ -97,7 +97,7 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"                      // framework root
 #include "../container_failure.hpp"                // internal::container_fail
 #include "../container_options.hpp"                // axis enums
-#include "../../meta/hierarchical.hpp"             // hierarchical structure tag
+#include "../../meta/hierarchical.hpp"  // DHierarchical structure tag
 #include "../../../c/container/container_codes.h"  // dj_container_status
 // re_std
 #include "../../../../re_std/cpp/expected/expected.hpp"    // re_std::expected
@@ -111,6 +111,7 @@ NS_DJINTERP
 // 1.  is_hierarchical_registry (detection trait)
 //==============================================================================
 
+// forward declarations
 // DHierarchicalRegistry (fwd)
 template<typename Key,
          typename Value,
@@ -147,12 +148,12 @@ inline constexpr bool is_hierarchical_registry_v =
 
 
 //==============================================================================
-// 2.  hierarchical_registry (class)
+// 2.  DHierarchicalRegistry (class)
 //==============================================================================
 
 // DHierarchicalRegistry
 //   class: a keyed, sorted node whose cells are leaves (value : Value) or
-// nodes (a child hierarchical_registry). One class is every level of the tree.
+// nodes (a child DHierarchicalRegistry). One class is every level of the tree.
 template<typename Key,
          typename Value,
          typename KeyCompare = std::less<>,
@@ -910,7 +911,7 @@ public:
     }
 };
 
-// swap (free) - ADL swap for hierarchical_registry.
+// swap (free) - ADL swap for DHierarchicalRegistry.
 template<typename K,
          typename V,
          typename KC,
@@ -927,7 +928,7 @@ swap(
 
 
 //==============================================================================
-// 3.  hkey_registry
+// 3.  DHkeyRegistry
 //==============================================================================
 
 // DHkeyRegistry

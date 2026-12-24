@@ -17,7 +17,7 @@
 *       specialization over void_t. No struct wrapper, no ::value, no _v.
 *       Usable directly in if-constexpr, static_assert, and enable_if. Requires
 *       C++17.
-*   Additionally: map_class<T> aggregates all detection results into a single
+*   Additionally: DMapClass<T> aggregates all detection results into a single
 * classification struct, following the same pattern as DContainerClass<T>,
 * container_binary_class<T>, etc.
 *   Detection axes:
@@ -63,7 +63,7 @@
 * path:      /inc/djinterp/cpp/container/map/map_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -79,7 +79,7 @@ TABLE OF CONTENTS
     2.  Lookup capabilities
     3.  Mutation capabilities
     4.  Compound capability tags
-4.  COMBINED CLASSIFICATION (map_class)
+4.  COMBINED CLASSIFICATION (DMapClass)
     -----------------------------------
 */
 
@@ -893,7 +893,7 @@ constexpr bool map_does_full_mutation =
 
 
 //==============================================================================
-// 4.  COMBINED CLASSIFICATION (map_class)
+// 4.  COMBINED CLASSIFICATION (DMapClass)
 //==============================================================================
 
 // DMapClass

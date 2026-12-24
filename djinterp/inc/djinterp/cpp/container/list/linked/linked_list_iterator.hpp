@@ -2,7 +2,7 @@
 * djinterp [container]                                  linked_list_iterator.hpp
 *
 * DLinkedListIterator: one iterator for every linked-list topology.
-*   This header provides a single iterator class template, linked_list_iterator,
+*   This header provides a single iterator class template, DLinkedListIterator,
 * that adapts itself - through node-trait introspection - to the topology of the
 * underlying node:
 *     - singly-linked : forward_iterator_tag
@@ -44,7 +44,7 @@
 * path:      /inc/djinterp/cpp/container/list/linked/linked_list_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -53,7 +53,7 @@ TABLE OF CONTENTS
 1.  ITERATOR-CATEGORY DISPATCH
     --------------------------
     1.  Advancement policies
-2.  linked_list_iterator
+2.  DLinkedListIterator
     --------------------
     1.  Standard iterator type aliases
     2.  Constructors
@@ -241,7 +241,7 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  linked_list_iterator
+// 2.  DLinkedListIterator
 //==============================================================================
 
 // DLinkedListIterator
@@ -265,7 +265,7 @@ class DLinkedListIterator
 {
     // Reverse iteration is only meaningful when the underlying node shape
     // supports backward traversal. Without this guard a user
-    // could construct linked_list_iterator<SinglyNode, false, true> and have
+    // could construct DLinkedListIterator<SinglyNode, false, true> and have
     // ++ silently no-op via the catch-all step helper. Failing fast at
     // instantiation is preferable.
     static_assert(
@@ -300,7 +300,7 @@ public:
 
     // 2.2    Constructors
     //--------------------------------------------------------------------------
-    // linked_list_iterator
+    // DLinkedListIterator
     //   constructor: end-iterator (null current).
     constexpr
     DLinkedListIterator() noexcept
@@ -309,7 +309,7 @@ public:
           m_origin(nullptr)
     {}
 
-    // linked_list_iterator
+    // DLinkedListIterator
     //   constructor: from a starting node. Used by begin() / end() factories.
     // _origin is non-null for circular lists; the iterator considers itself
     // "at end" when it returns to the origin after at least one advance.
@@ -324,7 +324,7 @@ public:
           m_origin(_origin)
     {}
 
-    // linked_list_iterator
+    // DLinkedListIterator
     //   constructor: a const iterator from the mutable iterator at the same
     // place, as a standard container's iterator converts to its
     // const_iterator, so that insert(begin(), ...) takes either.
@@ -720,7 +720,7 @@ private:
 //==============================================================================
 
 // DConstLinkedListIterator
-//   alias: const variant of linked_list_iterator.
+//   alias: const variant of DLinkedListIterator.
 template<typename Node>
 using DConstLinkedListIterator =
     DLinkedListIterator<Node, true, false>;

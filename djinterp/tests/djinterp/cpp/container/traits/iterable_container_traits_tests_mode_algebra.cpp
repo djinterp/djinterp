@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [container]          iterable_container_traits_tests_mode_algebra.cpp
 *
-*   Section 3, value level - the iteration_mode vocabulary and its capability
+*   Section 3, value level - the DIterationMode vocabulary and its capability
 * order, all plain constexpr over the three-valued enum and so exercised
 * exhaustively.  iteration_mode_name spells a mode; the three is_*_mode predicates
 * recognise each value; mode_grants_observation / mode_grants_mutation are the two
@@ -18,12 +18,12 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/iterable_container_traits_tests_mode_algebra.cpp
 * link(s):   TBA
-* author(s): unit-test suite                                        created: TBA
-*                                                            revised: 2026.12.21
+* author(s): unit-test suite                                 created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // djinterp
-#include "iterable_container_traits_tests.hpp"
+#include "iterable_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

@@ -5,15 +5,15 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_profile.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>
-#include <type_traits>
+#include <type_traits>  // std::integral_constant, std::is_empty, std::is_same
 #include <vector>
 // djinterp
-#include "container_comparison_traits_tests.hpp"
+#include "container_comparison_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -436,8 +436,8 @@ tests_profile_value_companions
   Tests the following:
   - refinement_of_v, realization_equal_v and realization_comparable_v each carry
     the same value as their trait
-  - refinement_of_v is typed order_relation, not bool - it cannot be folded into a
-    boolean expression by accident, which is precisely the mistake
+  - refinement_of_v is typed DOrderRelation, not bool - it cannot be folded into
+    a boolean expression by accident, which is precisely the mistake
     realization_comparable exists to prevent
 */
 bool tests_profile_value_companions()
@@ -474,7 +474,7 @@ bool tests_profile_value_companions()
     D_CCM_CHECK((realization_equal_v<DRuntimeSeq, DNestedSeq>));
     D_CCM_CHECK((!realization_comparable_v<static_seq, dynamic_seq>));
 
-    // refinement_of_v is an order_relation, the other two are bools
+    // refinement_of_v is a DOrderRelation, the other two are bools
     D_CCM_CHECK((std::is_same<
                     decltype(refinement_of_v<DCompileSeq, DRuntimeSeq>),
                     const DOrderRelation>::value));

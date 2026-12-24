@@ -12,7 +12,7 @@
 * container is unordered or ordered, and only then what it guarantees.
 *
 *   THE READING TO GET RIGHT is that "sorted" and "enumerates in sorted order"
-* are DIFFERENT questions here.  sortedness::sorted means an ORDERED container
+* are DIFFERENT questions here.  DSortedness::sorted means an ORDERED container
 * whose positions are maintained in comparator order.  A std::set has no
 * positions at all, so it is not sorted in that sense - it is monotone, and
 * monotone is a state of is_unsorted_container.  Yet it does admit sorted
@@ -39,7 +39,7 @@
 *                                           sorted_container_traits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -71,24 +71,24 @@ VII.  Test declarations
 #define DJINTERP_TESTS_SORTED_CONTAINER_TRAITS_ 1
 
 // std
-#include <array>
+#include <array>  // std::array
 #include <cstddef>
-#include <cstdio>
-#include <cstring>
-#include <functional>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
+#include <cstdio>  // std::printf
+#include <cstring>  // std::strcmp
+#include <functional>  // std::less
+#include <list>  // std::list
+#include <map>  // std::map
+#include <set>  // std::set, std::multiset
+#include <string>  // std::string
 #include <type_traits>
-#include <unordered_map>
-#include <unordered_set>
-#include <utility>
-#include <vector>
+#include <unordered_map>  // std::unordered_map
+#include <unordered_set>  // std::unordered_set
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "../../../../../inc/djinterp/cpp/djinterp.hpp"
+#include "../../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #ifndef DTEST_SPEC_MODE
-#include "../../../../../inc/djinterp/cpp/container/traits/sorted_container_traits.hpp"
+#include "../../../../../inc/djinterp/cpp/container/traits/sorted_container_traits.hpp"  // the header under test
 #endif
 #ifdef DTEST_SPEC_MODE
 #include "../../../../../inc/djinterp/modules/test/cpp/test_defaults.hpp"  // DModuleSpec, run_module

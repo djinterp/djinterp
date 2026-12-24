@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/cpp/container/traits/node_container_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -275,6 +275,7 @@ enum class DOwnershipModel : re_std::uint8_t
     unknown    = 3      // has ownership_policy but unrecognized
 };
 
+// forward declarations
 // ownership policy tags
 //   Forward declarations of the policy types used by the ownership identity
 // checks below. Their definitions live in node_container.hpp; they are
@@ -366,7 +367,7 @@ struct is_owning_container<Type,
 #endif
 
 // is_unique_owning_container
-//   trait: true if Type uses unique_owning_policy.
+//   trait: true if Type uses DUniqueOwningPolicy.
 template<typename Type>
 struct is_unique_owning_container
 {
@@ -382,7 +383,7 @@ struct is_unique_owning_container
 #endif
 
 // is_shared_owning_container
-//   trait: true if Type uses shared_owning_policy. A shared entry set is what
+//   trait: true if Type uses DSharedOwningPolicy. A shared entry set is what
 // admits sharing in the monograph's sense (a node reached by several
 // references), i.e. a DAG or general graph rather than a tree.
 template<typename Type>

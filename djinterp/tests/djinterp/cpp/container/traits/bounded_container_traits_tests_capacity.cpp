@@ -5,17 +5,17 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/bounded_container_traits_tests_capacity.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <list>
-#include <tuple>
-#include <utility>
-#include <vector>
+#include <array>  // std::array
+#include <list>  // std::list
+#include <tuple>  // std::tuple
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "bounded_container_traits_tests.hpp"
+#include "bounded_container_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -274,7 +274,7 @@ tests_bounded_unbounded_exclusive
     checked across the whole fixture set rather than argued
   - types exist that are NEITHER: anything without a size() and without a bound.
     A caller writing `if (bounded) ... else ...` is therefore wrong; the third
-    state is what capacity_bound::unknown is for
+    state is what DCapacityBound::unknown is for
 */
 bool tests_bounded_unbounded_exclusive()
 {

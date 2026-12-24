@@ -53,7 +53,7 @@
 * path:      /inc/djinterp/cpp/container/table/table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.04
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -91,10 +91,10 @@ TABLE OF CONTENTS
 #include "../../djinterp.hpp"                      // framework root
 #include "../../../c/container/table/table_common.h"  // dj_table_status
 #include "../container_failure.hpp"                // internal::container_fail
-#include "./table_base.hpp"                        // table_base, row/column
+#include "./table_base.hpp"                        // DTableBase, row/column
                                                    // views
 #include "../container_options.hpp"                // axis enums, options base
-#include "../traits/mutable_container_traits.hpp"  // mutability grade
+#include "../traits/mutable_container_traits.hpp"  // DMutability grade
 #include "../../binary/encode_options.hpp"         // enc_tau<E>,
                                                    // put_length<L,E>, serial
                                                    // enums
@@ -115,6 +115,7 @@ NS_DJINTERP
 
 // DTable (fwd)
 //   class: forward declaration for the detection trait below.
+// forward declarations
 template<typename    Type,
          typename    DifferenceType,
          typename    SizeType,
@@ -998,7 +999,7 @@ public:
     // same-shape table over the image type sigma = f(tau). Size and
     // arrangement are preserved exactly; a non-monotone or non-injective _fn
     // may break sortedness or uniqueness. When sigma differs from tau the
-    // result is a fresh table<sigma> (a transform source builds the retyped
+    // result is a fresh DTable<sigma> (a transform source builds the retyped
     // image elsewhere).
     template<typename Fn>
     D_NODISCARD
@@ -1429,7 +1430,7 @@ swap(
 }
 
 // select_rows
-//   the external selection strategy: builds a fresh table<element_type> from
+//   the external selection strategy: builds a fresh DTable<element_type> from
 // the rows of any table-like source whose row view satisfies _pred. This is
 // how a filter SOURCE (static_table, fixed_table - fixed-shape, so unable to
 // receive an arbitrary sub-selection in place) feeds a selection: the

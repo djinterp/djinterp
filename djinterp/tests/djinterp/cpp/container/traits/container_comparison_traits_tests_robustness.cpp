@@ -6,14 +6,14 @@
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_robustness.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <type_traits>
-#include <utility>
+#include <type_traits>  // std::declval
+#include <utility>  // std::declval
 #include <vector>
 // djinterp
-#include "container_comparison_traits_tests.hpp"
+#include "container_comparison_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -307,9 +307,9 @@ tests_incomplete_type
   - lifetime_relation, DIterabilityRelation, DComparisonProfile and refinement_of
     HARD-ERROR, so they cannot be checked here at all
 
-  WHY.  The lifetime axis routes through container_lifetime (constexpr_container_
-  traits.hpp) -> lifetime_of (meta/lifetime.hpp) -> is_literal_type, which on
-  C++17+ is spelled
+  WHY.  The lifetime axis routes through DContainerLifetime
+  (constexpr_container_traits.hpp) -> lifetime_of (meta/lifetime.hpp) ->
+  is_literal_type, which on C++17+ is spelled
 
       std::is_scalar<T> ||
       ( std::is_trivially_destructible<T> &&
@@ -359,7 +359,7 @@ bool tests_incomplete_type()
     // all HARD ERRORS and cannot be named here.  Uncomment any of them to
     // reproduce:
     //
-    //   D_CCM_REL(order_relation::equivalent,
+    //   D_CCM_REL(DOrderRelation::equivalent,
     //             (refinement_of<incomplete, incomplete>::value));
     //
     //   error: invalid use of incomplete type 'struct ...::incomplete'
@@ -389,7 +389,7 @@ tests_trait_shape
     capacity_bound_of in bounded_container_traits.hpp.  A caller who wants to
     tag-dispatch on a refinement has to build the integral_constant by hand for
     these six and not for the others
-  - and the trap that makes it matter: order_relation::equivalent is ZERO, so
+  - and the trap that makes it matter: DOrderRelation::equivalent is ZERO, so
     `if (refinement_of<A, B>::value)` is false exactly when the two types AGREE.
     A bool trait would have made that impossible; a value trait with no conversion
     makes it a compile error, which is the next best thing - and it is worth

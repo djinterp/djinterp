@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/container/table/table_tests_builder.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.16
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -42,7 +42,7 @@ struct w1{}; struct x1{}; struct y1{}; struct z1{};
 struct w2{}; struct x2{}; struct y2{}; struct z2{};
 struct t1{}; struct t2{}; struct t3{}; struct t4{};
 
-//    DTableBuilder<columns<..4..>, columns<..3..>, columns<..5..>>
+//    DTableBuilder<DColumns<..4..>, DColumns<..3..>, DColumns<..5..>>
 using empty4d = DTableBuilder< DColumns<t1, t2, t3, t4>,
                                DColumns<t1, t2, t3>,
                                DColumns<t1, t2, t3, t4, t1> >;
@@ -54,7 +54,7 @@ using inferred = DTableBuilder< DColumns<t1, t2, t3, t4>,
                                       a1, b1, c1, d1,
                                       a2, b2, c2, d1 > >;
 
-//    mixing row<> and rows<>
+//    mixing DRow<> and DRows<>
 using mixed = DTableBuilder< DColumns<t1, t2, t3>,
                              DColumns<t1, t2, t3, t4>,
                              DRow< a1, b1, c1, w1, x1, y1, z1 >,
@@ -62,7 +62,7 @@ using mixed = DTableBuilder< DColumns<t1, t2, t3>,
                              DRows< a1, b1, c1, w1, x1, y1, z1,
                                    a2, b2, c2, w2, x2, y2, z2 > >;
 
-//    row<a2, DMergedCell<1,2,b2>, w2, x2, y2, z2>  ==  1+2+1+1+1+1 = 7
+//    DRow<a2, DMergedCell<1,2,b2>, w2, x2, y2, z2>  ==  1+2+1+1+1+1 = 7
 using merged = DTableBuilder< DColumns<t1, t2, t3>,
                               DColumns<t1, t2, t3, t4>,
                               DRow< a1, b1, c1, w1, x1, y1, z1 >,
@@ -73,7 +73,7 @@ using merged = DTableBuilder< DColumns<t1, t2, t3>,
 // the cell after the merge resumed at column 3, not column 2
 // row 0 is untouched: all singletons
 
-//    row<a4, b4, c4, DSplitCell<1,3,3,row<w4,x4,y4>>, z4>  == 1+1+1+3+1 = 7
+//    DRow<a4, b4, c4, DSplitCell<1,3,3,DRow<w4,x4,y4>>, z4>  == 1+1+1+3+1 = 7
 using with_split = DTableBuilder< DColumns<t1, t2, t3>,
                                   DColumns<t1, t2, t3, t4>,
                                   DRow< a1, b1, c1,
@@ -144,7 +144,7 @@ bool tests_table_builder_mixed_groups()
     D_TBL_CHECK(mixed::group_count == 2);  // two groups
     D_TBL_CHECK(mixed::rank == 3);  // 3 x 4 x n -> rank 3
     D_TBL_CHECK(mixed::width == 7);  // 3 + 4 = 7 columns
-    D_TBL_CHECK(mixed::height == 4);  // 2 row<> + (14 entries / 7 = 2) = 4
+    D_TBL_CHECK(mixed::height == 4);  // 2 DRow<> + (14 entries / 7 = 2) = 4
 
     return true;
 }
@@ -203,7 +203,7 @@ tests_table_builder_cell_wrapper
 */
 bool tests_table_builder_cell_wrapper()
 {
-    D_TBL_CHECK(with_cells::width == 3);  // cell<> spans 1
+    D_TBL_CHECK(with_cells::width == 3);  // DCell<> spans 1
     D_TBL_CHECK(with_cells::height == 1);  // one row
     D_TBL_CHECK(!with_cells::has_merges);  // no merges
     // cell unwraps

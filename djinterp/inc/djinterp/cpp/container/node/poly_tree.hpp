@@ -24,7 +24,7 @@
 * path:      /inc/djinterp/cpp/container/node/poly_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -237,7 +237,7 @@ NS_DJINTERP
         }
 
         // swap
-        //   method: exchanges contents with another poly_tree.
+        //   method: exchanges contents with another DPolyTree.
         D_CONSTEXPR
         void swap(
             DPolyTree& _other

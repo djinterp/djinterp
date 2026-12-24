@@ -27,17 +27,17 @@
 *                              container_memory_strategy_tests_container.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 // std
-#include <array>
-#include <memory>
-#include <tuple>
-#include <type_traits>
-#include <vector>
+#include <array>  // std::array
+#include <memory>  // std::allocator
+#include <tuple>  // std::tuple
+#include <type_traits>  // std::is_same, std::is_void
+#include <vector>  // std::vector
 // djinterp
-#include "container_memory_strategy_tests.hpp"
+#include "container_memory_strategy_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP

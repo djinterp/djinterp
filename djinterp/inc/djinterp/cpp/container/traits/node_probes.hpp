@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/container/traits/node_probes.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -75,7 +75,7 @@ NS_DJINTERP
 // has_parent_method
 //   trait: true if Type has a callable parent() method, asked of a Type
 // rvalue; has_parent_method<const T&> asks it of a const object, which is
-// container_traits' has_parent_accessor<T>.
+// container_traits' has_parent_method<T>.
 D_TYPE_TRAIT_TRUE(has_parent_method,
     decltype(std::declval<Type>().parent()))
 
@@ -86,7 +86,7 @@ D_TYPE_TRAIT_HAS_METHOD_WITH(has_add_child_method, add_child)
 
 // has_name_method
 //   trait: has_name_method<Type, Args...> is true if `name(Args...)` can be
-// called on an lvalue Type - has_name_method<const Tree, file_node_id> for a
+// called on an lvalue Type - has_name_method<const Tree, DFileNodeId> for a
 // file tree, whose name takes a node id.
 D_TYPE_TRAIT_HAS_METHOD_WITH(has_name_method, name)
 

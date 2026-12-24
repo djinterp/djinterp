@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/cpp/container/container_metadata_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -54,12 +54,12 @@ IV.   spec provider         (container_metadata_spec)
 #define DJINTERP_TESTS_CONTAINER_METADATA_TESTS_ 1
 
 // std
-#include <cstdio>
-#include <list>
+#include <cstdio>  // std::printf
+#include <list>  // std::list
 #include <map>
-#include <string>
+#include <string>  // std::string
 #include <type_traits>
-#include <utility>
+#include <utility>  // std::pair
 #include <vector>
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root

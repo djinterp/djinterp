@@ -5,18 +5,18 @@
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/traits/container_comparison_traits_tests_content.cpp
 * link(s):   TBA
-* author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+* author(s): TBA                                             created: 2026.10.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
 #include <array>
-#include <cstring>
+#include <cstring>  // std::strcmp
 #include <map>
 #include <set>
-#include <type_traits>
+#include <type_traits>  // std::underlying_type, std::is_enum
 #include <vector>
 // djinterp
-#include "container_comparison_traits_tests.hpp"
+#include "container_comparison_traits_tests.hpp"  // the suite's declarations
 
 
 NS_DJINTERP
@@ -24,7 +24,7 @@ NS_TESTING
 
 /*
 tests_content_level_enum
-  The content_level enum.
+  The DContentLevel enum.
   Tests the following:
   - scoped, four... five enumerators, all distinct
   - the VALUES are 0..4, IN COARSEST-TO-FINEST ORDER.  That is not cosmetic:
@@ -72,8 +72,8 @@ tests_content_level_name
   - an OUT-OF-RANGE value returns "str"
 
   THE FINDING.  The chain tests none, set, bag and seq, and falls through to
-  "str".  So a content_level nobody can interpret reads as the FINEST rung in the
-  hierarchy - the one that asserts the most.
+  "str".  So a DContentLevel nobody can interpret reads as the FINEST rung in
+  the hierarchy - the one that asserts the most.
 
   That is the wrong default, and it is the wrong default in the dangerous
   direction.  order_relation_name has the same shape and falls through to
@@ -84,7 +84,7 @@ tests_content_level_name
   Reachable only by an explicit cast today, so not a live bug.  But the fix is to
   move one arm:
 
-      : _l == content_level::str ? "str" : "none"
+      : _l == DContentLevel::str ? "str" : "none"
 
   and the checks below pin the current behaviour so that doing so is a visible
   change rather than a silent one.
@@ -332,8 +332,9 @@ tests_native_content_level_value_companion
   native_content_level_of_v.
   Tests the following:
   - the shorthand carries the same value as the trait, on every rung
-  - it is typed content_level, not int - so it cannot be folded into an arithmetic
-    expression by accident, which is exactly what content_level_rank is for
+  - it is typed DContentLevel, not int - so it cannot be folded into an
+    arithmetic expression by accident, which is exactly what content_level_rank
+    is for
 
   NOTE the shape: native_content_level_of exposes a `value` and a `_v` and NO
   `::type`.  Its neighbours do not agree with it - multiplicity_kind_of supplies a

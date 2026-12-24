@@ -6,20 +6,20 @@
 * path:      /tests/djinterp/cpp/container/traits/constexpr_container_traits_tests_stdlib.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // std
-#include <array>
-#include <deque>
-#include <list>
-#include <map>
-#include <set>
-#include <string>
-#include <tuple>
-#include <utility>
-#include <vector>
+#include <array>  // std::array
+#include <deque>  // std::deque
+#include <list>  // std::list
+#include <map>  // std::map
+#include <set>  // std::set
+#include <string>  // std::string
+#include <tuple>  // std::tuple, std::get
+#include <utility>  // std::pair
+#include <vector>  // std::vector
 // djinterp
-#include "constexpr_container_traits_tests.hpp"
+#include "constexpr_container_traits_tests.hpp"  // the suite's declarations
 #if D_ENV_LANG_IS_CPP20_OR_HIGHER
     // std
     #include <version>

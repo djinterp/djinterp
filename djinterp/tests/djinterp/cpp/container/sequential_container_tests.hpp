@@ -34,32 +34,32 @@
 * path:      /tests/djinterp/cpp/container/sequential_container_tests.hpp
 * link(s):   TBA
 * author(s): DTest suite                                     created: 2026.07.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_
 #define DJINTERP_TESTS_SEQUENTIAL_CONTAINER_TESTS_ 1
 
 // std
-#include <array>
-#include <cstddef>
-#include <cstdio>
+#include <array>  // std::array
+#include <cstddef>  // std::size_t
+#include <cstdio>  // std::printf
 #include <deque>
 #include <forward_list>
 #include <functional>
-#include <initializer_list>
+#include <initializer_list>  // std::initializer_list
 #include <list>
 #include <map>
 #include <set>
 #include <string>
-#include <type_traits>
+#include <type_traits>  // std::false_type, std::void_t, std::declval
 #include <unordered_map>
 #include <unordered_set>
-#include <utility>
-#include <vector>
+#include <utility>  // std::declval
+#include <vector>  // std::vector
 // djinterp
 // djinterp core is ALWAYS first and unconditional.
-#include <djinterp/cpp/djinterp.hpp>
+#include <djinterp/cpp/djinterp.hpp>  // framework root
 #ifndef DTEST_SPEC_MODE
 #include "../../../../inc/djinterp/cpp/container/sequential_container.hpp"                 // the header under test
 #endif

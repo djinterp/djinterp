@@ -17,7 +17,7 @@
 *        under a comment reading "Member type aliases required by is_radix_node
 *        detection" - but has_radix_children probes for a data member named
 *        children, and the node's data member was called child_ptrs. So
-*        is_radix_node<text_radix_node<V>> was false, and the comment had it
+*        is_radix_node<DTextRadixNode<V>> was false, and the comment had it
 *        exactly backwards. The array is now the member named `children`; the
 *        trait fires.
 *     3. std::string_view -> re_std::string_view, so the tree builds at C++14.
@@ -59,15 +59,15 @@
 * path:      /inc/djinterp/cpp/container/tree/radix/text_radix_tree.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.29
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
 TABLE OF CONTENTS
 =================
-1.  radix_child_map
+1.  DRadixChildMap
     ---------------
-2.  text_radix_node
+2.  DTextRadixNode
     ---------------
 3.  radix_storage_signals
     ---------------------
@@ -128,7 +128,7 @@ NS_DJINTERP
 
 
 //==============================================================================
-// 1.  radix_child_map
+// 1.  DRadixChildMap
 //==============================================================================
 // SEPARATION, AS A CHARACTERISTIC FUNCTION.
 
@@ -452,7 +452,7 @@ private:
 
 
 //==============================================================================
-// 2.  text_radix_node
+// 2.  DTextRadixNode
 //==============================================================================
 
 // DTextRadixNode
@@ -480,7 +480,7 @@ struct DTextRadixNode
 
     // THE MEMBER has_radix_children PROBES FOR. It used to be called
     // child_ptrs, with a *type alias* named `children` beside it - so the
-    // trait never fired and is_radix_node<text_radix_node<V>> was false.
+    // trait never fired and is_radix_node<DTextRadixNode<V>> was false.
     //   It used to be 256 POINTER SLOTS - 2048 bytes, 97% of the node,
     // whether the node had two children or none. It is now 256 BITS plus only
     // the children that exist. Same separation, same one-place-per-label: the
@@ -564,6 +564,7 @@ struct DTextRadixNode
 // storage, discipline NONE (the node slab IS the container's footprint) dynamic
 // -> allocator_type -> unbounded, dynamic storage, discipline INDIVIDUAL
 // (per-node new)
+// forward declarations
 template<bool        Fixed,
          typename    Node,
          std::size_t Capacity>

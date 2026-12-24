@@ -6,8 +6,8 @@
 * chain of components from a node back to its root. It is the exact converse of
 * tree_iterator.hpp, which walks the same relation downward, and between them
 * the two exhaust it.
-*     tree_iterator          the descent |> : root -> ... -> node (downward)
-*     path_iterator          the ascent  |>^-1: node -> ... -> root  (upward)
+*     DTreeIterator          the descent |> : root -> ... -> node (downward)
+*     DPathIterator          the ascent  |>^-1: node -> ... -> root  (upward)
 *   The spec (Structure, Addressability). Because the components of a container
 * form a finite tree, the path to a component exists and is unique:
 *       path(n)  =  ( c |> n_1 |> n_2 |> ... |> n_N ),      n_N = n
@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/cpp/container/iterator/path_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.12
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -188,7 +188,7 @@ path_level(
 //==============================================================================
 
 // path_iterator_end_tag
-//   struct: disambiguates the past-the-end constructor of path_iterator.
+//   struct: disambiguates the past-the-end constructor of DPathIterator.
 struct path_iterator_end_tag
 {};
 
@@ -229,7 +229,7 @@ public:
 
     // 2.1    Construction
     //--------------------------------------------------------------------------
-    // path_iterator (default)
+    // DPathIterator (default)
     //   a singular iterator addressing nothing. It compares equal only to
     // another singular iterator, never to a real traversal's end.
     DPathIterator()
@@ -240,7 +240,7 @@ public:
           m_level(0)
     {}
 
-    // path_iterator (begin)
+    // DPathIterator (begin)
     //   an iterator at _node, the first component of path(_node). If _node does
     // not reach _anchor it has no path to it, and the iterator is already at
     // its end.
@@ -260,7 +260,7 @@ public:
         m_settle_begin();
     }
 
-    // path_iterator (end)
+    // DPathIterator (end)
     //   the past-the-end iterator of any path anchored at _anchor.
     D_CONSTEXPR_CPP14
     DPathIterator(
@@ -496,7 +496,7 @@ public:
     using iterator   = DPathIterator<Policy, Container>;
     using index_type = typename Policy::index_type;
 
-    // path_view
+    // DPathView
     //   constructs a view of path(_node), anchored at _anchor.
     DPathView(
         Policy            _policy,
