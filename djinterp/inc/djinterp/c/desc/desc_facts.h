@@ -54,7 +54,7 @@
 * path:      /inc/djinterp/c/desc/desc_facts.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.12
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -272,6 +272,17 @@ typedef int (*fn_desc_describer)(const void*          _object,
 typedef int (*fn_desc_put)(void*       _context,
                            const char* _text,
                            size_t      _size);
+
+// D_INTERNAL_DESC_PUT_INLINE
+//   qualifier (internal): a put defined in a header, which is passed by its
+// address: inline, but never forced. D_INLINE forces inlining under GCC, and
+// GCC refuses, at -O1, to build a program in which an indirect call through a
+// text describer's put turns out to reach a forced function.
+#if D_ENV_LANG_USING_CPP
+    #define D_INTERNAL_DESC_PUT_INLINE  inline
+#else
+    #define D_INTERNAL_DESC_PUT_INLINE  static D_ENV_COMPILER_INLINE
+#endif
 
 // 3.1.4
 // fn_desc_text_describer
@@ -573,7 +584,7 @@ d_desc_run(
  * @param[in]     _size     the words' length in bytes.
  * @return what d_desc_text says: 0 to go on; 1 when the sink has stopped.
  */
-D_INLINE
+D_INTERNAL_DESC_PUT_INLINE
 int
 d_internal_desc_put_text(
     void*       _context,

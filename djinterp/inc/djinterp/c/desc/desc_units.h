@@ -682,12 +682,14 @@ d_desc_buffer_init(
 /**
  * @brief A put into a struct dj_desc_buffer, its context.
  *
+ * @note Inline, but never forced: a caller passes its address.
+ *
  * @param[in,out] _context  the buffer, a struct dj_desc_buffer.
  * @param[in]     _text     the words.
  * @param[in]     _size     the words' length in bytes.
  * @return 0 when the text fit; 1 when it did not, so the writer stops.
  */
-D_INLINE
+D_INTERNAL_DESC_PUT_INLINE
 int
 d_desc_put_buffer(
     void*       _context,
