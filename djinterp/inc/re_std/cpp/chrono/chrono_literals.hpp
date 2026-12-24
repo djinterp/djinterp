@@ -11,6 +11,12 @@
 * overload `1.5s` would not compile at all; with it, fractional literals
 * work and carry their fractional part into an appropriate
 * representation.
+*   `1.5d` UNDER GCC:
+*   GCC reads a floating literal ending in d as a double of its own (a GNU
+* extension), so under GCC no `1.5d` reaches a literal operator, and GCC
+* warns of any that names d, with no option to quiet it. The long-double d
+* is declared for every other compiler; under GCC `1.5d` stays the double GCC
+* makes of it. `2d` is days everywhere.
 *
 *   THE INTEGER FORMS RETURN THE PREDEFINED TYPEDEFS EXACTLY:
 *   `1s` is seconds, not duration<int>. This matters: it means a literal
@@ -318,11 +324,12 @@ inline namespace chrono_literals
         return chrono::days(static_cast<chrono::days::rep>(_v));
     }
 
+#if !defined(RE_STD_COMPILER_GCC)
     /**
      * @brief Makes a floating-point duration of days from a floating literal.
      *
-     * @note    GCC reads 1.5d as its own double literal and says so, so under
-     *          GCC this form is reached only by name.
+     * @note    Not declared under GCC, which reads 1.5d as its own double
+     *          literal (the header comment says more).
      *
      * @param[in] _v  the literal's value.
      * @return a duration<long double, ratio<86400>> of _v.
@@ -335,6 +342,7 @@ inline namespace chrono_literals
     {
         return chrono::duration<long double, ratio<86400> >(_v);
     }
+#endif  // !RE_STD_COMPILER_GCC
 
     /**
      * @brief Makes a duration of years from an integer literal: years(_v).
