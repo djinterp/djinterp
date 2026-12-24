@@ -673,7 +673,9 @@ public:
     D_INTERNAL_ARRAY_CONSTEXPR
     void swap(
         DArray& _other
-    ) D_NOEXCEPT_IF(m_swap_is_nothrow)
+    ) D_NOEXCEPT_IF(
+            (std::is_nothrow_move_constructible<value_type>::value) &&
+            (std::is_nothrow_move_assignable<value_type>::value))
     {
         for (size_type i = 0; i < extent; ++i)
         {
@@ -686,12 +688,6 @@ public:
     }
 
 private:
-    // m_swap_is_nothrow
-    //   value: whether swapping two elements can't throw.
-    static constexpr bool m_swap_is_nothrow =
-        ( (std::is_nothrow_move_constructible<value_type>::value) &&
-          (std::is_nothrow_move_assignable<value_type>::value) );
-
     // storage
     static constexpr size_type m_storage_n = (extent == 0 ? 1 : extent);
 
