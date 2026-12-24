@@ -64,6 +64,7 @@ TABLE OF CONTENTS
                                              // D_MATH_DBL_EVAL_WIDE
 // d_internal_math_remainder_pure_dbl, d_internal_math_fmod_pure_dbl
 #include "../../core/remainder.h"
+#include "./reduction_options.h"             // dj_math_reduction_options_dbl
 
 
 // no multiply and add fused by the compiler in this header, where it can be
@@ -1084,19 +1085,10 @@ d_math_reduce_half_pi_dbl(
 // then |x| 2^224 rounded down, x itself from 2^-171; each is a constant
 // expression from C++14. Where double is evaluated wider than double, a
 // 32-bit x87, the fixed path's alone compiles, with the same bits: the
-// others refuse, as reduce_half_pi does.
-
-// dj_math_reduction_options_dbl
-//   struct: how d_math_reduce_half_pi_with_dbl reduces (S564): the path, one
-// of cfg_circular.h's D_CFG_MATH_REDUCE_PATH_ values, and the precision, one
-// of its D_CFG_MATH_REDUCE_PRECISION_ values. Any other value is the first of
-// each, the automatic path and the pair, so options of 0 are the defaults; to
-// take the build's own path, pass the knob, D_CFG_MATH_REDUCE_PATH.
-struct dj_math_reduction_options_dbl
-{
-    int path;       // D_CFG_MATH_REDUCE_PATH_AUTOMATIC, ...
-    int precision;  // D_CFG_MATH_REDUCE_PRECISION_PAIR, ...
-};
+// others refuse, as reduce_half_pi does. reduce_half_pi_with's options,
+// dj_math_reduction_options_dbl, are reduction_options.h's, a header of
+// their own, as the guides' rule of 2026.12.20 has options another header
+// or a test reads.
 
 // d_math_reduce_half_pi_cody_waite_dbl
 //   _x reduced by pi/2 by Cody and Waite's way alone (section 1.4), |_x| below

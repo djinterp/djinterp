@@ -8,7 +8,7 @@ from .one_name import (one_name)
 from .float_order import (float_order, interval_float)
 from .elementary import (elementary)
 from .exponential import (exponential)
-from .circular import (circular)
+from .circular import (circular, reduction_options)
 from .big_float import (big_float)
 from .stumpff import (stumpff)
 from .tangent import (tangent)
@@ -61,6 +61,7 @@ OUTPUTS = {
     "exponential.h": exponential,
     "big_float.h": big_float,
     "circular.h": circular,
+    "reduction_options.h": reduction_options,
     "stumpff.h": stumpff,
     "tangent.h": tangent,
     "hyperbolic.h": hyperbolic,
@@ -80,6 +81,11 @@ OUTPUTS = {
 }
 
 
+# headers with no arithmetic, which take no no-fusing pragma: an options
+# file, which declares a struct alone (2026.12.20's rule)
+NO_ARITHMETIC = {"reduction_options.h"}
+
+
 def outputs():
     """{file: text}: every header the script writes, the largest in parts."""
     # every name in its final form in text built outside instantiate too
@@ -87,7 +93,8 @@ def outputs():
     # the templates' two bodies of a function may be in two; then the
     # parameter lists aligned, each header split where it is one of the
     # largest, and every line folded within 80 columns (S543, S552)
-    texts = one_name({name: no_contract(final_names(make()))
+    texts = one_name({name: (final_names(make()) if name in NO_ARITHMETIC
+                             else no_contract(final_names(make())))
                       for name, make in OUTPUTS.items()})
     files = {}
     for name in OUTPUTS:

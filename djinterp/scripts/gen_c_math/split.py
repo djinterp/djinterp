@@ -60,17 +60,22 @@ SPLITS = {
          "and in doubles, Cody and Waite's, the fixed path as doubles, each "
          "path alone and the caller's choice"),
         ("wrap.h", r"^// 2\.  THE WRAPPING",
-         "the wrapping into a turn, in radians and in degrees"),
+         "the wrapping into a turn, in radians and in degrees",
+         {"drop": ["reduction_options.h"]}),
         ("sin_table.h", r"^// 3\.  THE SINE AND COSINE",
-         "the double sine and cosine's table"),
+         "the double sine and cosine's table",
+         {"drop": ["reduction_options.h"]}),
         ("sin_cos_dbl.h", r"^// 3\.2    ",
          "the double sine and cosine, correctly rounded: the first phase in "
          "pairs of doubles, the last in fixed point, sin_pure, cos_pure, "
-         "sincos, sin and cos"),
+         "sincos, sin and cos",
+         {"drop": ["reduction_options.h"]}),
         ("tan_dbl.h", r"^// 4\.  THE TANGENT",
-         "the double tangent, correctly rounded"),
+         "the double tangent, correctly rounded",
+         {"drop": ["reduction_options.h"]}),
         ("circular_cpp.h", r"^// 5\.  ONE NAME",
-         "one name for every family (C++)"),
+         "one name for every family (C++)",
+         {"drop": ["reduction_options.h"]}),
     ],
     "interval_float.h": [
         ("interval_float_f.h", None, "the float family"),
@@ -275,7 +280,8 @@ PART_CREATED_AT = {"exponential_dbl_log.h": "2026.11.25",
 PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
-SPLIT_REVISED = {"exponential.h": "2026.12.11", "power.h": "2026.12.17"}
+SPLIT_REVISED = {"exponential.h": "2026.12.11", "power.h": "2026.12.17",
+                 "circular.h": "2026.12.21"}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.22",
                 "exact_arithmetic.h": "2026.12.22",

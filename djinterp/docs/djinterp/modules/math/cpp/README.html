@@ -572,7 +572,7 @@ level, constant expressions from C++14 (chunk 46, S336); made from a
 </tr>
 <tr class="even">
 <td><code>expr/</code></td>
-<td>27</td>
+<td>28</td>
 <td>C++11, empty below</td>
 <td>the run-time expression language (chunks 28 to 36 and 39 to 48):
 every header of Phases 2 to 4 in place, its types whole; numbers,
@@ -2604,12 +2604,12 @@ is unordered with everything, as a NaN is.</p>
                        63, 66, 83 to 85, 87), exp_fast and log_fast
                        (chunks 65, 67, 68)
     trigonometric/     circular.h (umbrella): the double reduction by pi/2
-                       (reduction.h), the wraps into a turn (wrap.h), the
-                       double sin, cos and sincos (sin_table.h,
-                       sin_cos_dbl.h) and tan (tan_dbl.h), correctly
-                       rounded (chunks 69, 71, 76, 78), cheaper below
-                       pi/4 (chunk 82); tangent.h: tan,
-                       atan, atan2; sin_cos.h, asin_acos.h and
+                       (reduction.h, its options in reduction_options.h),
+                       the wraps into a turn (wrap.h), the double sin,
+                       cos and sincos (sin_table.h, sin_cos_dbl.h) and
+                       tan (tan_dbl.h), correctly rounded (chunks 69, 71,
+                       76, 78), cheaper below pi/4 (chunk 82); tangent.h:
+                       tan, atan, atan2; sin_cos.h, asin_acos.h and
                        trigonometric_kernels.h, elementary.h&#39;s parts
   complex/             complex_number.h (umbrella): the arithmetic, C99&#39;s
                        22 functions and exp2, log2, log10, log1p and
@@ -2678,8 +2678,8 @@ inc/djinterp/modules/math/cpp/          the C++ faces
                        them; rotation, a quaternion&#39;s functions of
                        vectors and matrices; program, a term compiled
                        once for a type; expr_common, what they share and
-                       a map of them; expr, the handle, which includes
-                       them all
+                       a map of them, its options in expr_common_options;
+                       expr, the handle, which includes them all
   math.hpp             umbrella: every header of the module
 
 docs/djinterp/modules/math/cpp/     the module&#39;s documents, HTML (S510)

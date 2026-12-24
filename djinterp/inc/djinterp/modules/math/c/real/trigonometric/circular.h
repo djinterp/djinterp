@@ -54,11 +54,11 @@
 * d_math_reduce_half_pi_payne_hanek_dbl the same by one path alone,
 * d_math_reduce_half_pi_fixed_dbl r in fixed point and as three doubles, a
 * dj_math_reduction_dbl, and d_math_reduce_half_pi_with_dbl r by the path and
-* precision a dj_math_reduction_options_dbl names; d_math_wrap_pi_dbl and
-* d_math_wrap_two_pi_dbl give x's angle in [-pi, pi] and [0, 2 pi),
-* d_math_wrap_180_dbl and d_math_wrap_360_dbl in (-180, 180] and [0, 360);
-* d_internal_math_sin_pure_dbl and d_internal_math_cos_pure_dbl give sin x and
-* cos x correctly rounded, d_math_sincos_dbl both from one reduction, and
+* precision a dj_math_reduction_options_dbl names (reduction_options.h);
+* d_math_wrap_pi_dbl and d_math_wrap_two_pi_dbl give x's angle in [-pi, pi] and
+* [0, 2 pi), d_math_wrap_180_dbl and d_math_wrap_360_dbl in (-180, 180] and [0,
+* 360); d_internal_math_sin_pure_dbl and d_internal_math_cos_pure_dbl give sin x
+* and cos x correctly rounded, d_math_sincos_dbl both from one reduction, and
 * d_math_sin_dbl and d_math_cos_dbl are they; d_internal_math_tan_pure_dbl gives
 * tan x correctly rounded, and d_math_tan_dbl is it (chunk 78). Double alone:
 * the double family's work in 6a (S511, chunk 71); the float and long double
@@ -68,12 +68,13 @@
 * OPTIONS
 * -------
 *   d_math_reduce_half_pi_with_dbl takes its path and precision at run time, by
-* values of cfg_circular.h, whatever the knobs say (S564). Elsewhere each
-* function has one body, and its path is the build's (CONFIGURATION); the
-* wraps', the sine's, the cosine's and the tangent's bits are the same at every
-* setting. sin, cos and tan call sin_pure, cos_pure and tan_pure (ruling 12) but
-* where math_common.h's D_CFG_MATH_LIBRARY is 1, where they call the C
-* library's.
+* values of cfg_circular.h, whatever the knobs say (S564), in a
+* dj_math_reduction_options_dbl, whose header, reduction_options.h, reduction.h
+* includes. Elsewhere each function has one body, and its path is the build's
+* (CONFIGURATION); the wraps', the sine's, the cosine's and the tangent's bits
+* are the same at every setting. sin, cos and tan call sin_pure, cos_pure and
+* tan_pure (ruling 12) but where math_common.h's D_CFG_MATH_LIBRARY is 1, where
+* they call the C library's.
 *
 * CONFIGURATION
 * -------------
@@ -95,7 +96,7 @@
 * path:      /inc/djinterp/modules/math/c/real/trigonometric/circular.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.27
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.21
 *******************************************************************************/
 
 /*

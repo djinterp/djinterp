@@ -95,7 +95,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.11.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 // expr_antiderivative
@@ -110,8 +110,10 @@
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // math::expr, parse
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr.hpp"
-// expr_error, expr_result, expr_context
+// expr_error, expr_result
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr_common.hpp"
+// expr_syntax, expr_context
+#include "../../../../../../inc/djinterp/modules/math/cpp/expr/expr_common_options.hpp"
 // the function and constant tables
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/function_table.hpp"
 // the relations, logic, piecewise

@@ -26,7 +26,7 @@
 * two. reify.hpp, step 32's (5d), makes a compile-time expression
 * (expression.hpp) a term; math.hpp includes it, and expr.hpp does not, so
 * that the language needs no compile-time core.
-*   ERRORS. A step that can fail returns expr_result<T>, which is result<T,
+*   ERRORS. A step that can fail returns expr_result<T>, which is DResult<T,
 * expr_error> (core/functional/result.hpp): its answer, or an expr_error,
 * which says what went wrong, where in the text when there is a place, and in
 * words. Arithmetic gives no expr_error: its errors are values, as
@@ -40,6 +40,9 @@
 * gives each function's evaluator with the arguments (S340): whether the
 * results stay real (S272), the one option until Phase 8's kinds bring
 * theirs.
+*   OPTIONS FILE. expr_syntax and expr_context are expr_common_options.hpp's,
+* a header of their own, as the guides' rule of 2026.12.20 has options
+* another header reads; this header includes it.
 *   LEVELS. C++11 and up, by the owner's ruling N1: below C++11 every header
 * of math/expr/ is empty.
 *
@@ -47,14 +50,16 @@
 * ----------
 *   Included by every header of the language; a caller reaches it through
 * expr.hpp. It holds expr_error and its statuses, the result type every
-* fallible step returns, the syntax switches and the fold's context.
+* fallible step returns and the floating-point types' trait, and includes
+* expr_common_options.hpp, the syntax switches and the fold's context.
 *
 * OPTIONS
 * -------
-*   expr_syntax: implied_multiplication (2x as 2 * x) and absolute_bars (|x| as
-* abs(x)), each off unless set. expr_context: real_results, off by default,
-* where a real function outside its real domain gives its principal complex
-* value; on, a domain error (S272, S340).
+*   As expr_common_options.hpp's, which this header includes. expr_syntax:
+* implied_multiplication (2x as 2 * x) and absolute_bars (|x| as abs(x)), each
+* off unless set. expr_context: real_results, off by default, where a real
+* function outside its real domain gives its principal complex value; on, a
+* domain error (S272, S340).
 *
 * CONFIGURATION
 * -------------
@@ -66,7 +71,7 @@
 * path:      /inc/djinterp/modules/math/cpp/expr/expr_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -81,15 +86,7 @@ TABLE OF CONTENTS
     2.  The answer of a step
          1.  expr_result
          2.  expr_not_yet
-2.  SYNTAX
-    ------
-    1.  The switches
-         1.  expr_syntax
-3.  THE CONTEXT
-    -----------
-    1.  What a fold computes under
-         1.  expr_context
-4.  TYPES
+2.  TYPES
     -----
     1.  The floating-point types
          1.  expr_floating
@@ -110,6 +107,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../../cpp/functional/result.hpp" // result, ok, err
 #include "../math_common.hpp"                 // NS_MATH
+#include "./expr_common_options.hpp"          // expr_syntax, expr_context
 
 
 NS_DJINTERP
@@ -256,76 +254,12 @@ NS_END  // internal
 
 
 //==============================================================================
-// 2.  SYNTAX
+// 2.  TYPES
 //==============================================================================
 
-// 2.1    The switches
+// 2.1    The floating-point types
 //------------------------------------------------------------------------------
 // 2.1.1
-// expr_syntax
-//   struct: the two options gate G5 leaves to the caller, each off unless
-// set: implied multiplication, 2x read as 2 * x; and bars for the absolute
-// value, |x| read as abs(x).
-struct expr_syntax
-{
-    bool implied_multiplication;
-    bool absolute_bars;
-
-    // both options off.
-    expr_syntax() D_NOEXCEPT
-        : implied_multiplication(false),
-          absolute_bars(false)
-    {}
-};
-
-
-//==============================================================================
-// 3.  THE CONTEXT
-//==============================================================================
-
-// 3.1    What a fold computes under
-//------------------------------------------------------------------------------
-// 3.1.1
-// expr_context
-//   struct: what a fold computes under, which it gives each function's
-// evaluator with the arguments (S340): whether the results stay real (S272).
-// Where real_results is false, as by default, a function of a real argument
-// outside its real domain gives its principal complex value, sqrt(-4) being
-// 2im, log(-1) pi im and (-8) ^ (1/3) 1 + 1.732...im, as MATLAB, Mathematica
-// and Python's ** give them. Where it is true, each standard function's
-// evaluator gives instead, where its real arguments' value is complex alone
-// or a quaternion, complex(x, y) and quat(w, x, y, z) apart, a domain error
-// as a value, as Julia's and C's are, for a computation meant to stay real;
-// the folds hold ^ to the same, and in a complex type keep a real argument's
-// NaN where its value has no real part to give, a NaN being a domain error
-// there. A caller's evaluator reads the option as its function needs. A big
-// float's precision, the rounding mode and the error policy come with the
-// first kind that reads them.
-struct expr_context
-{
-    bool real_results;
-
-    // complex results where no real one is.
-    expr_context() D_NOEXCEPT
-        : real_results(false)
-    {}
-
-    // real results only where _real_results is true.
-    explicit expr_context(
-        bool _real_results
-    ) D_NOEXCEPT
-        : real_results(_real_results)
-    {}
-};
-
-
-//==============================================================================
-// 4.  TYPES
-//==============================================================================
-
-// 4.1    The floating-point types
-//------------------------------------------------------------------------------
-// 4.1.1
 // expr_floating
 //   trait: whether Type is one a typed fold computes in: float, double or
 // long double, the C core's three. Each typed entry asserts it.

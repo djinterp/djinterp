@@ -157,6 +157,20 @@ SECTIONS = {
         "give the same bits, so which one the program's configuration picks "
         "changes nothing.",
         LEVELS),
+    "reduction_options.h": (
+        "Include it from C or C++, or circular.h or reduction.h, which "
+        "include it. Fill a struct dj_math_reduction_options_dbl and pass it "
+        "to d_math_reduce_half_pi_with_dbl (reduction.h): options of 0 are "
+        "the defaults, the automatic path and the pair; or name a path and "
+        "a precision by cfg_circular.h's values, which this header "
+        "includes.",
+        "dj_math_reduction_options_dbl: path, one of "
+        "D_CFG_MATH_REDUCE_PATH_AUTOMATIC, _PAYNE_HANEK and _FIXED, and "
+        "precision, one of D_CFG_MATH_REDUCE_PRECISION_PAIR, _TRIPLE and "
+        "_FIXED (S564). Any other value is the first of each.",
+        "None: no knob of its own changes it. D_CFG_MATH_REDUCE_PATH "
+        "(cfg_circular.h), the build's path, may be passed as the path. It "
+        "compiles as C, and as C++ from ISO strict C++98."),
     "circular.h": (
         "Include it from C or C++; it includes its six parts. "
         "d_math_reduce_half_pi_dbl gives x's "
@@ -165,7 +179,8 @@ SECTIONS = {
         "d_math_reduce_half_pi_payne_hanek_dbl the same by one path alone, "
         "d_math_reduce_half_pi_fixed_dbl r in fixed point and as three "
         "doubles, a dj_math_reduction_dbl, and d_math_reduce_half_pi_with_dbl "
-        "r by the path and precision a dj_math_reduction_options_dbl names; "
+        "r by the path and precision a dj_math_reduction_options_dbl names "
+        "(reduction_options.h); "
         "d_math_wrap_pi_dbl and d_math_wrap_two_pi_dbl give x's angle in "
         "[-pi, pi] and [0, 2 pi), d_math_wrap_180_dbl and d_math_wrap_360_dbl "
         "in (-180, 180] and [0, 360); d_math_sin_c_dbl and d_math_cos_c_dbl give "
@@ -177,7 +192,9 @@ SECTIONS = {
         "elementary.h, and the float and long double tangent in tangent.h, "
         "which includes this header for the double one.",
         "d_math_reduce_half_pi_with_dbl takes its path and precision at run "
-        "time, by values of cfg_circular.h, whatever the knobs say (S564). "
+        "time, by values of cfg_circular.h, whatever the knobs say (S564), "
+        "in a dj_math_reduction_options_dbl, whose header, "
+        "reduction_options.h, reduction.h includes. "
         "Elsewhere each function has one body, and its path is the build's "
         "(CONFIGURATION); the wraps', the sine's, the cosine's and the "
         "tangent's bits are the same at every setting. sin, cos and tan call "
