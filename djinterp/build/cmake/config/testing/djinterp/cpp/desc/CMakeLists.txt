@@ -20,11 +20,18 @@
 # DTest's C face, which the sections use so that they build at every C++
 # level from C++98. The C suite's target is
 # c_desc_session_tests; this one keeps the plain name.
+#   And three standalone programs from tests/unintegrated, each exiting 0
+# only when every check passes, with desc's units, option_env's and the
+# template stream:
+#     - cpp_desc_units_tests: t_desc_units.cpp, desc_units.hpp's face.
+#     - cpp_desc_of_mem_tests: t_mem_desc.cpp, mem_desc.hpp's face.
+#     - cpp_desc_of_tests: t_desc_of.cpp, the faces of filesys's and
+#       DTest's describers.
 #
 #
 # path:      /build/cmake/config/testing/djinterp/cpp/desc/CMakeLists.txt
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.22
 # =============================================================================
 
 set(_tests_dir "${DJINTERP_TESTS_ROOT}/djinterp/cpp/desc")
@@ -109,3 +116,32 @@ djinterp_add_test_executable(desc_session_tests
 # desc's data made first by desc_gen, a host tool (DS52 A)
 include("${DJINTERP_SRC_ROOT}/../build/cmake/djinterp/desc_gen.cmake")
 djinterp_desc_gen_first(desc_session_tests)
+
+set(_unintegrated "${DJINTERP_TESTS_ROOT}/unintegrated/cpp/desc")
+set(_option       "${DJINTERP_SRC_ROOT}/djinterp/c/option")
+set(_units
+    "${_desc}/desc_units.c"
+    "${_desc}/desc_options.c"
+    "${DJINTERP_SRC_ROOT}/djinterp/c/text/ostream_template.c"
+    "${_option}/option_env.c"
+    "${_option}/option_env_registry.c"
+    "${_option}/option_set_common.c"
+    "${_option}/option_common.c")
+
+djinterp_add_test_executable(cpp_desc_units_tests
+    SOURCES
+        "${_unintegrated}/t_desc_units.cpp"
+        ${_units})
+
+djinterp_add_test_executable(cpp_desc_of_mem_tests
+    SOURCES
+        "${_unintegrated}/t_mem_desc.cpp"
+        "${_desc}/of/mem_desc.c"
+        ${_units})
+
+djinterp_add_test_executable(cpp_desc_of_tests
+    SOURCES
+        "${_unintegrated}/t_desc_of.cpp"
+        "${_desc}/of/filesys_desc.c"
+        "${_desc}/of/test_desc.c"
+        ${_units})

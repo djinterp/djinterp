@@ -1,7 +1,7 @@
 # =============================================================================
 # djinterp [test]  -  build/cmake/config/testing/djinterp/c/option/CMakeLists.txt
 #
-#   Test leaf for c/option's suites, three CTest tests:
+#   Test leaf for c/option's suites, six CTest tests:
 #     - c_option_conformance_tests: each claim of body-options.tex's table,
 #       its stated non-properties among them, a named check, in DTest's C
 #       face (modules/test/c/test_suite.h) with its runner in this
@@ -11,7 +11,16 @@
 #       and by-value status.
 #     - c_option_set_compact_tests: t_option_set_compact.c, removal and
 #       compaction against a model.
-#   The last two are standalone programs that exit 0 only when every check
+#     - c_option_env_tests: tests/unintegrated's t_option_env.c, the
+#       machine environment: declaring, binding, scopes, frames, scripts,
+#       getenv, text, compaction and djins made from tables, against a
+#       model.
+#     - c_option_env_registry_tests: t_option_env_registry.c, the djin
+#       registry.
+#     - c_option_env_threads_tests: t_option_env_threads.c, readers and a
+#       writer on one frame, with D_CFG_OPTION_THREADSAFE at 1 and c/sync's
+#       library.
+#   The last five are standalone programs that exit 0 only when every check
 # passes.
 #
 #
@@ -45,3 +54,38 @@ djinterp_add_test_executable(c_option_set_compact_tests
         "${_tests_dir}/t_option_set_compact.c"
         "${_c}/option/option_set_common.c"
         "${_c}/option/option_common.c")
+
+set(_unintegrated "${DJINTERP_TESTS_ROOT}/unintegrated/c/option")
+
+djinterp_add_test_executable(c_option_env_tests
+    SOURCES
+        "${_unintegrated}/t_option_env.c"
+        "${_c}/option/option_env.c"
+        "${_c}/option/option_env_report.c"
+        "${_c}/option/option_set_common.c"
+        "${_c}/option/option_common.c"
+        "${_c}/util/ostream/ostream_console.c")
+
+djinterp_add_test_executable(c_option_env_registry_tests
+    SOURCES
+        "${_unintegrated}/t_option_env_registry.c"
+        "${_c}/option/option_env.c"
+        "${_c}/option/option_env_registry.c"
+        "${_c}/option/option_set_common.c"
+        "${_c}/option/option_common.c")
+
+find_package(Threads REQUIRED)
+
+djinterp_add_test_executable(c_option_env_threads_tests
+    SOURCES
+        "${_unintegrated}/t_option_env_threads.c"
+        "${_c}/option/option_env.c"
+        "${_c}/option/option_env_registry.c"
+        "${_c}/option/option_env_report.c"
+        "${_c}/option/option_set_common.c"
+        "${_c}/option/option_common.c"
+        "${_c}/util/ostream/ostream_console.c"
+    DEFINES   D_CFG_OPTION_THREADSAFE=1
+    LIBRARIES djinterp_c_sync)
+
+target_link_libraries(c_option_env_threads_tests PRIVATE Threads::Threads)
