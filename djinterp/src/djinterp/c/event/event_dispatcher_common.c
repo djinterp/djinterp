@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/event/event_dispatcher_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_dispatcher_common.h"  // corresponding header
 // std
@@ -373,7 +373,8 @@ d_event_queue_enqueue
   All room is found before anything is written, so a refusal leaves the
 queue untouched. Under the drop-oldest policy the oldest occurrences are
 released unprocessed to make room - but never while processing, when the
-oldest is the one in flight.
+oldest is the one in flight, and never for a payload no empty queue could
+hold.
 */
 int
 d_event_queue_enqueue(
@@ -401,6 +402,15 @@ d_event_queue_enqueue(
     // a payload too large to pad can never fit
     if ( (_payload.size > 0u) &&
          (padded == 0u) )
+    {
+        return D_EVENT_ERR_CAPACITY;
+    }
+
+    //   nor can one larger than the whole arena, nor anything in a queue with
+    // no slots: refused here, before the overflow policy drops an occurrence
+    // for room that dropping every one would not make.
+    if ( (_queue->capacity == 0u) ||
+         (padded > _queue->bytes_size) )
     {
         return D_EVENT_ERR_CAPACITY;
     }

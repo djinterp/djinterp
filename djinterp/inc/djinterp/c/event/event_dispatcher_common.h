@@ -62,7 +62,7 @@
 * path:      /inc/djinterp/c/event/event_dispatcher_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.11
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -209,8 +209,10 @@ struct dj_event_queue
  * @param[in,out] _slots       the slots' storage, the caller's.
  * @param[in]     _capacity    the slots _slots holds.
  * @param[in,out] _bytes       the payload arena, the caller's.
- * @param[in]     _bytes_size  the payload arena's bytes; 0 for the default.
- * @return D_EVENT_OK; D_EVENT_ERR_NULL for a null queue or storage.
+ * @param[in]     _bytes_size  the payload arena's bytes; 0 for none, which
+ *                             leaves a queue that takes empty payloads only.
+ * @return D_EVENT_OK; D_EVENT_ERR_NULL for a null queue, or null storage it is
+ *         given room in.
  */
 int
 d_event_queue_init_fixed(
@@ -246,7 +248,11 @@ d_event_queue_init(
 /**
  * @brief Discards every pending occurrence and frees owned storage.
  *
- * @param[in,out] _queue  the queue.
+ * @note Refused while the queue is processing: called from one of its own
+ *       handlers it does nothing, since the occurrence in flight lives in the
+ *       arena. Such a handler clears the queue instead.
+ *
+ * @param[in,out] _queue  the queue; null is ignored.
  */
 void
 d_event_queue_dispose(
@@ -257,8 +263,11 @@ d_event_queue_dispose(
  * @brief Discards every pending occurrence without dispatching it.
  *
  * @note Storage is retained.
+ * @note Called from one of the queue's own handlers, it keeps the occurrence
+ *       in flight, whose handlers may still read its payload, and discards
+ *       the rest, so the running process stops after it.
  *
- * @param[in,out] _queue  the queue.
+ * @param[in,out] _queue  the queue; null is ignored.
  */
 void
 d_event_queue_clear(
@@ -272,11 +281,16 @@ d_event_queue_clear(
 
 /**
  * @brief Appends an occurrence of `_key`, copying `_payload.size` bytes from
- *        `_payload.data` into the queue's arena (right concatenation q .
+ *        `_payload.data` into the queue's arena: the right concatenation
+ *        q . (e, a).
  *
- * @note (e, a)). A payload of size 0 is valid and copies nothing.
+ * @note A payload of size 0 is valid and copies nothing.
  * @note The registry is not consulted here: binding happens at processing
  *       time.
+ * @note Under D_EVENT_QUEUE_OVERFLOW_DROP_OLDEST a full queue drops its
+ *       oldest occurrences until the new one fits - but none while it is
+ *       processing, and none for a payload larger than the whole arena, or
+ *       for a queue with no slots, which no dropping would make room for.
  *
  * @param[in,out] _queue    the queue.
  * @param[in]     _key      the event's key.
@@ -300,6 +314,8 @@ d_event_queue_enqueue(
  *       enqueued re-entrantly are deferred to a later call.
  * @note `_result_out` may be NULL; when supplied it receives the aggregate
  *       over the processed prefix.
+ * @note A handler's own call to process the queue it runs from is refused:
+ *       it would dispatch the occurrence in flight a second time.
  *
  * @param[in,out] _queue       the queue.
  * @param[in,out] _registry    the registry.
@@ -611,7 +627,8 @@ d_event_dispatcher_disable(
  *
  * @param[in] _dispatcher  the dispatcher.
  * @param[in] _id          the handler's id.
- * @return true when the handler exists and its mask is on.
+ * @return true when the handler exists and its mask is on; false for a null
+ *         dispatcher.
  */
 bool
 d_event_dispatcher_is_enabled(
@@ -624,7 +641,8 @@ d_event_dispatcher_is_enabled(
  *
  * @param[in] _dispatcher  the dispatcher.
  * @param[in] _id          the handler's id.
- * @return true when a handler with the id is bound.
+ * @return true when a handler with the id is bound; false for a null
+ *         dispatcher.
  */
 bool
 d_event_dispatcher_contains(
@@ -767,8 +785,8 @@ d_event_dispatcher_compile(
  * @param[in]     _other       the one merged in, left as it was.
  * @param[out]    _merged_out  how many entries were merged; null when not
  *                             wanted.
- * @return D_EVENT_OK; D_EVENT_ERR_NULL for a null argument; else as
- *         d_event_table_merge.
+ * @return D_EVENT_OK; D_EVENT_ERR_NULL for a null dispatcher on either side,
+ *         with the count asked for set to 0; else as d_event_table_merge.
  */
 int
 d_event_dispatcher_merge(
