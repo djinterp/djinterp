@@ -2,7 +2,9 @@
 * djinterp [option]                                          option_set_common.h
 *
 * The option set: a flat, key-unique, declaration-ordered sequence of option
-* cells over one value block. Tier 0 - the shared core both faces compile.
+* cells over one value block. Tier 0. Both languages compile it; C++'s own
+* `DOptionSet` (cpp/option/option_set.hpp) is a separate implementation of the
+* same object over types, and does not use it.
 *
 * What containers.tex says it is. `option_set` is placed on the container axes
 * as: flat structure, unordered, comparator, multiplicity 1. Each of those is a
@@ -296,9 +298,9 @@ d_option_set_add_unary(
 /**
  * @brief Append an already-formed cell, re-packing its slot.
  *
- * @note This is the path the C++ face's `lower()` takes: it hands over the
- *       cell it built at translation time and the set decides where the bytes
- *       sit, so a lowered option and a natively-added one differ in nothing.
+ * @note For a cell built elsewhere, a constant one say (D_OPTION_INIT): the
+ *       set decides where its bytes sit, so it and one the set made differ in
+ *       nothing.
  *
  * @param[in,out] _set     the set.
  * @param[in]     _option  the cell.

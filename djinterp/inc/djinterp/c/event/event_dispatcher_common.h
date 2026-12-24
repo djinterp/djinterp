@@ -433,8 +433,8 @@ d_event_queue_footprint(
 //------------------------------------------------------------------------------
 // dj_event_dispatcher
 //   struct: the unified front end - a registry composed with a queue. It
-// adds no state of its own beyond the two, which is what makes the C++
-// wrapper free.
+// adds no state of its own beyond the two, so a C++ wrapper would add none; the
+// C++ DEventDispatcher is not one, but a dispatcher of its own.
 //   This is the successor to the pre-core `struct dj_event_handler`. The
 // rename is not cosmetic: "handler" now names the STEP primitive, per the
 // note, and the facade needed a different word.

@@ -8,8 +8,9 @@
 * bind, unbind, enable, disable, lookup, ordered iteration, statistics,
 * pointwise merge, and clearing.
 *
-*   This replaces the pre-core C hash table and backs the C++ DEventTable. The
-* two were not the same object: the C table was a map (insert replaced the
+*   This replaces the pre-core C hash table, and holds what the C++ DEventTable
+* holds, which has a store of its own. The two were not the same object: the
+* pre-core C table was a map (insert replaced the
 * listener bound to a key, so multiplicity was 1) while the C++ table was an
 * ordered multimap (bind appended a letter to a word). The word is the object
 * the note defines, so the word is what the core provides; the C map behaviour
@@ -62,7 +63,7 @@
 * path:      /inc/djinterp/c/event/event_table_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.08
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*

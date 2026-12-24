@@ -21,10 +21,11 @@
 *     `-- event.hpp                tier 1b: the C++ face (C++ builds)
 *
 *   Tier 0 is one declaration of every layout, compiled by both languages and
-* asserted in both. Tier 1a adds macros; tier 1b adds templates, traits, and
-* concepts. Neither face declares a layout and neither reimplements an
-* algorithm: a face that did would be a second implementation of one formal
-* object, which is the failure this arrangement exists to prevent.
+* asserted in both, and tier 1a adds macros to it and nothing else. Tier 1b does
+* not stand on it yet: event.hpp's handlers, table, registry and dispatcher are
+* C++'s own, with their own verdict type and handler keys, and call nothing
+* here. So the module is two implementations of one formal object, and what one
+* does is put in the other by hand, with a test of each.
 *
 *   What moved, and why it matters: the pre-core C and C++ event modules
 * implemented different formal objects, not one object in two notations. C bound
@@ -60,7 +61,7 @@
 * path:      /inc/djinterp/c/event/event.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_C_EVENT_H

@@ -57,7 +57,7 @@
 * path:      /inc/djinterp/c/event/event_registry_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -187,9 +187,8 @@ d_dispatch_result_empty(void)
 
 // dj_event_registry
 //   struct: the registry rho. It is exactly one table; the type exists so
-// that "the store" and "the thing you fold" are separately nameable, and so
-// that the C++ DEventRegistry has a C member to contain rather than a second
-// set of fields.
+// that "the store" and "the thing you fold" are separately nameable. (The C++
+// DEventRegistry does not contain one: it has a set of fields of its own.)
 struct dj_event_registry
 {
     struct dj_event_table table;

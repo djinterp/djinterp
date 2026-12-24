@@ -1,8 +1,9 @@
 /*******************************************************************************
 * djinterp [option]                                         option_diff_common.h
 *
-* The difference algebra over option sets. Tier 0 - the shared core both faces
-* compile.
+* The difference algebra over option sets. Tier 0. Both languages compile it;
+* cpp/option/option_diff.hpp is a separate implementation of the same algebra
+* over types, and does not use it.
 *
 * The .tex defines this section completely, and in four parts.
 *
@@ -93,7 +94,7 @@
 * path:      /inc/djinterp/c/option/option_diff_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*

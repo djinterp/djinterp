@@ -28,8 +28,8 @@
 * literal, which ISO C++ has no equivalent for: including this header from C++
 * is quiet (the macro is unexpanded), but USING that macro is an error under
 * -pedantic-errors and a non-portable GNU extension without it - measured,
-* not
-* assumed.  The C++ face wraps table_common.h directly and needs none of this.
+* not assumed.  The C++ face needs none of this: it takes table_common.h's
+* statuses, and keeps its cells and its operations itself.
 *
 *   NO table.c.  Everything here is a macro or a D_INLINE function, and
 * D_INLINE is `static inline` in C, so this header exports no external symbol

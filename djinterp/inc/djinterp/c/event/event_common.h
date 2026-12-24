@@ -5,8 +5,8 @@
 * event system, declared once in C and compiled by both languages. Defines the
 * erasure key set K, the verdict set P = {pass, consume}, the payload block A_e,
 * the occurrence pair (e, a), and the two identity scalars (event key
-* kappa-image, handler id). Every layout in this file is asserted; the C++ face
-* wraps these declarations and adds no members.
+* kappa-image, handler id). Every layout in this file is asserted. The C++ side
+* (cpp/event/) keeps types of its own for these; event.h says so.
 *
 *   This header carries no dependency on the C++ face and no dependency on an
 * allocator. It is compilable at the C99 floor.

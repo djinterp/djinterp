@@ -1,8 +1,9 @@
 /*******************************************************************************
 * djinterp [option]                                     option_override_common.h
 *
-* The merge engine: two sets in, one set out, under a policy. Tier 0 - the
-* shared core both faces compile.
+* The merge engine: two sets in, one set out, under a policy. Tier 0. Both
+* languages compile it; cpp/option/option_override.hpp is a separate
+* implementation of the same engine over types, and does not use it.
 *
 * The walk is the same walk in both languages.
 *   `option_override.hpp` states the engine in three lines, and they are

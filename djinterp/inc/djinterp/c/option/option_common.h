@@ -22,12 +22,12 @@
 * without a fixup pass, and goal 4's runtime `sizeof` is arithmetic rather
 * than a traversal.
 *
-* The C++ face adds no members. `option<_Key, _Args...>` derives from this
-* struct and contributes only `static constexpr` members and member
-* functions, so `sizeof(option<...>) == sizeof(struct dj_option)` and the base
-* sits at offset 0 - the Cost law, asserted rather than assumed. The args
-* pack stays where it belongs: it is C++ notation for describing a column, and
-* the column it describes is this struct.
+* C++ has options of its own beside these. `DOption<Key, Args...>`
+* (cpp/option/option.hpp) is a type and not a cell: its key and its args are
+* template arguments, resolved when a program is compiled, and it neither
+* derives from this struct nor lowers to one. What C++ takes from here is the
+* statuses, and through option_env.hpp the environment: that is the one part of
+* option whose C++ side runs C's.
 *
 * Two relations, not one. Identity is key and value, as body-options.tex
 * defines it; the ordering, which a sorted set needs, reads the key alone. The
@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/c/option/option_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -327,8 +327,8 @@ struct dj_option
 };
 
 // D_OPTION_INIT
-//   macro: a brace initialiser for a cell, for static tables and for the C++
-// face's `constexpr lower()`. Both faces build a cell exactly one way.
+//   macro: a brace initialiser for a cell, for static tables, constant in C++
+// too.
 #define D_OPTION_INIT(key, key_type, value_type, offset, size, flags)          \
     { (uint64_t)(key), (uint32_t)(offset), (uint32_t)(size),                   \
       (dj_type_info16)(key_type), (dj_type_info16)(value_type),                \
@@ -435,8 +435,7 @@ d_option_value_size(
 //==============================================================================
 //
 //   The ordering relation is key-only, and correctly so: it is what makes a
-// set of options sortable and searchable, and a value has no place in it. The
-// C++ face's `operator<` routes here.
+// set of options sortable and searchable, and a value has no place in it.
 
 /**
  * @brief Three-way comparison of two cells' keys, as fn_comparator compares,
@@ -647,8 +646,7 @@ d_option_value_eq(
 //
 //   The "set value in its column" half of the governing identity. These take
 // the value block rather than a set so that a caller holding a bare cell and
-// its storage - the C++ face lowering one option, say - can use them without
-// materialising a set.
+// its storage can use them without materialising a set.
 
 /**
  * @brief The address of a cell's value in its block.
