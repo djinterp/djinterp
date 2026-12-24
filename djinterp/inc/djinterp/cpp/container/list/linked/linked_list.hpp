@@ -865,7 +865,7 @@ public:
         }
         else if constexpr (k_is_intrusive)
         {
-            return std::numeric_limits<size_type>::max();
+            return (std::numeric_limits<size_type>::max)();
         }
         else
         {
