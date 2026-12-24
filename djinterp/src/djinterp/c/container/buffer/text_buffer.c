@@ -12,7 +12,7 @@
 * path:      /src/djinterp/c/container/buffer/text_buffer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.11.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/buffer/text_buffer.h"  // corresponding header
 // djinterp
@@ -25,6 +25,93 @@
 //==============================================================================
 // 1.  TEXT BUFFER
 //==============================================================================
+
+// 1.0    internal
+//------------------------------------------------------------------------------
+/**
+ * @brief Finds where a word first occurs in a text. Both are read by their
+ *        lengths, so a zero in them is a character like the others.
+ *
+ * @param[in] _text    the text; may be NULL only when _count is 0.
+ * @param[in] _count   its length.
+ * @param[in] _word    the word looked for.
+ * @param[in] _length  its length; an empty word is at the text's start.
+ * @return where the word starts, or NULL if it isn't there.
+ */
+static
+const char*
+d_internal_text_buffer_find(
+    const char* _text,
+    size_t      _count,
+    const char* _word,
+    size_t      _length
+)
+{
+    if (_length == 0)
+    {
+        return _text;
+    }
+
+    while (_length <= _count)
+    {
+        // the word's first character, where the rest of it still fits
+        const char* const at = (const char*)memchr(_text,
+                                                   (unsigned char)_word[0],
+                                                   _count - _length + 1);
+
+        if (!at)
+        {
+            return NULL;
+        }
+
+        if (memcmp(at,
+                   _word,
+                   _length) == 0)
+        {
+            return at;
+        }
+
+        _count -= (size_t)(at - _text) + 1;
+        _text   = at + 1;
+    }
+
+    return NULL;
+}
+
+/**
+ * @brief Compares two texts by their characters, then by their lengths. Both
+ *        are read by their lengths, so a zero in them is a character like the
+ *        others.
+ *
+ * @param[in] _a        the first text; may be NULL only when _a_count is 0.
+ * @param[in] _a_count  its length.
+ * @param[in] _b        the second text; may be NULL only when _b_count is 0.
+ * @param[in] _b_count  its length.
+ * @return negative, zero, or positive.
+ */
+static
+int
+d_internal_text_buffer_compare(
+    const char* _a,
+    size_t      _a_count,
+    const char* _b,
+    size_t      _b_count
+)
+{
+    const size_t shared = (_a_count < _b_count) ? _a_count : _b_count;
+    const int    order  = (shared > 0)
+                          ? memcmp(_a,
+                                   _b,
+                                   shared)
+                          : 0;
+
+    if (order != 0)
+    {
+        return order;
+    }
+
+    return (_a_count > _b_count) - (_a_count < _b_count);
+}
 
 // 1.1    creation
 //------------------------------------------------------------------------------
@@ -1671,7 +1758,8 @@ d_text_buffer_replace_char(
 /**
  * @brief Counts the places _needle occurs in _text, without overlaps.
  *
- * @param[in] _text        the text, NUL-terminated.
+ * @param[in] _text        the text.
+ * @param[in] _count       its length.
  * @param[in] _needle      the text looked for.
  * @param[in] _needle_len  its length; not 0.
  * @return the number of occurrences.
@@ -1680,6 +1768,7 @@ static
 size_t
 d_internal_text_buffer_count(
     const char* _text,
+    size_t      _count,
     const char* _needle,
     size_t      _needle_len
 )
@@ -1688,8 +1777,10 @@ d_internal_text_buffer_count(
     const char* fp          = NULL;
     size_t      occurrences = 0;
 
-    while ( (fp = strstr(rp,
-                         _needle)) != NULL)
+    while ( (fp = d_internal_text_buffer_find(rp,
+                                              (size_t)((_text + _count) - rp),
+                                              _needle,
+                                              _needle_len)) != NULL )
     {
         ++occurrences;
         rp = fp + _needle_len;
@@ -1704,7 +1795,7 @@ d_internal_text_buffer_count(
  *
  * @param[out] _out      receives the text; room for the result and its
  *                       terminator.
- * @param[in]  _text     the text, NUL-terminated.
+ * @param[in]  _text     the text.
  * @param[in]  _count    its length.
  * @param[in]  _old      the text replaced.
  * @param[in]  _old_len  its length; not 0.
@@ -1727,8 +1818,10 @@ d_internal_text_buffer_replace_into(
     const char* fp = NULL;
     char*       wp = _out;
 
-    while ( (fp = strstr(rp,
-                         _old)) != NULL)
+    while ( (fp = d_internal_text_buffer_find(rp,
+                                              (size_t)((_text + _count) - rp),
+                                              _old,
+                                              _old_len)) != NULL )
     {
         size_t span = (size_t)(fp - rp);
 
@@ -1788,6 +1881,7 @@ d_text_buffer_replace_string(
     size_t new_len = strlen(_new_string);
 
     size_t occurrences = d_internal_text_buffer_count(_buffer->data,
+                                                      _buffer->count,
                                                       _old_string,
                                                       old_len);
 
@@ -2404,8 +2498,10 @@ d_text_buffer_find_string(
         return d_container_status_of(D_CONTAINER_STATUS_NULL_ARGUMENT);
     }
 
-    char* fp = strstr(_buffer->data,
-                      _string);
+    const char* fp = d_internal_text_buffer_find(_buffer->data,
+                                                 _buffer->count,
+                                                 _string,
+                                                 strlen(_string));
 
     if (!fp)
     {
@@ -2460,8 +2556,10 @@ d_text_buffer_find_string_from(
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    char* fp = strstr(_buffer->data + start_pos,
-                      _string);
+    const char* fp = d_internal_text_buffer_find(_buffer->data + start_pos,
+                                                 _buffer->count - start_pos,
+                                                 _string,
+                                                 strlen(_string));
 
     if (!fp)
     {
@@ -2558,25 +2656,21 @@ d_text_buffer_find_last_string(
         return d_container_status_of(D_CONTAINER_STATUS_NO);
     }
 
-    char* fp = _buffer->data;
-
-    char* last_found = NULL;
-
-    while ((fp = strstr(fp,
-                        _string)) != NULL)
+    // from the last place it fits back to the first; an empty string fits
+    // after the last character
+    for (size_t at = _buffer->count - slen + 1; at > 0; --at)
     {
-        last_found = fp;
-        ++fp;
+        if (memcmp(_buffer->data + at - 1,
+                   _string,
+                   slen) == 0)
+        {
+            *_out = at - 1;
+
+            return d_container_status_of(D_CONTAINER_STATUS_OK);
+        }
     }
 
-    if (!last_found)
-    {
-        return d_container_status_of(D_CONTAINER_STATUS_NO);
-    }
-
-    *_out = (size_t)(last_found - _buffer->data);
-
-    return d_container_status_of(D_CONTAINER_STATUS_OK);
+    return d_container_status_of(D_CONTAINER_STATUS_NO);
 }
 
 /*
@@ -2752,24 +2846,15 @@ d_text_buffer_count_string(
 
     size_t slen = strlen(_string);
 
-    if ( (slen == 0) ||
-         (slen > _buffer->count) )
+    if (slen == 0)
     {
         return 0;
     }
 
-    char* p = _buffer->data;
-
-    size_t count = 0;
-
-    while ((p = strstr(p,
-                       _string)) != NULL)
-    {
-        ++count;
-        p += slen;
-    }
-
-    return count;
+    return d_internal_text_buffer_count(_buffer->data,
+                                        _buffer->count,
+                                        _string,
+                                        slen);
 }
 
 // 1.8    comparison operations
@@ -2800,24 +2885,11 @@ d_text_buffer_compare(
         return  1;
     }
 
-    if ( (!_buffer1->data) &&
-         (!_buffer2->data) )
-    {
-        return 0;
-    }
-
-    if (!_buffer1->data)
-    {
-        return -1;
-    }
-
-    if (!_buffer2->data)
-    {
-        return  1;
-    }
-
-    return strcmp(_buffer1->data,
-                  _buffer2->data);
+    // a buffer without storage holds the empty text
+    return d_internal_text_buffer_compare(_buffer1->data,
+                                          _buffer1->count,
+                                          _buffer2->data,
+                                          _buffer2->count);
 }
 
 /*
@@ -2846,13 +2918,11 @@ d_text_buffer_compare_string(
         return  1;
     }
 
-    if (!_buffer->data)
-    {
-        return -1;
-    }
-
-    return strcmp(_buffer->data,
-                  _string);
+    // a buffer without storage holds the empty text
+    return d_internal_text_buffer_compare(_buffer->data,
+                                          _buffer->count,
+                                          _string,
+                                          strlen(_string));
 }
 
 /*
@@ -2882,25 +2952,12 @@ d_text_buffer_compare_n(
         return  1;
     }
 
-    if ( (!_buffer1->data) &&
-         (!_buffer2->data) )
-    {
-        return 0;
-    }
-
-    if (!_buffer1->data)
-    {
-        return -1;
-    }
-
-    if (!_buffer2->data)
-    {
-        return  1;
-    }
-
-    return strncmp(_buffer1->data,
-                   _buffer2->data,
-                   _n);
+    // a buffer without storage holds the empty text
+    return d_internal_text_buffer_compare(
+        _buffer1->data,
+        (_buffer1->count < _n) ? _buffer1->count : _n,
+        _buffer2->data,
+        (_buffer2->count < _n) ? _buffer2->count : _n);
 }
 
 /*
@@ -3124,10 +3181,14 @@ d_text_buffer_trim_chars(
         return d_container_status_of(D_CONTAINER_STATUS_OK);
     }
 
-    size_t start = 0;
+    // by its length: the zero that ends _chars is not one of them
+    const size_t listed = strlen(_chars);
+    size_t       start  = 0;
+
     while ( (start < _buffer->count) &&
-            (strchr(_chars,
-                    _buffer->data[start]) != NULL) )
+            (memchr(_chars,
+                    (unsigned char)_buffer->data[start],
+                    listed) != NULL) )
     {
         ++start;
     }
@@ -3143,8 +3204,9 @@ d_text_buffer_trim_chars(
     size_t end = _buffer->count - 1;
 
     while ( (end > start) &&
-            (strchr(_chars,
-                    _buffer->data[end]) != NULL) )
+            (memchr(_chars,
+                    (unsigned char)_buffer->data[end],
+                    listed) != NULL) )
     {
         --end;
     }
@@ -3678,15 +3740,14 @@ d_text_buffer_hash(
     const struct dj_text_buffer* _buffer
 )
 {
-
-    if ( (!_buffer) ||
-         (!_buffer->data) )
+    if (!_buffer)
     {
         return 0;
     }
 
+    // a buffer without storage holds the empty text, and equals one with
     return (size_t)d_hash_fnv1a64_bytes(D_HASH_FNV1A64_BASIS,
-                                        _buffer->data,
+                                        (_buffer->data) ? _buffer->data : "",
                                         _buffer->count);
 }
 
