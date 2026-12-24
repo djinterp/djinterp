@@ -232,12 +232,12 @@ NS_ORACLE
         {
             if (m_owner.empty())
             {
-                return oracle_quote(this->m_schema.table_name);
+                return oracle_quote(this->m_schema.m_table_name);
             }
 
             return oracle_quote(m_owner)
                  + "."
-                 + oracle_quote(this->m_schema.table_name);
+                 + oracle_quote(this->m_schema.m_table_name);
         }
 
         // =================================================================
@@ -342,7 +342,7 @@ NS_ORACLE
             return this->m_connection->execute(
                 "BEGIN DBMS_STATS.GATHER_TABLE_STATS("
                 + owner + ", '"
-                + this->m_schema.table_name + "'); END;");
+                + this->m_schema.m_table_name + "'); END;");
         }
 
         // purge_table

@@ -9,13 +9,14 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_binary.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations
 #include <djinterp/cpp/container/tree/radix/binary_radix_tree.hpp>  // under test
 
 // std
+#include <map>  // std::map
 #include <new>  // std::bad_alloc
 
 
@@ -177,6 +178,66 @@ bool tests_radix_tree_binary_fixed()
     D_RX_CHECK(tree.erase(keys[inserted - 1]));
     D_RX_CHECK(tree.insert(keys[inserted - 1], 0));
     D_RX_CHECK(tree.size() == inserted);
+
+    return true;
+}
+
+/*
+tests_radix_tree_binary_iterate
+  the iterator, against std::map
+  Tests the following:
+  - an empty tree has begin() == end()
+  - two thousand random keys come out once each, ascending, each with the
+    value it was given, through *, -> and key()
+  - so do those left after half are erased
+  - it++ gives the place it was at
+*/
+bool tests_radix_tree_binary_iterate()
+{
+    DRxTree                          tree;
+    std::map<DRxTree::key_type, int> model;
+    DRxTree::key_type                random = 1u;
+
+    D_RX_CHECK(tree.begin() == tree.end());
+
+    for (int i = 0; i < 2000; ++i)
+    {
+        random = (random * 1664525u) + 1013904223u;
+
+        tree.insert(random, i);
+        model[random] = i;
+    }
+
+    for (int pass = 0; pass < 2; ++pass)
+    {
+        DRxTree::const_iterator at = tree.begin();
+
+        for (const auto& entry : model)
+        {
+            D_RX_CHECK(at != tree.end());
+            D_RX_CHECK(at.key() == entry.first);
+            D_RX_CHECK(*at == entry.second);
+
+            const DRxTree::const_iterator before = at++;
+
+            D_RX_CHECK(*before.operator->() == entry.second);
+            D_RX_CHECK(before != at);
+        }
+
+        D_RX_CHECK(at == tree.end());
+
+        for (auto it = model.begin(); it != model.end(); )
+        {
+            D_RX_CHECK(tree.erase(it->first));
+
+            it = model.erase(it);
+
+            if (it != model.end())
+            {
+                ++it;
+            }
+        }
+    }
 
     return true;
 }

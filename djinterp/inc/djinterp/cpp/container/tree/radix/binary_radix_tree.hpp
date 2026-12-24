@@ -640,10 +640,10 @@ public:
         {}
 
         reference operator*() const D_NOEXCEPT
-        { return m_cur->m_terminal.value; }
+        { return m_cur->m_terminal.m_value; }
 
         pointer operator->() const D_NOEXCEPT
-        { return &m_cur->m_terminal.value; }
+        { return &m_cur->m_terminal.m_value; }
 
         // key - the address. A binary node carries its own key, so unlike the
         // text tree there is nothing to reassemble: bit_index == k_key_bits

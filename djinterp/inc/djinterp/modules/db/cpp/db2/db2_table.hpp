@@ -210,7 +210,7 @@ NS_DB2
         D_NODISCARD DResult<std::string> qualified_table_name() const
         {
             DResult<std::string> table =
-                quote_identifier(this->m_schema.table_name,
+                quote_identifier(this->m_schema.m_table_name,
                                  DDatabaseType::db2);
 
             if ( (!table) ||

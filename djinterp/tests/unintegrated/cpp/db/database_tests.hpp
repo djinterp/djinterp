@@ -12,6 +12,7 @@
 *     - database_tests_failures.cpp   (failures, db_failure.hpp)
 *     - database_tests_config.cpp       (DConnectionConfig / DPoolConfig)
 *     - database_tests_vendor.cpp       (DVendorInfo / vendor_traits)
+*     - database_tests_tables.cpp       (Oracle, Db2 and ArangoDB tables)
 *     - database_tests_result_set.cpp   (DResultSet CRTP base)
 *     - database_tests_statement.cpp    (statement CRTP base)
 *     - database_tests_transaction.cpp  (transaction RAII template)
@@ -64,7 +65,7 @@
 * path:      /tests/unintegrated/cpp/db/database_tests.hpp
 * link(s):   TBA
 * author(s): djinterp test-suite                                    created: TBA
-*                                                            revised: 2026.12.18
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_DATABASE_TESTS_
@@ -1413,6 +1414,9 @@ namespace testing
     bool tests_vendor_traits_primary_statics();
     bool tests_vendor_traits_get_info();
     bool tests_vendor_traits_make_default_config();
+
+    // the tables of vendors with no C layer (database_tests_tables.cpp)
+    bool tests_vendor_table_names();
 
     // DResultSet (database_tests_result_set.cpp)
     bool tests_result_set_navigation();

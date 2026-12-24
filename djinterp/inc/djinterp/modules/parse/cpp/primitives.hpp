@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/primitives.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -174,7 +174,7 @@ public:
     {
         return output_type::make_error(
             m_status,
-            _state.offset,
+            _state.m_offset,
             m_message);
     }
 
@@ -267,7 +267,7 @@ public:
         state_type& _state
     ) const
     {
-        return output_type(_state.offset);
+        return output_type(_state.m_offset);
     }
 };
 
@@ -347,7 +347,7 @@ public:
         {
             return output_type::make_error(
                 DParseStatusEndOfInput,
-                _state.offset,
+                _state.m_offset,
                 "any: unexpected end of input");
         }
 
@@ -478,7 +478,7 @@ public:
         {
             return output_type::make_error(
                 DParseStatusEndOfInput,
-                _state.offset,
+                _state.m_offset,
                 "one_of: unexpected end of input");
         }
 
@@ -495,7 +495,7 @@ public:
 
         return output_type::make_error(
             DParseStatusFailure,
-            _state.offset,
+            _state.m_offset,
             "one_of: element not in set");
     }
 
@@ -548,7 +548,7 @@ public:
         {
             return output_type::make_error(
                 DParseStatusEndOfInput,
-                _state.offset,
+                _state.m_offset,
                 "none_of: unexpected end of input");
         }
 
@@ -560,7 +560,7 @@ public:
             {
                 return output_type::make_error(
                     DParseStatusFailure,
-                    _state.offset,
+                    _state.m_offset,
                     "none_of: element in forbidden set");
             }
         }

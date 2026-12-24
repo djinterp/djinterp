@@ -65,7 +65,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/parser.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_HPP
@@ -650,7 +650,7 @@ struct alternative_traits<parse::DParser<Result, Element>>
             {
                 return output_type::make_error(
                     parse::DParseStatusFailure,
-                    _state.offset,
+                    _state.m_offset,
                     "alternative::empty");
             });
     }
@@ -670,7 +670,7 @@ struct alternative_traits<parse::DParser<Result, Element>>
         return parse::DParser<Result, Element>(
             [_a, _b](state_type& _state) -> output_type
             {
-                std::size_t saved = _state.offset;
+                std::size_t saved = _state.m_offset;
 
                 output_type r = _a.parse(_state);
 
@@ -679,7 +679,7 @@ struct alternative_traits<parse::DParser<Result, Element>>
                     return r;
                 }
 
-                _state.offset = saved;
+                _state.m_offset = saved;
 
                 return _b.parse(_state);
             });

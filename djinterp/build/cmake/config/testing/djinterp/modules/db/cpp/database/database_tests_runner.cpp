@@ -11,7 +11,7 @@
 * path:      /build/cmake/config/testing/djinterp/modules/db/cpp/database/database_tests_runner.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
 #include <cstdio>  // std::printf
@@ -73,6 +73,7 @@ int main()
     D_DB_RUN(tests_vendor_traits_primary_statics);
     D_DB_RUN(tests_vendor_traits_get_info);
     D_DB_RUN(tests_vendor_traits_make_default_config);
+    D_DB_RUN(tests_vendor_table_names);
 
     // - DResultSet -------------------------------------------------------
     D_DB_RUN(tests_result_set_navigation);

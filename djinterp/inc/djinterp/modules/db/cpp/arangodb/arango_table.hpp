@@ -201,7 +201,7 @@ NS_ARANGODB
                 , m_return_old(false)
         {}
 
-        ~DArangoTable() override = default;
+        ~DArangoTable() = default;
 
         // disable copying
         DArangoTable(const DArangoTable&)            = delete;
@@ -220,7 +220,7 @@ NS_ARANGODB
         // base table_name for ArangoDB idiom.
         const std::string& collection_name() const noexcept
         {
-            return this->m_schema.table_name;
+            return this->m_schema.m_table_name;
         }
 
         // set_collection_kind
@@ -452,7 +452,7 @@ NS_ARANGODB
         // value here describes the VelocyPack / JSON type used for
         // schema-validator construction. Maps DFieldType to
         // ArangoDB schema-validator type names.
-        const char* field_type_to_sql(DFieldType _type) const override
+        const char* field_type_to_sql(DFieldType _type) const
         {
             switch (_type)
             {
@@ -490,7 +490,8 @@ NS_ARANGODB
                     return "null";
                 case DFieldType::custom:
                 default:
-                    return base_type::field_type_to_sql(_type);
+                    // a document may hold anything: its own type is object
+                    return "object";
             }
         }
 

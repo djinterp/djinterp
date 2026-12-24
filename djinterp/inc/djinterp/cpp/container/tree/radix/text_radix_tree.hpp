@@ -1105,10 +1105,10 @@ public:
         {}
 
         reference operator*() const D_NOEXCEPT
-        { return m_cur->m_terminal.value; }
+        { return m_cur->m_terminal.m_value; }
 
         pointer   operator->() const D_NOEXCEPT
-        { return &m_cur->m_terminal.value; }
+        { return &m_cur->m_terminal.m_value; }
 
         // key
         //   the ADDRESS of the node we are sitting on, recovered by walking to

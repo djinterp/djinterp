@@ -72,7 +72,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/parser/combinators.hpp
 * link(s):   ch-parsing.tex
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_PARSE_PARSER_COMBINATORS_HPP
@@ -773,17 +773,17 @@ public:
 
         while (true)
         {
-            saved = _state.offset;
+            saved = _state.m_offset;
 
             DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
-                _state.offset = saved;
+                _state.m_offset = saved;
                 break;
             }
 
-            if (_state.offset == saved)
+            if (_state.m_offset == saved)
             {
                 acc.push_back(r.value());
                 break;
@@ -842,17 +842,17 @@ public:
 
         while (true)
         {
-            saved = _state.offset;
+            saved = _state.m_offset;
 
             DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
-                _state.offset = saved;
+                _state.m_offset = saved;
                 break;
             }
 
-            if (_state.offset == saved)
+            if (_state.m_offset == saved)
             {
                 break;
             }
@@ -915,17 +915,17 @@ public:
 
         while (true)
         {
-            saved = _state.offset;
+            saved = _state.m_offset;
 
             DParseResult<inner_result> r = m_p.parse(_state);
 
             if (!r.ok())
             {
-                _state.offset = saved;
+                _state.m_offset = saved;
                 break;
             }
 
-            if (_state.offset == saved)
+            if (_state.m_offset == saved)
             {
                 break;
             }
@@ -982,7 +982,8 @@ public:
         result_type acc;
         std::size_t i;
 
-        acc.reserve(m_n);
+        // no more than there is input for: _n may be read from the input
+        acc.reserve((m_n < _state.remaining()) ? m_n : _state.remaining());
 
         for (i = 0; i < m_n; ++i)
         {
@@ -1050,7 +1051,7 @@ public:
         state_type& _state
     ) const
     {
-        std::size_t saved = _state.offset;
+        std::size_t saved = _state.m_offset;
 
         DParseResult<inner_result> r = m_p.parse(_state);
 
@@ -1059,7 +1060,7 @@ public:
             return output_type(result_type(r.value()));
         }
 
-        _state.offset = saved;
+        _state.m_offset = saved;
 
         return output_type(result_type());
     }
@@ -1152,6 +1153,12 @@ public:
             }
 
             acc.push_back(r.value());
+
+            // neither consumed anything, and nor would they again
+            if (_state.m_offset == saved)
+            {
+                break;
+            }
         }
 
         return output_type(static_cast<result_type&&>(acc));
@@ -1215,7 +1222,7 @@ public:
         state_type& _state
     ) const
     {
-        std::size_t saved = _state.offset;
+        std::size_t saved = _state.m_offset;
 
         output_type r = m_inner.parse_impl(_state);
 
@@ -1224,7 +1231,7 @@ public:
             return r;
         }
 
-        _state.offset = saved;
+        _state.m_offset = saved;
 
         return output_type(result_type());
     }
@@ -1435,11 +1442,11 @@ public:
         state_type& _state
     ) const
     {
-        std::size_t saved = _state.offset;
+        std::size_t saved = _state.m_offset;
 
         output_type r = m_p.parse(_state);
 
-        _state.offset = saved;
+        _state.m_offset = saved;
 
         return r;
     }
@@ -1488,11 +1495,11 @@ public:
         state_type& _state
     ) const
     {
-        std::size_t saved = _state.offset;
+        std::size_t saved = _state.m_offset;
 
         DParseResult<inner_result> r = m_p.parse(_state);
 
-        _state.offset = saved;
+        _state.m_offset = saved;
 
         if (r.ok())
         {
@@ -1549,13 +1556,13 @@ public:
         state_type& _state
     ) const
     {
-        std::size_t saved = _state.offset;
+        std::size_t saved = _state.m_offset;
 
         output_type r = m_p.parse(_state);
 
         if (!r.ok())
         {
-            _state.offset = saved;
+            _state.m_offset = saved;
         }
 
         return r;
@@ -1613,7 +1620,7 @@ public:
         state_type& _state
     ) const
     {
-        std::size_t saved = _state.offset;
+        std::size_t saved = _state.m_offset;
 
         output_type r = m_p.parse(_state);
 

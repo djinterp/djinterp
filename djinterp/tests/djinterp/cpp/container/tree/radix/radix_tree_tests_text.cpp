@@ -8,13 +8,14 @@
 * path:      /tests/djinterp/cpp/container/tree/radix/radix_tree_tests_text.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "radix_tree_tests.hpp"  // D_RX_CHECK, the declarations
 #include <djinterp/cpp/container/tree/radix/text_radix_tree.hpp>  // under test
 
 // std
+#include <map>     // std::map
 #include <new>     // std::bad_alloc
 #include <string>  // std::string
 #include <vector>  // std::vector
@@ -243,6 +244,66 @@ bool tests_radix_tree_text_fixed()
     D_RX_CHECK(tree.erase(words[inserted - 1]));
     D_RX_CHECK(tree.insert(words[inserted - 1], 0));
     D_RX_CHECK(tree.size() == inserted);
+
+    return true;
+}
+
+/*
+tests_radix_tree_text_iterate
+  the iterator, against std::map
+  Tests the following:
+  - an empty tree has begin() == end()
+  - every word comes out once, in byte order, with its value, and key() puts
+    the edges back together
+  - the empty key is one of them, and comes first
+  - keys that are prefixes of others come before them
+*/
+bool tests_radix_tree_text_iterate()
+{
+    DTextRadixTree<int>        tree;
+    std::map<std::string, int> model;
+
+    D_RX_CHECK(tree.begin() == tree.end());
+
+    for (std::size_t i = 0; i < word_count; ++i)
+    {
+        tree.insert(words[i], static_cast<int>(i));
+        model[words[i]] = static_cast<int>(i);
+    }
+
+    tree.insert("", -1);
+    model[""] = -1;
+
+    // two letters, at every length from none to six
+    for (unsigned int i = 0u; i < 127u; ++i)
+    {
+        std::string key;
+
+        for (unsigned int bits = i + 1u; bits > 1u; bits /= 2u)
+        {
+            key += ((bits % 2u) == 0u) ? 'a' : 'b';
+        }
+
+        tree.insert(key, static_cast<int>(i) + 100);
+        model[key] = static_cast<int>(i) + 100;
+    }
+
+    DTextRadixTree<int>::const_iterator at = tree.begin();
+
+    D_RX_CHECK(at.key().empty());
+
+    for (const auto& entry : model)
+    {
+        D_RX_CHECK(at != tree.end());
+        D_RX_CHECK(at.key() == entry.first);
+        D_RX_CHECK(*at == entry.second);
+        D_RX_CHECK(*at.operator->() == entry.second);
+
+        ++at;
+    }
+
+    D_RX_CHECK(at == tree.end());
+    D_RX_CHECK(model.size() == tree.size());
 
     return true;
 }
