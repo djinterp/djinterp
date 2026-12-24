@@ -14,10 +14,17 @@
 * for the product, the message only as d_db_log_vendor_message allows. The
 * OTLP writer writes the product and the status code under OpenTelemetry's
 * names, db.system.name and db.response.status_code.
+*   db's own djin, "db", holds its settings for a run (section 3): made from
+* the table D_DB_SETTINGS, static and ready before the program runs, and
+* registered with d_db_register. Its one setting, db.log.vendor_message,
+* lets a vendor's message into records or keeps it out, within what the
+* knob allows.
 *
 * HOW TO USE
 * ----------
 *     d_db_log_add();
+*     d_db_register(NULL);                  // the program's registry
+*     d_option_env_registry_import(d_option_env_registry(), "DJINTERP_");
 *     ...
 *     enum dj_db_vendor_kind kind = d_sqlite_kind(result);
 *     const struct dj_msg_code* code =
@@ -30,13 +37,16 @@
 *
 * OPTIONS
 * -------
-*   db.log.vendor_message, for a run, comes with db's own djin, from the
-* table D_DB_SETTINGS (section 3); until then the knob decides alone.
+*   db.log.vendor_message, for a run: whether a record of a vendor's failure
+* carries the vendor's message. Its default is the knob, which is also its
+* ceiling: where the build leaves messages out, true is refused from every
+* source, as not built.
 *
 * CONFIGURATION
 * -------------
 *   D_CFG_DB_LOG_VENDOR_MESSAGE (cfg_db_log.h): 0 leaves a vendor's message
-* out of every record; 1, the default, lets it in.
+* out of every record, whatever a run sets; 1, the default, lets it in where
+* the run's setting does.
 *
 *
 * requires:  C99   <--> C23, or
@@ -44,7 +54,7 @@
 * path:      /inc/djinterp/modules/db/c/db_log.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -62,6 +72,8 @@ TABLE OF CONTENTS
     --------
     1.  D_DB_SETTINGS
     2.  D_DB_SETTINGS_SCOPES
+    3.  The djin
+    4.  Registering the djin
 */
 
 #ifndef DJINTERP_C_DB_LOG_H
@@ -70,6 +82,7 @@ TABLE OF CONTENTS
 // djinterp
 #include "../../../c/djinterp.h"     // framework root
 #include "../../../c/log/log.h"      // the tables' kit
+#include "../../../c/option/option_env_registry.h"  // the djin, registering
 #include "db_common.h"               // the tables, kinds
 #include "../config/c/cfg_db_log.h"  // its knob
 
@@ -110,9 +123,10 @@ int d_db_log_add(void);
 //------------------------------------------------------------------------------
 /**
  * @brief The vendor's message as a record may carry it: itself where the
- *        build lets messages in (D_CFG_DB_LOG_VENDOR_MESSAGE), NULL where
- *        it does not, so that a caller adds the fact only for a message it
- *        is given back.
+ *        build lets messages in (D_CFG_DB_LOG_VENDOR_MESSAGE) and the run's
+ *        setting db.log.vendor_message, the knob by default, is true; NULL
+ *        where either keeps it out, so that a caller adds the fact only for
+ *        a message it is given back.
  *
  * @param[in] _message  the vendor's message; may be NULL.
  * @return `_message`, or NULL.
@@ -163,24 +177,23 @@ size_t d_db_log_status_code(
 //   db's settings for a run, as text the preprocessor holds, for db's own
 // djin "db" (option_env's decision 96): option_env.h's
 // D_OPTION_ENV_DJIN_DECLARE and D_OPTION_ENV_DJIN_DEFINE make the djin from
-// the two tables, the first in this header and the second in db_log.c, and
-// db registers it with d_option_env_registry_add. Until they come, no unit
-// expands the tables but db's suite, which declares them in a frame of its
-// own and checks they read as the knob says.
+// the two tables, the first in this header (3.3) and the second in db_log.c,
+// and d_db_register registers it (3.4).
 
 // 3.1
 // D_DB_SETTINGS
 //   table: the settings, rows X(m, id, row): `row` one of option_env.h's
 // rows (its 1.2 and 1.3), named as the setting is within its scope, and `id`
 // that name as an identifier. vendor_message is read in the scope log, so
-// its full name is db.log.vendor_message; its default is the knob, and the
-// knob decides first (d_db_log_vendor_message).
+// its full name is db.log.vendor_message; the knob is its default and its
+// ceiling (D_OPTION_ENV_BOOL_CAP_KNOB), and the knob decides first
+// (d_db_log_vendor_message).
 #define D_DB_SETTINGS(X, m)                                                    \
     X(m, vendor_message,                                                       \
-      D_OPTION_ENV_BOOL_KNOB("vendor_message",                                 \
-                             D_CFG_DB_LOG_VENDOR_MESSAGE,                      \
-                             "a vendor's message in db's records, where the " \
-                             "build lets it in"))
+      D_OPTION_ENV_BOOL_CAP_KNOB("vendor_message",                             \
+                                 D_CFG_DB_LOG_VENDOR_MESSAGE,                  \
+                                 "a vendor's message in db's records, where " \
+                                 "the build lets it in"))
 
 // 3.2
 // D_DB_SETTINGS_SCOPES
@@ -188,6 +201,32 @@ size_t d_db_log_status_code(
 // where the log's settings of db's are read.
 #define D_DB_SETTINGS_SCOPES(X, m)                                             \
     X(m, log)
+
+// 3.3    The djin
+//------------------------------------------------------------------------------
+// d_db_setting_vendor_message and d_db_settings, the settings' places and
+// count; d_db_scope_log and d_db_scopes, the scopes'; and d_db_djin, the
+// djin's frame, named "db", which a reader passes to d_option_env_bool with
+// D_OPTION_ENV_DJIN_SCOPE(db, log) and D_OPTION_ENV_DJIN_VAR(db,
+// vendor_message). A suite checks its rows with d_option_env_verify.
+D_OPTION_ENV_DJIN_DECLARE(db,
+                          D_DB_SETTINGS,
+                          D_DB_SETTINGS_SCOPES);
+
+// 3.4    Registering the djin
+//------------------------------------------------------------------------------
+/**
+ * @brief Registers db's djin, so the registry's settings reach it: once,
+ *        before settings are read and threads start, as d_log_register
+ *        registers the log's.
+ *
+ * @param[in,out] _registry  the registry; null for the program's.
+ * @return as d_option_env_registry_add: KEY_DUPLICATE where a djin named
+ *         "db" is already listed, db's among them.
+ */
+struct dj_option_result d_db_register(
+    struct dj_option_env_registry* _registry
+);
 
 D_EXTERN_C_END
 

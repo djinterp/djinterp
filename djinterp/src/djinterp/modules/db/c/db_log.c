@@ -3,14 +3,15 @@
 *
 * db's two tables of codes, defined, the kinds' with OpenTelemetry's names
 * for its facts, and their registration; what a record of a vendor's failure
-* carries, its message and its status code.
+* carries, its message and its status code; and db's own djin, "db", and its
+* registration.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/modules/db/c/db_log.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // corresponding header
 
@@ -53,8 +54,9 @@ d_db_log_add(void)
 //------------------------------------------------------------------------------
 /*
 d_db_log_vendor_message
-  The knob decides at build time; the run's setting, when db has one, will
-decide within what the knob allows.
+  The knob decides at build time; the run's setting, db.log.vendor_message,
+decides within what the knob allows: its scope log's binding, else its
+global one, else its default, the knob.
 */
 const char*
 d_db_log_vendor_message(
@@ -62,7 +64,11 @@ d_db_log_vendor_message(
 )
 {
 #if (D_INTERNAL_DB_LOG_VENDOR_MESSAGE == 1)
-    return _message;
+    return d_option_env_bool(d_db_djin(),
+                             D_OPTION_ENV_DJIN_SCOPE(db, log),
+                             D_OPTION_ENV_DJIN_VAR(db, vendor_message))
+               ? _message
+               : NULL;
 #else
     (void)_message;
 
@@ -191,4 +197,33 @@ d_db_log_status_code(
     _text[at] = '\0';
 
     return at;
+}
+
+
+//==============================================================================
+// 3.  SETTINGS
+//==============================================================================
+
+// 3.3    The djin
+//------------------------------------------------------------------------------
+D_OPTION_ENV_DJIN_DEFINE(db,
+                         "db",
+                         D_DB_SETTINGS,
+                         D_DB_SETTINGS_SCOPES)
+
+// 3.4    Registering the djin
+//------------------------------------------------------------------------------
+/*
+d_db_register
+  The djin goes in the registry given, or the program's.
+*/
+struct dj_option_result
+d_db_register(
+    struct dj_option_env_registry* _registry
+)
+{
+    return d_option_env_registry_add((_registry != NULL)
+                                         ? _registry
+                                         : d_option_env_registry(),
+                                     d_db_djin());
 }

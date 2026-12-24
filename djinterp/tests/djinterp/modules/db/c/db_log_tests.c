@@ -6,14 +6,15 @@
 * ruled for them (the log's decisions 57, 75, 78 and 81), their templates,
 * their registration, and the vendor's message as the knob allows it; the
 * kinds' OpenTelemetry names and the status code each product's conventions
-* name; and db's settings table, declared in a frame as db's djin will be.
+* name; and db's own djin, its rows, its registration, and the vendor's
+* message as the run's setting allows it within the knob.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/modules/db/c/db_log_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./db_log_tests.h"  // corresponding header
 // std
@@ -21,7 +22,8 @@
 #include <string.h>  // strcmp
 // djinterp
 #include "../../../../../inc/djinterp/modules/db/c/db_log.h"  // under test
-#include "../../../../../inc/djinterp/c/option/option_env.h"   // a frame
+#include "../../../../../inc/djinterp/c/option/option_env.h"   // reading
+#include "../../../../../inc/djinterp/c/option/option_env_registry.h"  // own
 
 
 //==============================================================================
@@ -344,82 +346,131 @@ void d_tests_db_log_status_code(void)
     return;
 }
 
-// D_TESTS_DB_SETTING_ROW, D_TESTS_DB_SETTING_COUNT, D_TESTS_DB_SCOPE_NAME
-//   macro: a settings row as a frame declares it; one more of them; a
-// scope's name.
-#define D_TESTS_DB_SETTING_ROW(m, id, row)    row,
-#define D_TESTS_DB_SETTING_COUNT(m, id, row)  + 1
-#define D_TESTS_DB_SCOPE_NAME(m, scope)       #scope,
-
-// D_TESTS_DB_SETTINGS
-//   constant: the settings table's rows.
-enum
-{
-    D_TESTS_DB_SETTINGS = 0 D_DB_SETTINGS(D_TESTS_DB_SETTING_COUNT, db)
-};
-
-// dj_tests_db_settings_room
-//   struct: a frame's room for the table, sized by it: a binding a source.
-D_OPTION_ENV_DECLARE(dj_tests_db_settings_room,
-                     D_TESTS_DB_SETTINGS * 5u,
-                     D_TESTS_DB_SETTINGS,
-                     64u);
-
 /*
 d_tests_db_log_settings
-  The settings table, declared in a frame as db's djin will declare it.
+  db's own djin, as db_log.h declares it and db_log.c defines it.
   Tests the following:
-  - each row is well formed: the frame declares the table, and its scopes
+  - the djin is named "db", with one setting and one scope, log, and its
+    rows are well formed (d_option_env_verify)
   - vendor_message reads the knob, D_CFG_DB_LOG_VENDOR_MESSAGE, by default,
     and names it as its default's knob
-  - log.vendor_message, bound from a file, holds in the scope log, and the
-    global value stays the default
 */
 static
 void d_tests_db_log_settings(void)
 {
-    static const struct dj_option_env_var rows[] =
-    {
-        D_DB_SETTINGS(D_TESTS_DB_SETTING_ROW, db)
-    };
-    static const char* const scopes[] =
-    {
-        D_DB_SETTINGS_SCOPES(D_TESTS_DB_SCOPE_NAME, db)
-    };
-    static struct dj_tests_db_settings_room room;
-    struct dj_option_env    frame;
-    struct dj_option_result result;
-    uint32_t                var   = 0u;
-    uint32_t                scope = 0u;
+    struct dj_option_env* const djin = d_db_djin();
 
-    (void)d_test_suite_test(g_suite, "db's settings table");
+    (void)d_test_suite_test(g_suite, "db's djin");
 
-    result = D_OPTION_ENV_VIEW(&frame, room);
-    D_TESTS_DB_LOG_CHECK(result.is_ok);
-    result = d_option_env_declare_all(&frame, rows, D_TESTS_DB_SETTINGS);
-    D_TESTS_DB_LOG_CHECK(result.is_ok);
-    var    = result.is_ok ? result.payload.value : 0u;
-    result = d_option_env_set_scopes(&frame, scopes,
-                                     sizeof(scopes) / sizeof(scopes[0]));
-    D_TESTS_DB_LOG_CHECK(result.is_ok);
-    scope  = result.is_ok ? result.payload.value : 0u;
-
-    D_TESTS_DB_LOG_CHECK( (strcmp(rows[0].name, "vendor_message") == 0)  &&
-                          (rows[0].kind == D_OPTION_ENV_KIND_BOOL)       &&
-                          (rows[0].knob != NULL)                         &&
-                          (strcmp(rows[0].knob,
-                                  "D_CFG_DB_LOG_VENDOR_MESSAGE") == 0) );
-    D_TESTS_DB_LOG_CHECK(d_option_env_bool(&frame, scope, var) ==
+    D_TESTS_DB_LOG_CHECK(djin != NULL);
+    D_TESTS_DB_LOG_CHECK(d_option_env_verify(djin).is_ok);
+    D_TESTS_DB_LOG_CHECK( (djin->name != NULL)             &&
+                          (strcmp(djin->name, "db") == 0)  &&
+                          (djin->scope_count == 1u) );
+    D_TESTS_DB_LOG_CHECK( (d_db_settings == 1)                &&
+                          (d_db_setting_vendor_message == 0)  &&
+                          (d_db_scopes == 1)                  &&
+                          (d_db_scope_log == 0) );
+    D_TESTS_DB_LOG_CHECK(d_option_env_bool(djin,
+                                           D_OPTION_ENV_DJIN_SCOPE(db, log),
+                                           D_OPTION_ENV_DJIN_VAR(
+                                               db,
+                                               vendor_message)) ==
                          (D_CFG_DB_LOG_VENDOR_MESSAGE != 0));
+    D_TESTS_DB_LOG_CHECK(d_option_env_source(djin,
+                                             D_OPTION_ENV_DJIN_SCOPE(db, log),
+                                             D_OPTION_ENV_DJIN_VAR(
+                                                 db,
+                                                 vendor_message)) ==
+                         (int32_t)D_OPTION_ENV_SOURCE_DEFAULT);
 
-    result = d_option_env_put_from(&frame, "log.vendor_message=false",
-                                   D_OPTION_ENV_SOURCE_FILE);
+    return;
+}
+
+/*
+d_tests_db_log_register
+  db's djin in a registry of the suite's own, and the vendor's message as a
+run's setting allows it.
+  Tests the following:
+  - d_db_register lists the djin, and a second time is KEY_DUPLICATE
+  - db.log.vendor_message=false, from a file, keeps the message out; true,
+    from the command line, lets it back in, where the knob does
+  - db.vendor_message, the global binding, yields to the scope's own of
+    higher standing, and wins over it with higher standing still
+  - where the knob leaves messages out, true is refused from every source,
+    and the message stays out
+  - taken off the registry, the djin reads its default again
+*/
+static
+void d_tests_db_log_register(void)
+{
+    static struct dj_option_env_registry registry;
+    static const char* const  message = "UNIQUE constraint failed: t.c";
+    struct dj_option_result   result;
+
+    (void)d_test_suite_test(g_suite, "db's djin in a registry");
+
+    result = d_option_env_registry_init(&registry, "tests");
     D_TESTS_DB_LOG_CHECK(result.is_ok);
-    D_TESTS_DB_LOG_CHECK(!d_option_env_bool(&frame, scope, var));
-    D_TESTS_DB_LOG_CHECK(d_option_env_source(&frame, scope, var) ==
-                         (int32_t)D_OPTION_ENV_SOURCE_FILE);
-    D_TESTS_DB_LOG_CHECK(d_option_env_bool(&frame, D_OPTION_ENV_GLOBAL, var) ==
-                         (D_CFG_DB_LOG_VENDOR_MESSAGE != 0));
+    result = d_db_register(&registry);
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    D_TESTS_DB_LOG_CHECK(d_option_env_registry_find(&registry, "db", 2u) ==
+                         d_db_djin());
+    result = d_db_register(&registry);
+    D_TESTS_DB_LOG_CHECK(d_option_result_status(&result) ==
+                         (int32_t)D_OPTION_STATUS_KEY_DUPLICATE);
+
+    // the scope's own binding
+    result = d_option_env_registry_put(&registry,
+                                       "db.log.vendor_message=false",
+                                       D_OPTION_ENV_SOURCE_FILE);
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    D_TESTS_DB_LOG_CHECK(d_db_log_vendor_message(message) == NULL);
+
+#if D_CFG_DB_LOG_VENDOR_MESSAGE
+    result = d_option_env_registry_put(&registry,
+                                       "db.log.vendor_message=true",
+                                       D_OPTION_ENV_SOURCE_COMMAND_LINE);
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    D_TESTS_DB_LOG_CHECK(d_db_log_vendor_message(message) == message);
+
+    // a global binding from a file yields to the scope's from the command
+    // line; one from an override outranks it
+    result = d_option_env_registry_put(&registry,
+                                       "db.vendor_message=false",
+                                       D_OPTION_ENV_SOURCE_FILE);
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    D_TESTS_DB_LOG_CHECK(d_db_log_vendor_message(message) == message);
+    result = d_option_env_registry_put(&registry,
+                                       "db.vendor_message=false",
+                                       D_OPTION_ENV_SOURCE_OVERRIDE);
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    D_TESTS_DB_LOG_CHECK(d_db_log_vendor_message(message) == NULL);
+#else
+    // true is refused as not built, and nothing changes
+    result = d_option_env_registry_put(&registry,
+                                       "db.log.vendor_message=true",
+                                       D_OPTION_ENV_SOURCE_COMMAND_LINE);
+    D_TESTS_DB_LOG_CHECK(!result.is_ok);
+    result = d_option_env_registry_put(&registry,
+                                       "db.vendor_message=true",
+                                       D_OPTION_ENV_SOURCE_OVERRIDE);
+    D_TESTS_DB_LOG_CHECK(!result.is_ok);
+    D_TESTS_DB_LOG_CHECK(d_db_log_vendor_message(message) == NULL);
+#endif
+
+    // off the registry: the default again
+    result = d_option_env_registry_remove(&registry, d_db_djin());
+    D_TESTS_DB_LOG_CHECK(result.is_ok);
+    D_TESTS_DB_LOG_CHECK(d_option_env_source(d_db_djin(),
+                                             D_OPTION_ENV_DJIN_SCOPE(db, log),
+                                             D_OPTION_ENV_DJIN_VAR(
+                                                 db,
+                                                 vendor_message)) ==
+                         (int32_t)D_OPTION_ENV_SOURCE_DEFAULT);
+    D_TESTS_DB_LOG_CHECK(d_db_log_vendor_message(message) ==
+                         ((D_CFG_DB_LOG_VENDOR_MESSAGE != 0) ? message
+                                                             : NULL));
 
     return;
 }
@@ -448,6 +499,7 @@ void d_tests_db_log(
     d_tests_db_log_names();
     d_tests_db_log_status_code();
     d_tests_db_log_settings();
+    d_tests_db_log_register();
 
     g_suite = NULL;
 
