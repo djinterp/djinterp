@@ -530,6 +530,17 @@ tests_circular_array_mtx_parity_null()
     D_TEST_REQUIRE(value == 2);
     d_circular_array_mtx_free(out);
 
+    // an element narrower than an int comes through `...` as one
+    short narrow = 0;
+
+    D_TEST_REQUIRE(d_circular_array_mtx_new_from_args(
+                       4u, sizeof(short), 2u, &out, 0x1234, -2) == OK);
+    D_TEST_REQUIRE(d_circular_array_mtx_get(out, 0, &narrow) == OK);
+    D_TEST_REQUIRE(narrow == 0x1234);
+    D_TEST_REQUIRE(d_circular_array_mtx_get(out, 1, &narrow) == OK);
+    D_TEST_REQUIRE(narrow == -2);
+    d_circular_array_mtx_free(out);
+
     D_TEST_REQUIRE(d_circular_array_mtx_new_default_capacity(sizeof(void*),
                                                              &out) == OK);
 

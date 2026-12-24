@@ -3,9 +3,8 @@
 *
 *   C's sequences against C++'s: dj_vector, dj_array and their two of pointers
 * against std::vector, and dj_circular_array against a std::deque of bounded
-* length. A
-* random script is run on each pair, and after every call its status and the
-* elements are compared, in order.
+* length. A random script is run on each pair, and after every call its status
+* and the elements are compared, in order.
 *   The calls are given elements of the sequence itself now and then, which
 * std::vector takes too, wherever its storage goes meanwhile. The elements are
 * of one, four and twelve bytes.
@@ -1622,6 +1621,74 @@ namespace
 
         return ok;
     }
+
+    // args_are
+    //   function: whether every sequence made of two elements passed through
+    // `...` holds them. What is passed is the element, or its address.
+    template<typename _Type,
+             typename _Arg>
+    bool
+    args_are(
+        const _Type& _first,
+        const _Type& _second,
+        _Arg         _first_arg,
+        _Arg         _second_arg
+    )
+    {
+        const _Type               cpp[2]   = { _first, _second };
+        const std::size_t         size     = sizeof(_Type);
+        struct dj_array*          array    = D_NULLPTR;
+        struct dj_array_s*        array_s  = D_NULLPTR;
+        struct dj_vector*         vector   = D_NULLPTR;
+        struct dj_circular_array* circular = D_NULLPTR;
+
+        // the same elements, one after the other
+        const auto same = [&](std::size_t _count,
+                              const void* _elements)
+        {
+            const _Type* const elements =
+                static_cast<const _Type*>(_elements);
+
+            return ( (_count == 2u)           &&
+                     (elements[0] == cpp[0])  &&
+                     (elements[1] == cpp[1]) );
+        };
+
+        const bool ok =
+            ( (d_array_new_from_args(
+                   size, 2u, &array, _first_arg, _second_arg) ==
+               D_CONTAINER_STATUS_OK)                  &&
+              same(array->count, array->elements)      &&
+              (d_array_s_new_from_args(
+                   size, 2u, &array_s, _first_arg, _second_arg) ==
+               D_CONTAINER_STATUS_OK)                  &&
+              same(array_s->count, array_s->elements)  &&
+              (d_vector_new_from_args(
+                   size, 2u, &vector, _first_arg, _second_arg) ==
+               D_CONTAINER_STATUS_OK)                  &&
+              same(vector->count, vector->elements)    &&
+              (d_circular_array_new_from_args(
+                   3u, size, 2u, &circular, _first_arg, _second_arg) ==
+               D_CONTAINER_STATUS_OK)                  &&
+              same(circular->count, circular->elements) );
+
+        d_array_free(array);
+        d_array_s_free(array_s);
+        d_vector_free(vector);
+        d_circular_array_free(circular);
+
+        return ok;
+    }
+
+    template<typename _Type>
+    bool
+    args_are(
+        _Type _first,
+        _Type _second
+    )
+    {
+        return args_are(_first, _second, _first, _second);
+    }
 }
 
 /*
@@ -1833,6 +1900,34 @@ tests_sequence_parity_circular_array()
     return true;
 }
 
+/*
+tests_sequence_parity_args
+  Makes each of them from elements passed through `...`.
+  Tests the following:
+  - an element narrower than an int, which comes as one, is stored as itself on
+    a machine of either byte order
+  - an int, a pointer, and a wider element, which comes by its address
+*/
+static
+bool
+tests_sequence_parity_args()
+{
+    static const char text[] = "text";
+    const DTriple     first  = { { 1, -2, 3 } };
+    const DTriple     second = { { -4, 5, 6 } };
+
+    D_TEST_REQUIRE(args_are<unsigned char>(0x01, 0xFE));
+    D_TEST_REQUIRE(args_are<signed char>(-3, 0x7F));
+    D_TEST_REQUIRE(args_are<bool>(true, false));
+    D_TEST_REQUIRE(args_are<short>(-2, 0x1234));
+    D_TEST_REQUIRE(args_are<unsigned short>(0xFEDC, 0x0001));
+    D_TEST_REQUIRE(args_are<int>(-70000, 0x12345678));
+    D_TEST_REQUIRE(args_are<const char*>(text, text + 2));
+    D_TEST_REQUIRE(args_are(first, second, &first, &second));
+
+    return true;
+}
+
 NS_END  // testing
 NS_END  // djinterp
 
@@ -1857,7 +1952,9 @@ main(
         D_TEST_CASE(tests_sequence_parity_ptr_array,
                     "a dj_ptr_array and a std::vector of pointers"),
         D_TEST_CASE(tests_sequence_parity_circular_array,
-                    "a dj_circular_array and a std::deque")
+                    "a dj_circular_array and a std::deque"),
+        D_TEST_CASE(tests_sequence_parity_args,
+                    "elements passed through `...`")
     };
     static const struct dj_test_block_spec BLOCKS[] =
     {
