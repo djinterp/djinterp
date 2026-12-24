@@ -9,7 +9,7 @@
 *                                                            revised: 2026.12.21
 *******************************************************************************/
 // std
-#include <type_traits>  // std::is_same, std::is_same
+#include <type_traits>  // std::is_base_of, std::is_same
 // djinterp
 // djinterp [test]
 #include "./sort_dispatch_tests.hpp"  // corresponding header
@@ -46,20 +46,45 @@ tests_sort_dispatch_algorithm_traits()
         sort_algorithm_traits<DSortAlgorithm::heap>::tag,
         DHeapSortTag>::value));
 
-    result.check(sort_algorithm_traits<DSortAlgorithm::bubble>::is_stable ==
-                 DBubbleSortTag::is_stable);
-    result.check(
-        sort_algorithm_traits<DSortAlgorithm::selection>::is_in_place ==
-        DSelectionSortTag::is_in_place);
-    result.check(
-        sort_algorithm_traits<DSortAlgorithm::insertion>::is_adaptive ==
-        DInsertionSortTag::is_adaptive);
-    result.check(sort_algorithm_traits<DSortAlgorithm::merge>::is_in_place ==
-                 DMergeSortTag::is_in_place);
-    result.check(sort_algorithm_traits<DSortAlgorithm::quick>::is_stable ==
-                 DQuickSortTag::is_stable);
-    result.check(sort_algorithm_traits<DSortAlgorithm::heap>::is_adaptive ==
-                 DHeapSortTag::is_adaptive);
+    //   The traits and the tag both derive from the algorithm's own traits
+    // struct, so a flag read through either is that struct's one constant;
+    // comparing the two would compare a constant with itself.
+    result.check((std::is_base_of<
+        bubble_sort_traits,
+        sort_algorithm_traits<DSortAlgorithm::bubble>>::value));
+    result.check((std::is_base_of<
+        bubble_sort_traits,
+        DBubbleSortTag>::value));
+    result.check((std::is_base_of<
+        selection_sort_traits,
+        sort_algorithm_traits<DSortAlgorithm::selection>>::value));
+    result.check((std::is_base_of<
+        selection_sort_traits,
+        DSelectionSortTag>::value));
+    result.check((std::is_base_of<
+        insertion_sort_traits,
+        sort_algorithm_traits<DSortAlgorithm::insertion>>::value));
+    result.check((std::is_base_of<
+        insertion_sort_traits,
+        DInsertionSortTag>::value));
+    result.check((std::is_base_of<
+        merge_sort_traits,
+        sort_algorithm_traits<DSortAlgorithm::merge>>::value));
+    result.check((std::is_base_of<
+        merge_sort_traits,
+        DMergeSortTag>::value));
+    result.check((std::is_base_of<
+        quick_sort_traits,
+        sort_algorithm_traits<DSortAlgorithm::quick>>::value));
+    result.check((std::is_base_of<
+        quick_sort_traits,
+        DQuickSortTag>::value));
+    result.check((std::is_base_of<
+        heap_sort_traits,
+        sort_algorithm_traits<DSortAlgorithm::heap>>::value));
+    result.check((std::is_base_of<
+        heap_sort_traits,
+        DHeapSortTag>::value));
 
     return result.ok();
 }

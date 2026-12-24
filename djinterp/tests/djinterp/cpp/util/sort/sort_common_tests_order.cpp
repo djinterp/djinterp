@@ -33,7 +33,10 @@ tests_sort_common_order_enumerators()
     result.check(sort_order::ascending != sort_order::descending);
     result.check(sort_order::none != sort_order::descending);
 
-    result.check(sort_order::ascending == sort_order::ascending);
+    // equality is reflexive: a value equals a copy of itself
+    const sort_order::value ascending = sort_order::ascending;
+
+    result.check(ascending == sort_order::ascending);
 
     return result.ok();
 }
