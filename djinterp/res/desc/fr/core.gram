@@ -496,6 +496,10 @@ NPBARE npbare.one cost=1 : {noun.new.sg} {many POSTS@1}        => (np $1 $2...)
 NPNO npno           : {=aucun@2} {many PRE@2} {noun.new.sg} {many POSTS@2} => (np $2 (det no) $1... $3...)
 OBJNO objno         : {NPNO}                                               => $1
 OBJNO objno.pl say  : {=aucun@2} {many PRE@2} {noun.new.sg} {many POSTS@2} => (np $2 (det no) (plural) $1... $3...)
+# English's plural none as a subject, "no stacks are empty", written as
+# French says it, one, its verb and its adjective agreeing so: "aucune pile
+# n'est vide" (number=sg; DS167 A)
+NPNO npno.pl say number=sg : {=aucun@2} {many PRE@2} {noun.new.sg} {many POSTS@2} => (np $2 (det no) (plural) $1... $3...)
 
 # the partitive's amount: "de le" and the noun in its gender, "du sable",
 # "de la pile" (DS160 A); at a cost of one, as English's noun with no

@@ -954,7 +954,9 @@ struct dj_desc_construction
                                             // the number of what it makes,
                                             // which a verb agrees with
                                             // (DS151 A), read so too
-                                            // (DS163 A)
+                                            // (DS163 A); in writing, what
+                                            // agrees with the slot it
+                                            // fills takes it (DS167 A)
     uint8_t                      clause;    // where its meaning says a
                                             // clause: 0 nowhere, 1 the
                                             // meaning, 2 + i its item i;

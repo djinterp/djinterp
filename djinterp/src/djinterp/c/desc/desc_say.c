@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -409,6 +409,14 @@ struct dj_internal_desc_writer
     dj_desc_features                 antecedent;  // the last noun written:
                                                   // its gender and number,
                                                   // which "it" takes
+    uint8_t*                         numbers;     // the construction being
+                                                  // written: the number= of
+                                                  // the line that said each
+                                                  // slot, 0 for none
+                                                  // (DS167 A)
+    uint8_t                          made;        // the number= of the line
+                                                  // that said the last part
+                                                  // said whole
 };
 
 /**
@@ -1356,6 +1364,7 @@ d_internal_desc_slot_features(
 )
 {
     const struct dj_desc_language* language = _w->session->language;
+    dj_desc_features               features = 0u;
 
     const struct dj_desc_elem* e =
         d_internal_desc_slot_elem(&_w->session->grammar,
@@ -1370,43 +1379,56 @@ d_internal_desc_slot_features(
     }
 
     // a pronoun a slot binds bare - one the verb agrees with though it is not
-    // written ("imposui": I) - is its entry's person and number
+    // written ("imposui": I) - is its entry's person and number; a count is
+    // as many as its value, a sum's among them; any other, its term's
     if ( (d_internal_desc_take_category_of(e->take) ==
           D_DESC_CATEGORY_PRONOUN) &&
          (_bound[_slot]->kind == D_DESC_TERM_SYMBOL) )
     {
-        return d_desc_features_merge(language,
-                                     e->want,
-                                     d_internal_desc_pronoun_features(
-                                         _w,
-                                         _bound[_slot]));
+        features = d_internal_desc_pronoun_features(_w,
+                                                    _bound[_slot]);
+    }
+    else if ( (e->take == D_DESC_TAKE_NUMBER) &&
+              ( (_bound[_slot]->kind == D_DESC_TERM_NUMBER) ||
+                (d_desc_calc_is(_w->session,
+                                _bound[_slot])) ) )
+    {
+        features = D_DESC_VAL(language,
+                              PERSON,
+                              THIRD) |
+                   ( d_internal_desc_one(_w,
+                                         _bound[_slot])
+                         ? D_DESC_VAL(language,
+                                      NUMBER,
+                                      SG)
+                         : D_DESC_VAL(language,
+                                      NUMBER,
+                                      PL) );
+    }
+    else
+    {
+        features = d_internal_desc_term_features(_w,
+                                                 _bound[_slot]);
     }
 
-    // a count: as many as its value, a sum's among them
-    if ( (e->take == D_DESC_TAKE_NUMBER) &&
-         ( (_bound[_slot]->kind == D_DESC_TERM_NUMBER) ||
-           (d_desc_calc_is(_w->session,
-                           _bound[_slot])) ) )
+    // a slot said by a line that says its number: that number (DS167 A)
+    if ( (_w->numbers != NULL) &&
+         (_w->numbers[_slot] != 0u) )
     {
-        return d_desc_features_merge(language,
-                                     e->want,
-                                     D_DESC_VAL(language,
-                                                PERSON,
-                                                THIRD) |
-                                     ( d_internal_desc_one(_w,
-                                                           _bound[_slot])
-                                           ? D_DESC_VAL(language,
-                                                        NUMBER,
-                                                        SG)
-                                           : D_DESC_VAL(language,
-                                                        NUMBER,
-                                                        PL) ));
+        features = (features & ~D_DESC_DIM(language,
+                                           NUMBER)) |
+                   ( (_w->numbers[_slot] == 1u)
+                         ? D_DESC_VAL(language,
+                                      NUMBER,
+                                      SG)
+                         : D_DESC_VAL(language,
+                                      NUMBER,
+                                      PL) );
     }
 
     return d_desc_features_merge(language,
                                  e->want,
-                                 d_internal_desc_term_features(_w,
-                                                               _bound[_slot]));
+                                 features);
 }
 
 /**
@@ -1517,6 +1539,13 @@ d_internal_desc_slot_plural(
          (_bound[_slot] == NULL) )
     {
         return 2u;
+    }
+
+    // a slot said by a line that says its number: that number (DS167 A)
+    if ( (_w->numbers != NULL) &&
+         (_w->numbers[_slot] != 0u) )
+    {
+        return (_w->numbers[_slot] == 1u) ? 0u : 1u;
     }
 
     // a number: plural unless it is one
@@ -2544,6 +2573,16 @@ d_internal_desc_say_category(
                                          _e->take & 0xFFu);
     _w->context = saved;
 
+    // the number the line that said a slot says, which what agrees with the
+    // slot takes (DS167 A)
+    if ( (said)                          &&
+         (_e->type == D_DESC_ELEM_SLOT)  &&
+         (_w->numbers != NULL)           &&
+         (_e->slot < D_CFG_DESC_SLOTS) )
+    {
+        _w->numbers[_e->slot] = _w->made;
+    }
+
     return said;
 }
 
@@ -3208,6 +3247,8 @@ d_internal_desc_say(
     const struct dj_desc_grammar*        g = &_w->session->grammar;
     const struct dj_desc_construction*   x = NULL;
     const struct dj_desc_term*           bound[D_CFG_DESC_SLOTS] = { 0 };
+    uint8_t                              numbers[D_CFG_DESC_SLOTS] = { 0 };
+    uint8_t* const                       outer = _w->numbers;
     size_t                               order[256] = { 0 };
     int                                  found = 0;
 
@@ -3255,7 +3296,12 @@ d_internal_desc_say(
                                                         x->name,
                                                         &found);
 
-        // the first said whole
+        memset((void*)numbers,
+               0,
+               sizeof(numbers));
+        _w->numbers = numbers;
+
+        // the first said whole, and the number its line says
         if (d_internal_desc_say_pattern(_w,
                                         x,
                                         x->lo,
@@ -3263,6 +3309,8 @@ d_internal_desc_say(
                                         bound,
                                         choices))
         {
+            _w->numbers = outer;
+            _w->made    = x->number;
             --_w->depth;
 
             return 1;
@@ -3271,6 +3319,7 @@ d_internal_desc_say(
         _w->count = mark;
     }
 
+    _w->numbers = outer;
     --_w->depth;
 
     return 0;

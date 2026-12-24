@@ -6,7 +6,7 @@ pack container.stack
 version 1
 language fr
 ir 0
-checked 4b671cd39a84f7ce
+checked c9f68dbad06bcda2
 receiver container.stack
 extends S CL ITEM
 defines NAMED

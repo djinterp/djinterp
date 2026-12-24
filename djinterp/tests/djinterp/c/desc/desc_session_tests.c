@@ -1629,6 +1629,46 @@ d_tests_desc_french_participle(
 }
 
 /*
+d_tests_desc_french_none_many
+  English's plural none as a subject, written as French says it, one (DS167
+A): in writing, what agrees with a slot a line fills takes the line's
+number=.
+  Tests the following:
+  - "no stacks are empty", "no boxes are full", "no numbers are on the
+    stack" and "no stacks hold 5" written "Aucune pile n'est vide.",
+    "Aucune boîte n'est pleine.", "Aucun nombre n'est sur la pile." and
+    "Aucune pile ne tient 5."
+*/
+static void
+d_tests_desc_french_none_many(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const written[] =
+    {
+        "no stacks are empty",         "Aucune pile n'est vide.",
+        "no boxes are full",           "Aucune boîte n'est pleine.",
+        "no numbers are on the stack", "Aucun nombre n'est sur la pile.",
+        "no stacks hold 5",            "Aucune pile ne tient 5.",
+        NULL
+    };
+    struct dj_desc* const en = d_desc_new(&dj_desc_en);
+    struct dj_desc* const fr = d_desc_new(&dj_desc_fr);
+
+    (void)d_test_suite_test(_suite,
+                            "English's plural none written in French as "
+                            "one, by its line's number (DS167 A)");
+    D_TEST_CHECK(_suite,
+                 d_internal_tests_desc_french_from(en,
+                                                   fr,
+                                                   written));
+    d_desc_free(en);
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
 d_tests_desc_french_ways
   How French writes a command and a question, as a style asks (DS123 B), and
   French's gaps built (DS128 A).
@@ -4089,6 +4129,7 @@ d_tests_desc(
     d_tests_desc_french_none(_suite);
     d_tests_desc_french_plural(_suite);
     d_tests_desc_french_participle(_suite);
+    d_tests_desc_french_none_many(_suite);
     d_tests_desc_hosts(_suite);
     d_tests_desc_ways_cost(_suite);
     d_tests_desc_adverb_first(_suite);
