@@ -1,0 +1,3 @@
+# set in a script, then awk's run under it: its OFS the session's.
+set awk.ofs=-
+awk run { print $1, $2 } -

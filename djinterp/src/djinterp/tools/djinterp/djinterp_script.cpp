@@ -6,8 +6,9 @@
 * commands, and the kit's reports and watched output.
 *   A run makes its table once, each djin of the set added under its name,
 * with the program to report through, so that a djin's -q and -v are the
-* run's. Each statement's outcome is written, or said, as it comes; writing
-* stops at the first write the output refuses, and the run is then trouble,
+* run's, and each of the program's own commands under its own. Each
+* statement's outcome is written, or said, as it comes; writing stops at
+* the first write the output refuses, and the run is then trouble,
 * said with the system's reason (d_cli_output_error).
 *   Nothing thrown leaves the face, which C calls: the want of memory is said
 * as the kit says it, and any other throw as the interpreter's failure.
@@ -30,6 +31,7 @@
 #include <cstdio>   // std::fgets, std::fputs, std::fflush, std::ferror
 #include <new>      // std::bad_alloc
 #include <string>   // std::string
+#include <vector>   // std::vector
 // djinterp
 #include "../../../../inc/djinterp/c/util/sink_common.h"  // d_sink_emit
 #include "../../../../inc/djinterp/modules/interp/c/djin.h"  // dj_djin_set
@@ -43,6 +45,7 @@
 #if ( (D_ENV_LANG_IS_CPP11_OR_HIGHER) && (RE_STD_HAS_INT64) )
 
 
+using djinterp::interp::DBlock;
 using djinterp::interp::DCommands;
 using djinterp::interp::DOutcome;
 using djinterp::interp::DRawBlocks;
@@ -56,6 +59,7 @@ using djinterp::interp::add_djins;
 using djinterp::interp::evaluate_each;
 using djinterp::interp::parse_script;
 using djinterp::interp::raw_blocks;
+using djinterp::interp::run;
 
 
 //==============================================================================
@@ -95,16 +99,20 @@ struct DRun
 };
 
 /**
- * @brief Readies a run: its table and resolver made from the djins, and its
- *        sink over the program's watched output.
+ * @brief Readies a run: its table and resolver made from the djins and the
+ *        program's own commands, and its sink over the program's watched
+ *        output.
  *
  * @param[out]    _run      the run; it must not move after, the sink holding
  *                          its watch's address.
  * @param[in,out] _program  the program.
  * @param[in]     _set      the program's djins.
+ * @param[in]     _own      the program's own commands; or `nullptr`.
  * @param[in]     _name     the name its reports go by.
  *
- * Throws std::bad_alloc where the table cannot be made.
+ * Throws std::bad_alloc where the table cannot be made. Each of the program's
+ * own commands is the script's command of its name, run as a djin's command
+ * is, its parse's name the program's and its own.
  */
 static
 void
@@ -112,6 +120,7 @@ start(
     DRun*                     _run,
     struct dj_cli_program*    _program,
     const struct dj_djin_set& _set,
+    const struct dj_djin*     _own,
     const char*               _name
 )
 {
@@ -123,6 +132,32 @@ start(
     add_djins(_run->commands,
               _set,
               _program);
+
+    // no commands of the program's own
+    if (_own == nullptr)
+    {
+        return;
+    }
+
+    // the program's own commands, each under its name
+    for (std::size_t i = 0u; i < _own->command_count; ++i)
+    {
+        const struct dj_djin_command* const command = &_own->commands[i];
+
+        _run->commands.add(command->name,
+                           [_own, command, _program](
+                               const std::vector<std::string>& _argv,
+                               const DValue&                   _input)
+                               -> DOutcome
+                           {
+                               return run(*_own,
+                                          *command,
+                                          _argv,
+                                          _input,
+                                          std::vector<DBlock>(),
+                                          _program);
+                           });
+    }
 
     return;
 }
@@ -544,6 +579,7 @@ int
 d_djinterp_script_run(
     struct dj_cli_program*    _program,
     const struct dj_djin_set* _set,
+    const struct dj_djin*     _own,
     const char*               _name,
     const char*               _text,
     size_t                    _length
@@ -558,11 +594,12 @@ d_djinterp_script_run(
 
     try
     {
-        DRun run{};
+        DRun state{};
 
-        start(&run,
+        start(&state,
               _program,
               *_set,
+              _own,
               _name);
 
         const std::string text = (_length == 0u)
@@ -570,9 +607,9 @@ d_djinterp_script_run(
                                  : std::string(_text,
                                                _length);
 
-        return run_script(run,
+        return run_script(state,
                           parse_script(text,
-                                       run.raw),
+                                       state.raw),
                           text,
                           1L);
     }
@@ -601,6 +638,7 @@ int
 d_djinterp_script_prompt(
     struct dj_cli_program*    _program,
     const struct dj_djin_set* _set,
+    const struct dj_djin*     _own,
     FILE*                     _in,
     FILE*                     _prompt
 )
@@ -615,14 +653,15 @@ d_djinterp_script_prompt(
 
     try
     {
-        DRun run{};
+        DRun state{};
 
-        start(&run,
+        start(&state,
               _program,
               *_set,
+              _own,
               "-");
 
-        return prompt_loop(run,
+        return prompt_loop(state,
                            _in,
                            _prompt);
     }

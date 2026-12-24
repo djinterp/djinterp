@@ -1,0 +1,6 @@
+# The program's own commands in a script: set binds for the session,
+# get says so, and a set that is not NAME=VALUE is said at line 6.
+
+set awk.ofs=-
+get --show-origin awk.ofs
+set awk.ofs

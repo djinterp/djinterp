@@ -43,7 +43,11 @@
 * SCRIPT's file or, as `-`, standard input's text, else standard input at
 * the prompt where it is a terminal or -i asks, or its text, whole. Each of
 * the three excludes the others, and the root's final callback refuses each
-* given with a command.
+* given with a command. A script has the program's own commands too, as a
+* record no set registers: `list`, `describe` and `get` run their work with
+* the program's output the call's and each error the kit says made the
+* call's, said at the statement's place; `set` binds each setting from the
+* command line, for the session, and writes no file (DESIGN.html 6.4).
 *
 *
 * requires:  C99 <--> C23
@@ -523,6 +527,53 @@ d_internal_djinterp_work_describe(
     return (wrote == 0) ? D_CLI_EXIT_OK
                         : d_cli_output_error(_program,
                                              &watch);
+}
+
+/**
+ * @brief Gives `describe` its operands and option: DJIN, the djin to
+ *        describe; COMMAND, one of its commands alone; and --format.
+ *
+ * @param[in,out] _describe  `describe`, of the program or of a script.
+ * @return `true` if each was added.
+ */
+static
+bool
+d_internal_djinterp_options_describe(
+    struct dj_arg_command* _describe
+)
+{
+    struct dj_arg_option* const djin   =
+        d_arg_command_add_option(_describe,
+                                 "DJIN",
+                                 "the djin to describe");
+    struct dj_arg_option* const which  =
+        d_arg_command_add_option(_describe,
+                                 "COMMAND",
+                                 "one of the djin's commands, to describe "
+                                 "it alone");
+    struct dj_arg_option* const format =
+        d_arg_command_add_option(_describe,
+                                 "--format",
+                                 "text, or json: an object of the shape "
+                                 D_DJIN_DESC_SHAPE);
+
+    // each added
+    if ( (djin == NULL)   ||
+         (which == NULL)  ||
+         (format == NULL) )
+    {
+        return false;
+    }
+
+    d_arg_option_set_required(djin,
+                              true);
+    d_arg_option_set_expected_range(which,
+                                    0,
+                                    1);
+    (void)d_arg_option_set_type_name(format,
+                                     "FORMAT");
+
+    return true;
 }
 
 
@@ -1103,6 +1154,41 @@ d_internal_djinterp_work_get(
     }
 
     return (held) ? status : D_CLI_EXIT_TROUBLE;
+}
+
+/**
+ * @brief Gives `get` its operands and flag: NAME, any number, and
+ *        --show-origin.
+ *
+ * @param[in,out] _get  `get`, of the program or of a script.
+ * @return `true` if each was added.
+ */
+static
+bool
+d_internal_djinterp_options_get(
+    struct dj_arg_command* _get
+)
+{
+    struct dj_arg_option* const names =
+        d_arg_command_add_option(_get,
+                                 "NAME",
+                                 "a setting's full name");
+
+    // each added
+    if ( (names == NULL) ||
+         (d_arg_command_add_flag(_get,
+                                 "--show-origin",
+                                 "say where each value came from, and "
+                                 "what lies under it") == NULL) )
+    {
+        return false;
+    }
+
+    d_arg_option_set_expected_range(names,
+                                    0,
+                                    D_ARG_EXPECTED_UNLIMITED);
+
+    return true;
 }
 
 
@@ -2482,6 +2568,70 @@ d_internal_djinterp_work_set(
                                             failed);
 }
 
+/**
+ * @brief Gives `set` its operands, SETTING, one or more, and, where it
+ *        writes the user's file, --section and --unchecked.
+ *
+ * @param[in,out] _set   `set`, of the program or of a script.
+ * @param[in]     _file  whether it writes the file; a script's binds for
+ *                       the session, and takes neither option.
+ * @return `true` if each was added.
+ */
+static
+bool
+d_internal_djinterp_options_set(
+    struct dj_arg_command* _set,
+    bool                   _file
+)
+{
+    struct dj_arg_option* const items =
+        d_arg_command_add_option(_set,
+                                 "SETTING",
+                                 "NAME=VALUE: a setting's full name, and "
+                                 "its value");
+
+    // the operands
+    if (items == NULL)
+    {
+        return false;
+    }
+
+    d_arg_option_set_expected_range(items,
+                                    1,
+                                    D_ARG_EXPECTED_UNLIMITED);
+    d_arg_option_set_required(items,
+                              true);
+
+    // a script's: the operands alone
+    if (!_file)
+    {
+        return true;
+    }
+
+    struct dj_arg_option* const section =
+        d_arg_command_add_option(_set,
+                                 "--section",
+                                 "the program whose section of the file "
+                                 "the settings are written in; * for "
+                                 "every program's lines, as without it");
+
+    // the file's options
+    if ( (section == NULL) ||
+         (d_arg_command_add_flag(_set,
+                                 "--unchecked",
+                                 "write a setting of a djin this program "
+                                 "does not register as given, for its "
+                                 "own program to judge") == NULL) )
+    {
+        return false;
+    }
+
+    (void)d_arg_option_set_type_name(section,
+                                     "PROGRAM");
+
+    return true;
+}
+
 
 //==============================================================================
 // 5.  THE DJINS' COMMANDS
@@ -2741,6 +2891,482 @@ d_internal_djinterp_routes(
 
 #if D_CFG_DJINTERP_SCRIPTS
 
+// D_INTERNAL_DJINTERP_SAID_PROGRAM
+//   constant: how the kit begins what the program says, its name
+// (d_cli_report: `PROGRAM: SEVERITY: MESSAGE`).
+#define D_INTERNAL_DJINTERP_SAID_PROGRAM "djinterp: "
+
+// D_INTERNAL_DJINTERP_SAID_ERROR
+//   constant: how the kit begins an error the program says.
+#define D_INTERNAL_DJINTERP_SAID_ERROR "djinterp: error: "
+
+// dj_internal_djinterp_said
+//   struct: what one of the program's commands says while a script runs it,
+// a line at a time: an error, its words alone, and any line of the kit's
+// that is no report (its "Try" after a usage error), to the call's standard
+// error, which the script says at the statement's place; a warning or a
+// note to the program's own, as the kit wrote it.
+struct dj_internal_djinterp_said
+{
+    struct dj_pack_sink call;
+    struct dj_pack_sink err;
+    char                line[D_INTERNAL_DJINTERP_ROOM];
+    size_t              length;
+};
+
+/**
+ * @brief Says whether a line begins with a text.
+ *
+ * @param[in] _line    the line.
+ * @param[in] _length  its length.
+ * @param[in] _start   the text, NUL-ended.
+ * @return `true` if it does.
+ */
+static
+bool
+d_internal_djinterp_said_starts(
+    const char* _line,
+    size_t      _length,
+    const char* _start
+)
+{
+    const size_t size = strlen(_start);
+
+    return ( (_length >= size) &&
+             (memcmp(_line,
+                     _start,
+                     size) == 0) );
+}
+
+/**
+ * @brief Passes on a whole line the kit said: an error's words, and a line
+ *        that is no report, to the call's standard error; a warning or a
+ *        note to the program's.
+ *
+ * @param[in,out] _said  the lines; its line is emptied.
+ */
+static
+void
+d_internal_djinterp_said_line(
+    struct dj_internal_djinterp_said* _said
+)
+{
+    const size_t error = sizeof(D_INTERNAL_DJINTERP_SAID_ERROR) - 1u;
+
+    // an error: its words alone, for the script to say at its place
+    if (d_internal_djinterp_said_starts(_said->line,
+                                        _said->length,
+                                        D_INTERNAL_DJINTERP_SAID_ERROR))
+    {
+        (void)d_sink_emit(_said->call,
+                          _said->line + error,
+                          _said->length - error);
+    }
+    // a warning or a note: the program's, as the kit wrote it
+    else if (d_internal_djinterp_said_starts(_said->line,
+                                             _said->length,
+                                             D_INTERNAL_DJINTERP_SAID_PROGRAM))
+    {
+        (void)d_sink_emit(_said->err,
+                          _said->line,
+                          _said->length);
+    }
+    // the kit's own line after an error: the call's
+    else
+    {
+        (void)d_sink_emit(_said->call,
+                          _said->line,
+                          _said->length);
+    }
+
+    _said->length = 0u;
+
+    return;
+}
+
+/**
+ * @brief The sink the kit says through while a script runs one of the
+ *        program's commands: its bytes gathered into lines, each passed on
+ *        whole; a line past the room is passed on in parts.
+ *
+ * @param[in,out] _context  the lines (dj_internal_djinterp_said).
+ * @param[in]     _data     the bytes.
+ * @param[in]     _size     how many.
+ * @return `_size`: every byte is taken.
+ */
+static
+size_t
+d_internal_djinterp_said_write(
+    void*       _context,
+    const void* _data,
+    size_t      _size
+)
+{
+    struct dj_internal_djinterp_said* const said  = _context;
+    const char* const                       bytes = _data;
+
+    // each byte, a line ended at its newline or where the room is full
+    for (size_t i = 0u; i < _size; ++i)
+    {
+        said->line[said->length] = bytes[i];
+        ++said->length;
+
+        // a line's end, or the room's
+        if ( (bytes[i] == '\n') ||
+             (said->length == sizeof(said->line)) )
+        {
+            d_internal_djinterp_said_line(said);
+        }
+    }
+
+    return _size;
+}
+
+/**
+ * @brief Runs one of the program's commands for a script: its work, as the
+ *        command line runs it, with the program's output the call's and
+ *        its reports gathered, each error the call's to say; colour off.
+ *
+ * @param[in,out] _call  the call: the program and the parse.
+ * @param[in]     _work  the command's work.
+ * @return the work's status.
+ *
+ * The program's output and colours are put back after, as they were.
+ */
+static
+int
+d_internal_djinterp_own(
+    struct dj_djin_call* _call,
+    dj_cli_command_fn    _work
+)
+{
+    struct dj_cli_program* const     program    = _call->program;
+    const struct dj_pack_sink        out        = program->out;
+    const struct dj_pack_sink        err        = program->err;
+    const bool                       out_colour = program->colour_output;
+    const bool                       err_colour = program->colour_error;
+    struct dj_internal_djinterp_said said       =
+        { _call->err, err, {0}, 0u };
+    const struct dj_pack_sink        gather     =
+        { d_internal_djinterp_said_write, &said };
+    int                              status     = D_CLI_EXIT_TROUBLE;
+
+    d_cli_program_set_output(program,
+                             _call->out,
+                             gather);
+    program->colour_output = false;
+    program->colour_error  = false;
+    status                 = _work(program,
+                                   _call->parsed,
+                                   NULL);
+
+    // a last line with no newline
+    if (said.length > 0u)
+    {
+        d_internal_djinterp_said_line(&said);
+    }
+
+    d_cli_program_set_output(program,
+                             out,
+                             err);
+    program->colour_output = out_colour;
+    program->colour_error  = err_colour;
+
+    return status;
+}
+
+/**
+ * @brief `set` in a script: each NAME=VALUE checked and bound from the
+ *        command line, for the session, the user's file untouched (DESIGN
+ *        6.4); each refusal said.
+ *
+ * @param[in,out] _program  the program.
+ * @param[in]     _command  `set`, as the parse left it.
+ * @param[in]     _context  unused.
+ * @return D_CLI_EXIT_OK; D_CLI_EXIT_TROUBLE, said, where one was refused,
+ *         the others bound.
+ */
+static
+int
+d_internal_djinterp_work_set_session(
+    struct dj_cli_program* _program,
+    struct dj_arg_command* _command,
+    void*                  _context
+)
+{
+    const int32_t                    from  = D_OPTION_ENV_SOURCE_COMMAND_LINE;
+    size_t                           count = 0u;
+    const struct dj_pack_text* const items =
+        d_arg_option_values(d_arg_command_option(_command,
+                                                 "SETTING"),
+                            &count);
+    bool                             held  = true;
+
+    (void)_context;
+
+    // each NAME=VALUE operand
+    for (size_t i = 0u; i < count; ++i)
+    {
+        const char* const equals = (const char*)memchr(items[i].data,
+                                                       '=',
+                                                       items[i].length);
+        const size_t      name   = (equals != NULL)
+                                   ? (size_t)(equals - items[i].data)
+                                   : 0u;
+
+        // no '=', or no name before it
+        if ( (equals == NULL) ||
+             (name == 0u) )
+        {
+            d_cli_report(_program,
+                         (int)D_CLI_SEVERITY_ERROR,
+                         "'%.*s' is not NAME=VALUE",
+                         (int)items[i].length,
+                         items[i].data);
+            held = false;
+
+            continue;
+        }
+
+        const size_t            size  = items[i].length - name - 1u;
+        struct dj_option_result bound = d_option_ok(0);
+
+        // checked as the command line gives it; a value that passes, bound
+        if (d_option_env_registry_check_from(d_option_env_registry(),
+                                             items[i].data,
+                                             name,
+                                             equals + 1,
+                                             size,
+                                             from,
+                                             NULL,
+                                             0u,
+                                             &bound,
+                                             NULL) != (size_t)-1)
+        {
+            bound = d_option_env_registry_assign(d_option_env_registry(),
+                                                 items[i].data,
+                                                 name,
+                                                 equals + 1,
+                                                 size,
+                                                 from);
+        }
+
+        // refused: said as the file's refusals are, the others still bound
+        if (!bound.is_ok)
+        {
+            char value[D_INTERNAL_DJINTERP_ROOM] = {0};
+            char why[D_INTERNAL_DJINTERP_ROOM]   = {0};
+
+            (void)snprintf(value,
+                           sizeof(value),
+                           "%.*s",
+                           (int)size,
+                           equals + 1);
+            d_cli_settings_why(d_option_result_status(&bound),
+                               items[i].data,
+                               name,
+                               value,
+                               why,
+                               sizeof(why));
+            d_cli_report(_program,
+                         (int)D_CLI_SEVERITY_ERROR,
+                         "%s",
+                         why);
+            held = false;
+        }
+    }
+
+    return (held) ? D_CLI_EXIT_OK
+                  : D_CLI_EXIT_TROUBLE;
+}
+
+/**
+ * @brief `list`'s operands, for a script: none.
+ *
+ * @param[in,out] _program  unused.
+ * @param[in,out] _command  `list`.
+ * @return D_ARG_OK.
+ */
+static
+int
+d_internal_djinterp_own_define_list(
+    struct dj_cli_program* _program,
+    struct dj_arg_command* _command
+)
+{
+    (void)_program;
+    (void)_command;
+
+    return D_ARG_OK;
+}
+
+/**
+ * @brief `describe`'s operands and option, for a script.
+ *
+ * @param[in,out] _program  unused.
+ * @param[in,out] _command  `describe`.
+ * @return D_ARG_OK; D_ARG_ERROR_OUT_OF_MEMORY where one was not added.
+ */
+static
+int
+d_internal_djinterp_own_define_describe(
+    struct dj_cli_program* _program,
+    struct dj_arg_command* _command
+)
+{
+    (void)_program;
+
+    return (d_internal_djinterp_options_describe(_command))
+           ? D_ARG_OK
+           : D_ARG_ERROR_OUT_OF_MEMORY;
+}
+
+/**
+ * @brief `get`'s operands and flag, for a script.
+ *
+ * @param[in,out] _program  unused.
+ * @param[in,out] _command  `get`.
+ * @return D_ARG_OK; D_ARG_ERROR_OUT_OF_MEMORY where one was not added.
+ */
+static
+int
+d_internal_djinterp_own_define_get(
+    struct dj_cli_program* _program,
+    struct dj_arg_command* _command
+)
+{
+    (void)_program;
+
+    return (d_internal_djinterp_options_get(_command))
+           ? D_ARG_OK
+           : D_ARG_ERROR_OUT_OF_MEMORY;
+}
+
+/**
+ * @brief `set`'s operands, for a script: no --section or --unchecked,
+ *        since it binds for the session and writes no file.
+ *
+ * @param[in,out] _program  unused.
+ * @param[in,out] _command  `set`.
+ * @return D_ARG_OK; D_ARG_ERROR_OUT_OF_MEMORY where one was not added.
+ */
+static
+int
+d_internal_djinterp_own_define_set(
+    struct dj_cli_program* _program,
+    struct dj_arg_command* _command
+)
+{
+    (void)_program;
+
+    return (d_internal_djinterp_options_set(_command,
+                                            false))
+           ? D_ARG_OK
+           : D_ARG_ERROR_OUT_OF_MEMORY;
+}
+
+/**
+ * @brief `list`, run by a script.
+ *
+ * @param[in,out] _call  the call.
+ * @return the work's status.
+ */
+static
+int
+d_internal_djinterp_own_list(
+    struct dj_djin_call* _call
+)
+{
+    return d_internal_djinterp_own(_call,
+                                   d_internal_djinterp_work_list);
+}
+
+/**
+ * @brief `describe`, run by a script.
+ *
+ * @param[in,out] _call  the call.
+ * @return the work's status.
+ */
+static
+int
+d_internal_djinterp_own_describe(
+    struct dj_djin_call* _call
+)
+{
+    return d_internal_djinterp_own(_call,
+                                   d_internal_djinterp_work_describe);
+}
+
+/**
+ * @brief `get`, run by a script.
+ *
+ * @param[in,out] _call  the call.
+ * @return the work's status.
+ */
+static
+int
+d_internal_djinterp_own_get(
+    struct dj_djin_call* _call
+)
+{
+    return d_internal_djinterp_own(_call,
+                                   d_internal_djinterp_work_get);
+}
+
+/**
+ * @brief `set`, run by a script: bound for the session.
+ *
+ * @param[in,out] _call  the call.
+ * @return the work's status.
+ */
+static
+int
+d_internal_djinterp_own_set(
+    struct dj_djin_call* _call
+)
+{
+    return d_internal_djinterp_own(_call,
+                                   d_internal_djinterp_work_set_session);
+}
+
+// dj_internal_djinterp_own_commands
+//   constant: the program's own commands, as a script runs them: `list`,
+// `describe` and `get` as on the command line, and `set` binding for the
+// session.
+static const struct dj_djin_command dj_internal_djinterp_own_commands[] =
+{
+    D_DJIN_COMMAND("list",
+                   "list the djins, a line each",
+                   d_internal_djinterp_own_define_list,
+                   d_internal_djinterp_own_list),
+    D_DJIN_COMMAND("describe",
+                   "describe a djin: its commands and settings",
+                   d_internal_djinterp_own_define_describe,
+                   d_internal_djinterp_own_describe),
+    D_DJIN_COMMAND("get",
+                   "print settings as statements that load back; every "
+                   "one, without a NAME",
+                   d_internal_djinterp_own_define_get,
+                   d_internal_djinterp_own_get),
+    D_DJIN_COMMAND("set",
+                   "bind settings for the session, from the command line",
+                   d_internal_djinterp_own_define_set,
+                   d_internal_djinterp_own_set)
+};
+
+// dj_internal_djinterp_own_record
+//   constant: the program's own commands as a record a script adds at its
+// top, each under its own name; no set registers it, so `list` does not
+// name it.
+static const struct dj_djin dj_internal_djinterp_own_record =
+    D_DJIN("djinterp",
+           D_VERSION_STRING,
+           "the program's own commands",
+           dj_internal_djinterp_own_commands,
+           sizeof(dj_internal_djinterp_own_commands) /
+               sizeof(dj_internal_djinterp_own_commands[0]),
+           NULL);
+
 // dj_internal_djinterp_script
 //   struct: the root's options a script is chosen by, kept for the run with
 // no command, which reads them: -c, -i, and the SCRIPT operand.
@@ -2835,6 +3461,7 @@ d_internal_djinterp_script_file(
 
     status = d_djinterp_script_run(_program,
                                    &dj_internal_djinterp_set,
+                                   &dj_internal_djinterp_own_record,
                                    _path,
                                    text,
                                    size);
@@ -2872,6 +3499,7 @@ d_internal_djinterp_script_input(
 
     status = d_djinterp_script_run(_program,
                                    &dj_internal_djinterp_set,
+                                   &dj_internal_djinterp_own_record,
                                    "-",
                                    text,
                                    size);
@@ -2916,6 +3544,7 @@ d_internal_djinterp_work_script(
     {
         return d_djinterp_script_run(_program,
                                      &dj_internal_djinterp_set,
+                                     &dj_internal_djinterp_own_record,
                                      "-c",
                                      line[lines - 1u].data,
                                      line[lines - 1u].length);
@@ -2938,6 +3567,7 @@ d_internal_djinterp_work_script(
     {
         return d_djinterp_script_prompt(_program,
                                         &dj_internal_djinterp_set,
+                                        &dj_internal_djinterp_own_record,
                                         stdin,
                                         stderr);
     }
@@ -3055,81 +3685,13 @@ d_internal_djinterp_options(
     struct dj_arg_command* _set
 )
 {
-    struct dj_arg_option* const djin    = (_describe != NULL)
-        ? d_arg_command_add_option(_describe,
-                                   "DJIN",
-                                   "the djin to describe")
-        : NULL;
-    struct dj_arg_option* const which   = (_describe != NULL)
-        ? d_arg_command_add_option(_describe,
-                                   "COMMAND",
-                                   "one of the djin's commands, to describe "
-                                   "it alone")
-        : NULL;
-    struct dj_arg_option* const format  = (_describe != NULL)
-        ? d_arg_command_add_option(_describe,
-                                   "--format",
-                                   "text, or json: an object of the shape "
-                                   D_DJIN_DESC_SHAPE)
-        : NULL;
-    struct dj_arg_option* const names   = (_get != NULL)
-        ? d_arg_command_add_option(_get,
-                                   "NAME",
-                                   "a setting's full name")
-        : NULL;
-    struct dj_arg_option* const items   = (_set != NULL)
-        ? d_arg_command_add_option(_set,
-                                   "SETTING",
-                                   "NAME=VALUE: a setting's full name, and "
-                                   "its value")
-        : NULL;
-    struct dj_arg_option* const section = (_set != NULL)
-        ? d_arg_command_add_option(_set,
-                                   "--section",
-                                   "the program whose section of the file "
-                                   "the settings are written in; * for "
-                                   "every program's lines, as without it")
-        : NULL;
-
-    // each option and flag added
-    if ( (djin == NULL)                                          ||
-         (which == NULL)                                         ||
-         (format == NULL)                                        ||
-         (names == NULL)                                         ||
-         (items == NULL)                                         ||
-         (section == NULL)                                       ||
-         (d_arg_command_add_flag(_get,
-                                 "--show-origin",
-                                 "say where each value came from, and "
-                                 "what lies under it") == NULL)  ||
-         (d_arg_command_add_flag(_set,
-                                 "--unchecked",
-                                 "write a setting of a djin this program "
-                                 "does not register as given, for its "
-                                 "own program to judge") == NULL) )
-    {
-        return false;
-    }
-
-    d_arg_option_set_required(djin,
-                              true);
-    d_arg_option_set_expected_range(which,
-                                    0,
-                                    1);
-    (void)d_arg_option_set_type_name(format,
-                                     "FORMAT");
-    (void)d_arg_option_set_type_name(section,
-                                     "PROGRAM");
-    d_arg_option_set_expected_range(names,
-                                    0,
-                                    D_ARG_EXPECTED_UNLIMITED);
-    d_arg_option_set_expected_range(items,
-                                    1,
-                                    D_ARG_EXPECTED_UNLIMITED);
-    d_arg_option_set_required(items,
-                              true);
-
-    return true;
+    return ( (_describe != NULL)                                &&
+             (_get != NULL)                                     &&
+             (_set != NULL)                                     &&
+             (d_internal_djinterp_options_describe(_describe))  &&
+             (d_internal_djinterp_options_get(_get))            &&
+             (d_internal_djinterp_options_set(_set,
+                                              true)) );
 }
 
 /**

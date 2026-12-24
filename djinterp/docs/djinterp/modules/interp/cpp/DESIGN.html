@@ -1090,8 +1090,9 @@ it when it next runs, and says by line what it refuses. A setting of a
 djin <code>djinterp</code> has is checked even so.</li>
 <li>A one-run override is <code>--set NAME=VALUE</code>, as in every
 program on the kit.</li>
-<li>In the 0.9 interpreter's prompt, <code>set</code> binds from
-<code>COMMAND_LINE</code> for the session instead.</li>
+<li>In the 0.9 interpreter's prompt, and in its scripts,
+<code>set</code> binds from <code>COMMAND_LINE</code> for the session
+instead.</li>
 </ul></li>
 <li><strong>A djin whose settings come from a file of its own.</strong>
 <code>get</code> and <code>set</code> are to take the registry's names
@@ -1517,10 +1518,21 @@ spine's keep their names. The skeleton's suite reads a line and a
 command line with each, in one unit.</td>
 </tr>
 <tr class="even">
+<td>Tue 12-22</td>
+<td>The program's own commands in scripts and at the prompt, each a
+command of the script by its name: <code>list</code>,
+<code>describe</code> and <code>get</code> as on the command line, each
+error said at the statement's place; <code>set</code> binding each
+setting from the command line for the session, as 6.4 has it for the
+prompt, and writing no file. Its leaf has 22 runs of scripts.</td>
+</tr>
+<tr class="odd">
 <td>After 12-22</td>
-<td>In the prompt and in scripts, the program's own commands, with
-<code>set</code> binding for the session (6.4). The language was frozen
-12-11.</td>
+<td>What 6.4 and 6.5 leave for 0.9: a binding's origin, its file and
+line or its variable, in <code>get --show-origin</code>; and loadable
+djins. Each changes an interface the freeze holds, the option core's
+bindings or the kit's plugin record, so each waits on the owner's word.
+The language was frozen 12-11.</td>
 </tr>
 </tbody>
 </table>

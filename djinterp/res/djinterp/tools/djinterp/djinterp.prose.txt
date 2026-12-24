@@ -51,6 +51,13 @@ statement's: 0 for yes, 1 for no, 2 for trouble.
     $ djinterp -c "'b' < 'a'"
     false
 
+The program's own commands are a script's too, each by its name: list,
+describe and get as on the command line, and set, which in a script binds
+each setting for the session, as the command line would, and writes no
+file:
+
+    $ djinterp -c 'set awk.ofs=- ; awk run { print $1, $2 } notes.txt'
+
 Where standard input is a terminal, or `-i` is given, it is read at a
 prompt, a script at a time, each run as it ends; a line that leaves a
 block, a group or a quote open is followed by the next. Nothing in a

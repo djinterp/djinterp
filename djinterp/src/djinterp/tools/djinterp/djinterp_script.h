@@ -13,7 +13,10 @@
 *
 *   A script is read with the djins' raw blocks (interp/cpp/djins.hpp) and
 * evaluated with each djin of the program's set a command of it, `awk run
-* { print $1 }`, a statement at a time (evaluate.hpp, evaluate_each). What
+* { print $1 }`, and each of the program's own commands one under its own
+* name, `get awk.fs`, a statement at a time (evaluate.hpp, evaluate_each).
+* The program's own are given as a record no set registers, run as a djin's
+* command is (djins.hpp, run); its `set` binds for the session. What
 * each statement comes to is written to the program's output as it comes,
 * as a shell writes each command's output: a text as it is, ended by a
 * newline where it has none; any other value as the language shows it, on a
@@ -75,6 +78,7 @@ D_EXTERN_C_BEGIN
 
 // forward declarations
 struct dj_cli_program;  // the kit's program (cli_program.h)
+struct dj_djin;         // the program's own commands (interp/c/djin.h)
 struct dj_djin_set;     // the program's djins (interp/c/djin.h)
 
 // d_djinterp_script_run
@@ -84,6 +88,8 @@ struct dj_djin_set;     // the program's djins (interp/c/djin.h)
  *
  * @param[in,out] _program  the program: its output, and its reports.
  * @param[in]     _set      the program's djins.
+ * @param[in]     _own      the program's own commands, each a command of
+ *                          the script under its name; or NULL for none.
  * @param[in]     _name     the script's name in a report: "-c", the file's
  *                          path, or "-" for standard input.
  * @param[in]     _text     the script's text; need not end in a NUL, and
@@ -98,6 +104,7 @@ int
 d_djinterp_script_run(
     struct dj_cli_program*    _program,
     const struct dj_djin_set* _set,
+    const struct dj_djin*     _own,
     const char*               _name,
     const char*               _text,
     size_t                    _length
@@ -110,6 +117,7 @@ d_djinterp_script_run(
  *
  * @param[in,out] _program  the program: its output, and its reports.
  * @param[in]     _set      the program's djins.
+ * @param[in]     _own      the program's own commands; or NULL for none.
  * @param[in,out] _in       where the lines are read from.
  * @param[in,out] _prompt   where the prompt is written; NULL for none.
  * @return the last script's status; D_CLI_EXIT_OK where the input ended
@@ -121,6 +129,7 @@ int
 d_djinterp_script_prompt(
     struct dj_cli_program*    _program,
     const struct dj_djin_set* _set,
+    const struct dj_djin*     _own,
     FILE*                     _in,
     FILE*                     _prompt
 );

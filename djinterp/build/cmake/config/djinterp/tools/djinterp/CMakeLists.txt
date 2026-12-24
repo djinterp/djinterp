@@ -560,10 +560,15 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     # joining a line that does not end its script to the next, a comment
     # and a blank line running nothing, and a place counted from the line a
     # script of two lines began on; an input that ends inside a script,
-    # what it lacks said; what chooses a script refused with
-    # a command, and with each other; a file not there. With awk's djin, a
-    # raw block, over a file and over standard input, named `-`, and
-    # trouble said and the next statement run
+    # what it lacks said; what chooses a script refused with a command, and
+    # with each other; a file not there. The program's own commands in a
+    # script: list and get as on the command line; describe's usage error
+    # said at its place; set binding for the session, as get --show-origin
+    # says, a set that is not NAME=VALUE said at its line, --section not
+    # one of its options, and the user's file untouched, as a run after it
+    # shows. With awk's djin, a raw block,
+    # over a file and over standard input, named `-`; trouble said and the
+    # next statement run; and its run under a set of the session's
     if(_djinterp_script_sources)
         set(_tests "${DJINTERP_ROOT}/tests/djinterp/tools/djinterp")
 
@@ -619,6 +624,32 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
             COMMAND "${_tests}/script_none.txt"
             STATUS 2
             MATCHES "error: cannot read '[^']*script_none[.]txt'")
+        djinterp_program_test(djinterp_script_list plain
+            COMMAND -c list
+            STATUS 0
+            MATCHES "^desc +[^ ]+ +desc's natural language")
+        djinterp_program_test(djinterp_script_get plain
+            COMMAND -c "get awk.fs"
+            STATUS 0
+            MATCHES "^awk[.]fs = \" \"\r?\n$")
+        djinterp_program_test(djinterp_script_describe_none plain
+            COMMAND -c "describe nosuch"
+            STATUS 2
+            MATCHES "^-c:1:1: error: describe: no djin is named 'nosuch'\r?\nTry 'djinterp describe --help' for more information[.]\r?\n$")
+        djinterp_program_test(djinterp_script_set session
+            COMMAND "${_tests}/script_set.txt"
+            STATUS 2
+            SETUP djinterp_session
+            MATCHES "^awk[.]ofs = -  [(]command line[)]\r?\n    default    \" \"   [(]default[)]\r?\n[^\n]*script_set[.]txt:6:1: error: 'awk[.]ofs' is not NAME=VALUE\r?\n$")
+        djinterp_program_test(djinterp_script_set_section plain
+            COMMAND -c "set --section=x awk.ofs=-"
+            STATUS 2
+            MATCHES "^-c:1:1: error: djinterp set: The following argument was not expected: --section=x")
+        djinterp_program_test(djinterp_script_set_file session
+            COMMAND get --show-origin awk.ofs
+            STATUS 0
+            NEEDS djinterp_session
+            MATCHES "^awk[.]ofs = \" \"  [(]default[)]\r?\n$")
 
         if(DJINTERP_PROGRAM_HAS_POPEN)
             djinterp_program_test(djinterp_script_awk plain
@@ -634,6 +665,11 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
                 COMMAND "${_tests}/script_awk.txt"
                 STATUS 0
                 MATCHES "^true\r?\n[^\n]*script_awk[.]txt:4:1: error: awk run: the program exited with 3\r?\n$")
+            djinterp_program_test(djinterp_script_set_awk plain
+                COMMAND "${_tests}/script_set_awk.txt"
+                STATUS 0
+                INPUT_FILE "${_records}"
+                MATCHES "^a-b\r?\nc-d\r?\n$")
         endif()
     endif()
     djinterp_program_test(djinterp_describe_parse plain
