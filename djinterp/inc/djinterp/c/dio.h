@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/dio.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -369,7 +369,9 @@ d_asprintf(
 /**
  * @brief Reads a line from stdin into a bounded buffer (gets_s equivalent).
  *
- * @note where D_ENV_C_HAS_SCANF_S is not set this reads with fgets: a line
+ * @note gets_s where the C library has it: Annex K's, Microsoft's runtime,
+ *       and MinGW's when it links the Universal CRT (MinGW's msvcrt has none,
+ *       though it has scanf_s). Elsewhere this reads with fgets: a line
  *       longer than the buffer is then returned in parts rather than failing,
  *       the rest remaining in stdin.
  *

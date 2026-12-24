@@ -3,8 +3,9 @@
 *
 * Definitions for the declarations in `dio.h`.
 *   The printf and gets wrappers defer to the C library, choosing the Annex K
-* or MSVC secure variant where D_ENV_C_HAS_SCANF_S is set and a standard
-* fallback elsewhere. The checked scanf family is the framework's own and the
+* or MSVC secure variant where D_ENV_C_HAS_SCANF_S is set (gets_s where the
+* library has it, which MinGW's msvcrt does not) and a standard fallback
+* elsewhere. The checked scanf family is the framework's own and the
 * same everywhere: its engine, first below, hands each directive of a format
 * to the plain library function and holds %c, %s and %[ to their buffer
 * sizes (decision 38 of the register, 2026.10.04).
@@ -14,7 +15,7 @@
 * path:      /src/djinterp/c/dio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/djinterp/c/dio.h"  // corresponding header
 // std
@@ -29,6 +30,20 @@
 // re_std
 #include "../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, uintmax_t
 
+
+// D_INTERNAL_DIO_HAS_GETS_S
+//   constant: 1 where the C library has gets_s: Annex K's, Microsoft's own
+// runtime, and MinGW's when it links the Universal CRT. MinGW's msvcrt has
+// scanf_s and vsprintf_s but no gets_s, so D_ENV_C_HAS_SCANF_S alone does not
+// say.
+#if ( (D_ENV_C_HAS_SCANF_S)            &&                                      \
+      ( defined(__STDC_LIB_EXT1__)  ||                                         \
+        defined(_MSC_VER)           ||                                         \
+        defined(_UCRT) ) )
+    #define D_INTERNAL_DIO_HAS_GETS_S 1
+#else
+    #define D_INTERNAL_DIO_HAS_GETS_S 0
+#endif
 
 // the checked scanf family's engine
 //   The framework's own reading of the C11 Annex K convention (K.3.5.3) for
@@ -1922,11 +1937,11 @@ d_asprintf(
 }
 
 // character and string I/O
-#if D_ENV_C_HAS_SCANF_S
+#if D_INTERNAL_DIO_HAS_GETS_S
 
 /*
 d_gets_s
-  gets_s, where D_ENV_C_HAS_SCANF_S is set.
+  gets_s, where the C library has it (D_INTERNAL_DIO_HAS_GETS_S).
 */
 char*
 d_gets_s(
@@ -1988,7 +2003,7 @@ d_gets_s(
     return result;
 }
 
-#endif
+#endif  // D_INTERNAL_DIO_HAS_GETS_S
 
 /*
 d_fputs
