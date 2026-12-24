@@ -38,7 +38,7 @@
 # path:      /build/cmake/config/djinterp/tools/vparse/cmake/Djinterp.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.23
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -216,6 +216,9 @@ add_library(djinterp_c_base STATIC
     "${_djinterp_sinks}"
     "${_djinterp_src}/c/dio.c"
     "${_djinterp_src}/c/dstdlib.c"
+    # the terminal's width (file_desc.c), with the native handles its
+    # Windows side converts errors through (file_common.c)
+    "${_djinterp_src}/c/filesys/file_common.c"
     "${_djinterp_src}/c/filesys/file_desc.c"
     "${_djinterp_src}/c/text/command_line.c"
     "${_djinterp_src}/c/text/float_text.c"

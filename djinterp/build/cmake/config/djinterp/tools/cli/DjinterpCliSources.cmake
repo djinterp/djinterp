@@ -36,7 +36,7 @@
 # path:      /build/cmake/config/djinterp/tools/cli/DjinterpCliSources.cmake
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-#                                                            revised: 2026.12.21
+#                                                            revised: 2026.12.23
 #*******************************************************************************
 include_guard(GLOBAL)
 
@@ -103,6 +103,9 @@ set(DJINTERP_ARG_PARSER_SOURCES
     "${_djinterp_cli_parser}/arg_validator_unit.c"
     "${_djinterp_cli_src}/c/dio.c"
     "${_djinterp_cli_src}/c/dstdlib.c"
+    # the terminal's width (file_desc.c), with the native handles its
+    # Windows side converts errors through (file_common.c)
+    "${_djinterp_cli_src}/c/filesys/file_common.c"
     "${_djinterp_cli_src}/c/filesys/file_desc.c"
     "${_djinterp_cli_src}/c/text/command_line.c"
     "${_djinterp_cli_src}/c/text/float_text.c"
