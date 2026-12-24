@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/output/test_report_runner_tests_documents.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #include "./test_report_runner_tests.h"  // corresponding header
@@ -21,6 +21,7 @@
 #include <string.h>  // memcmp, memcpy, strcmp, strlen, strstr
 // djinterp
 #include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
+#include "../../../../../../inc/djinterp/c/util/compress/compress_common.h"  // d_codec_is_available
 #include "../../../../../../inc/djinterp/c/util/document/document_format.h"  // D_DOC_FORMAT_*
 #include "../../../../../../inc/djinterp/modules/test/c/output/test_packaging.h"  // d_test_report_packaging_init
 
@@ -462,25 +463,28 @@ d_tests_test_report_runner_document_packed(void)
     d_tests_report_capture_close(&cap,
                                  &b);
 
-    // compressed, each with the codec's suffix
-    packed.pack  = (int32_t)D_PACK_MODE_COMPRESS;
-    packed.codec = D_CODEC_ID_GZIP;
-    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
-                                                          &b));
-    d_test_report_builder_set_packaging(&b,
-                                        &packed);
-    d_test_report_builder_use_pdf(&b,
-                                  "dtest_rr_doc_squeezed.pdf");
-    D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
-    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_between(
-                       d_tests_report_capture_text(&cap),
-                       "\nwrote report: dtest_rr_doc_squeezed.pdf.gz\n"));
-    D_TEST_REQUIRE(d_internal_tests_report_runner_doc_head(
-                       "dtest_rr_doc_squeezed.pdf.gz",
-                       "\x1f\x8b"));
-    (void)remove("dtest_rr_doc_squeezed.pdf.gz");
-    d_tests_report_capture_close(&cap,
-                                 &b);
+    // compressed, each with the codec's suffix, where the build has the codec
+    if (d_codec_is_available(D_CODEC_ID_GZIP))
+    {
+        packed.pack  = (int32_t)D_PACK_MODE_COMPRESS;
+        packed.codec = D_CODEC_ID_GZIP;
+        D_TEST_REQUIRE(d_internal_tests_report_runner_doc_run(&cap,
+                                                              &b));
+        d_test_report_builder_set_packaging(&b,
+                                            &packed);
+        d_test_report_builder_use_pdf(&b,
+                                      "dtest_rr_doc_squeezed.pdf");
+        D_TEST_REQUIRE(d_test_report_builder_finish(&b) == 0);
+        D_TEST_REQUIRE(d_internal_tests_report_runner_doc_between(
+                           d_tests_report_capture_text(&cap),
+                           "\nwrote report: dtest_rr_doc_squeezed.pdf.gz\n"));
+        D_TEST_REQUIRE(d_internal_tests_report_runner_doc_head(
+                           "dtest_rr_doc_squeezed.pdf.gz",
+                           "\x1f\x8b"));
+        (void)remove("dtest_rr_doc_squeezed.pdf.gz");
+        d_tests_report_capture_close(&cap,
+                                     &b);
+    }
 
     return true;
 }
