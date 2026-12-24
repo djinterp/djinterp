@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/cpp/jit/jit_encoding_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 // std
@@ -412,6 +412,18 @@ emit_number(
     return result;
 }
 
+// D_TESTS_JIT_CALLS_CODE
+//   macro: what marks a function that calls code the module wrote. Clang's
+// check of function types, part of its sanitizer of undefined behaviour,
+// reads the word before the callee, where a function Clang compiled keeps its
+// type. Code the module wrote keeps none, and where it starts a page, nothing
+// may be mapped before it.
+#if defined(D_ENV_COMPILER_CLANG)
+    #define D_TESTS_JIT_CALLS_CODE  __attribute__((no_sanitize("function")))
+#else
+    #define D_TESTS_JIT_CALLS_CODE
+#endif
+
 /*
 tests_jit_encoding_run
   Code for the machine this runs on, where the module writes for it and the
@@ -420,6 +432,7 @@ system lets a program make code.
   - what it returns: a number loaded, the largest and the least among them
   - a function called from it
 */
+D_TESTS_JIT_CALLS_CODE
 static
 bool
 tests_jit_encoding_run()
