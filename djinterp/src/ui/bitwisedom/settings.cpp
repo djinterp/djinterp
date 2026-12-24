@@ -53,12 +53,12 @@ using uxoxo::option_set;
  * colour, its "r", "g", "b" and "a" - in the form the model's write takes, each
  * part the payload leaves out the setting's own, as it was.
  */
-setting
+DSetting
 windowed(
     const DSheetSetting& _model
 )
 {
-    setting made;
+    DSetting made;
 
     made.path      = _model.path;
     made.label     = _model.label;
@@ -152,10 +152,10 @@ windowed(
  *
  * @return the table.
  */
-std::vector<setting>
+std::vector<DSetting>
 make_settings()
 {
-    std::vector<setting> out;
+    std::vector<DSetting> out;
 
     // the model's entries live as long as the program, so a write may keep
     // a reference to its own
@@ -173,10 +173,10 @@ make_settings()
 settings
   Made once, on first use, and kept for the program's life.
 */
-const std::vector<setting>&
+const std::vector<DSetting>&
 settings()
 {
-    static const std::vector<setting> table = make_settings();
+    static const std::vector<DSetting> table = make_settings();
 
     return table;
 }
@@ -185,12 +185,12 @@ settings()
 find_setting
   A search over the table, which is short.
 */
-const setting*
+const DSetting*
 find_setting(
     const std::string& _path
 )
 {
-    for (const setting& each : settings())
+    for (const DSetting& each : settings())
     {
         if (each.path == _path)
         {
@@ -225,7 +225,7 @@ const int ADD_KIND_OF[ADD_KINDS] = { 0, 1, 2, 3, 4, 5, -1 };
  * @return the setting.
  */
 template<typename Reach>
-env_setting
+DEnvSetting
 env_flag(
     const char* _path,
     const char* _label,
@@ -233,16 +233,16 @@ env_flag(
     Reach       _reach
 )
 {
-    env_setting made;
+    DEnvSetting made;
     made.path  = _path;
     made.label = _label;
     made.kind  = DSettingKind::flag;
     made.help  = _help;
-    made.read  = [_reach](const shell_state& _shell)
+    made.read  = [_reach](const DShellState& _shell)
     {
-        return _reach(const_cast<shell_state&>(_shell)) ? 1.0 : 0.0;
+        return _reach(const_cast<DShellState&>(_shell)) ? 1.0 : 0.0;
     };
-    made.write = [_reach](shell_state& _shell, const option_set& _payload)
+    made.write = [_reach](DShellState& _shell, const option_set& _payload)
     {
         bool& field = _reach(_shell);
         field = _payload.as_bool("value",
@@ -269,7 +269,7 @@ env_flag(
  */
 template<typename Get,
          typename Set>
-env_setting
+DEnvSetting
 env_choice(
     const char*              _path,
     const char*              _label,
@@ -279,19 +279,19 @@ env_choice(
     Set                      _set
 )
 {
-    env_setting made;
+    DEnvSetting made;
     made.path    = _path;
     made.label   = _label;
     made.kind    = DSettingKind::choice;
     made.high    = static_cast<double>(_choices.size()) - 1.0;
     made.choices = std::move(_choices);
     made.help    = _help;
-    made.read    = [_get](const shell_state& _shell)
+    made.read    = [_get](const DShellState& _shell)
     {
         return static_cast<double>(_get(_shell));
     };
     made.write   = [_set, count = made.choices.size()](
-                       shell_state&      _shell,
+                       DShellState&      _shell,
                        const option_set& _payload)
     {
         const long index = std::clamp<long>(_payload.as_long("value",
@@ -313,10 +313,10 @@ env_choice(
  *
  * Long on purpose: a table of the settings, an entry each.
  */
-std::vector<env_setting>
+std::vector<DEnvSetting>
 make_environment()
 {
-    std::vector<env_setting> out;
+    std::vector<DEnvSetting> out;
     std::vector<std::string> themes;
     std::vector<std::string> schemes;
     std::vector<std::string> kinds;
@@ -344,11 +344,11 @@ make_environment()
         "Theme",
         themes,
         "the window's theme: every sheet is drawn in it",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return _shell.theme;
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
             _shell.theme = _index;
@@ -359,11 +359,11 @@ make_environment()
         schemes,
         "the window's colours, and the palette rows take theirs from when "
         "they leave it to the scheme",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return _shell.scheme;
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
             _shell.scheme = _index;
@@ -373,7 +373,7 @@ make_environment()
         "Open where I left off",
         "the window opens as it was closed: its workspaces, every sheet in "
         "them - unsaved changes too - and how they were laid out",
-        [](shell_state& _shell) -> bool&
+        [](DShellState& _shell) -> bool&
         {
             return _shell.prefs.restore;
         }));
@@ -385,11 +385,11 @@ make_environment()
         "the grid's symbols column is the tree: its groups open and close, "
         "and its rows drag and take children there. Its own window shows "
         "the tree beside the grid as well",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return _shell.prefs.merged ? 0 : 1;
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
             _shell.prefs.merged = (_index == 0);
@@ -402,25 +402,25 @@ make_environment()
         "how the window offers to add a row: a button whose menu lists what "
         "to add, or a button that adds the kind it shows beside an arrow "
         "that chooses another",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return static_cast<int>(_shell.prefs.add);
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
-            _shell.prefs.add = static_cast<add_style>(_index);
+            _shell.prefs.add = static_cast<DAddStyle>(_index);
         }));
     out.push_back(env_choice(
         "environment.add_kind",
         "The split button adds",
         kinds,
         "what the split button adds until its arrow chooses another kind",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return _shell.prefs.add_kind;
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
             _shell.prefs.add_kind = _index;
@@ -434,21 +434,21 @@ make_environment()
         "what ends a group's or a range's rows, to add one more: a field "
         "where a name typed is a bit, and a + that opens the Add node "
         "window, where any kind of row is made in full",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return static_cast<int>(_shell.prefs.child);
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
-            _shell.prefs.child = static_cast<child_offer>(_index);
+            _shell.prefs.child = static_cast<DChildOffer>(_index);
         }));
     out.push_back(env_flag(
         "environment.child_fill",
         "The Add child field fills its column",
         "the field reaches the column's right edge; off, it is as wide as "
         "what it holds",
-        [](shell_state& _shell) -> bool&
+        [](DShellState& _shell) -> bool&
         {
             return _shell.prefs.child_fill;
         }));
@@ -467,14 +467,14 @@ make_environment()
               "every column"
             : "the row of a sheet's tabs: across the whole width, whatever "
               "this says, with the Dear ImGui this window was built with",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return static_cast<int>(_shell.prefs.tabs_over);
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
-            _shell.prefs.tabs_over = static_cast<tab_row>(_index);
+            _shell.prefs.tabs_over = static_cast<DTabRow>(_index);
         }));
     out.push_back(env_choice(
         "environment.tabs_align",
@@ -486,11 +486,11 @@ make_environment()
             : "which end of what they run over the sheets' tabs keep to: "
               "the left, whatever this says, with the Dear ImGui this "
               "window was built with",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return _shell.prefs.tabs_right ? 1 : 0;
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
             _shell.prefs.tabs_right = (_index == 1);
@@ -502,14 +502,14 @@ make_environment()
           "as a window of its own" },
         "where the + under a group's rows, and Edit > Add node, open the "
         "Add node window",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return static_cast<int>(_shell.prefs.node_as);
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
-            _shell.prefs.node_as = static_cast<node_window>(_index);
+            _shell.prefs.node_as = static_cast<DNodeWindow>(_index);
         }));
     out.push_back(env_choice(
         "environment.new_colour",
@@ -519,27 +519,27 @@ make_environment()
           "the colour below, every one alike" },
         "the colour a row takes when it is added, until the inspector gives "
         "it another",
-        [](const shell_state& _shell)
+        [](const DShellState& _shell)
         {
             return static_cast<int>(_shell.prefs.colour);
         },
-        [](shell_state& _shell,
+        [](DShellState& _shell,
            int          _index)
         {
-            _shell.prefs.colour = static_cast<new_colour>(_index);
+            _shell.prefs.colour = static_cast<DNewColour>(_index);
         }));
 
-    env_setting rgba_setting;
+    DEnvSetting rgba_setting;
     rgba_setting.path  = "environment.new_rgba";
     rgba_setting.label = "Colour for new rows";
     rgba_setting.kind  = DSettingKind::colour;
     rgba_setting.help  = "the colour every new row takes, when new rows "
                          "take the colour below";
-    rgba_setting.read  = [](const shell_state& _shell)
+    rgba_setting.read  = [](const DShellState& _shell)
     {
         return static_cast<double>(_shell.prefs.colour_rgba);
     };
-    rgba_setting.write = [](shell_state&      _shell,
+    rgba_setting.write = [](DShellState&      _shell,
                             const option_set& _payload)
     {
         DRgba&      field = _shell.prefs.colour_rgba;
@@ -764,10 +764,10 @@ add_kind_of(
 environment_settings
   Made once, on first use, and kept for the program's life.
 */
-const std::vector<env_setting>&
+const std::vector<DEnvSetting>&
 environment_settings()
 {
-    static const std::vector<env_setting> table = make_environment();
+    static const std::vector<DEnvSetting> table = make_environment();
 
     return table;
 }
@@ -776,12 +776,12 @@ environment_settings()
 find_env_setting
   A search over the table, which is short.
 */
-const env_setting*
+const DEnvSetting*
 find_env_setting(
     const std::string& _path
 )
 {
-    for (const env_setting& each : environment_settings())
+    for (const DEnvSetting& each : environment_settings())
     {
         if (each.path == _path)
         {
@@ -814,7 +814,7 @@ is_preference
 */
 bool
 is_preference(
-    const setting& _setting
+    const DSetting& _setting
 )
 {
     return bitwisedom::is_preference(_setting.path);
@@ -828,7 +828,7 @@ left out.
 */
 std::string
 write_settings(
-    const shell_state& _shell,
+    const DShellState& _shell,
     const DSheet&      _sheet
 )
 {
@@ -841,14 +841,14 @@ write_settings(
     root.set("version",
              DJsonValue::number(SETTINGS_VERSION));
 
-    for (const env_setting& each : environment_settings())
+    for (const DEnvSetting& each : environment_settings())
     {
         environment.set(each.path,
                         json_of(each.kind,
                                 each.read(_shell)));
     }
 
-    for (const setting& each : settings())
+    for (const DSetting& each : settings())
     {
         if (!is_preference(each))
         {
@@ -879,7 +879,7 @@ for the caller to apply.
 bool
 read_settings(
     const std::string&          _text,
-    std::vector<setting_value>& _values,
+    std::vector<DSettingValue>& _values,
     std::string&                _error
 )
 {
@@ -921,8 +921,8 @@ read_settings(
     {
         for (const DJsonMember& each : environment->members)
         {
-            const env_setting* found = find_env_setting(each.key);
-            setting_value      made;
+            const DEnvSetting* found = find_env_setting(each.key);
+            DSettingValue      made;
 
             made.path = each.key;
 
@@ -941,8 +941,8 @@ read_settings(
     {
         for (const DJsonMember& each : own->members)
         {
-            const setting* found = find_setting(each.key);
-            setting_value  made;
+            const DSetting* found = find_setting(each.key);
+            DSettingValue   made;
 
             made.path = each.key;
 

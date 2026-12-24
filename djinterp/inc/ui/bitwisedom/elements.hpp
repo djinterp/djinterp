@@ -41,7 +41,7 @@
 * path:      /inc/ui/bitwisedom/elements.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_ELEMENTS_HPP
@@ -56,8 +56,8 @@
 #include <uxoxo/modules/imgui/cpp/imgui_platform.hpp>  // imgui_frame,
                                                        // imgui_blueprint
 // bitwisedom
-#include "./model.hpp"  // model
-#include "./shell.hpp"  // action_entry
+#include "./model.hpp"  // DModel
+#include "./shell.hpp"  // DActionEntry
 
 
 namespace bitwisedom
@@ -77,13 +77,13 @@ const float       ADD_NEW_FADE  = 0.62f;
 //   constant: what an empty "Add child..." field says.
 const char* const ADD_CHILD_HINT = "Add child...";
 
-// element_list
+// DElementList
 //   type: elements in order, as a container is built over them.
-using element_list = std::vector<uxoxo::element_template>;
+using DElementList = std::vector<uxoxo::element_template>;
 
-// blueprint_list
+// DBlueprintList
 //   type: a container's children, realized, as its renderer receives them.
-using blueprint_list = std::vector<uxoxo::platform::imgui_blueprint>;
+using DBlueprintList = std::vector<uxoxo::platform::imgui_blueprint>;
 
 // the elements - templates whose look the registered renderers supply;
 // each draws the document its "document" attribute names by id, or the
@@ -125,7 +125,7 @@ uxoxo::element_template
 dock_window(
     const std::string& _key,
     const std::string& _title,
-    element_list       _items,
+    DElementList       _items,
     uxoxo::option_set  _attrs = {}
 );
 
@@ -147,8 +147,8 @@ add_child_field(
 
 uxoxo::element_template
 menu_bar_rest(
-    element_list      _leading,
-    element_list      _trailing,
+    DElementList      _leading,
+    DElementList      _trailing,
     uxoxo::option_set _attrs = {}
 );
 
@@ -173,7 +173,7 @@ action_list(
 // prefers it: a "+ Add" button opening the menu of what to add ("style"
 // "menu"), or a split button whose face adds the kind it shows and whose
 // arrow chooses another ("split", with "kind" the place among ADD_KINDS).
-// Its menu sets the colour new rows take too ("colour", the new_colour
+// Its menu sets the colour new rows take too ("colour", the DNewColour
 // now; "rgba", the one colour). It posts "edit.add" with the kind, and
 // "set" of the window's own settings.
 uxoxo::element_template
@@ -181,16 +181,16 @@ add_control(
     uxoxo::option_set _attrs = {}
 );
 
-// document_source
+// DDocumentSource
 //   type: how a renderer finds the document it draws, by its id - 0 for
 // the one in front - as each frame is drawn: nullptr for a document closed
 // since its interface was built.
-using document_source = std::function<model*(int)>;
+using DDocumentSource = std::function<DModel*(int)>;
 
-// actions_source
+// DActionsSource
 //   type: how the console's list finds the actions it lists, as each frame
 // is drawn: nullptr for none.
-using actions_source = std::function<const std::vector<action_entry>*()>;
+using DActionsSource = std::function<const std::vector<DActionEntry>*()>;
 
 /**
  * @brief Installs the application's renderers for the ImGui platform.
@@ -202,8 +202,8 @@ using actions_source = std::function<const std::vector<action_entry>*()>;
  */
 void
 register_renderers(
-    document_source _documents,
-    actions_source  _actions = actions_source()
+    DDocumentSource _documents,
+    DActionsSource  _actions = DActionsSource()
 );
 
 /**
@@ -234,7 +234,7 @@ grid_keyboard();
 // the drawings - called by the renderers inside a frame
 void
 draw_grid(
-    model&                        _model,
+    DModel&                       _model,
     uxoxo::platform::imgui_frame& _frame
 );
 
@@ -253,7 +253,7 @@ draw_add_child(
 void
 draw_menu_bar_rest(
     const uxoxo::option_set&      _attrs,
-    const blueprint_list&         _children,
+    const DBlueprintList&         _children,
     uxoxo::platform::imgui_frame& _frame
 );
 
@@ -271,7 +271,7 @@ draw_status_bar(
 
 void
 draw_action_list(
-    const std::vector<action_entry>& _actions
+    const std::vector<DActionEntry>& _actions
 );
 
 void
@@ -283,13 +283,13 @@ draw_dock_space(
 void
 draw_dock_window(
     const uxoxo::option_set&      _attrs,
-    const blueprint_list&         _children,
+    const DBlueprintList&         _children,
     uxoxo::platform::imgui_frame& _frame
 );
 
-// grid_point
+// DGridPoint
 //   struct: a point of the grid on the screen, if the last frame drew it.
-struct grid_point
+struct DGridPoint
 {
     bool  found = false;
     float x     = 0.0f;
@@ -315,7 +315,7 @@ struct grid_point
  * @param[in] _bit   the bit, for "cell", "band" and "boundary".
  * @return the point, found or not.
  */
-grid_point
+DGridPoint
 grid_spot(
     const std::string& _part,
     int                _row,
@@ -333,7 +333,7 @@ grid_spot(
  * @param[in] _bit       the bit, for "cell", "band" and "boundary".
  * @return the point, found or not.
  */
-grid_point
+DGridPoint
 grid_spot(
     int                _document,
     const std::string& _part,
@@ -353,7 +353,7 @@ grid_spot(
  *                  coloured, and ".rgba", the swatch of the one colour.
  * @return the middle of the part, found or not.
  */
-grid_point
+DGridPoint
 control_spot(
     const std::string& _key
 );
@@ -362,18 +362,18 @@ control_spot(
 // "add_child.WHERE.plus", its +; ".field", its field; ".end", where the
 // field ends
 
-// grid_text
+// DGridText
 //   struct: what the grid wrote for a row of the sheet's, if the last frame
 // drew it.
-struct grid_text
+struct DGridText
 {
-    bool        found = false;
-    std::string label;          // in the name column, before fitting
-    float       end   = 0.0f;   // where that ended, fitted, on the screen
-    std::string note;           // over the cells of a row with no bits
-    int         digits   = 0;   // its cells in view that wrote a digit,
-    int         coloured = 0;   // ... were filled in its colour,
-    int         plain    = 0;   // ... and were set, drawn plain
+    bool        found    = false;
+    std::string label;            // in the name column, before fitting
+    float       end      = 0.0f;  // where that ended, fitted, on the screen
+    std::string note;             // over the cells of a row with no bits
+    int         digits   = 0;     // its cells in view that wrote a digit,
+    int         coloured = 0;     // ... were filled in its colour,
+    int         plain    = 0;     // ... and were set, drawn plain
 };
 
 /**
@@ -385,12 +385,12 @@ struct grid_text
  *         sheet lists values in - where it ended, and what a row with no
  *         bits wrote over its cells; not found for a row not drawn.
  */
-grid_text
+DGridText
 grid_written(
     int _row
 );
 
-grid_text
+DGridText
 grid_written(
     int _document,
     int _row
@@ -404,17 +404,17 @@ grid_written(
  *         its group - and its value, in note: the probe's, or "N of W",
  *         the bits it counts allocated; not found for a row not drawn.
  */
-grid_text
+DGridText
 grid_special(
     int _special
 );
 
-// grid_columns_seen
+// DGridColumnsSeen
 //   struct: where a document's grid put its columns across the screen in
 // the last frame it was drawn: the symbols column, the value column and
 // the bits' cells - as far as the grid shows them - each from and to; a
 // column hidden is as wide as nothing.
-struct grid_columns_seen
+struct DGridColumnsSeen
 {
     bool  found        = false;
     float symbols_from = 0.0f;
@@ -432,7 +432,7 @@ struct grid_columns_seen
  * @param[in] _document  the document's id.
  * @return each column's span; not found for a grid not drawn.
  */
-grid_columns_seen
+DGridColumnsSeen
 grid_columns(
     int _document
 );
@@ -452,14 +452,14 @@ tab_row_places();
 
 void
 draw_flow(
-    model&                        _model,
+    DModel&                       _model,
     uxoxo::platform::imgui_frame& _frame,
     float                         _height
 );
 
 void
 draw_code(
-    model&                        _model,
+    DModel&                       _model,
     uxoxo::platform::imgui_frame& _frame
 );
 

@@ -51,7 +51,7 @@
 // uxoxo
 #include <uxoxo/cpp/templates/elements/button.hpp>        // button
 #include <uxoxo/cpp/templates/elements/color_field.hpp>   // color_field
-#include <uxoxo/cpp/templates/elements/column.hpp>        // column
+#include <uxoxo/cpp/templates/elements/column.hpp>        // DColumn
 #include <uxoxo/cpp/templates/elements/combo.hpp>         // combo
 #include <uxoxo/cpp/templates/elements/label.hpp>         // label
 #include <uxoxo/cpp/templates/elements/menu.hpp>          // menu_bar, menu,
@@ -60,7 +60,7 @@
 #include <uxoxo/cpp/templates/elements/panel.hpp>         // panel
 #include <uxoxo/cpp/templates/elements/popup.hpp>         // popup
 #include <uxoxo/cpp/templates/elements/row.hpp>           // row
-#include <uxoxo/cpp/templates/elements/section.hpp>       // section
+#include <uxoxo/cpp/templates/elements/section.hpp>       // DSection
 #include <uxoxo/cpp/templates/elements/selectable.hpp>    // selectable
 #include <uxoxo/cpp/templates/elements/separator.hpp>     // separator
 #include <uxoxo/cpp/templates/elements/splitter.hpp>      // splitter
@@ -78,7 +78,7 @@
 #include "../../../inc/ui/bitwisedom/attrs.hpp"  // attrs
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // bit_grid, flow_view, ...
 #include "../../../inc/ui/bitwisedom/settings.hpp"  // settings
-#include "../../../inc/ui/bitwisedom/shell.hpp"  // shell_state, tool
+#include "../../../inc/ui/bitwisedom/shell.hpp"  // DShellState, DTool
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // ui_scale, legible, to_u32
 
 
@@ -94,9 +94,9 @@ using namespace ::uxoxo::component;
 using ::uxoxo::element_template;
 using ::uxoxo::option_set;
 
-// templates
+// DTemplates
 //   alias: a list of elements, as a container holds its children.
-using templates = std::vector<element_template>;
+using DTemplates = std::vector<element_template>;
 
 /**
  * @brief uxoxo's row container, by a name that does not collide: bitwisedom has
@@ -239,7 +239,7 @@ muted(
  */
 element_template
 coloured(
-    const model&       _model,
+    const DModel&      _model,
     const std::string& _text,
     DRgba              _colour
 )
@@ -332,7 +332,7 @@ action_button(
 element_template
 form(
     const std::string& _id,
-    templates          _rows,
+    DTemplates         _rows,
     double             _label_width = 128.0
 )
 {
@@ -360,7 +360,7 @@ form(
 element_template
 shared_form(
     const std::string& _id,
-    templates          _rows
+    DTemplates         _rows
 )
 {
     return table("shared." + _id,
@@ -418,8 +418,8 @@ form_heading(
  */
 double
 shown_value(
-    const model&       _model,
-    const setting&     _found,
+    const DModel&      _model,
+    const DSetting&    _found,
     const std::string& _path
 )
 {
@@ -459,12 +459,12 @@ shown_value(
  */
 element_template
 setting_control(
-    const model&       _model,
+    const DModel&      _model,
     const std::string& _path,
     option_set         _extra = option_set{}
 )
 {
-    const setting* found = find_setting(_path);
+    const DSetting* found = find_setting(_path);
 
     if (found == nullptr)
     {
@@ -475,9 +475,9 @@ setting_control(
     const double value = shown_value(_model,
                                      *found,
                                      _path);
-    option_set   base = attrs({ { "target", _path },
-                                { "key", _path },
-                                { "tooltip", found->help } });
+    option_set   base  = attrs({ { "target", _path },
+                                 { "key", _path },
+                                 { "tooltip", found->help } });
 
     base = ::djinterp::overlay(base,
                                _extra);
@@ -553,17 +553,17 @@ setting_control(
  * @return a row for each: its label and its control; a flag's label is its
  *         toggle's own.
  */
-templates
+DTemplates
 setting_rows(
-    const model&                    _model,
+    const DModel&                   _model,
     const std::vector<std::string>& _paths
 )
 {
-    templates rows;
+    DTemplates rows;
 
     for (const std::string& path : _paths)
     {
-        const setting* found = find_setting(path);
+        const DSetting* found = find_setting(path);
 
         if (found == nullptr)
         {
@@ -599,17 +599,17 @@ setting_rows(
  * wider sheet, and the two least plain with an example. The one chosen is
  * checked; each is one "set" of "grid.names_by", one step to undo.
  */
-templates
+DTemplates
 names_by_items(
-    const model& _model
+    const DModel& _model
 )
 {
-    const setting* found  = find_setting("grid.names_by");
-    const long     chosen = (found != nullptr)
-                                ? static_cast<long>(found->read(_model.doc))
-                                : 1L;
-    const bool     narrow = !is_wide(_model.doc.width);
-    const long     values = static_cast<long>(NAMES_BY_VALUE);
+    const DSetting* found  = find_setting("grid.names_by");
+    const long      chosen = (found != nullptr)
+                                 ? static_cast<long>(found->read(_model.doc))
+                                 : 1L;
+    const bool      narrow = !is_wide(_model.doc.width);
+    const long      values = static_cast<long>(NAMES_BY_VALUE);
 
     // choice
     //   one way to list the rows, checked while it is the one.
@@ -679,15 +679,15 @@ names_by_items(
  */
 element_template
 setting_toggle(
-    const model& _model,
-    const char*  _text,
-    const char*  _path,
-    const char*  _shortcut = ""
+    const DModel& _model,
+    const char*   _text,
+    const char*   _path,
+    const char*   _shortcut = ""
 )
 {
-    const setting* found = find_setting(_path);
-    const bool     on    = ( (found != nullptr) &&
-                             (found->read(_model.doc) != 0.0) );
+    const DSetting* found = find_setting(_path);
+    const bool      on    = ( (found != nullptr) &&
+                              (found->read(_model.doc) != 0.0) );
 
     return menu_item(_text,
                      "set",
@@ -709,9 +709,9 @@ setting_toggle(
  * choice is one "set" of "grid.sort_by" or "grid.sort_descending", one step to
  * undo.
  */
-templates
+DTemplates
 sort_items(
-    const model& _model
+    const DModel& _model
 )
 {
     const DGridSettings& grid   = _model.doc.grid;
@@ -833,7 +833,7 @@ bits_text(
  */
 std::string
 rows_text(
-    const model&            _model,
+    const DModel&           _model,
     const std::vector<int>& _rows
 )
 {
@@ -879,8 +879,8 @@ rows_text(
  */
 std::vector<int>
 lineage_in(
-    const model& _model,
-    int          _id
+    const DModel& _model,
+    int           _id
 )
 {
     std::vector<int>    out;
@@ -910,7 +910,7 @@ lineage_in(
  */
 int
 scope_shows(
-    const model&            _model,
+    const DModel&           _model,
     const std::vector<int>& _rows,
     int                     _lsb,
     int                     _msb,
@@ -994,9 +994,9 @@ scope_shows(
  * region as the rest of the grid shows it, its own rules taken back. Each is
  * one "display.set", one step to undo.
  */
-templates
+DTemplates
 display_items(
-    const model&            _model,
+    const DModel&           _model,
     const std::vector<int>& _rows,
     int                     _lsb,
     int                     _msb,
@@ -1004,7 +1004,7 @@ display_items(
 )
 {
     const std::string rows  = ids_text(_rows);
-    templates         items = { label(_what + ", " + bits_text(_lsb,
+    DTemplates        items = { label(_what + ", " + bits_text(_lsb,
                                                                _msb),
                                       attrs({ { "tone", "muted" } })) };
     bool              own   = false;
@@ -1089,15 +1089,16 @@ display_items(
     items.push_back(menu_item("Every display rule...",
                               "tool.open",
                               attrs({ { "value",
-                                        static_cast<long>(tool::display) } })));
+                                        static_cast<long>(
+                                            DTool::display) } })));
 
     return items;
 }
 
-// openness
+// DOpenness
 //   struct: whether any of a sheet's groups is closed, and whether any is
 // open - what Expand all and Collapse all would change.
-struct openness
+struct DOpenness
 {
     bool closed = false;
     bool open   = false;
@@ -1110,12 +1111,12 @@ struct openness
  * @return whether any of its groups with rows is closed, and whether any is
  *         open.
  */
-openness
+DOpenness
 openness_of(
     const DSheet& _sheet
 )
 {
-    openness found;
+    DOpenness found;
 
     walk(_sheet,
          [&found](const DRow& _row, const DRow&, int)
@@ -1146,7 +1147,7 @@ openness_of(
  */
 std::string
 file_name(
-    const model& _model
+    const DModel& _model
 )
 {
     const std::string& path  = _model.ui.path;
@@ -1165,13 +1166,13 @@ file_name(
  * @param[in] _view  the window and the document in front.
  * @return the menu's items.
  */
-templates
+DTemplates
 look_items(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const shell_state& shell = _view.shell;
-    templates          looks;
+    const DShellState& shell = _view.shell;
+    DTemplates         looks;
 
     for (int i = 0; i < THEME_COUNT; ++i)
     {
@@ -1218,7 +1219,7 @@ look_items(
     looks.push_back(menu_item("The sheet's colours...",
                               "tool.open",
                               attrs({ { "value", static_cast<long>(
-                                                     tool::colours) } })));
+                                                     DTool::colours) } })));
     looks.push_back(menu_item("Give the sheet the scheme's colours",
                               "colours.automatic",
                               attrs({ { "enabled", owned } })));
@@ -1232,12 +1233,12 @@ look_items(
  *
  * @return the menu's items.
  */
-templates
+DTemplates
 example_items()
 {
     const std::vector<DExampleInfo>& list = example_list();
     std::vector<std::string>         shelves;
-    templates                        examples;
+    DTemplates                       examples;
 
     for (const DExampleInfo& each : list)
     {
@@ -1252,7 +1253,7 @@ example_items()
 
     for (const std::string& shelf : shelves)
     {
-        templates items;
+        DTemplates items;
 
         for (std::size_t i = 0; i < list.size(); ++i)
         {
@@ -1298,12 +1299,12 @@ example_items()
  */
 element_template
 menus(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const shell_state& shell  = _view.shell;
-    const model&       front  = _view.front;
-    const workspace&   here   = shell.workspaces[shell.current];
+    const DShellState& shell  = _view.shell;
+    const DModel&      front  = _view.front;
+    const DWorkspace&  here   = shell.workspaces[shell.current];
     const long         spaces = static_cast<long>(shell.workspaces.size());
 
     // view_toggle
@@ -1318,14 +1319,14 @@ menus(
                               _shortcut);
     };
 
-    const bool     selected = !front.ui.selection.empty();
-    const long     first    = selected ? static_cast<long>(
-                                             front.ui.selection.front())
-                                       : 0L;
-    const openness groups   = openness_of(front.doc);
+    const bool      selected = !front.ui.selection.empty();
+    const long      first    = selected ? static_cast<long>(
+                                              front.ui.selection.front())
+                                        : 0L;
+    const DOpenness groups   = openness_of(front.doc);
 
     // the tool windows, each checked while it is open here
-    templates tools;
+    DTemplates tools;
 
     for (int i = 0; i < TOOL_COUNT; ++i)
     {
@@ -1333,7 +1334,7 @@ menus(
 
         tools.push_back(menu_item(
             (i == 0) ? std::string("Symbols tree")
-                     : std::string(tool_title(static_cast<tool>(i))),
+                     : std::string(tool_title(static_cast<DTool>(i))),
             "tool.toggle",
             attrs({ { "value", static_cast<long>(i) },
                     { "checkable", true },
@@ -1348,8 +1349,8 @@ menus(
     }
 
     // the workspaces, to switch to or to move the sheet in front to
-    templates switch_to;
-    templates move_to;
+    DTemplates switch_to;
+    DTemplates move_to;
 
     for (long i = 0; i < spaces; ++i)
     {
@@ -1375,10 +1376,10 @@ menus(
                                 attrs({ { "value", spaces } })));
 
     // the sheets of this workspace, the one in front checked
-    templates  sheets;
+    DTemplates sheets;
     const bool several = (_view.here.size() > 1);
 
-    for (const model* each : _view.here)
+    for (const DModel* each : _view.here)
     {
         sheets.push_back(menu_item(file_name(*each) +
                                        (each->ui.dirty ? " *" : ""),
@@ -1391,7 +1392,7 @@ menus(
     }
 
     // the add menu's kinds, two with their keys
-    templates adding;
+    DTemplates adding;
 
     for (int i = 0; i < ADD_KINDS; ++i)
     {
@@ -1415,7 +1416,7 @@ menus(
     // last choice is a new one
     std::vector<std::string> names;
 
-    for (const workspace& each : shell.workspaces)
+    for (const DWorkspace& each : shell.workspaces)
     {
         names.push_back(each.name);
     }
@@ -1587,7 +1588,8 @@ menus(
                       menu_item("Display rules...",
                                 "tool.open",
                                 attrs({ { "value",
-                                          static_cast<long>(tool::display) } }))
+                                          static_cast<long>(
+                                              DTool::display) } }))
                   }),
              menu_item("Expand all groups",
                        "tree.open_all",
@@ -1750,8 +1752,8 @@ const double NO_SWATCH = 1.0e-3;
  */
 option_set
 child_attrs(
-    const model& _model,
-    int          _parent
+    const DModel& _model,
+    int           _parent
 )
 {
     option_set made = attrs({ { "key", "add." + format_dec(
@@ -1786,8 +1788,8 @@ child_attrs(
  */
 std::vector<const DRow*>
 children_shown(
-    const model& _model,
-    const DRow&  _row
+    const DModel& _model,
+    const DRow&   _row
 )
 {
     std::vector<const DRow*> out;
@@ -1831,11 +1833,11 @@ children_shown(
  */
 element_template
 tree_row(
-    const model& _model,
-    const DRow&  _row
+    const DModel& _model,
+    const DRow&   _row
 )
 {
-    templates           children;
+    DTemplates          children;
     const DResolvedRow* resolved = _model.res.find(_row.id);
     const bool          group    = can_contain(_row);
 
@@ -1945,11 +1947,11 @@ tree_row(
  */
 option_set
 add_attrs(
-    const shell_state& _shell,
+    const DShellState& _shell,
     const std::string& _key
 )
 {
-    return attrs({ { "style", (_shell.prefs.add == add_style::split)
+    return attrs({ { "style", (_shell.prefs.add == DAddStyle::split)
                                   ? "split"
                                   : "menu" },
                    { "kind", static_cast<long>(_shell.prefs.add_kind) },
@@ -1973,11 +1975,11 @@ add_attrs(
  */
 element_template
 symbols_tool(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const model& front = _view.front;
-    templates    rows;
+    const DModel& front = _view.front;
+    DTemplates    rows;
 
     for (const DRow* child : children_shown(front,
                                             front.doc.root))
@@ -1998,7 +2000,7 @@ symbols_tool(
                              "example from the File menu."));
     }
 
-    const openness groups = openness_of(front.doc);
+    const DOpenness groups = openness_of(front.doc);
 
     return column({
         hrow({ add_control(add_attrs(_view.shell,
@@ -2038,9 +2040,9 @@ symbols_tool(
  * @param[in] _resolved  the row, resolved.
  * @return the rows; one saying so, for a row with no value.
  */
-templates
+DTemplates
 value_rows(
-    const model&        _model,
+    const DModel&       _model,
     const DResolvedRow& _resolved
 )
 {
@@ -2048,10 +2050,10 @@ value_rows(
 
     if (!_resolved.has_value)
     {
-        templates rows = { form_row("value",
-                                    muted(_resolved.error.empty()
-                                              ? std::string("none")
-                                              : _resolved.error)) };
+        DTemplates rows = { form_row("value",
+                                     muted(_resolved.error.empty()
+                                               ? std::string("none")
+                                               : _resolved.error)) };
 
         if (!_resolved.expansion.empty())
         {
@@ -2063,7 +2065,7 @@ value_rows(
         return rows;
     }
 
-    templates rows;
+    DTemplates rows;
 
     if (is_wide(width))
     {
@@ -2183,9 +2185,9 @@ definition_number(
  * @param[in] _act    the prefix of the events its editors post.
  * @return the rows.
  */
-templates
+DTemplates
 range_rows(
-    const model&       _model,
+    const DModel&      _model,
     const DRow&        _row,
     const std::string& _act
 )
@@ -2193,7 +2195,7 @@ range_rows(
     const int  top    = _model.doc.width - 1;
     const int  msb    = _row.lsb + _row.width - 1;
     const bool little = (_model.doc.bytes == DByteOrder::little);
-    templates  rows;
+    DTemplates rows;
 
     rows.push_back(form_row("lowest bit",
                             definition_number(_row.id,
@@ -2247,10 +2249,10 @@ range_rows(
  */
 void
 field_rows(
-    const model&       _model,
+    const DModel&      _model,
     const DRow&        _row,
     const std::string& _act,
-    templates&         _rows
+    DTemplates&        _rows
 )
 {
     const std::vector<int>   ranges = range_choices(_model.doc);
@@ -2308,16 +2310,16 @@ field_rows(
  * @param[in] _act       the prefix of the events its editors post.
  * @return the rows.
  */
-templates
+DTemplates
 field_value_rows(
-    const model&        _model,
+    const DModel&       _model,
     const DRow&         _row,
     const DResolvedRow& _resolved,
     const std::string&  _act
 )
 {
     const long               id = _row.id;
-    templates                rows;
+    DTemplates               rows;
     std::vector<std::string> encodings;
 
     field_rows(_model,
@@ -2384,16 +2386,16 @@ field_value_rows(
  * @param[in] _act       the prefix of the events its editors post.
  * @return the rows.
  */
-templates
+DTemplates
 literal_rows(
-    const model&        _model,
+    const DModel&       _model,
     const DRow&         _row,
     const DResolvedRow& _resolved,
     const std::string&  _act
 )
 {
     const long id = _row.id;
-    templates  rows;
+    DTemplates rows;
 
     rows.push_back(form_row(
         "value",
@@ -2438,14 +2440,14 @@ literal_rows(
  * @param[in] _act  the prefix of the events its editors post.
  * @return the rows.
  */
-templates
+DTemplates
 macro_rows(
     const DRow&        _row,
     const std::string& _act
 )
 {
     const long id = _row.id;
-    templates  rows;
+    DTemplates rows;
 
     rows.push_back(form_row("parameters",
                             text_field(_row.params,
@@ -2498,9 +2500,9 @@ macro_rows(
  * @param[in] _act       the prefix of the events its editors post.
  * @return the rows.
  */
-templates
+DTemplates
 definition_rows(
-    const model&        _model,
+    const DModel&       _model,
     const DRow&         _row,
     const DResolvedRow& _resolved,
     const std::string&  _act = "row."
@@ -2555,7 +2557,7 @@ definition_rows(
                               _act);
     }
 
-    return templates();
+    return DTemplates();
 }
 
 /**
@@ -2567,9 +2569,9 @@ definition_rows(
  * @param[in] _act    the prefix of the events its editors post.
  * @return the rows.
  */
-templates
+DTemplates
 common_rows(
-    const model&       _model,
+    const DModel&      _model,
     const DRow&        _row,
     const std::string& _act = "row."
 )
@@ -2592,7 +2594,7 @@ common_rows(
                                   { "tooltip", _tip } }));
     };
 
-    templates rows;
+    DTemplates rows;
 
     rows.push_back(form_row("short name",
                             text(_row.short_name,
@@ -2669,11 +2671,11 @@ common_rows(
  */
 element_template
 issue_list(
-    const model& _model,
-    int          _id
+    const DModel& _model,
+    int           _id
 )
 {
-    templates lines;
+    DTemplates lines;
 
     for (const DIssue& each : _model.res.issues)
     {
@@ -2702,7 +2704,7 @@ issue_list(
 void
 range_toggles(
     const DRow& _row,
-    templates&  _rows
+    DTemplates& _rows
 )
 {
     const long id = static_cast<long>(_row.id);
@@ -2744,7 +2746,7 @@ range_toggles(
  */
 element_template
 symbol_inspector(
-    const model&      _model,
+    const DModel&     _model,
     const DRow&       _row,
     const option_set& _add
 )
@@ -2756,7 +2758,7 @@ symbol_inspector(
         return muted("resolving...");
     }
 
-    templates top;
+    DTemplates top;
 
     top.push_back(form_row("name",
                            text_field(_row.name,
@@ -2791,7 +2793,7 @@ symbol_inspector(
     }
 
     // a range holds rows: the add control adds into it
-    templates actions;
+    DTemplates actions;
 
     if (_row.def == DDefKind::range)
     {
@@ -2856,7 +2858,7 @@ symbol_inspector(
  */
 element_template
 group_inspector(
-    const model&      _model,
+    const DModel&     _model,
     const DRow&       _row,
     const option_set& _add
 )
@@ -2869,7 +2871,7 @@ group_inspector(
         return muted("resolving...");
     }
 
-    templates top;
+    DTemplates top;
 
     top.push_back(form_row("name",
                            text_field(_row.name,
@@ -2956,7 +2958,7 @@ group_inspector(
  */
 element_template
 sheet_inspector(
-    const model& _model
+    const DModel& _model
 )
 {
     int symbols = 0;
@@ -3001,10 +3003,10 @@ sheet_inspector(
  */
 element_template
 inspector_tool(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const model&     front    = _view.front;
+    const DModel&    front    = _view.front;
     const option_set add      = add_attrs(_view.shell,
                                           "inspector.add");
     const DRow*      selected = inspected(front);
@@ -3039,7 +3041,7 @@ inspector_tool(
  */
 element_template
 operations_tab(
-    const model& _model
+    const DModel& _model
 )
 {
     std::vector<std::string> names;
@@ -3058,7 +3060,7 @@ operations_tab(
     const bool    operand = (info.operand[0] != '\0');
     const auto    targets = op_targets(_model);
 
-    templates rows;
+    DTemplates rows;
 
     for (const DOpRow& each : _model.preview.rows)
     {
@@ -3152,10 +3154,10 @@ operations_tab(
  */
 element_template
 macros_tab(
-    const model& _model
+    const DModel& _model
 )
 {
-    templates notes;
+    DTemplates notes;
 
     for (const std::string& note : _model.header.notes)
     {
@@ -3174,25 +3176,25 @@ macros_tab(
                                attrs({ { "width", _width } }));
     };
 
-    templates second = { setting_control(_model,
-                                         "gen.banner"),
-                         setting_control(_model,
-                                         "gen.guard"),
-                         setting_control(_model,
-                                         "gen.pragma_once"),
-                         setting_control(_model,
-                                         "gen.comments"),
-                         setting_control(_model,
-                                         "gen.sections"),
-                         setting_control(_model,
-                                         "gen.align"),
-                         setting_control(_model,
-                                         "gen.pad"),
-                         setting_control(_model,
-                                         "gen.upper_hex"),
-                         label("data model"),
-                         narrow("gen.model",
-                                170.0) };
+    DTemplates second = { setting_control(_model,
+                                          "gen.banner"),
+                          setting_control(_model,
+                                          "gen.guard"),
+                          setting_control(_model,
+                                          "gen.pragma_once"),
+                          setting_control(_model,
+                                          "gen.comments"),
+                          setting_control(_model,
+                                          "gen.sections"),
+                          setting_control(_model,
+                                          "gen.align"),
+                          setting_control(_model,
+                                          "gen.pad"),
+                          setting_control(_model,
+                                          "gen.upper_hex"),
+                          label("data model"),
+                          narrow("gen.model",
+                                 170.0) };
 
     // a wide sheet is written as arrays of words
     if (is_wide(_model.doc.width))
@@ -3237,13 +3239,13 @@ macros_tab(
  */
 element_template
 templates_tab(
-    const model& _model
+    const DModel& _model
 )
 {
     const char* const kinds[] = { "bit", "range", "value", "literal",
                                   "expr" };
     const bool        wide    = is_wide(_model.doc.width);
-    templates         rows;
+    DTemplates        rows;
 
     for (std::size_t i = 0; i < _model.doc.gen.templates.size(); ++i)
     {
@@ -3267,7 +3269,7 @@ templates_tab(
                                       { "key", prefix + _name } }));
         };
 
-        templates applies;
+        DTemplates applies;
 
         for (int k = 0; k < 5; ++k)
         {
@@ -3345,10 +3347,10 @@ templates_tab(
  */
 element_template
 issues_tab(
-    const model& _model
+    const DModel& _model
 )
 {
-    templates rows;
+    DTemplates rows;
 
     for (const DIssue& each : _model.res.issues)
     {
@@ -3389,12 +3391,12 @@ issues_tab(
                   attrs({ { "wrap", true } })) }));
     }
 
-    templates page;
+    DTemplates page;
 
     // what the last import said
     if (!_model.ui.import_notes.empty())
     {
-        templates notes;
+        DTemplates notes;
 
         for (const std::string& each : _model.ui.import_notes)
         {
@@ -3435,13 +3437,13 @@ issues_tab(
  * @param[in] _model  the document in front.
  * @return the form's rows.
  */
-templates
+DTemplates
 cell_rows(
-    const model& _model
+    const DModel& _model
 )
 {
     const DGridSettings& grid  = _model.doc.grid;
-    templates            cells = setting_rows(_model,
+    DTemplates           cells = setting_rows(_model,
                                               { "grid.fill",
                                                 "grid.square_cells",
                                                 "grid.cell_width" });
@@ -3451,7 +3453,7 @@ cell_rows(
     auto waiting = [&_model, &cells](const char* _path,
                                      bool        _enabled)
     {
-        const setting* found = find_setting(_path);
+        const DSetting* found = find_setting(_path);
 
         if (found != nullptr)
         {
@@ -3496,7 +3498,7 @@ cell_rows(
  */
 element_template
 grid_tab(
-    const model& _model
+    const DModel& _model
 )
 {
     struct line_row
@@ -3511,7 +3513,7 @@ grid_tab(
                                { "groups", "above groups" },
                                { "segments", "segment edges" },
                                { "border", "around the grid" } };
-    templates      rows;
+    DTemplates     rows;
 
     for (const line_row& each : lines)
     {
@@ -3531,7 +3533,7 @@ grid_tab(
     }
 
     // the cells: their shape, and each setting that waits on another
-    templates cells = cell_rows(_model);
+    DTemplates cells = cell_rows(_model);
 
     return hrow({
         panel("lines",
@@ -3586,7 +3588,7 @@ grid_tab(
  */
 element_template
 colours_tab(
-    const model& _model
+    const DModel& _model
 )
 {
     return hrow({
@@ -3634,10 +3636,10 @@ colours_tab(
  */
 element_template
 columns_tab(
-    const model& _model
+    const DModel& _model
 )
 {
-    templates rows;
+    DTemplates rows;
 
     for (std::size_t i = 0; i < _model.doc.segments.size(); ++i)
     {
@@ -3730,7 +3732,7 @@ columns_tab(
  */
 element_template
 display_tab(
-    const model& _model
+    const DModel& _model
 )
 {
     // PART_CHOICES
@@ -3740,13 +3742,13 @@ display_tab(
         "as the grid", "shown", "hidden" };
 
     const std::vector<DDisplayRule>& rules = _model.doc.grid.rules;
-    templates                        rows;
+    DTemplates                       rows;
 
     for (std::size_t i = 0; i < rules.size(); ++i)
     {
         const DDisplayRule& each   = rules[i];
         const std::string   prefix = format_dec(i) + ".";
-        templates           cells  = { label(rows_text(_model,
+        DTemplates          cells  = { label(rows_text(_model,
                                                        each.rows)),
                                        label(bits_text(each.lsb,
                                                        each.msb)) };
@@ -3781,7 +3783,7 @@ display_tab(
         rows.push_back(table_row(std::move(cells)));
     }
 
-    templates rule_list;
+    DTemplates rule_list;
 
     if (rules.empty())
     {
@@ -3834,7 +3836,7 @@ display_tab(
  */
 element_template
 sheet_tab(
-    const model& _model
+    const DModel& _model
 )
 {
     return hrow({
@@ -3881,10 +3883,10 @@ sheet_tab(
  */
 element_template
 naming_tab(
-    const model& _model
+    const DModel& _model
 )
 {
-    templates           preview;
+    DTemplates          preview;
     const DRow*         selected = find_row(_model.doc,
                                             _model.ui.selection.empty()
                                             ? 0 : _model.ui.selection.front());
@@ -3943,7 +3945,7 @@ naming_tab(
  */
 element_template
 console_tab(
-    const shell_view& _view
+    const DShellView& _view
 );
 
 /**
@@ -3955,27 +3957,27 @@ console_tab(
  */
 element_template
 tool_content(
-    const shell_view& _view,
-    tool              _tool
+    const DShellView& _view,
+    DTool             _tool
 )
 {
-    const model& front = _view.front;
+    const DModel& front = _view.front;
 
     switch (_tool)
     {
-        case tool::symbols:    return symbols_tool(_view);
-        case tool::inspector:  return inspector_tool(_view);
-        case tool::macros:     return macros_tab(front);
-        case tool::templates:  return templates_tab(front);
-        case tool::operations: return operations_tab(front);
-        case tool::issues:     return issues_tab(front);
-        case tool::grid_lines: return grid_tab(front);
-        case tool::colours:    return colours_tab(front);
-        case tool::columns:    return columns_tab(front);
-        case tool::naming:     return naming_tab(front);
-        case tool::sheet_page: return sheet_tab(front);
-        case tool::display:    return display_tab(front);
-        case tool::console:    return console_tab(_view);
+        case DTool::symbols:    return symbols_tool(_view);
+        case DTool::inspector:  return inspector_tool(_view);
+        case DTool::macros:     return macros_tab(front);
+        case DTool::templates:  return templates_tab(front);
+        case DTool::operations: return operations_tab(front);
+        case DTool::issues:     return issues_tab(front);
+        case DTool::grid_lines: return grid_tab(front);
+        case DTool::colours:    return colours_tab(front);
+        case DTool::columns:    return columns_tab(front);
+        case DTool::naming:     return naming_tab(front);
+        case DTool::sheet_page: return sheet_tab(front);
+        case DTool::display:    return display_tab(front);
+        case DTool::console:    return console_tab(_view);
     }
 
     return muted("");
@@ -3990,11 +3992,11 @@ tool_content(
  */
 std::string
 tool_caption(
-    const model& _model,
-    tool         _tool
+    const DModel& _model,
+    DTool         _tool
 )
 {
-    if (_tool != tool::issues)
+    if (_tool != DTool::issues)
     {
         return tool_title(_tool);
     }
@@ -4013,7 +4015,7 @@ tool_caption(
  *
  * @return the menu's items.
  */
-templates
+DTemplates
 add_items()
 {
     return {
@@ -4053,7 +4055,7 @@ add_items()
  */
 bool
 pinned_here(
-    const workspace&   _workspace,
+    const DWorkspace&  _workspace,
     const std::string& _key
 )
 {
@@ -4071,9 +4073,9 @@ pinned_here(
  * Only what the Dear ImGui under uxoxo can do (tab_row_places) is offered, and
  * what it cannot shows as it is drawn.
  */
-templates
+DTemplates
 tab_places_menu(
-    const shell_state& _shell
+    const DShellState& _shell
 )
 {
     // what the Dear ImGui under uxoxo can do with the row: begin it over a
@@ -4082,7 +4084,7 @@ tab_places_menu(
     const bool right = ( (_shell.prefs.tabs_right) &&
                          (can >= 2) );
     const int  over  = static_cast<int>(_shell.prefs.tabs_over);
-    templates  places;
+    DTemplates places;
 
     // each column the row can run over: every one, at least
     for (int i = 0; i < 4; ++i)
@@ -4135,14 +4137,14 @@ tab_places_menu(
  * pinned tabs staying - pin or unpin it, rename a sheet's file, and where the
  * sheets' tabs run and which end they keep to.
  */
-templates
+DTemplates
 tab_items(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const shell_state&              shell = _view.shell;
-    const workspace&                here  = shell.workspaces[shell.current];
-    const ui_state&                 ui    = _view.front.ui;
+    const DShellState&              shell = _view.shell;
+    const DWorkspace&               here  = shell.workspaces[shell.current];
+    const DUiState&                 ui    = _view.front.ui;
     const std::vector<std::string>& tabs  = ui.menu_tabs;
     const auto                      at    = std::find(tabs.begin(),
                                                       tabs.end(),
@@ -4189,7 +4191,7 @@ tab_items(
                                  { "enabled", _any } }));
     };
 
-    templates items = {
+    DTemplates items = {
         label(ui.menu_tab_title,
               attrs({ { "tone", "muted" } })),
         separator(),
@@ -4237,17 +4239,17 @@ tab_items(
  * @param[in] _issues    whether the row has issues.
  * @return the items.
  */
-templates
+DTemplates
 row_edit_items(
-    const model&        _front,
+    const DModel&       _front,
     const DRow&         _row,
     const DResolvedRow* _resolved,
     bool                _issues
 )
 {
-    const ui_state& ui = _front.ui;
+    const DUiState& ui = _front.ui;
     const long      id = ui.menu_row;
-    templates       items;
+    DTemplates      items;
 
     items.push_back(label((_resolved != nullptr) ? _resolved->full
                                                  : _row.name,
@@ -4332,13 +4334,13 @@ row_edit_items(
  */
 void
 row_show_items(
-    const model&        _front,
+    const DModel&       _front,
     const DRow&         _row,
     const DResolvedRow* _resolved,
-    templates&          _items
+    DTemplates&         _items
 )
 {
-    const ui_state&   ui     = _front.ui;
+    const DUiState&   ui     = _front.ui;
     const bool        many   = ( (is_selected(_front,
                                               ui.menu_row)) &&
                                  (ui.selection.size() > 1) );
@@ -4399,12 +4401,12 @@ row_show_items(
  * @param[in] _front  the document in front, its menu opened for a row.
  * @return the items; none where the row is gone.
  */
-templates
+DTemplates
 row_items(
-    const model& _front
+    const DModel& _front
 )
 {
-    const ui_state&     ui       = _front.ui;
+    const DUiState&     ui       = _front.ui;
     const DRow*         r        = find_row(_front.doc,
                                             ui.menu_row);
     const DResolvedRow* resolved = _front.res.find(ui.menu_row);
@@ -4413,7 +4415,7 @@ row_items(
     // a row gone since the menu opened
     if (r == nullptr)
     {
-        return templates();
+        return DTemplates();
     }
 
     for (const DIssue& each : _front.res.issues)
@@ -4422,10 +4424,10 @@ row_items(
                    (each.row == ui.menu_row) );
     }
 
-    templates items = row_edit_items(_front,
-                                     *r,
-                                     resolved,
-                                     issues);
+    DTemplates items = row_edit_items(_front,
+                                      *r,
+                                      resolved,
+                                      issues);
 
     row_show_items(_front,
                    *r,
@@ -4443,12 +4445,12 @@ row_items(
  * @param[in] _front  the document in front, its menu opened for a segment.
  * @return the items.
  */
-templates
+DTemplates
 segment_items(
-    const model& _front
+    const DModel& _front
 )
 {
-    const ui_state&  ui        = _front.ui;
+    const DUiState&  ui        = _front.ui;
     const bool       user      = ( (ui.menu_segment >= 0) &&
                                    (static_cast<std::size_t>(
                                         ui.menu_segment) <
@@ -4463,7 +4465,7 @@ segment_items(
         attrs({ { "value", index },
                 { "lsb", static_cast<long>(ui.menu_lsb) },
                 { "msb", static_cast<long>(ui.menu_msb) } });
-    templates        items;
+    DTemplates       items;
 
     items.push_back(label("bits " +
                               format_dec(static_cast<DU64>(ui.menu_msb)) +
@@ -4505,14 +4507,14 @@ segment_items(
  * @param[in] _front  the document in front, its menu opened for the row.
  * @return the items; none where the row is gone.
  */
-templates
+DTemplates
 special_items(
-    const model& _front
+    const DModel& _front
 )
 {
     const DSpecialRow* one = find_special(_front.doc.grid,
                                           _front.ui.menu_special);
-    templates          items;
+    DTemplates         items;
 
     // a row gone since the menu opened
     if (one == nullptr)
@@ -4588,12 +4590,12 @@ special_items(
  * @param[in] _front  the document in front.
  * @return the items.
  */
-templates
+DTemplates
 columns_items(
-    const model& _front
+    const DModel& _front
 )
 {
-    templates items = sort_items(_front);
+    DTemplates items = sort_items(_front);
 
     items.push_back(separator());
     items.push_back(menu("Symbols by",
@@ -4619,14 +4621,14 @@ columns_items(
  * @param[in] _front  the document in front.
  * @return the items.
  */
-templates
+DTemplates
 add_menu_items(
-    const model& _front
+    const DModel& _front
 )
 {
     const bool probe = _front.doc.grid.show_probe;
     const bool usage = _front.doc.grid.show_usage;
-    templates  items = add_items();
+    DTemplates items = add_items();
 
     items.push_back(separator());
     items.push_back(menu_item(
@@ -4655,15 +4657,15 @@ add_menu_items(
  * @param[in] _front  the document in front.
  * @return the items.
  */
-templates
+DTemplates
 sheet_items(
-    const model& _front
+    const DModel& _front
 )
 {
-    const long display = static_cast<long>(tool::display);
+    const long display = static_cast<long>(DTool::display);
     const bool rules   = !_front.doc.grid.rules.empty();
-    templates  items;
-    templates  everywhere;
+    DTemplates items;
+    DTemplates everywhere;
 
     items.push_back(menu("Add",
                          add_items()));
@@ -4725,12 +4727,12 @@ sheet_items(
  */
 element_template
 context_menu(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const model&    front = _view.front;
-    const ui_state& ui    = front.ui;
-    templates       items;
+    const DModel&   front = _view.front;
+    const DUiState& ui    = front.ui;
+    DTemplates      items;
 
     // what it was opened for
     if (ui.menu_kind == "tab")
@@ -4787,15 +4789,15 @@ context_menu(
  */
 const char*
 slot_name(
-    dock_slot _slot
+    DDockSlot _slot
 )
 {
     switch (_slot)
     {
-        case dock_slot::left:   return "left";
-        case dock_slot::right:  return "right";
-        case dock_slot::bottom: return "bottom";
-        case dock_slot::top:    break;
+        case DDockSlot::left:   return "left";
+        case DDockSlot::right:  return "right";
+        case DDockSlot::bottom: return "bottom";
+        case DDockSlot::top:    break;
     }
 
     return "top";
@@ -4810,7 +4812,7 @@ slot_name(
  */
 std::string
 dock_text(
-    const workspace& _workspace
+    const DWorkspace& _workspace
 )
 {
     return format_dec(static_cast<DU64>(dock_id(_workspace.id)));
@@ -4849,13 +4851,13 @@ definition_key(
  */
 element_template
 document_window(
-    const shell_view&  _view,
-    const model&       _document,
+    const DShellView&  _view,
+    const DModel&      _document,
     const std::string& _with
 )
 {
-    const shell_state& shell   = _view.shell;
-    const workspace&   here    = shell.workspaces[shell.current];
+    const DShellState& shell   = _view.shell;
+    const DWorkspace&  here    = shell.workspaces[shell.current];
     const std::string  key     = document_key(_document.id);
     const long         id      = static_cast<long>(_document.id);
     const bool         front   = (_document.id == _view.front.id);
@@ -4865,12 +4867,12 @@ document_window(
                    _document.id) !=
          here.placed.end());
     const bool         ops     =
-        here.tools[static_cast<std::size_t>(tool::operations)];
+        here.tools[static_cast<std::size_t>(DTool::operations)];
     const std::string  preview =
         ( (front) &&
           (ops) ) ? tool_window_key(here.id,
-                                               tool::operations)
-                             : std::string();
+                                               DTool::operations)
+                  : std::string();
 
     return dock_window(key,
                        file_name(_document),
@@ -4920,13 +4922,13 @@ document_window(
  */
 element_template
 definition_window(
-    const shell_view& _view,
-    const model&      _document,
+    const DShellView& _view,
+    const DModel&     _document,
     std::size_t       _index
 )
 {
-    const shell_state&       shell  = _view.shell;
-    const workspace&         here   = shell.workspaces[shell.current];
+    const DShellState&       shell  = _view.shell;
+    const DWorkspace&        here   = shell.workspaces[shell.current];
     const DDefinitionSource& source = _document.doc.definitions[_index];
     const std::string        key    = definition_key(_document.id,
                                                      _index);
@@ -4976,12 +4978,12 @@ definition_window(
  */
 element_template
 tool_window(
-    const shell_view& _view,
-    tool              _tool
+    const DShellView& _view,
+    DTool             _tool
 )
 {
-    const shell_state& shell = _view.shell;
-    const workspace&   here  = shell.workspaces[shell.current];
+    const DShellState& shell = _view.shell;
+    const DWorkspace&  here  = shell.workspaces[shell.current];
     const std::string  key   = tool_window_key(here.id,
                                                _tool);
     const std::size_t  index = static_cast<std::size_t>(_tool);
@@ -5017,11 +5019,11 @@ tool_window(
  */
 element_template
 env_control(
-    const shell_state& _shell,
+    const DShellState& _shell,
     const std::string& _path
 )
 {
-    const env_setting* found = find_env_setting(_path);
+    const DEnvSetting* found = find_env_setting(_path);
 
     if (found == nullptr)
     {
@@ -5096,7 +5098,7 @@ page_paths(
     auto under = [&out](const std::string&              _head,
                         const std::vector<std::string>& _not)
     {
-        for (const setting& each : settings())
+        for (const DSetting& each : settings())
         {
             if ( (each.path.compare(0,
                                     _head.size(),
@@ -5206,19 +5208,19 @@ full_label(
  * @param[in] _paths  the settings' paths, in order.
  * @return a row for each; a flag's label is its toggle's own.
  */
-templates
+DTemplates
 option_rows(
-    const shell_view&               _view,
+    const DShellView&               _view,
     const std::vector<std::string>& _paths
 )
 {
-    templates rows;
+    DTemplates rows;
 
     for (const std::string& path : _paths)
     {
         if (is_environment(path))
         {
-            const env_setting* found = find_env_setting(path);
+            const DEnvSetting* found = find_env_setting(path);
 
             if (found == nullptr)
             {
@@ -5236,7 +5238,7 @@ option_rows(
             continue;
         }
 
-        const setting* found = find_setting(path);
+        const DSetting* found = find_setting(path);
 
         if (found == nullptr)
         {
@@ -5296,11 +5298,11 @@ matches(
 {
     std::string said = _path;
 
-    if (const env_setting* own = find_env_setting(_path))
+    if (const DEnvSetting* own = find_env_setting(_path))
     {
         said += " " + own->label + " " + own->help;
     }
-    else if (const setting* found = find_setting(_path))
+    else if (const DSetting* found = find_setting(_path))
     {
         said += " " + full_label(_path,
                                  found->label) + " " + found->help;
@@ -5318,15 +5320,15 @@ matches(
  * A file to export the settings to or import them from, and the files the
  * window keeps, each to apply again, to forget, or to delete.
  */
-templates
+DTemplates
 files_page(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const shell_state&              shell = _view.shell;
+    const DShellState&              shell = _view.shell;
     const std::vector<std::string>& files = shell.prefs.settings_files;
     const bool                      named = !shell.settings_path.empty();
-    templates                       rows;
+    DTemplates                      rows;
 
     for (std::size_t i = 0; i < files.size(); ++i)
     {
@@ -5356,7 +5358,7 @@ files_page(
                                            "and off the list" } })) }) }));
     }
 
-    templates page = {
+    DTemplates page = {
         muted("A settings file holds the window's own settings and the "
               "sheet's preferences: how it is drawn and how its header is "
               "written -- not its title, width or names. Export them, and "
@@ -5413,9 +5415,9 @@ files_page(
  */
 std::vector<std::string>
 place_names(
-    const model& _model,
-    int          _parent,
-    long*        _into
+    const DModel& _model,
+    int           _parent,
+    long*         _into
 )
 {
     const std::vector<int>   places = container_choices(_model.doc);
@@ -5448,14 +5450,14 @@ place_names(
  * @param[in] _group  whether the row is a group, which has no value.
  * @return the parts.
  */
-templates
+DTemplates
 node_result(
-    const model& _model,
-    bool         _group
+    const DModel& _model,
+    bool          _group
 )
 {
-    const node_draft& n = _model.ui.node;
-    templates         result;
+    const DNodeDraft& n = _model.ui.node;
+    DTemplates        result;
 
     // it resolves: its name, and its value
     if (n.resolves)
@@ -5505,15 +5507,15 @@ node_result(
  * it comes to, tried on a copy of the sheet - its name and value, and the
  * issues it would have - and the buttons that add it.
  */
-templates
+DTemplates
 node_content(
-    const model& _model
+    const DModel& _model
 )
 {
-    const node_draft& n     = _model.ui.node;
+    const DNodeDraft& n     = _model.ui.node;
     const DRow&       draft = n.draft;
     const bool        group = (draft.kind == DRowKind::group);
-    templates         top;
+    DTemplates        top;
 
     // where it goes: the sheet's own rows, or a group or range
     long                           into  = 0;
@@ -5565,7 +5567,7 @@ node_content(
     }
 
     // what it comes to
-    templates  result = node_result(_model,
+    DTemplates result = node_result(_model,
                                     group);
     const bool can    = n.refused.empty();
 
@@ -5612,7 +5614,7 @@ built again.
 */
 element_template
 console_tab(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
     (void)_view;
@@ -5630,7 +5632,7 @@ console_tab(
  */
 std::string
 status_text(
-    const model& _model
+    const DModel& _model
 )
 {
     int symbols = 0;
@@ -5678,7 +5680,7 @@ status_text(
     }
 
     // the cursor's bit, as the sheet numbers its bits
-    const ui_state& ui = _model.ui;
+    const DUiState& ui = _model.ui;
 
     if ( (ui.cursor_row != 0)                   &&
          (active_row(_model) == ui.cursor_row)  &&
@@ -5707,12 +5709,12 @@ status_text(
  */
 element_template
 add_node_window(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const shell_state& shell = _view.shell;
-    const workspace&   here  = shell.workspaces[shell.current];
-    const bool         tab   = (shell.prefs.node_as == node_window::tab);
+    const DShellState& shell = _view.shell;
+    const DWorkspace&  here  = shell.workspaces[shell.current];
+    const bool         tab   = (shell.prefs.node_as == DNodeWindow::tab);
     const std::string  key   = tab ? "node.tab" : "node.window";
     option_set         made  = attrs({
         { "close_action", "node.close" },
@@ -5758,13 +5760,13 @@ add_node_window(
  * @param[in] _view  the window and the document in front.
  * @return the parts.
  */
-templates
+DTemplates
 found_settings(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const shell_state& shell = _view.shell;
-    templates          shown;
+    const DShellState& shell = _view.shell;
+    DTemplates         shown;
 
     for (int i = 0; i < OPTIONS_COUNT; ++i)
     {
@@ -5808,14 +5810,14 @@ found_settings(
  * @param[in] _page  the page, not the files'.
  * @return the parts.
  */
-templates
+DTemplates
 options_page(
-    const shell_view& _view,
+    const DShellView& _view,
     int               _page
 )
 {
-    const shell_state& shell = _view.shell;
-    templates          shown;
+    const DShellState& shell = _view.shell;
+    DTemplates         shown;
 
     shown.push_back(label(OPTIONS_PAGES[_page],
                           attrs({ { "tone", "heading" } })));
@@ -5875,16 +5877,16 @@ options_page(
  */
 element_template
 options_window(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const shell_state& shell = _view.shell;
+    const DShellState& shell = _view.shell;
     const int          page  = std::clamp(shell.options_page,
                                           0,
                                           OPTIONS_COUNT - 1);
     const bool         found = !shell.options_search.empty();
-    templates          nav;
-    templates          shown;
+    DTemplates         nav;
+    DTemplates         shown;
 
     nav.push_back(text_field(shell.options_search,
                              "options.search",
@@ -5951,10 +5953,10 @@ options_window(
  */
 element_template
 front_status(
-    const model& _front
+    const DModel& _front
 )
 {
-    const ui_state&   ui   = _front.ui;
+    const DUiState&   ui   = _front.ui;
     const std::string mode = (ui.extend_mode)
                              ? ( (ui.end_mode) ? "Extend Selection   End Mode"
                                                : "Extend Selection" )
@@ -5967,7 +5969,7 @@ front_status(
                               { "error", ui.status_error },
                               { "dirty", ui.dirty },
                               { "action", "tool.open" },
-                              { "value", static_cast<long>(tool::console) },
+                              { "value", static_cast<long>(DTool::console) },
                               { "tooltip", "the console: every action so "
                                            "far" },
                               { "key", "status" } }));
@@ -5984,11 +5986,11 @@ that are open; the Options, when they are; and the one context menu.
 */
 element_template
 build_ui(
-    const shell_view& _view
+    const DShellView& _view
 )
 {
-    const shell_state& shell = _view.shell;
-    const workspace&   here  = shell.workspaces[shell.current];
+    const DShellState& shell = _view.shell;
+    const DWorkspace&  here  = shell.workspaces[shell.current];
     std::string        layout;
     std::string        documents;
     std::string        pinned;
@@ -6000,7 +6002,7 @@ build_ui(
 
     // every window of the workspace, in its place in a new workspace's
     // layout; the documents, in order, to be arranged
-    for (const model* each : _view.here)
+    for (const DModel* each : _view.here)
     {
         const std::string name = "###" + document_key(each->id);
 
@@ -6016,26 +6018,26 @@ build_ui(
 
     for (int i = 0; i < TOOL_COUNT; ++i)
     {
-        const tool each = static_cast<tool>(i);
+        const DTool each = static_cast<DTool>(i);
 
         layout += "###" + tool_window_key(here.id,
                                           each) + "\t" +
                   slot_name(tool_slot(each)) + "\n";
     }
 
-    templates    whole = { menus(_view),
-                          front_status(_view.front),
-                          dock_space(attrs({ { "id", dock_text(here) },
-                                             { "layout", layout },
-                                             { "pinned", pinned },
-                                             { "reset", here.reset },
-                                             { "arrange", static_cast<long>(
-                                                              here.arrange) },
-                                             { "documents", documents },
-                                             { "key", "dock" } })) };
-    std::string  with;
+    DTemplates  whole = { menus(_view),
+                         front_status(_view.front),
+                         dock_space(attrs({ { "id", dock_text(here) },
+                                            { "layout", layout },
+                                            { "pinned", pinned },
+                                            { "reset", here.reset },
+                                            { "arrange", static_cast<long>(
+                                                             here.arrange) },
+                                            { "documents", documents },
+                                            { "key", "dock" } })) };
+    std::string with;
 
-    for (const model* each : _view.here)
+    for (const DModel* each : _view.here)
     {
         whole.push_back(document_window(_view,
                                         *each,
@@ -6055,7 +6057,7 @@ build_ui(
         if (here.tools[static_cast<std::size_t>(i)])
         {
             whole.push_back(tool_window(_view,
-                                        static_cast<tool>(i)));
+                                        static_cast<DTool>(i)));
         }
     }
 

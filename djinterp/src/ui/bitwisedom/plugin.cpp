@@ -35,7 +35,7 @@
 * path:      /src/ui/bitwisedom/plugin.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.23
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
 #include <cstddef>    // std::size_t
@@ -72,9 +72,9 @@
                                                            // register_djin
 #include "../../../inc/djinterp/tools/bitwisedom/version.hpp"  // BITWISEDOM_PROGRAM,
                                                                // BITWISEDOM_VERSION
-#include "../../../inc/ui/bitwisedom/host.hpp"  // run_window,
-                                                // window_options,
-                                                // window_host
+#include "../../../inc/ui/bitwisedom/host.hpp"          // run_window,
+                                                        // window_host
+#include "../../../inc/ui/bitwisedom/host_options.hpp"  // DWindowOptions
 // imgui
 #include <imgui.h>  // IMGUI_VERSION, IMGUI_HAS_DOCK
 
@@ -83,7 +83,7 @@ namespace
 
 namespace kit = ::djinterp::cli;
 
-using bitwisedom::gui::window_options;
+using bitwisedom::gui::DWindowOptions;
 
 // DESCRIPTION
 //   constant: what the module does, as its help begins.
@@ -111,18 +111,18 @@ const double SCALE_MOST  = 8.0;
 // before it opens, or report it and open the rest.
 const char* const SHEETS_WORDS[] = { "refuse", "report" };
 
-// window_request
+// DWindowRequest
 //   struct: what `bitwisedom gui` was given: the sheets, the --do events,
 // the size as typed and what to do with a sheet the window cannot open, and
 // the rest of the window's options as they bind.
-struct window_request
+struct DWindowRequest
 {
     std::vector<std::string> sheets;
     std::vector<std::string> events;
     std::string              size;
     std::string              unopened =
         SHEETS_WORDS[D_INTERNAL_BITWISEDOM_GUI_SHEETS - 1];
-    window_options           options;
+    DWindowOptions           options;
 };
 
 /**
@@ -389,7 +389,7 @@ event_problem(
 void
 add_options(
     kit::DCommand   _root,
-    window_request& _request
+    DWindowRequest& _request
 )
 {
     const int features = bitwisedom::gui::window_features();
@@ -481,7 +481,7 @@ post_sheets(
     kit::DProgram&                  _program,
     const std::vector<std::string>& _sheets,
     bool                            _report,
-    window_options&                 _options,
+    DWindowOptions&                 _options,
     bool&                           _unopened
 )
 {
@@ -571,7 +571,7 @@ leave_console()
 bool
 reporting(
     kit::DCommand         _root,
-    const window_request& _request
+    const DWindowRequest& _request
 )
 {
     const int setting = bitwisedom::sheets_setting();
@@ -600,10 +600,10 @@ int
 open_window(
     kit::DProgram&  _program,
     kit::DCommand   _root,
-    window_request& _request
+    DWindowRequest& _request
 )
 {
-    window_options& options  = _request.options;
+    DWindowOptions& options  = _request.options;
     const bool      report   = reporting(_root,
                                          _request);
     bool            unopened = false;
@@ -691,8 +691,8 @@ run_gui(
 
     try
     {
-        const std::shared_ptr<window_request> request =
-            std::make_shared<window_request>();
+        const std::shared_ptr<DWindowRequest> request =
+            std::make_shared<DWindowRequest>();
         kit::DCommand                         root(window);
 
         add_options(root,

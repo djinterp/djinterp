@@ -6,7 +6,7 @@
 *
 * HOW TO USE
 * ----------
-*   Build the interface from a shell_view of the window's state, and hand
+*   Build the interface from a DShellView of the window's state, and hand
 * the template to uxoxo to realize; the app does this whenever the document
 * in front or the window around it has changed.
 *
@@ -23,7 +23,7 @@
 * path:      /inc/ui/bitwisedom/view.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_VIEW_HPP
@@ -34,8 +34,8 @@
 // uxoxo
 #include <uxoxo/cpp/templates/element.hpp>  // element_template
 // bitwisedom
-#include "./model.hpp"  // model
-#include "./shell.hpp"  // shell_state
+#include "./model.hpp"  // DModel
+#include "./shell.hpp"  // DShellState
 
 
 namespace bitwisedom
@@ -43,17 +43,17 @@ namespace bitwisedom
 namespace gui
 {
 
-// shell_view
+// DShellView
 //   struct: what the interface is built from: the window around the
 // documents; the document in front; the documents of the workspace in
 // front, in the order they were opened; and every document open, in every
 // workspace.
-struct shell_view
+struct DShellView
 {
-    const shell_state&        shell;
-    const model&              front;
-    std::vector<const model*> here;
-    std::vector<const model*> every;
+    const DShellState&         shell;
+    const DModel&              front;
+    std::vector<const DModel*> here;
+    std::vector<const DModel*> every;
 };
 
 /**
@@ -64,7 +64,7 @@ struct shell_view
  */
 uxoxo::element_template
 build_ui(
-    const shell_view& _view
+    const DShellView& _view
 );
 
 }  // namespace gui

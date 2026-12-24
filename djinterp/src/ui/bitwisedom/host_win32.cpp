@@ -30,7 +30,7 @@
 * path:      /src/ui/bitwisedom/host_win32.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/host.hpp"  // corresponding header
 // windows
@@ -56,7 +56,7 @@
 #include "../../../inc/djinterp/tools/cli/cli.hpp"  // DProgram, DSeverity,
                                                     // exit statuses
 // bitwisedom
-#include "../../../inc/ui/bitwisedom/app.hpp"    // app, preferences_path
+#include "../../../inc/ui/bitwisedom/app.hpp"    // DApp, preferences_path
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // dpi_scale
 
 // the backend's message handler, which its header declares commented out
@@ -75,24 +75,24 @@ namespace
 
 namespace kit = ::djinterp::cli;
 
-using bitwisedom::gui::app;
-using bitwisedom::gui::window_options;
+using bitwisedom::gui::DApp;
+using bitwisedom::gui::DWindowOptions;
 
 // CLASS_NAME
 //   constant: the window class's name.
 const wchar_t* const CLASS_NAME = L"bitwisedom";
 
-// device
+// DDevice
 //   struct: the Direct3D objects the window draws with.
-struct device
+struct DDevice
 {
-    ID3D11Device*           d3d       = nullptr;
-    ID3D11DeviceContext*    context   = nullptr;
-    IDXGISwapChain*         chain     = nullptr;
-    ID3D11RenderTargetView* target    = nullptr;
-    bool                    occluded  = false;
-    UINT                    resize_w  = 0;
-    UINT                    resize_h  = 0;
+    ID3D11Device*           d3d      = nullptr;
+    ID3D11DeviceContext*    context  = nullptr;
+    IDXGISwapChain*         chain    = nullptr;
+    ID3D11RenderTargetView* target   = nullptr;
+    bool                    occluded = false;
+    UINT                    resize_w = 0;
+    UINT                    resize_h = 0;
 };
 
 /**
@@ -100,10 +100,10 @@ struct device
  *
  * @return the objects, a function-local static.
  */
-device&
+DDevice&
 the_device()
 {
-    static device state;
+    static DDevice state;
 
     return state;
 }
@@ -115,7 +115,7 @@ the_device()
 void
 create_target()
 {
-    device&          d    = the_device();
+    DDevice&          d    = the_device();
     ID3D11Texture2D* back = nullptr;
 
     d.chain->GetBuffer(0,
@@ -138,7 +138,7 @@ create_target()
 void
 release_target()
 {
-    device& d = the_device();
+    DDevice& d = the_device();
 
     if (d.target != nullptr)
     {
@@ -183,7 +183,7 @@ create_device(
     const D3D_FEATURE_LEVEL levels[] = { D3D_FEATURE_LEVEL_11_0,
                                          D3D_FEATURE_LEVEL_10_0 };
     D3D_FEATURE_LEVEL       chosen   = D3D_FEATURE_LEVEL_11_0;
-    device&                 d        = the_device();
+    DDevice&                 d        = the_device();
     D3D_DRIVER_TYPE         driver   = _warp ? D3D_DRIVER_TYPE_WARP
                                              : D3D_DRIVER_TYPE_HARDWARE;
     HRESULT                 result   = DXGI_ERROR_UNSUPPORTED;
@@ -224,7 +224,7 @@ create_device(
 void
 destroy_device()
 {
-    device& d = the_device();
+    DDevice& d = the_device();
 
     release_target();
 
@@ -482,7 +482,7 @@ cannot_open(
 HWND
 open_window(
     const kit::DProgram&  _program,
-    const window_options& _options,
+    const DWindowOptions& _options,
     HINSTANCE             _module,
     float                 _scale
 )
@@ -563,7 +563,7 @@ start_imgui(
     ImGui_ImplWin32_Init(_window);
     ImGui_ImplDX11_Init(the_device().d3d,
                         the_device().context);
-    bitwisedom::gui::app::load_fonts(16.0f * _scale);
+    bitwisedom::gui::DApp::load_fonts(16.0f * _scale);
 
     return;
 }
@@ -610,7 +610,7 @@ take_messages()
  */
 void
 draw_frame(
-    app& _app
+    DApp& _app
 )
 {
     for (const std::string& each : dropped())
@@ -625,7 +625,7 @@ draw_frame(
 
     dropped().clear();
 
-    device& d = the_device();
+    DDevice& d = the_device();
 
     if ( (d.occluded) &&
          (d.chain->Present(0,
@@ -685,11 +685,11 @@ draw_frame(
 void
 run_frames(
     HWND                  _window,
-    const window_options& _options
+    const DWindowOptions& _options
 )
 {
-    app bitwisedom(bitwisedom::gui::preferences_path(),
-                   bitwisedom::gui::session_path());
+    DApp bitwisedom(bitwisedom::gui::preferences_path(),
+                    bitwisedom::gui::session_path());
 
     for (const uxoxo::event& each : _options.events)
     {
@@ -745,7 +745,7 @@ everything let go in the order it was made.
 int
 bitwisedom::gui::run_window(
     kit::DProgram&        _program,
-    const window_options& _options
+    const DWindowOptions& _options
 )
 {
     ImGui_ImplWin32_EnableDpiAwareness();

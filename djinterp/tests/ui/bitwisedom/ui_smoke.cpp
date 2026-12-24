@@ -71,10 +71,10 @@
 #include <imgui_internal.h>   // GImGui, the ID clash record
 #include <imgui_impl_null.h>  // the headless backend
 // bitwisedom
-#include "../../../inc/ui/bitwisedom/app.hpp"  // app
+#include "../../../inc/ui/bitwisedom/app.hpp"  // DApp
 #include "../../../inc/ui/bitwisedom/elements.hpp"  // grid_spot
 #include "../../../inc/ui/bitwisedom/settings.hpp"  // settings
-#include "../../../inc/ui/bitwisedom/shell.hpp"  // tool, tool_window_key
+#include "../../../inc/ui/bitwisedom/shell.hpp"  // DTool, tool_window_key
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // ink_on, legible,
                                                  // mono_font
 #include "../../../inc/djinterp/tools/bitwisedom/examples.hpp"  // example_names
@@ -87,7 +87,7 @@
 namespace
 {
 
-using bitwisedom::gui::app;
+using bitwisedom::gui::DApp;
 
 // clashes
 //   how many frames have had an ID clash.
@@ -225,8 +225,8 @@ id_clash()
  */
 void
 frames(
-    app& _window,
-    int  _count
+    DApp& _window,
+    int   _count
 )
 {
     for (int i = 0; i < _count; ++i)
@@ -266,7 +266,7 @@ frames(
  */
 void
 post(
-    app&                            _window,
+    DApp&                           _window,
     const std::string&              _kind,
     const ::djinterp::DOptionValue& _value,
     const ::djinterp::DOptionValue& _target = ::djinterp::DOptionValue(0L)
@@ -295,8 +295,8 @@ post(
  */
 bool
 move_to(
-    app&                               _window,
-    const bitwisedom::gui::grid_point& _point
+    DApp&                              _window,
+    const bitwisedom::gui::DGridPoint& _point
 )
 {
     if (!_point.found)
@@ -320,7 +320,7 @@ move_to(
  */
 void
 click(
-    app&             _window,
+    DApp&            _window,
     ImGuiMouseButton _button = ImGuiMouseButton_Left
 )
 {
@@ -345,7 +345,7 @@ click(
  */
 void
 double_click(
-    app& _window
+    DApp& _window
 )
 {
     click(_window);
@@ -362,7 +362,7 @@ double_click(
  */
 void
 drag_by(
-    app&  _window,
+    DApp& _window,
     float _dx
 )
 {
@@ -397,7 +397,7 @@ drag_by(
  */
 void
 key(
-    app&     _window,
+    DApp&    _window,
     ImGuiKey _key
 )
 {
@@ -424,7 +424,7 @@ key(
  */
 void
 press(
-    app&          _window,
+    DApp&         _window,
     ImGuiKeyChord _chord
 )
 {
@@ -471,7 +471,7 @@ press(
  */
 void
 type(
-    app&        _window,
+    DApp&       _window,
     const char* _text
 )
 {
@@ -541,7 +541,7 @@ window_shown(
  */
 void
 rest(
-    app& _window
+    DApp& _window
 )
 {
     frames(_window,
@@ -556,12 +556,12 @@ rest(
  * @param[in,out] _window  the window under test.
  * @return the workspace.
  */
-const bitwisedom::gui::workspace&
+const bitwisedom::gui::DWorkspace&
 here(
-    app& _window
+    DApp& _window
 )
 {
-    const bitwisedom::gui::shell_state& shell = _window.shell();
+    const bitwisedom::gui::DShellState& shell = _window.shell();
 
     return shell.workspaces[shell.current];
 }
@@ -575,8 +575,8 @@ here(
  */
 std::string
 tool_key(
-    app&                  _window,
-    bitwisedom::gui::tool _tool
+    DApp&                  _window,
+    bitwisedom::gui::DTool _tool
 )
 {
     return bitwisedom::gui::tool_window_key(here(_window).id,
@@ -592,8 +592,8 @@ tool_key(
  */
 bool
 tool_is_open(
-    app&                  _window,
-    bitwisedom::gui::tool _tool
+    DApp&                  _window,
+    bitwisedom::gui::DTool _tool
 )
 {
     return here(_window).tools[static_cast<std::size_t>(_tool)];
@@ -609,8 +609,8 @@ tool_is_open(
  */
 bool
 tool_in_view(
-    app&                  _window,
-    bitwisedom::gui::tool _tool
+    DApp&                  _window,
+    bitwisedom::gui::DTool _tool
 )
 {
     return bitwisedom::gui::window_seen(tool_key(_window,
@@ -626,7 +626,7 @@ tool_in_view(
  */
 int
 id_of(
-    app&               _window,
+    DApp&              _window,
     const std::string& _full
 )
 {
@@ -651,28 +651,28 @@ id_of(
  */
 void
 first_frames(
-    app& _window
+    DApp& _window
 )
 {
     frames(_window,
            4);
 
-    using bitwisedom::gui::tool;
+    using bitwisedom::gui::DTool;
 
     expect(clashes == 0,
            "the first frames have no ID clash");
     expect(( (tool_is_open(_window,
-                          tool::inspector)) &&
+                          DTool::inspector)) &&
              (tool_in_view(_window,
-                           tool::inspector)) ),
+                           DTool::inspector)) ),
            "the Inspector is present");
     expect(( (tool_is_open(_window,
-                          tool::macros)) &&
+                          DTool::macros)) &&
              (tool_is_open(_window,
-                           tool::templates)) ),
+                           DTool::templates)) ),
            "the macros and the templates are among the sheets");
     expect(!tool_is_open(_window,
-                         tool::symbols),
+                         DTool::symbols),
            "the symbols tree is the grid's symbols column");
     expect(( (!_window.state().doc.grid.show_probe) &&
              (!_window.state().doc.grid.show_usage) ),
@@ -696,7 +696,7 @@ first_frames(
  */
 void
 every_tab(
-    app& _window
+    DApp& _window
 )
 {
     const std::vector<std::string> names    = bitwisedom::example_names();
@@ -728,7 +728,7 @@ every_tab(
         // every tool window, brought to the front of its dock
         for (long each = 0; each < bitwisedom::gui::TOOL_COUNT; ++each)
         {
-            const auto which = static_cast<bitwisedom::gui::tool>(each);
+            const auto which = static_cast<bitwisedom::gui::DTool>(each);
 
             post(_window,
                  "tool.open",
@@ -767,7 +767,7 @@ every_tab(
  */
 void
 every_row(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -818,7 +818,7 @@ every_row(
  */
 void
 every_setting(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -827,7 +827,7 @@ every_setting(
     frames(_window,
            1);
 
-    for (const bitwisedom::gui::setting& each : bitwisedom::gui::settings())
+    for (const bitwisedom::gui::DSetting& each : bitwisedom::gui::settings())
     {
         uxoxo::event made;
         made.kind = "set";
@@ -911,7 +911,7 @@ every_setting(
  */
 void
 an_operation(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -980,7 +980,7 @@ an_operation(
  */
 void
 a_file(
-    app& _window
+    DApp& _window
 )
 {
     const std::string path = "ui_smoke.bitwisedom.json";
@@ -1066,7 +1066,7 @@ next(
  */
 void
 a_wandering_mouse(
-    app& _window
+    DApp& _window
 )
 {
     unsigned state = 2026u;
@@ -1140,7 +1140,7 @@ a_wandering_mouse(
  */
 void
 the_header(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -1176,7 +1176,7 @@ the_header(
  */
 void
 the_context_menus(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -1285,7 +1285,7 @@ the_context_menus(
  */
 void
 a_rename_in_the_grid(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -1397,7 +1397,7 @@ a_rename_in_the_grid(
  */
 void
 a_rename_in_the_tree(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -1432,7 +1432,7 @@ a_rename_in_the_tree(
         ImGuiKey_Escape);
     post(_window,
          "tool.open",
-         static_cast<long>(bitwisedom::gui::tool::symbols));
+         static_cast<long>(bitwisedom::gui::DTool::symbols));
     frames(_window,
            3);
     key(_window,
@@ -1505,7 +1505,7 @@ a_rename_in_the_tree(
  */
 void
 a_segment_renamed(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -1575,7 +1575,7 @@ a_segment_renamed(
  */
 void
 columns_resized(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -1693,7 +1693,7 @@ columns_resized(
  */
 void
 code_in_and_out(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -1807,7 +1807,7 @@ code_in_and_out(
  */
 void
 the_grid_fills(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -1823,10 +1823,10 @@ the_grid_fills(
     expect(grid.fill == bitwisedom::DGridFill::cells,
            "a sheet's spare room goes to its cells");
 
-    bitwisedom::gui::grid_point end  = grid_spot("end",
+    bitwisedom::gui::DGridPoint end  = grid_spot("end",
                                                  0,
                                                  0);
-    bitwisedom::gui::grid_point room = grid_spot("room",
+    bitwisedom::gui::DGridPoint room = grid_spot("room",
                                                  0,
                                                  0);
 
@@ -1835,11 +1835,11 @@ the_grid_fills(
              (std::fabs(end.x - room.x) <= 1.0f) ),
            "the cells widen to the grid's edge");
 
-    const bitwisedom::gui::grid_point cell0 = grid_spot("cell",
+    const bitwisedom::gui::DGridPoint cell0 = grid_spot("cell",
                                                         id_of(_window,
                                                               "WIN_S_FALSE"),
                                                         0);
-    const bitwisedom::gui::grid_point cell1 = grid_spot("cell",
+    const bitwisedom::gui::DGridPoint cell1 = grid_spot("cell",
                                                         id_of(_window,
                                                               "WIN_S_FALSE"),
                                                         1);
@@ -1863,10 +1863,10 @@ the_grid_fills(
                      0,
                      0);
 
-    const bitwisedom::gui::grid_point names = grid_spot("edge.name",
+    const bitwisedom::gui::DGridPoint names = grid_spot("edge.name",
                                                         0,
                                                         0);
-    const bitwisedom::gui::grid_point first = grid_spot("name",
+    const bitwisedom::gui::DGridPoint first = grid_spot("name",
                                                         id_of(_window,
                                                               "WIN_S_OK"),
                                                         0);
@@ -1927,10 +1927,10 @@ the_grid_fills(
  */
 void
 the_tool_windows(
-    app& _window
+    DApp& _window
 )
 {
-    using bitwisedom::gui::tool;
+    using bitwisedom::gui::DTool;
 
     ImGuiIO& io = ImGui::GetIO();
 
@@ -1943,36 +1943,36 @@ the_tool_windows(
     frames(_window,
            3);
     expect(tool_in_view(_window,
-                        tool::issues),
+                        DTool::issues),
            "a page asked for by its old number is its window, in view");
 
     // its x closes it; View opens it again, where it was
     post(_window,
          "tool.close",
-         static_cast<long>(tool::issues));
+         static_cast<long>(DTool::issues));
     frames(_window,
            3);
     expect(( (!tool_is_open(_window,
-                           tool::issues)) &&
+                           DTool::issues)) &&
              (!window_shown(("###" + tool_key(_window,
-                                              tool::issues)).c_str())) ),
+                                              DTool::issues)).c_str())) ),
            "closed, it is gone");
 
     post(_window,
          "tool.toggle",
-         static_cast<long>(tool::issues));
+         static_cast<long>(DTool::issues));
     frames(_window,
            3);
     expect(( (tool_is_open(_window,
-                          tool::issues)) &&
+                          DTool::issues)) &&
              (tool_in_view(_window,
-                           tool::issues)) ),
+                           DTool::issues)) ),
            "View opens it again, in front");
 
     // Ctrl+J puts the windows below away, and brings back the same
     post(_window,
          "tool.close",
-         static_cast<long>(tool::naming));
+         static_cast<long>(DTool::naming));
     frames(_window,
            2);
     io.AddMousePosEvent(io.DisplaySize.x * 0.5f,
@@ -1986,11 +1986,11 @@ the_tool_windows(
     frames(_window,
            2);
     expect(( (!tool_is_open(_window,
-                           tool::operations))  &&
+                           DTool::operations))  &&
              (!tool_is_open(_window,
-                            tool::issues))     &&
+                            DTool::issues))     &&
              (tool_is_open(_window,
-                           tool::inspector)) ),
+                           DTool::inspector)) ),
            "Ctrl+J puts the windows below the sheets away");
 
     post(_window,
@@ -1999,16 +1999,16 @@ the_tool_windows(
     frames(_window,
            2);
     expect(( (tool_is_open(_window,
-                          tool::operations))  &&
+                          DTool::operations))  &&
              (tool_is_open(_window,
-                           tool::issues))     &&
+                           DTool::issues))     &&
              (!tool_is_open(_window,
-                            tool::naming)) ),
+                            DTool::naming)) ),
            "and brings back those it put away");
 
     post(_window,
          "tool.open",
-         static_cast<long>(tool::naming));
+         static_cast<long>(DTool::naming));
 
     // the side windows close and open
     post(_window,
@@ -2020,9 +2020,9 @@ the_tool_windows(
     frames(_window,
            3);
     expect(( (tool_in_view(_window,
-                          tool::symbols)) &&
+                          DTool::symbols)) &&
              (!tool_is_open(_window,
-                            tool::inspector)) ),
+                            DTool::inspector)) ),
            "the symbols tree opens in a window of its own");
 
     post(_window,
@@ -2034,9 +2034,9 @@ the_tool_windows(
     frames(_window,
            3);
     expect(( (!tool_is_open(_window,
-                           tool::symbols)) &&
+                           DTool::symbols)) &&
              (tool_in_view(_window,
-                           tool::inspector)) ),
+                           DTool::inspector)) ),
            "and closes again, the inspector back");
 
     expect(clashes == 0,
@@ -2063,7 +2063,7 @@ the_tool_windows(
  */
 void
 the_theme_and_scheme(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -2073,7 +2073,7 @@ the_theme_and_scheme(
            2);
 
     // the sheet in front: the example, beside any sheet changed before it
-    const bitwisedom::gui::model& state = _window.state();
+    const bitwisedom::gui::DModel& state = _window.state();
     const bool dirty = state.ui.dirty;
     const ImVec4 dark = ImGui::GetStyle().Colors[ImGuiCol_WindowBg];
 
@@ -2170,7 +2170,7 @@ the_theme_and_scheme(
  */
 void
 mouseover_info(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -2286,7 +2286,7 @@ example_index(
  */
 std::size_t
 in_view(
-    app& _window
+    DApp& _window
 )
 {
     std::size_t count = 0;
@@ -2317,7 +2317,7 @@ in_view(
  */
 void
 a_thousand_rows(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -2329,8 +2329,8 @@ a_thousand_rows(
     frames(_window,
            3);
 
-    const bitwisedom::gui::model& state = _window.state();
-    std::vector<long>             groups;
+    const bitwisedom::gui::DModel& state = _window.state();
+    std::vector<long>              groups;
 
     for (const bitwisedom::DResolvedRow& each : state.res.rows)
     {
@@ -2446,7 +2446,7 @@ a_thousand_rows(
  */
 void
 every_group_at_once(
-    app& _window
+    DApp& _window
 )
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -2460,7 +2460,7 @@ every_group_at_once(
     frames(_window,
            3);
 
-    const bitwisedom::gui::model& state = _window.state();
+    const bitwisedom::gui::DModel& state = _window.state();
 
     const std::size_t all      = state.res.rows.size();
     const bool        undoable = state.steps.can_undo();
@@ -2603,7 +2603,7 @@ every_group_at_once(
  */
 void
 a_wide_sheet(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -2615,7 +2615,7 @@ a_wide_sheet(
     frames(_window,
            3);
 
-    const bitwisedom::gui::model& state = _window.state();
+    const bitwisedom::gui::DModel& state = _window.state();
 
     expect(( (state.doc.width == 512) &&
              (state.res.errors == 0) ),
@@ -2696,7 +2696,7 @@ a_wide_sheet(
  */
 void
 json_out_and_in(
-    app& _window
+    DApp& _window
 )
 {
     post(_window,
@@ -2787,7 +2787,7 @@ json_out_and_in(
  */
 void
 add_child(
-    app&               _window,
+    DApp&              _window,
     int                _parent,
     const std::string& _name
 )
@@ -2812,7 +2812,7 @@ add_child(
  */
 float
 row_height(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -2832,10 +2832,10 @@ row_height(
         return 0.0f;
     }
 
-    const bitwisedom::gui::grid_point first  = grid_spot("name",
+    const bitwisedom::gui::DGridPoint first  = grid_spot("name",
                                                          shown[0],
                                                          0);
-    const bitwisedom::gui::grid_point second = grid_spot("name",
+    const bitwisedom::gui::DGridPoint second = grid_spot("name",
                                                          shown[1],
                                                          0);
 
@@ -2857,7 +2857,7 @@ row_height(
  */
 void
 a_new_sheet(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -2868,10 +2868,10 @@ a_new_sheet(
     frames(_window,
            3);
 
-    const bitwisedom::gui::model& state = _window.state();
-    const bitwisedom::DRow&       root  = state.doc.root.children.front();
-    const int                     flag  = id_of(_window,
-                                                "FLAG");
+    const bitwisedom::gui::DModel& state = _window.state();
+    const bitwisedom::DRow&        root  = state.doc.root.children.front();
+    const int                      flag  = id_of(_window,
+                                                 "FLAG");
 
     expect(( (state.doc.root.children.size() == 1)  &&
              (root.name == "root")                  &&
@@ -2929,7 +2929,7 @@ a_new_sheet(
  */
 void
 children_added(
-    app& _window
+    DApp& _window
 )
 {
     // the tree's own window, where its fields are
@@ -2942,8 +2942,8 @@ children_added(
     frames(_window,
            2);
 
-    const bitwisedom::gui::model& state = _window.state();
-    const int                     root  = state.doc.root.children.front().id;
+    const bitwisedom::gui::DModel& state = _window.state();
+    const int                      root  = state.doc.root.children.front().id;
 
     // a name entered: a bit of that name, at the next bit free in the range
     add_child(_window,
@@ -3095,7 +3095,7 @@ children_added(
  */
 void
 square_cells(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -3305,7 +3305,7 @@ square_cells(
  */
 void
 the_menu_bar(
-    app& _window
+    DApp& _window
 )
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -3403,7 +3403,7 @@ the_menu_bar(
  */
 int
 first_shown(
-    app& _window
+    DApp& _window
 )
 {
     for (const bitwisedom::DResolvedRow& each : _window.state().res.rows)
@@ -3426,7 +3426,7 @@ first_shown(
  */
 float
 fitted_names(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -3475,10 +3475,10 @@ fitted_names(
  */
 void
 symbols_by(
-    app& _window
+    DApp& _window
 )
 {
-    using bitwisedom::gui::grid_point;
+    using bitwisedom::gui::DGridPoint;
     using bitwisedom::gui::grid_spot;
 
     post(_window,
@@ -3487,26 +3487,26 @@ symbols_by(
     frames(_window,
            4);
 
-    const bitwisedom::gui::model&    state = _window.state();
+    const bitwisedom::gui::DModel&   state = _window.state();
     const bitwisedom::DGridSettings& grid  = state.doc.grid;
     const float                      line  = ImGui::GetStyle().FontSizeBase;
 
-    const grid_point full  = grid_spot("names_by.symbol",
+    const DGridPoint full  = grid_spot("names_by.symbol",
                                        0,
                                        0);
-    const grid_point own   = grid_spot("names_by.name",
+    const DGridPoint own   = grid_spot("names_by.name",
                                        0,
                                        0);
-    const grid_point value = grid_spot("names_by.value",
+    const DGridPoint value = grid_spot("names_by.value",
                                        0,
                                        0);
-    const grid_point edge  = grid_spot("edge.name",
+    const DGridPoint edge  = grid_spot("edge.name",
                                        0,
                                        0);
-    const grid_point row   = grid_spot("name",
+    const DGridPoint row   = grid_spot("name",
                                        first_shown(_window),
                                        0);
-    const grid_point band  = grid_spot("band",
+    const DGridPoint band  = grid_spot("band",
                                        0,
                                        0);
     const float      tall  = row_height(_window);
@@ -3615,13 +3615,13 @@ symbols_by(
     frames(_window,
            3);
 
-    const grid_point chosen = grid_spot("names_by.name",
+    const DGridPoint chosen = grid_spot("names_by.name",
                                         0,
                                         0);
-    const grid_point names  = grid_spot("edge.name",
+    const DGridPoint names  = grid_spot("edge.name",
                                         0,
                                         0);
-    const grid_point values = grid_spot("edge.value",
+    const DGridPoint values = grid_spot("edge.value",
                                         0,
                                         0);
     const float      over   = (names.x + values.x) * 0.5f;
@@ -3665,10 +3665,10 @@ symbols_by(
     frames(_window,
            3);
 
-    const grid_point narrow_full  = grid_spot("names_by.symbol",
+    const DGridPoint narrow_full  = grid_spot("names_by.symbol",
                                               0,
                                               0);
-    const grid_point narrow_value = grid_spot("names_by.value",
+    const DGridPoint narrow_value = grid_spot("names_by.value",
                                               0,
                                               0);
 
@@ -3722,10 +3722,10 @@ symbols_by(
     frames(_window,
            3);
 
-    const grid_point bare  = grid_spot("names_by.value",
+    const DGridPoint bare  = grid_spot("names_by.value",
                                        0,
                                        0);
-    const grid_point first = grid_spot("name",
+    const DGridPoint first = grid_spot("name",
                                        first_shown(_window),
                                        0);
 
@@ -3772,7 +3772,7 @@ symbols_by(
  */
 void
 values_every_way(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::DValueForm;
@@ -3785,7 +3785,7 @@ values_every_way(
     frames(_window,
            4);
 
-    const bitwisedom::gui::model&    state = _window.state();
+    const bitwisedom::gui::DModel&   state = _window.state();
     const bitwisedom::DGridSettings& grid  = state.doc.grid;
 
     post(_window,
@@ -4053,7 +4053,7 @@ doc_in_view(
  */
 void
 several_sheets(
-    app& _window
+    DApp& _window
 )
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -4183,12 +4183,12 @@ several_sheets(
  */
 void
 the_workspaces(
-    app& _window
+    DApp& _window
 )
 {
-    using bitwisedom::gui::tool;
+    using bitwisedom::gui::DTool;
 
-    const bitwisedom::gui::shell_state& shell = _window.shell();
+    const bitwisedom::gui::DShellState& shell = _window.shell();
     const std::size_t                   start = shell.workspaces.size();
     const int                           first = _window.state().id;
 
@@ -4203,7 +4203,7 @@ the_workspaces(
              (_window.state().ui.pristine)           &&
              (doc_in_view(_window.state().id))       &&
              (tool_in_view(_window,
-                           tool::inspector)) ),
+                           DTool::inspector)) ),
            "a new workspace has a new sheet and the tool windows");
 
     post(_window,
@@ -4292,7 +4292,7 @@ the_workspaces(
  */
 void
 arrangements(
-    app& _window
+    DApp& _window
 )
 {
     // three sheets, each with a grid
@@ -4399,7 +4399,7 @@ arrangements(
  */
 void
 zoom_like_a_browser(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -4419,7 +4419,7 @@ zoom_like_a_browser(
     auto depth = [&]()
     {
         const ImGuiWindow*                shown = doc_window(front);
-        const bitwisedom::gui::grid_point name  =
+        const bitwisedom::gui::DGridPoint name  =
             grid_spot(front,
                       "name",
                       first,
@@ -4482,7 +4482,7 @@ zoom_like_a_browser(
     // another window's zoom is its own
     const std::string inspector =
         tool_key(_window,
-                 bitwisedom::gui::tool::inspector);
+                 bitwisedom::gui::DTool::inspector);
 
     post(_window,
          "view.zoom",
@@ -4618,7 +4618,7 @@ an_imgui()
     ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     ImGui_ImplNull_Init();
     own_clipboard();
-    app::load_fonts(16.0f);
+    DApp::load_fonts(16.0f);
 
     return made;
 }
@@ -4666,11 +4666,11 @@ done_with(
  */
 void
 the_next_run(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::document_key;
-    using bitwisedom::gui::tool;
+    using bitwisedom::gui::DTool;
     using bitwisedom::gui::zoom_of;
 
     const std::string   settings = "ui_session.ini";
@@ -4691,8 +4691,8 @@ the_next_run(
         ImGuiContext* const first = an_imgui();
 
         {
-            app run(settings,
-                    session);
+            DApp run(settings,
+                     session);
 
             frames(run,
                    3);
@@ -4719,7 +4719,7 @@ the_next_run(
                  1L);
             post(run,
                  "tool.close",
-                 static_cast<long>(tool::inspector));
+                 static_cast<long>(DTool::inspector));
             frames(run,
                    6);
             post(run,
@@ -4746,14 +4746,14 @@ the_next_run(
         ImGuiContext* const second = an_imgui();
 
         {
-            app run(settings,
-                    session);
+            DApp run(settings,
+                     session);
 
             frames(run,
                    6);
 
-            const bitwisedom::gui::shell_state& shell = run.shell();
-            const bitwisedom::gui::model*       edit  = run.document(changed);
+            const bitwisedom::gui::DShellState& shell = run.shell();
+            const bitwisedom::gui::DModel*      edit  = run.document(changed);
 
             expect(( (shell.workspaces.size() == 2)             &&
                      (shell.workspaces[1].name == "Elsewhere")  &&
@@ -4773,9 +4773,9 @@ the_next_run(
                      (shell.workspaces[0].pinned[0] == document_key(changed)) ),
                    "and its tab pinned");
             expect(( (!shell.workspaces[0].tools[static_cast<std::size_t>(
-                         tool::inspector)]) &&
+                         DTool::inspector)]) &&
                      (shell.workspaces[1].tools[static_cast<std::size_t>(
-                          tool::inspector)]) ),
+                          DTool::inspector)]) ),
                    "each workspace's tool windows, open or closed");
 
             // the first workspace, its sheets side by side still
@@ -4835,13 +4835,13 @@ the_next_run(
  */
 void
 the_options(
-    app& _window
+    DApp& _window
 )
 {
-    using bitwisedom::gui::add_style;
-    using bitwisedom::gui::tool;
+    using bitwisedom::gui::DAddStyle;
+    using bitwisedom::gui::DTool;
 
-    const bitwisedom::gui::shell_state& shell = _window.shell();
+    const bitwisedom::gui::DShellState& shell = _window.shell();
     const std::string                   path  =
         "ui_options.bitwisedom-settings.json";
 
@@ -4882,7 +4882,7 @@ the_options(
            3);
     expect(( (!shell.prefs.merged) &&
              (tool_in_view(_window,
-                           tool::symbols)) ),
+                           DTool::symbols)) ),
            "the symbols tree in a window of its own, from the Options");
 
     post(_window,
@@ -4893,7 +4893,7 @@ the_options(
            3);
     expect(( (shell.prefs.merged) &&
              (!tool_is_open(_window,
-                            tool::symbols)) ),
+                            DTool::symbols)) ),
            "and the grid's symbols column again");
 
     // a settings file: exported, then imported back over changes
@@ -4936,7 +4936,7 @@ the_options(
     frames(_window,
            2);
     expect(( (_window.state().doc.grid.lines != lines) &&
-             (shell.prefs.add == add_style::split) ),
+             (shell.prefs.add == DAddStyle::split) ),
            "changed since");
 
     post(_window,
@@ -4945,7 +4945,7 @@ the_options(
     frames(_window,
            2);
     expect(( (_window.state().doc.grid.lines == lines)  &&
-             (shell.prefs.add == add_style::menu)       &&
+             (shell.prefs.add == DAddStyle::menu)       &&
              (!_window.state().ui.status_error) ),
            "applied from the list, the file's settings are back");
 
@@ -5007,9 +5007,9 @@ the_options(
  */
 void
 drag_to(
-    app&                               _window,
-    const bitwisedom::gui::grid_point& _from,
-    const bitwisedom::gui::grid_point& _to
+    DApp&                              _window,
+    const bitwisedom::gui::DGridPoint& _from,
+    const bitwisedom::gui::DGridPoint& _to
 )
 {
     ImGuiIO& io = ImGui::GetIO();
@@ -5052,8 +5052,8 @@ drag_to(
  */
 int
 order_of(
-    app& _window,
-    int  _id
+    DApp& _window,
+    int   _id
 )
 {
     const std::vector<bitwisedom::DResolvedRow>& rows =
@@ -5091,7 +5091,7 @@ order_of(
  */
 void
 the_grid_as_the_tree(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -5124,7 +5124,7 @@ the_grid_as_the_tree(
     frames(_window,
            3);
 
-    const bitwisedom::gui::grid_point field = grid_spot("child",
+    const bitwisedom::gui::DGridPoint field = grid_spot("child",
                                                         0,
                                                         0);
 
@@ -5268,7 +5268,7 @@ the_grid_as_the_tree(
  */
 void
 special_rows(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -5392,7 +5392,7 @@ special_rows(
            "after the group's rows, before the next group");
 
     // the group's four bits, EN to LOOPBACK, and nothing else
-    const bitwisedom::gui::grid_text counted = grid_special(usage);
+    const bitwisedom::gui::DGridText counted = grid_special(usage);
 
     expect(( (counted.label.find("allocated in") == 0) &&
              (counted.note == "4 of 32") ),
@@ -5546,7 +5546,7 @@ special_rows(
  */
 void
 the_add_node(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::control_spot;
@@ -5568,11 +5568,11 @@ the_add_node(
     frames(_window,
            3);
 
-    const bitwisedom::gui::grid_point plus  =
+    const bitwisedom::gui::DGridPoint plus  =
         control_spot("add_child.grid.plus");
-    const bitwisedom::gui::grid_point field =
+    const bitwisedom::gui::DGridPoint field =
         control_spot("add_child.grid.field");
-    const bitwisedom::gui::grid_point end   =
+    const bitwisedom::gui::DGridPoint end   =
         control_spot("add_child.grid.end");
 
     expect(( (plus.found)   &&
@@ -5651,7 +5651,7 @@ the_add_node(
     frames(_window,
            3);
 
-    const bitwisedom::gui::node_draft& n = _window.state().ui.node;
+    const bitwisedom::gui::DNodeDraft& n = _window.state().ui.node;
 
     expect(( (window_shown("Add node###node.tab")) &&
              (n.parent == enables) ),
@@ -5775,11 +5775,11 @@ the_add_node(
  */
 void
 the_status_bar(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::control_spot;
-    using bitwisedom::gui::tool;
+    using bitwisedom::gui::DTool;
 
     post(_window,
          "file.example",
@@ -5787,7 +5787,7 @@ the_status_bar(
     frames(_window,
            3);
 
-    const bitwisedom::gui::grid_point message = control_spot("status.message");
+    const bitwisedom::gui::DGridPoint message = control_spot("status.message");
 
     expect(( (message.found) &&
              (message.y > ImGui::GetIO().DisplaySize.y - 40.0f) ),
@@ -5809,7 +5809,7 @@ the_status_bar(
     frames(_window,
            2);
 
-    const std::vector<bitwisedom::gui::action_entry>& actions =
+    const std::vector<bitwisedom::gui::DActionEntry>& actions =
         _window.shell().actions;
 
     expect(( (!actions.empty())              &&
@@ -5823,11 +5823,11 @@ the_status_bar(
     // a click on the message: the console
     post(_window,
          "tool.close",
-         static_cast<long>(tool::console));
+         static_cast<long>(DTool::console));
     frames(_window,
            2);
     expect(!tool_is_open(_window,
-                         tool::console),
+                         DTool::console),
            "the console is closed");
     expect(move_to(_window,
                    control_spot("status.message")),
@@ -5836,9 +5836,9 @@ the_status_bar(
     frames(_window,
            4);
     expect(( (tool_is_open(_window,
-                          tool::console)) &&
+                          DTool::console)) &&
              (tool_in_view(_window,
-                           tool::console)) ),
+                           DTool::console)) ),
            "a click on the message opens the console");
     expect(control_spot("console.count").found,
            "and it lists the actions so far");
@@ -5854,11 +5854,11 @@ the_status_bar(
 
     post(_window,
          "tool.close",
-         static_cast<long>(tool::console));
+         static_cast<long>(DTool::console));
     frames(_window,
            2);
     expect(!tool_is_open(_window,
-                         tool::console),
+                         DTool::console),
            "and it closes");
 
     expect(clashes == 0,
@@ -5893,7 +5893,7 @@ the_status_bar(
  */
 void
 tabs_over_the_bits(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::control_spot;
@@ -6084,7 +6084,7 @@ tabs_over_the_bits(
  */
 void
 the_tabs_menu(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::control_spot;
@@ -6292,7 +6292,7 @@ the_tabs_menu(
  */
 void
 the_keyboard(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::active_row;
@@ -6325,7 +6325,7 @@ the_keyboard(
     auto at = [&_window](int _row,
                          int _column)
     {
-        const bitwisedom::gui::model& front = _window.state();
+        const bitwisedom::gui::DModel& front = _window.state();
 
         return ( (active_row(front) == _row)    &&
                  (front.ui.cursor_row == _row)  &&
@@ -6368,7 +6368,7 @@ the_keyboard(
     // the columns the cursor stops in, left to right: the names, the
     // values while they are shown, then the bits - the reserved ones
     // folded into one column
-    const bitwisedom::gui::grid_columns_seen spans =
+    const bitwisedom::gui::DGridColumnsSeen spans =
         bitwisedom::gui::grid_columns(_window.state().id);
     const bool values = ( (spans.found) &&
                           (spans.values_to > spans.values_from + 1.0f) );
@@ -6742,7 +6742,7 @@ the_keyboard(
            3);
 
     const int                         paged = _window.state().ui.cursor_row;
-    const bitwisedom::gui::grid_point after = grid_spot("name",
+    const bitwisedom::gui::DGridPoint after = grid_spot("name",
                                                         paged,
                                                         0);
 
@@ -6758,7 +6758,7 @@ the_keyboard(
            3);
 
     const int                         last = _window.state().ui.cursor_row;
-    const bitwisedom::gui::grid_point foot =
+    const bitwisedom::gui::DGridPoint foot =
         grid_spot((last > 0) ? "name" : "special",
                   (last > 0)
                   ? last
@@ -6849,7 +6849,7 @@ the_keyboard(
  */
 void
 definition_files(
-    app& _window
+    DApp& _window
 )
 {
     const std::string  path = "ui_definitions.bitwisedom.json";
@@ -6985,11 +6985,11 @@ above(
     int _lower
 )
 {
-    const bitwisedom::gui::grid_point a =
+    const bitwisedom::gui::DGridPoint a =
         bitwisedom::gui::grid_spot("name",
                                    _upper,
                                    0);
-    const bitwisedom::gui::grid_point b =
+    const bitwisedom::gui::DGridPoint b =
         bitwisedom::gui::grid_spot("name",
                                    _lower,
                                    0);
@@ -7012,7 +7012,7 @@ above(
  */
 void
 show_in(
-    app&               _window,
+    DApp&              _window,
     const std::string& _rows,
     long               _lsb,
     long               _msb,
@@ -7068,7 +7068,7 @@ show_in(
  */
 void
 sorted_and_shown(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::grid_spot;
@@ -7323,11 +7323,11 @@ sorted_and_shown(
     // every rule in the Display window
     post(_window,
          "tool.open",
-         static_cast<long>(bitwisedom::gui::tool::display));
+         static_cast<long>(bitwisedom::gui::DTool::display));
     frames(_window,
            3);
     expect(( (tool_in_view(_window,
-                          bitwisedom::gui::tool::display)) &&
+                          bitwisedom::gui::DTool::display)) &&
              (_window.state().doc.grid.rules.size() == 2) ),
            "the Display window shows the two rules");
 
@@ -7364,7 +7364,7 @@ sorted_and_shown(
 
     post(_window,
          "tool.close",
-         static_cast<long>(bitwisedom::gui::tool::display));
+         static_cast<long>(bitwisedom::gui::DTool::display));
     frames(_window,
            2);
 
@@ -7382,10 +7382,10 @@ sorted_and_shown(
  */
 const bitwisedom::DRow*
 selected_row(
-    app& _window
+    DApp& _window
 )
 {
-    const bitwisedom::gui::model& state = _window.state();
+    const bitwisedom::gui::DModel& state = _window.state();
 
     return state.ui.selection.empty()
                ? nullptr
@@ -7404,7 +7404,7 @@ selected_row(
  */
 bool
 added_where(
-    app&                 _window,
+    DApp&                _window,
     bitwisedom::DDefKind _kind,
     int                  _group
 )
@@ -7434,7 +7434,7 @@ added_where(
  */
 void
 set_colour(
-    app&              _window,
+    DApp&             _window,
     bitwisedom::DRgba _colour
 )
 {
@@ -7484,15 +7484,15 @@ set_colour(
  */
 void
 the_add_control(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::DDefKind;
-    using bitwisedom::gui::add_style;
+    using bitwisedom::gui::DAddStyle;
     using bitwisedom::gui::control_spot;
-    using bitwisedom::gui::new_colour;
+    using bitwisedom::gui::DNewColour;
 
-    const bitwisedom::gui::shell_state& shell = _window.shell();
+    const bitwisedom::gui::DShellState& shell = _window.shell();
     const bitwisedom::DRgba             was   = shell.prefs.colour_rgba;
 
     post(_window,
@@ -7512,8 +7512,8 @@ the_add_control(
          static_cast<long>(enables));
     frames(_window,
            3);
-    expect(( (shell.prefs.add == add_style::menu) &&
-             (shell.prefs.colour == new_colour::none) ),
+    expect(( (shell.prefs.add == DAddStyle::menu) &&
+             (shell.prefs.colour == DNewColour::none) ),
            "at first, a button and its menu; and new rows have no colour");
     expect(move_to(_window,
                    control_spot("inspector.add")),
@@ -7544,7 +7544,7 @@ the_add_control(
          static_cast<long>(enables));
     frames(_window,
            3);
-    expect(( (shell.prefs.add == add_style::split) &&
+    expect(( (shell.prefs.add == DAddStyle::split) &&
              (control_spot("inspector.add.more").found) ),
            "a split button, from the Options");
     expect(move_to(_window,
@@ -7623,7 +7623,7 @@ the_add_control(
     frames(_window,
            2);
     expect(( (popups() == 0) &&
-             (shell.prefs.colour == new_colour::automatic) ),
+             (shell.prefs.colour == DNewColour::automatic) ),
            "the palette's, chosen there");
 
     post(_window,
@@ -7699,9 +7699,9 @@ the_add_control(
     frames(_window,
            3);
     expect(( (_window.state().res.find(enables)->children == had)  &&
-             (shell.prefs.add == add_style::menu)                  &&
+             (shell.prefs.add == DAddStyle::menu)                  &&
              (shell.prefs.add_kind == 0)                           &&
-             (shell.prefs.colour == new_colour::none)              &&
+             (shell.prefs.colour == DNewColour::none)              &&
              (shell.prefs.colour_rgba == was) ),
            "every row added undoes, and the settings are as they were");
 
@@ -7725,7 +7725,7 @@ the_add_control(
  */
 void
 readable_text(
-    app& _window
+    DApp& _window
 )
 {
     using bitwisedom::gui::composite;
@@ -7836,7 +7836,7 @@ readable_text(
  */
 void
 no_errors(
-    app& _window
+    DApp& _window
 )
 {
     (void)_window;
@@ -7849,15 +7849,15 @@ no_errors(
     return;
 }
 
-// section
+// DSection
 //   struct: one entry of the table.
-struct section
+struct DSection
 {
     const char* name;
-    void      (*run)(app&);
+    void      (*run)(DApp&);
 };
 
-const section SECTIONS[] = {
+const DSection SECTIONS[] = {
     { "the first frames",             first_frames },
     { "every tab of every example",   every_tab },
     { "every row in the inspector",   every_row },
@@ -7924,15 +7924,15 @@ main()
     ImGui::GetIO().ConfigFlags |= ImGuiConfigFlags_NavEnableKeyboard;
     ImGui_ImplNull_Init();
     own_clipboard();
-    app::load_fonts(16.0f);
+    DApp::load_fonts(16.0f);
 
     int passed = 0;
     int failed = 0;
 
     {
-        app window;
+        DApp window;
 
-        for (const section& each : SECTIONS)
+        for (const DSection& each : SECTIONS)
         {
             failure = nullptr;
             each.run(window);

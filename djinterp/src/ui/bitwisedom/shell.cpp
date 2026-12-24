@@ -31,13 +31,13 @@ namespace gui
 namespace
 {
 
-// tool_info
+// DToolInfo
 //   struct: one tool window's row of the table.
-struct tool_info
+struct DToolInfo
 {
     const char* title;
     const char* key;
-    dock_slot   slot;
+    DDockSlot   slot;
     bool        open;
 };
 
@@ -47,20 +47,20 @@ struct tool_info
 // asks for the two apart. Macros and Templates sit among the documents.
 // The display rules are closed until the grid's menus ask for them; the
 // console, until the status bar's message is clicked.
-const tool_info TOOLS[TOOL_COUNT] = {
-    { "Symbols",    "symbols",    dock_slot::left,   false },
-    { "Inspector",  "inspector",  dock_slot::right,  true },
-    { "Macros",     "macros",     dock_slot::top,    true },
-    { "Templates",  "templates",  dock_slot::top,    true },
-    { "Operations", "operations", dock_slot::bottom, true },
-    { "Issues",     "issues",     dock_slot::bottom, true },
-    { "Grid lines", "grid_lines", dock_slot::bottom, true },
-    { "Colours",    "colours",    dock_slot::bottom, true },
-    { "Columns",    "columns",    dock_slot::bottom, true },
-    { "Naming",     "naming",     dock_slot::bottom, true },
-    { "Sheet",      "sheet",      dock_slot::bottom, true },
-    { "Display",    "display",    dock_slot::bottom, false },
-    { "Console",    "console",    dock_slot::bottom, false } };
+const DToolInfo TOOLS[TOOL_COUNT] = {
+    { "Symbols",    "symbols",    DDockSlot::left,   false },
+    { "Inspector",  "inspector",  DDockSlot::right,  true },
+    { "Macros",     "macros",     DDockSlot::top,    true },
+    { "Templates",  "templates",  DDockSlot::top,    true },
+    { "Operations", "operations", DDockSlot::bottom, true },
+    { "Issues",     "issues",     DDockSlot::bottom, true },
+    { "Grid lines", "grid_lines", DDockSlot::bottom, true },
+    { "Colours",    "colours",    DDockSlot::bottom, true },
+    { "Columns",    "columns",    DDockSlot::bottom, true },
+    { "Naming",     "naming",     DDockSlot::bottom, true },
+    { "Sheet",      "sheet",      DDockSlot::bottom, true },
+    { "Display",    "display",    DDockSlot::bottom, false },
+    { "Console",    "console",    DDockSlot::bottom, false } };
 
 /**
  * @brief A tool window's row of the tool windows' table.
@@ -69,9 +69,9 @@ const tool_info TOOLS[TOOL_COUNT] = {
  *                   nearest end.
  * @return the row.
  */
-const tool_info&
+const DToolInfo&
 info(
-    tool _tool
+    DTool _tool
 )
 {
     const int index = std::clamp(static_cast<int>(_tool),
@@ -89,7 +89,7 @@ tool_title
 */
 const char*
 tool_title(
-    tool _tool
+    DTool _tool
 )
 {
     return info(_tool).title;
@@ -101,7 +101,7 @@ tool_key
 */
 const char*
 tool_key(
-    tool _tool
+    DTool _tool
 )
 {
     return info(_tool).key;
@@ -111,9 +111,9 @@ tool_key(
 tool_slot
   From the tool windows' table.
 */
-dock_slot
+DDockSlot
 tool_slot(
-    tool _tool
+    DTool _tool
 )
 {
     return info(_tool).slot;
@@ -125,7 +125,7 @@ tool_open
 */
 bool
 tool_open(
-    tool _tool
+    DTool _tool
 )
 {
     return info(_tool).open;
@@ -136,17 +136,17 @@ tool_for_page
   The bottom panel's pages in their old order; a page outside them is clamped to
 its nearest end.
 */
-tool
+DTool
 tool_for_page(
     int _page
 )
 {
     // PAGES
     //   constant: the bottom panel's pages, in their old order.
-    static const tool PAGES[] = {
-        tool::operations, tool::macros, tool::templates, tool::issues,
-        tool::grid_lines, tool::colours, tool::columns, tool::naming,
-        tool::sheet_page };
+    static const DTool PAGES[] = {
+        DTool::operations, DTool::macros, DTool::templates, DTool::issues,
+        DTool::grid_lines, DTool::colours, DTool::columns, DTool::naming,
+        DTool::sheet_page };
     const int count = static_cast<int>(sizeof(PAGES) / sizeof(PAGES[0]));
 
     return PAGES[std::clamp(_page,
@@ -172,8 +172,8 @@ tool_window_key
 */
 std::string
 tool_window_key(
-    int  _workspace,
-    tool _tool
+    int   _workspace,
+    DTool _tool
 )
 {
     return "w" + std::to_string(_workspace) + "." + tool_key(_tool);
@@ -200,7 +200,7 @@ zoom_of
 */
 float
 zoom_of(
-    const shell_state& _shell,
+    const DShellState& _shell,
     const std::string& _key
 )
 {

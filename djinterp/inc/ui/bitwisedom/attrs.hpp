@@ -4,13 +4,13 @@
 * Attribute records in one expression: attrs({ { "width", 0.5 }, ... }).
 *   An option_value is a variant of bool, long, double and string, and a
 * string literal handed to it would, at some library levels, choose bool.
-* attr_value takes each kind of argument explicitly, so a literal is text, an
+* DAttrValue takes each kind of argument explicitly, so a literal is text, an
 * int is a long and a float a double, whatever the library.
 *
 * HOW TO USE
 * ----------
 *   attrs({ { "width", 0.5 }, { "label", "Name" } }) gives an element's
-* option set in one expression; each value is an attr_value, which keeps a
+* option set in one expression; each value is a DAttrValue, which keeps a
 * string literal a string at every library level.
 *
 * OPTIONS
@@ -26,7 +26,7 @@
 * path:      /inc/ui/bitwisedom/attrs.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_ATTRS_HPP
@@ -45,9 +45,9 @@ namespace bitwisedom
 namespace gui
 {
 
-// attr_value
+// DAttrValue
 //   struct: one attribute's value, converted the way it was meant.
-struct attr_value
+struct DAttrValue
 {
     ::djinterp::DOptionValue value;
 
@@ -56,7 +56,7 @@ struct attr_value
      *
      * @param[in] _value  the flag.
      */
-    attr_value(
+    DAttrValue(
         bool _value
     )
         : value(_value)
@@ -67,7 +67,7 @@ struct attr_value
      *
      * @param[in] _value  the number.
      */
-    attr_value(
+    DAttrValue(
         int _value
     )
         : value(static_cast<long>(_value))
@@ -78,7 +78,7 @@ struct attr_value
      *
      * @param[in] _value  the number.
      */
-    attr_value(
+    DAttrValue(
         long _value
     )
         : value(_value)
@@ -89,7 +89,7 @@ struct attr_value
      *
      * @param[in] _value  the number.
      */
-    attr_value(
+    DAttrValue(
         double _value
     )
         : value(_value)
@@ -100,7 +100,7 @@ struct attr_value
      *
      * @param[in] _value  the number.
      */
-    attr_value(
+    DAttrValue(
         float _value
     )
         : value(static_cast<double>(_value))
@@ -111,7 +111,7 @@ struct attr_value
      *
      * @param[in] _value  the text: not nullptr.
      */
-    attr_value(
+    DAttrValue(
         const char* _value
     )
         : value(std::string(_value))
@@ -122,7 +122,7 @@ struct attr_value
      *
      * @param[in] _value  the text.
      */
-    attr_value(
+    DAttrValue(
         const std::string& _value
     )
         : value(_value)
@@ -139,12 +139,12 @@ struct attr_value
 inline
 uxoxo::option_set
 attrs(
-    std::initializer_list<std::pair<const char*, attr_value>> _entries
+    std::initializer_list<std::pair<const char*, DAttrValue>> _entries
 )
 {
     uxoxo::option_set made;
 
-    for (const std::pair<const char*, attr_value>& each : _entries)
+    for (const std::pair<const char*, DAttrValue>& each : _entries)
     {
         made.set(each.first,
                  each.second.value);

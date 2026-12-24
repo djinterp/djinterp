@@ -48,7 +48,7 @@
 * path:      /inc/ui/bitwisedom/model.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_MODEL_HPP
@@ -110,7 +110,7 @@ cursor_special(
     return (_row < 0) ? (-1 - _row) : -1;
 }
 
-// node_draft
+// DNodeDraft
 //   struct: the row the Add node window is making, in one document: the
 // row itself - a group, or a symbol of any definition - the group or
 // range it goes into, 0 for the sheet's own rows, and whether it goes
@@ -118,50 +118,53 @@ cursor_special(
 // sheet as it changes: its name and value, what the header would write,
 // and why it would be refused. `fresh` is the name the row takes when none
 // is typed.
-struct node_draft
+struct DNodeDraft
 {
-    DRow                 draft;
-    int                  parent  = 0;
-    bool                 first   = false;
-    bool                 bits_set = false;   // the user chose its bits
-    DResolvedRow         resolved;
-    bool                 resolves = false;
-    std::vector<DIssue>  issues;
-    std::string          refused;
-    std::string          fresh;
-    int                  added   = 0;   // how many it has added so far
+    DRow                draft;
+    int                 parent   = 0;
+    bool                first    = false;
+    bool                bits_set = false;  // the user chose its bits
+    DResolvedRow        resolved;
+    bool                resolves = false;
+    std::vector<DIssue> issues;
+    std::string         refused;
+    std::string         fresh;
+    int                 added    = 0;      // how many it has added so far
 };
 
-// ui_state
+// DUiState
 //   struct: how a document is being used - not part of its sheet, and not
 // undone with it.
-struct ui_state
+struct DUiState
 {
-    std::vector<int> selection;            // the first is the inspected
-    int              anchor      = 0;      // where a shift-click runs from
-    int              hover_row   = 0;      // this frame's, written by draws
-    int              hover_bit   = -1;
-    std::string      path        = "untitled.bitwisedom.json";
-    std::string      file;                 // where it was read or saved
+    std::vector<int> selection;                   // the first is the inspected
+    int              anchor             = 0;      // where a shift-click runs
+                                                  // from
+    int              hover_row          = 0;      // this frame's, written by
+                                                  // draws
+    int              hover_bit          = -1;
+    std::string      path               = "untitled.bitwisedom.json";
+    std::string      file;                        // where it was read or saved
     std::string      status;
-    bool             status_error = false;
-    int              definition  = -1;     // the definition file in front
-    int              definition_editing = -1;   // ... being edited
+    bool             status_error       = false;
+    int              definition         = -1;     // the definition file in
+                                                  // front
+    int              definition_editing = -1;     // ... being edited
     bool             definition_raise   = false;  // ... to the front, for
                                                   // one frame
 
     // the window's look, which every document is drawn in alike
-    int              theme       = 0;      // 0 dark, 1 light
-    int              scheme      = 0;      // a colour scheme
-    int              op          = 0;
-    std::string      operand     = "1";
-    bool             op_probe    = false;
-    bool             op_preview  = true;
-    std::string      probe_text;
-    int              drag_row    = 0;      // a stroke across a row's cells
-    int              drag_from   = -1;
-    int              drag_to     = -1;
-    bool             drag_set    = true;
+    int         theme      = 0;  // 0 dark, 1 light
+    int         scheme     = 0;  // a colour scheme
+    int         op         = 0;
+    std::string operand    = "1";
+    bool        op_probe   = false;
+    bool        op_preview = true;
+    std::string probe_text;
+    int         drag_row   = 0;  // a stroke across a row's cells
+    int         drag_from  = -1;
+    int         drag_to    = -1;
+    bool        drag_set   = true;
     // Shift+drag selects a rectangle of visible grid cells, without
     // changing the rows' bit definitions. Grid cells are selected by ID.
     std::vector<int> grid_rect_rows;
@@ -173,70 +176,70 @@ struct ui_state
     // range selected from it, the corner that stays and the one Shift
     // moves; the column a run of Tabs began in, which Enter goes back to;
     // and End mode and Extend mode, which the status bar shows
-    int              cursor_row    = 0;
-    int              cursor_column = CURSOR_NAME;
-    int              from_row      = 0;
-    int              from_column   = CURSOR_NAME;
-    int              to_row        = 0;
-    int              to_column     = CURSOR_NAME;
-    int              tab_column    = CURSOR_NONE;
-    int              cursor_chose  = 0;    // the selection's first row
-                                           // when the cursor last chose it
-    bool             end_mode      = false;
-    bool             extend_mode   = false;
-    bool             dirty       = false;  // changed since saved
-    bool             pristine    = true;   // new, and never touched
-    bool             browsing    = false;  // an example, not yet touched:
-                                           // the next one takes its place
-    bool             preview_shown = false;  // this frame's: the
-                                             // operation's preview is in
-                                             // view
-    bool             in_front      = false;  // this frame's: the document
-                                             // is the one in front
+    int  cursor_row    = 0;
+    int  cursor_column = CURSOR_NAME;
+    int  from_row      = 0;
+    int  from_column   = CURSOR_NAME;
+    int  to_row        = 0;
+    int  to_column     = CURSOR_NAME;
+    int  tab_column    = CURSOR_NONE;
+    int  cursor_chose  = 0;      // the selection's first row
+                                 // when the cursor last chose it
+    bool end_mode      = false;
+    bool extend_mode   = false;
+    bool dirty         = false;  // changed since saved
+    bool pristine      = true;   // new, and never touched
+    bool browsing      = false;  // an example, not yet touched:
+                                 // the next one takes its place
+    bool preview_shown = false;  // this frame's: the
+                                 // operation's preview is in
+                                 // view
+    bool in_front      = false;  // this frame's: the document
+                                 // is the one in front
 
     // the context menu: what it is about, and a request to open it, which
     // lasts one frame
-    std::string      menu_kind;                // "row", "segment", "sheet",
-                                               // "names_by", "special"
-    std::string      menu_where;               // "tree", "grid", "table"
-    int              menu_row     = 0;
-    int              menu_special = 0;         // a special row's id
-    std::string      menu_tab;                 // a tab's window's key,
-    std::string      menu_tab_title;           // ... its name, and
-    std::vector<std::string> menu_tabs;        // ... its row's, in order
-    int              menu_segment = -1;        // the sheet's, or -1
-    int              menu_lsb     = 0;         // the segment's bits
-    int              menu_msb     = 0;
-    bool             menu_open    = false;
+    std::string              menu_kind;          // "row", "segment", "sheet",
+                                                 // "names_by", "special"
+    std::string              menu_where;         // "tree", "grid", "table"
+    int                      menu_row     = 0;
+    int                      menu_special = 0;   // a special row's id
+    std::string              menu_tab;           // a tab's window's key,
+    std::string              menu_tab_title;     // ... its name, and
+    std::vector<std::string> menu_tabs;          // ... its row's, in order
+    int                      menu_segment = -1;  // the sheet's, or -1
+    int                      menu_lsb     = 0;   // the segment's bits
+    int                      menu_msb     = 0;
+    bool                     menu_open    = false;
 
     // a rename in progress: a row's or a segment's, in the tree or the
     // grid; the field takes the keyboard in its first frame
-    int              renaming         = 0;
-    int              renaming_segment = -1;
-    std::string      rename_text;
-    std::string      rename_where;             // "tree" or "grid"
-    bool             rename_focus     = false;
+    int         renaming         = 0;
+    int         renaming_segment = -1;
+    std::string rename_text;
+    std::string rename_where;  // "tree" or "grid"
+    bool        rename_focus     = false;
 
     // a child just named in a tree's "Add child..." field: the group or
     // range it went to, and a request, for one frame, that the field take
     // the keyboard again - empty for the next name, or with a name it
     // refused, to be put right
-    int              adding_to        = -1;
-    std::string      adding_text;
-    bool             adding_focus     = false;
-    std::string      adding_where     = "tree";   // or "grid"
+    int         adding_to    = -1;
+    std::string adding_text;
+    bool        adding_focus = false;
+    std::string adding_where = "tree";  // or "grid"
 
     // the document's file renamed in its tab: the name typed over the tab,
     // which takes the keyboard in its first frame
-    bool             file_renaming     = false;
-    bool             file_rename_focus = false;
+    bool file_renaming     = false;
+    bool file_rename_focus = false;
 
     // the Add node window's row in the making; and, as the preferences
     // have it, what ends a group's rows to add one more - 0 the field and
     // a +, 1 the field, 2 the + - and whether the field fills its column
-    node_draft       node;
-    int              child_offer      = 0;
-    bool             child_fill       = false;
+    DNodeDraft node;
+    int        child_offer = 0;
+    bool       child_fill  = false;
 
     // what the last import said, until the next one; and a request, for
     // one frame, that the grid fit its name and value columns to a sheet
@@ -246,14 +249,14 @@ struct ui_state
     bool                     fit_columns = false;
 };
 
-// model
+// DModel
 //   struct: one document: everything its windows draw from. Its id names
 // it to the window, unchanged while it is open.
-struct model
+struct DModel
 {
-    int         id            = 0;
+    int         id = 0;
     DSheet      doc;
-    DLook       shown;          // doc's colours, as the window draws them
+    DLook       shown;  // doc's colours, as the window draws them
     DResolution res;
     DHistory    steps;
 
@@ -263,7 +266,7 @@ struct model
     std::vector<std::size_t> order;
     std::vector<std::size_t> place;
 
-    ui_state    ui;
+    DUiState    ui;
     DOpPreview  preview;
     bool        preview_valid = false;
     DGenerated  header;
@@ -282,7 +285,7 @@ struct model
 inline
 void
 sort_rows(
-    model& _model
+    DModel& _model
 )
 {
     _model.order = display_order(_model.doc,
@@ -309,7 +312,7 @@ sort_rows(
 inline
 std::vector<const DResolvedRow*>
 shown_rows(
-    const model& _model
+    const DModel& _model
 )
 {
     const std::vector<DResolvedRow>& rows = _model.res.rows;
@@ -348,8 +351,8 @@ shown_rows(
 inline
 std::size_t
 place_of(
-    const model& _model,
-    int          _id
+    const DModel& _model,
+    int           _id
 )
 {
     const auto found = _model.res.index.find(_id);
@@ -373,7 +376,7 @@ place_of(
 inline
 const DRow*
 inspected(
-    const model& _model
+    const DModel& _model
 )
 {
     if (_model.ui.selection.empty())
@@ -395,8 +398,8 @@ inspected(
 inline
 bool
 is_selected(
-    const model& _model,
-    int          _id
+    const DModel& _model,
+    int           _id
 )
 {
     for (int each : _model.ui.selection)
@@ -424,10 +427,10 @@ is_selected(
 inline
 int
 active_row(
-    const model& _model
+    const DModel& _model
 )
 {
-    const ui_state& ui = _model.ui;
+    const DUiState& ui = _model.ui;
 
     // a probe or usage row: the cursor's, while the selection is the one
     // it chose - none, or the rows of its range

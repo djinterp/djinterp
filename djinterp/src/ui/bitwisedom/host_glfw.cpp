@@ -29,7 +29,7 @@
 * path:      /src/ui/bitwisedom/host_glfw.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/host.hpp"  // corresponding header
 // std
@@ -46,7 +46,7 @@
 #include "../../../inc/djinterp/tools/cli/cli.hpp"  // DProgram, DSeverity,
                                                     // exit statuses
 // bitwisedom
-#include "../../../inc/ui/bitwisedom/app.hpp"    // app, preferences_path
+#include "../../../inc/ui/bitwisedom/app.hpp"    // DApp, preferences_path
 #include "../../../inc/ui/bitwisedom/theme.hpp"  // dpi_scale
 
 
@@ -55,8 +55,8 @@ namespace
 
 namespace kit = ::djinterp::cli;
 
-using bitwisedom::gui::app;
-using bitwisedom::gui::window_options;
+using bitwisedom::gui::DApp;
+using bitwisedom::gui::DWindowOptions;
 
 // CONTEXT_MAJOR / CONTEXT_MINOR / SHADER_VERSION / CONTEXT_NAME
 //   constants: the GL context the window asks for - 3.2 core where the
@@ -74,11 +74,11 @@ const char* const SHADER_VERSION = "#version 130";
 const char* const CONTEXT_NAME   = "OpenGL 3.0";
 #endif
 
-// glfw_voice
+// DGlfwVoice
 //   struct: what GLFW said last - the reason a window that could not be
 // opened gives - and, once the window is open, the program that says the
 // rest as warnings.
-struct glfw_voice
+struct DGlfwVoice
 {
     const kit::DProgram* program = nullptr;
     std::string          last;
@@ -90,10 +90,10 @@ struct glfw_voice
  *
  * @return the voice, a function-local static.
  */
-glfw_voice&
+DGlfwVoice&
 voice()
 {
-    static glfw_voice held;
+    static DGlfwVoice held;
 
     return held;
 }
@@ -113,7 +113,7 @@ report_glfw_error(
     const char* _message
 )
 {
-    glfw_voice& said = voice();
+    DGlfwVoice& said = voice();
 
     said.last = "GLFW error " + std::to_string(_code) + ": " +
                 ((_message != nullptr) ? _message : "no words");
@@ -163,12 +163,12 @@ write_ppm(
     int                _height
 )
 {
-    const std::size_t          row = static_cast<std::size_t>(_width) * 3u;
+    const std::size_t row = static_cast<std::size_t>(_width) * 3u;
     std::vector<unsigned char> pixels(row *
                                       static_cast<std::size_t>(_height));
-    std::string                image = "P6\n" + std::to_string(_width) +
-                                       " " + std::to_string(_height) +
-                                       "\n255\n";
+    std::string image = "P6\n" + std::to_string(_width) +
+                        " " + std::to_string(_height) +
+                        "\n255\n";
 
     glPixelStorei(GL_PACK_ALIGNMENT,
                   1);
@@ -247,7 +247,7 @@ take_drop(
  */
 GLFWwindow*
 open_window(
-    const window_options& _options,
+    const DWindowOptions& _options,
     const char*&          _glsl
 )
 {
@@ -307,7 +307,7 @@ open_window(
 void
 start_imgui(
     GLFWwindow*           _window,
-    const window_options& _options,
+    const DWindowOptions& _options,
     const char*           _glsl
 )
 {
@@ -337,7 +337,7 @@ start_imgui(
     ImGui_ImplOpenGL3_Init(_glsl);
     glfwSetDropCallback(_window,
                         take_drop);
-    app::load_fonts(16.0f * scale);
+    DApp::load_fonts(16.0f * scale);
 
     return;
 }
@@ -355,7 +355,7 @@ start_imgui(
 void
 draw_frame(
     GLFWwindow* _window,
-    app&        _app,
+    DApp&       _app,
     int&        _width,
     int&        _height
 )
@@ -413,7 +413,7 @@ draw_frame(
 int
 photograph(
     const kit::DProgram&  _program,
-    const window_options& _options,
+    const DWindowOptions& _options,
     int                   _width,
     int                   _height
 )
@@ -454,16 +454,16 @@ int
 run_frames(
     const kit::DProgram&  _program,
     GLFWwindow*           _window,
-    const window_options& _options
+    const DWindowOptions& _options
 )
 {
     const bool kept   = _options.screenshot.empty();
     int        status = D_CLI_EXIT_OK;
     int        frame  = 0;
-    app        bitwisedom(kept ? bitwisedom::gui::preferences_path()
-                               : std::string(),
-                          kept ? bitwisedom::gui::session_path()
-                               : std::string());
+    DApp        bitwisedom(kept ? bitwisedom::gui::preferences_path()
+                                : std::string(),
+                           kept ? bitwisedom::gui::session_path()
+                                : std::string());
 
     for (const uxoxo::event& each : _options.events)
     {
@@ -556,12 +556,12 @@ run, and everything let go in the order it was made.
 int
 bitwisedom::gui::run_window(
     kit::DProgram&        _program,
-    const window_options& _options
+    const DWindowOptions& _options
 )
 {
     const char* glsl = nullptr;
 
-    voice() = glfw_voice();
+    voice() = DGlfwVoice();
     glfwSetErrorCallback(report_glfw_error);
 
     GLFWwindow* const window = open_window(_options,
@@ -587,7 +587,7 @@ bitwisedom::gui::run_window(
 
     glfwDestroyWindow(window);
     glfwTerminate();
-    voice() = glfw_voice();
+    voice() = DGlfwVoice();
     glfwSetErrorCallback(nullptr);
 
     return status;

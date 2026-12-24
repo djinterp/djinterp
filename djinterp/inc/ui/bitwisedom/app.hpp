@@ -71,8 +71,8 @@
 // bitwisedom
 #include "../../djinterp/tools/bitwisedom/edit.hpp"  // range_choices,
                                                      // container_choices
-#include "./model.hpp"  // model
-#include "./shell.hpp"  // shell_state, workspace, tool
+#include "./model.hpp"  // DModel
+#include "./shell.hpp"  // DShellState, DWorkspace, DTool
 
 
 namespace bitwisedom
@@ -80,9 +80,9 @@ namespace bitwisedom
 namespace gui
 {
 
-// app
+// DApp
 //   class: the window's state, and the loop step that draws and edits it.
-class app
+class DApp
 {
 public:
     /**
@@ -100,9 +100,9 @@ public:
      *                          the window opens on an example.
      */
     explicit
-    app(
-        std::string _preferences = std::string(),
-        std::string _session = std::string()
+    DApp(
+         std::string _preferences = std::string(),
+         std::string _session = std::string()
     );
 
     /**
@@ -110,14 +110,14 @@ public:
      *        their files, where it has them, and its renderers no longer
      *        drawing it.
      */
-    ~app();
+    ~DApp();
 
-    app(
-        const app&
+    DApp(
+         const DApp&
     ) = delete;
 
-    app& operator=(
-        const app&
+    DApp& operator=(
+        const DApp&
     ) = delete;
 
     /**
@@ -139,18 +139,18 @@ public:
     bool quitting() const;
 
     D_NODISCARD
-    const model& state() const;
+    const DModel& state() const;
 
     D_NODISCARD
-    const shell_state& shell() const;
+    const DShellState& shell() const;
 
     // documents - every one open, in every workspace, in the order opened;
     // one by its id, or nullptr
     D_NODISCARD
-    std::vector<const model*> documents() const;
+    std::vector<const DModel*> documents() const;
 
     D_NODISCARD
-    const model* document(
+    const DModel* document(
         int _id
     ) const;
 
@@ -162,376 +162,376 @@ public:
     );
 
 private:
-    std::vector<std::unique_ptr<model>> m_docs;
-    model*                           m_doc     = nullptr;  // in front
-    int                              m_next    = 1;        // the next id
-    int                              m_next_ws = 1;
-    shell_state                      m_shell;
-    uxoxo::platform::imgui_blueprint m_blueprint;
-    int                              m_built       = -1;
-    int                              m_built_doc   = -1;
-    int                              m_built_shell = -1;
-    int                              m_styled      = -1;
-    std::vector<uxoxo::event>        m_queue;
-    std::string                      m_preferences;
-    std::string                      m_session;
-    long                             m_session_mark = -1;   // last kept
-    double                           m_session_time = 0.0;
-    bool                             m_save_as_open = false;
-    bool                             m_save_as_focus = false;
-    std::string                      m_save_as_path;
-    bool                             m_open_open  = false;
-    bool                             m_open_focus = false;
-    std::string                      m_open_path;
-    int                              m_save_as_extension = 0; // h=0, hpp=1
-    bool                             m_import_open = false;
-    std::string                      m_import_paths;
-    bool                             m_help_open = false;  // for one frame
-    int                              m_help      = 0;      // 0 keys, 1 about
-    int                              m_closing   = 0;      // asked to close
-    bool                             m_closing_open = false;
-    bool                             m_naming_open  = false; // a workspace
-    std::string                      m_naming_text;
-    std::vector<std::string>         m_forget;      // windows' settings
+    void m_keep_preferences();
 
-    void keep_preferences();
-
-    void keep_session(
+    void m_keep_session(
         bool _now
     );
 
-    bool restore_session();
+    bool m_restore_session();
 
     // the documents and workspaces
-    model& doc();
+    DModel& m_front();
 
-    const model& doc() const;
+    const DModel& m_front() const;
 
-    model& open_document();
+    DModel& m_open_document();
 
-    model& fresh_document();
+    DModel& m_fresh_document();
 
-    model* find_document(
+    DModel* m_find_document(
         int _id
     );
 
-    void activate(
+    void m_activate(
         int  _id,
         bool _raise = true
     );
 
-    void close_document(
+    void m_close_document(
         int  _id,
         bool _discard
     );
 
-    void close_dialog();
+    void m_close_dialog();
 
-    void naming_dialog();
+    void m_naming_dialog();
 
-    workspace& current();
+    DWorkspace& m_current();
 
-    workspace* holding(
+    DWorkspace* m_holding(
         int _document
     );
 
-    workspace& add_workspace();
+    DWorkspace& m_add_workspace();
 
-    void to_workspace(
+    void m_to_workspace(
         std::size_t _index
     );
 
-    void close_workspace(
+    void m_close_workspace(
         std::size_t _index
     );
 
-    void move_document(
+    void m_move_document(
         int         _document,
         std::size_t _index
     );
 
-    void tool_to(
-        tool _tool,
-        bool _open,
-        bool _focus
+    void m_tool_to(
+        DTool _tool,
+        bool  _open,
+        bool  _focus
     );
 
-    void shell_changed();
+    void m_shell_changed();
 
-    void restyle();
+    void m_restyle();
 
-    std::string zoom_key() const;
+    std::string m_zoom_key() const;
 
-    void zoom(
+    void m_zoom(
         const std::string& _key,
         float              _step
     );
 
-    void set_environment(
+    void m_set_environment(
         const uxoxo::option_set& _payload
     );
 
-    void settings_file(
+    void m_settings_file(
         const std::string&       _kind,
         const uxoxo::option_set& _payload
     );
 
-    void export_settings(
+    void m_export_settings(
         const std::string& _path
     );
 
-    void import_settings(
+    void m_import_settings(
         const std::string& _path
     );
 
-    void delete_settings_file(
+    void m_delete_settings_file(
         std::size_t _index
     );
 
-    void apply(
+    void m_apply(
         const uxoxo::event& _event
     );
 
-    bool apply_shell(
+    bool m_apply_shell(
         const uxoxo::event& _event
     );
 
-    void changed();
+    void m_changed();
 
-    void status(
+    void m_status(
         const std::string& _text,
         bool               _error
     );
 
     template<typename Change>
-    void edit(
+    void m_edit(
         const std::string& _key,
         Change             _change
     );
 
     template<typename Change>
-    void quietly(
+    void m_quietly(
         Change _change
     );
 
-    void shortcuts(
+    void m_shortcuts(
         uxoxo::platform::imgui_frame& _frame
     );
 
     // a frame's steps
-    void take_queue();
+    void m_take_queue();
 
-    void refresh_caches();
+    void m_refresh_caches();
 
-    void rebuild();
+    void m_rebuild();
 
-    void draw_host(
+    void m_draw_host(
         uxoxo::platform::imgui_frame& _posted
     );
 
-    void settle_frame();
+    void m_settle_frame();
 
     // actions
-    void select(
+    void m_select(
         int _id,
         int _column
     );
 
-    void place_cursor(
+    void m_place_cursor(
         int _row,
         int _column,
         int _to_row,
         int _to_column
     );
 
-    void cursor_to(
+    void m_cursor_to(
         const uxoxo::option_set& _payload
     );
 
-    void open_all(
+    void m_open_all(
         int  _group,
         bool _open
     );
 
-    void add_row(
+    void m_add_row(
         int _kind
     );
 
-    void add_child(
+    void m_add_child(
         int                _parent,
         const std::string& _text
     );
 
-    void delete_rows();
+    void m_delete_rows();
 
-    void duplicate_rows();
+    void m_duplicate_rows();
 
-    void move_row_by(
+    void m_move_row_by(
         int _step
     );
 
-    void sorted_note();
+    void m_sorted_note();
 
-    void drop_row(
+    void m_drop_row(
         int _dragged,
         int _onto
     );
 
-    void grid_toggle(
+    void m_grid_toggle(
         int _id,
         int _bit
     );
 
-    void grid_span(
+    void m_grid_span(
         int  _id,
         int  _low,
         int  _high,
         bool _set
     );
 
-    void collapse_segment(
+    void m_collapse_segment(
         const uxoxo::option_set& _payload
     );
 
-    void row_edit(
+    void m_row_edit(
         const uxoxo::event& _event
     );
 
-    void segment_edit(
+    void m_segment_edit(
         const uxoxo::event& _event
     );
 
-    void display_edit(
+    void m_display_edit(
         const uxoxo::event& _event
     );
 
-    void display_region(
+    void m_display_region(
         const uxoxo::option_set& _payload,
         bool                     _reset
     );
 
-    void display_rule_part(
+    void m_display_rule_part(
         const uxoxo::option_set& _payload
     );
 
-    void special_edit(
+    void m_special_edit(
         const uxoxo::event& _event
     );
 
-    void node_edit(
+    void m_node_edit(
         const uxoxo::event& _event
     );
 
-    void note_action(
+    void m_note_action(
         const uxoxo::event& _event
     );
 
-    void open_node(
+    void m_open_node(
         int _parent
     );
 
-    void refresh_node();
+    void m_refresh_node();
 
-    void add_node(
+    void m_add_node(
         bool _close
     );
 
-    void keep_sorted();
+    void m_keep_sorted();
 
-    void template_edit(
+    void m_template_edit(
         const uxoxo::event& _event
     );
 
-    void open_file(
+    void m_open_file(
         const std::string& _path
     );
 
-    void save_file(
+    void m_save_file(
         int _extension = -1
     );
 
-    void save_as_dialog();
+    void m_save_as_dialog();
 
-    void open_dialog();
+    void m_open_dialog();
 
-    void rename_file(
+    void m_rename_file(
         const std::string& _text
     );
 
-    void close_tabs(
+    void m_close_tabs(
         const std::string& _which
     );
 
-    bool close_tab(
+    bool m_close_tab(
         const std::string& _key,
         bool               _asked
     );
 
-    void import_definitions_dialog();
+    void m_import_definitions_dialog();
 
-    void help_dialog();
+    void m_help_dialog();
 
-    std::string macro_header() const;
+    std::string m_macro_header() const;
 
-    void export_header();
+    void m_export_header();
 
-    void export_json(
+    void m_export_json(
         bool _everything
     );
 
-    void import_json_text(
+    void m_import_json_text(
         const std::string& _path,
         const std::string& _text
     );
 
-    void load_sheet_into(
+    void m_load_sheet_into(
         DSheet             _sheet,
         const std::string& _path
     );
 
-    void apply_operation();
+    void m_apply_operation();
 
     // the context menu, renames, and code in and out
-    void open_menu(
+    void m_open_menu(
         const std::string&       _kind,
         const std::string&       _where,
         const uxoxo::option_set& _payload
     );
 
-    void begin_rename(
+    void m_begin_rename(
         int                _id,
         const std::string& _where
     );
 
-    void finish_rename(
+    void m_finish_rename(
         int                _id,
         const std::string& _text
     );
 
-    void begin_segment_rename(
+    void m_begin_segment_rename(
         const uxoxo::option_set& _payload
     );
 
-    void finish_segment_rename(
+    void m_finish_segment_rename(
         const std::string& _text
     );
 
-    void copy_code(
+    void m_copy_code(
         int _id
     );
 
-    void paste_code(
+    void m_paste_code(
         int _id
     );
 
-    void import_code_text(
+    void m_import_code_text(
         const std::string& _path,
         const std::string& _text
     );
 
-    void grid_width(
+    void m_grid_width(
         const uxoxo::option_set& _payload
     );
+
+    std::vector<std::unique_ptr<DModel>> m_docs;
+    DModel*     m_doc               = nullptr;  // in front
+    int         m_next              = 1;        // the next id
+    int         m_next_ws           = 1;
+    DShellState m_shell;
+    uxoxo::platform::imgui_blueprint m_blueprint;
+    int         m_built             = -1;
+    int         m_built_doc         = -1;
+    int         m_built_shell       = -1;
+    int         m_styled            = -1;
+    std::vector<uxoxo::event> m_queue;
+    std::string m_preferences;
+    std::string m_session;
+    long        m_session_mark      = -1;       // last kept
+    double      m_session_time      = 0.0;
+    bool        m_save_as_open      = false;
+    bool        m_save_as_focus     = false;
+    std::string m_save_as_path;
+    bool        m_open_open         = false;
+    bool        m_open_focus        = false;
+    std::string m_open_path;
+    int         m_save_as_extension = 0;        // h=0, hpp=1
+    bool        m_import_open       = false;
+    std::string m_import_paths;
+    bool        m_help_open         = false;    // for one frame
+    int         m_help              = 0;        // 0 keys, 1 about
+    int         m_closing           = 0;        // asked to close
+    bool        m_closing_open      = false;
+    bool        m_naming_open       = false;    // a workspace
+    std::string m_naming_text;
+    std::vector<std::string> m_forget;          // windows' settings
 };
 
 /**
@@ -573,7 +573,7 @@ const int NODE_KIND_COUNT = 7;
  */
 std::vector<int>
 op_targets(
-    const model& _model
+    const DModel& _model
 );
 
 }  // namespace gui

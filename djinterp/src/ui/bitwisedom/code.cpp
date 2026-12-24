@@ -94,23 +94,23 @@ descriptor(
     return &found->second;
 }
 
-// line_info
+// DLineInfo
 //   struct: one line of the header, and whether it begins in a comment.
-struct line_info
+struct DLineInfo
 {
     std::size_t start   = 0;
     std::size_t length  = 0;
     bool        comment = false;
 };
 
-// code_cache
+// DCodeCache
 //   struct: the header's lines, and its names in the colours they are
 // written in, for the document and the version they came from.
-struct code_cache
+struct DCodeCache
 {
     int                          document = -1;
     int                          version  = -1;
-    std::vector<line_info>       lines;
+    std::vector<DLineInfo>       lines;
     std::map<std::string, ImU32> names;
 };
 
@@ -119,10 +119,10 @@ struct code_cache
  *
  * @return the cache, a function-local static.
  */
-code_cache&
+DCodeCache&
 cache()
 {
-    static code_cache state;
+    static DCodeCache state;
 
     return state;
 }
@@ -140,10 +140,10 @@ cache()
  */
 void
 refresh(
-    const model& _model
+    const DModel& _model
 )
 {
-    code_cache& state = cache();
+    DCodeCache& state = cache();
 
     if ( (state.document == _model.id) &&
          (state.version == _model.version) )
@@ -170,7 +170,7 @@ refresh(
             end = text.size();
         }
 
-        state.lines.push_back(line_info{ start, end - start, comment });
+        state.lines.push_back(DLineInfo{ start, end - start, comment });
 
         // the comment state the next line begins in
         for (std::size_t i = start; i + 1 < end; ++i)
@@ -391,7 +391,7 @@ paint_word(
     ImU32              _plain
 )
 {
-    const code_cache& state = cache();
+    const DCodeCache& state = cache();
     const std::size_t end   = run_end(_line,
                                       _at,
                                       true,
@@ -428,7 +428,7 @@ paint_word(
  */
 ImU32
 number_ink(
-    const model& _model
+    const DModel& _model
 )
 {
     return is_light(_model.shown.colours) ? IM_COL32(176,
@@ -452,7 +452,7 @@ number_ink(
  */
 void
 paint_line(
-    const model&       _model,
+    const DModel&      _model,
     const std::string& _line,
     bool               _comment
 )
@@ -569,13 +569,13 @@ header.
 */
 void
 draw_code(
-    model&       _model,
+    DModel&       _model,
     imgui_frame& /*_frame*/
 )
 {
     refresh(_model);
 
-    const code_cache& state = cache();
+    const DCodeCache& state = cache();
 
     ImGui::PushStyleColor(ImGuiCol_ChildBg,
                           ImGui::GetStyleColorVec4(ImGuiCol_FrameBg));
@@ -599,7 +599,7 @@ draw_code(
         {
             for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i)
             {
-                const line_info& each =
+                const DLineInfo& each =
                     state.lines[static_cast<std::size_t>(i)];
 
                 paint_line(_model,
@@ -622,11 +622,11 @@ draw_code(
 namespace
 {
 
-// line_note
+// DLineNote
 //   struct: what the preprocessor said of one line of a definition file:
 // that it could not read it - the line does nothing - or only assumed
 // something of it.
-struct line_note
+struct DLineNote
 {
     bool        broken = true;
     std::string text;
@@ -642,13 +642,13 @@ struct line_note
  *         that names no line is left out, and an index past the files gives
  *         none.
  */
-std::map<int, std::vector<line_note>>
+std::map<int, std::vector<DLineNote>>
 line_notes(
-    const model& _model,
-    std::size_t  _index
+    const DModel& _model,
+    std::size_t   _index
 )
 {
-    std::map<int, std::vector<line_note>> out;
+    std::map<int, std::vector<DLineNote>> out;
 
     if (_index >= _model.res.definition_notes.size())
     {
@@ -675,7 +675,7 @@ line_notes(
         const bool        spaced = ( (colon != std::string::npos)  &&
                                      (colon + 1 < each.size())     &&
                                      (each[colon + 1] == ' ') );
-        line_note         made;
+        DLineNote         made;
 
         // what follows the colon, less the space after it
         made.text   = (colon == std::string::npos)
@@ -748,12 +748,12 @@ squiggle(
  */
 void
 noted_tip(
-    const std::vector<line_note>& _notes
+    const std::vector<DLineNote>& _notes
 )
 {
     std::string text;
 
-    for (const line_note& each : _notes)
+    for (const DLineNote& each : _notes)
     {
         text += (text.empty() ? "" : "\n") +
                 std::string(each.broken ? "not read: " : "assumed: ") +
@@ -766,10 +766,10 @@ noted_tip(
     return;
 }
 
-// line_read
+// DLineRead
 //   struct: how a line of a definition file reads: as a directive - or a
 // directive's continuation - or not, and as a comment or not.
-struct line_read
+struct DLineRead
 {
     bool directive = false;
     bool comment   = false;
@@ -784,12 +784,12 @@ struct line_read
  */
 bool
 any_broken(
-    const std::vector<line_note>& _notes
+    const std::vector<DLineNote>& _notes
 )
 {
     bool red = false;
 
-    for (const line_note& one : _notes)
+    for (const DLineNote& one : _notes)
     {
         red = ( (red) ||
                 (one.broken) );
@@ -839,14 +839,14 @@ definitions_heading(
     std::size_t                                  _index,
     const DDefinitionSource&                     _source,
     bool                                         _editing,
-    const std::map<int, std::vector<line_note>>& _notes
+    const std::map<int, std::vector<DLineNote>>& _notes
 )
 {
     int broken = 0;
 
     for (const auto& each : _notes)
     {
-        for (const line_note& one : each.second)
+        for (const DLineNote& one : each.second)
         {
             broken += one.broken ? 1 : 0;
         }
@@ -910,7 +910,7 @@ editor_underline(
     int                           _number,
     const ImRect&                 _box,
     const ImVec2&                 _scroll,
-    const std::vector<line_note>& _notes
+    const std::vector<DLineNote>& _notes
 )
 {
     const ImGuiStyle& style = ImGui::GetStyle();
@@ -964,7 +964,7 @@ definitions_editor(
     imgui_frame&                                 _frame,
     std::size_t                                  _index,
     const std::string&                           _text,
-    const std::map<int, std::vector<line_note>>& _notes
+    const std::map<int, std::vector<DLineNote>>& _notes
 )
 {
     std::string text = _text;
@@ -972,7 +972,7 @@ definitions_editor(
     ImGui::PushFont(mono_font(),
                     0.0f);
 
-    const bool    changed = ImGui::InputTextMultiline(
+    const bool changed = ImGui::InputTextMultiline(
         "##definition.text",
         &text,
         ImVec2(-FLT_MIN,
@@ -980,7 +980,7 @@ definitions_editor(
         ImGuiInputTextFlags_AllowTabInput);
     const ImRect  box(ImGui::GetItemRectMin(),
                       ImGui::GetItemRectMax());
-    const ImGuiID field   = ImGui::GetItemID();
+    const ImGuiID field = ImGui::GetItemID();
 
     if (changed)
     {
@@ -1067,7 +1067,7 @@ definitions_editor(
  *                                then whether the next one does.
  * @return how it reads.
  */
-line_read
+DLineRead
 read_line(
     const std::string& _line,
     bool&              _continuation,
@@ -1076,7 +1076,7 @@ read_line(
 {
     const std::size_t first = _line.find_first_not_of(" \t\r");
     const std::size_t last  = _line.find_last_not_of(" \t\r");
-    line_read         read;
+    DLineRead         read;
 
     read.directive = ( (!_block_comment) &&
                        ( ( (first != std::string::npos) &&
@@ -1158,7 +1158,7 @@ other_expander(
 void
 read_underline(
     const std::string&            _line,
-    const std::vector<line_note>& _notes
+    const std::vector<DLineNote>& _notes
 )
 {
     const std::size_t first = _line.find_first_not_of(" \t\r");
@@ -1200,7 +1200,7 @@ definitions_read(
     imgui_frame&                                 _frame,
     std::size_t                                  _index,
     const DDefinitionSource&                     _source,
-    const std::map<int, std::vector<line_note>>& _notes
+    const std::map<int, std::vector<DLineNote>>& _notes
 )
 {
     const std::string& text          = _source.text;
@@ -1228,7 +1228,7 @@ definitions_read(
 
         const std::string line = text.substr(at,
                                              end - at);
-        const line_read   read = read_line(line,
+        const DLineRead   read = read_line(line,
                                            continuation,
                                            block_comment);
 
@@ -1307,7 +1307,7 @@ definitions_read(
  */
 void
 draw_definitions(
-    model&       _model,
+    DModel&      _model,
     imgui_frame& _frame,
     std::size_t  _index
 )
@@ -1524,7 +1524,7 @@ uxoxo::element_template
 dock_window(
     const std::string& _key,
     const std::string& _title,
-    element_list       _items,
+    DElementList       _items,
     option_set         _attrs
 )
 {
@@ -1546,8 +1546,8 @@ attributes count the trailing ones, which the renderer right-aligns.
 */
 uxoxo::element_template
 menu_bar_rest(
-    element_list _leading,
-    element_list _trailing,
+    DElementList _leading,
+    DElementList _trailing,
     option_set   _attrs
 )
 {
@@ -1575,8 +1575,8 @@ as it is now, and nothing for one closed since.
 */
 void
 register_renderers(
-    document_source _documents,
-    actions_source  _actions
+    DDocumentSource _documents,
+    DActionsSource  _actions
 )
 {
     // which
@@ -1601,7 +1601,7 @@ register_renderers(
             return imgui_blueprint{
                 [_documents, id, window, front](imgui_frame& _frame)
                 {
-                    model* state = _documents(id);
+                    DModel* state = _documents(id);
 
                     if (state == nullptr)
                     {
@@ -1633,7 +1633,7 @@ register_renderers(
             return imgui_blueprint{
                 [_documents, id, height](imgui_frame& _frame)
                 {
-                    if (model* const state = _documents(id))
+                    if (DModel* const state = _documents(id))
                     {
                         draw_flow(*state,
                                   _frame,
@@ -1654,7 +1654,7 @@ register_renderers(
             return imgui_blueprint{
                 [_documents, id](imgui_frame& _frame)
                 {
-                    if (model* const state = _documents(id))
+                    if (DModel* const state = _documents(id))
                     {
                         draw_code(*state,
                                   _frame);
@@ -1677,7 +1677,7 @@ register_renderers(
             return imgui_blueprint{
                 [_documents, id, index](imgui_frame& _frame)
                 {
-                    if (model* const state = _documents(id))
+                    if (DModel* const state = _documents(id))
                     {
                         draw_definitions(*state,
                                          _frame,
@@ -1714,7 +1714,7 @@ register_renderers(
         [](const element_node<imgui_blueprint>& _node)
         {
             const option_set     attrs    = _node.attrs;
-            const blueprint_list children = _node.children;
+            const DBlueprintList children = _node.children;
 
             return imgui_blueprint{
                 [attrs, children](imgui_frame& _frame)
@@ -1772,7 +1772,7 @@ register_renderers(
             return imgui_blueprint{
                 [_actions](imgui_frame&)
                 {
-                    const std::vector<action_entry>* const actions =
+                    const std::vector<DActionEntry>* const actions =
                         _actions ? _actions() : nullptr;
 
                     if (actions != nullptr)
@@ -1825,7 +1825,7 @@ register_renderers(
         [](const element_node<imgui_blueprint>& _node)
         {
             const option_set     attrs    = _node.attrs;
-            const blueprint_list children = _node.children;
+            const DBlueprintList children = _node.children;
 
             return imgui_blueprint{
                 [attrs, children](imgui_frame& _frame)

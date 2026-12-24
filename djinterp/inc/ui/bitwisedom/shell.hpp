@@ -40,7 +40,7 @@
 * path:      /inc/ui/bitwisedom/shell.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_SHELL_HPP
@@ -61,10 +61,10 @@ namespace bitwisedom
 namespace gui
 {
 
-// tool
+// DTool
 //   enum: the tool windows. Each shows the document in front of its
 // workspace; its number is its place on View's list.
-enum class tool : int
+enum class DTool : int
 {
     symbols = 0,
     inspector,
@@ -85,11 +85,11 @@ enum class tool : int
 //   constant: how many tool windows there are.
 const int TOOL_COUNT = 13;
 
-// dock_slot
+// DDockSlot
 //   enum: where a tool window is docked when its workspace is first laid
 // out: beside the documents on the left or the right, among them at the
 // top, or below them.
-enum class dock_slot : int
+enum class DDockSlot : int
 {
     left = 0,
     right,
@@ -97,11 +97,11 @@ enum class dock_slot : int
     bottom
 };
 
-// arrangement
+// DArrangement
 //   enum: how the Window menu lays a workspace's documents out: as tabs of
 // one window, side by side in columns, one above another in rows, or in a
 // grid as near square as their number allows.
-enum class arrangement : int
+enum class DArrangement : int
 {
     tabbed = 0,
     columns,
@@ -122,7 +122,7 @@ const int ARRANGEMENT_COUNT = 4;
 D_NODISCARD
 const char*
 tool_title(
-    tool _tool
+    DTool _tool
 );
 
 /**
@@ -134,7 +134,7 @@ tool_title(
 D_NODISCARD
 const char*
 tool_key(
-    tool _tool
+    DTool _tool
 );
 
 /**
@@ -144,9 +144,9 @@ tool_key(
  * @return its slot.
  */
 D_NODISCARD
-dock_slot
+DDockSlot
 tool_slot(
-    tool _tool
+    DTool _tool
 );
 
 /**
@@ -159,7 +159,7 @@ tool_slot(
 D_NODISCARD
 bool
 tool_open(
-    tool _tool
+    DTool _tool
 );
 
 /**
@@ -173,19 +173,19 @@ tool_open(
  * @return the tool window.
  */
 D_NODISCARD
-tool
+DTool
 tool_for_page(
     int _page
 );
 
-// workspace
+// DWorkspace
 //   struct: one of the window's desktops. Its documents, by id, in the
 // order they were opened; the one in front; its tool windows, open or not,
 // and those Ctrl+J put away; and the requests its next frame carries out
 // once - a window to bring to the front, documents to dock among the
 // others afresh (one just moved here), an arrangement of its documents,
 // and a layout built again.
-struct workspace
+struct DWorkspace
 {
     int                          id      = 0;
     std::string                  name;
@@ -194,52 +194,52 @@ struct workspace
     std::array<bool, TOOL_COUNT> tools{};
     std::vector<int>             stowed;
     std::array<bool, TOOL_COUNT> focus{};
-    int                          raise   = 0;     // a document's window
+    int                          raise   = 0;  // a document's window
     std::vector<int>             placed;
     int                          arrange = -1;
     bool                         reset   = false;
-    std::vector<std::string>     pinned;          // windows' keys
+    std::vector<std::string>     pinned;       // windows' keys
 };
 
-// add_style
+// DAddStyle
 //   enum: how the window offers to add a row: one button that opens the
 // menu of what to add, or a split button that adds the kind it shows and
 // whose arrow chooses another.
-enum class add_style : int
+enum class DAddStyle : int
 {
     menu = 0,
     split
 };
 
-// new_colour
+// DNewColour
 //   enum: what colour a row the user adds takes: none of its own - set
 // bits drawn plain, in the theme's neutral ink - one of the palette's,
 // each row its own, as a sheet's rows always took; or the one colour the
 // preferences name, every new row alike.
-enum class new_colour : int
+enum class DNewColour : int
 {
     none = 0,
     automatic,
     fixed
 };
 
-// child_offer
+// DChildOffer
 //   enum: what a group's or range's rows end with, to add one more: the
 // "Add child..." field, where a name is typed, and beside it a + that opens
 // the Add node window; or either alone.
-enum class child_offer : int
+enum class DChildOffer : int
 {
     both = 0,
     field,
     button
 };
 
-// tab_row
+// DTabRow
 //   enum: what the sheets' tab rows run over: every column, as Dear ImGui's
 // own do; or one of a sheet's - its bits, as Visual Studio's code tabs
 // run over the code, its symbols column or its value column - the rest of
 // the row the grid's, up to the window's top.
-enum class tab_row : int
+enum class DTabRow : int
 {
     every = 0,
     bits,
@@ -247,16 +247,16 @@ enum class tab_row : int
     values
 };
 
-// node_window
+// DNodeWindow
 //   enum: how the Add node window opens: as a tab among the sheets, or as a
 // window of its own, over them.
-enum class node_window : int
+enum class DNodeWindow : int
 {
     tab = 0,
     window
 };
 
-// preferences
+// DPreferences
 //   struct: the user's own preferences, which no sheet keeps: whether the
 // symbols tree is the grid's symbol column, how a row is added and what
 // kind the split button adds, the colour a new row takes, whether the
@@ -264,28 +264,28 @@ enum class node_window : int
 // more - and whether the field there fills its column - how the Add node
 // window opens, what the sheets' tabs run over and which end they keep
 // to, and the settings files the user keeps, by path.
-struct preferences
+struct DPreferences
 {
     bool                     merged      = true;
-    add_style                add         = add_style::menu;
+    DAddStyle                add         = DAddStyle::menu;
     int                      add_kind    = 0;
-    new_colour               colour      = new_colour::none;
+    DNewColour               colour      = DNewColour::none;
     DRgba                    colour_rgba = 0x4C8DFFFFu;
     bool                     restore     = true;
-    child_offer              child       = child_offer::both;
+    DChildOffer              child       = DChildOffer::both;
     bool                     child_fill  = false;
-    node_window              node_as     = node_window::tab;
-    tab_row                  tabs_over   = tab_row::every;
+    DNodeWindow              node_as     = DNodeWindow::tab;
+    DTabRow                  tabs_over   = DTabRow::every;
     bool                     tabs_right  = false;
     std::vector<std::string> settings_files;
 };
 
-// action_entry
+// DActionEntry
 //   struct: one thing the user did, as the window heard it: when, by the
 // clock; the action's name and what it carried; the sheet it was done in;
 // and how many times in a row it came - a drag or a field typed in is one
 // action, many times over.
-struct action_entry
+struct DActionEntry
 {
     std::string when;
     std::string kind;
@@ -298,27 +298,27 @@ struct action_entry
 //   constant: how many actions the console keeps, the oldest let go first.
 const std::size_t ACTIONS_KEPT = 2000;
 
-// shell_state
+// DShellState
 //   struct: the window around the documents. Its theme and colour scheme;
 // its workspaces and the one in front; each window's zoom, by the key its
 // dock window carries, and the window last in front; the preferences; and
 // the Options window, open or not, at its page, with what its search
 // field and its settings file's field hold.
-struct shell_state
+struct DShellState
 {
     int                          theme        = 0;
     int                          scheme       = 0;
-    std::vector<workspace>       workspaces;
+    std::vector<DWorkspace>      workspaces;
     std::size_t                  current      = 0;
     std::map<std::string, float> zoom;
     std::string                  focused;
-    preferences                  prefs;
+    DPreferences                 prefs;
     bool                         options_open = false;
     int                          options_page = 0;
     std::string                  options_search;
-    bool                         node_open    = false;   // Add node
-    bool                         node_raise   = false;   // ... to the front
-    std::vector<action_entry>    actions;                // the console's
+    bool                         node_open    = false;  // Add node
+    bool                         node_raise   = false;  // ... to the front
+    std::vector<DActionEntry>    actions;               // the console's
     std::string                  settings_path;
     bool                         demo         = false;
     bool                         quit         = false;
@@ -355,8 +355,8 @@ document_key(
 D_NODISCARD
 std::string
 tool_window_key(
-    int  _workspace,
-    tool _tool
+    int   _workspace,
+    DTool _tool
 );
 
 /**
@@ -381,7 +381,7 @@ dock_id(
 D_NODISCARD
 float
 zoom_of(
-    const shell_state& _shell,
+    const DShellState& _shell,
     const std::string& _key
 );
 

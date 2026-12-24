@@ -110,10 +110,10 @@ blank(
     return (_text.find_first_not_of(" \t\r\n") == std::string::npos);
 }
 
-// spotted
+// DSpotted
 //   struct: where a control was last drawn: the middle of it, in which ImGui
 // and which of its frames.
-struct spotted
+struct DSpotted
 {
     const ImGuiContext* context = nullptr;
     int                 frame   = -1;
@@ -125,10 +125,10 @@ struct spotted
  *
  * @return the spots, a function-local static.
  */
-std::unordered_map<std::string, spotted>&
+std::unordered_map<std::string, DSpotted>&
 spots()
 {
-    static std::unordered_map<std::string, spotted> held;
+    static std::unordered_map<std::string, DSpotted> held;
 
     return held;
 }
@@ -147,10 +147,10 @@ spot(
     const ImVec2 low  = ImGui::GetItemRectMin();
     const ImVec2 high = ImGui::GetItemRectMax();
 
-    spots()[_key] = spotted{ ImGui::GetCurrentContext(),
-                             ImGui::GetFrameCount(),
-                             ImVec2((low.x + high.x) * 0.5f,
-                                    (low.y + high.y) * 0.5f) };
+    spots()[_key] = DSpotted{ ImGui::GetCurrentContext(),
+                              ImGui::GetFrameCount(),
+                              ImVec2((low.x + high.x) * 0.5f,
+                                     (low.y + high.y) * 0.5f) };
 
     return;
 }
@@ -190,7 +190,7 @@ tip(
  */
 void
 draw_children(
-    const blueprint_list& _children,
+    const DBlueprintList& _children,
     std::size_t           _from,
     std::size_t           _to,
     imgui_frame&          _frame
@@ -641,8 +641,8 @@ arrange(
     }
 
     // the cells: the first, top left, keeps what the middle held
-    const int            count   = static_cast<int>(windows.size());
-    const int            columns =
+    const int                  count   = static_cast<int>(windows.size());
+    const int                  columns =
         (_way == 1) ? count
       : (_way == 2) ? 1
                     : static_cast<int>(std::ceil(std::sqrt(
@@ -721,10 +721,10 @@ dock_of(
                                              10));
 }
 
-// space_times
+// DSpaceTimes
 //   struct: when a dock space began to be shown without a break, when it
 // was last shown, and when it was last laid out afresh.
-struct space_times
+struct DSpaceTimes
 {
     int since = -1;
     int last  = -1;
@@ -736,11 +736,11 @@ struct space_times
  *
  * @return the times, kept for each ImGui context.
  */
-std::unordered_map<ImGuiID, space_times>&
+std::unordered_map<ImGuiID, DSpaceTimes>&
 spaces()
 {
     static std::unordered_map<const ImGuiContext*,
-                              std::unordered_map<ImGuiID, space_times>> held;
+                              std::unordered_map<ImGuiID, DSpaceTimes>> held;
 
     return held[ImGui::GetCurrentContext()];
 }
@@ -763,7 +763,7 @@ settled(
     ImGuiID _space
 )
 {
-    const space_times& times = spaces()[_space];
+    const DSpaceTimes& times = spaces()[_space];
     const int          now   = ImGui::GetFrameCount();
 
     return ( (times.since >= 0)               &&
@@ -771,10 +771,10 @@ settled(
              (now - times.laid >= SETTLING) );
 }
 
-// sighting
+// DSighting
 //   struct: when a dock window last drew its content, and in which ImGui:
 // a window of one context is no window of another's.
-struct sighting
+struct DSighting
 {
     const ImGuiContext* context = nullptr;
     int                 frame   = -1;
@@ -785,10 +785,10 @@ struct sighting
  *
  * @return the sightings, a function-local static.
  */
-std::unordered_map<std::string, sighting>&
+std::unordered_map<std::string, DSighting>&
 seen()
 {
-    static std::unordered_map<std::string, sighting> held;
+    static std::unordered_map<std::string, DSighting> held;
 
     return held;
 }
@@ -806,10 +806,10 @@ in_front()
     return held[ImGui::GetCurrentContext()];
 }
 
-// zoomed
+// DZoomed
 //   struct: the font size and spacings a window's content is drawn at, its
 // zoom applied, pushed while it draws and popped after.
-struct zoomed
+struct DZoomed
 {
     bool pushed = false;
 
@@ -820,7 +820,7 @@ struct zoomed
      * @param[in] _zoom  the zoom; at 1, nothing is pushed.
      */
     explicit
-    zoomed(
+    DZoomed(
         float _zoom
     )
     {
@@ -858,7 +858,7 @@ struct zoomed
     /**
      * @brief Pops what was pushed, if anything was.
      */
-    ~zoomed()
+    ~DZoomed()
     {
         if (pushed)
         {
@@ -867,12 +867,12 @@ struct zoomed
         }
     }
 
-    zoomed(
-        const zoomed&
+    DZoomed(
+        const DZoomed&
     ) = delete;
 
-    zoomed& operator=(
-        const zoomed&
+    DZoomed& operator=(
+        const DZoomed&
     ) = delete;
 };
 
@@ -1023,7 +1023,7 @@ add_colours(
 )
 {
     // WAYS
-    //   constant: the colours new rows may take, as new_colour numbers
+    //   constant: the colours new rows may take, as DNewColour numbers
     // them.
     static const char* const WAYS[] = {
         "None: their bits drawn plain",
@@ -1241,11 +1241,11 @@ spot_field(
 {
     spot("add_child." + _where + ".field");
     spots()["add_child." + _where + ".end"] =
-        spotted{ ImGui::GetCurrentContext(),
-                 ImGui::GetFrameCount(),
-                 ImVec2(ImGui::GetItemRectMax().x,
-                        (ImGui::GetItemRectMin().y +
-                         ImGui::GetItemRectMax().y) * 0.5f) };
+        DSpotted{ ImGui::GetCurrentContext(),
+                  ImGui::GetFrameCount(),
+                  ImVec2(ImGui::GetItemRectMax().x,
+                         (ImGui::GetItemRectMin().y +
+                          ImGui::GetItemRectMax().y) * 0.5f) };
 
     return;
 }
@@ -1573,7 +1573,7 @@ it carried are not.
 */
 void
 draw_action_list(
-    const std::vector<action_entry>& _actions
+    const std::vector<DActionEntry>& _actions
 )
 {
     const ImVec4 faded = ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled);
@@ -1639,7 +1639,7 @@ draw_action_list(
     {
         for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i)
         {
-            const action_entry& each =
+            const DActionEntry& each =
                 _actions[_actions.size() - 1 - static_cast<std::size_t>(i)];
 
             ImGui::TableNextRow();
@@ -1782,7 +1782,7 @@ drawn after it, as ImGui asks.
 void
 draw_menu_bar_rest(
     const option_set&     _attrs,
-    const blueprint_list& _children,
+    const DBlueprintList& _children,
     imgui_frame&          _frame
 )
 {
@@ -1857,7 +1857,7 @@ control_spot
   A spot counts only when it was seen in this context in this frame or the last:
 a spot from a window since closed, or from another test's context, is not found.
 */
-grid_point
+DGridPoint
 control_spot(
     const std::string& _key
 )
@@ -1868,10 +1868,10 @@ control_spot(
          (found->second.context != ImGui::GetCurrentContext())  ||
          (ImGui::GetFrameCount() - found->second.frame > 1) )
     {
-        return grid_point{};
+        return DGridPoint{};
     }
 
-    return grid_point{ true,
+    return DGridPoint{ true,
                        found->second.middle.x,
                        found->second.middle.y };
 }
@@ -1925,12 +1925,12 @@ tab_drafts()
     #define BITWISEDOM_TAB_PLACES 0
 #endif
 
-// tab_place
+// DTabPlace
 //   struct: where a dock node's tab bar is to be, from the node's left
 // edge: from `from` to `to` - 0 for the node's own right edge - its tabs
 // at its left end or, `right`, its right; and whether the document asking
 // was the node's window in view, whose say wins.
-struct tab_place
+struct DTabPlace
 {
     float from    = 0.0f;
     float to      = 0.0f;
@@ -1945,10 +1945,10 @@ struct tab_place
  *
  * @return the places, a function-local static.
  */
-std::map<ImGuiID, tab_place>&
+std::map<ImGuiID, DTabPlace>&
 tab_places()
 {
-    static std::map<ImGuiID, tab_place> held;
+    static std::map<ImGuiID, DTabPlace> held;
 
     return held;
 }
@@ -2110,7 +2110,7 @@ draw_pin(
     ImU32       _colour
 )
 {
-    const float  r = _size * 0.24f;
+    const float r = _size * 0.24f;
     const ImVec2 head(_at.x + _size * 0.18f,
                       _at.y - _size * 0.18f);
     const ImVec2 base(_at.x - _size * 0.02f,
@@ -2160,7 +2160,7 @@ draw_dock_space(
         return;
     }
 
-    space_times& times = spaces()[space];
+    DSpaceTimes& times = spaces()[space];
     const int    now   = ImGui::GetFrameCount();
 
     if (times.last != now - 1)
@@ -2322,7 +2322,7 @@ place_tab_row(
 )
 {
     ImGuiDockNode* const    node  = _window->DockNode;
-    const grid_columns_seen seen  = grid_columns(static_cast<int>(_document));
+    const DGridColumnsSeen seen  = grid_columns(static_cast<int>(_document));
     const long              over  = _attrs.as_long("tabs_over",
                                                    0);
     const float             left  = node->Pos.x;
@@ -2363,7 +2363,7 @@ place_tab_row(
     to   = right;
 #endif
 
-    tab_place& asked = tab_places()[node->ID];
+    DTabPlace& asked = tab_places()[node->ID];
 
     // the place asked for, from the next frame: the document in view has
     // the say over one only hidden behind it
@@ -2395,13 +2395,13 @@ place_tab_row(
     if (_shown)
     {
         spots()[_key + ".tab_row.from"] =
-            spotted{ ImGui::GetCurrentContext(), ImGui::GetFrameCount(),
-                     ImVec2(from,
-                            node->Pos.y) };
+            DSpotted{ ImGui::GetCurrentContext(), ImGui::GetFrameCount(),
+                      ImVec2(from,
+                             node->Pos.y) };
         spots()[_key + ".tab_row.to"] =
-            spotted{ ImGui::GetCurrentContext(), ImGui::GetFrameCount(),
-                     ImVec2(to,
-                            node->Pos.y) };
+            DSpotted{ ImGui::GetCurrentContext(), ImGui::GetFrameCount(),
+                      ImVec2(to,
+                             node->Pos.y) };
     }
 
     return;
@@ -2658,9 +2658,9 @@ tab_clicks(
                     std::move(payload));
     }
 
-    spots()[_key + ".tab"] = spotted{ ImGui::GetCurrentContext(),
-                                      ImGui::GetFrameCount(),
-                                      tab.GetCenter() };
+    spots()[_key + ".tab"] = DSpotted{ ImGui::GetCurrentContext(),
+                                       ImGui::GetFrameCount(),
+                                       tab.GetCenter() };
 
     return;
 }
@@ -2971,7 +2971,7 @@ window_tab(
 void
 window_content(
     const option_set&     _attrs,
-    const blueprint_list& _children,
+    const DBlueprintList& _children,
     const std::string&    _key,
     imgui_frame&          _inner
 )
@@ -2986,14 +2986,14 @@ window_content(
                                                "");
     const float       was   = zoom_now();
 
-    seen()[_key] = sighting{ ImGui::GetCurrentContext(),
-                             ImGui::GetFrameCount() };
+    seen()[_key] = DSighting{ ImGui::GetCurrentContext(),
+                              ImGui::GetFrameCount() };
 
     // the content, at the window's zoom
     zoom_now() = zoom;
 
     {
-        const zoomed scope(zoom);
+        const DZoomed scope(zoom);
 
         draw_children(_children,
                       0,
@@ -3095,7 +3095,7 @@ on with its document's id.
 void
 draw_dock_window(
     const option_set&     _attrs,
-    const blueprint_list& _children,
+    const DBlueprintList& _children,
     imgui_frame&          _frame
 )
 {

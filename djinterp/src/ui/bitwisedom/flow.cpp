@@ -52,9 +52,9 @@ namespace
  */
 DRgba
 owner_colour(
-    const model& _model,
-    int          _bit,
-    bool&        _owned
+    const DModel& _model,
+    int           _bit,
+    bool&         _owned
 )
 {
     for (const DOpRow& each : _model.preview.rows)
@@ -96,12 +96,12 @@ owner_colour(
     return 0x80808080u;
 }
 
-// flow_place
+// DFlowPlace
 //   struct: where the panel draws a sheet's bits: the list drawn into; the
 // first cell's left edge and each cell's width; the before and after strips'
 // tops and height; the part of the panel shown; and the sheet's width and
 // whether its high bit is drawn at the left.
-struct flow_place
+struct DFlowPlace
 {
     ImDrawList* list       = nullptr;
     float       left       = 0.0f;
@@ -127,7 +127,7 @@ struct flow_place
  * @param[in] _doc     the sheet.
  * @return where.
  */
-flow_place
+DFlowPlace
 flow_place_of(
     ImDrawList*   _list,
     const ImVec2& _corner,
@@ -136,7 +136,7 @@ flow_place_of(
     const DSheet& _doc
 )
 {
-    flow_place place;
+    DFlowPlace place;
 
     place.list       = _list;
     place.left       = _corner.x;
@@ -191,7 +191,7 @@ moved_bits(
  */
 float
 cell_x(
-    const flow_place& _place,
+    const DFlowPlace& _place,
     int               _bit
 )
 {
@@ -210,7 +210,7 @@ cell_x(
  */
 bool
 cell_shown(
-    const flow_place& _place,
+    const DFlowPlace& _place,
     int               _bit
 )
 {
@@ -330,8 +330,8 @@ after_ink(
  */
 void
 draw_bit_cells(
-    const model&      _model,
-    const flow_place& _place,
+    const DModel&     _model,
+    const DFlowPlace& _place,
     int               _bit,
     const DWide&      _before,
     const DWide&      _after
@@ -415,7 +415,7 @@ draw_bit_cells(
 void
 draw_bit_numbers(
     const DSheet&     _doc,
-    const flow_place& _place,
+    const DFlowPlace& _place,
     ImU32             _muted
 )
 {
@@ -464,8 +464,8 @@ draw_bit_numbers(
  */
 void
 draw_curves(
-    const model&      _model,
-    const flow_place& _place,
+    const DModel&     _model,
+    const DFlowPlace& _place,
     const DWide&      _before,
     ImU32             _muted
 )
@@ -549,8 +549,8 @@ draw_curves(
  */
 void
 draw_fallen(
-    const model&      _model,
-    const flow_place& _place,
+    const DModel&     _model,
+    const DFlowPlace& _place,
     const DWide&      _before
 )
 {
@@ -612,7 +612,7 @@ is marked where it falls.
 */
 void
 draw_flow(
-    model&                        _model,
+    DModel&                        _model,
     uxoxo::platform::imgui_frame& /*_frame*/,
     float                         _height
 )
@@ -647,7 +647,7 @@ draw_flow(
         return;
     }
 
-    const flow_place place = flow_place_of(list,
+    const DFlowPlace place = flow_place_of(list,
                                            ImVec2(origin.x + label_w,
                                                   origin.y),
                                            height,

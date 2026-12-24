@@ -42,7 +42,7 @@
 * path:      /inc/ui/bitwisedom/settings.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_SETTINGS_HPP
@@ -59,7 +59,7 @@
                                                          // DSettingKind,
                                                          // NAMES_BY_VALUE
 #include "../../djinterp/tools/bitwisedom/sheet.hpp"     // DSheet, DRgba
-#include "./shell.hpp"                                   // shell_state
+#include "./shell.hpp"                                   // DShellState
 
 
 namespace bitwisedom
@@ -67,13 +67,13 @@ namespace bitwisedom
 namespace gui
 {
 
-// setting
+// DSetting
 //   struct: one sheet-wide setting as the window edits it: the model's
 // (bitwisedom::DSheetSetting), with `write` taking the payload an editing
 // element posted. `read` gives a flag, integer or choice as a long, a real
 // as its value, a colour as its packed bits. The kind is the model's
 // DSettingKind.
-struct setting
+struct DSetting
 {
     std::string                               path;
     std::string                               label;
@@ -90,29 +90,29 @@ struct setting
 
 // registry - the table, made from the model's, and one entry by path
 // (nullptr when unknown)
-const std::vector<setting>&
+const std::vector<DSetting>&
 settings();
 
-const setting*
+const DSetting*
 find_setting(
     const std::string& _path
 );
 
-// env_setting
+// DEnvSetting
 //   struct: one of the window's own settings, by a path under
 // "environment.": read from and written to the shell as a sheet's setting
 // is to a sheet. A text setting has none here.
-struct env_setting
+struct DEnvSetting
 {
-    std::string                                     path;
-    std::string                                     label;
-    DSettingKind                                    kind = DSettingKind::flag;
-    double                                          low  = 0.0;
-    double                                          high = 1.0;
-    std::vector<std::string>                        choices;
-    std::string                                     help;
-    std::function<double(const shell_state&)>       read;
-    std::function<void(shell_state&,
+    std::string                               path;
+    std::string                               label;
+    DSettingKind                              kind = DSettingKind::flag;
+    double                                    low  = 0.0;
+    double                                    high = 1.0;
+    std::vector<std::string>                  choices;
+    std::string                               help;
+    std::function<double(const DShellState&)> read;
+    std::function<void(DShellState&,
                        const uxoxo::option_set&)>   write;
 };
 
@@ -154,10 +154,10 @@ add_kind_of(
 );
 
 // registry - the window's own table, and one entry by path
-const std::vector<env_setting>&
+const std::vector<DEnvSetting>&
 environment_settings();
 
-const env_setting*
+const DEnvSetting*
 find_env_setting(
     const std::string& _path
 );
@@ -185,7 +185,7 @@ is_environment(
 D_NODISCARD
 bool
 is_preference(
-    const setting& _setting
+    const DSetting& _setting
 );
 
 // SETTINGS_FORMAT / SETTINGS_VERSION
@@ -194,10 +194,10 @@ is_preference(
 const char* const SETTINGS_FORMAT  = "bitwisedom.settings";
 const int         SETTINGS_VERSION = 1;
 
-// setting_value
+// DSettingValue
 //   struct: one setting a settings file holds: its path, and the payload a
 // "set" of it posts.
-struct setting_value
+struct DSettingValue
 {
     std::string       path;
     uxoxo::option_set payload;
@@ -214,7 +214,7 @@ struct setting_value
 D_NODISCARD
 std::string
 write_settings(
-    const shell_state& _shell,
+    const DShellState& _shell,
     const DSheet&      _sheet
 );
 
@@ -232,7 +232,7 @@ D_NODISCARD
 bool
 read_settings(
     const std::string&          _text,
-    std::vector<setting_value>& _values,
+    std::vector<DSettingValue>& _values,
     std::string&                _error
 );
 
