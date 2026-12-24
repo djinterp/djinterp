@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/modules/net/c/sftp/sftp_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.29
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./sftp_tests.h"  // corresponding header
 // std
@@ -132,10 +132,16 @@ t_codec(void)
                       w.size);
     D_TESTS_SFTP_CHECK( (d_sftp_read_attributes(&r,
                                                 &b))  &&
-                        (d_ssh_reader_done(&r))       &&
-                        (!memcmp(&a,
-                                 &b,
-                                 sizeof a)) );
+                        (d_ssh_reader_done(&r)) );
+
+    // member by member: the bytes between them are anyone's
+    D_TESTS_SFTP_CHECK( (a.flags == b.flags)              &&
+                        (a.size == b.size)                &&
+                        (a.uid == b.uid)                  &&
+                        (a.gid == b.gid)                  &&
+                        (a.permissions == b.permissions)  &&
+                        (a.atime == b.atime)              &&
+                        (a.mtime == b.mtime) );
     D_TESTS_SFTP_CHECK( (d_sftp_attributes_is_regular(&b))     &&
                         (!d_sftp_attributes_is_directory(&b))  &&
                         (!d_sftp_attributes_is_symlink(&b)) );
