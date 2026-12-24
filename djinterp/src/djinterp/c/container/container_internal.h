@@ -113,5 +113,42 @@ d_internal_container_put(
     return _elements;
 }
 
+/**
+ * @brief Stores an element that came through `...` as an int. One of a char's
+ *        size or a short's was promoted on the way, and is converted back: the
+ *        int's first bytes are its low ones on a little-endian machine only.
+ *
+ * @param[out] _at     where the element goes.
+ * @param[in]  _value  what va_arg gave.
+ * @param[in]  _size   the element's size in bytes; at most an int's.
+ */
+static inline
+void
+d_internal_container_put_int(
+    void*  _at,
+    int    _value,
+    size_t _size
+)
+{
+    const unsigned char  as_char  = (unsigned char)_value;
+    const unsigned short as_short = (unsigned short)_value;
+    const void*          source   = &_value;
+
+    if (_size == sizeof(as_char))
+    {
+        source = &as_char;
+    }
+    else if (_size == sizeof(as_short))
+    {
+        source = &as_short;
+    }
+
+    d_memcpy(_at,
+             source,
+             _size);
+
+    return;
+}
+
 
 #endif  // DJINTERP_C_CONTAINER_CONTAINER_INTERNAL_H

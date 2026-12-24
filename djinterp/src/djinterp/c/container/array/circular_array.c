@@ -13,6 +13,7 @@
 #include "../../../../../inc/djinterp/c/container/array/circular_array.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+#include "../container_internal.h"  // d_internal_container_put_int
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // SIZE_MAX
 
@@ -261,9 +262,9 @@ d_circular_array_new_from_args(
             int value = va_arg(args,
                                int);
 
-            d_memcpy(elem_ptr + (i * _element_size),
-                     &value,
-                     _element_size);
+            d_internal_container_put_int(elem_ptr + (i * _element_size),
+                                         value,
+                                         _element_size);
         }
         else if (_element_size <= sizeof(void*))
         {

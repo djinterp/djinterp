@@ -165,9 +165,9 @@ d_array_common_init_from_args(
             int value = va_arg(_args,
                                int);
 
-            d_memcpy(elem_ptr + (i * _element_size),
-                     &value,
-                     _element_size);
+            d_internal_container_put_int(elem_ptr + (i * _element_size),
+                                         value,
+                                         _element_size);
         }
         else if (_element_size <= sizeof(void*))
         {

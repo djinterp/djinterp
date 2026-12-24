@@ -11,11 +11,12 @@
 * path:      /src/djinterp/c/container/array/circular_array_mtx.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/container/array/circular_array_mtx.h"  // corresponding header
 // djinterp
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul
+#include "../container_internal.h"  // d_internal_container_put_int
 
 
 //==============================================================================
@@ -210,9 +211,9 @@ d_circular_array_mtx_internal_read_args(
             int value = va_arg(*_args,
                                int);
 
-            d_memcpy(_dest + (i * _element_size),
-                     &value,
-                     _element_size);
+            d_internal_container_put_int(_dest + (i * _element_size),
+                                         value,
+                                         _element_size);
         }
         else if (_element_size <= sizeof(void*))
         {
