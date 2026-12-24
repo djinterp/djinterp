@@ -47,6 +47,7 @@ TABLE OF CONTENTS
     6.  Output
     7.  Settings
     8.  Lifecycle
+    9.  A test's scope
 3.  SPEC
     ----
     1.  The provider
@@ -263,6 +264,18 @@ bool d_tests_test_suite_life_arrays(void);
 
 bool d_tests_test_suite_life_junit(void);
 
+// 2.9    A test's scope
+//------------------------------------------------------------------------------
+bool d_tests_test_suite_scope_dirs(void);
+
+bool d_tests_test_suite_scope_keep(void);
+
+bool d_tests_test_suite_scope_env(void);
+
+bool d_tests_test_suite_scope_cwd(void);
+
+bool d_tests_test_suite_scope_setup(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -474,6 +487,23 @@ dj_internal_tests_test_suite_settings_rows[] =
                 "--break chooses when a failing check stops in a debugger")
 };
 
+// dj_internal_tests_test_suite_scope_rows
+//   constant: the scope block's rows.
+static const struct dj_test_case_spec
+dj_internal_tests_test_suite_scope_rows[] =
+{
+    D_TEST_CASE(d_tests_test_suite_scope_dirs,
+                "a test's directory is its own, and gone when it ends"),
+    D_TEST_CASE(d_tests_test_suite_scope_keep,
+                "--keep-temp keeps a failed test's directory, or all"),
+    D_TEST_CASE(d_tests_test_suite_scope_env,
+                "variables set and removed have their values again"),
+    D_TEST_CASE(d_tests_test_suite_scope_cwd,
+                "the working directory comes back; cleanups run last first"),
+    D_TEST_CASE(d_tests_test_suite_scope_setup,
+                "a setup's changes last for the run")
+};
+
 // dj_internal_tests_test_suite_life_rows
 //   constant: the lifecycle block's rows.
 static const struct dj_test_case_spec dj_internal_tests_test_suite_life_rows[] =
@@ -537,7 +567,12 @@ static const struct dj_test_block_spec dj_internal_tests_test_suite_blocks[] =
       "listeners, hooks, pausing, time limits, arrays and JUnit",
       dj_internal_tests_test_suite_life_rows,
       sizeof(dj_internal_tests_test_suite_life_rows) /
-          sizeof(dj_internal_tests_test_suite_life_rows[0]) }
+          sizeof(dj_internal_tests_test_suite_life_rows[0]) },
+    { "scope",
+      "what a test changes, undone as it ends",
+      dj_internal_tests_test_suite_scope_rows,
+      sizeof(dj_internal_tests_test_suite_scope_rows) /
+          sizeof(dj_internal_tests_test_suite_scope_rows[0]) }
 };
 
 // dj_internal_tests_test_suite_module

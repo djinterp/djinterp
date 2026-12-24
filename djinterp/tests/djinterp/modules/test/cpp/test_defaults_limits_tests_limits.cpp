@@ -10,17 +10,21 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_limits_tests_limits.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // djinterp
 #include "test_defaults_limits_tests.hpp"  // corresponding header
 
 // std
-#include <csignal>  // SIGABRT
-#include <cstdio>   // std::fflush, std::snprintf
-#include <cstdlib>  // std::abort
-#include <string>   // std::string
-#include <vector>   // std::vector
+#include <csignal>   // SIGABRT
+#include <cstdio>    // std::fflush, std::snprintf
+#include <cstdlib>   // std::abort
+#include <fstream>   // std::ifstream, std::ofstream
+#include <iterator>  // std::istreambuf_iterator
+#include <string>    // std::string
+#include <vector>    // std::vector
+// djinterp
+#include "djinterp/c/filesys/file_stat.h"  // d_dir_exists, d_file_exists
 #if !defined(_WIN32)
     // posix, for the watchdog's case, which meets it in a child process
     #include <cerrno>      // errno, EINTR
@@ -99,6 +103,53 @@ namespace
     {
         D_TEST_REQUIRE(true);
         d_test_suite_stop(nullptr);
+
+        return true;
+    }
+
+    // the outer test's directory, where the children leave what the parent
+    // reads
+    std::string g_marks;
+
+    // writes a small file in the outer test's directory, from a child
+    void mark(
+        const char* _name,
+        const char* _text
+    )
+    {
+        std::ofstream file(g_marks + "/" + _name,
+                           std::ios::binary);
+
+        // a mark that could not be written is missed by the outer test
+        file << _text;
+
+        return;
+    }
+
+    void lm_cleanup(
+        void* _context
+    )
+    {
+        (void)_context;
+        mark("cleaned", "yes");
+
+        return;
+    }
+
+    // a test that makes its directory, names it, and crashes
+    bool lm_dir_crash()
+    {
+        const char* const dir = d_test_temp_dir();
+
+        D_TEST_REQUIRE(dir != nullptr);
+        mark("dir", dir);
+        std::abort();
+    }
+
+    // a test that hands over a cleanup and returns
+    bool lm_defers()
+    {
+        D_TEST_REQUIRE(d_test_defer(&lm_cleanup, nullptr));
 
         return true;
     }
@@ -393,6 +444,34 @@ bool tests_limits_isolate_results()
 
     return true;
 }
+
+// tests_limits_isolate_scope
+//   a crashed child's directory is removed by its name; a child's cleanups
+// run in the child.
+bool tests_limits_isolate_scope()
+{
+    const char* const outer = d_test_temp_dir();
+
+    D_TEST_REQUIRE(outer != nullptr);
+    g_marks = outer;
+
+    const outcome out = run_under(of("isolated", "scope",
+                                     { spec("crashes", &lm_dir_crash),
+                                       spec("defers", &lm_defers) }),
+                                  dt::DTestTimeoutMode::isolate);
+
+    D_TEST_REQUIRE( (out.failed == 1) && (out.passed == 1) );
+
+    std::ifstream     named(g_marks + "/dir");
+    const std::string dir((std::istreambuf_iterator<char>(named)),
+                          std::istreambuf_iterator<char>());
+
+    D_TEST_EXPECT(!dir.empty());
+    D_TEST_EXPECT(d_dir_exists(dir.c_str()) == 0);
+    D_TEST_EXPECT(d_file_exists((g_marks + "/cleaned").c_str()) != 0);
+
+    return true;
+}
 #else
 bool tests_limits_isolate_kills()
 {
@@ -409,6 +488,13 @@ bool tests_limits_isolate_crash()
 }
 
 bool tests_limits_isolate_results()
+{
+    D_TEST_SKIP("built without D_CFG_TEST_ISOLATE");
+
+    return true;
+}
+
+bool tests_limits_isolate_scope()
 {
     D_TEST_SKIP("built without D_CFG_TEST_ISOLATE");
 

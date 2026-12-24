@@ -1980,6 +1980,7 @@ NS_INTERNAL
         bool                        returned = false;
         const std::size_t           updated  = d_test_suite_updated_count();
         const bool                  paused   = d_test_suite_paused(nullptr);
+        const std::size_t           changes  = d_test_scope_changes();
 
         tally.records = &records;
 
@@ -1989,6 +1990,10 @@ NS_INTERNAL
 
             returned = _fn();
         }
+
+        // its own changes undone, its cleanups run; its directory is left
+        // for the parent
+        d_test_scope_unwind(changes);
 
         test_child_put(out,
                        D_INTERNAL_TEST_CHILD_MAGIC);
@@ -2518,6 +2523,9 @@ NS_INTERNAL
         std::string    in{};
         const uint64_t started = d_clock_ns();
 
+        // the run's directory first, so a directory the child makes is one
+        // this process finds and removes (test_scope.h)
+        (void)d_test_scope_before_fork();
         std::fflush(nullptr);
 
         // no pipe, no child
@@ -2615,6 +2623,7 @@ run_test(
 
     bool           returned = false;
     const size_t   updated  = d_test_suite_updated_count();
+    const size_t   scope    = d_test_scope_open();
     const bool     clocked  = ( (_timed) ||
                                 (_test.timeout_ms != 0) );
     const uint64_t started  = (clocked) ? d_clock_ns() : 0u;
@@ -2626,6 +2635,11 @@ run_test(
 
         returned = _test.fn();
     }
+
+    // its scope ends with it
+    (void)d_test_scope_close(scope,
+                             false,
+                             D_TEST_SUITE_KEEP_TEMP_NEVER);
 
     // the test's time, and the expected texts it rewrote
     if (clocked)
@@ -3269,20 +3283,27 @@ NS_INTERNAL
         tally.control = &_control;
         tally.view    = &view;
 
-        const bool ran = test_run_started(_test,
-                                          _scope,
-                                          _opts,
-                                          _control,
-                                          limit,
-                                          mode,
-                                          tally,
-                                          run,
-                                          view,
-                                          elapsed);
+        // the test's scope, before its hook, so what the hook changes is the
+        // test's (test_scope.h)
+        const std::size_t scope = d_test_scope_open();
+        const bool        ran   = test_run_started(_test,
+                                                   _scope,
+                                                   _opts,
+                                                   _control,
+                                                   limit,
+                                                   mode,
+                                                   tally,
+                                                   run,
+                                                   view,
+                                                   elapsed);
 
         // a paused run left it out
         if (!run.selected)
         {
+            (void)d_test_scope_close(scope,
+                                     false,
+                                     D_TEST_SUITE_KEEP_TEMP_NEVER);
+
             return run;
         }
 
@@ -3322,6 +3343,22 @@ NS_INTERNAL
                           nullptr,
                           nullptr,
                           0);
+        }
+
+        // its scope ends, the last change first; a directory kept is named
+        const bool        failed = ( (!tally.skipped) &&
+                                     (tally.failed.load() != 0) );
+        const char* const kept   = d_test_scope_close(
+                                       scope,
+                                       failed,
+                                       static_cast<int>(run_keep_temp(_opts)));
+
+        // a kept directory, named in a note on the test
+        if (kept != nullptr)
+        {
+            test_run_note(&tally,
+                          (std::string("kept its temporary directory: ") +
+                           kept).c_str());
         }
 
         test_run_take(run,
@@ -3670,6 +3707,62 @@ NS_INTERNAL
         return;
     }
 
+    // DTestRunSettings
+    //   class: what a run sets for its length and gives back as it ends: the
+    // update mode, the arrays-equal check's count and the debugger stop of the
+    // checks made with no suite, as its tests make them, and the run's scope
+    // (test_scope.h), which a setup's changes last for.
+    class DTestRunSettings
+    {
+    public:
+        /**
+         * @brief Sets the run's, keeping what each replaced, and opens the
+         *        run's scope.
+         *
+         * @param[in] _opts  the options.
+         */
+        explicit
+        DTestRunSettings(
+            const DTestOptionSet& _opts
+        )
+            : m_update(d_test_suite_set_update_default(run_update(_opts))),
+              m_diffs(
+                  d_test_suite_set_array_diffs_default(run_array_diffs(_opts))),
+              m_break(d_test_suite_set_break_default(
+                  static_cast<int>(run_break(_opts)))),
+              m_keep(static_cast<int>(run_keep_temp(_opts))),
+              m_scope(d_test_scope_open())
+        {}
+
+        DTestRunSettings(
+            const DTestRunSettings&
+        ) = delete;
+
+        DTestRunSettings& operator=(
+            const DTestRunSettings&
+        ) = delete;
+
+        /**
+         * @brief Closes the run's scope and gives back what each replaced.
+         */
+        ~DTestRunSettings()
+        {
+            (void)d_test_scope_close(m_scope,
+                                     false,
+                                     m_keep);
+            (void)d_test_suite_set_break_default(m_break);
+            (void)d_test_suite_set_array_diffs_default(m_diffs);
+            (void)d_test_suite_set_update_default(m_update);
+        }
+
+    private:
+        bool        m_update;  // the update mode it replaced
+        std::size_t m_diffs;   // the count it replaced
+        int         m_break;   // the debugger stop it replaced
+        int         m_keep;    // the run's keep_temp
+        std::size_t m_scope;   // the run's scope's depth
+    };
+
 NS_END  // internal
 
 /**
@@ -3706,13 +3799,8 @@ run_module_tests(
     run.module = &_module;
     run.blocks.resize(_module.blocks.size());
 
-    const bool        update_was =
-        d_test_suite_set_update_default(run_update(_opts));
-    const std::size_t diffs_was  =
-        d_test_suite_set_array_diffs_default(run_array_diffs(_opts));
-    const int         break_was  =
-        d_test_suite_set_break_default(static_cast<int>(run_break(_opts)));
-    std::size_t       bi         = 0;
+    const internal::DTestRunSettings settings(_opts);
+    std::size_t                      bi = 0;
 
     // a stop left from before is not this run's
     (void)d_test_suite_take_stop();
@@ -3722,10 +3810,6 @@ run_module_tests(
                                _module,
                                _opts))
     {
-        (void)d_test_suite_set_update_default(update_was);
-        (void)d_test_suite_set_array_diffs_default(diffs_was);
-        (void)d_test_suite_set_break_default(break_was);
-
         return run;
     }
 
@@ -3788,10 +3872,6 @@ run_module_tests(
     internal::test_tell(_control,
                         D_TEST_EVENT_MODULE_END,
                         &module_view);
-
-    (void)d_test_suite_set_update_default(update_was);
-    (void)d_test_suite_set_array_diffs_default(diffs_was);
-    (void)d_test_suite_set_break_default(break_was);
 
     return run;
 }
@@ -6634,6 +6714,7 @@ NS_INTERNAL
         c.array_diffs     = run_array_diffs(_opts);
         c.report_junit    = nullptr;
         c.break_on        = static_cast<int>(run_break(_opts));
+        c.keep_temp       = static_cast<int>(run_keep_temp(_opts));
 
         return c;
     }
@@ -6691,6 +6772,7 @@ NS_INTERNAL
             static_cast<DTestPausedTests>(_c.paused_tests);
         _opts.array_diffs     = _c.array_diffs;
         _opts.break_on        = static_cast<DTestBreak>(_c.break_on);
+        _opts.keep_temp       = static_cast<DTestKeepTemp>(_c.keep_temp);
 
         // the filter, copied
         if (_c.filter != nullptr)

@@ -20,12 +20,18 @@
 #include "test_defaults_tests.hpp"  // corresponding header
 
 // std
+#include <cerrno>   // ENOENT
 #include <cstdio>   // std::remove
+#include <cstdlib>  // std::free
 #include <cstring>  // std::memset
 #include <fstream>  // std::ifstream
 #include <iterator> // std::istreambuf_iterator
 #include <string>   // std::string
 #include <vector>   // std::vector
+// djinterp
+#include "djinterp/c/dstdlib.h"            // d_getenv_dup, d_unsetenv
+#include "djinterp/c/filesys/file_dir.h"   // d_dir_remove_all
+#include "djinterp/c/filesys/file_stat.h"  // d_dir_exists
 
 
 NS_DJINTERP
@@ -47,6 +53,9 @@ static_assert(static_cast<int>(dt::DTestBreak::attached) ==
 static_assert(static_cast<int>(dt::DTestBreak::always) ==
                   D_TEST_SUITE_BREAK_ALWAYS,
               "DTestBreak follows D_TEST_SUITE_BREAK_*");
+static_assert(static_cast<int>(dt::DTestKeepTemp::failed) ==
+                  D_TEST_SUITE_KEEP_TEMP_FAILED,
+              "DTestKeepTemp follows D_TEST_SUITE_KEEP_TEMP_*");
 
 namespace
 {
@@ -129,6 +138,37 @@ namespace
 
     // the debugger stop a test's checks see, read and given back
     int g_break_seen = -1;
+
+    // the directory a scoped test was given, and whether it saw its variable
+    std::string g_scope_dir;
+    bool        g_scope_env = false;
+
+    bool lf_scoped()
+    {
+        ++g_life.ran;
+
+        const char* const dir = d_test_temp_dir();
+
+        g_scope_dir = (dir != nullptr) ? dir : "";
+        D_TEST_REQUIRE(dir != nullptr);
+        D_TEST_REQUIRE(d_test_setenv("DTEST_SCOPE_CPP", "in"));
+
+        char* value = nullptr;
+
+        g_scope_env = ( (d_getenv_dup("DTEST_SCOPE_CPP", &value) == 0) &&
+                        (std::string(value) == "in") );
+        std::free(value);
+
+        return true;
+    }
+
+    bool lf_scoped_fails()
+    {
+        (void)lf_scoped();
+        D_TEST_EXPECT(1 + 1 == 3);
+
+        return true;
+    }
 
     bool lf_break_seen()
     {
@@ -785,6 +825,41 @@ bool tests_life_break()
     return ok;
 }
 
+// tests_life_scope
+//   a test's directory and variable are its own, undone as it ends; a failed
+// test's directory is kept and named when the run asks.
+bool tests_life_scope()
+{
+    bool                ok = true;
+    held                out;
+    dt::DTestOptionSet o  = quiet_options(out);
+    counts              c;
+
+    (void)d_unsetenv("DTEST_SCOPE_CPP");
+    life_reset();
+    g_scope_env = false;
+    c  = run_of(of("scope", { spec("scoped", &lf_scoped) }), o);
+    ok = D_TD_CHECK( (g_life.ran == 1) && (c.passed == 1) )            && ok;
+    ok = D_TD_CHECK(g_scope_env)                                       && ok;
+    ok = D_TD_CHECK(!g_scope_dir.empty())                              && ok;
+    ok = D_TD_CHECK(d_dir_exists(g_scope_dir.c_str()) == 0)            && ok;
+
+    char* value = nullptr;
+
+    ok = D_TD_CHECK(d_getenv_dup("DTEST_SCOPE_CPP", &value) == ENOENT) && ok;
+    std::free(value);
+
+    // kept, failed, and named in what the test said
+    o.keep_temp = dt::DTestKeepTemp::failed;
+    c  = run_of(of("scope", { spec("fails", &lf_scoped_fails) }), o);
+    ok = D_TD_CHECK(c.failed == 1)                                     && ok;
+    ok = D_TD_CHECK(has(c.said, "kept its temporary directory: "))     && ok;
+    ok = D_TD_CHECK(d_dir_exists(g_scope_dir.c_str()) != 0)            && ok;
+    ok = D_TD_CHECK(d_dir_remove_all(g_scope_dir.c_str()) == 0)        && ok;
+
+    return ok;
+}
+
 // tests_life_junit
 //   the JUnit report, written by a quiet run too.
 bool tests_life_junit()
@@ -833,7 +908,8 @@ bool tests_life_parse()
     char                a6[] = "--array-diffs=3";
     char                a7[] = "--report-junit=out.xml";
     char                a8[] = "--break=always";
-    char*               argv[] = { a0, a1, a2, a3, a4, a5, a6, a7, a8 };
+    char                a9[] = "--keep-temp=always";
+    char*               argv[] = { a0, a1, a2, a3, a4, a5, a6, a7, a8, a9 };
 
     ok = D_TD_CHECK(dt::run_timeout_ms(o) ==
                     static_cast<unsigned long>(
@@ -843,7 +919,10 @@ bool tests_life_parse()
     ok = D_TD_CHECK(dt::run_break(o) ==
                     static_cast<dt::DTestBreak>(
                         D_INTERNAL_TEST_SUITE_BREAK))                   && ok;
-    ok = D_TD_CHECK(dt::parse_command_line(9, argv, o) == 0)           && ok;
+    ok = D_TD_CHECK(dt::run_keep_temp(o) ==
+                    static_cast<dt::DTestKeepTemp>(
+                        D_INTERNAL_TEST_SUITE_KEEP_TEMP))               && ok;
+    ok = D_TD_CHECK(dt::parse_command_line(10, argv, o) == 0)          && ok;
     ok = D_TD_CHECK(dt::run_timeout_ms(o) == 250u)                     && ok;
     ok = D_TD_CHECK(dt::run_timeout_mode(o) ==
                     dt::DTestTimeoutMode::after)                        && ok;
@@ -855,6 +934,7 @@ bool tests_life_parse()
     ok = D_TD_CHECK(dt::run_array_diffs(o) == 3u)                      && ok;
     ok = D_TD_CHECK(dt::report_junit(o) == "out.xml")                  && ok;
     ok = D_TD_CHECK(dt::run_break(o) == dt::DTestBreak::always)        && ok;
+    ok = D_TD_CHECK(dt::run_keep_temp(o) == dt::DTestKeepTemp::always) && ok;
 
 #if !D_TEST_SUITE_HAS_WATCHDOG
     {

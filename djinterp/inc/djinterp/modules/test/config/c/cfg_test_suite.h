@@ -8,8 +8,9 @@
 * it rewrites the expected texts it compares against, how long a test may
 * run, whether listeners and hooks are built and what a failed hook does,
 * how a paused run reports, how much an arrays-equal failure says,
-* whether a failing check stops in a debugger, and what an exception check
-* does in a build without exceptions.
+* whether a failing check stops in a debugger, whether a test's temporary
+* directory is kept, and what an exception check does in a build without
+* exceptions.
 *
 *   targets:  modules/test/c/test_suite.h    -> D_INTERNAL_TEST_SUITE_*
 *             modules/test/cpp/test_options.hpp (the option set's defaults)
@@ -45,8 +46,8 @@
 * D_INTERNAL_TEST_SUITE_* where it is defined: what the report shows and where
 * it goes, colour and timing, stopping early, repeating, the update mode, time
 * limits and whether the watchdog and isolation are built, listeners and hooks,
-* paused tests, array diffs, the debugger stop, unchecked exception checks,
-* and the test djin.
+* paused tests, array diffs, the debugger stop, kept temporary directories,
+* unchecked exception checks, and the test djin.
 *
 *
 * requires:  C99   <--> C23, or
@@ -342,6 +343,20 @@
     #error "D_CFG_TEST_BREAK must be 0 never, 1 attached or 2 always"
 #endif
 
+// D_CFG_TEST_KEEP_TEMP
+//   brief: what becomes of a test's temporary directory (d_test_temp_dir)
+// when the test ends. Default 0, never kept: it is removed with all in it;
+// 1, kept when the test failed; 2, always kept. A kept one is named in a
+// note on its test.
+#ifndef D_CFG_TEST_KEEP_TEMP
+    #define D_CFG_TEST_KEEP_TEMP 0
+#endif  // D_CFG_TEST_KEEP_TEMP
+
+#if ( (D_CFG_NORM(D_CFG_TEST_KEEP_TEMP) < 0) ||                               \
+      (D_CFG_NORM(D_CFG_TEST_KEEP_TEMP) > 2) )
+    #error "D_CFG_TEST_KEEP_TEMP must be 0 never, 1 failed or 2 always"
+#endif
+
 // D_CFG_TEST_THROWS_UNCHECKED
 //   brief: what the C++ face's exception checks (test_throws.hpp) do in a
 // build without exceptions, where they cannot run their expression. Default
@@ -464,6 +479,10 @@
 // D_INTERNAL_TEST_SUITE_BREAK
 //   brief: the resolved debugger stop.
 #define D_INTERNAL_TEST_SUITE_BREAK           D_CFG_NORM(D_CFG_TEST_BREAK)
+
+// D_INTERNAL_TEST_SUITE_KEEP_TEMP
+//   brief: the resolved fate of a test's temporary directory.
+#define D_INTERNAL_TEST_SUITE_KEEP_TEMP       D_CFG_NORM(D_CFG_TEST_KEEP_TEMP)
 
 // D_INTERNAL_TEST_SUITE_THROWS_UNCHECKED
 //   brief: the resolved answer of an exception check that cannot run.

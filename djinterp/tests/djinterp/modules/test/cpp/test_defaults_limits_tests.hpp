@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/test/cpp/test_defaults_limits_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.03
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_TEST_DEFAULTS_LIMITS_TESTS_HPP
@@ -34,6 +34,7 @@ bool tests_limits_watchdog_quiet();
 bool tests_limits_isolate_kills();
 bool tests_limits_isolate_crash();
 bool tests_limits_isolate_results();
+bool tests_limits_isolate_scope();
 
 #ifdef DTEST_SPEC_MODE
 
@@ -70,6 +71,9 @@ inline dt::DModuleSpec limits_spec()
                     { "tests_limits_isolate_results",
                       "a child's checks, notes, skips and stop come back, "
                       "and are told", &tests_limits_isolate_results },
+                    { "tests_limits_isolate_scope",
+                      "a crashed child's directory is removed; its "
+                      "cleanups ran", &tests_limits_isolate_scope }
                 }
             },
         }

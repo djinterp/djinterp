@@ -15,10 +15,11 @@
 #include "./test_suite_limits_tests.h"  // corresponding header
 // std
 #include <signal.h>  // SIGABRT, SIGTRAP
-#include <stdio.h>   // FILE, tmpfile, snprintf
+#include <stdio.h>   // FILE, tmpfile, snprintf, fopen, fread
 #include <stdlib.h>  // abort, free, malloc
-#include <string.h>  // strstr
+#include <string.h>  // strstr, memcpy
 // djinterp
+#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
 #if !defined(_WIN32)
     // posix, for the watchdog's case, which meets it in a child process
@@ -597,6 +598,190 @@ d_internal_tests_test_suite_limits_has(
 
         return true;
     }
+
+    // dj_internal_tests_test_suite_limits_marks
+    //   variable: the outer test's directory, where the inner tests' child
+    // processes leave what the parent then reads.
+    static char dj_internal_tests_test_suite_limits_marks[1200];
+
+    /**
+     * @brief Writes a file in the outer test's directory, from a child.
+     *
+     * @param[in] _name  the file's name.
+     * @param[in] _text  what it holds.
+     */
+    static void
+    d_internal_tests_test_suite_limits_mark(
+        const char* _name,
+        const char* _text
+    )
+    {
+        char  path[1300] = {0};
+        FILE* file       = NULL;
+
+        (void)snprintf(path,
+                       sizeof(path),
+                       "%s/%s",
+                       dj_internal_tests_test_suite_limits_marks,
+                       _name);
+        file = fopen(path,
+                     "wb");
+
+        // a mark that could not be written is missed by the outer test
+        if (file)
+        {
+            (void)fputs(_text,
+                        file);
+            (void)fclose(file);
+        }
+
+        return;
+    }
+
+    /**
+     * @brief Reads a small file whole.
+     *
+     * @param[in] _path  the file.
+     * @return its text, the caller's to free; or `NULL`.
+     */
+    static char*
+    d_internal_tests_test_suite_limits_read(
+        const char* _path
+    )
+    {
+        char         text[1300] = {0};
+        FILE* const  file       = fopen(_path,
+                                        "rb");
+
+        // no file
+        if (!file)
+        {
+            return NULL;
+        }
+
+        const size_t got = fread(text,
+                                 1,
+                                 sizeof(text) - 1u,
+                                 file);
+
+        (void)fclose(file);
+        text[got] = '\0';
+
+        char* const copy = (char*)malloc(got + 1u);
+
+        // the copy, when there was room
+        if (copy)
+        {
+            memcpy(copy,
+                   text,
+                   got + 1u);
+        }
+
+        return copy;
+    }
+
+    // a cleanup the child runs as its test returns
+    static void
+    d_internal_tests_test_suite_limits_cleanup(
+        void* _context
+    )
+    {
+        (void)_context;
+        d_internal_tests_test_suite_limits_mark("cleaned",
+                                                "yes");
+
+        return;
+    }
+
+    // a test that makes its directory, names it, and crashes
+    static bool
+    d_internal_tests_test_suite_limits_dir_crash(void)
+    {
+        const char* const dir = d_test_temp_dir();
+
+        D_TEST_REQUIRE(dir != NULL);
+        d_internal_tests_test_suite_limits_mark("dir",
+                                                dir);
+        abort();
+    }
+
+    // a test that hands over a cleanup and returns
+    static bool
+    d_internal_tests_test_suite_limits_defers(void)
+    {
+        D_TEST_REQUIRE(d_test_defer(d_internal_tests_test_suite_limits_cleanup,
+                                    NULL));
+
+        return true;
+    }
+
+    /*
+    d_tests_test_suite_limits_isolate_scope
+      A test's scope, in a child process.
+      Tests the following:
+      - a child that made its directory and crashed leaves none: the parent
+        removes it by its name
+      - a child's cleanups run in the child as its test returns
+    */
+    bool
+    d_tests_test_suite_limits_isolate_scope(void)
+    {
+        static const struct dj_test_case_spec rows[] =
+        {
+            D_TEST_CASE(d_internal_tests_test_suite_limits_dir_crash,
+                        "makes its directory, then aborts"),
+            D_TEST_CASE(d_internal_tests_test_suite_limits_defers,
+                        "hands over a cleanup")
+        };
+        static const struct dj_test_block_spec blocks[] =
+        {
+            { "scope", "a child's scope", rows, 2, NULL, NULL, NULL, NULL }
+        };
+        static const struct dj_test_module_spec module =
+        {
+            "isolated", "a child's scope", blocks, 1, NULL, NULL
+        };
+
+        struct dj_test_summary summary  = {0};
+        const char* const      outer    = d_test_temp_dir();
+        char                   path[1300] = {0};
+
+        D_TEST_REQUIRE(outer != NULL);
+        (void)snprintf(dj_internal_tests_test_suite_limits_marks,
+                       sizeof(dj_internal_tests_test_suite_limits_marks),
+                       "%s",
+                       outer);
+
+        free(d_internal_tests_test_suite_limits_run(
+                 &module,
+                 D_TEST_SUITE_TIMEOUT_ISOLATE,
+                 NULL,
+                 NULL,
+                 &summary));
+        D_TEST_REQUIRE( (summary.tests == 2) &&
+                        (summary.tests_failed == 1) );
+
+        // the crashed child's directory, by the name it left
+        (void)snprintf(path,
+                       sizeof(path),
+                       "%s/dir",
+                       outer);
+
+        char* const dir = d_internal_tests_test_suite_limits_read(path);
+
+        D_TEST_REQUIRE(dir != NULL);
+        D_TEST_EXPECT(dir[0] != '\0');
+        D_TEST_EXPECT(!d_dir_exists(dir));
+        free(dir);
+
+        (void)snprintf(path,
+                       sizeof(path),
+                       "%s/cleaned",
+                       outer);
+        D_TEST_EXPECT(d_file_exists(path));
+
+        return true;
+    }
 #else
     bool
     d_tests_test_suite_limits_isolate_kills(void)
@@ -616,6 +801,14 @@ d_internal_tests_test_suite_limits_has(
 
     bool
     d_tests_test_suite_limits_isolate_results(void)
+    {
+        D_TEST_SKIP("built without D_CFG_TEST_ISOLATE");
+
+        return true;
+    }
+
+    bool
+    d_tests_test_suite_limits_isolate_scope(void)
     {
         D_TEST_SKIP("built without D_CFG_TEST_ISOLATE");
 

@@ -60,8 +60,9 @@
 * shows, whether each module prints its results table, a filter on test paths,
 * and where the report goes (a C stream, a dj_ostream, a path or nowhere); and
 * the run's settings: colour, timing, stopping early, repeating, the update
-* mode, time limits, listeners, hooks, paused tests, array diffs, and whether
-* a failing check stops in a debugger (--break).
+* mode, time limits, listeners, hooks, paused tests, array diffs, whether a
+* failing check stops in a debugger (--break), and whether a test's temporary
+* directory is kept (--keep-temp).
 * d_test_run_modules reads each from its command-line flag, and a report
 * builder's three more (output/test_report_runner.h); --help lists them.
 *   A run tells its listeners what happens in it, as the event alphabet's
@@ -141,6 +142,10 @@ TABLE OF CONTENTS
          1.  D_TEST_SUITE_BREAK_NEVER
          2.  D_TEST_SUITE_BREAK_ATTACHED
          3.  D_TEST_SUITE_BREAK_ALWAYS
+    13. Temporary directories
+         1.  D_TEST_SUITE_KEEP_TEMP_NEVER
+         2.  D_TEST_SUITE_KEEP_TEMP_FAILED
+         3.  D_TEST_SUITE_KEEP_TEMP_ALWAYS
 2.  TYPES
     -----
     1.  The suite and its summary
@@ -215,6 +220,7 @@ TABLE OF CONTENTS
 #include "../config/c/cfg_test_suite.h"            // the knobs
 #include "./test_event.h"                          // dj_test_listener_fn,
                                                    // D_TEST_EVENT_*
+#include "./test_scope.h"                          // d_test_temp_dir
 #include "./test_suite_options.h"                  // dj_test_suite_options
 // re_std
 #include "../../../../re_std/c/cstdint/dstdint.h"  // uint32_t, RE_STD_HAS_INT64
@@ -491,6 +497,25 @@ struct dj_ostream;
 //   constant: a failing check stops the program even with no debugger, which
 // then ends it as a breakpoint trap ends a program (SIGTRAP on POSIX).
 #define D_TEST_SUITE_BREAK_ALWAYS    2
+
+// 1.13   Temporary directories
+//------------------------------------------------------------------------------
+// 1.13.1
+// D_TEST_SUITE_KEEP_TEMP_NEVER
+//   constant: a test's temporary directory is removed as the test ends. The
+// default.
+#define D_TEST_SUITE_KEEP_TEMP_NEVER   0
+
+// 1.13.2
+// D_TEST_SUITE_KEEP_TEMP_FAILED
+//   constant: a failed test's temporary directory is kept, and named in a
+// note on the test; a passing test's is removed.
+#define D_TEST_SUITE_KEEP_TEMP_FAILED  1
+
+// 1.13.3
+// D_TEST_SUITE_KEEP_TEMP_ALWAYS
+//   constant: every test's temporary directory is kept, and named.
+#define D_TEST_SUITE_KEEP_TEMP_ALWAYS  2
 
 
 //==============================================================================
@@ -1392,9 +1417,9 @@ d_test_suite_take_stop(void);
     // members: show, table, filter, output, color, timing, time_unit,
     // stop_on_failure, max_failures, repeat, repeat_until, update,
     // timeout_ms, timeout_mode, listeners, hook_failure, paused_tests,
-    // array_diffs and break_on. A time limit's mode the build has not got is
-    // an unbuilt value: binding it is refused by name.
-    #define D_TEST_SUITE_ENV_VAR_COUNT  19u
+    // array_diffs, break_on and keep_temp. A time limit's mode the build has
+    // not got is an unbuilt value: binding it is refused by name.
+    #define D_TEST_SUITE_ENV_VAR_COUNT  20u
 
     /**
      * @brief The run's schema, for d_option_env_declare_all.

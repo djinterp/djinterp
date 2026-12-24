@@ -108,8 +108,12 @@ text_srcs="$text_srcs src/djinterp/c/memory/mem_source.c"
 text_srcs="$text_srcs src/djinterp/c/memory/mem_common.c"
 text_srcs="$text_srcs src/djinterp/c/util/timer/timer.c"
 text_srcs="$text_srcs src/djinterp/c/dtime.c src/djinterp/c/dstdlib.c"
-text_srcs="$text_srcs src/djinterp/c/filesys/file_common.c"
-text_srcs="$text_srcs src/djinterp/c/filesys/file_desc.c"
+# filesys's units, from the one list of them (filesys_sources.cmake): the
+# face's terminal test and the directories a test's scope makes
+while IFS= read -r unit; do
+    text_srcs="$text_srcs src/$unit"
+done < <(sed -n 's#^ *"\${[A-Za-z_]*}/\(djinterp/[^"]*\.c\)".*#\1#p' \
+             build/cmake/djinterp/filesys_sources.cmake)
 # what the formatter, the face and filesys call in text's core: float text,
 # dio, and the codec with the sinks it writes through
 text_srcs="$text_srcs src/djinterp/c/text/float_text.c src/djinterp/c/dio.c"

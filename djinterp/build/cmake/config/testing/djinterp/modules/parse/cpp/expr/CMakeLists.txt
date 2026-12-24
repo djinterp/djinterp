@@ -66,6 +66,8 @@ get_filename_component(_root
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${_root}/build/cmake/djinterp/standards.cmake")
+# filesys's units, the one list of them: DTest's face calls its directories
+include("${_root}/build/cmake/djinterp/filesys_sources.cmake")
 
 set(DJINTERP_PARSE_EXPR_FACE_CXX_LEVELS "98s;98;11;14;17;20;23;26" CACHE
     STRING "C++ levels the face suite is built and run at")
@@ -100,8 +102,7 @@ add_library(${_c_target} OBJECT
     "${_root}/src/djinterp/c/string_fn.c"
     "${_root}/src/djinterp/c/memory/dmemory.c"
     "${_root}/src/djinterp/c/util/timer/timer.c"
-    "${_root}/src/djinterp/c/filesys/file_common.c"
-    "${_root}/src/djinterp/c/filesys/file_desc.c"
+    ${DJINTERP_C_FILESYS_SOURCES}
     "${_root}/src/djinterp/modules/test/c/test_suite.c"
     # the core units the stream's format, DTest's face and filesys call:
     # float text for the locale's point, dio for a format's measure, and

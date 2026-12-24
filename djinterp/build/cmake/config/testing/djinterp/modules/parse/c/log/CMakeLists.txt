@@ -68,6 +68,8 @@ get_filename_component(_root
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${_root}/build/cmake/djinterp/standards.cmake")
+# filesys's units, the one list of them: DTest's face calls its directories
+include("${_root}/build/cmake/djinterp/filesys_sources.cmake")
 # the units of the tables below the log, compiled with the log
 include("${_root}/build/cmake/djinterp/log_codes.cmake")
 
@@ -132,13 +134,7 @@ set(_sources
     "${_c}/util/ostream/ostream.c"
     "${_c}/util/ostream/ostream_console.c"
     "${_c}/util/ostream/ostream_file.c"
-    "${_c}/filesys/file_open.c"
-    "${_c}/filesys/file_common.c"
-    "${_c}/filesys/file_desc.c"
-    "${_c}/filesys/file_io.c"
-    "${_c}/filesys/file_seek.c"
-    "${_c}/filesys/file_stat.c"
-    "${_c}/filesys/file_path.c"
+    ${DJINTERP_C_FILESYS_SOURCES}
     "${_c}/text/ostream_format.c"
     "${_c}/memory/mem_source.c"
     "${_c}/memory/mem_common.c"

@@ -415,6 +415,17 @@ enum class DTestBreak
     always   = 2
 };
 
+// DTestKeepTemp
+//   enum: whether a test's temporary directory is kept when the test ends,
+// value for value the C face's D_TEST_SUITE_KEEP_TEMP_*: never, when it
+// failed, or always.
+enum class DTestKeepTemp
+{
+    never  = 0,
+    failed = 1,
+    always = 2
+};
+
 // DTestOutputPack
 //   enum: what becomes of the report file once the run is done: `none` writes
 // it as it is; `compress` runs it through one codec; `archive` puts it in a
@@ -1047,6 +1058,7 @@ enum class DTestOption
     paused_tests,     // field<DTestPausedTests>
     array_diffs,      // field<std::size_t>    (differences listed, 1 to 64)
     break_on,         // field<DTestBreak>     (stop in a debugger)
+    keep_temp,        // field<DTestKeepTemp>  (keep a test's directory)
 
     // formats ({key} placeholder templates)
     format_test,      // field<std::string>
@@ -1153,6 +1165,8 @@ struct DTestOptionSet
           array_diffs(
               static_cast<std::size_t>(D_INTERNAL_TEST_SUITE_ARRAY_DIFFS)),
           break_on(static_cast<DTestBreak>(D_INTERNAL_TEST_SUITE_BREAK)),
+          keep_temp(
+              static_cast<DTestKeepTemp>(D_INTERNAL_TEST_SUITE_KEEP_TEMP)),
           report_junit(),
           format_test("{index}. {name} [{status}] {duration}"),
           format_module("{name}"),
@@ -1236,6 +1250,7 @@ struct DTestOptionSet
     DTestPausedTests        paused_tests;     // paused_tests
     std::size_t             array_diffs;      // array_diffs
     DTestBreak              break_on;         // break_on
+    DTestKeepTemp           keep_temp;        // keep_temp
     std::string             report_junit;     // report_junit
     std::string             format_test;      // format_test
     std::string             format_module;    // format_module
@@ -1370,6 +1385,9 @@ NS_INTERNAL
     D_INTERNAL_TEST_SLOT(break_on,
                          break_on,
                          DTestBreak)
+    D_INTERNAL_TEST_SLOT(keep_temp,
+                         keep_temp,
+                         DTestKeepTemp)
     D_INTERNAL_TEST_SLOT(format_test,
                          format_test,
                          std::string)
@@ -1547,6 +1565,10 @@ D_INTERNAL_TEST_RO(run_break,
                    DTestOption::break_on,
                    break_on,
                    DTestBreak)
+D_INTERNAL_TEST_RO(run_keep_temp,
+                   DTestOption::keep_temp,
+                   keep_temp,
+                   DTestKeepTemp)
 D_INTERNAL_TEST_RO(format_test,
                    DTestOption::format_test,
                    format_test,

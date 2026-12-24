@@ -17,13 +17,13 @@
 #     add_subdirectory(<this directory> <binary directory>)
 #
 #   DTest's C face is the framework's library, djinterp_c_test, where the
-# enclosing project defines it; standing alone, the leaf compiles its
-# source, test_suite.c, at each level itself, with the stream DTest writes
-# its report to (ostream.c, ostream_format.c), the memory source that
-# stream's formatter falls back on (mem_source.c, mem_common.c), and what
-# its run settings call: the runtime's portable forms (dstdlib.c, dtime.c,
-# string_fn.c, dmemory.c), the timer (timer.c), filesys's terminal test
-# (file_common.c, file_desc.c), and the core units the formatter and the face
+# enclosing project defines it; standing alone, the leaf compiles its source,
+# test_suite.c, at each level itself, with the stream DTest writes its report
+# to (ostream.c, ostream_format.c), the memory source that stream's formatter
+# falls back on (mem_source.c, mem_common.c), and what its run settings call:
+# the runtime's portable forms (dstdlib.c, dtime.c, string_fn.c, dmemory.c),
+# the timer (timer.c), filesys's terminal test and directories
+# (filesys_sources.cmake's list), and the core units the formatter and the face
 # call (float_text.c, dio.c, utf.c, sink_common.c).
 #
 #   cache:  DJINTERP_PARSE_EXPR_C_LEVELS  C levels to build the suite at
@@ -69,6 +69,8 @@ get_filename_component(_root
 # whether the compiler builds a level as itself, asked of every level
 # below; the enclosing project has it already
 include("${_root}/build/cmake/djinterp/standards.cmake")
+# filesys's units, the one list of them: DTest's face calls its directories
+include("${_root}/build/cmake/djinterp/filesys_sources.cmake")
 
 set(DJINTERP_PARSE_EXPR_C_LEVELS "99;11;17;23" CACHE STRING
     "C levels the expression core's suite is built and run at")
@@ -99,8 +101,7 @@ else()
         "${_root}/src/djinterp/c/string_fn.c"
         "${_root}/src/djinterp/c/memory/dmemory.c"
         "${_root}/src/djinterp/c/util/timer/timer.c"
-        "${_root}/src/djinterp/c/filesys/file_common.c"
-        "${_root}/src/djinterp/c/filesys/file_desc.c"
+        ${DJINTERP_C_FILESYS_SOURCES}
         # the core units the stream's format, DTest's face and filesys call:
         # float text for the locale's point, dio for a format's measure, and
         # text's codec with the sinks it writes through

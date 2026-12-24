@@ -1196,6 +1196,13 @@ none</td>
 (<code>DTestBreak</code>: <code>never</code>, <code>attached</code>,
 <code>always</code>)</td>
 </tr>
+<tr class="even">
+<td><code>DTestOption::keep_temp</code></td>
+<td><code>keep_temp</code></td>
+<td>whether a test's temporary directory is kept
+(<code>DTestKeepTemp</code>: <code>never</code>, <code>failed</code>,
+<code>always</code>)</td>
+</tr>
 </tbody>
 </table>
 <p>The run's settings, from <code>color</code> on, are the C face's
@@ -1213,9 +1220,9 @@ from <code>d_test_suite_options_load</code>: the knobs, or with
 accessors are <code>run_timeout_ms</code>,
 <code>run_timeout_mode</code>, <code>run_listeners</code>,
 <code>run_hook_failure</code>, <code>run_paused_tests</code>,
-<code>run_array_diffs</code>, <code>report_junit</code> and
-<code>run_break</code>; 12.8 and 12.9 say what each does in both
-faces.</p>
+<code>run_array_diffs</code>, <code>report_junit</code>,
+<code>run_break</code> and <code>run_keep_temp</code>; 12.8 and 12.9
+say what each does in both faces.</p>
 <p>The <code>ostream</code> slot reaches every console writer the
 options drive: <code>run_module</code> and <code>run_suite</code> with
 an option set (the six-kind tree, the report and the <code>|...|</code>
@@ -2089,8 +2096,9 @@ as the options' members, <code>show</code>, <code>table</code>,
 <code>repeat</code>, <code>repeat_until</code>, <code>update</code>,
 <code>timeout_ms</code>, <code>timeout_mode</code>,
 <code>listeners</code>, <code>hook_failure</code>,
-<code>paused_tests</code>, <code>array_diffs</code> and
-<code>break_on</code> (<code>d_test_suite_env_vars</code>), with the counters' four
+<code>paused_tests</code>, <code>array_diffs</code>,
+<code>break_on</code> and <code>keep_temp</code>
+(<code>d_test_suite_env_vars</code>), with the counters' four
 (<code>test_counter.h</code>, section 4) beside them, each default its
 knob. A file, a script, the environment or the command line sets them
 by their full names: <code>test.color = never</code>,
@@ -2172,6 +2180,12 @@ it guards</td>
 <td><code>D_CFG_TEST_BREAK</code> (0, never)</td>
 <td>stop in a debugger at a failing check (12.9); the bare flag is
 <code>attached</code></td>
+</tr>
+<tr class="odd">
+<td><code>keep_temp</code></td>
+<td><code>--keep-temp=never|failed|always</code></td>
+<td><code>D_CFG_TEST_KEEP_TEMP</code> (0, never)</td>
+<td>keep a test's temporary directory, and name it (12.9)</td>
 </tr>
 </tbody>
 </table>
@@ -2273,8 +2287,8 @@ make one that any source of the events can feed. It needs the
 listeners built (<code>D_CFG_TEST_LISTENERS</code> 1).</p>
 <h3 id="129-finding-a-failure-added-2026-12-22">12.9 Finding a failure
 (added 2026-12-22)</h3>
-<p>What a run offers for finding out why a test failed, the same in
-both faces.</p>
+<p>What a run offers for finding out why a test failed, and for keeping
+one test from another, the same in both faces.</p>
 <p><strong>Breaking into a debugger.</strong> With
 <code>--break</code>, a failing check a test makes stops the program in
 the debugger attached to it, at the check, with the test's frames
@@ -2321,6 +2335,32 @@ counts nothing, or, with <code>D_CFG_TEST_THROWS_UNCHECKED</code> 1,
 fails, so a suite that must check them cannot pass unchecked. The
 message beside a check is <code>d_test_suite_require_msg</code>'s,
 which any check that is more than an expression can use.</p>
+<p><strong>A test's scope.</strong> <code>test_scope.h</code>, which
+<code>test_suite.h</code> includes, lets a test change what it runs in
+for its length only. <code>d_test_temp_dir()</code> gives the test a
+directory of its own, made empty at the first call and the same at
+each after; <code>d_test_setenv(name, value)</code> sets an environment
+variable, or removes it for <code>NULL</code> or <code>""</code>;
+<code>d_test_chdir(path)</code> moves the working directory; and
+<code>d_test_defer(fn, context)</code> hands over a cleanup. As the
+test ends, after its <code>after_each</code>, each is undone, the last
+first: the cleanups are called, the variables and the working
+directory are as they were, and the directory is removed with all in
+it. What a block's or module's <code>setup</code> changes lasts until
+the run ends. With <code>--keep-temp=failed</code> a failed test's
+directory is kept, and <code>always</code> keeps every one; a kept
+directory is named in a note on its test, <code>kept its temporary
+directory: PATH</code>, and is the reader's to remove. Each run's
+directories sit in one it makes in the system's temporary directory
+(<code>d_dir_temp</code>), named <code>dtest-</code> and a number,
+removed as the run ends unless something kept is in it. A test in a
+child process (<code>isolate</code>) runs its own cleanups in the
+child, and the parent removes the child's directory by its name, so
+one that crashed leaves nothing behind. Outside a run these calls do
+nothing and answer <code>false</code> or <code>NULL</code>. A runner
+that is neither face's opens and closes the scopes itself with
+<code>d_test_scope_open</code> and <code>d_test_scope_close</code>.
+Scopes are not thread-safe, as a suite is not.</p>
 <hr />
 <h2 id="13-dtests-frozen-api-2026-11-06">13. DTest's frozen API
 (2026-11-06)</h2>

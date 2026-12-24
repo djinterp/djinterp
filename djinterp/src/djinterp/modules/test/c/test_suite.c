@@ -46,8 +46,11 @@
 // djinterp
 #include "../../../../../inc/djinterp/c/djinterp.h"  // framework root
 #include "../../../../../inc/djinterp/c/dckdint.h"  // d_ckd_mul, d_ckd_add
-#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy
+#include "../../../../../inc/djinterp/c/dstdlib.h"  // d_getenv_copy, d_setenv
 #include "../../../../../inc/djinterp/c/filesys/file_desc.h"  // is a terminal
+#include "../../../../../inc/djinterp/c/filesys/file_dir.h"  // d_dir_create, d_dir_remove_all
+#include "../../../../../inc/djinterp/c/filesys/file_stat.h"  // d_dir_exists
+#include "../../../../../inc/djinterp/c/filesys/file_temp.h"  // d_dir_temp
 #include "../../../../../inc/djinterp/c/text/ostream_format.h"  // d_ostream_vprintf
 #include "../../../../../inc/djinterp/c/util/ostream/ostream.h"  // d_ostream_write
 #include "../../../../../inc/djinterp/c/util/timer/timer.h"  // d_clock_ns
@@ -167,6 +170,8 @@ struct dj_test_suite_node
     bool          paused;         // a test a paused run reached
     bool          omitted;        // a paused test left out of the report
     bool          ended;          // a module or block whose end was told
+    bool          scoped;         // a test whose scope is open (test_scope.h)
+    size_t        scope;          // that scope's depth
 };
 
 // dj_test_suite_listener
@@ -238,6 +243,7 @@ struct dj_test_suite
     unsigned long                  row_limit;        // the spec row's own limit
     void*                          junit;            // the JUnit report's state
     void*                          watchdog;         // the watchdog's state
+    size_t                         scope;            // the run's scope's depth
 };
 
 // dj_internal_test_suite_current
@@ -1054,6 +1060,45 @@ d_internal_test_suite_hold_limit(
 }
 
 /**
+ * @brief Ends a test's scope (test_scope.h), the last change first, and names
+ *        its directory in a note on the test when the run keeps it.
+ *
+ * @param[in,out] _suite   the suite, with the test open.
+ * @param[in]     _index   the test.
+ * @param[in]     _failed  whether the test failed.
+ */
+static
+void
+d_internal_test_suite_close_scope(
+    struct dj_test_suite* _suite,
+    size_t                _index,
+    bool                  _failed
+)
+{
+    // a test whose scope never opened
+    if (!_suite->nodes[_index].scoped)
+    {
+        return;
+    }
+
+    _suite->nodes[_index].scoped = false;
+
+    const char* const kept = d_test_scope_close(_suite->nodes[_index].scope,
+                                                _failed,
+                                                _suite->options.keep_temp);
+
+    // a directory kept, named
+    if (kept)
+    {
+        (void)d_test_suite_note(_suite,
+                                "kept its temporary directory: %s",
+                                kept);
+    }
+
+    return;
+}
+
+/**
  * @brief Ends the open test: takes its time, runs the block's after_each,
  *        holds it to its time limit, counts a failure towards the run's
  *        stop, and tells the listeners how it ended.
@@ -1139,6 +1184,11 @@ d_internal_test_suite_close_test(
     const bool failed  = ( (!skipped) &&
                            ( (test->checks_failed != 0) ||
                              (test->checks == 0) ) );
+
+    d_internal_test_suite_close_scope(_suite,
+                                      index,
+                                      failed);
+    test = &_suite->nodes[index];
 
     if (failed)
     {
@@ -1497,6 +1547,12 @@ d_internal_test_suite_begin_test(
     d_internal_test_suite_fire_node(_suite,
                                     D_TEST_EVENT_TEST_START,
                                     _index);
+
+    // the test's scope, before its hook, so what the hook changes is the
+    // test's (test_scope.h)
+    test         = &_suite->nodes[_index];
+    test->scope  = d_test_scope_open();
+    test->scoped = (test->scope != D_INTERNAL_TEST_SUITE_NONE);
 
     // a failed before_each guards the test, as the options say
     if (!d_internal_test_suite_hook(_suite->block_hooks.before_each))
@@ -2463,6 +2519,9 @@ d_test_suite_new(void)
     suite->block_last  = D_INTERNAL_TEST_SUITE_NONE;
     suite->module_last = D_INTERNAL_TEST_SUITE_NONE;
 
+    // the run's scope, which a setup's changes last for (test_scope.h)
+    suite->scope       = d_test_scope_open();
+
     return suite;
 }
 
@@ -2505,6 +2564,11 @@ d_test_suite_free(
     free(_suite->module_guard);
     d_test_junit_free((struct dj_test_junit*)_suite->junit);
     d_internal_test_suite_unwatch(_suite);
+
+    // the run's scope, and any of its tests' left open, closed
+    (void)d_test_scope_close(_suite->scope,
+                             false,
+                             _suite->options.keep_temp);
 
     // a spec run in progress must not reach a freed suite
     if (dj_internal_test_suite_current == _suite)
@@ -2560,6 +2624,7 @@ d_test_suite_options_init(
     _options->split           = D_TEST_SUITE_SPLIT_WHOLE_RUN;
     _options->output_file     = NULL;
     _options->break_on        = D_INTERNAL_TEST_SUITE_BREAK;
+    _options->keep_temp       = D_INTERNAL_TEST_SUITE_KEEP_TEMP;
 
     return;
 }
@@ -2619,6 +2684,8 @@ d_internal_test_suite_usage(
         "  --break[=WHEN]      stop in a debugger at a failing check: never\n"
         "                      (the default), attached (the bare flag)\n"
         "                      or always\n"
+        "  --keep-temp=WHEN    keep a test's temporary directory: never\n"
+        "                      (the default), failed or always\n"
         "  --document=FORMAT   a report builder's document: text (the\n"
         "                      default, none), pdf, html, markdown, tex,\n"
         "                      wiki or xml; a builder writes PDF\n"
@@ -2893,6 +2960,8 @@ d_internal_test_suite_parse_run_setting(
     static const char* const paused[] = { "report", "omit", NULL };
     static const char* const breaks[] = { "never", "attached", "always",
                                           NULL };
+    static const char* const keeps[]  = { "never", "failed", "always",
+                                          NULL };
 
     if (strcmp(_arg,
                "--no-listeners") == 0)
@@ -2919,6 +2988,18 @@ d_internal_test_suite_parse_run_setting(
             d_internal_test_suite_parse_word(_arg + 8,
                                              breaks,
                                              &_options->break_on);
+
+        return (good) ? 1 : 0;
+    }
+
+    if (strncmp(_arg,
+                "--keep-temp=",
+                12) == 0)
+    {
+        const bool good =
+            d_internal_test_suite_parse_word(_arg + 12,
+                                             keeps,
+                                             &_options->keep_temp);
 
         return (good) ? 1 : 0;
     }
@@ -4352,12 +4433,17 @@ d_internal_test_suite_selected(
         size_t                          _records
     )
     {
-        struct dj_test_suite_writer out    = { NULL, 0, 0, false };
-        const size_t                index  = _suite->open_test;
-        const size_t                checks = _suite->nodes[index].checks;
-        const size_t                failed =
+        struct dj_test_suite_writer out     = { NULL, 0, 0, false };
+        const size_t                index   = _suite->open_test;
+        const size_t                checks  = _suite->nodes[index].checks;
+        const size_t                failed  =
             _suite->nodes[index].checks_failed;
+        const size_t                changes = d_test_scope_changes();
         const bool                  returned = _case->fn();
+
+        // its own changes undone, its cleanups run; its directory is left
+        // for the parent
+        d_test_scope_unwind(changes);
         const struct dj_test_suite_node* const test = &_suite->nodes[index];
         const int32_t header[5] =
         {
@@ -4771,6 +4857,9 @@ d_internal_test_suite_selected(
         struct dj_test_suite_writer in      = { NULL, 0, 0, false };
         int                         fds[2]  = { -1, -1 };
 
+        // the run's directory first, so a directory the child makes is one
+        // this process finds and removes (test_scope.h)
+        (void)d_test_scope_before_fork();
         fflush(NULL);
 
         // no pipe, or no child: the test runs here
@@ -9592,6 +9681,14 @@ d_test_suite_take_stop(void)
         { "always",   (int64_t)D_TEST_SUITE_BREAK_ALWAYS }
     };
 
+    static const struct dj_option_env_name
+    dj_internal_keep_names[] =
+    {
+        { "never",  (int64_t)D_TEST_SUITE_KEEP_TEMP_NEVER },
+        { "failed", (int64_t)D_TEST_SUITE_KEEP_TEMP_FAILED },
+        { "always", (int64_t)D_TEST_SUITE_KEEP_TEMP_ALWAYS }
+    };
+
     // dj_internal_suite_env_vars
     //   constant: the schema, each default pinned to its knob, in the order
     // of D_TEST_SUITE_ENV_VAR_COUNT's list.
@@ -9687,7 +9784,12 @@ d_test_suite_take_stop(void)
                                  dj_internal_break_names,
                                  D_CFG_TEST_BREAK,
                                  "stop in a debugger at a failing check: "
-                                 "never, attached or always")
+                                 "never, attached or always"),
+        D_OPTION_ENV_CHOICE_KNOB("keep_temp",
+                                 dj_internal_keep_names,
+                                 D_CFG_TEST_KEEP_TEMP,
+                                 "keep a test's temporary directory: never, "
+                                 "failed or always")
     };
 
     // D_INTERNAL_TEST_SUITE_DJIN_ROWS
@@ -10073,6 +10175,11 @@ d_test_suite_take_stop(void)
                                     _scope,
                                     "break_on",
                                     (int64_t)_out->break_on);
+        _out->keep_temp       = (int)d_internal_test_suite_env_int(
+                                    _env,
+                                    _scope,
+                                    "keep_temp",
+                                    (int64_t)_out->keep_temp);
         _out->filter          = d_internal_test_suite_env_text(_env,
                                                                _scope,
                                                                "filter");
@@ -10091,5 +10198,680 @@ d_test_suite_take_stop(void)
         return true;
     }
 
-
 #endif  // D_INTERNAL_TEST_SUITE_MACHINE && RE_STD_HAS_INT64
+
+
+//==============================================================================
+// 9.  A TEST'S SCOPE
+//==============================================================================
+
+// D_INTERNAL_TEST_SCOPE_DEFER
+//   constant: a change that is a cleanup handed over (d_test_defer).
+#define D_INTERNAL_TEST_SCOPE_DEFER  0
+
+// D_INTERNAL_TEST_SCOPE_ENV
+//   constant: a change that is an environment variable set or removed.
+#define D_INTERNAL_TEST_SCOPE_ENV    1
+
+// D_INTERNAL_TEST_SCOPE_CWD
+//   constant: a change that is the working directory moved.
+#define D_INTERNAL_TEST_SCOPE_CWD    2
+
+// D_INTERNAL_TEST_SCOPE_NONE
+//   constant: no scope, as d_test_scope_open answers when it could not open
+// one.
+#define D_INTERNAL_TEST_SCOPE_NONE   ((size_t)-1)
+
+// dj_internal_test_scope_change
+//   struct: one change a scope holds, and how to undo it.
+struct dj_internal_test_scope_change
+{
+    int             kind;     // D_INTERNAL_TEST_SCOPE_*
+    fn_test_cleanup fn;       // a cleanup's function
+    void*           context;  // its context
+    char*           name;     // a variable's name
+    char*           before;   // its value, or the directory, before; or NULL
+};
+
+// dj_internal_test_scope_frame
+//   struct: one open scope: where its changes start, its number, which names
+// its directory, and the directory once made.
+struct dj_internal_test_scope_frame
+{
+    size_t mark;    // the changes below it are an outer scope's
+    size_t number;  // its directory's name in the run's
+    char*  dir;     // its directory, once made; or NULL
+};
+
+// dj_internal_test_scope
+//   variable: the scopes open and their changes, the run's directory once
+// made, and the number the next scope takes.
+static struct
+{
+    struct dj_internal_test_scope_change* changes;   // every change, in order
+    size_t                                count;     // how many
+    size_t                                room;      // room for how many
+    struct dj_internal_test_scope_frame*  frames;    // the open scopes
+    size_t                                depth;     // how many are open
+    size_t                                rooms;     // room for how many
+    size_t                                number;    // the last number taken
+    char*                                 base;      // the run's directory
+    bool                                  kept;      // whether one was kept
+    char*                                 named;     // a kept path, given back
+} dj_internal_test_scope = { NULL, 0, 0, NULL, 0, 0, 0, NULL, false, NULL };
+
+/**
+ * @brief Copies a string for the scope to own.
+ *
+ * @param[in] _text  the string; may be `NULL`.
+ * @return the copy; `NULL` for `NULL`, or when out of memory.
+ */
+static
+char*
+d_internal_test_scope_strdup(
+    const char* _text
+)
+{
+    // nothing to copy
+    if (!_text)
+    {
+        return NULL;
+    }
+
+    const size_t length = strlen(_text) + 1u;
+    char* const  copy   = (char*)malloc(length);
+
+    // a copy, when there was room
+    if (copy)
+    {
+        memcpy(copy,
+               _text,
+               length);
+    }
+
+    return copy;
+}
+
+/**
+ * @brief Adds a change to the open scope.
+ *
+ * @param[in] _change  the change, whose strings the scope owns once added.
+ * @return `true` when it was added; `false` when out of memory, and its
+ *         strings are still the caller's.
+ */
+static
+bool
+d_internal_test_scope_add(
+    struct dj_internal_test_scope_change _change
+)
+{
+    // room for one more, doubled when full
+    if (dj_internal_test_scope.count == dj_internal_test_scope.room)
+    {
+        const size_t room = (dj_internal_test_scope.room == 0u)
+                                ? 8u
+                                : dj_internal_test_scope.room * 2u;
+        struct dj_internal_test_scope_change* const grown =
+            (struct dj_internal_test_scope_change*)realloc(
+                dj_internal_test_scope.changes,
+                room * sizeof(*grown));
+
+        // no room: the change is not kept
+        if (!grown)
+        {
+            return false;
+        }
+
+        dj_internal_test_scope.changes = grown;
+        dj_internal_test_scope.room    = room;
+    }
+
+    dj_internal_test_scope.changes[dj_internal_test_scope.count] = _change;
+    dj_internal_test_scope.count++;
+
+    return true;
+}
+
+/**
+ * @brief Undoes one change and frees what it held.
+ *
+ * @param[in,out] _change  the change.
+ */
+static
+void
+d_internal_test_scope_undo(
+    struct dj_internal_test_scope_change* _change
+)
+{
+    switch (_change->kind)
+    {
+        case D_INTERNAL_TEST_SCOPE_DEFER:
+            _change->fn(_change->context);
+            break;
+
+        case D_INTERNAL_TEST_SCOPE_ENV:
+            // its value again, or unset again
+            if (_change->before)
+            {
+                (void)d_setenv(_change->name,
+                               _change->before);
+            }
+            else
+            {
+                (void)d_unsetenv(_change->name);
+            }
+            break;
+
+        case D_INTERNAL_TEST_SCOPE_CWD:
+            (void)d_dir_set_current(_change->before);
+            break;
+
+        default:
+            break;
+    }
+
+    free(_change->name);
+    free(_change->before);
+    _change->name   = NULL;
+    _change->before = NULL;
+
+    return;
+}
+
+/**
+ * @brief Makes the run's directory, once: dtest- and a number, in the
+ *        system's temporary directory.
+ *
+ * @return `true` when it is there.
+ */
+static
+bool
+d_internal_test_scope_base(void)
+{
+    char where[1024] = {0};
+
+    // made already
+    if (dj_internal_test_scope.base)
+    {
+        return true;
+    }
+
+    // the system's temporary directory
+    if (!d_dir_temp(where,
+                    sizeof(where)))
+    {
+        return false;
+    }
+
+    // a name no other run has, a few tries
+    for (unsigned attempt = 0u; attempt < 16u; attempt++)
+    {
+        char           name[64]   = {0};
+        char           path[1100] = {0};
+        const uint64_t now        = d_clock_ns();
+
+        (void)snprintf(name,
+                       sizeof(name),
+                       "dtest-%08lx%04x",
+                       (unsigned long)((now / 1000u) & 0xffffffffu),
+                       (unsigned)( ((uintptr_t)&dj_internal_test_scope >> 4) +
+                                   attempt ) & 0xffffu);
+
+        // the path, then the directory, which must be new
+        if (!d_dir_entry_path(path,
+                              sizeof(path),
+                              where,
+                              name))
+        {
+            return false;
+        }
+
+        if (d_dir_create(path,
+                         0700u) == 0)
+        {
+            dj_internal_test_scope.base = d_internal_test_scope_strdup(path);
+
+            // a directory made that cannot be named is removed again
+            if (!dj_internal_test_scope.base)
+            {
+                (void)d_dir_remove_all(path);
+
+                return false;
+            }
+
+            return true;
+        }
+
+        // anything but a name taken ends the tries
+        if (errno != EEXIST)
+        {
+            return false;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief A scope's directory's path: its number, in the run's directory.
+ *
+ * @param[in]  _frame  the scope.
+ * @param[out] _path   receives the path.
+ * @param[in]  _size   its size.
+ * @return `true` when the run's directory is there and the path fit.
+ */
+static
+bool
+d_internal_test_scope_dir_path(
+    const struct dj_internal_test_scope_frame* _frame,
+    char*                                      _path,
+    size_t                                     _size
+)
+{
+    char name[32] = {0};
+
+    // no run's directory: no scope's
+    if (!dj_internal_test_scope.base)
+    {
+        return false;
+    }
+
+    (void)snprintf(name,
+                   sizeof(name),
+                   "%lu",
+                   (unsigned long)_frame->number);
+
+    return (d_dir_entry_path(_path,
+                             _size,
+                             dj_internal_test_scope.base,
+                             name) != NULL);
+}
+
+/**
+ * @brief Ends one scope's directory: removed, or kept and named.
+ *
+ * @param[in,out] _frame   the scope.
+ * @param[in]     _failed  whether what it held failed.
+ * @param[in]     _keep    D_TEST_SUITE_KEEP_TEMP_*.
+ * @return `true` when the directory was there and kept.
+ */
+static
+bool
+d_internal_test_scope_end_dir(
+    struct dj_internal_test_scope_frame* _frame,
+    bool                                 _failed,
+    int                                  _keep
+)
+{
+    char       path[1200] = {0};
+    const bool keep       = ( (_keep == D_TEST_SUITE_KEEP_TEMP_ALWAYS) ||
+                              ( (_keep == D_TEST_SUITE_KEEP_TEMP_FAILED) &&
+                                (_failed) ) );
+    bool       kept       = false;
+
+    free(_frame->dir);
+    _frame->dir = NULL;
+
+    // the directory, by its name: a child process may have made it
+    if ( (d_internal_test_scope_dir_path(_frame,
+                                         path,
+                                         sizeof(path))) &&
+         (d_dir_exists(path)) )
+    {
+        if (keep)
+        {
+            free(dj_internal_test_scope.named);
+            dj_internal_test_scope.named = d_internal_test_scope_strdup(path);
+            dj_internal_test_scope.kept  = true;
+            kept                         = true;
+        }
+        else
+        {
+            (void)d_dir_remove_all(path);
+        }
+    }
+
+    return kept;
+}
+
+/*
+d_test_scope_open
+  A scope opens even with no run's directory: the directory is made only when
+a test asks for one.
+*/
+size_t
+d_test_scope_open(void)
+{
+    // room for one more scope
+    if (dj_internal_test_scope.depth == dj_internal_test_scope.rooms)
+    {
+        const size_t rooms = (dj_internal_test_scope.rooms == 0u)
+                                 ? 8u
+                                 : dj_internal_test_scope.rooms * 2u;
+        struct dj_internal_test_scope_frame* const grown =
+            (struct dj_internal_test_scope_frame*)realloc(
+                dj_internal_test_scope.frames,
+                rooms * sizeof(*grown));
+
+        if (!grown)
+        {
+            return D_INTERNAL_TEST_SCOPE_NONE;
+        }
+
+        dj_internal_test_scope.frames = grown;
+        dj_internal_test_scope.rooms  = rooms;
+    }
+
+    struct dj_internal_test_scope_frame* const frame =
+        &dj_internal_test_scope.frames[dj_internal_test_scope.depth];
+
+    dj_internal_test_scope.number++;
+    frame->mark   = dj_internal_test_scope.count;
+    frame->number = dj_internal_test_scope.number;
+    frame->dir    = NULL;
+
+    return dj_internal_test_scope.depth++;
+}
+
+/*
+d_test_scope_close
+  Scopes inside the one closed, left open, close with it, the innermost first,
+under the same verdict; only the closed scope's kept path is given back.
+*/
+const char*
+d_test_scope_close(
+    size_t _depth,
+    bool   _failed,
+    int    _keep
+)
+{
+    bool kept = false;
+
+    // no such scope
+    if (_depth >= dj_internal_test_scope.depth)
+    {
+        return NULL;
+    }
+
+    // the innermost first, each change undone, the last first
+    while (dj_internal_test_scope.depth > _depth)
+    {
+        struct dj_internal_test_scope_frame* const frame =
+            &dj_internal_test_scope.frames[dj_internal_test_scope.depth - 1u];
+
+        while (dj_internal_test_scope.count > frame->mark)
+        {
+            dj_internal_test_scope.count--;
+            d_internal_test_scope_undo(
+                &dj_internal_test_scope.changes[dj_internal_test_scope.count]);
+        }
+
+        kept = d_internal_test_scope_end_dir(frame,
+                                             _failed,
+                                             _keep);
+        dj_internal_test_scope.depth--;
+    }
+
+    // the outermost closed: the run's directory goes, unless one is kept in
+    // it; then it goes only if what was kept has gone already
+    if (dj_internal_test_scope.depth == 0u)
+    {
+        if (dj_internal_test_scope.base)
+        {
+            (void)( (dj_internal_test_scope.kept)
+                        ? d_dir_remove(dj_internal_test_scope.base)
+                        : d_dir_remove_all(dj_internal_test_scope.base) );
+        }
+
+        free(dj_internal_test_scope.base);
+        dj_internal_test_scope.base = NULL;
+        dj_internal_test_scope.kept = false;
+    }
+
+    return (kept) ? dj_internal_test_scope.named : NULL;
+}
+
+/*
+d_test_scope_changes
+  The count of changes every open scope holds together.
+*/
+size_t
+d_test_scope_changes(void)
+{
+    return dj_internal_test_scope.count;
+}
+
+/*
+d_test_scope_unwind
+  A count above the changes held undoes nothing.
+*/
+void
+d_test_scope_unwind(
+    size_t _changes
+)
+{
+    // the last first, down to the count given
+    while (dj_internal_test_scope.count > _changes)
+    {
+        dj_internal_test_scope.count--;
+        d_internal_test_scope_undo(
+            &dj_internal_test_scope.changes[dj_internal_test_scope.count]);
+    }
+
+    return;
+}
+
+/*
+d_test_scope_before_fork
+  The run's directory, made now if a test has not asked for one yet.
+*/
+bool
+d_test_scope_before_fork(void)
+{
+    return d_internal_test_scope_base();
+}
+
+/*
+d_test_defer
+  The cleanup is the open scope's.
+*/
+bool
+d_test_defer(
+    fn_test_cleanup _fn,
+    void*           _context
+)
+{
+    struct dj_internal_test_scope_change change =
+        { D_INTERNAL_TEST_SCOPE_DEFER, NULL, NULL, NULL, NULL };
+
+    // outside a run, or no cleanup
+    if ( (dj_internal_test_scope.depth == 0u) ||
+         (!_fn) )
+    {
+        return false;
+    }
+
+    change.fn      = _fn;
+    change.context = _context;
+
+    return d_internal_test_scope_add(change);
+}
+
+/*
+d_test_temp_dir
+  The directory is made at the first call in a scope and its path kept for
+the scope's length.
+*/
+const char*
+d_test_temp_dir(void)
+{
+    char path[1200] = {0};
+
+    // outside a run
+    if (dj_internal_test_scope.depth == 0u)
+    {
+        return NULL;
+    }
+
+    struct dj_internal_test_scope_frame* const frame =
+        &dj_internal_test_scope.frames[dj_internal_test_scope.depth - 1u];
+
+    // made already
+    if (frame->dir)
+    {
+        return frame->dir;
+    }
+
+    // the run's directory, then this scope's in it, made empty; a run's
+    // directory removed from under the run is made again, once
+    for (unsigned attempt = 0u; attempt < 2u; attempt++)
+    {
+        if ( (!d_internal_test_scope_base()) ||
+             (!d_internal_test_scope_dir_path(frame,
+                                              path,
+                                              sizeof(path))) )
+        {
+            return NULL;
+        }
+
+        // made, or there already
+        if ( (d_dir_create(path,
+                           0700u) == 0) ||
+             (errno == EEXIST) )
+        {
+            break;
+        }
+
+        // anything but the run's directory gone is a failure
+        if ( (errno != ENOENT) ||
+             (attempt != 0u) )
+        {
+            return NULL;
+        }
+
+        free(dj_internal_test_scope.base);
+        dj_internal_test_scope.base = NULL;
+    }
+
+    frame->dir = d_internal_test_scope_strdup(path);
+
+    return frame->dir;
+}
+
+/*
+d_test_setenv
+  The value before is kept as a copy, or as unset, for the scope's end.
+*/
+bool
+d_test_setenv(
+    const char* _name,
+    const char* _value
+)
+{
+    struct dj_internal_test_scope_change change =
+        { D_INTERNAL_TEST_SCOPE_ENV, NULL, NULL, NULL, NULL };
+
+    // outside a run, or no name
+    if ( (dj_internal_test_scope.depth == 0u) ||
+         (!_name) )
+    {
+        return false;
+    }
+
+    // the value before: a copy, or none for unset
+    const int read = d_getenv_dup(_name,
+                                  &change.before);
+
+    if ( (read != 0) &&
+         (read != ENOENT) )
+    {
+        return false;
+    }
+
+    change.name = d_internal_test_scope_strdup(_name);
+
+    // the name kept, then the change made
+    if (!change.name)
+    {
+        free(change.before);
+
+        return false;
+    }
+
+    const int set = ( (_value) &&
+                      (_value[0] != '\0') )
+                        ? d_setenv(_name,
+                                   _value)
+                        : d_unsetenv(_name);
+
+    if (set != 0)
+    {
+        free(change.name);
+        free(change.before);
+
+        return false;
+    }
+
+    // a change that cannot be kept is undone at once
+    if (!d_internal_test_scope_add(change))
+    {
+        d_internal_test_scope_undo(&change);
+
+        return false;
+    }
+
+    return true;
+}
+
+/*
+d_test_chdir
+  The directory before is read first, so a move is made only when it can be
+undone.
+*/
+bool
+d_test_chdir(
+    const char* _path
+)
+{
+    struct dj_internal_test_scope_change change =
+        { D_INTERNAL_TEST_SCOPE_CWD, NULL, NULL, NULL, NULL };
+    char where[4096] = {0};
+
+    // outside a run, or nowhere to go
+    if ( (dj_internal_test_scope.depth == 0u) ||
+         (!_path) )
+    {
+        return false;
+    }
+
+    // where it was, to come back to
+    if (!d_dir_get_current(where,
+                           sizeof(where)))
+    {
+        return false;
+    }
+
+    change.before = d_internal_test_scope_strdup(where);
+
+    if (!change.before)
+    {
+        return false;
+    }
+
+    // the move, then the way back kept
+    if (d_dir_set_current(_path) != 0)
+    {
+        free(change.before);
+
+        return false;
+    }
+
+    if (!d_internal_test_scope_add(change))
+    {
+        d_internal_test_scope_undo(&change);
+
+        return false;
+    }
+
+    return true;
+}

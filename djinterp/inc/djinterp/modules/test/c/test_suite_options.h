@@ -28,10 +28,10 @@
 * and its unit, stopping early, repeating, the update mode, a test's time limit
 * and what happens past it, listeners, what a failed hook does, how a paused
 * run reports, how many differences an arrays-equal failure lists, a JUnit
-* report, a report builder's document, and whether a failing check stops in
-* a debugger. Their values are test_suite.h's D_TEST_SUITE_* constants, and
-* d_test_suite_options_parse reads the command line test_suite.h's banner
-* lists.
+* report, a report builder's document, whether a failing check stops in a
+* debugger, and whether a test's temporary directory is kept. Their values
+* are test_suite.h's D_TEST_SUITE_* constants, and d_test_suite_options_parse
+* reads the command line test_suite.h's banner lists.
 *
 * CONFIGURATION
 * -------------
@@ -113,7 +113,9 @@ struct dj_ostream;
 // container it is packed in, or NULL for its name by pattern.
 //   break_on says whether a check a test makes stops the program in a
 // debugger when it fails (D_TEST_SUITE_BREAK_*): never, when one is
-// attached, or always.
+// attached, or always. keep_temp says whether a test's temporary directory
+// (test_scope.h) is kept when the test ends (D_TEST_SUITE_KEEP_TEMP_*):
+// never, when the test failed, or always.
 struct dj_test_suite_options
 {
     int                show;             // D_TEST_SUITE_SHOW_*
@@ -141,6 +143,7 @@ struct dj_test_suite_options
     int                split;            // D_TEST_SUITE_SPLIT_*
     const char*        output_file;      // a builder's document's path
     int                break_on;         // D_TEST_SUITE_BREAK_*
+    int                keep_temp;        // D_TEST_SUITE_KEEP_TEMP_*
 };
 
 

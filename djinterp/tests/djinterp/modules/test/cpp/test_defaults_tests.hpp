@@ -202,6 +202,7 @@ bool tests_life_pausing();
 bool tests_life_limit();
 bool tests_life_arrays();
 bool tests_life_break();
+bool tests_life_scope();
 bool tests_life_junit();
 bool tests_life_parse();
 
@@ -443,6 +444,9 @@ dt::DModuleSpec defaults_spec()
                     { "tests_life_break",
                       "the run's break_on is the stop its checks see, and "
                       "is given back", &tests_life_break },
+                    { "tests_life_scope",
+                      "a test's directory and variable are undone; a "
+                      "failed one's directory kept", &tests_life_scope },
                     { "tests_life_junit",
                       "the JUnit report, written by a quiet run too",
                       &tests_life_junit },
