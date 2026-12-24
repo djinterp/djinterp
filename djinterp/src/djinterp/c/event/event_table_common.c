@@ -222,7 +222,9 @@ d_internal_event_table_detach(
  *
  * Removes one live entry. Outside a dispatch the slot is released at once and
  * its hook runs last; during one the entry becomes a zombie, leaving the chain
- * the running fold is walking unchanged and the state alive until the reap.
+ * the running fold is walking unchanged and the state alive until the reap. It
+ * is stamped with the serial of the last dispatch begun, so that each running
+ * one can tell whether it had the letter when it began.
  * Either way the counts change now, because the letter is unbound now.
  */
 static
@@ -247,8 +249,16 @@ d_internal_event_table_drop(
     // mid-dispatch: defer the release to the outermost dispatch's end
     if ((_table->flags & D_INTERNAL_EVENT_TABLE_FLAG_DISPATCHING) != 0u)
     {
+        const uint32_t stamp =
+            (_table->reserved < D_INTERNAL_EVENT_SERIAL_MAX)
+                ? _table->reserved
+                : D_INTERNAL_EVENT_SERIAL_MAX;
+
         entry->enabled = (uint8_t)(entry->enabled |
                                    D_INTERNAL_EVENT_ENTRY_ZOMBIE);
+        entry->reserved[0] = (uint8_t)(stamp & 0xFFu);
+        entry->reserved[1] = (uint8_t)((stamp >> 8) & 0xFFu);
+        entry->reserved[2] = (uint8_t)((stamp >> 16) & 0xFFu);
         _table->flags |= D_INTERNAL_EVENT_TABLE_FLAG_ZOMBIES;
 
         return;
@@ -659,19 +669,55 @@ d_internal_event_table_bind_at(
 /*
 d_internal_event_table_dispatch_begin
   The mark is a single bit, not a depth: a nested dispatch finds it set and
-leaves it set, and only the dispatch that set it clears it.
+leaves it set, and only the dispatch that set it clears it. A nested one takes
+the next serial. Past the highest a stamp can hold, a dispatch passes over
+every letter unbound since the outermost began.
 */
-bool
+uint32_t
 d_internal_event_table_dispatch_begin(
     struct dj_event_table* _table
 )
 {
-    const bool outermost =
-        ((_table->flags & D_INTERNAL_EVENT_TABLE_FLAG_DISPATCHING) == 0u);
+    // the outermost: nothing was unbound under it yet
+    if ((_table->flags & D_INTERNAL_EVENT_TABLE_FLAG_DISPATCHING) == 0u)
+    {
+        _table->flags   |= D_INTERNAL_EVENT_TABLE_FLAG_DISPATCHING;
+        _table->reserved = 0u;
 
-    _table->flags |= D_INTERNAL_EVENT_TABLE_FLAG_DISPATCHING;
+        return 0u;
+    }
 
-    return outermost;
+    if (_table->reserved <= D_INTERNAL_EVENT_SERIAL_MAX)
+    {
+        ++_table->reserved;
+    }
+
+    return _table->reserved;
+}
+
+/*
+d_internal_event_entry_in_word
+  A letter unbound while dispatches run is stamped with the last serial given:
+it was still bound when a dispatch began if its stamp is that dispatch's serial
+or a later one.
+*/
+bool
+d_internal_event_entry_in_word(
+    const struct dj_event_entry* _entry,
+    uint32_t                     _serial
+)
+{
+    // still bound
+    if ((_entry->enabled & D_INTERNAL_EVENT_ENTRY_ZOMBIE) == 0u)
+    {
+        return true;
+    }
+
+    const uint32_t stamp = (uint32_t)_entry->reserved[0]          |
+                           ((uint32_t)_entry->reserved[1] << 8)   |
+                           ((uint32_t)_entry->reserved[2] << 16);
+
+    return (stamp >= _serial);
 }
 
 /*
@@ -692,6 +738,7 @@ d_internal_event_table_dispatch_end(
     }
 
     _table->flags &= ~D_INTERNAL_EVENT_TABLE_FLAG_DISPATCHING;
+    _table->reserved = 0u;
 
     // reap: release every zombie, restarting after each hook
     if ((_table->flags & D_INTERNAL_EVENT_TABLE_FLAG_ZOMBIES) != 0u)

@@ -168,7 +168,7 @@ struct dj_event_entry
     fn_free              state_free;     // may be NULL (borrowed state)
     uint32_t             next;           // index-linked chain, not a pointer
     uint8_t              enabled;        // the mask m
-    uint8_t              reserved[3];    // must be 0
+    uint8_t              reserved[3];    // 0, but while a dispatch runs
 };
 
 
@@ -202,7 +202,7 @@ struct dj_event_table
     uint32_t               free_head;     // free-list head index
     uint32_t               used;          // arena high-water mark
     uint32_t               flags;         // D_EVENT_TABLE_FLAG_*
-    uint32_t               reserved;      // must be 0
+    uint32_t               reserved;      // 0, but while a dispatch runs
 };
 
 #if (D_INTERNAL_EVENT_TABLE_STATS == 1)

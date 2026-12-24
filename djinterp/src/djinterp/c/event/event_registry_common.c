@@ -13,7 +13,7 @@
 * path:      /src/djinterp/c/event/event_registry_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/event/event_registry_common.h"  // corresponding header
 // std
@@ -203,10 +203,9 @@ hold while handlers edit the registry:
   - a letter bound during the dispatch has an id above the counter read at
 entry, and is skipped;
   - a letter unbound during it is a zombie (see event_table_internal.h): still
-linked, state alive, so the outermost dispatch still folds it. A NESTED
-dispatch skips zombies, which is exact for letters unbound before it began;
-the one approximation left is a letter unbound during a nested dispatch by a
-handler of that same nested dispatch, which the nested fold then skips.
+linked, state alive. Its stamp says whether it went before or after a given
+dispatch began, so a nested one folds what was bound when it began, as the
+outermost does.
   The mask is read as each letter is reached. Every read goes through the
 table afresh after a handler returns, because a handler may grow the arena
 (realloc) or rehash the chains; slot indices survive both, and a rehash keeps
@@ -243,22 +242,20 @@ d_event_registry_dispatch(
         return result;
     }
 
-    const bool outermost = d_internal_event_table_dispatch_begin(table);
+    const uint32_t serial = d_internal_event_table_dispatch_begin(table);
 
     // fold the word in chain order, which for one key is bind order
     while (cursor != D_EVENT_INDEX_NONE)
     {
-        const struct dj_event_entry* const entry  = &table->entries[cursor];
-        const bool                        zombie =
-            ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ZOMBIE) != 0u);
+        const struct dj_event_entry* const entry = &table->entries[cursor];
 
-        // a letter of this word, bound before the occurrence, mask on
+        // a letter of this word, bound when the occurrence began, mask on
         if ( (entry->key == _key)                                  &&
              (entry->id != D_HANDLER_ID_NULL)                      &&
              (entry->id <= bound)                                  &&
              ((entry->enabled & D_INTERNAL_EVENT_ENTRY_ON) != 0u)  &&
-             ( (!zombie) ||
-               (outermost) ) )
+             (d_internal_event_entry_in_word(entry,
+                                             serial)) )
         {
             // copy the step: the arena may move while it runs
             const struct dj_event_step step    = entry->step;
@@ -283,7 +280,7 @@ d_event_registry_dispatch(
     }
 
     d_internal_event_table_dispatch_end(table,
-                                        outermost);
+                                        (serial == 0u));
 
     return result;
 }

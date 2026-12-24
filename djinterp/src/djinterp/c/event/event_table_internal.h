@@ -16,7 +16,7 @@
 * path:      /src/djinterp/c/event/event_table_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 #ifndef DJINTERP_C_EVENT_EVENT_TABLE_INTERNAL_H
@@ -51,18 +51,38 @@
 //   constant: marks an entry unbound during a dispatch and not yet reaped.
 #define D_INTERNAL_EVENT_ENTRY_ZOMBIE           ((uint8_t)0x80u)
 
+// D_INTERNAL_EVENT_SERIAL_MAX
+//   constant: the highest serial an entry's three spare bytes can hold.
+#define D_INTERNAL_EVENT_SERIAL_MAX             ((uint32_t)0x00FFFFFFu)
+
 /**
- * @brief Marks the table as dispatching.
+ * @brief Marks the table as dispatching, and gives the dispatch its serial.
  *
- * @note Returns true when this is the outermost dispatch, the one that must
- *       end it.
+ * @note The serial is 0 for the outermost dispatch, the one that must end it,
+ *       and for those inside it the number begun so far. While a dispatch runs
+ *       the table's `reserved` holds the last serial given; it is 0 again when
+ *       the outermost one ends.
  *
  * @param[in,out] _table  the table.
- * @return true for the outermost dispatch, the one that must end it.
+ * @return the dispatch's serial.
  */
-bool
+uint32_t
 d_internal_event_table_dispatch_begin(
     struct dj_event_table* _table
+);
+
+/**
+ * @brief Whether an entry belongs to the word a dispatch began with: it is
+ *        bound, or was unbound only after that dispatch had begun.
+ *
+ * @param[in] _entry   the entry.
+ * @param[in] _serial  the dispatch's serial.
+ * @return true when the dispatch is to call it, its mask allowing.
+ */
+bool
+d_internal_event_entry_in_word(
+    const struct dj_event_entry* _entry,
+    uint32_t                     _serial
 );
 
 /**
