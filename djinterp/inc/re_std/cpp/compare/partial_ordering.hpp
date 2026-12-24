@@ -77,14 +77,15 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
+// forward declarations
+class partial_ordering;  // defined in 1; below C++17 its values name it
+
 
 //==============================================================================
 // 1.  PARTIAL_ORDERING
 //==============================================================================
 
 #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
-
-class partial_ordering;
 
 namespace internal
 {

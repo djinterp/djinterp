@@ -110,6 +110,12 @@ template<typename View,
 class lazy_split_view : public view_interface<lazy_split_view<View, Delim> >
 {
 public:
+    // forward declarations
+    class outer_iterator;  // defined in 1.1
+    class inner_view;      // defined in 1.4
+    class inner_iterator;  // defined in 1.3
+    class inner_sentinel;  // defined in 1.3
+
     // base_view
     //   type: the type of the view adapted.
     typedef View base_view;
@@ -117,11 +123,6 @@ public:
     // delimiter_type
     //   type: the type of the delimiter.
     typedef Delim delimiter_type;
-
-    class outer_iterator;
-    class inner_view;
-    class inner_iterator;
-    class inner_sentinel;
 
     // 1.1  outer_iterator
     //--------------------------------------------------------------------------

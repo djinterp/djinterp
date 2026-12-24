@@ -97,14 +97,12 @@ namespace re_std
 namespace internal
 {
 
-    // ratio_less_walk
-    //   trait: n1/d1 < n2/d2 for NON-NEGATIVE numerators and POSITIVE
-    // denominators. Forward-declared so the step helper can name it.
+    // forward declarations
     template<intmax_t N1,
              intmax_t D1,
              intmax_t N2,
              intmax_t D2>
-    struct ratio_less_walk;
+    struct ratio_less_walk;  // defined after ratio_less_step, which names it
 
     // ratio_less_step
     //   trait: one step of the walk. Recurse is computed by the caller
@@ -143,8 +141,9 @@ namespace internal
     };
 
     // ratio_less_walk
-    //   trait: compares N1/D1 with N2/D2 by their continued fractions, so that
-    // no product can overflow.
+    //   trait: compares N1/D1 with N2/D2, for non-negative numerators and
+    // positive denominators, by their continued fractions, so that no
+    // product can overflow.
     template<intmax_t N1,
              intmax_t D1,
              intmax_t N2,

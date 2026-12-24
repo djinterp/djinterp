@@ -43,11 +43,9 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  FORWARD DECLARATION OF TUPLE
-    ----------------------------
-2.  TUPLE_SIZE
+1.  TUPLE_SIZE
     ----------
-3.  TUPLE_SIZE_V (C++17+ variable template)
+2.  TUPLE_SIZE_V (C++17+ variable template)
     ---------------------------------------
 */
 
@@ -69,19 +67,13 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  FORWARD DECLARATION OF TUPLE
-//==============================================================================
-// forward-declared here so tuple_size can name it in its specialization
-// without depending on the full tuple definition.
-
+// forward declarations
 template<typename... Types>
-class tuple;
+class tuple;  // tuple.hpp's; specializations name it
 
 
 //==============================================================================
-// 2.  TUPLE_SIZE
+// 1.  TUPLE_SIZE
 //==============================================================================
 
 // tuple_size
@@ -121,7 +113,7 @@ struct tuple_size<const volatile Tuple>
 
 
 //==============================================================================
-// 3.  TUPLE_SIZE_V (C++17+ variable template)
+// 2.  TUPLE_SIZE_V (C++17+ variable template)
 //==============================================================================
 
 #if RE_STD_LANG_HAS_VARIABLE_TEMPLATES

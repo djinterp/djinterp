@@ -58,11 +58,9 @@
 namespace re_std
 {
 
-// reference_wrapper
-//   class: forward declaration only - the trait below needs the name, not
-// the definition.  reference_wrapper.hpp supplies the definition.
+// forward declarations
 template<typename Type>
-class reference_wrapper;
+class reference_wrapper;  // reference_wrapper.hpp's; the trait needs the name
 
 namespace internal
 {

@@ -79,11 +79,11 @@
 namespace re_std
 {
 
-// forward declarations.
+// forward declarations
 template<typename T>
-class weak_ptr;
+class weak_ptr;  // weak_ptr.hpp's
 template<typename T>
-class enable_shared_from_this;
+class enable_shared_from_this;  // enable_shared_from_this.hpp's
 
 // =============================================================================
 // internal: enable_shared_from_this hook

@@ -59,10 +59,9 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-// forward-declare variant so variant_size can specialise on it
-// without including the (much larger) variant.hpp.
+// forward declarations
 template<typename... Types>
-class variant;
+class variant;  // variant.hpp's (much larger); specializations name it
 
 
 //==============================================================================

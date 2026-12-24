@@ -74,15 +74,16 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
+// forward declarations
+template<typename E = void>
+class bad_expected_access;  // defined in 2; specialized for void in 1
+
 
 //==============================================================================
 // 1.  BAD_EXPECTED_ACCESS<void>  (base class)
 //==============================================================================
 
 #if RE_STD_HAS_EXCEPTIONS
-
-template<typename E = void>
-class bad_expected_access;
 
 // bad_expected_access<void>
 //   class: the base of every bad_expected_access<E>: an exception whose what()
@@ -151,9 +152,6 @@ public:
 };
 
 #else
-
-template<typename E = void>
-class bad_expected_access;
 
 // bad_expected_access<void>
 //   class: the base of every bad_expected_access<E>, where exceptions are off:

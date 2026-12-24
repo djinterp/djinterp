@@ -121,17 +121,10 @@ namespace re_std
 // the first closing brace lived at GLOBAL SCOPE, and that brace
 // closed a namespace that was never opened.
 
-// =============================================================================
-// FORWARD DECLARATION OF PAIR
-// =============================================================================
-// forward-declared rather than #included so tuple.hpp stays
-// independent of <utility>'s pair definition at parse time. The
-// pair-converting ctor / assignment templates below only instantiate
-// when called, at which point pair must be complete (via the user's
-// own #include of pair.hpp or via pair_tuple_size.hpp / pair_get.hpp).
+// forward declarations
 template<typename T1,
          typename T2>
-struct pair;
+struct pair;  // pair.hpp's; complete wherever a tuple converts from one
 
 }  // re_std
 

@@ -59,8 +59,9 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
+// forward declarations
 template<typename... Types>
-class variant;
+class variant;  // variant.hpp's; specializations name it
 
 
 //==============================================================================

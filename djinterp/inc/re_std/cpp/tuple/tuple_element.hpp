@@ -44,11 +44,9 @@
 /*
 TABLE OF CONTENTS
 =================
-1.  FORWARD DECLARATION OF TUPLE
-    ----------------------------
-2.  TUPLE_ELEMENT
+1.  TUPLE_ELEMENT
     -------------
-3.  TUPLE_ELEMENT_T (C++14+ alias)
+2.  TUPLE_ELEMENT_T (C++14+ alias)
     ------------------------------
 */
 
@@ -72,17 +70,13 @@ TABLE OF CONTENTS
 namespace re_std
 {
 
-
-//==============================================================================
-// 1.  FORWARD DECLARATION OF TUPLE
-//==============================================================================
-
+// forward declarations
 template<typename... Types>
-class tuple;
+class tuple;  // tuple.hpp's; specializations name it
 
 
 //==============================================================================
-// 2.  TUPLE_ELEMENT
+// 1.  TUPLE_ELEMENT
 //==============================================================================
 
 // tuple_element
@@ -155,7 +149,7 @@ struct tuple_element<I, const volatile Tuple>
 
 
 //==============================================================================
-// 3.  TUPLE_ELEMENT_T (C++14+ alias)
+// 2.  TUPLE_ELEMENT_T (C++14+ alias)
 //==============================================================================
 
 #if RE_STD_LANG_HAS_ALIAS_TEMPLATES

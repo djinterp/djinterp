@@ -73,11 +73,10 @@ namespace re_std
 namespace chrono
 {
 
-    // duration
-    //   class: forward declaration only. Defined in duration.hpp.
+    // forward declarations
     template<typename Rep,
              typename Period = ratio<1> >
-    class duration;
+    class duration;  // duration.hpp's
 
 namespace internal
 {
