@@ -149,6 +149,7 @@ add_executable(djinterp
     "${_djinterp_sources}/c/desc/desc_djin.c"
     "${_djinterp_sources}/c/desc/desc_elicit.c"
     "${_djinterp_sources}/c/desc/desc_en_elicit_data.c"
+    "${_djinterp_sources}/c/desc/desc_fr_elicit_data.c"
     "${_djinterp_sources}/c/desc/desc_session.c"
     "${_djinterp_sources}/c/desc/desc_clarify.c"
     "${_djinterp_sources}/c/desc/desc_en.c"
@@ -870,6 +871,23 @@ if(DJINTERP_PROGRAM_BUILD_TESTS)
     djinterp_program_test(djinterp_desc_form_word plain
         COMMAND desc form --category=noun STATUS 2
         MATCHES "^djinterp: error: desc form: a word and its category, each shorter than 64 bytes, or --sheet\n$")
+
+    # a word in French (DS127 A), by --language and by desc.language: its
+    # gender asked first, what it means, its line; and a language desc is not
+    # built with, refused
+    djinterp_program_test(djinterp_desc_form_french plain
+        COMMAND desc form lune --category=noun --language=fr STATUS 0
+        INPUT_FILE "${_answers}/desc_form_lune.txt"
+        MATCHES "^\n\\[noun[.]gender\\] Lequel se dit [?]\n.*\n# lexicon\nnoun lune f sense=moon gloss=\"une chose\"\n# corpus\nil y a une lune\n")
+    djinterp_program_test(djinterp_desc_form_french_setting plain
+        COMMAND desc form lune --category=noun STATUS 0
+        INPUT_FILE "${_answers}/desc_form_lune.txt"
+        MATCHES "\n# lexicon\nnoun lune f sense=moon gloss=\"une chose\"\n")
+    set_property(TEST djinterp_desc_form_french_setting APPEND PROPERTY
+        ENVIRONMENT "DJINTERP_DESC_LANGUAGE=fr")
+    djinterp_program_test(djinterp_desc_form_language plain
+        COMMAND desc form box --category=noun --language=de STATUS 2
+        MATCHES "^djinterp: error: desc form: --language takes the tag of a language desc is built with: en or fr\n$")
 
     # its batch run over a review Sheet (DS34 A, DS42 B), with zlib alone,
     # since a Sheet's parts are DEFLATE'd

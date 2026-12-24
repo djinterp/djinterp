@@ -150,6 +150,34 @@ static const struct dj_option_env_name dj_internal_desc_check_alls[] =
     { "first", 0 }, { "every", 1 }
 };
 
+// dj_internal_desc_languages
+//   constant: desc.language's choices, by their tags, a slice of them built,
+// as dj_internal_desc_styles's are (DS127 A).
+static const struct dj_option_env_name dj_internal_desc_languages[] =
+{
+    { "en", (int64_t)D_DESC_LANGUAGE_ENGLISH },
+    { "fr", (int64_t)D_DESC_LANGUAGE_FRENCH  }
+};
+
+// D_INTERNAL_DESC_LANGUAGES_BUILT
+//   macro: desc.language's built names and its unbuilt ones, as a row's
+// names, name_count, unbuilt and unbuilt_count: English and French as the
+// knobs build them.
+#if ( (D_CFG_DESC_ENGLISH) &&                                                  \
+      (D_CFG_DESC_FRENCH) )
+    #define D_INTERNAL_DESC_LANGUAGES_BUILT                                    \
+        dj_internal_desc_languages, 2u, NULL, 0u
+#elif D_CFG_DESC_ENGLISH
+    #define D_INTERNAL_DESC_LANGUAGES_BUILT                                    \
+        dj_internal_desc_languages, 1u, dj_internal_desc_languages + 1, 1u
+#elif D_CFG_DESC_FRENCH
+    #define D_INTERNAL_DESC_LANGUAGES_BUILT                                    \
+        dj_internal_desc_languages + 1, 1u, dj_internal_desc_languages, 1u
+#else
+    #define D_INTERNAL_DESC_LANGUAGES_BUILT                                    \
+        NULL, 0u, dj_internal_desc_languages, 2u
+#endif
+
 // D_INTERNAL_DESC_STYLES_BUILT
 //   macro: desc.style's built names and its unbuilt ones, as a row's names,
 // name_count, unbuilt and unbuilt_count: units and facts as the knobs build
@@ -333,7 +361,13 @@ static const struct dj_option_env_var dj_internal_desc_schema[D_DESC_VARS] =
                              dj_internal_desc_on_offs,
                              D_CFG_DESC_GRAMMAR_STRICT,
                              "whether a grammar text that makes a conflict "
-                             "no line declares is refused: off or on")
+                             "no line declares is refused: off or on"),
+    D_INTERNAL_DESC_CHOICE_ROW("language",
+                               D_INTERNAL_DESC_LANGUAGES_BUILT,
+                               D_CFG_DESC_LANGUAGE,
+                               "the language desc's djin makes its sessions "
+                               "on, and so the one its form asks about a "
+                               "word in: en or fr")
 };
 
 
@@ -417,7 +451,8 @@ static struct dj_internal_desc_djin_state dj_internal_desc_djin =
             &dj_internal_desc_schema[D_DESC_VAR_CHECK_ALL],
             &dj_internal_desc_schema[D_DESC_VAR_LR_EXACT],
             &dj_internal_desc_schema[D_DESC_VAR_LR_BUDGET],
-            &dj_internal_desc_schema[D_DESC_VAR_GRAMMAR_STRICT]
+            &dj_internal_desc_schema[D_DESC_VAR_GRAMMAR_STRICT],
+            &dj_internal_desc_schema[D_DESC_VAR_LANGUAGE]
         }
     }
 };
@@ -934,6 +969,25 @@ d_desc_option_grammar_strict(void)
                                   (uint32_t)D_CFG_DESC_GRAMMAR_STRICT);
 }
 
+/*
+d_desc_option_language
+  desc.language, in the global scope, else D_CFG_DESC_LANGUAGE; English for a
+language not built.
+*/
+uint32_t
+d_desc_option_language(void)
+{
+    const uint32_t language =
+        d_internal_desc_option(NULL,
+                               D_DESC_VAR_LANGUAGE,
+                               2u,
+                               (uint32_t)D_CFG_DESC_LANGUAGE);
+
+    return ( (language == D_DESC_LANGUAGE_FRENCH) &&
+             (D_CFG_DESC_FRENCH) ) ? D_DESC_LANGUAGE_FRENCH
+                                   : D_DESC_LANGUAGE_ENGLISH;
+}
+
 #else  // !D_DESC_OPTIONS_BUILT: the knobs decide alone
 
 /*
@@ -1204,6 +1258,18 @@ uint32_t
 d_desc_option_grammar_strict(void)
 {
     return (uint32_t)D_CFG_DESC_GRAMMAR_STRICT;
+}
+
+/*
+d_desc_option_language
+  Without desc's djin: D_CFG_DESC_LANGUAGE; English for a language not built.
+*/
+uint32_t
+d_desc_option_language(void)
+{
+    return ( ((uint32_t)D_CFG_DESC_LANGUAGE == D_DESC_LANGUAGE_FRENCH) &&
+             (D_CFG_DESC_FRENCH) ) ? D_DESC_LANGUAGE_FRENCH
+                                   : D_DESC_LANGUAGE_ENGLISH;
 }
 
 

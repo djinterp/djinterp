@@ -21,8 +21,10 @@
 * HOW TO USE
 * ----------
 *   d_desc_new(&dj_desc_fr) makes a French session. d_desc_fr_cardinal and
-* d_desc_fr_ordinal write a number in words, in either gender. The language's
-* hooks (section 3) are its data's to name; a caller uses the functions above.
+* d_desc_fr_ordinal write a number in words, in either gender. Its word form's
+* questions, dj_desc_fr_elicit, make a form on a French word
+* (d_desc_elicit_new; DS127 A). The language's hooks (section 3) are its
+* data's to name; a caller uses the functions above.
 *
 * OPTIONS
 * -------
@@ -38,7 +40,7 @@
 * path:      /inc/djinterp/c/desc/desc_fr.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -85,6 +87,12 @@ extern const struct dj_desc_language dj_desc_fr;
 // dj_desc_fr_meta
 //   constant: French's class.
 extern const struct dj_desc_meta dj_desc_fr_meta;
+
+// dj_desc_fr_elicit
+//   constant: the word form's questions in French, elicit.def's lines,
+// NULL-ended, for d_desc_elicit_new (desc_elicit.h; DS127 A); generated into a
+// unit of their own, desc_fr_elicit_data.c.
+extern const char* const dj_desc_fr_elicit[];
 
 
 //==============================================================================

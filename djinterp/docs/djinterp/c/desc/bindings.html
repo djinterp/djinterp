@@ -1211,7 +1211,13 @@ role NAME &quot;TEXT&quot;        ; what a phrase in that role says
 mark PREP ROLE...       ; the roles a preposition may mark besides its own
 phrase PREP &quot;TEXT&quot;      ; what follows a preposition in its sentences
 phrase PREP &quot;TEXT&quot; perfect  ; the same, its sentences in the perfect
-group NAME PREP...      ; phrases any verb may take, asked about together</code></pre>
+group NAME PREP...      ; phrases any verb may take, asked about together
+form CATEGORY NAME [FORM]  ; a form asked about, by its name and
+                        ; language.def's (DS127 A)
+sets QUESTION ANSWER WHAT  ; where QUESTION is answered ANSWER, the word
+                        ; has WHAT: a flag, or a feature's value
+word NAME &quot;TEXT&quot; VALUE &quot;TEXT&quot;...  ; a word said otherwise where the
+                        ; word asked about has VALUE</code></pre>
 <ul>
 <li><strong>Q1.</strong> A question's name is its category's
 (<code>verb</code>, <code>noun</code>, <code>adj</code> or
@@ -1242,6 +1248,31 @@ is a finding. A question holds
 <code>D_CFG_DESC_ELICIT_CHOICES</code> (64) choices at most, and a
 language&#39;s questions <code>D_CFG_DESC_ELICIT_LINES</code> (256)
 lines of a kind.</li>
+<li><strong>Q6.</strong> The forms the form asks about are the
+language&#39;s, each a <code>form</code> line&#39;s, by the name
+<code>language.def</code> gives it: English&#39;s s, past, participle and
+-ing, plural, comparative and superlative; French&#39;s present in each
+person, its future, participle and subjunctive. A form with a word line
+of its name is a degree&#39;s, asked only of a word that grades. A
+<code>sets</code> line gives an answer a flag or a feature&#39;s value:
+French&#39;s <code>sets noun.gender f f</code>, <code>sets verb.aux etre
+unaccusative</code>; a question that sets a value is asked first, since
+the word&#39;s sentences agree with it, and a word line&#39;s other texts
+say those words so (<code>word un &quot;un&quot; f &quot;une&quot;</code>).
+A question the form has no use of its own for is asked as its lines
+say, and kept in the review row (DS127 A, built 2026-12-23).</li>
+<li><strong>Q7.</strong> A sentence&#39;s words are said as the language
+writes them where they meet: French&#39;s &quot;le arbre&quot; is
+&quot;l&#39;arbre&quot;, &quot;de le sable&quot; &quot;du sable&quot;. Where
+a language&#39;s meanings are another&#39;s words, as French&#39;s are
+English&#39;s, its <code>CATEGORY.means</code> question asks the word&#39;s
+sense, where it has none, and a choice&#39;s place, and a check sentence
+with none, find the word by it; a verb&#39;s frames and the roles its
+phrases mark say a preposition by what it means (&quot;dans&quot;, in),
+each once a frame (DS127 A, built 2026-12-23).
+<code>djinterp desc form WORD --category=CATEGORY --language=fr</code>,
+or <code>desc.language</code> (<code>D_CFG_DESC_LANGUAGE</code>), asks
+in French, by <code>dj_desc_fr_elicit</code>.</li>
 </ul>
 <hr />
 <h2 id="7-procedure">7. Procedure</h2>

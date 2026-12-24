@@ -25,6 +25,13 @@ const char* const dj_desc_en_elicit[] =
 {
     "word subject \"you\"",
     "word object \"it\"",
+    "form verb s",
+    "form verb past",
+    "form verb part participle",
+    "form verb ing",
+    "form noun plural",
+    "form adj comparative",
+    "form adj superlative",
     "ask verb.forms pick \"Which of these are said right?\"",
     "choice s \"it {s}\"",
     "choice past \"yesterday you {past} it\"",

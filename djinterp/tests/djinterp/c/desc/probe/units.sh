@@ -14,12 +14,13 @@
 # ABNF, its checker, reader and analysis, which the readers of packs
 # (desc_pack.c) are made with.
 # With "stack", the stack machine's as well: min_stack, its desc binding and
-# its node. With "elicit", the word form (desc_elicit.c) and English's
-# questions (desc_en_elicit_data.c), which a program that never asks about a
-# word does not link. With "files", the units of the tree's portable forms a
-# probe that reads or writes a file calls (DS81 A): string_fn's bounded
-# copies and the memory they use, and filesys's stream opener, which needs
-# POSIX's fdopen: build them with -D_XOPEN_SOURCE=700, as djinterp's own
+# its node. With "elicit", the word form (desc_elicit.c) and English's and
+# French's questions (desc_en_elicit_data.c, desc_fr_elicit_data.c; DS127
+# A), which a program that never asks about a word does not link. With
+# "files", the units of the tree's portable forms a probe that reads or
+# writes a file calls (DS81 A): string_fn's bounded copies and the memory
+# they use, and filesys's stream opener, which needs POSIX's fdopen: build
+# them with -D_XOPEN_SOURCE=700, as djinterp's own
 # scripts build filesys. "lr" is taken and says nothing more: the frontend is in
 # every list, as the parser is, which reads every session (DS8 A). With
 # "own", only the units desc's tree holds: its own, the word form's, its
@@ -54,7 +55,7 @@ for u in desc_session.c desc_clarify.c desc_en.c desc_en_data.c \
     echo "$C/desc/$u"
 done
 if [ $OWN = 1 ] || [ $ELICIT = 1 ]; then
-    for u in desc_elicit.c desc_en_elicit_data.c; do
+    for u in desc_elicit.c desc_en_elicit_data.c desc_fr_elicit_data.c; do
         echo "$C/desc/$u"
     done
 fi

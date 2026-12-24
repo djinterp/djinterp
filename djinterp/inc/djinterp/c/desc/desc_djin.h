@@ -14,7 +14,8 @@
 *   A program registers desc's frame (d_desc_register), then the record:
 *     d_djin_register(&set, d_desc_djin_record());
 *   and makes each of its commands a command of its parser, as the djinterp
-* program's route does.
+* program's route does. A French word is asked about in French:
+*     djinterp desc form glisser --category=verb --language=fr
 *
 * OPTIONS
 * -------
@@ -61,10 +62,16 @@
 * and the words of its other .lex files that no core has, so that a word
 * added is known to the next run with no rebuild; the next build takes it
 * into the tables. --sheet's session reads it too.
+*   The word's language, by its tag, en or fr, is the option
+* D_DESC_DJIN_LANGUAGE names, or the setting desc.language (DS127 A): the
+* session is on it, the questions are its own (dj_desc_fr_elicit, in
+* French), and a tree's folder read and written is res/desc/TAG/; English by
+* default (D_CFG_DESC_LANGUAGE).
 *
 * CONFIGURATION
 * -------------
-*   Without D_CFG_DESC_ENGLISH there are no questions; `form` says so.
+*   Without D_CFG_DESC_ENGLISH there are no questions; `form` says so. A
+* language desc is not built with (D_CFG_DESC_FRENCH) is refused by name.
 *
 *
 * requires:  C99   <--> C23, or
@@ -72,7 +79,7 @@
 * path:      /inc/djinterp/c/desc/desc_djin.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -136,6 +143,12 @@ D_EXTERN_C_BEGIN
 //   constant: the form's flag that puts a settled line in place of its
 // word's own, where the tree's file has one.
 #define D_DESC_DJIN_REPLACE "--replace"
+
+// D_DESC_DJIN_LANGUAGE
+//   constant: the form's option naming the language the word is in, by its
+// tag, en or fr: the session is on it, the questions are its own, and the
+// tree's folder read is its (DS127 A); desc.language's by default.
+#define D_DESC_DJIN_LANGUAGE "--language"
 
 // 1.2    The record
 //------------------------------------------------------------------------------

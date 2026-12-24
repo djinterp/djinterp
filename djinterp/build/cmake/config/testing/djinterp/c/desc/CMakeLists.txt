@@ -153,11 +153,12 @@ set(_session
     "${DJINTERP_SRC_ROOT}/djinterp/modules/parse/c/source/source_reader.c"
     "${DJINTERP_SRC_ROOT}/djinterp/c/text/symbol/emoji/emoji.c")
 
-# the word form and English's questions for it (units.sh's "elicit"), which
-# only a program that asks about words links
+# the word form and English's and French's questions for it (units.sh's
+# "elicit"), which only a program that asks about words links
 set(_elicit
     "${_desc}/desc_elicit.c"
-    "${_desc}/desc_en_elicit_data.c")
+    "${_desc}/desc_en_elicit_data.c"
+    "${_desc}/desc_fr_elicit_data.c")
 
 djinterp_add_test_executable(c_desc_session_tests
     SOURCES

@@ -2769,6 +2769,23 @@ d_desc_internal_say_in(
 );
 
 /**
+ * @brief Whether a word begins with a sound a word before it elides to: a
+ *        vowel, or one of the language's own ("é", "h"); the word form says
+ *        its sentences so too (desc_elicit.c, DS127 A).
+ *
+ * @param[in] _o     the language's orthography.
+ * @param[in] _text  the word.
+ * @param[in] _size  its size in bytes.
+ * @return 1 when it does, else 0.
+ */
+int
+d_desc_internal_vowel_first(
+    const struct dj_desc_orthography* _o,
+    const char*                       _text,
+    size_t                            _size
+);
+
+/**
  * @brief A term with the grammar's fold lines applied (DS137 C): each part's
  *        first, then the term's own, again while one applies, so that a
  *        variant's meaning anywhere in it is its fact's.

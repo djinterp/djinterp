@@ -24,7 +24,11 @@
 * the review Sheet's rows and the tests all drive the same machine. Its
 * questions are the language's data (res/desc/<tag>/elicit.def, compiled into
 * dj_desc_<tag>_elicit), read as strictly as desc_elicit.abnf says them (L48
-* B); what each answer means is the machine's.
+* B); what each answer means is the machine's. The questions name the forms
+* the machine asks about, what an answer sets besides (a flag, or a value of
+* a feature, such as a French noun's gender), and words said otherwise where
+* the word has a value; where the language's meanings are another's words,
+* they ask what the word means (DS127 A).
 *
 * HOW TO USE
 * ----------
@@ -56,7 +60,7 @@
 * path:      /inc/djinterp/c/desc/desc_elicit.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*

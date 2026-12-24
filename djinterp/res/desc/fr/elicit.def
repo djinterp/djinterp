@@ -1,0 +1,325 @@
+# The word form's questions in French (desc_elicit.h; DS127 A), as
+# res/desc/en/elicit.def is English's: its header says what each line is and
+# what the form does with the answers, which is the same in every language;
+# this file gives only French's words. The form asks people to judge French
+# sentences, so that a French word is added as an English one is: its forms,
+# a noun's gender (by un or une), what it takes, and what it means - a French
+# word's sense is the English lemma it means (pile sense=stack), which is what
+# its meaning says (DS120), so the form asks for it where the word has none.
+#   A verb's frames and the roles its phrases mark say a preposition by what
+# it means ("à" is to), as French's core.lex does. French's grammar has no
+# adjunct lines, so every preposition is asked as a phrase the verb takes, and
+# no adjunct question is asked. A sentence's words are said as French writes
+# them where they meet ("le arbre" is "l'arbre", "de le sable" "du sable"),
+# so a line may say "le {base}" and "je {je}".
+
+# ---- the words the sentences are made of -------------------------------------
+# each said in the noun's gender where it has one: f its feminine
+word subject "vous"
+word object "le"
+word un "un" f "une"
+word le "le" f "la"
+word du "de le" f "de la"
+word ce "ce" f "cette"
+word mon "mon" f "ma"
+word son "son" f "sa"
+word autre "un autre" f "une autre"
+word tous "tous" f "toutes"
+word grand "grand" f "grande"
+# what a noun's sense question says of a meaning the lexicons do not have
+word new "un autre sens"
+
+# ---- the forms it asks about -------------------------------------------------
+# a verb's present in each person, its future (from which the rest of the
+# future and the conditional follow), its participle, and its subjunctive's
+# je and nous (puisse, puissions), which the rules make from ils and nous
+# where it lists none (DS124 A); its imparfait and gerund follow nous, and
+# its imperative the present's; a noun's plural; an adjective's feminine and
+# the plurals. None is a degree's: French grades by "plus", a word of its own
+form verb je
+form verb tu
+form verb il
+form verb nous
+form verb vous
+form verb ils
+form verb fje
+form verb participle
+form verb sje
+form verb snous
+form noun plural
+form adj f
+form adj plural
+form adj fplural
+
+# ---- a verb ------------------------------------------------------------------
+
+# its forms, as the rules make them; each one not picked is then asked for
+ask verb.forms pick "Lesquelles se disent correctement ?"
+choice je "je {je}"
+choice tu "tu {tu}"
+choice il "il {il}"
+choice nous "nous {nous}"
+choice vous "vous {vous}"
+choice ils "ils {ils}"
+choice fje "demain, je {fje}"
+choice participle "son participe passé : {participle}"
+choice sje "il faut que je {sje}"
+choice snous "il faut que nous {snous}"
+ask verb.form type "Comment le dit-on ? {blank}"
+
+# what it takes besides its subject: each choice's name says what its
+# sentence has (bare for none, or obj, that, to and as joined by +); to is an
+# infinitive after it, which French's frames do not tell apart from one
+# after à or de
+ask verb.takes pick "Lesquelles pouvez-vous dire ?"
+choice bare "vous {vous}"
+choice obj "vous le {vous}"
+choice that "vous {vous} que la pile est vide"
+choice to "vous {vous} arrêter"
+choice as "vous {vous} comme le sommet"
+choice obj+that "vous le {vous} que la pile est vide"
+choice obj+to "vous le {vous} arrêter"
+choice obj+as "vous le {vous} comme le sommet"
+
+# the phrases it takes: one choice for each of the lexicon's prepositions of
+# one word but comme, which means as and is a complement
+ask verb.preps pick "Lesquelles pouvez-vous dire ?"
+pattern "{subject} {object?} {vous} {prep} {phrase}"
+
+# the role a phrase it takes marks, where its preposition may mark another
+ask verb.role one "Dans « {sentence} », que dit « {prep} {phrase} » ?"
+
+# the phrases any verb may take: French's grammar has none, so it is never
+# asked; the form needs it, with its pattern, all the same
+ask verb.adjuncts pick "Lesquelles pouvez-vous dire ?"
+pattern "{subject} {object?} {vous} {prep} {phrase}"
+
+# whether it is a state: one that cannot be said in progress is, and French
+# says its past in the imparfait (DS121 B)
+ask verb.stative judge "Peut-on dire « vous êtes en train de {base} » ?"
+sets verb.stative no state
+
+# which auxiliary its past takes: être makes it unaccusative (DS141 A)
+ask verb.aux one "Lequel se dit ?"
+choice avoir "il a {participle}"
+choice etre "il est {participle}"
+sets verb.aux etre unaccusative
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C)
+ask verb.passive judge
+    "Peut-on dire « le fichier a été {participle} par vous » ?"
+ask verb.subject pick "Qui ou quoi peut {base} ?"
+choice person "une personne"
+choice program "un programme"
+choice thing "une chose"
+ask verb.object pick "Qu'est-ce qui peut être {participle} ?"
+choice person "une personne"
+choice program "un programme"
+choice thing "une chose"
+choice number "un nombre"
+choice text "un texte"
+
+# what it means: the English lemma, where it has no sense (DS127 A)
+ask verb.means type "Quel mot anglais dit ce que « {base} » veut dire ?"
+
+# its gloss, in words the lexicon has (L23 A)
+ask verb.gloss type
+    "Que veut dire « {base} », avec des mots que le lexique connaît ?"
+
+# the sentences it should take, and those it should not, to confirm
+ask verb.check pick "Lesquelles pouvez-vous dire ?"
+
+# ---- a noun -----------------------------------------------------------------
+
+# its gender, by the article before it: asked first, since its sentences'
+# words agree with it ("une table")
+ask noun.gender one "Lequel se dit ?"
+choice m "un {base} est ici"
+choice f "une {base} est ici"
+sets noun.gender m m
+sets noun.gender f f
+
+# whether it is counted, or said as an amount: one, a noun as most are; much
+# alone, mass; neither, plural-only
+ask noun.count pick "Lesquelles pouvez-vous dire ?"
+choice one "il y a {un} {base}"
+choice much "il y a {du} {base}"
+
+# its plural, as the rules make it; asked for where it is not said right (the
+# word itself, where it is its own plural)
+ask noun.forms pick "Lesquelles se disent correctement ?"
+choice plural "deux {plural} sont ici"
+ask noun.form type "Comment le dit-on ? {blank}"
+
+# which of the lexicons' nouns of its spelling it is, where they have more
+# than one: the form makes its choices
+ask noun.sense one "Lequel est-ce ?"
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C)
+ask noun.type pick "Que peut être {un} {base} ?"
+choice person "une personne"
+choice program "un programme"
+choice thing "une chose"
+choice place "un endroit"
+choice time "un moment"
+choice number "un nombre"
+choice text "un texte"
+choice idea "une idée"
+ask noun.name judge
+    "« {base} » peut-il nommer une personne ou une chose, comme « Paris » ?"
+
+# what it means: the English lemma, where it has no sense (DS127 A)
+ask noun.means type "Quel mot anglais dit ce que « {base} » veut dire ?"
+
+# its gloss, in words the lexicon has (L23 A)
+ask noun.gloss type
+    "Que veut dire « {base} », avec des mots que le lexique connaît ?"
+
+# the sentences it should take, and those it should not, to confirm: the
+# constructions French's grammar puts a noun in, where it stands said by the
+# place, its meaning's words English's (the is le, every chaque)
+ask noun.check pick "Lesquelles pouvez-vous dire ?"
+choice subj_the "{le} {base} est ici" at "(subj (np {base} (det the) ...))"
+choice obj_the "vous voyez {le} {base}" at "(obj (np {base} (det the) ...))"
+choice obj_a "vous voyez {un} {base}" at "(obj (np {base} (det a) ...))"
+choice there "il y a {un} {base}"
+    at "(clause exist (subj (np {base} (det a) ...)) ...)"
+choice is "est-ce que {le} {base} est ici ?"
+    at "(subj (np {base} (det the) ...))"
+choice not "{le} {base} n'est pas ici" at "(subj (np {base} (det the) ...))"
+choice in "c'est dans {le} {base}" at "(in (np {base} (det the) ...))"
+choice on "c'est sur {le} {base}" at "(on (np {base} (det the) ...))"
+choice of "la taille {du} {base} est grande"
+    at "(of (np {base} (det the) ...))"
+choice adj "{le} {grand} {base} est ici" at "(np {base} ... (adj big) ...)"
+choice after "{le} {base} vide est ici" at "(np {base} ... (adj empty) ...)"
+choice is_adj "{le} {base} est vide" at "(subj (np {base} (det the) ...))"
+choice that "{le} {base} qui est ici est vide"
+    at "(subj (np {base} (det the) ... (rel ...) ...))"
+choice this "{ce} {base} est ici" at "(subj (np {base} (det this) ...))"
+choice every "chaque {base} est ici" at "(subj (np {base} (det every) ...))"
+choice my "{mon} {base} est ici" at "(subj (np {base} (det (poss I)) ...))"
+choice its "{son} {base} est ici" at "(subj (np {base} (det (poss it)) ...))"
+choice another "{autre} {base} est ici"
+choice pl_the "les {plural} sont ici"
+    at "(subj (np {base} (det the) ... (plural) ...))"
+choice pl "des {plural} sont ici" at "(subj (np {base} ... (plural) ...))"
+choice pl_these "ces {plural} sont ici"
+    at "(subj (np {base} (det this) ... (plural) ...))"
+choice pl_some "quelques {plural} sont ici"
+    at "(subj (np {base} (det some) ... (plural) ...))"
+choice pl_several "plusieurs {plural} sont ici"
+    at "(subj (np {base} (det several) ... (plural) ...))"
+choice pl_all "{tous} les {plural} sont ici"
+    at "(subj (np {base} (det all) ... (plural) ...))"
+choice pl_obj "vous voyez les {plural}"
+    at "(obj (np {base} (det the) ... (plural) ...))"
+choice pl_many_q "combien de {plural} sont ici ?"
+    at "(subj (np {base} (det how-many) ... (plural) ...))"
+choice mass "il y a {du} {base}"
+
+# ---- an adjective ----------------------------------------------------------
+
+# whether it grades: one that does not is flagged ungraded
+ask adj.grade pick "Lesquelles pouvez-vous dire ?"
+choice very "le fichier est très {base}"
+
+# its feminine and plurals, as the rules make them; each one not picked is
+# then asked for
+ask adj.forms pick "Lesquelles se disent correctement ?"
+choice f "la boîte est {f}"
+choice plural "les fichiers sont {plural}"
+choice fplural "les boîtes sont {fplural}"
+ask adj.form type "Comment le dit-on ? {blank}"
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C): what
+# may follow it
+ask adj.complements pick "Lesquelles pouvez-vous dire ?"
+choice of "vous êtes {base} de la pile"
+choice to "vous êtes {base} à arrêter"
+choice that "vous êtes {base} que la pile soit vide"
+choice with "vous êtes {base} avec la pile"
+choice for "c'est {base} pour vous"
+
+# what it means: the English lemma, where it has no sense (DS127 A)
+ask adj.means type "Quel mot anglais dit ce que « {base} » veut dire ?"
+
+# its gloss, in words the lexicon has (L23 A)
+ask adj.gloss type
+    "Que veut dire « {base} », avec des mots que le lexique connaît ?"
+
+# the sentences any adjective should take, to confirm
+ask adj.check pick "Lesquelles pouvez-vous dire ?"
+choice it "le fichier est {base}"
+choice fit "la boîte est {f}"
+choice after "le fichier {base} est ici"
+choice fafter "la boîte {f} est ici"
+
+# ---- an adverb --------------------------------------------------------------
+
+# what no lexicon field holds yet, kept in the review Sheet (DS36 C): where
+# it stands, and what it says
+ask adv.position pick "Lesquelles pouvez-vous dire ?"
+choice start "{base}, vous l'empilez"
+choice middle "vous l'avez {base} empilé"
+choice end "vous l'empilez {base}"
+ask adv.kind one "Que dit « {base} » ?"
+choice manner "comment on le fait"
+choice time "quand"
+choice place "où"
+choice often "combien de fois"
+choice degree "combien"
+choice other "autre chose"
+
+# what it means: the English lemma, where it has no sense (DS127 A)
+ask adv.means type "Quel mot anglais dit ce que « {base} » veut dire ?"
+
+# its gloss, in words the lexicon has (L23 A)
+ask adv.gloss type
+    "Que veut dire « {base} », avec des mots que le lexique connaît ?"
+
+# the sentences it should take, and those it should not, to confirm
+ask adv.check pick "Lesquelles pouvez-vous dire ?"
+
+# ---- roles, by what they mean, and the roles a preposition may mark ----------
+role onto "là où il finit, sur quelque chose"
+role on "là où il est, sur quelque chose"
+role into "là où il finit, dans quelque chose"
+role in "là où il est, dans quelque chose"
+role to "là où il va"
+role from "d'où il vient"
+role at "là où il est, à un endroit"
+role toward "le chemin qu'il prend"
+mark sur onto
+mark dans into
+mark à at
+
+# ---- what follows each preposition in a sentence -----------------------------
+phrase à "la fin"
+phrase après "la fin"
+phrase autour "de la pile"
+phrase avant "la fin"
+phrase avec "la pile"
+phrase chez "le serveur"
+phrase contre "la pile"
+phrase dans "la pile"
+phrase de "la pile"
+phrase depuis "le début"
+phrase derrière "la pile"
+phrase devant "la pile"
+phrase en "une heure"
+phrase entre "les fichiers"
+phrase hors "de la pile"
+phrase jusque "à la fin"
+phrase loin "de la pile"
+phrase par "la pile"
+phrase parmi "les fichiers"
+phrase pendant "la nuit"
+phrase pour "une semaine"
+phrase près "de la pile"
+phrase sans "la pile"
+phrase sauf "la pile"
+phrase selon "la liste"
+phrase sous "la pile"
+phrase sur "la table"
+phrase vers "la fin"

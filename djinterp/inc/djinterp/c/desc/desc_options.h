@@ -34,6 +34,8 @@
 * on), `check_all` (first, every), `lr_exact` (off, on), `lr_budget` (0 for
 * parsegen's cap, or the most items) and `grammar_strict` (off, on).
 * d_desc_option_give gives a session every one of them at once (DS159 A).
+* `language` (en, fr) is the language the djin makes its sessions on, and so
+* the one `djinterp desc form` asks about a word in (DS127 A).
 *
 * HOW TO USE
 * ----------
@@ -48,7 +50,7 @@
 * desc.<type>.<name> for a declared type; desc.ties, desc.tie_rules,
 * desc.tie_offer, desc.tree, desc.frame_phrases, desc.clarify,
 * desc.clarify_list, desc.fold, desc.noun_is, desc.check_all, desc.lr_exact,
-* desc.lr_budget and desc.grammar_strict, for the run alone.
+* desc.lr_budget, desc.grammar_strict and desc.language, for the run alone.
 *
 * CONFIGURATION
 * -------------
@@ -96,7 +98,8 @@ TABLE OF CONTENTS
               20. D_DESC_VAR_LR_EXACT
               21. D_DESC_VAR_LR_BUDGET
               22. D_DESC_VAR_GRAMMAR_STRICT
-              23. D_DESC_VARS
+              23. D_DESC_VAR_LANGUAGE
+              24. D_DESC_VARS
     2.  Registering
 2.  THE TIES
     --------
@@ -124,6 +127,12 @@ TABLE OF CONTENTS
 7.  A SESSION GIVEN THEM
     --------------------
     1.  d_desc_option_give
+8.  THE LANGUAGE
+    ------------
+    1.  D_DESC_LANGUAGE_*
+         1.  D_DESC_LANGUAGE_ENGLISH
+         2.  D_DESC_LANGUAGE_FRENCH
+    2.  d_desc_option_language
 */
 
 #ifndef DJINTERP_C_DESC_OPTIONS_H
@@ -277,9 +286,14 @@ D_EXTERN_C_BEGIN
 #define D_DESC_VAR_GRAMMAR_STRICT  21u
 
 // 1.1.2.23
+// D_DESC_VAR_LANGUAGE
+//   constant: desc.language's place among the djin's declarations (DS127 A).
+#define D_DESC_VAR_LANGUAGE  22u
+
+// 1.1.2.24
 // D_DESC_VARS
 //   constant: how many variables the djin declares.
-#define D_DESC_VARS           22u
+#define D_DESC_VARS           23u
 
 /**
  * @brief desc's djin: its frame, static, ready before the program runs.
@@ -525,6 +539,35 @@ int
 d_desc_option_give(
     struct dj_desc* _session
 );
+
+
+//==============================================================================
+// 8.  THE LANGUAGE
+//==============================================================================
+
+// 8.1    D_DESC_LANGUAGE_*
+//------------------------------------------------------------------------------
+// 8.1.1
+// D_DESC_LANGUAGE_ENGLISH
+//   constant: desc.language's English (D_CFG_DESC_LANGUAGE's 0).
+#define D_DESC_LANGUAGE_ENGLISH  0u
+
+// 8.1.2
+// D_DESC_LANGUAGE_FRENCH
+//   constant: desc.language's French (D_CFG_DESC_LANGUAGE's 1).
+#define D_DESC_LANGUAGE_FRENCH   1u
+
+// 8.2    d_desc_option_language
+//------------------------------------------------------------------------------
+/**
+ * @brief The language desc's djin makes its sessions on, and so the one
+ *        `djinterp desc form` asks about a word in, as the djin holds it
+ *        (DS127 A): desc.language, else D_CFG_DESC_LANGUAGE.
+ *
+ * @return D_DESC_LANGUAGE_ENGLISH or _FRENCH.
+ */
+uint32_t
+d_desc_option_language(void);
 
 D_EXTERN_C_END  // D_DESC_OPTIONS_BUILT
 

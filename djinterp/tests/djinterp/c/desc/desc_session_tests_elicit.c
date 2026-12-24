@@ -10,7 +10,11 @@
 * adverb's questions; answers refused, and why; the check, which asks a
 * question again where it is answered otherwise, and reads a noun's
 * constructions, each where its word stands, whatever their cost (DS102 A,
-* DS104 A); the line, the corpus lines and the review row. Each word is asked
+* DS104 A); the line, the corpus lines and the review row; and a word in
+* French, by French's questions: its forms, a noun's gender asked first and
+* the words that agree with it, its sentences as French writes them, what it
+* means, and its prepositions in its frames by what they mean (DS127 A).
+* Each word is asked
 * about by answers scripted by the questions' names, as a batch run over the
 * review Sheet would give them.
 *
@@ -19,7 +23,7 @@
 * path:      /tests/djinterp/c/desc/desc_session_tests_elicit.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_session_tests.h"  // corresponding header
 // std
@@ -30,6 +34,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_session.h"  // the engine
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"   // the word form
 #include "../../../../inc/djinterp/c/desc/desc_en.h"       // English
+#include "../../../../inc/djinterp/c/desc/desc_fr.h"       // French
 #include "../../../../inc/djinterp/c/container/stack/min_stack_desc.h"  // stack
 
 
@@ -2066,7 +2071,391 @@ d_tests_desc_elicit_sweep(
 
 
 //==============================================================================
-// 6.  THE SECTION
+// 6.  A WORD IN FRENCH (DS127 A)
+//==============================================================================
+
+/**
+ * @brief Makes a form on a word with a language's questions, drives it by a
+ *        script (d_internal_tests_desc_elicit_drive), and writes its line,
+ *        keeping the question of one name, where it is asked.
+ *
+ * @param[in,out] _session   the session.
+ * @param[in]     _elicit    the questions.
+ * @param[in]     _category  the word's category.
+ * @param[in]     _lemma     the word.
+ * @param[in]     _script    the script, "NAME=answer" lines, NULL-ended.
+ * @param[in]     _keep      the name of the question to keep.
+ * @param[out]    _q         that question, zeroed where it is not asked.
+ * @param[out]    _line      the form's line; "" when it could not be made.
+ * @param[in]     _capacity  _line's size, in bytes.
+ * @return 1 when the word was settled, every answer taken and every question
+ *         scripted; else 0.
+ */
+static int
+d_internal_tests_desc_elicit_in(
+    struct dj_desc*                 _session,
+    const char* const*              _elicit,
+    unsigned                        _category,
+    const char*                     _lemma,
+    const char* const*              _script,
+    const char*                     _keep,
+    struct dj_desc_elicit_question* _q,
+    char*                           _line,
+    size_t                          _capacity
+)
+{
+    struct dj_tests_desc_elicit_run run      = { 0 };
+    struct dj_desc_elicit_question  q        = { 0 };
+    char                            why[256] = { 0 };
+    struct dj_desc_elicit*          form     = d_desc_elicit_new(_session,
+                                                                 _elicit,
+                                                                 _category,
+                                                                 _lemma,
+                                                                 why,
+                                                                 sizeof(why));
+    int                             last     = -1;
+    int                             taken    = 1;
+
+    memset(_q,
+           0,
+           sizeof(*_q));
+    _line[0] = '\0';
+
+    // each question, answered from the script, the one named kept
+    while ( (form != NULL)                           &&
+            (run.count < D_TESTS_DESC_ELICIT_STEPS)  &&
+            ((last = d_desc_elicit_next(form,
+                                        &q)) == 1) )
+    {
+        // the first asked: kept where it is the one named, as each is
+        if ( (strcmp(q.name,
+                     _keep) == 0) ||
+             ( (run.count == 0u) &&
+               (strcmp(_keep,
+                       "first") == 0) ) )
+        {
+            *_q = q;
+        }
+
+        ++run.count;
+        taken = taken &&
+                (d_desc_elicit_answer(form,
+                                      d_internal_tests_desc_elicit_answer(
+                                          _script,
+                                          &q,
+                                          &run),
+                                      why,
+                                      sizeof(why)) == 0);
+    }
+
+    (void)d_desc_elicit_line(form,
+                             _line,
+                             _capacity);
+    d_desc_elicit_free(form);
+
+    return ( (last == 0)  &&
+             (taken)      &&
+             (!run.unscripted) );
+}
+
+/*
+d_tests_desc_elicit_lines
+  The lines a language's questions name its forms, what an answer sets, and
+a word's other texts with (DS127 A), held to the language.
+  Tests the following:
+  - each read, as desc_elicit.abnf says
+  - a form line of a form the language does not have, refused
+  - a sets line of a flag or value the language does not have, refused
+  - a word's other text after a value the language does not have, refused
+  - English's and French's questions read whole, and make a form
+*/
+static void
+d_tests_desc_elicit_lines(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const lines[] =
+    {
+        "word un \"un\" f \"une\"",
+        "form verb je",
+        "form verb part participle",
+        "ask noun.gender one \"Lequel ?\"",
+        "choice m \"un {base}\"",
+        "sets noun.gender m m",
+        "sets verb.stative no state",
+        NULL
+    };
+    static const char* const no_form[] =
+    {
+        "form verb je",
+        NULL
+    };
+    static const char* const no_flag[] =
+    {
+        "ask verb.stative judge \"Can you?\"",
+        "sets verb.stative no blue",
+        NULL
+    };
+    static const char* const no_value[] =
+    {
+        "word un \"un\" f \"une\"",
+        NULL
+    };
+    struct dj_desc*          en       = d_desc_new(&dj_desc_en);
+    struct dj_desc*          fr       = d_desc_new(&dj_desc_fr);
+    char                     why[256] = { 0 };
+    struct dj_desc_elicit*   verb     = d_desc_elicit_new(fr,
+                                                          dj_desc_fr_elicit,
+                                                          D_DESC_CATEGORY_VERB,
+                                                          "glisser",
+                                                          why,
+                                                          sizeof(why));
+
+    (void)d_test_suite_test(_suite,
+                            "form, sets and a word's other texts read");
+    D_TEST_CHECK(_suite,
+                 d_desc_elicit_read(lines,
+                                    why,
+                                    sizeof(why)) == 0);
+
+    (void)d_test_suite_test(_suite,
+                            "a form, flag or value the language lacks: "
+                            "refused");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_elicit_new(en,
+                                      no_form,
+                                      D_DESC_CATEGORY_VERB,
+                                      "push",
+                                      why,
+                                      sizeof(why)) == NULL)        &&
+                   (strstr(why,
+                           "form the language does not") != NULL)  &&
+                   (d_desc_elicit_new(en,
+                                      no_flag,
+                                      D_DESC_CATEGORY_VERB,
+                                      "push",
+                                      why,
+                                      sizeof(why)) == NULL)        &&
+                   (strstr(why,
+                           "sets line") != NULL)                   &&
+                   (d_desc_elicit_new(en,
+                                      no_value,
+                                      D_DESC_CATEGORY_VERB,
+                                      "push",
+                                      why,
+                                      sizeof(why)) == NULL)        &&
+                   (strstr(why,
+                           "value") != NULL) ));
+
+    (void)d_test_suite_test(_suite,
+                            "French's questions read whole, and make a "
+                            "form");
+    D_TEST_CHECK(_suite,
+                 ( (d_desc_elicit_read(dj_desc_fr_elicit,
+                                       why,
+                                       sizeof(why)) == 0) &&
+                   (verb != NULL) ));
+    d_desc_elicit_free(verb);
+    d_desc_free(fr);
+    d_desc_free(en);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_french_noun
+  A French noun, by French's questions (DS127 A).
+  Tests the following:
+  - its gender asked first, by un or une
+  - the words that agree with it said in its gender, its sentences as French
+    writes them: "une étoile", "de l'étoile", "l'étoile", "mon étoile"; a
+    sentence two of its questions make checked once (28)
+  - settled: its gender its feature, what it means its sense
+*/
+static void
+d_tests_desc_elicit_french_noun(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const script[] =
+    {
+        "noun.gender=f",
+        "noun.count=one",
+        "noun.forms=plural",
+        "noun.type=thing",
+        "noun.name=no",
+        "noun.means=star",
+        "noun.gloss=une chose",
+        "noun.check=s1 s3 s4 s5 s6 s7 s8 s9 s10 s11 s12 s13 s14 s15 s16 s17 "
+            "s18 s19 s20 s21 s22 s23 s24 s25 s26 s27 s28",
+        NULL
+    };
+    struct dj_desc*                fr        = d_desc_new(&dj_desc_fr);
+    struct dj_desc_elicit_question first     = { 0 };
+    struct dj_desc_elicit_question check     = { 0 };
+    char                           line[512] = { 0 };
+    int                            settled   = 0;
+
+    (void)d_internal_tests_desc_elicit_in(fr,
+                                          dj_desc_fr_elicit,
+                                          D_DESC_CATEGORY_NOUN,
+                                          "étoile",
+                                          script,
+                                          "first",
+                                          &first,
+                                          line,
+                                          sizeof(line));
+    settled = d_internal_tests_desc_elicit_in(fr,
+                                              dj_desc_fr_elicit,
+                                              D_DESC_CATEGORY_NOUN,
+                                              "étoile",
+                                              script,
+                                              "noun.check",
+                                              &check,
+                                              line,
+                                              sizeof(line));
+
+    (void)d_test_suite_test(_suite,
+                            "its gender asked first, by un or une");
+    D_TEST_CHECK(_suite,
+                 ( (strcmp(first.name,
+                           "noun.gender") == 0)  &&
+                   (first.count == 2u)           &&
+                   (strcmp(first.choices[1],
+                           "une étoile est ici") == 0) ));
+
+    (void)d_test_suite_test(_suite,
+                            "its sentences in its gender, as French writes "
+                            "them");
+    D_TEST_CHECK(_suite,
+                 ( (check.count == 28u)                   &&
+                   (strcmp(check.choices[0],
+                           "il y a une étoile") == 0)     &&
+                   (strcmp(check.choices[1],
+                           "il y a de l'étoile") == 0)    &&
+                   (strcmp(check.choices[3],
+                           "l'étoile est ici") == 0)      &&
+                   (strcmp(check.choices[15],
+                           "cette étoile est ici") == 0)  &&
+                   (strcmp(check.choices[17],
+                           "mon étoile est ici") == 0)    &&
+                   (strcmp(check.choices[27],
+                           "combien d'étoiles sont ici ?") == 0) ));
+
+    (void)d_test_suite_test(_suite,
+                            "settled: its gender, and what it means");
+    D_TEST_CHECK(_suite,
+                 ( (settled)                       &&
+                   (strncmp(line,
+                            "noun étoile f ",
+                            15u) == 0)             &&
+                   (strstr(line,
+                           "sense=star") != NULL)  &&
+                   (strstr(line,
+                           "plural=") == NULL) ));
+    d_desc_free(fr);
+
+    return;
+}
+
+/*
+d_tests_desc_elicit_french_verb
+  A French verb, by French's questions (DS127 A).
+  Tests the following:
+  - its forms asked in each person, the future, the participle and the
+    subjunctive, as French writes them: "j'irai" for "je irai"
+  - each form typed that the rules do not make, listed, and those they do
+    (je and tu, "bois") not; a state and être, its flags
+  - a phrase's preposition in its frame by what it means: "dans", in
+*/
+static void
+d_tests_desc_elicit_french_verb(
+    struct dj_test_suite* _suite
+)
+{
+    static const char* const script[] =
+    {
+        "verb.forms=fje",
+        "verb.form.je=bois",
+        "verb.form.tu=bois",
+        "verb.form.il=boit",
+        "verb.form.nous=buvons",
+        "verb.form.vous=buvez",
+        "verb.form.ils=boivent",
+        "verb.form.participle=bu",
+        "verb.form.sje=boive",
+        "verb.form.snous=buvions",
+        "verb.takes=bare obj",
+        "verb.preps=dans",
+        "verb.role.dans=into",
+        "verb.aux=etre",
+        "verb.stative=no",
+        "verb.passive=yes",
+        "verb.subject=person",
+        "verb.object=thing",
+        "verb.means=drink",
+        "verb.gloss=une chose",
+        "verb.check=s1 s2 s9",
+        NULL
+    };
+    struct dj_desc*                fr         = d_desc_new(&dj_desc_fr);
+    struct dj_desc_elicit_question forms      = { 0 };
+    char                           line[1024] = { 0 };
+    const int                      settled    =
+        d_internal_tests_desc_elicit_in(fr,
+                                        dj_desc_fr_elicit,
+                                        D_DESC_CATEGORY_VERB,
+                                        "boire",
+                                        script,
+                                        "verb.forms",
+                                        &forms,
+                                        line,
+                                        sizeof(line));
+
+    (void)d_test_suite_test(_suite,
+                            "its forms in each person, tense and mood "
+                            "asked, as French writes them");
+    D_TEST_CHECK(_suite,
+                 ( (forms.count == 10u)  &&
+                   (strcmp(forms.choice_names[6],
+                           "fje") == 0)  &&
+                   (strcmp(forms.choices[6],
+                           "demain, je boirai") == 0) ));
+
+    (void)d_test_suite_test(_suite,
+                            "each form typed the rules do not make listed; "
+                            "a state and être, flags; dans as in");
+    D_TEST_CHECK(_suite,
+                 ( (settled)                           &&
+                   (strncmp(line,
+                            "verb boire state unaccusative il=boit ",
+                            38u) == 0)                 &&
+                   (strstr(line,
+                           " je=") == NULL)            &&
+                   (strstr(line,
+                           " tu=") == NULL)            &&
+                   (strstr(line,
+                           "nous=buvons ") != NULL)    &&
+                   (strstr(line,
+                           "ils=boivent ") != NULL)    &&
+                   (strstr(line,
+                           "participle=bu ") != NULL)  &&
+                   (strstr(line,
+                           "sje=boive ") != NULL)      &&
+                   (strstr(line,
+                           "sense=drink") != NULL)     &&
+                   (strstr(line,
+                           "in>into") != NULL)         &&
+                   (strstr(line,
+                           "dans") == NULL) ));
+    d_desc_free(fr);
+
+    return;
+}
+
+
+//==============================================================================
+// 7.  THE SECTION
 //==============================================================================
 
 /*
@@ -2086,6 +2475,9 @@ d_tests_desc_elicit
   - d_tests_desc_elicit_check
   - d_tests_desc_elicit_sweep
   - d_tests_desc_elicit_names
+  - d_tests_desc_elicit_lines
+  - d_tests_desc_elicit_french_noun
+  - d_tests_desc_elicit_french_verb
 */
 void
 d_tests_desc_elicit(
@@ -2108,6 +2500,9 @@ d_tests_desc_elicit(
     d_tests_desc_elicit_check(_suite);
     d_tests_desc_elicit_sweep(_suite);
     d_tests_desc_elicit_names(_suite);
+    d_tests_desc_elicit_lines(_suite);
+    d_tests_desc_elicit_french_noun(_suite);
+    d_tests_desc_elicit_french_verb(_suite);
 
     return;
 }

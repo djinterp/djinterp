@@ -576,6 +576,16 @@ ask noun.name judge   # whether it is a name
 === elicit ok: words past ASCII, a hyphen and an apostrophe
 phrase à "la boîte"
 group where à près-de aujourd'hui
+=== elicit ok: form lines, sets lines and a word's other texts (DS127 A)
+word un "un" f "une"
+word le "le" f "la" pl "les"
+form verb part participle
+form noun plural
+ask noun.gender one "Lequel ?"
+choice m "un {base}"
+sets noun.gender m m
+sets verb.takes obj+that state
+sets noun.count much plural-only
 === elicit ok: a text of marks: a bar, a tilde, curly quotes and a #
 word sign "a|b ~ “c” #d"
 === elicit ok: a name with digits and "_"
@@ -728,6 +738,22 @@ choice c "it" at "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 word w "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 === elicit ok: a text of 192 bytes [a limit]
 word w "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+=== elicit no: a form line of four names
+form verb part participle more
+=== elicit no: a form line of its category alone
+form verb
+=== elicit no: a sets line of one word after its question
+sets noun.gender f
+=== elicit no: a sets line whose answer has a "-"
+sets noun.count much-more plural-only
+=== elicit no: a sets line whose flag has a "+"
+sets noun.count much plural+only
+=== elicit no: a word's other text with no text after its value
+word un "un" f
+=== elicit no: a word's other text after a value in capitals
+word un "un" F "une"
+=== elicit no: a word's other text not quoted
+word un "un" f une
 === elicit no: a choice before any question
 choice bare "you {base}"
 ask verb.takes pick "Which of these can you say?"
@@ -774,7 +800,7 @@ choice c "it" at (subj)
 ask x.y pick "pick"
 choice c at "(subj)" "it"
 === elicit no: a place on a line that is no choice
-word subject "you" at "(subj)"
+role onto "where it ends up" at "(subj)"
 === elicit no: a place with a brace that opens no slot
 ask x.y pick "pick"
 choice c "it" at "(np { base })"

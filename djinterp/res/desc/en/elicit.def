@@ -18,12 +18,27 @@
 #                             "perfect" after it where they are said in the
 #                             perfect ("you have pushed it since the start")
 #     group NAME PREP...      phrases any verb may take, asked about together
+#     form CATEGORY NAME [FORM]
+#                             a form the form asks about: its name among the
+#                             forms question's choices and in {NAME}, and the
+#                             form language.def names FORM, or NAME where it
+#                             names none (DS127 A)
+#     sets QUESTION ANSWER WHAT
+#                             where QUESTION is answered ANSWER (yes, no or a
+#                             choice's name), the word has WHAT: a flag, or a
+#                             value of one of the language's features; a
+#                             question that sets a value is asked first
+#     word NAME "TEXT" VALUE "TEXT"...
+#                             a word line with another text where the word
+#                             asked about has VALUE ("une" where it is f)
 # A question's name is its category's (verb, noun, adj or adv), a dot, and
 # what it asks; the form asks a category's questions, and refuses questions
-# that lack one of them. In a sentence, {base} is the word as a dictionary
-# lists it, and {s}, {past}, {part} and {ing} (a verb's), {plural} (a
-# noun's) or {comparative} and {superlative} (an adjective's) its forms as
-# the form has them so far, or where it has none, the word line of the
+# that lack one of them; a question it has no use of its own for is asked as
+# it is, and kept in the review Sheet and in what its sets lines set. In a
+# sentence, {base} is the word as a dictionary lists it, and {s}, {past},
+# {part} and {ing} (a verb's), {plural} (a noun's) or {comparative} and
+# {superlative} (an adjective's) - each form a form line names - its forms
+# as the form has them so far, or where it has none, the word line of the
 # form's name and {base} ("more careful"); {object?} is {object} when
 # the verb takes one and nothing when it does not; {prep} and {phrase} are a
 # choice's preposition and what follows it; {blank} is a sentence with the
@@ -40,6 +55,18 @@
 # ---- the words the sentences are made of -------------------------------------
 word subject "you"
 word object "it"
+
+# ---- the forms it asks about (DS127 A) ---------------------------------------
+# a verb's s, past, participle and -ing; a noun's plural; an adjective's
+# comparative and superlative (DS61 A), a degree's, which only one that grades
+# has: each has a word line below that says it where the word has none
+form verb s
+form verb past
+form verb part participle
+form verb ing
+form noun plural
+form adj comparative
+form adj superlative
 
 # ---- a verb ------------------------------------------------------------------
 

@@ -1404,6 +1404,53 @@ d_tests_desc_units_reading_options(
 }
 
 /*
+d_tests_desc_units_language_option
+  The language desc's djin makes its sessions on, and its form asks in
+(DS127 A): desc.language.
+  Tests the following:
+  - the knob's by default
+  - set by a built language's tag; a tag of none refused, the value before
+    kept; cleared, the knob's again
+*/
+static
+void
+d_tests_desc_units_language_option(
+    struct dj_test_suite* _suite
+)
+{
+    (void)d_test_suite_test(_suite,
+                            "desc's djin holds its sessions' language "
+                            "(DS127 A)");
+    D_TEST_CHECK(_suite,
+                 d_desc_option_language() ==
+                 ( ( ((uint32_t)D_CFG_DESC_LANGUAGE ==
+                      D_DESC_LANGUAGE_FRENCH) &&
+                     (D_CFG_DESC_FRENCH) ) ? D_DESC_LANGUAGE_FRENCH
+                                           : D_DESC_LANGUAGE_ENGLISH ));
+#if ( (D_DESC_OPTIONS_BUILT) &&                                                \
+      (D_CFG_DESC_FRENCH) )
+    D_TEST_CHECK(_suite,
+                 ( (d_option_env_put(d_desc_djin(),
+                                     "language=fr").is_ok)               &&
+                   (d_desc_option_language() == D_DESC_LANGUAGE_FRENCH)  &&
+                   (!d_option_env_put(d_desc_djin(),
+                                      "language=de").is_ok)              &&
+                   (d_desc_option_language() == D_DESC_LANGUAGE_FRENCH)  &&
+                   (d_option_env_put(d_desc_djin(),
+                                     "language=en").is_ok)               &&
+                   (d_desc_option_language() == D_DESC_LANGUAGE_ENGLISH) ));
+    d_option_env_clear(d_desc_djin());
+    D_TEST_CHECK(_suite,
+                 d_desc_option_language() ==
+                 ( ((uint32_t)D_CFG_DESC_LANGUAGE == D_DESC_LANGUAGE_FRENCH)
+                       ? D_DESC_LANGUAGE_FRENCH
+                       : D_DESC_LANGUAGE_ENGLISH ));
+#endif
+
+    return;
+}
+
+/*
 d_tests_desc_units_say_options
   Describing as the options say.
   Tests the following:
@@ -1557,6 +1604,7 @@ d_tests_desc_units(
     d_tests_desc_units_tree_option(_suite);
     d_tests_desc_units_frame_option(_suite);
     d_tests_desc_units_reading_options(_suite);
+    d_tests_desc_units_language_option(_suite);
     d_tests_desc_units_say_options(_suite);
     d_tests_desc_units_macro(_suite);
 

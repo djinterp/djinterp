@@ -3,7 +3,9 @@
 *
 *   desc's djin record and its `form` command, declared in desc_djin.h. The
 * command reads its word and category from the parse's command, opens a
-* session on English and a form on the word (desc_elicit.h), then asks: each
+* session on the word's language (English, or French with --language fr or
+* desc.language; DS127 A) and a form on the word with that language's
+* questions (desc_elicit.h), then asks: each
 * question, its choices numbered and named, and a hint at what it takes, on
 * the call's standard output; each answer a line of standard input, given to
 * the form, which takes it or says why not and asks again. Once the form has
@@ -45,6 +47,7 @@
 #include "../../../../inc/djinterp/c/desc/desc_book.h"  // the Sheet
 #include "../../../../inc/djinterp/c/desc/desc_elicit.h"  // the form
 #include "../../../../inc/djinterp/c/desc/desc_en.h"  // English
+#include "../../../../inc/djinterp/c/desc/desc_fr.h"  // French
 #include "../../../../inc/djinterp/c/desc/desc_lexicon.h"  // categories
 #include "../../../../inc/djinterp/c/desc/desc_options.h"  // desc's frame
 #include "../../../../inc/djinterp/c/dversion.h"  // D_VERSION_STRING
@@ -323,24 +326,28 @@ d_internal_desc_djin_copy(
 // dj_internal_desc_djin_tree
 //   struct: what a session reads of a tree (DS51 B): the tree's folder; its
 // core.lex, used over the built-in core; and the words of its other .lex
-// files that no core has, used above that.
+// files that no core has, used above that; all of the language the session
+// is on, whose res/desc/<tag>/ is read (DS127 A).
 struct dj_internal_desc_djin_tree
 {
-    char                    dir[D_INTERNAL_DESC_DJIN_PATH];
-    struct dj_desc_lexicon* core;
-    struct dj_desc_lexicon* domains;
+    char                           dir[D_INTERNAL_DESC_DJIN_PATH];
+    struct dj_desc_lexicon*        core;
+    struct dj_desc_lexicon*        domains;
+    const struct dj_desc_language* language;
 };
 
 // dj_internal_desc_djin_args
 //   struct: what `form` was given: its word and the name of its category;
 // the Sheet; the tree it reads, --tree's or else desc.tree's, and whether
 // --tree named it, so that the settled line, or the Sheet's settled lines,
-// go there (DS51 B, DS74 A); the domain whose .lex file takes them; and
-// whether a line replaces its word's own.
+// go there (DS51 B, DS74 A); the domain whose .lex file takes them; whether
+// a line replaces its word's own; and the word's language, --language's or
+// else desc.language's (DS127 A).
 struct dj_internal_desc_djin_args
 {
     char                              word[D_DESC_ELICIT_NAME];
     char                              named[D_DESC_ELICIT_NAME];
+    char                              language[D_DESC_ELICIT_NAME];
     char                              sheet[D_INTERNAL_DESC_DJIN_PATH];
     char                              domain[D_DESC_ELICIT_NAME];
     int                               has_word;
@@ -722,11 +729,38 @@ d_internal_desc_djin_tree_free(
 }
 
 /**
- * @brief A session on English that reads a tree's lexicons over the built-in
- *        ones, where a tree is named (DS51 B): its core.lex used over the
- *        built-in core, then the words of its other .lex files that no core
- *        has, used above it; given every setting desc's djin holds for a
- *        session (d_desc_option_give; DS159 A).
+ * @brief The word form's questions in a session's language (DS127 A):
+ *        French's for a session on French, else English's.
+ *
+ * @param[in] _session  the session.
+ * @return the questions, elicit.def's lines.
+ */
+static
+const char* const*
+d_internal_desc_djin_questions(
+    const struct dj_desc* _session
+)
+{
+#if D_CFG_DESC_FRENCH
+    // a session on French: its questions
+    if (_session->language == &dj_desc_fr)
+    {
+        return dj_desc_fr_elicit;
+    }
+#else
+    (void)_session;
+#endif  // D_CFG_DESC_FRENCH
+
+    return dj_desc_en_elicit;
+}
+
+/**
+ * @brief A session on the tree's language, English unless --language or
+ *        desc.language names French (DS127 A), that reads a tree's lexicons
+ *        over the built-in ones, where a tree is named (DS51 B): its core.lex
+ *        used over the built-in core, then the words of its other .lex files
+ *        that no core has, used above it; given every setting desc's djin
+ *        holds for a session (d_desc_option_give; DS159 A).
  *
  * @param[in,out] _tree  the tree: its folder, "" for none; its lexicons made.
  * @param[out]    _why   why not.
@@ -744,7 +778,9 @@ d_internal_desc_djin_session(
 )
 {
     char            path[D_INTERNAL_DESC_DJIN_PATH] = { 0 };
-    struct dj_desc* session                         = d_desc_new(&dj_desc_en);
+    struct dj_desc* session                         =
+        d_desc_new((_tree->language != NULL) ? _tree->language
+                                             : &dj_desc_en);
     const int       given = ( (session != NULL) &&
                               (d_desc_option_give(session) ==
                                D_DESC_OK) );
@@ -752,7 +788,7 @@ d_internal_desc_djin_session(
 
     (void)snprintf(_why,
                    _cap,
-                   (session == NULL) ? "no session on English"
+                   (session == NULL) ? "no session on the word's language"
                    : (!given)        ? "a setting of desc's djin the session "
                                        "refused"
                                      : "no memory, or too many lexicons");
@@ -1386,7 +1422,7 @@ d_internal_desc_djin_columns(
                D_DESC_ELICIT_NAME);
     struct dj_desc_elicit* const form =
         d_desc_elicit_new(_batch->session,
-                          dj_desc_en_elicit,
+                          d_internal_desc_djin_questions(_batch->session),
                           _batch->kind->category,
                           _first,
                           NULL,
@@ -1958,7 +1994,8 @@ d_internal_desc_djin_rows(
         ++_batch->rows;
         struct dj_desc_elicit* form =
             d_desc_elicit_new(_batch->session,
-                              dj_desc_en_elicit,
+                              d_internal_desc_djin_questions(
+                                  _batch->session),
                               _batch->kind->category,
                               word,
                               why,
@@ -3063,9 +3100,9 @@ d_internal_desc_djin_sheet(
 
 /**
  * @brief `form`'s define: its word, an operand; its category and the Sheet;
- *        and where a settled line goes, or the Sheet's settled lines: the
- *        tree, the domain, and whether a line replaces its word's (DS51 B,
- *        DS74 A).
+ *        where a settled line goes, or the Sheet's settled lines: the tree,
+ *        the domain, and whether a line replaces its word's (DS51 B, DS74
+ *        A); and the word's language (DS127 A).
  *
  * @param[in]     _program  the program; unused.
  * @param[in,out] _command  the command.
@@ -3116,6 +3153,11 @@ d_internal_desc_djin_form_define(
                                D_DESC_DJIN_REPLACE,
                                "with --tree, put a line in place of its "
                                "word's own, where the file has one");
+    struct dj_arg_option* const language =
+        d_arg_command_add_option(_command,
+                                 D_DESC_DJIN_LANGUAGE,
+                                 "the language the word is in, by its tag: "
+                                 "en or fr; desc.language's by default");
 
     (void)_program;
 
@@ -3125,7 +3167,8 @@ d_internal_desc_djin_form_define(
          (sheet == NULL)     ||
          (tree == NULL)      ||
          (domain == NULL)    ||
-         (replace == NULL) )
+         (replace == NULL)   ||
+         (language == NULL) )
     {
         return D_ARG_ERROR_OUT_OF_MEMORY;
     }
@@ -3141,6 +3184,8 @@ d_internal_desc_djin_form_define(
                                      "DIR");
     (void)d_arg_option_set_type_name(domain,
                                      "DOMAIN");
+    (void)d_arg_option_set_type_name(language,
+                                     "TAG");
 
     return D_ARG_OK;
 }
@@ -3190,10 +3235,44 @@ d_internal_desc_djin_domain_named(
 }
 
 /**
+ * @brief The language a tag names, among those desc is built with (DS127 A).
+ *
+ * @param[in] _tag  the tag: "en", "fr".
+ * @return the language, or NULL for none built.
+ */
+static
+const struct dj_desc_language*
+d_internal_desc_djin_language(
+    const char* _tag
+)
+{
+#if D_CFG_DESC_FRENCH
+    // French
+    if (strcmp(_tag,
+               "fr") == 0)
+    {
+        return &dj_desc_fr;
+    }
+#endif  // D_CFG_DESC_FRENCH
+
+#if D_CFG_DESC_ENGLISH
+    // English
+    if (strcmp(_tag,
+               "en") == 0)
+    {
+        return &dj_desc_en;
+    }
+#endif  // D_CFG_DESC_ENGLISH
+
+    return NULL;
+}
+
+/**
  * @brief Reads what `form` was given (dj_internal_desc_djin_args), the tree
- *        --tree's or else desc.tree's, and refuses what does not go
- *        together: --domain or --replace without --tree, and
- *        a domain that names no .lex file.
+ *        --tree's or else desc.tree's, the language --language's or else
+ *        desc.language's (DS127 A), and refuses what does not go together:
+ *        --domain or --replace without --tree, a domain that names no .lex
+ *        file, and a language desc is not built with.
  *
  * @param[in]  _call  the call.
  * @param[out] _args  what it was given.
@@ -3230,6 +3309,22 @@ d_internal_desc_djin_args(
         _call->parsed,
         D_DESC_DJIN_REPLACE)) > 0u) ? 1 : 0;
 
+    // the language desc.language names, where --language names none
+    if (d_internal_desc_djin_value(_call->parsed,
+                                   D_DESC_DJIN_LANGUAGE,
+                                   _args->language,
+                                   sizeof(_args->language)) == 0)
+    {
+        (void)snprintf(_args->language,
+                       sizeof(_args->language),
+                       "%s",
+                       (d_desc_option_language() == D_DESC_LANGUAGE_FRENCH)
+                           ? "fr"
+                           : "en");
+    }
+
+    _args->tree.language = d_internal_desc_djin_language(_args->language);
+
     // the tree desc.tree names, where --tree names none
     if (_args->has_tree == 0)
     {
@@ -3250,6 +3345,9 @@ d_internal_desc_djin_args(
             (d_internal_desc_djin_domain_named(_args->domain) == 0) )
             ? "--domain takes a domain's name, as a .lex file's @domain "
               "has it: container.stack"
+        : (_args->tree.language == NULL)
+            ? "--language takes the tag of a language desc is built with: "
+              "en or fr"
             : NULL;
 
     if (why != NULL)
@@ -3578,7 +3676,7 @@ d_internal_desc_djin_word(
                                                                   sizeof(why));
     struct dj_desc_elicit* form    = (session != NULL)
         ? d_desc_elicit_new(session,
-                            dj_desc_en_elicit,
+                            d_internal_desc_djin_questions(session),
                             _category,
                             _args->word,
                             why,

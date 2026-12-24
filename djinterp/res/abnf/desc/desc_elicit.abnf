@@ -15,6 +15,8 @@
 ; between a line and the line that carries it on. A line begins with its
 ; kind, then its fields, white space between them:
 ;     word NAME "TEXT"         a word the sentences use: {NAME}
+;     word NAME "TEXT" VALUE "TEXT"...  the same, with another text where
+;                              the word asked about has VALUE (DS127 A)
 ;     ask NAME KIND "PROMPT"   a question; KIND judge, pick, one or type
 ;     choice NAME "TEXT"       a choice of the last question before it
 ;     choice NAME "TEXT" at "PLACE"  the same, and where its word stands in
@@ -26,6 +28,10 @@
 ;     phrase PREP "TEXT"       what follows a preposition in its sentences
 ;     phrase PREP "TEXT" perfect  the same, its sentences in the perfect
 ;     group NAME PREP...       phrases any verb may take, asked about together
+;     form CATEGORY NAME [FORM]  a form asked about: its name in a choice and
+;                              {NAME}, and language.def's name for it (DS127 A)
+;     sets QUESTION ANSWER WHAT  where QUESTION is answered ANSWER, the word
+;                              has WHAT, a flag or a feature's value
 ; So a choice and a pattern come after a question. A phrase line that ends in
 ; perfect has its sentences made from a question's pattern in the perfect
 ; ("you have pushed it since the start", DS68 A). A question's name is
@@ -36,8 +42,14 @@
 ;   What ABNF does not say: which questions a category's form needs, of which
 ; kinds, and the choices of its forms question (desc_elicit.c says, and
 ; refuses questions that lack one), and that where a phrase is in the
-; perfect each question about prepositions has a pattern in the perfect; that a slot names a form, a part of what
-; a sentence is filled with, or a word line.
+; perfect each question about prepositions has a pattern in the perfect;
+; that a slot names a form, a part of what a sentence is filled with, or a
+; word line; that a form line's category is one the form asks about and its
+; form one language.def gives that category; that a sets line's question is
+; one the file asks, its answer one that question may have (yes or no, or a
+; choice's name where it has choice lines), and what it sets a flag or a
+; value of the language's features; and that a word's other texts follow
+; values of the language's features (DS127 A).
 ;   What ABNF does not say of a choice's place: that it is one term, a list
 ; written as desc writes a meaning, with slots as a sentence has them, in
 ; which the word "..." stands for any run of items (desc_elicit.c says).
@@ -50,18 +62,19 @@
 ; path:      /res/abnf/desc/desc_elicit.abnf
 ; link(s):   TBA
 ; author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.09
-;                                                            revised: 2026.12.21
+;                                                            revised: 2026.12.23
 ;*******************************************************************************
 
 elicit-file  = *( skip-line / el-free ) *( el-asked *( skip-line / el-free /
                el-after ) )
-el-free      = ( el-word / el-role / el-mark / el-phrase / el-group ) line-end
+el-free      = ( el-word / el-role / el-mark / el-phrase / el-group /
+                 el-form / el-sets ) line-end
 el-asked     = el-ask line-end
 el-after     = ( el-choice / el-pattern ) line-end
 
 ; ---- the kinds of line -----------------------------------------------------
 
-el-word      = %s"word" fsp el-name fsp el-text
+el-word      = %s"word" fsp el-name fsp el-text *( fsp el-name fsp el-text )
 el-ask       = %s"ask" fsp el-ask-name fsp el-kind fsp el-text
 el-kind      = %s"judge" / %s"pick" / %s"one" / %s"type"
 el-choice    = %s"choice" fsp el-choice-name fsp el-text
@@ -71,6 +84,8 @@ el-role      = %s"role" fsp el-name fsp el-text
 el-mark      = %s"mark" fsp el-prep 1*( fsp el-name )
 el-phrase    = %s"phrase" fsp el-prep fsp el-text [ fsp %s"perfect" ]
 el-group     = %s"group" fsp el-name 1*( fsp el-prep )
+el-form      = %s"form" fsp el-name fsp el-name [ fsp el-name ]
+el-sets      = %s"sets" fsp el-ask-name fsp el-choice-name fsp el-flag-name
 
 ; ---- names, words and texts ------------------------------------------------
 
@@ -78,6 +93,8 @@ el-group     = %s"group" fsp el-name 1*( fsp el-prep )
 el-name      = LCALPHA *( LCALPHA / DIGIT / "_" )
 el-ask-name  = el-name *( "." el-name )
 el-choice-name = el-name *( "+" el-name )
+; state, plural-only: a flag's .lex name, or a feature's value
+el-flag-name = el-name *( "-" el-name )
 
 ; a word of the language, as a preposition: onto, out-of, or one past ASCII
 el-prep      = el-letter *( el-letter / "-" / "'" )

@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/config/c/desc/cfg_desc_session.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -114,6 +114,7 @@ TABLE OF CONTENTS
     8.  The word form
          1.  D_CFG_DESC_ELICIT_CHOICES
          2.  D_CFG_DESC_ELICIT_LINES
+         3.  D_CFG_DESC_LANGUAGE
     9.  One meaning for each fact
          1.  D_CFG_DESC_FOLD
     10. Reading
@@ -725,12 +726,23 @@ TABLE OF CONTENTS
 // D_CFG_DESC_ELICIT_LINES
 //   configuration: the most lines of one kind (choices, asks, phrases and so
 // on) a language's questions may have; a language's file with more is
-// refused as a form reads it. About 112 bytes a line of each of seven kinds,
+// refused as a form reads it. About 112 bytes a line of each of nine kinds,
 // in every form. 64 to 4,096; 256 by default: English's questions have 93
 // choices.
 #ifndef D_CFG_DESC_ELICIT_LINES
     #define D_CFG_DESC_ELICIT_LINES 256
 #endif  // D_CFG_DESC_ELICIT_LINES
+
+// 1.8.3
+// D_CFG_DESC_LANGUAGE
+//   configuration: the language desc's djin makes its sessions on, and so
+// the one `djinterp desc form` asks about a word in (DS127 A): 0 English by
+// default, 1 French. desc.language and the command's --language set it for a
+// run; a language not built is refused by name, and a knob that names one
+// asks in English.
+#ifndef D_CFG_DESC_LANGUAGE
+    #define D_CFG_DESC_LANGUAGE 0
+#endif  // D_CFG_DESC_LANGUAGE
 
 // 1.9    One meaning for each fact
 //------------------------------------------------------------------------------

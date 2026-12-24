@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/desc/desc_say.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./desc_internal.h"  // corresponding header
 // std
@@ -3335,17 +3335,12 @@ struct dj_internal_desc_page
     uint8_t     glued[D_INTERNAL_DESC_SAY_TOKENS];  // 1: no space before
 };
 
-/**
- * @brief Whether a word begins with a sound a word before it elides to: a
- *        vowel, or one of the language's own ("é", "h").
- *
- * @param[in] _o     the language's orthography.
- * @param[in] _text  the word.
- * @param[in] _size  its size in bytes.
- * @return 1 when it does, else 0.
- */
-static int
-d_internal_desc_vowel_first(
+/*
+d_desc_internal_vowel_first
+  An ASCII vowel first, else one of the language's vowels at its start.
+*/
+int
+d_desc_internal_vowel_first(
     const struct dj_desc_orthography* _o,
     const char*                       _text,
     size_t                            _size
@@ -3522,7 +3517,7 @@ d_internal_desc_meet_elide(
         if ( (!d_internal_desc_wordlike(_w->said[i].kind))       ||
              (!d_internal_desc_wordlike(_w->said[i + 1u].kind))  ||
              (_w->said[i + 1u].flags & D_DESC_FLAG_ASPIRATE)     ||
-             (!d_internal_desc_vowel_first(o,
+             (!d_desc_internal_vowel_first(o,
                                            _page->text[i + 1u],
                                            _page->size[i + 1u])) )
         {
