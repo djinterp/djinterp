@@ -48,7 +48,7 @@
 * path:      /inc/re_std/cpp/cmath/special_functions.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -76,10 +76,12 @@ TABLE OF CONTENTS
 
 // RE_STD_INTERNAL_MATH_SPECIAL_IN_STD
 //   macro (internal): 1 if std:: has the functions: from C++17, where the
-// library's feature macro says so, and below it in a build that asked GCC's
-// library for them (__STDCPP_WANT_MATH_SPEC_FUNCS__).
-#if ( defined(__cpp_lib_math_special_functions)  ||                            \
-      defined(__STDCPP_MATH_SPEC_FUNCS__) )
+// library's feature macro says so. Below it GCC's library keeps them in
+// std::tr1, and in std:: as well only where a build asked for them before
+// <cmath> came (__STDCPP_WANT_MATH_SPEC_FUNCS__); <tr1/cmath> defines
+// __STDCPP_MATH_SPEC_FUNCS__ whether it did or not, so that macro does not
+// say where they are, and std::tr1 is taken.
+#if defined(__cpp_lib_math_special_functions)
     #define RE_STD_INTERNAL_MATH_SPECIAL_IN_STD 1
 #else
     #define RE_STD_INTERNAL_MATH_SPECIAL_IN_STD 0
