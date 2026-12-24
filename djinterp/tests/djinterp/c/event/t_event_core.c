@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/c/event/t_event_core.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 // std
 #include <stdbool.h>  // bool, true, false
@@ -78,6 +78,13 @@ d_internal_event_expect(
     d_internal_event_expect((_cond),                                           \
                             #_cond,                                            \
                             __LINE__)
+
+// D_TESTS_EVENT_U64
+//   macro: the uint64_t whose high and low 32-bit halves are _hi and _lo,
+// for a key written as two unsigned long halves, the same value at every
+// level.
+#define D_TESTS_EVENT_U64(_hi, _lo)                                            \
+    ( ((uint64_t)(_hi) << 32) | (uint64_t)(_lo) )
 
 ///////////////////////////////////////////////////////////////////////////////
 ///        SIDE-EFFECT LOG AND HANDLERS                                     ///
@@ -616,8 +623,8 @@ d_tests_event_declare(void)
     D_TESTS_EVENT_CHECK(D_EVENT_KEY(t_pair) ==
                         d_event_key_of_name("t.event.core.pair"));
     D_TESTS_EVENT_CHECK(D_EVENT_KEY(t_pair) ==
-                        D_INTERNAL_EVENT_U64(0xb44c3f29UL,
-                                             0xd73bd510UL));
+                        D_TESTS_EVENT_U64(0xb44c3f29UL,
+                                          0xd73bd510UL));
     D_TESTS_EVENT_CHECK(D_EVENT_ARITY(t_pair) == 2u);
     D_TESTS_EVENT_CHECK( (view.data == (void*)&block)  &&
                          (view.size == sizeof(block))  &&
