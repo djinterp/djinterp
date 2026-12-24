@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/modules/parse/c/source/source_reader.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -220,8 +220,9 @@ d_source_line_count(
  * @param[in]  _line        the one-based line number.
  * @param[out] _out_text    receives a pointer into the source.
  * @param[out] _out_length  receives the line's length in bytes.
- * @return `true` if the line exists, `false` otherwise, with both outputs
- *         untouched.
+ * @return `true` if the line exists - a final line ending opens none, as
+ *         d_source_line_count counts them - `false` otherwise, with both
+ *         outputs untouched.
  */
 bool
 d_source_line_at(

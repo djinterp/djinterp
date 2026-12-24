@@ -8,7 +8,7 @@
 * path:      /tests/parse/corpus_lex.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // corpus driver: lex every file given and report totals and defects
 #include "../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"
@@ -36,16 +36,16 @@ int main(int argc, char** argv)
         size_t got = fread(buf, 1, (size_t)n, f); fclose(f);
         buf[got] = 0;
 
-        struct d_source s;
+        struct dj_source s;
         d_source_init(&s, buf, got, argv[a]);
         d_source_skip_bom(&s);
-        struct d_lexer* lx = cpp ? d_lex_cpp_create(&s, D_LEX_CPP23, D_LEX_OPT_KEYWORDS)
+        struct dj_lexer* lx = cpp ? d_lex_cpp_create(&s, D_LEX_CPP23, D_LEX_OPT_KEYWORDS)
                                  : d_lex_c_create(&s, D_LEX_C23, D_LEX_OPT_KEYWORDS);
-        struct d_parse_diagnostic first[1];
-        struct d_parse_diag_sink  sink;
+        struct dj_parse_diagnostic first[1];
+        struct dj_parse_diag_sink  sink;
         d_parse_diag_sink_init(&sink, first, 1u, NULL, 0u);
         d_lex_set_diagnostics(lx, &sink);
-        struct d_token t;
+        struct dj_token t;
         while (d_lex_next(lx, &t)) {
             ++tokens;
             if (t.flags & D_TOKEN_FLAG_SPLICED) ++spliced;

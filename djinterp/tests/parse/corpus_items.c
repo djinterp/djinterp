@@ -8,7 +8,7 @@
 * path:      /tests/parse/corpus_items.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // items over a corpus: counts, recognizer failures, and the indentation
 // convention measured against the structure's level and pp-depth
@@ -28,20 +28,20 @@ int main(int argc, char** argv)
     size_t miss_label = 0, miss_braceless = 0, miss_pp = 0, miss_other = 0;
     size_t named_params = 0, fn_defs_void = 0, void_ends_return = 0;
     size_t aligned = 0, misaligned = 0;
-    static struct d_token tok[400000];
+    static struct dj_token tok[400000];
     for (int a = cpp ? 2 : 1; a < argc; ++a) {
         FILE* f = fopen(argv[a], "rb"); if (!f) continue;
         fseek(f,0,SEEK_END); long n=ftell(f); fseek(f,0,SEEK_SET);
         char* b = malloc((size_t)n+1); size_t g = fread(b,1,(size_t)n,f); fclose(f); b[g]=0;
-        struct d_source s; d_source_init(&s, b, g, argv[a]);
-        struct d_lexer* lx = cpp ? d_lex_cpp_create(&s,0,D_LEX_OPT_KEYWORDS|D_LEX_OPT_EMIT_COMMENTS)
+        struct dj_source s; d_source_init(&s, b, g, argv[a]);
+        struct dj_lexer* lx = cpp ? d_lex_cpp_create(&s,0,D_LEX_OPT_KEYWORDS|D_LEX_OPT_EMIT_COMMENTS)
                                  : d_lex_c_create(&s,0,D_LEX_OPT_KEYWORDS|D_LEX_OPT_EMIT_COMMENTS);
         size_t c = d_lex_tokenize(lx, tok, 400000); d_lex_destroy(lx);
-        struct d_syntax_groups gr; d_syntax_group(tok, c, &gr);
-        struct d_syntax_items it;
+        struct dj_syntax_groups gr; d_syntax_group(tok, c, &gr);
+        struct dj_syntax_items it;
         if (!d_syntax_items_build(tok, c, &gr, b, &it)) { printf("  build failed: %s\n", argv[a]); continue; }
         for (size_t k = 0; k < it.count; ++k) {
-            const struct d_syntax_item* x = &it.items[k];
+            const struct dj_syntax_item* x = &it.items[k];
             ++kinds[x->kind];
             if (x->flags & D_SYNTAX_ITEM_FLAG_UNTERMINATED) {
                 ++unterminated;
@@ -52,7 +52,7 @@ int main(int argc, char** argv)
             if (x->kind == D_SYNTAX_ITEM_FN_DEF && (x->flags & D_SYNTAX_ITEM_FLAG_RETURNS_VOID)) {
                 ++fn_defs_void; if (x->flags & D_SYNTAX_ITEM_FLAG_ENDS_RETURN) ++void_ends_return; }
             // indentation: only items that begin a line, below file level
-            const struct d_token* t = &tok[x->first];
+            const struct dj_token* t = &tok[x->first];
             if (x->flags & D_SYNTAX_ITEM_FLAG_MISALIGNED) ++misaligned;
             if (x->flags & D_SYNTAX_ITEM_FLAG_ALIGNED) { ++aligned; continue; }
             if (!(t->flags & D_TOKEN_FLAG_LINE_START) || x->level == 0) continue;

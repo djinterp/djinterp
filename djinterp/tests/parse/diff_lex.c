@@ -8,7 +8,7 @@
 * path:      /tests/parse/diff_lex.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // self-consistency differential: extents must tile the source, and the
 // spelled token stream must re-lex to itself
@@ -20,20 +20,20 @@
 
 
 #define MAXTOK 400000
-static struct d_token a[MAXTOK], b[MAXTOK];
+static struct dj_token a[MAXTOK], b[MAXTOK];
 
 static int g_cpp = 0;
 
-static struct d_lexer* make(const struct d_source* s)
+static struct dj_lexer* make(const struct dj_source* s)
 {
     return g_cpp ? d_lex_cpp_create(s, D_LEX_CPP23, D_LEX_OPT_KEYWORDS)
                  : d_lex_c_create(s, D_LEX_C23, D_LEX_OPT_KEYWORDS);
 }
 
-static size_t lex_all(const char* text, size_t n, struct d_token* out)
+static size_t lex_all(const char* text, size_t n, struct dj_token* out)
 {
-    struct d_source s; d_source_init(&s, text, n, "<d>");
-    struct d_lexer* lx = make(&s);
+    struct dj_source s; d_source_init(&s, text, n, "<d>");
+    struct dj_lexer* lx = make(&s);
     size_t c = 0;
     while (c < MAXTOK && d_lex_next(lx, &out[c])) ++c;
     d_lex_destroy(lx);
@@ -65,9 +65,9 @@ int main(int argc, char** argv)
 
         // 2. spell every token separated by one space; re-lex; kinds must match
         size_t cap = got*2 + na + 16; char* re = malloc(cap); size_t w = 0;
-        struct d_source s; d_source_init(&s, buf, got, "<d>");
-        struct d_lexer* lx = make(&s);
-        struct d_token t;
+        struct dj_source s; d_source_init(&s, buf, got, "<d>");
+        struct dj_lexer* lx = make(&s);
+        struct dj_token t;
         // a line start must survive respelling: a directive is line-sensitive
         int first = 1;
         while (d_lex_next(lx, &t)) {

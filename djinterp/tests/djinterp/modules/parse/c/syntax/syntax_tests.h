@@ -8,7 +8,8 @@
 * constructors' initializer lists, a macro's call in a template head, and the
 * namespace macros a caller names (the handoff of 11-06), and the levels of what
 * a label holds (the note of 11-10). dawk's fixtures are the acceptance tests;
-* these are parse's own.
+* these are parse's own. Beside them, the scanner itself: its literal decoder,
+* its Unicode, and the C and C++ scanners at their levels.
 *   Each text is lexed as C or C++, grouped and recognized, and the token or
 * item at a named spelling held to what it must be.
 *   Two faces, chosen by DTEST_SPEC_MODE: the section translation units see
@@ -34,7 +35,7 @@
 * path:      /tests/djinterp/modules/parse/c/syntax/syntax_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_SYNTAX_TESTS_H
@@ -46,12 +47,13 @@
     // std
     #include <stdbool.h>  // bool, true, false
     #include <stddef.h>   // size_t, NULL
-    #include <string.h>   // memset, strlen, strncmp
+    #include <string.h>   // memset, strcmp, strlen, strncmp
     // djinterp
     #include "../../../../../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"          // d_lex_c_create
     #include "../../../../../../inc/djinterp/modules/parse/c/lang/cpp/lex_cpp.h"      // d_lex_cpp_create
     #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_literal.h"       // d_lex_literal_decode_token
     #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_scan.h"          // d_lex_tokenize
+    #include "../../../../../../inc/djinterp/modules/parse/c/lex/lex_unicode.h"       // d_lex_unicode_is_id_start
     #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // d_source_init
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_group.h"   // d_syntax_group
     #include "../../../../../../inc/djinterp/modules/parse/c/syntax/syntax_item.h"    // d_syntax_items_build_with
@@ -243,6 +245,72 @@ d_tests_syntax_lex_raw(void);
 bool
 d_tests_syntax_lex_names(void);
 
+bool
+d_tests_syntax_literal_numbers(void);
+
+bool
+d_tests_syntax_literal_suffixes(void);
+
+bool
+d_tests_syntax_literal_escapes(void);
+
+bool
+d_tests_syntax_literal_characters(void);
+
+bool
+d_tests_syntax_literal_values(void);
+
+bool
+d_tests_syntax_literal_places(void);
+
+bool
+d_tests_syntax_literal_targets(void);
+
+bool
+d_tests_syntax_unicode_decoder(void);
+
+bool
+d_tests_syntax_unicode_sets(void);
+
+bool
+d_tests_syntax_unicode_nfc(void);
+
+bool
+d_tests_syntax_unicode_names(void);
+
+bool
+d_tests_syntax_unicode_encoding(void);
+
+bool
+d_tests_syntax_unicode_ends(void);
+
+bool
+d_tests_syntax_unicode_channel(void);
+
+bool
+d_tests_syntax_lexer_c_kinds(void);
+
+bool
+d_tests_syntax_lexer_c_splice(void);
+
+bool
+d_tests_syntax_lexer_c_recovery(void);
+
+bool
+d_tests_syntax_lexer_c_directives(void);
+
+bool
+d_tests_syntax_lexer_c_comments(void);
+
+bool
+d_tests_syntax_lexer_cpp_kinds(void);
+
+bool
+d_tests_syntax_lexer_cpp_alternatives(void);
+
+bool
+d_tests_syntax_lexer_shared(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -324,6 +392,90 @@ static const struct dj_test_case_spec d_tests_parse_syntax_lex_rows[] =
       d_tests_syntax_lex_names, 0 }
 };
 
+// d_tests_parse_syntax_literal_rows
+//   constant: the literal block's rows.
+static const struct dj_test_case_spec d_tests_parse_syntax_literal_rows[] =
+{
+    { "d_tests_syntax_literal_numbers",
+      "numbers' forms, bases and separators",
+      d_tests_syntax_literal_numbers, 0 },
+    { "d_tests_syntax_literal_suffixes",
+      "numbers' suffixes and ranges, and user-defined suffixes",
+      d_tests_syntax_literal_suffixes, 0 },
+    { "d_tests_syntax_literal_escapes",
+      "escapes, delimited, named and universal",
+      d_tests_syntax_literal_escapes, 0 },
+    { "d_tests_syntax_literal_characters",
+      "character literals' widths",
+      d_tests_syntax_literal_characters, 0 },
+    { "d_tests_syntax_literal_values",
+      "the values decoded",
+      d_tests_syntax_literal_values, 0 },
+    { "d_tests_syntax_literal_places",
+      "where a diagnostic falls",
+      d_tests_syntax_literal_places, 0 },
+    { "d_tests_syntax_literal_targets",
+      "the target's widths",
+      d_tests_syntax_literal_targets, 0 }
+};
+
+// d_tests_parse_syntax_unicode_rows
+//   constant: the unicode block's rows.
+static const struct dj_test_case_spec d_tests_parse_syntax_unicode_rows[] =
+{
+    { "d_tests_syntax_unicode_decoder",
+      "the UTF-8 decoder against Table 3-7",
+      d_tests_syntax_unicode_decoder, 0 },
+    { "d_tests_syntax_unicode_sets",
+      "the identifier sets each standard names",
+      d_tests_syntax_unicode_sets, 0 },
+    { "d_tests_syntax_unicode_nfc",
+      "NFC, whole and partial",
+      d_tests_syntax_unicode_nfc, 0 },
+    { "d_tests_syntax_unicode_names",
+      "names and UCNs in the scanner",
+      d_tests_syntax_unicode_names, 0 },
+    { "d_tests_syntax_unicode_encoding",
+      "ill-formed UTF-8",
+      d_tests_syntax_unicode_encoding, 0 },
+    { "d_tests_syntax_unicode_ends",
+      "where a token ends, across lines",
+      d_tests_syntax_unicode_ends, 0 },
+    { "d_tests_syntax_unicode_channel",
+      "the scanner's diagnostic channel",
+      d_tests_syntax_unicode_channel, 0 }
+};
+
+// d_tests_parse_syntax_lexer_rows
+//   constant: the lexer block's rows.
+static const struct dj_test_case_spec d_tests_parse_syntax_lexer_rows[] =
+{
+    { "d_tests_syntax_lexer_c_kinds",
+      "C's texts, by level",
+      d_tests_syntax_lexer_c_kinds, 0 },
+    { "d_tests_syntax_lexer_c_splice",
+      "a line splice inside a keyword",
+      d_tests_syntax_lexer_c_splice, 0 },
+    { "d_tests_syntax_lexer_c_recovery",
+      "an error does not stop the scan",
+      d_tests_syntax_lexer_c_recovery, 0 },
+    { "d_tests_syntax_lexer_c_directives",
+      "directive names and the macros directives name",
+      d_tests_syntax_lexer_c_directives, 0 },
+    { "d_tests_syntax_lexer_c_comments",
+      "comments' kinds and places",
+      d_tests_syntax_lexer_c_comments, 0 },
+    { "d_tests_syntax_lexer_cpp_kinds",
+      "C++'s texts, by level",
+      d_tests_syntax_lexer_cpp_kinds, 0 },
+    { "d_tests_syntax_lexer_cpp_alternatives",
+      "alternative tokens, and raw strings across lines",
+      d_tests_syntax_lexer_cpp_alternatives, 0 },
+    { "d_tests_syntax_lexer_shared",
+      "the kinds C and C++ share, and those each has alone",
+      d_tests_syntax_lexer_shared, 0 }
+};
+
 // d_tests_parse_syntax_blocks
 //   constant: the module's blocks.
 static const struct dj_test_block_spec d_tests_parse_syntax_blocks[] =
@@ -360,6 +512,33 @@ static const struct dj_test_block_spec d_tests_parse_syntax_blocks[] =
       d_tests_parse_syntax_lex_rows,
       sizeof(d_tests_parse_syntax_lex_rows) /
           sizeof(d_tests_parse_syntax_lex_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
+    { "literal",
+      "the literal decoder, as GCC 13 reads each literal",
+      d_tests_parse_syntax_literal_rows,
+      sizeof(d_tests_parse_syntax_literal_rows) /
+          sizeof(d_tests_parse_syntax_literal_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
+    { "unicode",
+      "the scanner's Unicode: the decoder, names, NFC, encoding",
+      d_tests_parse_syntax_unicode_rows,
+      sizeof(d_tests_parse_syntax_unicode_rows) /
+          sizeof(d_tests_parse_syntax_unicode_rows[0]),
+      NULL,
+      NULL,
+      NULL,
+      NULL },
+    { "lexer",
+      "the C and C++ scanners at their levels",
+      d_tests_parse_syntax_lexer_rows,
+      sizeof(d_tests_parse_syntax_lexer_rows) /
+          sizeof(d_tests_parse_syntax_lexer_rows[0]),
       NULL,
       NULL,
       NULL,

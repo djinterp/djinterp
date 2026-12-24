@@ -8,7 +8,7 @@
 * path:      /tests/parse/dump_items.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // print the items of a source, indented by item nesting, for inspection
 #include "../../inc/djinterp/modules/parse/c/lang/c/lex_c.h"
@@ -19,7 +19,7 @@
 #include <string.h>
 
 
-static void spell(const char* text, const struct d_token* t, char* out, size_t n)
+static void spell(const char* text, const struct dj_token* t, char* out, size_t n)
 {
     size_t len = t->span.length < n - 1 ? t->span.length : n - 1;
     memcpy(out, text + t->span.offset, len); out[len] = 0;
@@ -31,15 +31,15 @@ int main(int argc, char** argv)
     int cpp = (argc > 2 && !strcmp(argv[2], "--cpp"));
     FILE* f = fopen(argv[1], "rb"); fseek(f, 0, SEEK_END); long n = ftell(f); fseek(f, 0, SEEK_SET);
     char* b = malloc((size_t)n + 1); size_t g = fread(b, 1, (size_t)n, f); fclose(f); b[g] = 0;
-    struct d_source s; d_source_init(&s, b, g, argv[1]);
-    struct d_lexer* lx = cpp ? d_lex_cpp_create(&s, 0, D_LEX_OPT_KEYWORDS | D_LEX_OPT_EMIT_COMMENTS)
+    struct dj_source s; d_source_init(&s, b, g, argv[1]);
+    struct dj_lexer* lx = cpp ? d_lex_cpp_create(&s, 0, D_LEX_OPT_KEYWORDS | D_LEX_OPT_EMIT_COMMENTS)
                              : d_lex_c_create(&s, 0, D_LEX_OPT_KEYWORDS | D_LEX_OPT_EMIT_COMMENTS);
-    static struct d_token tok[200000];
+    static struct dj_token tok[200000];
     size_t c = d_lex_tokenize(lx, tok, 200000); d_lex_destroy(lx);
-    struct d_syntax_groups gr; d_syntax_group(tok, c, &gr);
-    struct d_syntax_items it; d_syntax_items_build(tok, c, &gr, b, &it);
+    struct dj_syntax_groups gr; d_syntax_group(tok, c, &gr);
+    struct dj_syntax_items it; d_syntax_items_build(tok, c, &gr, b, &it);
     for (size_t k = 0; k < it.count; ++k) {
-        const struct d_syntax_item* x = &it.items[k];
+        const struct dj_syntax_item* x = &it.items[k];
         char first[40], name[40] = "";
         spell(b, &tok[x->first], first, sizeof first);
         if (x->name != D_SYNTAX_NONE) spell(b, &tok[x->name], name, sizeof name);

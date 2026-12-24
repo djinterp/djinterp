@@ -16,7 +16,7 @@
 * path:      /src/djinterp/modules/parse/c/source/source_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // corresponding header
 // std
@@ -447,9 +447,10 @@ d_source_line_at(
         ++start;
     }
 
-    // the source ended before the line began
+    // the source ended before the line began, or at a final line ending,
+    // which opens no line, as d_source_line_count counts them
     if ( (current != _line) ||
-         (start > _source->length) )
+         (start >= _source->length) )
     {
         return false;
     }

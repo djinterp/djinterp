@@ -2,7 +2,8 @@
 * djinterp [parse]                                               parse_c_tests.c
 *
 * The parse substrate's C suite: the diagnostic channel, the machine and its
-* registry, and the instruction stream, each through the C API alone.
+* registry, the instruction stream, the source and its reader, and character
+* sets, each through the C API alone.
 *   Every section runs on storage it declares, so each holds in every
 * configuration, including one with no allocator at all. The one section whose
 * subject a knob removes - the transport format - is defined and listed under
@@ -13,7 +14,7 @@
 * path:      /tests/djinterp/modules/parse/c/parse_c_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./parse_c_tests.h"  // corresponding header
 // std
@@ -25,6 +26,7 @@
 #include "../../../../../inc/djinterp/modules/parse/c/diagnostic.h"  // the sink
 #include "../../../../../inc/djinterp/modules/parse/c/machine.h"     // machine, op_set
 #include "../../../../../inc/djinterp/modules/parse/c/program.h"     // program, verify
+#include "../../../../../inc/djinterp/modules/parse/c/source/source_reader.h"  // sources, readers
 // re_std
 #include "../../../../../inc/re_std/c/cstdint/dstdint.h"  // int32_t, uint16_t,
 
@@ -528,6 +530,280 @@ d_internal_c_program_measure(void)
 }
 #endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT
 
+/*
+d_internal_c_source_lines
+  The line index, which a verifier reads without lexing.
+  Tests the following:
+  - lines counted at each line ending, a final one opening no line; an
+    empty source and none at all have none
+  - a line found without its ending, a carriage return before it included,
+    and an empty line found empty; line 0, a line past the last and one
+    after a final line ending not found
+  - an offset's line, the end's included - one past the last after a final
+    line ending - and none past the end
+*/
+static bool
+d_internal_c_source_lines(void)
+{
+    struct dj_source source = { 0 };
+    struct dj_source empty  = { 0 };
+    const char*      text   = NULL;
+    size_t           length = 0u;
+
+    d_source_init(&source,
+                  "ab\r\ncd\n\nef\n",
+                  11u,
+                  "t");
+    d_source_init(&empty,
+                  "",
+                  0u,
+                  "t");
+
+    const bool counted = ( (d_source_line_count(&source) == 4u)  &&
+                           (d_source_line_count(&empty) == 0u)   &&
+                           (d_source_line_count(NULL) == 0u) );
+    const bool first   = ( (d_source_line_at(&source,
+                                             1u,
+                                             &text,
+                                             &length))  &&
+                           (text == source.text)        &&
+                           (length == 2u) );
+    const bool third   = ( (d_source_line_at(&source,
+                                             3u,
+                                             &text,
+                                             &length))  &&
+                           (length == 0u)               &&
+                           (d_source_line_at(&source,
+                                             4u,
+                                             &text,
+                                             &length))  &&
+                           (text == source.text + 8)    &&
+                           (length == 2u) );
+    const bool none    = ( (!d_source_line_at(&source,
+                                              0u,
+                                              &text,
+                                              &length))  &&
+                           (!d_source_line_at(&source,
+                                              5u,
+                                              &text,
+                                              &length))  &&
+                           (!d_source_line_at(&empty,
+                                              1u,
+                                              &text,
+                                              &length)) );
+    const bool offsets = ( (d_source_line_of(&source,
+                                             0u) == 1u)   &&
+                           (d_source_line_of(&source,
+                                             3u) == 1u)   &&
+                           (d_source_line_of(&source,
+                                             4u) == 2u)   &&
+                           (d_source_line_of(&source,
+                                             7u) == 3u)   &&
+                           (d_source_line_of(&source,
+                                             8u) == 4u)   &&
+                           (d_source_line_of(&source,
+                                             11u) == 5u)  &&
+                           (d_source_line_of(&source,
+                                             12u) == 0u)  &&
+                           (d_source_line_of(NULL,
+                                             0u) == 0u) );
+
+    return ( (counted)  &&
+             (first)    &&
+             (third)    &&
+             (none)     &&
+             (offsets) );
+}
+
+/*
+d_internal_c_source_reader
+  Moving a reader, and a source's byte order mark.
+  Tests the following:
+  - a mark passed once, and nothing else taken for one
+  - a seek works out the line and column again, and knows a line's first
+    column; an offset past the end is held at the end
+  - under UTF-8 a character's continuation bytes share its column; without
+    it each byte has one
+  - a match sees past a splice; a mismatch, or nothing to match, takes
+    nothing
+  - trigraphs translated only when asked
+*/
+static bool
+d_internal_c_source_reader(void)
+{
+    struct dj_source source = { 0 };
+    struct dj_reader reader = { 0 };
+
+    d_source_init(&source,
+                  "\xEF\xBB\xBF" "ab",
+                  5u,
+                  "t");
+
+    const bool mark   = ( (d_source_skip_bom(&source))   &&
+                          (source.length == 2u)          &&
+                          (source.text[0] == 'a')        &&
+                          (!d_source_skip_bom(&source))  &&
+                          (!d_source_skip_bom(NULL)) );
+
+    d_source_init(&source,
+                  "ab\ncd",
+                  5u,
+                  "t");
+    d_reader_init(&reader,
+                  &source,
+                  D_READER_OPT_NONE);
+    d_reader_seek(&reader,
+                  4u);
+
+    const bool inside = ( (d_reader_line(&reader) == 2u)    &&
+                          (d_reader_column(&reader) == 2u)  &&
+                          (!d_reader_at_line_start(&reader)) );
+
+    d_reader_seek(&reader,
+                  3u);
+
+    const bool start  = ( (d_reader_column(&reader) == 1u)  &&
+                          (d_reader_at_line_start(&reader)) );
+
+    d_reader_seek(&reader,
+                  99u);
+
+    const bool end    = ( (d_reader_offset(&reader) == 5u)  &&
+                          (d_reader_line(&reader) == 2u)    &&
+                          (d_reader_column(&reader) == 3u)  &&
+                          (d_reader_next(&reader) == D_SOURCE_END) );
+
+    d_source_init(&source,
+                  "x\xC3\xA9y",
+                  4u,
+                  "t");
+    d_reader_init(&reader,
+                  &source,
+                  D_READER_OPT_UTF8);
+    d_reader_seek(&reader,
+                  3u);
+
+    const uint32_t utf8  = d_reader_column(&reader);
+
+    d_reader_init(&reader,
+                  &source,
+                  D_READER_OPT_NONE);
+    d_reader_seek(&reader,
+                  3u);
+
+    const bool     bytes = ( (utf8 == 3u)  &&
+                             (d_reader_column(&reader) == 4u) );
+
+    return ( (mark)    &&
+             (inside)  &&
+             (start)   &&
+             (end)     &&
+             (bytes) );
+}
+
+/*
+d_internal_c_source_match
+  Matching a run of logical characters, and trigraphs.
+  Tests the following:
+  - a match sees past a splice, and leaves the reader after the run
+  - a mismatch takes nothing, and neither does an empty run
+  - `??=` is `#` with trigraphs translated, and `?` without
+*/
+static bool
+d_internal_c_source_match(void)
+{
+    struct dj_source source = { 0 };
+    struct dj_reader reader = { 0 };
+
+    d_source_init(&source,
+                  "in\\\nt v",
+                  7u,
+                  "t");
+    d_reader_init(&reader,
+                  &source,
+                  D_READER_OPT_NONE);
+
+    const bool missed  = ( (!d_reader_match(&reader,
+                                            "inx"))  &&
+                           (!d_reader_match(&reader,
+                                            ""))     &&
+                           (d_reader_offset(&reader) == 0u) );
+    const bool matched = ( (d_reader_match(&reader,
+                                           "int"))     &&
+                           (d_reader_peek(&reader,
+                                          0u) == ' ')  &&
+                           (d_reader_line(&reader) == 2u) );
+
+    d_source_init(&source,
+                  "?\?=",
+                  3u,
+                  "t");
+    d_reader_init(&reader,
+                  &source,
+                  D_READER_OPT_TRIGRAPH);
+
+    const int translated = d_reader_next(&reader);
+
+    d_reader_init(&reader,
+                  &source,
+                  D_READER_OPT_NONE);
+
+    const int kept       = d_reader_next(&reader);
+
+    return ( (missed)             &&
+             (matched)            &&
+             (translated == '#')  &&
+             (kept == '?') );
+}
+
+/*
+d_internal_c_charset_sets
+  A set filled, and a set narrowed to another.
+  Tests the following:
+  - filling puts all 256 byte values in
+  - intersecting keeps only what both sets hold
+*/
+static bool
+d_internal_c_charset_sets(void)
+{
+    struct dj_parse_charset all   = { { 0 } };
+    struct dj_parse_charset some  = { { 0 } };
+    struct dj_parse_charset other = { { 0 } };
+
+    d_parse_charset_fill(&all);
+    d_parse_charset_clear(&some);
+    d_parse_charset_clear(&other);
+    d_parse_charset_add(&some,
+                        'a');
+    d_parse_charset_add(&some,
+                        'b');
+    d_parse_charset_add(&some,
+                        'c');
+    d_parse_charset_add(&other,
+                        'b');
+    d_parse_charset_add(&other,
+                        'c');
+    d_parse_charset_add(&other,
+                        'd');
+    d_parse_charset_intersect(&some,
+                              &other);
+
+    return ( (d_parse_charset_count(&all) == 256u)  &&
+             (d_parse_charset_test(&all,
+                                   0u))             &&
+             (d_parse_charset_test(&all,
+                                   255u))           &&
+             (d_parse_charset_count(&some) == 2u)   &&
+             (!d_parse_charset_test(&some,
+                                    'a'))           &&
+             (d_parse_charset_test(&some,
+                                   'b'))            &&
+             (d_parse_charset_test(&some,
+                                   'c'))            &&
+             (!d_parse_charset_test(&some,
+                                    'd')) );
+}
+
 // d_tests_parse_c
 //   constant: the suite - every section this build has, the sink before the
 // machine that reports into it, and the machine before the program it runs.
@@ -541,7 +817,11 @@ const struct dj_tests_section d_tests_parse_c[] =
 #if (D_INTERNAL_PARSE_PROGRAM_TRANSPORT == 1)
     { "parse_c_program_measure",      d_internal_c_program_measure      },
 #endif  // D_INTERNAL_PARSE_PROGRAM_TRANSPORT
-    { "parse_c_program_identity",     d_internal_c_program_identity     }
+    { "parse_c_program_identity",     d_internal_c_program_identity     },
+    { "parse_c_source_lines",         d_internal_c_source_lines         },
+    { "parse_c_source_reader",        d_internal_c_source_reader        },
+    { "parse_c_source_match",         d_internal_c_source_match         },
+    { "parse_c_charset_sets",         d_internal_c_charset_sets         }
 };
 
 // d_tests_parse_c_count

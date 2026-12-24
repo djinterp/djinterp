@@ -8,7 +8,7 @@
 * path:      /tests/parse/fuzz_lex.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // fuzz the scanner and the literal decoder: random token soup, no crash, no
 // runaway, and every literal token decoded under a sink.  Pass 1 is ASCII and
@@ -26,19 +26,19 @@ static const unsigned levels[] = { D_LEX_C89, D_LEX_C99, D_LEX_C11, D_LEX_C17, D
     D_LEX_CPP98, D_LEX_CPP11, D_LEX_CPP14, D_LEX_CPP17, D_LEX_CPP20, D_LEX_CPP23 };
 static size_t run(const char* buf, size_t n, int cpp, unsigned level, size_t* diags)
 {
-    struct d_source src; d_source_init(&src,buf,n,"<f>");
-    struct d_lexer* lx = cpp
+    struct dj_source src; d_source_init(&src,buf,n,"<f>");
+    struct dj_lexer* lx = cpp
         ? d_lex_cpp_create(&src,level,D_LEX_OPT_KEYWORDS|D_LEX_OPT_EMIT_COMMENTS)
         : d_lex_c_create(&src,level,D_LEX_OPT_KEYWORDS|D_LEX_OPT_EMIT_COMMENTS);
-    struct d_parse_diagnostic items[4]; char text[256];
-    struct d_parse_diag_sink sink; d_parse_diag_sink_init(&sink,items,4,text,sizeof text);
+    struct dj_parse_diagnostic items[4]; char text[256];
+    struct dj_parse_diag_sink sink; d_parse_diag_sink_init(&sink,items,4,text,sizeof text);
     d_lex_set_diagnostics(lx,&sink);
-    struct d_token t; size_t guard=0, total=0;
+    struct dj_token t; size_t guard=0, total=0;
     while(d_lex_next(lx,&t)){
         ++total;
         if(++guard>4096){printf("RUNAWAY\n");exit(1);}
         if(t.span.offset+t.span.length>n || t.end_line<t.span.line){printf("BAD SPAN\n");exit(1);}
-        struct d_lex_literal lit; (void)d_lex_literal_decode_token(lx,NULL,&t,&sink,&lit);
+        struct dj_lex_literal lit; (void)d_lex_literal_decode_token(lx,NULL,&t,&sink,&lit);
     }
     for (int k = 0; k < D_PARSE_SEVERITY_COUNT; ++k) *diags += sink.tally[k];
     d_lex_destroy(lx);

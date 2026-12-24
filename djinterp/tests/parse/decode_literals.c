@@ -8,7 +8,7 @@
 * path:      /tests/parse/decode_literals.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // literal decoder driver: one literal per line of a file, lexed and decoded
 // under a named dialect; prints one result line per input line, for
@@ -46,17 +46,17 @@ int main(int argc, char** argv)
         ++number;
         size_t n = strcspn(line, "\n");
         line[n] = 0;
-        struct d_source s;
+        struct dj_source s;
         d_source_init(&s, line, n, "<lit>");
-        struct d_lexer* lx = cpp ? d_lex_cpp_create(&s, level, D_LEX_OPT_NONE)
+        struct dj_lexer* lx = cpp ? d_lex_cpp_create(&s, level, D_LEX_OPT_NONE)
                                  : d_lex_c_create(&s, level, D_LEX_OPT_NONE);
-        struct d_parse_diag_sink sink;
+        struct dj_parse_diag_sink sink;
         d_parse_diag_sink_init(&sink, NULL, 0u, NULL, 0u);
         d_lex_set_diagnostics(lx, &sink);
-        struct d_token t, extra;
+        struct dj_token t, extra;
         int ok = d_lex_next(lx, &t);
         int more = d_lex_next(lx, &extra);
-        struct d_lex_literal lit;
+        struct dj_lex_literal lit;
         memset(&lit, 0, sizeof lit);
         int good = ok && !more && d_lex_literal_decode_token(lx, NULL, &t, &sink, &lit)
                    && !d_parse_diag_failed(&sink);

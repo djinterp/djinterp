@@ -8,7 +8,7 @@
 * path:      /tests/parse/guide_gaps.c
 * link(s):   TBA
 * author(s): TBA                                                    created: TBA
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 // dogfood: measure the style guide's function tripwires on the bundle's own
 // sources with the item layer - 60 lines, 4 levels of nesting, 5 parameters
@@ -19,19 +19,19 @@
 #include <string.h>
 int main(int argc, char** argv)
 {
-    static struct d_token tok[400000];
+    static struct dj_token tok[400000];
     size_t fns = 0, over_len = 0, over_nest = 0, over_params = 0;
     for (int a = 1; a < argc; ++a) {
         FILE* f = fopen(argv[a], "rb"); if (!f) continue;
         fseek(f,0,SEEK_END); long n=ftell(f); fseek(f,0,SEEK_SET);
         char* b = malloc((size_t)n+1); size_t g = fread(b,1,(size_t)n,f); fclose(f); b[g]=0;
-        struct d_source s; d_source_init(&s, b, g, argv[a]);
-        struct d_lexer* lx = d_lex_c_create(&s, 0, D_LEX_OPT_KEYWORDS);
+        struct dj_source s; d_source_init(&s, b, g, argv[a]);
+        struct dj_lexer* lx = d_lex_c_create(&s, 0, D_LEX_OPT_KEYWORDS);
         size_t c = d_lex_tokenize(lx, tok, 400000); d_lex_destroy(lx);
-        struct d_syntax_groups gr; d_syntax_group(tok, c, &gr);
-        struct d_syntax_items it; d_syntax_items_build(tok, c, &gr, b, &it);
+        struct dj_syntax_groups gr; d_syntax_group(tok, c, &gr);
+        struct dj_syntax_items it; d_syntax_items_build(tok, c, &gr, b, &it);
         for (size_t k = 0; k < it.count; ++k) {
-            const struct d_syntax_item* x = &it.items[k];
+            const struct dj_syntax_item* x = &it.items[k];
             if (x->kind != D_SYNTAX_ITEM_FN_DEF || x->body == D_SYNTAX_NONE || x->name == D_SYNTAX_NONE) continue;
             ++fns;
             unsigned lines = tok[gr.match[x->body]].span.line - tok[x->first].span.line + 1;
