@@ -46,7 +46,7 @@
 * path:      /inc/re_std/cpp/string_view/char_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 /*
@@ -73,7 +73,8 @@ TABLE OF CONTENTS
 // std (fundamental types only)
 #include <cstddef>  // size_t
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"        // RE_STD_* configuration
+#include "../ios/stream_types.hpp"  // streamoff, fpos
 
 
 namespace re_std
@@ -108,6 +109,17 @@ namespace internal
         // int_type
         //   type: IntT, a type that holds every character and eof.
         typedef IntT int_type;
+
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+        // off_type, pos_type, state_type
+        //   type: an offset in a stream of these characters, a position in
+        // one, and the state of a multibyte conversion there, which a stream
+        // buffer reads its own from ([char.traits.require]). From C++11, as
+        // the stream types are.
+        typedef streamoff            off_type;
+        typedef fpos<std::mbstate_t> pos_type;
+        typedef std::mbstate_t       state_type;
+#endif
 
         /**
          * @brief Assigns the character _c to _r.
