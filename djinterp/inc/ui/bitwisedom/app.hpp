@@ -56,7 +56,7 @@
 * path:      /inc/ui/bitwisedom/app.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 
 #ifndef DJINTERP_UI_BITWISEDOM_APP_HPP
@@ -276,6 +276,18 @@ private:
         const uxoxo::option_set& _payload
     );
 
+    void export_settings(
+        const std::string& _path
+    );
+
+    void import_settings(
+        const std::string& _path
+    );
+
+    void delete_settings_file(
+        std::size_t _index
+    );
+
     void apply(
         const uxoxo::event& _event
     );
@@ -305,6 +317,19 @@ private:
     void shortcuts(
         uxoxo::platform::imgui_frame& _frame
     );
+
+    // a frame's steps
+    void take_queue();
+
+    void refresh_caches();
+
+    void rebuild();
+
+    void draw_host(
+        uxoxo::platform::imgui_frame& _posted
+    );
+
+    void settle_frame();
 
     // actions
     void select(
@@ -378,6 +403,15 @@ private:
 
     void display_edit(
         const uxoxo::event& _event
+    );
+
+    void display_region(
+        const uxoxo::option_set& _payload,
+        bool                     _reset
+    );
+
+    void display_rule_part(
+        const uxoxo::option_set& _payload
     );
 
     void special_edit(

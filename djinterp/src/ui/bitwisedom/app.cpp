@@ -21,7 +21,7 @@
 * path:      /src/ui/bitwisedom/app.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.22
 *******************************************************************************/
 #include "../../../inc/ui/bitwisedom/app.hpp"  // corresponding header
 
@@ -1115,6 +1115,1072 @@ config_file(
                        named.end());
 }
 
+/**
+ * @brief A file put first on a list of files, and nowhere else on it.
+ *
+ * @param[in,out] _files  the list.
+ * @param[in]     _path   the file.
+ */
+void
+keep_first(
+    std::vector<std::string>& _files,
+    const std::string&        _path
+)
+{
+    _files.erase(std::remove(_files.begin(),
+                             _files.end(),
+                             _path),
+                 _files.end());
+    _files.insert(_files.begin(),
+                  _path);
+
+    return;
+}
+
+/**
+ * @brief A row of a sheet's taken into a list, once, as long as it is there.
+ *
+ * @param[in]     _sheet    the sheet.
+ * @param[in]     _id       the row's id.
+ * @param[in,out] _covered  the list.
+ */
+void
+take_row(
+    const DSheet&     _sheet,
+    long              _id,
+    std::vector<int>& _covered
+)
+{
+    const int id = static_cast<int>(_id);
+
+    if ( (id > 0)                   &&
+         (find_row(_sheet,
+                   id) != nullptr)  &&
+         (std::find(_covered.begin(),
+                    _covered.end(),
+                    id) ==
+          _covered.end()) )
+    {
+        _covered.push_back(id);
+    }
+
+    return;
+}
+
+/**
+ * @brief The rows of a sheet's a range of the grid covers: as the cursor's
+ *        move lists them, in "rows", in the order the grid shows them; or
+ *        its corners'.
+ *
+ * @param[in] _sheet    the sheet.
+ * @param[in] _payload  the move.
+ * @param[in] _from     the range's first corner's row.
+ * @param[in] _to       its other corner's.
+ * @return the rows, each once.
+ */
+std::vector<int>
+covered_rows(
+    const DSheet&     _sheet,
+    const option_set& _payload,
+    int               _from,
+    int               _to
+)
+{
+    const std::string listed = _payload.as_string("rows",
+                                                  "");
+    std::vector<int>  covered;
+    std::size_t       at     = 0;
+
+    // its corners'
+    if (!_payload.has("rows"))
+    {
+        take_row(_sheet,
+                 _from,
+                 covered);
+        take_row(_sheet,
+                 _to,
+                 covered);
+
+        return covered;
+    }
+
+    while (at < listed.size())
+    {
+        std::size_t end = listed.find(',',
+                                      at);
+
+        if (end == std::string::npos)
+        {
+            end = listed.size();
+        }
+
+        take_row(_sheet,
+                 std::strtol(listed.substr(at,
+                                           end - at).c_str(),
+                             nullptr,
+                             10),
+                 covered);
+        at = end + 1;
+    }
+
+    return covered;
+}
+
+/**
+ * @brief A row in the making, made another kind: what the kind starts with,
+ *        its name, notes and colour kept. A field's value starts in the range
+ *        it goes into, else the sheet's last range; an expression, as 0; a
+ *        macro, as (x) of x.
+ *
+ * @param[in] _fresh   a new row, as the preferences make one.
+ * @param[in] _draft   the row in the making.
+ * @param[in] _chosen  the kind, by NODE_KINDS' index; the last, a group.
+ * @param[in] _sheet   the sheet.
+ * @param[in] _parent  the group or range it goes into; 0, the sheet's rows.
+ * @return the row.
+ */
+DRow
+node_of_kind(
+    DRow          _fresh,
+    const DRow&   _draft,
+    long          _chosen,
+    const DSheet& _sheet,
+    int           _parent
+)
+{
+    DRow made = std::move(_fresh);
+
+    made.name        = _draft.name;
+    made.short_name  = _draft.short_name;
+    made.note        = _draft.note;
+    made.colour      = _draft.colour;
+    made.transparent = _draft.transparent;
+
+    // a group
+    if (_chosen == NODE_KIND_COUNT - 1)
+    {
+        made.kind = DRowKind::group;
+
+        return made;
+    }
+
+    made.def = static_cast<DDefKind>(_chosen);
+
+    if (made.def == DDefKind::field_value)
+    {
+        const std::vector<int> ranges = range_choices(_sheet);
+        const DRow*            holder = find_row(_sheet,
+                                                 _parent);
+
+        made.field = ( (holder != nullptr)                 &&
+                       (holder->kind == DRowKind::symbol)  &&
+                       (holder->def == DDefKind::range) )
+                         ? holder->id
+                         : (ranges.empty() ? 0 : ranges.back());
+    }
+    else if (made.def == DDefKind::expression)
+    {
+        made.expr = "0";
+    }
+    else if (made.def == DDefKind::macro)
+    {
+        made.params = "x";
+        made.body   = "(x)";
+    }
+
+    return made;
+}
+
+/**
+ * @brief The ids a list names, each a whole number, commas between them; an
+ *        empty item, left out.
+ *
+ * @param[in] _text  the list.
+ * @return the ids, in order.
+ */
+std::vector<int>
+listed_ids(
+    const std::string& _text
+)
+{
+    std::vector<int> rows;
+    std::size_t      at   = 0;
+
+    while (at < _text.size())
+    {
+        const std::size_t comma = _text.find(',',
+                                             at);
+        const std::string each  = _text.substr(at,
+                                               comma - at);
+
+        if (!each.empty())
+        {
+            rows.push_back(static_cast<int>(parse_integer(each).value));
+        }
+
+        at = (comma == std::string::npos) ? _text.size() : comma + 1;
+    }
+
+    return rows;
+}
+
+/**
+ * @brief One of a column segment's fields written: its name, its low and high
+ *        bits, whether it is collapsed, or its colour, from "r", "g", "b" and
+ *        "a"; another name, nothing.
+ *
+ * @param[in,out] _segment  the segment.
+ * @param[in]     _field    the field's name.
+ * @param[in]     _payload  the value, in "value" but for the colour.
+ */
+void
+write_segment_field(
+    DColumnSegment&    _segment,
+    const std::string& _field,
+    const option_set&  _payload
+)
+{
+    if (_field == "name")
+    {
+        _segment.name = _payload.as_string("value",
+                                           _segment.name);
+    }
+    else if (_field == "lsb")
+    {
+        _segment.lsb = static_cast<int>(_payload.as_long("value",
+                                                         _segment.lsb));
+    }
+    else if (_field == "msb")
+    {
+        _segment.msb = static_cast<int>(_payload.as_long("value",
+                                                         _segment.msb));
+    }
+    else if (_field == "collapsed")
+    {
+        _segment.collapsed = _payload.as_bool("value",
+                                              _segment.collapsed);
+    }
+    else if (_field == "colour")
+    {
+        _segment.colour =
+            make_rgba(static_cast<float>(_payload.as_double("r",
+                                                            1.0)),
+                      static_cast<float>(_payload.as_double("g",
+                                                            1.0)),
+                      static_cast<float>(_payload.as_double("b",
+                                                            1.0)),
+                      static_cast<float>(_payload.as_double("a",
+                                                            1.0)));
+    }
+
+    return;
+}
+
+/**
+ * @brief A new macro template: over an array, on a wide sheet, reading it;
+ *        else masking x by the row.
+ *
+ * @param[in] _wide  whether the sheet is wide.
+ * @return the template.
+ */
+DMacroTemplate
+new_template(
+    bool _wide
+)
+{
+    DMacroTemplate made;
+
+    made.applies = applies_bit(DDefKind::range);
+    made.name    = "{NAME}_MACRO";
+
+    // a wide sheet's, over an array
+    if (_wide)
+    {
+        made.wide   = true;
+        made.params = "a";
+        made.body   = "({GET})";
+        made.note   = "{LOCAL}, read from the array a";
+    }
+    else
+    {
+        made.params = "x";
+        made.body   = "((x) & {NAME})";
+        made.note   = "x masked by {LOCAL}";
+    }
+
+    return made;
+}
+
+/**
+ * @brief A sheet's macro templates of its own kind, wide or not, put back as
+ *        they are by default; the other kind's stay as they are.
+ *
+ * @param[in,out] _sheet  the sheet.
+ */
+void
+default_kind(
+    DSheet& _sheet
+)
+{
+    const bool                  wide = is_wide(_sheet.width);
+    std::vector<DMacroTemplate> kept;
+
+    for (const DMacroTemplate& each : _sheet.gen.templates)
+    {
+        // the other kind's
+        if (each.wide != wide)
+        {
+            kept.push_back(each);
+        }
+    }
+
+    for (const DMacroTemplate& each :
+         (wide ? default_wide_templates() : default_templates()))
+    {
+        kept.push_back(each);
+    }
+
+    _sheet.gen.templates = std::move(kept);
+
+    return;
+}
+
+/**
+ * @brief One of a macro template's fields written: whether it is enabled, its
+ *        name, parameters, body or note, or - "applies.N" - whether it applies
+ *        to kind N; another name, nothing.
+ *
+ * @param[in,out] _made     the template.
+ * @param[in]     _field    the field's name.
+ * @param[in]     _payload  the value, in "value".
+ */
+void
+write_template_field(
+    DMacroTemplate&    _made,
+    const std::string& _field,
+    const option_set&  _payload
+)
+{
+    if (_field == "enabled")
+    {
+        _made.enabled = _payload.as_bool("value",
+                                         _made.enabled);
+    }
+    else if (_field == "name")
+    {
+        _made.name = _payload.as_string("value",
+                                        _made.name);
+    }
+    else if (_field == "params")
+    {
+        _made.params = _payload.as_string("value",
+                                          _made.params);
+    }
+    else if (_field == "body")
+    {
+        _made.body = _payload.as_string("value",
+                                        _made.body);
+    }
+    else if (_field == "note")
+    {
+        _made.note = _payload.as_string("value",
+                                        _made.note);
+    }
+    else if (_field.compare(0,
+                            8,
+                            "applies.") == 0)
+    {
+        const int  bit =
+            1 << static_cast<int>(parse_integer(_field.substr(8)).value & 7u);
+        const bool on  = _payload.as_bool("value",
+                                          false);
+
+        _made.applies = on ? (_made.applies | bit)
+                           : (_made.applies & ~bit);
+    }
+
+    return;
+}
+
+// chord_action
+//   struct: a key chord, and the action it posts.
+struct chord_action
+{
+    ImGuiKeyChord keys;
+    const char*   action;
+};
+
+// CHORDS
+//   constant: the window's own key chords, and the actions they post, as their
+// menu items post them.
+const chord_action CHORDS[] = {
+    { ImGuiMod_Ctrl | ImGuiKey_Z, "edit.undo" },
+    { ImGuiMod_Ctrl | ImGuiKey_Y, "edit.redo" },
+    { ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Z, "edit.redo" },
+    { ImGuiMod_Ctrl | ImGuiKey_S, "file.save" },
+    { ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_S, "file.save_as" },
+    { ImGuiMod_Ctrl | ImGuiKey_O, "file.open" },
+    { ImGuiMod_Ctrl | ImGuiKey_E, "file.export" },
+    { ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_E, "file.export_everything" },
+    { ImGuiMod_Ctrl | ImGuiKey_D, "edit.duplicate" },
+    { ImGuiKey_Delete, "edit.delete" },
+    { ImGuiMod_Ctrl | ImGuiKey_G, "edit.add_group" },
+    { ImGuiMod_Ctrl | ImGuiKey_B, "edit.add_bit" },
+    { ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_A, "node.open" },
+    { ImGuiMod_Alt | ImGuiKey_UpArrow, "edit.move_up" },
+    { ImGuiMod_Alt | ImGuiKey_DownArrow, "edit.move_down" },
+    { ImGuiMod_Ctrl | ImGuiKey_J, "panel.toggle" },
+
+    // the documents and the window around them: a new sheet, the one in
+    // front closed, the window in front zoomed as a browser's page is, the
+    // Options, and the workspace beside this one
+    { ImGuiMod_Ctrl | ImGuiKey_N, "file.new" },
+    { ImGuiMod_Ctrl | ImGuiKey_W, "doc.close" },
+    { ImGuiMod_Ctrl | ImGuiKey_Equal, "view.zoom_in" },
+    { ImGuiMod_Ctrl | ImGuiKey_Minus, "view.zoom_out" },
+    { ImGuiMod_Ctrl | ImGuiKey_0, "view.zoom_reset" },
+    { ImGuiMod_Ctrl | ImGuiKey_Comma, "options.open" },
+    { ImGuiMod_Ctrl | ImGuiMod_Alt | ImGuiKey_RightArrow, "workspace.next" },
+    { ImGuiMod_Ctrl | ImGuiMod_Alt | ImGuiKey_LeftArrow, "workspace.previous" },
+
+    // every group opened or closed: Ctrl+Shift with the main keyboard's
+    // plus or minus, or Ctrl with the keypad's
+    { ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Equal, "tree.open_all" },
+    { ImGuiMod_Ctrl | ImGuiKey_KeypadAdd, "tree.open_all" },
+    { ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Minus, "tree.close_all" },
+    { ImGuiMod_Ctrl | ImGuiKey_KeypadSubtract, "tree.close_all" }
+};
+
+/**
+ * @brief Ids as a JSON array.
+ *
+ * @param[in] _ids  the ids.
+ * @return the array.
+ */
+DJsonValue
+ids_value(
+    const std::vector<int>& _ids
+)
+{
+    DJsonValue out = DJsonValue::array();
+
+    for (int each : _ids)
+    {
+        out.push(DJsonValue::number(each));
+    }
+
+    return out;
+}
+
+/**
+ * @brief A workspace as the session file keeps it: its id and name, its
+ *        documents and the one in front, its tool windows open and those put
+ *        away, and the windows whose tabs are pinned, by their keys.
+ *
+ * @param[in] _space  the workspace.
+ * @return the object.
+ */
+DJsonValue
+workspace_value(
+    const workspace& _space
+)
+{
+    DJsonValue one    = DJsonValue::object();
+    DJsonValue tools  = DJsonValue::array();
+    DJsonValue stowed = DJsonValue::array();
+    DJsonValue pinned = DJsonValue::array();
+
+    for (int i = 0; i < TOOL_COUNT; ++i)
+    {
+        // a tool window open in it
+        if (_space.tools[static_cast<std::size_t>(i)])
+        {
+            tools.push(DJsonValue::string(tool_key(static_cast<tool>(i))));
+        }
+    }
+
+    for (int i : _space.stowed)
+    {
+        stowed.push(DJsonValue::string(tool_key(static_cast<tool>(i))));
+    }
+
+    for (const std::string& key : _space.pinned)
+    {
+        pinned.push(DJsonValue::string(key));
+    }
+
+    one.set("id",
+            DJsonValue::number(_space.id));
+    one.set("name",
+            DJsonValue::string(_space.name));
+    one.set("documents",
+            ids_value(_space.documents));
+    one.set("active",
+            DJsonValue::number(_space.active));
+    one.set("tools",
+            std::move(tools));
+    one.set("stowed",
+            std::move(stowed));
+    one.set("pinned",
+            std::move(pinned));
+
+    return one;
+}
+
+/**
+ * @brief A document as the session file keeps it: its id; where it is kept,
+ *        and whether it is changed, as it was made, or an example browsed;
+ *        what is selected in it; its operation; and its sheet.
+ *
+ * @param[in] _doc  the document.
+ * @return the object.
+ */
+DJsonValue
+document_value(
+    const model& _doc
+)
+{
+    const ui_state& ui  = _doc.ui;
+    DJsonValue      one = DJsonValue::object();
+
+    one.set("id",
+            DJsonValue::number(_doc.id));
+    one.set("path",
+            DJsonValue::string(ui.path));
+    one.set("file",
+            DJsonValue::string(ui.file));
+    one.set("dirty",
+            DJsonValue::boolean(ui.dirty));
+    one.set("pristine",
+            DJsonValue::boolean(ui.pristine));
+    one.set("browsing",
+            DJsonValue::boolean(ui.browsing));
+    one.set("selection",
+            ids_value(ui.selection));
+    one.set("anchor",
+            DJsonValue::number(ui.anchor));
+    one.set("op",
+            DJsonValue::number(ui.op));
+    one.set("operand",
+            DJsonValue::string(ui.operand));
+    one.set("op_probe",
+            DJsonValue::boolean(ui.op_probe));
+    one.set("op_preview",
+            DJsonValue::boolean(ui.op_preview));
+    one.set("sheet",
+            sheet_object(_doc.doc));
+
+    return one;
+}
+
+/**
+ * @brief A member's whole number.
+ *
+ * @param[in] _object    the object.
+ * @param[in] _key       the member's name.
+ * @param[in] _fallback  what an absent member is.
+ * @return the number, or `_fallback`.
+ */
+DI64
+member_whole(
+    const DJsonValue& _object,
+    const char*       _key,
+    DI64              _fallback
+)
+{
+    const DJsonValue* found = _object.find(_key);
+
+    return (found != nullptr) ? found->as_int(_fallback) : _fallback;
+}
+
+/**
+ * @brief A member's flag.
+ *
+ * @param[in] _object    the object.
+ * @param[in] _key       the member's name.
+ * @param[in] _fallback  what an absent member is.
+ * @return the flag, or `_fallback`.
+ */
+bool
+member_truth(
+    const DJsonValue& _object,
+    const char*       _key,
+    bool              _fallback
+)
+{
+    const DJsonValue* found = _object.find(_key);
+
+    return (found != nullptr) ? found->as_bool(_fallback) : _fallback;
+}
+
+/**
+ * @brief A member's text.
+ *
+ * @param[in] _object    the object.
+ * @param[in] _key       the member's name.
+ * @param[in] _fallback  what an absent member is.
+ * @return the text, or `_fallback`.
+ */
+std::string
+member_words(
+    const DJsonValue&  _object,
+    const char*        _key,
+    const std::string& _fallback
+)
+{
+    const DJsonValue* found = _object.find(_key);
+
+    return (found != nullptr) ? found->as_string(_fallback) : _fallback;
+}
+
+/**
+ * @brief A member's array of whole numbers.
+ *
+ * @param[in] _object  the object.
+ * @param[in] _key     the member's name.
+ * @return the numbers; none, for an absent member or one not an array.
+ */
+std::vector<int>
+member_ids(
+    const DJsonValue& _object,
+    const char*       _key
+)
+{
+    std::vector<int>  out;
+    const DJsonValue* found = _object.find(_key);
+
+    if ( (found != nullptr) &&
+         (found->type == DJsonType::array) )
+    {
+        for (const DJsonValue& each : found->items)
+        {
+            out.push_back(static_cast<int>(each.as_int(0)));
+        }
+    }
+
+    return out;
+}
+
+/**
+ * @brief A member's tool windows, by their keys.
+ *
+ * @param[in] _object  the object.
+ * @param[in] _key     the member's name.
+ * @return the tool windows; a key no tool window has, left out.
+ */
+std::vector<int>
+member_tools(
+    const DJsonValue& _object,
+    const char*       _key
+)
+{
+    std::vector<int>  out;
+    const DJsonValue* found = _object.find(_key);
+
+    // absent, or not an array
+    if ( (found == nullptr) ||
+         (found->type != DJsonType::array) )
+    {
+        return out;
+    }
+
+    for (const DJsonValue& name : found->items)
+    {
+        for (int i = 0; i < TOOL_COUNT; ++i)
+        {
+            if (name.as_string("") ==
+                tool_key(static_cast<tool>(i)))
+            {
+                out.push_back(i);
+            }
+        }
+    }
+
+    return out;
+}
+
+/**
+ * @brief A document as the session file kept it: its sheet with its unsaved
+ *        changes, where it is kept, what is selected in it, and its
+ *        operation - a sheet saved and unchanged since read again from its
+ *        file, which may have changed while the window was closed.
+ *
+ * @param[in] _each  the document's object.
+ * @param[in] _made  the documents read before it.
+ * @return the document; `nullptr` for one with no id of its own, or no sheet
+ *         to read.
+ */
+std::unique_ptr<model>
+read_document(
+    const DJsonValue&                          _each,
+    const std::vector<std::unique_ptr<model>>& _made
+)
+{
+    std::unique_ptr<model>  one   = std::make_unique<model>();
+    const DJsonValue* const kept  = _each.find("sheet");
+    ui_state&               ui    = one->ui;
+    std::string             error;
+
+    one->id    = static_cast<int>(member_whole(_each,
+                                               "id",
+                                               0));
+    one->today = today();
+
+    const bool taken =
+        std::any_of(_made.begin(),
+                    _made.end(),
+                    [&one](const std::unique_ptr<model>& _other)
+                    {
+                        return (_other->id == one->id);
+                    });
+
+    if ( (one->id <= 0)     ||
+         (taken)            ||
+         (kept == nullptr)  ||
+         (!sheet_from_object(*kept,
+                             one->doc,
+                             error)) )
+    {
+        return nullptr;
+    }
+
+    ui.path       = member_words(_each,
+                                 "path",
+                                 ui.path);
+    ui.file       = member_words(_each,
+                                 "file",
+                                 ui.path);
+    ui.dirty      = member_truth(_each,
+                                 "dirty",
+                                 false);
+    ui.pristine   = member_truth(_each,
+                                 "pristine",
+                                 false);
+    ui.browsing   = member_truth(_each,
+                                 "browsing",
+                                 false);
+    ui.selection  = member_ids(_each,
+                               "selection");
+    ui.anchor     = static_cast<int>(member_whole(_each,
+                                                  "anchor",
+                                                  0));
+    ui.op         = static_cast<int>(std::clamp<DI64>(member_whole(_each,
+                                                                   "op",
+                                                                   0),
+                                                      0,
+                                                      OP_COUNT - 1));
+    ui.operand    = member_words(_each,
+                                 "operand",
+                                 ui.operand);
+    ui.op_probe   = member_truth(_each,
+                                 "op_probe",
+                                 false);
+    ui.op_preview = member_truth(_each,
+                                 "op_preview",
+                                 true);
+
+    // a sheet saved, and unchanged since, is its file's
+    if ( (!ui.dirty)     &&
+         (!ui.browsing)  &&
+         (!ui.file.empty()) )
+    {
+        std::string body;
+        DSheet      read;
+
+        if ( (read_file(ui.file,
+                        body,
+                        error)) &&
+             (load_sheet(body,
+                         read,
+                         error)) )
+        {
+            one->doc = std::move(read);
+        }
+    }
+
+    return one;
+}
+
+/**
+ * @brief A workspace's documents, as the session file kept them: each one
+ *        that was read, and is no other workspace's; and the one in front,
+ *        else its last.
+ *
+ * @param[in]     _each     the workspace's object.
+ * @param[in]     _made     the documents read.
+ * @param[in,out] _claimed  the documents the workspaces before it took;
+ *                          then this one's too.
+ * @param[in,out] _one      the workspace, given them.
+ */
+void
+claim_documents(
+    const DJsonValue&                          _each,
+    const std::vector<std::unique_ptr<model>>& _made,
+    std::vector<int>&                          _claimed,
+    workspace&                                 _one
+)
+{
+    for (int id : member_ids(_each,
+                             "documents"))
+    {
+        const bool read =
+            std::any_of(_made.begin(),
+                        _made.end(),
+                        [id](const std::unique_ptr<model>& _doc)
+                        {
+                            return (_doc->id == id);
+                        });
+
+        // read, and no other's
+        if ( (read) &&
+             (std::find(_claimed.begin(),
+                        _claimed.end(),
+                        id) ==
+              _claimed.end()) )
+        {
+            _one.documents.push_back(id);
+            _claimed.push_back(id);
+        }
+    }
+
+    _one.active = static_cast<int>(member_whole(_each,
+                                                "active",
+                                                0));
+
+    // the one in front, not among them: its last
+    if (std::find(_one.documents.begin(),
+                  _one.documents.end(),
+                  _one.active) == _one.documents.end())
+    {
+        _one.active = _one.documents.empty() ? 0 : _one.documents.back();
+    }
+
+    return;
+}
+
+/**
+ * @brief A workspace as the session file kept it: its id and name, its
+ *        documents, its tool windows open and those put away, and the
+ *        windows whose tabs are pinned.
+ *
+ * @param[in]     _each     the workspace's object.
+ * @param[in]     _laid     the workspaces read before it.
+ * @param[in]     _made     the documents read.
+ * @param[in,out] _claimed  the documents the workspaces before it took.
+ * @param[out]    _one      receives the workspace.
+ * @return `true` if it was read; `false` for one with no id of its own.
+ */
+bool
+read_workspace(
+    const DJsonValue&                          _each,
+    const std::vector<workspace>&              _laid,
+    const std::vector<std::unique_ptr<model>>& _made,
+    std::vector<int>&                          _claimed,
+    workspace&                                 _one
+)
+{
+    _one.id   = static_cast<int>(member_whole(_each,
+                                              "id",
+                                              0));
+    _one.name = member_words(_each,
+                             "name",
+                             std::string());
+
+    const bool taken = std::any_of(_laid.begin(),
+                                   _laid.end(),
+                                   [&_one](const workspace& _other)
+                                   {
+                                       return (_other.id == _one.id);
+                                   });
+
+    if ( (_one.id <= 0) ||
+         (taken) )
+    {
+        return false;
+    }
+
+    // no name: its number
+    if (_one.name.empty())
+    {
+        _one.name = "Workspace " + format_dec(static_cast<DU64>(_one.id));
+    }
+
+    claim_documents(_each,
+                    _made,
+                    _claimed,
+                    _one);
+
+    for (int i : member_tools(_each,
+                              "tools"))
+    {
+        _one.tools[static_cast<std::size_t>(i)] = true;
+    }
+
+    _one.stowed = member_tools(_each,
+                               "stowed");
+
+    // the windows whose tabs are pinned, by their keys
+    const DJsonValue* held = _each.find("pinned");
+
+    if ( (held != nullptr) &&
+         (held->type == DJsonType::array) )
+    {
+        for (const DJsonValue& name : held->items)
+        {
+            const std::string key = name.as_string("");
+
+            if (!key.empty())
+            {
+                _one.pinned.push_back(key);
+            }
+        }
+    }
+
+    return true;
+}
+
+/**
+ * @brief The session file read, when it is one.
+ *
+ * @param[in]  _path  the file.
+ * @param[out] _root  receives its object.
+ * @return `true` if it was read, and is an object of the session's format.
+ */
+bool
+read_session_file(
+    const std::string& _path,
+    DJsonValue&        _root
+)
+{
+    std::string text;
+    std::string error;
+
+    return ( (read_file(_path,
+                        text,
+                        error))                 &&
+             (parse_json(text,
+                         _root,
+                         error))                &&
+             (_root.type == DJsonType::object)  &&
+             (_root.find("format") != nullptr)  &&
+             (_root.find("format")->as_string("") == SESSION_FORMAT) );
+}
+
+/**
+ * @brief The documents, as the session file kept them.
+ *
+ * @param[in] _sheets  the documents' array.
+ * @return each one read.
+ */
+std::vector<std::unique_ptr<model>>
+read_documents(
+    const DJsonValue& _sheets
+)
+{
+    std::vector<std::unique_ptr<model>> made;
+
+    for (const DJsonValue& each : _sheets.items)
+    {
+        std::unique_ptr<model> one = read_document(each,
+                                                   made);
+
+        if (one != nullptr)
+        {
+            made.push_back(std::move(one));
+        }
+    }
+
+    return made;
+}
+
+/**
+ * @brief The workspaces, as the session file kept them; a document no
+ *        workspace claims goes to the first.
+ *
+ * @param[in] _spaces  the workspaces' array.
+ * @param[in] _made    the documents read.
+ * @return each one read.
+ */
+std::vector<workspace>
+read_workspaces(
+    const DJsonValue&                          _spaces,
+    const std::vector<std::unique_ptr<model>>& _made
+)
+{
+    std::vector<workspace> laid;
+    std::vector<int>       claimed;
+
+    for (const DJsonValue& each : _spaces.items)
+    {
+        workspace one;
+
+        if (read_workspace(each,
+                           laid,
+                           _made,
+                           claimed,
+                           one))
+        {
+            laid.push_back(std::move(one));
+        }
+    }
+
+    // none read
+    if (laid.empty())
+    {
+        return laid;
+    }
+
+    for (const std::unique_ptr<model>& each : _made)
+    {
+        // claimed by none
+        if (std::find(claimed.begin(),
+                      claimed.end(),
+                      each->id) ==
+            claimed.end())
+        {
+            laid.front().documents.push_back(each->id);
+        }
+    }
+
+    return laid;
+}
+
+/**
+ * @brief Each window's zoom, as the session file kept it; a zoom out of the
+ *        range a window takes, left out.
+ *
+ * @param[in]  _root  the session's object.
+ * @param[out] _zoom  given each window's zoom, by its key.
+ */
+void
+read_zooms(
+    const DJsonValue&             _root,
+    std::map<std::string, float>& _zoom
+)
+{
+    const DJsonValue* zooms = _root.find("zoom");
+
+    // none kept
+    if ( (zooms == nullptr) ||
+         (zooms->type != DJsonType::object) )
+    {
+        return;
+    }
+
+    for (const DJsonMember& each : zooms->members)
+    {
+        const float level = static_cast<float>(each.value.as_real(1.0));
+
+        if ( (level >= ZOOM_LEAST) &&
+             (level <= ZOOM_MOST) )
+        {
+            _zoom[each.key] = level;
+        }
+    }
+
+    return;
+}
+
 }  // anonymous namespace
 
 /*
@@ -1348,24 +2414,11 @@ void app::keep_session(
         return;
     }
 
-    DJsonValue root   = DJsonValue::object();
-    DJsonValue zooms  = DJsonValue::object();
-    DJsonValue spaces = DJsonValue::array();
-    DJsonValue sheets = DJsonValue::array();
-
-    // numbers
-    //   ids as a JSON array.
-    auto numbers = [](const std::vector<int>& _ids)
-    {
-        DJsonValue out = DJsonValue::array();
-
-        for (int each : _ids)
-        {
-            out.push(DJsonValue::number(each));
-        }
-
-        return out;
-    };
+    DJsonValue  root   = DJsonValue::object();
+    DJsonValue  zooms  = DJsonValue::object();
+    DJsonValue  spaces = DJsonValue::array();
+    DJsonValue  sheets = DJsonValue::array();
+    std::string error;
 
     root.set("format",
              DJsonValue::string(SESSION_FORMAT));
@@ -1387,96 +2440,22 @@ void app::keep_session(
                   DJsonValue::real(each.second));
     }
 
-    root.set("zoom",
-             std::move(zooms));
-
     for (const workspace& each : m_shell.workspaces)
     {
-        DJsonValue one    = DJsonValue::object();
-        DJsonValue tools  = DJsonValue::array();
-        DJsonValue stowed = DJsonValue::array();
-
-        for (int i = 0; i < TOOL_COUNT; ++i)
-        {
-            if (each.tools[static_cast<std::size_t>(i)])
-            {
-                tools.push(DJsonValue::string(
-                    tool_key(static_cast<tool>(i))));
-            }
-        }
-
-        for (int i : each.stowed)
-        {
-            stowed.push(DJsonValue::string(tool_key(static_cast<tool>(i))));
-        }
-
-        one.set("id",
-                DJsonValue::number(each.id));
-        one.set("name",
-                DJsonValue::string(each.name));
-        one.set("documents",
-                numbers(each.documents));
-        one.set("active",
-                DJsonValue::number(each.active));
-        one.set("tools",
-                std::move(tools));
-        one.set("stowed",
-                std::move(stowed));
-
-        DJsonValue pinned = DJsonValue::array();
-
-        for (const std::string& key : each.pinned)
-        {
-            pinned.push(DJsonValue::string(key));
-        }
-
-        one.set("pinned",
-                std::move(pinned));
-        spaces.push(std::move(one));
+        spaces.push(workspace_value(each));
     }
-
-    root.set("workspaces",
-             std::move(spaces));
 
     for (const std::unique_ptr<model>& each : m_docs)
     {
-        const ui_state& ui  = each->ui;
-        DJsonValue      one = DJsonValue::object();
-
-        one.set("id",
-                DJsonValue::number(each->id));
-        one.set("path",
-                DJsonValue::string(ui.path));
-        one.set("file",
-                DJsonValue::string(ui.file));
-        one.set("dirty",
-                DJsonValue::boolean(ui.dirty));
-        one.set("pristine",
-                DJsonValue::boolean(ui.pristine));
-        one.set("browsing",
-                DJsonValue::boolean(ui.browsing));
-        one.set("selection",
-                numbers(ui.selection));
-        one.set("anchor",
-                DJsonValue::number(ui.anchor));
-        one.set("op",
-                DJsonValue::number(ui.op));
-        one.set("operand",
-                DJsonValue::string(ui.operand));
-        one.set("op_probe",
-                DJsonValue::boolean(ui.op_probe));
-        one.set("op_preview",
-                DJsonValue::boolean(ui.op_preview));
-        one.set("sheet",
-                sheet_object(each->doc));
-        sheets.push(std::move(one));
+        sheets.push(document_value(*each));
     }
 
+    root.set("zoom",
+             std::move(zooms));
+    root.set("workspaces",
+             std::move(spaces));
     root.set("documents",
              std::move(sheets));
-
-    std::string error;
-
     (void)write_file(m_session,
                      write_json(root) + "\n",
                      error);
@@ -1497,21 +2476,12 @@ and nothing changed, when there is no session to open.
 */
 bool app::restore_session()
 {
-    std::string text;
-    std::string error;
-    DJsonValue  root;
+    DJsonValue root;
 
-    if ( (m_session.empty())               ||
-         (!m_shell.prefs.restore)          ||
-         (!read_file(m_session,
-                     text,
-                     error))               ||
-         (!parse_json(text,
-                      root,
-                      error))              ||
-         (root.type != DJsonType::object)  ||
-         (root.find("format") == nullptr)  ||
-         (root.find("format")->as_string("") != SESSION_FORMAT) )
+    if ( (m_session.empty())       ||
+         (!m_shell.prefs.restore)  ||
+         (!read_session_file(m_session,
+                             root)) )
     {
         return false;
     }
@@ -1527,284 +2497,18 @@ bool app::restore_session()
         return false;
     }
 
-    // whole
-    //   a member's whole number, or _fallback.
-    auto whole = [](const DJsonValue& _object,
-                    const char*       _key,
-                    DI64              _fallback)
-    {
-        const DJsonValue* found = _object.find(_key);
-
-        return (found != nullptr) ? found->as_int(_fallback) : _fallback;
-    };
-
-    // truth / words
-    //   a member's flag, or _fallback; a member's text, or _fallback.
-    auto truth = [](const DJsonValue& _object,
-                    const char*       _key,
-                    bool              _fallback)
-    {
-        const DJsonValue* found = _object.find(_key);
-
-        return (found != nullptr) ? found->as_bool(_fallback) : _fallback;
-    };
-    auto words = [](const DJsonValue&  _object,
-                    const char*        _key,
-                    const std::string& _fallback)
-    {
-        const DJsonValue* found = _object.find(_key);
-
-        return (found != nullptr) ? found->as_string(_fallback) : _fallback;
-    };
-
-    // ids
-    //   a member's array of whole numbers.
-    auto ids = [](const DJsonValue& _object,
-                  const char*       _key)
-    {
-        std::vector<int>  out;
-        const DJsonValue* found = _object.find(_key);
-
-        if ( (found != nullptr) &&
-             (found->type == DJsonType::array) )
-        {
-            for (const DJsonValue& each : found->items)
-            {
-                out.push_back(static_cast<int>(each.as_int(0)));
-            }
-        }
-
-        return out;
-    };
-
-    std::vector<std::unique_ptr<model>> made;
-
-    for (const DJsonValue& each : sheets->items)
-    {
-        std::unique_ptr<model>  one  = std::make_unique<model>();
-        const DJsonValue* const kept = each.find("sheet");
-        ui_state&               ui   = one->ui;
-
-        one->id    = static_cast<int>(whole(each,
-                                            "id",
-                                            0));
-        one->today = today();
-
-        const bool taken =
-            std::any_of(made.begin(),
-                        made.end(),
-                        [&one](const std::unique_ptr<model>& _other)
-                        {
-                            return (_other->id == one->id);
-                        });
-
-        if ( (one->id <= 0)     ||
-             (taken)            ||
-             (kept == nullptr)  ||
-             (!sheet_from_object(*kept,
-                                 one->doc,
-                                 error)) )
-        {
-            continue;
-        }
-
-        ui.path       = words(each,
-                              "path",
-                              ui.path);
-        ui.file       = words(each,
-                              "file",
-                              ui.path);
-        ui.dirty      = truth(each,
-                              "dirty",
-                              false);
-        ui.pristine   = truth(each,
-                              "pristine",
-                              false);
-        ui.browsing   = truth(each,
-                              "browsing",
-                              false);
-        ui.selection  = ids(each,
-                            "selection");
-        ui.anchor     = static_cast<int>(whole(each,
-                                               "anchor",
-                                               0));
-        ui.op         = static_cast<int>(std::clamp<DI64>(
-                            whole(each,
-                                  "op",
-                                  0), 0, OP_COUNT - 1));
-        ui.operand    = words(each,
-                              "operand",
-                              ui.operand);
-        ui.op_probe   = truth(each,
-                              "op_probe",
-                              false);
-        ui.op_preview = truth(each,
-                              "op_preview",
-                              true);
-
-        // a sheet saved, and unchanged since, is its file's - which may
-        // have changed while the window was closed
-        if ( (!ui.dirty)     &&
-             (!ui.browsing)  &&
-             (!ui.file.empty()) )
-        {
-            std::string body;
-            std::string failed;
-            DSheet      read;
-
-            if ( (read_file(ui.file,
-                            body,
-                            failed)) &&
-                 (load_sheet(body,
-                             read,
-                             failed)) )
-            {
-                one->doc = std::move(read);
-            }
-        }
-
-        made.push_back(std::move(one));
-    }
-
-    std::vector<workspace> laid;
-    std::vector<int>       claimed;
-
-    for (const DJsonValue& each : spaces->items)
-    {
-        workspace one;
-
-        one.id   = static_cast<int>(whole(each,
-                                          "id",
-                                          0));
-        one.name = words(each,
-                         "name",
-                         std::string());
-
-        const bool taken = std::any_of(laid.begin(),
-                                       laid.end(),
-                                       [&one](const workspace& _other)
-                                       {
-                                           return (_other.id == one.id);
-                                       });
-
-        if ( (one.id <= 0) ||
-             (taken) )
-        {
-            continue;
-        }
-
-        if (one.name.empty())
-        {
-            one.name = "Workspace " + format_dec(static_cast<DU64>(one.id));
-        }
-
-        // its documents: each one that was read, and is no other's
-        for (int id : ids(each,
-                          "documents"))
-        {
-            const bool read =
-                std::any_of(made.begin(),
-                            made.end(),
-                            [id](const std::unique_ptr<model>& _doc)
-                            {
-                                return (_doc->id == id);
-                            });
-
-            if ( (read) &&
-                 (std::find(claimed.begin(),
-                            claimed.end(),
-                            id) ==
-                  claimed.end()) )
-            {
-                one.documents.push_back(id);
-                claimed.push_back(id);
-            }
-        }
-
-        one.active = static_cast<int>(whole(each,
-                                            "active",
-                                            0));
-
-        if (std::find(one.documents.begin(),
-                      one.documents.end(),
-                      one.active) == one.documents.end())
-        {
-            one.active = one.documents.empty() ? 0 : one.documents.back();
-        }
-
-        // tools
-        //   a member's tool windows, by their keys.
-        auto tools = [&each](const char* _key)
-        {
-            std::vector<int>  out;
-            const DJsonValue* found = each.find(_key);
-
-            if ( (found != nullptr) &&
-                 (found->type == DJsonType::array) )
-            {
-                for (const DJsonValue& name : found->items)
-                {
-                    for (int i = 0; i < TOOL_COUNT; ++i)
-                    {
-                        if (name.as_string("") ==
-                            tool_key(static_cast<tool>(i)))
-                        {
-                            out.push_back(i);
-                        }
-                    }
-                }
-            }
-
-            return out;
-        };
-
-        for (int i : tools("tools"))
-        {
-            one.tools[static_cast<std::size_t>(i)] = true;
-        }
-
-        one.stowed = tools("stowed");
-
-        // the windows whose tabs are pinned, by their keys
-        const DJsonValue* held = each.find("pinned");
-
-        if ( (held != nullptr) &&
-             (held->type == DJsonType::array) )
-        {
-            for (const DJsonValue& name : held->items)
-            {
-                const std::string key = name.as_string("");
-
-                if (!key.empty())
-                {
-                    one.pinned.push_back(key);
-                }
-            }
-        }
-
-        laid.push_back(std::move(one));
-    }
+    // the documents, then the workspaces they are in
+    std::vector<std::unique_ptr<model>> made     = read_documents(*sheets);
+    std::vector<workspace>              laid     = read_workspaces(*spaces,
+                                                                   made);
+    int                                 most_doc = 0;
+    int                                 most_ws  = 0;
 
     if ( (made.empty()) ||
          (laid.empty()) )
     {
         return false;
     }
-
-    // a document no workspace claims goes to the first
-    for (const std::unique_ptr<model>& each : made)
-    {
-        if (std::find(claimed.begin(),
-                      claimed.end(),
-                      each->id) ==
-            claimed.end())
-        {
-            laid.front().documents.push_back(each->id);
-        }
-    }
-
-    int most_doc = 0;
-    int most_ws  = 0;
 
     for (const std::unique_ptr<model>& each : made)
     {
@@ -1821,41 +2525,26 @@ bool app::restore_session()
     m_docs             = std::move(made);
     m_shell.workspaces = std::move(laid);
     m_shell.current    = static_cast<std::size_t>(std::clamp<DI64>(
-        whole(root,
-              "current",
-              0),
+        member_whole(root,
+                     "current",
+                     0),
         0,
         static_cast<DI64>(m_shell.workspaces.size()) - 1));
     m_next             = std::max(static_cast<int>(
-                                      whole(root,
-                                            "next_document",
-                                            0)),
+                                      member_whole(root,
+                                                   "next_document",
+                                                   0)),
                                   most_doc + 1);
     m_next_ws          = std::max(static_cast<int>(
-                                      whole(root,
-                                            "next_workspace",
-                                            0)),
+                                      member_whole(root,
+                                                   "next_workspace",
+                                                   0)),
                                   most_ws + 1);
-    m_shell.focused    = words(root,
-                               "focused",
-                               std::string());
-
-    const DJsonValue* zooms = root.find("zoom");
-
-    if ( (zooms != nullptr) &&
-         (zooms->type == DJsonType::object) )
-    {
-        for (const DJsonMember& each : zooms->members)
-        {
-            const float level = static_cast<float>(each.value.as_real(1.0));
-
-            if ( (level >= ZOOM_LEAST) &&
-                 (level <= ZOOM_MOST) )
-            {
-                m_shell.zoom[each.key] = level;
-            }
-        }
-    }
+    m_shell.focused    = member_words(root,
+                                      "focused",
+                                      std::string());
+    read_zooms(root,
+               m_shell.zoom);
 
     // the document in front: the front workspace's - a new one, for a
     // workspace left empty
@@ -2629,50 +3318,40 @@ void app::load_sheet_into(
 }
 
 /*
-frame
-  The interface is realized again only when the document in front, or the
-window around it, has moved on; the style is set again only when the theme
-or accent has. The window is one host, filling the screen under its menu
-bar, whose dock space the documents' and the tool windows dock in.
+app::take_queue
+  Before any window is drawn: the windows of documents and workspaces closed
+forgotten, so none is drawn half forgotten; then the events queued from
+outside the frame, applied.
 */
-void app::frame()
+void app::take_queue()
 {
-    // the renderers draw this window's documents
-    if (drawing() != this)
-    {
-        register_renderers([this](int _id) -> model*
-                           {
-                               return (_id == 0) ? m_doc
-                                                 : find_document(_id);
-                           },
-                           [this]() -> const std::vector<action_entry>*
-                           {
-                               return &m_shell.actions;
-                           });
-        drawing() = this;
-    }
+    std::vector<event> queued;
 
-    // the windows of documents and workspaces closed, forgotten: before
-    // any window is drawn, so none is drawn half forgotten
     for (const std::string& each : m_forget)
     {
         ImGui::ClearWindowSettings(each.c_str());
     }
 
     m_forget.clear();
+    queued.swap(m_queue);
 
-    // events queued from outside the frame go first
-    if (!m_queue.empty())
+    for (const event& each : queued)
     {
-        std::vector<event> queued;
-        queued.swap(m_queue);
-
-        for (const event& each : queued)
-        {
-            apply(each);
-        }
+        apply(each);
     }
 
+    return;
+}
+
+/*
+app::refresh_caches
+  What the interface draws from, worked out again where a change dropped it:
+the style, when the theme, the scheme or the accent has moved on; the
+operation's preview; the generated header; and what the preferences say the
+documents' rows end with.
+*/
+void app::refresh_caches()
+{
     const int style =
         m_shell.theme * 1000003 +
         m_shell.scheme * 7919 +
@@ -2685,7 +3364,7 @@ void app::frame()
         m_styled = style;
     }
 
-    // the caches the interface draws from, if a change dropped them
+    // the operation's preview
     if (!doc().preview_valid)
     {
         DWide operand;
@@ -2706,6 +3385,7 @@ void app::frame()
         doc().preview_valid = true;
     }
 
+    // the generated header
     if (!doc().header_valid)
     {
         doc().header       = generate(doc().doc,
@@ -2714,7 +3394,6 @@ void app::frame()
         doc().header_valid = true;
     }
 
-    // what the preferences say the documents' rows end with
     for (const model* each : documents())
     {
         model* held = find_document(each->id);
@@ -2726,34 +3405,60 @@ void app::frame()
         }
     }
 
-    if ( (m_built != doc().version)  ||
-         (m_built_doc != doc().id)   ||
-         (m_built_shell != m_shell.version) )
+    return;
+}
+
+/*
+app::rebuild
+  The interface realized again, from the workspace in front's documents,
+when the document in front, or the window around it, has moved on since it
+was last.
+*/
+void app::rebuild()
+{
+    std::vector<const model*> here;
+
+    // nothing moved on
+    if ( (m_built == doc().version)  &&
+         (m_built_doc == doc().id)   &&
+         (m_built_shell == m_shell.version) )
     {
-        std::vector<const model*> here;
-
-        for (int id : current().documents)
-        {
-            const model* const found = document(id);
-
-            if (found != nullptr)
-            {
-                here.push_back(found);
-            }
-        }
-
-        m_blueprint   = uxoxo::realize<uxoxo::platform::imgui_platform>(
-            build_ui(shell_view{ m_shell, doc(), here, documents() }));
-        m_built       = doc().version;
-        m_built_doc   = doc().id;
-        m_built_shell = m_shell.version;
+        return;
     }
 
+    for (int id : current().documents)
+    {
+        const model* const found = document(id);
+
+        if (found != nullptr)
+        {
+            here.push_back(found);
+        }
+    }
+
+    m_blueprint   = uxoxo::realize<uxoxo::platform::imgui_platform>(
+        build_ui(shell_view{ m_shell, doc(), here, documents() }));
+    m_built       = doc().version;
+    m_built_doc   = doc().id;
+    m_built_shell = m_shell.version;
+
+    return;
+}
+
+/*
+app::draw_host
+  The window's whole work area, one host with no menu bar of its own:
+uxoxo's platform draws the menu bar, as it draws every bar but the main one,
+in a strip of its own along the window's top. In it, the interface - each
+document's hovered row and bit forgotten first - then the shortcuts and the
+window's dialogs.
+*/
+void app::draw_host(
+    uxoxo::platform::imgui_frame& _posted
+)
+{
     const ImGuiViewport* viewport = ImGui::GetMainViewport();
 
-    // the window's whole work area, with no menu bar of its own: uxoxo's
-    // platform draws the menu bar, as it draws every bar but the main one,
-    // in a strip of its own along the window's top
     ImGui::SetNextWindowPos(viewport->WorkPos);
     ImGui::SetNextWindowSize(viewport->WorkSize);
     ImGui::SetNextWindowViewport(viewport->ID);
@@ -2779,14 +3484,12 @@ void app::frame()
         each->ui.hover_bit = -1;
     }
 
-    uxoxo::platform::imgui_frame posted;
-
     if (m_blueprint.draw)
     {
-        m_blueprint.draw(posted);
+        m_blueprint.draw(_posted);
     }
 
-    shortcuts(posted);
+    shortcuts(_posted);
     save_as_dialog();
     open_dialog();
     import_definitions_dialog();
@@ -2795,14 +3498,18 @@ void app::frame()
     naming_dialog();
     ImGui::End();
 
-    if (m_shell.demo)
-    {
-        ImGui::ShowDemoWindow(&m_shell.demo);
-    }
+    return;
+}
 
-    // a menu opened, a field focused, the columns fitted, a window brought
-    // to the front, documents docked afresh and a layout built again are
-    // so for one frame only; an arrangement, until it is made
+/*
+app::settle_frame
+  Once the interface drawn is the one built for the document in front: a
+menu opened, a field focused, the columns fitted, a window brought to the
+front, documents docked afresh and a layout built again are so for one frame
+only, and are let go; an arrangement waits until it is made.
+*/
+void app::settle_frame()
+{
     const bool drawn = ( (m_built == doc().version)  &&
                          (m_built_doc == doc().id)   &&
                          (m_built_shell == m_shell.version) );
@@ -2832,6 +3539,7 @@ void app::frame()
                                     here.focus.end(),
                                     true) != here.focus.end()) );
 
+    // the workspace's asks, and the Add node window's
     if ( (drawn) &&
          ( (asked) ||
            (m_shell.node_raise) ) )
@@ -2843,6 +3551,47 @@ void app::frame()
         m_shell.node_raise = false;
         shell_changed();
     }
+
+    return;
+}
+
+/*
+frame
+  The interface is realized again only when the document in front, or the
+window around it, has moved on; the style is set again only when the theme
+or accent has. The window is one host, filling the screen under its menu
+bar, whose dock space the documents' and the tool windows dock in.
+*/
+void app::frame()
+{
+    uxoxo::platform::imgui_frame posted;
+
+    // the renderers draw this window's documents
+    if (drawing() != this)
+    {
+        register_renderers([this](int _id) -> model*
+                           {
+                               return (_id == 0) ? m_doc
+                                                 : find_document(_id);
+                           },
+                           [this]() -> const std::vector<action_entry>*
+                           {
+                               return &m_shell.actions;
+                           });
+        drawing() = this;
+    }
+
+    take_queue();
+    refresh_caches();
+    rebuild();
+    draw_host(posted);
+
+    if (m_shell.demo)
+    {
+        ImGui::ShowDemoWindow(&m_shell.demo);
+    }
+
+    settle_frame();
 
     for (const event& each : posted.events)
     {
@@ -2875,83 +3624,14 @@ void app::shortcuts(
         return;
     }
 
-    // chord
-    //   posts an action when its key chord is pressed.
-    auto chord = [&_frame](ImGuiKeyChord _keys,
-                           const char*   _action)
+    for (const chord_action& each : CHORDS)
     {
-        if (ImGui::IsKeyChordPressed(_keys))
+        if (ImGui::IsKeyChordPressed(each.keys))
         {
-            _frame.post(_action,
+            _frame.post(each.action,
                         option_set{});
         }
-
-        return;
-    };
-
-    chord(ImGuiMod_Ctrl | ImGuiKey_Z,
-          "edit.undo");
-    chord(ImGuiMod_Ctrl | ImGuiKey_Y,
-          "edit.redo");
-    chord(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Z,
-          "edit.redo");
-    chord(ImGuiMod_Ctrl | ImGuiKey_S,
-          "file.save");
-    chord(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_S,
-          "file.save_as");
-    chord(ImGuiMod_Ctrl | ImGuiKey_O,
-          "file.open");
-    chord(ImGuiMod_Ctrl | ImGuiKey_E,
-          "file.export");
-    chord(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_E,
-          "file.export_everything");
-    chord(ImGuiMod_Ctrl | ImGuiKey_D,
-          "edit.duplicate");
-    chord(ImGuiKey_Delete,
-          "edit.delete");
-    chord(ImGuiMod_Ctrl | ImGuiKey_G,
-          "edit.add_group");
-    chord(ImGuiMod_Ctrl | ImGuiKey_B,
-          "edit.add_bit");
-    chord(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_A,
-          "node.open");
-    chord(ImGuiMod_Alt | ImGuiKey_UpArrow,
-          "edit.move_up");
-    chord(ImGuiMod_Alt | ImGuiKey_DownArrow,
-          "edit.move_down");
-    chord(ImGuiMod_Ctrl | ImGuiKey_J,
-          "panel.toggle");
-
-    // the documents and the window around them: a new sheet, the one in
-    // front closed, the window in front zoomed as a browser's page is, the
-    // Options, and the workspace beside this one
-    chord(ImGuiMod_Ctrl | ImGuiKey_N,
-          "file.new");
-    chord(ImGuiMod_Ctrl | ImGuiKey_W,
-          "doc.close");
-    chord(ImGuiMod_Ctrl | ImGuiKey_Equal,
-          "view.zoom_in");
-    chord(ImGuiMod_Ctrl | ImGuiKey_Minus,
-          "view.zoom_out");
-    chord(ImGuiMod_Ctrl | ImGuiKey_0,
-          "view.zoom_reset");
-    chord(ImGuiMod_Ctrl | ImGuiKey_Comma,
-          "options.open");
-    chord(ImGuiMod_Ctrl | ImGuiMod_Alt | ImGuiKey_RightArrow,
-          "workspace.next");
-    chord(ImGuiMod_Ctrl | ImGuiMod_Alt | ImGuiKey_LeftArrow,
-          "workspace.previous");
-
-    // every group opened or closed: Ctrl+Shift with the main keyboard's
-    // plus or minus, or Ctrl with the keypad's
-    chord(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Equal,
-          "tree.open_all");
-    chord(ImGuiMod_Ctrl | ImGuiKey_KeypadAdd,
-          "tree.open_all");
-    chord(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Minus,
-          "tree.close_all");
-    chord(ImGuiMod_Ctrl | ImGuiKey_KeypadSubtract,
-          "tree.close_all");
+    }
 
     // the selected row: renamed, copied as code, or code pasted beside it
     const long selected = doc().ui.selection.empty()
@@ -4381,6 +5061,166 @@ std::string app::zoom_key() const
 }
 
 /*
+app::export_settings
+  The window's settings and the sheet's preferences written to a settings
+file, which is then first on the list the window keeps.
+*/
+void app::export_settings(
+    const std::string& _path
+)
+{
+    std::string error;
+
+    if (_path.empty())
+    {
+        status("name the settings file first",
+               true);
+
+        return;
+    }
+
+    if (!write_file(_path,
+                    write_settings(m_shell,
+                                   doc().doc),
+                    error))
+    {
+        status(error,
+               true);
+
+        return;
+    }
+
+    keep_first(m_shell.prefs.settings_files,
+               _path);
+    remember(m_shell);
+    shell_changed();
+    status("the settings are in " + _path,
+           false);
+
+    return;
+}
+
+/*
+app::import_settings
+  A settings file read and applied: the window's settings at once, the
+sheet's preferences as one step to undo; the file is then first on the list
+the window keeps.
+*/
+void app::import_settings(
+    const std::string& _path
+)
+{
+    std::string                text;
+    std::string                error;
+    std::vector<setting_value> values;
+    int                        sheet_values = 0;
+
+    if (_path.empty())
+    {
+        status("name the settings file first",
+               true);
+
+        return;
+    }
+
+    if ( (!read_file(_path,
+                     text,
+                     error)) ||
+         (!read_settings(text,
+                         values,
+                         error)) )
+    {
+        status(_path + ": " + error,
+               true);
+
+        return;
+    }
+
+    for (const setting_value& each : values)
+    {
+        // the window's, at once
+        if (is_environment(each.path))
+        {
+            option_set made = each.payload;
+
+            made.set("target",
+                     each.path);
+            set_environment(made);
+        }
+        else
+        {
+            ++sheet_values;
+        }
+    }
+
+    // the sheet's, one step to undo
+    if (sheet_values > 0)
+    {
+        edit(std::string(),
+             [&values](DSheet& _sheet)
+             {
+                 for (const setting_value& each : values)
+                 {
+                     const setting* found = find_setting(each.path);
+
+                     if ( (found != nullptr) &&
+                          (!is_environment(each.path)) )
+                     {
+                         found->write(_sheet,
+                                      each.payload);
+                     }
+                 }
+             });
+    }
+
+    keep_first(m_shell.prefs.settings_files,
+               _path);
+    remember(m_shell);
+    shell_changed();
+    status("applied " + format_dec(values.size()) + " setting(s) from " +
+               _path,
+           false);
+
+    return;
+}
+
+/*
+app::delete_settings_file
+  A settings file on the list deleted, and taken off the list; the status
+says when it could not be deleted.
+*/
+void app::delete_settings_file(
+    std::size_t _index
+)
+{
+    namespace fs = std::filesystem;
+
+    std::vector<std::string>& files  = m_shell.prefs.settings_files;
+    const std::string         path   = files[_index];
+    std::error_code           failed;
+
+    fs::remove(utf8_path(path),
+               failed);
+    files.erase(files.begin() + static_cast<std::ptrdiff_t>(_index));
+    remember(m_shell);
+    shell_changed();
+
+    if (failed)
+    {
+        status(path + " is off the list, but was not deleted: " +
+                   failed.message(),
+               true);
+    }
+    else
+    {
+        status("deleted " + path,
+               false);
+    }
+
+    return;
+}
+
+/*
 settings_file
   The settings files: the window's settings and the sheet's preferences
 written to one, read from one and applied, and the files the window keeps
@@ -4399,147 +5239,29 @@ void app::settings_file(
         ( (index >= 0) &&
           (static_cast<std::size_t>(index) < files.size()) );
 
-    // keep
-    //   a file put first on the list.
-    auto keep = [&files](const std::string& _path)
-    {
-        files.erase(std::remove(files.begin(),
-                                files.end(),
-                                _path),
-                    files.end());
-        files.insert(files.begin(),
-                     _path);
-
-        return;
-    };
-
     if (_kind == "settings.path")
     {
         m_shell.settings_path = _payload.as_string("value",
                                                    "");
         shell_changed();
-
-        return;
     }
-
-    if (_kind == "settings.export")
+    else if (_kind == "settings.export")
     {
-        std::string path = _payload.as_string("value",
-                                              m_shell.settings_path);
-        std::string error;
-
-        if (path.empty())
-        {
-            status("name the settings file first",
-                   true);
-
-            return;
-        }
-
-        if (!write_file(path,
-                        write_settings(m_shell,
-                                       doc().doc),
-                        error))
-        {
-            status(error,
-                   true);
-
-            return;
-        }
-
-        keep(path);
-        remember(m_shell);
-        shell_changed();
-        status("the settings are in " + path,
-               false);
-
-        return;
+        export_settings(_payload.as_string("value",
+                                           m_shell.settings_path));
     }
-
-    if ( (_kind == "settings.import") ||
-         (_kind == "settings.apply") )
+    else if (_kind == "settings.import")
     {
-        const std::string          path =
-            (_kind == "settings.apply")
-                ? (listed ? files[static_cast<std::size_t>(index)]
-                          : std::string())
-                : _payload.as_string("value",
-                                     m_shell.settings_path);
-        std::string                text;
-        std::string                error;
-        std::vector<setting_value> values;
-
-        if (path.empty())
-        {
-            status("name the settings file first",
-                   true);
-
-            return;
-        }
-
-        if ( (!read_file(path,
-                         text,
-                         error)) ||
-             (!read_settings(text,
-                             values,
-                             error)) )
-        {
-            status(path + ": " + error,
-                   true);
-
-            return;
-        }
-
-        int sheet_values = 0;
-
-        for (const setting_value& each : values)
-        {
-            if (is_environment(each.path))
-            {
-                option_set made = each.payload;
-
-                made.set("target",
-                         each.path);
-                set_environment(made);
-            }
-            else
-            {
-                ++sheet_values;
-            }
-        }
-
-        // the sheet's, one step to undo
-        if (sheet_values > 0)
-        {
-            edit(std::string(),
-                 [&values](DSheet& _sheet)
-                 {
-                     for (const setting_value& each : values)
-                     {
-                         const setting* found = find_setting(each.path);
-
-                         if ( (found != nullptr) &&
-                              (!is_environment(each.path)) )
-                         {
-                             found->write(_sheet,
-                                          each.payload);
-                         }
-                     }
-                 });
-        }
-
-        keep(path);
-        remember(m_shell);
-        shell_changed();
-        status("applied " + format_dec(values.size()) + " setting(s) from " +
-                   path,
-               false);
-
-        return;
+        import_settings(_payload.as_string("value",
+                                           m_shell.settings_path));
     }
-
-    if ( (_kind == "settings.forget") &&
-         (listed) )
+    else if (_kind == "settings.apply")
+    {
+        import_settings(listed ? files[static_cast<std::size_t>(index)]
+                               : std::string());
+    }
+    else if ( (_kind == "settings.forget") &&
+              (listed) )
     {
         const std::string path = files[static_cast<std::size_t>(index)];
 
@@ -4548,37 +5270,11 @@ void app::settings_file(
         shell_changed();
         status(path + " is off the list, and still where it was",
                false);
-
-        return;
     }
-
-    if ( (_kind == "settings.delete") &&
-         (listed) )
+    else if ( (_kind == "settings.delete") &&
+              (listed) )
     {
-        namespace fs = std::filesystem;
-
-        const std::string path = files[static_cast<std::size_t>(index)];
-        std::error_code   failed;
-
-        fs::remove(utf8_path(path),
-                   failed);
-        files.erase(files.begin() + index);
-        remember(m_shell);
-        shell_changed();
-
-        if (failed)
-        {
-            status(path + " is off the list, but was not deleted: " +
-                       failed.message(),
-                   true);
-        }
-        else
-        {
-            status("deleted " + path,
-                   false);
-        }
-
-        return;
+        delete_settings_file(static_cast<std::size_t>(index));
     }
 
     return;
@@ -4982,57 +5678,11 @@ void app::cursor_to(
                                                          CURSOR_NONE));
     ui.end_mode      = false;
 
-    // the rows the range covers, of the sheet's: as listed, or its corners'
-    std::vector<int>  covered;
-    const std::string listed = _payload.as_string("rows",
-                                                  "");
-
-    // take
-    //   a row of the sheet's, once, as long as it is there.
-    auto take = [this, &covered](long _id)
-    {
-        const int id = static_cast<int>(_id);
-
-        if ( (id > 0)                   &&
-             (find_row(doc().doc,
-                       id) != nullptr)  &&
-             (std::find(covered.begin(),
-                        covered.end(),
-                        id) ==
-              covered.end()) )
-        {
-            covered.push_back(id);
-        }
-
-        return;
-    };
-
-    if (_payload.has("rows"))
-    {
-        std::size_t at = 0;
-
-        while (at < listed.size())
-        {
-            std::size_t end = listed.find(',',
-                                          at);
-
-            if (end == std::string::npos)
-            {
-                end = listed.size();
-            }
-
-            take(std::strtol(listed.substr(at,
-                                           end - at).c_str(),
-                             nullptr,
-                             10));
-            at = end + 1;
-        }
-    }
-    else
-    {
-        take(ui.from_row);
-        take(ui.to_row);
-    }
+    // the rows the range covers, of the sheet's
+    const std::vector<int> covered = covered_rows(doc().doc,
+                                                  _payload,
+                                                  ui.from_row,
+                                                  ui.to_row);
 
     // the selection: the cursor's row first
     std::vector<int>& selection = ui.selection;
@@ -6115,47 +6765,12 @@ void app::node_edit(
                                                              0),
                                              0,
                                              NODE_KIND_COUNT - 1);
-        DRow       made   = new_row(m_shell.prefs);
 
-        // what the kind starts with; the name, notes and colour kept
-        made.name        = n.draft.name;
-        made.short_name  = n.draft.short_name;
-        made.note        = n.draft.note;
-        made.colour      = n.draft.colour;
-        made.transparent = n.draft.transparent;
-
-        if (chosen == NODE_KIND_COUNT - 1)
-        {
-            made.kind = DRowKind::group;
-        }
-        else
-        {
-            made.def = static_cast<DDefKind>(chosen);
-
-            if (made.def == DDefKind::field_value)
-            {
-                const std::vector<int> ranges = range_choices(doc().doc);
-                const DRow*            holder = find_row(doc().doc,
-                                                         n.parent);
-
-                made.field = ( (holder != nullptr)                 &&
-                               (holder->kind == DRowKind::symbol)  &&
-                               (holder->def == DDefKind::range) )
-                                 ? holder->id
-                                 : (ranges.empty() ? 0 : ranges.back());
-            }
-            else if (made.def == DDefKind::expression)
-            {
-                made.expr = "0";
-            }
-            else if (made.def == DDefKind::macro)
-            {
-                made.params = "x";
-                made.body   = "(x)";
-            }
-        }
-
-        n.draft    = made;
+        n.draft    = node_of_kind(new_row(m_shell.prefs),
+                                  n.draft,
+                                  chosen,
+                                  doc().doc,
+                                  n.parent);
         n.bits_set = false;
     }
     else if (field == "parent")
@@ -6507,132 +7122,79 @@ void app::special_edit(
 // ------------------------------------------------------- the display rules
 
 /*
-display_edit
-  What a part of the grid shows. "display.set" shows or hides a part -
-digits, names, colours - over a region: rows, by id, as "rows" lists
-them ("" for every row), from bit "lsb" to "msb" (every bit when msb is
-below lsb), "value" 1 shown, 0 hidden, -1 as the rest of the grid; "only"
-there and nowhere else. "display.reset" gives a region back to the grid:
-every part. "display.edit" sets one part of one rule, "target" "N.P", from
-the Display window's combo: 0 as the grid, 1 shown, 2 hidden.
-"display.remove" removes rule "value"; "display.clear", every rule. Each is
-one step to undo.
+app::display_region
+  "display.set": a part of what the grid shows - digits, names, colours -
+shown or hidden over a region: rows, by id, as "rows" lists them ("" for
+every row), from bit "lsb" to "msb" (every bit when msb is below lsb),
+"value" 1 shown, 0 hidden, -1 as the rest of the grid; "only" there and
+nowhere else. "display.reset": the region given back to the grid, every
+part. One step to undo.
 */
-void app::display_edit(
-    const event& _event
+void app::display_region(
+    const option_set& _payload,
+    bool              _reset
 )
 {
-    const std::string& kind    = _event.kind;
-    const option_set&  payload = _event.payload;
+    const std::vector<int> rows  = listed_ids(_payload.as_string("rows",
+                                                                 ""));
+    const int              lsb   = static_cast<int>(_payload.as_long("lsb",
+                                                                     0));
+    const int              msb   = static_cast<int>(_payload.as_long("msb",
+                                                                     -1));
+    const int              part  = static_cast<int>(
+        std::clamp(_payload.as_long("part",
+                                    0),
+                   0L,
+                   static_cast<long>(SHOWN_PART_COUNT - 1)));
+    const int              value = static_cast<int>(_payload.as_long("value",
+                                                                     1));
+    const bool             only  = _payload.as_bool("only",
+                                                    false);
 
-    if ( (kind == "display.set") ||
-         (kind == "display.reset") )
-    {
-        std::vector<int>  rows;
-        const std::string text = payload.as_string("rows",
-                                                   "");
-        std::size_t       at   = 0;
-
-        while (at < text.size())
-        {
-            const std::size_t comma = text.find(',',
-                                                at);
-            const std::string each  = text.substr(at,
-                                                  comma - at);
-
-            if (!each.empty())
-            {
-                rows.push_back(static_cast<int>(parse_integer(each).value));
-            }
-
-            at = (comma == std::string::npos) ? text.size() : comma + 1;
-        }
-
-        const int  lsb   = static_cast<int>(payload.as_long("lsb",
-                                                            0));
-        const int  msb   = static_cast<int>(payload.as_long("msb",
-                                                            -1));
-        const int  part  = static_cast<int>(
-            std::clamp(payload.as_long("part",
-                                       0),
-                       0L,
-                       static_cast<long>(SHOWN_PART_COUNT - 1)));
-        const int  value = static_cast<int>(payload.as_long("value",
-                                                            1));
-        const bool only  = payload.as_bool("only",
-                                           false);
-        const bool reset = (kind == "display.reset");
-
-        edit(std::string(),
-             [&](DSheet& _sheet)
+    edit(std::string(),
+         [&](DSheet& _sheet)
+         {
+             // every part, as the grid shows it
+             if (_reset)
              {
-                 if (reset)
+                 for (int i = 0; i < SHOWN_PART_COUNT; ++i)
                  {
-                     for (int i = 0; i < SHOWN_PART_COUNT; ++i)
-                     {
-                         set_shown(_sheet.grid,
-                                   rows,
-                                   lsb,
-                                   msb,
-                                   static_cast<DShownPart>(i),
-                                   -1,
-                                   false);
-                     }
-
-                     return;
+                     set_shown(_sheet.grid,
+                               rows,
+                               lsb,
+                               msb,
+                               static_cast<DShownPart>(i),
+                               -1,
+                               false);
                  }
 
-                 set_shown(_sheet.grid,
-                           rows,
-                           lsb,
-                           msb,
-                           static_cast<DShownPart>(part),
-                           value,
-                           only);
-             });
+                 return;
+             }
 
-        return;
-    }
+             set_shown(_sheet.grid,
+                       rows,
+                       lsb,
+                       msb,
+                       static_cast<DShownPart>(part),
+                       value,
+                       only);
+         });
 
-    if (kind == "display.remove")
-    {
-        const long index = payload.as_long("value",
-                                           -1);
+    return;
+}
 
-        edit(std::string(),
-             [index](DSheet& _sheet)
-             {
-                 std::vector<DDisplayRule>& rules = _sheet.grid.rules;
-
-                 if ( (index >= 0) &&
-                      (static_cast<std::size_t>(index) < rules.size()) )
-                 {
-                     rules.erase(rules.begin() + index);
-                 }
-             });
-
-        return;
-    }
-
-    if (kind == "display.clear")
-    {
-        edit(std::string(),
-             [](DSheet& _sheet)
-             {
-                 _sheet.grid.rules.clear();
-             });
-
-        return;
-    }
-
-    if (kind != "display.edit")
-    {
-        return;
-    }
-
-    // display.edit: target "rule.part", value the combo's choice
-    const std::string target = payload.as_string("target",
-                                                 "");
+/*
+app::display_rule_part
+  "display.edit": one part of one rule, "target" "N.P", from the Display
+window's combo - 0 as the grid, 1 shown, 2 hidden; a rule left setting
+nothing goes. One step to undo.
+*/
+void app::display_rule_part(
+    const option_set& _payload
+)
+{
+    const std::string target = _payload.as_string("target",
+                                                  "");
     const std::size_t dot    = target.find('.');
 
     if (dot == std::string::npos)
@@ -6645,8 +7207,8 @@ void app::display_edit(
                                     dot)).value);
     const long part   = static_cast<long>(
         parse_integer(target.substr(dot + 1)).value);
-    const long choice = payload.as_long("value",
-                                        0);
+    const long choice = _payload.as_long("value",
+                                         0);
     const int  value  = (choice == 1) ? 1 : ( (choice == 2) ? 0 : -1 );
 
     if ( (index < 0)                                                       ||
@@ -6675,6 +7237,59 @@ void app::display_edit(
                  rules.erase(rules.begin() + index);
              }
          });
+
+    return;
+}
+
+/*
+display_edit
+  What a part of the grid shows: "display.set" and "display.reset" over a
+region, as display_region has them; "display.edit", one part of one rule,
+as display_rule_part has it; "display.remove" removes rule "value";
+"display.clear", every rule. Each is one step to undo.
+*/
+void app::display_edit(
+    const event& _event
+)
+{
+    const std::string& kind    = _event.kind;
+    const option_set&  payload = _event.payload;
+
+    if ( (kind == "display.set") ||
+         (kind == "display.reset") )
+    {
+        display_region(payload,
+                       kind == "display.reset");
+    }
+    else if (kind == "display.edit")
+    {
+        display_rule_part(payload);
+    }
+    else if (kind == "display.remove")
+    {
+        const long index = payload.as_long("value",
+                                           -1);
+
+        edit(std::string(),
+             [index](DSheet& _sheet)
+             {
+                 std::vector<DDisplayRule>& rules = _sheet.grid.rules;
+
+                 if ( (index >= 0) &&
+                      (static_cast<std::size_t>(index) < rules.size()) )
+                 {
+                     rules.erase(rules.begin() + index);
+                 }
+             });
+    }
+    else if (kind == "display.clear")
+    {
+        edit(std::string(),
+             [](DSheet& _sheet)
+             {
+                 _sheet.grid.rules.clear();
+             });
+    }
 
     return;
 }
@@ -6744,6 +7359,7 @@ void app::segment_edit(
              [lsb, msb, selected](DSheet& _sheet)
              {
                  DColumnSegment made;
+
                  made.name = (selected != nullptr) ? selected->name
                                                    : std::string("segment");
                  made.lsb  = lsb;
@@ -6791,46 +7407,11 @@ void app::segment_edit(
     edit("segment:" + target,
          [index, field, &payload](DSheet& _sheet)
          {
-             if (index >= _sheet.segments.size())
+             if (index < _sheet.segments.size())
              {
-                 return;
-             }
-
-             DColumnSegment& segment = _sheet.segments[index];
-
-             if (field == "name")
-             {
-                 segment.name = payload.as_string("value",
-                                                  segment.name);
-             }
-             else if (field == "lsb")
-             {
-                 segment.lsb = static_cast<int>(
-                     payload.as_long("value",
-                                     segment.lsb));
-             }
-             else if (field == "msb")
-             {
-                 segment.msb = static_cast<int>(
-                     payload.as_long("value",
-                                     segment.msb));
-             }
-             else if (field == "collapsed")
-             {
-                 segment.collapsed = payload.as_bool("value",
-                                                     segment.collapsed);
-             }
-             else if (field == "colour")
-             {
-                 segment.colour =
-                     make_rgba(static_cast<float>(payload.as_double("r",
-                                                                    1.0)),
-                               static_cast<float>(payload.as_double("g",
-                                                                    1.0)),
-                               static_cast<float>(payload.as_double("b",
-                                                                    1.0)),
-                               static_cast<float>(payload.as_double("a",
-                                                                    1.0)));
+                 write_segment_field(_sheet.segments[index],
+                                     field,
+                                     payload);
              }
          });
 
@@ -6855,26 +7436,8 @@ void app::template_edit(
         edit(std::string(),
              [](DSheet& _sheet)
              {
-                 DMacroTemplate made;
-                 made.applies = applies_bit(DDefKind::range);
-                 made.name    = "{NAME}_MACRO";
-
-                 // a wide sheet's, over an array
-                 if (is_wide(_sheet.width))
-                 {
-                     made.wide   = true;
-                     made.params = "a";
-                     made.body   = "({GET})";
-                     made.note   = "{LOCAL}, read from the array a";
-                 }
-                 else
-                 {
-                     made.params = "x";
-                     made.body   = "((x) & {NAME})";
-                     made.note   = "x masked by {LOCAL}";
-                 }
-
-                 _sheet.gen.templates.push_back(made);
+                 _sheet.gen.templates.push_back(new_template(
+                     is_wide(_sheet.width)));
              });
 
         return;
@@ -6905,25 +7468,7 @@ void app::template_edit(
         edit(std::string(),
              [](DSheet& _sheet)
              {
-                 // the sheet's own kind; the other kind's stay as they are
-                 const bool                  wide = is_wide(_sheet.width);
-                 std::vector<DMacroTemplate> kept;
-
-                 for (const DMacroTemplate& each : _sheet.gen.templates)
-                 {
-                     if (each.wide != wide)
-                     {
-                         kept.push_back(each);
-                     }
-                 }
-
-                 for (const DMacroTemplate& each :
-                      (wide ? default_wide_templates() : default_templates()))
-                 {
-                     kept.push_back(each);
-                 }
-
-                 _sheet.gen.templates = std::move(kept);
+                 default_kind(_sheet);
              });
 
         return;
@@ -6947,50 +7492,11 @@ void app::template_edit(
     edit("template:" + target,
          [index, field, &payload](DSheet& _sheet)
          {
-             if (index >= _sheet.gen.templates.size())
+             if (index < _sheet.gen.templates.size())
              {
-                 return;
-             }
-
-             DMacroTemplate& made = _sheet.gen.templates[index];
-
-             if (field == "enabled")
-             {
-                 made.enabled = payload.as_bool("value",
-                                                made.enabled);
-             }
-             else if (field == "name")
-             {
-                 made.name = payload.as_string("value",
-                                               made.name);
-             }
-             else if (field == "params")
-             {
-                 made.params = payload.as_string("value",
-                                                 made.params);
-             }
-             else if (field == "body")
-             {
-                 made.body = payload.as_string("value",
-                                               made.body);
-             }
-             else if (field == "note")
-             {
-                 made.note = payload.as_string("value",
-                                               made.note);
-             }
-             else if (field.compare(0,
-                                    8,
-                                    "applies.") == 0)
-             {
-                 const int  bit =
-                     1 << static_cast<int>(
-                         parse_integer(field.substr(8)).value & 7u);
-                 const bool on  = payload.as_bool("value",
-                                                  false);
-
-                 made.applies = on ? (made.applies | bit)
-                                   : (made.applies & ~bit);
+                 write_template_field(_sheet.gen.templates[index],
+                                      field,
+                                      payload);
              }
          });
 
