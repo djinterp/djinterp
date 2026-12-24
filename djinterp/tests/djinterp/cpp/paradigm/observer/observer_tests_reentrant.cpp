@@ -7,9 +7,10 @@
 * the next notify, even in a slot freed meanwhile; one disconnected before
 * its turn is skipped, so a scoped connection still guards an object
 * destroyed during a notify; and the callable running is a copy, which lives
-* until it returns though its own slot is cleared. Each editing callable
-* reads its own captured state after its edit, so a build with
-* AddressSanitizer reports any callable freed while it runs.
+* until it returns though its own slot is cleared. Each tier also takes a
+* callable that moves but does not copy. Each editing callable reads its own
+* captured state after its edit, so a build with AddressSanitizer reports
+* any callable freed while it runs.
 *
 *
 * requires:  C++20
@@ -45,6 +46,39 @@ namespace
     {
         std::vector<int>* log;
         DScopedConnection guard;
+    };
+
+    // DMoveOnly
+    //   fixture: a callable that moves but does not copy, as a
+    // move_only_function is; empty when default-constructed.
+    struct DMoveOnly
+    {
+        std::unique_ptr<fn_t> m_fn;
+
+        DMoveOnly() = default;
+
+        DMoveOnly(
+            fn_t _fn
+        )
+            : m_fn(new fn_t(std::move(_fn)))
+        {}
+
+        DMoveOnly(DMoveOnly&&)            = default;
+        DMoveOnly& operator=(DMoveOnly&&) = default;
+
+        explicit operator bool() const
+        {
+            return static_cast<bool>(m_fn);
+        }
+
+        void operator()(
+            int _x
+        ) const
+        {
+            (*m_fn)(_x);
+
+            return;
+        }
     };
 }
 
@@ -504,6 +538,69 @@ bool tests_reentrant_observer_compact_during()
 
     ok = ok && (log == std::vector<int>{1, 2});
     ok = ok && (o.size_including_dead() == 2);
+
+    return ok;
+}
+
+/*
+tests_reentrant_move_only_tiers
+  Verifies each tier takes a callable that moves but does not copy.
+  Tests the following:
+  - the delegate, the event and the observer each run one
+  - an observer's move-only callable may connect and disconnect itself
+    while it runs, its state alive after both
+*/
+bool tests_reentrant_move_only_tiers()
+{
+    DDelegate<void(int), DMoveOnly>     d;
+    event<void(int), 2, DMoveOnly>      e;
+    observer<void(int), DMoveOnly>      o;
+    std::vector<int>                    log;
+    const std::string                   tag  = g_reentrant_tag;
+    int                                 left = 1;
+    DConnection                         self;
+
+    d.connect(DMoveOnly([&log](int)
+                        {
+                            log.push_back(1);
+                        }));
+    (void)e.connect(DMoveOnly([&log](int)
+                              {
+                                  log.push_back(2);
+                              }));
+    self = o.connect(DMoveOnly([&o, &log, &left, &self, tag](int)
+                               {
+                                   log.push_back(3);
+
+                                   // a connect, then its own disconnect
+                                   if (left-- > 0)
+                                   {
+                                       (void)o.connect(
+                                           DMoveOnly([&log](int)
+                                                     {
+                                                         log.push_back(4);
+                                                     }));
+                                       self.disconnect();
+                                   }
+
+                                   // its own state, read after both
+                                   if (tag != g_reentrant_tag)
+                                   {
+                                       log.push_back(-1);
+                                   }
+                               }));
+
+    d.notify(0);
+    e.notify(0);
+    o.notify(0);
+
+    bool ok = true;
+
+    ok = ok && (log == std::vector<int>{1, 2, 3});
+
+    log.clear();
+    o.notify(0);
+    ok = ok && (log == std::vector<int>{4});
 
     return ok;
 }

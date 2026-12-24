@@ -133,6 +133,7 @@ bool tests_reentrant_observer_connect_waits();
 bool tests_reentrant_observer_disconnect_all_during();
 bool tests_reentrant_observer_scoped_guard_mid_notify();
 bool tests_reentrant_observer_compact_during();
+bool tests_reentrant_move_only_tiers();
 
 // - section: capability traits (observer_tests_traits.cpp)
 bool tests_trait_has_connect();
@@ -387,7 +388,10 @@ inline
                   &tests_reentrant_observer_scoped_guard_mid_notify },
                 { "observer compact during",
                   "a compact moves no slot out of its turn.",
-                  &tests_reentrant_observer_compact_during } } },
+                  &tests_reentrant_observer_compact_during },
+                { "move-only tiers",
+                  "each tier takes a callable that only moves.",
+                  &tests_reentrant_move_only_tiers } } },
         dt::DBlockSpec{
             "capability traits",
             "SFINAE detectors and composite identity traits.",

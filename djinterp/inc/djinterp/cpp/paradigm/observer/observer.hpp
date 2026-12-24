@@ -409,7 +409,9 @@ private:
 //   Captures:   no (with fn_ptr default).  Override Callable for captures.
 //   Lifetime:   no connection handle.  connect() replaces.  disconnect() nulls.
 //   Edits:      the callable may connect or disconnect while it runs: a copy
-//               of it runs, and the change reaches the next notify.
+//               of it runs, and the change reaches the next notify.  A
+//               Callable that moves but does not copy runs in place, and
+//               must do neither.
 //
 //   Stateless lambdas decay to function pointers and work out of the box:
 //     DDelegate<void(int)> d;
@@ -531,7 +533,8 @@ public:
      *         is not void.
      *
      * A copy of the callable runs, so it may replace or clear the delegate
-     * while it runs; the change reaches the next notify.
+     * while it runs; the change reaches the next notify. A Callable that
+     * moves but does not copy runs in place, and must do neither.
      */
     Ret notify(
         Args... _args
@@ -557,12 +560,10 @@ public:
         Args... _args
     ) const
     {
-        // a copy runs: the callable may replace or clear the delegate
-        const Callable fn = m_fn;
-
-        if (fn)
+        if (m_fn)
         {
-            fn(_args...);
+            m_run(std::is_copy_constructible<Callable>(),
+                  _args...);
         }
 
         return;
@@ -581,15 +582,47 @@ public:
         Args... _args
     ) const
     {
-        // a copy runs: the callable may replace or clear the delegate
-        const Callable fn = m_fn;
-
-        if (fn)
+        if (m_fn)
         {
-            return fn(_args...);
+            return m_run(std::is_copy_constructible<Callable>(),
+                         _args...);
         }
 
         return Ret{};
+    }
+
+    // m_run (copy)
+    /**
+     * @brief Runs a copy of the callable, so it may replace or clear the
+     *        delegate while it runs.
+     *
+     * @param[in] _args  the arguments, passed to the callable.
+     * @return the callable's result.
+     */
+    Ret m_run(
+        std::true_type,
+        Args... _args
+    ) const
+    {
+        const Callable fn = m_fn;
+
+        return fn(_args...);
+    }
+
+    // m_run (in place)
+    /**
+     * @brief Runs the stored callable, where Callable moves but does not
+     *        copy; it must then neither replace nor clear the delegate.
+     *
+     * @param[in] _args  the arguments, passed to the callable.
+     * @return the callable's result.
+     */
+    Ret m_run(
+        std::false_type,
+        Args... _args
+    ) const
+    {
+        return m_fn(_args...);
     }
 
     // operator()
@@ -653,6 +686,8 @@ private:
 //               their stamps: a slot connected meanwhile waits for the next
 //               notify, even in a slot freed meanwhile; one disconnected
 //               before its turn is skipped; a copy of each callable runs.
+//               A Callable that moves but does not copy runs in place, and
+//               must not clear or refill its own slot.
 //
 //   Intended for scenarios where the observer count is known at compile time:
 //     event<void(int, int), 4>  on_resize;
@@ -697,11 +732,10 @@ public:
      * @brief Constructs an event with every slot null.
      */
     event()
-        : m_connects(0)
-    {
-        m_slots.fill(Callable{});
-        m_stamps.fill(0);
-    }
+        : m_slots(),
+          m_stamps(),
+          m_connects(0)
+    {}
 
     // ---- connect / disconnect -----------------------------------------------
 
@@ -836,7 +870,8 @@ public:
      *
      * It walks the slots filled when it began: a callable connected while it
      * runs waits for the next notify, one disconnected before its turn is
-     * skipped, and each runs as a copy, so it may clear its own slot.
+     * skipped, and each runs as a copy, so it may clear its own slot; a
+     * Callable that moves but does not copy runs in place.
      */
     void notify(
         Args... _args
@@ -866,11 +901,10 @@ public:
                 continue;
             }
 
-            // a copy runs: the callable may clear or refill its own slot
-            const Callable slot = m_slots[id];
-
             from = id + 1;
-            slot(_args...);
+            m_run(std::is_copy_constructible<Callable>(),
+                  id,
+                  _args...);
         }
 
         return;
@@ -955,6 +989,47 @@ public:
     }
 
 private:
+    // m_run (copy)
+    /**
+     * @brief Runs a copy of a slot's callable, so it may clear or refill its
+     *        own slot while it runs.
+     *
+     * @param[in] _id    the slot's id.
+     * @param[in] _args  the arguments, passed to the callable.
+     */
+    void m_run(
+        std::true_type,
+        DSlotId _id,
+        Args... _args
+    ) const
+    {
+        const Callable slot = m_slots[_id];
+
+        slot(_args...);
+
+        return;
+    }
+
+    // m_run (in place)
+    /**
+     * @brief Runs a slot's callable where it stands, where Callable moves but
+     *        does not copy; it must then neither clear nor refill its own
+     *        slot.
+     *
+     * @param[in] _id    the slot's id.
+     * @param[in] _args  the arguments, passed to the callable.
+     */
+    void m_run(
+        std::false_type,
+        DSlotId _id,
+        Args... _args
+    ) const
+    {
+        m_slots[_id](_args...);
+
+        return;
+    }
+
     // m_find_stamp
     /**
      * @brief The slot holding the callable a connect stamped, searched from a
@@ -994,9 +1069,10 @@ private:
 //==============================================================================
 //   Dynamic, connection-tracked, unlimited capacity.
 //
-//   Cost:       ~24 bytes base (std::vector) + per-slot:
-//                 sizeof(Callable) + sizeof(shared_ptr<bool>)
-//               Typical: ~40 bytes per slot with std::function.
+//   Cost:       ~24 bytes base (std::vector) + per slot: two shared_ptrs
+//               in the list, to the Callable and to its flag, each in an
+//               allocation of its own.  A notify copies the pointers, not
+//               the callables.
 //   Heap:       yes - both the vector and connection tracking allocate.
 //   Captures:   yes (std::function default).
 //   Lifetime:   connect() returns a connection handle.  The handle can be
@@ -1049,7 +1125,7 @@ public:
     {
         auto alive = std::make_shared<bool>(true);
 
-        m_slots.push_back({ std::move(_fn),
+        m_slots.push_back({ std::make_shared<Callable>(std::move(_fn)),
                             alive });
 
         return DConnection(std::move(alive));
@@ -1145,7 +1221,7 @@ public:
      *
      * It walks a copy of the slots live when it began: a callable connected
      * while it runs waits for the next notify, one disconnected before its
-     * turn is skipped, and each copy lives while it runs.
+     * turn is skipped, and each lives while it runs, the copy sharing it.
      */
     void notify(
         Args... _args
@@ -1169,7 +1245,7 @@ public:
             // disconnected before its turn: skipped
             if (*slot.m_alive)
             {
-                slot.m_fn(_args...);
+                (*slot.m_fn)(_args...);
             }
         }
 
@@ -1230,10 +1306,15 @@ public:
     }
 
 private:
+    // slot_entry
+    //   struct: a slot, its callable shared, so a notify's copy of the list
+    // keeps a callable alive while it runs, whether Callable copies or only
+    // moves; a copy of the observer shares its slots' callables, as it
+    // shares their connections.
     struct slot_entry
     {
-        Callable               m_fn;
-        std::shared_ptr<bool>  m_alive;
+        std::shared_ptr<Callable> m_fn;
+        std::shared_ptr<bool>     m_alive;
     };
 
     mutable std::vector<slot_entry> m_slots;
