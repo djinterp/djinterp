@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/option/option_core_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "./option_core_tests.h"  // corresponding header
 
@@ -162,6 +162,31 @@ d_internal_core_value(
                                                      sizeof(value));
 
     return read.is_ok ? value : INT32_MIN;
+}
+
+/**
+ * @brief A key's value read as eight bytes, which a slot of another width
+ *        refuses.
+ *
+ * @param[in] _set  the set.
+ * @param[in] _key  the key.
+ * @return its value, or INT64_MIN where the key is absent or its slot is
+ *         not eight bytes wide.
+ */
+static
+int64_t
+d_internal_core_wide(
+    const struct dj_option_set* _set,
+    uint64_t                    _key
+)
+{
+    int64_t                 value = 0;
+    struct dj_option_result read  = d_option_set_get(_set,
+                                                     _key,
+                                                     &value,
+                                                     sizeof(value));
+
+    return read.is_ok ? value : INT64_MIN;
 }
 
 /**
@@ -1294,7 +1319,8 @@ d_tests_core_merge
   - OVERWRITE assigns a shared key and inserts a new one, counting both
   - KEEP_EXISTING leaves a shared key alone, inserts a new one, and counts
     only the insertion
-  - a width that differs at a shared key is VALUE_TYPE_MISMATCH
+  - a shared key of another width takes the delta's option, its width
+    and its value
   - a target without room for a new key is CAPACITY
 */
 static
@@ -1378,12 +1404,12 @@ d_tests_core_merge(
     r = d_option_set_merge(&target.set, &odd.set, D_OPTION_MERGE_OVERWRITE);
     D_TEST_CHECK_MSG(_suite,
                      "width",
-                     ( (d_option_result_status(&r) ==
-                        (int32_t)D_OPTION_STATUS_VALUE_TYPE_MISMATCH)  &&
-                       (d_internal_core_value(&target.set,
-                                              D_TESTS_CORE_BAR) == 2) ),
-                     "a shared key of another width is VALUE_TYPE_MISMATCH, "
-                     "and keeps its value");
+                     ( (r.is_ok)                &&
+                       (r.payload.value == 1u)  &&
+                       (d_internal_core_wide(&target.set,
+                                             D_TESTS_CORE_BAR) == wide) ),
+                     "a shared key of another width takes the delta's "
+                     "option, its width and its value, and counts one");
 
     d_internal_core_init_room(&target,
                               1u,

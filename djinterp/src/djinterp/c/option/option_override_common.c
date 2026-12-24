@@ -9,9 +9,11 @@
 * path:      /src/djinterp/c/option/option_override_common.c
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.07.30
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/option/option_override_common.h"  // corresponding header
+// std
+#include <string.h>  // memset
 
 
 //==============================================================================
@@ -597,10 +599,94 @@ d_option_set_override(
     return d_option_ok(_out->count);
 }
 
+/**
+ * @brief Puts another option in a cell's place, as d_option_set_add_cell would
+ *        have added it.
+ *
+ * @param[in,out] _set    the set.
+ * @param[in]     _index  the cell's place, which it keeps.
+ * @param[in]     _cell   the option that takes it, of the same key.
+ * @param[in]     _bytes  its value's bytes; null for one without.
+ * @return the option's width, or VALUE_CAPACITY.
+ *
+ * The slot is used again where the new value fits it. Where it doesn't, the
+ * value goes past the last one, and the old bytes stay in the block until
+ * d_option_set_compact reclaims them, as a removed cell's do.
+ */
+static
+struct dj_option_result
+d_internal_replace_cell(
+    struct dj_option_set*   _set,
+    uint32_t                _index,
+    const struct dj_option* _cell,
+    const void*             _bytes
+)
+{
+    struct dj_option* const cell   = &_set->options[_index];
+    const uint32_t          size   = _cell->value_size;
+    uint32_t                offset = cell->value_offset;
+
+    // a key alone has no slot
+    if (d_option_is_unary(_cell))
+    {
+        *cell = d_option_make_unary(_cell->key,
+                                    _cell->key_type);
+
+        return d_option_ok(0u);
+    }
+
+    // the alignment d_option_set_add_cell gives a cell of this width
+    const uint32_t align = (size == 0u)
+                               ? 1u
+                               : ((size > 8u) ? 8u : size);
+
+    // a slot that isn't there, is too small or stands wrongly won't do
+    if ( (d_option_is_unary(cell))  ||
+         (cell->value_size < size)  ||
+         ((offset % align) != 0u) )
+    {
+        offset = (((_set->value_used + align) - 1u) / align) * align;
+
+        if (((uint64_t)offset + (uint64_t)size) >
+            (uint64_t)_set->value_capacity)
+        {
+            return d_option_fail((int32_t)D_OPTION_STATUS_VALUE_CAPACITY);
+        }
+
+        _set->value_used = (offset + size);
+    }
+
+    *cell = d_option_make(_cell->key,
+                          _cell->key_type,
+                          _cell->value_type,
+                          offset,
+                          size,
+                          D_OPTION_FLAG_NONE);
+
+    // no value yet: the slot reads as zeroes
+    if (_bytes == NULL)
+    {
+        if (size > 0u)
+        {
+            memset(_set->values + offset,
+                   0,
+                   (size_t)size);
+        }
+
+        return d_option_ok(size);
+    }
+
+    return d_option_write(cell,
+                          _set->values,
+                          _bytes,
+                          (size_t)size);
+}
+
 /*
 d_option_set_merge
   The in-place shape of the same engine: KEEP_EXISTING leaves a present key
-alone, OVERWRITE assigns it, and in every mode a new key is inserted.
+alone, OVERWRITE puts the delta's option in its place, and in every mode a new
+key is inserted.
 */
 struct dj_option_result
 d_option_set_merge(
@@ -630,28 +716,23 @@ d_option_set_merge(
                               incoming->key,
                               &j))
         {
-            //   KEEP_EXISTING leaves a present key alone; OVERWRITE assigns.
+            //   KEEP_EXISTING leaves a present key alone; OVERWRITE takes the
+            // delta's option, whatever the two carry.
             if (_mode != D_OPTION_MERGE_OVERWRITE)
             {
                 continue;
             }
 
-            const void* slot = d_option_slot_const(incoming,
-                                                   _delta->values);
+            struct dj_option_result replaced =
+                d_internal_replace_cell(_target,
+                                        j,
+                                        incoming,
+                                        d_option_slot_const(incoming,
+                                                            _delta->values));
 
-            // a key with a slot takes the delta's value
-            if (slot != NULL)
+            if (!replaced.is_ok)
             {
-                struct dj_option_result written =
-                    d_option_write(&_target->options[j],
-                                   _target->values,
-                                   slot,
-                                   (size_t)incoming->value_size);
-
-                if (!written.is_ok)
-                {
-                    return written;
-                }
+                return replaced;
             }
 
             ++touched;

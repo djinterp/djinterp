@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/c/option/option_override_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.23
 *******************************************************************************/
 
 /*
@@ -473,8 +473,7 @@ d_option_set_override(
  * @param[in]     _delta   the delta set.
  * @param[in]     _mode    D_OPTION_MERGE_*.
  * @return the number of entries inserted or assigned, which under
- *         KEEP_EXISTING counts only insertions; VALUE_TYPE_MISMATCH for a
- *         shared key of another width under OVERWRITE; CAPACITY or
+ *         KEEP_EXISTING counts only insertions; CAPACITY or
  *         VALUE_CAPACITY; INVALID_ARGUMENT for a null set or a target that is
  *         the delta.
  */
