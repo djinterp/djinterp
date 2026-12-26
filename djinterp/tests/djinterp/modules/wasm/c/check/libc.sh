@@ -14,6 +14,10 @@
 #                   strtod, 100,000 cases of each kind (D_WASM_CHECK_REALS
 #                   sets another count); strtof, strtold, printf's long
 #                   double and binary128's helpers; and fmod.
+#     text          text_transcript.c, the same way, with djinterp's
+#                   text/float_text.c and text/text_distance.c, the
+#                   option machine's real text: round trips of floats and
+#                   doubles, texts read as each type, and distances.
 #     libc_host     libc_transcript.c again, against an archive built with
 #                   D_CFG_WASM_REALS=D_CFG_WASM_REALS_HOST: reals through
 #                   the host's old imports.
@@ -93,12 +97,25 @@ bash "$kit/build.sh" "$out/lib_host" -DD_CFG_WASM_REALS=1 \
     > /dev/null || exit 2
 archive=$out/lib/libdjinterp_wasm_libc.a
 
-# module SOURCE NAME [ARCHIVE]: SOURCE compiled and linked as NAME.wasm
+# module SOURCE NAME [ARCHIVE]: SOURCE compiled and linked as NAME.wasm,
+# with the sources $extra names compiled and linked beside it
+extra=""
 module() {
+    local objects=("$out/$2.o")
+    local source
+
     # shellcheck disable=SC2086
-    $cc $cflags -c "$1" -o "$out/$2.o" &&
-        $ld $ldflags --export=main "$out/$2.o" "${3:-$archive}" \
-            -o "$out/$2.wasm"
+    $cc $cflags -c "$1" -o "$out/$2.o" || return 1
+
+    for source in $extra; do
+        objects+=("$out/$2_$(basename "$source" .c).o")
+        # shellcheck disable=SC2086
+        $cc $cflags -c "$source" -o "${objects[-1]}" || return 1
+    done
+
+    # shellcheck disable=SC2086
+    $ld $ldflags --export=main "${objects[@]}" "${3:-$archive}" \
+        -o "$out/$2.wasm"
 }
 
 # transcript NAME [ARCHIVE [LABEL]]: NAME_transcript.c built natively and
@@ -116,8 +133,9 @@ transcript() {
     local name=${3:-$1}
     local source=$here/${1}_transcript.c
 
+    # shellcheck disable=SC2086
     if ! { "$native_cc" -std=c11 -O2 -ffp-contract=off -D_DEFAULT_SOURCE \
-               -o "$out/${name}_native" "$source" -lm \
+               -o "$out/${name}_native" "$source" $extra -lm \
                2> "$out/${name}_native.log" &&
            module "$source" "$name" "${2:-$archive}"; }; then
         result "$name: it does not build" 1
@@ -152,6 +170,10 @@ transcript libc
 transcript time
 transcript real
 transcript libc "$out/lib_host/libdjinterp_wasm_libc.a" libc_host
+extra="$tree/src/djinterp/c/text/float_text.c"
+extra="$extra $tree/src/djinterp/c/text/text_distance.c"
+transcript text
+extra=""
 
 # the heap, held to 4 MiB
 if module "$here/probe_heap.c" heap "$out/lib_4mib/libdjinterp_wasm_libc.a"
