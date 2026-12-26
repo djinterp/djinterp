@@ -12,7 +12,7 @@
 * path:      /tests/re_std/cpp/vocabulary/vocabulary_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <string>  // std::string
@@ -167,6 +167,63 @@ namespace
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+
+    // throws_from_int
+    //   fixture: a type that moves without throwing, and that an int may fail to
+    // make or to assign.
+    struct throws_from_int
+    {
+        throws_from_int() noexcept {}
+        throws_from_int(int) {}
+        throws_from_int(throws_from_int&&) noexcept {}
+        throws_from_int& operator=(int) { return *this; }
+        throws_from_int& operator=(throws_from_int&&) noexcept { return *this; }
+    };
+
+    // tests_pair_of_references
+    //   function: moving a pair whose member is a reference copies what it
+    // refers to; and a conversion that may throw isn't said not to.
+    bool tests_pair_of_references()
+    {
+        typedef re_std::pair<std::string&, int> borrowed;
+        typedef re_std::pair<std::string, int>  owned;
+
+        const std::string kept(40u, 'k');
+        std::string       lent(kept);
+        std::string       other(40u, 'o');
+        borrowed          from(lent, 1);
+        borrowed          onto(other, 2);
+
+        const owned made(std::move(from));
+        D_TEST_REQUIRE(made.first == kept);
+        D_TEST_REQUIRE(lent == kept);
+
+        owned given;
+        given = std::move(from);
+        D_TEST_REQUIRE(given.first == kept);
+        D_TEST_REQUIRE(lent == kept);
+
+        onto = std::move(from);
+        D_TEST_REQUIRE(other == kept);
+        D_TEST_REQUIRE(onto.second == 1);
+        D_TEST_REQUIRE(lent == kept);
+
+        // what a pair holds itself is moved, still
+        owned source(kept, 3);
+        const owned taken(std::move(source));
+        D_TEST_REQUIRE(taken.first == kept);
+        D_TEST_REQUIRE(source.first.empty());
+
+        typedef re_std::pair<throws_from_int, int> careful;
+        typedef re_std::pair<int, int>             plain;
+        D_TEST_REQUIRE(
+            (!std::is_nothrow_constructible<careful, plain&&>::value));
+        D_TEST_REQUIRE((!std::is_nothrow_assignable<careful&, plain&&>::value));
+        D_TEST_REQUIRE((std::is_nothrow_move_constructible<careful>::value));
+        D_TEST_REQUIRE((std::is_nothrow_move_assignable<careful>::value));
+
+        return true;
+    }
 
     using only_moved = std::unique_ptr<int>;
 
@@ -348,6 +405,8 @@ int main(
         D_TEST_CASE(tests_optional_rules, "what an optional is made from"),
         D_TEST_CASE(tests_variant_rules, "which alternative a value makes"),
         D_TEST_CASE(tests_expected_rules, "what an expected is made from"),
+        D_TEST_CASE(tests_pair_of_references,
+                    "a pair of references, moved"),
 #endif
         D_TEST_CASE(tests_pair_converts, "a pair of what converts")
     };

@@ -48,7 +48,7 @@
 * path:      /inc/re_std/cpp/utility/pair.hpp
 * link(s):   TBA
 * author(s): re_std team                                     created: 2026.04.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_UTILITY_PAIR_HPP
@@ -70,10 +70,12 @@
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
     #include "move.hpp"     // move
     #include "forward.hpp"  // forward
+    #include "../type_traits/is_nothrow_assignable.hpp"       // is_nothrow_assignable
     #include "../type_traits/is_nothrow_move_assignable.hpp"  // is_nothrow_move_assignable
 #endif
 
 #if RE_STD_LANG_HAS_VARIADIC_TEMPLATES
+    #include "../type_traits/is_nothrow_constructible.hpp"       // is_nothrow_constructible
     #include "../type_traits/is_nothrow_move_constructible.hpp"  // is_nothrow_move_constructible
 #endif
 
@@ -226,6 +228,10 @@ is_nothrow_move_constructible<T2>::value)
      * @brief Moves from a pair of convertible types; noexcept when both members
      *        convert without throwing.
      *
+     * @note    A member that is a reference gives what it refers to, copied: as
+     *          U1&& it stays an lvalue, where move would empty the caller's
+     *          object.
+     *
      * @param[in] _other  the pair to move from.
      */
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -242,10 +248,10 @@ is_nothrow_move_constructible<T2>::value)
     pair(
         pair<U1, U2>&& _other
     ) noexcept(
-is_nothrow_move_constructible<T1>::value &&
-is_nothrow_move_constructible<T2>::value)
-        : first(re_std::move(_other.first)),
-          second(re_std::move(_other.second))
+is_nothrow_constructible<T1, U1&&>::value &&
+is_nothrow_constructible<T2, U2&&>::value)
+        : first(static_cast<U1&&>(_other.first)),
+          second(static_cast<U2&&>(_other.second))
     {}
 
   #else  // rvalue refs without variadic templates - no nothrow-ctor trait
@@ -260,8 +266,8 @@ is_nothrow_move_constructible<T2>::value)
     pair(
         pair&& _other
     )
-        : first(re_std::move(_other.first)),
-          second(re_std::move(_other.second))
+        : first(static_cast<T1&&>(_other.first)),
+          second(static_cast<T2&&>(_other.second))
     {}
 
     /**
@@ -284,8 +290,8 @@ is_nothrow_move_constructible<T2>::value)
     pair(
         pair<U1, U2>&& _other
     )
-        : first(re_std::move(_other.first)),
-          second(re_std::move(_other.second))
+        : first(static_cast<U1&&>(_other.first)),
+          second(static_cast<U2&&>(_other.second))
     {}
 
   #endif  // RE_STD_LANG_HAS_VARIADIC_TEMPLATES
@@ -351,6 +357,9 @@ is_nothrow_move_constructible<T2>::value)
      * @brief Move-assigns each member from _other; noexcept when both do not
      *        throw.
      *
+     * @note    Members forward as T1&& and T2&&, as in the move constructor:
+     *          what a reference member refers to is copied, not moved from.
+     *
      * @param[in] _other  the pair to move from.
      * @return *this.
      */
@@ -360,8 +369,8 @@ is_nothrow_move_constructible<T2>::value)
 is_nothrow_move_assignable<T1>::value &&
 is_nothrow_move_assignable<T2>::value)
     {
-        first = re_std::move(_other.first);
-        second = re_std::move(_other.second);
+        first = static_cast<T1&&>(_other.first);
+        second = static_cast<T2&&>(_other.second);
 
         return *this;
     }
@@ -386,11 +395,11 @@ is_nothrow_move_assignable<T2>::value)
     pair& operator=(
         pair<U1, U2>&& _other
     ) noexcept(
-is_nothrow_move_assignable<T1>::value &&
-is_nothrow_move_assignable<T2>::value)
+is_nothrow_assignable<T1&, U1&&>::value &&
+is_nothrow_assignable<T2&, U2&&>::value)
     {
-        first = re_std::move(_other.first);
-        second = re_std::move(_other.second);
+        first = static_cast<U1&&>(_other.first);
+        second = static_cast<U2&&>(_other.second);
 
         return *this;
     }
