@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_lib_dbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_LIB_DBL_H
@@ -161,7 +161,7 @@ d_internal_complex_exp_dbl(
 // d_internal_complex_log_modulus_dbl
 //   log |_z|, both parts finite and one nonzero: near the unit circle, for
 // |z|^2 in [1/2, 2], log1p(x^2 + y^2 - 1) / 2, the argument's terms exact
-// and summed so that only small ones round; elsewhere log(hypot(x, y)),
+// and summed so that only their sum rounds; elsewhere log(hypot(x, y)),
 // scaled by a power of 2 past half the range or into the normal numbers, the
 // scale's ln 2 added back.
 D_INLINE double
@@ -194,14 +194,21 @@ d_internal_complex_log_modulus_dbl(
         if ( (m2 >= 0.5L) &&
              (m2 <= 2.0L) )
         {
+            // each sum exact until the last, as below
             const struct dj_internal_math_pair_ldbl t1 =
                 d_internal_math_two_sum_ldbl(bb.high, -1.0L);
             const struct dj_internal_math_pair_ldbl head =
                 d_internal_math_two_sum_ldbl(t1.high, ss.high);
+            const struct dj_internal_math_pair_ldbl upper =
+                d_internal_math_two_sum_ldbl(head.high, t1.low);
+            const struct dj_internal_math_pair_ldbl lower =
+                d_internal_math_two_sum_ldbl(bb.low, ss.low);
+            const struct dj_internal_math_pair_ldbl both =
+                d_internal_math_two_sum_ldbl(upper.high, lower.high);
             const struct dj_internal_math_pair_ldbl v =
                 d_internal_math_two_sum_ldbl(
-                    head.high,
-                    ((head.low + t1.low) + bb.low) + ss.low);
+                    both.high,
+                    both.low + ((head.low + upper.low) + lower.low));
 
             return d_math_log1p_dbl(
                        d_internal_math_round_pair_dbl(v.high, v.low)) /
@@ -220,13 +227,21 @@ d_internal_complex_log_modulus_dbl(
         {
             // b^2 - 1 exactly as a pair: Sterbenz's lemma makes it one value
             // only where b^2 is 1/2 or more, and both parts near 1/sqrt(2)
-            // put it below; then the small squares
+            // put it below; then the lesser square's head and, as the heads
+            // may cancel down to what the two low parts are, those summed by
+            // themselves first: each sum exact until the last
             const struct dj_internal_math_pair_dbl t1 =
                 d_internal_complex_two_sum_dbl(bb.high, -(double)1);
             const struct dj_internal_math_pair_dbl head =
                 d_internal_complex_two_sum_dbl(t1.high, ss.high);
-            const double v = head.high +
-                          (((head.low + t1.low) + bb.low) + ss.low);
+            const struct dj_internal_math_pair_dbl upper =
+                d_internal_complex_two_sum_dbl(head.high, t1.low);
+            const struct dj_internal_math_pair_dbl lower =
+                d_internal_complex_two_sum_dbl(bb.low, ss.low);
+            const struct dj_internal_math_pair_dbl both =
+                d_internal_complex_two_sum_dbl(upper.high, lower.high);
+            const double v = both.high +
+                          (both.low + ((head.low + upper.low) + lower.low));
 
             return d_math_log1p_dbl(v) / (double)2;
         }
