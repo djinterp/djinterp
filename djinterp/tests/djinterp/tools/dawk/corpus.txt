@@ -1,13 +1,12 @@
 # Programs run through both the system awk and dawk, over the same input.
 # A line beginning with ! is a DELIBERATE divergence from the reference:
 # it is still run, but a difference is expected and counted separately.
-# The only one at present is substr's clamping, where we follow gawk and
-# POSIX -- substr("hello",0,3) is "he" -- and mawk gives "hel".
+# There is none at present.
 BEGIN { print 1+2*3, 2^10, -2^2, 7%3, 10/4 }
 BEGIN { print "a" "b", 1 2, 1+1 2 }
 BEGIN { x=5; x+=3; x*=2; x-=1; x/=3; print x }
 BEGIN { print length("hello"), index("hello","ll"), substr("hello",2,3) }
-!BEGIN { print substr("hello",0,3), substr("hello",-1), substr("hello",2,-1) }
+BEGIN { print substr("hello",0,3), substr("hello",-1), substr("hello",2,-1) }
 BEGIN { print toupper("aBc"), tolower("aBc") }
 BEGIN { print int(3.7), int(-3.7), sqrt(16), exp(0), log(1) }
 BEGIN { printf "%d|%5d|%-5d|%05.1f|%s|%c|%x|%o|%e\n", 42, 42, 42, 3.14159, "hi", 65, 255, 8, 1234.5 }

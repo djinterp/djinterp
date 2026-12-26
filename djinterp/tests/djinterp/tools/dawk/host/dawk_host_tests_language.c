@@ -330,8 +330,10 @@ integer holds.
   - srand() with no seed takes the time of day, and gives the seed before it
   - the same seed gives the same numbers
   - a seed comes back as it was given, below 0 and past 2^32 too
-  - a start far past a text's end gives nothing, and one that is no number the
-    whole text; a status past an int's range is the greatest
+  - a start before a text is its first character, and the length is counted
+    from there, each a whole number; one far past its end gives nothing, and
+    one that is no number the whole text; a status past an int's range is the
+    greatest
   - system gives the command's exit status, and 256 and the signal for one
     that a signal ended
 */
@@ -350,6 +352,11 @@ d_tests_dawk_language_calls(void)
         "substr(\"abc\", nan) \"|\" substr(\"abc\", 2, nan) \"|\" "
         "substr(\"abc\", 2, 1e300) }",
         "|abc||bc\n"));
+    D_TEST_EXPECT(D_INTERNAL_COMPUTES(
+        "BEGIN { print substr(\"hello\", 0, 3), substr(\"hello\", -1, 4), "
+        "substr(\"hello\", 0.4, 2), substr(\"hello\", -3), "
+        "substr(\"hello\", 1.6, 2.5), substr(\"hello\", 1.5, 0.6) \"|\" }",
+        "hel hell he hello he |\n"));
 
     struct dj_tests_dawk_run run = {0};
 

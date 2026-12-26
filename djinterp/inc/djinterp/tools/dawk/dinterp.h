@@ -50,7 +50,10 @@
 * nothing in the language, so it allows them. It also keeps RS to POSIX's
 * rule, its first character, where otherwise an RS of more than one
 * character is an extended regular expression, as gawk, mawk and the one
-* true awk take it.
+* true awk take it, and substr to POSIX's wording, which counts a length from
+* the start as given, before the text or between two characters, where
+* otherwise both are whole numbers and such a start is 1, as gawk, the one
+* true awk and busybox's awk have it.
 *
 *
 * requires:  C99   <--> C23, or
@@ -58,7 +61,7 @@
 * path:      /inc/djinterp/tools/dawk/dinterp.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*

@@ -296,6 +296,19 @@ struct dj_internal_place
     #define D_INTERNAL_RS_REGEX 0
 #endif  // D_AWK_STRICT_POSIX
 
+// 1.6.2
+// D_INTERNAL_SUBSTR_WHOLE
+//   constant: 1 where substr takes the whole part of its start and of its
+//   length, and a start below 1 as 1, as gawk, the one true awk and
+//   busybox's awk do, and mawk from 0 up; 0 under D_AWK_STRICT_POSIX, whose
+//   wording counts the characters from the start as given. Tested at run
+//   time, as above.
+#ifndef D_AWK_STRICT_POSIX
+    #define D_INTERNAL_SUBSTR_WHOLE 1
+#else
+    #define D_INTERNAL_SUBSTR_WHOLE 0
+#endif  // D_AWK_STRICT_POSIX
+
 // forward declarations
 /**
  * @brief Evaluates an expression.
@@ -3607,19 +3620,24 @@ d_internal_builtin(
                                                 "%.6g"),
                              &length);
 
-        // POSIX counts the characters at positions m through m+n-1, so a
-        // start before the string shortens the result.  mawk instead keeps
-        // n characters from the clamped start; gawk and the standard agree
-        // with the reading taken here.
-        const double start = (count > 1u) ? second : 1.0;
+        double start = (count > 1u) ? second : 1.0;
+        double wide  = (count > 2u) ? d_awk_value_number(args[2]) : 0.0;
+
+        // whole numbers, and a start before the text, or one that is no
+        // number, the first character's: the length is counted from there. By
+        // POSIX's wording it is counted from the start as given, so that the
+        // result is shorter
+        if (D_INTERNAL_SUBSTR_WHOLE)
+        {
+            start = (start >= 1.0) ? floor(start) : 1.0;
+            wide  = floor(wide);
+        }
 
         double from = start;
 
         // an omitted length runs to the end of the string, which is not the
         // same as a length of len+1 once the start is negative
-        double to = (count > 2u)
-                  ? (start + d_awk_value_number(args[2]))
-                  : ((double)length + 1.0);
+        double to = (count > 2u) ? (start + wide) : ((double)length + 1.0);
 
         // clamp both ends into the string rather than indexing outside it;
         // a start that is no number is the first character's
