@@ -24,10 +24,10 @@
 * path:      /src/djinterp/modules/parse/c/man/man_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
-#include <string.h>  // memchr, memcmp, memcpy, strchr, strcspn, strlen
+#include <string.h>  // memchr, memcmp, memcpy, strchr, strlen
 // djinterp
 #include "./man_internal.h"  // the page
 
@@ -700,6 +700,36 @@ d_internal_man_arg(
     return;
 }
 
+/**
+ * @brief How many bytes of an option's span are its name: those before its
+ *        = or [=, or all of them where it has neither. A bracket that no =
+ *        follows is the name's own.
+ *
+ * @param[in] _text  the span: "-o", "--output=FILE", "--color[=WHEN]".
+ * @param[in] _size  its bytes.
+ * @return the name's bytes.
+ */
+static
+uint32_t
+d_internal_man_option_name(
+    const char* _text,
+    uint32_t    _size
+)
+{
+    uint32_t name = 0u;
+
+    while ( (name < _size)        &&
+            (_text[name] != '=')  &&
+            ( (_text[name] != '[')  ||
+              (name + 1u >= _size)  ||
+              (_text[name + 1u] != '=') ) )
+    {
+        ++name;
+    }
+
+    return name;
+}
+
 
 //==============================================================================
 // 3.  MDOC
@@ -722,19 +752,10 @@ d_internal_man_mdoc_opt(
     uint32_t                       _size
 )
 {
-    uint32_t name     = 0u;
-    uint32_t i        = 0u;
-    bool     optional = false;
-
-    // the name runs to = or [=
-    while ( (name < _size)        &&
-            (_text[name] != '=')  &&
-            ( (_text[name] != '[')  ||
-              (name + 1u >= _size)  ||
-              (_text[name + 1u] != '=') ) )
-    {
-        ++name;
-    }
+    const uint32_t name     = d_internal_man_option_name(_text,
+                                                         _size);
+    uint32_t       i        = 0u;
+    bool           optional = false;
 
     d_internal_man_puts(_w,
                         "Fl");
@@ -2230,11 +2251,11 @@ d_internal_man_man_code(
     const struct dj_parse_man_page* page   = _w->page;
     const struct dj_parse_man_page_node* node = &page->nodes[_node];
     const char*                     text   = page->text + node->text;
-    const uint32_t                  equals = (node->kind ==
-                                              (uint8_t)D_PARSE_MAN_KIND_OPT)
-                                             ? (uint32_t)strcspn(text,
-                                                                 "[=")
-                                             : node->size;
+    const uint32_t                  equals =
+        (node->kind == (uint8_t)D_PARSE_MAN_KIND_OPT)
+        ? d_internal_man_option_name(text,
+                                     node->size)
+        : node->size;
 
     d_internal_man_fit(_w,
                        node->size + 6u);
@@ -2242,7 +2263,7 @@ d_internal_man_man_code(
                         d_internal_man_man_font(node->kind));
     d_internal_man_roff(_w,
                         text,
-                        (equals < node->size) ? equals : node->size,
+                        equals,
                         (node->kind == (uint8_t)D_PARSE_MAN_KIND_OPT)
                         ? D_INTERNAL_MAN_ROFF_MINUS
                         : 0u);

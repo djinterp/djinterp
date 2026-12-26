@@ -3,7 +3,8 @@
 *
 * The man suite's writers block: djinterp's page in each form, held byte for
 * byte to golden/, which mandoc's lint passes and a reader has checked;
-* roff's escapes and CommonMark's, each where its text needs it; lines kept
+* roff's escapes and CommonMark's, each where its text needs it; an option's
+* name and its value told apart where a bracket is the name's; lines kept
 * within 80 columns where their words let them, and none ending in a blank;
 * and an output that refuses what it is given.
 *
@@ -12,7 +13,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_write.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 
@@ -231,6 +232,65 @@ d_tests_man_write_escapes(void)
     D_TEST_REQUIRE(strstr(out.bytes,
                           "Stars \\* and \\_ and \\[x\\] and \\<y\\>;\n"
                           "\\# not a heading.\n") != NULL);
+    d_tests_man_close(&run);
+
+    return true;
+}
+
+/*
+d_tests_man_write_brackets
+  An option whose span has a bracket.
+  Tests the following:
+  - a bracket no = follows is the name's own, at the name's end and before
+    more of it: written whole as mdoc, as man(7) and as CommonMark, with no
+    value read from past it
+  - [= still begins an optional value, which man(7) sets in italic
+*/
+bool
+d_tests_man_write_brackets(void)
+{
+    static struct dj_tests_man_run run;
+    static struct dj_tests_man_out out;
+
+    d_tests_man_mdoc(&run,
+                     ".Dd December 20, 2026\n"
+                     ".Dt X 1\n"
+                     ".Os\n"
+                     ".Sh NAME\n"
+                     ".Nm x\n"
+                     ".Nd a page of options\n"
+                     ".Sh DESCRIPTION\n"
+                     "First\n"
+                     ".Fl b[\n"
+                     "then\n"
+                     ".Fl o[FILE]\n"
+                     "then\n"
+                     ".Fl c Ns Op = Ns Ar WHEN\n"
+                     "last.\n");
+    D_TEST_REQUIRE(run.built);
+    D_TEST_REQUIRE(d_tests_man_write(&run.page,
+                                     D_PARSE_MAN_FORMAT_MAN,
+                                     &out));
+    D_TEST_REQUIRE(strstr(out.bytes,
+                          "First \\fB\\-b[\\fR then "
+                          "\\fB\\-o[FILE]\\fR then "
+                          "\\fB\\-c\\fR[=\\fIWHEN\\fR]\\fR") != NULL);
+    D_TEST_REQUIRE(d_tests_man_write(&run.page,
+                                     D_PARSE_MAN_FORMAT_MDOC,
+                                     &out));
+    D_TEST_REQUIRE(strstr(out.bytes,
+                          "First\n"
+                          ".Fl b[\n"
+                          "then\n"
+                          ".Fl o[FILE]\n"
+                          "then\n"
+                          ".Fl c Ns Op = Ns Ar WHEN\n") != NULL);
+    D_TEST_REQUIRE(d_tests_man_write(&run.page,
+                                     D_PARSE_MAN_FORMAT_WIKI,
+                                     &out));
+    D_TEST_REQUIRE(strstr(out.bytes,
+                          "First `-b[` then `-o[FILE]` then "
+                          "`-c[=WHEN]`") != NULL);
     d_tests_man_close(&run);
 
     return true;

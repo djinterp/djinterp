@@ -31,7 +31,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -349,6 +349,9 @@ bool
 d_tests_man_write_escapes(void);
 
 bool
+d_tests_man_write_brackets(void);
+
+bool
 d_tests_man_write_lines(void);
 
 bool
@@ -448,6 +451,9 @@ static const struct dj_test_case_spec dj_internal_tests_man_write_rows[] =
     { "d_tests_man_write_escapes",
       "roff's and CommonMark's escapes, each where it is needed",
       d_tests_man_write_escapes, 0 },
+    { "d_tests_man_write_brackets",
+      "a bracket that is an option's own, and one before its value",
+      d_tests_man_write_brackets, 0 },
     { "d_tests_man_write_lines",
       "no line past 80 columns where its words let it, none ending blank",
       d_tests_man_write_lines, 0 },
