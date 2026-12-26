@@ -6,14 +6,16 @@
 * come from the reference or the base, the paths merge, and dot segments go.
 * Normalization (6.2) fixes case, escapes, dot segments, and the scheme-based
 * rules for ports and empty paths. Both remove dot segments in place, in the
-* caller's buffer, by the table of the RFC's steps below.
+* caller's buffer, by the table of the RFC's steps below, and neither lets a
+* path become a host: one that begins with "//" where there is no authority is
+* written "/.//".
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/modules/net/c/net_url_resolve.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/net/c/net_url.h"  // corresponding header
 // std
@@ -215,6 +217,80 @@ d_internal_url_drop_dots(
 }
 
 /**
+ * @brief Whether a path has an empty segment ahead of another: "//" in it.
+ *
+ * @param[in] _path  the path.
+ * @return true if so; false otherwise.
+ */
+static
+bool
+d_internal_url_has_empty_segment(
+    struct dj_pack_text _path
+)
+{
+    // each pair of characters
+    for (size_t i = 1u; i < _path.length; ++i)
+    {
+        if ( (_path.data[i - 1u] == '/') &&
+             (_path.data[i] == '/') )
+        {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+/**
+ * @brief Puts "/." ahead of a path that begins with "//" where nothing but a
+ *        scheme is written before it.
+ *
+ * @param[in,out] _writer  the writer; when what it wrote did not all fit, its
+ *                         length stays an upper bound.
+ * @param[in]     _start   where the path began.
+ *
+ * Without an authority a path cannot begin with "//" (RFC 3986, 3.3), as what
+ * follows would be read as one, but a path that loses its dot segments can
+ * come to: "http:..//a" is a path alone, and "http://a" a host. The "/." is a
+ * dot segment again, so the text keeps its meaning, and normalizing it once
+ * more changes nothing.
+ */
+static
+void
+d_internal_url_guard_path(
+    struct dj_net_url_writer* _writer,
+    size_t                    _start
+)
+{
+    const bool written = ( (_writer->buffer) &&
+                           (_writer->length < _writer->capacity) );
+
+    // a path in the buffer that does not begin so stays as it is
+    if ( (written) &&
+         ( (_writer->length < _start + 2u)   ||
+           (_writer->buffer[_start] != '/')  ||
+           (_writer->buffer[_start + 1u] != '/') ) )
+    {
+        return;
+    }
+
+    // moved along, where there is room
+    if ( (written) &&
+         (_writer->length + 2u < _writer->capacity) )
+    {
+        memmove(_writer->buffer + _start + 2u,
+                _writer->buffer + _start,
+                _writer->length - _start);
+        _writer->buffer[_start]      = '/';
+        _writer->buffer[_start + 1u] = '.';
+    }
+
+    _writer->length += 2u;
+
+    return;
+}
+
+/**
  * @brief Writes RFC 3986's merge (5.2.3) of a base's path and a reference's.
  *
  * @param[in,out] _writer     the writer.
@@ -269,6 +345,7 @@ d_internal_url_merge(
  * @param[in]     _base           the base.
  * @param[in]     _reference      the reference.
  * @param[in]     _own_authority  whether the reference has its own authority.
+ * @param[in]     _bare           whether the target has no authority.
  *
  * The reference's own path, the base's untouched when the reference has none,
  * or the two merged; all but the base's untouched path lose their dot segments.
@@ -279,7 +356,8 @@ d_internal_url_resolve_path(
     struct dj_net_url_writer* _writer,
     const struct dj_net_url*  _base,
     const struct dj_net_url*  _reference,
-    bool                      _own_authority
+    bool                      _own_authority,
+    bool                      _bare
 )
 {
     const size_t start    = _writer->length;
@@ -312,6 +390,15 @@ d_internal_url_resolve_path(
 
     d_internal_url_drop_dots(_writer,
                              start);
+
+    // only an empty segment can leave "//" at the front
+    if ( (_bare) &&
+         ( (d_internal_url_has_empty_segment(_base->path)) ||
+           (d_internal_url_has_empty_segment(_reference->path)) ) )
+    {
+        d_internal_url_guard_path(_writer,
+                                  start);
+    }
 
     return;
 }
@@ -379,7 +466,8 @@ d_net_url_resolve(
     d_internal_url_resolve_path(&out,
                                 _base,
                                 _reference,
-                                own_authority);
+                                own_authority,
+                                !authority->has_authority);
     d_internal_url_put_tail(&out,
                             (own_query) ? _reference
                                         : _base,
@@ -654,6 +742,14 @@ d_net_url_normalize(
     {
         d_internal_url_drop_dots(&out,
                                  path);
+
+        // and only an empty segment can leave "//" at the front
+        if ( (!_url->has_authority) &&
+             (d_internal_url_has_empty_segment(_url->path)) )
+        {
+            d_internal_url_guard_path(&out,
+                                      path);
+        }
     }
 
     d_internal_url_put_normal_tail(&out,

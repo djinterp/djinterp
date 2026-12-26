@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/net/c/net_tests_url.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./net_tests.h"  // the suite
 // std
@@ -169,7 +169,11 @@ static const struct dj_tests_url_pair dj_internal_normalizations[] =
     { "http://h/%2f%3a",          "http://h/%2F%3A" },
     { "ftp://h:21",               "ftp://h" },
     { "a/./b/../c",               "a/./b/../c" },
-    { "http://h:/",               "http://h/" }
+    { "http://h:/",               "http://h/" },
+    { "http:..///h",              "http:/.//h" },
+    { "x:/a/..//h/./p",           "x:/.//h/p" },
+    { "x:/.//h/p",                "x:/.//h/p" },
+    { "x:/a//b",                  "x:/a//b" }
 };
 
 // dj_internal_endpoints, dj_internal_unreachable
@@ -780,6 +784,50 @@ d_tests_url_resolve_edges(
                      "http://a/b/g") == 0) );
 }
 
+/**
+ * @brief Whether a base without an authority gives a target without one, whose
+ *        path that would begin with "//" keeps a dot segment ahead of it.
+ *
+ * @return true if so, and a sizing call's length suffices; false otherwise.
+ */
+static
+bool
+d_tests_url_resolve_bare(void)
+{
+    struct dj_net_url base   = { .port = 0u };
+    struct dj_net_url ref    = { .port = 0u };
+    struct dj_net_url whole  = { .port = 0u };
+    size_t            length = 0u;
+
+    // the target
+    char target[64] = { 0 };
+
+    return ( (d_tests_url_parse_cstr("x:/a/b",
+                                     &base,
+                                     NULL) == D_NET_URL_OK)  &&
+             (d_tests_url_parse_cstr("..//h/p",
+                                     &ref,
+                                     NULL) == D_NET_URL_OK)  &&
+             (d_net_url_resolve(&base,
+                                &ref,
+                                NULL,
+                                0u,
+                                &length) ==
+              D_NET_URL_ERROR_BUFFER_TOO_SMALL)              &&
+             (length < sizeof(target))                       &&
+             (d_net_url_resolve(&base,
+                                &ref,
+                                target,
+                                length + 1u,
+                                &length) == D_NET_URL_OK)    &&
+             (strcmp(target,
+                     "x:/.//h/p") == 0)                      &&
+             (d_tests_url_parse_cstr(target,
+                                     &whole,
+                                     NULL) == D_NET_URL_OK)  &&
+             (!whole.has_authority) );
+}
+
 /*
 d_tests_net_url_resolve
   URL resolution.
@@ -787,6 +835,7 @@ d_tests_net_url_resolve
   - every example of RFC 3986, section 5.4, normal and abnormal
   - a relative base is refused
   - a buffer too small reports a length that then suffices
+  - a target's path is never read as its authority
 */
 bool
 d_tests_net_url_resolve(
@@ -845,6 +894,10 @@ d_tests_net_url_resolve(
                                 TEST,
                                 "a relative base is refused; sizing works",
                                 _suite) && result;
+    result = D_TESTS_NET_ASSERT(d_tests_url_resolve_bare(),
+                                TEST,
+                                "a path does not become a host",
+                                _suite) && result;
 
     return result;
 }
@@ -899,6 +952,7 @@ d_tests_net_url_normalize
   - case, escapes, dot segments, default and empty ports, and the empty
     web path, as dj_internal_normalizations lists them
   - an IPv6 zone keeps its case; a relative reference keeps its dots
+  - a path that would begin with "//", and be a host, begins with "/.//"
 */
 bool
 d_tests_net_url_normalize(

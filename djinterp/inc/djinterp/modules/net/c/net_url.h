@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/modules/net/c/net_url.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -291,7 +291,9 @@ d_net_url_resolve(
  * of unreserved characters are decoded and the rest uppercased; an
  * absolute reference loses its dot segments; a port that is empty or the
  * scheme's default is dropped, and leading zeros with it; an http, https,
- * ws, or wss URL with an authority and no path gets "/".
+ * ws, or wss URL with an authority and no path gets "/". A path that would
+ * then begin with "//" where there is no authority, and be read as one, is
+ * given "/." ahead of it, as d_net_url_resolve gives it.
  *
  * @param[in]  _url       the reference.
  * @param[out] _buffer    receives the normalized text, NUL-terminated.
