@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/c/text/numeric/number_to_string_tests_es.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./number_to_string_tests.h"  // corresponding header
 // djinterp
@@ -25,6 +25,8 @@ d_tests_number_to_string_es_cardinal
   Tests the following:
   - veintiuno, and veintiún before mil
   - mil uno, cien mil, dos mil millones: the long scale
+  - millions, and billones, counted once and in the plural past the first:
+    mil cincuenta millones, mil un millones
   - INT64_MIN, in trillones and billones
 */
 bool
@@ -42,11 +44,21 @@ d_tests_number_to_string_es_cardinal(void)
         { 100000, D_NTS_ES_FLAGS_DEFAULT, "cien mil" },
         { 1000000, D_NTS_ES_FLAGS_DEFAULT, "un millón" },
         { 2000000000, D_NTS_ES_FLAGS_DEFAULT, "dos mil millones" },
+        { 1050265288, D_NTS_ES_FLAGS_DEFAULT,
+          "mil cincuenta millones doscientos sesenta y cinco mil doscientos "
+          "ochenta y ocho" },
+        { 1001000000, D_NTS_ES_FLAGS_DEFAULT, "mil un millones" },
+        { 21001000001, D_NTS_ES_FLAGS_DEFAULT,
+          "veintiún mil un millones uno" },
+        { 1000001000000, D_NTS_ES_FLAGS_DEFAULT, "un billón un millón" },
+        { 1050000000000000, D_NTS_ES_FLAGS_DEFAULT,
+          "mil cincuenta billones" },
+        { 1000001000000000, D_NTS_ES_FLAGS_DEFAULT,
+          "mil billones mil millones" },
         { INT64_MIN, D_NTS_ES_FLAGS_DEFAULT,
-          "menos nueve trillones doscientos veintitrés mil billones "
-          "trescientos setenta y dos billones treinta y seis mil millones "
-          "ochocientos cincuenta y cuatro millones setecientos setenta y cinco "
-          "mil ochocientos ocho" }
+          "menos nueve trillones doscientos veintitrés mil trescientos setenta "
+          "y dos billones treinta y seis mil ochocientos cincuenta y cuatro "
+          "millones setecientos setenta y cinco mil ochocientos ocho" }
     };
 
     return d_tests_number_to_string_rows(&d_nts_es_cardinal_i64,

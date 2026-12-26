@@ -4,19 +4,21 @@
 * Spanish number words: the word tables, and the writers behind
 * number_to_string_es.h.
 *   Long scale with thousands between, as Spanish counts: mil, millón, mil
-* millones, billón. "uno" is cut to "un" before a big word, and a one-word count
-* joins an ordinal's big word.
+* millones, billón. Millions are counted once, up to 999,999 of them: "mil
+* cincuenta millones". "uno" is cut to "un" before a big word, and a one-word
+* count joins an ordinal's big word.
 *
 *
 * requires:  C99 <--> C23
 * path:      /src/djinterp/c/text/numeric/number_to_string_es.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/text/numeric/number_to_string_es.h"  // corresponding header
 // std
-#include <string.h>  // memcpy
+#include <stdbool.h>  // bool
+#include <string.h>   // memcpy
 // djinterp
 #include "../../../../../inc/djinterp/config/c/text/numeric/cfg_number_to_string.h"  // D_CFG_NTS_ES_FLAGS
 // re_std
@@ -801,10 +803,14 @@ d_internal_split_groups(
  * @param[in]     _group    the group, 1 to 999.
  * @param[in]     _index    the group's place: 0 for the units, 1 for the
  *                          thousands, 2 for the millions, and so on.
+ * @param[in]     _shares   whether the other group counted by the same big word
+ *                          is there: the millions for their thousands, or the
+ *                          other way round.
  *
  * Spanish counts in long scale with thousands between: mil, millón, mil
- * millones, billón. The singular big words take "un" except the thousands;
- * "uno" is cut to "un" before every big word.
+ * millones, billón. The big word is said once for a count of both, after the
+ * lower: "mil cincuenta millones", "mil un millones". The singular big words
+ * take "un" except the thousands; "uno" is cut to "un" before every big word.
  */
 static
 void
@@ -813,7 +819,8 @@ d_internal_put_cardinal_group(
     size_t   _dst_cap,
     size_t*  _total,
     unsigned _group,
-    unsigned _index
+    unsigned _index,
+    bool     _shares
 )
 {
     if (_index > 6u)
@@ -832,12 +839,15 @@ d_internal_put_cardinal_group(
         return;
     }
 
+    // the thousands of a count that goes on are "mil", their big word to come
+    const bool     thousands = ((_index % 2u) != 0u);
+    const unsigned word      = ( (thousands) &&
+                                 (_shares) ) ? 1u : _index;
+
     if (_group == 1u)
     {
         // millón, billón and trillón take "un"; the thousands do not
-        if ( (_index == 2u)  ||
-             (_index == 4u)  ||
-             (_index == 6u) )
+        if (!thousands)
         {
             d_internal_put_mem(_dst,
                                _dst_cap,
@@ -846,10 +856,14 @@ d_internal_put_cardinal_group(
                                3u);
         }
 
+        // "un millón", but "mil un millones"
         d_internal_put_word(_dst,
                             _dst_cap,
                             _total,
-                            dj_internal_magnitude_card_singular[_index]);
+                            ( (_shares) &&
+                              (!thousands) )
+                                ? dj_internal_magnitude_card_plural[word]
+                                : dj_internal_magnitude_card_singular[word]);
 
         return;
     }
@@ -865,7 +879,7 @@ d_internal_put_cardinal_group(
     d_internal_put_word(_dst,
                         _dst_cap,
                         _total,
-                        dj_internal_magnitude_card_plural[_index]);
+                        dj_internal_magnitude_card_plural[word]);
 
     return;
 }
@@ -938,11 +952,17 @@ d_internal_cardinal_i64_raw(
 
         first = 0;
 
+        // 2 with 3 count millions, and 4 with 5 billones; the others alone
+        const unsigned other = ((i % 2u) != 0u) ? (i - 1u) : (i + 1u);
+
         d_internal_put_cardinal_group(_dst,
                                       _dst_cap,
                                       &total,
                                       group,
-                                      i);
+                                      i,
+                                      ( (i > 1u)         &&
+                                        (other < count)  &&
+                                        (groups[other] != 0u) ));
     }
 
     d_internal_term(_dst,
