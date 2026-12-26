@@ -3,7 +3,7 @@
 *
 * Tests of the POP3 kernel where it meets net.h: the send
 * helpers, the reader over a connection, and the errors a connection's
-* become here.
+* become here; and of its grammar, which needs no connection.
 *   The connections are net_memory.h's - a memory stream playing a scripted
 * peer, a pipe joining a client and a server in one thread - and a script
 * of this suite's own, whose reads report bytes and an error together, as
@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/modules/net/c/pop/pop_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -33,7 +33,8 @@ TABLE OF CONTENTS
     -----
     1.  Errors and sending
     2.  Reading
-    3.  The section
+    3.  The grammar
+    4.  The section
 */
 
 #ifndef DJINTERP_NET_POP_POP_TESTS_H
@@ -262,7 +263,39 @@ d_tests_pop_session(
     struct dj_test_suite* _suite
 );
 
-// 2.3    The section
+// 2.3    The grammar
+//------------------------------------------------------------------------------
+bool
+d_tests_pop_kernel_commands(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_pop_kernel_states(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_pop_kernel_replies(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_pop_kernel_listings(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_pop_kernel_stuffing(
+    struct dj_test_suite* _suite
+);
+
+bool
+d_tests_pop_kernel_apop(
+    struct dj_test_suite* _suite
+);
+
+// 2.4    The section
 //------------------------------------------------------------------------------
 bool
 d_tests_pop(
