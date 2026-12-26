@@ -3,15 +3,16 @@
 *
 * The color module's C suite in DTest's C face (modules/test/c/test_suite.h):
 * color.h's CIEDE2000 difference, d_color_delta_e and d_color_rgb_delta_e,
-* checked against the published reference pairs; and the API's C linkage, seen
-* from a C++ unit (color_tests_linkage.cpp).
+* checked against the published reference pairs; the bytes, hex, alpha and
+* conversions of the models, against their definitions and their inverses; and
+* the API's C linkage, seen from a C++ unit (color_tests_linkage.cpp).
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/util/color/color_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -24,7 +25,8 @@ TABLE OF CONTENTS
 2.  TESTS
     -----
     1.  Perceptual difference
-    2.  Linkage
+    2.  Conversions
+    3.  Linkage
 3.  SPEC
     ----
     1.  The provider
@@ -132,7 +134,41 @@ d_tests_color_delta_e_rotation(void);
 bool
 d_tests_color_rgb_delta_e(void);
 
-// 2.2    Linkage
+// 2.2    Conversions
+//------------------------------------------------------------------------------
+/**
+ * @brief Tests eight bits a component, and hex.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_convert_bytes(void);
+
+/**
+ * @brief Tests HSL and HSV.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_convert_cylinders(void);
+
+/**
+ * @brief Tests CMYK, YCbCr, XYZ and L*a*b*.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_convert_others(void);
+
+/**
+ * @brief Tests compositing, and contrast.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_convert_alpha(void);
+
+// 2.3    Linkage
 //------------------------------------------------------------------------------
 /**
  * @brief The linkage block's C++ half, defined in color_tests_linkage.cpp:
@@ -213,6 +249,24 @@ static const struct dj_test_case_spec dj_internal_tests_color_delta_e_rows[] =
       d_tests_color_rgb_delta_e }
 };
 
+// dj_internal_tests_color_convert_rows
+//   constant: the conversions block's rows.
+static const struct dj_test_case_spec dj_internal_tests_color_convert_rows[] =
+{
+    { "d_tests_color_convert_bytes",
+      "bytes and hex come back as they were, and are held to their range",
+      d_tests_color_convert_bytes },
+    { "d_tests_color_convert_cylinders",
+      "HSL and HSV are what they are defined to be, and convert back",
+      d_tests_color_convert_cylinders },
+    { "d_tests_color_convert_others",
+      "CMYK, YCbCr, XYZ and L*a*b* convert back, and white and red are right",
+      d_tests_color_convert_others },
+    { "d_tests_color_convert_alpha",
+      "a color over another shows what each lets through",
+      d_tests_color_convert_alpha }
+};
+
 // dj_internal_tests_color_linkage_rows
 //   constant: the linkage block's rows.
 static const struct dj_test_case_spec dj_internal_tests_color_linkage_rows[] =
@@ -234,6 +288,11 @@ static const struct dj_test_block_spec dj_internal_tests_color_blocks[] =
       dj_internal_tests_color_delta_e_rows,
       sizeof(dj_internal_tests_color_delta_e_rows) /
           sizeof(dj_internal_tests_color_delta_e_rows[0]) },
+    { "convert",
+      "the RGB family's bytes and alpha, and the models' conversions",
+      dj_internal_tests_color_convert_rows,
+      sizeof(dj_internal_tests_color_convert_rows) /
+          sizeof(dj_internal_tests_color_convert_rows[0]) },
     { "linkage",
       "the API's C linkage, from a C++ unit",
       dj_internal_tests_color_linkage_rows,
@@ -246,7 +305,8 @@ static const struct dj_test_block_spec dj_internal_tests_color_blocks[] =
 static const struct dj_test_module_spec dj_internal_tests_color_module =
 {
     "color",
-    "c/util/color: the CIEDE2000 color difference; the API's C linkage",
+    "c/util/color: the CIEDE2000 color difference; the models' conversions; "
+    "the API's C linkage",
     dj_internal_tests_color_blocks,
     sizeof(dj_internal_tests_color_blocks) /
     sizeof(dj_internal_tests_color_blocks[0])

@@ -39,7 +39,7 @@
 * path:      /inc/djinterp/c/util/color/color_rgb.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -559,6 +559,29 @@ d_color_rgba_blend_over_straight(
 //==============================================================================
 
 /**
+ * @brief A component in eight bits: clamped to [0, 1], then the nearest of 256
+ *        steps.
+ *
+ * @param[in] _value  the component.
+ * @return the byte; 0 for NaN, which clamping lets through and no byte can
+ *         hold.
+ */
+D_COLOR_FN
+uint8_t
+d_internal_color_unit_to_u8(
+    float _value
+)
+{
+    // NaN alone is not itself
+    if (_value != _value)
+    {
+        return 0u;
+    }
+
+    return (uint8_t)(d_color_clamp_01(_value) * 255.0f + 0.5f);
+}
+
+/**
  * @brief Decodes an 8-bit sRGB color to linear RGB (applies gamma).
  *
  * @param[in] _u8  8-bit sRGB color.
@@ -592,9 +615,9 @@ d_color_rgb_to_u8(
     struct dj_color_rgb srgb = d_color_rgb_to_srgb(_rgb);
 
     return d_color_rgb_u8_make(
-               (uint8_t)(d_color_clamp_01(srgb.r) * 255.0f + 0.5f),
-               (uint8_t)(d_color_clamp_01(srgb.g) * 255.0f + 0.5f),
-               (uint8_t)(d_color_clamp_01(srgb.b) * 255.0f + 0.5f));
+               d_internal_color_unit_to_u8(srgb.r),
+               d_internal_color_unit_to_u8(srgb.g),
+               d_internal_color_unit_to_u8(srgb.b));
 }
 
 /**
@@ -641,7 +664,7 @@ d_color_rgba_to_u8(
                rgb_u8.r,
                rgb_u8.g,
                rgb_u8.b,
-               (uint8_t)(d_color_clamp_01(_rgba.a) * 255.0f + 0.5f));
+               d_internal_color_unit_to_u8(_rgba.a));
 }
 
 
