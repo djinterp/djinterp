@@ -15,12 +15,11 @@
 * DSequentialBase algorithms (rotate, reverse, is_palindrome, ...) are inherited
 * automatically. DListBase adds the algorithms that lists implement more
 * efficiently than sequences, expressed over begin() / end():
-*     - merge        (in-place merge of two sorted lists)
 *     - unique       (remove consecutive equal elements)
 *     - remove       (remove all elements matching a value)
 *     - remove_if    (remove all elements matching a predicate)
 *     - sort         (in-place merge sort, O(n log n))
-*   Node-aware operations that require concrete node access (splice,
+*   Node-aware operations that require concrete node access (splice, merge,
 * insert_after, erase) are not provided here - they belong on the concrete list
 * type because their signatures depend on the iterator type, which in turn
 * depends on the node type.
@@ -28,8 +27,8 @@
 *
 * HOW TO USE
 * ----------
-*   Include it and derive a list from DListBase<Derived> to inherit merge,
-* unique, remove, remove_if and sort over its begin() / end(); splice and the
+*   Include it and derive a list from DListBase<Derived> to inherit unique,
+* remove, remove_if and sort over its begin() / end(); splice and the
 * node-aware operations stay on the concrete list.
 *
 * OPTIONS
@@ -72,7 +71,9 @@ TABLE OF CONTENTS
 #if D_ENV_LANG_IS_CPP17_OR_HIGHER
 
 // std
-#include <iterator>  // std::begin, std::end
+#include <functional>  // std::less
+#include <iterator>    // std::begin, std::end
+#include <memory>      // std::addressof
 // djinterp
 #include "../../djinterp.hpp"           // framework root
 #include "../sequential_container.hpp"  // DSequentialBase
@@ -116,6 +117,24 @@ private:
     const Derived& m_self() const noexcept
     {
         return static_cast<const Derived&>(*this);
+    }
+
+    // m_holds
+    //   function: whether _value lies in _element's own storage.
+    template<typename Element,
+             typename Value>
+    static bool m_holds(
+        const Element& _element,
+        const Value&   _value
+    ) noexcept
+    {
+        const void* const           first = std::addressof(_element);
+        const void* const           value = std::addressof(_value);
+        const void* const           past  = std::addressof(_element) + 1;
+        const std::less<const void*> before{};
+
+        return ( (!before(value, first)) &&
+                 (before(value, past)) );
     }
 
 public:
@@ -187,6 +206,9 @@ public:
 
     // 1.2    Remove - erase all elements equal to _value
     //--------------------------------------------------------------------------
+    //   _value may be one of the elements, or a part of one: that element
+    // is erased last, so that _value is there for every comparison.
+
     template<typename Value>
     void remove(
         const Value& _value
@@ -194,17 +216,28 @@ public:
     {
         auto it   = std::begin(m_self());
         auto stop = std::end(m_self());
+        auto last = stop;
 
         while (it != stop)
         {
-            if (*it == _value)
-            {
-                it = m_self().erase(it);
-            }
-            else
+            if (!(*it == _value))
             {
                 ++it;
             }
+            else if (m_holds(*it, _value))
+            {
+                last = it;
+                ++it;
+            }
+            else
+            {
+                it = m_self().erase(it);
+            }
+        }
+
+        if (last != stop)
+        {
+            m_self().erase(last);
         }
         return;
     }

@@ -13,16 +13,17 @@
 *                                          sort
 *     linked_list_tests_splice.cpp       - splice and the intrusive entry points
 *     linked_list_tests_shapes.cpp       - one scenario over every shape
+*     linked_list_tests_model.cpp        - random edits against std::list's
 *
-*   Every one of DLinkedList's 47 public members, and its sort, is called by
-* at least one test, over the shapes its options allow.
+*   Every one of DLinkedList's public members, its sort and its merge among
+* them, is called by at least one test, over the shapes its options allow.
 *
 *
 * requires:  C++20
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_CONTAINER_LINKED_LIST_TESTS_
@@ -171,6 +172,11 @@ bool tests_linked_list_shapes_circular();
 bool tests_linked_list_shapes_sentinel();
 bool tests_linked_list_shapes_restricted();
 
+// model: linked_list_tests_model.cpp
+bool tests_linked_list_model_singly();
+bool tests_linked_list_model_doubly();
+bool tests_linked_list_model_xor();
+
 // ===========================================================================
 // The spec  (spec mode only)
 // ===========================================================================
@@ -184,7 +190,7 @@ dt::DModuleSpec linked_list_spec()
 {
     return dt::DModuleSpec{
         "linked_list",
-        "container/list/linked/linked_list.hpp: DLinkedList's 47 public "
+        "container/list/linked/linked_list.hpp: DLinkedList's public "
         "members, over the singly-, doubly- and XOR-linked shapes, linear and "
         "circular, with and without sentinels, dynamic, fixed and intrusive.",
         {
@@ -237,8 +243,8 @@ dt::DModuleSpec linked_list_spec()
                       "const_iterator.",
                       &tests_linked_list_iterators },
                     { "tests_linked_list_reverse_iterators",
-                      "rbegin and rend walk the elements back to front, in "
-                      "doubly- and XOR-linked lists.",
+                      "rbegin and rend, and reversed(), walk the elements "
+                      "back to front, in doubly- and XOR-linked lists.",
                       &tests_linked_list_reverse_iterators },
                 }
             },
@@ -308,6 +314,22 @@ dt::DModuleSpec linked_list_spec()
                       "The non-iterable and the immutable lists, and the "
                       "members their options leave out.",
                       &tests_linked_list_shapes_restricted },
+                }
+            },
+            dt::DBlockSpec{
+                "model",
+                "Random edits against std::list's, over every shape.",
+                {
+                    { "tests_linked_list_model_singly",
+                      "The singly-linked lists hold what std::list does "
+                      "after each edit.",
+                      &tests_linked_list_model_singly },
+                    { "tests_linked_list_model_doubly",
+                      "The doubly-linked lists do, walked either way.",
+                      &tests_linked_list_model_doubly },
+                    { "tests_linked_list_model_xor",
+                      "The XOR-linked lists do, walked either way.",
+                      &tests_linked_list_model_xor },
                 }
             },
         }

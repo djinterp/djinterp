@@ -1,7 +1,7 @@
 # container/list/linked/linked_list.hpp unit test suite - leaf recipe
 # (header-only module, no src/).
 #
-#   One executable for DLinkedList: its 47 public members over every shape.
+#   One executable for DLinkedList: its public members over every shape.
 # The section TUs follow the "linked_list_tests_<section>.cpp" convention, so
 # a prefix-scoped glob picks them up and never djinterp-list-tests.cpp beside
 # them; the runner beside this file owns main().

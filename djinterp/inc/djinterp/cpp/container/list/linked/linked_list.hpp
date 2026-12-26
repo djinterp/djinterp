@@ -82,7 +82,7 @@ TABLE OF CONTENTS
     7.  Element access
     8.  Iterators - gated on iterability
     9.  Modifiers - gated on writability
-    10. Splice and sort
+    10. Splice, sort and merge
     11. Intrusive entry points
     12. Storage strategy
     13. Private helpers
@@ -667,11 +667,15 @@ public:
         m_init_store();
         m_init_sentinels();
 
+        DListGuard guard = { this };
+
         // append the copies in order
         for (size_type i = 0u; i < _count; ++i)
         {
             m_push_back_impl(_value);
         }
+
+        guard.m_list = nullptr;
     }
 
     // DLinkedList
@@ -696,11 +700,15 @@ public:
         m_init_store();
         m_init_sentinels();
 
+        DListGuard guard = { this };
+
         // append the range in order
         for (; _first != _last; ++_first)
         {
             m_push_back_impl(*_first);
         }
+
+        guard.m_list = nullptr;
     }
 
     // DLinkedList
@@ -720,11 +728,15 @@ public:
         m_init_store();
         m_init_sentinels();
 
+        DListGuard guard = { this };
+
         // append the list in order
         for (const Value& value : _init)
         {
             m_push_back_impl(value);
         }
+
+        guard.m_list = nullptr;
     }
 
     // DLinkedList
@@ -743,7 +755,11 @@ public:
 
         m_init_store();
         m_init_sentinels();
+
+        DListGuard guard = { this };
+
         m_append_copy(_other);
+        guard.m_list = nullptr;
     }
 
     // DLinkedList
@@ -1016,31 +1032,59 @@ public:
 
     // reverse iteration is only meaningful when the node supports backward
     // traversal (doubly- or xor-linked).
-    //   rbegin / rend
+    //   rbegin / rend and their const forms
     //   function: the last element and the place before the first, walked
     // toward the front.
     template<bool I = k_iterable,
              bool B = ( k_is_doubly || k_is_xor ),
              typename std::enable_if<I && B, int>::type = 0>
-    reverse_iterator rbegin() noexcept
+    reverse_iterator       rbegin() noexcept
     {
-        node_type* const start = ( (m_tail != nullptr)
-                                   ? m_tail
-                                   : m_rend_node() );
-
-        return reverse_iterator(start,
-                                m_after_last(),
-                                k_is_circular ? m_tail : nullptr);
+        return m_make_reverse<reverse_iterator>(m_rbegin_node(),
+                                                m_after_last());
     }
 
     template<bool I = k_iterable,
              bool B = ( k_is_doubly || k_is_xor ),
              typename std::enable_if<I && B, int>::type = 0>
-    reverse_iterator rend() noexcept
+    const_reverse_iterator rbegin() const noexcept
     {
-        return reverse_iterator(m_rend_node(),
-                                m_head,
-                                k_is_circular ? m_tail : nullptr);
+        return m_make_reverse<const_reverse_iterator>(m_rbegin_node(),
+                                                      m_after_last());
+    }
+
+    template<bool I = k_iterable,
+             bool B = ( k_is_doubly || k_is_xor ),
+             typename std::enable_if<I && B, int>::type = 0>
+    reverse_iterator       rend() noexcept
+    {
+        return m_make_reverse<reverse_iterator>(m_rend_node(),
+                                                m_head);
+    }
+
+    template<bool I = k_iterable,
+             bool B = ( k_is_doubly || k_is_xor ),
+             typename std::enable_if<I && B, int>::type = 0>
+    const_reverse_iterator rend() const noexcept
+    {
+        return m_make_reverse<const_reverse_iterator>(m_rend_node(),
+                                                      m_head);
+    }
+
+    template<bool I = k_iterable,
+             bool B = ( k_is_doubly || k_is_xor ),
+             typename std::enable_if<I && B, int>::type = 0>
+    const_reverse_iterator crbegin() const noexcept
+    {
+        return rbegin();
+    }
+
+    template<bool I = k_iterable,
+             bool B = ( k_is_doubly || k_is_xor ),
+             typename std::enable_if<I && B, int>::type = 0>
+    const_reverse_iterator crend() const noexcept
+    {
+        return rend();
     }
 
     // 3.9    Modifiers - gated on writability
@@ -1215,7 +1259,7 @@ public:
         return;
     }
 
-    // 3.10   Splice and sort
+    // 3.10   Splice, sort and merge
     //--------------------------------------------------------------------------
     // node-rewire moves between lists; O(1) when count is 1. Only meaningful
     // when the iteration surface is exposed. A fixed list's nodes live in its
@@ -1276,12 +1320,15 @@ public:
     )
     {
         node_type* const node = m_mutable(_other_pos.node());
+        node_type* const at   = m_mutable(_pos.node());
 
-        // a node already before _pos, or _pos itself, stays where it is
+        // a node already before _pos, or _pos itself, stays where it is; a
+        // ring's last node is not before its first, though it links to it
         if ( (this == &_other) &&
-             ( (node == m_mutable(_pos.node())) ||
-               (node == m_prev_for(m_mutable(_pos.node()),
-                                   m_mutable(_pos.prev_node()))) ) )
+             ( (node == at) ||
+               ( (at != m_head) &&
+                 (node == m_prev_for(at,
+                                     m_mutable(_pos.prev_node()))) ) ) )
         {
             return;
         }
@@ -1377,6 +1424,78 @@ public:
         for (node_type* sorted : nodes)
         {
             m_link_back(sorted);
+        }
+
+        return;
+    }
+
+    // merge
+    //   function: moves every element of _other into this list, where each
+    // comes before the first element _cmp, or operator<, puts after it. Two
+    // lists in that order make one: of equal elements this list's come first,
+    // and the rest keep their places. _other is left empty; a list merged
+    // into itself is unchanged. A _cmp that throws leaves each element in one
+    // list or the other.
+    template<bool                                  W = k_is_mutable,
+             typename std::enable_if<W, int>::type = 0>
+    void merge(
+        DLinkedList& _other
+    )
+    {
+        merge(_other, std::less<Value>());
+
+        return;
+    }
+
+    template<typename                              Compare,
+             bool                                  W = k_is_mutable,
+             typename std::enable_if<W, int>::type = 0>
+    void merge(
+        DLinkedList& _other,
+        Compare      _cmp
+    )
+    {
+        // a list into itself
+        if (this == &_other)
+        {
+            return;
+        }
+
+        node_type* node = m_head;
+        node_type* prev = m_before_first();
+        size_type  left = m_count;  // of this list's own, from node on
+
+        // take _other's elements from its front, one at a time
+        while (!_other.empty())
+        {
+            node_type* const first = _other.m_head;
+
+            // pass this list's elements that do not come after it
+            while ( (left > 0u) &&
+                    (!_cmp(first->value, node->value)) )
+            {
+                node_type* const next = m_next_of(node, prev);
+
+                prev  = node;
+                node  = next;
+                left -= 1u;
+            }
+
+            // a pool's nodes stay in it: move the element
+            if constexpr (k_pooled)
+            {
+                node_type* const moved =
+                    m_make_node(static_cast<Value&&>(first->value));
+
+                _other.m_unlink(first, _other.m_before_first());
+                _other.m_release(first);
+                prev = m_merge_link(moved, prev, node, left);
+            }
+            else
+            {
+                _other.m_unlink(first, _other.m_before_first());
+                prev = m_merge_link(first, prev, node, left);
+            }
         }
 
         return;
@@ -1721,6 +1840,24 @@ private:
         }
     };
 
+    // DListGuard
+    //   struct: empties a list as it goes, unless m_list was cleared first: a
+    // constructor that throws ends without the destructor, which would have
+    // freed the nodes made so far.
+    struct DListGuard
+    {
+        DLinkedList* m_list;
+
+        ~DListGuard()
+        {
+            // the constructor did not finish: its nodes go
+            if (m_list != nullptr)
+            {
+                m_list->m_destroy_all();
+            }
+        }
+    };
+
     // m_make_node
     //   function: a node built from _v in storage m_allocate_node gives;
     // the storage goes back if the build throws.
@@ -1885,11 +2022,11 @@ private:
         }
     }
 
-    // m_begin_node / m_end_node / m_rend_node
-    //   function: the nodes begin(), end() and rend() stand at: the first
-    // node, or the end; past the last, the tail sentinel or nullptr; before
-    // the first, the head sentinel or nullptr. A ring's iterators end at
-    // nullptr.
+    // m_begin_node / m_end_node / m_rbegin_node / m_rend_node
+    //   function: the nodes begin(), end(), rbegin() and rend() stand at: the
+    // first node, or the end; past the last, the tail sentinel or nullptr;
+    // the last node, or rend()'s; before the first, the head sentinel or
+    // nullptr. A ring's iterators end at nullptr.
     node_type* m_begin_node() const noexcept
     {
         return (m_head != nullptr) ? m_head : m_end_node();
@@ -1905,6 +2042,11 @@ private:
         {
             return m_mutable(m_after());
         }
+    }
+
+    node_type* m_rbegin_node() const noexcept
+    {
+        return (m_tail != nullptr) ? m_tail : m_rend_node();
     }
 
     node_type* m_rend_node() const noexcept
@@ -2211,6 +2353,29 @@ private:
                                   : m_before_first() );
 
         return m_link(_x, last, m_after_last(), false);
+    }
+
+    // m_merge_link
+    //   function: links the unlinked _x between _p and _n while _left of this
+    // list's own elements stand after it, or last where none does; returns
+    // it, the node behind the next one.
+    node_type* m_merge_link(
+        node_type* _x,
+        node_type* _p,
+        node_type* _n,
+        size_type  _left
+    ) noexcept
+    {
+        if (_left == 0u)
+        {
+            m_link_back(_x);
+        }
+        else
+        {
+            m_link(_x, _p, _n, true);
+        }
+
+        return _x;
     }
 
     // m_link_at
@@ -2539,6 +2704,20 @@ private:
         return const_iterator(_node,
                               _prev,
                               k_is_circular ? m_head : nullptr);
+    }
+
+    // m_make_reverse
+    //   function: a reverse iterator, Reverse, at _node, after which stands
+    // _next; a ring's end on coming back to the last node.
+    template<typename Reverse>
+    Reverse m_make_reverse(
+        node_type* _node,
+        node_type* _next
+    ) const noexcept
+    {
+        return Reverse(_node,
+                       _next,
+                       k_is_circular ? m_tail : nullptr);
     }
 
     // 3.14   State

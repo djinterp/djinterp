@@ -89,6 +89,7 @@ TABLE OF CONTENTS
 #include <cstddef>      // std::ptrdiff_t
 #include <iterator>     // std::bidirectional_iterator_tag
 #include <type_traits>  // std::integral_constant, std::false_type
+#include <utility>      // std::declval
 // djinterp
 #include "../../../djinterp.hpp"     // framework root
 #include "./linked_list_traits.hpp"  // is_doubly_linked_node
@@ -744,16 +745,16 @@ using DConstReverseLinkedListIterator =
 
 // DLinkedListReverseView
 //   class: lightweight view that flips the begin/end of a list-like container
-// so that range-based-for traverses backward. Requires the wrapped container's
-// node type to support backward traversal.
+// so that range-based-for traverses backward: its ends are the list's own
+// rbegin() and rend(), which know a ring's end and a sentinel. Requires the
+// wrapped container's node type to support backward traversal.
 template<typename List>
 class DLinkedListReverseView
 {
 public:
-    using node_type = typename List::node_type;
-    using iterator  = DReverseLinkedListIterator<node_type>;
-    using const_iterator =
-        DConstReverseLinkedListIterator<node_type>;
+    using node_type      = typename List::node_type;
+    using iterator       = decltype(std::declval<List&>().rbegin());
+    using const_iterator = decltype(std::declval<const List&>().rbegin());
 
     constexpr explicit
     DLinkedListReverseView(
@@ -764,22 +765,22 @@ public:
 
     iterator begin() noexcept
     {
-        return iterator(m_list->tail(), nullptr, nullptr);
+        return m_list->rbegin();
     }
 
     iterator end() noexcept
     {
-        return iterator();
+        return m_list->rend();
     }
 
     const_iterator begin() const noexcept
     {
-        return const_iterator(m_list->tail(), nullptr, nullptr);
+        return static_cast<const List*>(m_list)->rbegin();
     }
 
     const_iterator end() const noexcept
     {
-        return const_iterator();
+        return static_cast<const List*>(m_list)->rend();
     }
 
 private:

@@ -9,7 +9,7 @@
 * path:      /tests/djinterp/cpp/container/list/linked_list_tests_access.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <type_traits>  // std::is_same
@@ -217,14 +217,39 @@ bool tests_linked_list_iterators()
     return true;
 }
 
+// ll_view_items
+//   function: what a view gives, or its first ten elements where it doesn't
+// end.
+template<typename View>
+std::vector<int> ll_view_items(
+    View _view
+)
+{
+    std::vector<int> items;
+
+    for (const int value : _view)
+    {
+        if (items.size() == 10u)
+        {
+            break;
+        }
+
+        items.push_back(value);
+    }
+
+    return items;
+}
+
 /*
 tests_linked_list_reverse_iterators
-  rbegin and rend.
+  rbegin and rend, their const forms, and reversed().
   Tests the following:
   - a doubly-linked list walks back to front
   - an XOR-linked list walks back to front
   - an empty list's rbegin is its rend
   - --rend() reaches the first element
+  - a const list walks back to front, by rbegin and crbegin
+  - reversed() ends at the first element, in a ring and past a sentinel too
 */
 bool tests_linked_list_reverse_iterators()
 {
@@ -249,6 +274,27 @@ bool tests_linked_list_reverse_iterators()
     --xor_first;
 
     D_LL_CHECK(*xor_first == 1);
+
+    const DDoublyLinkedList<int> fixed_items = { 1, 2, 3 };
+
+    D_LL_CHECK(ll_reversed(fixed_items) == std::vector<int>({ 3, 2, 1 }));
+    D_LL_CHECK(fixed_items.crbegin() == fixed_items.rbegin());
+    D_LL_CHECK(fixed_items.crend() == fixed_items.rend());
+    D_LL_CHECK(*xor_list.crbegin() == 3);
+
+    DCircularDoublyLinkedList<int> ring    = { 1, 2, 3 };
+    DSentinelDoublyLinkedList<int> guarded = { 1, 2, 3 };
+
+    D_LL_CHECK(ll_view_items(reversed(doubly)) ==
+               std::vector<int>({ 3, 2, 1 }));
+    D_LL_CHECK(ll_view_items(reversed(xor_list)) ==
+               std::vector<int>({ 3, 2, 1 }));
+    D_LL_CHECK(ll_view_items(reversed(ring)) ==
+               std::vector<int>({ 3, 2, 1 }));
+    D_LL_CHECK(ll_view_items(reversed(guarded)) ==
+               std::vector<int>({ 3, 2, 1 }));
+    D_LL_CHECK(ll_view_items(reversed(fixed_items)) ==
+               std::vector<int>({ 3, 2, 1 }));
 
     return true;
 }
