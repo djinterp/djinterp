@@ -37,7 +37,7 @@
 #include "../../../../inc/djinterp/tools/dawk/dsource.h"  // dj_awk_source
 // std
 #include <limits.h>   // INT_MAX
-#include <math.h>     // sin, cos, atan2, exp, log, sqrt, floor, fmod
+#include <math.h>     // sin, cos, atan2, exp, log, sqrt, floor, fmod, trunc
 #include <stdarg.h>   // va_list, va_start, va_copy, va_end
 #include <stdio.h>    // FILE, fopen, fgetc, printf, snprintf, vsnprintf
 #include <stdlib.h>   // malloc, free, rand, srand
@@ -260,7 +260,7 @@ struct dj_awk_interp
     struct dj_awk_value*  retval;
     int                   exit_status;
     bool                  exiting;
-    unsigned              seed;
+    double                seed;            // srand's last, a whole number
     unsigned              prev_seed;
     char                  error[256];
 };
@@ -2542,7 +2542,34 @@ d_internal_format_integer(
 }
 
 /**
- * @brief Converts a `*` argument to the int its width or precision takes.
+ * @brief Converts a number to the unsigned that srand takes: its value modulo
+ *        one past UINT_MAX, as a whole number converts, whatever its size.
+ *
+ * @param[in] _seed  the seed, a whole number, or an infinity or NaN.
+ * @return the unsigned; 0 for an infinity and NaN.
+ */
+static
+unsigned
+d_internal_seed(
+    double _seed
+)
+{
+    const double range = (double)UINT_MAX + 1.0;
+    const double rest  = fmod(_seed,
+                              range);
+
+    // fmod gives NaN for an infinity, and for NaN
+    if (rest != rest)
+    {
+        return 0u;
+    }
+
+    return (unsigned)((rest < 0.0) ? (rest + range) : rest);
+}
+
+/**
+ * @brief Converts a number to the int that a `*`'s width or precision, an exit
+ *        status or an ARGC takes.
  *
  * @param[in] _number  the number.
  * @return the int; INT_MAX or -INT_MAX for a value an int cannot hold, 0 for
@@ -3594,10 +3621,16 @@ d_internal_builtin(
                   ? (start + d_awk_value_number(args[2]))
                   : ((double)length + 1.0);
 
-        // clamp both ends into the string rather than indexing outside it
-        if (from < 1.0)
+        // clamp both ends into the string rather than indexing outside it;
+        // a start that is no number is the first character's
+        if (!(from >= 1.0))
         {
             from = 1.0;
+        }
+
+        if (from > ((double)length + 1.0))
+        {
+            from = (double)length + 1.0;
         }
 
         if (to > ((double)length + 1.0))
@@ -3749,15 +3782,15 @@ d_internal_builtin(
     else if (strcmp(name,
                     "srand") == 0)
     {
-        const unsigned previous = _in->seed;
+        const double previous = _in->seed;
 
         // no seed is the time of day, so each run differs
-        _in->seed = (count > 0) ? (unsigned)first : (unsigned)time(NULL);
-        srand(_in->seed);
+        _in->seed = (count > 0) ? trunc(first) : (double)time(NULL);
+        srand(d_internal_seed(_in->seed));
 
         // POSIX returns the PREVIOUS seed, which is easy to get wrong
         d_awk_value_set_number(_out,
-                               (double)previous);
+                               previous);
     }
     else if (strcmp(name,
                     "close") == 0)
@@ -5896,7 +5929,8 @@ d_internal_exec(
 
                 if (ok)
                 {
-                    _in->exit_status = (int)d_awk_value_number(cell);
+                    _in->exit_status = d_internal_star(
+                                           d_awk_value_number(cell));
                 }
 
                 d_internal_release(_in,
@@ -7782,7 +7816,7 @@ d_awk_interp_add_input(
     const int written = snprintf(key,
                                  sizeof(key),
                                  "%d",
-                                 (int)d_awk_value_number(argc));
+                                 d_internal_star(d_awk_value_number(argc)));
 
     struct dj_awk_value* const slot = d_awk_array_lookup(argv,
                                                          key,

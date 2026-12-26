@@ -130,3 +130,5 @@ NR == 1 { x = "a" getline; print x, $0 }
 function more() { return getline } NR == 1 { print more(), $0 }
 BEGIN { x = "echo a b" | getline y z; print x, y; x = "echo c" | getline "d"; print x }
 BEGIN { x = ("echo 4" | getline) + 1; y = "echo 5" | getline * 2; print x, y, $0 }
+# srand gives the seed before it, as it was given.
+BEGIN { srand(0); print srand(-1), srand(2^32 + 1), srand(0) }

@@ -17,11 +17,12 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests_language.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./dawk_host_tests.h"  // corresponding header
 
 // std
+#include <limits.h>  // INT_MAX
 #include <stdio.h>   // snprintf
 #include <string.h>  // memcmp
 
@@ -323,10 +324,14 @@ d_tests_dawk_language_printf(void)
 
 /*
 d_tests_dawk_language_calls
-  What srand and system give.
+  What srand and system give, and what substr and exit make of a number no
+integer holds.
   Tests the following:
   - srand() with no seed takes the time of day, and gives the seed before it
   - the same seed gives the same numbers
+  - a seed comes back as it was given, below 0 and past 2^32 too
+  - a start far past a text's end gives nothing, and one that is no number the
+    whole text; a status past an int's range is the greatest
   - system gives the command's exit status, and 256 and the signal for one
     that a signal ended
 */
@@ -337,6 +342,22 @@ d_tests_dawk_language_calls(void)
         "BEGIN { srand(7); print srand(); print (srand() > 1000000000); "
         "srand(5); x = rand(); srand(5); print (x == rand()) }",
         "7\n1\n1\n"));
+    D_TEST_EXPECT(D_INTERNAL_COMPUTES(
+        "BEGIN { srand(-1); print srand(2^32 + 1), srand(1e20), srand(0) }",
+        "-1 4294967297 1e+20\n"));
+    D_TEST_EXPECT(D_INTERNAL_COMPUTES(
+        "BEGIN { nan = log(-1); print substr(\"abc\", 1e20) \"|\" "
+        "substr(\"abc\", nan) \"|\" substr(\"abc\", 2, nan) \"|\" "
+        "substr(\"abc\", 2, 1e300) }",
+        "|abc||bc\n"));
+
+    struct dj_tests_dawk_run run = {0};
+
+    D_TEST_REQUIRE(d_tests_dawk_open(&run,
+                                     "BEGIN { exit 1e20 }"));
+    D_TEST_EXPECT(d_awk_interp_run(run.interp) == INT_MAX);
+    d_tests_dawk_close(&run);
+
     D_TEST_EXPECT(D_INTERNAL_COMPUTES(
         "BEGIN { print system(\"exit 3\"), system(\"true\"), "
         "system(\"kill -9 $$\") }",
