@@ -76,7 +76,7 @@
 * path:      /inc/djinterp/modules/parse/config/c/cfg_parse.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.20
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -439,13 +439,15 @@ TABLE OF CONTENTS
 
 // 1.3.11
 // D_CFG_PARSE_LIBCLANG
-//   brief: 1 compiles the libclang parsers - parsers/c/c_parser.hpp,
+//   brief: 1 asks for the libclang parsers - parsers/c/c_parser.hpp,
 // parsers/cpp/cpp_parser.hpp, cpp_def_parser.hpp and clang_util.hpp - where
 // <clang-c/Index.h> is found; 0 compiles them to nothing, wherever libclang
 // is installed. Default 0, and not set by D_CFG_PARSE_ALL: the parsers still
-// use the arena's API from before its rename, so they do not compile yet,
-// and an aggregate turning everything on must not turn on what cannot build.
-// The LLVM adapter ports them, and then decides the default.
+// use the arena's API from before its rename, and a parse context from
+// before it took a template argument, so they do not compile. Until they are
+// ported to today's, 1 stops the build with one error that says so, rather
+// than with theirs; an aggregate turning everything on must not ask for them.
+// The port then decides the default.
 #ifndef D_CFG_PARSE_LIBCLANG
 #   define D_CFG_PARSE_LIBCLANG             0
 #endif  // D_CFG_PARSE_LIBCLANG
@@ -511,6 +513,10 @@ TABLE OF CONTENTS
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_LIBCLANG)
 #   error "D_CFG_PARSE_LIBCLANG must be 0 or 1"
+#endif
+// the libclang parsers, asked for before they are ported, said so in one line
+#if D_CFG_IS_ON(D_CFG_PARSE_LIBCLANG)
+#   error "D_CFG_PARSE_LIBCLANG: the libclang parsers are not ported yet; use 0"
 #endif
 #if !D_CFG_IS_BOOL(D_CFG_PARSE_DIAG_TEXT)
 #   error "D_CFG_PARSE_DIAG_TEXT must be 0 or 1"
@@ -912,18 +918,12 @@ TABLE OF CONTENTS
 
 // 3.1.12
 // D_INTERNAL_PARSE_LIBCLANG
-//   brief: 1 when the libclang parsers are compiled: D_CFG_PARSE_LIBCLANG is
-// on and the compiler finds <clang-c/Index.h>. Read by the four parsers/
-// headers. Without __has_include the header cannot be looked for, and the
-// parsers are left out.
-#if D_CFG_IS_ON(D_CFG_PARSE_LIBCLANG) && defined(__has_include)
-#   if __has_include(<clang-c/Index.h>)
-#       define D_INTERNAL_PARSE_LIBCLANG    1
-#   endif
-#endif
-#ifndef D_INTERNAL_PARSE_LIBCLANG
-#   define D_INTERNAL_PARSE_LIBCLANG        0
-#endif  // D_INTERNAL_PARSE_LIBCLANG
+//   brief: 1 when the libclang parsers are compiled; read by the four
+// parsers/ headers. 0 until they are ported: D_CFG_PARSE_LIBCLANG on stops
+// the build at its check in 1.4, and the parsers compiling to nothing leaves
+// that error the only one. Once ported, it is 1 where the knob is on and the
+// compiler finds <clang-c/Index.h>, which __has_include looks for.
+#define D_INTERNAL_PARSE_LIBCLANG           0
 
 // 3.1.13
 // D_INTERNAL_PARSE_DIAG_TEXT
