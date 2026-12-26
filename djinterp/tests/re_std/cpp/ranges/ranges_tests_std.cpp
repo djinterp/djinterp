@@ -11,7 +11,7 @@
 * path:      /tests/re_std/cpp/ranges/ranges_tests_std.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <forward_list>  // std::forward_list
@@ -50,7 +50,7 @@ namespace
         doubled;
     typedef decltype(std::declval<std::list<int>&>() |
                      std::views::filter([](int _x) { return (_x % 2) == 1; }))
-        odd;
+        odd_ones;
 
     static_assert(asked_alike<std::vector<int>&>, "contiguous");
     static_assert(asked_alike<int(&)[3]>, "an array");
@@ -61,7 +61,7 @@ namespace
     // iterators that leave out what iterator_traits asks for
     static_assert(asked_alike<std::ranges::iota_view<int, int> >, "numbers");
     static_assert(asked_alike<doubled>, "made as they are read");
-    static_assert(asked_alike<odd>, "some of a list");
+    static_assert(asked_alike<odd_ones>, "some of a list");
     static_assert(asked_alike<std::ranges::istream_view<int> >, "read once");
     static_assert(!re_std::input_range<int>::value, "no range");
 

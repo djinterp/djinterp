@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/random/independent_bits_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_INDEPENDENT_BITS_ENGINE_HPP
@@ -169,6 +169,8 @@ public:
     seed()
     {
         m_engine.seed();
+
+        return;
     }
 
     /**
@@ -183,6 +185,8 @@ public:
     )
     {
         m_engine.seed(static_cast<typename Engine::result_type>(_seed));
+
+        return;
     }
 
     /**
@@ -285,6 +289,8 @@ public:
         {
             (*this)();
         }
+
+        return;
     }
 
     /**
@@ -350,6 +356,8 @@ private:
     ) const
     {
         internal::random_access::write(_writer, m_engine);
+
+        return;
     }
 
     /**

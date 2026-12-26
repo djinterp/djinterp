@@ -39,7 +39,7 @@
 * path:      /inc/re_std/cpp/random/distribution_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -131,6 +131,8 @@ namespace internal
         ) const
         {
             _writer.put(m_first);
+
+            return;
         }
 
         /**
@@ -207,6 +209,8 @@ namespace internal
         {
             _writer.put(m_first);
             _writer.put(m_second);
+
+            return;
         }
 
         /**
@@ -249,7 +253,9 @@ namespace internal
         RE_STD_CONSTEXPR_CPP14
         void
         reset()
-        {}
+        {
+            return;
+        }
 
         /**
          * @brief Gets the parameters.
@@ -275,6 +281,8 @@ namespace internal
         )
         {
             m_parameters = _parameters;
+
+            return;
         }
 
         /**
@@ -335,6 +343,8 @@ namespace internal
         ) const
         {
             random_access::write(_writer, m_parameters);
+
+            return;
         }
 
         /**

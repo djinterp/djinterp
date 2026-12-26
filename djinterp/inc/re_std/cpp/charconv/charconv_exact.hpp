@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/charconv/charconv_exact.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -153,6 +153,8 @@ namespace internal
                 m_limb[m_size] = charconv_low(carry);
                 ++m_size;
             }
+
+            return;
         }
 
         /**
@@ -184,6 +186,8 @@ namespace internal
 
                 multiply_add(factor, 0u);
             }
+
+            return;
         }
 
         /**
@@ -226,6 +230,8 @@ namespace internal
 
             m_size += limbs + 1;
             trim();
+
+            return;
         }
 
         /**
@@ -277,6 +283,8 @@ namespace internal
                 carry     >>= charconv_limb_bits;
                 m_size    = (i < m_size) ? m_size : (i + 1);
             }
+
+            return;
         }
 
         /**
@@ -336,6 +344,8 @@ namespace internal
             {
                 --m_size;
             }
+
+            return;
         }
 
         /**
@@ -370,6 +380,8 @@ namespace internal
             }
 
             trim();
+
+            return;
         }
     };
 

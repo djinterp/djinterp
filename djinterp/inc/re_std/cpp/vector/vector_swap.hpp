@@ -23,7 +23,7 @@
 * path:      /inc/re_std/cpp/vector/vector_swap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_VECTOR_SWAP_HPP
@@ -54,6 +54,8 @@ swap(
     noexcept(_first.swap(_second)))
 {
     _first.swap(_second);
+
+    return;
 }
 
 }  // re_std

@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/vector/vector_bits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -46,13 +46,13 @@ TABLE OF CONTENTS
 #define RE_STD_VECTOR_BITS_HPP 1
 
 // re_std
-#include "../../config.hpp"              // RE_STD_* configuration
-#include "../climits/climits.hpp"        // CHAR_BIT
-#include "../type_traits/enable_if.hpp"  // enable_if
+#include "../../config.hpp"                   // RE_STD_* configuration
+#include "../climits/climits.hpp"             // CHAR_BIT
+#include "../iterator/std_iterator_tags.hpp"  // std_random_access_tag
+#include "../type_traits/enable_if.hpp"       // enable_if
 
 // std
-#include <cstddef>   // size_t, ptrdiff_t
-#include <iterator>  // random_access_iterator_tag
+#include <cstddef>  // size_t, ptrdiff_t
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
     // std
@@ -166,6 +166,8 @@ namespace internal
 
         word = (word & ~(internal::bits_low(_count) << shift)) |
                (_bits << shift);
+
+        return;
     }
 
     /**
@@ -201,6 +203,8 @@ namespace internal
                                  all & internal::bits_low(count));
             _first += count;
         }
+
+        return;
     }
 
     /**
@@ -281,6 +285,8 @@ namespace internal
                                                      _first + done,
                                                      _count - done));
         }
+
+        return;
     }
 
     /**
@@ -335,6 +341,8 @@ namespace internal
                                  _count,
                                  internal::bits_read(_at, _first, _count));
         }
+
+        return;
     }
 
 
@@ -443,6 +451,8 @@ namespace internal
         flip() RE_STD_NOEXCEPT
         {
             *m_at ^= m_mask;
+
+            return;
         }
 
     private:
@@ -465,6 +475,8 @@ namespace internal
             {
                 *m_at &= ~m_mask;
             }
+
+            return;
         }
     };
 
@@ -485,6 +497,8 @@ namespace internal
 
         _first  = static_cast<bool>(_second);
         _second = value;
+
+        return;
     }
 
     /**
@@ -504,6 +518,8 @@ namespace internal
 
         _first  = _second;
         _second = value;
+
+        return;
     }
 
     /**
@@ -523,6 +539,8 @@ namespace internal
 
         _first  = static_cast<bool>(_second);
         _second = value;
+
+        return;
     }
 
 
@@ -566,7 +584,7 @@ namespace internal
 
         // iterator_category
         //   type: std's random access tag, which std's algorithms ask for.
-        typedef std::random_access_iterator_tag iterator_category;
+        typedef std_random_access_tag iterator_category;
 
         // words_type
         //   type: a pointer to the words.

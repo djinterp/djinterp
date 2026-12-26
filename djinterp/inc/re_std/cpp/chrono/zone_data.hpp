@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/chrono/zone_data.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -843,6 +843,8 @@ namespace internal
                     _range.size   = name.size();
                 }
             }
+
+            return;
         }
     };
 

@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/random/piecewise_linear_distribution.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_PIECEWISE_LINEAR_DISTRIBUTION_HPP
@@ -305,6 +305,8 @@ namespace internal
             m_bounds.push_back(static_cast<RealType>(1));
             m_densities.assign(2u, static_cast<RealType>(1));
             m_weights = random_weights<RealType>();
+
+            return;
         }
 
         /**
@@ -323,6 +325,8 @@ namespace internal
                 m_densities.push_back(static_cast<RealType>(
                     _function(m_bounds[i])));
             }
+
+            return;
         }
 
         /**
@@ -358,6 +362,8 @@ namespace internal
             {
                 m_densities[i] /= area;
             }
+
+            return;
         }
 
         /**
@@ -397,6 +403,8 @@ namespace internal
             {
                 _writer.put(m_densities[i]);
             }
+
+            return;
         }
 
         /**

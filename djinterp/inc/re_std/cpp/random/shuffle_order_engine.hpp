@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/random/shuffle_order_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -202,6 +202,8 @@ public:
     {
         m_engine.seed();
         fill();
+
+        return;
     }
 
     /**
@@ -217,6 +219,8 @@ public:
     {
         m_engine.seed(_seed);
         fill();
+
+        return;
     }
 
     /**
@@ -271,6 +275,8 @@ public:
         {
             (*this)();
         }
+
+        return;
     }
 
     /**
@@ -304,6 +310,8 @@ private:
         }
 
         m_last = m_engine();
+
+        return;
     }
 
     /**
@@ -383,6 +391,8 @@ private:
         }
 
         _writer.put(m_last);
+
+        return;
     }
 
     /**

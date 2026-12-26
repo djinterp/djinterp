@@ -30,7 +30,7 @@
 * path:      /inc/re_std/cpp/format/format_parse_context.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -291,6 +291,8 @@ public:
 
         internal::format_throw(
             "format: an argument of another type than its place takes");
+
+        return;
     }
 
     /**

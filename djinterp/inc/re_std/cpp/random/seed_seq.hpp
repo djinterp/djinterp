@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/random/seed_seq.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_SEED_SEQ_HPP
@@ -182,6 +182,8 @@ public:
                 word_of(_first[at_q]) ^ mixed);
             _first[at]   = static_cast<word_type>(mixed);
         }
+
+        return;
     }
 
     /**
@@ -212,6 +214,8 @@ public:
             *_output = m_seeds[i];
             ++_output;
         }
+
+        return;
     }
 
 private:
@@ -239,6 +243,8 @@ private:
             m_seeds.push_back(
                 cut(static_cast<internal::random_word>(*_first)));
         }
+
+        return;
     }
 
     /**

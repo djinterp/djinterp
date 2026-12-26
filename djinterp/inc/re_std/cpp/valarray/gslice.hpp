@@ -41,7 +41,7 @@
 * path:      /inc/re_std/cpp/valarray/gslice.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -203,6 +203,8 @@ private:
 
             listed *= times;
         }
+
+        return;
     }
 };
 

@@ -52,7 +52,7 @@
 * path:      /inc/re_std/cpp/valarray/valarray.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -1092,6 +1092,8 @@ public:
     ) RE_STD_NOEXCEPT
     {
         m_elements.swap(_other.m_elements);
+
+        return;
     }
 
     /**
@@ -1306,6 +1308,8 @@ public:
         }
 
         set_all(_value);
+
+        return;
     }
 
 private:
@@ -1344,6 +1348,8 @@ private:
         {
             to[i] = value;
         }
+
+        return;
     }
 
     /**
@@ -1364,6 +1370,8 @@ private:
         {
             to[i] = _values[i];
         }
+
+        return;
     }
 
     /**
@@ -1385,6 +1393,8 @@ private:
         {
             to[i] = internal::valarray_access::element(_part, i);
         }
+
+        return;
     }
 
     /**
@@ -1409,6 +1419,8 @@ private:
             // another length, or a part of this array itself
             valarray(_part).swap(*this);
         }
+
+        return;
     }
 
     /**
@@ -1431,6 +1443,8 @@ private:
         {
             to[i] = Operation::template apply<Type>(to[i], value);
         }
+
+        return;
     }
 
     /**
@@ -1453,6 +1467,8 @@ private:
         {
             to[i] = Operation::template apply<Type>(to[i], from[i]);
         }
+
+        return;
     }
 
     /**

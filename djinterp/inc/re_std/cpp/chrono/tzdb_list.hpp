@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/chrono/tzdb_list.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -64,14 +64,14 @@ TABLE OF CONTENTS
 #include "./tzdb.hpp"                               // tzdb
 #include "./zone_files.hpp"                         // zone_read_list
 #include "./zone_pointer.hpp"                       // zone_load, zone_replace
+#include "../iterator/std_iterator_tags.hpp"        // std_forward_tag
 #include "../memory/unique_ptr.hpp"                 // unique_ptr
 #include "../string/string_typedefs.hpp"            // string
 #include "../string_view/string_view_typedefs.hpp"  // string_view
 #include "../utility/move.hpp"                      // move
 
 // std
-#include <cstddef>   // size_t, ptrdiff_t
-#include <iterator>  // forward_iterator_tag
+#include <cstddef>  // size_t, ptrdiff_t
 
 
 namespace re_std
@@ -202,11 +202,11 @@ namespace internal
         public:
             // iterator_category ... reference
             //   type: those of a forward iterator.
-            typedef std::forward_iterator_tag iterator_category;
-            typedef tzdb                      value_type;
-            typedef std::ptrdiff_t            difference_type;
-            typedef const tzdb*               pointer;
-            typedef const tzdb&               reference;
+            typedef re_std::internal::std_forward_tag iterator_category;
+            typedef tzdb                              value_type;
+            typedef std::ptrdiff_t                    difference_type;
+            typedef const tzdb*                       pointer;
+            typedef const tzdb&                       reference;
 
             /**
              * @brief Makes one that is at the end.
@@ -455,6 +455,8 @@ namespace internal
                     return;
                 }
             }
+
+            return;
         }
 
     private:

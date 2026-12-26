@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/charconv/charconv_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -336,6 +336,8 @@ namespace internal
         {
             _to[0] = charconv_figures[rest % 10u];
         }
+
+        return;
     }
 
 

@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/random/philox_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -302,6 +302,8 @@ public:
 
         m_key[0] = static_cast<result_type>(_seed & (max)());
         start();
+
+        return;
     }
 
     /**
@@ -355,6 +357,8 @@ public:
         }
 
         m_index = WordCount - 1u;
+
+        return;
     }
 
     /**
@@ -405,6 +409,8 @@ public:
         encipher();
         advance(1u);
         m_index = static_cast<std::size_t>(_count % WordCount);
+
+        return;
     }
 
 private:
@@ -429,6 +435,8 @@ private:
         }
 
         m_index = WordCount - 1u;
+
+        return;
     }
 
     /**
@@ -462,6 +470,8 @@ private:
             m_counter[i] = static_cast<result_type>(
                 (m_counter[i] + own) & (max)());
         }
+
+        return;
     }
 
     /**
@@ -550,6 +560,8 @@ private:
                      constant((2u * k) + 1u)) & (max)());
             }
         }
+
+        return;
     }
 
     /**
@@ -620,6 +632,8 @@ private:
         }
 
         _writer.put(m_index);
+
+        return;
     }
 
     /**

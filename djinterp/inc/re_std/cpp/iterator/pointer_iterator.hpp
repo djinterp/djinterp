@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/iterator/pointer_iterator.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -53,12 +53,12 @@ TABLE OF CONTENTS
 #define RE_STD_ITERATOR_POINTER_ITERATOR_HPP 1
 
 // re_std
-#include "../../config.hpp"       // RE_STD_* configuration
-#include "./iterator_traits.hpp"  // iterator_traits
+#include "../../config.hpp"         // RE_STD_* configuration
+#include "./iterator_traits.hpp"    // iterator_traits
+#include "./std_iterator_tags.hpp"  // std_random_access_tag, std_contiguous_tag
 
 // std
-#include <cstddef>   // ptrdiff_t
-#include <iterator>  // random_access_iterator_tag, contiguous_iterator_tag
+#include <cstddef>  // ptrdiff_t
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
     // std
@@ -129,12 +129,12 @@ namespace internal
         // iterator_category
         //   type: std's random access tag, which std's algorithms ask for and
         // re_std's iterator_traits reads as its own.
-        typedef std::random_access_iterator_tag iterator_category;
+        typedef std_random_access_tag iterator_category;
 
         #if RE_STD_LANG_IS_CPP20_OR_HIGHER
             // iterator_concept
             //   type: std's contiguous tag: the elements lie side by side.
-            typedef std::contiguous_iterator_tag iterator_concept;
+            typedef std_contiguous_tag iterator_concept;
         #endif
 
         // ---- construction ----

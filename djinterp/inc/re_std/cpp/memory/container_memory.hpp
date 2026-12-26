@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/memory/container_memory.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -234,6 +234,8 @@ namespace internal
             traits::deallocate(_allocator,
                                _at,
                                _count);
+
+            return;
         }
 
         /**
@@ -286,6 +288,8 @@ namespace internal
             traits::construct(_allocator,
                               _at,
                               re_std::forward<Args>(_args)...);
+
+            return;
         }
 
         /**
@@ -305,6 +309,8 @@ namespace internal
         {
             traits::destroy(_allocator,
                             _at);
+
+            return;
         }
 
 #else
@@ -375,6 +381,8 @@ namespace internal
         {
             _allocator.deallocate(_at,
                                   _count);
+
+            return;
         }
 
         /**
@@ -425,6 +433,8 @@ namespace internal
         {
             _allocator.construct(_at,
                                  _value);
+
+            return;
         }
 
         /**
@@ -447,6 +457,8 @@ namespace internal
         {
             _allocator.construct(_at,
                                  Type(_value));
+
+            return;
         }
 
         /**
@@ -464,6 +476,8 @@ namespace internal
         )
         {
             _allocator.destroy(_at);
+
+            return;
         }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -485,7 +499,9 @@ namespace internal
             Allocator&,
             const Allocator&
         ) RE_STD_NOEXCEPT
-        {}
+        {
+            return;
+        }
 
         /**
          * @brief Leaves the allocators as they are.
@@ -497,7 +513,9 @@ namespace internal
             Allocator&,
             Allocator&
         ) RE_STD_NOEXCEPT
-        {}
+        {
+            return;
+        }
     };
 
     // container_follow<true>
@@ -520,6 +538,8 @@ namespace internal
         )
         {
             _to = _from;
+
+            return;
         }
 
         /**
@@ -539,6 +559,8 @@ namespace internal
             // by its full name: one of a type of std's would find std's too
             re_std::swap(_first,
                          _second);
+
+            return;
         }
     };
 
@@ -795,6 +817,8 @@ namespace internal
             static_cast<void>(_at);
             static_cast<void>(_count);
         #endif
+
+        return;
     }
 
     /**

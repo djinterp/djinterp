@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/random/linear_congruential_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -183,6 +183,8 @@ public:
     )
     {
         m_state = reduced(_seed);
+
+        return;
     }
 
     /**
@@ -263,6 +265,8 @@ public:
         }
 
         m_state = static_cast<result_type>(state);
+
+        return;
     }
 
 private:
@@ -326,6 +330,8 @@ private:
     ) const
     {
         _writer.put(m_state);
+
+        return;
     }
 
     /**

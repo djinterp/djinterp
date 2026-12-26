@@ -38,7 +38,7 @@
 * path:      /inc/re_std/cpp/vector/vector_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -346,6 +346,8 @@ namespace internal
         )
         {
             *_at = Type(re_std::forward<Args>(_args)...);
+
+            return;
         }
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
@@ -385,6 +387,8 @@ namespace internal
             memory::make(_allocator,
                          _at,
                          re_std::forward<Args>(_args)...);
+
+            return;
         }
 
 #else
@@ -408,6 +412,8 @@ namespace internal
             memory::make(_allocator,
                          _at,
                          _value);
+
+            return;
         }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -452,6 +458,8 @@ namespace internal
                      _first,
                      _last,
                      silently());
+
+            return;
         }
 
         /**
@@ -523,6 +531,8 @@ namespace internal
                      _first,
                      _last,
                      going());
+
+            return;
         }
 
         /**
@@ -569,7 +579,9 @@ namespace internal
             Type*,
             true_type
         ) RE_STD_NOEXCEPT
-        {}
+        {
+            return;
+        }
 
         /**
          * @brief Destroys elements one by one.
@@ -592,6 +604,8 @@ namespace internal
                 memory::unmake(_allocator,
                                _first);
             }
+
+            return;
         }
 
         /**
@@ -701,7 +715,9 @@ namespace internal
             Type*,
             integral_constant<int, Going>
         ) RE_STD_NOEXCEPT
-        {}
+        {
+            return;
+        }
 
         /**
          * @brief Destroys the old elements.
@@ -722,6 +738,8 @@ namespace internal
             unmake(_allocator,
                    _first,
                    _last);
+
+            return;
         }
 
         /**
@@ -975,6 +993,8 @@ namespace internal
             work::unmake(m_allocator,
                          _from,
                          _from + 1);
+
+            return;
         }
 
         /**
@@ -993,6 +1013,8 @@ namespace internal
                              m_behind * sizeof(Type));
                 m_left = 0;
             }
+
+            return;
         }
 
         /**
@@ -1011,6 +1033,8 @@ namespace internal
                        m_at + m_left - 1 + m_count);
                 --m_left;
             }
+
+            return;
         }
 
     public:
@@ -1095,6 +1119,8 @@ namespace internal
             #endif
 
             m_open(typename work::by_bytes());
+
+            return;
         }
 
         /**
@@ -1106,6 +1132,8 @@ namespace internal
         {
             m_size += m_count;
             m_count = 0;
+
+            return;
         }
     };
 
@@ -1221,6 +1249,8 @@ namespace internal
             }
 
             made.keep();
+
+            return;
         }
     };
 
@@ -1273,6 +1303,8 @@ namespace internal
             }
 
             made.keep();
+
+            return;
         }
 
         /**
@@ -1292,6 +1324,8 @@ namespace internal
             {
                 *_first = m_value;
             }
+
+            return;
         }
     };
 
@@ -1337,6 +1371,8 @@ namespace internal
                        _first,
                        internal::vector_pass(m_value));
             static_cast<void>(_last);
+
+            return;
         }
     };
 
@@ -1527,6 +1563,8 @@ namespace internal
                                  sizeof(Type));
                 m_at += _last - _first;
             }
+
+            return;
         }
 
         /**
@@ -1546,6 +1584,8 @@ namespace internal
         {
             m_copy(_first,
                    _last);
+
+            return;
         }
 
         /**
@@ -1575,6 +1615,8 @@ namespace internal
             }
 
             made.keep();
+
+            return;
         }
 
         /**
@@ -1593,6 +1635,8 @@ namespace internal
         {
             m_copy(_first,
                    _last);
+
+            return;
         }
 
         /**
@@ -1613,6 +1657,8 @@ namespace internal
             {
                 *_first = *m_at;
             }
+
+            return;
         }
 
     public:
@@ -1659,6 +1705,8 @@ namespace internal
                     _first,
                     _last,
                     typename place::is_bytes());
+
+            return;
         }
 
         /**
@@ -1688,6 +1736,8 @@ namespace internal
             m_assign(_first,
                      _last,
                      typename place::is_bytes());
+
+            return;
         }
     };
 

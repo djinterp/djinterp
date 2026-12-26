@@ -89,16 +89,17 @@
 *                end of its base is, or its size is known, so that any view
 *                whose elements can be walked back goes into views::reverse.
 *
+*   - Phase R31: ranges::to, which makes a container of a range's elements.
+*
 *   Not here: range_common_reference_t (needs the full common_reference chain);
 * basic_istream_view (needs iostream); views::counted; cartesian_product_view;
-* concat_view (needs variant); generator (needs coroutine); ranges::to (needs
-* concepts and concrete container types).
+* concat_view (needs variant); generator (needs coroutine).
 *
 *
 * path:      /inc/re_std/cpp/ranges/ranges
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_RANGES_RANGES
@@ -217,6 +218,9 @@
 #include "./zip_view.hpp"
 #include "./zip_transform_view.hpp"
 #include "./adjacent_view.hpp"
+
+// XVI.  a container of a range's elements (Phase R31)
+#include "./to.hpp"
 
 #endif  // floor, for now
 

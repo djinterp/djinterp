@@ -57,7 +57,7 @@
 * path:      /inc/re_std/cpp/string/basic_string.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -1062,6 +1062,8 @@ public:
         {
             m_end_at(_count);
         }
+
+        return;
     }
 
     /**
@@ -1079,6 +1081,8 @@ public:
     {
         resize(_count,
                CharT());
+
+        return;
     }
 
     /**
@@ -1116,6 +1120,8 @@ public:
         #endif
 
         m_end_at(size);
+
+        return;
     }
 
     /**
@@ -1133,6 +1139,8 @@ public:
     )
     {
         m_room_for(_count);
+
+        return;
     }
 
 #if !RE_STD_LANG_IS_CPP26_OR_HIGHER
@@ -1146,6 +1154,8 @@ public:
     reserve()
     {
         shrink_to_fit();
+
+        return;
     }
 
 #endif  // !RE_STD_LANG_IS_CPP26_OR_HIGHER
@@ -1171,6 +1181,8 @@ public:
 
         m_give_back();
         m_take_over(text);
+
+        return;
     }
 
     /**
@@ -1181,6 +1193,8 @@ public:
     clear() RE_STD_NOEXCEPT
     {
         m_end_at(0);
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -1760,6 +1774,8 @@ public:
         Traits::assign(to[1],
                        CharT());
         ++m_size;
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -2473,6 +2489,8 @@ public:
     pop_back() RE_STD_NOEXCEPT
     {
         m_end_at(m_size - 1);
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -2972,6 +2990,8 @@ public:
         _other.m_head.away = away;
         _other.m_size      = size;
         _other.m_body      = own;
+
+        return;
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -4036,6 +4056,8 @@ private:
         m_size = _size;
         Traits::assign(data()[_size],
                        CharT());
+
+        return;
     }
 
     /**
@@ -4163,6 +4185,8 @@ private:
                          m_head.away,
                          m_body.capacity + 1);
         }
+
+        return;
     }
 
     /**
@@ -4175,6 +4199,8 @@ private:
         m_head.away = pointer();
         m_size      = 0;
         m_body      = body();
+
+        return;
     }
 
     /**
@@ -4194,6 +4220,8 @@ private:
         m_size      = _other.m_size;
         m_body      = _other.m_body;
         _other.m_forget();
+
+        return;
     }
 
     /**
@@ -4212,6 +4240,8 @@ private:
         m_give_back();
         m_head.away     = _room;
         m_body.capacity = _capacity;
+
+        return;
     }
 
     /**
@@ -4244,6 +4274,8 @@ private:
                      m_size + 1);
         m_move_to(room,
                   capacity);
+
+        return;
     }
 
     /**
@@ -4263,6 +4295,8 @@ private:
                      data() + _pos + _count,
                      m_size - _pos - _count);
         m_end_at(m_size - _count);
+
+        return;
     }
 
     /**

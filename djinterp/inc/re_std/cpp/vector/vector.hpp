@@ -59,7 +59,7 @@
 * path:      /inc/re_std/cpp/vector/vector.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -561,6 +561,8 @@ public:
     {
         m_assign(_count,
                  copies(_value));
+
+        return;
     }
 
     /**
@@ -600,6 +602,8 @@ public:
     {
         m_assign(_list.size(),
                  reading(_list.begin()));
+
+        return;
     }
 
     /**
@@ -861,6 +865,8 @@ public:
         {
             m_move_to(_count);
         }
+
+        return;
     }
 
     /**
@@ -888,6 +894,8 @@ public:
         #else
             m_move_to(m_size);
         #endif
+
+        return;
     }
 
     /**
@@ -913,6 +921,8 @@ public:
         m_insert(m_size,
                  _count - m_size,
                  blanks());
+
+        return;
     }
 
     /**
@@ -939,6 +949,8 @@ public:
         m_insert(m_size,
                  _count - m_size,
                  copies(_value));
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -1119,6 +1131,8 @@ public:
                    data() + m_size,
                    _value);
         ++m_size;
+
+        return;
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -1136,6 +1150,8 @@ public:
     )
     {
         emplace_back(re_std::move(_value));
+
+        return;
     }
 
     /**
@@ -1198,6 +1214,8 @@ public:
     pop_back() RE_STD_NOEXCEPT
     {
         m_cut(m_size - 1);
+
+        return;
     }
 
     /**
@@ -1475,6 +1493,8 @@ public:
     clear() RE_STD_NOEXCEPT
     {
         m_cut(0);
+
+        return;
     }
 
     /**
@@ -1504,6 +1524,8 @@ public:
         _other.m_head.away = away;
         _other.m_size      = size;
         _other.m_room      = count;
+
+        return;
     }
 
 private:
@@ -1573,6 +1595,8 @@ private:
                          m_head.away,
                          m_room);
         }
+
+        return;
     }
 
     /**
@@ -1585,6 +1609,8 @@ private:
         m_head.away = pointer();
         m_size      = 0;
         m_room      = 0;
+
+        return;
     }
 
     /**
@@ -1603,6 +1629,8 @@ private:
         m_size      = _other.m_size;
         m_room      = _other.m_room;
         _other.m_forget();
+
+        return;
     }
 
     /**
@@ -1622,6 +1650,8 @@ private:
                      first + _count,
                      first + m_size);
         m_size = _count;
+
+        return;
     }
 
     /**
@@ -1644,6 +1674,8 @@ private:
         m_room       = _other.count;
         _other.at    = away;
         _other.count = count;
+
+        return;
     }
 
     /**
@@ -1670,6 +1702,8 @@ private:
                      from,
                      from + m_size);
         m_change_room(other);
+
+        return;
     }
 
     /**
@@ -1714,6 +1748,8 @@ private:
                      from + m_size);
         m_size += _count;
         m_change_room(_other);
+
+        return;
     }
 
     /**
@@ -1766,6 +1802,8 @@ private:
                       at,
                       at + _count);
         gap.fill();
+
+        return;
     }
 
     /**
@@ -1822,6 +1860,8 @@ private:
                       first + m_size,
                       first + _count);
         m_size = _count;
+
+        return;
     }
 
     /**
@@ -1858,6 +1898,8 @@ private:
                       to + _count);
         m_size = _count;
         m_change_room(fresh);
+
+        return;
     }
 
     /**
@@ -1881,6 +1923,8 @@ private:
         m_start(count,
                 internal::vector_run<Iterator, Type, Allocator>(
                     _first));
+
+        return;
     }
 
     /**
@@ -1905,6 +1949,8 @@ private:
                             _last,
                             input_iterator_tag());
         m_take_over(fresh);
+
+        return;
     }
 
     /**
@@ -1928,6 +1974,8 @@ private:
         m_assign(count,
                  internal::vector_run<Iterator, Type, Allocator>(
                      _first));
+
+        return;
     }
 
     /**
@@ -1958,6 +2006,8 @@ private:
                       _first,
                       _last,
                       input_iterator_tag());
+
+        return;
     }
 
     /**
@@ -1984,6 +2034,8 @@ private:
                  count,
                  internal::vector_run<Iterator, Type, Allocator>(
                      _first));
+
+        return;
     }
 
     /**
@@ -2026,6 +2078,8 @@ private:
                             input_iterator_tag());
         m_insert_all(_index,
                      fresh);
+
+        return;
     }
 
     /**
@@ -2050,6 +2104,8 @@ private:
                      _other.m_size,
                      reading(_other.data()));
         #endif
+
+        return;
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -2077,6 +2133,8 @@ private:
         m_move_around(other,
                       _index,
                       1);
+
+        return;
     }
 
     /**
@@ -2117,6 +2175,8 @@ private:
         m_insert(_index,
                  1,
                  internal::vector_moved<Type, Allocator>(spare.value()));
+
+        return;
     }
 
     /**
@@ -2138,6 +2198,8 @@ private:
         m_start(count,
                 internal::vector_run_at<Type, Allocator>(
                     ranges::begin(_range)));
+
+        return;
     }
 
     /**
@@ -2160,6 +2222,8 @@ private:
                                   _range,
                                   false_type());
         m_take_over(fresh);
+
+        return;
     }
 
     /**
@@ -2181,6 +2245,8 @@ private:
         m_assign(count,
                  internal::vector_run_at<Type, Allocator>(
                      ranges::begin(_range)));
+
+        return;
     }
 
     /**
@@ -2211,6 +2277,8 @@ private:
         {
             emplace_back(*at);
         }
+
+        return;
     }
 
     /**
@@ -2235,6 +2303,8 @@ private:
                  count,
                  internal::vector_run_at<Type, Allocator>(
                      ranges::begin(_range)));
+
+        return;
     }
 
     /**
@@ -2274,6 +2344,8 @@ private:
 
         m_insert_all(_index,
                      fresh);
+
+        return;
     }
 
 #else
@@ -2300,6 +2372,8 @@ private:
         m_move_around(other,
                       _index,
                       1);
+
+        return;
     }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

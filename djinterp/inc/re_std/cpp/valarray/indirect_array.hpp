@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/valarray/indirect_array.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_VALARRAY_INDIRECT_ARRAY_HPP
@@ -84,6 +84,8 @@ public:
     ) const
     {
         this->template update<internal::valarray_assigns>(_values);
+
+        return;
     }
 
     /**
@@ -115,6 +117,8 @@ public:
     ) const
     {
         this->fill(_value);
+
+        return;
     }
 
 private:

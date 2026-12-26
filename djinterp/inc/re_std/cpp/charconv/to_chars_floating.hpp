@@ -55,7 +55,7 @@
 * path:      /inc/re_std/cpp/charconv/to_chars_floating.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -139,6 +139,8 @@ namespace internal
         {
             *at = _character;
             ++at;
+
+            return;
         }
 
         /**
@@ -160,6 +162,8 @@ namespace internal
             }
 
             at += _count;
+
+            return;
         }
 
         /**
@@ -177,6 +181,8 @@ namespace internal
             {
                 put('0');
             }
+
+            return;
         }
     };
 
@@ -276,6 +282,8 @@ namespace internal
                                   (_exponent < 0) ? -_exponent : _exponent),
                               count);
         _room.at += count;
+
+        return;
     }
 
     /**
@@ -443,6 +451,8 @@ namespace internal
         _digits.count = charconv_shortest_exact(_digits.figure,
                                                 &_digits.exponent,
                                                 _value);
+
+        return;
     }
 
     /**
@@ -671,6 +681,8 @@ namespace internal
 
         _room.at[-_count] = '.';
         ++_room.at;
+
+        return;
     }
 
     /**

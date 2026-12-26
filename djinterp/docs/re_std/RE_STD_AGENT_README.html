@@ -372,7 +372,7 @@ its own.</li>
 <code>reference_wrapper</code> rather than include it, for that
 reason.</li>
 </ul>
-<p>Twenty-one includes break the rule today:
+<p>Nineteen includes break the rule today:
 <code>&lt;type_traits&gt;</code> in <code>gcd</code>, <code>lcm</code>,
 <code>midpoint</code> and <code>intcmp</code>, and
 <code>&lt;limits&gt;</code> in the last; <code>&lt;utility&gt;</code> in
@@ -382,11 +382,11 @@ reason.</li>
 <code>&lt;array&gt;</code> and <code>&lt;tuple&gt;</code> and in
 <code>format_traits</code>; <code>&lt;iterator&gt;</code> in
 <code>iterator_traits</code>, <code>reverse_iterator</code>,
-<code>pointer_iterator</code>, <code>basic_string_view</code> and
-<code>format_sink</code>, which read or give the tags of std's
-iterators, ask its concepts, or know its
-<code>back_insert_iterator</code>, and in <code>tzdb_list</code> and
-<code>vector_bits</code>, whose iterators give one of those tags.
+<code>basic_string_view</code> and <code>format_sink</code>, which read
+the tags of std's iterators, ask its concepts, or know its
+<code>back_insert_iterator</code>, and in
+<code>std_iterator_tags</code>, which has those tags for the iterators
+that re_std's containers and ranges define.
 Four headers are there to meet a <code>std::locale</code> or a stream,
 and include <code>&lt;locale&gt;</code> and what goes with it:
 <code>format_locale.hpp</code>, <code>print_ostream.hpp</code>,

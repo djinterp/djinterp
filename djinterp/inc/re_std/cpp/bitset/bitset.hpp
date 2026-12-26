@@ -62,7 +62,7 @@
 * path:      /inc/re_std/cpp/bitset/bitset.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -187,6 +187,8 @@ private:
                 m_w[at / m_word_bits] |= (1ull << (at % m_word_bits));
             }
         }
+
+        return;
     }
 
     /**

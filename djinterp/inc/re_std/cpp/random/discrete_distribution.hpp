@@ -34,7 +34,7 @@
 * path:      /inc/re_std/cpp/random/discrete_distribution.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_DISCRETE_DISTRIBUTION_HPP
@@ -226,6 +226,8 @@ namespace internal
             {
                 _writer.put(shares[i]);
             }
+
+            return;
         }
 
         /**

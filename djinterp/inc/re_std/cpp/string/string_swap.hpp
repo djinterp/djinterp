@@ -24,7 +24,7 @@
 * path:      /inc/re_std/cpp/string/string_swap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_STRING_SWAP_HPP
@@ -56,6 +56,8 @@ swap(
     noexcept(_first.swap(_second)))
 {
     _first.swap(_second);
+
+    return;
 }
 
 }  // re_std

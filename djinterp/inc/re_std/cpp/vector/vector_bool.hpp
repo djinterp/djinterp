@@ -34,7 +34,7 @@
 * path:      /inc/re_std/cpp/vector/vector_bool.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_VECTOR_BOOL_HPP
@@ -506,6 +506,8 @@ public:
         m_insert_all(0,
                      _count,
                      value);
+
+        return;
     }
 
     /**
@@ -544,6 +546,8 @@ public:
     {
         assign(_list.begin(),
                _list.end());
+
+        return;
     }
 
     /**
@@ -810,6 +814,8 @@ public:
         {
             m_move_to(internal::bits_words(_count));
         }
+
+        return;
     }
 
     /**
@@ -839,6 +845,8 @@ public:
         #else
             m_move_to(words);
         #endif
+
+        return;
     }
 
     /**
@@ -865,6 +873,8 @@ public:
         m_insert_all(m_size,
                      _count - m_size,
                      _value);
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -1005,6 +1015,8 @@ public:
         {
             words[i] = ~words[i];
         }
+
+        return;
     }
 
     /**
@@ -1022,6 +1034,8 @@ public:
     {
         internal::swap(_first,
                        _second);
+
+        return;
     }
 
     // -------------------------------------------------------------------------
@@ -1049,6 +1063,8 @@ public:
 
         ++m_size;
         back() = value;
+
+        return;
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -1101,6 +1117,8 @@ public:
     pop_back() RE_STD_NOEXCEPT
     {
         --m_size;
+
+        return;
     }
 
     /**
@@ -1306,6 +1324,8 @@ public:
     clear() RE_STD_NOEXCEPT
     {
         m_size = 0;
+
+        return;
     }
 
     /**
@@ -1335,6 +1355,8 @@ public:
         _other.m_head.away = away;
         _other.m_size      = size;
         _other.m_room      = count;
+
+        return;
     }
 
 private:
@@ -1404,6 +1426,8 @@ private:
                          m_head.away,
                          m_room);
         }
+
+        return;
     }
 
     /**
@@ -1416,6 +1440,8 @@ private:
         m_head.away = typename memory::pointer();
         m_size      = 0;
         m_room      = 0;
+
+        return;
     }
 
     /**
@@ -1434,6 +1460,8 @@ private:
         m_size      = _other.m_size;
         m_room      = _other.m_room;
         _other.m_forget();
+
+        return;
     }
 
     /**
@@ -1454,6 +1482,8 @@ private:
                             m_words(),
                             0);
         m_size = _other.m_size;
+
+        return;
     }
 
     /**
@@ -1504,6 +1534,8 @@ private:
         m_room      = other.count;
         other.at    = away;
         other.count = count;
+
+        return;
     }
 
     /**
@@ -1520,6 +1552,8 @@ private:
         m_move_apart(_room,
                      m_size,
                      0);
+
+        return;
     }
 
     /**
@@ -1551,6 +1585,8 @@ private:
         }
 
         m_size += _count;
+
+        return;
     }
 
     /**
@@ -1580,6 +1616,8 @@ private:
                             _index,
                             _index + _count,
                             _value);
+
+        return;
     }
 
     /**
@@ -1611,6 +1649,8 @@ private:
                                 m_words(),
                                 _index);
         }
+
+        return;
     }
 
     /**
@@ -1643,6 +1683,8 @@ private:
                 operator[](_index) = static_cast<bool>(*_first);
             }
         }
+
+        return;
     }
 
     /**
@@ -1674,6 +1716,8 @@ private:
                       fresh.begin(),
                       fresh.end(),
                       forward_iterator_tag());
+
+        return;
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -1709,6 +1753,8 @@ private:
                 operator[](_index + i) = static_cast<bool>(*at);
             }
         }
+
+        return;
     }
 
     /**
@@ -1740,6 +1786,8 @@ private:
                       fresh.begin(),
                       fresh.end(),
                       forward_iterator_tag());
+
+        return;
     }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

@@ -29,7 +29,7 @@
 * path:      /inc/re_std/cpp/random/discard_block_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -193,6 +193,8 @@ public:
     {
         m_engine.seed();
         m_used = 0u;
+
+        return;
     }
 
     /**
@@ -208,6 +210,8 @@ public:
     {
         m_engine.seed(_seed);
         m_used = 0u;
+
+        return;
     }
 
     /**
@@ -265,6 +269,8 @@ public:
         {
             (*this)();
         }
+
+        return;
     }
 
     /**
@@ -313,6 +319,8 @@ private:
     {
         internal::random_access::write(_writer, m_engine);
         _writer.put(m_used);
+
+        return;
     }
 
     /**

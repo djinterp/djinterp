@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/random/random_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -704,6 +704,8 @@ namespace internal
             }
 
             m_stream << _value;
+
+            return;
         }
     };
 
@@ -772,6 +774,8 @@ namespace internal
         refuse()
         {
             m_stream.setstate(stream_type::failbit);
+
+            return;
         }
     };
 
@@ -826,6 +830,8 @@ namespace internal
         )
         {
             _object.write(_writer);
+
+            return;
         }
 
         /**

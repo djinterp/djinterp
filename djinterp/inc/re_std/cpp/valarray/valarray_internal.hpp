@@ -33,7 +33,7 @@
 * path:      /inc/re_std/cpp/valarray/valarray_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -242,6 +242,8 @@ namespace internal
             memory::m_size = _other.m_size;
             _other.m_data  = data;
             _other.m_size  = size;
+
+            return;
         }
 
         /**
@@ -1212,6 +1214,8 @@ namespace internal
         ) const
         {
             update<valarray_multiplies>(_values);
+
+            return;
         }
 
         /**
@@ -1226,6 +1230,8 @@ namespace internal
         ) const
         {
             update<valarray_divides>(_values);
+
+            return;
         }
 
         /**
@@ -1240,6 +1246,8 @@ namespace internal
         ) const
         {
             update<valarray_modulus>(_values);
+
+            return;
         }
 
         /**
@@ -1254,6 +1262,8 @@ namespace internal
         ) const
         {
             update<valarray_plus>(_values);
+
+            return;
         }
 
         /**
@@ -1268,6 +1278,8 @@ namespace internal
         ) const
         {
             update<valarray_minus>(_values);
+
+            return;
         }
 
         /**
@@ -1282,6 +1294,8 @@ namespace internal
         ) const
         {
             update<valarray_bit_xor>(_values);
+
+            return;
         }
 
         /**
@@ -1296,6 +1310,8 @@ namespace internal
         ) const
         {
             update<valarray_bit_and>(_values);
+
+            return;
         }
 
         /**
@@ -1310,6 +1326,8 @@ namespace internal
         ) const
         {
             update<valarray_bit_or>(_values);
+
+            return;
         }
 
         /**
@@ -1324,6 +1342,8 @@ namespace internal
         ) const
         {
             update<valarray_shift_left>(_values);
+
+            return;
         }
 
         /**
@@ -1338,6 +1358,8 @@ namespace internal
         ) const
         {
             update<valarray_shift_right>(_values);
+
+            return;
         }
 
     protected:
@@ -1364,6 +1386,8 @@ namespace internal
             {
                 update_from<Operation>(_values);
             }
+
+            return;
         }
 
         /**
@@ -1394,6 +1418,8 @@ namespace internal
                         valarray_access::element(_other, i);
                 }
             }
+
+            return;
         }
 
         /**
@@ -1415,6 +1441,8 @@ namespace internal
             {
                 valarray_access::element(part, i) = value;
             }
+
+            return;
         }
 
     private:
@@ -1441,6 +1469,8 @@ namespace internal
 
                 to = Operation::template apply<Type>(to, from[i]);
             }
+
+            return;
         }
     };
 

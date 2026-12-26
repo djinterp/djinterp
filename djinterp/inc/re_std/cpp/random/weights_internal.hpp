@@ -26,7 +26,7 @@
 * path:      /inc/re_std/cpp/random/weights_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_WEIGHTS_INTERNAL_HPP
@@ -113,6 +113,8 @@ namespace internal
         {
             m_shares = _shares;
             add_up();
+
+            return;
         }
 
         /**
@@ -190,6 +192,8 @@ namespace internal
             }
 
             m_sums[0] = static_cast<RealType>(1);
+
+            return;
         }
     };
 

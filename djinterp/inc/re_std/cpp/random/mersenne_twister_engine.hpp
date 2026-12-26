@@ -36,7 +36,7 @@
 * path:      /inc/re_std/cpp/random/mersenne_twister_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -235,6 +235,8 @@ public:
                     mask;
             m_state[i] = static_cast<result_type>(value);
         }
+
+        return;
     }
 
     /**
@@ -324,6 +326,8 @@ public:
         {
             (*this)();
         }
+
+        return;
     }
 
 private:
@@ -456,6 +460,8 @@ private:
         {
             _writer.put(m_state[after(m_oldest, i)]);
         }
+
+        return;
     }
 
     /**

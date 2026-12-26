@@ -39,7 +39,7 @@
 * path:      /inc/re_std/cpp/random/random_device.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -258,6 +258,8 @@ private:
         // no more is taken from the system than is asked for
         std::setvbuf(m_file, RE_STD_NULLPTR, _IONBF, 0u);
 #endif
+
+        return;
     }
 
     /**

@@ -34,7 +34,7 @@
 * path:      /inc/re_std/cpp/random/subtract_with_carry_engine.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -211,6 +211,8 @@ public:
         }
 
         start();
+
+        return;
     }
 
     /**
@@ -288,6 +290,8 @@ public:
         {
             (*this)();
         }
+
+        return;
     }
 
 private:
@@ -306,6 +310,8 @@ private:
     {
         m_oldest = 0u;
         m_borrow = (m_state[LongLag - 1u] == 0u) ? 1u : 0u;
+
+        return;
     }
 
     /**
@@ -349,6 +355,8 @@ private:
         }
 
         _writer.put(m_borrow);
+
+        return;
     }
 
     /**
