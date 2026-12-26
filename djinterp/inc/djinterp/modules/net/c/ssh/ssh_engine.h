@@ -223,7 +223,8 @@ struct dj_ssh_engine_vtable
     enum dj_ssh_error (*channel_close)(void* _channel,
                                        int*  _exit_status);
 
-    // releases a channel, closed or not
+    // releases a channel, closed or not; once a call has given an error that
+    // fails the session, it waits for the server no more
     void (*channel_free)(void* _channel);
 
     // sends SSH_MSG_DISCONNECT with `_reason`
@@ -234,7 +235,7 @@ struct dj_ssh_engine_vtable
     const char* (*detail)(void* _handle);
 
     // releases the session and every channel not yet freed, whose handle is
-    // never used again; never closes the socket
+    // never used again; never closes the socket, nor waits on it
     void (*destroy)(void* _handle);
 };
 

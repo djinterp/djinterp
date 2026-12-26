@@ -324,6 +324,8 @@ d_ssh_channel_exit_status(
  * @brief Releases the channel, closed or not, leaving it closed and empty,
  *        with an exit status of -1.
  *
+ * @note one still open is closed first, which waits for the server as
+ *       d_ssh_channel_close does, unless the session has failed.
  * @pre its session's storage is still valid, though the session may have
  *      been disconnected or destroyed.
  *

@@ -3,12 +3,15 @@
 *
 *   Definitions for ssh_libssh2.h: the libssh2 engine, an adapter from
 * the engine interface to libssh2's blocking API.
-*   It works around three libssh2 behaviors. Each call to
+*   It works around four libssh2 behaviors. Each call to
 * libssh2_userauth_list leaks the previous call's list, so the list is
 * asked for once and cached. libssh2_session_free releases libssh2's
 * channels but not the wrappers around them, so the engine tracks its
-* wrappers. And a KEX list set in place of libssh2's own loses the
-* pseudo-algorithms libssh2 appends to it, so they are appended again.
+* wrappers. Freeing a channel or a session waits for the server's answer, and
+* frees no session when none comes in time, so a session that has failed or
+* is being freed is cut off from its socket. And a KEX list set in place of
+* libssh2's own loses the pseudo-algorithms libssh2 appends to it, so they
+* are appended again.
 *
 *
 * requires:  C99 <--> C23
@@ -186,6 +189,103 @@ d_internal_libssh2_map(
     }
 }
 
+/*
+d_internal_libssh2_send_nothing
+  File-local: libssh2's send callback for a session cut off: a failure that is
+not "try again", whatever the platform's number for that is.
+*/
+D_STATIC
+ssize_t
+d_internal_libssh2_send_nothing(
+    libssh2_socket_t _socket,
+    const void*      _buffer,
+    size_t           _length,
+    int              _flags,
+    void**           _abstract
+)
+{
+    (void)_socket;
+    (void)_buffer;
+    (void)_length;
+    (void)_flags;
+    (void)_abstract;
+
+    return -1;
+}
+
+/*
+d_internal_libssh2_receive_nothing
+  File-local: its receive callback, the same.
+*/
+D_STATIC
+ssize_t
+d_internal_libssh2_receive_nothing(
+    libssh2_socket_t _socket,
+    void*            _buffer,
+    size_t           _length,
+    int              _flags,
+    void**           _abstract
+)
+{
+    (void)_socket;
+    (void)_buffer;
+    (void)_length;
+    (void)_flags;
+    (void)_abstract;
+
+    return -1;
+}
+
+/**
+ * @brief Cuts a libssh2 session off from its socket: from here on every send
+ *        and every receive fails at once. The socket is not touched.
+ *
+ * @param[in,out] _session  the session.
+ *
+ * libssh2 takes its callbacks as object pointers before 1.11.1, and as function
+ * pointers from there on; the first are copied, as ISO C has no conversion
+ * between the two.
+ */
+D_STATIC
+void
+d_internal_libssh2_cut_off(
+    LIBSSH2_SESSION* _session
+)
+{
+#if (LIBSSH2_VERSION_NUM >= 0x010b01)
+    (void)libssh2_session_callback_set2(
+        _session,
+        LIBSSH2_CALLBACK_SEND,
+        (libssh2_cb_generic*)d_internal_libssh2_send_nothing);
+    (void)libssh2_session_callback_set2(
+        _session,
+        LIBSSH2_CALLBACK_RECV,
+        (libssh2_cb_generic*)d_internal_libssh2_receive_nothing);
+#else
+    LIBSSH2_SEND_FUNC((* const send_nothing))    =
+        d_internal_libssh2_send_nothing;
+    LIBSSH2_RECV_FUNC((* const receive_nothing)) =
+        d_internal_libssh2_receive_nothing;
+    void* send_callback                          = NULL;
+    void* receive_callback                       = NULL;
+
+    memcpy(&send_callback,
+           &send_nothing,
+           sizeof(send_callback));
+    memcpy(&receive_callback,
+           &receive_nothing,
+           sizeof(receive_callback));
+    (void)libssh2_session_callback_set(_session,
+                                       LIBSSH2_CALLBACK_SEND,
+                                       send_callback);
+    (void)libssh2_session_callback_set(_session,
+                                       LIBSSH2_CALLBACK_RECV,
+                                       receive_callback);
+#endif
+
+    return;
+}
+
 /**
  * @brief Keeps libssh2's description of a failure, and translates its code.
  *
@@ -194,7 +294,9 @@ d_internal_libssh2_map(
  * @return the code, as an SSH error.
  *
  * File-local: keeps libssh2's description of a failure - which it frees at its
- * next error - and translates the code.
+ * next error - and translates the code. A failure that ends the session cuts it
+ * off as well: nothing is sent over a failed session, and libssh2 would wait
+ * for the server once more for each of its channels freed.
  */
 D_STATIC
 enum dj_ssh_error
@@ -230,7 +332,14 @@ d_internal_libssh2_fail(
         _engine->detail = "libssh2 reported a failure";
     }
 
-    return d_internal_libssh2_map(_code);
+    const enum dj_ssh_error status = d_internal_libssh2_map(_code);
+
+    if (d_ssh_internal_is_fatal(status))
+    {
+        d_internal_libssh2_cut_off(_engine->session);
+    }
+
+    return status;
 }
 
 /*
@@ -1374,7 +1483,8 @@ d_internal_libssh2_channel_close(
  * @param[in,out] _channel  the channel; freed.
  *
  * Unlinks the wrapper from its engine session's list; libssh2 closes a channel
- * that is still open before freeing it.
+ * that is still open before freeing it, which a session cut off fails to do at
+ * once.
  */
 D_STATIC
 void
@@ -1453,8 +1563,13 @@ d_internal_libssh2_detail(
  *
  * @param[in,out] _handle  the engine session; freed.
  *
- * libssh2_session_free releases the session's channels, so the wrappers still
- * linked are freed after it without touching their channels.
+ * libssh2_session_free closes each channel still open first, and waits for the
+ * server's answer. A server that does not give one - it is busy with a command,
+ * or gone, which may be why the session ends - would hold it for as long as the
+ * deadline, or for ever without one, and at the deadline it gives up with
+ * nothing freed. So the session is cut off first: a server sees its channels
+ * close when the connection does. The session's channels are freed with it, so
+ * the wrappers still linked are freed after it without touching them.
  */
 D_STATIC
 void
@@ -1464,6 +1579,7 @@ d_internal_libssh2_destroy(
 {
     struct dj_ssh_internal_libssh2* const engine = _handle;
 
+    d_internal_libssh2_cut_off(engine->session);
     (void)libssh2_session_free(engine->session);
 
     // each wrapper's libssh2 channel is gone; only the wrapper remains
