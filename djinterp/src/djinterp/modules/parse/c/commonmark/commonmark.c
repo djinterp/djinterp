@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/parse/c/commonmark/commonmark.h"  // corresponding header
 // std
@@ -873,8 +873,9 @@ d_internal_cm_reference(
 
 /*
 d_internal_cm_unescape
-  References decoded, then backslash escapes resolved; the bytes themselves
-where neither stands in them.
+  References decoded and backslash escapes resolved in one pass, so that an
+escaped & begins no reference and a referred \ escapes nothing; the bytes
+themselves where neither stands in them.
 */
 bool
 d_internal_cm_unescape(
@@ -914,10 +915,20 @@ d_internal_cm_unescape(
         return false;
     }
 
-    // first the references
+    // an escape or a reference at a time, neither read twice
     while (i < _size)
     {
         n = 0u;
+
+        // a backslash before ASCII punctuation leaves the punctuation alone
+        if ( (_text[i] == '\\')  &&
+             (i + 1u < _size)    &&
+             (d_internal_cm_is_ascii_punct((unsigned char)_text[i + 1u])) )
+        {
+            out[w++] = _text[i + 1u];
+            i       += 2u;
+            continue;
+        }
 
         // a reference, decoded where it is one
         if ( (_text[i] == '&') &&
@@ -934,23 +945,9 @@ d_internal_cm_unescape(
         out[w++] = _text[i++];
     }
 
-    // then the escapes, in place
-    for (i = 0u, n = 0u; i < w; ++i)
-    {
-        // a backslash before ASCII punctuation leaves the punctuation alone
-        if ( (out[i] == '\\')  &&
-             (i + 1u < w)      &&
-             (d_internal_cm_is_ascii_punct((unsigned char)out[i + 1u])) )
-        {
-            i += 1u;
-        }
-
-        out[n++] = out[i];
-    }
-
-    out[n]     = '\0';
+    out[w]     = '\0';
     _out->data = out;
-    _out->size = n;
+    _out->size = w;
 
     return true;
 }

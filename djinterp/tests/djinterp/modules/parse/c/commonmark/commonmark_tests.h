@@ -5,8 +5,9 @@
 * test_suite.h): the events a text is read as, with their spans and flags;
 * text decoded and what cannot be read replaced; the limits on nesting and
 * storage; the tree built over the events, which gives them back; the
-* specification's examples, each rendered as the specification gives it; and
-* the pages a renderer reads, with what it refuses at its line and column.
+* specification's examples, each rendered as the specification gives it, and
+* what its rules settle that none of them shows; and the pages a renderer
+* reads, with what it refuses at its line and column.
 *   Two faces, chosen by DTEST_SPEC_MODE: the section translation units see
 * the reader and the fixtures; the runner, which defines DTEST_SPEC_MODE
 * first, sees the tests and the spec provider,
@@ -33,7 +34,7 @@
 * path:      /tests/djinterp/modules/parse/c/commonmark/commonmark_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_COMMONMARK_TESTS_H
@@ -357,6 +358,9 @@ bool
 d_tests_commonmark_spec_examples(void);
 
 bool
+d_tests_commonmark_spec_rules(void);
+
+bool
 d_tests_commonmark_samples_prose(void);
 
 bool
@@ -437,7 +441,10 @@ static const struct dj_test_case_spec d_tests_parse_commonmark_spec_rows[] =
 {
     { "d_tests_commonmark_spec_examples",
       "each of the specification's examples, rendered as it gives it",
-      d_tests_commonmark_spec_examples, 0 }
+      d_tests_commonmark_spec_examples, 0 },
+    { "d_tests_commonmark_spec_rules",
+      "what the specification's rules settle and no example shows",
+      d_tests_commonmark_spec_rules, 0 }
 };
 
 // d_tests_parse_commonmark_samples_rows

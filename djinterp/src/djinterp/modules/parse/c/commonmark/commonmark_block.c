@@ -26,7 +26,7 @@
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark_block.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./commonmark_internal.h"  // corresponding header
 // std
@@ -1466,7 +1466,7 @@ d_internal_cm_match_quote(
 
 /**
  * @brief Matches an item's indentation, or a blank line in an item with
- *        content.
+ *        content; a blank line, spaces in it or none, ends an item without.
  *
  * @param[in,out] _p     the parser.
  * @param[in]     _item  the item.
@@ -1479,6 +1479,13 @@ d_internal_cm_match_item(
     const struct dj_internal_cm_block*  _item
 )
 {
+    // an item begins with one blank line at most: the second ends it
+    if ( (_p->blank) &&
+         (_item->first == NULL) )
+    {
+        return false;
+    }
+
     // indented to its content: the item continues
     if (_p->indent >= _item->marker_offset + _item->padding)
     {
@@ -1490,8 +1497,7 @@ d_internal_cm_match_item(
     }
 
     // a blank line continues an item that has begun its content
-    if ( (_p->blank) &&
-         (_item->first != NULL) )
+    if (_p->blank)
     {
         d_internal_cm_advance(_p,
                               _p->first_nonspace - _p->offset,
@@ -1633,7 +1639,9 @@ d_internal_cm_check_open(
                                               block,
                                               &done);
                 break;
+            // a line each: a blank one after it is the block's around it
             case D_PARSE_COMMONMARK_NODE_HEADING:
+            case D_PARSE_COMMONMARK_NODE_THEMATIC_BREAK:
                 ok = false;
                 break;
             case D_PARSE_COMMONMARK_NODE_HTML_BLOCK:

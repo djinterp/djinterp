@@ -21,7 +21,7 @@
 * path:      /src/djinterp/modules/parse/c/commonmark/commonmark_internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.14
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_C_PARSE_COMMONMARK_COMMONMARK_INTERNAL_H
@@ -384,8 +384,8 @@ d_internal_cm_reference(
 );
 
 /**
- * @brief Decodes character references, then resolves backslash escapes, as
- *        a destination, a title or an info string is read.
+ * @brief Decodes character references and resolves backslash escapes, each
+ *        once, as a destination, a title or an info string is read.
  *
  * @param[in,out] _reader  the reader, whose storage takes the result.
  * @param[in]     _text    the bytes.
