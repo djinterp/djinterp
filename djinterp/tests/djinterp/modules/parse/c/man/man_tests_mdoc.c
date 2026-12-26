@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/modules/parse/c/man/man_tests_mdoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./man_tests.h"  // corresponding header
 // std
@@ -301,13 +301,16 @@ d_tests_man_mdoc_unread
   Tests the following:
   - a page nested past the reader's depth: the reader's error, then the
     renderer's, and no page
-  - a page with no NAME and no title: nothing to call it, said
+  - a page with no NAME and no title: nothing to call it, said; so too where
+    a .Nm asks for the name before the page has stored any text
 */
 bool
 d_tests_man_mdoc_unread(void)
 {
     static struct dj_tests_man_run run;
     static char                    deep[1200];
+    struct dj_source               source;
+    struct dj_parse_man_page       page;
     size_t                         used = 0u;
     size_t                         i    = 0u;
 
@@ -345,6 +348,18 @@ d_tests_man_mdoc_unread(void)
     D_TEST_REQUIRE(d_tests_man_diags_are(&run,
                                          "0:0:reader"));
     d_tests_man_close(&run);
+
+    // and one whose .Nm asks for it, with no options to have stored a word
+    d_source_init(&source,
+                  ".Sh\n.Nm\n",
+                  8u,
+                  "unnamed.1");
+    d_parse_man_page_init(&page);
+    D_TEST_REQUIRE(!d_parse_man_page_from_mdoc(&page,
+                                               &source,
+                                               NULL,
+                                               NULL));
+    d_parse_man_page_release(&page);
 
     return true;
 }

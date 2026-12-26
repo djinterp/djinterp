@@ -31,7 +31,7 @@
 * path:      /src/djinterp/modules/parse/c/man/man_mdoc.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <string.h>  // memcpy, memcmp, memmove, strcmp, strlen
@@ -1020,8 +1020,10 @@ d_internal_man_md_code_macro(
     struct dj_parse_man_page*             page = _m->page;
     uint32_t                              size = _size;
 
-    if ( (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_NM) &&
-         (size == 0u) )
+    // .Nm alone is the page's name; a page not named yet may hold no text
+    if ( (node->macro == (uint16_t)D_PARSE_MDOC_MACRO_NM)  &&
+         (size == 0u)                                      &&
+         (page->nodes[page->root].size != 0u) )
     {
         const struct dj_parse_man_page_node* root =
             &page->nodes[page->root];
