@@ -14,13 +14,13 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.18
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, realloc, free, qsort
-#include <string.h>  // memcpy, memset, strcmp, strlen, strncmp
+#include <string.h>  // memcmp, memcpy, memset, strcmp, strlen, strncmp
 // djinterp
 #include "../../../../../../inc/djinterp/c/text/text_region.h"  // markers
 #include "./dwiki_driver.h"  // dj_wiki_driver
@@ -469,7 +469,8 @@ d_wiki_lower(
 }
 
 /**
- * @brief Orders an entity's name against a looked-for name of a length.
+ * @brief Orders an entity's name against a looked-for name of a length, which
+ *        may hold any byte, a NUL too.
  *
  * @param[in] _name    the entity's name.
  * @param[in] _wanted  the name looked for.
@@ -485,17 +486,20 @@ d_internal_compare_entity(
     size_t      _length
 )
 {
-    const int order = strncmp(_name,
-                              _wanted,
-                              _length);
+    const size_t size  = strlen(_name);
+    const int    order = memcmp(_name,
+                                _wanted,
+                                (size < _length) ? size : _length);
 
-    // the same bytes, but a longer name, comes after
+    // the first byte that differs decides
     if (order != 0)
     {
         return order;
     }
 
-    return (_name[_length] == '\0') ? 0 : 1;
+    // the same bytes as far as both go: the shorter comes first
+    return (size == _length) ? 0
+                             : ( (size < _length) ? -1 : 1 );
 }
 
 /*

@@ -1037,6 +1037,24 @@ d_tests_markdown(void)
         d_wiki_release(&wiki);
     }
 
+    // a NUL within an emoji's name, which makes it no emoji's
+    {
+        static const char nul[]    = "# :bulb\0: idea\n";
+        char              why[256] = {0};
+
+        d_tests_check( (d_wiki_read(&wiki,
+                                    nul,
+                                    sizeof(nul) - 1u,
+                                    D_WIKI_MARKDOWN,
+                                    why,
+                                    sizeof(why)))  &&
+                       (wiki.heading_count == 1u)  &&
+                       (strcmp(wiki.headings[0].title,
+                               ":bulb") == 0),
+                       "a name with a NUL in it is no emoji's");
+        d_wiki_release(&wiki);
+    }
+
     return;
 }
 
