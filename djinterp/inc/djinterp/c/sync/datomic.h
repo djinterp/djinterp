@@ -45,7 +45,7 @@
 * path:      /inc/djinterp/c/sync/datomic.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2025.02.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -347,7 +347,9 @@ D_LONG_LONG_DIAG_POP
 
 // dj_atomic_flag
 //   type: the one type lock-free on every backend. Test-and-set and clear are
-// its only operations.
+// its only operations. Its size is its backend's, one byte with C11's atomics
+// and four without: a struct that units of both kinds see takes a
+// dj_spinlock_t, which has one size in all of them.
 #if D_ATOMIC_USE_STDATOMIC
     typedef atomic_flag dj_atomic_flag;
 #elif D_ATOMIC_USE_WINDOWS
