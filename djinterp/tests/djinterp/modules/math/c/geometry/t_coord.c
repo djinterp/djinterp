@@ -22,9 +22,10 @@
 * path:      /tests/djinterp/modules/math/c/geometry/t_coord.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
+#include <float.h>   // LDBL_MANT_DIG, DBL_MANT_DIG
 #include <math.h>    // fmod
 #include <stdio.h>   // printf
 // djinterp
@@ -258,9 +259,10 @@ D_TESTS_COORD_FAMILY(float,       f,    d_math_sqrt_f,    d_math_sin_f,
 D_TESTS_COORD_FAMILY(double,      dbl,  d_math_sqrt_dbl,  d_math_sin_dbl,
                      d_math_cos_dbl,  d_math_atan2_dbl,  d_math_acos_dbl,
                      1e-13)
+// double's tolerance where long double is double, as with MSVC
 D_TESTS_COORD_FAMILY(long double, ldbl, d_math_sqrt_ldbl, d_math_sin_ldbl,
                      d_math_cos_ldbl, d_math_atan2_ldbl, d_math_acos_ldbl,
-                     1e-16)
+                     ((LDBL_MANT_DIG > DBL_MANT_DIG) ? 1e-16 : 1e-13))
 
 int
 main(void)

@@ -19,9 +19,10 @@
 * path:      /tests/djinterp/modules/math/c/geometry/t_isect.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.06
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
+#include <float.h>   // LDBL_MANT_DIG, DBL_MANT_DIG
 #include <math.h>    // HUGE_VAL
 #include <stdio.h>   // printf
 // djinterp
@@ -215,7 +216,9 @@ d_tests_isect_##S(void)                                                        \
 
 D_TESTS_ISECT_FAMILY(float,       f,    1e-5)
 D_TESTS_ISECT_FAMILY(double,      dbl,  1e-13)
-D_TESTS_ISECT_FAMILY(long double, ldbl, 1e-16)
+// double's tolerance where long double is double, as with MSVC
+D_TESTS_ISECT_FAMILY(long double, ldbl,
+                     ((LDBL_MANT_DIG > DBL_MANT_DIG) ? 1e-16 : 1e-13))
 
 int
 main(void)

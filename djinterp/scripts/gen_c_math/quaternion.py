@@ -3761,7 +3761,8 @@ def quaternion():
          "family's type, within 12, 4, 4 and 12 steps of the largest part "
          'where |v| is below 16 and |p| below 8 (measured 8, 3, 2 and 5): '
          "exp's and pow's grow with |v| and p, as the cosine of a rounded "
-         '|v| does.'),
+         "|v| does. Where long double carries no more bits than double, as with "
+         "MSVC, double's bounds are long double's."),
     ]
     lines = []
     for n, (blank, paragraph) in enumerate(paragraphs):

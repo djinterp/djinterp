@@ -81,7 +81,7 @@
 * path:      /tests/djinterp/modules/math/c/real/t_power.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.10
-*                                                            revised: 2026.12.17
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MAX, LDBL_MANT_DIG
@@ -1064,32 +1064,37 @@ d_tests_pow_edges(void)
 }
 
 // d_tests_reciprocal_d
-//   whether _q is 1/_r correctly rounded, _r normal: 1/r - q = (1 - q r)/r
+//   whether _q is 1/_r correctly rounded, both normal: 1/r - q = (1 - q r)/r
 // within half the gap about q, q r exact as Dekker's pair - 1 - q r is a
 // double's remainder, exact where q is the rounded quotient - and the
 // comparison in long double, which cannot misjudge: 1/r never lies on a
-// midpoint, nor nearer one than 2^-54 of its last place.
+// midpoint, nor nearer one than 2^-54 of its last place. r and q are taken
+// near 1 first, by a power of two each way, so that Dekker's splits stay in
+// range where long double is double.
 static bool
 d_tests_reciprocal_d(
     double _r,
     double _q
 )
 {
+    int               e     = 0;
+    const long double r     = (long double)frexp(_r, &e);
+    const long double q     = (long double)ldexp(_q, e);
     const struct dj_internal_math_pair_ldbl p =
-        d_internal_math_product_exact_ldbl((long double)_q, (long double)_r);
+        d_internal_math_product_exact_ldbl(q, r);
     const long double rest  = (1.0L - p.high) - p.low;
-    const long double above = ( (long double)nextafter(_q, DBL_MAX) -
-                                (long double)_q ) / 2.0L;
-    const long double below = ( (long double)_q -
-                                (long double)nextafter(_q, 0.0) ) / 2.0L;
+    const long double above =
+        ((long double)ldexp(nextafter(_q, DBL_MAX), e) - q) / 2.0L;
+    const long double below =
+        (q - (long double)ldexp(nextafter(_q, 0.0), e)) / 2.0L;
 
     if (_q == 0.0)
     {
         return false;
     }
 
-    return ( (rest < (above * (long double)_r)) &&
-             (rest > -(below * (long double)_r)) );
+    return ( (rest < (above * r)) &&
+             (rest > -(below * r)) );
 }
 
 // d_tests_pow_exact
@@ -1128,8 +1133,7 @@ d_tests_pow_exact(void)
         d_tests_pattern_d(&r, 0);
         r = fabs(r);
 
-        // r from DBL_MIN to 2^1022: 1/r normal, so that Dekker's product
-        // is exact in any long double
+        // r from DBL_MIN to 2^1022: 1/r normal
         if ( !isnan(r)       &&
              (r >= DBL_MIN)  &&
              (r <= (1.0 / DBL_MIN)) )

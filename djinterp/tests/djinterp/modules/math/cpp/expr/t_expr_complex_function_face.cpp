@@ -44,7 +44,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_function_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
@@ -101,7 +101,7 @@ namespace
 #if D_ENV_LANG_IS_CPP11_OR_HIGHER
 
 // std
-#include <cmath>    // std::signbit, std::atan2
+#include <cmath>    // std::signbit, std::atan2, std::fabs
 #include <cstddef>  // std::size_t
 #include <limits>   // std::numeric_limits
 #include <string>   // std::string
@@ -178,16 +178,13 @@ namespace
     }
 
     // d_tests_kind_of
-    //   the value kind of a type: float, double or long double.
+    //   the value kind of a type: float, double or long double, which its size
+    // does not tell where long double is double, as with MSVC.
     template<typename Type>
     dj_math_value_kind
     d_tests_kind_of()
     {
-        return ( (sizeof(Type) == sizeof(float))
-                     ? D_MATH_VALUE_FLOAT
-                     : ( (sizeof(Type) == sizeof(double))
-                             ? D_MATH_VALUE_DOUBLE
-                             : D_MATH_VALUE_LONG_DOUBLE ) );
+        return m::value(Type(1)).c_value().kind;
     }
 
     // d_tests_dense_is
@@ -458,6 +455,39 @@ namespace
                                                          std::string(_text)));
 
         return out;
+    }
+
+    // d_tests_near
+    //   whether a part, _got, is within _bound steps of its reference, _want;
+    // where long double is double, as with MSVC, within as many of the larger
+    // part's, _other the other part: the exact arguments are rounded to double
+    // there, which moves a part that cancels.
+    bool
+    d_tests_near(
+        long double  _got,
+        long double  _want,
+        long double  _other,
+        dj_math_umax _bound
+    )
+    {
+        if (d_tests_steps(_got, _want) <= _bound)
+        {
+            return true;
+        }
+
+        if (std::numeric_limits<long double>::digits >
+                std::numeric_limits<double>::digits)
+        {
+            return false;
+        }
+
+        const long double a    = std::fabs(_want);
+        const long double b    = std::fabs(_other);
+        const long double size = (a > b) ? a : b;
+
+        return (std::fabs(_got - _want) <=
+                static_cast<long double>(_bound) *
+                    (d_math_next_up_ldbl(size) - size));
     }
 
     //==========================================================================
@@ -818,13 +848,13 @@ namespace
         const m::value           half  = d_tests_value_of("exp(1/2 + im)");
 
         D_TESTS_EXPECT( (d_tests_dense_is(mixed,
-                                          pow(m::complex<double>(0.5, -1.25),
-                                              m::complex<double>(y))))  &&
+                                          pow_c(m::complex<double>(0.5, -1.25),
+                                                m::complex<double>(y))))  &&
                         (d_tests_dense_is(exact,
-                                          sin(m::complex<long double>(
-                                              1.0L, 2.0L))))            &&
+                                          sin_c(m::complex<long double>(
+                                              1.0L, 2.0L))))              &&
                         (d_tests_dense_is(half,
-                                          exp(m::complex<long double>(
+                                          exp_c(m::complex<long double>(
                                               0.5L, 1.0L)))),
                         "the widest type of the arguments, a float's and a "
                         "double's double; exact arguments' long double, an "
@@ -860,17 +890,17 @@ namespace
             const dj_tests_expr_complex_ref& ref = g_expr_complex_refs[k];
             const m::value                   got = d_tests_value_of(ref.text);
             m::complex<long double>          z;
+            const long double                re  = d_tests_read(ref.re);
+            const long double                im  = d_tests_read(ref.im);
             const dj_math_umax               bound =
                 static_cast<dj_math_umax>(ref.bound);
             const bool                       ok =
-                ( (m::expr_is_complex(got))       &&
+                ( (m::expr_is_complex(got))                &&
                   (m::internal::expr_complex_type_of(got.c_value()) ==
-                       D_MATH_VALUE_LONG_DOUBLE)  &&
-                  (m::expr_complex_to(got, z))    &&
-                  (d_tests_steps(z.real(), d_tests_read(ref.re)) <=
-                       bound)                     &&
-                  (d_tests_steps(z.imag(), d_tests_read(ref.im)) <=
-                       bound) );
+                       D_MATH_VALUE_LONG_DOUBLE)           &&
+                  (m::expr_complex_to(got, z))             &&
+                  (d_tests_near(z.real(), re, im, bound))  &&
+                  (d_tests_near(z.imag(), im, re, bound)) );
 
             if (!ok)
             {

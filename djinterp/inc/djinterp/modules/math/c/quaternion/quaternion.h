@@ -78,7 +78,8 @@
 * log, sqrt and pow, which take |v| rounded once in the family's type,
 * within 12, 4, 4 and 12 steps of the largest part where |v| is below 16
 * and |p| below 8 (measured 8, 3, 2 and 5): exp's and pow's grow with |v|
-* and p, as the cosine of a rounded |v| does.
+* and p, as the cosine of a rounded |v| does. Where long double carries no
+* more bits than double, as with MSVC, double's bounds are long double's.
 *
 *   Its text is in 5 parts, each a header that stands alone, included
 * below in order (S436).
@@ -113,7 +114,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.11.28
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*

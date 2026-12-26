@@ -59,7 +59,7 @@
 * path:      /tests/djinterp/modules/math/c/linear_algebra/decomp/t_decomp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.07
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_EPSILON, DBL_EPSILON, LDBL_EPSILON, FLT_MIN, ...
@@ -1398,7 +1398,9 @@ D_TESTS_SCHUR_FAMILY(float,       f,    FLT_EPSILON,  FLT_MAX_EXP,  30,
 D_TESTS_SCHUR_FAMILY(double,      dbl,  DBL_EPSILON,  DBL_MAX_EXP,  300,
                      d_internal_math_pow2_dbl(DBL_MAX_EXP - 1),   DBL_MIN,
                      32, 32, 8)
-D_TESTS_SCHUR_FAMILY(long double, ldbl, LDBL_EPSILON, LDBL_MAX_EXP, 3000,
+// 2^300, double's, where long double is double, as with MSVC
+D_TESTS_SCHUR_FAMILY(long double, ldbl, LDBL_EPSILON, LDBL_MAX_EXP,
+                     ((LDBL_MAX_EXP > DBL_MAX_EXP) ? 3000 : 300),
                      d_internal_math_pow2_ldbl(LDBL_MAX_EXP - 1), LDBL_MIN,
                      32, 32, 8)
 

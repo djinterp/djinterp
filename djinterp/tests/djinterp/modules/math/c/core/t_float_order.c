@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/modules/math/c/core/t_float_order.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MIN ... LDBL_MAX
@@ -380,8 +380,14 @@ d_tests_specials(void)
                      ((dj_math_umax)1 << ((LDBL_MANT_DIG - 1) %
                                           (sizeof(dj_math_umax) * 8u)))),
                     "ld steps over a binade", 0);
-    D_TESTS_EXPECT(d_math_steps_ldbl(1.0L, 4.0L) == D_MATH_UMAX_MAX,
-                   "ld steps over two binades saturate", 0);
+    // two binades of an x87's long double hold more steps than dj_math_umax
+    // counts, and saturate; of one that is double, 2^53
+    D_TESTS_EXPECT(d_math_steps_ldbl(1.0L, 4.0L) ==
+                   ( (LDBL_MANT_DIG >= (int)(sizeof(dj_math_umax) * 8u)) ?
+                     D_MATH_UMAX_MAX :
+                     ((dj_math_umax)1 << (LDBL_MANT_DIG %
+                                          (sizeof(dj_math_umax) * 8u))) ),
+                   "ld steps over two binades, counted or saturated", 0);
     D_TESTS_EXPECT(d_math_advance_dbl(DBL_MAX, 1u) == HUGE_VAL,
                    "d advance past the largest finite value", 0);
 

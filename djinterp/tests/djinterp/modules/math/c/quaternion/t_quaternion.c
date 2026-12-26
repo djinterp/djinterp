@@ -33,7 +33,7 @@
 * path:      /tests/djinterp/modules/math/c/quaternion/t_quaternion.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.05
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 #include <float.h>   // LDBL_MANT_DIG, FLT_MAX_EXP
@@ -193,9 +193,31 @@ static const unsigned long g_bounds[D_TESTS_FUNCTIONS][2][3] =
 static unsigned long g_worst[D_TESTS_FUNCTIONS][2][3];
 static unsigned long g_rows[D_TESTS_FUNCTIONS][2][3];
 
+// d_tests_bound
+//   the bound of a function's form in a family: double's is long double's where
+// that is no wider, as with MSVC, since its kernel is long double's.
+static unsigned long
+d_tests_bound(
+    int _fn,
+    int _form,
+    int _family
+)
+{
+    const bool narrow = ( (_family == 1) &&
+                          (LDBL_MANT_DIG < (DBL_MANT_DIG + 8)) );
+
+    return g_bounds[_fn][_form][narrow ? 2 : _family];
+}
+
+// D_TESTS_POWER_STEP
+//   constant: the power of two that a part is scaled by at a time: half of long
+// double's exponents, 8192 on the x87 and 512 where long double is double, as
+// with MSVC.
+#define D_TESTS_POWER_STEP  (LDBL_MAX_EXP / 2)
+
 // d_tests_part
 //   an input part, exactly: (m[0] 2^48 + m[1] 2^24 + m[2]) 2^e, the scaling
-// in steps of 2^8000, which pow2 reaches, so that only an exact last product
+// in steps, each a power that pow2 reaches, so that only an exact last product
 // can be subnormal.
 static long double
 d_tests_part(
@@ -208,16 +230,16 @@ d_tests_part(
                               (long double)_p->m[2];
     int               e     = _p->e;
 
-    while (e > 8000)
+    while (e > D_TESTS_POWER_STEP)
     {
-        value = value * d_internal_math_pow2_ldbl(8000);
-        e     = e - 8000;
+        value = value * d_internal_math_pow2_ldbl(D_TESTS_POWER_STEP);
+        e     = e - D_TESTS_POWER_STEP;
     }
 
-    while (e < -8000)
+    while (e < -D_TESTS_POWER_STEP)
     {
-        value = value * d_internal_math_pow2_ldbl(-8000);
-        e     = e + 8000;
+        value = value * d_internal_math_pow2_ldbl(-D_TESTS_POWER_STEP);
+        e     = e + D_TESTS_POWER_STEP;
     }
 
     return value * d_internal_math_pow2_ldbl(e);
@@ -532,8 +554,8 @@ d_tests_call(
 // value as Dot2 promises, as accurate as the sum computed in twice the
 // pairs' precision and rounded once: 16 u^2 times the sum of its products'
 // magnitudes, in steps of _want, u 2^-53 for float and double, whose pairs
-// are double's (2^-64's where they are long double's is smaller), and 2^-64
-// for long double.
+// are double's (2^-64's where they are long double's is smaller), and long
+// double's own for long double, 2^-64 on the x87.
 static unsigned long
 d_tests_allowance(
     int                _family,
@@ -551,8 +573,8 @@ d_tests_allowance(
         { 3, 7, 0, 4, 1, 5, 2, 6 }
     };
     const long double u     = (_family == 2) ?
-                                  d_internal_math_pow2_ldbl(-64) :
-                                  d_internal_math_pow2_ldbl(-53);
+                                  d_internal_math_pow2_ldbl(-LDBL_MANT_DIG) :
+                                  d_internal_math_pow2_ldbl(-DBL_MANT_DIG);
     long double       sum   = 0.0L;
     long double       ratio = 0.0L;
     size_t            k     = 0u;
@@ -696,7 +718,7 @@ d_tests_reference_row(
             ++g_rows[_fn][form][family];
 
             // past the bound, and any allowance: which row
-            if (excess > g_bounds[_fn][form][family])
+            if (excess > d_tests_bound(_fn, form, family))
             {
                 char what[96];
 
@@ -1596,7 +1618,11 @@ d_tests_special_##S(void)                                                      \
 
 D_TESTS_QUATERNION_FAMILY(float,       f,  1e-5,  (FLT_MAX_EXP - 1),  -70)
 D_TESTS_QUATERNION_FAMILY(double,      dbl,    1e-13, (DBL_MAX_EXP - 1),  -104)
-D_TESTS_QUATERNION_FAMILY(long double, ldbl, 1e-16, (LDBL_MAX_EXP - 1), -126)
+// double's tolerance and least power where long double is double, as with MSVC
+D_TESTS_QUATERNION_FAMILY(long double, ldbl,
+                          ((LDBL_MANT_DIG > DBL_MANT_DIG) ? 1e-16 : 1e-13),
+                          (LDBL_MAX_EXP - 1),
+                          ((LDBL_MANT_DIG > DBL_MANT_DIG) ? -126 : -104))
 
 
 //==============================================================================

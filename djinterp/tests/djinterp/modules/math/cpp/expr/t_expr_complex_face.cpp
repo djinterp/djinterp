@@ -53,7 +53,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.31
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/complex_kind.hpp"
 // std
@@ -2104,8 +2104,14 @@ namespace
                              D_MATH_VALUE_LONG_DOUBLE),
                         "float and long double parts: -z, |z|, conj; a long "
                         "double's imaginary part a long double");
-        D_TESTS_EXPECT( (d_tests_text(vl) ==
-                             "0.100000000000000000001 - 0im")          &&
+        // 0.1 in the digits long double needs: the x87's 21, or double's 17
+        // where it is double, as with MSVC
+        const std::string tenth =
+            (std::numeric_limits<long double>::max_digits10 > 17)
+                ? "0.100000000000000000001"
+                : "0.10000000000000001";
+
+        D_TESTS_EXPECT( (d_tests_text(vl) == (tenth + " - 0im"))       &&
                         (d_tests_rendered(vf) == "(0.5 - 0.25 * im)")  &&
                         (d_tests_rendered(vl) == "(0.1 - 0 * im)")     &&
                         (d_tests_rendered(m::expr_complex(m::value(1),

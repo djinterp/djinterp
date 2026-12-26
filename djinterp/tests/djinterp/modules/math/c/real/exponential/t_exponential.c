@@ -125,7 +125,7 @@
 * path:      /tests/djinterp/modules/math/c/real/exponential/t_exponential.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.08
-*                                                            revised: 2026.12.12
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 #include <float.h>   // FLT_MAX, DBL_MAX, LDBL_MANT_DIG
@@ -2703,7 +2703,7 @@ d_tests_specials(void)
                     "exp_pure of the zeros", 0);
     D_TESTS_EXPECT( (d_tests_same_f(d_internal_math_exp_pure_f(1e30f),
                                     (float)inf)) &&
-                    (d_tests_same_ldbl(d_internal_math_exp_pure_ldbl(1e4000L),
+                    (d_tests_same_ldbl(d_internal_math_exp_pure_ldbl(LDBL_MAX),
                                        (long double)inf)),
                     "exp_pure far past either end", 0);
 
@@ -2757,7 +2757,7 @@ d_tests_specials(void)
                                       0.0))       &&
                     (d_tests_same_f(d_internal_math_exp2_pure_f(1e30f),
                                     (float)inf))  &&
-                    (d_tests_same_ldbl(d_internal_math_exp2_pure_ldbl(1e4000L),
+                    (d_tests_same_ldbl(d_internal_math_exp2_pure_ldbl(LDBL_MAX),
                                        (long double)inf)),
                     "exp2_pure of the zeros, and far past either end", 0);
 

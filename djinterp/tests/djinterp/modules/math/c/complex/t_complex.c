@@ -60,7 +60,7 @@
 * path:      /tests/djinterp/modules/math/c/complex/t_complex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.27
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 #include <float.h>   // the families' digits and least exponents
@@ -437,9 +437,15 @@ d_tests_steps(
                                     : d_math_steps_ldbl(_b, _a));
 }
 
+// D_TESTS_POWER_STEP
+//   constant: the power of two that a part is scaled by at a time: half of long
+// double's exponents, 8192 on the x87 and 512 where long double is double, as
+// with MSVC.
+#define D_TESTS_POWER_STEP  (LDBL_MAX_EXP / 2)
+
 // d_tests_point
 //   m 2^e, exactly: a point's part as the references give it, e past long
-// double's normal exponents among them - in steps of 2^8000, which pow2
+// double's normal exponents among them - in steps, each a power that pow2
 // reaches, so that only an exact last product can be subnormal.
 static long double
 d_tests_point(
@@ -450,16 +456,16 @@ d_tests_point(
     long double value = (long double)_m;
     int         e     = _e;
 
-    while (e > 8000)
+    while (e > D_TESTS_POWER_STEP)
     {
-        value = value * d_internal_math_pow2_ldbl(8000);
-        e     = e - 8000;
+        value = value * d_internal_math_pow2_ldbl(D_TESTS_POWER_STEP);
+        e     = e - D_TESTS_POWER_STEP;
     }
 
-    while (e < -8000)
+    while (e < -D_TESTS_POWER_STEP)
     {
-        value = value * d_internal_math_pow2_ldbl(-8000);
-        e     = e + 8000;
+        value = value * d_internal_math_pow2_ldbl(-D_TESTS_POWER_STEP);
+        e     = e + D_TESTS_POWER_STEP;
     }
 
     return value * d_internal_math_pow2_ldbl(e);
@@ -989,6 +995,13 @@ d_tests_edges(void)
         const struct dj_tests_edge* e = &g_edges[k];
         unsigned long worst[6] = { 0ul, 0ul, 0ul, 0ul, 0ul, 0ul };
         size_t        i        = 0u;
+
+        // long double of double's range: no such points
+        if ( (e->family == 2) &&
+             (LDBL_MAX_EXP < 16384) )
+        {
+            continue;
+        }
 
         for (i = 0u; i < e->count; ++i)
         {
@@ -2785,7 +2798,7 @@ d_tests_real_axis(void)
         0.0L, -0.0L, 1.0L, -1.0L, 0.5L, -0.75L, 3.0L, 8.0L, 0.1L, -0.3L,
         1.0e-30L, -2.5e-20L, 7.25L, 100.0L, 1000.0L, 1.0e10L, -40.0L,
         88.5L, 130.0L, 709.5L, 1100.0L, 11356.0L, 16400.0L, -16500.0L,
-        1.0e-310L, 3.0e-4940L
+        1.0e-310L, (LDBL_MIN * 1.0e-8L)
     };
     const long double inf = d_internal_math_infinity_ldbl();
     const long double odd[3] = { inf, -inf, d_internal_math_nan_ldbl() };
@@ -3075,10 +3088,12 @@ d_tests_paths(void)
 {
     const long double inf = d_internal_math_infinity_ldbl();
     const long double nan = d_internal_math_nan_ldbl();
-    // a part past each family's safe range, and a subnormal of each
-    const int         big_e[3]  = { 100, 600, 9000 };
-    const int         tiny_e[3] = { -145, -1070, -16440 };
-    const int         lift_e[3] = { 100, 1000, 16000 };
+    // a part past each family's safe range, and a subnormal of each: double's
+    // for a long double of double's range
+    const bool        far_ld    = (LDBL_MAX_EXP > DBL_MAX_EXP);
+    const int         big_e[3]  = { 100, 600, far_ld ? 9000 : 600 };
+    const int         tiny_e[3] = { -145, -1070, far_ld ? -16440 : -1070 };
+    const int         lift_e[3] = { 100, 1000, far_ld ? 16000 : 1000 };
     int               family    = 0;
 
     for (family = 0; family < 3; ++family)

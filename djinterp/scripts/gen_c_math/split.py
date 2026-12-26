@@ -281,7 +281,8 @@ PART_DATE = "2026.12.03"
 SPLIT_DATE = "2026.11.28"
 # a split header revised since SPLIT_DATE: its own date
 SPLIT_REVISED = {"exponential.h": "2026.12.11", "power.h": "2026.12.17",
-                 "circular.h": "2026.12.21"}
+                 "circular.h": "2026.12.21",
+                 "quaternion.h": "2026.12.24"}
 # a part revised since PART_DATE: its own date
 PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.22",
                 "exact_arithmetic.h": "2026.12.22",
@@ -300,7 +301,7 @@ PART_REVISED = {"fixed_point.h": "2026.12.10", "reduction.h": "2026.12.22",
                 "complex_kernels_lib_f.h": "2026.12.24",
                 "complex_kernels_lib_ldbl.h": "2026.12.24",
                 "complex_kernels_pure.h": "2026.12.24",
-                "complex_kernels_pure_functions.h": "2026.12.22",
+                "complex_kernels_pure_functions.h": "2026.12.24",
                 "complex_matrix_dbl.h": "2026.12.24",
                 "complex_matrix_f.h": "2026.12.24",
                 "complex_matrix_ldbl.h": "2026.12.24",

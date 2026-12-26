@@ -7,7 +7,7 @@
 # path:      /build/cmake/config/testing/djinterp/modules/math/cpp/CMakeLists.txt
 # link(s):   TBA
 # author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-#                                                            revised: 2026.12.22
+#                                                            revised: 2026.12.24
 #*******************************************************************************
 
 file(GLOB_RECURSE _programs CONFIGURE_DEPENDS
@@ -17,6 +17,16 @@ file(GLOB_RECURSE _programs CONFIGURE_DEPENDS
 # optimized in every build, as the script builds them: they check hundreds of
 # millions of values
 add_compile_options($<$<NOT:$<CXX_COMPILER_ID:MSVC>>:-O2>)
+
+#   cl's objects hold 65,279 sections unless told otherwise, and it gives each
+# function one or more: the expression language's tests, unoptimized, come near.
+# And its programs have 1 MB of stack, where Linux gives 8: a third derivative
+# in the calculus test is an expression of 200 KB, which each function hands on
+# by value.
+if(MSVC)
+    add_compile_options(/bigobj)
+    add_link_options(/STACK:8388608)
+endif()
 
 djinterp_add_test_programs(cpp_math
     SOURCES

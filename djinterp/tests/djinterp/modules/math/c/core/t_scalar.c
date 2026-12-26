@@ -37,7 +37,7 @@
 * path:      /tests/djinterp/modules/math/c/core/t_scalar.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // glibc declares C23's fminimum and its kin under its own extensions
 #if ( defined(__linux__) &&                                                   \
@@ -192,6 +192,16 @@ d_tests_value_ldbl(void)
 }
 
 // bit-for-bit, NaN equal to NaN, -0 distinct from +0
+// D_TESTS_SEEN
+//   macro: _y as a pure body sees its sign: a NaN's sign is read by a builtin
+// of GCC and Clang, and elsewhere a NaN counts as positive (scalar.h).
+#if ( defined(D_ENV_COMPILER_GCC) ||                                           \
+      defined(D_ENV_COMPILER_CLANG) )
+    #define D_TESTS_SEEN(y)  (y)
+#else
+    #define D_TESTS_SEEN(y)  ((isnan(y)) ? 1.0f : (y))
+#endif  // a builtin reads a NaN's sign
+
 static bool
 d_tests_same_f(float _a, float _b)
 {
@@ -275,7 +285,7 @@ d_tests_sign_and_scale_f(float _x, float _y, int _n)
         d_tests_same_f(d_internal_math_abs_pure_f(_x), g_fabsf(_x)) &&
         d_tests_same_f(d_math_abs_f(_x), g_fabsf(_x)), "f abs is fabs", _x);
     D_TESTS_EXPECT(d_tests_same_f(d_internal_math_copysign_pure_f(_x, _y),
-                                  g_copysignf(_x, _y)) &&
+                                  g_copysignf(_x, D_TESTS_SEEN(_y))) &&
                    d_tests_same_f(d_math_copysign_f(_x, _y),
                                   g_copysignf(_x, _y)),
                    "f copysign is copysign", _x);
@@ -308,7 +318,7 @@ d_tests_sign_and_scale_d(double _x, double _y, int _n)
         d_tests_same_dbl(d_internal_math_abs_pure_dbl(_x), g_fabs(_x)) &&
         d_tests_same_dbl(d_math_abs_dbl(_x), g_fabs(_x)), "d abs is fabs", _x);
     D_TESTS_EXPECT(d_tests_same_dbl(d_internal_math_copysign_pure_dbl(_x, _y),
-                                    g_copysign(_x, _y)) &&
+                                    g_copysign(_x, D_TESTS_SEEN(_y))) &&
                    d_tests_same_dbl(d_math_copysign_dbl(_x, _y),
                                     g_copysign(_x, _y)),
                    "d copysign is copysign", _x);
@@ -342,7 +352,7 @@ d_tests_sign_and_scale_ld(long double _x, long double _y, int _n)
                    d_tests_same_ldbl(d_math_abs_ldbl(_x), g_fabsl(_x)),
                    "ld abs is fabs", _x);
     D_TESTS_EXPECT(d_tests_same_ldbl(d_internal_math_copysign_pure_ldbl(_x, _y),
-                                     g_copysignl(_x, _y)) &&
+                                     g_copysignl(_x, D_TESTS_SEEN(_y))) &&
                    d_tests_same_ldbl(d_math_copysign_ldbl(_x, _y),
                                      g_copysignl(_x, _y)),
                    "ld copysign is copysign", _x);

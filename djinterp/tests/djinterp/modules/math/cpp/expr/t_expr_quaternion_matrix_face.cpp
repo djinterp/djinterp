@@ -43,7 +43,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_quaternion_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
@@ -1687,13 +1687,18 @@ namespace
 
     // d_tests_references
     //   each reference matrix's eig against mpmath's: exact, in long double,
-    // within 2^-56 of 1 + |A|; dense, in double within 2^-44 and in float
-    // within 2^-16; a Hermitian one's real.
+    // within 2^-56 of 1 + |A|, or 2^-44 where long double is double, as with
+    // MSVC; dense, in double within 2^-44 and in float within 2^-16; a
+    // Hermitian one's real.
     void
     d_tests_references()
     {
         const std::size_t count = ( sizeof(g_expr_qmatrix_refs) /
                                     sizeof(g_expr_qmatrix_refs[0]) );
+        const int         bits  = ( (std::numeric_limits<long double>::digits >
+                                     std::numeric_limits<double>::digits)
+                                        ? 56
+                                        : 44 );
         std::size_t       near  = 0;
 
         for (std::size_t k = 0; k < count; ++k)
@@ -1704,9 +1709,9 @@ namespace
                 ("[" + std::string(ref.text) + "]' = [" +
                  std::string(ref.text) + "]").c_str()) == m::value(true));
 
-            near += ( ( (d_tests_near_ref(A, ref, 56, hermitian))  &&
+            near += ( ( (d_tests_near_ref(A, ref, bits, hermitian))  &&
                         (d_tests_near_ref(d_tests_dense_ref<double>(ref.text),
-                                          ref, 44, hermitian))     &&
+                                          ref, 44, hermitian))       &&
                         (d_tests_near_ref(d_tests_dense_ref<float>(ref.text),
                                           ref, 16, hermitian)) )
                           ? 1 : 0 );

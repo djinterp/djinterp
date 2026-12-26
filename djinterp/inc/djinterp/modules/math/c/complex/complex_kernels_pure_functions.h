@@ -27,7 +27,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_kernels_pure_functions.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef DJINTERP_C_MATH_COMPLEX_KERNELS_PURE_FUNCTIONS_H
@@ -1965,15 +1965,16 @@ d_internal_complex_exp_split_ldbl(
 // that neither term rounds before their difference, which loses to the
 // cancellation near the curve e^x cos y = 1 through 0 only the pairs' own
 // precision, some 2^-(P+28) of the terms; on the imaginary axis Re is -2
-// sin^2(y/2), its zero's sign kept where it underflows; a y below 2^-8300,
-// whose half a subnormal y would round, takes Im = e^x y and Re = e^x - 1,
-// the square past every value. Elsewhere Re = e^x cos y - 1 and Im = e^x
-// sin y, e^x as (m + m_lo) 2^k (exp_split) and the 1 subtracted as 2^-k
-// before the scaling, so that the difference is formed to the pairs'
-// precision too; past k = 16000, the 1 lies below every value, and below k
-// = -(2P + 8) the value below half of 1's last place; past e^16000 and
-// below e^-16000, infinities in the angle's directions and -1. Where a part
-// is infinite or NaN, cexp's value (G.6.3.1) less 1.
+// sin^2(y/2), its zero's sign kept where it underflows; a y 2^110 below the
+// root of the least normal value, 2^-8300 on the x87, takes Im = e^x y and Re
+// = e^x - 1, its square past every value, as y/2 would round where y is
+// subnormal. Elsewhere Re = e^x cos y - 1 and Im = e^x sin y, e^x as (m +
+// m_lo) 2^k (exp_split) and the 1 subtracted as 2^-k before the scaling, so
+// that the difference is formed to the pairs' precision too; past k = 16000,
+// the 1 lies below every value, and below k = -(2P + 8) the value below half
+// of 1's last place; past e^16000 and below e^-16000, infinities in the
+// angle's directions and -1. Where a part is infinite or NaN, cexp's value
+// (G.6.3.1) less 1.
 D_MATH_FN_KERNEL struct dj_complex_ldbl
 d_internal_complex_expm1_ldbl(
     struct dj_complex_ldbl _z
@@ -2006,7 +2007,7 @@ d_internal_complex_expm1_ldbl(
             d_internal_math_two_sum_ldbl(one.high, one.low + e1.low);
 
         // a tiny y: e^x y, and e^x - 1 with y^2 past it
-        if (ay < d_internal_math_pow2_ldbl(-8300))
+        if (ay < d_internal_math_pow2_ldbl((LDBL_MIN_EXP / 2) - 110))
         {
             return d_internal_complex_make_ldbl(
                 (x == (long double)0) ? (long double)-0.0L : e1.high,

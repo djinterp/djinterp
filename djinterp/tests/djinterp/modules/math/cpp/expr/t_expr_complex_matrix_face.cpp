@@ -36,7 +36,7 @@
 * path:      /tests/djinterp/modules/math/cpp/expr/t_expr_complex_matrix_face.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/math/cpp/expr/evaluate.hpp"
 // std
@@ -1299,14 +1299,23 @@ namespace
         return x;
     }
 
+    // d_tests_wide
+    //   constant: whether long double is wider than double, as it is not with
+    // MSVC, where an exact matrix's eigenvalues are found in double's digits.
+    const bool d_tests_wide = (std::numeric_limits<long double>::digits >
+                               std::numeric_limits<double>::digits);
+
     // d_tests_references
     //   each reference matrix's eig against mpmath's: as many, each within
-    // 2^-56 of 1 + |A| of its own, in their order; a Hermitian one's real.
+    // 2^-56 of 1 + |A| of its own, 2^-44 where long double is double, in their
+    // order; a Hermitian one's real.
     void
     d_tests_references()
     {
         const std::size_t count = ( sizeof(g_expr_cmatrix_refs) /
                                     sizeof(g_expr_cmatrix_refs[0]) );
+        const long double within = std::ldexp(1.0L,
+                                              (d_tests_wide) ? -56 : -44);
         std::size_t       near  = 0;
         std::size_t       real  = 0;
 
@@ -1322,6 +1331,7 @@ namespace
             bool                        ok     = ( (values.size() == ref.n) &&
                                                    (norm.to(size)) );
             bool                        all_real = true;
+            const long double           slack    = within * (1.0L + size);
 
             for (std::size_t i = 0; ( (ok) && (i < ref.n) ); ++i)
             {
@@ -1331,11 +1341,9 @@ namespace
 
                 all_real = ( (all_real) &&
                              (!m::expr_is_complex(values[i])) );
-                ok = ( (m::expr_complex_to(values[i], z))             &&
-                       (std::fabs(z.real() - re) <=
-                            (std::ldexp(1.0L, -56) * (1.0L + size)))  &&
-                       (std::fabs(z.imag() - im) <=
-                            (std::ldexp(1.0L, -56) * (1.0L + size))) );
+                ok = ( (m::expr_complex_to(values[i], z))   &&
+                       (std::fabs(z.real() - re) <= slack)  &&
+                       (std::fabs(z.imag() - im) <= slack) );
             }
 
             // a Hermitian matrix's: real, each imaginary part 0
@@ -1580,21 +1588,28 @@ namespace
         // three P J P^-1 of a 3 by 3 Jordan block [d, 1000, 0; 0, d, 1000;
         // 0, 0, d], d = k/1009, whose found copies of d lie some 10^-3 from
         // it, one of them nearer another multiple of 1/1009: d divided out
-        // as often as it divides, from the copies that round to it
-        D_TESTS_EXPECT( (d_tests_value_of("eig([-1008999/1009, 0, -1000; "
-                                          "-1000, 1009001/1009, 0; "
-                                          "1000, -1000, 1/1009])") ==
-                             d_tests_value_of("[1/1009, 1/1009, 1/1009]"))  &&
-                        (d_tests_value_of("eig([1009002/1009, 0, -1000; "
-                                          "-1000, 1009002/1009, 2000; "
-                                          "1000, -1000, -2017998/1009])") ==
-                             d_tests_value_of("[2/1009, 2/1009, 2/1009]"))  &&
-                        (d_tests_value_of("eig([-1008995/1009, 2000, -1000; "
-                                          "1000, -1008995/1009, 1000; "
-                                          "2000, -3000, 2018005/1009])") ==
-                             d_tests_value_of("[5/1009, 5/1009, 5/1009]")),
-                        "a defective triple eigenvalue exact thrice where "
-                        "one of its found copies rounds elsewhere (S352)");
+        // as often as it divides, from the copies that round to it; copies
+        // found in double's digits may all round elsewhere
+        if (d_tests_wide)
+        {
+            const m::value one  = d_tests_value_of(
+                "eig([-1008999/1009, 0, -1000; -1000, 1009001/1009, 0; "
+                "1000, -1000, 1/1009])");
+            const m::value two  = d_tests_value_of(
+                "eig([1009002/1009, 0, -1000; -1000, 1009002/1009, 2000; "
+                "1000, -1000, -2017998/1009])");
+            const m::value five = d_tests_value_of(
+                "eig([-1008995/1009, 2000, -1000; 1000, -1008995/1009, 1000; "
+                "2000, -3000, 2018005/1009])");
+
+            D_TESTS_EXPECT(
+                (one == d_tests_value_of("[1/1009, 1/1009, 1/1009]"))  &&
+                (two == d_tests_value_of("[2/1009, 2/1009, 2/1009]"))  &&
+                (five == d_tests_value_of("[5/1009, 5/1009, 5/1009]")),
+                "a defective triple eigenvalue exact thrice where one of its "
+                "found copies rounds elsewhere (S352)");
+        }
+
         D_TESTS_EXPECT( (exact == static_cast<std::size_t>(count)),
                         "100 random P D P^-1 of Gaussian rationals, P full "
                         "and unimodular, a quarter of them a Jordan block's: "
