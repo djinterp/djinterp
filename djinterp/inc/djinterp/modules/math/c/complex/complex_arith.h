@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/complex/complex_arith.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -139,12 +139,13 @@ D_STATIC_ASSERT( (sizeof(struct dj_complex_ldbl) == (2 * sizeof(long double))),
 // Dekker's product and two-sum, rounded once (Kahan's way, its error within
 // 2 ulps of each part); a quotient multiplies by the conjugate over the
 // squared modulus, each sum so formed, the denominator's low part kept. The
-// operands are first scaled by powers of 2 so that no square or product
-// overflows or loses its low part to underflow, and the result scaled back
-// once. A zero part takes the sign the textbook formula gives it, a
-// quotient's as a product's (S382), and an infinity C99's Annex G's
-// recovery (G.5.1, its examples), so that an infinite operand gives an
-// infinity where the formula's terms are NaN.
+// factors are scaled by powers of 2 where a square or a product could
+// overflow or lose its low part to underflow, each by its own, so that a
+// part far below the other is kept, and the result scaled back once. A zero
+// part takes the sign the textbook formula gives it, a quotient's as a
+// product's (S382), and an infinity C99's Annex G's recovery
+// (G.5.1, its examples), so that an infinite operand gives an infinity where
+// the formula's terms are NaN.
 
 // d_internal_complex_make_f
 //   the complex number _x + _y i.
@@ -475,6 +476,98 @@ d_internal_complex_scale_f(
     return value * d_internal_math_pow2_f(left);
 }
 
+// dj_internal_complex_scaled_sum_f
+//   struct: a sum of products as d_internal_complex_dot_scaled_f forms it: a
+// pair, to be taken times 2^exponent.
+struct dj_internal_complex_scaled_sum_f
+{
+#if D_MATH_FLT_EVAL_WIDE
+    struct dj_internal_math_pair_ldbl value;  // the sum, over 2^exponent
+#else  // D_MATH_FLT_EVAL_WIDE
+    struct dj_internal_math_pair_f value;  // the sum, over 2^exponent
+#endif  // D_MATH_FLT_EVAL_WIDE
+    int exponent;
+};
+
+// d_internal_complex_dot_scaled_f
+//   _a _b + _c _d for any finite values, as d_internal_complex_dot_pair_f and
+// _dot_wide form it: each factor taken into [1, 2) by its own power of 2, and
+// the lesser product put below the greater by their distance, which past
+// 2^-3P only its sign is felt through and which stops there. So no product
+// overflows or loses its low part, and none is lost beside a greater one that
+// belongs to the other part. Where both are 0 the sum is the formula's zero.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_complex_scaled_sum_f
+d_internal_complex_dot_scaled_f(
+    float _a,
+    float _b,
+    float _c,
+    float _d
+)
+{
+    struct dj_internal_complex_scaled_sum_f result = { { 0, 0 }, 0 };
+    const bool p_zero = ( (_a == (float)0) ||
+                          (_b == (float)0) );
+    const bool q_zero = ( (_c == (float)0) ||
+                          (_d == (float)0) );
+    const int  ea     = (_a == (float)0) ?
+                        0 : d_internal_complex_exponent_f(_a);
+    const int  eb     = (_b == (float)0) ?
+                        0 : d_internal_complex_exponent_f(_b);
+    const int  ec     = (_c == (float)0) ?
+                        0 : d_internal_complex_exponent_f(_c);
+    const int  ed     = (_d == (float)0) ?
+                        0 : d_internal_complex_exponent_f(_d);
+    const int  least  = -(3 * FLT_MANT_DIG);
+    // each product's distance above the other, 0 beside a product that is 0
+    const int  apart  = ( (p_zero) ||
+                          (q_zero) ) ? 0 : ((ea + eb) - (ec + ed));
+    // how far below the greater each is put
+    const int  p_down = (apart >= 0) ? 0 : ((apart > least) ? apart : least);
+    const int  q_down = (apart <= 0) ? 0 : ((-apart > least) ? -apart : least);
+
+    result.exponent = ( (p_zero) ||
+                        ( (!q_zero) &&
+                          (apart < 0) ) ) ? (ec + ed) : (ea + eb);
+
+    {
+        const float a = d_internal_complex_scale_f(_a, p_down - ea);
+        const float b = d_internal_complex_scale_f(_b, -eb);
+        const float c = d_internal_complex_scale_f(_c, q_down - ec);
+        const float d = d_internal_complex_scale_f(_d, -ed);
+
+#if D_MATH_FLT_EVAL_WIDE
+        result.value = d_internal_complex_dot_wide_f(a, b, c, d);
+#else  // D_MATH_FLT_EVAL_WIDE
+        result.value = d_internal_complex_dot_pair_f(a, b, c, d);
+#endif  // D_MATH_FLT_EVAL_WIDE
+    }
+
+    return result;
+}
+
+// d_internal_complex_dot_far_f
+//   _a _b + _c _d for any finite values, d_internal_complex_dot_scaled_f's sum
+// rounded and scaled back.
+D_CONSTEXPR_CPP14_INLINE float
+d_internal_complex_dot_far_f(
+    float _a,
+    float _b,
+    float _c,
+    float _d
+)
+{
+    const struct dj_internal_complex_scaled_sum_f sum =
+        d_internal_complex_dot_scaled_f(_a, _b, _c, _d);
+
+#if D_MATH_FLT_EVAL_WIDE
+    return d_internal_complex_scale_f(
+        d_internal_math_round_pair_f(sum.value.high, sum.value.low),
+        sum.exponent);
+#else  // D_MATH_FLT_EVAL_WIDE
+    return d_internal_complex_scale_f(sum.value.high, sum.exponent);
+#endif  // D_MATH_FLT_EVAL_WIDE
+}
+
 // d_internal_complex_magnitude_exponent_f
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
@@ -538,22 +631,18 @@ d_internal_complex_scaled_by_f(
 }
 
 // d_internal_complex_mul_finite_f
-//   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
-// either leaves the safe range, the parts by d_internal_complex_dot_f, the
-// result scaled back.
+//   _z _w, both finite: the parts by d_internal_complex_dot_f where both
+// operands are in the safe range, and otherwise by
+// d_internal_complex_dot_far_f.
 D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_mul_finite_f(
     struct dj_complex_f _z,
     struct dj_complex_f _w
 )
 {
-    // within the safe range, or a zero operand: the parts as they are
-    if ( ( (d_internal_complex_safe_f(_z)) &&
-           (d_internal_complex_safe_f(_w)) )  ||
-         ( (_z.part[0] == (float)0) &&
-           (_z.part[1] == (float)0) )         ||
-         ( (_w.part[0] == (float)0) &&
-           (_w.part[1] == (float)0) ) )
+    // within the safe range: the parts as they are
+    if ( (d_internal_complex_safe_f(_z)) &&
+         (d_internal_complex_safe_f(_w)) )
     {
         return d_internal_complex_make_f(
             d_internal_complex_dot_f(_z.part[0], _w.part[0],
@@ -562,21 +651,11 @@ d_internal_complex_mul_finite_f(
                                      _z.part[1], _w.part[0]));
     }
 
-    {
-        // each operand's larger part into [1, 2); what lies far below it
-        // may underflow in the products, under 2^-2P of the result
-        const int ez = d_internal_complex_magnitude_exponent_f(_z);
-        const int ew = d_internal_complex_magnitude_exponent_f(_w);
-        const struct dj_complex_f z = d_internal_complex_scaled_by_f(_z, -ez);
-        const struct dj_complex_f w = d_internal_complex_scaled_by_f(_w, -ew);
-        const struct dj_complex_f p = d_internal_complex_make_f(
-            d_internal_complex_dot_f(z.part[0], w.part[0],
-                                     -z.part[1], w.part[1]),
-            d_internal_complex_dot_f(z.part[0], w.part[1],
-                                     z.part[1], w.part[0]));
-
-        return d_internal_complex_scaled_by_f(p, ez + ew);
-    }
+    return d_internal_complex_make_f(
+        d_internal_complex_dot_far_f(_z.part[0], _w.part[0],
+                                     -_z.part[1], _w.part[1]),
+        d_internal_complex_dot_far_f(_z.part[0], _w.part[1],
+                                     _z.part[1], _w.part[0]));
 }
 
 // d_internal_complex_unit_or_zero_f
@@ -756,13 +835,33 @@ d_complex_mul_f(
     }
 }
 
+// d_internal_complex_level_f
+//   whether each part of _z is 0 or, in _scaled, which is _z with its larger
+// part taken into [1, 2), no less than EPSILON^2: so that no part was lost to
+// the scale, and Dekker's product of two such parts keeps its low one.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_complex_level_f(
+    struct dj_complex_f _z,
+    struct dj_complex_f _scaled
+)
+{
+    const float least = FLT_EPSILON * FLT_EPSILON;
+
+    return ( ( (_z.part[0] == (float)0) ||
+               (d_internal_complex_abs_f(_scaled.part[0]) >= least) ) &&
+             ( (_z.part[1] == (float)0) ||
+               (d_internal_complex_abs_f(_scaled.part[1]) >= least) ) );
+}
+
 // d_internal_complex_div_finite_f
 //   _z / _w, both finite and _w not 0: both scaled to a larger part in
-// [1, 2), so that the squared modulus n of _w lies in [1, 8) and every
-// product below is exact; the numerator's parts as pairs, each over n by
-// d_internal_complex_over_f, the result scaled back by the operands'
-// exponents. Where a target evaluates float and double wider than their
-// types, n and the numerator are long double pairs, as in
+// [1, 2), so that the squared modulus n of _w, a pair, lies in [1, 8), which a
+// lesser part lost to that scale is too small to change; the numerator's parts
+// as pairs, each with its power of 2: of the scaled operands, where no part is
+// far below the other, and otherwise of the parts as they are, by
+// d_internal_complex_dot_scaled_f; each over n by d_internal_complex_over_f,
+// and scaled by the powers of 2 left. Where a target evaluates float and double
+// wider than their types, n and the numerator are long double pairs, as in
 // d_internal_complex_dot_wide_f, and each quotient the _over_wide one's.
 D_CONSTEXPR_CPP14_INLINE struct dj_complex_f
 d_internal_complex_div_finite_f(
@@ -770,59 +869,80 @@ d_internal_complex_div_finite_f(
     struct dj_complex_f _w
 )
 {
+    struct dj_internal_complex_scaled_sum_f re = { { 0, 0 }, 0 };
+    struct dj_internal_complex_scaled_sum_f im = { { 0, 0 }, 0 };
     const int ew = d_internal_complex_magnitude_exponent_f(_w);
     const struct dj_complex_f w = d_internal_complex_scaled_by_f(_w, -ew);
     const bool zero = ( (_z.part[0] == (float)0) &&
                         (_z.part[1] == (float)0) );
     const int ez = zero ? 0 : d_internal_complex_magnitude_exponent_f(_z);
     const struct dj_complex_f z = d_internal_complex_scaled_by_f(_z, -ez);
+
+    // the numerator (a + bi)(c - di)
+    if ( (d_internal_complex_level_f(_z, z)) &&
+         (d_internal_complex_level_f(_w, w)) )
+    {
 #if D_MATH_FLT_EVAL_WIDE
-    // n = c^2 + d^2, exactly as a long double pair, then one pair again
-    const struct dj_internal_math_pair_ldbl cc =
-        d_internal_math_product_exact_ldbl((long double)w.part[0],
-                                           (long double)w.part[0]);
-    const struct dj_internal_math_pair_ldbl dd =
-        d_internal_math_product_exact_ldbl((long double)w.part[1],
-                                           (long double)w.part[1]);
-    const struct dj_internal_math_pair_ldbl n0 =
-        d_internal_math_two_sum_ldbl(cc.high, dd.high);
-    const struct dj_internal_math_pair_ldbl n =
-        d_internal_math_two_sum_ldbl(n0.high, n0.low + (cc.low + dd.low));
-    // the numerator (a + bi)(c - di), each part a long double pair
-    const struct dj_internal_math_pair_ldbl re =
-        d_internal_complex_dot_wide_f(z.part[0], w.part[0],
-                                      z.part[1], w.part[1]);
-    const struct dj_internal_math_pair_ldbl im =
-        d_internal_complex_dot_wide_f(z.part[1], w.part[0],
-                                      -z.part[0], w.part[1]);
-
-    return d_internal_complex_scaled_by_f(
-        d_internal_complex_make_f(d_internal_complex_over_wide_f(re, n),
-                                  d_internal_complex_over_wide_f(im, n)),
-        ez - ew);
+        re.value = d_internal_complex_dot_wide_f(z.part[0], w.part[0],
+                                                 z.part[1], w.part[1]);
+        im.value = d_internal_complex_dot_wide_f(z.part[1], w.part[0],
+                                                 -z.part[0], w.part[1]);
 #else  // D_MATH_FLT_EVAL_WIDE
-    // n = c^2 + d^2, exactly as high + low, then one pair again
-    const struct dj_internal_math_pair_f cc =
-        d_internal_complex_product_f(w.part[0], w.part[0]);
-    const struct dj_internal_math_pair_f dd =
-        d_internal_complex_product_f(w.part[1], w.part[1]);
-    const struct dj_internal_math_pair_f n0 =
-        d_internal_complex_two_sum_f(cc.high, dd.high);
-    const struct dj_internal_math_pair_f n =
-        d_internal_complex_two_sum_f(n0.high, n0.low + (cc.low + dd.low));
-    // the numerator (a + bi)(c - di), each part a pair
-    const struct dj_internal_math_pair_f re =
-        d_internal_complex_dot_pair_f(z.part[0], w.part[0],
-                                      z.part[1], w.part[1]);
-    const struct dj_internal_math_pair_f im =
-        d_internal_complex_dot_pair_f(z.part[1], w.part[0],
-                                      -z.part[0], w.part[1]);
-
-    return d_internal_complex_scaled_by_f(
-        d_internal_complex_make_f(d_internal_complex_over_f(re, n),
-                                  d_internal_complex_over_f(im, n)),
-        ez - ew);
+        re.value = d_internal_complex_dot_pair_f(z.part[0], w.part[0],
+                                                 z.part[1], w.part[1]);
+        im.value = d_internal_complex_dot_pair_f(z.part[1], w.part[0],
+                                                 -z.part[0], w.part[1]);
 #endif  // D_MATH_FLT_EVAL_WIDE
+        re.exponent = ez + ew;
+        im.exponent = ez + ew;
+    }
+    else
+    {
+        re = d_internal_complex_dot_scaled_f(_z.part[0], _w.part[0],
+                                             _z.part[1], _w.part[1]);
+        im = d_internal_complex_dot_scaled_f(_z.part[1], _w.part[0],
+                                             -_z.part[0], _w.part[1]);
+    }
+
+    {
+#if D_MATH_FLT_EVAL_WIDE
+        // n = c^2 + d^2, exactly as a long double pair, then one pair again
+        const struct dj_internal_math_pair_ldbl cc =
+            d_internal_math_product_exact_ldbl((long double)w.part[0],
+                                               (long double)w.part[0]);
+        const struct dj_internal_math_pair_ldbl dd =
+            d_internal_math_product_exact_ldbl((long double)w.part[1],
+                                               (long double)w.part[1]);
+        const struct dj_internal_math_pair_ldbl n0 =
+            d_internal_math_two_sum_ldbl(cc.high, dd.high);
+        const struct dj_internal_math_pair_ldbl n =
+            d_internal_math_two_sum_ldbl(n0.high, n0.low + (cc.low + dd.low));
+
+        return d_internal_complex_make_f(
+            d_internal_complex_scale_f(
+                d_internal_complex_over_wide_f(re.value, n),
+                re.exponent - (2 * ew)),
+            d_internal_complex_scale_f(
+                d_internal_complex_over_wide_f(im.value, n),
+                im.exponent - (2 * ew)));
+#else  // D_MATH_FLT_EVAL_WIDE
+        // n = c^2 + d^2, exactly as high + low, then one pair again
+        const struct dj_internal_math_pair_f cc =
+            d_internal_complex_product_f(w.part[0], w.part[0]);
+        const struct dj_internal_math_pair_f dd =
+            d_internal_complex_product_f(w.part[1], w.part[1]);
+        const struct dj_internal_math_pair_f n0 =
+            d_internal_complex_two_sum_f(cc.high, dd.high);
+        const struct dj_internal_math_pair_f n =
+            d_internal_complex_two_sum_f(n0.high, n0.low + (cc.low + dd.low));
+
+        return d_internal_complex_make_f(
+            d_internal_complex_scale_f(d_internal_complex_over_f(re.value, n),
+                                       re.exponent - (2 * ew)),
+            d_internal_complex_scale_f(d_internal_complex_over_f(im.value, n),
+                                       im.exponent - (2 * ew)));
+#endif  // D_MATH_FLT_EVAL_WIDE
+    }
 }
 
 // d_complex_div_f
@@ -1036,12 +1156,13 @@ d_internal_complex_swapped_f(
 // Dekker's product and two-sum, rounded once (Kahan's way, its error within
 // 2 ulps of each part); a quotient multiplies by the conjugate over the
 // squared modulus, each sum so formed, the denominator's low part kept. The
-// operands are first scaled by powers of 2 so that no square or product
-// overflows or loses its low part to underflow, and the result scaled back
-// once. A zero part takes the sign the textbook formula gives it, a
-// quotient's as a product's (S382), and an infinity C99's Annex G's
-// recovery (G.5.1, its examples), so that an infinite operand gives an
-// infinity where the formula's terms are NaN.
+// factors are scaled by powers of 2 where a square or a product could
+// overflow or lose its low part to underflow, each by its own, so that a
+// part far below the other is kept, and the result scaled back once. A zero
+// part takes the sign the textbook formula gives it, a quotient's as a
+// product's (S382), and an infinity C99's Annex G's recovery
+// (G.5.1, its examples), so that an infinite operand gives an infinity where
+// the formula's terms are NaN.
 
 // d_internal_complex_make_dbl
 //   the complex number _x + _y i.
@@ -1372,6 +1493,98 @@ d_internal_complex_scale_dbl(
     return value * d_internal_math_pow2_dbl(left);
 }
 
+// dj_internal_complex_scaled_sum_dbl
+//   struct: a sum of products as d_internal_complex_dot_scaled_dbl forms it: a
+// pair, to be taken times 2^exponent.
+struct dj_internal_complex_scaled_sum_dbl
+{
+#if D_MATH_DBL_EVAL_WIDE
+    struct dj_internal_math_pair_ldbl value;  // the sum, over 2^exponent
+#else  // D_MATH_DBL_EVAL_WIDE
+    struct dj_internal_math_pair_dbl value;  // the sum, over 2^exponent
+#endif  // D_MATH_DBL_EVAL_WIDE
+    int exponent;
+};
+
+// d_internal_complex_dot_scaled_dbl
+//   _a _b + _c _d for any finite values, as d_internal_complex_dot_pair_dbl and
+// _dot_wide form it: each factor taken into [1, 2) by its own power of 2, and
+// the lesser product put below the greater by their distance, which past
+// 2^-3P only its sign is felt through and which stops there. So no product
+// overflows or loses its low part, and none is lost beside a greater one that
+// belongs to the other part. Where both are 0 the sum is the formula's zero.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_complex_scaled_sum_dbl
+d_internal_complex_dot_scaled_dbl(
+    double _a,
+    double _b,
+    double _c,
+    double _d
+)
+{
+    struct dj_internal_complex_scaled_sum_dbl result = { { 0, 0 }, 0 };
+    const bool p_zero = ( (_a == (double)0) ||
+                          (_b == (double)0) );
+    const bool q_zero = ( (_c == (double)0) ||
+                          (_d == (double)0) );
+    const int  ea     = (_a == (double)0) ?
+                        0 : d_internal_complex_exponent_dbl(_a);
+    const int  eb     = (_b == (double)0) ?
+                        0 : d_internal_complex_exponent_dbl(_b);
+    const int  ec     = (_c == (double)0) ?
+                        0 : d_internal_complex_exponent_dbl(_c);
+    const int  ed     = (_d == (double)0) ?
+                        0 : d_internal_complex_exponent_dbl(_d);
+    const int  least  = -(3 * DBL_MANT_DIG);
+    // each product's distance above the other, 0 beside a product that is 0
+    const int  apart  = ( (p_zero) ||
+                          (q_zero) ) ? 0 : ((ea + eb) - (ec + ed));
+    // how far below the greater each is put
+    const int  p_down = (apart >= 0) ? 0 : ((apart > least) ? apart : least);
+    const int  q_down = (apart <= 0) ? 0 : ((-apart > least) ? -apart : least);
+
+    result.exponent = ( (p_zero) ||
+                        ( (!q_zero) &&
+                          (apart < 0) ) ) ? (ec + ed) : (ea + eb);
+
+    {
+        const double a = d_internal_complex_scale_dbl(_a, p_down - ea);
+        const double b = d_internal_complex_scale_dbl(_b, -eb);
+        const double c = d_internal_complex_scale_dbl(_c, q_down - ec);
+        const double d = d_internal_complex_scale_dbl(_d, -ed);
+
+#if D_MATH_DBL_EVAL_WIDE
+        result.value = d_internal_complex_dot_wide_dbl(a, b, c, d);
+#else  // D_MATH_DBL_EVAL_WIDE
+        result.value = d_internal_complex_dot_pair_dbl(a, b, c, d);
+#endif  // D_MATH_DBL_EVAL_WIDE
+    }
+
+    return result;
+}
+
+// d_internal_complex_dot_far_dbl
+//   _a _b + _c _d for any finite values, d_internal_complex_dot_scaled_dbl's
+// sum rounded and scaled back.
+D_CONSTEXPR_CPP14_INLINE double
+d_internal_complex_dot_far_dbl(
+    double _a,
+    double _b,
+    double _c,
+    double _d
+)
+{
+    const struct dj_internal_complex_scaled_sum_dbl sum =
+        d_internal_complex_dot_scaled_dbl(_a, _b, _c, _d);
+
+#if D_MATH_DBL_EVAL_WIDE
+    return d_internal_complex_scale_dbl(
+        d_internal_math_round_pair_dbl(sum.value.high, sum.value.low),
+        sum.exponent);
+#else  // D_MATH_DBL_EVAL_WIDE
+    return d_internal_complex_scale_dbl(sum.value.high, sum.exponent);
+#endif  // D_MATH_DBL_EVAL_WIDE
+}
+
 // d_internal_complex_magnitude_exponent_dbl
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
@@ -1437,22 +1650,18 @@ d_internal_complex_scaled_by_dbl(
 }
 
 // d_internal_complex_mul_finite_dbl
-//   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
-// either leaves the safe range, the parts by d_internal_complex_dot_dbl, the
-// result scaled back.
+//   _z _w, both finite: the parts by d_internal_complex_dot_dbl where both
+// operands are in the safe range, and otherwise by
+// d_internal_complex_dot_far_dbl.
 D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_mul_finite_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
 )
 {
-    // within the safe range, or a zero operand: the parts as they are
-    if ( ( (d_internal_complex_safe_dbl(_z)) &&
-           (d_internal_complex_safe_dbl(_w)) )  ||
-         ( (_z.part[0] == (double)0) &&
-           (_z.part[1] == (double)0) )          ||
-         ( (_w.part[0] == (double)0) &&
-           (_w.part[1] == (double)0) ) )
+    // within the safe range: the parts as they are
+    if ( (d_internal_complex_safe_dbl(_z)) &&
+         (d_internal_complex_safe_dbl(_w)) )
     {
         return d_internal_complex_make_dbl(
             d_internal_complex_dot_dbl(_z.part[0], _w.part[0],
@@ -1461,23 +1670,11 @@ d_internal_complex_mul_finite_dbl(
                                        _z.part[1], _w.part[0]));
     }
 
-    {
-        // each operand's larger part into [1, 2); what lies far below it
-        // may underflow in the products, under 2^-2P of the result
-        const int ez = d_internal_complex_magnitude_exponent_dbl(_z);
-        const int ew = d_internal_complex_magnitude_exponent_dbl(_w);
-        const struct dj_complex_dbl z =
-            d_internal_complex_scaled_by_dbl(_z, -ez);
-        const struct dj_complex_dbl w =
-            d_internal_complex_scaled_by_dbl(_w, -ew);
-        const struct dj_complex_dbl p = d_internal_complex_make_dbl(
-            d_internal_complex_dot_dbl(z.part[0], w.part[0],
-                                       -z.part[1], w.part[1]),
-            d_internal_complex_dot_dbl(z.part[0], w.part[1],
-                                       z.part[1], w.part[0]));
-
-        return d_internal_complex_scaled_by_dbl(p, ez + ew);
-    }
+    return d_internal_complex_make_dbl(
+        d_internal_complex_dot_far_dbl(_z.part[0], _w.part[0],
+                                       -_z.part[1], _w.part[1]),
+        d_internal_complex_dot_far_dbl(_z.part[0], _w.part[1],
+                                       _z.part[1], _w.part[0]));
 }
 
 // d_internal_complex_unit_or_zero_dbl
@@ -1657,73 +1854,117 @@ d_complex_mul_dbl(
     }
 }
 
+// d_internal_complex_level_dbl
+//   whether each part of _z is 0 or, in _scaled, which is _z with its larger
+// part taken into [1, 2), no less than EPSILON^2: so that no part was lost to
+// the scale, and Dekker's product of two such parts keeps its low one.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_complex_level_dbl(
+    struct dj_complex_dbl _z,
+    struct dj_complex_dbl _scaled
+)
+{
+    const double least = DBL_EPSILON * DBL_EPSILON;
+
+    return ( ( (_z.part[0] == (double)0) ||
+               (d_internal_complex_abs_dbl(_scaled.part[0]) >= least) ) &&
+             ( (_z.part[1] == (double)0) ||
+               (d_internal_complex_abs_dbl(_scaled.part[1]) >= least) ) );
+}
+
 // d_internal_complex_div_finite_dbl
 //   _z / _w, both finite and _w not 0: both scaled to a larger part in
-// [1, 2), so that the squared modulus n of _w lies in [1, 8) and every
-// product below is exact; the numerator's parts as pairs, each over n by
-// d_internal_complex_over_dbl, the result scaled back by the operands'
-// exponents. Where a target evaluates float and double wider than their
-// types, n and the numerator are long double pairs, as in
-// d_internal_complex_dot_wide_dbl, and each quotient the _over_wide one's.
+// [1, 2), so that the squared modulus n of _w, a pair, lies in [1, 8), which a
+// lesser part lost to that scale is too small to change; the numerator's parts
+// as pairs, each with its power of 2: of the scaled operands, where no part is
+// far below the other, and otherwise of the parts as they are, by
+// d_internal_complex_dot_scaled_dbl; each over n by
+// d_internal_complex_over_dbl, and scaled by the powers of 2 left. Where a
+// target evaluates float and double wider than their types, n and the numerator
+// are long double pairs, as in d_internal_complex_dot_wide_dbl, and each
+// quotient the _over_wide one's.
 D_CONSTEXPR_CPP14_INLINE struct dj_complex_dbl
 d_internal_complex_div_finite_dbl(
     struct dj_complex_dbl _z,
     struct dj_complex_dbl _w
 )
 {
+    struct dj_internal_complex_scaled_sum_dbl re = { { 0, 0 }, 0 };
+    struct dj_internal_complex_scaled_sum_dbl im = { { 0, 0 }, 0 };
     const int ew = d_internal_complex_magnitude_exponent_dbl(_w);
     const struct dj_complex_dbl w = d_internal_complex_scaled_by_dbl(_w, -ew);
     const bool zero = ( (_z.part[0] == (double)0) &&
                         (_z.part[1] == (double)0) );
     const int ez = zero ? 0 : d_internal_complex_magnitude_exponent_dbl(_z);
     const struct dj_complex_dbl z = d_internal_complex_scaled_by_dbl(_z, -ez);
+
+    // the numerator (a + bi)(c - di)
+    if ( (d_internal_complex_level_dbl(_z, z)) &&
+         (d_internal_complex_level_dbl(_w, w)) )
+    {
 #if D_MATH_DBL_EVAL_WIDE
-    // n = c^2 + d^2, exactly as a long double pair, then one pair again
-    const struct dj_internal_math_pair_ldbl cc =
-        d_internal_math_product_exact_ldbl((long double)w.part[0],
-                                           (long double)w.part[0]);
-    const struct dj_internal_math_pair_ldbl dd =
-        d_internal_math_product_exact_ldbl((long double)w.part[1],
-                                           (long double)w.part[1]);
-    const struct dj_internal_math_pair_ldbl n0 =
-        d_internal_math_two_sum_ldbl(cc.high, dd.high);
-    const struct dj_internal_math_pair_ldbl n =
-        d_internal_math_two_sum_ldbl(n0.high, n0.low + (cc.low + dd.low));
-    // the numerator (a + bi)(c - di), each part a long double pair
-    const struct dj_internal_math_pair_ldbl re =
-        d_internal_complex_dot_wide_dbl(z.part[0], w.part[0],
-                                        z.part[1], w.part[1]);
-    const struct dj_internal_math_pair_ldbl im =
-        d_internal_complex_dot_wide_dbl(z.part[1], w.part[0],
-                                        -z.part[0], w.part[1]);
-
-    return d_internal_complex_scaled_by_dbl(
-        d_internal_complex_make_dbl(d_internal_complex_over_wide_dbl(re, n),
-                                    d_internal_complex_over_wide_dbl(im, n)),
-        ez - ew);
+        re.value = d_internal_complex_dot_wide_dbl(z.part[0], w.part[0],
+                                                   z.part[1], w.part[1]);
+        im.value = d_internal_complex_dot_wide_dbl(z.part[1], w.part[0],
+                                                   -z.part[0], w.part[1]);
 #else  // D_MATH_DBL_EVAL_WIDE
-    // n = c^2 + d^2, exactly as high + low, then one pair again
-    const struct dj_internal_math_pair_dbl cc =
-        d_internal_complex_product_dbl(w.part[0], w.part[0]);
-    const struct dj_internal_math_pair_dbl dd =
-        d_internal_complex_product_dbl(w.part[1], w.part[1]);
-    const struct dj_internal_math_pair_dbl n0 =
-        d_internal_complex_two_sum_dbl(cc.high, dd.high);
-    const struct dj_internal_math_pair_dbl n =
-        d_internal_complex_two_sum_dbl(n0.high, n0.low + (cc.low + dd.low));
-    // the numerator (a + bi)(c - di), each part a pair
-    const struct dj_internal_math_pair_dbl re =
-        d_internal_complex_dot_pair_dbl(z.part[0], w.part[0],
-                                        z.part[1], w.part[1]);
-    const struct dj_internal_math_pair_dbl im =
-        d_internal_complex_dot_pair_dbl(z.part[1], w.part[0],
-                                        -z.part[0], w.part[1]);
-
-    return d_internal_complex_scaled_by_dbl(
-        d_internal_complex_make_dbl(d_internal_complex_over_dbl(re, n),
-                                    d_internal_complex_over_dbl(im, n)),
-        ez - ew);
+        re.value = d_internal_complex_dot_pair_dbl(z.part[0], w.part[0],
+                                                   z.part[1], w.part[1]);
+        im.value = d_internal_complex_dot_pair_dbl(z.part[1], w.part[0],
+                                                   -z.part[0], w.part[1]);
 #endif  // D_MATH_DBL_EVAL_WIDE
+        re.exponent = ez + ew;
+        im.exponent = ez + ew;
+    }
+    else
+    {
+        re = d_internal_complex_dot_scaled_dbl(_z.part[0], _w.part[0],
+                                               _z.part[1], _w.part[1]);
+        im = d_internal_complex_dot_scaled_dbl(_z.part[1], _w.part[0],
+                                               -_z.part[0], _w.part[1]);
+    }
+
+    {
+#if D_MATH_DBL_EVAL_WIDE
+        // n = c^2 + d^2, exactly as a long double pair, then one pair again
+        const struct dj_internal_math_pair_ldbl cc =
+            d_internal_math_product_exact_ldbl((long double)w.part[0],
+                                               (long double)w.part[0]);
+        const struct dj_internal_math_pair_ldbl dd =
+            d_internal_math_product_exact_ldbl((long double)w.part[1],
+                                               (long double)w.part[1]);
+        const struct dj_internal_math_pair_ldbl n0 =
+            d_internal_math_two_sum_ldbl(cc.high, dd.high);
+        const struct dj_internal_math_pair_ldbl n =
+            d_internal_math_two_sum_ldbl(n0.high, n0.low + (cc.low + dd.low));
+
+        return d_internal_complex_make_dbl(
+            d_internal_complex_scale_dbl(
+                d_internal_complex_over_wide_dbl(re.value, n),
+                re.exponent - (2 * ew)),
+            d_internal_complex_scale_dbl(
+                d_internal_complex_over_wide_dbl(im.value, n),
+                im.exponent - (2 * ew)));
+#else  // D_MATH_DBL_EVAL_WIDE
+        // n = c^2 + d^2, exactly as high + low, then one pair again
+        const struct dj_internal_math_pair_dbl cc =
+            d_internal_complex_product_dbl(w.part[0], w.part[0]);
+        const struct dj_internal_math_pair_dbl dd =
+            d_internal_complex_product_dbl(w.part[1], w.part[1]);
+        const struct dj_internal_math_pair_dbl n0 =
+            d_internal_complex_two_sum_dbl(cc.high, dd.high);
+        const struct dj_internal_math_pair_dbl n =
+            d_internal_complex_two_sum_dbl(n0.high, n0.low + (cc.low + dd.low));
+
+        return d_internal_complex_make_dbl(
+            d_internal_complex_scale_dbl(
+                d_internal_complex_over_dbl(re.value, n),
+                re.exponent - (2 * ew)),
+            d_internal_complex_scale_dbl(
+                d_internal_complex_over_dbl(im.value, n),
+                im.exponent - (2 * ew)));
+#endif  // D_MATH_DBL_EVAL_WIDE
+    }
 }
 
 // d_complex_div_dbl
@@ -1938,12 +2179,13 @@ d_internal_complex_swapped_dbl(
 // Dekker's product and two-sum, rounded once (Kahan's way, its error within
 // 2 ulps of each part); a quotient multiplies by the conjugate over the
 // squared modulus, each sum so formed, the denominator's low part kept. The
-// operands are first scaled by powers of 2 so that no square or product
-// overflows or loses its low part to underflow, and the result scaled back
-// once. A zero part takes the sign the textbook formula gives it, a
-// quotient's as a product's (S382), and an infinity C99's Annex G's
-// recovery (G.5.1, its examples), so that an infinite operand gives an
-// infinity where the formula's terms are NaN.
+// factors are scaled by powers of 2 where a square or a product could
+// overflow or lose its low part to underflow, each by its own, so that a
+// part far below the other is kept, and the result scaled back once. A zero
+// part takes the sign the textbook formula gives it, a quotient's as a
+// product's (S382), and an infinity C99's Annex G's recovery
+// (G.5.1, its examples), so that an infinite operand gives an infinity where
+// the formula's terms are NaN.
 
 // d_internal_complex_make_ldbl
 //   the complex number _x + _y i.
@@ -2195,6 +2437,84 @@ d_internal_complex_scale_ldbl(
     return value * d_internal_math_pow2_ldbl(left);
 }
 
+// dj_internal_complex_scaled_sum_ldbl
+//   struct: a sum of products as d_internal_complex_dot_scaled_ldbl forms it: a
+// pair, to be taken times 2^exponent.
+struct dj_internal_complex_scaled_sum_ldbl
+{
+    struct dj_internal_math_pair_ldbl value;  // the sum, over 2^exponent
+    int exponent;
+};
+
+// d_internal_complex_dot_scaled_ldbl
+//   _a _b + _c _d for any finite values, as d_internal_complex_dot_pair_ldbl
+// and _dot_wide form it: each factor taken into [1, 2) by its own power of 2,
+// and the lesser product put below the greater by their distance, which past
+// 2^-3P only its sign is felt through and which stops there. So no product
+// overflows or loses its low part, and none is lost beside a greater one that
+// belongs to the other part. Where both are 0 the sum is the formula's zero.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_complex_scaled_sum_ldbl
+d_internal_complex_dot_scaled_ldbl(
+    long double _a,
+    long double _b,
+    long double _c,
+    long double _d
+)
+{
+    struct dj_internal_complex_scaled_sum_ldbl result = { { 0, 0 }, 0 };
+    const bool p_zero = ( (_a == (long double)0) ||
+                          (_b == (long double)0) );
+    const bool q_zero = ( (_c == (long double)0) ||
+                          (_d == (long double)0) );
+    const int  ea     = (_a == (long double)0) ?
+                        0 : d_internal_complex_exponent_ldbl(_a);
+    const int  eb     = (_b == (long double)0) ?
+                        0 : d_internal_complex_exponent_ldbl(_b);
+    const int  ec     = (_c == (long double)0) ?
+                        0 : d_internal_complex_exponent_ldbl(_c);
+    const int  ed     = (_d == (long double)0) ?
+                        0 : d_internal_complex_exponent_ldbl(_d);
+    const int  least  = -(3 * LDBL_MANT_DIG);
+    // each product's distance above the other, 0 beside a product that is 0
+    const int  apart  = ( (p_zero) ||
+                          (q_zero) ) ? 0 : ((ea + eb) - (ec + ed));
+    // how far below the greater each is put
+    const int  p_down = (apart >= 0) ? 0 : ((apart > least) ? apart : least);
+    const int  q_down = (apart <= 0) ? 0 : ((-apart > least) ? -apart : least);
+
+    result.exponent = ( (p_zero) ||
+                        ( (!q_zero) &&
+                          (apart < 0) ) ) ? (ec + ed) : (ea + eb);
+
+    {
+        const long double a = d_internal_complex_scale_ldbl(_a, p_down - ea);
+        const long double b = d_internal_complex_scale_ldbl(_b, -eb);
+        const long double c = d_internal_complex_scale_ldbl(_c, q_down - ec);
+        const long double d = d_internal_complex_scale_ldbl(_d, -ed);
+
+        result.value = d_internal_complex_dot_pair_ldbl(a, b, c, d);
+    }
+
+    return result;
+}
+
+// d_internal_complex_dot_far_ldbl
+//   _a _b + _c _d for any finite values, d_internal_complex_dot_scaled_ldbl's
+// sum rounded and scaled back.
+D_CONSTEXPR_CPP14_INLINE long double
+d_internal_complex_dot_far_ldbl(
+    long double _a,
+    long double _b,
+    long double _c,
+    long double _d
+)
+{
+    const struct dj_internal_complex_scaled_sum_ldbl sum =
+        d_internal_complex_dot_scaled_ldbl(_a, _b, _c, _d);
+
+    return d_internal_complex_scale_ldbl(sum.value.high, sum.exponent);
+}
+
 // d_internal_complex_magnitude_exponent_ldbl
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
@@ -2260,22 +2580,18 @@ d_internal_complex_scaled_by_ldbl(
 }
 
 // d_internal_complex_mul_finite_ldbl
-//   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
-// either leaves the safe range, the parts by d_internal_complex_dot_ldbl, the
-// result scaled back.
+//   _z _w, both finite: the parts by d_internal_complex_dot_ldbl where both
+// operands are in the safe range, and otherwise by
+// d_internal_complex_dot_far_ldbl.
 D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_mul_finite_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
 {
-    // within the safe range, or a zero operand: the parts as they are
-    if ( ( (d_internal_complex_safe_ldbl(_z)) &&
-           (d_internal_complex_safe_ldbl(_w)) )  ||
-         ( (_z.part[0] == (long double)0) &&
-           (_z.part[1] == (long double)0) )      ||
-         ( (_w.part[0] == (long double)0) &&
-           (_w.part[1] == (long double)0) ) )
+    // within the safe range: the parts as they are
+    if ( (d_internal_complex_safe_ldbl(_z)) &&
+         (d_internal_complex_safe_ldbl(_w)) )
     {
         return d_internal_complex_make_ldbl(
             d_internal_complex_dot_ldbl(_z.part[0], _w.part[0],
@@ -2284,23 +2600,11 @@ d_internal_complex_mul_finite_ldbl(
                                         _z.part[1], _w.part[0]));
     }
 
-    {
-        // each operand's larger part into [1, 2); what lies far below it
-        // may underflow in the products, under 2^-2P of the result
-        const int ez = d_internal_complex_magnitude_exponent_ldbl(_z);
-        const int ew = d_internal_complex_magnitude_exponent_ldbl(_w);
-        const struct dj_complex_ldbl z =
-            d_internal_complex_scaled_by_ldbl(_z, -ez);
-        const struct dj_complex_ldbl w =
-            d_internal_complex_scaled_by_ldbl(_w, -ew);
-        const struct dj_complex_ldbl p = d_internal_complex_make_ldbl(
-            d_internal_complex_dot_ldbl(z.part[0], w.part[0],
-                                        -z.part[1], w.part[1]),
-            d_internal_complex_dot_ldbl(z.part[0], w.part[1],
-                                        z.part[1], w.part[0]));
-
-        return d_internal_complex_scaled_by_ldbl(p, ez + ew);
-    }
+    return d_internal_complex_make_ldbl(
+        d_internal_complex_dot_far_ldbl(_z.part[0], _w.part[0],
+                                        -_z.part[1], _w.part[1]),
+        d_internal_complex_dot_far_ldbl(_z.part[0], _w.part[1],
+                                        _z.part[1], _w.part[0]));
 }
 
 // d_internal_complex_unit_or_zero_ldbl
@@ -2485,47 +2789,89 @@ d_complex_mul_ldbl(
     }
 }
 
+// d_internal_complex_level_ldbl
+//   whether each part of _z is 0 or, in _scaled, which is _z with its larger
+// part taken into [1, 2), no less than EPSILON^2: so that no part was lost to
+// the scale, and Dekker's product of two such parts keeps its low one.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_complex_level_ldbl(
+    struct dj_complex_ldbl _z,
+    struct dj_complex_ldbl _scaled
+)
+{
+    const long double least = LDBL_EPSILON * LDBL_EPSILON;
+
+    return ( ( (_z.part[0] == (long double)0) ||
+               (d_internal_complex_abs_ldbl(_scaled.part[0]) >= least) ) &&
+             ( (_z.part[1] == (long double)0) ||
+               (d_internal_complex_abs_ldbl(_scaled.part[1]) >= least) ) );
+}
+
 // d_internal_complex_div_finite_ldbl
 //   _z / _w, both finite and _w not 0: both scaled to a larger part in
-// [1, 2), so that the squared modulus n of _w lies in [1, 8) and every
-// product below is exact; the numerator's parts as pairs, each over n by
-// d_internal_complex_over_ldbl, the result scaled back by the operands'
-// exponents. Where a target evaluates float and double wider than their
-// types, n and the numerator are long double pairs, as in
-// d_internal_complex_dot_wide_ldbl, and each quotient the _over_wide one's.
+// [1, 2), so that the squared modulus n of _w, a pair, lies in [1, 8), which a
+// lesser part lost to that scale is too small to change; the numerator's parts
+// as pairs, each with its power of 2: of the scaled operands, where no part is
+// far below the other, and otherwise of the parts as they are, by
+// d_internal_complex_dot_scaled_ldbl; each over n by
+// d_internal_complex_over_ldbl, and scaled by the powers of 2 left. Where a
+// target evaluates float and double wider than their types, n and the numerator
+// are long double pairs, as in d_internal_complex_dot_wide_ldbl, and each
+// quotient the _over_wide one's.
 D_CONSTEXPR_CPP14_INLINE struct dj_complex_ldbl
 d_internal_complex_div_finite_ldbl(
     struct dj_complex_ldbl _z,
     struct dj_complex_ldbl _w
 )
 {
+    struct dj_internal_complex_scaled_sum_ldbl re = { { 0, 0 }, 0 };
+    struct dj_internal_complex_scaled_sum_ldbl im = { { 0, 0 }, 0 };
     const int ew = d_internal_complex_magnitude_exponent_ldbl(_w);
     const struct dj_complex_ldbl w = d_internal_complex_scaled_by_ldbl(_w, -ew);
     const bool zero = ( (_z.part[0] == (long double)0) &&
                         (_z.part[1] == (long double)0) );
     const int ez = zero ? 0 : d_internal_complex_magnitude_exponent_ldbl(_z);
     const struct dj_complex_ldbl z = d_internal_complex_scaled_by_ldbl(_z, -ez);
-    // n = c^2 + d^2, exactly as high + low, then one pair again
-    const struct dj_internal_math_pair_ldbl cc =
-        d_internal_complex_product_ldbl(w.part[0], w.part[0]);
-    const struct dj_internal_math_pair_ldbl dd =
-        d_internal_complex_product_ldbl(w.part[1], w.part[1]);
-    const struct dj_internal_math_pair_ldbl n0 =
-        d_internal_complex_two_sum_ldbl(cc.high, dd.high);
-    const struct dj_internal_math_pair_ldbl n =
-        d_internal_complex_two_sum_ldbl(n0.high, n0.low + (cc.low + dd.low));
-    // the numerator (a + bi)(c - di), each part a pair
-    const struct dj_internal_math_pair_ldbl re =
-        d_internal_complex_dot_pair_ldbl(z.part[0], w.part[0],
-                                         z.part[1], w.part[1]);
-    const struct dj_internal_math_pair_ldbl im =
-        d_internal_complex_dot_pair_ldbl(z.part[1], w.part[0],
-                                         -z.part[0], w.part[1]);
 
-    return d_internal_complex_scaled_by_ldbl(
-        d_internal_complex_make_ldbl(d_internal_complex_over_ldbl(re, n),
-                                     d_internal_complex_over_ldbl(im, n)),
-        ez - ew);
+    // the numerator (a + bi)(c - di)
+    if ( (d_internal_complex_level_ldbl(_z, z)) &&
+         (d_internal_complex_level_ldbl(_w, w)) )
+    {
+        re.value = d_internal_complex_dot_pair_ldbl(z.part[0], w.part[0],
+                                                    z.part[1], w.part[1]);
+        im.value = d_internal_complex_dot_pair_ldbl(z.part[1], w.part[0],
+                                                    -z.part[0], w.part[1]);
+        re.exponent = ez + ew;
+        im.exponent = ez + ew;
+    }
+    else
+    {
+        re = d_internal_complex_dot_scaled_ldbl(_z.part[0], _w.part[0],
+                                                _z.part[1], _w.part[1]);
+        im = d_internal_complex_dot_scaled_ldbl(_z.part[1], _w.part[0],
+                                                -_z.part[0], _w.part[1]);
+    }
+
+    {
+        // n = c^2 + d^2, exactly as high + low, then one pair again
+        const struct dj_internal_math_pair_ldbl cc =
+            d_internal_complex_product_ldbl(w.part[0], w.part[0]);
+        const struct dj_internal_math_pair_ldbl dd =
+            d_internal_complex_product_ldbl(w.part[1], w.part[1]);
+        const struct dj_internal_math_pair_ldbl n0 =
+            d_internal_complex_two_sum_ldbl(cc.high, dd.high);
+        const struct dj_internal_math_pair_ldbl n =
+            d_internal_complex_two_sum_ldbl(n0.high,
+                                            n0.low + (cc.low + dd.low));
+
+        return d_internal_complex_make_ldbl(
+            d_internal_complex_scale_ldbl(
+                d_internal_complex_over_ldbl(re.value, n),
+                re.exponent - (2 * ew)),
+            d_internal_complex_scale_ldbl(
+                d_internal_complex_over_ldbl(im.value, n),
+                im.exponent - (2 * ew)));
+    }
 }
 
 // d_complex_div_ldbl

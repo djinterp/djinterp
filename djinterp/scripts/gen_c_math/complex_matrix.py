@@ -103,11 +103,70 @@ d_internal_cmat_@S@_less_product(
                                          _c));
 }
 
+// d_internal_cmat_@S@_product_exponent
+//   the greater of _greatest and the binades' sum of _a and _x, finite, which
+// is their product's but for a step; _greatest where either is 0.
+D_CONSTEXPR_CPP14_INLINE int
+d_internal_cmat_@S@_product_exponent(
+    @T@ _a,
+    @T@ _x,
+    int _greatest
+)
+{
+    // no product
+    if ( (_a == (@T@)0) ||
+         (_x == (@T@)0) )
+    {
+        return _greatest;
+    }
+
+    {
+        const int e = d_internal_vec_@S@_exponent_of(_a) +
+                      d_internal_vec_@S@_exponent_of(_x);
+
+        return (e > _greatest) ? e : _greatest;
+    }
+}
+
+// d_internal_cmat_@S@_add_product
+//   *_acc plus _a _x; or, where _apart, plus the product over 2^_greatest, _a
+// scaled by its own binade and _x by what is left, which loses none that is
+// not far below 2^_greatest.
+D_CONSTEXPR_CPP14_INLINE void
+d_internal_cmat_@S@_add_product(
+    struct dj_internal_vec_@S@_acc* _acc,
+    @T@                             _a,
+    @T@                             _x,
+    bool                            _apart,
+    int                             _greatest
+)
+{
+    // as they are
+    if (!_apart)
+    {
+        d_internal_vec_@S@_acc_add(_acc, _a, _x);
+
+        return;
+    }
+
+    // a product that is not 0
+    if ( (_a != (@T@)0) &&
+         (_x != (@T@)0) )
+    {
+        const int k = d_internal_vec_@S@_exponent_of(_a);
+
+        d_internal_vec_@S@_acc_add(_acc,
+                                   d_internal_cplx_@S@_scale(_a, -k),
+                                   d_internal_cplx_@S@_scale(_x, k - _greatest));
+    }
+
+    return;
+}
+
 // d_internal_cmat_@S@_part_products
 //   *_acc plus part _p of _a _x, negated where _minus: the real part's
-// products re re and -im im, the imaginary part's re im and im re, each
-// factor scaled first by 2^-_ka (_a's) or 2^-_kx (_x's) where either is not
-// 0.
+// products re re and -im im, the imaginary part's re im and im re, each over
+// 2^_greatest where _apart (d_internal_cmat_@S@_add_product).
 D_CONSTEXPR_CPP14_INLINE void
 d_internal_cmat_@S@_part_products(
     struct dj_internal_vec_@S@_acc* _acc,
@@ -115,38 +174,25 @@ d_internal_cmat_@S@_part_products(
     bool                            _minus,
     struct dj_cplx_@S@              _a,
     struct dj_cplx_@S@              _x,
-    int                             _ka,
-    int                             _kx
+    bool                            _apart,
+    int                             _greatest
 )
 {
-    const bool scaled = ( (_ka != 0) ||
-                          (_kx != 0) );
-    const @T@  sign   = _minus ? (@T@)-1 : (@T@)1;
-    @T@        ar     = _a.part[0];
-    @T@        ai     = _a.part[1];
-    @T@        xr     = sign * _x.part[0];
-    @T@        xi     = sign * _x.part[1];
-
-    // the factors scaled, where the operands leave the range
-    if (scaled)
-    {
-        ar = d_internal_vec_@S@_scaled(ar, _ka);
-        ai = d_internal_vec_@S@_scaled(ai, _ka);
-        xr = d_internal_vec_@S@_scaled(xr, _kx);
-        xi = d_internal_vec_@S@_scaled(xi, _kx);
-    }
+    const @T@ sign = _minus ? (@T@)-1 : (@T@)1;
+    const @T@ xr   = sign * _x.part[0];
+    const @T@ xi   = sign * _x.part[1];
 
     // the real part: re re less im im
     if (_p == 0)
     {
-        d_internal_vec_@S@_acc_add(_acc, ar, xr);
-        d_internal_vec_@S@_acc_add(_acc, ai, -xi);
+        d_internal_cmat_@S@_add_product(_acc, _a.part[0], xr, _apart, _greatest);
+        d_internal_cmat_@S@_add_product(_acc, _a.part[1], -xi, _apart, _greatest);
     }
     // the imaginary part: re im and im re
     else
     {
-        d_internal_vec_@S@_acc_add(_acc, ar, xi);
-        d_internal_vec_@S@_acc_add(_acc, ai, xr);
+        d_internal_cmat_@S@_add_product(_acc, _a.part[0], xi, _apart, _greatest);
+        d_internal_cmat_@S@_add_product(_acc, _a.part[1], xr, _apart, _greatest);
     }
 
     return;
@@ -230,10 +276,11 @@ d_internal_cmat_@S@_survey(
 // (vector.h's accumulator): the real part's sum of re re and -im im products,
 // the imaginary part's of re im and im re - as accurate as the sum in
 // twice the precision, rounded once (S410). Where a part leaves the range
-// where Dekker's products are exact, _a's parts are scaled by their largest's
-// power, _x's and _t's by theirs, and _c with them, the sums scaled back, a
-// part of _c far above every product its own; where every product is 0,
-// each part of _c plus 0, +0 for either zero, as vector.h's dot gives it; and
+// where Dekker's products are exact, each of a sum's products is taken over the
+// greatest one's power of 2, its factors scaled by themselves, and _c with
+// them, the sum scaled back, a part of _c far above every product its own;
+// where every product is 0, each part of _c plus 0, +0 for either zero, as
+// vector.h's dot gives it; and
 // where a part is a NaN or an infinity, the formula as written
 // (d_internal_cmat_@S@_naive).
 D_MATH_FN_KERNEL struct dj_cplx_@S@
@@ -254,8 +301,6 @@ d_internal_cmat_@S@_dot2(
     @T@                lx    = (@T@)0;
     @T@                lc    = (@T@)0;
     int                reach = 0;
-    int                ka    = 0;
-    int                kx    = 0;
     int                bits  = 0;
     size_t             left  = 4u * _n;
     size_t             k     = 0u;
@@ -287,14 +332,7 @@ d_internal_cmat_@S@_dot2(
                                _c.part[1] + (@T@)0);
     }
 
-    // out of range: each operand by its largest part's power
-    if (reach == 1)
-    {
-        ka = d_internal_vec_@S@_exponent_of(la);
-        kx = d_internal_vec_@S@_exponent_of(lx);
-    }
-
-    // the products' sum lies below 2^(ka + kx + 2 + bits)
+    // the products' sum lies below 2^(greatest + 2 + bits)
     while (left > 0u)
     {
         ++bits;
@@ -303,30 +341,67 @@ d_internal_cmat_@S@_dot2(
 
     for (p = 0; p < 2; ++p)
     {
-        const @T@ c    = _c.part[p];
-        const bool above =
-            ( (reach == 1) &&
-              (c != (@T@)0) &&
-              (d_internal_vec_@S@_exponent_of(c) >
-               (ka + kx + bits + @P@ + 3)) );
-        struct dj_internal_vec_@S@_acc acc = d_internal_vec_@S@_acc_of(
-            above ? (@T@)0 : d_internal_vec_@S@_scaled(c, ka + kx));
+        // below any product's power of 2
+        const int none     = 4 * @EMIN@;
+        const @T@ c        = _c.part[p];
+        const bool apart   = (reach == 1);
+        int       greatest = none;
+        bool      above    = false;
+        struct dj_internal_vec_@S@_acc acc = d_internal_vec_@S@_acc_of((@T@)0);
+
+        // out of range: the power of 2 of the greatest of the part's products
+        for (k = 0u; (apart) && (k < _n); ++k)
+        {
+            const struct dj_cplx_@S@ a = _a[k * _sa];
+            const struct dj_cplx_@S@ x = _x[k * _sx];
+
+            greatest = d_internal_cmat_@S@_product_exponent(
+                a.part[0], x.part[p], greatest);
+            greatest = d_internal_cmat_@S@_product_exponent(
+                a.part[1], x.part[1 - p], greatest);
+
+            if (_tailed)
+            {
+                greatest = d_internal_cmat_@S@_product_exponent(
+                    a.part[0], _t[k].part[p], greatest);
+                greatest = d_internal_cmat_@S@_product_exponent(
+                    a.part[1], _t[k].part[1 - p], greatest);
+            }
+        }
+
+        // the part's own products all 0, though not every one is
+        if ( (apart) &&
+             (greatest == none) )
+        {
+            out.part[p] = c + (@T@)0;
+
+            continue;
+        }
+
+        greatest = apart ? greatest : 0;
+        above    = ( (apart) &&
+                     (c != (@T@)0) &&
+                     (d_internal_vec_@S@_exponent_of(c) >
+                      (greatest + bits + @P@ + 3)) );
+        acc      = d_internal_vec_@S@_acc_of(
+            above ? (@T@)0 : d_internal_cplx_@S@_scale(c, -greatest));
 
         // each product of the part's two kinds, the tail's with them
         for (k = 0u; k < _n; ++k)
         {
             d_internal_cmat_@S@_part_products(&acc, p, _minus, _a[k * _sa],
-                                              _x[k * _sx], ka, kx);
+                                              _x[k * _sx], apart, greatest);
 
             if (_tailed)
             {
                 d_internal_cmat_@S@_part_products(&acc, p, _minus,
-                                                  _a[k * _sa], _t[k], ka, kx);
+                                                  _a[k * _sa], _t[k], apart,
+                                                  greatest);
             }
         }
 
         // a part of _c far above every product: its own
-        out.part[p] = above ? c : d_internal_vec_@S@_acc_round(acc, ka + kx);
+        out.part[p] = above ? c : d_internal_vec_@S@_acc_round(acc, greatest);
     }
 
     return out;

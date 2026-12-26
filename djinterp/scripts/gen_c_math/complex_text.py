@@ -58,9 +58,9 @@ CPLX_ARITH = r"""
 // Dekker's product and two-sum, rounded once (Kahan's way, its error within
 // 2 ulps of each part); a quotient multiplies by the conjugate over the
 // squared modulus, each sum so formed, the denominator's low part kept. The
-// operands are first scaled by powers of 2 so that no square or product
-// overflows or loses its low part to underflow, and the result scaled back
-// once. A zero part takes the sign the textbook formula gives it, a
+// factors are scaled by powers of 2 where a square or a product could
+// overflow or lose its low part to underflow, each by its own, so that a
+// part far below the other is kept, and the result scaled back once. A zero part takes the sign the textbook formula gives it, a
 // quotient's as a product's (S382), and an infinity C99's Annex G's
 // recovery (G.5.1, its examples), so that an infinite operand gives an
 // infinity where the formula's terms are NaN.
@@ -394,6 +394,94 @@ d_internal_cplx_@S@_scale(
     return value * d_internal_math_@S@_pow2(left);
 }
 
+// dj_internal_cplx_@S@_scaled_sum
+//   struct: a sum of products as d_internal_cplx_@S@_dot_scaled forms it: a
+// pair, to be taken times 2^exponent.
+struct dj_internal_cplx_@S@_scaled_sum
+{
+#if @WIDE@
+    struct dj_internal_math_pair_ldbl value;  // the sum, over 2^exponent
+#else  // @WIDE@
+    struct dj_internal_math_@S@_pair value;  // the sum, over 2^exponent
+#endif  // @WIDE@
+    int exponent;
+};
+
+// d_internal_cplx_@S@_dot_scaled
+//   _a _b + _c _d for any finite values, as d_internal_cplx_@S@_dot_pair and
+// _dot_wide form it: each factor taken into [1, 2) by its own power of 2, and
+// the lesser product put below the greater by their distance, which past
+// 2^-3P only its sign is felt through and which stops there. So no product
+// overflows or loses its low part, and none is lost beside a greater one that
+// belongs to the other part. Where both are 0 the sum is the formula's zero.
+D_CONSTEXPR_CPP14_INLINE struct dj_internal_cplx_@S@_scaled_sum
+d_internal_cplx_@S@_dot_scaled(
+    @T@ _a,
+    @T@ _b,
+    @T@ _c,
+    @T@ _d
+)
+{
+    struct dj_internal_cplx_@S@_scaled_sum result = { { 0, 0 }, 0 };
+    const bool p_zero = ( (_a == (@T@)0) ||
+                          (_b == (@T@)0) );
+    const bool q_zero = ( (_c == (@T@)0) ||
+                          (_d == (@T@)0) );
+    const int  ea     = (_a == (@T@)0) ? 0 : d_internal_cplx_@S@_exponent(_a);
+    const int  eb     = (_b == (@T@)0) ? 0 : d_internal_cplx_@S@_exponent(_b);
+    const int  ec     = (_c == (@T@)0) ? 0 : d_internal_cplx_@S@_exponent(_c);
+    const int  ed     = (_d == (@T@)0) ? 0 : d_internal_cplx_@S@_exponent(_d);
+    const int  least  = -(3 * @P@);
+    // each product's distance above the other, 0 beside a product that is 0
+    const int  apart  = ( (p_zero) ||
+                          (q_zero) ) ? 0 : ((ea + eb) - (ec + ed));
+    // how far below the greater each is put
+    const int  p_down = (apart >= 0) ? 0 : ((apart > least) ? apart : least);
+    const int  q_down = (apart <= 0) ? 0 : ((-apart > least) ? -apart : least);
+
+    result.exponent = ( (p_zero) ||
+                        ( (!q_zero) &&
+                          (apart < 0) ) ) ? (ec + ed) : (ea + eb);
+
+    {
+        const @T@ a = d_internal_cplx_@S@_scale(_a, p_down - ea);
+        const @T@ b = d_internal_cplx_@S@_scale(_b, -eb);
+        const @T@ c = d_internal_cplx_@S@_scale(_c, q_down - ec);
+        const @T@ d = d_internal_cplx_@S@_scale(_d, -ed);
+
+#if @WIDE@
+        result.value = d_internal_cplx_@S@_dot_wide(a, b, c, d);
+#else  // @WIDE@
+        result.value = d_internal_cplx_@S@_dot_pair(a, b, c, d);
+#endif  // @WIDE@
+    }
+
+    return result;
+}
+
+// d_internal_cplx_@S@_dot_far
+//   _a _b + _c _d for any finite values, d_internal_cplx_@S@_dot_scaled's sum
+// rounded and scaled back.
+D_CONSTEXPR_CPP14_INLINE @T@
+d_internal_cplx_@S@_dot_far(
+    @T@ _a,
+    @T@ _b,
+    @T@ _c,
+    @T@ _d
+)
+{
+    const struct dj_internal_cplx_@S@_scaled_sum sum =
+        d_internal_cplx_@S@_dot_scaled(_a, _b, _c, _d);
+
+#if @WIDE@
+    return d_internal_cplx_@S@_scale(
+        d_internal_math_@S@_round_pair(sum.value.high, sum.value.low),
+        sum.exponent);
+#else  // @WIDE@
+    return d_internal_cplx_@S@_scale(sum.value.high, sum.exponent);
+#endif  // @WIDE@
+}
+
 // d_internal_cplx_@S@_magnitude_exponent
 //   the binade of the larger part's magnitude of _z, both parts finite and
 // one nonzero.
@@ -457,22 +545,17 @@ d_internal_cplx_@S@_scaled_by(
 }
 
 // d_internal_cplx_@S@_mul_finite
-//   _z _w, both finite: each operand scaled to a larger part in [1, 2) where
-// either leaves the safe range, the parts by d_internal_cplx_@S@_dot, the
-// result scaled back.
+//   _z _w, both finite: the parts by d_internal_cplx_@S@_dot where both
+// operands are in the safe range, and otherwise by d_internal_cplx_@S@_dot_far.
 D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_mul_finite(
     struct dj_cplx_@S@ _z,
     struct dj_cplx_@S@ _w
 )
 {
-    // within the safe range, or a zero operand: the parts as they are
-    if ( ( (d_internal_cplx_@S@_safe(_z)) &&
-           (d_internal_cplx_@S@_safe(_w)) ) ||
-         ( (_z.part[0] == (@T@)0) &&
-           (_z.part[1] == (@T@)0) ) ||
-         ( (_w.part[0] == (@T@)0) &&
-           (_w.part[1] == (@T@)0) ) )
+    // within the safe range: the parts as they are
+    if ( (d_internal_cplx_@S@_safe(_z)) &&
+         (d_internal_cplx_@S@_safe(_w)) )
     {
         return d_internal_cplx_@S@_make(
             d_internal_cplx_@S@_dot(_z.part[0], _w.part[0],
@@ -481,21 +564,11 @@ d_internal_cplx_@S@_mul_finite(
                                     _z.part[1], _w.part[0]));
     }
 
-    {
-        // each operand's larger part into [1, 2); what lies far below it
-        // may underflow in the products, under 2^-2P of the result
-        const int ez = d_internal_cplx_@S@_magnitude_exponent(_z);
-        const int ew = d_internal_cplx_@S@_magnitude_exponent(_w);
-        const struct dj_cplx_@S@ z = d_internal_cplx_@S@_scaled_by(_z, -ez);
-        const struct dj_cplx_@S@ w = d_internal_cplx_@S@_scaled_by(_w, -ew);
-        const struct dj_cplx_@S@ p = d_internal_cplx_@S@_make(
-            d_internal_cplx_@S@_dot(z.part[0], w.part[0],
-                                    -z.part[1], w.part[1]),
-            d_internal_cplx_@S@_dot(z.part[0], w.part[1],
-                                    z.part[1], w.part[0]));
-
-        return d_internal_cplx_@S@_scaled_by(p, ez + ew);
-    }
+    return d_internal_cplx_@S@_make(
+        d_internal_cplx_@S@_dot_far(_z.part[0], _w.part[0],
+                                    -_z.part[1], _w.part[1]),
+        d_internal_cplx_@S@_dot_far(_z.part[0], _w.part[1],
+                                    _z.part[1], _w.part[0]));
 }
 
 // d_internal_cplx_@S@_unit_or_zero
@@ -675,13 +748,33 @@ d_cplx_@S@_mul(
     }
 }
 
+// d_internal_cplx_@S@_level
+//   whether each part of _z is 0 or, in _scaled, which is _z with its larger
+// part taken into [1, 2), no less than EPSILON^2: so that no part was lost to
+// the scale, and Dekker's product of two such parts keeps its low one.
+D_CONSTEXPR_CPP14_INLINE bool
+d_internal_cplx_@S@_level(
+    struct dj_cplx_@S@ _z,
+    struct dj_cplx_@S@ _scaled
+)
+{
+    const @T@ least = @EPS@ * @EPS@;
+
+    return ( ( (_z.part[0] == (@T@)0) ||
+               (d_internal_cplx_@S@_abs(_scaled.part[0]) >= least) ) &&
+             ( (_z.part[1] == (@T@)0) ||
+               (d_internal_cplx_@S@_abs(_scaled.part[1]) >= least) ) );
+}
+
 // d_internal_cplx_@S@_div_finite
 //   _z / _w, both finite and _w not 0: both scaled to a larger part in
-// [1, 2), so that the squared modulus n of _w lies in [1, 8) and every
-// product below is exact; the numerator's parts as pairs, each over n by
-// d_internal_cplx_@S@_over, the result scaled back by the operands'
-// exponents. Where a target evaluates float and double wider than their
-// types, n and the numerator are long double pairs, as in
+// [1, 2), so that the squared modulus n of _w, a pair, lies in [1, 8), which a
+// lesser part lost to that scale is too small to change; the numerator's parts
+// as pairs, each with its power of 2: of the scaled operands, where no part is
+// far below the other, and otherwise of the parts as they are, by
+// d_internal_cplx_@S@_dot_scaled; each over n by d_internal_cplx_@S@_over, and
+// scaled by the powers of 2 left. Where a target evaluates float and double
+// wider than their types, n and the numerator are long double pairs, as in
 // d_internal_cplx_@S@_dot_wide, and each quotient the _over_wide one's.
 D_CONSTEXPR_CPP14_INLINE struct dj_cplx_@S@
 d_internal_cplx_@S@_div_finite(
@@ -689,59 +782,78 @@ d_internal_cplx_@S@_div_finite(
     struct dj_cplx_@S@ _w
 )
 {
+    struct dj_internal_cplx_@S@_scaled_sum re = { { 0, 0 }, 0 };
+    struct dj_internal_cplx_@S@_scaled_sum im = { { 0, 0 }, 0 };
     const int ew = d_internal_cplx_@S@_magnitude_exponent(_w);
     const struct dj_cplx_@S@ w = d_internal_cplx_@S@_scaled_by(_w, -ew);
     const bool zero = ( (_z.part[0] == (@T@)0) &&
                         (_z.part[1] == (@T@)0) );
     const int ez = zero ? 0 : d_internal_cplx_@S@_magnitude_exponent(_z);
     const struct dj_cplx_@S@ z = d_internal_cplx_@S@_scaled_by(_z, -ez);
+
+    // the numerator (a + bi)(c - di)
+    if ( (d_internal_cplx_@S@_level(_z, z)) &&
+         (d_internal_cplx_@S@_level(_w, w)) )
+    {
 #if @WIDE@
-    // n = c^2 + d^2, exactly as a long double pair, then one pair again
-    const struct dj_internal_math_pair_ldbl cc =
-        d_internal_math_product_exact_ldbl((long double)w.part[0],
-                                         (long double)w.part[0]);
-    const struct dj_internal_math_pair_ldbl dd =
-        d_internal_math_product_exact_ldbl((long double)w.part[1],
-                                         (long double)w.part[1]);
-    const struct dj_internal_math_pair_ldbl n0 =
-        d_internal_math_two_sum_ldbl(cc.high, dd.high);
-    const struct dj_internal_math_pair_ldbl n =
-        d_internal_math_two_sum_ldbl(n0.high, n0.low + (cc.low + dd.low));
-    // the numerator (a + bi)(c - di), each part a long double pair
-    const struct dj_internal_math_pair_ldbl re =
-        d_internal_cplx_@S@_dot_wide(z.part[0], w.part[0],
-                                     z.part[1], w.part[1]);
-    const struct dj_internal_math_pair_ldbl im =
-        d_internal_cplx_@S@_dot_wide(z.part[1], w.part[0],
-                                     -z.part[0], w.part[1]);
-
-    return d_internal_cplx_@S@_scaled_by(
-        d_internal_cplx_@S@_make(d_internal_cplx_@S@_over_wide(re, n),
-                                 d_internal_cplx_@S@_over_wide(im, n)),
-        ez - ew);
+        re.value = d_internal_cplx_@S@_dot_wide(z.part[0], w.part[0],
+                                                z.part[1], w.part[1]);
+        im.value = d_internal_cplx_@S@_dot_wide(z.part[1], w.part[0],
+                                                -z.part[0], w.part[1]);
 #else  // @WIDE@
-    // n = c^2 + d^2, exactly as high + low, then one pair again
-    const struct dj_internal_math_@S@_pair cc =
-        d_internal_cplx_@S@_product(w.part[0], w.part[0]);
-    const struct dj_internal_math_@S@_pair dd =
-        d_internal_cplx_@S@_product(w.part[1], w.part[1]);
-    const struct dj_internal_math_@S@_pair n0 =
-        d_internal_cplx_@S@_two_sum(cc.high, dd.high);
-    const struct dj_internal_math_@S@_pair n =
-        d_internal_cplx_@S@_two_sum(n0.high, n0.low + (cc.low + dd.low));
-    // the numerator (a + bi)(c - di), each part a pair
-    const struct dj_internal_math_@S@_pair re =
-        d_internal_cplx_@S@_dot_pair(z.part[0], w.part[0],
-                                     z.part[1], w.part[1]);
-    const struct dj_internal_math_@S@_pair im =
-        d_internal_cplx_@S@_dot_pair(z.part[1], w.part[0],
-                                     -z.part[0], w.part[1]);
-
-    return d_internal_cplx_@S@_scaled_by(
-        d_internal_cplx_@S@_make(d_internal_cplx_@S@_over(re, n),
-                                 d_internal_cplx_@S@_over(im, n)),
-        ez - ew);
+        re.value = d_internal_cplx_@S@_dot_pair(z.part[0], w.part[0],
+                                                z.part[1], w.part[1]);
+        im.value = d_internal_cplx_@S@_dot_pair(z.part[1], w.part[0],
+                                                -z.part[0], w.part[1]);
 #endif  // @WIDE@
+        re.exponent = ez + ew;
+        im.exponent = ez + ew;
+    }
+    else
+    {
+        re = d_internal_cplx_@S@_dot_scaled(_z.part[0], _w.part[0],
+                                            _z.part[1], _w.part[1]);
+        im = d_internal_cplx_@S@_dot_scaled(_z.part[1], _w.part[0],
+                                            -_z.part[0], _w.part[1]);
+    }
+
+    {
+#if @WIDE@
+        // n = c^2 + d^2, exactly as a long double pair, then one pair again
+        const struct dj_internal_math_pair_ldbl cc =
+            d_internal_math_product_exact_ldbl((long double)w.part[0],
+                                             (long double)w.part[0]);
+        const struct dj_internal_math_pair_ldbl dd =
+            d_internal_math_product_exact_ldbl((long double)w.part[1],
+                                             (long double)w.part[1]);
+        const struct dj_internal_math_pair_ldbl n0 =
+            d_internal_math_two_sum_ldbl(cc.high, dd.high);
+        const struct dj_internal_math_pair_ldbl n =
+            d_internal_math_two_sum_ldbl(n0.high, n0.low + (cc.low + dd.low));
+
+        return d_internal_cplx_@S@_make(
+            d_internal_cplx_@S@_scale(d_internal_cplx_@S@_over_wide(re.value, n),
+                                      re.exponent - (2 * ew)),
+            d_internal_cplx_@S@_scale(d_internal_cplx_@S@_over_wide(im.value, n),
+                                      im.exponent - (2 * ew)));
+#else  // @WIDE@
+        // n = c^2 + d^2, exactly as high + low, then one pair again
+        const struct dj_internal_math_@S@_pair cc =
+            d_internal_cplx_@S@_product(w.part[0], w.part[0]);
+        const struct dj_internal_math_@S@_pair dd =
+            d_internal_cplx_@S@_product(w.part[1], w.part[1]);
+        const struct dj_internal_math_@S@_pair n0 =
+            d_internal_cplx_@S@_two_sum(cc.high, dd.high);
+        const struct dj_internal_math_@S@_pair n =
+            d_internal_cplx_@S@_two_sum(n0.high, n0.low + (cc.low + dd.low));
+
+        return d_internal_cplx_@S@_make(
+            d_internal_cplx_@S@_scale(d_internal_cplx_@S@_over(re.value, n),
+                                      re.exponent - (2 * ew)),
+            d_internal_cplx_@S@_scale(d_internal_cplx_@S@_over(im.value, n),
+                                      im.exponent - (2 * ew)));
+#endif  // @WIDE@
+    }
 }
 
 // d_cplx_@S@_div

@@ -26,7 +26,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/complex_matrix/complex_matrix_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -157,11 +157,70 @@ d_internal_complex_matrix_less_product_ldbl(
                                                                  _c));
 }
 
+// d_internal_complex_matrix_product_exponent_ldbl
+//   the greater of _greatest and the binades' sum of _a and _x, finite, which
+// is their product's but for a step; _greatest where either is 0.
+D_CONSTEXPR_CPP14_INLINE int
+d_internal_complex_matrix_product_exponent_ldbl(
+    long double _a,
+    long double _x,
+    int         _greatest
+)
+{
+    // no product
+    if ( (_a == (long double)0) ||
+         (_x == (long double)0) )
+    {
+        return _greatest;
+    }
+
+    {
+        const int e = d_internal_vector_exponent_of_ldbl(_a) +
+                      d_internal_vector_exponent_of_ldbl(_x);
+
+        return (e > _greatest) ? e : _greatest;
+    }
+}
+
+// d_internal_complex_matrix_add_product_ldbl
+//   *_acc plus _a _x; or, where _apart, plus the product over 2^_greatest, _a
+// scaled by its own binade and _x by what is left, which loses none that is
+// not far below 2^_greatest.
+D_CONSTEXPR_CPP14_INLINE void
+d_internal_complex_matrix_add_product_ldbl(
+    struct dj_internal_vector_acc_ldbl* _acc,
+    long double                         _a,
+    long double                         _x,
+    bool                                _apart,
+    int                                 _greatest
+)
+{
+    // as they are
+    if (!_apart)
+    {
+        d_internal_vector_acc_add_ldbl(_acc, _a, _x);
+
+        return;
+    }
+
+    // a product that is not 0
+    if ( (_a != (long double)0) &&
+         (_x != (long double)0) )
+    {
+        const int k = d_internal_vector_exponent_of_ldbl(_a);
+
+        d_internal_vector_acc_add_ldbl(
+            _acc, d_internal_complex_scale_ldbl(_a, -k),
+            d_internal_complex_scale_ldbl(_x, k - _greatest));
+    }
+
+    return;
+}
+
 // d_internal_complex_matrix_part_products_ldbl
 //   *_acc plus part _p of _a _x, negated where _minus: the real part's
-// products re re and -im im, the imaginary part's re im and im re, each
-// factor scaled first by 2^-_ka (_a's) or 2^-_kx (_x's) where either is not
-// 0.
+// products re re and -im im, the imaginary part's re im and im re, each over
+// 2^_greatest where _apart (d_internal_complex_matrix_add_product_ldbl).
 D_CONSTEXPR_CPP14_INLINE void
 d_internal_complex_matrix_part_products_ldbl(
     struct dj_internal_vector_acc_ldbl* _acc,
@@ -169,38 +228,29 @@ d_internal_complex_matrix_part_products_ldbl(
     bool                                _minus,
     struct dj_complex_ldbl              _a,
     struct dj_complex_ldbl              _x,
-    int                                 _ka,
-    int                                 _kx
+    bool                                _apart,
+    int                                 _greatest
 )
 {
-    const bool scaled = ( (_ka != 0) ||
-                          (_kx != 0) );
-    const long double  sign   = _minus ? (long double)-1 : (long double)1;
-    long double        ar     = _a.part[0];
-    long double        ai     = _a.part[1];
-    long double        xr     = sign * _x.part[0];
-    long double        xi     = sign * _x.part[1];
-
-    // the factors scaled, where the operands leave the range
-    if (scaled)
-    {
-        ar = d_internal_vector_scaled_ldbl(ar, _ka);
-        ai = d_internal_vector_scaled_ldbl(ai, _ka);
-        xr = d_internal_vector_scaled_ldbl(xr, _kx);
-        xi = d_internal_vector_scaled_ldbl(xi, _kx);
-    }
+    const long double sign = _minus ? (long double)-1 : (long double)1;
+    const long double xr   = sign * _x.part[0];
+    const long double xi   = sign * _x.part[1];
 
     // the real part: re re less im im
     if (_p == 0)
     {
-        d_internal_vector_acc_add_ldbl(_acc, ar, xr);
-        d_internal_vector_acc_add_ldbl(_acc, ai, -xi);
+        d_internal_complex_matrix_add_product_ldbl(_acc, _a.part[0], xr, _apart,
+                                                   _greatest);
+        d_internal_complex_matrix_add_product_ldbl(_acc, _a.part[1], -xi,
+                                                   _apart, _greatest);
     }
     // the imaginary part: re im and im re
     else
     {
-        d_internal_vector_acc_add_ldbl(_acc, ar, xi);
-        d_internal_vector_acc_add_ldbl(_acc, ai, xr);
+        d_internal_complex_matrix_add_product_ldbl(_acc, _a.part[0], xi, _apart,
+                                                   _greatest);
+        d_internal_complex_matrix_add_product_ldbl(_acc, _a.part[1], xr, _apart,
+                                                   _greatest);
     }
 
     return;
@@ -285,10 +335,11 @@ d_internal_complex_matrix_survey_ldbl(
 // (vector.h's accumulator): the real part's sum of re re and -im im products,
 // the imaginary part's of re im and im re - as accurate as the sum in
 // twice the precision, rounded once (S410). Where a part leaves the range
-// where Dekker's products are exact, _a's parts are scaled by their largest's
-// power, _x's and _t's by theirs, and _c with them, the sums scaled back, a
-// part of _c far above every product its own; where every product is 0,
-// each part of _c plus 0, +0 for either zero, as vector.h's dot gives it; and
+// where Dekker's products are exact, each of a sum's products is taken over the
+// greatest one's power of 2, its factors scaled by themselves, and _c with
+// them, the sum scaled back, a part of _c far above every product its own;
+// where every product is 0, each part of _c plus 0, +0 for either zero, as
+// vector.h's dot gives it; and
 // where a part is a NaN or an infinity, the formula as written
 // (d_internal_complex_matrix_naive_ldbl).
 D_MATH_FN_KERNEL struct dj_complex_ldbl
@@ -309,8 +360,6 @@ d_internal_complex_matrix_dot2_ldbl(
     long double                lx    = (long double)0;
     long double                lc    = (long double)0;
     int                reach = 0;
-    int                ka    = 0;
-    int                kx    = 0;
     int                bits  = 0;
     size_t             left  = 4u * _n;
     size_t             k     = 0u;
@@ -343,14 +392,7 @@ d_internal_complex_matrix_dot2_ldbl(
                                    _c.part[1] + (long double)0);
     }
 
-    // out of range: each operand by its largest part's power
-    if (reach == 1)
-    {
-        ka = d_internal_vector_exponent_of_ldbl(la);
-        kx = d_internal_vector_exponent_of_ldbl(lx);
-    }
-
-    // the products' sum lies below 2^(ka + kx + 2 + bits)
+    // the products' sum lies below 2^(greatest + 2 + bits)
     while (left > 0u)
     {
         ++bits;
@@ -359,31 +401,70 @@ d_internal_complex_matrix_dot2_ldbl(
 
     for (p = 0; p < 2; ++p)
     {
-        const long double c    = _c.part[p];
-        const bool above =
-            ( (reach == 1)           &&
-              (c != (long double)0)  &&
-              (d_internal_vector_exponent_of_ldbl(c) >
-               (ka + kx + bits + LDBL_MANT_DIG + 3)) );
-        struct dj_internal_vector_acc_ldbl acc = d_internal_vector_acc_of_ldbl(
-            above ? (long double)0 : d_internal_vector_scaled_ldbl(c, ka + kx));
+        // below any product's power of 2
+        const int none     = 4 * LDBL_MIN_EXP;
+        const long double c        = _c.part[p];
+        const bool apart   = (reach == 1);
+        int       greatest = none;
+        bool      above    = false;
+        struct dj_internal_vector_acc_ldbl acc =
+            d_internal_vector_acc_of_ldbl((long double)0);
+
+        // out of range: the power of 2 of the greatest of the part's products
+        for (k = 0u; (apart) && (k < _n); ++k)
+        {
+            const struct dj_complex_ldbl a = _a[k * _sa];
+            const struct dj_complex_ldbl x = _x[k * _sx];
+
+            greatest = d_internal_complex_matrix_product_exponent_ldbl(
+                a.part[0], x.part[p], greatest);
+            greatest = d_internal_complex_matrix_product_exponent_ldbl(
+                a.part[1], x.part[1 - p], greatest);
+
+            if (_tailed)
+            {
+                greatest = d_internal_complex_matrix_product_exponent_ldbl(
+                    a.part[0], _t[k].part[p], greatest);
+                greatest = d_internal_complex_matrix_product_exponent_ldbl(
+                    a.part[1], _t[k].part[1 - p], greatest);
+            }
+        }
+
+        // the part's own products all 0, though not every one is
+        if ( (apart) &&
+             (greatest == none) )
+        {
+            out.part[p] = c + (long double)0;
+
+            continue;
+        }
+
+        greatest = apart ? greatest : 0;
+        above    = ( (apart)                &&
+                     (c != (long double)0)  &&
+                     (d_internal_vector_exponent_of_ldbl(c) >
+                      (greatest + bits + LDBL_MANT_DIG + 3)) );
+        acc      = d_internal_vector_acc_of_ldbl(
+            above ?
+            (long double)0 : d_internal_complex_scale_ldbl(c, -greatest));
 
         // each product of the part's two kinds, the tail's with them
         for (k = 0u; k < _n; ++k)
         {
             d_internal_complex_matrix_part_products_ldbl(
-                &acc, p, _minus, _a[k * _sa], _x[k * _sx], ka, kx);
+                &acc, p, _minus, _a[k * _sa], _x[k * _sx], apart, greatest);
 
             if (_tailed)
             {
                 d_internal_complex_matrix_part_products_ldbl(&acc, p, _minus,
-                                                  _a[k * _sa], _t[k], ka, kx);
+                                                  _a[k * _sa], _t[k], apart,
+                                                  greatest);
             }
         }
 
         // a part of _c far above every product: its own
         out.part[p] = above ?
-                      c : d_internal_vector_acc_round_ldbl(acc, ka + kx);
+                      c : d_internal_vector_acc_round_ldbl(acc, greatest);
     }
 
     return out;

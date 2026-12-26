@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/quaternion/quaternion_kernels.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.03
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -426,6 +426,63 @@ d_internal_quaternion_dot_ldbl(
     return result;
 }
 
+// d_internal_quaternion_dot_scaled_ldbl
+//   the sum of four products of any finite values, as
+// d_internal_quaternion_dot_ldbl gives it, over 2^*_exponent: each factor taken
+// into [1, 2) by its own power of 2, and each product put below the greatest by
+// its distance. So none overflows or loses its low part, and what is lost lies
+// too far below the greatest product of the same sum to be felt in it.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_ldbl
+d_internal_quaternion_dot_scaled_ldbl(
+    int*               _exponent,
+    const long double* _a,
+    const long double* _b
+)
+{
+    long double a[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
+    long double b[4]     = { 0.0L, 0.0L, 0.0L, 0.0L };
+    int    e[4]     = { 0, 0, 0, 0 };
+    int    greatest = 0;
+    bool   none     = true;
+    size_t i        = 0u;
+
+    // each factor by itself, and the greatest product's power of 2
+    for (i = 0u; i < 4u; ++i)
+    {
+        const int ea = (_a[i] == 0.0L) ?
+                       0 : d_internal_complex_exponent_ldbl(_a[i]);
+        const int eb = (_b[i] == 0.0L) ?
+                       0 : d_internal_complex_exponent_ldbl(_b[i]);
+
+        a[i] = d_internal_complex_scale_ldbl(_a[i], -ea);
+        b[i] = d_internal_complex_scale_ldbl(_b[i], -eb);
+        e[i] = ea + eb;
+
+        if ( (a[i] != 0.0L)  &&
+             (b[i] != 0.0L)  &&
+             ( (none) ||
+               (e[i] > greatest) ) )
+        {
+            greatest = e[i];
+            none     = false;
+        }
+    }
+
+    // each product that is not 0 below the greatest by its distance
+    for (i = 0u; i < 4u; ++i)
+    {
+        if ( (a[i] != 0.0L) &&
+             (b[i] != 0.0L) )
+        {
+            a[i] = d_internal_complex_scale_ldbl(a[i], e[i] - greatest);
+        }
+    }
+
+    *_exponent = greatest;
+
+    return d_internal_quaternion_dot_ldbl(a, b, 4u);
+}
+
 // d_internal_quaternion_over_ldbl
 //   (_u.high + _u.low) / (_n.high + _n.low) as a pair, _n.high in [1, 32):
 // complex_number.h's d_internal_complex_over_ldbl with its last sum kept as a
@@ -534,10 +591,12 @@ d_internal_quaternion_dot_sign_ldbl(
 // products in the order of the formula (d_quaternion_*_multiply_fast): x = w x'
 // + x w' + y z' - z y', y = w y' - x z' + y w' + z x', z = w z' + x y' - y x' +
 // z w', w = w w' - x x' - y y' - z z'. The factors safe, or scaled by the
-// caller.
+// caller; or any finite ones, where _exponents is not NULL: then each part is
+// over 2 to the power it stores there (d_internal_quaternion_dot_scaled_ldbl).
 D_MATH_FN_KERNEL void
 d_internal_quaternion_hamilton_ldbl(
     struct dj_internal_math_pair_ldbl* _out,
+    int*                               _exponents,
     const long double*                 _a,
     const long double*                 _b
 )
@@ -551,6 +610,21 @@ d_internal_quaternion_hamilton_ldbl(
     const long double w_a[4] = { _a[3], -_a[0], -_a[1], -_a[2] };
     const long double w_b[4] = { _b[3],  _b[0],  _b[1],  _b[2] };
 
+    // factors of any reach
+    if (_exponents != NULL)
+    {
+        _out[0] =
+            d_internal_quaternion_dot_scaled_ldbl(&_exponents[0], x_a, x_b);
+        _out[1] =
+            d_internal_quaternion_dot_scaled_ldbl(&_exponents[1], y_a, y_b);
+        _out[2] =
+            d_internal_quaternion_dot_scaled_ldbl(&_exponents[2], z_a, z_b);
+        _out[3] =
+            d_internal_quaternion_dot_scaled_ldbl(&_exponents[3], w_a, w_b);
+
+        return;
+    }
+
     _out[0] = d_internal_quaternion_dot_ldbl(x_a, x_b, 4u);
     _out[1] = d_internal_quaternion_dot_ldbl(y_a, y_b, 4u);
     _out[2] = d_internal_quaternion_dot_ldbl(z_a, z_b, 4u);
@@ -559,10 +633,36 @@ d_internal_quaternion_hamilton_ldbl(
     return;
 }
 
+// d_internal_quaternion_level_ldbl
+//   whether each of _v's four parts is 0 or, in _scaled, which is _v with its
+// largest part taken into [1, 2), no less than LDBL_EPSILON^2: so that none was
+// lost to the scale, and Dekker's product of two such parts keeps its low one.
+D_MATH_FN_KERNEL bool
+d_internal_quaternion_level_ldbl(
+    const long double* _v,
+    const long double* _scaled
+)
+{
+    size_t i = 0u;
+
+    // a part far below the largest
+    for (i = 0u; i < 4u; ++i)
+    {
+        if ( (_v[i] != 0.0L) &&
+             (d_internal_complex_abs_ldbl(_scaled[i]) <
+              (LDBL_EPSILON * LDBL_EPSILON)) )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 // d_internal_quaternion_multiply_ldbl
 //   _out = _a _b, both finite (d_internal_quaternion_hamilton_ldbl): where
-// either leaves the safe range, each scaled to a largest part in [1, 2) and the
-// parts scaled back, each rounded once more where it falls into the subnormals.
+// either leaves the safe range, each factor scaled by itself and the parts
+// scaled back, each rounded once more where it falls into the subnormals.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_multiply_ldbl(
     struct dj_internal_math_pair_ldbl* _out,
@@ -570,32 +670,25 @@ d_internal_quaternion_multiply_ldbl(
     const long double*                 _b
 )
 {
-    // safe, or a zero operand: the parts as they are
-    if ( ( (d_internal_quaternion_safe_ldbl(_a, 4u)) &&
-           (d_internal_quaternion_safe_ldbl(_b, 4u)) )  ||
-         (d_internal_quaternion_is_zero_ldbl(_a, 4u))   ||
-         (d_internal_quaternion_is_zero_ldbl(_b, 4u)) )
+    // safe: the parts as they are
+    if ( (d_internal_quaternion_safe_ldbl(_a, 4u)) &&
+         (d_internal_quaternion_safe_ldbl(_b, 4u)) )
     {
-        d_internal_quaternion_hamilton_ldbl(_out, _a, _b);
+        d_internal_quaternion_hamilton_ldbl(_out, NULL, _a, _b);
 
         return;
     }
 
     {
-        const int   ea   = d_internal_quaternion_exponent_ldbl(_a, 4u);
-        const int   eb   = d_internal_quaternion_exponent_ldbl(_b, 4u);
-        long double a[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-        long double b[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
-        size_t      i    = 0u;
+        int    e[4] = { 0, 0, 0, 0 };
+        size_t i    = 0u;
 
-        d_internal_quaternion_scale_all_ldbl(a, _a, 4u, -ea);
-        d_internal_quaternion_scale_all_ldbl(b, _b, 4u, -eb);
-        d_internal_quaternion_hamilton_ldbl(_out, a, b);
+        d_internal_quaternion_hamilton_ldbl(_out, e, _a, _b);
 
         // each part back to its scale
         for (i = 0u; i < 4u; ++i)
         {
-            _out[i] = d_internal_quaternion_scale_pair_ldbl(_out[i], ea + eb);
+            _out[i] = d_internal_quaternion_scale_pair_ldbl(_out[i], e[i]);
         }
     }
 
@@ -606,7 +699,8 @@ d_internal_quaternion_multiply_ldbl(
 //   _out = 1 / _q = q* / |q|^2, q finite and not 0: q scaled to a largest
 // part in [1, 2), so that |q|^2, the sum of its exact squares as a pair, lies
 // in [1, 16); each part of q* over it (d_internal_quaternion_over_ldbl), and
-// scaled back.
+// scaled back. Where a part lies far below the largest each is scaled by
+// itself.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_inverse_ldbl(
     struct dj_internal_math_pair_ldbl* _out,
@@ -620,18 +714,24 @@ d_internal_quaternion_inverse_ldbl(
     d_internal_quaternion_scale_all_ldbl(q, _q, 4u, -e);
 
     {
+        const bool level = d_internal_quaternion_level_ldbl(_q, q);
         const struct dj_internal_math_pair_ldbl n =
             d_internal_quaternion_dot_ldbl(q, q, 4u);
 
         // each part of the conjugate over the squared norm
         for (i = 0u; i < 4u; ++i)
         {
-            const long double part = (i < 3u) ? -q[i] : q[i];
+            const int         own  = ( (level) ||
+                                       (_q[i] == 0.0L) ) ?
+                e : d_internal_complex_exponent_ldbl(_q[i]);
+            const long double same =
+                level ? q[i] : d_internal_complex_scale_ldbl(_q[i], -own);
+            const long double part = (i < 3u) ? -same : same;
 
             _out[i] = d_internal_quaternion_scale_pair_ldbl(
                 d_internal_quaternion_over_ldbl(
                     d_internal_math_pair_of_ldbl(part, 0.0L), n),
-                -e);
+                own - (2 * e));
         }
     }
 
@@ -642,9 +742,10 @@ d_internal_quaternion_inverse_ldbl(
 //   _out = _p / _q = p q* / |q|^2 where _right, the quotient on the right, and
 // q^-1 p = q* p / |q|^2 otherwise, both finite and q not 0: each operand
 // scaled to a largest part in [1, 2), p left as it is where it is 0; the
-// numerator's parts as pairs (d_internal_quaternion_hamilton_ldbl), each over
-// |q|^2's pair (d_internal_quaternion_over_ldbl), scaled back by p's exponent
-// less q's.
+// numerator's parts as pairs (d_internal_quaternion_hamilton_ldbl), of the
+// scaled operands where no part is far below their largest, and otherwise of
+// the parts as they are, each factor scaled by itself; each over |q|^2's pair
+// (d_internal_quaternion_over_ldbl), and scaled by the powers of 2 left.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_divide_ldbl(
     struct dj_internal_math_pair_ldbl* _out,
@@ -659,14 +760,22 @@ d_internal_quaternion_divide_ldbl(
     long double p[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     long double q[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
     long double c[4] = { 0.0L, 0.0L, 0.0L, 0.0L };
+    int         e[4] = { ep + eq, ep + eq, ep + eq, ep + eq };
+    bool        level = true;
     size_t      i    = 0u;
 
     d_internal_quaternion_scale_all_ldbl(p, _p, 4u, -ep);
     d_internal_quaternion_scale_all_ldbl(q, _q, 4u, -eq);
-    c[0] = -q[0];
-    c[1] = -q[1];
-    c[2] = -q[2];
-    c[3] = q[3];
+    level = ( (d_internal_quaternion_level_ldbl(_p, p)) &&
+              (d_internal_quaternion_level_ldbl(_q, q)) );
+
+    // q's conjugate, scaled or as it is
+    for (i = 0u; i < 4u; ++i)
+    {
+        const long double part = level ? q[i] : _q[i];
+
+        c[i] = (i < 3u) ? -part : part;
+    }
 
     {
         const struct dj_internal_math_pair_ldbl n =
@@ -679,18 +788,20 @@ d_internal_quaternion_divide_ldbl(
         // the numerator in its order
         if (_right)
         {
-            d_internal_quaternion_hamilton_ldbl(num, p, c);
+            d_internal_quaternion_hamilton_ldbl(
+                num, level ? NULL : e, level ? p : _p, c);
         }
         else
         {
-            d_internal_quaternion_hamilton_ldbl(num, c, p);
+            d_internal_quaternion_hamilton_ldbl(
+                num, level ? NULL : e, c, level ? p : _p);
         }
 
         // each part over the squared norm, back to its scale
         for (i = 0u; i < 4u; ++i)
         {
             _out[i] = d_internal_quaternion_scale_pair_ldbl(
-                d_internal_quaternion_over_ldbl(num[i], n), ep - eq);
+                d_internal_quaternion_over_ldbl(num[i], n), e[i] - (2 * eq));
         }
     }
 
@@ -861,11 +972,65 @@ d_internal_quaternion_d2_dot(
     return result;
 }
 
+// d_internal_quaternion_d2_dot_scaled
+//   d_internal_quaternion_dot_scaled_ldbl in double.
+D_MATH_FN_KERNEL struct dj_internal_math_pair_dbl
+d_internal_quaternion_d2_dot_scaled(
+    int*          _exponent,
+    const double* _a,
+    const double* _b
+)
+{
+    double a[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    double b[4]     = { 0.0, 0.0, 0.0, 0.0 };
+    int    e[4]     = { 0, 0, 0, 0 };
+    int    greatest = 0;
+    bool   none     = true;
+    size_t i        = 0u;
+
+    // each factor by itself, and the greatest product's power of 2
+    for (i = 0u; i < 4u; ++i)
+    {
+        const int ea = (_a[i] == 0.0) ?
+                       0 : d_internal_complex_exponent_dbl(_a[i]);
+        const int eb = (_b[i] == 0.0) ?
+                       0 : d_internal_complex_exponent_dbl(_b[i]);
+
+        a[i] = d_internal_complex_scale_dbl(_a[i], -ea);
+        b[i] = d_internal_complex_scale_dbl(_b[i], -eb);
+        e[i] = ea + eb;
+
+        if ( (a[i] != 0.0)  &&
+             (b[i] != 0.0)  &&
+             ( (none) ||
+               (e[i] > greatest) ) )
+        {
+            greatest = e[i];
+            none     = false;
+        }
+    }
+
+    // each product that is not 0 below the greatest by its distance
+    for (i = 0u; i < 4u; ++i)
+    {
+        if ( (a[i] != 0.0) &&
+             (b[i] != 0.0) )
+        {
+            a[i] = d_internal_complex_scale_dbl(a[i], e[i] - greatest);
+        }
+    }
+
+    *_exponent = greatest;
+
+    return d_internal_quaternion_d2_dot(a, b, 4u);
+}
+
 // d_internal_quaternion_d2_hamilton
 //   d_internal_quaternion_hamilton_ldbl in double.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_d2_hamilton(
     struct dj_internal_math_pair_dbl* _out,
+    int*                              _exponents,
     const double*                     _a,
     const double*                     _b
 )
@@ -879,6 +1044,17 @@ d_internal_quaternion_d2_hamilton(
     const double w_a[4] = { _a[3], -_a[0], -_a[1], -_a[2] };
     const double w_b[4] = { _b[3],  _b[0],  _b[1],  _b[2] };
 
+    // factors of any reach
+    if (_exponents != NULL)
+    {
+        _out[0] = d_internal_quaternion_d2_dot_scaled(&_exponents[0], x_a, x_b);
+        _out[1] = d_internal_quaternion_d2_dot_scaled(&_exponents[1], y_a, y_b);
+        _out[2] = d_internal_quaternion_d2_dot_scaled(&_exponents[2], z_a, z_b);
+        _out[3] = d_internal_quaternion_d2_dot_scaled(&_exponents[3], w_a, w_b);
+
+        return;
+    }
+
     _out[0] = d_internal_quaternion_d2_dot(x_a, x_b, 4u);
     _out[1] = d_internal_quaternion_d2_dot(y_a, y_b, 4u);
     _out[2] = d_internal_quaternion_d2_dot(z_a, z_b, 4u);
@@ -887,9 +1063,33 @@ d_internal_quaternion_d2_hamilton(
     return;
 }
 
+// d_internal_quaternion_d2_level
+//   d_internal_quaternion_level_ldbl in double.
+D_MATH_FN_KERNEL bool
+d_internal_quaternion_d2_level(
+    const double* _v,
+    const double* _scaled
+)
+{
+    size_t i = 0u;
+
+    // a part far below the largest
+    for (i = 0u; i < 4u; ++i)
+    {
+        if ( (_v[i] != 0.0) &&
+             (d_internal_complex_abs_dbl(_scaled[i]) <
+              (DBL_EPSILON * DBL_EPSILON)) )
+        {
+            return false;
+        }
+    }
+
+    return true;
+}
+
 // d_internal_quaternion_d2_multiply
-//   _out = _a _b, both finite (d_internal_quaternion_d2_hamilton), each scaled
-// to a largest part in [1, 2) where either leaves the safe range, the parts
+//   _out = _a _b, both finite (d_internal_quaternion_d2_hamilton), each factor
+// scaled by itself where either operand leaves the safe range, and the parts
 // scaled back.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_d2_multiply(
@@ -898,30 +1098,25 @@ d_internal_quaternion_d2_multiply(
     const double*                     _b
 )
 {
-    // safe, or a zero operand: the parts as they are
-    if ( ( (d_internal_quaternion_d2_safe(_a, 4u)) &&
-           (d_internal_quaternion_d2_safe(_b, 4u)) )  ||
-         (d_internal_quaternion_d2_is_zero(_a, 4u))   ||
-         (d_internal_quaternion_d2_is_zero(_b, 4u)) )
+    // safe: the parts as they are
+    if ( (d_internal_quaternion_d2_safe(_a, 4u)) &&
+         (d_internal_quaternion_d2_safe(_b, 4u)) )
     {
-        d_internal_quaternion_d2_hamilton(_out, _a, _b);
+        d_internal_quaternion_d2_hamilton(_out, NULL, _a, _b);
 
         return;
     }
 
     {
-        double    a[4] = { 0.0, 0.0, 0.0, 0.0 };
-        double    b[4] = { 0.0, 0.0, 0.0, 0.0 };
-        const int ea   = d_internal_quaternion_d2_scaled(a, _a, 4u);
-        const int eb   = d_internal_quaternion_d2_scaled(b, _b, 4u);
-        size_t    i    = 0u;
+        int    e[4] = { 0, 0, 0, 0 };
+        size_t i    = 0u;
 
-        d_internal_quaternion_d2_hamilton(_out, a, b);
+        d_internal_quaternion_d2_hamilton(_out, e, _a, _b);
 
         // each part back to its scale
         for (i = 0u; i < 4u; ++i)
         {
-            _out[i] = d_internal_quaternion_d2_scale_pair(_out[i], ea + eb);
+            _out[i] = d_internal_quaternion_d2_scale_pair(_out[i], e[i]);
         }
     }
 
@@ -973,8 +1168,7 @@ d_internal_quaternion_d2_over(
 
 // d_internal_quaternion_d2_divide
 //   d_internal_quaternion_divide_ldbl in double, _q's inverse where _p is NULL:
-// _p / _q where _right, q^-1 p otherwise, both finite and q not 0, each scaled
-// to a largest part in [1, 2), the parts over |q|^2's pair, scaled back.
+// _p / _q where _right, q^-1 p otherwise, both finite and q not 0.
 D_MATH_FN_KERNEL void
 d_internal_quaternion_d2_divide(
     struct dj_internal_math_pair_dbl* _out,
@@ -991,12 +1185,18 @@ d_internal_quaternion_d2_divide(
     const int    eq     = d_internal_quaternion_d2_scaled(q, _q, 4u);
     const int    ep     = (d_internal_quaternion_d2_is_zero(num_p, 4u)) ?
                               0 : d_internal_quaternion_d2_scaled(p, num_p, 4u);
+    const bool   level  = ( (d_internal_quaternion_d2_level(num_p, p)) &&
+                            (d_internal_quaternion_d2_level(_q, q)) );
+    int          e[4]   = { ep + eq, ep + eq, ep + eq, ep + eq };
     size_t       i      = 0u;
 
-    c[0] = -q[0];
-    c[1] = -q[1];
-    c[2] = -q[2];
-    c[3] = q[3];
+    // q's conjugate, scaled or as it is
+    for (i = 0u; i < 4u; ++i)
+    {
+        const double part = level ? q[i] : _q[i];
+
+        c[i] = (i < 3u) ? -part : part;
+    }
 
     {
         const struct dj_internal_math_pair_dbl n =
@@ -1012,22 +1212,32 @@ d_internal_quaternion_d2_divide(
             for (i = 0u; i < 4u; ++i)
             {
                 num[i].high = c[i];
+
+                // a part far below the largest: scaled by itself
+                if ( (!level) &&
+                     (c[i] != 0.0) )
+                {
+                    e[i]        = d_internal_complex_exponent_dbl(c[i]);
+                    num[i].high = d_internal_complex_scale_dbl(c[i], -e[i]);
+                }
             }
         }
         else if (_right)
         {
-            d_internal_quaternion_d2_hamilton(num, p, c);
+            d_internal_quaternion_d2_hamilton(num, level ? NULL : e,
+                                              level ? p : _p, c);
         }
         else
         {
-            d_internal_quaternion_d2_hamilton(num, c, p);
+            d_internal_quaternion_d2_hamilton(num, level ? NULL : e,
+                                              c, level ? p : _p);
         }
 
         // each part over the squared norm, back to its scale
         for (i = 0u; i < 4u; ++i)
         {
             _out[i] = d_internal_quaternion_d2_scale_pair(
-                d_internal_quaternion_d2_over(num[i], n), ep - eq);
+                d_internal_quaternion_d2_over(num[i], n), e[i] - (2 * eq));
         }
     }
 

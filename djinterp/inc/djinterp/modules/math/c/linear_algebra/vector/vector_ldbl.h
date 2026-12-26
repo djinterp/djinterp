@@ -25,7 +25,7 @@
 * path:      /inc/djinterp/modules/math/c/linear_algebra/vector/vector_ldbl.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.21
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -391,11 +391,14 @@ d_internal_vector_in_ld_reach_ldbl(
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as a pair of long double, the
 // products negated where _minus and _t none but where _tailed, every entry
 // finite: _a's entries first times 2^-_ka, _x's and _t's times 2^-_kx and _c
-// times 2^-(_ka + _kx), exactly but where an entry falls into the subnormals;
-// each product exact (d_internal_math_product_exact_ldbl), the high parts
-// summed by two-sums, the low parts and the two-sums' errors after, and the
-// pair renormalized - Ogita, Rump and Oishi's Dot2, the sum as accurate as one
-// in twice long double's precision rounded once. An exact zero is +0.
+// times 2^-(_ka + _kx), exactly but where an entry falls into the subnormals -
+// or, where _apart, each entry of _a by its own binade k and _x's and _t's
+// beside it by 2^(k - _kx), _ka being 0, so that a product is lost only where
+// it lies far below 2^_kx itself; each product exact
+// (d_internal_math_product_exact_ldbl), the high parts summed by two-sums, the
+// low parts and the two-sums' errors after, and the pair renormalized - Ogita,
+// Rump and Oishi's Dot2, the sum as accurate as one in twice long double's
+// precision rounded once. An exact zero is +0.
 D_CONSTEXPR_CPP14_INLINE struct dj_internal_math_pair_ldbl
 d_internal_vector_in_ld_sum_of_ldbl(
     long double        _c,
@@ -409,7 +412,8 @@ d_internal_vector_in_ld_sum_of_ldbl(
     bool               _tailed,
     size_t             _n,
     int                _ka,
-    int                _kx
+    int                _kx,
+    bool               _apart
 )
 {
     struct dj_internal_math_pair_ldbl result =
@@ -440,8 +444,18 @@ d_internal_vector_in_ld_sum_of_ldbl(
     {
         const long double ae = (long double)_a[i * _sa];
         const long double xe = sign * (long double)_x[i * _sx];
-        const long double a  = scaled ? ((ae * a_up) * a_down) : ae;
-        const long double x  = scaled ? ((xe * x_up) * x_down) : xe;
+        // where _apart, _a's own binade; beside a 0 the others are left out
+        const bool none = ( (_apart) &&
+                            (ae == (long double)0) );
+        const int  k    = ( (_apart) &&
+                            (!none) ) ?
+            d_internal_vector_exponent_of_ldbl(_a[i * _sa]) : 0;
+        const long double a  = _apart ? d_internal_vector_scale_ldbl(ae, -k)
+                              : (scaled ? ((ae * a_up) * a_down) : ae);
+        const long double x  = _apart ? (none ? (long double)0
+                                      : d_internal_vector_scale_ldbl(xe,
+                                                                     k - _kx))
+                              : (scaled ? ((xe * x_up) * x_down) : xe);
         const struct dj_internal_math_pair_ldbl p =
             d_internal_math_product_exact_ldbl(a, x);
         const struct dj_internal_math_pair_ldbl s =
@@ -454,7 +468,10 @@ d_internal_vector_in_ld_sum_of_ldbl(
         if (_tailed)
         {
             const long double te = sign * (long double)_t[i * _st];
-            const long double u  = scaled ? ((te * x_up) * x_down) : te;
+            const long double u  = _apart ?
+                (none ?
+                 (long double)0 : d_internal_vector_scale_ldbl(te, k - _kx)) :
+                (scaled ? ((te * x_up) * x_down) : te);
             const struct dj_internal_math_pair_ldbl q =
                 d_internal_math_product_exact_ldbl(a, u);
             const struct dj_internal_math_pair_ldbl v =
@@ -530,10 +547,11 @@ d_internal_vector_in_ld_round_ldbl(
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once to long double from Dot2's
 // pair: as they are where every entry lies where Dekker's products are exact
-// and _c within a quarter of long double's largest value; else each operand
-// scaled, its largest entry to [1, 2), and the pair back - or _c itself, where
-// the products' sum lies below half its rounding. Where an operand has a NaN or
-// an infinity, the formula as written (d_internal_vector_naive_ldbl).
+// and _c within a quarter of long double's largest value; else each product
+// over the greatest one's power of 2, its factors scaled by themselves, and the
+// pair back - or _c itself, where the products' sum lies below half its
+// rounding. Where an operand has a NaN or an infinity, the formula as written
+// (d_internal_vector_naive_ldbl).
 D_CONSTEXPR_CPP14_INLINE long double
 d_internal_vector_in_ld_dot_ldbl(
     long double        _c,
@@ -567,32 +585,47 @@ d_internal_vector_in_ld_dot_ldbl(
     {
         return d_internal_vector_in_ld_round_ldbl(
             d_internal_vector_in_ld_sum_of_ldbl(_c, _minus, _a, _sa, _x, _sx,
-                                                _t, _st, _tailed, _n, 0, 0),
+                                                _t,
+                                                _st, _tailed, _n, 0, 0, false),
             0);
     }
 
     {
-        const long double la   = d_internal_vector_largest_of_ldbl(_a, _sa, _n);
-        const long double lx   = d_internal_vector_largest_of_ldbl(_x, _sx, _n);
-        const long double lt   = d_internal_vector_largest_of_ldbl(_t, _st,
-                                                   _tailed ? _n : 0u);
-        const long double lu   = (lt > lx) ? lt : lx;
-        int       ka   = 0;
-        int       kx   = 0;
-        int       bits = 0;
-        size_t    left = _n;
+        int    greatest = 0;
+        bool   none     = true;
+        int    bits     = 0;
+        size_t left     = _n;
+        size_t i        = 0u;
 
-        // a zero operand: each product 0, the sum _c's (+0 for either 0)
-        if ( (la == (long double)0) ||
-             (lu == (long double)0) )
+        // the greatest product's power of 2, the tail's among them
+        for (i = 0u; i < _n; ++i)
+        {
+            const long double lx =
+                d_internal_vector_largest_of_ldbl(_x + (i * _sx), 1u, 1u);
+            const long double lt = _tailed ?
+                d_internal_vector_largest_of_ldbl(_t + (i * _st), 1u,
+                                                  1u) : (long double)0;
+            const long double lu = (lt > lx) ? lt : lx;
+
+            if ( (_a[i * _sa] != (long double)0) &&
+                 (lu != (long double)0) )
+            {
+                const int e = d_internal_vector_exponent_of_ldbl(_a[i * _sa]) +
+                              d_internal_vector_exponent_of_ldbl(lu);
+
+                greatest = ( (none) ||
+                             (e > greatest) ) ? e : greatest;
+                none     = false;
+            }
+        }
+
+        // each product 0: the sum _c's (+0 for either 0)
+        if (none)
         {
             return _c + (long double)0;
         }
 
-        ka = d_internal_vector_exponent_of_ldbl(la);
-        kx = d_internal_vector_exponent_of_ldbl(lu);
-
-        // the products' sum lies below 2^(ka + kx + 2 + bits)
+        // the products' sum lies below 2^(greatest + 2 + bits)
         while (left > 0u)
         {
             ++bits;
@@ -602,15 +635,16 @@ d_internal_vector_in_ld_dot_ldbl(
         // _c far above it: _c itself, the products below half its rounding
         if ( (ac != (long double)0) &&
              (d_internal_vector_exponent_of_ldbl(ac) >
-              (ka + kx + bits + LDBL_MANT_DIG + 3)) )
+              (greatest + bits + LDBL_MANT_DIG + 3)) )
         {
             return _c;
         }
 
         return d_internal_vector_in_ld_round_ldbl(
             d_internal_vector_in_ld_sum_of_ldbl(_c, _minus, _a, _sa, _x, _sx,
-                                                _t, _st, _tailed, _n, ka, kx),
-            ka + kx);
+                                                _t, _st, _tailed, _n, 0,
+                                                greatest, true),
+            greatest);
     }
 }
 
@@ -767,7 +801,8 @@ d_internal_vector_dot2_direct_ldbl(
 {
     const struct dj_internal_math_pair_ldbl sum =
         d_internal_vector_in_ld_sum_of_ldbl((long double)0, _minus, _a, _sa, _x,
-                                            _sx, _x, _sx, false, _n, 0, 0);
+                                            _sx, _x, _sx, false, _n, 0, 0,
+                                            false);
 
     return d_internal_vector_in_ld_round_ldbl(sum, 0);
 }
@@ -951,7 +986,8 @@ d_internal_vector_dot2_scaled_ldbl(
 {
     const struct dj_internal_math_pair_ldbl sum =
         d_internal_vector_in_ld_sum_of_ldbl((long double)0, false, _a, _sa, _x,
-                                            _sx, _x, _sx, false, _n, _ka, _kx);
+                                            _sx, _x, _sx, false, _n, _ka, _kx,
+                                            false);
 
     return d_internal_vector_in_ld_round_ldbl(sum, 0);
 }

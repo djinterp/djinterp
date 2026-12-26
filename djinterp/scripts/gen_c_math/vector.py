@@ -360,8 +360,10 @@ d_internal_vec_@S@_in_@WS@_reach(
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]) as a pair of @W@, the
 // products negated where _minus and _t none but where _tailed, every entry finite:
 // _a's entries first times 2^-_ka, _x's and _t's times 2^-_kx and _c times
-// 2^-(_ka + _kx), exactly but where an entry falls into the subnormals; each
-// product exact (@PRODUCT@), the high parts summed by two-sums, the low parts
+// 2^-(_ka + _kx), exactly but where an entry falls into the subnormals - or,
+// where _apart, each entry of _a by its own binade k and _x's and _t's beside
+// it by 2^(k - _kx), _ka being 0, so that a product is lost only where it lies
+// far below 2^_kx itself; each product exact (@PRODUCT@), the high parts summed by two-sums, the low parts
 // and the two-sums' errors after, and the pair renormalized - Ogita, Rump
 // and Oishi's Dot2, the sum as accurate as one in twice @W@'s precision
 // rounded once. An exact zero is +0.
@@ -378,7 +380,8 @@ d_internal_vec_@S@_in_@WS@_sum_of(
     bool       _tailed,
     size_t     _n,
     int        _ka,
-    int        _kx
+    int        _kx,
+    bool       _apart
 )
 {
     struct @WPAIR@ result = { (@W@)0, (@W@)0 };
@@ -408,8 +411,17 @@ d_internal_vec_@S@_in_@WS@_sum_of(
     {
         const @W@ ae = (@W@)_a[i * _sa];
         const @W@ xe = sign * (@W@)_x[i * _sx];
-        const @W@ a  = scaled ? ((ae * a_up) * a_down) : ae;
-        const @W@ x  = scaled ? ((xe * x_up) * x_down) : xe;
+        // where _apart, _a's own binade; beside a 0 the others are left out
+        const bool none = ( (_apart) &&
+                            (ae == (@W@)0) );
+        const int  k    = ( (_apart) &&
+                            (!none) ) ?
+            d_internal_vec_@S@_exponent_of(_a[i * _sa]) : 0;
+        const @W@ a  = _apart ? d_internal_vec_@WS@_scale(ae, -k)
+                              : (scaled ? ((ae * a_up) * a_down) : ae);
+        const @W@ x  = _apart ? (none ? (@W@)0
+                                      : d_internal_vec_@WS@_scale(xe, k - _kx))
+                              : (scaled ? ((xe * x_up) * x_down) : xe);
         const struct @WPAIR@ p = @PRODUCT@(a, x);
         const struct @WPAIR@ s = @TWOSUM@(high, p.high);
 
@@ -420,7 +432,9 @@ d_internal_vec_@S@_in_@WS@_sum_of(
         if (_tailed)
         {
             const @W@ te = sign * (@W@)_t[i * _st];
-            const @W@ u  = scaled ? ((te * x_up) * x_down) : te;
+            const @W@ u  = _apart ?
+                (none ? (@W@)0 : d_internal_vec_@WS@_scale(te, k - _kx)) :
+                (scaled ? ((te * x_up) * x_down) : te);
             const struct @WPAIR@ q = @PRODUCT@(a, u);
             const struct @WPAIR@ v = @TWOSUM@(high, q.high);
 
@@ -446,9 +460,9 @@ d_internal_vec_@S@_in_@WS@_sum_of(
 //   _c + sum_i _a[i _sa] (_x[i _sx] + _t[i _st]), the products negated where
 // _minus and _t none but where _tailed, rounded once to @T@ from Dot2's pair: as
 // they are where every entry lies where Dekker's products are exact and _c
-// within a quarter of @W@'s largest value; else each operand scaled, its
-// largest entry to [1, 2), and the pair back - or _c itself, where the
-// products' sum lies below half its rounding. Where an operand has a NaN or
+// within a quarter of @W@'s largest value; else each product over the greatest
+// one's power of 2, its factors scaled by themselves, and the pair back - or _c
+// itself, where the products' sum lies below half its rounding. Where an operand has a NaN or
 // an infinity, the formula as written (d_internal_vec_@S@_naive).
 D_CONSTEXPR_CPP14_INLINE @T@
 d_internal_vec_@S@_in_@WS@_dot(
@@ -482,32 +496,44 @@ d_internal_vec_@S@_in_@WS@_dot(
     {
         return d_internal_vec_@S@_in_@WS@_round(
             d_internal_vec_@S@_in_@WS@_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
-                                           _st, _tailed, _n, 0, 0),
+                                           _st, _tailed, _n, 0, 0, false),
             0);
     }
 
     {
-        const @T@ la   = d_internal_vec_@S@_largest_of(_a, _sa, _n);
-        const @T@ lx   = d_internal_vec_@S@_largest_of(_x, _sx, _n);
-        const @T@ lt   = d_internal_vec_@S@_largest_of(_t, _st,
-                                                   _tailed ? _n : 0u);
-        const @T@ lu   = (lt > lx) ? lt : lx;
-        int       ka   = 0;
-        int       kx   = 0;
-        int       bits = 0;
-        size_t    left = _n;
+        int    greatest = 0;
+        bool   none     = true;
+        int    bits     = 0;
+        size_t left     = _n;
+        size_t i        = 0u;
 
-        // a zero operand: each product 0, the sum _c's (+0 for either 0)
-        if ( (la == (@T@)0) ||
-             (lu == (@T@)0) )
+        // the greatest product's power of 2, the tail's among them
+        for (i = 0u; i < _n; ++i)
+        {
+            const @T@ lx = d_internal_vec_@S@_largest_of(_x + (i * _sx), 1u, 1u);
+            const @T@ lt = _tailed ?
+                d_internal_vec_@S@_largest_of(_t + (i * _st), 1u, 1u) : (@T@)0;
+            const @T@ lu = (lt > lx) ? lt : lx;
+
+            if ( (_a[i * _sa] != (@T@)0) &&
+                 (lu != (@T@)0) )
+            {
+                const int e = d_internal_vec_@S@_exponent_of(_a[i * _sa]) +
+                              d_internal_vec_@S@_exponent_of(lu);
+
+                greatest = ( (none) ||
+                             (e > greatest) ) ? e : greatest;
+                none     = false;
+            }
+        }
+
+        // each product 0: the sum _c's (+0 for either 0)
+        if (none)
         {
             return _c + (@T@)0;
         }
 
-        ka = d_internal_vec_@S@_exponent_of(la);
-        kx = d_internal_vec_@S@_exponent_of(lu);
-
-        // the products' sum lies below 2^(ka + kx + 2 + bits)
+        // the products' sum lies below 2^(greatest + 2 + bits)
         while (left > 0u)
         {
             ++bits;
@@ -517,15 +543,15 @@ d_internal_vec_@S@_in_@WS@_dot(
         // _c far above it: _c itself, the products below half its rounding
         if ( (ac != (@T@)0) &&
              (d_internal_vec_@S@_exponent_of(ac) >
-              (ka + kx + bits + @P@ + 3)) )
+              (greatest + bits + @P@ + 3)) )
         {
             return _c;
         }
 
         return d_internal_vec_@S@_in_@WS@_round(
             d_internal_vec_@S@_in_@WS@_sum_of(_c, _minus, _a, _sa, _x, _sx, _t,
-                                           _st, _tailed, _n, ka, kx),
-            ka + kx);
+                                           _st, _tailed, _n, 0, greatest, true),
+            greatest);
     }
 }
 
@@ -776,7 +802,7 @@ d_internal_vec_@S@_dot2_direct(
 )
 {
 @DISPATCH{@
-    const struct @WPAIR@ sum = d_internal_vec_@S@_in_@WS@_sum_of((@T@)0, _minus, _a, _sa, _x, _sx, _x, _sx, false, _n, 0, 0);
+    const struct @WPAIR@ sum = d_internal_vec_@S@_in_@WS@_sum_of((@T@)0, _minus, _a, _sa, _x, _sx, _x, _sx, false, _n, 0, 0, false);
 
     return d_internal_vec_@S@_in_@WS@_round(sum, 0);
 @}DISPATCH@
@@ -970,7 +996,7 @@ d_internal_vec_@S@_dot2_scaled(
 )
 {
 @DISPATCH{@
-    const struct @WPAIR@ sum = d_internal_vec_@S@_in_@WS@_sum_of((@T@)0, false, _a, _sa, _x, _sx, _x, _sx, false, _n, _ka, _kx);
+    const struct @WPAIR@ sum = d_internal_vec_@S@_in_@WS@_sum_of((@T@)0, false, _a, _sa, _x, _sx, _x, _sx, false, _n, _ka, _kx, false);
 
     return d_internal_vec_@S@_in_@WS@_round(sum, 0);
 @}DISPATCH@
