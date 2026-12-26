@@ -1,6 +1,6 @@
 {
   "header": "<utility>",
-  "subtitle": "Measured 2026-12-24: 43 of 43 rows work (11 from C++98, 28 from C++11, 3 from C++14, 1 from C++20). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept.",
+  "subtitle": "Measured 2026-12-24: 43 of 43 rows work (11 from C++98, 28 from C++11, 3 from C++14, 1 from C++20). Per-symbol coverage of the C++ <utility> header. Foundational symbols (swap, move, forward, declval, pair, make_pair) shipped 2026-04-30; tail (exchange, as_const, to_underlying, integer_sequence family, cmp_* + in_range, unreachable, forward_like, in_place_type/in_place_index) shipped 2026-05-09 (Phase 9). move_if_noexcept, piecewise_construct and what makes a tuple of a pair followed; the umbrella brings all of it from 2026-12-25.",
   "legend_blurb": "Per-symbol coverage of the C++ <utility> header. Foundational symbols shipped 2026-04-30; tail shipped 2026-05-09 (Phase 9). Single remaining gap: move_if_noexcept (blocked on is_copy_constructible).",
   "symbols": [
     {
@@ -307,7 +307,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Specialisation shipped 2026-05-17 in utility/pair_tuple_size.hpp. tuple_size<pair<T1, T2>>::value == 2. The cv-qualified passthrough specialisations on tuple_size pick up cv-qualified pairs automatically (LWG 2762).",
+      "notes": "Specialisation shipped 2026-05-17 in tuple/pair_tuple_size.hpp. tuple_size<pair<T1, T2>>::value == 2. The cv-qualified passthrough specialisations on tuple_size pick up cv-qualified pairs automatically (LWG 2762).",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
@@ -325,7 +325,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Specialisations shipped 2026-05-17 in utility/pair_tuple_element.hpp. tuple_element<0, pair<T1,T2>>::type == T1, tuple_element<1, pair<T1,T2>>::type == T2. Indices outside {0,1} are SFINAE-rejected.",
+      "notes": "Specialisations shipped 2026-05-17 in tuple/pair_tuple_element.hpp. tuple_element<0, pair<T1,T2>>::type == T1, tuple_element<1, pair<T1,T2>>::type == T2. Indices outside {0,1} are SFINAE-rejected.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
@@ -343,7 +343,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Index-based access shipped 2026-05-17 in utility/pair_get.hpp. Four value-category overloads (lvalue, const lvalue, rvalue, const rvalue) dispatched through an internal pair_get_helper<I> tag-dispatch specialised on I in {0,1}.",
+      "notes": "Index-based access shipped 2026-05-17 in tuple/pair_get.hpp. Four value-category overloads (lvalue, const lvalue, rvalue, const rvalue) dispatched through an internal pair_get_helper<I> tag-dispatch specialised on I in {0,1}.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
@@ -361,7 +361,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Type-based access shipped 2026-05-17 in utility/pair_get.hpp. Eight overloads (4 categories × 2 element positions) SFINAE-restricted via enable_if on is_same<_T,_T1>/is_same<_T,_T2> AND NOT is_same<_T1,_T2> (uniqueness requirement). Returns the matching element by reference of the appropriate category.",
+      "notes": "Type-based access shipped 2026-05-17 in tuple/pair_get.hpp. Eight overloads (4 categories × 2 element positions) SFINAE-restricted via enable_if on is_same<_T,_T1>/is_same<_T,_T2> AND NOT is_same<_T1,_T2> (uniqueness requirement). Returns the matching element by reference of the appropriate category.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false

@@ -30,9 +30,11 @@ INCLUDE = re.compile(r'^\s*#\s*include\s+"([^"]+)"', re.M)
 
 # the umbrellas that have an extension
 NAMED = {
-    'functional': 'functional.hpp',
-    'memory':     'memory.hpp',
-    'numeric':    'numeric.hpp',
+    'functional':  'functional.hpp',
+    'memory':      'memory.hpp',
+    'numeric':     'numeric.hpp',
+    'type_traits': 'type_traits.hpp',
+    'utility':     'utility.hpp',
 }
 
 # what an umbrella does not bring in, by folder; the headers that only one of
@@ -58,6 +60,8 @@ LEFT_OUT = {
                 'range_common_reference.hpp'},
     # span as a view: it brings all of <ranges> in, so it is asked for
     'span':    {'span_range_opt_in.hpp', 'span_range_traits.hpp'},
+    # an older path of intcmp.hpp, which it forwards to
+    'utility': {'cmp.hpp'},
 }
 
 

@@ -39,7 +39,7 @@
 * path:      /inc/re_std/cpp/concepts/boolean_testable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_BOOLEAN_TESTABLE_HPP
@@ -52,7 +52,6 @@
 
 // re_std
 #include "../type_traits/type_traits.hpp"  // type_traits
-#include "../utility/utility.hpp"          // utility
 #include "convertible_to.hpp"              // convertible_to
 
 

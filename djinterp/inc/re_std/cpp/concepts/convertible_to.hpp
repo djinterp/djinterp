@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/concepts/convertible_to.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_CONVERTIBLE_TO_HPP
@@ -50,7 +50,7 @@
 
 // re_std
 #include "../type_traits/type_traits.hpp"  // is_convertible
-#include "../utility/utility.hpp"          // utility
+#include "../utility/declval.hpp"          // declval
 
 
 namespace re_std

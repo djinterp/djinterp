@@ -37,7 +37,7 @@
 * path:      /inc/re_std/cpp/concepts/assignable_from.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_ASSIGNABLE_FROM_HPP
@@ -51,7 +51,6 @@
 // re_std
 #include "../type_traits/type_traits.hpp"  // is_lvalue_reference,
                                            // remove_reference
-#include "../utility/utility.hpp"          // utility
 #include "same_as.hpp"                     // same_as
 #include "common_reference_with.hpp"       // common_reference_with
 

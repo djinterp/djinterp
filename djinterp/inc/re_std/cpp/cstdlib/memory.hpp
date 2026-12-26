@@ -19,7 +19,8 @@
 *   C++17 adopted it from C11, but MSVC's runtime has never provided it -
 * its equivalent is _aligned_malloc, which must be released with
 * _aligned_free rather than free, so it is NOT a drop-in and is not
-* aliased to this name. Apple's libc gained it only in macOS 10.15.
+* aliased to this name. Apple's libc gained it only in macOS 10.15, and
+* MinGW's libstdc++, over Microsoft's msvcrt.dll, has none.
 * Where it is absent the name is simply not declared: an omission the
 * caller can test for with the detection macro, rather than a redirect to
 * a function with different release semantics.
@@ -47,7 +48,7 @@
 * path:      /inc/re_std/cpp/cstdlib/memory.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_MEMORY_HPP
@@ -64,8 +65,8 @@
 
 // RE_STD_HAS_ALIGNED_ALLOC
 //   constant: 1 if std::aligned_alloc is declared. C++17 and later only,
-// and never on MSVC. Overridable by the user for a runtime the checks
-// below do not know about.
+// and never on MSVC or with MinGW's libstdc++. Overridable by the user for a
+// runtime the checks below do not know about.
 #ifndef RE_STD_HAS_ALIGNED_ALLOC
     #if !RE_STD_LANG_IS_CPP17_OR_HIGHER
         #define RE_STD_HAS_ALIGNED_ALLOC  0
@@ -78,6 +79,14 @@
             #define RE_STD_HAS_ALIGNED_ALLOC  0
         #else
             #define RE_STD_HAS_ALIGNED_ALLOC  1
+        #endif
+    #elif defined(__GLIBCXX__)
+        // libstdc++ says what the C library it was built for has: MinGW's
+        // msvcrt.dll has none.
+        #ifdef _GLIBCXX_HAVE_ALIGNED_ALLOC
+            #define RE_STD_HAS_ALIGNED_ALLOC  1
+        #else
+            #define RE_STD_HAS_ALIGNED_ALLOC  0
         #endif
     #else
         #define RE_STD_HAS_ALIGNED_ALLOC  1

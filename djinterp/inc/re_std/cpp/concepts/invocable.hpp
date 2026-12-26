@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/concepts/invocable.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_INVOCABLE_HPP
@@ -48,7 +48,6 @@
 
 // re_std
 #include "../type_traits/type_traits.hpp"  // type_traits
-#include "../utility/utility.hpp"          // utility
 #include "../functional/invoke.hpp"        // invoke
 
 

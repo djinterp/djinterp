@@ -261,9 +261,10 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 one never stops a build. <code>RE_STD_CFG_ISO_STRICT=1</code> holds
 re_std to ISO C and C++.</p>
 <p><strong>Umbrellas need care today.</strong> Their names differ from
-module to module, eight modules have none, and six leave out a header or
-more.
-<a href="re_std_modules.html">The modules page</a> says which. A
+module to module, and eight modules have none. What one leaves out it
+leaves out on purpose, most often because it would bring
+<code>&lt;locale&gt;</code> in.
+<a href="re_std_modules.html">The modules page</a> says what. A
 facility's own header always compiles.</p>
 <h2 id="where-it-stands">Where it stands</h2>
 <table>
@@ -271,7 +272,8 @@ facility's own header always compiles.</p>
 <tr class="odd">
 <td>Headers</td>
 <td>950 in 54 modules; every one compiles alone at C++98, 11, 14, 17, 20
-and 23, and in ISO strict C++98</td>
+and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
+too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
@@ -292,7 +294,7 @@ and 23, and in ISO strict C++98</td>
 <code>&lt;deque&gt;</code>, <code>&lt;stack&gt;</code>,
 <code>&lt;queue&gt;</code>, <code>function</code>, the smart pointers,
 the views of <code>&lt;ranges&gt;</code> and its <code>to</code>,
-<code>basic_streambuf</code>,
+<code>&lt;utility&gt;</code>, <code>basic_streambuf</code>,
 <code>&lt;string_view&gt;</code>, <code>optional</code>,
 <code>variant</code> and <code>expected</code>, the numeric headers, the
 move family and the integers. <code>&lt;cmath&gt;</code>,
@@ -303,7 +305,8 @@ move family and the integers. <code>&lt;cmath&gt;</code>,
 standalone ones in <code>tests/unintegrated/re_std/cpp/</code>, passing
 at every level, and <code>macro_names_tests.cpp</code> there reads every
 umbrella after Microsoft's <code>min</code> and <code>max</code>. These,
-and the suites of <code>&lt;chrono&gt;</code>,
+and the suites of <code>&lt;utility&gt;</code>,
+<code>&lt;chrono&gt;</code>,
 <code>&lt;format&gt;</code>, <code>&lt;print&gt;</code>,
 <code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code>,
 <code>&lt;deque&gt;</code>, <code>&lt;stack&gt;</code> and

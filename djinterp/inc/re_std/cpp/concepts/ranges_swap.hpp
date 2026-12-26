@@ -64,7 +64,7 @@
 * path:      /inc/re_std/cpp/concepts/ranges_swap.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_CONCEPTS_RANGES_SWAP_HPP
@@ -78,9 +78,9 @@
 #include "../type_traits/type_traits.hpp"  // is_class, remove_reference,
                                            // is_enum,
                                            // is_nothrow_move_constructible
-#include "../utility/utility.hpp"    // operator, is_nothrow_move_assignable
-#include "./move_constructible.hpp"  // move_constructible
-#include "./assignable_from.hpp"     // assignable_from
+#include "../utility/declval.hpp"          // declval
+#include "./move_constructible.hpp"        // move_constructible
+#include "./assignable_from.hpp"           // assignable_from
 
 
 namespace re_std

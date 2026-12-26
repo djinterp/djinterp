@@ -25,7 +25,8 @@
 * be worth stating here.
 *
 *   THE quick_exit PAIR IS GATED:
-*   Both are C++11, and both are absent from Apple's libc to this day.
+*   Both are C++11, and both are absent from Apple's libc to this day, and
+* from MinGW's libstdc++ over Microsoft's msvcrt.dll.
 * Where they are missing the names are not declared rather than being
 * redirected to _Exit - silently substituting a function that skips the
 * at_quick_exit handlers would turn a compile error into a shutdown that
@@ -52,7 +53,7 @@
 * path:      /inc/re_std/cpp/cstdlib/process_control.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_CSTDLIB_PROCESS_CONTROL_HPP
@@ -73,6 +74,15 @@
 #ifndef RE_STD_HAS_QUICK_EXIT
     #if defined(__APPLE__)
         #define RE_STD_HAS_QUICK_EXIT  0
+    #elif defined(__GLIBCXX__)
+        // libstdc++ says what the C library it was built for has: MinGW's
+        // msvcrt.dll has neither of the two.
+        #if ( defined(_GLIBCXX_HAVE_QUICK_EXIT) &&                             \
+              defined(_GLIBCXX_HAVE_AT_QUICK_EXIT) )
+            #define RE_STD_HAS_QUICK_EXIT  1
+        #else
+            #define RE_STD_HAS_QUICK_EXIT  0
+        #endif
     #else
         #define RE_STD_HAS_QUICK_EXIT  1
     #endif
