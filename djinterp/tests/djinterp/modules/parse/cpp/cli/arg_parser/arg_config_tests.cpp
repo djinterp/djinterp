@@ -25,7 +25,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/cli/arg_parser/arg_config_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./arg_config_tests.hpp"  // corresponding header
 // std
@@ -2511,24 +2511,24 @@ void unbuilt_operations(
     run& _run
 )
 {
-    const cli::config_format format;
-    cli::DConfigItemList    list;
-    cli::DConfigItems        items = list.items();
+    const cli::DConfigFormat format;
+    cli::DConfigItemList     list;
+    cli::DConfigItems        items     = list.items();
     cli::DConfigItem         flag;
-    ::dj_arg_buffer           described = D_ARG_BUFFER_INIT;
-    ::dj_arg_buffer           written   = D_ARG_BUFFER_INIT;
-    cli::buffer              error(described);
-    cli::buffer              out(written);
-    const cli::status        read = format.from_config(cli::text("a = 1"),
-                                                       items,
-                                                       error);
-    const cli::status        wrote =
+    ::dj_arg_buffer          described = D_ARG_BUFFER_INIT;
+    ::dj_arg_buffer          written   = D_ARG_BUFFER_INIT;
+    cli::DBuffer             error(described);
+    cli::DBuffer             out(written);
+    const cli::DStatus       read      = format.from_config(cli::DText("a = 1"),
+                                                            items,
+                                                            error);
+    const cli::DStatus       wrote     =
         format.to_config(_run.root(),
-                         cli::config_output_mode::active,
+                         cli::DConfigOutputMode::active,
                          false,
-                         cli::text(),
+                         cli::DText(),
                          out);
-    cli::status              flagged;
+    cli::DStatus             flagged;
 
     _run.note(std::string("from_config: ") + read.get_name() +
               " items=" + number(static_cast<unsigned long>(items.size())) +

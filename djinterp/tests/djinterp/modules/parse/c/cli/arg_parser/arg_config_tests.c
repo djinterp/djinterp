@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/modules/parse/c/cli/arg_parser/arg_config_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.14
-*                                                            revised: 2026.12.28
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./arg_config_tests.h"  // corresponding header
 // std
@@ -8984,6 +8984,39 @@ d_tests_arg_config_file_options(void)
 // 25. FILE VALUES
 //==============================================================================
 
+/**
+ * @brief E30: a malformed escape in a value.
+ *
+ * @note Also run for E09, E104, E66, E91, E92, E93, E94, E95, U01 and U02,
+ *       which are the same case: defined whether or not configuration files
+ *       are built in, as U01 and U02 run where they are not.
+ *
+ * @param[in,out] _run  the case's run.
+ * @param[in,out] _app  the run's root.
+ */
+static void
+d_internal_config_e30(
+    struct dj_tests_arg_run* _run,
+    struct dj_arg_command*   _app
+)
+{
+    struct dj_arg_option* const config = d_arg_command_set_config(_app,
+                                                                  "--config",
+                                                                  NULL,
+                                                                  NULL,
+                                                                  false);
+
+    (void)d_tests_arg_watch_option(_run,
+                                   "config",
+                                   config);
+    (void)d_tests_arg_make_option(_run,
+                                  "a",
+                                  _app,
+                                  "--a");
+
+    return;
+}
+
 #if (D_INTERNAL_ARG_PARSER_CONFIG_FILES == 1)
 
 /**
@@ -9148,38 +9181,6 @@ d_internal_config_e23(
                                 "k",
                                 _app,
                                 "--k,!--nok");
-
-    return;
-}
-
-/**
- * @brief E30: a malformed escape in a value.
- *
- * @note Also run for E09, E104, E66, E91, E92, E93, E94, E95, U01 and U02,
- *       which are the same case.
- *
- * @param[in,out] _run  the case's run.
- * @param[in,out] _app  the run's root.
- */
-static void
-d_internal_config_e30(
-    struct dj_tests_arg_run* _run,
-    struct dj_arg_command*   _app
-)
-{
-    struct dj_arg_option* const config = d_arg_command_set_config(_app,
-                                                                  "--config",
-                                                                  NULL,
-                                                                  NULL,
-                                                                  false);
-
-    (void)d_tests_arg_watch_option(_run,
-                                   "config",
-                                   config);
-    (void)d_tests_arg_make_option(_run,
-                                  "a",
-                                  _app,
-                                  "--a");
 
     return;
 }

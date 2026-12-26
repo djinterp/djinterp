@@ -43,7 +43,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_config.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -1072,26 +1072,26 @@ cli::DStatus DConfigFormat::to_config(
 #else
 
 inline
-cli::status config_format::from_config(
-    const text&   _input,
+cli::DStatus DConfigFormat::from_config(
+    const DText&  _input,
     DConfigItems& _out,
-    buffer&       _error
+    DBuffer&      _error
 ) const
 {
     (void)_input;
     (void)_out;
     (void)_error;
 
-    return cli::status(status_code::unsupported);
+    return cli::DStatus(DStatusCode::unsupported);
 }
 
 inline
-cli::status config_format::to_config(
-    const cli::command&       _command,
-    config_output_mode::value _mode,
-    bool                      _write_description,
-    const text&               _prefix,
-    buffer&                   _out
+cli::DStatus DConfigFormat::to_config(
+    const cli::DCommand&     _command,
+    DConfigOutputMode::value _mode,
+    bool                     _write_description,
+    const DText&             _prefix,
+    DBuffer&                 _out
 ) const
 {
     (void)_command;
@@ -1100,7 +1100,7 @@ cli::status config_format::to_config(
     (void)_prefix;
     (void)_out;
 
-    return cli::status(status_code::unsupported);
+    return cli::DStatus(DStatusCode::unsupported);
 }
 
 #endif  // D_INTERNAL_ARG_PARSER_CONFIG_FILES

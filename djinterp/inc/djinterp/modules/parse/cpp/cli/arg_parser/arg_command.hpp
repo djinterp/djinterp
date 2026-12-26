@@ -46,7 +46,7 @@
 * path:      /inc/djinterp/modules/parse/cpp/cli/arg_parser/arg_command.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 /*
@@ -2165,13 +2165,13 @@ template<typename Derived,
          typename Base>
 template<typename Function>
 inline
-cli::option DCommandInterface<Derived, Base>::add_flag_function(
+cli::DOption DCommandInterface<Derived, Base>::add_flag_function(
     DCString _names,
     Function _function,
     DCString _description
 )
 {
-    return cli::option(d_arg_command_add_flag_function(
+    return cli::DOption(d_arg_command_add_flag_function(
                            record(),
                            _names.get(),
                            &internal::count_function<Function>,
