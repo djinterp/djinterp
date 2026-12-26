@@ -37,6 +37,10 @@ NAMED = {
 
 # what an umbrella does not bring in, by folder
 LEFT_OUT = {
+    # << and parse, which ask a stream's locale and bring <locale> in; and what
+    # only parse needs
+    'chrono':  {'chrono_ostream.hpp', 'chrono_parse.hpp',
+                'chrono_reading.hpp'},
     # the workings of <=> below the names std has
     'compare': {'synth_three_way.hpp'},
     # the overloads that take a std::locale: it brings <locale> in, so it is

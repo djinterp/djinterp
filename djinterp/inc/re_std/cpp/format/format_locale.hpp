@@ -68,9 +68,12 @@ TABLE OF CONTENTS
 #include "../utility/move.hpp"                      // move
 
 // std
-#include <cstddef>  // size_t
-#include <locale>   // locale, numpunct, use_facet
-#include <string>   // string, which a numpunct gives
+#include <cstddef>   // size_t
+#include <ctime>     // tm
+#include <iterator>  // ostreambuf_iterator
+#include <locale>    // locale, numpunct, time_put, use_facet
+#include <sstream>   // basic_ostringstream, which a time_put writes to
+#include <string>    // string, which a numpunct gives
 
 
 namespace re_std
@@ -120,6 +123,48 @@ namespace internal
     }
 
     /**
+     * @brief Has a std::locale write a part of a time, for <chrono>.
+     *
+     * @param[in]     _locale    the locale.
+     * @param[in]     _time      the time, a std::tm.
+     * @param[in]     _letter    the letter of the conversion.
+     * @param[in]     _modifier  the E or the O before it, or 0.
+     * @param[in,out] _text      what the text is added to.
+     */
+    template<typename CharT>
+    void
+    format_time_locale(
+        const void*          _locale,
+        const void*          _time,
+        char                 _letter,
+        char                 _modifier,
+        basic_string<CharT>& _text
+    )
+    {
+        typedef std::time_put<CharT> facet;
+
+        const std::locale&               locale =
+            *static_cast<const std::locale*>(_locale);
+        std::basic_ostringstream<CharT>  stream;
+
+        stream.imbue(locale);
+        std::use_facet<facet>(locale).put(
+            std::ostreambuf_iterator<CharT>(stream),
+            stream,
+            stream.fill(),
+            static_cast<const std::tm*>(_time),
+            _letter,
+            _modifier);
+
+        const std::basic_string<CharT> written = stream.str();
+
+        _text.append(written.data(),
+                     written.size());
+
+        return;
+    }
+
+    /**
      * @brief Keeps a std::locale for a call.
      *
      * @param[in] _locale  it; it has to be there as long as the call lasts.
@@ -134,7 +179,8 @@ namespace internal
         return format_locale<CharT>
         {
             &_locale,
-            &internal::format_ask_locale<CharT>
+            &internal::format_ask_locale<CharT>,
+            &internal::format_time_locale<CharT>
         };
     }
 

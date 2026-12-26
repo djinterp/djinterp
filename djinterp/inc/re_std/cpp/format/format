@@ -12,6 +12,9 @@
 * as it is read. With it come C++23's ranges and the type ?, and C++26's
 * dynamic_format and the pointers' type P.
 *
+*   THE FORMATTERS OF TIMES come too where re_std's <chrono> is included, before
+* this or after it.
+*
 *   ONE PART IS LEFT OUT: the overloads that take a std::locale, which are in
 * ./format_locale.hpp, for they bring <locale> in.
 *
@@ -34,7 +37,7 @@
 * path:      /inc/re_std/cpp/format/format
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -60,6 +63,9 @@ VI.   THE EXCEPTION
 
 VII.  STRINGS
       -------
+
+VIII. TIMES
+      -----
 */
 
 #ifndef RE_STD_FORMAT_FORMAT
@@ -126,6 +132,17 @@ VII.  STRINGS
 // =============================================================================
 
 #include "../string/string"
+
+
+// =============================================================================
+// VIII. TIMES
+// =============================================================================
+
+// <chrono>'s formatters, where all of <chrono> is there. Where it comes later
+// it brings them itself.
+#if defined(RE_STD_CHRONO_CHRONO)
+    #include "../chrono/chrono_format.hpp"
+#endif  // RE_STD_CHRONO_CHRONO
 
 
 #endif  // RE_STD_FORMAT_FORMAT

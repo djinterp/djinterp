@@ -287,8 +287,9 @@ tests/re_std/                    the suites
 docs/re_std/                     these pages, the catalogue, the workbooks
 scripts/re_std/                  the workbook tool, measure_re_std.py,
                                  port_math_kernels.py,
-                                 gen_charconv_powers.py and
-                                 gen_format_characters.py</code></pre>
+                                 gen_charconv_powers.py,
+                                 gen_format_characters.py and
+                                 gen_chrono_leap_seconds.py</code></pre>
 <p>There is no <code>internal/</code> folder. Helpers live in
 <code>namespace internal</code> beside what uses them.</p>
 <p><strong>Umbrella names are not uniform.</strong> Most have no
@@ -366,22 +367,26 @@ its own.</li>
 <code>reference_wrapper</code> rather than include it, for that
 reason.</li>
 </ul>
-<p>Nineteen includes break the rule today:
+<p>Twenty-four includes break the rule today:
 <code>&lt;type_traits&gt;</code> in <code>gcd</code>, <code>lcm</code>,
 <code>midpoint</code> and <code>intcmp</code>, and
 <code>&lt;limits&gt;</code> in the last; <code>&lt;utility&gt;</code> in
-<code>any</code>, <code>expected</code> and <code>variant</code>, and,
-for <code>std::tuple_size</code> and <code>std::tuple_element</code>, in
-<code>array</code>, <code>tuple</code> and <code>format_traits</code>;
-and <code>&lt;iterator&gt;</code> in <code>iterator_traits</code>,
-<code>reverse_iterator</code>, <code>pointer_iterator</code>,
-<code>basic_string_view</code> and <code>format_sink</code>, which read
-or give the tags of std's iterators, ask its concepts, or know its
-<code>back_insert_iterator</code>. <code>format_locale.hpp</code>
-includes <code>&lt;locale&gt;</code> and <code>&lt;string&gt;</code>,
-which is what it is for, and <code>print_ostream.hpp</code>
-<code>&lt;locale&gt;</code> and, on Windows,
-<code>&lt;iostream&gt;</code>; the umbrellas leave both out.</p>
+<code>any</code>, <code>expected</code>, <code>variant</code> and
+<code>visit</code>, and, for <code>std::tuple_size</code> and
+<code>std::tuple_element</code>, in two headers each of
+<code>&lt;array&gt;</code> and <code>&lt;tuple&gt;</code> and in
+<code>format_traits</code>; <code>&lt;iterator&gt;</code> in
+<code>iterator_traits</code>, <code>reverse_iterator</code>,
+<code>pointer_iterator</code>, <code>basic_string_view</code> and
+<code>format_sink</code>, which read or give the tags of std's
+iterators, ask its concepts, or know its
+<code>back_insert_iterator</code>; and <code>&lt;vector&gt;</code> in
+five of <code>&lt;random&gt;</code>'s, whose distributions give one.
+Four headers are there to meet a <code>std::locale</code> or a stream,
+and include <code>&lt;locale&gt;</code> and what goes with it:
+<code>format_locale.hpp</code>, <code>print_ostream.hpp</code>,
+<code>chrono_ostream.hpp</code> and <code>chrono_parse.hpp</code>. The
+umbrellas leave them out.</p>
 <hr />
 <h2 id="configuration">Configuration</h2>
 <p>Everything is in <code>config.h</code> and <code>config.hpp</code>.
@@ -649,10 +654,12 @@ text computes a NaN, which no constant expression may, its
 <code>COMPLEX_MENDS</code> has the NaN returned instead, and the script
 stops once a change there is no longer needed. Nor
 <code>charconv/charconv_powers.hpp</code>, which
-<code>scripts/re_std/gen_charconv_powers.py</code> writes, or
+<code>scripts/re_std/gen_charconv_powers.py</code> writes,
 <code>format/format_characters.hpp</code>, which
-<code>gen_format_characters.py</code> writes from Unicode's data. All
-three scripts take <code>--check</code>.</p>
+<code>gen_format_characters.py</code> writes from Unicode's data, or
+<code>chrono/leap_second_table.hpp</code>, which
+<code>gen_chrono_leap_seconds.py</code> writes from the time zone
+database. All four scripts take <code>--check</code>.</p>
 <h3 id="names-a-macro-may-have">Names a macro may have</h3>
 <p><code>&lt;windows.h&gt;</code> defines <code>near</code>,
 <code>far</code> and <code>small</code>, and <code>min</code> and
@@ -766,6 +773,18 @@ should only not fit.</li>
 <code>x86_64-w64-mingw32-g++-posix</code> and <code>wine64</code>, both
 packages of Ubuntu, run a suite, and a pseudo-terminal gives it a
 console.</li>
+<li><strong><code>RE_STD_CONSTEXPR_CPP14</code>, <code>_CPP17</code> and
+<code>_CPP20</code> do not make a function inline.</strong> Below their
+level they are nothing, and a function that is neither a template nor a
+member is then defined by every file that includes it, which does not
+link. Write <code>inline</code> before them. The ladder finds one that
+has none; a suite of one file cannot.</li>
+<li><strong>Two modules that meet include nothing of each
+other.</strong> <code>&lt;chrono&gt;</code>'s formatters need most of
+<code>&lt;format&gt;</code>, ten times what <code>&lt;chrono&gt;</code>
+is. Each of the two umbrellas asks whether the other is there, by its
+guard, and the later one includes
+<code>chrono/chrono_format.hpp</code>.</li>
 <li><strong>A macro that does not exist is 0 in an
 <code>#if</code>,</strong> without a word:
 <code>#if !RE_STD_LANG_IS_CPP26_OR_HIGHER</code> was true at C++26 until

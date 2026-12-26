@@ -150,6 +150,8 @@
 #include "../../../../inc/re_std/cpp/cfloat/cfloat"
 #include "../../../../inc/re_std/cpp/charconv/charconv"
 #include "../../../../inc/re_std/cpp/chrono/chrono"
+#include "../../../../inc/re_std/cpp/chrono/chrono_ostream.hpp"
+#include "../../../../inc/re_std/cpp/chrono/chrono_parse.hpp"
 #include "../../../../inc/re_std/cpp/climits/climits"
 #include "../../../../inc/re_std/cpp/cmath/cmath"
 #include "../../../../inc/re_std/cpp/compare/compare"

@@ -5,18 +5,12 @@
 *   `1s`, `250ms`, `2h` and the rest, in re_std::literals::chrono_literals.
 *
 *   THE TWO OVERLOADS PER SUFFIX ARE NOT REDUNDANT:
-*   Each suffix has an integer form and a long-double form. `1s` is
-* seconds - an integral duration - while `1.5s` is
-* duration<double, ratio<1> >, a different type. Without the second
+*   Each suffix of a duration has an integer form and a long-double form.
+* `1s` is seconds - an integral duration - while `1.5s` is
+* duration<long double, ratio<1> >, a different type. Without the second
 * overload `1.5s` would not compile at all; with it, fractional literals
 * work and carry their fractional part into an appropriate
 * representation.
-*   `1.5d` UNDER GCC:
-*   GCC reads a floating literal ending in d as a double of its own (a GNU
-* extension), so under GCC no `1.5d` reaches a literal operator, and GCC
-* warns of any that names d, with no option to quiet it. The long-double d
-* is declared for every other compiler; under GCC `1.5d` stays the double GCC
-* makes of it. `2d` is days everywhere.
 *
 *   THE INTEGER FORMS RETURN THE PREDEFINED TYPEDEFS EXACTLY:
 *   `1s` is seconds, not duration<int>. This matters: it means a literal
@@ -38,16 +32,20 @@
 * inside chrono. Do not add a using-directive for any of these at
 * namespace scope in a header: `s` is a name other libraries also want.
 *
-*   `d` AND `y` ARE THE DURATION FORMS, NOT THE CALENDAR ONES:
-*   In C++20 these two suffixes are overloaded - in a calendar context
-* `15d` is a chrono::day and `2020y` is a chrono::year. re_std has no
-* calendar yet, so here they are unambiguously days and years, the
-* duration typedefs. When the calendar lands these literals must be
-* revisited; that is recorded in the roadmap rather than worked around.
+*   `d` AND `y` ARE THE CALENDAR'S, AS STD'S ARE:
+*   `15d` is a chrono::day, the 15th, and `2026y` a chrono::year. Till the
+* calendar was there they made the durations days and years. For those write
+* days(15) and years(3). A mix-up does not compile: a day is not added to a
+* time, and a year to no duration.
 *
 *   C++11 FLOOR: user-defined literals are a C++11 feature. std added the
 * chrono suffixes in C++14 and d / y in C++20, so this is a three-year
 * back-port for the first six and a nine-year one for the last two.
+*
+*   CLANG WAITS FOR THE LEVEL THAT STD HAS THEM AT: it reads a literal without
+* an underscore only where std does, so that with it `1s` is an error below
+* C++14 and `15d` and `2026y` are below C++20. seconds(1), day(15) and
+* year(2026) are the same everywhere.
 *
 * HOW TO USE
 * ----------
@@ -68,7 +66,7 @@
 * path:      /inc/re_std/cpp/chrono/chrono_literals.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_LITERALS_HPP
@@ -80,8 +78,10 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
+#include "./day.hpp"                    // day
 #include "./duration.hpp"               // duration, rep
 #include "./duration_typedefs.hpp"      // hours, minutes, seconds, milliseconds
+#include "./year.hpp"                   // year
 #include "../ratio/ratio.hpp"           // ratio
 #include "../ratio/ratio_typedefs.hpp"  // milli, micro, nano
 
@@ -310,74 +310,37 @@ inline namespace chrono_literals
     }
 
     /**
-     * @brief Makes a duration of days from an integer literal: days(_v).
+     * @brief Makes a day of a month from an integer literal: day(_v).
      *
-     * @note    The duration, not C++20's calendar day, which re_std does not
-     *          have yet; the header says what changes when it does.
+     * @note    The calendar's day, not the duration days(_v).
      *
      * @param[in] _v  the literal's value.
-     * @return chrono::days(_v).
+     * @return chrono::day(_v).
      */
     RE_STD_CONSTEXPR
-    chrono::days
+    chrono::day
     operator"" d(
         unsigned long long _v
-    )
+    ) RE_STD_NOEXCEPT
     {
-        return chrono::days(static_cast<chrono::days::rep>(_v));
+        return chrono::day(static_cast<unsigned>(_v));
     }
 
-#if !defined(RE_STD_COMPILER_GCC)
     /**
-     * @brief Makes a floating-point duration of days from a floating literal.
+     * @brief Makes a year from an integer literal: year(_v).
      *
-     * @note    Not declared under GCC, which reads 1.5d as its own double
-     *          literal (the header comment says more).
+     * @note    The calendar's year, not the duration years(_v).
      *
      * @param[in] _v  the literal's value.
-     * @return a duration<long double, ratio<86400>> of _v.
+     * @return chrono::year(_v).
      */
     RE_STD_CONSTEXPR
-    chrono::duration<long double, ratio<86400> >
-    operator"" d(
-        long double _v
-    )
-    {
-        return chrono::duration<long double, ratio<86400> >(_v);
-    }
-#endif  // !RE_STD_COMPILER_GCC
-
-    /**
-     * @brief Makes a duration of years from an integer literal: years(_v).
-     *
-     * @note    The average Gregorian year as a duration, not a calendar year;
-     *          the header's caveat for d holds.
-     *
-     * @param[in] _v  the literal's value.
-     * @return chrono::years(_v).
-     */
-    RE_STD_CONSTEXPR
-    chrono::years
+    chrono::year
     operator"" y(
         unsigned long long _v
-    )
+    ) RE_STD_NOEXCEPT
     {
-        return chrono::years(static_cast<chrono::years::rep>(_v));
-    }
-
-    /**
-     * @brief Makes a floating-point duration of years from a floating literal.
-     *
-     * @param[in] _v  the literal's value.
-     * @return a duration<long double, ratio<31556952>> of _v.
-     */
-    RE_STD_CONSTEXPR
-    chrono::duration<long double, ratio<31556952> >
-    operator"" y(
-        long double _v
-    )
-    {
-        return chrono::duration<long double, ratio<31556952> >(_v);
+        return chrono::year(static_cast<int>(_v));
     }
 
 #if defined(__clang__)

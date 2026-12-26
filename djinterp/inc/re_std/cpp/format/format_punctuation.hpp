@@ -88,8 +88,18 @@ namespace internal
         typedef void (*asker)(const void*,
                               format_punctuation<CharT>&);
 
+        // time_writer
+        //   type: the function that has it write a part of a time, a std::tm:
+        // the one that a letter names, with a modifier or 0 before it.
+        typedef void (*time_writer)(const void*,
+                                    const void*,
+                                    char,
+                                    char,
+                                    basic_string<CharT>&);
+
         const void* object;
         asker       ask;
+        time_writer write_time;
     };
 
 

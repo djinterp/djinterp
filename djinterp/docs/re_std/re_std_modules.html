@@ -169,13 +169,13 @@
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-24, from the
-catalogue and a measurement of fa5de1993 with six modules added. Do not
-edit it by hand.</p>
+catalogue and a measurement of fa5de1993 with six modules added and
+chrono extended. Do not edit it by hand.</p>
 </blockquote>
-<p>858 headers in 49 modules, and 36 umbrellas without an extension.
-1073 of 1110 catalogued rows work, 489 of them at C++98.</p>
+<p>895 headers in 49 modules, and 36 umbrellas without an extension.
+1100 of 1129 catalogued rows work, 489 of them at C++98.</p>
 <p>A row is a facility, or a family of them. It <strong>works</strong>
-when it can be used from its floor up, if not in every way: 99 of the
+when it can be used from its floor up, if not in every way: 107 of the
 rows that work have a note, for a fault or a difference from std, and <a
 href="#where-a-facility-differs-from-std">the last section</a> gives it.
 The columns by level count the rows that start there. <em>Umbrella</em>
@@ -284,15 +284,15 @@ C++20.</p>
 </tr>
 <tr class="even">
 <td><code>&lt;chrono&gt;</code></td>
-<td>27 of 37</td>
-<td>2</td>
+<td>54 of 56</td>
+<td>10</td>
 <td style="text-align: right;"></td>
-<td style="text-align: right;">25</td>
+<td style="text-align: right;">52</td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td style="text-align: right;">2</td>
 <td><code>chrono/chrono</code></td>
-<td>26 / 26 / 26 of 26</td>
+<td>51 / 55 / 55 of 63</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;climits&gt;</code></td>
@@ -786,52 +786,60 @@ in</h2>
 <td>all 5: the module has no umbrella</td>
 </tr>
 <tr class="odd">
+<td><code>chrono/</code></td>
+<td><code>chrono_fields.hpp</code>, <code>chrono_format.hpp</code>,
+<code>chrono_format_spec.hpp</code>,
+<code>chrono_format_write.hpp</code>, <code>chrono_ostream.hpp</code>,
+<code>chrono_parse.hpp</code>, <code>chrono_reading.hpp</code>,
+<code>local_time_format.hpp</code></td>
+</tr>
+<tr class="even">
 <td><code>compare/</code></td>
 <td><code>synth_three_way.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>concepts/</code></td>
 <td>all 33: the module has no umbrella</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>exception/</code></td>
 <td>all 9: the module has no umbrella</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>format/</code></td>
 <td><code>format_locale.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ios/</code></td>
 <td>all 2: the module has no umbrella</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>iterator/</code></td>
 <td>all 35: the module has no umbrella</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>print/</code></td>
 <td><code>print_ostream.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>ranges/</code></td>
 <td><code>basic_const_iterator.hpp</code>, <code>iter_move.hpp</code>,
 <code>range_common_reference.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>span/</code></td>
 <td><code>span_range_opt_in.hpp</code>,
 <code>span_range_traits.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>stdexception/</code></td>
 <td>all 9: the module has no umbrella</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>streambuf/</code></td>
 <td>all 1: the module has no umbrella</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>utility/</code></td>
 <td><code>cmp.hpp</code>, <code>in_place_index.hpp</code>,
 <code>make_integer_sequence.hpp</code>,
@@ -877,6 +885,34 @@ libstdc++'s time.</li>
 these suffixes from C++14; GCC from C++11.</li>
 <li><code>operator""d / y</code>: Clang accepts these suffixes from
 C++20; GCC from C++11.</li>
+<li><code>utc_clock / utc_time / utc_seconds</code>: the leap seconds
+are those of leap_second_table.hpp, the 27 that were put in till now;
+its list is good till 2027-06-28. std reads them from the time zone
+database at run time.</li>
+<li><code>file_clock / file_time</code>: its own clock, with
+system_clock's epoch: a time that std's &lt;filesystem&gt; gives is of
+std's.</li>
+<li><code>formatter (duration)</code>: a precision is that of the
+number, {:.3} of 3.14159 s being 3.14s, which std leaves open: libstdc++
+13 takes no notice of it and libc++ cuts the text. More than eight
+million random fields were written by it and by libstdc++ 13's; where
+they differ, libstdc++ puts a duration's sign before its first number
+and not first, and writes 25 PM for {:%I %p} of 37 hours.</li>
+<li><code>formatter (local_time) / local_time_format</code>: without an
+abbreviation {} is an error, as in std; libstdc++ 13 leaves the zone
+out.</li>
+<li><code>formatter (the types of the calendar)</code>: libstdc++ 13
+writes the year -1 as -001, and with an L counts a name's bytes for its
+columns.</li>
+<li><code>formatters with L</code>: the names are those of the
+std::locale that the call is given, with format/format_locale.hpp, or
+else of the one that setlocale has set.</li>
+<li><code>operator&lt;&lt;</code>: in ./chrono_ostream.hpp, which the
+umbrella leaves out, for it brings &lt;locale&gt; in.</li>
+<li><code>from_stream</code>: in ./chrono_parse.hpp, which the umbrella
+leaves out, for it brings &lt;locale&gt; in. Figures of other scripts,
+which %Od and its kin may ask a locale for, are not read; a time that
+the Duration has no room for fails the stream.</li>
 </ul>
 <h3 id="cmath"><code>&lt;cmath&gt;</code></h3>
 <ul>

@@ -62,7 +62,7 @@
 * path:      /inc/re_std/cpp/chrono/system_clock.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.15
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_SYSTEM_CLOCK_HPP
@@ -134,7 +134,10 @@
     #endif
 #endif
 
-#if RE_STD_CLOCK_SOURCE == 2 && !RE_STD_LANG_IS_CPP17_OR_HIGHER
+// TIME_UTC is a macro of the C library's that comes with timespec_get: a C++17
+// compiler over an older library, as MinGW is over msvcrt, has neither
+#if ( (RE_STD_CLOCK_SOURCE == 2) &&                                            \
+      ( !(RE_STD_LANG_IS_CPP17_OR_HIGHER) || !defined(TIME_UTC) ) )
     #undef RE_STD_CLOCK_SOURCE
     #define RE_STD_CLOCK_SOURCE  1
 #endif
@@ -275,9 +278,8 @@ namespace internal
 
     // sys_time / sys_seconds / sys_days
     //   typedef: C++20 spellings for a system_clock time_point at a given
-    // precision, back-ported. sys_days is the type the calendar interface
-    // is built on, so the names are established here even though the
-    // calendar itself is not yet implemented.
+    // precision, back-ported. sys_days is the type the calendar is built
+    // on.
 #if RE_STD_LANG_HAS_ALIAS_TEMPLATES
     template<typename Duration>
     using sys_time = time_point<system_clock, Duration>;

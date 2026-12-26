@@ -6,7 +6,7 @@
 * Mirrors the standard <chrono> convenience header and adds no symbols of
 * its own.
 *
-*   WHAT THIS MODULE COVERS -- THE DURATION AND CLOCK CORE:
+*   WHAT IS HERE:
 *
 *     duration<Rep, Period>          the tick count + compile-time period
 *     duration_values                the rep's zero / lowest / highest
@@ -20,34 +20,42 @@
 *     system_clock                   wall clock, Unix epoch, not steady
 *     steady_clock                   monotonic, for intervals
 *     high_resolution_clock          a typedef for one of the above
+*     utc_clock, tai_clock           with leap seconds, and without any
+*     gps_clock, file_clock
+*     clock_cast                     from the time of one clock to another's
 *     is_clock                       C++20 trait, back-ported
-*     the literals                   1s, 250ms, 2h, ...
+*     local_time                     a time on a wall, of no zone
+*     day, month, year, weekday      the calendar, and what is made of them:
+*                                    2026y/December/24, May/Monday[last]
+*     hh_mm_ss, make12, make24       the time of a day
+*     hash                           C++26, back-ported
+*     the literals                   1s, 250ms, 2h, 24d, 2026y, ...
 *
-*   WHAT THIS MODULE DOES NOT COVER -- THE C++20 CALENDAR AND TIME ZONES:
-*   year, month, day, weekday, year_month_day and the rest of the civil
-* calendar; the operator/ date-composition syntax; hh_mm_ss; the
-* utc_clock / tai_clock / gps_clock / file_clock family and clock_cast;
-* time_zone, zoned_time and the tzdb; and the <format> integration. None
-* of it is present, and none of it is approximated.
+*   THE FORMATTERS COME WITH <format>: where re_std's <format> is included too,
+* before this or after it, "{:%F %T}" of a time works. By itself this header
+* leaves them out, for they bring most of <format>.
 *
-*   That is the same call made for <bitset>, whose string constructor and
-* stream operators are absent rather than half-built: a partial calendar
-* is worse than no calendar, because year_month_day that is right about
-* leap years and wrong about the Gregorian reform is a bug that reaches
-* production. The time-zone half additionally needs a tzdata source,
-* which is a deployment dependency rather than a coding problem. Both are
-* tracked as a separate roadmap entry.
+*   TWO PARTS ARE LEFT OUT, for they bring <locale> in, and are included by
+* themselves: ./chrono_ostream.hpp, the operator << of all these; and
+* ./chrono_parse.hpp, parse and from_stream.
 *
-*   The consequence to know: days, months and years here are FIXED-LENGTH
-* durations. `t + years(1)` advances by 31556952 seconds, the mean
-* Gregorian year -- it does not give the same date next year. See
-* duration_typedefs.hpp.
+*   WHAT IS NOT HERE IS TIME ZONES: time_zone, zoned_time and the tzdb. They
+* need the time zone database at run time, which is a thing to deploy and not
+* to write. leap_second is one of its types and waits for it; utc_clock has the
+* seconds in a table of its own.
+*
+*   THE CALENDAR'S STEPS AND THE DURATIONS DIFFER: 2026y/12/24 + years(1) is
+* 2027-12-24. A time_point + years(1) goes on by 31556952 seconds, the mean
+* Gregorian year, and that is no date of next year. See duration_typedefs.hpp.
 *
 *   WHERE re_std IS AHEAD OF std IN THIS MODULE:
 *     - floor / ceil / round / abs      C++17 -> C++11
 *     - days / weeks / months / years   C++20 -> C++11
 *     - is_clock                        C++20 -> C++11
 *     - sys_time / sys_seconds / sys_days  C++20 -> C++11
+*     - the calendar, hh_mm_ss, the clocks, clock_cast  C++20 -> C++11
+*     - the formatters, << and parse    C++20 -> C++11
+*     - the hashes                      C++26 -> C++11
 *     - the duration and time_point mutators are constexpr from C++14,
 *       where std waited for C++17
 *
@@ -61,7 +69,7 @@
 * path:      /inc/re_std/cpp/chrono/chrono
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.08.25
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_CHRONO_CHRONO
@@ -96,6 +104,12 @@
 #include "./system_clock.hpp"
 #include "./steady_clock.hpp"
 #include "./high_resolution_clock.hpp"
+#include "./utc_clock.hpp"
+#include "./tai_clock.hpp"
+#include "./gps_clock.hpp"
+#include "./file_clock.hpp"
+#include "./clock_cast.hpp"
+#include "./leap_second_info.hpp"
 #include "./is_clock.hpp"
 
 // -- rounding ---------------------------------------------------------------
@@ -104,8 +118,39 @@
 #include "./round.hpp"
 #include "./abs.hpp"
 
+// -- calendar ---------------------------------------------------------------
+#include "./last_spec.hpp"
+#include "./day.hpp"
+#include "./month.hpp"
+#include "./year.hpp"
+#include "./weekday.hpp"
+#include "./month_day.hpp"
+#include "./month_day_last.hpp"
+#include "./month_weekday.hpp"
+#include "./month_weekday_last.hpp"
+#include "./year_month.hpp"
+#include "./year_month_day.hpp"
+#include "./year_month_day_last.hpp"
+#include "./year_month_weekday.hpp"
+#include "./year_month_weekday_last.hpp"
+#include "./calendar_operators.hpp"
+
+// -- times of a day ---------------------------------------------------------
+#include "./local_time.hpp"
+#include "./hh_mm_ss.hpp"
+#include "./clock_hours.hpp"
+
+// -- hashes -----------------------------------------------------------------
+#include "./chrono_hash.hpp"
+
 // -- literals ---------------------------------------------------------------
 #include "./chrono_literals.hpp"
+
+// -- formatters, where <format> is there ------------------------------------
+#if defined(RE_STD_FORMAT_FORMATTER_HPP)
+    #include "./chrono_format.hpp"
+    #include "./local_time_format.hpp"
+#endif  // RE_STD_FORMAT_FORMATTER_HPP
 
 
 #endif  // RE_STD_CHRONO_CHRONO

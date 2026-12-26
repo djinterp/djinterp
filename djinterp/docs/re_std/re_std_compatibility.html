@@ -170,8 +170,8 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-24, from the
-catalogue and a measurement of fa5de1993 with six modules added. Do not
-edit it by hand.</p>
+catalogue and a measurement of fa5de1993 with six modules added and
+chrono extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
 re_std has it from, and the same for use in a constant expression. A
@@ -1648,52 +1648,119 @@ hours</td>
 <td>C++11</td>
 </tr>
 <tr class="even">
-<td>day / month / year / weekday (+ their literals and traits)</td>
+<td>day / month / year / January ... December</td>
 <td>C++20</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
-<td>weekday_indexed / weekday_last / month_day / month_day_last /
-month_weekday / month_weekday_last</td>
+<td>weekday / weekday_indexed / weekday_last / Sunday ... Saturday</td>
 <td>C++20</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
-<td>year_month / year_month_day / year_month_day_last /
-year_month_weekday / year_month_weekday_last</td>
+<td>month_day / month_day_last / month_weekday / month_weekday_last</td>
 <td>C++20</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
+<td>year_month</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
+<td>year_month_day / year_month_day_last</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>year_month_weekday / year_month_weekday_last</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="even">
 <td>operator/ (calendar composition) / last_spec / last</td>
 <td>C++20</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
+</tr>
+<tr class="odd">
+<td>hh_mm_ss</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="even">
-<td>hh_mm_ss / is_am / is_pm / make12 / make24</td>
+<td>is_am / is_pm / make12 / make24</td>
 <td>C++20</td>
-<td>-</td>
-<td>-</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
+<td>C++20</td>
+<td>C++11</td>
 </tr>
 <tr class="odd">
 <td>local_t / local_time / local_days / local_seconds</td>
 <td>C++20</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
 <tr class="even">
-<td>utc_clock / tai_clock / gps_clock / file_clock / clock_cast /
-leap_second / leap_second_info</td>
+<td>utc_clock / utc_time / utc_seconds</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>leap_second_info / get_leap_second_info</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>tai_clock / tai_time / tai_seconds</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>gps_clock / gps_time / gps_seconds</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>file_clock / file_time</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>clock_cast / clock_time_conversion</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>leap_second</td>
 <td>C++20</td>
 <td>-</td>
 <td>-</td>
@@ -1708,16 +1775,79 @@ sys_info / local_info</td>
 <td>-</td>
 </tr>
 <tr class="even">
-<td>formatter specialisations / parse / from_stream</td>
+<td>formatter (duration)</td>
 <td>C++20</td>
-<td>-</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
 <tr class="odd">
-<td>operator&lt;&lt; (duration and time_point)</td>
+<td>formatter (sys_time, utc_time, tai_time, gps_time, file_time)</td>
 <td>C++20</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>formatter (local_time) / local_time_format</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>formatter (the types of the calendar)</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>formatter (hh_mm_ss)</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>formatters with L</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>operator&lt;&lt;</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>from_stream</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>parse</td>
+<td>C++20</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>hash&lt;duration&gt; / hash&lt;time_point&gt;</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>hash (the types of the calendar)</td>
+<td>C++26</td>
+<td><strong>C++11</strong></td>
 <td>-</td>
 <td>-</td>
 </tr>
