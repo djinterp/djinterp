@@ -59,7 +59,7 @@
 * path:      /inc/re_std/cpp/variant/variant.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.05.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -315,6 +315,22 @@ namespace internal
         T element[1];
     };
 
+    // bool_of_pointer
+    //   trait: whether a T made of a U is a bool made of a pointer. That is
+    // narrowing (P1957), which GCC knows from 11 on: before that, one_of lets
+    // it pass.
+    template<typename T,
+             typename U>
+    struct bool_of_pointer
+        : re_std::integral_constant<bool,
+              ( (re_std::is_same<typename re_std::remove_cv<T>::type,
+                                 bool>::value) &&
+                ( (re_std::is_pointer<
+                       typename re_std::decay<U>::type>::value) ||
+                  (re_std::is_member_pointer<
+                       typename re_std::decay<U>::type>::value) ) )>
+    {};
+
     // alternative_call<I, T, U>
     //   struct: the overload pick for the alternative at I. Only a value that
     // converts to T without narrowing has it.
@@ -336,8 +352,10 @@ namespace internal
              typename    U>
     struct alternative_call<
         I, T, U,
-        typename re_std::void_t<decltype(
-            one_of<T>{{ re_std::declval<U>() }})> >
+        typename re_std::enable_if<
+            !bool_of_pointer<T, U>::value,
+            re_std::void_t<decltype(
+                one_of<T>{{ re_std::declval<U>() }})> >::type>
     {
         // pick
         //   function: overload resolution over every alternative's chooses the
