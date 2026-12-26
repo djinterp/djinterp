@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/net/c/ssh/ssh_libssh2.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/ssh/ssh_libssh2.h"  // corresponding header
 // std
@@ -1322,13 +1322,15 @@ d_internal_libssh2_channel_send_eof(
  * @brief Closes the channel: the engine's channel_close.
  *
  * @param[in,out] _channel      the channel.
- * @param[out]    _exit_status  the program's exit status, 0 when the server
- *                              sent none.
+ * @param[out]    _exit_status  the program's exit status; -1 when the server
+ *                              reported the signal that killed it instead.
  * @return D_SSH_OK, or libssh2's failure, translated.
  *
  * libssh2_channel_wait_closed refuses a channel whose peer has not sent EOF, so
- * it is called only once one has; the exit status reads 0 when the server sent
- * none.
+ * it is called only once one has. libssh2 keeps a status of 0 until the server
+ * sends one, and a program killed by a signal has none (RFC 4254, 6.10): so the
+ * signal is asked for, lest one killed read as one that succeeded. Where the
+ * server sent neither, libssh2 does not say so, and the status is its 0.
  */
 D_STATIC
 enum dj_ssh_error
@@ -1337,8 +1339,9 @@ d_internal_libssh2_channel_close(
     int*  _exit_status
 )
 {
-    struct dj_ssh_internal_libssh2_channel* const wrapper = _channel;
-    int                                           code    =
+    struct dj_ssh_internal_libssh2_channel* const wrapper       = _channel;
+    size_t                                        signal_length = 0;
+    int                                           code          =
         libssh2_channel_close(wrapper->channel);
 
     // the server's own close awaited only once its EOF has come
@@ -1348,7 +1351,17 @@ d_internal_libssh2_channel_close(
         code = libssh2_channel_wait_closed(wrapper->channel);
     }
 
-    *_exit_status = libssh2_channel_get_exit_status(wrapper->channel);
+    // the length of the signal's name, 0 for none; nothing is allocated
+    (void)libssh2_channel_get_exit_signal(wrapper->channel,
+                                          NULL,
+                                          &signal_length,
+                                          NULL,
+                                          NULL,
+                                          NULL,
+                                          NULL);
+    *_exit_status = (signal_length != 0)
+                    ? -1
+                    : libssh2_channel_get_exit_status(wrapper->channel);
 
     return (code == 0) ? D_SSH_OK
                        : d_internal_libssh2_fail(wrapper->engine,

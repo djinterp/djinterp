@@ -34,7 +34,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_engine.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -218,7 +218,8 @@ struct dj_ssh_engine_vtable
     // tells the server no more data follows
     enum dj_ssh_error (*channel_send_eof)(void* _channel);
 
-    // closes, waits for the server's close, and reports the exit status
+    // closes, waits for the server's close, and reports the exit status, or
+    // -1 when a signal killed the program
     enum dj_ssh_error (*channel_close)(void* _channel,
                                        int*  _exit_status);
 

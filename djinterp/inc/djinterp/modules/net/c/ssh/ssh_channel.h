@@ -17,8 +17,9 @@
 *     struct dj_ssh_channel ch;
 *     if (d_ssh_channel_open(&session, &ch) == D_SSH_OK &&
 *         d_ssh_channel_exec(&ch, "uptime") == D_SSH_OK)
-*         d_ssh_channel_read(&ch, D_SSH_STREAM_STDOUT, buffer,
-*                            sizeof(buffer), &received);
+*         while (d_ssh_channel_read(&ch, D_SSH_STREAM_STDOUT, buffer,
+*                                   sizeof(buffer), &received) == D_SSH_OK)
+*             fwrite(buffer, 1, received, stdout);
 *     d_ssh_channel_close(&ch);
 *     status = d_ssh_channel_exit_status(&ch);
 *     d_ssh_channel_free(&ch);
@@ -39,7 +40,7 @@
 * path:      /inc/djinterp/modules/net/c/ssh/ssh_channel.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -98,7 +99,7 @@ enum dj_ssh_channel_state
 //   struct: one channel of a session. The caller owns the storage and treats
 // the fields as read-only. A session channel takes exactly one of exec,
 // subsystem, or shell; `exit_status` is what the server reported by the time
-// the channel closed. `base` is the channel as a connection (2.5), and
+// the channel closed (2.4). `base` is the channel as a connection (2.5), and
 // `failure` the status behind its last failure: the one that failed the
 // channel, or else the last read, write or shutdown through `base` that
 // failed. A channel holds a pointer into itself, so it must not be copied
@@ -305,8 +306,13 @@ d_ssh_channel_close(
 /**
  * @brief Returns the exit status the server reported for the command.
  *
+ * @note read the command's output to its end before closing the channel: told
+ *       to close sooner, a server may do so before the command has ended,
+ *       with no status sent, and the status then reads 0.
+ *
  * @param[in] _channel  a closed channel.
- * @return the status; -1 if the channel is `NULL` or not yet closed.
+ * @return the status; -1 if the channel is `NULL` or not yet closed, if its
+ *         session failed first, or if a signal killed the command.
  */
 D_NODISCARD
 int
