@@ -11,12 +11,11 @@
 * path:      /tests/re_std/cpp/vector/vector_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <algorithm>  // std::reverse, std::sort
 #include <cstddef>    // std::size_t
-#include <cstdlib>    // std::free, std::malloc
 #include <iterator>   // std::istream_iterator
 #include <list>       // std::list
 #include <sstream>    // std::istringstream
@@ -26,6 +25,7 @@
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 #include "../../../../inc/djinterp/modules/test/c/test_suite.h"  // D_TEST_*
+#include "../containers/container_objects.hpp"  // counted, numbered, dice ...
 // re_std
 #include "../../../../inc/re_std/cpp/vector/vector"  // the module
 
@@ -52,287 +52,6 @@ NS_TESTING
 namespace
 {
     using re_std::vector;
-
-    // refusal
-    //   struct: what is thrown here, and by nothing else.
-    struct refusal
-    {
-    };
-
-    // counted
-    //   class: an object of which it is known how many there are, how often one
-    // was copied or moved, and when the next copy throws.
-    class counted
-    {
-    public:
-        static int alive;
-        static int copies;
-    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-        static int moves;
-    #endif
-        static int patience;  // copies till one throws; less than 0 for never
-
-        int value;
-
-        // a constructor for each way that one is made
-        counted()
-            : value(0)
-        {
-            ++alive;
-        }
-
-        counted(
-            int _value
-        )
-            : value(_value)
-        {
-            ++alive;
-        }
-
-        counted(
-            int _left,
-            int _right
-        )
-            : value(_left * _right)
-        {
-            ++alive;
-        }
-
-        counted(
-            const counted& _other
-        )
-            : value(_other.value)
-        {
-            lose_patience();
-            ++copies;
-            ++alive;
-        }
-
-        counted& operator=(
-            const counted& _other
-        )
-        {
-            lose_patience();
-            ++copies;
-            value = _other.value;
-
-            return *this;
-        }
-
-    #if RE_STD_LANG_IS_CPP11_OR_HIGHER
-        counted(
-            counted&& _other
-        ) noexcept
-            : value(_other.value)
-        {
-            ++moves;
-            ++alive;
-            _other.value = -1;
-        }
-
-        counted& operator=(
-            counted&& _other
-        ) noexcept
-        {
-            ++moves;
-            value        = _other.value;
-            _other.value = -1;
-
-            return *this;
-        }
-    #endif
-
-        ~counted()
-        {
-            --alive;
-        }
-
-        friend bool operator==(
-            const counted& _left,
-            const counted& _right
-        )
-        {
-            return (_left.value == _right.value);
-        }
-
-    private:
-        static void lose_patience()
-        {
-            if (patience == 0)
-            {
-                patience = -1;
-
-                throw refusal();
-            }
-
-            if (patience > 0)
-            {
-                --patience;
-            }
-        }
-    };
-
-    int counted::alive    = 0;
-    int counted::copies   = 0;
-    int counted::patience = -1;
-#if RE_STD_LANG_IS_CPP11_OR_HIGHER
-    int counted::moves    = 0;
-#endif
-
-    // numbered
-    //   class: an allocator with a number. It takes back only what one of its
-    // number has given, and Follows says whether it goes with the elements.
-    template<typename Type,
-             bool     Follows>
-    class numbered
-    {
-    public:
-        typedef Type              value_type;
-        typedef Type*             pointer;
-        typedef const Type*       const_pointer;
-        typedef Type&             reference;
-        typedef const Type&       const_reference;
-        typedef std::size_t       size_type;
-        typedef std::ptrdiff_t    difference_type;
-
-        typedef re_std::integral_constant<bool, Follows>
-            propagate_on_container_copy_assignment;
-        typedef re_std::integral_constant<bool, Follows>
-            propagate_on_container_move_assignment;
-        typedef re_std::integral_constant<bool, Follows>
-            propagate_on_container_swap;
-        typedef re_std::false_type is_always_equal;
-
-        template<typename Other>
-        struct rebind
-        {
-            typedef numbered<Other, Follows> other;
-        };
-
-        int number;
-
-        explicit numbered(
-            int _number = 0
-        )
-            : number(_number)
-        {}
-
-        template<typename Other>
-        numbered(
-            const numbered<Other, Follows>& _other
-        )
-            : number(_other.number)
-        {}
-
-        Type* allocate(
-            std::size_t _count
-        )
-        {
-            // the number stands before the elements
-            double* const room = static_cast<double*>(
-                std::malloc(16 + (_count * sizeof(Type))));
-
-            room[0] = number;
-            ++the_rooms();
-
-            return static_cast<Type*>(static_cast<void*>(room + 2));
-        }
-
-        void deallocate(
-            Type* _at,
-            std::size_t
-        )
-        {
-            double* const room =
-                static_cast<double*>(static_cast<void*>(_at)) - 2;
-
-            if (room[0] != number)
-            {
-                the_faults() += 1;
-            }
-
-            --the_rooms();
-            std::free(room);
-        }
-
-        void construct(
-            Type*       _at,
-            const Type& _value
-        )
-        {
-            ::new (static_cast<void*>(_at)) Type(_value);
-        }
-
-        void destroy(
-            Type* _at
-        )
-        {
-            _at->~Type();
-        }
-
-        std::size_t max_size() const
-        {
-            return static_cast<std::size_t>(-1) / sizeof(Type) / 2;
-        }
-
-        // the_rooms, the_faults
-        //   function: how many rooms are out, and how many were given back to
-        // another allocator.
-        static int& the_rooms()
-        {
-            static int rooms = 0;
-
-            return rooms;
-        }
-
-        static int& the_faults()
-        {
-            static int faults = 0;
-
-            return faults;
-        }
-
-        friend bool operator==(
-            const numbered& _left,
-            const numbered& _right
-        )
-        {
-            return (_left.number == _right.number);
-        }
-
-        friend bool operator!=(
-            const numbered& _left,
-            const numbered& _right
-        )
-        {
-            return (_left.number != _right.number);
-        }
-    };
-
-    // dice
-    //   class: the same numbers at every run.
-    class dice
-    {
-        unsigned long m_state;
-
-    public:
-        explicit dice(
-            unsigned long _seed
-        )
-            : m_state(_seed)
-        {}
-
-        // below
-        //   function: the next number, below a limit.
-        int below(
-            std::size_t _limit
-        )
-        {
-            m_state = ((m_state * 1103515245UL) + 12345UL) & 0x7FFFFFFFUL;
-
-            return static_cast<int>((m_state >> 8) % _limit);
-        }
-    };
 
     // same
     //   function: whether two vectors hold the same, however they are asked.
@@ -366,34 +85,6 @@ namespace
         return true;
     }
 
-    // make
-    //   function: an element of a number.
-    template<typename Type>
-    Type make(
-        int _number
-    )
-    {
-        return static_cast<Type>(_number);
-    }
-
-    template<>
-    std::string make<std::string>(
-        int _number
-    )
-    {
-        // some are short, and some are not
-        return std::string(static_cast<std::size_t>(_number % 40),
-                           static_cast<char>('a' + (_number % 26)));
-    }
-
-    template<>
-    bool make<bool>(
-        int _number
-    )
-    {
-        return ((_number % 3) == 0);
-    }
-
     // follows_std
     //   function: whether a vector goes on being what std's is, through
     // thousands of operations of all kinds.
@@ -416,12 +107,12 @@ namespace
             const int         at    = roll.below(size + 1);
             const int         end   = at + roll.below(size + 1 - at);
             const std::size_t count = roll.below(step % 50 == 0 ? 300 : 9);
-            const Type        value = make<Type>(roll.below(1000));
+            const Type        value = make_element<Type>(roll.below(1000));
             std::vector<Type> more;
 
             for (std::size_t i = 0; i < count; ++i)
             {
-                more.push_back(make<Type>(roll.below(1000)));
+                more.push_back(make_element<Type>(roll.below(1000)));
             }
 
             switch (roll.below(14))
@@ -635,7 +326,7 @@ namespace
     bool
     tests_vector_objects()
     {
-        const int before = counted::alive;
+        const int before = counted::alive();
 
         {
             vector<counted> list;
@@ -645,31 +336,31 @@ namespace
                 list.push_back(counted(i));
             }
 
-            D_TEST_REQUIRE(counted::alive == before + 100);
+            D_TEST_REQUIRE(counted::alive() == before + 100);
             list.insert(list.begin() + 50, list[70]);
             list.insert(list.begin() + 10, 5, list[70]);
             D_TEST_REQUIRE( (list[55].value == 70) && (list.size() == 106) );
             list.erase(list.begin() + 3, list.begin() + 40);
             list.resize(200);
             list.resize(20);
-            D_TEST_REQUIRE(counted::alive == before + 20);
+            D_TEST_REQUIRE(counted::alive() == before + 20);
 
             vector<counted> other(list);
 
             other.pop_back();
             list = other;
-            D_TEST_REQUIRE(counted::alive == before + 38);
+            D_TEST_REQUIRE(counted::alive() == before + 38);
             list.assign(7, list[2]);
             D_TEST_REQUIRE(list == vector<counted>(7, other[2]));
         }
 
-        D_TEST_REQUIRE(counted::alive == before);
+        D_TEST_REQUIRE(counted::alive() == before);
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         {
             vector<counted> list;
 
-            counted::copies = 0;
+            counted::copies() = 0;
 
             for (int i = 0; i < 100; ++i)
             {
@@ -684,7 +375,7 @@ namespace
 
             list = re_std::move(other);
             D_TEST_REQUIRE( (list.size() == 101) && (list[4].value == 30) );
-            D_TEST_REQUIRE( (other.empty()) && (counted::copies == 0) );
+            D_TEST_REQUIRE( (other.empty()) && (counted::copies() == 0) );
         }
 
         {
@@ -705,7 +396,7 @@ namespace
         }
     #endif
 
-        D_TEST_REQUIRE(counted::alive == before);
+        D_TEST_REQUIRE(counted::alive() == before);
 
         return true;
     }
@@ -718,7 +409,7 @@ namespace
     bool
     tests_vector_refusals()
     {
-        const int before = counted::alive;
+        const int before = counted::alive();
 
         for (int kind = 0; kind < 6; ++kind)
         {
@@ -739,7 +430,7 @@ namespace
                     list.reserve(50);
                 }
 
-                counted::patience = patience;
+                counted::patience() = patience;
 
                 try
                 {
@@ -761,7 +452,7 @@ namespace
                     has_thrown = true;
                 }
 
-                counted::patience = -1;
+                counted::patience() = -1;
 
                 if (has_thrown)
                 {
@@ -775,7 +466,7 @@ namespace
             }
         }
 
-        D_TEST_REQUIRE(counted::alive == before);
+        D_TEST_REQUIRE(counted::alive() == before);
 
         return true;
     }
@@ -822,11 +513,7 @@ namespace
                             (bits[170]) );
         }
 
-        // the rooms of bits are for words
-        D_TEST_REQUIRE( (Allocator::the_rooms() == 0) &&
-                        (Allocator::the_faults() == 0) );
-        D_TEST_REQUIRE((numbered<std::size_t, Follows>::the_rooms() == 0));
-        D_TEST_REQUIRE((numbered<std::size_t, Follows>::the_faults() == 0));
+        D_TEST_REQUIRE( (ledger::rooms() == 0) && (ledger::faults() == 0) );
 
         return true;
     }
@@ -1073,46 +760,6 @@ namespace
                                         vector<double>()),
                                std::partial_ordering>::value,
                   "some numbers have no order");
-
-    // layered
-    //   class: an allocator that has its room from re_std's.
-    template<typename Type>
-    struct layered
-    {
-        typedef Type value_type;
-
-        constexpr layered() noexcept
-        {}
-
-        template<typename Other>
-        constexpr layered(
-            const layered<Other>&
-        ) noexcept
-        {}
-
-        constexpr Type* allocate(
-            std::size_t _count
-        )
-        {
-            return re_std::allocator<Type>().allocate(_count);
-        }
-
-        constexpr void deallocate(
-            Type*       _at,
-            std::size_t _count
-        ) noexcept
-        {
-            re_std::allocator<Type>().deallocate(_at, _count);
-        }
-
-        friend constexpr bool operator==(
-            const layered&,
-            const layered&
-        ) noexcept
-        {
-            return true;
-        }
-    };
 
     // in_a_constant
     //   function: what vectors of three kinds come to as the program compiles.

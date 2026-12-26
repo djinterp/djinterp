@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   132 class templates of re_std, each made whole for one set of arguments, so
+*   133 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/cpp/instantiations/instantiations_tests_re_std.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./instantiations_tests.hpp"
 // re_std
@@ -64,6 +64,7 @@
 #include "../../../../inc/re_std/cpp/iterator/insert_iterator.hpp"
 #include "../../../../inc/re_std/cpp/iterator/move_iterator.hpp"
 #include "../../../../inc/re_std/cpp/iterator/reverse_iterator.hpp"
+#include "../../../../inc/re_std/cpp/list/list.hpp"
 #include "../../../../inc/re_std/cpp/memory/allocator.hpp"
 #include "../../../../inc/re_std/cpp/memory/allocator_traits.hpp"
 #include "../../../../inc/re_std/cpp/memory/default_delete.hpp"
@@ -298,6 +299,9 @@ template class re_std::move_iterator<int*>;
 
 // re_std/cpp/iterator/reverse_iterator.hpp
 template class re_std::reverse_iterator<int*>;
+
+// re_std/cpp/list/list.hpp
+template class re_std::list<int>;
 
 // re_std/cpp/memory/allocator.hpp
 template class re_std::allocator<int>;

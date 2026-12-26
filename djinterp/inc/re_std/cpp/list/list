@@ -1,0 +1,41 @@
+/*******************************************************************************
+* djinterp [re_std]                                                         list
+*
+* The umbrella of re_std's <list>:
+*   list<Type, Allocator>, elements that stay where they are, each joined to the
+* one before and the one after; its comparisons, swap, erase and erase_if. All
+* of it is there from C++98, but for what needs a later language: moves, lists
+* in braces and ranges.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module; each facility has a header of its
+* own.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/list/list
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
+*                                                            revised: 2026.12.25
+*******************************************************************************/
+
+#ifndef RE_STD_LIST_LIST
+#define RE_STD_LIST_LIST 1
+
+// re_std
+#include "./list.hpp"          // list
+#include "./list_compare.hpp"  // == and <=>, or the six
+#include "./list_erase.hpp"    // erase, erase_if
+#include "./list_swap.hpp"     // swap
+
+
+#endif  // RE_STD_LIST_LIST

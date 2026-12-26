@@ -198,6 +198,16 @@ namespace internal
         //   constant: whether any two of the allocators are equal.
         static const bool always_equal = traits::is_always_equal::value;
 
+        // rebind
+        //   trait: the allocator, for elements of another type.
+        template<typename Other>
+        struct rebind
+        {
+            // type
+            //   type: its kind for an Other.
+            typedef typename traits::template rebind_alloc<Other> type;
+        };
+
         /**
          * @brief Gets room for elements.
          *
@@ -346,6 +356,16 @@ namespace internal
         // always_equal
         //   constant: false: the allocators are asked.
         static const bool always_equal = false;
+
+        // rebind
+        //   trait: the allocator, for elements of another type.
+        template<typename Other>
+        struct rebind
+        {
+            // type
+            //   type: its kind for an Other.
+            typedef typename Allocator::template rebind<Other>::other type;
+        };
 
         /**
          * @brief Gets room for elements.

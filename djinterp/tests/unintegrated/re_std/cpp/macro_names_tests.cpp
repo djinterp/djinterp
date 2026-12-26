@@ -21,7 +21,7 @@
 * path:      /tests/unintegrated/re_std/cpp/macro_names_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 //   every header but the integers', which re_std takes itself, and before the
@@ -166,6 +166,7 @@
 #include "../../../../inc/re_std/cpp/format/format_locale.hpp"
 #include "../../../../inc/re_std/cpp/initializer_list/initializer_list"
 #include "../../../../inc/re_std/cpp/limits/limits"
+#include "../../../../inc/re_std/cpp/list/list"
 #include "../../../../inc/re_std/cpp/new/new_umbrella"
 #include "../../../../inc/re_std/cpp/numbers/numbers"
 #include "../../../../inc/re_std/cpp/optional/optional"
@@ -251,6 +252,25 @@ namespace
                  (bits[100]) );
     }
 
+    /**
+     * @brief Tests a list, as it grows and is sorted.
+     *
+     * @return true if it holds what was put in, in order.
+     */
+    bool list_right()
+    {
+        re_std::list<int> numbers(3, 7);
+
+        numbers.push_back(5);
+        numbers.push_front(9);
+        numbers.sort();
+        numbers.unique();
+
+        return ( (numbers.size() == 3)   &&
+                 (numbers.front() == 5)  &&
+                 (numbers.back() == 9) );
+    }
+
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     /**
@@ -276,6 +296,7 @@ int main()
     failed += report("limits", limits_right());
     failed += report("engine", engine_right());
     failed += report("vectors", vectors_right());
+    failed += report("list", list_right());
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     failed += report("duration", duration_right());
 #endif

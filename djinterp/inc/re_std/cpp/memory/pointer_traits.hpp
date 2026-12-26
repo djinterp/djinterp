@@ -51,7 +51,7 @@
 * path:      /inc/re_std/cpp/memory/pointer_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_POINTER_TRAITS_HPP
@@ -65,7 +65,8 @@
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
-    #include "../type_traits/void_t.hpp"  // void_t
+    #include "../type_traits/is_void.hpp"  // is_void
+    #include "../type_traits/void_t.hpp"   // void_t
 
 
 namespace re_std
@@ -232,6 +233,31 @@ namespace internal
         typedef typename Ptr::template rebind<U> type;
     };
 
+    // ---------- what pointer_to takes ----------
+    //   the element; but there is no reference to void, and a pointer to
+    //   void has traits like any other.
+
+    // ptr_target
+    //   trait: what a pointer can be made to: the element.
+    template<typename Element,
+             bool     IsVoid = is_void<Element>::value>
+    struct ptr_target
+    {
+        // type
+        //   type: Element.
+        typedef Element type;
+    };
+
+    // ptr_target<Element, true>
+    //   trait: a type that nothing is of, in the place of void.
+    template<typename Element>
+    struct ptr_target<Element, true>
+    {
+        // type
+        //   struct: no object's.
+        struct type;
+    };
+
 }  // internal
 // =============================================================================
 // pointer_traits  -  primary template
@@ -267,9 +293,9 @@ struct pointer_traits
      * @param[in,out] _r  the object.
      * @return Ptr::pointer_to(_r).
      */
-    static
+    static RE_STD_CONSTEXPR_CPP20
     pointer pointer_to(
-        element_type& _r
+        typename internal::ptr_target<element_type>::type& _r
     )
     {
         return Ptr::pointer_to(_r);
@@ -310,20 +336,16 @@ struct pointer_traits<T*>
      */
     static RE_STD_CONSTEXPR
     pointer pointer_to(
-        element_type& _r
+        typename internal::ptr_target<element_type>::type& _r
     ) RE_STD_NOEXCEPT
     {
         return re_std::addressof(_r);
     }
 };
 
-// pointer_traits<void*> and cv-qualified variants need their own
-// element_type rule: there is no useful element_type for `void*`, but
-// the standard nominally still defines one (void). The general
-// raw-pointer specialisation above already produces element_type = void
-// for these cases, and pointer_to is well-formed because void& is
-// ill-formed and so the function is never instantiated. No further
-// specialisation needed.
+// pointer_traits<void*> and cv-qualified variants need no specialisation of
+// their own: element_type is void there, as the standard has it, and pointer_to
+// takes a type that no object is of (see ptr_target).
 
 }  // re_std
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

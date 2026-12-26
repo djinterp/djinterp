@@ -359,9 +359,9 @@ its header. It names no <code>streamsize</code>, which is
 <li>What a container asks of its allocator is in
 <code>memory/container_memory.hpp</code>, at every level: room, how an
 element is made and destroyed, and the head that holds an allocator and a
-pointer in the room of the pointer. <code>&lt;string&gt;</code> and
-<code>&lt;vector&gt;</code> have it; the next container should
-too.</li>
+pointer in the room of the pointer. <code>&lt;string&gt;</code>,
+<code>&lt;vector&gt;</code> and <code>&lt;list&gt;</code> have it; the
+next container should too.</li>
 <li>Fixed-width integers come from <code>cpp/cstdint/cstdint.hpp</code>.
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
@@ -797,6 +797,15 @@ destroy one. <code>remake</code> in <code>vector_internal.hpp</code> does
 so. From C++26 on the allocator empties the array and the owner
 constructs, as at run time; there characters and words, which are only
 written, need <code>container_begin</code> first.</li>
+<li><strong>A node in a constant expression comes from
+<code>new</code>.</strong> A container that has a room for each element
+can do without the array: the element is in a union in its node, and
+before C++26 the node's constructor makes it, so that it need be neither
+made of nothing nor assigned to. <code>list_nodes</code> in
+<code>list_internal.hpp</code> does so. GCC deletes a node there only by
+a pointer that has been one since <code>new</code>: one made of a
+reference to the node's base is another to it, and "was not previously
+allocated".</li>
 <li><strong>An iterator of std's may have no category.</strong> One of
 C++20 that can be read once may name an <code>iterator_concept</code>
 alone, and may be one that can only be moved. Ask

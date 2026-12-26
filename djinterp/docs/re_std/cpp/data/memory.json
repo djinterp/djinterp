@@ -34,7 +34,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Trait surface needed by allocator_traits. Detects member typedefs (element_type, difference_type, rebind) with sensible defaults when absent.",
+      "notes": "Trait surface needed by allocator_traits. Detects member typedefs (element_type, difference_type, rebind) with sensible defaults when absent. Until 2026-12-25 those of a pointer to void, which std has, did not compile, and pointer_to was constexpr for a raw pointer alone.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false
