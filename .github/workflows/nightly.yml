@@ -4,11 +4,12 @@
 # and Clang, held to its punch list; the style of every file, held to its
 # punch list; and a report of the lane names the tree still holds, which
 # fails nothing until that count is 0, and runs whatever the style found.
-# And every test that needs no server three times more: built with the
+# And every test that needs no server four times more: built with the
 # address and undefined-behavior sanitizers; with the thread sanitizer, the
-# suites that start threads; and with GCC's counters, for a table of what the
+# suites that start threads; with GCC's counters, for a table of what the
 # tests ran of each module (scripts/ci/coverage.py), kept with each file's
-# lines that nothing ran.
+# lines that nothing ran; and optimized, as a release builds them, with the
+# warnings that build gives listed.
 # A run can also be started by hand.
 
 name: nightly
@@ -135,6 +136,60 @@ jobs:
         run: >
           ctest --test-dir "$RUNNER_TEMP/build" ${{ matrix.tests }}
           --output-on-failure --parallel 4 --timeout 1800
+
+  #   The suites as a release builds them, with GCC's Release type (-O3
+  # -DNDEBUG), where every other job builds without optimization: what only
+  # the optimizer finds, a fault or a warning, shows here (ruled 2026.12.25).
+  # A failing suite fails the job. The warnings are listed in the run's
+  # summary and fail nothing until there are none.
+  optimized:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: the outside libraries
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libssl-dev libcurl4-openssl-dev \
+                                  libssh2-1-dev zlib1g-dev
+
+      - name: configure
+        id: configure
+        env:
+          CC: gcc
+          CXX: g++
+        run: >
+          cmake -S build/cmake/config -B "$RUNNER_TEMP/build"
+          -DCMAKE_BUILD_TYPE=Release
+
+      #   the build's output is kept for the warnings' step
+      - name: build
+        run: |
+          cmake --build "$RUNNER_TEMP/build" --parallel 4 -- -k 2>&1 |
+            tee "$RUNNER_TEMP/build.log"
+
+      - name: test
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        run: >
+          ctest --test-dir "$RUNNER_TEMP/build" --label-exclude needs-server
+          --output-on-failure --parallel 4 --timeout 1800
+
+      #   each warning once, its file's path from the repository's root
+      - name: the warnings a release build gives
+        if: ${{ !cancelled() && steps.configure.outcome == 'success' }}
+        env:
+          ROOT: ${{ github.workspace }}/
+        run: |
+          { grep -F ': warning: ' "$RUNNER_TEMP/build.log" || true; } |
+            sed "s|^$ROOT||" | sort -u > "$RUNNER_TEMP/warnings.txt"
+          {
+            echo "### Warnings at -O3: $(wc -l < "$RUNNER_TEMP/warnings.txt")"
+            echo '```'
+            cat "$RUNNER_TEMP/warnings.txt"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   coverage:
     runs-on: ubuntu-24.04
