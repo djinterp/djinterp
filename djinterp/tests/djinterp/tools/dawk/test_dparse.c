@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/tools/dawk/test_dparse.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dparse.h"  // corresponding header
 // std
@@ -695,6 +695,8 @@ d_tests_lexical
   - a newline terminates a rule but not a continued expression
   - comments and escaped newlines are invisible to the parser
   - a CR LF line break reads as a LF one, after a backslash too
+  - an empty regular expression reads as one, though it is the first token
+    of the program, for which nothing has been stored yet
   - getline is rejected with a diagnostic rather than silently mis-parsed
 */
 static
@@ -736,6 +738,12 @@ d_tests_lexical(void)
                    "BEGIN{(= x \"A\tB\")}");
     d_tests_expect("{ n = split($0, a, /,/) }",
                    "*{(= n @split($(0),a,/,/))}");
+
+    // an empty literal is a pattern like another, with nothing read before
+    d_tests_expect("//",
+                   "//");
+    d_tests_expect("!// { print }",
+                   "(! //){print()}");
 
     // POSIX reserves `function` and not `func`, so this program is legal
     d_tests_expect("BEGIN { func = 5 }",

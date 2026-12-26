@@ -17,7 +17,7 @@
 * path:      /src/djinterp/tools/dawk/dlex.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"  // corresponding header
 // std
@@ -470,6 +470,18 @@ d_internal_scan_ere(
 
             _lexer->scratch[used++] = (char)next;
         }
+    }
+
+    // an empty literal reserved nothing on its way, and is as good as any
+    if (!d_internal_reserve(_lexer,
+                            used))
+    {
+        d_internal_fail(_lexer,
+                        D_AWK_LEX_MEMORY,
+                        false,
+                        "out of memory");
+
+        return false;
     }
 
     _lexer->scratch[used] = '\0';
