@@ -30,7 +30,7 @@
 * path:      /inc/djinterp/cpp/desc/desc_common.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -163,14 +163,14 @@ NS_INTERNAL
         const Writer& _writer
     )
     {
-        char        small[256];  // filled before it is read
-        std::size_t length = _writer(small,
-                                     sizeof(small));
+        char        brief[256];  // filled before it is read
+        std::size_t length = _writer(brief,
+                                     sizeof(brief));
 
         // it fit the small buffer: that text
-        if (length < sizeof(small))
+        if (length < sizeof(brief))
         {
-            return std::string(small,
+            return std::string(brief,
                                length);
         }
 
