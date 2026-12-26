@@ -224,8 +224,16 @@ public:
         std::size_t _n
     )
     {
+        const std::size_t _sz = m_self().size();
+
+        // no place to turn an empty sequence to.
+        if (_sz == 0)
+        {
+            return;
+        }
+
         auto _mid = std::begin(m_self());
-        std::advance(_mid, _n % m_self().size());
+        std::advance(_mid, _n % _sz);
 
         std::rotate(std::begin(m_self()), _mid, std::end(m_self()));
 
@@ -252,7 +260,8 @@ public:
     }
 
     // shift_left
-    //   shifts the elements left by _n, filling vacated positions with _fill.
+    //   shifts the elements left by _n, filling vacated positions with _fill,
+    // which may be one of them.
     template<typename Value>
     void shift_left(
         std::size_t  _n,
@@ -269,19 +278,28 @@ public:
             return;
         }
 
+        // nothing moves, and none is moved into itself.
+        if (_n == 0)
+        {
+            return;
+        }
+
+        // before the elements move
+        const auto _value = _fill;
+
         auto _src = std::begin(m_self());
         std::advance(_src, _n);
-        std::move(_src, std::end(m_self()), std::begin(m_self()));
 
-        auto _tail = std::end(m_self());
-        std::advance(_tail, -static_cast<std::ptrdiff_t>(_n));
-        std::fill(_tail, std::end(m_self()), _fill);
+        // where the elements end now, past the last one moved
+        auto _tail = std::move(_src, std::end(m_self()), std::begin(m_self()));
+        std::fill(_tail, std::end(m_self()), _value);
 
         return;
     }
 
     // shift_right
-    //   shifts the elements right by _n, filling vacated positions with _fill.
+    //   shifts the elements right by _n, filling vacated positions with
+    // _fill, which may be one of them. Needs iterators that go back.
     template<typename Value>
     void shift_right(
         std::size_t  _n,
@@ -298,13 +316,22 @@ public:
             return;
         }
 
+        // nothing moves, and none is moved into itself.
+        if (_n == 0)
+        {
+            return;
+        }
+
+        // before the elements move
+        const auto _value = _fill;
+
         auto _src = std::end(m_self());
         std::advance(_src, -static_cast<std::ptrdiff_t>(_n));
         std::move_backward(std::begin(m_self()), _src, std::end(m_self()));
 
         auto _head = std::begin(m_self());
         std::advance(_head, _n);
-        std::fill(std::begin(m_self()), _head, _fill);
+        std::fill(std::begin(m_self()), _head, _value);
 
         return;
     }

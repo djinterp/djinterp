@@ -3,7 +3,7 @@
 *
 *   Section TU: the DOrderedBase CRTP order operations.  Every method is driven
 * through a vector-backed derived container, and each branch is reached
-* deliberately - the empty guard in rotate_right, the clear-to-fill path in the
+* deliberately - the empty guard in the rotates, the clear-to-fill path in the
 * shifts, and all four crossing cases of is_palindrome.  A closing array-backed
 * run shows the base does not depend on the backing store.
 *
@@ -174,6 +174,11 @@ bool tests_ordered_rotate_left()
     _w.rotate_left(7);
     D_OR_CHECK(contents_equal(_w, {3, 4, 5, 1, 2}));
 
+    DVecSeq<int> _empty;
+
+    _empty.rotate_left(3);
+    D_OR_CHECK(contents_equal(_empty, std::initializer_list<int>{}));
+
     return true;
 }
 
@@ -205,9 +210,9 @@ bool tests_ordered_rotate_right()
 }
 
 // tests_ordered_shift_left
-//   shift_left(n,fill): n==0 no-op, an ordinary shift filling the tail, and
-//   the
-// n>=size path that clears the whole sequence to fill.
+//   shift_left(n,fill): n==0 no-op, an ordinary shift filling the tail, the
+// n>=size path that clears the whole sequence to fill, and a fill that is one
+// of the elements.
 bool tests_ordered_shift_left()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
@@ -230,13 +235,27 @@ bool tests_ordered_shift_left()
     _over.shift_left(6, 0);
     D_OR_CHECK(contents_equal(_over, {0, 0, 0}));
 
+    // filled with one of its own elements, which the shift moves
+    DVecSeq<std::string> _own{"a", "b", "c"};
+
+    _own.shift_left(1, _own.front());
+    D_OR_CHECK(contents_equal(
+        _own, std::initializer_list<std::string>{"b", "c", "a"}));
+
+    // by nothing: no element is moved into itself
+    DVecSeq<std::vector<int>> _kept{{1, 2}, {3}};
+
+    _kept.shift_left(0, std::vector<int>{});
+    D_OR_CHECK(contents_equal(
+        _kept, std::initializer_list<std::vector<int>>{{1, 2}, {3}}));
+
     return true;
 }
 
 // tests_ordered_shift_right
-//   shift_right(n,fill): n==0 no-op, an ordinary shift filling the head, and
-//   the
-// n>=size path that clears the whole sequence to fill.
+//   shift_right(n,fill): n==0 no-op, an ordinary shift filling the head, the
+// n>=size path that clears the whole sequence to fill, and a fill that is one
+// of the elements.
 bool tests_ordered_shift_right()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
@@ -258,6 +277,20 @@ bool tests_ordered_shift_right()
 
     _over.shift_right(6, 0);
     D_OR_CHECK(contents_equal(_over, {0, 0, 0}));
+
+    // filled with one of its own elements, which the shift moves
+    DVecSeq<std::string> _own{"a", "b", "c"};
+
+    _own.shift_right(1, _own.back());
+    D_OR_CHECK(contents_equal(
+        _own, std::initializer_list<std::string>{"c", "a", "b"}));
+
+    // by nothing: no element is moved into itself
+    DVecSeq<std::vector<int>> _kept{{1, 2}, {3}};
+
+    _kept.shift_right(0, std::vector<int>{});
+    D_OR_CHECK(contents_equal(
+        _kept, std::initializer_list<std::vector<int>>{{1, 2}, {3}}));
 
     return true;
 }

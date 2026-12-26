@@ -3,7 +3,7 @@
 *
 *   Section TU: the DSequentialBase CRTP order operations.  Structurally a
 * mirror of the DOrderedBase coverage - every method and every branch (the
-* empty guard in rotate_right, the clear-to-fill path in the shifts, the four
+* empty guard in the rotates, the clear-to-fill path in the shifts, the four
 * crossing cases of is_palindrome) driven through a vector-backed container,
 * closing with an array-backed run for storage independence.
 *
@@ -155,7 +155,8 @@ bool tests_sequential_reverse()
 }
 
 // tests_sequential_rotate_left
-//   rotate_left(n): n==0 no-op, ordinary rotate, n>size modulo size.
+//   rotate_left(n): n==0 no-op, ordinary rotate, n>size modulo size, the
+//   empty guard.
 bool tests_sequential_rotate_left()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
@@ -170,6 +171,11 @@ bool tests_sequential_rotate_left()
 
     _w.rotate_left(7);
     D_SQ_CHECK(contents_equal(_w, {3, 4, 5, 1, 2}));
+
+    DVecSeq<int> _empty;
+
+    _empty.rotate_left(3);
+    D_SQ_CHECK(contents_equal(_empty, std::initializer_list<int>{}));
 
     return true;
 }
@@ -201,7 +207,8 @@ bool tests_sequential_rotate_right()
 }
 
 // tests_sequential_shift_left
-//   shift_left(n,fill): n==0 no-op, fill the tail, and the n>=size clear.
+//   shift_left(n,fill): n==0 no-op, fill the tail, the n>=size clear, and a
+//   fill that is one of the elements.
 bool tests_sequential_shift_left()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
@@ -222,11 +229,26 @@ bool tests_sequential_shift_left()
     _over.shift_left(6, 0);
     D_SQ_CHECK(contents_equal(_over, {0, 0, 0}));
 
+    // filled with one of its own elements, which the shift moves
+    DVecSeq<std::string> _own{"a", "b", "c"};
+
+    _own.shift_left(1, _own.front());
+    D_SQ_CHECK(contents_equal(
+        _own, std::initializer_list<std::string>{"b", "c", "a"}));
+
+    // by nothing: no element is moved into itself
+    DVecSeq<std::vector<int>> _kept{{1, 2}, {3}};
+
+    _kept.shift_left(0, std::vector<int>{});
+    D_SQ_CHECK(contents_equal(
+        _kept, std::initializer_list<std::vector<int>>{{1, 2}, {3}}));
+
     return true;
 }
 
 // tests_sequential_shift_right
-//   shift_right(n,fill): n==0 no-op, fill the head, and the n>=size clear.
+//   shift_right(n,fill): n==0 no-op, fill the head, the n>=size clear, and a
+//   fill that is one of the elements.
 bool tests_sequential_shift_right()
 {
     DVecSeq<int> _v{1, 2, 3, 4, 5};
@@ -246,6 +268,20 @@ bool tests_sequential_shift_right()
 
     _over.shift_right(6, 0);
     D_SQ_CHECK(contents_equal(_over, {0, 0, 0}));
+
+    // filled with one of its own elements, which the shift moves
+    DVecSeq<std::string> _own{"a", "b", "c"};
+
+    _own.shift_right(1, _own.back());
+    D_SQ_CHECK(contents_equal(
+        _own, std::initializer_list<std::string>{"c", "a", "b"}));
+
+    // by nothing: no element is moved into itself
+    DVecSeq<std::vector<int>> _kept{{1, 2}, {3}};
+
+    _kept.shift_right(0, std::vector<int>{});
+    D_SQ_CHECK(contents_equal(
+        _kept, std::initializer_list<std::vector<int>>{{1, 2}, {3}}));
 
     return true;
 }

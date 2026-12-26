@@ -42,7 +42,7 @@
 * path:      /inc/djinterp/cpp/container/sequential_container.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.24
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -345,10 +345,18 @@ public:
         std::size_t _n
     )
     {
+        const std::size_t sz = m_self().size();
+
+        // no place to turn an empty container to
+        if (sz == 0)
+        {
+            return;
+        }
+
         auto bg = std::begin(m_self());
 
         std::advance(bg,
-            _n % m_self().size());
+            _n % sz);
 
         std::rotate(
             std::begin(m_self()),
@@ -375,7 +383,8 @@ public:
     }
 
     // shift_left
-    //   shifts elements left by _n, filling vacated positions with _fill.
+    //   shifts elements left by _n, filling vacated positions with _fill,
+    // which may be one of them.
     template<typename Value>
     void shift_left(
         std::size_t  _n,
@@ -394,25 +403,32 @@ public:
             return;
         }
 
+        // nothing moves, and none is moved into itself
+        if (_n == 0)
+        {
+            return;
+        }
+
+        // before the elements move
+        const auto fill = _fill;
+
         auto src = std::begin(m_self());
         std::advance(src, _n);
 
-        std::move(src,
-                  std::end(m_self()),
-                  std::begin(m_self()));
-
-        auto tail = std::end(m_self());
-        std::advance(tail,
-            -static_cast<std::ptrdiff_t>(_n));
+        // where the elements end now, past the last one moved
+        auto tail = std::move(src,
+                              std::end(m_self()),
+                              std::begin(m_self()));
 
         std::fill(tail,
                   std::end(m_self()),
-                  _fill);
+                  fill);
         return;
     }
 
     // shift_right
-    //   shifts elements right by _n, filling vacated positions with _fill.
+    //   shifts elements right by _n, filling vacated positions with _fill,
+    // which may be one of them. Needs iterators that go back.
     template<typename Value>
     void shift_right(
         std::size_t  _n,
@@ -431,6 +447,15 @@ public:
             return;
         }
 
+        // nothing moves, and none is moved into itself
+        if (_n == 0)
+        {
+            return;
+        }
+
+        // before the elements move
+        const auto fill = _fill;
+
         auto dst = std::end(m_self());
         auto src = std::end(m_self());
         std::advance(src,
@@ -446,7 +471,7 @@ public:
 
         std::fill(std::begin(m_self()),
                   head,
-                  _fill);
+                  fill);
         return;
     }
 };
