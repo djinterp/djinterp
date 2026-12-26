@@ -77,7 +77,7 @@
 * path:      /inc/djinterp/c/option/option_override_common.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -476,6 +476,12 @@ d_option_set_override(
  *         KEEP_EXISTING counts only insertions; CAPACITY or
  *         VALUE_CAPACITY; INVALID_ARGUMENT for a null set or a target that is
  *         the delta.
+ *
+ * @note A failure stops the merge where it falls: the delta's entries before
+ *       it stay merged, and the one refused leaves its cell as it was.
+ * @note A value that no longer fits its old slot takes new room past the
+ *       last, and the old bytes stay until d_option_set_compact reclaims
+ *       them.
  */
 struct dj_option_result
 d_option_set_merge(

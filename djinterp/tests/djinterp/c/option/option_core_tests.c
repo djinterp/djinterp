@@ -19,7 +19,7 @@
 * path:      /tests/djinterp/c/option/option_core_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./option_core_tests.h"  // corresponding header
 
@@ -1428,6 +1428,180 @@ d_tests_core_merge(
 }
 
 /*
+d_tests_core_merge_shapes
+  The in-place merge where the two options of a key differ in shape.
+  Tests the following:
+  - a key alone in the delta takes the place of a valued cell: the key
+    stays, with no value, and counts one
+  - a value for a key that had none takes its place, and counts one
+  - a value of the same width and another type takes its type
+  - a narrower value goes in the old slot: the block uses no more
+  - a wider value the block has no room for is VALUE_CAPACITY, and the
+    cell keeps its value and its width; what the merge did before it stays
+*/
+static
+void
+d_tests_core_merge_shapes(
+    struct dj_test_suite* _suite
+)
+{
+    struct dj_tests_core_fixture target = { 0 };
+    struct dj_tests_core_fixture delta  = { 0 };
+    struct dj_option_result      r      = { 0 };
+    struct dj_option_result      got    = { 0 };
+    uint32_t                     j      = 0u;
+    uint32_t                     used   = 0u;
+    int32_t                      value  = 0;
+    const int64_t                wide   = 64;
+    const int32_t                narrow = 7;
+
+    (void)d_test_suite_test(_suite,
+                            "the in-place merge, of shapes that differ");
+    (void)d_test_suite_describe(
+        _suite,
+        "a key alone, a key with no value, another type, another width");
+
+    // a key alone in the delta
+    d_internal_core_init(&target);
+    d_internal_core_put(&target,
+                        D_TESTS_CORE_BAR,
+                        2);
+    d_internal_core_init(&delta);
+    (void)d_option_set_add_unary(&delta.set,
+                                 D_TESTS_CORE_BAR,
+                                 D_TESTS_CORE_KEY_TYPE);
+    r   = d_option_set_merge(&target.set, &delta.set,
+                             D_OPTION_MERGE_OVERWRITE);
+    got = d_option_set_get(&target.set,
+                           D_TESTS_CORE_BAR,
+                           &value,
+                           sizeof(value));
+    D_TEST_CHECK_MSG(_suite,
+                     "key alone",
+                     ( (r.is_ok)                                  &&
+                       (r.payload.value == 1u)                    &&
+                       (d_option_set_contains(&target.set,
+                                              D_TESTS_CORE_BAR))  &&
+                       (d_option_result_status(&got) ==
+                        (int32_t)D_OPTION_STATUS_NO_VALUE) ),
+                     "a key alone takes a valued cell's place, with no value");
+
+    // a value for a key that had none
+    d_internal_core_init(&target);
+    (void)d_option_set_add_unary(&target.set,
+                                 D_TESTS_CORE_BAR,
+                                 D_TESTS_CORE_KEY_TYPE);
+    d_internal_core_init(&delta);
+    d_internal_core_put(&delta,
+                        D_TESTS_CORE_BAR,
+                        20);
+    r = d_option_set_merge(&target.set, &delta.set, D_OPTION_MERGE_OVERWRITE);
+    D_TEST_CHECK_MSG(_suite,
+                     "key with none",
+                     ( (r.is_ok)                &&
+                       (r.payload.value == 1u)  &&
+                       (d_internal_core_value(&target.set,
+                                              D_TESTS_CORE_BAR) == 20) ),
+                     "a value for a key that had none takes its place");
+
+    // the same width, another type
+    d_internal_core_init(&target);
+    d_internal_core_put(&target,
+                        D_TESTS_CORE_BAR,
+                        2);
+    d_internal_core_init(&delta);
+    (void)d_option_set_add(&delta.set,
+                           D_TESTS_CORE_BAR,
+                           D_TESTS_CORE_KEY_TYPE,
+                           (dj_type_info16)(D_TESTS_CORE_VALUE_TYPE + 1),
+                           (uint32_t)sizeof(int32_t),
+                           4u);
+    (void)d_option_set_set(&delta.set,
+                           D_TESTS_CORE_BAR,
+                           &narrow,
+                           sizeof(narrow));
+    r = d_option_set_merge(&target.set, &delta.set, D_OPTION_MERGE_OVERWRITE);
+    D_TEST_CHECK_MSG(_suite,
+                     "another type",
+                     ( (r.is_ok)                                        &&
+                       (d_option_set_find(&target.set,
+                                          D_TESTS_CORE_BAR,
+                                          &j))                          &&
+                       (target.set.options[j].value_type ==
+                        (dj_type_info16)(D_TESTS_CORE_VALUE_TYPE + 1))  &&
+                       (d_internal_core_value(&target.set,
+                                              D_TESTS_CORE_BAR) == 7) ),
+                     "a value of the same width and another type takes it");
+
+    // a narrower value: the old slot
+    d_internal_core_init(&target);
+    (void)d_option_set_add(&target.set,
+                           D_TESTS_CORE_BAR,
+                           D_TESTS_CORE_KEY_TYPE,
+                           D_TESTS_CORE_VALUE_TYPE,
+                           (uint32_t)sizeof(int64_t),
+                           8u);
+    (void)d_option_set_set(&target.set,
+                           D_TESTS_CORE_BAR,
+                           &wide,
+                           sizeof(wide));
+    used = target.set.value_used;
+    d_internal_core_init(&delta);
+    d_internal_core_put(&delta,
+                        D_TESTS_CORE_BAR,
+                        narrow);
+    r = d_option_set_merge(&target.set, &delta.set, D_OPTION_MERGE_OVERWRITE);
+    D_TEST_CHECK_MSG(_suite,
+                     "narrower",
+                     ( (r.is_ok)                        &&
+                       (target.set.value_used == used)  &&
+                       (d_internal_core_value(&target.set,
+                                              D_TESTS_CORE_BAR) == 7) ),
+                     "a narrower value goes in the old slot");
+
+    // a wider value with no room: refused, the cell as it was, and what came
+    // before it merged
+    d_internal_core_init_room(&target,
+                              D_TESTS_CORE_CELLS,
+                              8u);
+    d_internal_core_put(&target,
+                        D_TESTS_CORE_BAR,
+                        2);
+    d_internal_core_init(&delta);
+    (void)d_option_set_add_unary(&delta.set,
+                                 D_TESTS_CORE_FOO,
+                                 D_TESTS_CORE_KEY_TYPE);
+    (void)d_option_set_add(&delta.set,
+                           D_TESTS_CORE_BAR,
+                           D_TESTS_CORE_KEY_TYPE,
+                           D_TESTS_CORE_VALUE_TYPE,
+                           (uint32_t)sizeof(int64_t),
+                           8u);
+    (void)d_option_set_set(&delta.set,
+                           D_TESTS_CORE_BAR,
+                           &wide,
+                           sizeof(wide));
+    r = d_option_set_merge(&target.set, &delta.set, D_OPTION_MERGE_OVERWRITE);
+    D_TEST_CHECK_MSG(_suite,
+                     "no room",
+                     ( (d_option_result_status(&r) ==
+                        (int32_t)D_OPTION_STATUS_VALUE_CAPACITY)       &&
+                       (d_option_set_find(&target.set,
+                                          D_TESTS_CORE_BAR,
+                                          &j))                         &&
+                       (target.set.options[j].value_size ==
+                        (uint32_t)sizeof(int32_t))                     &&
+                       (d_internal_core_value(&target.set,
+                                              D_TESTS_CORE_BAR) == 2)  &&
+                       (d_option_set_contains(&target.set,
+                                              D_TESTS_CORE_FOO)) ),
+                     "a wider value with no room is VALUE_CAPACITY, the "
+                     "cell as it was and FOO, before it, merged");
+
+    return;
+}
+
+/*
 d_tests_core_compose
   Composition, a left fold of overrides.
   Tests the following:
@@ -1607,6 +1781,7 @@ d_tests_option_core(
     d_tests_core_modes_and_laws(_suite);
     d_tests_core_engine(_suite);
     d_tests_core_merge(_suite);
+    d_tests_core_merge_shapes(_suite);
     d_tests_core_compose(_suite);
 
     return;
