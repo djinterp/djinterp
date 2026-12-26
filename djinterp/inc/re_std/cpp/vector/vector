@@ -1,0 +1,43 @@
+/*******************************************************************************
+* djinterp [re_std]                                                       vector
+*
+* The umbrella of re_std's <vector>:
+*   vector<Type, Allocator>, an array that grows; vector<bool>, which keeps
+* bits; their comparisons, swap, erase and erase_if; and the hash of a
+* vector<bool>. All of it is there from C++98, but for what needs a later
+* language: moves, lists and ranges.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module; each facility has a header of its
+* own.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/vector/vector
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
+*                                                            revised: 2026.12.24
+*******************************************************************************/
+
+#ifndef RE_STD_VECTOR_VECTOR
+#define RE_STD_VECTOR_VECTOR 1
+
+// re_std
+#include "./vector.hpp"            // vector
+#include "./vector_bool.hpp"       // vector<bool>
+#include "./vector_bool_hash.hpp"  // hash<vector<bool>>
+#include "./vector_compare.hpp"    // == and <=>, or the six
+#include "./vector_erase.hpp"      // erase, erase_if
+#include "./vector_swap.hpp"       // swap
+
+
+#endif  // RE_STD_VECTOR_VECTOR

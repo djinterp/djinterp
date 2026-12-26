@@ -21,7 +21,7 @@
 * path:      /tests/unintegrated/re_std/cpp/macro_names_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 //   every header but the integers', which re_std takes itself, and before the
@@ -184,6 +184,7 @@
 #include "../../../../inc/re_std/cpp/typeinfo/typeinfo"
 #include "../../../../inc/re_std/cpp/valarray/valarray"
 #include "../../../../inc/re_std/cpp/variant/variant_umbrella"
+#include "../../../../inc/re_std/cpp/vector/vector"
 #include "../../../../inc/re_std/cpp/version/version"
 
 namespace
@@ -229,6 +230,27 @@ namespace
                  ((re_std::minstd_rand::max)() == 2147483646u) );
     }
 
+    /**
+     * @brief Tests a vector of numbers and one of bits, as they grow.
+     *
+     * @return true if both hold what was put in.
+     */
+    bool vectors_right()
+    {
+        re_std::vector<int>  numbers(3, 7);
+        re_std::vector<bool> bits(70, true);
+
+        numbers.insert(numbers.begin(), 100, 9);
+        bits.insert(bits.begin(), 100, false);
+        numbers.resize(5);
+        bits.reserve(1000);
+
+        return ( (numbers.back() == 9)  &&
+                 (bits.size() == 170)   &&
+                 (!bits[99])            &&
+                 (bits[100]) );
+    }
+
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     /**
@@ -253,6 +275,7 @@ int main()
 
     failed += report("limits", limits_right());
     failed += report("engine", engine_right());
+    failed += report("vectors", vectors_right());
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     failed += report("duration", duration_right());
 #endif

@@ -1104,10 +1104,8 @@
       "v_var_in": null,
       "deprecated_in": null,
       "notes": "Tuple-protocol projection: views::elements<I> picks the I-th element of every tuple in the range.",
-      "depends_on": [
-        "re_std::<tuple>"
-      ],
-      "dep_status": "ready",
+      "depends_on": [],
+      "dep_status": "shipped",
       "failure_reason": null,
       "reexport": false
     },
@@ -1449,8 +1447,8 @@
         "re_std::<concepts>",
         "re_std::vector"
       ],
-      "dep_status": "blocked",
-      "failure_reason": "Awaits re_std::<concepts> + concrete container types (re_std::vector, ...). Re_std does not yet ship any containers.",
+      "dep_status": "ready",
+      "failure_reason": "Not written. re_std::vector and re_std::string take a range with from_range since 2026-12-24, which is what it needs of a container.",
       "reexport": false
     }
   ]

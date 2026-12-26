@@ -233,10 +233,8 @@
       "v_var_in": null,
       "deprecated_in": null,
       "notes": "By index first, a valueless variant before every other, and then by the alternative. Of the common category of the alternatives' own.",
-      "depends_on": [
-        "<compare>"
-      ],
-      "dep_status": "stale",
+      "depends_on": [],
+      "dep_status": "shipped",
       "failure_reason": "operator<=>: C++20 language feature.",
       "reexport": false
     },

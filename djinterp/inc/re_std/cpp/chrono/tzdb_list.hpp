@@ -72,7 +72,6 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>   // size_t, ptrdiff_t
 #include <iterator>  // forward_iterator_tag
-#include <vector>    // vector
 
 
 namespace re_std

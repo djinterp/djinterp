@@ -44,10 +44,10 @@
 #include "./zone_files.hpp"                         // zone_ask_computer
 #include "../string/string_typedefs.hpp"            // string
 #include "../string_view/string_view_typedefs.hpp"  // string_view
+#include "../vector/vector.hpp"                     // vector
 
 // std
 #include <cstddef>  // size_t
-#include <vector>   // vector
 
 
 namespace re_std
@@ -69,8 +69,8 @@ namespace internal
     template<typename Type>
     const Type*
     zone_find(
-        const std::vector<Type>& _all,
-        string_view              _name
+        const vector<Type>& _all,
+        string_view         _name
     )
     {
         std::size_t first = 0;
@@ -102,10 +102,10 @@ namespace internal
     //   struct: a database of time zones.
     struct tzdb
     {
-        string                      version;       // 2026f
-        std::vector<time_zone>      zones;         // by their names
-        std::vector<time_zone_link> links;         // by their names
-        std::vector<leap_second>    leap_seconds;  // by their dates
+        string                 version;       // 2026f
+        vector<time_zone>      zones;         // by their names
+        vector<time_zone_link> links;         // by their names
+        vector<leap_second>    leap_seconds;  // by their dates
 
         /**
          * @brief Finds a zone by its name, or by another name of it.
@@ -143,7 +143,7 @@ namespace internal
         const time_zone*
         current_zone() const
         {
-            std::vector<string> names;
+            vector<string> names;
 
             internal::zone_ask_computer(names);
 

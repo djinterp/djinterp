@@ -178,7 +178,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Default allocator. Most surface deprecated in C++17 (capacity, address, construct, destroy) and removed in C++20; re_std honours the C++17 deprecation and the C++20 surface change. Ships allocator<void> specialisation. Measured 2026-12-21: works at C++98. In a constant expression allocate() makes an array, for a trivially default constructible type; until 2026-12-23 it could not be called there.",
+      "notes": "Default allocator. Most surface deprecated in C++17 (capacity, address, construct, destroy) and removed in C++20; re_std keeps it. Ships allocator<void> specialisation. Measured 2026-12-21: works at C++98. In a constant expression allocate() makes an array, of a type that can be made of nothing; until 2026-12-23 it could not be called there. With C++26's constexpr placement new it empties the array, and an owner constructs in it as everywhere else.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -808,7 +808,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Two-overload tag-dispatch: pointer_traits::to_address path (C++20+) preferred, operator->() recursion as fallback. function_pointer overload static_asserts against use.",
+      "notes": "Two-overload tag-dispatch: pointer_traits::to_address path (C++20+) preferred, operator->() recursion as fallback. function_pointer overload static_asserts against use. Until 2026-12-24 only a raw pointer's was constexpr.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false

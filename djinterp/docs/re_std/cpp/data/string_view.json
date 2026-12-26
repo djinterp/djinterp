@@ -269,10 +269,8 @@
       "v_var_in": null,
       "deprecated_in": null,
       "notes": "Into std's streams, whose traits need not be the view's. It names the streams, from <iosfwd>, and does not include them.",
-      "depends_on": [
-        "<ostream>"
-      ],
-      "dep_status": "blocked",
+      "depends_on": [],
+      "dep_status": "shipped",
       "failure_reason": null,
       "reexport": false
     },
@@ -290,10 +288,8 @@
       "v_var_in": null,
       "deprecated_in": null,
       "notes": "Contiguous iterators, a string's among them.",
-      "depends_on": [
-        "contiguous_iterator"
-      ],
-      "dep_status": "ready",
+      "depends_on": [],
+      "dep_status": "shipped",
       "failure_reason": "Concepts: C++20 language feature.",
       "reexport": false
     },

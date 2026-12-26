@@ -22,12 +22,15 @@
 *   EXPOSITION-ONLY IN STD, so it lives in internal:: - there is no standard
 * name a user may rely on.
 *
+*   iterator_kind IS WHAT RANGE TRAITS ASK: what the iterator says of itself,
+* and no assumption where it says nothing.
+*
 *   STD IS C++20; re_std IS C++11 (void_t-based detection).
 *
 * HOW TO USE
 * ----------
-*   Include this header for every facility of re_std's <iterator> at once: it
-* includes each header of its folder, iterator/.
+*   Include this header from the headers of re_std's <iterator> and <ranges>
+* that have to know what an iterator can do. Nothing in it is for a program.
 *
 * OPTIONS
 * -------
@@ -43,7 +46,7 @@
 * path:      /inc/re_std/cpp/iterator/iter_concept.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.08.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_ITER_CONCEPT_HPP
@@ -141,6 +144,47 @@ namespace internal
     //   trait: ITER_CONCEPT(I).
     template<typename Iter>
     struct iter_concept : iter_concept_impl<Iter> {};
+
+    // iterator_kind_by_traits
+    //   trait: the tag of what an iterator can do, by its iterator_traits.
+    template<typename Iter,
+             bool HasEither = ( (has_iterator_concept<
+                                     iterator_traits<Iter> >::value)  ||
+                                (has_iterator_category<
+                                     iterator_traits<Iter> >::value) )>
+    struct iterator_kind_by_traits
+        : iter_concept_impl<Iter>
+    {};
+
+    // iterator_kind_by_traits<Iter, false>
+    //   trait: void: they say nothing.
+    template<typename Iter>
+    struct iterator_kind_by_traits<Iter, false>
+    {
+        // type
+        //   type: void.
+        typedef void type;
+    };
+
+    // iterator_kind
+    //   trait: the tag of what an iterator can do, a re_std one: what its
+    // iterator_traits say, where it names no concept itself.
+    template<typename Iter,
+             typename = void>
+    struct iterator_kind
+        : iterator_kind_by_traits<Iter>
+    {};
+
+    // iterator_kind<Iter, iter_void<...>>
+    //   trait: that of the concept that the iterator names. It may be more than
+    // its category, which an iterator whose * gives no reference has to
+    // understate, and may be all that it has.
+    template<typename Iter>
+    struct iterator_kind<
+        Iter,
+        typename iter_void<typename Iter::iterator_concept>::type>
+        : translate_tag<typename Iter::iterator_concept>
+    {};
 
 }
 }

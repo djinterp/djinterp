@@ -34,19 +34,20 @@
 * path:      /inc/re_std/cpp/random/discrete_distribution.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_DISCRETE_DISTRIBUTION_HPP
 #define RE_STD_RANDOM_DISCRETE_DISTRIBUTION_HPP 1
 
 // re_std
-#include "../../config.hpp"             // RE_STD_* configuration
-#include "./distribution_internal.hpp"  // random_distribution
-#include "./weights_internal.hpp"       // random_weights
+#include "../../config.hpp"              // RE_STD_* configuration
+#include "../vector/vector.hpp"          // vector
+#include "../vector/vector_compare.hpp"  // == of two vectors
+#include "./distribution_internal.hpp"   // random_distribution
+#include "./weights_internal.hpp"        // random_weights
 // std
 #include <cstddef>  // size_t
-#include <vector>   // vector
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     #include <initializer_list>  // initializer_list
 #endif
@@ -96,7 +97,7 @@ namespace internal
         )
             : m_weights()
         {
-            m_weights.scale(std::vector<double>(_first, _last));
+            m_weights.scale(vector<double>(_first, _last));
         }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -111,7 +112,7 @@ namespace internal
         )
             : m_weights()
         {
-            m_weights.scale(std::vector<double>(_list.begin(), _list.end()));
+            m_weights.scale(vector<double>(_list.begin(), _list.end()));
         }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -136,7 +137,7 @@ namespace internal
         {
             const double        step = (_most - _least) /
                 static_cast<double>((_count == 0u) ? 1u : _count);
-            std::vector<double> weights;
+            vector<double>      weights;
 
             weights.reserve(_count);
 
@@ -156,7 +157,7 @@ namespace internal
          * @return them, which sum to 1.
          */
         RE_STD_NODISCARD
-        std::vector<double>
+        vector<double>
         probabilities() const
         {
             return m_weights.shares();
@@ -217,7 +218,7 @@ namespace internal
             Writer& _writer
         ) const
         {
-            const std::vector<double>& shares = m_weights.shares();
+            const vector<double>& shares = m_weights.shares();
 
             _writer.put(shares.size());
 
@@ -239,8 +240,8 @@ namespace internal
             Reader& _reader
         )
         {
-            std::vector<double> shares;
-            std::size_t         size = 0u;
+            vector<double> shares;
+            std::size_t    size = 0u;
 
             if (!_reader.get(size))
             {
@@ -381,7 +382,7 @@ public:
      * @return them, which sum to 1.
      */
     RE_STD_NODISCARD
-    std::vector<double>
+    vector<double>
     probabilities() const
     {
         return this->m_parameters.probabilities();

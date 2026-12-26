@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   88 class templates of re_std, each made whole for one set of arguments, so
+*   132 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -10,17 +10,28 @@
 * path:      /tests/djinterp/cpp/instantiations/instantiations_tests_re_std.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 #include "./instantiations_tests.hpp"
 // re_std
 #include "../../../../inc/re_std/cpp/array/array.hpp"
 #include "../../../../inc/re_std/cpp/bitset/bitset.hpp"
+#include "../../../../inc/re_std/cpp/chrono/clock_cast.hpp"
 #include "../../../../inc/re_std/cpp/chrono/duration.hpp"
 #include "../../../../inc/re_std/cpp/chrono/duration_values.hpp"
+#include "../../../../inc/re_std/cpp/chrono/hh_mm_ss.hpp"
+#include "../../../../inc/re_std/cpp/chrono/zoned_time.hpp"
 #include "../../../../inc/re_std/cpp/expected/bad_expected_access.hpp"
 #include "../../../../inc/re_std/cpp/expected/expected.hpp"
 #include "../../../../inc/re_std/cpp/expected/unexpected.hpp"
+#include "../../../../inc/re_std/cpp/format/format_arg.hpp"
+#include "../../../../inc/re_std/cpp/format/format_args.hpp"
+#include "../../../../inc/re_std/cpp/format/format_context.hpp"
+#include "../../../../inc/re_std/cpp/format/format_parse_context.hpp"
+#include "../../../../inc/re_std/cpp/format/format_string.hpp"
+#include "../../../../inc/re_std/cpp/format/format_to.hpp"
+#include "../../../../inc/re_std/cpp/format/formatter.hpp"
+#include "../../../../inc/re_std/cpp/format/range_formatter.hpp"
 #include "../../../../inc/re_std/cpp/functional/bit_and.hpp"
 #include "../../../../inc/re_std/cpp/functional/bit_not.hpp"
 #include "../../../../inc/re_std/cpp/functional/bit_or.hpp"
@@ -62,6 +73,30 @@
 #include "../../../../inc/re_std/cpp/memory/unique_ptr.hpp"
 #include "../../../../inc/re_std/cpp/memory/weak_ptr.hpp"
 #include "../../../../inc/re_std/cpp/optional/optional.hpp"
+#include "../../../../inc/re_std/cpp/random/binomial_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/cauchy_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/chi_squared_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/discard_block_engine.hpp"
+#include "../../../../inc/re_std/cpp/random/discrete_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/exponential_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/extreme_value_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/fisher_f_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/gamma_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/geometric_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/independent_bits_engine.hpp"
+#include "../../../../inc/re_std/cpp/random/linear_congruential_engine.hpp"
+#include "../../../../inc/re_std/cpp/random/lognormal_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/negative_binomial_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/normal_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/piecewise_constant_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/piecewise_linear_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/poisson_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/shuffle_order_engine.hpp"
+#include "../../../../inc/re_std/cpp/random/student_t_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/subtract_with_carry_engine.hpp"
+#include "../../../../inc/re_std/cpp/random/uniform_int_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/uniform_real_distribution.hpp"
+#include "../../../../inc/re_std/cpp/random/weibull_distribution.hpp"
 #include "../../../../inc/re_std/cpp/ranges/adjacent_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/as_const_view.hpp"
 #include "../../../../inc/re_std/cpp/ranges/as_rvalue_view.hpp"
@@ -92,6 +127,7 @@
 #include "../../../../inc/re_std/cpp/ranges/zip_view.hpp"
 #include "../../../../inc/re_std/cpp/span/span.hpp"
 #include "../../../../inc/re_std/cpp/streambuf/basic_streambuf.hpp"
+#include "../../../../inc/re_std/cpp/string/basic_string.hpp"
 #include "../../../../inc/re_std/cpp/string_view/basic_string_view.hpp"
 #include "../../../../inc/re_std/cpp/string_view/char_traits.hpp"
 #include "../../../../inc/re_std/cpp/type_traits/integral_constant.hpp"
@@ -99,7 +135,14 @@
 #include "../../../../inc/re_std/cpp/utility/in_place_type.hpp"
 #include "../../../../inc/re_std/cpp/utility/integer_sequence.hpp"
 #include "../../../../inc/re_std/cpp/utility/pair.hpp"
+#include "../../../../inc/re_std/cpp/valarray/gslice_array.hpp"
+#include "../../../../inc/re_std/cpp/valarray/indirect_array.hpp"
+#include "../../../../inc/re_std/cpp/valarray/mask_array.hpp"
+#include "../../../../inc/re_std/cpp/valarray/slice_array.hpp"
+#include "../../../../inc/re_std/cpp/valarray/valarray.hpp"
 #include "../../../../inc/re_std/cpp/variant/variant.hpp"
+#include "../../../../inc/re_std/cpp/vector/vector.hpp"
+#include "../../../../inc/re_std/cpp/vector/vector_bool.hpp"
 
 
 // re_std/cpp/array/array.hpp
@@ -108,11 +151,22 @@ template struct re_std::array<int, 4>;
 // re_std/cpp/bitset/bitset.hpp
 template class re_std::bitset<4>;
 
+// re_std/cpp/chrono/clock_cast.hpp
+template struct re_std::chrono::clock_time_conversion<
+    re_std::chrono::utc_clock,
+    re_std::chrono::tai_clock>;
+
 // re_std/cpp/chrono/duration.hpp
 template class re_std::chrono::duration<long, re_std::ratio<1, 1000>>;
 
 // re_std/cpp/chrono/duration_values.hpp
 template struct re_std::chrono::duration_values<int>;
+
+// re_std/cpp/chrono/hh_mm_ss.hpp
+template class re_std::chrono::hh_mm_ss<re_std::chrono::milliseconds>;
+
+// re_std/cpp/chrono/zoned_time.hpp
+template class re_std::chrono::zoned_time<re_std::chrono::seconds>;
 
 // re_std/cpp/expected/bad_expected_access.hpp
 template class re_std::bad_expected_access<int>;
@@ -122,6 +176,31 @@ template class re_std::expected<int, int>;
 
 // re_std/cpp/expected/unexpected.hpp
 template class re_std::unexpected<int>;
+
+// re_std/cpp/format/format_arg.hpp
+template class re_std::basic_format_arg<re_std::format_context>;
+
+// re_std/cpp/format/format_args.hpp
+template class re_std::basic_format_args<re_std::format_context>;
+
+// re_std/cpp/format/format_context.hpp
+template class re_std::basic_format_context<char*, char>;
+
+// re_std/cpp/format/format_parse_context.hpp
+template class re_std::basic_format_parse_context<char>;
+
+// re_std/cpp/format/format_string.hpp
+template class re_std::basic_format_string<char, int>;
+template class re_std::basic_dynamic_format_string<char>;
+
+// re_std/cpp/format/format_to.hpp
+template struct re_std::format_to_n_result<char*>;
+
+// re_std/cpp/format/formatter.hpp
+template struct re_std::formatter<int, char>;
+
+// re_std/cpp/format/range_formatter.hpp
+template class re_std::range_formatter<int, char>;
 
 // re_std/cpp/functional/bit_and.hpp
 template struct re_std::bit_and<int>;
@@ -247,6 +326,85 @@ template class re_std::weak_ptr<int>;
 // re_std/cpp/optional/optional.hpp
 template class re_std::optional<int>;
 
+// re_std/cpp/random/binomial_distribution.hpp
+template class re_std::binomial_distribution<int>;
+
+// re_std/cpp/random/cauchy_distribution.hpp
+template class re_std::cauchy_distribution<double>;
+
+// re_std/cpp/random/chi_squared_distribution.hpp
+template class re_std::chi_squared_distribution<double>;
+
+// re_std/cpp/random/discard_block_engine.hpp
+template class re_std::discard_block_engine<re_std::ranlux24_base, 223, 23>;
+
+// re_std/cpp/random/discrete_distribution.hpp
+template class re_std::discrete_distribution<int>;
+
+// re_std/cpp/random/exponential_distribution.hpp
+template class re_std::exponential_distribution<double>;
+
+// re_std/cpp/random/extreme_value_distribution.hpp
+template class re_std::extreme_value_distribution<double>;
+
+// re_std/cpp/random/fisher_f_distribution.hpp
+template class re_std::fisher_f_distribution<double>;
+
+// re_std/cpp/random/gamma_distribution.hpp
+template class re_std::gamma_distribution<double>;
+
+// re_std/cpp/random/geometric_distribution.hpp
+template class re_std::geometric_distribution<int>;
+
+// re_std/cpp/random/independent_bits_engine.hpp
+template class re_std::independent_bits_engine<
+    re_std::minstd_rand,
+    40,
+    unsigned long long>;
+
+// re_std/cpp/random/linear_congruential_engine.hpp
+template class re_std::linear_congruential_engine<
+    unsigned int,
+    48271,
+    0,
+    2147483647>;
+
+// re_std/cpp/random/lognormal_distribution.hpp
+template class re_std::lognormal_distribution<double>;
+
+// re_std/cpp/random/negative_binomial_distribution.hpp
+template class re_std::negative_binomial_distribution<int>;
+
+// re_std/cpp/random/normal_distribution.hpp
+template class re_std::normal_distribution<double>;
+
+// re_std/cpp/random/piecewise_constant_distribution.hpp
+template class re_std::piecewise_constant_distribution<double>;
+
+// re_std/cpp/random/piecewise_linear_distribution.hpp
+template class re_std::piecewise_linear_distribution<double>;
+
+// re_std/cpp/random/poisson_distribution.hpp
+template class re_std::poisson_distribution<int>;
+
+// re_std/cpp/random/shuffle_order_engine.hpp
+template class re_std::shuffle_order_engine<re_std::minstd_rand0, 256>;
+
+// re_std/cpp/random/student_t_distribution.hpp
+template class re_std::student_t_distribution<double>;
+
+// re_std/cpp/random/subtract_with_carry_engine.hpp
+template class re_std::subtract_with_carry_engine<unsigned int, 24, 10, 24>;
+
+// re_std/cpp/random/uniform_int_distribution.hpp
+template class re_std::uniform_int_distribution<int>;
+
+// re_std/cpp/random/uniform_real_distribution.hpp
+template class re_std::uniform_real_distribution<double>;
+
+// re_std/cpp/random/weibull_distribution.hpp
+template class re_std::weibull_distribution<double>;
+
 // re_std/cpp/ranges/adjacent_view.hpp
 template class re_std::ranges::adjacent_view<std::string, 4>;
 template class re_std::ranges::adjacent_transform_view<
@@ -352,6 +510,9 @@ template class re_std::span<int>;
 template class re_std::basic_streambuf<char>;
 template class re_std::basic_streambuf<wchar_t>;
 
+// re_std/cpp/string/basic_string.hpp
+template class re_std::basic_string<char>;
+
 // re_std/cpp/string_view/basic_string_view.hpp
 template class re_std::basic_string_view<int>;
 
@@ -373,5 +534,26 @@ template struct re_std::integer_sequence<int, 4>;
 // re_std/cpp/utility/pair.hpp
 template struct re_std::pair<int, int>;
 
+// re_std/cpp/valarray/gslice_array.hpp
+template class re_std::gslice_array<int>;
+
+// re_std/cpp/valarray/indirect_array.hpp
+template class re_std::indirect_array<int>;
+
+// re_std/cpp/valarray/mask_array.hpp
+template class re_std::mask_array<int>;
+
+// re_std/cpp/valarray/slice_array.hpp
+template class re_std::slice_array<int>;
+
+// re_std/cpp/valarray/valarray.hpp
+template class re_std::valarray<int>;
+
 // re_std/cpp/variant/variant.hpp
 template class re_std::variant<int>;
+
+// re_std/cpp/vector/vector.hpp
+template class re_std::vector<int>;
+
+// re_std/cpp/vector/vector_bool.hpp
+template class re_std::vector<bool>;

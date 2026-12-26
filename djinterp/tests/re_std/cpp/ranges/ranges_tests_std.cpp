@@ -3,20 +3,24 @@
 *
 *   re_std's views against std's: every adaptor, and every adaptor over every
 * other, over the same random vectors and lists; the same elements wanted from
-* the two of them, and the same answers to size() and empty().
+* the two of them, and the same answers to size() and empty(). And its traits of
+* a range against std's concepts, as the program compiles.
 *
 *
 * requires:  C++20 <--> C++26
 * path:      /tests/re_std/cpp/ranges/ranges_tests_std.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
-#include <ranges>  // std::views
-#include <tuple>   // std::tuple, std::apply
+#include <forward_list>  // std::forward_list
+#include <ranges>        // std::views
+#include <sstream>       // std::istringstream
+#include <tuple>         // std::tuple, std::apply
+#include <utility>       // std::declval
 // djinterp
-#include "./ranges_tests.hpp"
+#include "./ranges_tests.hpp"  // the values, the walks
 
 
 NS_DJINTERP
@@ -24,6 +28,43 @@ NS_TESTING
 
 namespace
 {
+    // asked_alike
+    //   constant: whether re_std's traits say of a range what std's concepts
+    // do.
+    template<typename Range>
+    constexpr bool asked_alike =
+        ( (re_std::input_range<Range>::value ==
+               std::ranges::input_range<Range>)          &&
+          (re_std::forward_range<Range>::value ==
+               std::ranges::forward_range<Range>)        &&
+          (re_std::bidirectional_range<Range>::value ==
+               std::ranges::bidirectional_range<Range>)  &&
+          (re_std::random_access_range<Range>::value ==
+               std::ranges::random_access_range<Range>)  &&
+          (re_std::contiguous_range<Range>::value ==
+               std::ranges::contiguous_range<Range>) );
+
+    // a view of an int's double, and one of the odd ones
+    typedef decltype(std::declval<std::vector<int>&>() |
+                     std::views::transform([](int _x) { return _x * 2; }))
+        doubled;
+    typedef decltype(std::declval<std::list<int>&>() |
+                     std::views::filter([](int _x) { return (_x % 2) == 1; }))
+        odd;
+
+    static_assert(asked_alike<std::vector<int>&>, "contiguous");
+    static_assert(asked_alike<int(&)[3]>, "an array");
+    static_assert(asked_alike<std::vector<bool>&>, "bits");
+    static_assert(asked_alike<std::list<int>&>, "both ways");
+    static_assert(asked_alike<const std::forward_list<int>&>, "one way");
+
+    // iterators that leave out what iterator_traits asks for
+    static_assert(asked_alike<std::ranges::iota_view<int, int> >, "numbers");
+    static_assert(asked_alike<doubled>, "made as they are read");
+    static_assert(asked_alike<odd>, "some of a list");
+    static_assert(asked_alike<std::ranges::istream_view<int> >, "read once");
+    static_assert(!re_std::input_range<int>::value, "no range");
+
     // paired
     //   struct: one adaptor of re_std's, and the same one of std's.
     template<typename Ours,

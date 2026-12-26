@@ -71,13 +71,13 @@ TABLE OF CONTENTS
 #include "../algorithm/sort.hpp"                    // sort
 #include "../string/string_typedefs.hpp"            // string
 #include "../string_view/string_view_typedefs.hpp"  // string_view
+#include "../vector/vector.hpp"                     // vector
 #include "./windows_zones.hpp"                      // windows_zone_name
 
 // std
 #include <cstddef>  // size_t
 #include <cstdio>   // fopen, fread, fclose, ferror
 #include <cstdlib>  // getenv
-#include <vector>   // vector
 
 
 // RE_STD_HAS_POSIX_FOLDERS
@@ -492,9 +492,9 @@ namespace internal
     //   struct: what zones there are.
     struct zone_list
     {
-        string                  version;  // of the database, or nothing
-        std::vector<string>     zones;
-        std::vector<zone_alias> aliases;
+        string             version;  // of the database, or nothing
+        vector<string>     zones;
+        vector<zone_alias> aliases;
     };
 
     // zone_before
@@ -585,8 +585,8 @@ namespace internal
     inline
     bool
     zone_has(
-        const std::vector<string>& _zones,
-        const string&              _name
+        const vector<string>& _zones,
+        const string&         _name
     )
     {
         std::size_t first = 0;
@@ -698,7 +698,7 @@ namespace internal
                      _list.aliases.end(),
                      zone_before());
 
-        std::vector<zone_alias> aliases;
+        vector<zone_alias> aliases;
 
         for (std::size_t i = 0; i < _list.aliases.size(); ++i)
         {
@@ -744,10 +744,10 @@ namespace internal
         inline
         void
         zone_walk(
-            const zone_path&     _folder,
-            const string&        _prefix,
-            int                  _depth,
-            std::vector<string>& _zones
+            const zone_path& _folder,
+            const string&    _prefix,
+            int              _depth,
+            vector<string>&  _zones
         )
         {
             ::DIR* const folder = ::opendir(_folder.c_str());
@@ -933,7 +933,7 @@ namespace internal
     inline
     void
     zone_ask_computer(
-        std::vector<string>& _names
+        vector<string>& _names
     )
     {
         zone_path said;

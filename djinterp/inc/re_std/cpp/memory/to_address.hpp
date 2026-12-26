@@ -42,7 +42,7 @@
 * path:      /inc/re_std/cpp/memory/to_address.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_TO_ADDRESS_HPP
@@ -90,6 +90,7 @@ namespace internal
      * @return the raw address.
      */
     template<typename Ptr>
+    RE_STD_CONSTEXPR
     auto to_address_impl(const Ptr& _p, long /*tag*/) RE_STD_NOEXCEPT
         -> decltype(re_std::to_address(_p.operator->()));
 
@@ -102,6 +103,7 @@ namespace internal
      * @return the raw address.
      */
     template<typename Ptr>
+    RE_STD_CONSTEXPR
     auto to_address_impl(const Ptr& _p, int /*tag*/) RE_STD_NOEXCEPT
         -> decltype(pointer_traits<Ptr>::to_address(_p));
 
@@ -136,6 +138,7 @@ to_address(
  * @return the raw address.
  */
 template<typename Ptr>
+RE_STD_CONSTEXPR
 auto
 to_address(
     const Ptr& _p
@@ -156,6 +159,7 @@ namespace internal
      * @return the raw address.
      */
     template<typename Ptr>
+    RE_STD_CONSTEXPR
     auto
     to_address_impl(
         const Ptr& _p,
@@ -172,6 +176,7 @@ namespace internal
      * @return the raw address.
      */
     template<typename Ptr>
+    RE_STD_CONSTEXPR
     auto
     to_address_impl(
         const Ptr& _p,

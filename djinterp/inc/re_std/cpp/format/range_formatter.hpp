@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/format/range_formatter.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -347,7 +347,8 @@ public:
         if ( (at != end) &&
              (*at == 'm') )
         {
-            m_set_map(integral_constant
+            m_set_map(m_underlying,
+                      integral_constant
                       <
                           bool,
                           internal::format_is_couple<Type>::value
@@ -495,16 +496,22 @@ private:
 
     /**
      * @brief Writes pairs as those of a map: key: value.
+     *
+     * @param[in,out] _pairs  the formatter of the pairs. It is a parameter of a
+     *                        template, as a formatter of anything else does not
+     *                        have what is asked of it here.
      */
-    RE_STD_CONSTEXPR_CPP20
+    template<typename Formatter>
+    static RE_STD_CONSTEXPR_CPP20
     void
     m_set_map(
+        Formatter& _pairs,
         true_type
     )
     {
-        m_underlying.set_brackets(basic_string_view<CharT>(),
-                                  basic_string_view<CharT>());
-        m_underlying.set_separator(basic_string_view<CharT>(marks::colon, 2));
+        _pairs.set_brackets(basic_string_view<CharT>(),
+                            basic_string_view<CharT>());
+        _pairs.set_separator(basic_string_view<CharT>(marks::colon, 2));
 
         return;
     }
@@ -514,9 +521,12 @@ private:
      *
      * @throws format_error, always.
      */
+    template<typename Formatter>
     [[noreturn]]
+    static
     void
     m_set_map(
+        Formatter&,
         false_type
     )
     {

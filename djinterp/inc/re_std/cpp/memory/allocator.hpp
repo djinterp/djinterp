@@ -13,7 +13,7 @@
 *   pointer, const_pointer, reference, const_reference
 *       (deprecated in std C++17, removed in std C++20; re_std retains)
 *   propagate_on_container_move_assignment  (C++11+)
-*   is_always_equal                         (C++17+, re_std back-ports to C++11+)
+*   is_always_equal                        (C++17+, re_std back-ports to C++11+)
 *   rebind<U>::other                       (deprecated in std C++17,
 *                                            removed in std C++20; re_std
 *                                            retains for back-compat)
@@ -40,11 +40,12 @@
 *   C++11+        Variadic construct via perfect forwarding.
 *                 propagate_on_container_move_assignment = true_type.
 *                 is_always_equal = true_type.
-*   C++20+        constexpr: the allocator itself, and allocate and
-*                 deallocate. In a constant expression allocate makes an
-*                 array of T, since only std's own allocator may call
-*                 ::operator new there; so T must be trivially default
-*                 constructible, as the characters of a string are.
+*   C++20+        constexpr: the allocator itself, allocate, deallocate,
+*                 construct and destroy. In a constant expression allocate
+*                 makes an array of T, since only std's own allocator may
+*                 call ::operator new there; so T must be default
+*                 constructible. The elements exist until C++26, which lets
+*                 construct make one there, and so finds the room empty.
 *
 * dependencies:
 *   <new>                       gated on RE_STD_HAS_HEADER_NEW. allocate
@@ -73,7 +74,7 @@
 * path:      /inc/re_std/cpp/memory/allocator.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.01
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_MEMORY_ALLOCATOR_HPP
@@ -90,7 +91,7 @@
     #include <new>  // ::operator new, ::operator delete, bad_alloc
 #endif
 
-#if ( (RE_STD_HAS_HEADER_NEW) &&                                                \
+#if ( (RE_STD_HAS_HEADER_NEW) &&                                               \
       (!RE_STD_HAS_EXCEPTIONS) )
     // std
     #include <cstdlib>  // std::abort, allocate's overflow without exceptions
@@ -103,7 +104,7 @@
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
     #include "../type_traits/is_constant_evaluated.hpp"  // the function
-    #include "../type_traits/is_trivially_default_constructible.hpp"  // trait
+    #include "../type_traits/is_default_constructible.hpp"  // the trait
 #endif
 
 
@@ -286,7 +287,7 @@ public:
         // for too-few bytes and silently corrupt. Catch it here.
         if (_n > this->max_size())
         {
-            #if ( (RE_STD_HAS_HEADER_NEW) &&                                    \
+            #if ( (RE_STD_HAS_HEADER_NEW) &&                                   \
                   (RE_STD_HAS_EXCEPTIONS) )
                 throw std::bad_alloc();
             #elif RE_STD_HAS_HEADER_NEW
@@ -303,12 +304,25 @@ public:
 
         #if RE_STD_LANG_IS_CPP20_OR_HIGHER
             // a constant expression may not call ::operator new, but may make
-            // an array
+            // an array: the elements are there from the start, and an owner
+            // assigns to them where it would else construct
             if (re_std::is_constant_evaluated())
             {
-                if constexpr (is_trivially_default_constructible<T>::value)
+                if constexpr (is_default_constructible<T>::value)
                 {
-                    return new T[_n];
+                    const pointer room = new T[_n];
+
+                    #if ( defined(__cpp_constexpr) && \
+                          (__cpp_constexpr >= 202406L) )
+                        // it may construct there from C++26 on, and finds the
+                        // room as empty as everywhere else
+                        for (size_type i = 0; i < _n; ++i)
+                        {
+                            room[i].~T();
+                        }
+                    #endif
+
+                    return room;
                 }
             }
         #endif
@@ -342,11 +356,20 @@ public:
         (void)_n;
 
         #if RE_STD_LANG_IS_CPP20_OR_HIGHER
-            // an array, as allocate() made it
+            // an array, as allocate() made it, and as an array it destroys its
+            // elements
             if (re_std::is_constant_evaluated())
             {
-                if constexpr (is_trivially_default_constructible<T>::value)
+                if constexpr (is_default_constructible<T>::value)
                 {
+                    #if ( defined(__cpp_constexpr) && \
+                          (__cpp_constexpr >= 202406L) )
+                        for (size_type i = 0; i < _n; ++i)
+                        {
+                            ::new (static_cast<void*>(_p + i)) T();
+                        }
+                    #endif
+
                     delete[] _p;
 
                     return;
@@ -395,6 +418,7 @@ public:
          */
         template<typename U,
                  typename... Args>
+        RE_STD_CONSTEXPR_CPP20
         void construct(
             U*        _p,
             Args&&... _args
@@ -412,6 +436,7 @@ public:
          * @param[in] _p  the object.
          */
         template<typename U>
+        RE_STD_CONSTEXPR_CPP20
         void destroy(
             U* _p
         )

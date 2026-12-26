@@ -26,17 +26,17 @@
 * path:      /inc/re_std/cpp/random/weights_internal.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_WEIGHTS_INTERNAL_HPP
 #define RE_STD_RANDOM_WEIGHTS_INTERNAL_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
+#include "../../config.hpp"      // RE_STD_* configuration
+#include "../vector/vector.hpp"  // vector
 // std
 #include <cstddef>  // size_t
-#include <vector>   // vector
 
 
 namespace re_std
@@ -50,8 +50,8 @@ namespace internal
     template<typename RealType>
     class random_weights
     {
-        std::vector<RealType> m_shares;
-        std::vector<RealType> m_sums;
+        vector<RealType> m_shares;
+        vector<RealType> m_sums;
 
     public:
         /**
@@ -71,7 +71,7 @@ namespace internal
          */
         RealType
         scale(
-            const std::vector<RealType>& _weights
+            const vector<RealType>& _weights
         )
         {
             RealType sum = static_cast<RealType>(0);
@@ -108,7 +108,7 @@ namespace internal
          */
         void
         assign(
-            const std::vector<RealType>& _shares
+            const vector<RealType>& _shares
         )
         {
             m_shares = _shares;
@@ -121,7 +121,7 @@ namespace internal
          * @return them.
          */
         RE_STD_NODISCARD
-        const std::vector<RealType>&
+        const vector<RealType>&
         shares() const RE_STD_NOEXCEPT
         {
             return m_shares;

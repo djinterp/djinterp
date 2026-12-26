@@ -355,10 +355,13 @@ headers a module re-exports or, as <code>&lt;cmath&gt;</code>, calls at
 run time. For an operator on std's streams, <code>&lt;iosfwd&gt;</code>
 alone: the operator's body is a template, and whoever has a stream has
 its header. It names no <code>streamsize</code>, which is
-<code>&lt;ios&gt;</code>'s. For what re_std has no
-container of, std's: <code>&lt;vector&gt;</code>, in
-<code>&lt;random&gt;</code>'s seeds and weights and in
-<code>&lt;chrono&gt;</code>'s time zones.</li>
+<code>&lt;ios&gt;</code>'s.</li>
+<li>What a container asks of its allocator is in
+<code>memory/container_memory.hpp</code>, at every level: room, how an
+element is made and destroyed, and the head that holds an allocator and a
+pointer in the room of the pointer. <code>&lt;string&gt;</code> and
+<code>&lt;vector&gt;</code> have it; the next container should
+too.</li>
 <li>Fixed-width integers come from <code>cpp/cstdint/cstdint.hpp</code>.
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
@@ -369,7 +372,7 @@ its own.</li>
 <code>reference_wrapper</code> rather than include it, for that
 reason.</li>
 </ul>
-<p>Twenty-nine includes break the rule today:
+<p>Twenty-one includes break the rule today:
 <code>&lt;type_traits&gt;</code> in <code>gcd</code>, <code>lcm</code>,
 <code>midpoint</code> and <code>intcmp</code>, and
 <code>&lt;limits&gt;</code> in the last; <code>&lt;utility&gt;</code> in
@@ -382,10 +385,8 @@ reason.</li>
 <code>pointer_iterator</code>, <code>basic_string_view</code> and
 <code>format_sink</code>, which read or give the tags of std's
 iterators, ask its concepts, or know its
-<code>back_insert_iterator</code>, and in <code>tzdb_list</code>, which
-gives one of those tags; and <code>&lt;vector&gt;</code> in five of
-<code>&lt;random&gt;</code>'s, whose distributions give one, and in four
-of the time zones' headers, whose <code>tzdb</code> gives three.
+<code>back_insert_iterator</code>, and in <code>tzdb_list</code> and
+<code>vector_bits</code>, whose iterators give one of those tags.
 Four headers are there to meet a <code>std::locale</code> or a stream,
 and include <code>&lt;locale&gt;</code> and what goes with it:
 <code>format_locale.hpp</code>, <code>print_ostream.hpp</code>,
@@ -787,6 +788,26 @@ by a plain assignment only if its type is trivial.</strong> GCC lets a
 class with constructors through, and Clang does not. Keep a struct of
 its parts in the union, and make the class of them when it is
 asked for.</li>
+<li><strong>Room in a constant expression is an array.</strong> Before
+C++26 only <code>std::construct_at</code> may make an element in empty
+room there, and re_std does not name it. Its <code>allocator</code> gives
+<code>new T[n]</code> there: the elements exist from the start, and an
+owner assigns to them, and assigns a <code>T()</code> where it would
+destroy one. <code>remake</code> in <code>vector_internal.hpp</code> does
+so. From C++26 on the allocator empties the array and the owner
+constructs, as at run time; there characters and words, which are only
+written, need <code>container_begin</code> first.</li>
+<li><strong>An iterator of std's may have no category.</strong> One of
+C++20 that can be read once may name an <code>iterator_concept</code>
+alone, and may be one that can only be moved. Ask
+<code>internal::iterator_kind</code> what it is and
+<code>range_value_t</code> what it gives, and pass it on with a
+<code>move</code>.</li>
+<li><strong><code>using re_std::swap; swap(a, b)</code> is
+ambiguous</strong> where a type of std's is one of the template
+arguments, for std's <code>swap</code> is found too. For what only
+re_std's containers hold, such as an allocator, call
+<code>re_std::swap</code>.</li>
 <li><strong>A member type is asked for in the signature.</strong> A
 constructor that takes any string names <code>typename
 String::value_type</code> among its own parameters. Named inside a trait

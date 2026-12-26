@@ -170,7 +170,7 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-24, from the
-catalogue and a measurement of fa5de1993 with six modules added and
+catalogue and a measurement of fa5de1993 with seven modules added and
 chrono extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
@@ -8828,6 +8828,225 @@ tanh (valarray)</td>
 <td>hash&lt;variant&lt;Ts...&gt;&gt;</td>
 <td>C++17</td>
 <td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="vector"><code>&lt;vector&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>vector&lt;T, Allocator&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>vector constructors</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>vector(vector&amp;&amp;) / vector(vector&amp;&amp;, const
+Allocator&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>vector(initializer_list)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>vector(from_range_t, R&amp;&amp;)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>vector deduction guides</td>
+<td>C++17</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>operator= / assign</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>get_allocator</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>begin / end / rbegin / rend / cbegin / cend / crbegin / crend</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator[] / at / front / back / data</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>size / empty / max_size / capacity / reserve / resize / clear</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>shrink_to_fit</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>push_back / pop_back</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>push_back(T&amp;&amp;) / insert(const_iterator, T&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>emplace_back / emplace</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>insert / erase</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>insert / assign / operator= (initializer_list)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>append_range / assign_range / insert_range</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++23</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>swap (member)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>vector&lt;bool, Allocator&gt;</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>vector&lt;bool&gt;::reference / flip / swap(reference,
+reference)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>vector&lt;bool&gt;::reference: assignment through a const one</td>
+<td>C++23</td>
+<td><strong>C++98</strong></td>
+<td>C++23</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>hash&lt;vector&lt;bool&gt;&gt;</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="even">
+<td>formatter&lt;vector&lt;bool&gt;::reference&gt;</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>-</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>operator== / != / &lt; / &lt;= / &gt; / &gt;= (vector)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator&lt;=&gt; (vector)</td>
+<td>C++20</td>
+<td>C++20</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>swap (vector)</td>
+<td>C++98</td>
+<td>C++98</td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>erase / erase_if (vector)</td>
+<td>C++20</td>
+<td><strong>C++98</strong></td>
+<td>C++20</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>pmr::vector</td>
+<td>C++17</td>
+<td>-</td>
 <td>-</td>
 <td>-</td>
 </tr>

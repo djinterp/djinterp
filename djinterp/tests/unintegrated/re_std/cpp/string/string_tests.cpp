@@ -17,7 +17,7 @@
 * path:      /tests/unintegrated/re_std/cpp/string/string_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 // std
 #include <algorithm>  // reverse, sort
@@ -32,6 +32,11 @@
 #include <string>     // string
 // re_std
 #include "../../../../../inc/re_std/cpp/string/string"  // tested here
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+    // std
+    #include <ranges>  // views::iota
+#endif
 
 
 namespace
@@ -772,6 +777,11 @@ namespace
         a = "banana";
         passed = passed && (re_std::erase(a, 'n') == 2u) && (a == "baaa");
 
+        // a part of a text, which may be the string's own
+        passed = passed && (a.assign("abcdef", 1u, 3u) == "bcd");
+        passed = passed && (a.append("abcdef", 4u, 9u) == "bcdef");
+        passed = passed && (a.append(a.c_str(), 3u, 2u) == "bcdefef");
+
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         a = "ab";
         a.append({ 'c', 'd' });
@@ -786,6 +796,12 @@ namespace
         passed = passed &&
                  (re_std::erase_if(a, [](char _c) { return (_c < 'a'); }) ==
                   11u) && (a == "abcde");
+#endif
+
+#if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        // a view of std's, whose iterator leaves out what its operators show
+        a.assign_range(std::views::iota('p', 't'));
+        passed = passed && (a == "pqrs");
 #endif
 
         return passed;
@@ -1305,10 +1321,60 @@ namespace
 
         passed = passed && (first.given == 0) && (second.given == 0);
         passed = passed && (!first.wrong) && (!second.wrong);
+
+        // a part of a text that begins past its end
+        text c("as it was");
+        bool past = false;
+
+        try
+        {
+            c.append("four", 5u, 1u);
+        }
+        catch (const std::out_of_range&)
+        {
+            past = true;
+        }
+
+        passed = passed && past && (c == "as it was");
 #endif
 
         return passed;
     }
+
+#if RE_STD_LANG_IS_CPP17_OR_HIGHER
+
+    // is_deduced
+    //   trait: whether a string can be deduced from these arguments: not here.
+    template<typename Void,
+             typename... Args>
+    struct is_deduced
+        : re_std::false_type
+    {};
+
+    // is_deduced<void_t<...>, Args...>
+    //   trait: it can.
+    template<typename... Args>
+    struct is_deduced
+    <
+        re_std::void_t<decltype(
+            re_std::basic_string(re_std::declval<Args>()...))>,
+        Args...
+    >
+        : re_std::true_type
+    {};
+
+    // no string is made with what is no allocator
+    typedef re_std::allocator<char> plain_allocator;
+    static_assert(is_deduced<void, const char*, plain_allocator>::value,
+                  "a text and an allocator");
+    static_assert(!is_deduced<void, const char*, ledger>::value,
+                  "a text and something else");
+    static_assert(!is_deduced<void, unsigned, char, ledger>::value,
+                  "a count, a character and something else");
+    static_assert(!is_deduced<void, char*, char*, ledger>::value,
+                  "two iterators and something else");
+
+#endif  // RE_STD_LANG_IS_CPP17_OR_HIGHER
 
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 

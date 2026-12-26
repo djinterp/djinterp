@@ -22,6 +22,10 @@
 * errors when Iter wasn't actually an iterator; re_std does not
 * reproduce that footgun.
 *
+*   FROM C++20 AN ITERATOR MAY LEAVE MEMBERS OUT that its operators show, as
+* those of std's views do. What it has then is what std's iterator_traits finds
+* out by its concepts, with re_std's tag.
+*
 * TAG TRANSLATION:
 *   iterator_traits ALWAYS yields a re_std tag for iterator_category,
 *   even when the wrapped iterator's own category is a std tag (as is
@@ -48,7 +52,7 @@
 * HOW TO USE
 * ----------
 *   Include this header for re_std::iterator_traits, part of re_std's
-* <iterator>; it needs C++20 or later.
+* <iterator>.
 *
 * OPTIONS
 * -------
@@ -64,7 +68,7 @@
 * path:      /inc/re_std/cpp/iterator/iterator_traits.hpp
 * link(s):   TBA
 * author(s): re_std contributors                             created: 2026.05.08
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_ITERATOR_TRAITS_HPP
@@ -252,14 +256,58 @@ namespace internal
         typedef void type;
     };
 
-    // iter_traits_impl
+    // iter_traits_found
     //   trait: no member types: Iter lacks one of the five.
     template<typename Iter,
              typename = void>
-    struct iter_traits_impl
+    struct iter_traits_found
     {
         // primary: empty (matches C++17+ std behaviour)
     };
+
+    #if RE_STD_LANG_IS_CPP20_OR_HIGHER
+        // iter_traits_found<Iter, enable_if<...>>
+        //   trait: the five member types, as std's iterator_traits has them for
+        // an input iterator that does not name them all itself.
+        template<typename Iter>
+        struct iter_traits_found
+        <
+            Iter,
+            typename re_std::enable_if
+            <
+                re_std::is_base_of
+                <
+                    std::input_iterator_tag,
+                    typename std::iterator_traits<Iter>::iterator_category
+                >::value
+            >::type
+        >
+        {
+            // value_type, difference_type, pointer, reference
+            //   type: std's.
+            typedef typename std::iterator_traits<Iter>::value_type value_type;
+            typedef typename std::iterator_traits<Iter>::difference_type
+                difference_type;
+            typedef typename std::iterator_traits<Iter>::pointer    pointer;
+            typedef typename std::iterator_traits<Iter>::reference  reference;
+
+            // iterator_category
+            //   type: std's, translated to re_std's tag.
+            typedef typename translate_tag
+            <
+                typename std::iterator_traits<Iter>::iterator_category
+            >::type
+                iterator_category;
+        };
+    #endif
+
+    // iter_traits_impl
+    //   trait: what can be found out where Iter does not name all five.
+    template<typename Iter,
+             typename = void>
+    struct iter_traits_impl
+        : iter_traits_found<Iter>
+    {};
 
     // iter_traits_impl<Iter, iter_traits_sink<...>>
     //   trait: the five member types, taken from Iter.

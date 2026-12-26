@@ -47,6 +47,8 @@ LEFT_OUT = {
     # the overloads that take a std::locale: it brings <locale> in, so it is
     # asked for
     'format':  {'format_locale.hpp'},
+    # what the containers ask of an allocator, which is theirs to include
+    'memory':  {'container_memory.hpp'},
     # those that take a std::ostream, which bring <locale> in too
     'print':   {'print_ostream.hpp'},
     # two traits of std's <iterator>, and one that needs what is not here yet

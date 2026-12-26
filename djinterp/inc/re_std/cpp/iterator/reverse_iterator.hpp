@@ -70,6 +70,13 @@
 #include "../../config.hpp"       // RE_STD_* configuration
 #include "./iterator_traits.hpp"  // iterator_traits
 
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+    // re_std
+    #include "../type_traits/enable_if.hpp"       // enable_if
+    #include "../type_traits/is_assignable.hpp"   // is_assignable
+    #include "../type_traits/is_convertible.hpp"  // is_convertible
+#endif
+
 // std
 #include <iterator>  // iterator_traits
 
@@ -138,11 +145,18 @@ public:
     {}
 
     /**
-     * @brief Converts a reverse_iterator over a convertible iterator.
+     * @brief Converts a reverse_iterator over a convertible iterator. From
+     *        C++11 one over another iterator is not taken.
      *
      * @param[in] _o  the other reverse_iterator.
      */
-    template<typename U>
+    template<typename U
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+             ,
+             typename = typename enable_if<
+                 is_convertible<const U&, Iter>::value>::type
+#endif
+             >
     RE_STD_CONSTEXPR
     reverse_iterator(
         const reverse_iterator<U>& _o
@@ -151,12 +165,19 @@ public:
     {}
 
     /**
-     * @brief Assigns from a reverse_iterator over a convertible iterator.
+     * @brief Assigns from a reverse_iterator over a convertible iterator. From
+     *        C++11 one over another iterator is not taken.
      *
      * @param[in] _o  the other reverse_iterator.
      * @return *this.
      */
-    template<typename U>
+    template<typename U
+#if RE_STD_LANG_IS_CPP11_OR_HIGHER
+             ,
+             typename = typename enable_if<
+                 is_assignable<Iter&, const U&>::value>::type
+#endif
+             >
     RE_STD_CONSTEXPR_CPP14
     reverse_iterator& operator=(
         const reverse_iterator<U>& _o

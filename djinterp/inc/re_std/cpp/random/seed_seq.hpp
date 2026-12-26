@@ -31,7 +31,7 @@
 * path:      /inc/re_std/cpp/random/seed_seq.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_SEED_SEQ_HPP
@@ -41,10 +41,10 @@
 #include "../../config.hpp"                 // RE_STD_* configuration
 #include "../cstdint/cstdint.hpp"           // uint_least32_t
 #include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../vector/vector.hpp"             // vector
 #include "./random_internal.hpp"            // random_word
 // std
 #include <cstddef>  // size_t
-#include <vector>   // vector
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     #include <initializer_list>  // initializer_list
 #endif
@@ -219,7 +219,7 @@ private:
     RE_STD_DELETED_FN(seed_seq(const seed_seq&))
     RE_STD_DELETED_FN(seed_seq& operator=(const seed_seq&))
 
-    std::vector<result_type> m_seeds;
+    vector<result_type> m_seeds;
 
     /**
      * @brief Takes a range's numbers.

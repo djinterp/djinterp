@@ -61,10 +61,10 @@ TABLE OF CONTENTS
 #include "./system_clock.hpp"             // sys_seconds
 #include "./zone_rule.hpp"                // zone_rule
 #include "../string/string_typedefs.hpp"  // string
+#include "../vector/vector.hpp"           // vector
 
 // std
 #include <cstddef>  // size_t
-#include <vector>   // vector
 
 
 namespace re_std
@@ -367,11 +367,11 @@ namespace internal
             long long letters;   // of its names, all together
         };
 
-        std::vector<long long> m_changes;  // when the clocks were changed
-        std::vector<zone_span> m_spans;    // till the first, and from each on
-        string                 m_names;    // all names, a null after each
-        zone_rule              m_rule;     // that of the time to come
-        long long              m_last;     // from when on it holds
+        vector<long long> m_changes;  // when the clocks were changed
+        vector<zone_span> m_spans;    // till the first, and from each on
+        string            m_names;    // all names, a null after each
+        zone_rule         m_rule;     // that of the time to come
+        long long         m_last;     // from when on it holds
 
         /**
          * @brief Reads a number that has its first byte first.

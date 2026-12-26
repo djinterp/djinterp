@@ -4,7 +4,7 @@
 * contiguous_range concept-trait header:
 *   Provides the C++20 contiguous_range concept as a SFINAE-detection
 * trait. contiguous_range<T>::value is true iff range<T> AND the
-* iterator type's iterator_category derives from contiguous_iterator_tag.
+* iterator says of itself that it is a contiguous iterator.
 *
 *   PORTABILITY:
 *   - Requires contiguous_iterator_tag which is shipped C++20+ in
@@ -13,15 +13,9 @@
 *   - Variable spelling C++14+ (which combined with the C++20 gate
 *     means: only ever present on C++20+).
 *
-*   DETECTION LIMITATION:
-*   In re_std, raw pointers carry iterator_concept = contiguous_iterator_tag
-* but iterator_category = random_access_iterator_tag. Raw pointers are
-* therefore detected by checking iterator_concept first when it is
-* present (C++20+); user-defined contiguous iterators must explicitly
-* expose iterator_category = contiguous_iterator_tag because re_std's
-* iterator_traits primary does not yet pull iterator_concept through
-* (see SYMBOLS_ITERATOR notes on iter_concept). This limitation is
-* tracked in the iterator roadmap.
+*   WHAT AN ITERATOR SAYS OF ITSELF:
+*   Its iterator_concept, as those of std's containers have one on C++20; a raw
+* pointer is one too.
 *
 * HOW TO USE
 * ----------
@@ -43,7 +37,7 @@
 * path:      /inc/re_std/cpp/ranges/contiguous_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.05.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 /*
@@ -64,7 +58,7 @@ TABLE OF CONTENTS
 #if RE_STD_LANG_IS_CPP20_OR_HIGHER
 
 #include "../type_traits/type_traits.hpp"   // false_type, is_base_of
-#include "../iterator/iterator_traits.hpp"  // iterator_traits
+#include "../iterator/iter_concept.hpp"     // iterator_kind
 #include "./range.hpp"                      // range
 #include "./iterator_t.hpp"                 // iterator_t
 
@@ -84,12 +78,12 @@ struct contiguous_range_impl
 {};
 
 // contiguous_range_impl<Type, true>
-//   struct: whether a range's iterator category derives from
+//   struct: whether a range's iterator is of a kind that derives from
 // contiguous_iterator_tag.
 template<typename Type>
 struct contiguous_range_impl<Type, true>
     : is_base_of<contiguous_iterator_tag,
-                 typename iterator_traits<iterator_t<Type> >::iterator_category>
+                 typename iterator_kind<iterator_t<Type> >::type>
 {};
 
 }  // internal

@@ -169,13 +169,13 @@
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-24, from the
-catalogue and a measurement of fa5de1993 with six modules added and
+catalogue and a measurement of fa5de1993 with seven modules added and
 chrono extended. Do not edit it by hand.</p>
 </blockquote>
-<p>915 headers in 49 modules, and 36 umbrellas without an extension.
-1115 of 1142 catalogued rows work, 489 of them at C++98.</p>
+<p>925 headers in 50 modules, and 37 umbrellas without an extension.
+1143 of 1171 catalogued rows work, 507 of them at C++98.</p>
 <p>A row is a facility, or a family of them. It <strong>works</strong>
-when it can be used from its floor up, if not in every way: 109 of the
+when it can be used from its floor up, if not in every way: 112 of the
 rows that work have a note, for a fault or a difference from std, and <a
 href="#where-a-facility-differs-from-std">the last section</a> gives it.
 The columns by level count the rows that start there. <em>Umbrella</em>
@@ -496,7 +496,7 @@ C++20.</p>
 <td style="text-align: right;"></td>
 <td style="text-align: right;"></td>
 <td><code>memory/memory.hpp</code></td>
-<td>0 / 47 / 47 of 47</td>
+<td>0 / 47 / 47 of 48</td>
 </tr>
 <tr class="even">
 <td><code>&lt;new&gt;</code></td>
@@ -633,7 +633,7 @@ C++20.</p>
 <tr class="odd">
 <td><code>&lt;string&gt;</code></td>
 <td>49 of 50</td>
-<td>2</td>
+<td>3</td>
 <td style="text-align: right;">37</td>
 <td style="text-align: right;">9</td>
 <td style="text-align: right;"></td>
@@ -751,6 +751,18 @@ C++20.</p>
 <td>15 / 15 / 15 of 15</td>
 </tr>
 <tr class="odd">
+<td><code>&lt;vector&gt;</code></td>
+<td>28 of 29</td>
+<td>2</td>
+<td style="text-align: right;">18</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td><code>vector/vector</code></td>
+<td>8 / 9 / 9 of 9</td>
+</tr>
+<tr class="even">
 <td><code>&lt;version&gt;</code></td>
 <td>1 of 1</td>
 <td></td>
@@ -828,28 +840,32 @@ in</h2>
 <td>all 35: the module has no umbrella</td>
 </tr>
 <tr class="even">
+<td><code>memory/</code></td>
+<td><code>container_memory.hpp</code></td>
+</tr>
+<tr class="odd">
 <td><code>print/</code></td>
 <td><code>print_ostream.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>ranges/</code></td>
 <td><code>basic_const_iterator.hpp</code>, <code>iter_move.hpp</code>,
 <code>range_common_reference.hpp</code></td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>span/</code></td>
 <td><code>span_range_opt_in.hpp</code>,
 <code>span_range_traits.hpp</code></td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>stdexception/</code></td>
 <td>all 9: the module has no umbrella</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code>streambuf/</code></td>
 <td>all 1: the module has no umbrella</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code>utility/</code></td>
 <td><code>cmp.hpp</code>, <code>in_place_index.hpp</code>,
 <code>make_integer_sequence.hpp</code>,
@@ -1065,8 +1081,10 @@ answers 0 to everything, though the type exists.</li>
 <h3 id="memory"><code>&lt;memory&gt;</code></h3>
 <ul>
 <li><code>allocator</code>: works at C++98. In a constant expression
-allocate() makes an array, for a trivially default constructible type;
-until 2026-12-23 it could not be called there.</li>
+allocate() makes an array, of a type that can be made of nothing; until
+2026-12-23 it could not be called there. With C++26's constexpr
+placement new it empties the array, and an owner constructs in it as
+everywhere else.</li>
 <li><code>unique_ptr</code>: it is two pointers wide: a stateless
 deleter takes a pointer's room.</li>
 </ul>
@@ -1115,6 +1133,9 @@ does not compile; over a vector of vectors it works.</li>
 </ul>
 <h3 id="string"><code>&lt;string&gt;</code></h3>
 <ul>
+<li><code>basic_string&lt;CharT, Traits, Allocator&gt;</code>: 223 of
+LLVM's 226 tests of basic_string pass at C++23 with GCC 13; two of the
+others give it to std's streams as std's own.</li>
 <li><code>stof / stod / stold</code>: a number below the normal ones
 that is not 0 is returned, where std's functions throw out_of_range if
 the C library reports one, as glibc does.</li>
@@ -1187,6 +1208,23 @@ what it has become.</li>
 <ul>
 <li><code>variant&lt;Ts...&gt;</code>: not a literal type at any level,
 so not usable in a constant expression; std's is, from C++17.</li>
+</ul>
+<h3 id="vector"><code>&lt;vector&gt;</code></h3>
+<ul>
+<li><code>vector&lt;T, Allocator&gt;</code>: two million random
+operations over ten kinds of elements and allocators left it as std's
+vector was, 99,000 copies, moves and allocations that threw among them,
+with no element or room left over; and 136 of LLVM's 152 tests of vector
+pass at C++23 with GCC 13, where the others ask for std's hash or format
+of it, for a C++23 that GCC 13 has not, or for what is libc++'s alone.
+In a constant expression it takes re_std's allocator and a T that can be
+made of nothing and assigned to, as that makes an array there. With
+C++26's constexpr placement new any allocator will do.</li>
+<li><code>vector&lt;bool, Allocator&gt;</code>: 480,000 random
+operations left it as std's was. What fills, copies, inserts, erases and
+compares goes by the word: a bit put before a million others takes 25
+microseconds, and 2,064 with libstdc++ 13. A program that uses it
+without its header is told that the class is incomplete.</li>
 </ul>
 </body>
 </html>

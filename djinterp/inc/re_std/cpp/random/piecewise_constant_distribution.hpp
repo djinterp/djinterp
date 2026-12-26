@@ -35,7 +35,7 @@
 * path:      /inc/re_std/cpp/random/piecewise_constant_distribution.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_RANDOM_PIECEWISE_CONSTANT_DISTRIBUTION_HPP
@@ -44,11 +44,12 @@
 // re_std
 #include "../../config.hpp"                      // RE_STD_* configuration
 #include "../type_traits/is_floating_point.hpp"  // is_floating_point
+#include "../vector/vector.hpp"                  // vector
+#include "../vector/vector_compare.hpp"          // == of two vectors
 #include "./distribution_internal.hpp"           // random_distribution
 #include "./weights_internal.hpp"                // random_weights
 // std
 #include <cstddef>  // size_t
-#include <vector>   // vector
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     #include <initializer_list>  // initializer_list
 #endif
@@ -194,7 +195,7 @@ namespace internal
          * @return them, one more than there are intervals.
          */
         RE_STD_NODISCARD
-        std::vector<RealType>
+        vector<RealType>
         intervals() const
         {
             return m_bounds;
@@ -206,7 +207,7 @@ namespace internal
          * @return one an interval; the areas under them sum to 1.
          */
         RE_STD_NODISCARD
-        std::vector<RealType>
+        vector<RealType>
         densities() const
         {
             return m_densities;
@@ -274,8 +275,8 @@ namespace internal
         }
 
     private:
-        std::vector<RealType>    m_bounds;
-        std::vector<RealType>    m_densities;
+        vector<RealType>         m_bounds;
+        vector<RealType>         m_densities;
         random_weights<RealType> m_weights;
 
         /**
@@ -315,10 +316,10 @@ namespace internal
          *
          * @return the chances, not scaled.
          */
-        std::vector<RealType>
+        vector<RealType>
         chances() const
         {
-            std::vector<RealType> result;
+            vector<RealType> result;
 
             for (std::size_t i = 0u; (i + 1u) < m_bounds.size(); ++i)
             {
@@ -446,8 +447,8 @@ namespace internal
         static
         bool
         take(
-            Reader&                _reader,
-            std::vector<RealType>& _values
+            Reader&           _reader,
+            vector<RealType>& _values
         )
         {
             RealType value = static_cast<RealType>(0);
@@ -577,7 +578,7 @@ public:
      * @return them, one more than there are intervals.
      */
     RE_STD_NODISCARD
-    std::vector<result_type>
+    vector<result_type>
     intervals() const
     {
         return this->m_parameters.intervals();
@@ -589,7 +590,7 @@ public:
      * @return one an interval; the areas under them sum to 1.
      */
     RE_STD_NODISCARD
-    std::vector<result_type>
+    vector<result_type>
     densities() const
     {
         return this->m_parameters.densities();

@@ -93,10 +93,8 @@
       "v_var_in": null,
       "deprecated_in": null,
       "notes": "And from a view, as in C++26. Of a text longer than the bitset the first N characters count, and the rest are only looked at.",
-      "depends_on": [
-        "re_std::basic_string"
-      ],
-      "dep_status": "blocked",
+      "depends_on": [],
+      "dep_status": "shipped",
       "failure_reason": "Ships at C++11 with the rest of <bitset>.",
       "reexport": false
     },
@@ -114,10 +112,8 @@
       "v_var_in": null,
       "deprecated_in": null,
       "notes": "",
-      "depends_on": [
-        "re_std::basic_string"
-      ],
-      "dep_status": "blocked",
+      "depends_on": [],
+      "dep_status": "shipped",
       "failure_reason": "Ships at C++11 with the rest of <bitset>.",
       "reexport": false
     },
@@ -135,11 +131,8 @@
       "v_var_in": null,
       "deprecated_in": null,
       "notes": "With std's streams, which it names and does not include. A reading that finds no bit leaves every bit clear, as the standard's text has it; libstdc++ leaves the bitset as it was.",
-      "depends_on": [
-        "re_std::<istream>",
-        "re_std::<ostream>"
-      ],
-      "dep_status": "blocked",
+      "depends_on": [],
+      "dep_status": "shipped",
       "failure_reason": "Ships at C++11 with the rest of <bitset>.",
       "reexport": false
     },

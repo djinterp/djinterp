@@ -45,6 +45,7 @@ TABLE OF CONTENTS
 // re_std
 #include "../../config.hpp"                        // RE_STD_* configuration
 #include "./basic_string.hpp"                      // basic_string
+#include "../memory/container_memory.hpp"  // container_memory
 #include "../string_view/string_view_compare.hpp"  // sv_identity
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -95,7 +96,7 @@ namespace internal
             size_type;
 
         basic_string<CharT, Traits, Allocator> joined(
-            internal::string_memory<Allocator>::for_copy(_allocator));
+            internal::container_memory<Allocator>::for_copy(_allocator));
 
         joined.reserve(static_cast<size_type>(_first_count + _second_count));
         joined.append(_first,

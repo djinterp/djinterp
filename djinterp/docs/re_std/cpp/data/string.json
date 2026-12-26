@@ -16,7 +16,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "A pointer, a size and 16 bytes, which hold either the characters of a short string or how many a longer one has room for: 15 of char, 3 of char32_t. No pointer goes to the string itself, so that a constexpr string may be a local variable. The allocator's own pointers, sizes and propagation are followed. Held to libstdc++ 13 and libc++ 18 by 2.4 million random operations, and agrees in contents, results and exceptions.",
+      "notes": "A pointer, a size and 16 bytes, which hold either the characters of a short string or how many a longer one has room for: 15 of char, 3 of char32_t. No pointer goes to the string itself, so that a constexpr string may be a local variable. The allocator's own pointers, sizes and propagation are followed. Held to libstdc++ 13 and libc++ 18 by 2.4 million random operations, and agrees in contents, results and exceptions. Measured 2026-12-24: 223 of LLVM's 226 tests of basic_string pass at C++23 with GCC 13; two of the others give it to std's streams as std's own.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false
@@ -376,7 +376,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "A string takes its own characters, the null after them included.",
+      "notes": "A string takes its own characters, the null after them included. A part of a null-terminated text goes in without a string of it, as in C++26.",
       "depends_on": [],
       "failure_reason": null,
       "reexport": false

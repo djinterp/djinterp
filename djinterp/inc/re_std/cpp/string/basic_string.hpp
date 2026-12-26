@@ -24,8 +24,9 @@
 *
 *   IN A CONSTANT EXPRESSION, from C++20, everything here works, with re_std's
 * allocator or another whose room may be assigned to at once; std's own asks for
-* std::construct_at first, which re_std does not have. A string that has asked
-* for room must give it back before the expression ends, as std's must.
+* std::construct_at first, which re_std does not have. From C++26 on, where the
+* compiler has constexpr placement new, any allocator will do. A string that has
+* asked for room must give it back before the expression ends, as std's must.
 *
 *   TO AND FROM A STD::STRING. re_std::string takes one wherever it takes a
 * view: re_std::string text(name), text = name, text += name. The other way is
@@ -72,20 +73,23 @@ TABLE OF CONTENTS
 #define RE_STD_STRING_BASIC_STRING_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./string_internal.hpp"  // string_memory, string_head, the traits
-#include "../iterator/iterator_traits.hpp"   // iterator_traits
-#include "../iterator/pointer_iterator.hpp"  // pointer_iterator
-#include "../iterator/reverse_iterator.hpp"  // reverse_iterator
-#include "../memory/allocator.hpp"           // allocator
+#include "../../config.hpp"                      // RE_STD_* configuration
+#include "./string_internal.hpp"                 // the traits
+#include "../iterator/iterator_traits.hpp"       // iterator_traits
+#include "../iterator/pointer_iterator.hpp"      // pointer_iterator
+#include "../iterator/reverse_iterator.hpp"      // reverse_iterator
+#include "../memory/addressof.hpp"               // addressof
+#include "../memory/allocator.hpp"               // allocator
+#include "../memory/container_memory.hpp"        // container_memory, _head
 #include "../string_view/basic_string_view.hpp"  // basic_string_view
 #include "../string_view/char_traits.hpp"        // char_traits
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     // re_std
     #include "../ranges/from_range.hpp"     // from_range_t
-    #include "../ranges/iterator_t.hpp"     // iterator_t
+    #include "../ranges/range_value_t.hpp"  // range_value_t
     #include "../ranges/ranges_access.hpp"  // begin, end
+    #include "../type_traits/is_nothrow_default_constructible.hpp"  // the trait
     #include "../utility/forward.hpp"       // forward
     #include "../utility/move.hpp"          // move
 #endif
@@ -117,7 +121,7 @@ template<typename CharT,
          typename Allocator = allocator<CharT> >
 class basic_string
 {
-    typedef internal::string_memory<Allocator> memory;
+    typedef internal::container_memory<Allocator> memory;
     typedef basic_string_view<CharT, Traits>   view;
 
 public:
@@ -139,7 +143,7 @@ public:
 
     // size_type
     //   type: the allocator's count of characters.
-    typedef typename memory::size_type size_type;
+    typedef typename internal::container_size<Allocator>::type size_type;
 
     // difference_type
     //   type: the places from one character to another.
@@ -191,7 +195,7 @@ public:
      */
     RE_STD_CONSTEXPR_CPP20
     basic_string() RE_STD_NOEXCEPT_IF(
-        noexcept(Allocator()))
+        is_nothrow_default_constructible<Allocator>::value)
         : m_head(),
           m_size(0),
           m_body()
@@ -332,7 +336,7 @@ public:
     // argument that is no allocator, such as a count, is not for this one
     #define RE_STD_INTERNAL_IF_ALLOCATOR                                       \
         template<typename Memory = Allocator,                                  \
-                 typename        = typename Memory::value_type>
+                 typename        = internal::container_if_allocator<Memory> >
 #else
     #define RE_STD_INTERNAL_IF_ALLOCATOR
 #endif
@@ -398,7 +402,7 @@ public:
         Iterator         _first,
         Iterator         _last,
         const Allocator& _allocator = Allocator(),
-        typename internal::string_if_iterator<Iterator>::type = 0
+        typename internal::container_if_iterator<Iterator>::type = 0
     )
         : m_head(_allocator),
           m_size(0),
@@ -410,7 +414,9 @@ public:
         // throws
         basic_string text(_allocator);
 
-        text.m_room_for(internal::string_distance(_first, _last, category()));
+        text.m_room_for(internal::container_distance(_first,
+                                                     _last,
+                                                     category()));
 
         for (; _first != _last; ++_first)
         {
@@ -618,7 +624,7 @@ public:
         from_range_t,
         Range&&          _range,
         const Allocator& _allocator = Allocator(),
-        typename internal::string_if_range<Range, CharT>::type = 0
+        typename internal::container_if_range<Range, CharT>::type = 0
     )
         : m_head(_allocator),
           m_size(0),
@@ -671,7 +677,7 @@ public:
         const basic_string& _other
     )
     {
-        if (this == &_other)
+        if (this == re_std::addressof(_other))
         {
             return *this;
         }
@@ -686,7 +692,7 @@ public:
                               _other.m_head.memory());
 
             m_give_back();
-            internal::string_follow<memory::follows_copy>::copy(
+            internal::container_follow<memory::follows_copy>::copy(
                 m_head.memory(),
                 _other.m_head.memory());
             m_take_over(text);
@@ -694,7 +700,7 @@ public:
             return *this;
         }
 
-        internal::string_follow<memory::follows_copy>::copy(
+        internal::container_follow<memory::follows_copy>::copy(
             m_head.memory(),
             _other.m_head.memory());
 
@@ -767,7 +773,7 @@ public:
         (memory::follows_move) ||
         (memory::always_equal))
     {
-        if (this == &_other)
+        if (this == re_std::addressof(_other))
         {
             return *this;
         }
@@ -781,7 +787,7 @@ public:
         }
 
         m_give_back();
-        internal::string_follow<memory::follows_move>::copy(
+        internal::container_follow<memory::follows_move>::copy(
             m_head.memory(),
             _other.m_head.memory());
         m_take_over(_other);
@@ -1100,8 +1106,10 @@ public:
         m_room_for(_count);
 
         #if RE_STD_LANG_IS_CPP11_OR_HIGHER
+            // both by value, so that it may take either as it likes
             const size_type size = static_cast<size_type>(
-                re_std::move(_operation)(data(), _count));
+                re_std::move(_operation)(data(),
+                                         static_cast<size_type>(_count)));
         #else
             const size_type size = static_cast<size_type>(
                 _operation(data(), _count));
@@ -1315,7 +1323,7 @@ public:
     const CharT*
     data() const RE_STD_NOEXCEPT
     {
-        return (m_is_away()) ? internal::string_address(m_head.away)
+        return (m_is_away()) ? internal::container_address(m_head.away)
                              : m_body.own;
     }
 
@@ -1328,7 +1336,7 @@ public:
     CharT*
     data() RE_STD_NOEXCEPT
     {
-        return (m_is_away()) ? internal::string_address(m_head.away)
+        return (m_is_away()) ? internal::container_address(m_head.away)
                              : m_body.own;
     }
 
@@ -1608,6 +1616,32 @@ public:
     }
 
     /**
+     * @brief Appends some characters of a null-terminated string (C++26).
+     *
+     * @param[in] _text   the string, null-terminated.
+     * @param[in] _pos    the first character's place in it.
+     * @param[in] _count  the most characters.
+     * @return *this.
+     * @throws re_std::out_of_range if _pos is past the end.
+     * @throws re_std::length_error if the string would be longer than
+     *         max_size().
+     */
+    RE_STD_CONSTEXPR_CPP20
+    basic_string&
+    append(
+        const CharT* _text,
+        size_type    _pos,
+        size_type    _count
+    )
+    {
+        const view text = view(_text).substr(_pos,
+                                             _count);
+
+        return append(text.data(),
+                      text.size());
+    }
+
+    /**
      * @brief Appends one character again and again.
      *
      * @param[in] _count      how many.
@@ -1640,7 +1674,7 @@ public:
      */
     template<typename Iterator>
     RE_STD_CONSTEXPR_CPP20
-    typename internal::string_if_iterator<
+    typename internal::container_if_iterator<
         Iterator, basic_string&>::type
     append(
         Iterator _first,
@@ -1685,7 +1719,7 @@ public:
      */
     template<typename Range>
     RE_STD_CONSTEXPR_CPP20
-    typename internal::string_if_range<
+    typename internal::container_if_range<
         Range, CharT, basic_string&>::type
     append_range(
         Range&& _range
@@ -1879,6 +1913,33 @@ public:
     }
 
     /**
+     * @brief Makes the string some characters of a null-terminated string
+     *        (C++26).
+     *
+     * @param[in] _text   the string, null-terminated.
+     * @param[in] _pos    the first character's place in it.
+     * @param[in] _count  the most characters.
+     * @return *this.
+     * @throws re_std::out_of_range if _pos is past the end.
+     * @throws re_std::length_error if the string would be longer than
+     *         max_size().
+     */
+    RE_STD_CONSTEXPR_CPP20
+    basic_string&
+    assign(
+        const CharT* _text,
+        size_type    _pos,
+        size_type    _count
+    )
+    {
+        const view text = view(_text).substr(_pos,
+                                             _count);
+
+        return assign(text.data(),
+                      text.size());
+    }
+
+    /**
      * @brief Makes the string one character again and again.
      *
      * @param[in] _count      how many.
@@ -1911,7 +1972,7 @@ public:
      */
     template<typename Iterator>
     RE_STD_CONSTEXPR_CPP20
-    typename internal::string_if_iterator<
+    typename internal::container_if_iterator<
         Iterator, basic_string&>::type
     assign(
         Iterator _first,
@@ -1973,7 +2034,7 @@ public:
      */
     template<typename Range>
     RE_STD_CONSTEXPR_CPP20
-    typename internal::string_if_range<
+    typename internal::container_if_range<
         Range, CharT, basic_string&>::type
     assign_range(
         Range&& _range
@@ -2249,7 +2310,7 @@ public:
      */
     template<typename Iterator>
     RE_STD_CONSTEXPR_CPP20
-    typename internal::string_if_iterator<
+    typename internal::container_if_iterator<
         Iterator, iterator>::type
     insert(
         const_iterator _at,
@@ -2309,7 +2370,7 @@ public:
      */
     template<typename Range>
     RE_STD_CONSTEXPR_CPP20
-    typename internal::string_if_range<
+    typename internal::container_if_range<
         Range, CharT, iterator>::type
     insert_range(
         const_iterator _at,
@@ -2773,7 +2834,7 @@ public:
      */
     template<typename Iterator>
     RE_STD_CONSTEXPR_CPP20
-    typename internal::string_if_iterator<
+    typename internal::container_if_iterator<
         Iterator, basic_string&>::type
     replace(
         const_iterator _first,
@@ -2832,7 +2893,7 @@ public:
      */
     template<typename Range>
     RE_STD_CONSTEXPR_CPP20
-    typename internal::string_if_range<
+    typename internal::container_if_range<
         Range, CharT, basic_string&>::type
     replace_with_range(
         const_iterator _first,
@@ -2901,7 +2962,7 @@ public:
         const size_type size = m_size;
         const body      own  = m_body;
 
-        internal::string_follow<memory::follows_swap>::swap(
+        internal::container_follow<memory::follows_swap>::swap(
             m_head.memory(),
             _other.m_head.memory());
 
@@ -3930,9 +3991,9 @@ private:
         size_type capacity;
     };
 
-    internal::string_head<Allocator, pointer> m_head;
-    size_type                                 m_size;
-    body                                      m_body;
+    internal::container_head<Allocator, pointer> m_head;
+    size_type                                    m_size;
+    body                                         m_body;
 
     /**
      * @brief Tells whether the characters are in room the allocator gave.
@@ -4040,7 +4101,7 @@ private:
 
         if (_needed > most)
         {
-            internal::string_throw_length_error("re_std::basic_string");
+            internal::container_throw_length_error("re_std::basic_string");
         }
 
         if (now > (most / 2))
@@ -4070,12 +4131,15 @@ private:
         {
             if (_size > max_size())
             {
-                internal::string_throw_length_error("re_std::basic_string");
+                internal::container_throw_length_error("re_std::basic_string");
             }
 
             m_head.away     = memory::take(m_head.memory(),
                                            _size + 1);
             m_body.capacity = _size;
+            internal::container_begin(
+                internal::container_address(m_head.away),
+                _size + 1);
         }
 
         m_end_at(_size);
@@ -4171,8 +4235,11 @@ private:
         const size_type capacity = m_growth(_count);
         const pointer   room     = memory::take(m_head.memory(),
                                                 capacity + 1);
+        CharT* const    to       = internal::container_address(room);
 
-        Traits::copy(internal::string_address(room),
+        internal::container_begin(to,
+                                  capacity + 1);
+        Traits::copy(to,
                      data(),
                      m_size + 1);
         m_move_to(room,
@@ -4221,7 +4288,7 @@ private:
 
         if (_length > (max_size() - (m_size - _count)))
         {
-            internal::string_throw_length_error("re_std::basic_string");
+            internal::container_throw_length_error("re_std::basic_string");
         }
 
         const size_type size = m_size - _count + _length;
@@ -4237,8 +4304,10 @@ private:
             const size_type capacity = m_growth(size);
             const pointer   room     = memory::take(m_head.memory(),
                                                     capacity + 1);
-            CharT* const    to       = internal::string_address(room);
+            CharT* const    to       = internal::container_address(room);
 
+            internal::container_begin(to,
+                                      capacity + 1);
             Traits::copy(to,
                          data(),
                          _pos);
@@ -4357,7 +4426,7 @@ private:
     {
         if (_length > (max_size() - (m_size - _count)))
         {
-            internal::string_throw_length_error("re_std::basic_string");
+            internal::container_throw_length_error("re_std::basic_string");
         }
 
         return m_growth(m_size - _count + _length);
@@ -4411,8 +4480,8 @@ basic_string<CharT, Traits, Allocator>::npos;
 template<typename Iterator,
          typename Allocator =
              allocator<typename iterator_traits<Iterator>::value_type>,
-         typename = typename internal::string_if_iterator<Iterator>::type,
-         typename = typename Allocator::value_type>
+         typename = typename internal::container_if_iterator<Iterator>::type,
+         typename = internal::container_if_allocator<Allocator> >
 basic_string(
     Iterator,
     Iterator,
@@ -4425,7 +4494,7 @@ basic_string(
 template<typename CharT,
          typename Traits,
          typename Allocator = allocator<CharT>,
-         typename           = typename Allocator::value_type>
+         typename           = internal::container_if_allocator<Allocator> >
 explicit
 basic_string(
     basic_string_view<CharT, Traits>,
@@ -4436,22 +4505,19 @@ basic_string(
 template<typename CharT,
          typename Traits,
          typename Allocator = allocator<CharT>,
-         typename           = typename Allocator::value_type>
+         typename           = internal::container_if_allocator<Allocator> >
 basic_string(
     basic_string_view<CharT, Traits>,
-    typename internal::string_memory<Allocator>::size_type,
-    typename internal::string_memory<Allocator>::size_type,
+    typename internal::container_memory<Allocator>::size_type,
+    typename internal::container_memory<Allocator>::size_type,
     const Allocator& = Allocator()
 )
     -> basic_string<CharT, Traits, Allocator>;
 
 template<typename Range,
-         typename Value     = typename iterator_traits
-                              <
-                                  iterator_t<Range>
-                              >::value_type,
+         typename Value     = range_value_t<Range>,
          typename Allocator = allocator<Value>,
-         typename           = typename Allocator::value_type>
+         typename           = internal::container_if_allocator<Allocator> >
 basic_string(
     from_range_t,
     Range&&,

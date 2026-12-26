@@ -301,6 +301,13 @@
     "est_min_cpp": "C++11"
   },
   {
+    "priority": 0,
+    "header": "<vector>",
+    "summary": "SHIPPED 2026-12-24. vector<T, Allocator> and vector<bool>, their comparisons with <=>, swap, erase and erase_if, and hash<vector<bool>>, from C++98; moves, lists and the members that take a range from C++11; constexpr throughout from C++20. What it asks of an allocator is in memory/container_memory.hpp, which <string> shares, and the next containers can. <random>'s distributions and <chrono>'s time zones have it in place of std's since then, so nothing of re_std includes std's <vector>. pmr::vector waits for <memory_resource>.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
     "priority": 2,
     "header": "<algorithm> min, max, equal",
     "summary": "Catalogued as shipped until 2026-12-21, and not in the tree.",
@@ -406,13 +413,6 @@
     "est_min_cpp": "C++23"
   },
   {
-    "priority": 50,
-    "header": "<vector>",
-    "summary": "vector<T, Alloc> + vector<bool> specialisation, hash<vector<bool>>, comparisons (incl. operator<=>), erase / erase_if free functions. Anchor container — many other modules implicitly need it (e.g. ranges::to default target).",
-    "blockers": "<memory>, <iterator>, <initializer_list>, <compare>.",
-    "est_min_cpp": "C++98 / C++11 / C++20"
-  },
-  {
     "priority": 51,
     "header": "<deque>",
     "summary": "deque<T, Alloc>, comparisons, erase / erase_if. Block-of-blocks layout — implementation is more involved than vector.",
@@ -437,14 +437,14 @@
     "priority": 54,
     "header": "<stack>",
     "summary": "stack<T, Container=deque<T>> container adaptor. Trivial wrapper.",
-    "blockers": "<deque> (default underlying); <vector> / <list> alternatives.",
+    "blockers": "<deque> (default underlying); <vector> (shipped 2026-12-24) / <list> alternatives.",
     "est_min_cpp": "C++98 / C++20"
   },
   {
     "priority": 55,
     "header": "<queue>",
     "summary": "queue<T, Container=deque<T>>, priority_queue<T, Container=vector<T>, Compare=less<T>>. Container adaptors.",
-    "blockers": "<deque>, <vector>, <functional> (for less and the heap algorithms — already in <algorithm>).",
+    "blockers": "<deque>, <vector> (shipped 2026-12-24), <functional> (for less and the heap algorithms — already in <algorithm>).",
     "est_min_cpp": "C++98 / C++20"
   },
   {
@@ -479,14 +479,14 @@
     "priority": 60,
     "header": "<flat_map>",
     "summary": "flat_map<Key, T, Compare, KeyContainer, MappedContainer> + flat_multimap. C++23 — sorted-vector-of-pairs adaptor; cache-friendly alternative to <map>.",
-    "blockers": "<vector>, <algorithm>, <compare>.",
+    "blockers": "<vector> (shipped 2026-12-24), <algorithm>, <compare>.",
     "est_min_cpp": "C++23"
   },
   {
     "priority": 61,
     "header": "<flat_set>",
     "summary": "flat_set<Key, Compare, KeyContainer> + flat_multiset. C++23 — sorted-vector adaptor; cache-friendly alternative to <set>.",
-    "blockers": "<vector>, <algorithm>, <compare>.",
+    "blockers": "<vector> (shipped 2026-12-24), <algorithm>, <compare>.",
     "est_min_cpp": "C++23"
   },
   {
