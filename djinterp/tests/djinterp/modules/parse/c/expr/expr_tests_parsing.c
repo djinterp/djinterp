@@ -2,16 +2,20 @@
 * djinterp [parse.expr]                                     expr_tests_parsing.c
 *
 * Expression core v2's C suite, block "parsing": the stop option, the
-* sub-parse and hole modes, hooks, the diagnostics, and the limits.
+* sub-parse and hole modes, hooks and their reports, the diagnostics, and the
+* limits.
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_parsing.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.04
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
+
+// tests
+#include "../tests_text.h"  // d_tests_parse_text_is
 
 
 /*
@@ -720,6 +724,245 @@ d_tests_expr_hooks(void)
 }
 
 /**
+ * @brief A custom role on `[` that takes the next token as a leaf and reports
+ *        an error of the application's own at the `[`.
+ *
+ * @param[in,out] _ctx     unused.
+ * @param[in,out] _parser  the parser running the hook.
+ * @param[in]     _token   the `[` that called it: the error's span.
+ * @param[in]     _left    unused.
+ * @param[out]    _out     receives the leaf.
+ * @return 1 with the leaf, or -1 where there is no token to take.
+ */
+static int
+d_internal_reports(
+    void*                             _ctx,
+    struct dj_parse_expr_parser*      _parser,
+    const struct dj_parse_expr_token* _token,
+    uint32_t                          _left,
+    uint32_t*                         _out
+)
+{
+    struct dj_parse_expr_term* term = d_parse_expr_parser_term(_parser);
+    struct dj_parse_expr_token next = {0};
+
+    (void)_ctx;
+    (void)_left;
+
+    // the operand the `[` stands before, in the parse's own mode
+    if (d_parse_expr_take(_parser,
+                          D_PARSE_EXPR_OPERAND,
+                          0u,
+                          &next) <= 0)
+    {
+        return -1;
+    }
+
+    d_parse_expr_report(_parser,
+                        (uint16_t)D_PARSE_DIAG_DOMAIN_USER,
+                        7u,
+                        _token->offset,
+                        _token->length,
+                        "flagged");
+    *_out = d_parse_expr_term_leaf(term,
+                                   next.cls,
+                                   next.value,
+                                   next.offset,
+                                   next.length);
+
+    return (*_out != D_PARSE_EXPR_NO_NODE) ? 1 : -1;
+}
+
+/**
+ * @brief Builds the signature of names, juxtaposed, with d_internal_reports on
+ *        `[`.
+ *
+ * @param[out] _s  the signature, initialized on the heap; released by the
+ *                 caller, built or not.
+ * @return true when it is built and sealed, false otherwise.
+ */
+static bool
+d_internal_report_signature(
+    struct dj_parse_expr_signature* _s
+)
+{
+    struct dj_parse_expr_role role = {0};
+
+    memset(&role,
+           0,
+           sizeof(role));
+    role.cls      = C_LB;
+    role.position = D_PARSE_EXPR_OPERAND;
+    role.kind     = D_PARSE_EXPR_ROLE_CUSTOM;
+    role.custom   = d_internal_reports;
+    d_parse_expr_signature_init_heap(_s);
+
+    return ( (d_parse_expr_define_atom(_s,
+                                       C_NAME,
+                                       0u))     &&
+             (d_parse_expr_define_role(_s,
+                                       &role))  &&
+             (d_parse_expr_define_op(_s,
+                                     O_CONCAT,
+                                     D_PARSE_EXPR_FORM_INFIX,
+                                     90,
+                                     D_PARSE_EXPR_ASSOC_LEFT,
+                                     D_PARSE_EXPR_OP_FLATTEN,
+                                     ""))       &&
+             (d_parse_expr_juxtapose(_s,
+                                     O_CONCAT,
+                                     NULL,
+                                     NULL))     &&
+             (d_parse_expr_signature_seal(_s,
+                                          NULL)) );
+}
+
+/**
+ * @brief Whether a hook's reports, made into a sink, are the parse's errors.
+ *
+ * @param[in] _s   the signature of d_internal_report_signature.
+ * @param[in] _ok  the section's result so far.
+ * @return the result with these checks folded in.
+ */
+static bool
+d_internal_report_stored(
+    const struct dj_parse_expr_signature* _s,
+    bool                                  _ok
+)
+{
+    static struct dj_tests_expr_run run;
+    bool                            ok = _ok;
+
+    memset(&run,
+           0,
+           sizeof(run));
+    (void)d_tests_expr_parse(&run,
+                             _s,
+                             "x [ a",
+                             0u);
+    ok = d_tests_expr_expect(
+             ( (ok)                                               &&
+               (run.status == D_PARSE_EXPR_ERROR)                 &&
+               (run.result.errors == 1u)                          &&
+               (run.result.domain == D_PARSE_DIAG_DOMAIN_USER)    &&
+               (run.result.code == 7u)                            &&
+               (run.result.span.offset == 2u)                     &&
+               (run.result.span.length == 1u)                     &&
+               (run.result.diag_index == 0u)                      &&
+               (run.sink.count == 1u)                             &&
+               (run.items[0].severity == D_PARSE_SEVERITY_ERROR)  &&
+               (run.items[0].domain == D_PARSE_DIAG_DOMAIN_USER)  &&
+               (run.items[0].code == 7u)                          &&
+               (run.items[0].span.offset == 2u)                   &&
+               (d_tests_parse_text_is(d_parse_diag_message(&run.sink,
+                                                           &run.items[0]),
+                                      "flagged")) ),
+             "a hook's report is a record, and the parse's error",
+             __LINE__);
+    d_parse_expr_term_release(&run.term);
+
+    memset(&run,
+           0,
+           sizeof(run));
+    (void)d_tests_expr_parse(&run,
+                             _s,
+                             "[ a [ b",
+                             0u);
+    ok = d_tests_expr_expect(( (ok)                            &&
+                               (run.result.errors == 2u)       &&
+                               (run.result.span.offset == 0u)  &&
+                               (run.result.diag_index == 0u)   &&
+                               (run.sink.count == 2u)          &&
+                               (run.items[1].span.offset == 4u) ),
+                             "two reports are two errors, the first the "
+                             "parse's",
+                             __LINE__);
+    d_parse_expr_term_release(&run.term);
+
+    memset(&run,
+           0,
+           sizeof(run));
+    run.options.max_errors = 1u;
+    (void)d_tests_expr_parse(&run,
+                             _s,
+                             "[ a [ b",
+                             0u);
+    ok = d_tests_expr_expect(( (ok)                       &&
+                               (run.result.errors == 1u)  &&
+                               (run.sink.count == 1u) ),
+                             "a report spends the allowance of errors",
+                             __LINE__);
+    d_parse_expr_term_release(&run.term);
+
+    return ok;
+}
+
+/*
+d_tests_expr_report
+  A hook's own errors, reported through d_parse_expr_report.
+  Tests the following:
+  - a report is an error record in the sink, at the span and in the words the
+    hook gave, and the parse's error: its domain, code, span and record
+  - it is counted as the parser's own are: two reports are two errors, the
+    first the parse's, and an allowance of one stops the parse at the first
+  - with no sink, the result still names it, with no record
+  - no parser reports nothing
+*/
+bool
+d_tests_expr_report(void)
+{
+    struct dj_parse_expr_signature    s      = {0};
+    static struct dj_tests_expr_run   run;
+    struct dj_parse_expr_source       source = {0};
+    struct dj_parse_expr_array_source state  = {0};
+    struct dj_parse_expr_result       result = {0};
+    bool                              ok     =
+        d_internal_report_stored(&s,
+                                 d_internal_report_signature(&s));
+
+    memset(&run,
+           0,
+           sizeof(run));
+    const int count = d_tests_expr_lex("[ a",
+                                       0u,
+                                       run.tokens,
+                                       4096);
+    d_parse_expr_source_array(&source,
+                              &state,
+                              run.tokens,
+                              (count > 0) ? (uint32_t)count : 0u,
+                              3u);
+    d_parse_expr_term_init_heap(&run.term);
+    (void)d_parse_expr_parse(&s,
+                             &source,
+                             NULL,
+                             &run.term,
+                             NULL,
+                             &result);
+    ok = d_tests_expr_expect(( (ok)                                         &&
+                               (result.status == D_PARSE_EXPR_ERROR)        &&
+                               (result.errors == 1u)                        &&
+                               (result.domain == D_PARSE_DIAG_DOMAIN_USER)  &&
+                               (result.code == 7u)                          &&
+                               (result.span.offset == 0u)                   &&
+                               (result.diag_index == 0xFFFFFFFFu) ),
+                             "with no sink, the result names the report",
+                             __LINE__);
+    d_parse_expr_term_release(&run.term);
+
+    // no parser: nothing to report through, and nothing faults
+    d_parse_expr_report(NULL,
+                        (uint16_t)D_PARSE_DIAG_DOMAIN_USER,
+                        7u,
+                        0u,
+                        1u,
+                        "flagged");
+    d_parse_expr_signature_release(&s);
+
+    return ok;
+}
+
+/**
  * @brief Parses a text by math's signature, with the text given to the options
  *        or not, and whether the error's message is the one expected.
  *
@@ -1250,6 +1493,16 @@ d_tests_expr_hooks
 */
 bool
 d_tests_expr_hooks(void)
+{
+    D_TEST_SKIP(D_TESTS_EXPR_NO_HEAP);
+}
+
+/*
+d_tests_expr_report
+  The heap compiled out: skipped.
+*/
+bool
+d_tests_expr_report(void)
 {
     D_TEST_SKIP(D_TESTS_EXPR_NO_HEAP);
 }

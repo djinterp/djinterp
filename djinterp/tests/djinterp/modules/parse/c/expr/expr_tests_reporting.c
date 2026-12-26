@@ -5,17 +5,21 @@
 * reports. parse.core's code table; a template written from its facts, and
 * checked; facts stored with their record and read back; the streaming hook,
 * given each diagnostic with its notes; what a sink's diagnostics carry, and
-* the run's switches; and each message the parser writes, held to its row's
-* template written from the facts it stored.
+* the run's switches; each message the parser writes, held to its row's
+* template written from the facts it stored; and a sink printed to stdout.
 *
 *
 * requires:  C99 <--> C23
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests_reporting.c
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.23
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 #include "./expr_tests.h"  // corresponding header
+
+// djinterp
+#include "../../../../../../inc/djinterp/c/filesys/file_desc.h"  // d_file_dup_fd
+#include "../../../../../../inc/djinterp/c/filesys/file_open.h"  // d_file_open_stream
 
 
 //==============================================================================
@@ -1473,5 +1477,321 @@ d_tests_expr_one_source(void)
     D_TEST_SKIP(D_TESTS_EXPR_NO_SOURCE);
 }
 
-
 #endif  // the heap, the text and the facts
+
+
+//==============================================================================
+// 7.  PRINTING
+//==============================================================================
+
+// stdout is pointed at a file through descriptors, which a backend with no
+// open flags has none of
+#if defined(O_WRONLY)
+
+/**
+ * @brief Runs d_parse_diag_print on a sink with stdout pointed at a file of the
+ *        C level's own, and reads back what it wrote, its carriage returns
+ *        left out.
+ *
+ * @param[in]  _sink  the sink to print; may be NULL.
+ * @param[out] _out   receives what was written, terminated, cut to `_size`.
+ * @param[in]  _size  the size of `_out`; at least 1.
+ * @return true when stdout was pointed at the file and back, false where the
+ *         build has no descriptors to do it with.
+ */
+static bool
+d_internal_printed(
+    const struct dj_parse_diag_sink* _sink,
+    char*                            _out,
+    size_t                           _size
+)
+{
+    char path[48];  // filled before it is read
+
+    // a name of the level's own, as the four levels' suites share a folder
+    (void)snprintf(path,
+                   sizeof(path),
+                   "t_parse_diag_print_%ld.tmp",
+                   (long)__STDC_VERSION__);
+    _out[0] = '\0';
+    (void)fflush(stdout);
+
+    // stdout's descriptor, pointed at a file; the FILE* stays the same
+    const int  saved      = d_file_dup_fd(1);
+    const int  file       = d_file_open(path,
+                                        O_WRONLY | O_CREAT | O_TRUNC,
+                                        0600);
+    const bool redirected = ( (saved >= 0)  &&
+                              (file >= 0)   &&
+                              (d_file_dup2_fd(file,
+                                              1) == 1) );
+
+    // the file's own descriptor: stdout holds the file now
+    if (file >= 0)
+    {
+        (void)d_file_close_fd(file);
+    }
+
+    // only a stdout pointed at the file is printed to, and put back after
+    if (redirected)
+    {
+        d_parse_diag_print(_sink);
+        (void)fflush(stdout);
+        (void)d_file_dup2_fd(saved,
+                             1);
+    }
+
+    // the copy of stdout's own descriptor, no longer needed
+    if (saved >= 0)
+    {
+        (void)d_file_close_fd(saved);
+    }
+
+    FILE* const in = (redirected) ? d_file_open_stream(path,
+                                                       "rb")
+                                  : NULL;
+
+    // what the print wrote, without the carriage returns a text stream adds
+    if (in != NULL)
+    {
+        size_t at = 0u;
+        int    c  = fgetc(in);
+
+        // each byte, up to the room there is
+        while ( (c != EOF) &&
+                (at + 1u < _size) )
+        {
+            // a carriage return is the stream's, not the print's
+            if (c != '\r')
+            {
+                _out[at++] = (char)c;
+            }
+
+            c = fgetc(in);
+        }
+
+        _out[at] = '\0';
+        (void)d_file_close_stream(in);
+    }
+
+    (void)remove(path);
+
+    return redirected;
+}
+
+/**
+ * @brief Writes what d_parse_diag_print should write for a sink: each stored
+ *        record as d_parse_diag_format writes it into a buffer of
+ *        D_PARSE_DIAG_MESSAGE_MAX bytes, a continuation indented two spaces,
+ *        and a last line for the records the sink had no room for.
+ *
+ * @param[in]  _sink  the sink.
+ * @param[out] _out   receives the text, terminated, cut to `_size`.
+ * @param[in]  _size  the size of `_out`; at least 1.
+ */
+static void
+d_internal_print_expected(
+    const struct dj_parse_diag_sink* _sink,
+    char*                            _out,
+    size_t                           _size
+)
+{
+    static char line[D_PARSE_DIAG_MESSAGE_MAX];
+    size_t      at = 0u;
+
+    _out[0] = '\0';
+
+    // each stored record, as its line
+    for (uint32_t index = 0u; index < _sink->count; index++)
+    {
+        const struct dj_parse_diagnostic* const diag = d_parse_diag_at(_sink,
+                                                                       index);
+
+        (void)d_parse_diag_format(_sink,
+                                  diag,
+                                  line,
+                                  sizeof(line));
+        (void)snprintf(_out + at,
+                       _size - at,
+                       "%s%s\n",
+                       ((diag->flags & D_PARSE_DIAG_FLAG_CONTINUATION) != 0u)
+                       ? "  "
+                       : "",
+                       line);
+        at += strlen(_out + at);
+    }
+
+    // the records it had no room for, counted
+    if (_sink->dropped > 0u)
+    {
+        (void)snprintf(_out + at,
+                       _size - at,
+                       "... and %u more not stored\n",
+                       (unsigned)_sink->dropped);
+    }
+
+    return;
+}
+
+/**
+ * @brief Fills a sink of three records: an error with a note under it, then
+ *        an error longer than D_PARSE_DIAG_MESSAGE_MAX, then two errors it has
+ *        no room for.
+ *
+ * @param[out] _sink    the sink, initialized here.
+ * @param[out] _items   its three records.
+ * @param[out] _text    its message text.
+ * @param[in]  _bytes   the size of `_text`.
+ * @param[out] _longer  the long message, of D_PARSE_DIAG_MESSAGE_MAX + 63
+ *                      bytes with its terminator.
+ */
+static void
+d_internal_print_sink(
+    struct dj_parse_diag_sink*  _sink,
+    struct dj_parse_diagnostic* _items,
+    char*                       _text,
+    uint32_t                    _bytes,
+    char*                       _longer
+)
+{
+    struct dj_parse_diag_report reports[2] = {0};
+
+    memset(_longer,
+           'x',
+           D_PARSE_DIAG_MESSAGE_MAX + 62u);
+    _longer[D_PARSE_DIAG_MESSAGE_MAX + 62u] = '\0';
+    memset(reports,
+           0,
+           sizeof(reports));
+    reports[0].severity = (uint8_t)D_PARSE_SEVERITY_ERROR;
+    reports[0].domain   = (uint16_t)D_PARSE_DIAG_DOMAIN_USER;
+    reports[0].code     = 7u;
+    reports[0].span     = d_parse_span_make(0u,
+                                            1u);
+    reports[0].message  = "first";
+    reports[1].severity = (uint8_t)D_PARSE_SEVERITY_NOTE;
+    reports[1].flags    = (uint8_t)D_PARSE_DIAG_FLAG_CONTINUATION;
+    reports[1].domain   = (uint16_t)D_PARSE_DIAG_DOMAIN_USER;
+    reports[1].code     = 7u;
+    reports[1].span     = d_parse_span_make(2u,
+                                            1u);
+    reports[1].message  = "under it";
+    d_parse_diag_sink_init(_sink,
+                           _items,
+                           3u,
+                           _text,
+                           _bytes);
+    (void)d_parse_diag_report(_sink,
+                              reports,
+                              2u);
+
+    // the long one, then two the sink has no room for
+    for (uint32_t k = 0u; k < 3u; k++)
+    {
+        (void)d_parse_diag_emit(_sink,
+                                D_PARSE_SEVERITY_ERROR,
+                                (uint16_t)D_PARSE_DIAG_DOMAIN_USER,
+                                8u,
+                                d_parse_span_make(4u,
+                                                  1u),
+                                _longer);
+    }
+
+    return;
+}
+
+/*
+d_tests_expr_diag_print
+  d_parse_diag_print, with stdout pointed at a file for the check, where the
+build has descriptors to point it with.
+  Tests the following:
+  - each stored record is a line as d_parse_diag_format writes it, a note
+    that continues a diagnostic indented two spaces under it
+  - a line longer than D_PARSE_DIAG_MESSAGE_MAX is cut there
+  - the records the sink had no room for are counted in a last line
+  - no sink prints nothing
+*/
+bool
+d_tests_expr_diag_print(void)
+{
+    static struct dj_parse_diagnostic items[3];
+    static char                       text[4 * D_PARSE_DIAG_MESSAGE_MAX];
+    static char                       longer[D_PARSE_DIAG_MESSAGE_MAX + 63];
+    static char                       want[8 * D_PARSE_DIAG_MESSAGE_MAX];
+    static char                       got[8 * D_PARSE_DIAG_MESSAGE_MAX];
+    struct dj_parse_diag_sink         sink;  // filled before it is read
+
+    d_internal_print_sink(&sink,
+                          items,
+                          text,
+                          (uint32_t)sizeof(text),
+                          longer);
+    d_internal_print_expected(&sink,
+                              want,
+                              sizeof(want));
+
+    // a build with no descriptors cannot point stdout at a file
+    if (!d_internal_printed(&sink,
+                            got,
+                            sizeof(got)))
+    {
+        D_TEST_SKIP("no descriptors to point stdout at a file with");
+    }
+
+    const char* const second = strchr(got,
+                                      '\n');
+    const char* const last   = strstr(got,
+                                      "... and ");
+    const size_t      whole  = d_parse_diag_format(&sink,
+                                                   &items[2],
+                                                   NULL,
+                                                   0u);
+    bool              ok     = d_tests_expr_expect(
+        ( (sink.count == 3u)    &&
+          (sink.dropped == 2u)  &&
+          (strcmp(got,
+                  want) == 0)   &&
+          (second != NULL)      &&
+          (strncmp(second + 1,
+                   "  ",
+                   2u) == 0)    &&
+          (last != NULL)        &&
+          (strcmp(last,
+                  "... and 2 more not stored\n") == 0) ),
+        "each record a line, a note under its diagnostic, the rest counted",
+        __LINE__);
+
+    ok = d_tests_expr_expect(
+             ( (ok)                                         &&
+               ( (D_INTERNAL_PARSE_DIAG_TEXT == 0)  ||
+                 ( (whole >= D_PARSE_DIAG_MESSAGE_MAX)  &&
+                   (strstr(got,
+                           longer) == NULL) ) ) ),
+             "a line past D_PARSE_DIAG_MESSAGE_MAX is cut there",
+             __LINE__);
+
+    (void)d_internal_printed(NULL,
+                             got,
+                             sizeof(got));
+    ok = d_tests_expr_expect(( (ok) &&
+                               (got[0] == '\0') ),
+                             "no sink prints nothing",
+                             __LINE__);
+
+    return ok;
+}
+
+#else
+
+/*
+d_tests_expr_diag_print
+  A build with no descriptors to point stdout with: skipped.
+*/
+bool
+d_tests_expr_diag_print(void)
+{
+    D_TEST_SKIP("no descriptors to point stdout at a file with");
+}
+
+
+#endif  // O_WRONLY

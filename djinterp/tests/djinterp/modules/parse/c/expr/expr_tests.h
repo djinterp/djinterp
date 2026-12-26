@@ -34,7 +34,7 @@
 * path:      /tests/djinterp/modules/parse/c/expr/expr_tests.h
 * link(s):   /docs/djinterp/modules/parse/c/expr/expression_core_v2.html
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.29
 *******************************************************************************/
 
 #ifndef DJINTERP_TESTS_C_PARSE_EXPR_TESTS_H
@@ -388,6 +388,9 @@ bool
 d_tests_expr_hooks(void);
 
 bool
+d_tests_expr_report(void);
+
+bool
 d_tests_expr_diagnostics(void);
 
 bool
@@ -434,6 +437,9 @@ d_tests_expr_diag_carry(void);
 
 bool
 d_tests_expr_one_source(void);
+
+bool
+d_tests_expr_diag_print(void);
 
 
 //==============================================================================
@@ -487,6 +493,9 @@ static const struct dj_test_case_spec d_tests_parse_expr_parsing_rows[] =
     { "d_tests_expr_hooks",
       "custom roles: peek and take in a mode (decision 19)",
       d_tests_expr_hooks, 0 },
+    { "d_tests_expr_report",
+      "a hook's own errors, as the parse's",
+      d_tests_expr_report, 0 },
     { "d_tests_expr_diagnostics",
       "each error, its span, its note, its order",
       d_tests_expr_diagnostics, 0 },
@@ -552,7 +561,10 @@ static const struct dj_test_case_spec d_tests_parse_expr_reporting_rows[] =
       d_tests_expr_diag_carry, 0 },
     { "d_tests_expr_one_source",
       "each message is its row's template written from its facts",
-      d_tests_expr_one_source, 0 }
+      d_tests_expr_one_source, 0 },
+    { "d_tests_expr_diag_print",
+      "a sink printed to stdout, line by line",
+      d_tests_expr_diag_print, 0 }
 };
 
 // d_tests_parse_expr_blocks
