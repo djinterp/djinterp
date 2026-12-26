@@ -52,7 +52,7 @@
 * path:      /inc/djinterp/cpp/event/event_table.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.03.11
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -346,13 +346,16 @@ public:
             {
                 if (it->m_id == _id)
                 {
+                    //   on record first: should the record throw, the table
+                    // is as it was
+                    m_depart(*it);
+
                     // an enabled entry leaves the enabled count with it
                     if (it->m_enabled)
                     {
                         --m_enabled_count;
                     }
 
-                    m_depart(*it);
                     entries.erase(it);
                     --m_total_count;
 
@@ -770,6 +773,13 @@ public:
 
         if (it != m_table.end())
         {
+            //   on record first: should the record throw, the table is as it
+            // was
+            for (const auto& entry : it->second)
+            {
+                m_depart(entry);
+            }
+
             // adjust counts before erasing
             for (const auto& entry : it->second)
             {
@@ -779,7 +789,6 @@ public:
                 }
 
                 --m_total_count;
-                m_depart(entry);
             }
 
             m_table.erase(it);
