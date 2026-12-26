@@ -18,6 +18,10 @@
 * with a handler, and C++ does until it is cleared. tests_event_parity_apart and
 * tests_event_parity_keys hold each side to what it does, and the scripts keep
 * clear of the four.
+*   A handler's state may edit the table as it is let go: C's in its free hook,
+* C++'s in its destructor. Outside a dispatch the two are to leave the table
+* alike. When a state goes during one they do not: C lets go of what was unbound
+* when the outermost dispatch ends, and C++ of each when nothing holds it.
 *   In DTest's C face, built at C++11, C++17 and C++23.
 *
 *
@@ -25,7 +29,7 @@
 * path:      /tests/djinterp/cpp/event/event_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 // std
@@ -68,7 +72,14 @@ namespace
         // how deep a handler may fire from a handler, and how many calls one
         // step of a script may lead to
         DEPTH_MAX   = 3,
-        CALLS_MAX   = 60
+        CALLS_MAX   = 60,
+
+        // what a handler's state does as it is let go: nothing; unbind or
+        // disable others, whose states do as much; or bind, unbind, enable or
+        // disable one
+        GO_QUIETLY  = 0,
+        GO_TAKING   = 1,
+        GO_CHANGING = 2
     };
 
     // DCall
@@ -156,13 +167,22 @@ namespace
             unsigned _acts
         )
             : live(0)
+            , left(D_NULLPTR)
+            , going(GO_QUIETLY)
             , m_seed(_seed)
             , m_acts(_acts)
             , m_depth(0)
             , m_processing(false)
         {}
 
-        virtual ~DSide() {}
+        virtual
+        ~DSide()
+        {
+            if (left)
+            {
+                *left = live;
+            }
+        }
 
         virtual void     bind(int _event, unsigned _handler) = 0;
         virtual DAnswer  unbind(std::size_t _which) = 0;
@@ -246,9 +266,72 @@ namespace
             return ((what >> 24) % 11u) == 0u;
         }
 
+        // let_go
+        //   method: a handler's state was let go. What it does then is told by
+        // the handler's number, and leaves the same whichever of several states
+        // goes first; GO_CHANGING does not, and is for one at a time.
+        void
+        let_go(
+            unsigned _handler
+        )
+        {
+            --live;
+
+            if (going == GO_QUIETLY)
+            {
+                return;
+            }
+
+            const unsigned    what  = mix(m_seed + 77u, _handler);
+            const int         event = static_cast<int>((what >> 4) %
+                                                       EVENT_COUNT);
+            const std::size_t which = (what >> 9) % (bound() + 1u);
+
+            switch (what % 8u)
+            {
+                case 0u:
+                case 1u:
+                    unbind(which);
+                    break;
+                case 2u:
+                    disable(which);
+                    break;
+                case 3u:
+                    if (going == GO_TAKING)
+                    {
+                        clear_for(event);
+                    }
+                    else
+                    {
+                        bind(event, 1000u + static_cast<unsigned>(bound()));
+                    }
+                    break;
+                case 4u:
+                    // seldom, or nothing would be left to compare
+                    if ( (going == GO_TAKING) && (((what >> 20) % 4u) == 0u) )
+                    {
+                        clear();
+                    }
+                    else if (going == GO_CHANGING)
+                    {
+                        enable(which);
+                    }
+                    break;
+                default:
+                    break;
+            }
+
+            return;
+        }
+
         // the calls so far, and how many handlers' states are alive
         std::vector<DCall> log;
         long               live;
+
+        // where to write how many states outlived the side, and which GO_* its
+        // states do
+        long* left;
+        int   going;
 
         // how many handlers were ever bound
         virtual std::size_t bound() const = 0;
@@ -395,8 +478,10 @@ namespace
         void* _state
     )
     {
-        --static_cast<c_state*>(_state)->side->live;
+        const c_state state = *static_cast<c_state*>(_state);
+
         std::free(_state);
+        state.side->let_go(state.handler);
 
         return;
     }
@@ -820,23 +905,26 @@ namespace
     public:
         explicit
         DToken(
-            DSide* _side
+            DSide*   _side,
+            unsigned _handler
         )
             : m_side(_side)
+            , m_handler(_handler)
         {
             ++m_side->live;
         }
 
         ~DToken()
         {
-            --m_side->live;
+            m_side->let_go(m_handler);
         }
 
     private:
         DToken(const DToken&);
         DToken& operator=(const DToken&);
 
-        DSide* m_side;
+        DSide*   m_side;
+        unsigned m_handler;
     };
 
     // DHandler
@@ -919,7 +1007,7 @@ namespace
             handler.side    = this;
             handler.handler = _handler;
             handler.event   = _event;
-            handler.token   = std::make_shared<DToken>(this);
+            handler.token   = std::make_shared<DToken>(this, _handler);
 
             switch (_event)
             {
@@ -1253,13 +1341,14 @@ namespace
             return (_which < m_ids.size()) ? m_ids[_which] : out;
         }
 
+        // before the dispatcher: a state it lets go may ask for an id
+        std::vector<DHandlerId> m_ids;
         DEventDispatcher        m_events;
         DFusedStep<DOnNumber>   m_numbers;
         DFusedStep<DOnPair>     m_pairs;
         DFusedStep<DOnWide>     m_wides;
         DFusedStep<DOnNothing>  m_nothings;
         int                     m_word_event;
-        std::vector<DHandlerId> m_ids;
     };
 
     // same
@@ -1551,6 +1640,97 @@ tests_event_parity_reentry()
     return true;
 }
 
+/*
+tests_event_parity_released
+  States that edit the table as they are let go, no handler being called.
+  Tests the following:
+  - unbinding one, clearing an event and clearing the table, where the states
+    let go unbind and disable others, or clear an event or the table themselves
+  - unbinding one, where its state binds, unbinds, enables or disables one
+  - every state is let go, the last of them with the dispatcher
+*/
+static
+bool
+tests_event_parity_released()
+{
+    for (unsigned seed = 1u; seed <= 600u; ++seed)
+    {
+        const int going  = ((seed % 2u) == 0u) ? GO_TAKING : GO_CHANGING;
+        long      c_left = -1;
+        long      cpp_left = -1;
+
+        {
+            std::mt19937 random(seed);
+            DCSide       c(seed, 0u, true);
+            DCppSide     cpp(seed, 0u);
+
+            c.left    = &c_left;
+            cpp.left  = &cpp_left;
+            c.going   = going;
+            cpp.going = going;
+
+            for (unsigned step = 0u; step < 60u; ++step)
+            {
+                const unsigned    what  = random() % 16u;
+                const int         event = static_cast<int>(random() %
+                                                           EVENT_COUNT);
+                const std::size_t which = random() % (c.bound() + 1u);
+                const char*       after = "bind";
+
+                if (what < 9u)
+                {
+                    const unsigned next = static_cast<unsigned>(c.bound());
+
+                    c.bind(event, next);
+                    cpp.bind(event, next);
+                }
+                else if (what < 11u)
+                {
+                    after = "enable";
+                    D_TEST_REQUIRE(c.enable(which) == cpp.enable(which));
+                }
+                else if ( (what < 14u) || (going == GO_CHANGING) )
+                {
+                    after = "unbind";
+                    D_TEST_REQUIRE(c.unbind(which) == cpp.unbind(which));
+                }
+                else if (what == 14u)
+                {
+                    after = "clear_for";
+                    c.clear_for(event);
+                    cpp.clear_for(event);
+                }
+                else
+                {
+                    after = "clear";
+                    c.clear();
+                    cpp.clear();
+                }
+
+                D_TEST_REQUIRE(same(c, cpp, after, seed, step));
+                D_TEST_REQUIRE(c.live == cpp.live);
+                D_TEST_REQUIRE(c.live == static_cast<long>(c.counts().first));
+
+                // what is left is called alike
+                D_TEST_REQUIRE(c.fire(event, 1, 2) == cpp.fire(event, 1, 2));
+                D_TEST_REQUIRE(c.log == cpp.log);
+            }
+
+            // one bound by a state while C disposes of its table is not let go
+            if (going == GO_CHANGING)
+            {
+                c.going   = GO_QUIETLY;
+                cpp.going = GO_QUIETLY;
+            }
+        }
+
+        D_TEST_REQUIRE(c_left == 0);
+        D_TEST_REQUIRE(cpp_left == 0);
+    }
+
+    return true;
+}
+
 // c_probe
 //   struct: a handler of C's that asks one thing on its first call.
 struct c_probe
@@ -1732,6 +1912,7 @@ tests_event_parity_merge
   Tests the following:
   - how many handlers were taken in, their order and their masks
   - the one merged in is left as it was
+  - one merged into itself has each of its words twice
 */
 static
 bool
@@ -1779,6 +1960,21 @@ tests_event_parity_merge()
             D_TEST_REQUIRE(c_into.log == cpp_into.log);
             D_TEST_REQUIRE(c_from.log == cpp_from.log);
         }
+
+        const std::size_t before = c_into.counts().first;
+
+        D_TEST_REQUIRE(c_into.merge(c_into) == before);
+        D_TEST_REQUIRE(cpp_into.merge(cpp_into) == before);
+        D_TEST_REQUIRE(c_into.counts().first == before * 2u);
+        D_TEST_REQUIRE(same(c_into, cpp_into, "merging itself", seed, 1u));
+
+        for (int event = 0; event < EVENT_COUNT; ++event)
+        {
+            D_TEST_REQUIRE(c_into.fire(event, 7, 8) ==
+                           cpp_into.fire(event, 7, 8));
+            D_TEST_REQUIRE(c_into.log == cpp_into.log);
+            D_TEST_REQUIRE(c_from.log == cpp_from.log);
+        }
     }
 
     return true;
@@ -1803,6 +1999,8 @@ main(
                     "a handler's state, let go when it is unbound"),
         D_TEST_CASE(tests_event_parity_reentry,
                     "scripts whose handlers change what is calling them"),
+        D_TEST_CASE(tests_event_parity_released,
+                    "states that edit the table as they are let go"),
         D_TEST_CASE(tests_event_parity_apart,
                     "what the two do not do alike while a queue is processed"),
         D_TEST_CASE(tests_event_parity_keys,

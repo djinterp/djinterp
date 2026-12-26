@@ -291,6 +291,21 @@ public:
           m_departed()
     {}
 
+    // copies and moves, as they would be without the destructor
+    DEventTable(const DEventTable&)            = default;
+    DEventTable(DEventTable&&)                 = default;
+    DEventTable& operator=(const DEventTable&) = default;
+    DEventTable& operator=(DEventTable&&)      = default;
+
+    /**
+     * @brief Clears first: a handler's state may edit the table as it is
+     *        destroyed, and the table is still there for it.
+     */
+    ~DEventTable()
+    {
+        clear();
+    }
+
     // insertion
 
     /**
@@ -328,6 +343,9 @@ public:
      * @brief Removes the handler identified by _id from any bucket (unbind
      *        deletes the named letter).
      *
+     * The handler's state goes last, once the table is without it: a state
+     * may edit the table as it is destroyed.
+     *
      * @param[in] _id  the handler's id.
      * @return true if the handler was found and removed.
      */
@@ -355,6 +373,9 @@ public:
                     {
                         --m_enabled_count;
                     }
+
+                    // held until the bucket is whole again
+                    const entry_type removed = std::move(*it);
 
                     entries.erase(it);
                     --m_total_count;
@@ -634,7 +655,7 @@ public:
      *        order is preserved with this table's existing entries first,
      *        realizing the pointwise concatenation rho (+) rho' of the registry
      *        monoid (identity: the empty table). Handler ids from _other are
-     *        NOT preserved.
+     *        NOT preserved. A table merged into itself holds each word twice.
      *
      * @param[in] _other  the other table, registry or dispatcher, unchanged.
      * @return the number of entries merged in.
@@ -650,10 +671,15 @@ public:
         {
             auto& dst = m_table[kv.first];
 
-            for (const auto& src : kv.second)
+            // as many as there are now, by index: the list may be the one they
+            // are put into, and may move as it grows
+            const std::size_t count = kv.second.size();
+
+            for (std::size_t i = 0; i < count; ++i)
             {
-                bool       was_enabled = src.m_enabled;
-                entry_type entry = {};
+                const auto& src         = kv.second[i];
+                bool        was_enabled = src.m_enabled;
+                entry_type  entry       = {};
 
                 entry.m_id.m_value = m_next_id++;
                 entry.m_invoke     = src.m_invoke;  // std::function is copyable
@@ -737,7 +763,8 @@ public:
     // clear
 
     /**
-     * @brief Removes all entries from all buckets.
+     * @brief Removes all entries from all buckets. The handlers' states go
+     *        last, once the table is empty.
      */
     void clear()
     {
@@ -753,7 +780,10 @@ public:
             }
         }
 
-        m_table.clear();
+        // held until the table is empty
+        table_type removed;
+
+        removed.swap(m_table);
         m_total_count   = 0;
         m_enabled_count = 0;
 
@@ -761,7 +791,8 @@ public:
     }
 
     /**
-     * @brief Removes all entries for the given type key.
+     * @brief Removes all entries for the given type key. The handlers' states
+     *        go last, once the table is without them.
      *
      * @param[in] _type_key  the event type's key, kappa.
      */
@@ -780,8 +811,13 @@ public:
                 m_depart(entry);
             }
 
-            // adjust counts before erasing
-            for (const auto& entry : it->second)
+            // held until the key is gone from the table
+            const entry_list removed = std::move(it->second);
+
+            m_table.erase(it);
+
+            // adjust counts before the entries go
+            for (const auto& entry : removed)
             {
                 if (entry.m_enabled)
                 {
@@ -790,8 +826,6 @@ public:
 
                 --m_total_count;
             }
-
-            m_table.erase(it);
         }
 
         return;
