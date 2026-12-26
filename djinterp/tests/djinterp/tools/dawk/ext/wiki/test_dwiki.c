@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/tools/dawk/ext/wiki/test_dwiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/tools/dawk/ext/wiki/dwiki.h"  // corresponding header
 // std
@@ -1607,6 +1607,70 @@ d_tests_mediawiki(void)
     d_tests_mediawiki_headings();
     d_tests_mediawiki_urls();
     d_tests_mediawiki_images();
+
+    return;
+}
+
+/**
+ * @brief Reads each beginning of a page from memory that ends where it does,
+ *        so that a sanitizer sees any byte read past a text's end: a tag, a
+ *        name or a bracket the page is cut within is read no further.
+ *
+ * @param[in] _text     the page.
+ * @param[in] _dialect  its dialect.
+ * @param[in] _what     the check's name.
+ */
+static
+void
+d_tests_cut(
+    const char*          _text,
+    enum dj_wiki_dialect _dialect,
+    const char*          _what
+)
+{
+    const size_t   size     = strlen(_text);
+    struct dj_wiki wiki     = {0};
+    char           why[256] = {0};
+    size_t         unread   = 0;
+
+    // each beginning, the empty one and the whole page with them
+    for (size_t length = 0; length <= size; ++length)
+    {
+        char* const text = (char*)malloc((length > 0u) ? length : 1u);
+
+        // no memory for it, or a beginning that does not read
+        if (text == NULL)
+        {
+            unread++;
+
+            continue;
+        }
+
+        memcpy(text,
+               _text,
+               length);
+
+        // read, and let go
+        if (d_wiki_read(&wiki,
+                        text,
+                        length,
+                        _dialect,
+                        why,
+                        sizeof(why)))
+        {
+            d_wiki_release(&wiki);
+        }
+        else
+        {
+            unread++;
+        }
+
+        free(text);
+    }
+
+    d_tests_count_is(unread,
+                     0u,
+                     _what);
 
     return;
 }
@@ -4419,6 +4483,13 @@ main(
     d_tests_names();
     d_tests_markdown();
     d_tests_mediawiki();
+    puts("reading each beginning of a page");
+    d_tests_cut(dj_internal_markdown,
+                D_WIKI_MARKDOWN,
+                "every beginning of Markdown's page reads");
+    d_tests_cut(dj_internal_mediawiki,
+                D_WIKI_MEDIAWIKI,
+                "every beginning of MediaWiki's page reads");
     puts("writing");
     d_tests_writing_markdown();
     d_tests_writing_mediawiki();

@@ -34,7 +34,7 @@
 * path:      /src/djinterp/tools/dawk/ext/wiki/dwiki_mediawiki.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
 #include <stdio.h>   // snprintf
@@ -1291,9 +1291,10 @@ d_internal_find_close_tag(
             index++;
         }
 
-        // another name, or a longer one
+        // another name, or a longer one; the text may end with the name
         if ( (index < _length) ||
-             (d_internal_is_alnum(_text[close])) )
+             ( (close < _end) &&
+               (d_internal_is_alnum(_text[close])) ) )
         {
             continue;
         }
