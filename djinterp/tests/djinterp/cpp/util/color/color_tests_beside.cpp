@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_tests_beside.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./color_tests.hpp"  // corresponding header
 
@@ -158,6 +158,50 @@ tests_color_umbrella_sits_beside_the_pdf_and_css()
 
     D_CU_CHECK(css::to_css_color(red)
                == css::to_css_color(color_cast<DRgb>(red)));
+#endif
+
+    return true;
+}
+
+/*
+tests_color_umbrella_reads_what_the_pdf_and_css_write
+  Verifies that a color read from hex is the same color to every layer: the
+  numbers in an rgb are the ones CSS and PDF write.
+  Tests the following:
+  - #865081 read by the C kernel is written by CSS as #865081, straight, by way
+    of each other model, and with an alpha
+  - PDF gets its bytes over 255
+  - hex is read and written in a constant expression
+
+*/
+bool
+tests_color_umbrella_reads_what_the_pdf_and_css_write()
+{
+#if D_ENV_LANG_IS_CPP17_OR_HIGHER
+    const DRgb plum(d_color_rgb_from_hex(0x865081u));
+
+    D_CU_CHECK(css::to_css_color(plum) == "#865081");
+    D_CU_CHECK(css::to_css_color(color_cast<DHsl>(plum)) == "#865081");
+    D_CU_CHECK(css::to_css_color(color_cast<DHsv>(plum)) == "#865081");
+    D_CU_CHECK(css::to_css_color(color_cast<DCmyk>(plum)) == "#865081");
+    D_CU_CHECK(css::to_css_color(color_cast<DYcbcr>(plum)) == "#865081");
+    D_CU_CHECK(css::to_css_color(color_cast<DCieXyz>(plum)) == "#865081");
+    D_CU_CHECK(css::to_css_color(color_cast<DCieLab>(plum)) == "#865081");
+    D_CU_CHECK(css::to_css_color(DRgba(d_color_rgba_from_hex(0x865081FFu))) ==
+               "rgba(134, 80, 129, 1)");
+
+    const DPdfColor printed(plum);
+
+    D_CU_CHECK(cu_near(channel_t(printed.r),
+                       channel_t(134.0 / 255.0)));
+    D_CU_CHECK(cu_near(channel_t(printed.g),
+                       channel_t(80.0 / 255.0)));
+    D_CU_CHECK(cu_near(channel_t(printed.b),
+                       channel_t(129.0 / 255.0)));
+
+    static_assert(d_color_rgb_to_hex(d_color_rgb_from_hex(0x336699u)) ==
+                      0x336699u,
+                  "hex must be read and written in a constant expression");
 #endif
 
     return true;

@@ -2,24 +2,28 @@
 * djinterp [utility]                                                 color_rgb.h
 *
 * RGB family shared kernel for the djinterp color module.
-*   Defines the linear-RGB POD and its companions (straight-alpha RGBA,
-* premultiplied RGBA, 8-bit integer forms, and packed hex forms) together with
-* every routine that operates purely within the RGB family: construction,
-* validation, clamping, sRGB gamma transfer, alpha (pre/un-multiply,
-* compositing), 8-bit and hex (de)serialization, luminance, contrast, grayscale,
-* inversion, interpolation, and blackbody temperature.
+*   Defines the RGB POD and its companions (straight-alpha RGBA, premultiplied
+* RGBA, 8-bit integer forms, and packed hex forms) together with every routine
+* that operates purely within the RGB family: construction, validation,
+* clamping, sRGB gamma transfer, alpha (pre/un-multiply, compositing), 8-bit and
+* hex (de)serialization, luminance, contrast, grayscale, inversion,
+* interpolation, and blackbody temperature.
 *
-*   Convention: `dj_color_rgb` holds linear RGB in [0, 1]. SRGB-encoded values
-* are produced/consumed by the gamma routines and by the 8-bit/hex paths (which
-* gamma-encode). Routines that touch only arithmetic are constexpr (D_COLOR_FN);
-* routines that call <math.h> transcendentals are runtime-only (D_COLOR_FN_RT).
+*   Convention: `dj_color_rgb` holds a color as files, style sheets and screens
+* have it: sRGB-encoded, each channel in [0, 1], which is its byte over 255. So
+* (0.2, 0.4, 0.6) is #336699. What is defined on light (luminance, contrast,
+* gray, and XYZ in color_convert.h) goes to linear light by itself. Routines
+* that touch only arithmetic are constexpr (D_COLOR_FN); routines that call
+* <math.h> transcendentals are runtime-only (D_COLOR_FN_RT).
 *
 * HOW TO USE
 * ----------
-*   Make a linear RGB color with d_color_rgb_make, or read one from 8-bit
-* channels or hex text, which are sRGB-encoded; the gamma routines move between
-* linear and sRGB. Alpha comes straight (dj_color_rgba) or premultiplied, and
-* compositing takes either.
+*   Make an RGB color with d_color_rgb_make, or read one from 8-bit channels or
+* hex text. Alpha comes straight (dj_color_rgba) or premultiplied, and
+* compositing takes either. Mixing and compositing work on the channels as they
+* stand, as CSS and PDF do. To mix light, take the colors to linear light with
+* d_color_rgb_from_srgb, mix, and bring the result back with
+* d_color_rgb_to_srgb.
 *
 * OPTIONS
 * -------
@@ -85,7 +89,7 @@ D_EXTERN_C_BEGIN
 //==============================================================================
 
 // dj_color_rgb
-//   POD: linear RGB color, channels in [0, 1].
+//   POD: RGB color, sRGB-encoded, channels in [0, 1].
 struct dj_color_rgb
 {
     float r;
@@ -94,7 +98,7 @@ struct dj_color_rgb
 };
 
 // dj_color_rgba
-//   POD: linear RGB with straight (non-premultiplied) alpha.
+//   POD: RGB with straight (non-premultiplied) alpha.
 struct dj_color_rgba
 {
     float r;
@@ -104,7 +108,7 @@ struct dj_color_rgba
 };
 
 // dj_color_rgba_premul
-//   POD: linear RGB with premultiplied alpha.
+//   POD: RGB with premultiplied alpha.
 struct dj_color_rgba_premul
 {
     float r;
@@ -146,7 +150,7 @@ typedef uint32_t dj_color_rgba_hex;
 //==============================================================================
 
 /**
- * @brief Constructs a linear RGB color from raw channel values (no clamping).
+ * @brief Constructs an RGB color from raw channel values (no clamping).
  *
  * @param[in] _r  red channel.
  * @param[in] _g  green channel.
@@ -386,10 +390,13 @@ d_color_linear_to_srgb_component(
 }
 
 /**
- * @brief Converts an sRGB-encoded color to linear RGB.
+ * @brief Takes a color to linear light.
  *
- * @param[in] _srgb  sRGB color, channels in [0, 1].
- * @return a linear dj_color_rgb.
+ * @param[in] _srgb  the color.
+ * @return its red, green and blue light, each in [0, 1].
+ *
+ * The result is for arithmetic on light. Nothing else in the module takes it
+ * for a color but d_color_rgb_to_srgb, which brings it back.
  */
 D_COLOR_FN_RT
 struct dj_color_rgb
@@ -403,10 +410,10 @@ d_color_rgb_from_srgb(
 }
 
 /**
- * @brief Converts a linear RGB color to sRGB encoding.
+ * @brief Brings linear light back to a color.
  *
- * @param[in] _linear  linear color, channels in [0, 1].
- * @return an sRGB-encoded dj_color_rgb.
+ * @param[in] _linear  red, green and blue light, each in [0, 1].
+ * @return the color.
  */
 D_COLOR_FN_RT
 struct dj_color_rgb
@@ -582,53 +589,48 @@ d_internal_color_unit_to_u8(
 }
 
 /**
- * @brief Decodes an 8-bit sRGB color to linear RGB (applies gamma).
+ * @brief Reads an RGB color from 8-bit channels: each byte over 255.
  *
- * @param[in] _u8  8-bit sRGB color.
- * @return a linear dj_color_rgb.
+ * @param[in] _u8  the 8-bit color.
+ * @return the color.
  */
-D_COLOR_FN_RT
+D_COLOR_FN
 struct dj_color_rgb
 d_color_rgb_from_u8(
     struct dj_color_rgb_u8 _u8
 )
 {
-    struct dj_color_rgb srgb = d_color_rgb_make(_u8.r / 255.0f,
-                                                _u8.g / 255.0f,
-                                                _u8.b / 255.0f);
-
-    return d_color_rgb_from_srgb(srgb);
+    return d_color_rgb_make(_u8.r / 255.0f,
+                            _u8.g / 255.0f,
+                            _u8.b / 255.0f);
 }
 
 /**
- * @brief Encodes a linear RGB color to 8-bit sRGB (applies gamma).
+ * @brief Writes an RGB color in 8-bit channels: each clamped to [0, 1], then
+ *        the nearest byte.
  *
- * @param[in] _rgb  linear color.
- * @return an 8-bit sRGB dj_color_rgb_u8.
+ * @param[in] _rgb  source color.
+ * @return the 8-bit color.
  */
-D_COLOR_FN_RT
+D_COLOR_FN
 struct dj_color_rgb_u8
 d_color_rgb_to_u8(
     struct dj_color_rgb _rgb
 )
 {
-    struct dj_color_rgb srgb = d_color_rgb_to_srgb(_rgb);
-
     return d_color_rgb_u8_make(
-               d_internal_color_unit_to_u8(srgb.r),
-               d_internal_color_unit_to_u8(srgb.g),
-               d_internal_color_unit_to_u8(srgb.b));
+               d_internal_color_unit_to_u8(_rgb.r),
+               d_internal_color_unit_to_u8(_rgb.g),
+               d_internal_color_unit_to_u8(_rgb.b));
 }
 
 /**
- * @brief Decodes an 8-bit sRGB RGBA color to linear straight-alpha RGBA.
+ * @brief Reads a straight-alpha RGBA color from 8-bit channels.
  *
- * @param[in] _u8  8-bit sRGB RGBA color.
- * @return a linear straight-alpha dj_color_rgba.
- *
- * Color channels are gamma-decoded; alpha is linear.
+ * @param[in] _u8  the 8-bit color.
+ * @return the color.
  */
-D_COLOR_FN_RT
+D_COLOR_FN
 struct dj_color_rgba
 d_color_rgba_from_u8(
     struct dj_color_rgba_u8 _u8
@@ -644,12 +646,12 @@ d_color_rgba_from_u8(
 }
 
 /**
- * @brief Encodes a linear straight-alpha RGBA color to 8-bit sRGB RGBA.
+ * @brief Writes a straight-alpha RGBA color in 8-bit channels.
  *
- * @param[in] _rgba  linear straight-alpha color.
- * @return an 8-bit sRGB dj_color_rgba_u8.
+ * @param[in] _rgba  source color.
+ * @return the 8-bit color.
  */
-D_COLOR_FN_RT
+D_COLOR_FN
 struct dj_color_rgba_u8
 d_color_rgba_to_u8(
     struct dj_color_rgba _rgba
@@ -673,12 +675,12 @@ d_color_rgba_to_u8(
 //==============================================================================
 
 /**
- * @brief Decodes a 0x00RRGGBB packed color to linear RGB.
+ * @brief Reads an RGB color from a packed 0x00RRGGBB value.
  *
- * @param[in] _hex  packed sRGB color.
- * @return a linear dj_color_rgb.
+ * @param[in] _hex  the packed color.
+ * @return the color.
  */
-D_COLOR_FN_RT
+D_COLOR_FN
 struct dj_color_rgb
 d_color_rgb_from_hex(
     dj_color_rgb_hex _hex
@@ -693,12 +695,12 @@ d_color_rgb_from_hex(
 }
 
 /**
- * @brief Encodes a linear RGB color to a 0x00RRGGBB packed value.
+ * @brief Writes an RGB color as a packed 0x00RRGGBB value.
  *
- * @param[in] _rgb  linear color.
- * @return the packed sRGB color.
+ * @param[in] _rgb  source color.
+ * @return the packed color.
  */
-D_COLOR_FN_RT
+D_COLOR_FN
 dj_color_rgb_hex
 d_color_rgb_to_hex(
     struct dj_color_rgb _rgb
@@ -712,12 +714,12 @@ d_color_rgb_to_hex(
 }
 
 /**
- * @brief Decodes a 0xRRGGBBAA packed color to linear straight-alpha RGBA.
+ * @brief Reads a straight-alpha RGBA color from a packed 0xRRGGBBAA value.
  *
- * @param[in] _hex  packed sRGB color.
- * @return a linear straight-alpha dj_color_rgba.
+ * @param[in] _hex  the packed color.
+ * @return the color.
  */
-D_COLOR_FN_RT
+D_COLOR_FN
 struct dj_color_rgba
 d_color_rgba_from_hex(
     dj_color_rgba_hex _hex
@@ -733,13 +735,12 @@ d_color_rgba_from_hex(
 }
 
 /**
- * @brief Encodes a linear straight-alpha RGBA color to a 0xRRGGBBAA packed
- *        value.
+ * @brief Writes a straight-alpha RGBA color as a packed 0xRRGGBBAA value.
  *
- * @param[in] _rgba  linear straight-alpha color.
- * @return the packed sRGB color.
+ * @param[in] _rgba  source color.
+ * @return the packed color.
  */
-D_COLOR_FN_RT
+D_COLOR_FN
 dj_color_rgba_hex
 d_color_rgba_to_hex(
     struct dj_color_rgba _rgba
@@ -754,7 +755,7 @@ d_color_rgba_to_hex(
 }
 
 /**
- * @brief Parses a "#RRGGBB" string into a linear RGB color.
+ * @brief Parses a "#RRGGBB" string into an RGB color.
  *
  * @param[in]  _str      NUL-terminated candidate string.
  * @param[out] _out_rgb  destination color (written only on success).
@@ -820,7 +821,7 @@ d_color_rgb_from_hex_string(
 }
 
 /**
- * @brief Parses a "#RRGGBBAA" string into a linear straight-alpha RGBA color.
+ * @brief Parses a "#RRGGBBAA" string into a straight-alpha RGBA color.
  *
  * @param[in]  _str       NUL-terminated candidate string.
  * @param[out] _out_rgba  destination color (written only on success).
@@ -917,47 +918,48 @@ d_color_rgb_hex_from_string(
 //==============================================================================
 
 /**
- * @brief Relative luminance (Rec. 709 coefficients) of a linear RGB color.
+ * @brief Relative luminance (Rec. 709 coefficients) of an RGB color, from its
+ *        linear light. Runtime-only.
  *
- * @param[in] _rgb  linear color.
+ * @param[in] _rgb  source color.
  * @return luminance in [0, 1].
  */
-D_COLOR_FN
+D_COLOR_FN_RT
 float
 d_color_rgb_luminance(
     struct dj_color_rgb _rgb
 )
 {
-    return ( 0.2126729f * _rgb.r +
-             0.7151522f * _rgb.g +
-             0.0721750f * _rgb.b );
+    struct dj_color_rgb light = d_color_rgb_from_srgb(_rgb);
+
+    return ( 0.2126729f * light.r +
+             0.7151522f * light.g +
+             0.0721750f * light.b );
 }
 
 /**
- * @brief Relative luminance of a linear RGBA color (alpha ignored).
+ * @brief Relative luminance of an RGBA color (alpha ignored). Runtime-only.
  *
- * @param[in] _rgba  linear color.
+ * @param[in] _rgba  source color.
  * @return luminance in [0, 1].
  */
-D_COLOR_FN
+D_COLOR_FN_RT
 float
 d_color_rgba_luminance(
     struct dj_color_rgba _rgba
 )
 {
-    return ( 0.2126729f * _rgba.r +
-             0.7151522f * _rgba.g +
-             0.0721750f * _rgba.b );
+    return d_color_rgb_luminance(d_color_rgb_from_rgba(_rgba));
 }
 
 /**
- * @brief WCAG contrast ratio between two linear RGB colors.
+ * @brief WCAG contrast ratio between two RGB colors. Runtime-only.
  *
  * @param[in] _a  first color.
  * @param[in] _b  second color.
  * @return contrast ratio in [1, 21].
  */
-D_COLOR_FN
+D_COLOR_FN_RT
 float
 d_color_rgb_contrast_ratio(
     struct dj_color_rgb _a,
@@ -971,28 +973,28 @@ d_color_rgb_contrast_ratio(
 }
 
 /**
- * @brief Replaces every channel with the color's luminance.
+ * @brief Gives the neutral gray that has the color's luminance. Runtime-only.
  *
- * @param[in] _rgb  linear color.
- * @return a neutral-gray dj_color_rgb.
+ * @param[in] _rgb  source color.
+ * @return the gray.
  */
-D_COLOR_FN
+D_COLOR_FN_RT
 struct dj_color_rgb
 d_color_rgb_to_grayscale(
     struct dj_color_rgb _rgb
 )
 {
-    float lum = d_color_rgb_luminance(_rgb);
+    float gray = d_color_linear_to_srgb_component(d_color_rgb_luminance(_rgb));
 
-    return d_color_rgb_make(lum,
-                            lum,
-                            lum);
+    return d_color_rgb_make(gray,
+                            gray,
+                            gray);
 }
 
 /**
  * @brief Inverts each channel about 1.0.
  *
- * @param[in] _rgb  linear color.
+ * @param[in] _rgb  source color.
  * @return the inverted dj_color_rgb.
  */
 D_COLOR_FN
@@ -1054,11 +1056,11 @@ d_color_rgba_lerp(
 }
 
 /**
- * @brief Approximates the linear RGB of a blackbody radiator at a given color
+ * @brief Approximates the color of a blackbody radiator at a given color
  *        temperature (Tanner Helland approximation).
  *
  * @param[in] _kelvin  color temperature in kelvin (roughly 1000-40000).
- * @return the approximate linear dj_color_rgb.
+ * @return the approximate dj_color_rgb.
  */
 D_COLOR_FN_RT
 struct dj_color_rgb

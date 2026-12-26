@@ -161,6 +161,14 @@ bool
 d_tests_color_convert_others(void);
 
 /**
+ * @brief Tests one color in every model, against published values.
+ *
+ * @return true if every check passed, else false.
+ */
+bool
+d_tests_color_convert_known(void);
+
+/**
  * @brief Tests compositing, and contrast.
  *
  * @return true if every check passed, else false.
@@ -262,6 +270,9 @@ static const struct dj_test_case_spec dj_internal_tests_color_convert_rows[] =
     { "d_tests_color_convert_others",
       "CMYK, YCbCr, XYZ and L*a*b* convert back, and white and red are right",
       d_tests_color_convert_others },
+    { "d_tests_color_convert_known",
+      "#865081 has the values in every model that other programs give it",
+      d_tests_color_convert_known },
     { "d_tests_color_convert_alpha",
       "a color over another shows what each lets through",
       d_tests_color_convert_alpha }

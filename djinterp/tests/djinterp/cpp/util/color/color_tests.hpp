@@ -23,7 +23,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -156,6 +156,9 @@ tests_color_umbrella_sits_beside_the_c_header();
 bool
 tests_color_umbrella_sits_beside_the_pdf_and_css();
 
+bool
+tests_color_umbrella_reads_what_the_pdf_and_css_write();
+
 
 //==============================================================================
 // 2.  THE SPEC PROVIDER
@@ -227,6 +230,11 @@ dt::DModuleSpec color_spec()
                       "model headers take any model: cmyk stays DeviceCMYK, "
                       "hsl goes through the hub, and CSS writes hsl as rgb",
                       &tests_color_umbrella_sits_beside_the_pdf_and_css },
+                    { "tests_color_umbrella_reads_what_the_pdf_and_css_write",
+                      "a color read from hex is written by CSS as the same "
+                      "hex, by way of each other model too, and PDF gets its "
+                      "bytes over 255",
+                      &tests_color_umbrella_reads_what_the_pdf_and_css_write },
                 }
             },
         }

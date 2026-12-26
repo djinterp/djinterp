@@ -8,10 +8,9 @@
 * color math is duplicated.
 *
 *   RGB is the conversion hub. Same-type casts are identity; XYZ and LAB use
-* their direct kernel path; every other pair routes through linear RGB.
-* Conversions among RGB/HSL/HSV/CMYK/YCbCr are constexpr; any path touching LAB
-* (or XYZ produced from LAB) is runtime-only (transcendental math) but uses the
-* identical entry points.
+* their direct kernel path; every other pair routes through RGB. Conversions
+* among RGB/HSL/HSV/CMYK/YCbCr are constexpr; any path touching XYZ or LAB is
+* runtime-only (transcendental math) but uses the identical entry points.
 *
 *   Public surface:
 *     color_convert<To, From>::apply(from)   - explicit conversion
@@ -40,7 +39,7 @@
 * path:      /inc/djinterp/cpp/util/color/color_convert.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -92,7 +91,7 @@ NS_DJINTERP
 NS_INTERNAL
 
     /**
-     * @brief Converts a colour to linear RGB, the hub every conversion passes
+     * @brief Converts a colour to RGB, the hub every conversion passes
      *        through; an RGB colour comes back as it is.
      *
      * @param[in] _c  the colour.
@@ -108,7 +107,7 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Converts a DHsl to linear RGB through the C kernel.
+     * @brief Converts a DHsl to RGB through the C kernel.
      *
      * @param[in] _c  the colour.
      * @return the colour, in RGB.
@@ -123,7 +122,7 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Converts a DHsv to linear RGB through the C kernel.
+     * @brief Converts a DHsv to RGB through the C kernel.
      *
      * @param[in] _c  the colour.
      * @return the colour, in RGB.
@@ -138,7 +137,7 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Converts a DCmyk to linear RGB through the C kernel.
+     * @brief Converts a DCmyk to RGB through the C kernel.
      *
      * @param[in] _c  the colour.
      * @return the colour, in RGB.
@@ -153,7 +152,7 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Converts a DYcbcr to linear RGB through the C kernel.
+     * @brief Converts a DYcbcr to RGB through the C kernel.
      *
      * @param[in] _c  the colour.
      * @return the colour, in RGB.
@@ -168,12 +167,12 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Converts a DCieXyz to linear RGB through the C kernel.
+     * @brief Converts a DCieXyz to RGB through the C kernel.
      *
      * @param[in] _c  the colour.
      * @return the colour, in RGB.
      */
-    D_CONSTEXPR_INLINE
+    D_INLINE
     DRgb
     to_rgb(
         const DCieXyz& _c
@@ -183,7 +182,7 @@ NS_INTERNAL
     }
 
     /**
-     * @brief Converts a DCieLab to linear RGB through the C kernel.
+     * @brief Converts a DCieLab to RGB through the C kernel.
      *
      * @param[in] _c  the colour.
      * @return the colour, in RGB.
@@ -198,8 +197,8 @@ NS_INTERNAL
     }
 
     // rgb_to
-    //   trait: re-wraps a linear RGB into the requested target
-    // model via the kernel. No primary definition; one full
+    //   trait: re-wraps an RGB into the requested target model
+    // via the kernel. No primary definition; one full
     // specialization per model.
     template<typename To>
     struct rgb_to;
@@ -303,7 +302,7 @@ NS_INTERNAL
          * @param[in] _c  the colour.
          * @return the colour, as a DCieXyz.
          */
-        D_STATIC D_CONSTEXPR_INLINE
+        D_STATIC D_INLINE
         DCieXyz apply(
             const DRgb& _c
         )
@@ -343,7 +342,7 @@ NS_INTERNAL
 
     // color_convert_helper
     //   trait: primary template. Routes an arbitrary source model
-    // to an arbitrary target model through the linear RGB hub.
+    // to an arbitrary target model through the RGB hub.
     template<typename From,
              typename To>
     struct color_convert_helper

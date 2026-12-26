@@ -6,7 +6,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests_lab.cpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.09.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./color_convert_tests.hpp"  // corresponding header
 // std
@@ -258,13 +258,13 @@ tests_color_convert_lab_round_trip_through_the_hub()
 /*
 tests_color_convert_lab_lightness_tracks_luminance
   Verifies L* increases monotonically with luminance across a grey ramp, and
-  that the relationship is non-linear: mid grey sits well above L* = 50,
-  because the kernel treats the RGB channels as linear light and L* applies
-  the CIE cube-root companding on top.
+  that mid grey sits near L* = 50: the RGB channels are sRGB-encoded, and that
+  encoding is close to the CIE cube-root companding that L* applies to light.
   Tests the following:
   - L* is strictly increasing across an ascending grey ramp
   - the endpoints are 0 and 100
-  - mid grey lands near L* = 76, NOT near 50
+  - mid grey lands near L* = 53, as other programs have it; half the light
+    lands near 76
   - a grey ramp stays achromatic throughout
 
 */
@@ -310,15 +310,20 @@ tests_color_convert_lab_lightness_tracks_luminance()
                        channel_t(100),
                        channel_t(1e-3)));
 
+    const DRgb    half(channel_t(0.5),
+                       channel_t(0.5),
+                       channel_t(0.5));
+    const DCieLab mid = color_cast<DCieLab>(half);
+    D_CX_CHECK(cx_near(mid.l,
+                       channel_t(53.3889647),
+                       channel_t(1e-3)));
+
     // the companding is non-linear: half the light is far more than half the
     // perceived lightness
-    const DCieLab mid = color_cast<DCieLab>(DRgb(channel_t(0.5),
-                                                 channel_t(0.5),
-                                                 channel_t(0.5)));
-    D_CX_CHECK(cx_near(mid.l,
+    const DCieLab lit = color_cast<DCieLab>(DRgb(d_color_rgb_to_srgb(half)));
+    D_CX_CHECK(cx_near(lit.l,
                        channel_t(76.0692673),
                        channel_t(1e-3)));
-    D_CX_CHECK(mid.l > channel_t(70));
 
     return true;
 }

@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_rgb_tests_interpolation.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.17
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #include "./color_rgb_tests.hpp"  // corresponding header
@@ -95,7 +95,7 @@ tests_color_rgb_lerp_is_linear_per_channel()
 /*
 tests_color_rgb_lerp_does_not_clamp
   Verifies lerp extrapolates outside [0, 1] rather than clamping, for t and
-for the channels it produces: linear RGB may exceed the unit range.
+for the channels it produces: only a clamp holds them to the unit range.
   Tests the following:
   - t = 2 gives 2b - a, a channel above 1 included
   - t = -1 gives 2a - b, a channel below 0 included

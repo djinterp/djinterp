@@ -4,12 +4,16 @@
 * Cross-model conversion shared kernel for the djinterp color module.
 *   Every color-space conversion is implemented exactly once here, operating on
 * PODs by value. RGB is the hub: HSL, HSV, CMYK, YCbCr, and XYZ convert directly
-* to/from linear RGB, while hsl<->hsv route through RGB and L*a*b* routes
-* through XYZ. The C++ template dispatch layer (color_convert.hpp) is a thin
-* facade over these functions.
+* to/from RGB, while hsl<->hsv route through RGB and L*a*b* routes through XYZ.
+* The C++ template dispatch layer (color_convert.hpp) is a thin facade over
+* these functions.
+*
+*   HSL, HSV, CMYK and YCbCr are worked out from the channels as RGB has them,
+* sRGB-encoded, which is what CSS means by them, and JPEG by YCbCr. XYZ is a
+* measure of light, so its conversions pass through linear light.
 *
 *   Pure-arithmetic conversions are constexpr (D_COLOR_FN). Conversions that
-* touch L*a*b* require the cube-root/power helpers and are therefore
+* touch XYZ or L*a*b* require the cube-root/power helpers and are therefore
 * runtime-only (D_COLOR_FN_RT). YCbCr uses full-range ITU-R BT.601.
 *
 * HOW TO USE
@@ -36,7 +40,7 @@
 * path:      /inc/djinterp/c/util/color/color_convert.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -136,7 +140,7 @@ d_color_hsl_hue_to_rgb(
 //==============================================================================
 
 /**
- * @brief Converts linear RGB to HSL.
+ * @brief Converts RGB to HSL.
  *
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_hsl.
@@ -195,7 +199,7 @@ d_color_convert_rgb_to_hsl(
 }
 
 /**
- * @brief Converts HSL to linear RGB.
+ * @brief Converts HSL to RGB.
  *
  * @param[in] _hsl  source color.
  * @return the equivalent dj_color_rgb.
@@ -240,7 +244,7 @@ d_color_convert_hsl_to_rgb(
 //==============================================================================
 
 /**
- * @brief Converts linear RGB to HSV.
+ * @brief Converts RGB to HSV.
  *
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_hsv.
@@ -292,7 +296,7 @@ d_color_convert_rgb_to_hsv(
 }
 
 /**
- * @brief Converts HSV to linear RGB.
+ * @brief Converts HSV to RGB.
  *
  * @param[in] _hsv  source color.
  * @return the equivalent dj_color_rgb.
@@ -355,7 +359,7 @@ d_color_convert_hsv_to_rgb(
 //==============================================================================
 
 /**
- * @brief Converts HSL to HSV via linear RGB.
+ * @brief Converts HSL to HSV via RGB.
  *
  * @param[in] _hsl  source color.
  * @return the equivalent dj_color_hsv.
@@ -370,7 +374,7 @@ d_color_convert_hsl_to_hsv(
 }
 
 /**
- * @brief Converts HSV to HSL via linear RGB.
+ * @brief Converts HSV to HSL via RGB.
  *
  * @param[in] _hsv  source color.
  * @return the equivalent dj_color_hsl.
@@ -390,7 +394,7 @@ d_color_convert_hsv_to_hsl(
 //==============================================================================
 
 /**
- * @brief Converts linear RGB to CMYK (black extracted first).
+ * @brief Converts RGB to CMYK (black extracted first).
  *
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_cmyk.
@@ -423,7 +427,7 @@ d_color_convert_rgb_to_cmyk(
 }
 
 /**
- * @brief Converts CMYK to linear RGB.
+ * @brief Converts CMYK to RGB.
  *
  * @param[in] _cmyk  source color.
  * @return the equivalent dj_color_rgb.
@@ -447,7 +451,7 @@ d_color_convert_cmyk_to_rgb(
 //==============================================================================
 
 /**
- * @brief Converts linear RGB to full-range ITU-R BT.601 YCbCr.
+ * @brief Converts RGB to full-range ITU-R BT.601 YCbCr.
  *
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_ycbcr.
@@ -465,7 +469,7 @@ d_color_convert_rgb_to_ycbcr(
 }
 
 /**
- * @brief Converts full-range ITU-R BT.601 YCbCr to linear RGB.
+ * @brief Converts full-range ITU-R BT.601 YCbCr to RGB.
  *
  * @param[in] _ycbcr  source color.
  * @return the equivalent dj_color_rgb.
@@ -488,39 +492,46 @@ d_color_convert_ycbcr_to_rgb(
 //==============================================================================
 
 /**
- * @brief Converts linear RGB to CIE XYZ (sRGB primaries, D65).
+ * @brief Converts RGB to CIE XYZ (sRGB primaries, D65). Runtime-only.
  *
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_xyz.
  */
-D_COLOR_FN
+D_COLOR_FN_RT
 struct dj_color_xyz
 d_color_convert_rgb_to_xyz(
     struct dj_color_rgb _rgb
 )
 {
+    struct dj_color_rgb light = d_color_rgb_from_srgb(_rgb);
+
     return d_color_xyz_make(
-               0.4124564f * _rgb.r + 0.3575761f * _rgb.g + 0.1804375f * _rgb.b,
-               0.2126729f * _rgb.r + 0.7151522f * _rgb.g + 0.0721750f * _rgb.b,
-               0.0193339f * _rgb.r + 0.1191920f * _rgb.g + 0.9503041f * _rgb.b);
+               0.4124564f * light.r + 0.3575761f * light.g +
+                   0.1804375f * light.b,
+               0.2126729f * light.r + 0.7151522f * light.g +
+                   0.0721750f * light.b,
+               0.0193339f * light.r + 0.1191920f * light.g +
+                   0.9503041f * light.b);
 }
 
 /**
- * @brief Converts CIE XYZ to linear RGB (sRGB primaries, D65).
+ * @brief Converts CIE XYZ to RGB (sRGB primaries, D65). Runtime-only.
  *
  * @param[in] _xyz  source color.
  * @return the equivalent dj_color_rgb.
  */
-D_COLOR_FN
+D_COLOR_FN_RT
 struct dj_color_rgb
 d_color_convert_xyz_to_rgb(
     struct dj_color_xyz _xyz
 )
 {
-    return d_color_rgb_make(
-               3.2404542f * _xyz.x - 1.5371385f * _xyz.y - 0.4985314f * _xyz.z,
-               -0.9692660f * _xyz.x + 1.8760108f * _xyz.y + 0.0415560f * _xyz.z,
-               0.0556434f * _xyz.x - 0.2040259f * _xyz.y + 1.0572252f * _xyz.z);
+    struct dj_color_rgb light = d_color_rgb_make(
+        3.2404542f * _xyz.x - 1.5371385f * _xyz.y - 0.4985314f * _xyz.z,
+        -0.9692660f * _xyz.x + 1.8760108f * _xyz.y + 0.0415560f * _xyz.z,
+        0.0556434f * _xyz.x - 0.2040259f * _xyz.y + 1.0572252f * _xyz.z);
+
+    return d_color_rgb_to_srgb(light);
 }
 
 
@@ -576,7 +587,7 @@ d_color_convert_lab_to_xyz(
 //==============================================================================
 
 /**
- * @brief Converts linear RGB to CIE L*a*b* via XYZ. Runtime-only.
+ * @brief Converts RGB to CIE L*a*b* via XYZ. Runtime-only.
  *
  * @param[in] _rgb  source color.
  * @return the equivalent dj_color_lab.
@@ -591,7 +602,7 @@ d_color_convert_rgb_to_lab(
 }
 
 /**
- * @brief Converts CIE L*a*b* to linear RGB via XYZ. Runtime-only.
+ * @brief Converts CIE L*a*b* to RGB via XYZ. Runtime-only.
  *
  * @param[in] _lab  source color.
  * @return the equivalent dj_color_rgb.

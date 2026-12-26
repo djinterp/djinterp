@@ -261,10 +261,16 @@ file.</p>
 (<code>channel_t</code>). The setting that once offered another,
 <code>D_COLOR_CHANNEL_TYPE</code>, is retired: defined as anything but
 <code>float</code>, it stops the build with a message saying so.</li>
-<li>RGB channels run from 0 to 1. Linear RGB may leave that range;
-nothing clamps unless asked (<code>clamp</code>,
-<code>d_color_rgb_clamp</code>), and <code>is_valid</code> says whether
-every channel is inside it.</li>
+<li>RGB channels run from 0 to 1, and hold the color as files, style
+sheets and screens have it: sRGB-encoded, a byte over 255. So
+<code>rgb(0.2, 0.4, 0.6)</code> is <code>#336699</code>, and its HSL is
+the one CSS gives. Luminance, contrast, gray, XYZ and L*a*b* are
+defined on light, and go to linear light by themselves.
+<code>d_color_rgb_from_srgb</code> and <code>d_color_rgb_to_srgb</code>
+are there for a program that wants to mix light.</li>
+<li>A conversion may leave the range; nothing clamps unless asked
+(<code>clamp</code>, <code>d_color_rgb_clamp</code>), and
+<code>is_valid</code> says whether every channel is inside it.</li>
 </ul>
 <h3 id="rgb-and-rgba"><code>rgb</code> and <code>rgba</code></h3>
 <ul>

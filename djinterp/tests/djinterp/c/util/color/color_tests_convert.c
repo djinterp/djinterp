@@ -4,16 +4,16 @@
 * The color suite, block "convert": the RGB family's bytes, hex and alpha, and
 * the conversions between the models, held to their definitions, computed here
 * in double precision, and to their inverses.
-*   The conversions are given components as they stand. An RGB color is linear
-* light by the module's convention, and what a model's value is of an sRGB
-* color, whose components are encoded, is not this block's question.
+*   An RGB color's components are sRGB-encoded, as files, style sheets and
+* screens have them, so the values other programs give for a color are the ones
+* expected here.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/c/util/color/color_tests_convert.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./color_tests.h"  // corresponding header
 // std
@@ -107,8 +107,9 @@ d_internal_tests_color_hue(
 d_tests_color_convert_bytes
   Eight bits a component, and hex.
   Tests the following:
-  - each of the 256 values of a byte comes back from linear light as it was,
-    alpha's too, and so do a lattice of packed colors and their "#rrggbb"
+  - each of the 256 values of a byte comes back as it was, alpha's too, and so
+    do a lattice of packed colors and their "#rrggbb"
+  - a component is its byte over 255: #336699 is (0.2, 0.4, 0.6)
   - components past the ends are held to them, infinities included, and one
     that is no number is 0
   - a text that isn't a '#' and the digits is refused
@@ -157,6 +158,12 @@ d_tests_color_convert_bytes(void)
                                                      &read)) &&
                         (d_color_rgb_to_hex(read) == packed) );
     }
+
+    D_TEST_EXPECT(d_internal_tests_color_near(d_color_rgb_from_hex(0x336699u),
+                                              d_color_rgb_make(0.2f,
+                                                               0.4f,
+                                                               0.6f),
+                                              1e-6));
 
     const struct dj_color_rgb_u8 ends =
         d_color_rgb_to_u8(d_color_rgb_make(2.0f,
@@ -309,6 +316,68 @@ d_tests_color_convert_others(void)
     D_TEST_EXPECT( (fabs((double)hot.l - 53.24) <= 0.01)  &&
                    (fabs((double)hot.a - 80.09) <= 0.01)  &&
                    (fabs((double)hot.b - 67.20) <= 0.01) );
+
+    return true;
+}
+
+/*
+d_tests_color_convert_known
+  One color, #865081, in every model, and what is measured of it.
+  Tests the following:
+  - its HSL and HSV are the ones CSS and design programs give, and its CMYK
+    and YCbCr those that their definitions give from its bytes
+  - its XYZ and L*a*b* are what an independent color library gives
+  - its gray has its luminance, and #767676 on white has the contrast of 4.54
+    that is published for it
+  - light goes to a color and back
+*/
+bool
+d_tests_color_convert_known(void)
+{
+    const struct dj_color_rgb   rgb   = d_color_rgb_from_hex(0x865081u);
+    const struct dj_color_hsl   hsl   = d_color_convert_rgb_to_hsl(rgb);
+    const struct dj_color_hsv   hsv   = d_color_convert_rgb_to_hsv(rgb);
+    const struct dj_color_cmyk  cmyk  = d_color_convert_rgb_to_cmyk(rgb);
+    const struct dj_color_ycbcr ycbcr = d_color_convert_rgb_to_ycbcr(rgb);
+    const struct dj_color_xyz   xyz   = d_color_convert_rgb_to_xyz(rgb);
+    const struct dj_color_lab   lab   = d_color_convert_rgb_to_lab(rgb);
+    const struct dj_color_rgb   gray  = d_color_rgb_to_grayscale(rgb);
+
+    D_TEST_EXPECT( (fabs((double)hsl.h - 305.5556) <= 1e-3)  &&
+                   (fabs((double)hsl.s - 0.252336) <= 1e-5)  &&
+                   (fabs((double)hsl.l - 0.419608) <= 1e-5) );
+    D_TEST_EXPECT( (fabs((double)hsv.h - 305.5556) <= 1e-3)  &&
+                   (fabs((double)hsv.s - 0.402985) <= 1e-5)  &&
+                   (fabs((double)hsv.v - 0.525490) <= 1e-5) );
+    D_TEST_EXPECT( (fabs((double)cmyk.c) <= 1e-6)             &&
+                   (fabs((double)cmyk.m - 0.402985) <= 1e-5)  &&
+                   (fabs((double)cmyk.y - 0.037313) <= 1e-5)  &&
+                   (fabs((double)cmyk.k - 0.474510) <= 1e-5) );
+    D_TEST_EXPECT( (fabs((double)ycbcr.y - 0.398949) <= 1e-5)   &&
+                   (fabs((double)ycbcr.cb - 0.060346) <= 1e-5)  &&
+                   (fabs((double)ycbcr.cr - 0.090258) <= 1e-5) );
+    D_TEST_EXPECT( (fabs((double)xyz.x - 0.166619) <= 1e-4)  &&
+                   (fabs((double)xyz.y - 0.123911) <= 1e-4)  &&
+                   (fabs((double)xyz.z - 0.222837) <= 1e-4) );
+    D_TEST_EXPECT( (fabs((double)lab.l - 41.8311) <= 0.01)  &&
+                   (fabs((double)lab.a - 30.5618) <= 0.01)  &&
+                   (fabs((double)lab.b + 18.1445) <= 0.01) );
+
+    D_TEST_EXPECT( (d_color_rgb_to_hex(gray) == 0x636363u)  &&
+                   (fabs((double)d_color_rgb_luminance(gray) -
+                         (double)d_color_rgb_luminance(rgb)) <= 1e-5) );
+    D_TEST_EXPECT(fabs((double)d_color_rgb_contrast_ratio(
+                           d_color_rgb_from_hex(0x767676u),
+                           d_color_rgb_from_hex(0xFFFFFFu)) - 4.5422) <= 1e-3);
+    D_TEST_EXPECT( (d_internal_tests_color_near(d_color_rgb_from_srgb(rgb),
+                                                d_color_rgb_make(0.238398f,
+                                                                 0.080220f,
+                                                                 0.219526f),
+                                                1e-5))  &&
+                   (d_internal_tests_color_near(
+                        d_color_rgb_to_srgb(d_color_rgb_from_srgb(rgb)),
+                        rgb,
+                        1e-5)) );
 
     return true;
 }

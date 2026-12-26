@@ -31,7 +31,7 @@
 * path:      /inc/djinterp/cpp/util/color/color_rgb.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.06.20
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -69,8 +69,8 @@ NS_DJINTERP
 //==============================================================================
 
 // DRgb
-//   struct: linear RGB color model. Wraps dj_color_rgb with constexpr
-// construction and self-operations.
+//   struct: RGB color model, sRGB-encoded as dj_color_rgb is. Wraps it with
+// constexpr construction and self-operations.
 struct DRgb : dj_color_rgb
 {
     using model_tag  = rgb_tag;
@@ -184,7 +184,7 @@ struct DRgb : dj_color_rgb
 //==============================================================================
 
 // DRgba
-//   struct: linear RGB with straight alpha. A TRANSPORT type - it exposes no
+//   struct: RGB with straight alpha. A TRANSPORT type - it exposes no
 // model_tag, so is_color_model<DRgba>::value is false and it does not
 // participate in the conversion graph.
 struct DRgba : dj_color_rgba

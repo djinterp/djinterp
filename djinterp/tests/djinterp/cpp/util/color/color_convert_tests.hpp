@@ -3,9 +3,9 @@
 *
 *   Suite header for color_convert.hpp - the conversion graph over the seven
 * color models.  Its shape is a hub-and-spoke: every model converts to and
-* from linear RGB, and any other pair is composed from those two legs.  Two
-* edges are shortcut deliberately (XYZ <-> LAB, which the kernel does
-* directly) and one is a no-op (a model to itself).
+* from RGB, and any other pair is composed from those two legs.  Two edges are
+* shortcut deliberately (XYZ <-> LAB, which the kernel does directly) and one
+* is a no-op (a model to itself).
 *
 *   Two API orders coexist here and are easy to confuse; the traits section
 * pins both down:
@@ -24,7 +24,7 @@
 * path:      /tests/djinterp/cpp/util/color/color_convert_tests.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -392,8 +392,8 @@ dt::DModuleSpec color_convert_spec()
     return dt::DModuleSpec{
         "color_convert",
         "The conversion graph over the seven color models. Every model has an "
-        "edge to and from linear RGB; arbitrary pairs are composed from those "
-        "two legs; XYZ <-> LAB is shortcut to a direct kernel call; and a "
+        "edge to and from RGB; arbitrary pairs are composed from those two "
+        "legs; XYZ <-> LAB is shortcut to a direct kernel call; and a "
         "model to itself is a no-op that deliberately avoids the lossy round "
         "trip. Numeric expectations here were measured against the C kernels, "
         "not derived from idealised arithmetic.",
@@ -466,7 +466,7 @@ dt::DModuleSpec color_convert_spec()
             },
             dt::DBlockSpec{
                 "hub",
-                "The five spokes that run through linear RGB, checked against "
+                "The five spokes that run through RGB, checked against "
                 "kernel-measured values in the outbound direction and by full "
                 "round trip in both.",
                 {
@@ -552,7 +552,7 @@ dt::DModuleSpec color_convert_spec()
                       &tests_color_convert_lab_round_trip_through_the_hub },
                     { "tests_color_convert_lab_lightness_tracks_luminance",
                       "L* increases monotonically with luminance across a grey "
-                      "ramp, and is non-linear - mid grey sits well above 50",
+                      "ramp, and mid grey, #808080, sits just above 50",
                       &tests_color_convert_lab_lightness_tracks_luminance },
                 }
             },

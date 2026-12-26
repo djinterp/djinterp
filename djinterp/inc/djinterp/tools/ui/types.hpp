@@ -37,7 +37,7 @@
 * path:      /inc/djinterp/tools/ui/types.hpp
 * link(s):   TBA
 * author(s): TBA                                             created: 2026.06.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_TOOLS_UI_TYPES_HPP
@@ -72,7 +72,7 @@ NS_UI
 using DScalar = double;
 
 // DRgb
-//   type: the linear-RGB colour the visualization layer paints with,
+//   type: the RGB colour the visualization layer paints with,
 // re-exported from the djinterp colour module. Its channels are the module's
 // `channel_t` (float), independent of `DScalar`.
 using DRgb = ::djinterp::DRgb;
