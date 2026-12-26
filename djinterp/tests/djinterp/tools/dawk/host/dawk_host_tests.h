@@ -7,8 +7,9 @@
 * the error sink, which takes what they write to "/dev/stderr"; text input,
 * read as a file operand is; a variable given as it stands; the poll, which
 * a run asks whether to go on; the awk frame, dframe.h, whose rows give a
-* run FS, OFS, RS and ORS; and the block-end scanner, dscan.h, which finds
-* where an awk block in another language's text ends.
+* run FS, OFS, RS and ORS; the block-end scanner, dscan.h, which finds
+* where an awk block in another language's text ends; and what a program
+* computes, where POSIX and the other awks settle it.
 *   The frame is static, as a djin's is, so each of its tests leaves it as it
 * found it: unbound, a root, in no registry.
 *
@@ -17,7 +18,7 @@
 * path:      /tests/djinterp/tools/dawk/host/dawk_host_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.02
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -37,6 +38,7 @@ TABLE OF CONTENTS
     5.  The block-end scanner
     6.  The error sink
     7.  The poll
+    8.  The language
 3.  SPEC
     ----
     1.  The provider
@@ -311,6 +313,35 @@ d_tests_dawk_poll_records(void);
 bool
 d_tests_dawk_poll_none(void);
 
+// 2.8    The language
+//------------------------------------------------------------------------------
+bool
+d_tests_dawk_language_convfmt(void);
+
+bool
+d_tests_dawk_language_formats(void);
+
+bool
+d_tests_dawk_language_whole(void);
+
+bool
+d_tests_dawk_language_specials(void);
+
+bool
+d_tests_dawk_language_separators(void);
+
+bool
+d_tests_dawk_language_arguments(void);
+
+bool
+d_tests_dawk_language_fields(void);
+
+bool
+d_tests_dawk_language_printf(void);
+
+bool
+d_tests_dawk_language_calls(void);
+
 
 //==============================================================================
 // 3.  SPEC
@@ -471,6 +502,39 @@ static const struct dj_test_case_spec dj_internal_tests_dawk_poll_rows[] =
                 "no poll asks nothing; no interpreter is refused")
 };
 
+// dj_internal_tests_dawk_language_rows
+//   constant: the language block's rows.
+static const struct dj_test_case_spec dj_internal_tests_dawk_language_rows[] =
+{
+    D_TEST_CASE(d_tests_dawk_language_convfmt,
+                "a number used as text is written by CONVFMT, whichever "
+                "builtin uses it"),
+    D_TEST_CASE(d_tests_dawk_language_formats,
+                "a CONVFMT or an OFMT that is not for a number is never "
+                "given one"),
+    D_TEST_CASE(d_tests_dawk_language_whole,
+                "a whole number is printed in full to below 2^64, and past "
+                "it by the format"),
+    D_TEST_CASE(d_tests_dawk_language_specials,
+                "a special variable assigned nothing is nothing, not its "
+                "default"),
+    D_TEST_CASE(d_tests_dawk_language_separators,
+                "a separator that can match nothing separates at each match "
+                "of something"),
+    D_TEST_CASE(d_tests_dawk_language_arguments,
+                "NF given to a function is the number it is; an unset name "
+                "can still become an array"),
+    D_TEST_CASE(d_tests_dawk_language_fields,
+                "a field, and $0, are the string or the number assigned to "
+                "them, not what it looks like"),
+    D_TEST_CASE(d_tests_dawk_language_printf,
+                "printf keeps a text's NULs, and takes a star's negative as "
+                "C does"),
+    D_TEST_CASE(d_tests_dawk_language_calls,
+                "srand() takes the time of day; system() tells a signal from "
+                "an exit")
+};
+
 // dj_internal_tests_dawk_host_blocks
 //   constant: the module's blocks.
 static const struct dj_test_block_spec dj_internal_tests_dawk_host_blocks[] =
@@ -509,7 +573,12 @@ static const struct dj_test_block_spec dj_internal_tests_dawk_host_blocks[] =
       "d_awk_interp_set_poll: a run asks whether to go on",
       dj_internal_tests_dawk_poll_rows,
       sizeof(dj_internal_tests_dawk_poll_rows) /
-          sizeof(dj_internal_tests_dawk_poll_rows[0]) }
+          sizeof(dj_internal_tests_dawk_poll_rows[0]) },
+    { "language",
+      "what a program computes, where POSIX and the other awks settle it",
+      dj_internal_tests_dawk_language_rows,
+      sizeof(dj_internal_tests_dawk_language_rows) /
+          sizeof(dj_internal_tests_dawk_language_rows[0]) }
 };
 
 // dj_internal_tests_dawk_host_module

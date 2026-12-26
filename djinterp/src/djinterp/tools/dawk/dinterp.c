@@ -6,7 +6,8 @@
 * has been divided; `record_valid` says $0 agrees with the fields. Reading a
 * field or NF forces the first, writing a field clears the second, and writing
 * $0 clears the first. Everything awk specifies about fields follows from
-* keeping those two honest.
+* keeping those two honest. What a program assigns to a field, or to $0, keeps
+* its type there: `record_tag` holds $0's, and a field's own cell its own.
 *     Evaluation writes into a caller-supplied cell rather than returning one,
 * so ownership never leaves the caller. Temporaries come from a free list to
 * keep the allocator out of the inner loop.
@@ -28,7 +29,7 @@
 * path:      /src/djinterp/tools/dawk/dinterp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dinterp.h"  // corresponding header
 // djinterp
@@ -40,7 +41,8 @@
 #include <stdarg.h>   // va_list, va_start, va_copy, va_end
 #include <stdio.h>    // FILE, fopen, fgetc, printf, snprintf, vsnprintf
 #include <stdlib.h>   // malloc, free, rand, srand
-#include <string.h>   // memcpy, memcmp, strcmp, strlen
+#include <string.h>   // memcpy, memcmp, memset, strchr, strcmp, strlen
+#include <time.h>     // time
 // djinterp
 #include "../../../../inc/djinterp/tools/dawk/dlex.h"    // d_awk_unescape
 #include "../../../../inc/djinterp/c/util/dregex.h"      // d_regex_search
@@ -171,10 +173,14 @@ struct dj_awk_interp
     size_t                 owned_count;
     size_t                 owned_capacity;
 
-    // record state
+    // record state; `record_tag` is what $0 is read as: STRNUM for input,
+    // whose look decides, and the tag of what was assigned otherwise, with
+    // the number for NUMBER
     char*                 record;
     size_t                record_length;
     size_t                record_capacity;
+    enum dj_awk_value_tag record_tag;
+    double                record_number;
     bool                  fields_valid;
     bool                  record_valid;
     char*                 split_fs;
@@ -788,17 +794,19 @@ d_internal_array(
 }
 
 /**
- * @brief Returns the text of a special variable, or a default when it is unset.
+ * @brief Returns the text of a special variable.
  *
  * @param[in] _in        the interpreter.
  * @param[in] _name      the variable name.
- * @param[in] _fallback  the value to use when the variable holds nothing.
+ * @param[in] _fallback  the value to use when the variable has no cell, which
+ *                       is when memory ran out.
  * @return The text, owned by the variable's cell.
  *
- * CAUTION: Unset and empty are different, and the difference is load-bearing.
- * FS="" splits a record into characters and RS="" selects paragraph mode;
- * falling back to the default whenever the text is empty makes both
- * unreachable.  The tag decides, not the length.
+ * CAUTION: An empty special is a value. FS="" splits a record into characters
+ * and RS="" selects paragraph mode; falling back to the default whenever the
+ * text is empty makes both unreachable.  Each special starts at its default
+ * (d_awk_interp_new), so one that is empty, or uninitialised, was assigned so:
+ * ORS = nothing_set ends no line, as in every awk.
  */
 static
 const char*
@@ -811,14 +819,8 @@ d_internal_special(
     struct dj_awk_value* const cell = d_internal_cell(_in,
                                                       _name);
 
-    // an unset or empty special falls back to its documented default
+    // a special whose cell could not be held reads as its documented default
     if (!cell)
-    {
-        return _fallback;
-    }
-
-    // an explicitly assigned empty string is a value, not an absence
-    if (d_awk_value_tag_of(cell) == D_AWK_VAL_UNINIT)
     {
         return _fallback;
     }
@@ -826,6 +828,33 @@ d_internal_special(
     return d_awk_value_text(cell,
                             NULL,
                             NULL);
+}
+
+/**
+ * @brief Returns a value's text, a number's written as CONVFMT has it.
+ *
+ * @note Every builtin that takes a text, and every pattern and name made by
+ *       an expression, reads its value through this: POSIX converts a number
+ *       by CONVFMT wherever it is not printed.
+ *
+ * @param[in]     _in          the interpreter.
+ * @param[in,out] _cell        the value, which keeps the text.
+ * @param[out]    _out_length  receives the text's length; may be NULL.
+ * @return The text, owned by the cell.
+ */
+static
+const char*
+d_internal_as_text(
+    struct dj_awk_interp* _in,
+    struct dj_awk_value*  _cell,
+    size_t*               _out_length
+)
+{
+    return d_awk_value_text(_cell,
+                            d_internal_special(_in,
+                                               "CONVFMT",
+                                               "%.6g"),
+                            _out_length);
 }
 
 
@@ -882,6 +911,7 @@ d_internal_set_record(
 
     _in->record[_length] = '\0';
     _in->record_length   = _length;
+    _in->record_tag      = D_AWK_VAL_STRNUM;
     _in->record_valid    = true;
     _in->fields_valid    = false;
 
@@ -1114,8 +1144,8 @@ d_internal_split_into(
 
     // an empty separator splits into individual characters.  POSIX leaves
     // this undefined; gawk and one-true-awk both do it, and T.split tests it
-    // four ways.  Without it the regex path below matches empty at offset
-    // zero, makes no progress, and yields the whole string as one field.
+    // four ways.  Without it the regex path below would find only empty
+    // matches, which separate nothing, and yield the whole string as one field.
     if (span == 0)
     {
         for (size_t at = 0; at < _length; ++at)
@@ -1190,10 +1220,13 @@ d_internal_split_into(
             break;
         }
 
-        // an empty match would not advance, so it ends the scan
+        // an empty match separates nothing, as in every awk: the search goes
+        // on a byte past it, so that "[,;]*" separates at each run of them
         if (match.length == 0)
         {
-            break;
+            from = match.start + 1u;
+
+            continue;
         }
 
         // abandon the split when the piece could not be appended
@@ -1360,8 +1393,10 @@ d_internal_ensure_record(
 
     free(buffer);
 
-    // the rebuild must not itself invalidate the fields it came from
+    // the rebuild must not itself invalidate the fields it came from; and a
+    // record a program put together is its string, not input
     _in->fields_valid = true;
+    _in->record_tag   = D_AWK_VAL_STRING;
 
     return ok;
 }
@@ -1441,6 +1476,9 @@ d_internal_invalidate_record(
  * @note Assigning to $0 replaces the record and forces a fresh split; assigning
  *       to a field beyond NF creates the intervening empty fields, which is why
  *       merely *referencing* such a field must not come through here.
+ *       Either keeps the value's type, as a variable does: after $1 = "3.0",
+ *       $1 is a string and not 3, and after $1 = 1 / 3 it is that number,
+ *       though $0 has its text. What $0 is then split into is input again.
  *
  * @param[in,out] _in     the interpreter.
  * @param[in]     _index  the field number; zero means the whole record.
@@ -1462,12 +1500,31 @@ d_internal_set_field(
                                                                    "%.6g"),
                                                 &length);
 
+    const enum dj_awk_value_tag tag    = d_awk_value_tag_of(_value);
+
     // assigning the whole record discards the previous division
     if (_index == 0)
     {
-        return d_internal_set_record(_in,
-                                     text,
-                                     length);
+        const double number = (tag == D_AWK_VAL_NUMBER)
+                            ? d_awk_value_number(_value)
+                            : 0.0;
+
+        // abandon the assignment when the record could not be stored
+        if (!d_internal_set_record(_in,
+                                   text,
+                                   length))
+        {
+            return false;
+        }
+
+        // a host's value is read as input is, by its look
+        if (tag != D_AWK_VAL_EXTERN)
+        {
+            _in->record_tag    = tag;
+            _in->record_number = number;
+        }
+
+        return true;
     }
 
     // abandon the assignment when the record could not be divided
@@ -1488,10 +1545,19 @@ d_internal_set_field(
         }
     }
 
+    struct dj_awk_value* const field = _in->fields[_index - 1u];
+
+    // the value is copied with the text CONVFMT gives it now, which is $0's; a
+    // host's value is taken as the text it has at this moment
+    const bool held = (tag == D_AWK_VAL_EXTERN)
+                    ? d_awk_value_set_input(field,
+                                            text,
+                                            length)
+                    : d_awk_value_copy(field,
+                                       _value);
+
     // abandon the assignment when the field could not be held
-    if (!d_awk_value_set_input(_in->fields[_index - 1u],
-                               text,
-                               length))
+    if (!held)
     {
         return d_internal_fail(_in,
                                "out of memory");
@@ -1558,9 +1624,9 @@ d_internal_regex_of(
     }
 
     size_t            length = 0;
-    const char* const text   = d_awk_value_text(scratch,
-                                                NULL,
-                                                &length);
+    const char* const text   = d_internal_as_text(_in,
+                                                  scratch,
+                                                  &length);
 
     enum dj_regex_status status = D_REGEX_OK;
     struct dj_regex*     regex  = d_regex_compile(text,
@@ -1808,12 +1874,34 @@ d_internal_field_value(
             return false;
         }
 
-        return d_awk_value_set_input(_out,
-                                     _in->record,
-                                     _in->record_length)
-             ? true
-             : d_internal_fail(_in,
-                               "out of memory");
+        bool held = true;
+
+        // the record is read as what it was given, or as input
+        if (_in->record_tag == D_AWK_VAL_NUMBER)
+        {
+            d_awk_value_set_number(_out,
+                                   _in->record_number);
+        }
+        else if (_in->record_tag == D_AWK_VAL_UNINIT)
+        {
+            d_awk_value_set_uninit(_out);
+        }
+        else if (_in->record_tag == D_AWK_VAL_STRING)
+        {
+            held = d_awk_value_set_string(_out,
+                                          _in->record,
+                                          _in->record_length);
+        }
+        else
+        {
+            held = d_awk_value_set_input(_out,
+                                         _in->record,
+                                         _in->record_length);
+        }
+
+        return held ? true
+                    : d_internal_fail(_in,
+                                      "out of memory");
     }
 
     // abandon the read when the record could not be divided
@@ -1830,8 +1918,19 @@ d_internal_field_value(
         return true;
     }
 
+    struct dj_awk_value* const field = _in->fields[_at - 1u];
+
+    // a field assigned a number is that number: the text it keeps is $0's
+    if (d_awk_value_tag_of(field) == D_AWK_VAL_NUMBER)
+    {
+        d_awk_value_set_number(_out,
+                               d_awk_value_number(field));
+
+        return true;
+    }
+
     return d_awk_value_copy(_out,
-                            _in->fields[_at - 1u])
+                            field)
          ? true
          : d_internal_fail(_in,
                            "out of memory");
@@ -2254,6 +2353,98 @@ d_internal_append_formatted(
 }
 
 /**
+ * @brief Appends a text as %s does, but all of it: C's own stops at a NUL,
+ *        which a text of awk's may hold.
+ *
+ * @param[in,out] _in        the interpreter, for the error.
+ * @param[out]    _buffer    the text so far, as d_internal_append_formatted
+ *                           takes it.
+ * @param[in,out] _used      its length.
+ * @param[in,out] _capacity  its capacity.
+ * @param[in]     _spec      the conversion, `%` through the precision, each
+ *                           star's number written in its place.
+ * @param[in]     _text      the text to append.
+ * @param[in]     _length    its length.
+ * @return true if the text was appended; false otherwise, with the error
+ *         raised.
+ */
+static
+bool
+d_internal_append_text(
+    struct dj_awk_interp* _in,
+    char**                _buffer,
+    size_t*               _used,
+    size_t*               _capacity,
+    const char*           _spec,
+    const char*           _text,
+    size_t                _length
+)
+{
+    const char*   at        = &_spec[1];
+    char*         end       = NULL;
+    bool          left      = false;
+    unsigned long width     = 0;
+    unsigned long precision = 0;
+    size_t        shown     = _length;
+
+    // `-` is the one flag that means something to a text
+    while ( (*at != '\0') &&
+            (strchr("-+ #0",
+                    *at) != NULL) )
+    {
+        left = ( (left) ||
+                 (*at == '-') );
+        ++at;
+    }
+
+    width = strtoul(at,
+                    &end,
+                    10);
+
+    // the precision is the most of the text that is shown
+    if (*end == '.')
+    {
+        precision = strtoul(end + 1,
+                            NULL,
+                            10);
+        shown     = (precision < _length) ? (size_t)precision : _length;
+    }
+
+    // a width past an int's range is one the C library refuses too
+    if (width > (unsigned long)INT_MAX)
+    {
+        return d_internal_fail(_in,
+                               "printf: a conversion could not be "
+                               "rendered");
+    }
+
+    const size_t padding = ((size_t)width > shown) ? (size_t)width - shown
+                                                   : 0u;
+
+    // abandon the conversion when the text could not grow
+    if (!d_internal_grow(_in,
+                         _buffer,
+                         _capacity,
+                         *_used + shown + padding + 1u))
+    {
+        return false;
+    }
+
+    char* const out = &(*_buffer)[*_used];
+
+    memset(out + ((left) ? shown : 0u),
+           ' ',
+           padding);
+    memcpy(out + ((left) ? 0u : padding),
+           _text,
+           shown);
+    out[shown + padding] = '\0';
+    *_used += shown + padding;
+
+    return true;
+}
+
+/**
  * @brief Renders %d, %i, %o, %u, %x or %X.
  *
  * @note A value outside what a long long, or for the unsigned conversions an
@@ -2433,9 +2624,9 @@ d_internal_format(
     }
 
     size_t            fmt_length = 0;
-    const char* const format     = d_awk_value_text(fmt_cell,
-                                                    NULL,
-                                                    &fmt_length);
+    const char* const format     = d_internal_as_text(_in,
+                                                      fmt_cell,
+                                                      &fmt_length);
 
     char*  out      = NULL;
     size_t used     = 0;
@@ -2503,13 +2694,25 @@ d_internal_format(
                     break;
                 }
 
-                spec_length += (size_t)snprintf(
-                    &spec[spec_length],
-                    sizeof(spec) - spec_length,
-                    "%d",
-                    d_internal_star(d_awk_value_number(cell)));
+                const int star = d_internal_star(d_awk_value_number(cell));
+
                 d_internal_release(_in,
                                    cell);
+
+                // a negative precision is none, as in C; a negative width is
+                // the flag `-` and the width, which is how it is written
+                if ( (star < 0) &&
+                     (spec[spec_length - 1u] == '.') )
+                {
+                    spec_length--;
+                }
+                else
+                {
+                    spec_length += (size_t)snprintf(&spec[spec_length],
+                                                    sizeof(spec) - spec_length,
+                                                    "%d",
+                                                    star);
+                }
             }
             else
             {
@@ -2647,21 +2850,19 @@ d_internal_format(
 
             default:
             {
-                const char* const text =
-                    d_awk_value_text(cell,
-                                     d_internal_special(_in,
-                                                        "CONVFMT",
-                                                        "%.6g"),
-                                     NULL);
+                size_t            length = 0;
+                const char* const text   = d_internal_as_text(_in,
+                                                              cell,
+                                                              &length);
 
-                spec[spec_length++] = 's';
-                spec[spec_length]   = '\0';
-                ok = d_internal_append_formatted(_in,
-                                                 &out,
-                                                 &used,
-                                                 &capacity,
-                                                 spec,
-                                                 text);
+                spec[spec_length] = '\0';
+                ok = d_internal_append_text(_in,
+                                            &out,
+                                            &used,
+                                            &capacity,
+                                            spec,
+                                            text,
+                                            length);
                 break;
             }
         }
@@ -2787,9 +2988,9 @@ d_internal_substitute(
 
     size_t            repl_length = 0;
     const char* const replacement = ok
-                                  ? d_awk_value_text(repl_cell,
-                                                     NULL,
-                                                     &repl_length)
+                                  ? d_internal_as_text(_in,
+                                                       repl_cell,
+                                                       &repl_length)
                                   : "";
     size_t            text_length = 0;
     const char* const text        = ok
@@ -3149,9 +3350,9 @@ d_internal_builtin(
                 ok        = d_internal_eval(_in,
                                             _node->list[2],
                                             sep_cell);
-                separator = d_awk_value_text(sep_cell,
-                                             NULL,
-                                             NULL);
+                separator = d_internal_as_text(_in,
+                                               sep_cell,
+                                               NULL);
             }
         }
 
@@ -3167,9 +3368,9 @@ d_internal_builtin(
         if (ok)
         {
             size_t            length = 0;
-            const char* const text   = d_awk_value_text(text_cell,
-                                                        NULL,
-                                                        &length);
+            const char* const text   = d_internal_as_text(_in,
+                                                          text_cell,
+                                                          &length);
 
             d_awk_array_clear(target.array);
             ok = d_internal_split_into(_in,
@@ -3221,9 +3422,9 @@ d_internal_builtin(
         if (regex)
         {
             size_t                length = 0;
-            const char* const     text   = d_awk_value_text(subject,
-                                                            NULL,
-                                                            &length);
+            const char* const     text   = d_internal_as_text(_in,
+                                                              subject,
+                                                              &length);
             struct dj_regex_match match  = { 0, 0 };
             const bool            found  = d_regex_search(regex,
                                                           text,
@@ -3416,12 +3617,12 @@ d_internal_builtin(
     {
         size_t            hay_length = 0;
         size_t            pin_length = 0;
-        const char* const hay        = d_awk_value_text(args[0],
-                                                        NULL,
-                                                        &hay_length);
-        const char* const pin        = d_awk_value_text(args[1],
-                                                        NULL,
-                                                        &pin_length);
+        const char* const hay        = d_internal_as_text(_in,
+                                                          args[0],
+                                                          &hay_length);
+        const char* const pin        = d_internal_as_text(_in,
+                                                          args[1],
+                                                          &pin_length);
         double            found      = 0.0;
 
         // an empty needle is found at the first position
@@ -3446,9 +3647,9 @@ d_internal_builtin(
                     "toupper") == 0)
     {
         size_t            length = 0;
-        const char* const text   = d_awk_value_text(args[0],
-                                                    NULL,
-                                                    &length);
+        const char* const text   = d_internal_as_text(_in,
+                                                      args[0],
+                                                      &length);
         char*             copy   = malloc(length + 1u);
 
         ok = (copy != NULL);
@@ -3473,9 +3674,9 @@ d_internal_builtin(
                     "tolower") == 0)
     {
         size_t            length = 0;
-        const char* const text   = d_awk_value_text(args[0],
-                                                    NULL,
-                                                    &length);
+        const char* const text   = d_internal_as_text(_in,
+                                                      args[0],
+                                                      &length);
         char*             copy   = malloc(length + 1u);
 
         ok = (copy != NULL);
@@ -3550,7 +3751,8 @@ d_internal_builtin(
     {
         const unsigned previous = _in->seed;
 
-        _in->seed = (count > 0) ? (unsigned)first : (unsigned)0;
+        // no seed is the time of day, so each run differs
+        _in->seed = (count > 0) ? (unsigned)first : (unsigned)time(NULL);
         srand(_in->seed);
 
         // POSIX returns the PREVIOUS seed, which is easy to get wrong
@@ -3563,9 +3765,9 @@ d_internal_builtin(
         d_awk_value_set_number(
             _out,
             (double)d_internal_stream_close(_in,
-                                            d_awk_value_text(args[0],
-                                                             NULL,
-                                                             NULL)));
+                                            d_internal_as_text(_in,
+                                                               args[0],
+                                                               NULL)));
     }
     else if (strcmp(name,
                     "fflush") == 0)
@@ -3574,9 +3776,9 @@ d_internal_builtin(
             _out,
             (double)d_internal_stream_flush(
                 _in,
-                (count > 0) ? d_awk_value_text(args[0],
-                                               NULL,
-                                               NULL) : NULL));
+                (count > 0) ? d_internal_as_text(_in,
+                                                 args[0],
+                                                 NULL) : NULL));
     }
     else if (strcmp(name,
                     "system") == 0)
@@ -3586,13 +3788,19 @@ d_internal_builtin(
         (void)fflush(stdout);
         (void)fflush(stderr);
 
-        const int status = system(d_awk_value_text(args[0],
-                                                   NULL,
-                                                   NULL));
+        const int status = system(d_internal_as_text(_in,
+                                                     args[0],
+                                                     NULL));
+        const int signal = status & 0x7F;
 
+        // a command that a signal ended gives 256 and the signal, as in
+        // gawk, mawk and the one true awk, and not the 0 of a success
         d_awk_value_set_number(_out,
-                               (status < 0) ? -1.0
-                                            : (double)((status >> 8) & 0xFF));
+                               (status < 0)
+                               ? -1.0
+                               : ( (signal != 0)
+                                   ? (double)(256 + signal)
+                                   : (double)((status >> 8) & 0xFF) ));
     }
     else
     {
@@ -3919,8 +4127,11 @@ d_internal_call(
         // callee uses it.  A name already holding an array binds by
         // reference; a name holding nothing yet binds BOTH ways, so the slot
         // stays untyped and whichever the callee does is right.  Only a name
-        // already holding a scalar is passed purely by value.
-        if (argument->kind == D_AWK_N_VAR)
+        // already holding a scalar is passed purely by value - and NF, which
+        // holds nothing because it is computed, and is a number all the same.
+        if ( (argument->kind == D_AWK_N_VAR) &&
+             (strcmp(argument->text,
+                     "NF") != 0) )
         {
             size_t                    outer_at = 0;
             struct dj_internal_frame* outer    =
@@ -5186,9 +5397,9 @@ d_internal_output(
                                              : D_INTERNAL_STREAM_OUT_FILE);
 
         sink = d_internal_stream_open(_in,
-                                      d_awk_value_text(name,
-                                                       NULL,
-                                                       NULL),
+                                      d_internal_as_text(_in,
+                                                         name,
+                                                         NULL),
                                       kind);
         d_internal_release(_in,
                            name);
@@ -6943,9 +7154,9 @@ d_internal_getline(
         }
 
         size_t            length = 0;
-        const char* const text   = d_awk_value_text(name,
-                                                    NULL,
-                                                    &length);
+        const char* const text   = d_internal_as_text(_in,
+                                                      name,
+                                                      &length);
 
         stream = d_internal_stream_open(_in,
                                         text,

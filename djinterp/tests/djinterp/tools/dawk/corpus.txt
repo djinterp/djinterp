@@ -105,3 +105,23 @@ BEGIN { RS="^[a-z]" } { printf "<%s>", $0 } END { print "" }
 BEGIN { RS="\n\n*" } { print FNR, NF, $0 }
 BEGIN { RS="c\n|s$" } { printf "<%s>", $0 } END { print "" }
 NR == 2 { RS = "[xp] " } { printf "<%s>", $0 } END { print "" }
+
+# A number used as text goes by CONVFMT, whichever builtin uses it.
+BEGIN { CONVFMT = "%.2f"; x = 3.14159265; print index(x, "14"), index(x, "59"), length(x), toupper(x) }
+BEGIN { CONVFMT = "%.2f"; x = 3.14159265; print split(x, a, "."), a[2], match(x, /9/), ("3.14" ~ x) }
+# A separator that can match nothing separates where it matches something.
+BEGIN { n = split("a,b;,c", a, /[,;]*/); print n, a[1], a[2], a[3] }
+BEGIN { FS = " *" } { print NF, $1, $NF }
+# A special variable assigned nothing is nothing.
+BEGIN { ORS = z; print 1, 2; OFS = z; print 3, 4 }
+BEGIN { print 2^53, 2^63, -2^63 }
+BEGIN { print system("exit 3"), system("kill -9 $$") }
+# NF is passed to a function as the number it is.
+function last(n) { return $n } { print last(NF), NF }
+# A field, and $0, keep the type of what is assigned to them.
+{ $1 = "3.0"; print ($1 == 3); $1 = 3.14159265; print ($1 == 3.14159265), $1 }
+{ $5 = "0"; if ($5) print "t"; else print "f"; $5 = 0; if ($5) print "t"; else print "f" }
+{ $0 = "3.0"; print ($0 == 3), ($1 == 3); $2 = $1; print ($2 == 3) }
+# A line's end before a number is a space like another.
+BEGIN { RS = "[x1]" } { s += $0; t = t " " ($0 == 2) } END { print s, t }
+BEGIN { print "\n7" + 1, "\r8" + 1, "\f9x" + 1 }

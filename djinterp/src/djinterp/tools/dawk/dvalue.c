@@ -14,14 +14,14 @@
 * path:      /src/djinterp/tools/dawk/dvalue.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.19
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/tools/dawk/dvalue.h"  // corresponding header
 // std
-#include <math.h>    // isnan, isinf, floor
+#include <math.h>    // isnan, isinf, ceil, floor
 #include <stdio.h>   // snprintf
 #include <stdlib.h>  // malloc, realloc, free, strtod
-#include <string.h>  // memcmp, memcpy, memset
+#include <string.h>  // memchr, memcmp, memcpy, memset, strchr, strlen, strspn
 // djinterp
 #include "../../../../inc/djinterp/c/util/dhash.h"  // d_hash_fnv1a64_bytes
 
@@ -93,10 +93,30 @@ struct dj_awk_array
 //==============================================================================
 
 /**
+ * @brief Whether a byte may stand before a number, or after one, and leave
+ *        its text a number: any space of C's, as atof passes over, which
+ *        POSIX has awk convert by. With RS a `;`, a record's first field may
+ *        begin with the line's end that the last record had after it.
+ *
+ * @param[in] _byte  the byte.
+ * @return true if it may; false otherwise.
+ */
+static
+bool
+d_internal_is_space(
+    char _byte
+)
+{
+    return ( (_byte == ' ') ||
+             ( (_byte >= '\t') &&
+               (_byte <= '\r') ) );
+}
+
+/**
  * @brief Consumes the longest prefix of a byte string having awk's numeric
  *        shape.
  *
- * @note The accepted shape is optional blanks, an optional sign, then either
+ * @note The accepted shape is optional spaces, an optional sign, then either
  *       digits with an optional fraction or a fraction alone, then an optional
  *       exponent. Hexadecimal, `inf` and `nan` are rejected on purpose: strtod
  *       accepts all three and POSIX awk treats none of them as numeric.
@@ -105,11 +125,11 @@ struct dj_awk_array
  * @param[in]  _length        the number of bytes available.
  * @param[out] _out_number    receives the value; zero when nothing was
  *                            consumed.
- * @param[out] _out_consumed  receives the number of bytes consumed, blanks
+ * @param[out] _out_consumed  receives the number of bytes consumed, spaces
  *                            included.
  * @return true if a number was consumed; false otherwise.
  *
- * Long as a number's blanks, sign, integer part, fraction and exponent are each
+ * Long as a number's spaces, sign, integer part, fraction and exponent are each
  * scanned in turn.
  */
 static
@@ -133,10 +153,9 @@ d_internal_scan(
 
     size_t at = 0;
 
-    // leading blanks belong to the prefix but do not make it numeric
-    while ( (at < _length)          &&
-            ( (_text[at] == ' ')  ||
-              (_text[at] == '\t') ) )
+    // leading spaces belong to the prefix but do not make it numeric
+    while ( (at < _length) &&
+            (d_internal_is_space(_text[at])) )
     {
         at++;
     }
@@ -265,10 +284,9 @@ d_awk_looks_numeric(
         return false;
     }
 
-    // trailing blanks are permitted, anything else is not
-    while ( (consumed < _length)          &&
-            ( (_text[consumed] == ' ')  ||
-              (_text[consumed] == '\t') ) )
+    // trailing spaces are permitted, anything else is not
+    while ( (consumed < _length) &&
+            (d_internal_is_space(_text[consumed])) )
     {
         consumed++;
     }
@@ -309,12 +327,121 @@ d_awk_text_to_number(
     return number;
 }
 
+// dj_internal_format_use
+//   enum: what a number's format, CONVFMT or OFMT, can be given: DOUBLE, a
+// double, by its one conversion or none; WHOLE, a whole number, by its one %d
+// or %i; OTHER, nothing C's printf defines.
+enum dj_internal_format_use
+{
+    D_INTERNAL_FORMAT_DOUBLE = 0,
+    D_INTERNAL_FORMAT_WHOLE  = 1,
+    D_INTERNAL_FORMAT_OTHER  = 2
+};
+
+/**
+ * @brief Reads what a number's format can be given.
+ *
+ * @param[in]  _format    the format.
+ * @param[out] _whole     receives, for D_INTERNAL_FORMAT_WHOLE, the format
+ *                        with .0f for its d or i, which renders a whole
+ *                        double as they would.
+ * @param[in]  _capacity  the size of `_whole`.
+ * @return enum dj_internal_format_use; D_INTERNAL_FORMAT_OTHER too for a %d
+ *         with a precision or a `#`, or in a format `_whole` cannot hold.
+ */
+static
+enum dj_internal_format_use
+d_internal_format_use(
+    const char* _format,
+    char*       _whole,
+    size_t      _capacity
+)
+{
+    const size_t                length = strlen(_format);
+    enum dj_internal_format_use use    = D_INTERNAL_FORMAT_DOUBLE;
+    size_t                      at     = 0;
+    bool                        found  = false;
+
+    while (at < length)
+    {
+        const size_t start = at;
+
+        // only a `%` is more than itself, and `%%` is one too
+        if ( (_format[at] != '%') ||
+             (_format[at + 1u] == '%') )
+        {
+            at += (_format[at] == '%') ? 2u : 1u;
+
+            continue;
+        }
+
+        // the flags, the width, the precision, then the letter
+        at += 1u;
+        at += strspn(&_format[at],
+                     "-+ #0");
+        at += strspn(&_format[at],
+                     "0123456789");
+
+        const bool plain = ( (_format[at] != '.') &&
+                             (memchr(&_format[start],
+                                     '#',
+                                     at - start) == NULL) );
+
+        if (_format[at] == '.')
+        {
+            at += 1u;
+            at += strspn(&_format[at],
+                         "0123456789");
+        }
+
+        // there is one number to give, and a conversion has its letter
+        if ( (found) ||
+             (_format[at] == '\0') )
+        {
+            return D_INTERNAL_FORMAT_OTHER;
+        }
+
+        found = true;
+
+        // %d and %i, which a whole double can stand in for
+        if ( ( (_format[at] == 'd') ||
+               (_format[at] == 'i') )  &&
+             (plain)                   &&
+             ((length + 3u) <= _capacity) )
+        {
+            memcpy(_whole,
+                   _format,
+                   at);
+            memcpy(&_whole[at],
+                   ".0f",
+                   3u);
+            memcpy(&_whole[at + 3u],
+                   &_format[at + 1u],
+                   length - at);
+            use = D_INTERNAL_FORMAT_WHOLE;
+        }
+        else if (strchr("aAeEfFgG",
+                        _format[at]) == NULL)
+        {
+            return D_INTERNAL_FORMAT_OTHER;
+        }
+
+        at += 1u;
+    }
+
+    return use;
+}
+
 /*
 d_awk_number_to_text
   Renders a number into a caller-supplied buffer.
 NOTE:
   POSIX requires an integral value to convert as an integer whatever CONVFMT
   says, so the format applies only to values with a fractional part.
+  A format that is not for one double is not given one: POSIX leaves it
+unspecified, but C's printf would read the number as an address for "%s", and
+write to one for "%n". %d and %i take the number's whole part, as in gawk and
+mawk; for any other the default format stands in.
 */
 size_t
 d_awk_number_to_text(
@@ -331,7 +458,10 @@ d_awk_number_to_text(
         return 0;
     }
 
-    int written = 0;
+    int         written   = 0;
+    char        whole[64] = {0};
+    double      number    = _number;
+    const char* format    = (_format) ? _format : D_AWK_CONVFMT_DEFAULT;
 
     // the exceptional values have fixed spellings rather than a format
     if (isnan(_number))
@@ -347,25 +477,55 @@ d_awk_number_to_text(
                            (_number < 0.0) ? "-inf" : "inf");
     }
     else if ( (_number == floor(_number))          &&
-              (_number >= -9223372036854775296.0)  &&
-              (_number <= 9223372036854775296.0) )
+              (_number >= -9223372036854775808.0)  &&
+              (_number <   9223372036854775808.0) )
     {
         // POSIX renders an integral value as if by %d, and that holds past
         // 2^53 where a double can no longer represent every integer: 1e17 is
-        // still integral and prints in full.  The bound is the largest double
-        // that converts to long long without undefined behaviour, not the
-        // largest exactly representable integer.
+        // still integral and prints in full.  The bounds are long long's own,
+        // powers of two that a double holds exactly: from -2^63 to below 2^63
+        // converts, and 2^63 itself does not.
         written = snprintf(_buffer,
                            _capacity,
                            "%lld",
                            (long long)_number);
     }
-    else
+    else if ( (_number == floor(_number))         &&
+              (_number >= 9223372036854775808.0)  &&
+              (_number < 18446744073709551616.0) )
     {
+        // from 2^63 to below 2^64 an unsigned long long holds it, and it
+        // prints in full too
         written = snprintf(_buffer,
                            _capacity,
-                           (_format ? _format : D_AWK_CONVFMT_DEFAULT),
-                           _number);
+                           "%llu",
+                           (unsigned long long)_number);
+    }
+    else
+    {
+        switch (d_internal_format_use(format,
+                                      whole,
+                                      sizeof(whole)))
+        {
+            // adding 0 makes the whole part of -0.5 a 0 with no sign
+            case D_INTERNAL_FORMAT_WHOLE:
+                format = whole;
+                number = ( (_number < 0.0) ? ceil(_number)
+                                           : floor(_number) ) + 0.0;
+                break;
+
+            case D_INTERNAL_FORMAT_OTHER:
+                format = D_AWK_CONVFMT_DEFAULT;
+                break;
+
+            default:
+                break;
+        }
+
+        written = snprintf(_buffer,
+                           _capacity,
+                           format,
+                           number);
     }
 
     // a truncated or failed rendering reports what actually fits
