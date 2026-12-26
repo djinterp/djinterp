@@ -8,7 +8,7 @@
 * path:      /tests/djinterp/modules/parse/cpp/css/css_tests_selector.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 // djinterp
@@ -243,7 +243,8 @@ the selector, and is not taken for its end, which would widen it.
   - `a[x=]`, `a:not(` and `a..b` fail where they stand,
   - so does a stray character after a compound,
   - `:not` takes a compound, not a chain,
-  - `#` and `.` need a name.
+  - `#` and `.` need a name,
+  - a type selector and `*` come first in their compound, or not at all.
 */
 bool
 tests_css_selector_malformed()
@@ -258,7 +259,11 @@ tests_css_selector_malformed()
         "#",
         ".",
         "a[",
-        "a b["
+        "a b[",
+        "[x]a",
+        "#i*",
+        ".c/**/a",
+        ":not([x]a)"
     };
     dc::ast::DCssSelectorList list;
 
@@ -267,6 +272,74 @@ tests_css_selector_malformed()
     {
         D_CS_CHECK(!cs_selectors(text, list));
     }
+
+    return true;
+}
+
+/*
+tests_css_selector_comments
+  Verifies that a comment in a selector is nothing: neither a combinator
+nor an end. One directly after a simple selector dropped the rule before.
+  Tests the following:
+  - `a`, a comment and `.c` are one compound of two, and a comment at the end
+    adds nothing,
+  - whitespace beside a comment is a descendant combinator all the same,
+  - a comment before a combinator, and after one, leaves it be.
+*/
+bool
+tests_css_selector_comments()
+{
+    dc::ast::DCssSelectorList list;
+
+    D_CS_CHECK(cs_selectors("a/* b */.c/**/", list));
+    D_CS_CHECK(list.m_selectors[0].m_head.m_simples.size() == 2u);
+    D_CS_CHECK(list.m_selectors[0].m_tail.empty());
+
+    D_CS_CHECK(cs_selectors("a/**/ b", list));
+    D_CS_CHECK(list.m_selectors[0].m_tail.size() == 1u);
+    D_CS_CHECK(list.m_selectors[0].m_tail[0].m_combinator
+                   == dc::ast::DCssCombinatorDescendant);
+
+    D_CS_CHECK(cs_selectors("a/**/>/**/b", list));
+    D_CS_CHECK(list.m_selectors[0].m_tail.size() == 1u);
+    D_CS_CHECK(list.m_selectors[0].m_tail[0].m_combinator
+                   == dc::ast::DCssCombinatorChild);
+
+    return true;
+}
+
+/*
+tests_css_selector_one_colon
+  Verifies that the four pseudo-elements CSS 2 wrote with one colon are
+pseudo-elements so written. They were pseudo-classes, of a class's weight.
+  Tests the following:
+  - `:before`, `:after`, `:first-line` and `:first-letter`, in any case,
+    have the kind and the specificity of `::before` and the rest,
+  - `:hover` and `:first-child` stay pseudo-classes.
+*/
+bool
+tests_css_selector_one_colon()
+{
+    const char* const elements[] =
+    {
+        "p:before",
+        "p:AFTER",
+        "p:first-line",
+        "p:first-letter"
+    };
+    dc::ast::DCssSelectorList list;
+
+    // each is an element's part, and counts as one
+    for (const char* text : elements)
+    {
+        D_CS_CHECK(cs_selectors(text, list));
+        D_CS_CHECK(list.m_selectors[0].m_head.m_simples[1].m_kind
+                       == dc::ast::DCssSimpleKindPseudoElement);
+        D_CS_CHECK(list.m_selectors[0].m_specificity == 0x000002u);
+    }
+
+    D_CS_CHECK(cs_selectors("p:hover:first-child", list));
+    D_CS_CHECK(list.m_selectors[0].m_specificity == 0x000201u);
 
     return true;
 }

@@ -219,6 +219,8 @@ bool tests_css_selector_combinators();
 bool tests_css_selector_specificity();
 bool tests_css_selector_lists();
 bool tests_css_selector_malformed();
+bool tests_css_selector_comments();
+bool tests_css_selector_one_colon();
 bool tests_css_value_kinds();
 bool tests_css_value_calc();
 bool tests_css_value_url();
@@ -234,6 +236,8 @@ bool tests_css_names_empty_values();
 bool tests_css_sheet_rules();
 bool tests_css_sheet_at_rules();
 bool tests_css_sheet_recovery();
+bool tests_css_sheet_declarations();
+bool tests_css_sheet_blocks();
 bool tests_css_sheet_end_of_input();
 bool tests_css_match_simple();
 bool tests_css_match_attributes();
@@ -286,6 +290,12 @@ css_spec()
                       "A simple selector that starts and does not finish "
                       "fails the selector rather than ending it early.",
                       &tests_css_selector_malformed },
+                    { "tests_css_selector_comments",
+                      "A comment in a selector is nothing.",
+                      &tests_css_selector_comments },
+                    { "tests_css_selector_one_colon",
+                      "CSS 2's four pseudo-elements, with one colon.",
+                      &tests_css_selector_one_colon },
                 }
             },
             dt::DBlockSpec{
@@ -362,6 +372,14 @@ css_spec()
                       "A rule that does not parse is dropped and the rules "
                       "around it, inside an at-rule too, stay where they are.",
                       &tests_css_sheet_recovery },
+                    { "tests_css_sheet_declarations",
+                      "A declaration that does not read is dropped whole, in "
+                      "a rule and in a style attribute.",
+                      &tests_css_sheet_declarations },
+                    { "tests_css_sheet_blocks",
+                      "What does not parse is dropped to the end of its own "
+                      "block.",
+                      &tests_css_sheet_blocks },
                     { "tests_css_sheet_end_of_input",
                       "A block the input ends inside is closed there.",
                       &tests_css_sheet_end_of_input },

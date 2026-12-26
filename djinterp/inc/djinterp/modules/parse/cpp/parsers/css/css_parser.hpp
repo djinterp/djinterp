@@ -565,6 +565,34 @@ NS_INTERNAL
         return;
     }
 
+    // skip_comments
+    //   function: advances past any comments at the cursor, and not
+    // past whitespace, where a selector tells the two apart.
+    inline
+    void skip_comments(
+        DTextParseState& _s
+    )
+    {
+        // each comment, one directly after another
+        while ( (_s.peek() == '/') &&
+                (_s.peek_at(1) == '*') )
+        {
+            _s.advance_tracking(2);
+
+            // to its end, or the input's
+            while ( (!_s.at_end())          &&
+                    ( (_s.peek() != '*') ||
+                      (_s.peek_at(1) != '/') ) )
+            {
+                _s.advance_tracking(1);
+            }
+
+            _s.advance_tracking(2);
+        }
+
+        return;
+    }
+
     // ---- identifier ------------------------------------------
 
     // parse_ident
@@ -622,10 +650,13 @@ NS_INTERNAL
     // lines, as CSS reads a string.
     //
     //   The literal opens with '"' or '\''. When the current char
-    // is neither, a failure is returned with the state unchanged.
+    // is neither, a failure is returned with the state unchanged. One
+    // the input ends inside fails too, unless _ends_with_input, when
+    // the end closes it, as CSS closes a value's.
     inline
     DParseResult<std::string> parse_string(
-        DTextParseState& _s
+        DTextParseState& _s,
+        bool             _ends_with_input = false
     )
     {
         std::string out;
@@ -704,6 +735,11 @@ NS_INTERNAL
 
             out += c;
             _s.advance_tracking(1);
+        }
+
+        if (_ends_with_input)
+        {
+            return DParseResult<std::string>(out);
         }
 
         return DParseResult<std::string>::make_error(
@@ -917,15 +953,17 @@ NS_INTERNAL
 
     // parse_string_value
     //   function: consumes a quoted string as a string component,
-    // its quotes removed and its escapes read.
+    // its quotes removed and its escapes read; the end of the input
+    // closes one it is in.
     inline
     DParseResult<ast::DCssValue> parse_string_value(
         DTextParseState& _s
     )
     {
-        auto text = parse_string(_s);
+        auto text = parse_string(_s,
+                                 true);
 
-        // a string that does not close
+        // a string a line's end breaks off
         if (!text.ok())
         {
             return DParseResult<ast::DCssValue>(text.error());
@@ -974,7 +1012,8 @@ NS_INTERNAL
     //   function: consumes the arguments of a call whose `(` the
     // caller has consumed, and its `)`, as a function component
     // named _name: a function's name, or empty for a parenthesised
-    // group such as a media query's `(min-width: 600px)`.
+    // group such as a media query's `(min-width: 600px)`. The end of
+    // the input closes one it is in, as it closes a block.
     inline
     DParseResult<ast::DCssValue> parse_call_value(
         DTextParseState&   _s,
@@ -995,8 +1034,8 @@ NS_INTERNAL
 
         skip_ws_and_comments(_s);
 
-        // the call is not closed
-        if ( (_s.at_end())          ||
+        // the call is not closed, by its `)` or by the input's end
+        if ( (!_s.at_end()) &&
              (_s.peek() != ')') )
         {
             return DParseResult<ast::DCssValue>::make_error(
@@ -1024,7 +1063,8 @@ NS_INTERNAL
     // holding the URL, as `url("...")` gives it. Spaces may stand
     // around the URL but not inside it, and it holds no quote or
     // `(`; a `\` reads an escape, as CSS reads an unquoted URL, and
-    // one before a line's end fails it.
+    // one before a line's end fails it. The end of the input closes
+    // it, as it closes a call.
     inline
     DParseResult<ast::DCssValue> parse_url_value(
         DTextParseState&   _s,
@@ -1071,8 +1111,8 @@ NS_INTERNAL
 
         skip_ws_and_comments(_s);
 
-        // the URL is not closed
-        if ( (_s.at_end())          ||
+        // the URL is not closed, by its `)` or by the input's end
+        if ( (!_s.at_end()) &&
              (_s.peek() != ')') )
         {
             return DParseResult<ast::DCssValue>::make_error(
@@ -1581,6 +1621,13 @@ NS_INTERNAL
             ast::DCssSimpleSelector ss;
             ss.m_name = ascii_lower(id.value());
 
+            // the four pseudo-elements CSS 2 wrote with one colon
+            is_element = ( (is_element)                              ||
+                           (ss.m_name == std::string("before"))      ||
+                           (ss.m_name == std::string("after"))       ||
+                           (ss.m_name == std::string("first-line"))  ||
+                           (ss.m_name == std::string("first-letter")) );
+
             // :not(...) is a special-cased pseudo-class that
             // hosts a nested compound selector.
             if ( (!is_element)                      &&
@@ -1712,8 +1759,9 @@ NS_INTERNAL
 
     // parse_compound
     //   function: consumes one or more simple selectors with no
-    // whitespace between them.  Fails if no simple selector is
-    // present at the current position.
+    // whitespace between them; a comment between them is nothing.
+    // Fails if no simple selector is present at the current position,
+    // or if a type selector or `*` stands anywhere but first.
     inline
     DParseResult<ast::DCssCompoundSelector> parse_compound(
         DTextParseState& _s
@@ -1735,6 +1783,8 @@ NS_INTERNAL
         // boundary is hit (whitespace, combinator, comma, '{', ...)
         for (;;)
         {
+            skip_comments(_s);
+
             if (_s.at_end())
             {
                 break;
@@ -1753,6 +1803,17 @@ NS_INTERNAL
                  (c == ')') )
             {
                 break;
+            }
+
+            // a type selector, or `*`, comes first or not at all
+            if ( (c == '*') ||
+                 (starts_ident(_s)) )
+            {
+                return DParseResult<ast::DCssCompoundSelector>::make_error(
+                    parse::DParseStatusFailure,
+                    _s.m_offset,
+                    "a type selector after another in its compound"
+                );
             }
 
             auto next = parse_simple(_s);
@@ -2023,43 +2084,158 @@ NS_INTERNAL
 
     // ---- declaration block -----------------------------------
 
-    // skip_to_recovery_point
-    //   function: advances past the next ';' or '}' (whichever
-    // comes first) for error-recovery in a declaration block.
+    // skip_name
+    //   function: consumes an identifier, and after `url` an unquoted
+    // URL whole, whose quotes and `;` are its own, up to its `)`.
     inline
-    void skip_to_recovery_point(
+    void skip_name(
         DTextParseState& _s
     )
     {
-        while (!_s.at_end())
+        const bool is_url = ascii_iequals(parse_ident(_s).value(),
+                                          "url");
+
+        // a name alone, or another function's
+        if ( (!is_url) ||
+             (_s.peek() != '(') )
         {
-            char c = _s.peek();
+            return;
+        }
 
-            if (c == ';')
+        DTextParseState after = _s;
+
+        after.advance_tracking(1);
+        skip_ws_and_comments(after);
+
+        // a quoted URL is a string, which the caller reads
+        if ( (after.peek() == '"')   ||
+             (after.peek() == '\'') )
+        {
+            return;
+        }
+
+        // to the URL's `)`, an escaped one passed over
+        while ( (!_s.at_end()) &&
+                (_s.peek() != ')') )
+        {
+            _s.advance_tracking((_s.peek() == '\\') ? 2u : 1u);
+        }
+
+        _s.advance_tracking(1);
+
+        return;
+    }
+
+    // skip_declaration
+    //   function: consumes a declaration that does not read, up to and
+    // not past the `;` that ends it, as CSS drops one: a `;` in a
+    // string, a comment, a URL, or brackets of any kind is not its end.
+    // In a block, a `}` that closes none of the declaration's own ends
+    // it too, brackets left open or not; outside one, a `}` is a part
+    // of it like any other.
+    inline
+    void skip_declaration(
+        DTextParseState& _s,
+        bool             _in_block
+    )
+    {
+        std::string open;
+        std::size_t braces = 0u;
+
+        for (;;)
+        {
+            skip_ws_and_comments(_s);
+
+            // the input, or the declaration, ends
+            if ( (_s.at_end())       ||
+                 ( (_s.peek() == ';')  &&
+                   (open.empty()) )  ||
+                 ( (_s.peek() == '}')  &&
+                   (_in_block)         &&
+                   (braces == 0u) ) )
             {
-                _s.advance_tracking(1);
-
                 return;
             }
 
-            if (c == '}')
-            {
-                // do not consume '}' - caller handles it
-                return;
-            }
+            const char c = _s.peek();
 
-            // tolerate strings and parens to avoid skipping into
-            // a brace that lives inside a quoted value
-            if ( (c == '"') ||
+            // a string, and a name, read whole
+            if ( (c == '"')   ||
                  (c == '\'') )
             {
-                auto _ = parse_string(_s);
-                (void)_;
+                (void)parse_string(_s);
+
                 continue;
+            }
+
+            if (starts_ident(_s))
+            {
+                skip_name(_s);
+
+                continue;
+            }
+
+            // a bracket opens, and is known by what closes it
+            if ( (c == '(')  ||
+                 (c == '[')  ||
+                 (c == '{') )
+            {
+                open   += (c == '(') ? ')' : ( (c == '[') ? ']' : '}' );
+                braces += (c == '{') ? 1u : 0u;
+            }
+
+            // a `}` closes its `{`, and whatever is open within it
+            while ( (c == '}')     &&
+                    (braces > 0u)  &&
+                    (open[open.size() - 1u] != '}') )
+            {
+                open.erase(open.size() - 1u);
+            }
+
+            // the last bracket open closes
+            if ( (!open.empty()) &&
+                 (open[open.size() - 1u] == c) )
+            {
+                open.erase(open.size() - 1u);
+                braces -= (c == '}') ? 1u : 0u;
             }
 
             _s.advance_tracking(1);
         }
+    }
+
+    // read_declaration
+    //   function: consumes one declaration, up to and not past the `;`,
+    // or the end of its block or of the input, that ends it, and adds
+    // it to _out. One that does not read, or that ends before those, as
+    // `b: c !important d` does, is dropped whole.
+    inline
+    void read_declaration(
+        DTextParseState&                   _s,
+        std::vector<ast::DCssDeclaration>& _out,
+        bool                               _in_block
+    )
+    {
+        const DTextParseState start = _s;
+        auto                  decl  = parse_declaration(_s);
+
+        skip_ws_and_comments(_s);
+
+        // read, and to its end
+        if ( (decl.ok()) &&
+             ( (_s.at_end())       ||
+               (_s.peek() == ';')  ||
+               ( (_s.peek() == '}') &&
+                 (_in_block) ) ) )
+        {
+            _out.push_back(decl.value());
+
+            return;
+        }
+
+        _s = start;
+        skip_declaration(_s,
+                         _in_block);
 
         return;
     }
@@ -2112,25 +2288,9 @@ NS_INTERNAL
                 continue;
             }
 
-            auto decl = parse_declaration(_s);
-
-            if (decl.ok())
-            {
-                decls.push_back(decl.value());
-            }
-            else
-            {
-                // recover: skip to ';' or '}' and continue
-                skip_to_recovery_point(_s);
-            }
-
-            skip_ws_and_comments(_s);
-
-            if ( (!_s.at_end()) &&
-                 (_s.peek() == ';') )
-            {
-                _s.advance_tracking(1);
-            }
+            read_declaration(_s,
+                             decls,
+                             true);
         }
 
         return DParseResult<std::vector<ast::DCssDeclaration>>(decls);
@@ -2169,14 +2329,15 @@ NS_INTERNAL
     }
 
     // skip_bad_rule
-    //   function: skips a style rule that did not parse, inside an
-    // at-rule's block: up to the end of the rule's own block, its
-    // braces counted and its strings skipped, or up to, and not
-    // past, a `}` met before the rule's block opens, which closes
-    // the at-rule's block.
+    //   function: skips a rule that did not parse: up to the end of
+    // the rule's own block, its braces counted and its strings and
+    // comments skipped, or up to, and not past, a `}` met before the
+    // rule's block opens, which closes the at-rule's block the rule is
+    // in. An at-rule may end at a `;` before a block, too.
     inline
     void skip_bad_rule(
-        DTextParseState& _s
+        DTextParseState& _s,
+        bool             _is_at_rule = false
     )
     {
         int depth = 0;
@@ -2184,6 +2345,14 @@ NS_INTERNAL
         // each character, until the rule's block closes
         while (!_s.at_end())
         {
+            skip_comments(_s);
+
+            // a comment the input ends inside
+            if (_s.at_end())
+            {
+                return;
+            }
+
             const char        c    = _s.peek();
             const std::size_t from = _s.m_offset;
 
@@ -2211,7 +2380,16 @@ NS_INTERNAL
                 return;
             }
 
-            _s.advance_tracking(1);
+            // an escaped character is a part of a name
+            _s.advance_tracking((c == '\\') ? 2u : 1u);
+
+            // an at-rule with no block
+            if ( (c == ';')     &&
+                 (_is_at_rule)  &&
+                 (depth == 0) )
+            {
+                return;
+            }
 
             // a block opens
             if (c == '{')
@@ -2326,6 +2504,35 @@ NS_INTERNAL
         while (scan < _s.m_length)
         {
             char sc = _s.m_data[scan];
+
+            // an escaped character is a part of a name
+            if (sc == '\\')
+            {
+                scan += 2u;
+
+                continue;
+            }
+
+            // a comment, whatever it holds
+            if ( (sc == '/')                &&
+                 (scan + 1u < _s.m_length)  &&
+                 (_s.m_data[scan + 1u] == '*') )
+            {
+                scan += 2u;
+
+                // to its end, or the input's
+                while ( (scan < _s.m_length)          &&
+                        ( (_s.m_data[scan] != '*')    ||
+                          (scan + 1u >= _s.m_length)  ||
+                          (_s.m_data[scan + 1u] != '/') ) )
+                {
+                    scan += 1u;
+                }
+
+                scan += 2u;
+
+                continue;
+            }
 
             if (sc == '"' || sc == '\'')
             {
@@ -2473,6 +2680,8 @@ NS_INTERNAL
                 break;
             }
 
+            const DTextParseState start = _s;
+
             if (_s.peek() == '@')
             {
                 auto at = parse_at_rule(_s);
@@ -2483,16 +2692,15 @@ NS_INTERNAL
                 }
                 else
                 {
-                    // recover: scan to next ';' or matching '}'
-                    while (!_s.at_end())
-                    {
-                        char rc = _s.peek();
-                        _s.advance_tracking(1);
+                    // recover: to its ';', or its block's end
+                    _s = start;
+                    skip_bad_rule(_s,
+                                  true);
 
-                        if (rc == ';' || rc == '}')
-                        {
-                            break;
-                        }
+                    // a '}' with no block of its own is passed over
+                    if (_s.peek() == '}')
+                    {
+                        _s.advance_tracking(1);
                     }
                 }
 
@@ -2507,14 +2715,13 @@ NS_INTERNAL
             }
             else
             {
-                // recover: scan to closing '}'
-                while ( (!_s.at_end()) &&
-                        (_s.peek() != '}') )
-                {
-                    _s.advance_tracking(1);
-                }
+                // recover: to its block's end, its inner blocks and
+                // strings passed over
+                _s = start;
+                skip_bad_rule(_s);
 
-                if (!_s.at_end())
+                // a '}' with no block of its own is passed over
+                if (_s.peek() == '}')
                 {
                     _s.advance_tracking(1);
                 }
@@ -2570,8 +2777,9 @@ public:
     using result_type = std::vector<ast::DCssDeclaration>;
 
     // do_parse
-    //   member: parses zero or more declarations.  Malformed
-    // declarations are skipped via local error recovery.
+    //   member: parses zero or more declarations.  A malformed one
+    // is dropped, up to its `;`; a `}` closes nothing here, and makes
+    // malformed the declaration it stands in.
     parse::DParseResult<std::vector<ast::DCssDeclaration>> do_parse(
         parse::DTextParseState& _state
     )
@@ -2593,24 +2801,9 @@ public:
                 continue;
             }
 
-            auto decl = internal::parse_declaration(_state);
-
-            if (decl.ok())
-            {
-                decls.push_back(decl.value());
-            }
-            else
-            {
-                internal::skip_to_recovery_point(_state);
-            }
-
-            internal::skip_ws_and_comments(_state);
-
-            if ( (!_state.at_end()) &&
-                 (_state.peek() == ';') )
-            {
-                _state.advance_tracking(1);
-            }
+            internal::read_declaration(_state,
+                                       decls,
+                                       false);
         }
 
         return parse::DParseResult<std::vector<ast::DCssDeclaration>>(

@@ -182,12 +182,118 @@ tests_css_sheet_recovery()
 }
 
 /*
+tests_css_sheet_declarations
+  Verifies that a declaration which does not read is dropped whole, up to
+the `;` that ends it and no further, in a rule and in a style attribute
+alike. A `}` in an attribute was never passed before, and the parser never
+returned.
+  Tests the following:
+  - a `;` within brackets, a string, a comment or a URL is not the end: what
+    follows it there is no declaration of its own,
+  - a word after `!important` drops the declaration,
+  - in an attribute a `}` closes nothing: it drops the declaration it stands
+    in, alone or among others,
+  - in a rule a `}` closes the rule though a bracket is left open, and an
+    escaped one is a part of a name.
+*/
+bool
+tests_css_sheet_declarations()
+{
+    const char* const dropped[] =
+    {
+        "a: (b; c: d); e: f",
+        "a: b(c; d: e; [f; g: h]; i) !; e: f",
+        "a: {b; c: d}; e: f",
+        "*a: url(b; c: d'e); e: f",
+        "a: \"b; c: d\" !; e: f",
+        "a /* ; c: d; */ b; e: f",
+        "a: b !important c; e: f",
+        "}; e: f",
+        "a: b} c: d; e: f",
+        "}}} a: b; e: f; }"
+    };
+
+    // each leaves its last declaration, and that one alone
+    for (const char* text : dropped)
+    {
+        dc::DCssDeclarationParser                   parser;
+        const std::vector<dc::ast::DCssDeclaration> declarations =
+            parser.parse(std::string(text)).value();
+
+        D_CS_CHECK(declarations.size() == 1u);
+        D_CS_CHECK(declarations[0].m_property == "e");
+        D_CS_CHECK(declarations[0].m_value[0].m_text == "f");
+    }
+
+    dc::DCssDeclarationParser parser;
+
+    D_CS_CHECK(parser.parse(std::string("}")).value().empty());
+    D_CS_CHECK(parser.parse(std::string("a: b }")).value().empty());
+
+    const dc::ast::DCssStylesheet sheet =
+        cs_sheet("a { b: (c; d: e } f { g: \\}; h: i }");
+
+    D_CS_CHECK(sheet.m_rules.size() == 2u);
+    D_CS_CHECK(sheet.m_rules[0].m_declarations.empty());
+    D_CS_CHECK(sheet.m_rules[1].m_declarations.size() == 2u);
+    D_CS_CHECK(sheet.m_rules[1].m_declarations[0].m_value[0].m_text == "}");
+
+    return true;
+}
+
+/*
+tests_css_sheet_blocks
+  Verifies that what does not parse at the top of a sheet is dropped to the
+end of its own block. It ended at the first `}` before, in a string, a
+comment or an inner block, and the rule after it went too.
+  Tests the following:
+  - an at-rule whose prelude does not read is dropped with the rules in its
+    block, or to its `;`, and the next rule stays,
+  - so does the rule after one whose string or comment holds a `}`,
+  - an escape or a comment with a `{` in it does not make an at-rule's
+    declarations rules.
+*/
+bool
+tests_css_sheet_blocks()
+{
+    const char* const dropped[] =
+    {
+        "@media ! { a { b: c } d { e: f } } p { q: r }",
+        "@import !; p { q: r }",
+        "a[x=] { b: \"}\" } p { q: r }",
+        "a[x=] { /* } */ b: c } p { q: r }"
+    };
+
+    // each leaves its last rule, and that one alone
+    for (const char* text : dropped)
+    {
+        const dc::ast::DCssStylesheet sheet = cs_sheet(text);
+
+        D_CS_CHECK(sheet.m_at_rules.empty());
+        D_CS_CHECK(sheet.m_rules.size() == 1u);
+        D_CS_CHECK(cs_rule_name(sheet.m_rules[0]) == "p");
+    }
+
+    const dc::ast::DCssStylesheet font =
+        cs_sheet("@font-face { a: \\{; b: c } @page { /* { */ d: e }");
+
+    D_CS_CHECK(font.m_at_rules.size() == 2u);
+    D_CS_CHECK(font.m_at_rules[0].m_declarations.size() == 2u);
+    D_CS_CHECK(font.m_at_rules[0].m_declarations[0].m_value[0].m_text == "{");
+    D_CS_CHECK(font.m_at_rules[1].m_declarations.size() == 1u);
+
+    return true;
+}
+
+/*
 tests_css_sheet_end_of_input
   Verifies that a block the input ends inside is closed there, as CSS
 closes it; such a rule was dropped before.
   Tests the following:
   - `a { b: c` is a rule with its declaration,
-  - an @media the input ends inside keeps its rules.
+  - an @media the input ends inside keeps its rules,
+  - so are a call, a URL and a string the input ends inside closed there, in
+    a rule and in a style attribute.
 */
 bool
 tests_css_sheet_end_of_input()
@@ -205,6 +311,24 @@ tests_css_sheet_end_of_input()
     D_CS_CHECK(media.m_at_rules.size() == 1u);
     D_CS_CHECK(media.m_at_rules[0].m_rules.size() == 1u);
     D_CS_CHECK(cs_rule_name(media.m_at_rules[0].m_rules[0]) == "d");
+
+    const dc::ast::DCssStylesheet call = cs_sheet("a { b: c(1, d(2");
+
+    D_CS_CHECK(call.m_rules.size() == 1u);
+    D_CS_CHECK(call.m_rules[0].m_declarations.size() == 1u);
+    D_CS_CHECK(call.m_rules[0].m_declarations[0].m_value[0].m_args.size()
+                   == 3u);
+
+    dc::DCssDeclarationParser                   parser;
+    const std::vector<dc::ast::DCssDeclaration> url =
+        parser.parse(std::string("a: url(b.png")).value();
+    const std::vector<dc::ast::DCssDeclaration> string =
+        parser.parse(std::string("a: 'b c")).value();
+
+    D_CS_CHECK(url.size() == 1u);
+    D_CS_CHECK(url[0].m_value[0].m_args[0].m_text == "b.png");
+    D_CS_CHECK(string.size() == 1u);
+    D_CS_CHECK(string[0].m_value[0].m_text == "b c");
 
     return true;
 }
