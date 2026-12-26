@@ -172,10 +172,10 @@
 catalogue and a measurement of fa5de1993 with six modules added and
 chrono extended. Do not edit it by hand.</p>
 </blockquote>
-<p>895 headers in 49 modules, and 36 umbrellas without an extension.
-1100 of 1129 catalogued rows work, 489 of them at C++98.</p>
+<p>915 headers in 49 modules, and 36 umbrellas without an extension.
+1115 of 1142 catalogued rows work, 489 of them at C++98.</p>
 <p>A row is a facility, or a family of them. It <strong>works</strong>
-when it can be used from its floor up, if not in every way: 107 of the
+when it can be used from its floor up, if not in every way: 109 of the
 rows that work have a note, for a fault or a difference from std, and <a
 href="#where-a-facility-differs-from-std">the last section</a> gives it.
 The columns by level count the rows that start there. <em>Umbrella</em>
@@ -284,15 +284,15 @@ C++20.</p>
 </tr>
 <tr class="even">
 <td><code>&lt;chrono&gt;</code></td>
-<td>54 of 56</td>
-<td>10</td>
+<td>69 of 69</td>
+<td>12</td>
 <td style="text-align: right;"></td>
-<td style="text-align: right;">52</td>
+<td style="text-align: right;">66</td>
 <td style="text-align: right;"></td>
-<td style="text-align: right;"></td>
+<td style="text-align: right;">1</td>
 <td style="text-align: right;">2</td>
 <td><code>chrono/chrono</code></td>
-<td>51 / 55 / 55 of 63</td>
+<td>51 / 55 / 55 of 83</td>
 </tr>
 <tr class="odd">
 <td><code>&lt;climits&gt;</code></td>
@@ -787,11 +787,21 @@ in</h2>
 </tr>
 <tr class="odd">
 <td><code>chrono/</code></td>
-<td><code>chrono_fields.hpp</code>, <code>chrono_format.hpp</code>,
+<td><code>ambiguous_local_time.hpp</code>, <code>choose.hpp</code>,
+<code>chrono_fields.hpp</code>, <code>chrono_format.hpp</code>,
 <code>chrono_format_spec.hpp</code>,
 <code>chrono_format_write.hpp</code>, <code>chrono_ostream.hpp</code>,
 <code>chrono_parse.hpp</code>, <code>chrono_reading.hpp</code>,
-<code>local_time_format.hpp</code></td>
+<code>leap_second.hpp</code>, <code>local_info.hpp</code>,
+<code>local_time_format.hpp</code>,
+<code>nonexistent_local_time.hpp</code>, <code>sys_info.hpp</code>,
+<code>time_zone.hpp</code>, <code>time_zone_link.hpp</code>,
+<code>time_zones.hpp</code>, <code>tzdb.hpp</code>,
+<code>tzdb_list.hpp</code>, <code>windows_zones.hpp</code>,
+<code>zone_data.hpp</code>, <code>zone_files.hpp</code>,
+<code>zone_format.hpp</code>, <code>zone_hash.hpp</code>,
+<code>zone_pointer.hpp</code>, <code>zone_rule.hpp</code>,
+<code>zoned_time.hpp</code>, <code>zoned_traits.hpp</code></td>
 </tr>
 <tr class="even">
 <td><code>compare/</code></td>
@@ -892,6 +902,14 @@ database at run time.</li>
 <li><code>file_clock / file_time</code>: its own clock, with
 system_clock's epoch: a time that std's &lt;filesystem&gt; gives is of
 std's.</li>
+<li><code>time_zone</code>: at 218,976 times of the 598 names of 2026f
+the offset, the name and what a time on a wall is are those of Howard
+Hinnant's date, which reads the text of the rules. A compiled file says
+that a time is daylight saving and not how much of it is: that is
+inferred from the standard time around it, and is another than the
+text's in 5 spans, two of Montevideo's, two of Paris's and one of
+Rarotonga's. libstdc++ 13 takes the -4:56:02 of the first span of New
+York for -3:03:58.</li>
 <li><code>formatter (duration)</code>: a precision is that of the
 number, {:.3} of 3.14159 s being 3.14s, which std leaves open: libstdc++
 13 takes no notice of it and libc++ cuts the text. More than eight
@@ -904,6 +922,9 @@ out.</li>
 <li><code>formatter (the types of the calendar)</code>: libstdc++ 13
 writes the year -1 as -001, and with an L counts a name's bytes for its
 columns.</li>
+<li><code>formatter (sys_info, local_info)</code>: %Z and %z of a
+sys_info write its name and its offset, as the standard has it;
+libstdc++ 13 takes them for an error.</li>
 <li><code>formatters with L</code>: the names are those of the
 std::locale that the call is given, with format/format_locale.hpp, or
 else of the one that setlocale has set.</li>

@@ -50,6 +50,10 @@
 #include "../format/format_sink.hpp"     // format_string_sink
 #include "../type_traits/enable_if.hpp"  // enable_if
 
+#if defined(RE_STD_CHRONO_TIME_ZONES_HPP)
+    #include "./zone_format.hpp"  // what << writes of a time in a zone
+#endif  // RE_STD_CHRONO_TIME_ZONES_HPP
+
 // std
 #include <locale>   // locale
 #include <ostream>  // basic_ostream
@@ -116,7 +120,8 @@ namespace chrono
              typename Type>
     typename enable_if
     <
-        (re_std::internal::chrono_parts_of<Type>::value != 0),
+        (re_std::internal::chrono_parts_of<Type>::value !=
+             re_std::internal::chrono_part::unknown),
         std::basic_ostream<CharT, Traits>&
     >::type
     operator<<(
@@ -132,8 +137,8 @@ namespace chrono
                                                              true,
                                                              &kept);
 
-        re_std::internal::chrono_put_plain(writer,
-                                           _value);
+        chrono_put_plain(writer,
+                         _value);
 
         const basic_string_view<CharT> text = written.view();
 

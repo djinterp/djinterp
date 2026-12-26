@@ -65,6 +65,9 @@ TOP = '''\
 * category, or, being Grapheme_Extend, by what stands before it.
 *   Unicode %s, %d entries.
 *
+*   THE DATA IS THE UNICODE CONSORTIUM'S, the Unicode Character Database. Its
+* licence is in docs/re_std/unicode_license_v3.txt and has to go with this file.
+*
 *   WRITTEN BY scripts/re_std/gen_format_characters.py. Change that, not this.
 *
 * HOW TO USE
@@ -84,7 +87,7 @@ TOP = '''\
 * path:      /inc/re_std/cpp/format/format_characters.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.24
 *******************************************************************************/
 
 #ifndef RE_STD_FORMAT_CHARACTERS_HPP

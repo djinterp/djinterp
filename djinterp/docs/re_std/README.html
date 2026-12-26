@@ -267,17 +267,17 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>895 in 49 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>915 in 49 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>364 declare something at C++98, 457 from C++11, 62 from C++20</td>
+<td>364 declare something at C++98, 475 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1129 rows in 47 headers; 1100 work, 489 of them at C++98; 107 of the
-1100 have a noted fault or difference</td>
+<td>1142 rows in 47 headers; 1115 work, 489 of them at C++98; 109 of the
+1115 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -304,7 +304,7 @@ libc++ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>635; 611 work at C++23 with GCC and with Clang</td>
+<td>649; 625 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -360,8 +360,17 @@ formatters are there where <code>&lt;format&gt;</code> is included too,
 before it or after it. <code>&lt;&lt;</code> is in
 <code>chrono/chrono_ostream.hpp</code> and <code>parse</code> in
 <code>chrono/chrono_parse.hpp</code>, which the umbrella leaves out.
-<code>utc_clock</code> knows the leap seconds that a table in re_std has,
-and time zones are not there yet.</li>
+<code>utc_clock</code> knows the leap seconds that a table in re_std
+has.</li>
+<li>Time zones are in <code>chrono/time_zones.hpp</code>, which the
+umbrella leaves out too. They are read at run time from compiled zone
+files, in the folder that <code>TZDIR</code> names, the one the program
+was built with (<code>RE_STD_ZONEINFO_DIR</code>), or the system's,
+<code>/usr/share/zoneinfo</code>. Windows has none, so a program for it
+brings a folder <code>zoneinfo</code> beside it, with the file
+<code>tzdata.zi</code> in it; the one in Python's package
+<code>tzdata</code> will do. Without any zones there is UTC, and any
+other name is an error that says so.</li>
 <li>An expression of re_std's <code>valarray</code> is an array, not a
 proxy, so <code>auto sum = a + b</code> may be kept. Each operator is a
 loop of its own, so a long expression takes more time than with

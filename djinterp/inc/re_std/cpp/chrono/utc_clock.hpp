@@ -130,10 +130,10 @@ namespace internal
                 return time;
             }
 
-            const seconds last =
+            const seconds whole =
                 chrono::floor<seconds>(time.time_since_epoch());
 
-            return result(common(last) + common(seconds(1)) - common(1));
+            return result(common(whole) + common(seconds(1)) - common(1));
         }
 
         /**

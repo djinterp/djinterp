@@ -35,12 +35,13 @@ NAMED = {
     'numeric':    'numeric.hpp',
 }
 
-# what an umbrella does not bring in, by folder
+# what an umbrella does not bring in, by folder; the headers that only one of
+# these brings in are left out with it
 LEFT_OUT = {
-    # << and parse, which ask a stream's locale and bring <locale> in; and what
-    # only parse needs
+    # << and parse, which ask a stream's locale and bring <locale> in; and the
+    # time zones, which bring <string> and the reading of files
     'chrono':  {'chrono_ostream.hpp', 'chrono_parse.hpp',
-                'chrono_reading.hpp'},
+                'time_zones.hpp'},
     # the workings of <=> below the names std has
     'compare': {'synth_three_way.hpp'},
     # the overloads that take a std::locale: it brings <locale> in, so it is
@@ -86,11 +87,14 @@ def main():
         tops = [name for name in sorted(os.listdir(where)) if '.' not in name]
         if folder in NAMED:
             tops.append(NAMED[folder])
+        aside = set()
+        for name in LEFT_OUT.get(folder, ()):
+            closure(os.path.join(where, name), aside)
         for top in tops:
             umbrellas += 1
-            covered = closure(os.path.join(where, top), set())
+            covered = aside | closure(os.path.join(where, top), set())
             for name in sorted(headers):
-                if name in LEFT_OUT.get(folder, ()) or name == top:
+                if name == top:
                     continue
                 if os.path.normpath(os.path.join(where, name)) not in covered:
                     missing += 1

@@ -481,15 +481,17 @@ namespace internal
                                         m_spec.common.localized,
                                         _context.asked_locale());
 
+            // both are looked up by what they are given, for those of a time
+            // zone are in a header that may come later
             if (m_spec.begin == m_spec.end)
             {
-                internal::chrono_put_plain(writer,
-                                           _value);
+                chrono_put_plain(writer,
+                                 _value);
             }
             else
             {
-                internal::chrono_take(writer.fields,
-                                      _value);
+                chrono_take(writer.fields,
+                            _value);
                 writer.put_specs(m_spec.begin,
                                  m_spec.end);
             }

@@ -288,8 +288,9 @@ docs/re_std/                     these pages, the catalogue, the workbooks
 scripts/re_std/                  the workbook tool, measure_re_std.py,
                                  port_math_kernels.py,
                                  gen_charconv_powers.py,
-                                 gen_format_characters.py and
-                                 gen_chrono_leap_seconds.py</code></pre>
+                                 gen_format_characters.py,
+                                 gen_chrono_leap_seconds.py and
+                                 gen_chrono_windows_zones.py</code></pre>
 <p>There is no <code>internal/</code> folder. Helpers live in
 <code>namespace internal</code> beside what uses them.</p>
 <p><strong>Umbrella names are not uniform.</strong> Most have no
@@ -356,7 +357,8 @@ alone: the operator's body is a template, and whoever has a stream has
 its header. It names no <code>streamsize</code>, which is
 <code>&lt;ios&gt;</code>'s. For what re_std has no
 container of, std's: <code>&lt;vector&gt;</code>, in
-<code>&lt;random&gt;</code>'s seeds and weights.</li>
+<code>&lt;random&gt;</code>'s seeds and weights and in
+<code>&lt;chrono&gt;</code>'s time zones.</li>
 <li>Fixed-width integers come from <code>cpp/cstdint/cstdint.hpp</code>.
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
@@ -367,7 +369,7 @@ its own.</li>
 <code>reference_wrapper</code> rather than include it, for that
 reason.</li>
 </ul>
-<p>Twenty-four includes break the rule today:
+<p>Twenty-nine includes break the rule today:
 <code>&lt;type_traits&gt;</code> in <code>gcd</code>, <code>lcm</code>,
 <code>midpoint</code> and <code>intcmp</code>, and
 <code>&lt;limits&gt;</code> in the last; <code>&lt;utility&gt;</code> in
@@ -380,13 +382,18 @@ reason.</li>
 <code>pointer_iterator</code>, <code>basic_string_view</code> and
 <code>format_sink</code>, which read or give the tags of std's
 iterators, ask its concepts, or know its
-<code>back_insert_iterator</code>; and <code>&lt;vector&gt;</code> in
-five of <code>&lt;random&gt;</code>'s, whose distributions give one.
+<code>back_insert_iterator</code>, and in <code>tzdb_list</code>, which
+gives one of those tags; and <code>&lt;vector&gt;</code> in five of
+<code>&lt;random&gt;</code>'s, whose distributions give one, and in four
+of the time zones' headers, whose <code>tzdb</code> gives three.
 Four headers are there to meet a <code>std::locale</code> or a stream,
 and include <code>&lt;locale&gt;</code> and what goes with it:
 <code>format_locale.hpp</code>, <code>print_ostream.hpp</code>,
 <code>chrono_ostream.hpp</code> and <code>chrono_parse.hpp</code>. The
-umbrellas leave them out.</p>
+umbrellas leave them out. <code>zone_files.hpp</code> has the headers of
+the system that it walks a folder with, <code>&lt;dirent.h&gt;</code> and
+<code>&lt;unistd.h&gt;</code>, and declares two functions of Windows by
+hand rather than include <code>&lt;windows.h&gt;</code>.</p>
 <hr />
 <h2 id="configuration">Configuration</h2>
 <p>Everything is in <code>config.h</code> and <code>config.hpp</code>.
@@ -421,6 +428,17 @@ C++11</td>
 <td><code>RE_STD_HAS_NATIVE_CONSOLE</code></td>
 <td>whether <code>&lt;print&gt;</code> writes to a console by the calls of
 Windows; 0 for a program that may not call them</td>
+</tr>
+<tr class="even">
+<td><code>RE_STD_HAS_POSIX_FOLDERS</code></td>
+<td>whether the time zones walk a folder, and read a link, as POSIX has
+it</td>
+</tr>
+<tr class="odd">
+<td><code>RE_STD_ZONEINFO_DIR</code></td>
+<td>a string literal: a folder of zone files that is looked at after the
+environment's <code>TZDIR</code> and before the system's. Not defined, there
+is none</td>
 </tr>
 </tbody>
 </table>
@@ -656,10 +674,15 @@ stops once a change there is no longer needed. Nor
 <code>charconv/charconv_powers.hpp</code>, which
 <code>scripts/re_std/gen_charconv_powers.py</code> writes,
 <code>format/format_characters.hpp</code>, which
-<code>gen_format_characters.py</code> writes from Unicode's data, or
+<code>gen_format_characters.py</code> writes from Unicode's data,
 <code>chrono/leap_second_table.hpp</code>, which
 <code>gen_chrono_leap_seconds.py</code> writes from the time zone
-database. All four scripts take <code>--check</code>.</p>
+database, or <code>chrono/windows_zones.hpp</code>, which
+<code>gen_chrono_windows_zones.py</code> writes from CLDR's
+<code>windowsZones.xml</code>. All five scripts take
+<code>--check</code>. The data of the two that come from Unicode is under
+its licence, in <code>docs/re_std/unicode_license_v3.txt</code>, which has
+to go with it.</p>
 <h3 id="names-a-macro-may-have">Names a macro may have</h3>
 <p><code>&lt;windows.h&gt;</code> defines <code>near</code>,
 <code>far</code> and <code>small</code>, and <code>min</code> and
@@ -784,7 +807,8 @@ other.</strong> <code>&lt;chrono&gt;</code>'s formatters need most of
 <code>&lt;format&gt;</code>, ten times what <code>&lt;chrono&gt;</code>
 is. Each of the two umbrellas asks whether the other is there, by its
 guard, and the later one includes
-<code>chrono/chrono_format.hpp</code>.</li>
+<code>chrono/chrono_format.hpp</code>. <code>chrono/time_zones.hpp</code>
+and <code>chrono/zone_format.hpp</code> do the same.</li>
 <li><strong>A macro that does not exist is 0 in an
 <code>#if</code>,</strong> without a word:
 <code>#if !RE_STD_LANG_IS_CPP26_OR_HIGHER</code> was true at C++26 until

@@ -35,14 +35,11 @@
 * before this or after it, "{:%F %T}" of a time works. By itself this header
 * leaves them out, for they bring most of <format>.
 *
-*   TWO PARTS ARE LEFT OUT, for they bring <locale> in, and are included by
-* themselves: ./chrono_ostream.hpp, the operator << of all these; and
-* ./chrono_parse.hpp, parse and from_stream.
-*
-*   WHAT IS NOT HERE IS TIME ZONES: time_zone, zoned_time and the tzdb. They
-* need the time zone database at run time, which is a thing to deploy and not
-* to write. leap_second is one of its types and waits for it; utc_clock has the
-* seconds in a table of its own.
+*   THREE PARTS ARE LEFT OUT, and are included by themselves:
+* ./time_zones.hpp, that is time_zone, zoned_time, leap_second and the tzdb, for
+* the zones are files of the system's, and what reads them brings <string>; and
+* ./chrono_ostream.hpp, the operator << of all these, and ./chrono_parse.hpp,
+* parse and from_stream, for those two bring <locale>.
 *
 *   THE CALENDAR'S STEPS AND THE DURATIONS DIFFER: 2026y/12/24 + years(1) is
 * 2027-12-24. A time_point + years(1) goes on by 31556952 seconds, the mean
@@ -55,6 +52,7 @@
 *     - sys_time / sys_seconds / sys_days  C++20 -> C++11
 *     - the calendar, hh_mm_ss, the clocks, clock_cast  C++20 -> C++11
 *     - the formatters, << and parse    C++20 -> C++11
+*     - time zones                      C++20 -> C++11
 *     - the hashes                      C++26 -> C++11
 *     - the duration and time_point mutators are constexpr from C++14,
 *       where std waited for C++17

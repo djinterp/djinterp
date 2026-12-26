@@ -144,5 +144,10 @@ VIII. TIMES
     #include "../chrono/chrono_format.hpp"
 #endif  // RE_STD_CHRONO_CHRONO
 
+// and those of its time zones
+#if defined(RE_STD_CHRONO_TIME_ZONES_HPP)
+    #include "../chrono/zone_format.hpp"
+#endif  // RE_STD_CHRONO_TIME_ZONES_HPP
+
 
 #endif  // RE_STD_FORMAT_FORMAT

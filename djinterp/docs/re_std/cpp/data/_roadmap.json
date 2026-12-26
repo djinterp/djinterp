@@ -37,7 +37,7 @@
   {
     "priority": 0,
     "header": "<chrono>",
-    "summary": "CORE SHIPPED 2026-08-25; the rest of it but for time zones 2026-12-24. duration, time_point and their casts and rounding, the three clocks of C++11, and the literals; and, all of it from C++11, the calendar with its forty operator/, hh_mm_ss, local_time, utc_clock with its leap seconds, tai_clock, gps_clock and file_clock with clock_cast, the formatters, << and parse, and C++26's hashes. The formatters are there where <format> is included too; << and parse are in headers of their own, for they bring <locale> in. What re_std adds to the core is one behaviour across compilers, including an HONEST steady_clock::is_steady, which reports false rather than claiming steadiness while reading a clock that jumps. The time source is the only platform code: three compile-time tiers (POSIX clock_gettime, C++17 timespec_get, then std::time at one-second resolution), reported by RE_STD_CLOCK_SOURCE, with a choice that the platform cannot support demoted rather than allowed to error. TRAP TO KNOW: days, months and years are FIXED-LENGTH durations, so a time_point + years(1) goes on by the mean Gregorian year, not to the same date next year. Time zones are a separate entry.",
+    "summary": "CORE SHIPPED 2026-08-25; the rest of it 2026-12-24. duration, time_point and their casts and rounding, the three clocks of C++11, and the literals; and, all of it from C++11, the calendar with its forty operator/, hh_mm_ss, local_time, utc_clock with its leap seconds, tai_clock, gps_clock and file_clock with clock_cast, the formatters, << and parse, and C++26's hashes. The formatters are there where <format> is included too; << and parse are in headers of their own, for they bring <locale> in. What re_std adds to the core is one behaviour across compilers, including an HONEST steady_clock::is_steady, which reports false rather than claiming steadiness while reading a clock that jumps. The time source is the only platform code: three compile-time tiers (POSIX clock_gettime, C++17 timespec_get, then std::time at one-second resolution), reported by RE_STD_CLOCK_SOURCE, with a choice that the platform cannot support demoted rather than allowed to error. TRAP TO KNOW: days, months and years are FIXED-LENGTH durations, so a time_point + years(1) goes on by the mean Gregorian year, not to the same date next year. TIME ZONES are in ./time_zones.hpp, which the umbrella leaves out: the database, its zones and links, zoned_time and the leap seconds. Zone rules are data that changes several times a year, so they are read at run time, from the compiled zone files that every Unix keeps and zic writes; the folder is TZDIR's, one that the program was built with, or the system's. Windows has none: a program brings a folder zoneinfo with it, as Python's package tzdata has one.",
     "blockers": "—",
     "est_min_cpp": "C++11"
   },
@@ -362,13 +362,6 @@
     "summary": "stacktrace_entry, basic_stacktrace, stacktrace = basic_stacktrace<allocator<stacktrace_entry>>. C++23. Heavily platform-dependent — needs DWARF/PDB symbolisation or the libbacktrace / libunwind path.",
     "blockers": "Platform unwinder (libunwind / Windows DbgHelp); symbol resolution table; <format> (shipped 2026-12-24) for formatter<stacktrace_entry> specialisation.",
     "est_min_cpp": "C++23"
-  },
-  {
-    "header": "<chrono> time zones",
-    "priority": 39,
-    "blockers": "A time zone database at run time: the system's zoneinfo files, or ones that the program brings; Windows has none of its own in that form.",
-    "est_min_cpp": "C++11",
-    "summary": "NOT STARTED. time_zone, zoned_time, tzdb and tzdb_list, get_tzdb, locate_zone, current_zone and reload_tzdb, sys_info and local_info, choose and the two exceptions, leap_second, and the formatters of zoned_time, sys_info and local_info. All that it needs of re_std is there: the calendar, local_time, local_time_format, the formatters and <string>. What is left to decide is where the rules come from, for they are data that changes several times a year: from compiled zoneinfo files, which every Unix has, or from the text of tzdata.zi; and what a program on Windows is told to bring."
   },
   {
     "header": "C++98 paths for the 2026-08-25 batch",
