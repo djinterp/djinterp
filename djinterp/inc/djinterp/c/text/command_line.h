@@ -48,7 +48,7 @@
 * path:      /inc/djinterp/c/text/command_line.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.19
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -152,8 +152,9 @@ D_EXTERN_C_BEGIN
 /**
  * @brief Splits a line into words by a set of rules.
  *
- * @note Text of whitespace alone holds no words, by every set of rules. A NUL
- *       byte is an ordinary one.
+ * @note Text of whitespace alone holds no words, by every set of rules, but
+ *       for the empty name that D_COMMAND_LINE_PROGRAM_NAME reads from it, as
+ *       the C runtime does. A NUL byte is an ordinary one.
  *
  * @param[in] _line    the line; may be NULL when `_length` is 0.
  * @param[in] _length  its length.
