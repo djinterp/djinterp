@@ -14,7 +14,7 @@
 * path:      /src/djinterp/modules/net/c/imap/imap.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.26
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/imap/imap.h"  // corresponding header
 // std
@@ -541,7 +541,7 @@ d_internal_writer_utf8(
     uint32_t                        _code_point
 )
 {
-    char         octets[D_UTF8_MAX_BYTES];
+    char         octets[D_UTF8_MAX_BYTES];  // filled before it is read
     const size_t count = d_utf8_encode(_code_point,
                                        octets);
 
