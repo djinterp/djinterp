@@ -2603,8 +2603,12 @@ with its <code>status</code> (<code>passed</code>, <code>failed</code>,
 <code>skipped</code>), checks, failed checks, time in nanoseconds and a
 skip's reason; each failed check, with its text, message, file and
 line; and the session's end, with the tests passed and failed. Each is
-the data alone, apart from the report's words. Both are written and
-flushed as each event happens, so a run that crashes keeps what it
+the data alone, apart from the report's words. A name, a reason or a
+message may be any bytes, and both stay well-formed, as the JUnit report
+does: TAP's lines have a <code>#</code> or a backslash in them behind a
+backslash and end where the test's does, and a byte that is no
+character's is U+FFFD in JSON and a question mark in the other two. Both
+are written and flushed as each event happens, so a run that crashes keeps what it
 wrote, and <code>-</code> sends either to stdout. They are listeners on
 the event alphabet, the suite's own like the JUnit report, so a quiet
 run writes them too; a repeated run writes each run's over the last.

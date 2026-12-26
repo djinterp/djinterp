@@ -28,7 +28,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -315,6 +315,8 @@ bool d_tests_test_suite_selection_imperative(void);
 bool d_tests_test_suite_streams_tap(void);
 
 bool d_tests_test_suite_streams_json(void);
+
+bool d_tests_test_suite_streams_any_bytes(void);
 
 bool d_tests_test_suite_streams_imperative(void);
 
@@ -618,6 +620,8 @@ dj_internal_tests_test_suite_streams_rows[] =
                 "a run's tests as TAP 14, failures as YAML"),
     D_TEST_CASE(d_tests_test_suite_streams_json,
                 "a run's events as JSON, an object a line"),
+    D_TEST_CASE(d_tests_test_suite_streams_any_bytes,
+                "texts of any bytes in the three reports"),
     D_TEST_CASE(d_tests_test_suite_streams_imperative,
                 "a stream bound by hand; a test with no check fails"),
     D_TEST_CASE(d_tests_test_suite_streams_api,

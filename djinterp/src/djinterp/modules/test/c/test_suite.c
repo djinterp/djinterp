@@ -7749,7 +7749,41 @@ d_internal_test_suite_junit_case(
 }
 
 /**
- * @brief Writes a text into XML, escaped.
+ * @brief How many bytes of a text make its next character. A check's message
+ *        may be any bytes, and a reader refuses a whole report for one that
+ *        is no character's.
+ *
+ * @param[in]  _text        the text, not at its end.
+ * @param[out] _code_point  receives the character; 0 where there is none.
+ * @return the bytes of the UTF-8 sequence that begins there; 0 for a byte that
+ *         begins none.
+ */
+static
+size_t
+d_internal_test_suite_character(
+    const char* _text,
+    uint32_t*   _code_point
+)
+{
+    size_t length = 1u;
+
+    // what there is of a sequence's four bytes
+    while ( (length < 4u) &&
+            (_text[length] != '\0') )
+    {
+        length++;
+    }
+
+    *_code_point = 0u;
+
+    return d_utf8_decode(_text,
+                         length,
+                         _code_point);
+}
+
+/**
+ * @brief Writes a text into XML, escaped, a question mark for what is no
+ *        character of XML's.
  *
  * @param[in] _file  the report.
  * @param[in] _text  the text; may be `NULL`.
@@ -7793,13 +7827,32 @@ d_internal_test_suite_junit_text(
 
             default:
             {
-                const unsigned char u = (unsigned char)*c;
+                uint32_t     code_point = 0u;
+                const size_t bytes      =
+                    d_internal_test_suite_character(c,
+                                                    &code_point);
 
-                fputc( ( (u < 0x20u)  &&
-                         (u != '\t')  &&
-                         (u != '\n')  &&
-                         (u != '\r') ) ? '?' : *c,
-                       _file);
+                // no character, or none of XML's
+                if ( (bytes == 0u)            ||
+                     ( (code_point < 0x20u)  &&
+                       (*c != '\t')          &&
+                       (*c != '\n')          &&
+                       (*c != '\r') )         ||
+                     (code_point == 0xFFFEu)  ||
+                     (code_point == 0xFFFFu) )
+                {
+                    fputc('?',
+                          _file);
+                }
+                else
+                {
+                    fwrite(c,
+                           1u,
+                           bytes,
+                           _file);
+                }
+
+                c += (bytes > 1u) ? (bytes - 1u) : 0u;
                 break;
             }
         }
@@ -8276,8 +8329,8 @@ struct dj_test_stream
 
 /**
  * @brief Writes a text as a JSON or YAML double-quoted string: quotes,
- *        backslashes and control characters escaped, other bytes as they
- *        are; `NULL` as null.
+ *        backslashes and control characters escaped, U+FFFD for a byte that
+ *        is no character's, the rest as it is; `NULL` as null.
  *
  * @param[in] _file  where.
  * @param[in] _text  the text; may be `NULL`.
@@ -8301,7 +8354,7 @@ d_internal_test_stream_quote(
     fputc('"',
           _file);
 
-    // each byte, escaped where it must be
+    // each character, escaped where it must be
     for (const unsigned char* c = (const unsigned char*)_text; *c; c++)
     {
         if ( (*c == '"') ||
@@ -8335,13 +8388,87 @@ d_internal_test_stream_quote(
         }
         else
         {
-            fputc(*c,
-                  _file);
+            uint32_t     code_point = 0u;
+            const size_t bytes      =
+                d_internal_test_suite_character((const char*)c,
+                                                &code_point);
+
+            // no character, and JSON is of characters
+            if (bytes == 0u)
+            {
+                fputs("\\ufffd",
+                      _file);
+
+                continue;
+            }
+
+            fwrite(c,
+                   1u,
+                   bytes,
+                   _file);
+            c += (bytes - 1u);
         }
     }
 
     fputc('"',
           _file);
+
+    return;
+}
+
+/**
+ * @brief Writes a text into a TAP line: a `#`, which would begin a directive,
+ *        and a backslash behind a backslash, a space for a control character,
+ *        which might end the line, and a question mark for a byte that is no
+ *        character's.
+ *
+ * @param[in] _file  where.
+ * @param[in] _text  the text; may be `NULL`.
+ */
+static
+void
+d_internal_test_stream_tap_text(
+    FILE*       _file,
+    const char* _text
+)
+{
+    // each character, escaped where it must be
+    for (const char* c = (_text) ? _text : ""; *c != '\0'; c++)
+    {
+        uint32_t     code_point = 0u;
+        const size_t bytes      =
+            d_internal_test_suite_character(c,
+                                            &code_point);
+
+        if ((unsigned char)*c < 0x20u)
+        {
+            fputc(' ',
+                  _file);
+
+            continue;
+        }
+
+        if (bytes == 0u)
+        {
+            fputc('?',
+                  _file);
+
+            continue;
+        }
+
+        if ( (*c == '#') ||
+             (*c == '\\') )
+        {
+            fputc('\\',
+                  _file);
+        }
+
+        fwrite(c,
+               1u,
+               bytes,
+               _file);
+        c += (bytes - 1u);
+    }
 
     return;
 }
@@ -8502,8 +8629,26 @@ d_internal_test_stream_tap_check(
                 }
                 else
                 {
-                    *at++ = (char)*c;
-                    left--;
+                    uint32_t     code_point = 0u;
+                    const size_t bytes      =
+                        d_internal_test_suite_character((const char*)c,
+                                                        &code_point);
+
+                    // no character: a question mark for the byte
+                    if (bytes == 0u)
+                    {
+                        *at++ = '?';
+                        left--;
+
+                        continue;
+                    }
+
+                    memcpy(at,
+                           c,
+                           bytes);
+                    at   += bytes;
+                    left -= bytes;
+                    c    += (bytes - 1u);
                 }
             }
 
@@ -8546,19 +8691,28 @@ d_internal_test_stream_tap_end(
 
     _stream->count++;
     fprintf(_stream->file,
-            "%s %lu - %s/%s/%s",
+            "%s %lu - ",
             (failed) ? "not ok" : "ok",
-            (unsigned long)_stream->count,
-            (_node->module) ? _node->module : "",
-            (_node->block) ? _node->block : "",
-            (_node->name) ? _node->name : "");
+            (unsigned long)_stream->count);
+    d_internal_test_stream_tap_text(_stream->file,
+                                    _node->module);
+    fputc('/',
+          _stream->file);
+    d_internal_test_stream_tap_text(_stream->file,
+                                    _node->block);
+    fputc('/',
+          _stream->file);
+    d_internal_test_stream_tap_text(_stream->file,
+                                    _node->name);
 
     // a skip says why
     if (status[0] == 's')
     {
-        fprintf(_stream->file,
-                " # SKIP %s",
-                (_node->skip_reason) ? _node->skip_reason : "skipped");
+        fputs(" # SKIP ",
+              _stream->file);
+        d_internal_test_stream_tap_text(
+            _stream->file,
+            (_node->skip_reason) ? _node->skip_reason : "skipped");
     }
 
     fputc('\n',

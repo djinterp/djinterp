@@ -4,15 +4,16 @@
 * test_suite.h's suite, section 13: the TAP and JSON streams. A spec run
 * writes each, its flags naming the files: TAP's version, a line a test with
 * its failures as YAML beneath, the plan last; JSON's events, an object a
-* line. The stream's own functions take bad arguments, and a suite binds one
-* stream of each format.
+* line. Names, reasons and messages of any bytes leave each of them, and the
+* JUnit report, well-formed. The stream's own functions take bad arguments, and
+* a suite binds one stream of each format.
 *
 *
 * requires:  C17
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_streams.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -101,19 +102,68 @@ dj_internal_tests_stream_module =
 static const struct dj_test_module_spec* const
 dj_internal_tests_stream_modules[] = { &dj_internal_tests_stream_module };
 
+// texts no report's reader takes as they are: a TAP directive's mark, a
+// backslash, a line's end, a control character, and bytes that are no
+// character's beside one that takes two
+static bool
+d_internal_tests_stream_odd_message(void)
+{
+    return d_test_suite_require_msg(false,
+                                    "raw",
+                                    "\xFF and \xC3\xA9, \xC3",
+                                    __FILE__,
+                                    __LINE__);
+}
+
+static bool
+d_internal_tests_stream_odd_reason(void)
+{
+    D_TEST_SKIP("two\nlines, # and \x80\x01");
+
+    return true;
+}
+
+static const struct dj_test_case_spec
+dj_internal_tests_stream_odd_rows[] =
+{
+    { "message", "the message", d_internal_tests_stream_odd_message, 0u },
+    { "reason", "the reason", d_internal_tests_stream_odd_reason, 0u }
+};
+
+static const struct dj_test_block_spec
+dj_internal_tests_stream_odd_block =
+{
+    "a # SKIP", "the block", dj_internal_tests_stream_odd_rows, 2u,
+    NULL, NULL, NULL, NULL
+};
+
+static const struct dj_test_module_spec
+dj_internal_tests_stream_odd_module =
+{
+    "c\\d", "the module", &dj_internal_tests_stream_odd_block, 1u, NULL, NULL
+};
+
+static const struct dj_test_module_spec* const
+dj_internal_tests_stream_odd_modules[] =
+{
+    &dj_internal_tests_stream_odd_module
+};
+
 /**
- * @brief Runs the inner module with one stream flag, its report nowhere,
- *        and gives back the stream's file.
+ * @brief Runs one module with one report's flag, its own report nowhere, and
+ *        gives back the file the flag names.
  *
- * @param[in]  _flag  the flag's name, up to its '=': "--report-tap" or
- *                    "--report-json".
- * @param[out] _code  receives the run's exit code.
- * @return the stream, the caller's to free; or `NULL`.
+ * @param[in]  _modules  the module, a list of one.
+ * @param[in]  _flag     the flag's name, up to its '=': "--report-tap",
+ *                       "--report-json" or "--report-junit".
+ * @param[out] _code     receives the run's exit code.
+ * @return the report, the caller's to free; or `NULL`.
  */
 static char*
-d_internal_tests_stream_run(
-    const char* _flag,
-    int*        _code
+d_internal_tests_stream_run_of(
+    const struct dj_test_module_spec* const* _modules,
+    const char*                              _flag,
+    int*                                     _code
 )
 {
     char  path[512] = {0};
@@ -134,7 +184,7 @@ d_internal_tests_stream_run(
     *_code = d_test_run_modules(3,
                                 argv,
                                 "streams",
-                                dj_internal_tests_stream_modules,
+                                _modules,
                                 1u);
 
     char* const text = d_tests_test_suite_read_file(path);
@@ -142,6 +192,25 @@ d_internal_tests_stream_run(
     (void)remove(path);
 
     return text;
+}
+
+/**
+ * @brief Runs the inner module with one stream flag, as
+ *        d_internal_tests_stream_run_of does.
+ *
+ * @param[in]  _flag  the flag's name, up to its '='.
+ * @param[out] _code  receives the run's exit code.
+ * @return the stream, the caller's to free; or `NULL`.
+ */
+static char*
+d_internal_tests_stream_run(
+    const char* _flag,
+    int*        _code
+)
+{
+    return d_internal_tests_stream_run_of(dj_internal_tests_stream_modules,
+                                          _flag,
+                                          _code);
 }
 
 /*
@@ -251,6 +320,74 @@ d_tests_test_suite_streams_json(void)
                       "\"str\",\"name\":\"str\"}\n"
                       "{\"event\":\"session_end\",\"passed\":2,"
                       "\"failed\":1}\n"));
+    free(text);
+
+    return true;
+}
+
+/*
+d_tests_test_suite_streams_any_bytes
+  The three reports of texts that are not plain.
+  Tests the following:
+  - a '#' in a TAP test's path, or in a skip's reason, is escaped, so that the
+    only directive is the skip's own; a backslash is too
+  - a reason of two lines stays on its line
+  - a byte that is no character's is a question mark in TAP and in JUnit, and
+    U+FFFD in JSON, which are then well-formed; a character of two bytes is
+    itself
+*/
+bool
+d_tests_test_suite_streams_any_bytes(void)
+{
+    int   code = -1;
+    char* text = d_internal_tests_stream_run_of(
+        dj_internal_tests_stream_odd_modules,
+        "--report-tap",
+        &code);
+
+    D_TEST_REQUIRE(text != NULL);
+    D_TEST_EXPECT(code == D_TEST_SUITE_EXIT_FAILED);
+    D_TEST_EXPECT(d_internal_tests_stream_starts(
+                      text,
+                      "TAP version 14\n"
+                      "not ok 1 - c\\\\d/a \\# SKIP/message\n"
+                      "  ---\n"
+                      "  failures:\n"
+                      "    - check: \"raw\"\n"
+                      "      message: \"? and \xC3\xA9, ?\"\n"));
+    D_TEST_EXPECT(d_tests_test_suite_contains(
+                      text,
+                      "\nok 2 - c\\\\d/a \\# SKIP/reason # SKIP "
+                      "two lines, \\# and ? \n"
+                      "1..2\n"));
+    free(text);
+
+    text = d_internal_tests_stream_run_of(dj_internal_tests_stream_odd_modules,
+                                          "--report-json",
+                                          &code);
+    D_TEST_REQUIRE(text != NULL);
+    D_TEST_EXPECT(d_tests_test_suite_contains(
+                      text,
+                      "\"path\":\"c\\\\d/a # SKIP/message\","
+                      "\"text\":\"raw\","
+                      "\"message\":\"\\ufffd and \xC3\xA9, \\ufffd\""));
+    D_TEST_EXPECT(d_tests_test_suite_contains(
+                      text,
+                      "\"reason\":\"two\\nlines, # and \\ufffd\\u0001\""));
+    free(text);
+
+    text = d_internal_tests_stream_run_of(dj_internal_tests_stream_odd_modules,
+                                          "--report-junit",
+                                          &code);
+    D_TEST_REQUIRE(text != NULL);
+    D_TEST_EXPECT(d_tests_test_suite_contains(text,
+                                              "? and \xC3\xA9, ?"));
+    D_TEST_EXPECT(d_tests_test_suite_contains(text,
+                                              "two\nlines, # and ??"));
+    D_TEST_EXPECT(!strchr(text,
+                          '\xFF'));
+    D_TEST_EXPECT(!strchr(text,
+                          '\x80'));
     free(text);
 
     return true;
