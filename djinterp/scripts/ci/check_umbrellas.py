@@ -8,7 +8,8 @@
 # word, until a program that includes the umbrella does not compile.
 #   An umbrella is a header without an extension, or one of the few with one
 # that say so (NAMED). It passes when every header of its folder is among what
-# it includes, itself or through another.
+# it includes, itself or through another; and those of other folders that have
+# what std has in this header too (ELSEWHERE).
 #   What an umbrella leaves out on purpose is listed here with why (LEFT_OUT).
 #
 #   usage:   python3 scripts/ci/check_umbrellas.py [--tree DIR]
@@ -52,7 +53,7 @@ LEFT_OUT = {
     # what the containers ask of an allocator and do with their elements, and
     # what the container adaptors share, which is theirs to include
     'memory':  {'container_adaptor.hpp', 'container_elements.hpp',
-                'container_memory.hpp'},
+                'container_memory.hpp', 'container_nodes.hpp'},
     # those that take a std::ostream, which bring <locale> in too
     'print':   {'print_ostream.hpp'},
     # two traits of std's <iterator>, and one that needs what is not here yet
@@ -62,6 +63,16 @@ LEFT_OUT = {
     'span':    {'span_range_opt_in.hpp', 'span_range_traits.hpp'},
     # an older path of intcmp.hpp, which it forwards to
     'utility': {'cmp.hpp'},
+}
+
+# what std has in a header, and re_std in the folder of another one
+ELSEWHERE = {
+    'functional':  {'compare/compare_three_way.hpp'},
+    'type_traits': {'functional/unwrap_ref_decay.hpp',
+                    'functional/unwrap_reference.hpp'},
+    'utility':     {'optional/in_place.hpp', 'tuple/ignore.hpp',
+                    'tuple/pair_get.hpp', 'tuple/pair_tuple_element.hpp',
+                    'tuple/pair_tuple_size.hpp', 'variant/monostate.hpp'},
 }
 
 
@@ -101,9 +112,10 @@ def main():
         for top in tops:
             umbrellas += 1
             covered = aside | closure(os.path.join(where, top), set())
-            for name in sorted(headers):
-                if name == top:
-                    continue
+            wanted = [name for name in sorted(headers) if name != top]
+            wanted += [os.path.join('..', name)
+                       for name in sorted(ELSEWHERE.get(folder, ()))]
+            for name in wanted:
                 if os.path.normpath(os.path.join(where, name)) not in covered:
                     missing += 1
                     print('FAIL inc/re_std/cpp/%s/%s: %s is not in it'

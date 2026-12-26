@@ -412,7 +412,7 @@
       "t_alias_in": "C++20",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Trait: yields T& if T is reference_wrapper<U>, otherwise T. Used by bind_front and friends.",
+      "notes": "Trait: yields T& if T is reference_wrapper<U>, otherwise T. Used by bind_front and friends. <type_traits>'s umbrella brings it too, as std's header has it.",
       "depends_on": [],
       "failure_reason": "C++11 language ceiling: defined in terms of re_std::reference_wrapper (C++11); back-ported from C++20 down to C++11 but no further. Cannot predate reference_wrapper.",
       "reexport": false
@@ -430,7 +430,7 @@
       "t_alias_in": "C++20",
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Composes decay_t and unwrap_reference. Replaces the C++17 reference_wrapper-aware decay used by make_pair / make_tuple.",
+      "notes": "Composes decay_t and unwrap_reference. Replaces the C++17 reference_wrapper-aware decay used by make_pair / make_tuple. <type_traits>'s umbrella brings it too, as std's header has it.",
       "depends_on": [],
       "failure_reason": "C++11 language ceiling: computed as unwrap_reference<decay_t<T>>, both C++11-floored via reference_wrapper. Back-ported from C++20 to C++11; cannot predate reference_wrapper.",
       "reexport": false

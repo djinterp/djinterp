@@ -14,8 +14,8 @@
 *     unreachable, forward_like, in_place_type / in_place_index.
 *   what other modules shipped first (named here from 2026-12-25):
 *     move_if_noexcept, piecewise_construct, the <=> of a pair, its get,
-*     tuple_size and tuple_element, in_place, and monostate, which C++26 has
-*     here too.
+*     tuple_size and tuple_element, in_place, and monostate and ignore,
+*     which C++26 has here too.
 *
 * design notes:
 *   - integer_sequence's recursive fallback is O(N) instantiation
@@ -24,8 +24,8 @@
 *   - cmp_* uses std::is_signed and std::make_unsigned (justified
 *     localised exception); re_std::make_unsigned not yet shipped.
 *   - in_place_t / in_place themselves live in optional/, monostate in
-*     variant/ and what makes a tuple of a pair in tuple/, per the
-*     project's earlier sequencing.
+*     variant/, and ignore and what makes a tuple of a pair in tuple/, per
+*     the project's earlier sequencing.
 *   - the <=> of a pair asks <concepts>, so that no concept may include
 *     this header: each includes what it uses of <utility>.
 *
@@ -80,6 +80,7 @@
 #include "./piecewise_construct.hpp"        // piecewise_construct
 #include "./pair_compare_three_way.hpp"     // operator<=> of a pair
 #include "../optional/in_place.hpp"         // in_place
+#include "../tuple/ignore.hpp"              // ignore
 #include "../tuple/pair_get.hpp"            // get of a pair
 #include "../tuple/pair_tuple_element.hpp"  // tuple_element of a pair
 #include "../tuple/pair_tuple_size.hpp"     // tuple_size of a pair

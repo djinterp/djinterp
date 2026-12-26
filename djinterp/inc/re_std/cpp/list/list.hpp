@@ -70,7 +70,7 @@ TABLE OF CONTENTS
 
 // re_std
 #include "../../config.hpp"                  // RE_STD_* configuration
-#include "./list_internal.hpp"               // list_nodes, list_chain ...
+#include "./list_internal.hpp"               // list_links, list_chain ...
 #include "../functional/equal_to.hpp"        // equal_to
 #include "../functional/less.hpp"            // less
 #include "../iterator/iterator_traits.hpp"   // iterator_traits
@@ -78,6 +78,7 @@ TABLE OF CONTENTS
 #include "../memory/addressof.hpp"           // addressof
 #include "../memory/allocator.hpp"           // allocator
 #include "../memory/container_memory.hpp"    // container_memory, _head
+#include "../memory/container_nodes.hpp"     // container_nodes
 #include "../type_traits/type_identity.hpp"  // type_identity
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -112,8 +113,9 @@ template<typename Type,
 class list
 {
     typedef internal::container_memory<Allocator> memory;
-    typedef internal::list_nodes<Type, Allocator> nodes;
     typedef internal::list_chain<Type, Allocator> chain;
+    typedef internal::container_nodes<Type, Allocator, internal::list_links>
+        nodes;
     typedef typename nodes::links                 links;
     typedef typename nodes::link                  link;
     typedef typename nodes::node_allocator        node_allocator;

@@ -165,6 +165,7 @@
 #include "../../../../inc/re_std/cpp/expected/expected_umbrella"
 #include "../../../../inc/re_std/cpp/format/format"
 #include "../../../../inc/re_std/cpp/format/format_locale.hpp"
+#include "../../../../inc/re_std/cpp/forward_list/forward_list"
 #include "../../../../inc/re_std/cpp/initializer_list/initializer_list"
 #include "../../../../inc/re_std/cpp/limits/limits"
 #include "../../../../inc/re_std/cpp/list/list"
@@ -275,6 +276,28 @@ namespace
     }
 
     /**
+     * @brief Tests a forward_list, as it grows and is sorted.
+     *
+     * @return true if it holds what was put in, in order.
+     */
+    bool forward_list_right()
+    {
+        re_std::forward_list<int>           numbers(3, 7);
+        re_std::forward_list<int>::iterator at = numbers.begin();
+
+        numbers.insert_after(at, 5);
+        numbers.push_front(9);
+        numbers.sort();
+        numbers.unique();
+        at = numbers.begin();
+
+        return ( (*at == 5)    &&
+                 (*++at == 7)  &&
+                 (*++at == 9)  &&
+                 (++at == numbers.end()) );
+    }
+
+    /**
      * @brief Tests a deque, as it grows at both ends and between.
      *
      * @return true if it holds what was put in.
@@ -347,6 +370,7 @@ int main()
     failed += report("engine", engine_right());
     failed += report("vectors", vectors_right());
     failed += report("list", list_right());
+    failed += report("forward_list", forward_list_right());
     failed += report("deque", deque_right());
     failed += report("adaptors", adaptors_right());
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER

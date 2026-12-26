@@ -286,8 +286,8 @@ namespace
 
     /*
     tests_utility_tags
-      The types that say how a value is to be made, and the one with a single
-    value.
+      The types that say how a value is to be made, the one with a single value,
+    and the object that takes any.
     */
     bool
     tests_utility_tags()
@@ -305,6 +305,10 @@ namespace
 
         D_TEST_REQUIRE( (only == re_std::monostate()) &&
                         (!(only < re_std::monostate())) );
+
+        // it takes whatever it is given
+        re_std::ignore = 3;
+        re_std::ignore = "nothing";
 
         #if RE_STD_LANG_IS_CPP14_OR_HIGHER
             D_TEST_REQUIRE(
@@ -343,7 +347,7 @@ int main(
             D_TEST_CASE(tests_utility_numbers, "integers of either sign"),
             D_TEST_CASE(tests_utility_sequences, "numbers in a type"),
             D_TEST_CASE(tests_utility_pair_as_tuple, "a pair as a tuple"),
-            D_TEST_CASE(tests_utility_tags, "tags, and monostate")
+            D_TEST_CASE(tests_utility_tags, "tags, monostate, ignore")
         };
     #endif
     static const struct dj_test_block_spec BLOCKS[] =

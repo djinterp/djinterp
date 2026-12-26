@@ -34,54 +34,13 @@
 #define RE_STD_LIST_ERASE_HPP 1
 
 // re_std
-#include "../../config.hpp"  // RE_STD_* configuration
-#include "./list.hpp"        // list
+#include "../../config.hpp"               // RE_STD_* configuration
+#include "./list.hpp"                     // list
+#include "../memory/container_nodes.hpp"  // element_is
 
 
 namespace re_std
 {
-
-namespace internal
-{
-
-    // list_is_equal
-    //   struct: a test: whether an element is equal to a value.
-    template<typename Value>
-    struct list_is_equal
-    {
-        /**
-         * @brief Makes the test.
-         *
-         * @param[in] _value  the value, which has to last as long as the test.
-         */
-        RE_STD_CONSTEXPR explicit
-        list_is_equal(
-            const Value& _value
-        ) RE_STD_NOEXCEPT
-            : m_value(_value)
-        {}
-
-        /**
-         * @brief Tests an element.
-         *
-         * @param[in] _element  the element.
-         * @return true when it is equal.
-         */
-        template<typename Type>
-        RE_STD_CONSTEXPR
-        bool
-        operator()(
-            const Type& _element
-        ) const
-        {
-            return (_element == m_value);
-        }
-
-    private:
-        const Value& m_value;
-    };
-
-}  // internal
 
 /**
  * @brief Takes every element that a test is true of out of a list.
@@ -124,7 +83,7 @@ erase(
     const Value&           _value
 )
 {
-    return _elements.remove_if(internal::list_is_equal<Value>(_value));
+    return _elements.remove_if(internal::element_is<Value>(_value));
 }
 
 }  // re_std

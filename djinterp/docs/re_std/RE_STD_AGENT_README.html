@@ -360,14 +360,20 @@ its header. It names no <code>streamsize</code>, which is
 <code>memory/container_memory.hpp</code>, at every level: room, how an
 element is made and destroyed, and the head that holds an allocator and a
 pointer in the room of the pointer. <code>&lt;string&gt;</code>,
-<code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code> and
-<code>&lt;deque&gt;</code> have it; the next container should too. One
+<code>&lt;vector&gt;</code>, <code>&lt;deque&gt;</code> and the two
+lists have it; the next container should too. One
 whose elements lie side by side has
 <code>memory/container_elements.hpp</code> as well, as
 <code>&lt;vector&gt;</code> and <code>&lt;deque&gt;</code> do: it makes,
 moves and destroys them, as bytes where it may, and has the sources that
 new ones are made of. <code>vector/vector_range.hpp</code> says whether a
 range can be counted first.</li>
+<li>A container that has a room for each element has
+<code>memory/container_nodes.hpp</code>, as <code>&lt;list&gt;</code>
+and <code>&lt;forward_list&gt;</code> do and <code>&lt;map&gt;</code>
+should. The container says what joins its elements, in a struct of
+links; the header puts an element under them, makes and destroys the two
+together, and gives the element of a link.</li>
 <li>What is a container with another face has
 <code>memory/container_adaptor.hpp</code>, as <code>&lt;stack&gt;</code>
 and <code>&lt;queue&gt;</code> do: the key by which re_std's own
@@ -814,8 +820,8 @@ written, need <code>container_begin</code> first.</li>
 <code>new</code>.</strong> A container that has a room for each element
 can do without the array: the element is in a union in its node, and
 before C++26 the node's constructor makes it, so that it need be neither
-made of nothing nor assigned to. <code>list_nodes</code> in
-<code>list_internal.hpp</code> does so. GCC deletes a node there only by
+made of nothing nor assigned to. <code>memory/container_nodes.hpp</code>
+does so. GCC deletes a node there only by
 a pointer that has been one since <code>new</code>: one made of a
 reference to the node's base is another to it, and "was not previously
 allocated".</li>

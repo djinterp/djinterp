@@ -361,7 +361,7 @@
       "t_alias_in": null,
       "v_var_in": null,
       "deprecated_in": null,
-      "notes": "Sink object whose op= discards any value. For use with tie().",
+      "notes": "Sink object whose op= discards any value. For use with tie(). <utility>'s umbrella brings it too, as C++26's header does.",
       "depends_on": [],
       "failure_reason": "TODO - not yet documented.",
       "reexport": false

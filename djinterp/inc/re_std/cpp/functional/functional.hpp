@@ -12,7 +12,8 @@
 * HOW TO USE
 * ----------
 *   Include this header for every facility of re_std's <functional> at once: it
-* includes each header of its folder, functional/.
+* includes each header of its folder, functional/, and compare_three_way, which
+* is in compare/.
 *
 * OPTIONS
 * -------
@@ -28,7 +29,7 @@
 * path:      /inc/re_std/cpp/functional/functional.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.07.25
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_HPP
@@ -50,12 +51,13 @@
 #include "./modulus.hpp"     // modulus
 #include "./negate.hpp"      // negate
 // comparisons -----------------------------------------------------------
-#include "./equal_to.hpp"       // equal_to
-#include "./not_equal_to.hpp"   // not_equal_to
-#include "./greater.hpp"        // greater
-#include "./less.hpp"           // less
-#include "./greater_equal.hpp"  // greater_equal
-#include "./less_equal.hpp"     // less_equal
+#include "./equal_to.hpp"                    // equal_to
+#include "./not_equal_to.hpp"                // not_equal_to
+#include "./greater.hpp"                     // greater
+#include "./less.hpp"                        // less
+#include "./greater_equal.hpp"               // greater_equal
+#include "./less_equal.hpp"                  // less_equal
+#include "../compare/compare_three_way.hpp"  // compare_three_way
 // logical ---------------------------------------------------------------
 #include "./logical_and.hpp"  // logical_and
 #include "./logical_or.hpp"   // logical_or

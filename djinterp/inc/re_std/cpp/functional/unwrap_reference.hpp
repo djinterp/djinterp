@@ -8,11 +8,14 @@
 * `decay` by `unwrap_ref_decay`, which is the canonical "auto-pluck out
 * of a reference_wrapper" composition required by `make_pair`,
 * `make_tuple`, and `bind_front`.
+*   It needs no more than the name of `reference_wrapper`, so that
+* <type_traits>, which has this trait too, does not bring the whole of it.
 *
 * HOW TO USE
 * ----------
 *   Include this header for re_std::unwrap_reference and
-* re_std::unwrap_reference_t, part of re_std's <functional>.
+* re_std::unwrap_reference_t, part of re_std's <functional> and of its
+* <type_traits>.
 *
 * OPTIONS
 * -------
@@ -28,7 +31,7 @@
 * path:      /inc/re_std/cpp/functional/unwrap_reference.hpp
 * link(s):   TBA
 * author(s): re_std                                          created: 2026.05.07
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_FUNCTIONAL_UNWRAP_REFERENCE_HPP
@@ -39,7 +42,7 @@
 
 #if RE_STD_LANG_HAS_RVALUE_REFERENCES
 
-#include "./reference_wrapper.hpp"  // reference_wrapper
+#include "./is_reference_wrapper.hpp"  // reference_wrapper, declared
 
 
 namespace re_std

@@ -17,7 +17,8 @@
 * HOW TO USE
 * ----------
 *   Include this header for every facility of re_std's <type_traits> at once: it
-* includes each header of its folder, type_traits/.
+* includes each header of its folder, type_traits/, and the two of functional/
+* that <type_traits> has as well.
 *
 * OPTIONS
 * -------
@@ -33,7 +34,7 @@
 * path:      /inc/re_std/cpp/type_traits/type_traits.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.04.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_TYPE_TRAITS_HPP
@@ -181,6 +182,9 @@
 #include "./aligned_storage.hpp"  // aligned_storage
 #include "./aligned_union.hpp"    // aligned_union
 #include "./is_constant_evaluated.hpp"  // is_constant_evaluated
+// - what a reference_wrapper refers to (functional's, and std has both here) -
+#include "../functional/unwrap_reference.hpp"  // unwrap_reference
+#include "../functional/unwrap_ref_decay.hpp"  // unwrap_ref_decay
 
 #endif  // floor, for now
 

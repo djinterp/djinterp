@@ -241,11 +241,12 @@ fa5de1993 with <code>&lt;random&gt;</code>,
 <code>&lt;valarray&gt;</code>, <code>&lt;charconv&gt;</code>,
 <code>&lt;string&gt;</code>, <code>&lt;format&gt;</code>,
 <code>&lt;print&gt;</code>, <code>&lt;vector&gt;</code>,
-<code>&lt;list&gt;</code>, <code>&lt;deque&gt;</code>,
-<code>&lt;stack&gt;</code>, <code>&lt;queue&gt;</code> and
-<code>ranges::to</code> added and <code>&lt;chrono&gt;</code> extended,
-with GCC 13.3 and Clang 18.1. The numbers here and on the two generated
-pages come from <code>scripts/re_std/measure_re_std.py</code>.</p>
+<code>&lt;list&gt;</code>, <code>&lt;forward_list&gt;</code>,
+<code>&lt;deque&gt;</code>, <code>&lt;stack&gt;</code>,
+<code>&lt;queue&gt;</code> and <code>ranges::to</code> added and
+<code>&lt;chrono&gt;</code> extended, with GCC 13.3 and Clang 18.1. The
+numbers here and on the two generated pages come from
+<code>scripts/re_std/measure_re_std.py</code>.</p>
 </blockquote>
 <h2 id="using-it">Using it</h2>
 <p>Put <code>inc/</code> on the include path, and include one facility's
@@ -271,18 +272,18 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>950 in 54 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>956 in 55 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98, and at those levels with MinGW's GCC
 too</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>394 declare something at C++98, 480 from C++11, 62 from C++20</td>
+<td>400 declare something at C++98, 480 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1276 rows in 52 headers; 1247 work, 563 of them at C++98; 118 of the
-1247 have a noted fault or difference</td>
+<td>1305 rows in 53 headers; 1275 work, 582 of them at C++98; 120 of the
+1275 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -291,8 +292,9 @@ too</td>
 <code>&lt;bitset&gt;</code>, <code>&lt;chrono&gt;</code>,
 <code>&lt;format&gt;</code>, <code>&lt;print&gt;</code>,
 <code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code>,
-<code>&lt;deque&gt;</code>, <code>&lt;stack&gt;</code>,
-<code>&lt;queue&gt;</code>, <code>function</code>, the smart pointers,
+<code>&lt;forward_list&gt;</code>, <code>&lt;deque&gt;</code>,
+<code>&lt;stack&gt;</code>, <code>&lt;queue&gt;</code>,
+<code>function</code>, the smart pointers,
 the views of <code>&lt;ranges&gt;</code> and its <code>to</code>,
 <code>&lt;utility&gt;</code>, <code>basic_streambuf</code>,
 <code>&lt;string_view&gt;</code>, <code>optional</code>,
@@ -309,13 +311,13 @@ and the suites of <code>&lt;utility&gt;</code>,
 <code>&lt;chrono&gt;</code>,
 <code>&lt;format&gt;</code>, <code>&lt;print&gt;</code>,
 <code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code>,
-<code>&lt;deque&gt;</code>, <code>&lt;stack&gt;</code> and
-<code>&lt;queue&gt;</code>, pass on Windows too, built by Clang with
-libc++ and run under wine</td>
+<code>&lt;forward_list&gt;</code>, <code>&lt;deque&gt;</code>,
+<code>&lt;stack&gt;</code> and <code>&lt;queue&gt;</code>, pass on
+Windows too, built by Clang with libc++ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>738; 714 work at C++23 with GCC and with Clang</td>
+<td>755; 731 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -388,17 +390,19 @@ other name is an error that says so.</li>
 holds by two iterators, or as a range. <code>vector&lt;bool&gt;</code>
 comes with the umbrella, and not with <code>vector/vector.hpp</code>
 alone.</li>
-<li>A string, a vector, a list or a deque lives in a constant expression
-with re_std's allocator, and from C++26 on with any.</li>
+<li>A string, a vector, a list of either kind or a deque lives in a
+constant expression with re_std's allocator, and from C++26 on with
+any.</li>
 <li>A <code>stack</code>, a <code>queue</code> or a
 <code>priority_queue</code> stands on re_std's containers, std's or a
 program's own. <code>emplace</code> of the first two gives the element at
 every level, where std's gives nothing below C++17. Their formatters are
 there where <code>&lt;format&gt;</code> is included too, before them or
 after them.</li>
-<li><code>re_std::list</code>'s <code>remove</code>,
-<code>remove_if</code> and <code>unique</code> give how many elements
-went at every level, where std's give nothing below C++20.</li>
+<li><code>remove</code>, <code>remove_if</code> and <code>unique</code>
+of <code>re_std::list</code> and of <code>re_std::forward_list</code>
+give how many elements went at every level, where std's give nothing
+below C++20. A <code>forward_list</code> is there from C++98.</li>
 <li><code>ranges::to</code> fills a container of std's by two iterators
 or one element after another, and not by std's <code>from_range</code>:
 that is a type of std's <code>&lt;ranges&gt;</code>, which re_std does

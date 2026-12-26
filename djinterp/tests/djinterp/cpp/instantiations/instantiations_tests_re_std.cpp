@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   137 class templates of re_std, each made whole for one set of arguments, so
+*   138 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -33,6 +33,7 @@
 #include "../../../../inc/re_std/cpp/format/format_to.hpp"
 #include "../../../../inc/re_std/cpp/format/formatter.hpp"
 #include "../../../../inc/re_std/cpp/format/range_formatter.hpp"
+#include "../../../../inc/re_std/cpp/forward_list/forward_list.hpp"
 #include "../../../../inc/re_std/cpp/functional/bit_and.hpp"
 #include "../../../../inc/re_std/cpp/functional/bit_not.hpp"
 #include "../../../../inc/re_std/cpp/functional/bit_or.hpp"
@@ -209,6 +210,9 @@ template struct re_std::formatter<int, char>;
 
 // re_std/cpp/format/range_formatter.hpp
 template class re_std::range_formatter<int, char>;
+
+// re_std/cpp/forward_list/forward_list.hpp
+template class re_std::forward_list<int>;
 
 // re_std/cpp/functional/bit_and.hpp
 template struct re_std::bit_and<int>;

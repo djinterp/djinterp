@@ -316,6 +316,13 @@
   },
   {
     "priority": 0,
+    "header": "<forward_list>",
+    "summary": "SHIPPED 2026-12-25. forward_list<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98, where std's begins at C++11; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. As <list>, for one link an element less, and as large as one pointer. How a node is made and destroyed is in memory/container_nodes.hpp, which <list> shares and <map> can. pmr::forward_list waits for <memory_resource>.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
+    "priority": 0,
     "header": "<deque>",
     "summary": "SHIPPED 2026-12-25. deque<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. Blocks of elements and a map of them; an empty deque has neither. What it does to its elements is in memory/container_elements.hpp, which <vector> shares. pmr::deque waits for <memory_resource>.",
     "blockers": "—",
@@ -439,13 +446,6 @@
     "summary": "Extended floating-point types: float16_t, float32_t, float64_t, float128_t, bfloat16_t. C++23. Some require compiler / ABI support and may be conditionally absent (_Float16, __bf16, etc.).",
     "blockers": "Compiler support for _Float16 / __bf16 / __float128.",
     "est_min_cpp": "C++23"
-  },
-  {
-    "priority": 53,
-    "header": "<forward_list>",
-    "summary": "forward_list<T, Alloc>, comparisons, erase / erase_if. Singly-linked list (C++11).",
-    "blockers": "<memory>, <iterator>, <initializer_list>, <compare>.",
-    "est_min_cpp": "C++11 / C++20"
   },
   {
     "priority": 56,

@@ -170,7 +170,7 @@ reference</h1>
 <blockquote>
 <p><strong>Generated</strong> by
 <code>scripts/re_std/write_pages.py</code> on 2026-12-25, from the
-catalogue and a measurement of fa5de1993 with eleven modules added, and
+catalogue and a measurement of fa5de1993 with twelve modules added, and
 chrono and ranges extended. Do not edit it by hand.</p>
 </blockquote>
 <p>Every catalogued row, with the level std has it from, the level
@@ -3944,6 +3944,225 @@ characters)</td>
 <td>format_error</td>
 <td>C++20</td>
 <td><strong>C++11</strong></td>
+<td>-</td>
+<td>-</td>
+</tr>
+</tbody>
+</table>
+<h2 id="forward_list"><code>&lt;forward_list&gt;</code></h2>
+<table>
+<thead>
+<tr class="header">
+<th>Symbol</th>
+<th>std</th>
+<th>re_std</th>
+<th>std constexpr</th>
+<th>re_std constexpr</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>forward_list&lt;T, Allocator&gt;</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>forward_list constructors</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>forward_list(forward_list&amp;&amp;) /
+forward_list(forward_list&amp;&amp;, const Allocator&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>forward_list(initializer_list)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>forward_list(from_range_t, R&amp;&amp;)</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>forward_list deduction guides</td>
+<td>C++17</td>
+<td>C++17</td>
+<td>-</td>
+<td>-</td>
+</tr>
+<tr class="odd">
+<td>operator= / assign</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>get_allocator</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>before_begin / begin / end / cbefore_begin / cbegin / cend</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>front</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>empty / max_size / resize / clear</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>push_front / pop_front</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>push_front(T&amp;&amp;) / insert_after(const_iterator,
+T&amp;&amp;)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>emplace_front / emplace_after</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>insert_after / erase_after</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>insert_after / assign / operator= (initializer_list)</td>
+<td>C++11</td>
+<td>C++11</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>prepend_range / insert_range_after / assign_range</td>
+<td>C++23</td>
+<td><strong>C++11</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>swap (member)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>splice_after</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>remove / remove_if / unique</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>remove / remove_if / unique: how many went</td>
+<td>C++20</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>merge</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>sort</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>reverse</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>operator== / != / &lt; / &lt;= / &gt; / &gt;= (forward_list)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>operator&lt;=&gt; (forward_list)</td>
+<td>C++20</td>
+<td>C++20</td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>swap (forward_list)</td>
+<td>C++11</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="even">
+<td>erase / erase_if (forward_list)</td>
+<td>C++20</td>
+<td><strong>C++98</strong></td>
+<td>C++26</td>
+<td>C++20</td>
+</tr>
+<tr class="odd">
+<td>pmr::forward_list</td>
+<td>C++17</td>
+<td>-</td>
 <td>-</td>
 <td>-</td>
 </tr>
