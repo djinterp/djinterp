@@ -18,7 +18,7 @@
 * path:      /tests/djinterp/c/filesys/file_tests_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.21
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 // std
@@ -777,6 +777,7 @@ d_internal_tests_file_extension
   - finds the extension, including the dot
   - a leading dot hides a file, it does not type it
   - only the final component is examined
+  - "." and ".." name directories: neither has an extension
   - stem and extension agree by construction
 */
 static
@@ -850,6 +851,26 @@ bool d_internal_tests_file_extension(struct dj_test_suite* _suite)
                      "stem_double",
                      d_test_suite_str_equal((buf), ("archive.tar")),
                      "stem + extension reconstructs the basename");
+
+    // "a/.." is another directory than "a/.", so the stem may not cut it
+    D_TEST_CHECK_MSG(_suite,
+                     "dot_dot",
+                     (d_path_extension("a/..")) == NULL,
+                     "\"..\" has no extension");
+    d_path_stem("a/..", buf, sizeof(buf));
+    D_TEST_CHECK_MSG(_suite,
+                     "stem_dot_dot",
+                     d_test_suite_str_equal((buf), ("..")),
+                     "\"..\" is its own stem");
+    D_TEST_CHECK_MSG(_suite,
+                     "dot",
+                     (d_path_extension(".")) == NULL,
+                     "\".\" has no extension");
+    ext = d_path_extension("a/...");
+    D_TEST_CHECK_MSG(_suite,
+                     "three_dots",
+                     d_test_suite_str_equal((ext), (".")),
+                     "a name of three dots is a name, as in std::filesystem");
 
     return true;
 }

@@ -19,7 +19,7 @@
 * path:      /src/djinterp/c/filesys/file_path.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/filesys/file_path.h"  // corresponding header
 // std
@@ -1205,6 +1205,14 @@ d_path_extension(
 
     // a dot that opens the name is hiding it, not typing it
     if (dot == name)
+    {
+        return NULL;
+    }
+
+    // ".." is a directory's name whole: its stem is no "."
+    if ( (dot == (name + 1))  &&
+         (name[0] == '.')     &&
+         (dot[1] == '\0') )
     {
         return NULL;
     }

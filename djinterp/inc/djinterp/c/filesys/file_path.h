@@ -33,7 +33,7 @@
 * path:      /inc/djinterp/c/filesys/file_path.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.15
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 /*
@@ -114,7 +114,8 @@ d_path_basename(
  *
  * @note A leading dot does not start an extension (".bashrc" has none), and a
  *       dot in a parent directory does not count ("/a.d/file" has none).
- *       "archive.tar.gz" gives ".gz", and "file." gives ".".
+ *       "archive.tar.gz" gives ".gz", and "file." gives ".". "." and ".."
+ *       name directories, and have none, as in std::filesystem.
  * @note A path that ends in a separator has an empty final name, and so no
  *       extension: "a/b.txt/" has none, as in std::filesystem - a pointer
  *       into `_path` would carry the separator. And a root is no name, so
