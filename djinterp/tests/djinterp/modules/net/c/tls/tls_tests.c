@@ -10,7 +10,7 @@
 * path:      /tests/djinterp/modules/net/c/tls/tls_tests.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.13
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./tls_tests.h"  // corresponding header
 // djinterp
@@ -75,12 +75,52 @@ d_tests_tls_cases(
 }
 
 /*
-d_tests_tls
-  The suite's section: opens its module, tests the alerts, then opens the
-  run's world, an OpenSSL-family engine and certificates made for the run, and
-  runs the cases.
+d_tests_tls_engineless
+  The tests that need no world: lookups and pure functions.
   Tests the following:
-  - the alerts (d_tests_tls_alerts), which need no world
+  - every case of CASES, in order: the alerts, and what the kernel decides by
+    itself
+*/
+static
+bool
+d_tests_tls_engineless(
+    struct dj_test_suite* _suite
+)
+{
+    static const struct dj_tests_tls_case CASES[] =
+    {
+        { "alerts",                 d_tests_tls_alerts },
+        { "hosts",                  d_tests_tls_kernel_hosts },
+        { "names against a host",   d_tests_tls_kernel_matching },
+        { "address literals",       d_tests_tls_kernel_addresses },
+        { "ALPN lists",             d_tests_tls_kernel_alpn },
+        { "first bytes",            d_tests_tls_kernel_sniffing },
+        { "PEM",                    d_tests_tls_kernel_pem },
+        { "fingerprints",           d_tests_tls_kernel_fingerprints },
+        { "versions and verdicts",  d_tests_tls_kernel_names }
+    };
+    bool                                  all     = true;
+
+    // each case in order, in a test of its own
+    for (size_t i = 0u; i < (sizeof(CASES) / sizeof(CASES[0])); ++i)
+    {
+        (void)d_test_suite_test(_suite,
+                                CASES[i].name);
+
+        const bool passed = CASES[i].run(_suite);
+        all = (passed) && all;
+    }
+
+    return all;
+}
+
+/*
+d_tests_tls
+  The suite's section: opens its module, runs what needs no engine, then opens
+  the run's world, an OpenSSL-family engine and certificates made for the run,
+  and runs the cases.
+  Tests the following:
+  - what needs no world (d_tests_tls_engineless)
   - the cases (d_tests_tls_cases), once the world is made
   - without the world, one skipped test that says so, not a passed one
 */
@@ -96,11 +136,8 @@ d_tests_tls(
                                 "view, over an OpenSSL-family engine and "
                                 "certificates the run makes");
 
-    // the alerts: lookups, which need neither an engine nor certificates
-    (void)d_test_suite_test(_suite,
-                            "alerts");
-
-    const bool alerts = d_tests_tls_alerts(_suite);
+    // lookups and pure functions, which need neither an engine nor certificates
+    const bool engineless = d_tests_tls_engineless(_suite);
 
     // no engine, or no certificates: nothing more to test with
     if (!d_tests_tls_world_open())
@@ -111,13 +148,13 @@ d_tests_tls(
                                 "no OpenSSL-family engine, or no "
                                 "certificates");
 
-        return alerts;
+        return engineless;
     }
 
     const bool all = d_tests_tls_cases(_suite);
 
     d_tests_tls_world_close();
 
-    return ( (alerts) &&
+    return ( (engineless) &&
              (all) );
 }
