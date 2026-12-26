@@ -2,7 +2,8 @@
 * djinterp [wasm]                                                         real.c
 *
 * Reals to text and text to reals, exactly, in C: what printf's %f, %e, %g
-* and %a, and strtod, stand on.
+* and %a, and strtof, strtod and strtold, stand on; and the helpers clang calls for a long double's comparisons and
+* its conversions to and from a float and a double.
 *   A double is a whole number times a power of two, so its decimal digits
 * are finite: at most 767 significant ones. They are held whole in a decimal
 * of 800 digits, made by shifting the mantissa's digits by the exponent, and
@@ -10,8 +11,13 @@
 * the double's own, at any precision. The method is the "simple decimal
 * conversion" of Go's strconv (Nigel Tao's account of it), and reading takes
 * the same decimal the other way, after Clinger's fast path for the numbers
-* a double holds exactly. A decimal past 800 digits keeps only whether what
-* it dropped was zero, which is all a correct rounding needs.
+* a double holds exactly. A decimal past its room keeps only whether what it
+* dropped was zero, which is all a correct rounding needs while the room
+* holds every value halfway between two of the type's: 800 digits for a
+* float and a double, 11,600 for binary128, wasm32's long double, whose
+* longest is 11,564. Reading and composing take any of the three formats,
+* in 128 bits. A value below the least normal is tiny, for ERANGE, when it
+* is so after rounding to the format's precision, as glibc on x86 has it.
 *   Hexadecimal reals, read and written, come straight from the bits.
 *
 *
@@ -19,7 +25,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/real.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #include "internal.h"  // corresponding header
@@ -126,7 +132,7 @@ d_libc_decimal_rshift(
 
         n = (n & mask) * 10u;
 
-        if (w < D_LIBC_DECIMAL_DIGITS)
+        if (w < _a->room)
         {
             _a->d[w++] = (unsigned char)digit;
         }
@@ -157,40 +163,42 @@ d_libc_decimal_lshift(
     unsigned                _k
 )
 {
-    unsigned char out[D_LIBC_DECIMAL_DIGITS + 16];  // filled before it is read
-    int           w = (int)sizeof(out);
-    uint64_t      n = 0u;
+    // the product is written from its last digit up, D_LIBC_DECIMAL_SPARE
+    // places on, each over a digit already read; then moved to the front
+    const int top = _a->nd + D_LIBC_DECIMAL_SPARE;
+    int       w   = top;
+    uint64_t  n   = 0u;
 
     for (int r = _a->nd - 1; r >= 0; --r)
     {
-        n        += (uint64_t)_a->d[r] << _k;
-        out[--w]  = (unsigned char)(n % 10u);
-        n        /= 10u;
+        n          += (uint64_t)_a->d[r] << _k;
+        _a->d[--w]  = (unsigned char)(n % 10u);
+        n          /= 10u;
     }
 
+    // the carry, at most nine digits, below 2^28
     while (n > 0u)
     {
-        out[--w]  = (unsigned char)(n % 10u);
-        n        /= 10u;
+        _a->d[--w]  = (unsigned char)(n % 10u);
+        n          /= 10u;
     }
 
-    const int count = (int)sizeof(out) - w;
-    const int keep  = (count < D_LIBC_DECIMAL_DIGITS) ? count
-                                                      : D_LIBC_DECIMAL_DIGITS;
+    const int count = top - w;
+    const int keep  = (count < _a->room) ? count : _a->room;
 
     // the least digits, past the decimal's room, are dropped
     for (int i = keep; i < count; ++i)
     {
-        if (out[w + i] != 0u)
+        if (_a->d[w + i] != 0u)
         {
             _a->trunc = 1;
         }
     }
 
     _a->dp += count - _a->nd;
-    __builtin_memcpy(_a->d,
-                     out + w,
-                     (size_t)keep);
+    __builtin_memmove(_a->d,
+                      _a->d + w,
+                      (size_t)keep);
     _a->nd = keep;
     d_libc_decimal_trim(_a);
 
@@ -400,31 +408,306 @@ static const double g_tens[] = {
 // how far a shift may move a decimal of dp places toward [0.5, 1) at once
 static const int g_powtab[] = { 1, 3, 6, 9, 13, 16, 19, 23, 26 };
 
+// dj_libc_format
+//   struct: a binary format of reals, as its bits are laid out: a sign, an
+// exponent field biased by emax, and the significand's p - 1 bits below the
+// implicit one.
+struct dj_libc_format
+{
+    int p;         // the significand's bits, the implicit one among them
+    int emin;      // the least normal exponent
+    int emax;      // the greatest exponent, and the field's bias
+    int sign;      // the sign's bit
+    int dp_most;   // a decimal whose point is past this overflows
+    int dp_least;  // one whose point is before this is below half the
+                   // least subnormal
+};
+
+// the formats strtof, strtod and strtold read into
+static const struct dj_libc_format g_float  = {24, -126, 127, 31, 40, -47};
+static const struct dj_libc_format g_double = {53, -1022, 1023, 63, 310,
+                                               -330};
+static const struct dj_libc_format g_quad   = {113, -16382, 16383, 127, 4935,
+                                               -4970};
+
+// dj_libc_wide
+//   struct: a whole number of 128 bits, in two halves; wide enough for a
+// format's bits, the sign apart.
+struct dj_libc_wide
+{
+    uint64_t hi;
+    uint64_t lo;
+};
+
 /**
- * @brief A double from its bits.
+ * @brief Says whether a bit of a wide number is set.
  *
- * @param[in] _bits  the bits.
- * @return the double.
+ * @param[in] _w  the number.
+ * @param[in] _n  the bit, 0 to 127.
+ * @return nonzero when it is set.
  */
 static
-double
-d_libc_bits(
-    uint64_t _bits
+int
+d_libc_wide_bit(
+    struct dj_libc_wide _w,
+    int                 _n
 )
 {
-    double x = 0.0;
+    return (_n >= 64) ? (int)((_w.hi >> (_n - 64)) & 1u)
+                      : (int)((_w.lo >> _n) & 1u);
+}
 
-    __builtin_memcpy(&x,
-                     &_bits,
-                     sizeof(x));
+/**
+ * @brief A wide number with one bit set.
+ *
+ * @param[in] _n  the bit, 0 to 127.
+ * @return 2^_n.
+ */
+static
+struct dj_libc_wide
+d_libc_wide_pow2(
+    int _n
+)
+{
+    struct dj_libc_wide w = {0u, 0u};
 
-    return x;
+    if (_n >= 64)
+    {
+        w.hi = (uint64_t)1 << (_n - 64);
+    }
+    else
+    {
+        w.lo = (uint64_t)1 << _n;
+    }
+
+    return w;
+}
+
+/**
+ * @brief Says whether two wide numbers are equal.
+ *
+ * @param[in] _a  one.
+ * @param[in] _b  the other.
+ * @return nonzero when they are.
+ */
+static
+int
+d_libc_wide_equal(
+    struct dj_libc_wide _a,
+    struct dj_libc_wide _b
+)
+{
+    return ( (_a.hi == _b.hi) &&
+             (_a.lo == _b.lo) );
+}
+
+/**
+ * @brief Says whether one wide number is less than another.
+ *
+ * @param[in] _a  one.
+ * @param[in] _b  the other.
+ * @return nonzero when _a < _b.
+ */
+static
+int
+d_libc_wide_less(
+    struct dj_libc_wide _a,
+    struct dj_libc_wide _b
+)
+{
+    return ( (_a.hi < _b.hi) ||
+             ( (_a.hi == _b.hi) &&
+               (_a.lo < _b.lo) ) );
+}
+
+/**
+ * @brief Adds a small number to a wide one.
+ *
+ * @param[in] _w  the wide number; below 2^128 - _n.
+ * @param[in] _n  what is added.
+ * @return _w + _n.
+ */
+static
+struct dj_libc_wide
+d_libc_wide_add(
+    struct dj_libc_wide _w,
+    uint64_t            _n
+)
+{
+    const uint64_t lo = _w.lo + _n;
+
+    _w.hi += (lo < _w.lo) ? 1u : 0u;
+    _w.lo  = lo;
+
+    return _w;
+}
+
+/**
+ * @brief Takes one wide number from another.
+ *
+ * @param[in] _a  the larger.
+ * @param[in] _b  the smaller, no greater than _a.
+ * @return _a - _b.
+ */
+static
+struct dj_libc_wide
+d_libc_wide_sub(
+    struct dj_libc_wide _a,
+    struct dj_libc_wide _b
+)
+{
+    struct dj_libc_wide w = {_a.hi - _b.hi, _a.lo - _b.lo};
+
+    w.hi -= (_a.lo < _b.lo) ? 1u : 0u;
+
+    return w;
+}
+
+/**
+ * @brief Moves a wide number's bits up.
+ *
+ * @param[in] _w  the number.
+ * @param[in] _n  how far, 0 to 127; the bits moved past 127 are lost.
+ * @return _w * 2^_n, below 2^128.
+ */
+static
+struct dj_libc_wide
+d_libc_wide_shl(
+    struct dj_libc_wide _w,
+    int                 _n
+)
+{
+    struct dj_libc_wide w = {0u, 0u};
+
+    if (_n == 0)
+    {
+        return _w;
+    }
+
+    if (_n >= 64)
+    {
+        w.hi = _w.lo << (_n - 64);
+    }
+    else
+    {
+        w.hi = (_w.hi << _n) | (_w.lo >> (64 - _n));
+        w.lo = _w.lo << _n;
+    }
+
+    return w;
+}
+
+/**
+ * @brief Moves a wide number's bits down.
+ *
+ * @param[in] _w  the number.
+ * @param[in] _n  how far, 0 to 128; the bits moved past 0 are lost.
+ * @return _w / 2^_n, cut.
+ */
+static
+struct dj_libc_wide
+d_libc_wide_shr(
+    struct dj_libc_wide _w,
+    int                 _n
+)
+{
+    struct dj_libc_wide w = {0u, 0u};
+
+    if (_n == 0)
+    {
+        return _w;
+    }
+
+    if (_n >= 128)
+    {
+        return w;
+    }
+
+    if (_n >= 64)
+    {
+        w.lo = _w.hi >> (_n - 64);
+    }
+    else
+    {
+        w.lo = (_w.lo >> _n) | (_w.hi << (64 - _n));
+        w.hi = _w.hi >> _n;
+    }
+
+    return w;
+}
+
+/**
+ * @brief Multiplies a wide number by ten and adds a digit.
+ *
+ * @param[in] _w      the number; below (2^128 - 9) / 10.
+ * @param[in] _digit  the digit, 0 to 9.
+ * @return _w * 10 + _digit.
+ */
+static
+struct dj_libc_wide
+d_libc_wide_mul10(
+    struct dj_libc_wide _w,
+    unsigned            _digit
+)
+{
+    // the low half in two of 32 bits, so that no product passes 64
+    const uint64_t low  = (_w.lo & 0xffffffffu) * 10u + _digit;
+    const uint64_t high = (_w.lo >> 32) * 10u + (low >> 32);
+
+    _w.lo = (low & 0xffffffffu) | (high << 32);
+    _w.hi = _w.hi * 10u + (high >> 32);
+
+    return _w;
+}
+
+/**
+ * @brief The bits of a format's infinity, without a sign.
+ *
+ * @param[in] _f  the format.
+ * @return its exponent field, every bit set, and no significand.
+ */
+static
+struct dj_libc_wide
+d_libc_infinity(
+    const struct dj_libc_format* _f
+)
+{
+    const struct dj_libc_wide field = {0u, (uint64_t)(2 * _f->emax + 1)};
+
+    return d_libc_wide_shl(field,
+                           _f->p - 1);
+}
+
+/**
+ * @brief The bits of a normal value of a format, without a sign.
+ *
+ * @param[in] _f     the format.
+ * @param[in] _mant  the significand, from 2^(p-1) up to 2^p.
+ * @param[in] _exp   the exponent, emin to emax.
+ * @return the biased exponent field above the significand's p - 1 bits.
+ */
+static
+struct dj_libc_wide
+d_libc_normal(
+    const struct dj_libc_format* _f,
+    struct dj_libc_wide          _mant,
+    int                          _exp
+)
+{
+    const struct dj_libc_wide field = {0u, (uint64_t)(_exp + _f->emax)};
+    const struct dj_libc_wide frac  = d_libc_wide_sub(_mant,
+                                                      d_libc_wide_pow2(
+                                                          _f->p - 1));
+    const struct dj_libc_wide top   = d_libc_wide_shl(field,
+                                                      _f->p - 1);
+
+    return (struct dj_libc_wide){top.hi | frac.hi, top.lo | frac.lo};
 }
 
 /**
  * @brief The whole number below a decimal's point.
  *
- * @param[in] _a      the decimal.
+ * @param[in] _a      the decimal; its point at most 38 places up.
  * @param[in] _round  0 to cut it; nonzero to round it half to even.
  * @return the whole number.
  *
@@ -432,77 +715,107 @@ d_libc_bits(
  * even.
  */
 static
-uint64_t
+struct dj_libc_wide
 d_libc_decimal_integer(
     const struct dj_libc_decimal* _a,
     int                           _round
 )
 {
-    uint64_t n = 0u;
-    int      i = 0;
-
-    if (_a->dp > 20)
-    {
-        return UINT64_MAX;
-    }
+    struct dj_libc_wide n = {0u, 0u};
+    int                 i = 0;
 
     // the digits before the point
     while ( (i < _a->dp) &&
             (i < _a->nd) )
     {
-        n = n * 10u + _a->d[i];
+        n = d_libc_wide_mul10(n,
+                              _a->d[i]);
         ++i;
     }
 
     for (; i < _a->dp; ++i)
     {
-        n *= 10u;
+        n = d_libc_wide_mul10(n,
+                              0u);
     }
 
-    return ( _round &&
-             d_libc_decimal_rounds_up(_a,
-                                      _a->dp) ) ? n + 1u : n;
+    return ( (_round) &&
+             (d_libc_decimal_rounds_up(_a,
+                                       _a->dp)) ) ? d_libc_wide_add(n,
+                                                                    1u)
+                                                  : n;
 }
 
 /**
- * @brief The double nearest a decimal, as bits without a sign.
+ * @brief Says whether a decimal's part past its point is three quarters or
+ *        more.
  *
- * @param[in,out] _a      the decimal; used up.
- * @param[out]    _range  set when the value overflowed, or was below the least
- *                        normal double and is not exact.
- * @return the bits.
+ * @param[in] _a  the decimal; its point at 0 or up.
+ * @return nonzero when it is.
  *
- * The double nearest the decimal, as bits without a sign: scaled by powers of
- * two into [0.5, 1), then 53 bits taken and rounded. _range is set when it
- * overflowed, or when it was below the least normal double before rounding and
- * is not exact (C's underflow, as glibc reports it). The decimal is used up.
+ * Digits dropped past the last only make it more, so the kept ones decide:
+ * at least .75.
  */
 static
-uint64_t
-d_libc_decimal_to_bits(
-    struct dj_libc_decimal* _a,
-    int*                    _range
+int
+d_libc_decimal_three_quarters(
+    const struct dj_libc_decimal* _a
 )
 {
-    int exp = 0;
+    const unsigned first  = (_a->dp < _a->nd) ? _a->d[_a->dp] : 0u;
+    const unsigned second = (_a->dp + 1 < _a->nd) ? _a->d[_a->dp + 1] : 0u;
+
+    return ( (first > 7u) ||
+             ( (first == 7u) &&
+               (second >= 5u) ) );
+}
+
+/**
+ * @brief The value of a format nearest a decimal, as bits without a sign.
+ *
+ * @param[in,out] _a      the decimal; used up.
+ * @param[in]     _f      the format.
+ * @param[out]    _range  set when the value overflowed, or when, rounded to
+ *                        the format's precision, it is below the least normal
+ *                        value and the result is not exact.
+ * @return the bits.
+ *
+ * The value nearest the decimal, as bits without a sign: scaled by powers of
+ * two into [0.5, 1), then p bits taken and rounded half to even. _range says
+ * C's underflow as glibc reports it on x86: tininess after rounding, so that a
+ * value that rounds up to the least normal is not tiny. The decimal is used
+ * up.
+ */
+static
+struct dj_libc_wide
+d_libc_decimal_to_bits(
+    struct dj_libc_decimal*      _a,
+    const struct dj_libc_format* _f,
+    int*                         _range
+)
+{
+    const struct dj_libc_wide zero    = {0u, 0u};
+    const struct dj_libc_wide least   = d_libc_wide_pow2(_f->p - 1);
+    int                       exp     = 0;
+    int                       below   = 0;  // bits shifted out for a subnormal
 
     if (_a->nd == 0)
     {
-        return 0u;
+        return zero;
     }
 
-    if (_a->dp > 310)
+    if (_a->dp > _f->dp_most)
     {
         *_range = 1;
 
-        return (uint64_t)0x7ff << 52;
+        return d_libc_infinity(_f);
     }
 
-    if (_a->dp < -330)
+    if (_a->dp < _f->dp_least)
     {
         *_range = 1;
 
-        return 0u;
+        return zero;
     }
 
     while (_a->dp > 0)
@@ -528,180 +841,247 @@ d_libc_decimal_to_bits(
     // [0.5, 1) to [1, 2); below the least exponent, fewer bits
     --exp;
 
-    if (exp < -1022)
+    if (exp < _f->emin)
     {
+        below = _f->emin - exp;
         d_libc_decimal_shift(_a,
-                             -(-1022 - exp));
-        exp = -1022;
+                             -below);
+        exp = _f->emin;
     }
 
-    if (exp > 1023)
+    if (exp > _f->emax)
     {
         *_range = 1;
 
-        return (uint64_t)0x7ff << 52;
+        return d_libc_infinity(_f);
     }
 
     d_libc_decimal_shift(_a,
-                         53);
+                         _f->p);
 
-    const int inexact = ( (_a->nd > _a->dp) ||
-                          (_a->trunc) );
-    const int tiny    = d_libc_decimal_integer(_a,
-                                               0) < ((uint64_t)1 << 52);
-    uint64_t  mant    = d_libc_decimal_integer(_a,
-                                               1);
+    const int           inexact = ( (_a->nd > _a->dp) ||
+                                    (_a->trunc) );
+    const struct dj_libc_wide cut  = d_libc_decimal_integer(_a,
+                                                            0);
+    struct dj_libc_wide mant    = d_libc_decimal_integer(_a,
+                                                         1);
 
-    *_range = ( (*_range) ||
-                ( (tiny) &&
-                  (inexact) ) );
-
-    if (mant == ((uint64_t)2 << 52))
+    // tiny unless one bit short of the least normal and within a quarter of
+    // it, where the format's precision, unbounded below, rounds up to it
+    if (below > 0)
     {
-        mant >>= 1;
+        const int tiny = !( (below == 1)                &&
+                            (d_libc_wide_equal(d_libc_wide_add(cut,
+                                                               1u),
+                                               least))  &&
+                            (d_libc_decimal_three_quarters(_a)) );
+
+        *_range = ( (*_range) ||
+                    ( (tiny) &&
+                      (inexact) ) );
+    }
+
+    if (d_libc_wide_equal(mant,
+                          d_libc_wide_pow2(_f->p)))
+    {
+        mant = d_libc_wide_shr(mant,
+                               1);
         ++exp;
 
-        if (exp > 1023)
+        if (exp > _f->emax)
         {
             *_range = 1;
 
-            return (uint64_t)0x7ff << 52;
+            return d_libc_infinity(_f);
         }
     }
 
     // subnormal
-    if ((mant & ((uint64_t)1 << 52)) == 0u)
+    if (d_libc_wide_less(mant,
+                         least))
     {
         return mant;
     }
 
-    return (mant & (((uint64_t)1 << 52) - 1u)) |
-           ((uint64_t)(exp + 1023) << 52);
+    return d_libc_normal(_f,
+                         mant,
+                         exp);
 }
 
 /**
- * @brief The double nearest a mantissa times a power of two, as bits.
+ * @brief The value of a format nearest a mantissa times a power of two, as
+ *        bits.
  *
  * @param[in]  _mant    the mantissa.
  * @param[in]  _exp     the power of two.
  * @param[in]  _sticky  nonzero when nonzero bits lay below the mantissa.
- * @param[out] _range   set when the value overflowed, or was below the least
- *                      normal double and is not exact.
+ * @param[in]  _f       the format.
+ * @param[out] _range   set as d_libc_decimal_to_bits sets it.
  * @return the bits, rounded half to even.
  *
- * The double nearest _mant * 2^_exp, _sticky saying whether nonzero bits lay
+ * The value nearest _mant * 2^_exp, _sticky saying whether nonzero bits lay
  * below _mant, rounded half to even; as bits, with _range set as
  * d_libc_decimal_to_bits sets it.
  */
 static
-uint64_t
+struct dj_libc_wide
 d_libc_compose(
-    uint64_t _mant,
-    long     _exp,
-    int      _sticky,
-    int*     _range
+    struct dj_libc_wide          _mant,
+    long                         _exp,
+    int                          _sticky,
+    const struct dj_libc_format* _f,
+    int*                         _range
 )
 {
-    if (_mant == 0u)
+    const struct dj_libc_wide zero = {0u, 0u};
+
+    if ( (_mant.hi == 0u) &&
+         (_mant.lo == 0u) )
     {
-        return 0u;
+        return zero;
     }
 
-    // the top bit at 63
-    while ((_mant >> 63) == 0u)
+    // the top bit at 127
+    while (!d_libc_wide_bit(_mant,
+                            127))
     {
-        _mant <<= 1;
+        _mant = d_libc_wide_shl(_mant,
+                                1);
         --_exp;
     }
 
-    long e     = _exp + 63;  // the value is in [2^e, 2^(e+1))
-    int  shift = 11;
+    long e     = _exp + 127;  // the value is in [2^e, 2^(e+1))
+    int  shift = 128 - _f->p;
 
-    if (e > 1023)
+    if (e > _f->emax)
     {
         *_range = 1;
 
-        return (uint64_t)0x7ff << 52;
+        return d_libc_infinity(_f);
     }
 
-    if (e < -1022)
+    // one bit short of the least normal: whether the format's precision,
+    // unbounded below, rounds it up to it
+    int carries = 0;
+
+    if (e == _f->emin - 1)
     {
-        if (-1022 - e > 53)
+        const struct dj_libc_wide kept = d_libc_wide_shr(_mant,
+                                                         shift);
+        const struct dj_libc_wide back = d_libc_wide_shl(kept,
+                                                         shift);
+        const struct dj_libc_wide rest = d_libc_wide_sub(_mant,
+                                                         back);
+        const struct dj_libc_wide half = d_libc_wide_pow2(shift - 1);
+        const int up = ( (d_libc_wide_less(half,
+                                           rest)) ||
+                         ( (d_libc_wide_equal(rest,
+                                              half)) &&
+                           ( (_sticky) ||
+                             (d_libc_wide_bit(kept,
+                                              0)) ) ) );
+
+        carries = ( (up) &&
+                    (d_libc_wide_equal(d_libc_wide_add(kept,
+                                                       1u),
+                                       d_libc_wide_pow2(_f->p))) );
+    }
+
+    if (e < _f->emin)
+    {
+        if (_f->emin - e > _f->p)
         {
             *_range = 1;
 
-            return 0u;
+            return zero;
         }
 
-        shift += (int)(-1022 - e);
+        shift += (int)(_f->emin - e);
     }
 
-    const uint64_t kept = (shift >= 64) ? 0u : (_mant >> shift);
-    const uint64_t rest = (shift >= 64)
-                              ? _mant
-                              : (_mant & (((uint64_t)1 << shift) - 1u));
-    const uint64_t half = (uint64_t)1 << (shift - 1);
-    const int      up   = (rest > half) ||
-                          ( (rest == half) &&
-                            ( (_sticky) ||
-                              ((kept & 1u) != 0u) ) );
-    uint64_t       mant = kept + (up ? 1u : 0u);
-    const int      exact = ( (rest == 0u) &&
-                             (!_sticky) );
+    const struct dj_libc_wide kept = d_libc_wide_shr(_mant,
+                                                     shift);
+    const struct dj_libc_wide back = d_libc_wide_shl(kept,
+                                                     (shift >= 128) ? 0
+                                                                    : shift);
+    const struct dj_libc_wide rest = (shift >= 128)
+                                         ? _mant
+                                         : d_libc_wide_sub(_mant,
+                                                           back);
+    const struct dj_libc_wide half = d_libc_wide_pow2(shift - 1);
+    const int up = ( (d_libc_wide_less(half,
+                                       rest)) ||
+                     ( (d_libc_wide_equal(rest,
+                                          half)) &&
+                       ( (_sticky) ||
+                         (d_libc_wide_bit(kept,
+                                          0)) ) ) );
+    struct dj_libc_wide mant  = d_libc_wide_add(kept,
+                                                up ? 1u : 0u);
+    const int           exact = ( (rest.hi == 0u)  &&
+                                  (rest.lo == 0u)  &&
+                                  (!_sticky) );
 
-    if (e < -1022)
+    if (e < _f->emin)
     {
-        // below the least normal before rounding; a carry to 2^52 is the
+        // below the least normal before rounding; a carry to 2^(p-1) is the
         // least normal, as bits
         *_range = ( (*_range) ||
-                (!exact) );
+                    ( (!carries) &&
+                      (!exact) ) );
 
         return mant;
     }
 
-    if (mant == ((uint64_t)1 << 53))
+    if (d_libc_wide_equal(mant,
+                          d_libc_wide_pow2(_f->p)))
     {
-        mant >>= 1;
+        mant = d_libc_wide_shr(mant,
+                               1);
         ++e;
 
-        if (e > 1023)
+        if (e > _f->emax)
         {
             *_range = 1;
 
-            return (uint64_t)0x7ff << 52;
+            return d_libc_infinity(_f);
         }
     }
 
-    return (mant & (((uint64_t)1 << 52) - 1u)) |
-           ((uint64_t)(e + 1023) << 52);
+    return d_libc_normal(_f,
+                         mant,
+                         (int)e);
 }
 
 /**
  * @brief Reads a hexadecimal real.
  *
  * @param[in]  _p      the text, just past its 0x.
+ * @param[in]  _f      the format.
  * @param[out] _bits   receives the value, as bits without a sign.
- * @param[out] _range  set when the value overflowed, or was below the least
- *                     normal double and is not exact.
+ * @param[out] _range  set as d_libc_decimal_to_bits sets it.
  * @return where it ends; `NULL` when it holds no digit.
  *
  * A hexadecimal real's digits and exponent, from just past its 0x; returns
- * where it ends, or NULL when it holds no digit.
+ * where it ends, or NULL when it holds no digit. Its first 32 digits are
+ * kept, more than any format's precision; past them, a digit says only
+ * whether it was zero.
  */
 static
 const char*
 d_libc_read_hex(
-    const char* _p,
-    uint64_t*   _bits,
-    int*        _range
+    const char*                  _p,
+    const struct dj_libc_format* _f,
+    struct dj_libc_wide*         _bits,
+    int*                         _range
 )
 {
-    uint64_t mant   = 0u;
-    long     exp    = 0;
-    int      sticky = 0;
-    int      count  = 0;
-    int      any    = 0;
-    int      dot    = 0;
+    struct dj_libc_wide mant   = {0u, 0u};
+    long                exp    = 0;
+    int                 sticky = 0;
+    int                 count  = 0;
+    int                 any    = 0;
+    int                 dot    = 0;
 
     for (;; ++_p)
     {
@@ -730,9 +1110,11 @@ d_libc_read_hex(
         {
             exp -= dot ? 4 : 0;
         }
-        else if (count < 16)
+        else if (count < 32)
         {
-            mant = mant * 16u + v;
+            mant = d_libc_wide_add(d_libc_wide_shl(mant,
+                                                   4),
+                                   v);
             exp -= dot ? 4 : 0;
             ++count;
         }
@@ -779,6 +1161,7 @@ d_libc_read_hex(
     *_bits = d_libc_compose(mant,
                             exp,
                             sticky,
+                            _f,
                             _range);
 
     return _p;
@@ -788,11 +1171,12 @@ d_libc_read_hex(
  * @brief Reads a decimal real's digits and exponent.
  *
  * @param[in]  _p  the text.
- * @param[out] _a  receives the decimal.
+ * @param[out] _a  receives the decimal, up to its room.
  * @return where it ends; `NULL` when it holds no digit.
  *
  * A decimal real's digits and exponent; returns where it ends, or NULL when it
- * holds no digit.
+ * holds no digit. Past the decimal's room, a digit says only whether it was
+ * zero.
  */
 static
 const char*
@@ -841,7 +1225,7 @@ d_libc_read_decimal(
         }
 
         // past the decimal's room, a digit says only whether it was zero
-        if (_a->nd < D_LIBC_DECIMAL_DIGITS)
+        if (_a->nd < _a->room)
         {
             _a->d[_a->nd++] = (unsigned char)(*_p - '0');
         }
@@ -882,7 +1266,7 @@ d_libc_read_decimal(
         {
             for (; isdigit((unsigned char)*q); ++q)
             {
-                e = (e < 10000) ? e * 10 + (*q - '0') : e;
+                e = (e < 100000) ? e * 10 + (*q - '0') : e;
             }
 
             _a->dp += sign * e;
@@ -896,34 +1280,37 @@ d_libc_read_decimal(
 }
 
 /**
- * @brief A decimal as a double's bits.
+ * @brief A decimal as a format's bits.
  *
  * @param[in,out] _a      the decimal; used up.
- * @param[out]    _range  set when the value overflowed, or was below the least
- *                        normal double and is not exact.
+ * @param[in]     _f      the format.
+ * @param[out]    _range  set as d_libc_decimal_to_bits sets it.
  * @return the bits.
  *
- * The decimal as bits, by Clinger's fast path where its digits and power of ten
- * are each exact in a double, so that one rounding gives the answer.
+ * The decimal as bits; for a double, by Clinger's fast path where its digits
+ * and power of ten are each exact in a double, so that one rounding gives the
+ * answer.
  */
 static
-uint64_t
+struct dj_libc_wide
 d_libc_decimal_bits(
-    struct dj_libc_decimal* _a,
-    int*                    _range
+    struct dj_libc_decimal*      _a,
+    const struct dj_libc_format* _f,
+    int*                         _range
 )
 {
     const int exp10 = _a->dp - _a->nd;
 
-    if ( (_a->nd > 0)    &&
-         (_a->nd <= 15)  &&
-         (!_a->trunc)    &&
-         (exp10 >= -22)  &&
+    if ( (_f == &g_double)  &&
+         (_a->nd > 0)       &&
+         (_a->nd <= 15)     &&
+         (!_a->trunc)       &&
+         (exp10 >= -22)     &&
          (exp10 <= 22) )
     {
-        uint64_t mant = 0u;
-        double   x    = 0.0;
-        uint64_t bits = 0u;
+        struct dj_libc_wide bits = {0u, 0u};
+        uint64_t            mant = 0u;
+        double              x    = 0.0;
 
         for (int i = 0; i < _a->nd; ++i)
         {
@@ -932,14 +1319,15 @@ d_libc_decimal_bits(
 
         x = (exp10 >= 0) ? (double)mant * g_tens[exp10]
                          : (double)mant / g_tens[-exp10];
-        __builtin_memcpy(&bits,
+        __builtin_memcpy(&bits.lo,
                          &x,
-                         sizeof(bits));
+                         sizeof(bits.lo));
 
         return bits;
     }
 
     return d_libc_decimal_to_bits(_a,
+                                  _f,
                                   _range);
 }
 
@@ -970,23 +1358,34 @@ d_libc_begins(
     return 1;
 }
 
-/*
-d_libc_read_real
-  Reads the sign, then infinity, NaN, a hexadecimal real or a decimal one,
-as strtod does.
-*/
-double
-d_libc_read_real(
-    const char* _text,
-    char**      _end,
-    int*        _range
+/**
+ * @brief Reads a real into a format's bits, as strtod reads.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _end    receives where the reading stopped; may be `NULL`.
+ * @param[in]  _f      the format.
+ * @param[in]  _a      a decimal of the room the format needs, its digits
+ *                     unused.
+ * @param[out] _range  set as d_libc_decimal_to_bits sets it.
+ * @return the bits, the sign at the format's sign bit.
+ *
+ * Reads the sign, then infinity, NaN, a hexadecimal real or a decimal one, as
+ * strtod does, into the format's bits.
+ */
+static
+struct dj_libc_wide
+d_libc_read_bits(
+    const char*                  _text,
+    char**                       _end,
+    const struct dj_libc_format* _f,
+    struct dj_libc_decimal*      _a,
+    int*                         _range
 )
 {
-    const char*            p        = _text;
-    const char*            stop     = NULL;
-    uint64_t               bits     = 0u;
-    uint64_t               negative = 0u;
-    struct dj_libc_decimal a = {0};
+    const char*         p        = _text;
+    const char*         stop     = NULL;
+    struct dj_libc_wide bits     = {0u, 0u};
+    int                 negative = 0;
 
     *_range = 0;
 
@@ -998,7 +1397,7 @@ d_libc_read_real(
     if ( (*p == '+') ||
          (*p == '-') )
     {
-        negative = (*p == '-') ? (uint64_t)1 << 63 : 0u;
+        negative = (*p == '-');
         ++p;
     }
 
@@ -1007,15 +1406,17 @@ d_libc_read_real(
     {
         stop = p + (d_libc_begins(p,
                                   "infinity") ? 8 : 3);
-        bits = (uint64_t)0x7ff << 52;
+        bits = d_libc_infinity(_f);
     }
     else if (d_libc_begins(p,
                            "nan"))
     {
-        const char* q = p + 3;
+        const char*               q     = p + 3;
+        const struct dj_libc_wide quiet = d_libc_wide_pow2(_f->p - 2);
+        const struct dj_libc_wide inf   = d_libc_infinity(_f);
 
         stop = q;
-        bits = (uint64_t)0x7ff8 << 48;
+        bits = (struct dj_libc_wide){inf.hi | quiet.hi, inf.lo | quiet.lo};
 
         // nan(chars), when its parenthesis closes
         if (*q == '(')
@@ -1038,6 +1439,7 @@ d_libc_read_real(
     {
         // with no hex digit, the 0 alone is the number
         stop = d_libc_read_hex(p + 2,
+                               _f,
                                &bits,
                                _range);
         stop = (stop != NULL) ? stop : p + 1;
@@ -1045,11 +1447,12 @@ d_libc_read_real(
     else
     {
         stop = d_libc_read_decimal(p,
-                                   &a);
+                                   _a);
 
         if (stop != NULL)
         {
-            bits = d_libc_decimal_bits(&a,
+            bits = d_libc_decimal_bits(_a,
+                                       _f,
                                        _range);
         }
     }
@@ -1057,7 +1460,7 @@ d_libc_read_real(
     if (stop == NULL)
     {
         stop     = _text;
-        negative = 0u;
+        negative = 0;
     }
 
     if (_end != NULL)
@@ -1065,5 +1468,103 @@ d_libc_read_real(
         *_end = (char*)stop;
     }
 
-    return d_libc_bits(bits | negative);
+    // the sign, above the exponent field's bits
+    if (negative)
+    {
+        const struct dj_libc_wide sign = d_libc_wide_pow2(_f->sign);
+
+        bits.hi |= sign.hi;
+        bits.lo |= sign.lo;
+    }
+
+    return bits;
+}
+
+/*
+d_libc_read_float
+  The text's value as a float's bits, through a decimal of the usual room.
+*/
+float
+d_libc_read_float(
+    const char* _text,
+    char**      _end,
+    int*        _range
+)
+{
+    unsigned char digits[D_LIBC_DECIMAL_DIGITS + D_LIBC_DECIMAL_SPARE];
+    struct dj_libc_decimal a = {digits, D_LIBC_DECIMAL_DIGITS, 0, 0, 0};
+    const struct dj_libc_wide bits = d_libc_read_bits(_text,
+                                                      _end,
+                                                      &g_float,
+                                                      &a,
+                                                      _range);
+    const uint32_t            word = (uint32_t)bits.lo;
+    float                     x    = 0.0f;
+
+    __builtin_memcpy(&x,
+                     &word,
+                     sizeof(x));
+
+    return x;
+}
+
+/*
+d_libc_read_real
+  The text's value as a double's bits, through a decimal of the usual room.
+*/
+double
+d_libc_read_real(
+    const char* _text,
+    char**      _end,
+    int*        _range
+)
+{
+    unsigned char digits[D_LIBC_DECIMAL_DIGITS + D_LIBC_DECIMAL_SPARE];
+    struct dj_libc_decimal a = {digits, D_LIBC_DECIMAL_DIGITS, 0, 0, 0};
+    const struct dj_libc_wide bits = d_libc_read_bits(_text,
+                                                      _end,
+                                                      &g_double,
+                                                      &a,
+                                                      _range);
+    double                    x    = 0.0;
+
+    __builtin_memcpy(&x,
+                     &bits.lo,
+                     sizeof(x));
+
+    return x;
+}
+
+// a long double is IEEE's binary128 on wasm32, its low half first in memory
+#if (__LDBL_MANT_DIG__ != 113) || (__SIZEOF_LONG_DOUBLE__ != 16)
+    #error "real.c reads a long double as wasm32's: binary128, 16 bytes"
+#endif
+
+/*
+d_libc_read_long
+  The text's value as a long double's bits, through a decimal wide enough
+for every value halfway between two of them.
+*/
+long double
+d_libc_read_long(
+    const char* _text,
+    char**      _end,
+    int*        _range
+)
+{
+    unsigned char digits[D_LIBC_DECIMAL_WIDE + D_LIBC_DECIMAL_SPARE];
+    struct dj_libc_decimal a = {digits, D_LIBC_DECIMAL_WIDE, 0, 0, 0};
+    const struct dj_libc_wide bits = d_libc_read_bits(_text,
+                                                      _end,
+                                                      &g_quad,
+                                                      &a,
+                                                      _range);
+    const uint64_t            halves[2] = {bits.lo, bits.hi};
+    long double               x         = 0.0L;
+
+    __builtin_memcpy(&x,
+                     halves,
+                     sizeof(x));
+
+    return x;
 }

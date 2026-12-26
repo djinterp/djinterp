@@ -1,10 +1,12 @@
 /*******************************************************************************
 * djinterp [wasm]                                                       stdlib.h
 *
-* Memory, number reading and the environment for a wasm32 build. strtod
-* reads exactly, as glibc does, with its ERANGE (a library built with
-* D_CFG_WASM_REALS_HOST asks the host instead). getenv asks the host, whose
-* environment is whatever the page gives it.
+* Memory, number reading and the environment for a wasm32 build. strtof,
+* strtod and strtold read exactly, each rounding once to its type's
+* precision, as glibc does, with its ERANGE (a library built with
+* D_CFG_WASM_REALS_HOST asks the host for strtod's instead). A long double
+* is binary128 on wasm32. getenv asks the host, whose environment is
+* whatever the page gives it.
 *   The heap grows the module's memory as it needs, up to D_CFG_WASM_HEAP_MAX
 * bytes of memory when the library is built with it set (0, the default,
 * leaves the engine's own limit). A size it cannot hold, or one that would
@@ -36,7 +38,7 @@
 * path:      /inc/djinterp/modules/wasm/c/libc/stdlib.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_STDLIB_H
@@ -118,6 +120,34 @@ free(
  */
 double
 strtod(
+    const char* _text,
+    char**      _end
+);
+
+/**
+ * @brief As C's: reads a float from text, rounding once.
+ *
+ * @param[in]  _text  the text.
+ * @param[out] _end   receives where the reading stopped; may be `NULL`.
+ * @return the value; with ERANGE when it overflows, or when, rounded to a
+ *         float's precision, it is below the least normal float and the
+ *         float is not exact.
+ */
+float
+strtof(
+    const char* _text,
+    char**      _end
+);
+
+/**
+ * @brief As C's: reads a long double from text, rounding once.
+ *
+ * @param[in]  _text  the text.
+ * @param[out] _end   receives where the reading stopped; may be `NULL`.
+ * @return the value, binary128's nearest; with ERANGE as strtof's.
+ */
+long double
+strtold(
     const char* _text,
     char**      _end
 );

@@ -19,7 +19,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/stdlib.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #include <stdlib.h>    // corresponding header
@@ -527,6 +527,56 @@ strtod(
 }
 
 #endif
+
+/*
+strtof
+  Read here, exactly (real.c), in every build, one rounding to a float's
+precision; ERANGE on overflow, and when the value rounded to that precision
+is below the least normal float and the float is not exact, as glibc
+reports it
+*/
+float
+strtof(
+    const char* _text,
+    char**      _end
+)
+{
+    int         range = 0;
+    const float value = d_libc_read_float(_text,
+                                          _end,
+                                          &range);
+
+    if (range)
+    {
+        errno = ERANGE;
+    }
+
+    return value;
+}
+
+/*
+strtold
+  Read here, exactly (real.c), in every build, one rounding to a long
+double's precision, binary128's on wasm32; ERANGE as strtof's
+*/
+long double
+strtold(
+    const char* _text,
+    char**      _end
+)
+{
+    int               range = 0;
+    const long double value = d_libc_read_long(_text,
+                                               _end,
+                                               &range);
+
+    if (range)
+    {
+        errno = ERANGE;
+    }
+
+    return value;
+}
 
 /**
  * @brief A character's value as a digit of a base up to 36.

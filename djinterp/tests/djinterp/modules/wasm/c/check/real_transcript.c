@@ -2,8 +2,8 @@
 * djinterp [wasm]                                              real_transcript.c
 *
 * The reals' transcript: built natively and for wasm32, as libc_transcript.c
-* is, and compared byte for byte by libc.sh, so that the library's printf
-* and strtod are held to glibc's, which are exact.
+* is, and compared byte for byte by libc.sh, so that the library's printf,
+* strtof, strtod and strtold are held to glibc's, which are exact.
 *   Printing: doubles of every exponent (random bits), doubles with few bits
 * (whose decimal digits end soon, so that a precision often cuts at an exact
 * half), and the edges (the least subnormal, the greatest double, powers of
@@ -13,6 +13,10 @@
 * written whole (up to 768 digits), which must round to the even one; the
 * same nudged up by a digit past the 800th, which must round up; and the
 * edges of overflow and underflow, with errno.
+*   strtof and strtold the same way, a float's and binary128's halfway points
+* among them, nudged past their readers' rooms (800 and 11,600 digits).
+* wasm32's long double is binary128; where the native one is not, the native
+* build reads binary128 with glibc's strtof128.
 *   fmod: random pairs, often of near exponents, and its domain errors.
 *   Each kind prints its first cases whole, then a hash of every block of
 * 10,000. D_WASM_CHECK_REALS sets how many cases a kind runs (default
@@ -23,17 +27,33 @@
 * path:      /tests/djinterp/modules/wasm/c/check/real_transcript.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
+// glibc's strtof128 and _Float128, where the native long double is not
+// binary128
+#define __STDC_WANT_IEC_60559_TYPES_EXT__ 1
+
 #include <errno.h>   // errno, EDOM, ERANGE
+#include <float.h>   // LDBL_MANT_DIG
 #include <math.h>    // fmod
 #include <stddef.h>  // size_t
 #include <stdint.h>  // uint64_t, uint32_t
 #include <stdio.h>   // printf, snprintf
-#include <stdlib.h>  // strtod, getenv, strtol
+#include <stdlib.h>  // strtof, strtod, strtold, strtof128, getenv, strtol
 #include <string.h>  // memcpy, strlen
 
+
+// dj_check_quad, D_CHECK_STRTOQ
+//   type and reader of binary128: long double and strtold where long double
+// is it, as on wasm32; elsewhere glibc's _Float128 and strtof128.
+#if (LDBL_MANT_DIG == 113)
+    typedef long double dj_check_quad;
+    #define D_CHECK_STRTOQ strtold
+#else
+    typedef _Float128 dj_check_quad;
+    #define D_CHECK_STRTOQ strtof128
+#endif
 
 // D_CHECK_REAL_BLOCK
 //   constant: the cases in each block of the transcript.
@@ -544,7 +564,9 @@ d_check_real_reading(
         "1.7976931348623159e308", "1e309", "-1e309", "2.4703282292062327e-324",
         "2.4703282292062328e-324", "4.9406564584124654e-324", "1e-400",
         "2.2250738585072011e-308", "2.2250738585072012e-308",
-        "2.2250738585072014e-308", "0x1p-1074", "0x1p-1075", "0x1.8p-1075",
+        "2.2250738585072013e-308", "2.2250738585072014e-308",
+        "0x1.fffffffffffffp-1023", "0x1.fffffffffffff8p-1023", "0x1p-1074",
+        "0x1p-1075", "0x1.8p-1075",
         "0x1.fffffffffffff8p1023", "0x1.fffffffffffff7ffffp1023",
         "0X1.ABCDEFp-3", "0x.8", "0x", "0x.p1", "1e", "1e+", ".e1", "-.5e-1",
         "  +12.5e+2x", "infinity", "-INF", "infx", "nan", "-nan", "nan(abc)",
@@ -569,6 +591,449 @@ d_check_real_reading(
            halfway.name, halfway.count, (unsigned long long)halfway.hash,
            nudged.name, nudged.count, (unsigned long long)nudged.hash,
            edges.name, edges.count, (unsigned long long)edges.hash);
+
+    return;
+}
+
+/**
+ * @brief Writes the exact halfway point between a value of a format and the
+ *        next one up, from its significand and power of two.
+ *
+ * @param[in]  _hi     the significand's high 64 bits.
+ * @param[in]  _lo     its low 64 bits; the significand is below 2^127.
+ * @param[in]  _e      the power of two: the value is m * 2^_e.
+ * @param[in]  _nudge  0, or the length past which "000...0001" puts the text
+ *                     just above the half.
+ * @param[out] _text   receives the text.
+ * @param[in]  _size   its size in bytes.
+ *
+ * As d_check_real_halfway, for a significand of up to 127 bits: (2m + 1) *
+ * 2^(e - 1), as its digits, times 5^(1 - e) when e < 1, then e-(1 - e).
+ */
+static
+void
+d_check_real_halfway_wide(
+    uint64_t _hi,
+    uint64_t _lo,
+    int      _e,
+    size_t   _nudge,
+    char*    _text,
+    size_t   _size
+)
+{
+    static uint32_t limbs[1400];  // base 10^9, least first
+    int             count = 0;
+    int             k     = 0;
+    size_t          at    = 0u;
+    int             e     = _e - 1;
+
+    // 2m + 1, in eight pieces of 16 bits from the top
+    const uint64_t hi = (_hi << 1) | (_lo >> 63);
+    const uint64_t lo = (_lo << 1) | 1u;
+
+    for (int piece = 7; piece >= 0; --piece)
+    {
+        const uint64_t chunk = (piece >= 4) ? (hi >> (16 * (piece - 4))) &
+                                                  0xffffu
+                                            : (lo >> (16 * piece)) & 0xffffu;
+        uint64_t       carry = chunk;
+
+        for (int i = 0; i < count; ++i)
+        {
+            const uint64_t v = (uint64_t)limbs[i] * 65536u + carry;
+
+            limbs[i] = (uint32_t)(v % 1000000000u);
+            carry    = v / 1000000000u;
+        }
+
+        for (; carry > 0u; carry /= 1000000000u)
+        {
+            limbs[count++] = (uint32_t)(carry % 1000000000u);
+        }
+    }
+
+    // times 2^e for e >= 0, or 5^-e for e < 0 (and then times 10^e)
+    k = (e < 0) ? -e : e;
+
+    while (k > 0)
+    {
+        const int step  = (k > 13) ? 13 : k;
+        uint64_t  by    = 1u;
+        uint64_t  carry = 0u;
+
+        for (int i = 0; i < step; ++i)
+        {
+            by *= (e < 0) ? 5u : 2u;
+        }
+
+        for (int i = 0; i < count; ++i)
+        {
+            const uint64_t v = (uint64_t)limbs[i] * by + carry;
+
+            limbs[i] = (uint32_t)(v % 1000000000u);
+            carry    = v / 1000000000u;
+        }
+
+        for (; carry > 0u; carry /= 1000000000u)
+        {
+            limbs[count++] = (uint32_t)(carry % 1000000000u);
+        }
+
+        k -= step;
+    }
+
+    at = (size_t)snprintf(_text,
+                          _size,
+                          "%u",
+                          limbs[count - 1]);
+
+    for (int i = count - 2; i >= 0; --i)
+    {
+        at += (size_t)snprintf(_text + at,
+                               _size - at,
+                               "%09u",
+                               limbs[i]);
+    }
+
+    // the point's place: the digits are the value's times 10^-exp10
+    int exp10 = (e < 0) ? e : 0;
+
+    if (_nudge > 0u)
+    {
+        const size_t before = at;
+
+        while (at < _nudge)
+        {
+            _text[at++] = '0';
+        }
+
+        _text[at++]  = '1';
+        exp10       -= (int)(at - before);
+    }
+
+    if ( (_nudge > 0u) ||
+         (exp10 != 0) )
+    {
+        snprintf(_text + at,
+                 _size - at,
+                 "e%d",
+                 exp10);
+    }
+
+    return;
+}
+
+/**
+ * @brief Records one text read by strtof: its bits, where it stopped, ERANGE.
+ *
+ * @param[in,out] _kind  the kind of case: its name, count and hash.
+ * @param[in]     _text  the text.
+ */
+static
+void
+d_check_real_read_float(
+    struct dj_check_real_kind* _kind,
+    const char*                _text
+)
+{
+    char*        end  = NULL;
+    uint32_t     bits = 0u;
+    char         line[160];
+    const size_t n    = strlen(_text);
+
+    errno = 0;
+
+    const float x     = strtof(_text,
+                               &end);
+    const int   range = errno == ERANGE;
+
+    memcpy(&bits,
+           &x,
+           sizeof(bits));
+
+    // a long text by its length and its ends
+    snprintf(line, sizeof(line), "%.*s%s%s %08lx %ld %d",
+             (n > 40u) ? 20 : (int)n, _text, (n > 40u) ? "..." : "",
+             (n > 40u) ? _text + n - 17 : "", (unsigned long)bits,
+             (long)(end - _text), range);
+    d_check_real_record(_kind,
+                        line);
+
+    return;
+}
+
+/**
+ * @brief Records one text read into binary128, by the wasm build's strtold
+ *        and by the native build's glibc: its bits, where it stopped, ERANGE.
+ *
+ * @param[in,out] _kind  the kind of case: its name, count and hash.
+ * @param[in]     _text  the text.
+ */
+static
+void
+d_check_real_read_quad(
+    struct dj_check_real_kind* _kind,
+    const char*                _text
+)
+{
+    char*        end      = NULL;
+    uint64_t     halves[2] = {0u, 0u};  // low first, as both builds lay it
+    char         line[200];
+    const size_t n        = strlen(_text);
+
+    errno = 0;
+
+    const dj_check_quad x     = D_CHECK_STRTOQ(_text,
+                                               &end);
+    const int           range = errno == ERANGE;
+
+    memcpy(halves,
+           &x,
+           sizeof(halves));
+
+    // a long text by its length and its ends
+    snprintf(line, sizeof(line), "%.*s%s%s %016llx%016llx %ld %d",
+             (n > 40u) ? 20 : (int)n, _text, (n > 40u) ? "..." : "",
+             (n > 40u) ? _text + n - 17 : "", (unsigned long long)halves[1],
+             (unsigned long long)halves[0], (long)(end - _text), range);
+    d_check_real_record(_kind,
+                        line);
+
+    return;
+}
+
+/**
+ * @brief Writes a random decimal text: a sign drawn, 1 to 40 digits, a point
+ *        among them, and an exponent from _least to _most.
+ *
+ * @param[out] _text   receives the text.
+ * @param[in]  _size   its size in bytes.
+ * @param[in]  _least  the least exponent.
+ * @param[in]  _most   the greatest exponent.
+ */
+static
+void
+d_check_real_random_text(
+    char*  _text,
+    size_t _size,
+    int    _least,
+    int    _most
+)
+{
+    const int digits = 1 + (int)d_check_real_below(40);
+    const int point  = (int)d_check_real_below((uint64_t)digits + 1u);
+    size_t    at     = 0u;
+
+    if (d_check_real_below(2) == 0)
+    {
+        _text[at++] = '-';
+    }
+
+    for (int d = 0; d < digits; ++d)
+    {
+        if (d == point)
+        {
+            _text[at++] = '.';
+        }
+
+        _text[at++] = (char)('0' + d_check_real_below(10));
+    }
+
+    snprintf(_text + at, _size - at, "e%d",
+             (int)d_check_real_below((uint64_t)(_most - _least + 1)) + _least);
+
+    return;
+}
+
+/**
+ * @brief The reading cases of strtof and strtold.
+ *
+ * @param[in] _cases  how many random cases.
+ *
+ * As d_check_real_reading's, for a float and for binary128: random texts;
+ * every case's exact halfway point between two neighbours, written whole,
+ * which must round to the even one, and the same nudged up by a digit past
+ * the reader's room, which must round up; and the edges, with errno. A
+ * binary128 halfway point runs to 11,564 digits, so its cases are fewer.
+ */
+static
+void
+d_check_real_reading_narrow_and_wide(
+    long _cases
+)
+{
+    struct dj_check_real_kind f_random  = { "strtof random", 0,
+                                            0xcbf29ce484222325ull };
+    struct dj_check_real_kind f_halfway = { "strtof halfway", 0,
+                                            0xcbf29ce484222325ull };
+    struct dj_check_real_kind f_nudged  = { "strtof past halfway", 0,
+                                            0xcbf29ce484222325ull };
+    struct dj_check_real_kind f_edges   = { "strtof edges", 0,
+                                            0xcbf29ce484222325ull };
+    struct dj_check_real_kind q_random  = { "strtold random", 0,
+                                            0xcbf29ce484222325ull };
+    struct dj_check_real_kind q_halfway = { "strtold halfway", 0,
+                                            0xcbf29ce484222325ull };
+    struct dj_check_real_kind q_nudged  = { "strtold past halfway", 0,
+                                            0xcbf29ce484222325ull };
+    struct dj_check_real_kind q_edges   = { "strtold edges", 0,
+                                            0xcbf29ce484222325ull };
+    static char               text[12000];
+
+    printf("== reading a float and a long double\n");
+
+    for (long i = 0; i < _cases; ++i)
+    {
+        d_check_real_random_text(text,
+                                 sizeof(text),
+                                 -50,
+                                 40);
+        d_check_real_read_float(&f_random,
+                                text);
+    }
+
+    for (long i = 0; i < _cases / 4; ++i)
+    {
+        uint32_t bits = (uint32_t)d_check_real_next() & 0x7fffffffu;
+
+        // the greatest float has no neighbour above
+        if ((bits >> 23) >= 0xfeu)
+        {
+            bits &= 0x3fffffffu;
+        }
+
+        const int      field = (int)(bits >> 23);
+        const uint64_t frac  = bits & 0x7fffffu;
+        const uint64_t m     = (field == 0) ? frac : (frac | 0x800000u);
+        const int      e     = (field == 0) ? -149 : field - 150;
+
+        d_check_real_halfway_wide(0u,
+                                  m,
+                                  e,
+                                  0u,
+                                  text,
+                                  sizeof(text));
+        d_check_real_read_float(&f_halfway,
+                                text);
+        d_check_real_halfway_wide(0u,
+                                  m,
+                                  e,
+                                  900u,
+                                  text,
+                                  sizeof(text));
+        d_check_real_read_float(&f_nudged,
+                                text);
+    }
+
+    const char* f_texts[] = {
+        "3.4028234663852886e38", "3.4028235677973366e38",
+        "3.4028235677973367e38", "1e39", "-1e39", "1.4012984643248171e-45",
+        "7.006492321624085e-46", "7.0064923216240862e-46", "1e-50",
+        "1.1754942e-38", "1.17549429e-38", "1.17549434e-38",
+        "1.17549435e-38", "0x1p-149", "0x1p-150", "0x1.8p-150",
+        "0x1.fffffcp-127", "0x1.fffffep-127", "0x1.ffffffp-127",
+        "0x1.fffffep127", "0x1.ffffffp127", "0x1.fffffefffffffp127",
+        "16777217", "16777216.5", "16777217.000000000000000000001", "0.1",
+        "-0", "0x1.ABCDEFp-3", "0x", "1e", "  +12.5e+2x", "infinity", "-INF",
+        "nan", "nan(abc)", "", "-", ".e1"
+    };
+
+    for (size_t i = 0; i < sizeof(f_texts) / sizeof(f_texts[0]); ++i)
+    {
+        d_check_real_read_float(&f_edges,
+                                f_texts[i]);
+    }
+
+    for (long i = 0; i < _cases / 10; ++i)
+    {
+        d_check_real_random_text(text,
+                                 sizeof(text),
+                                 -4970,
+                                 4935);
+        d_check_real_read_quad(&q_random,
+                               text);
+    }
+
+    for (long i = 0; i < _cases / 400; ++i)
+    {
+        uint64_t hi = d_check_real_next() & 0x7fffffffffffffffull;
+        uint64_t lo = d_check_real_next();
+
+        // the greatest long double has no neighbour above
+        if ((hi >> 48) >= 0x7ffeu)
+        {
+            hi &= 0x3fffffffffffffffull;
+        }
+
+        const int      field = (int)(hi >> 48);
+        const uint64_t top   = hi & 0xffffffffffffull;
+        const uint64_t m_hi  = (field == 0) ? top
+                                            : (top | 0x1000000000000ull);
+        const int      e     = (field == 0) ? -16494 : field - 16495;
+
+        d_check_real_halfway_wide(m_hi,
+                                  lo,
+                                  e,
+                                  0u,
+                                  text,
+                                  sizeof(text));
+        d_check_real_read_quad(&q_halfway,
+                               text);
+        d_check_real_halfway_wide(m_hi,
+                                  lo,
+                                  e,
+                                  11700u,
+                                  text,
+                                  sizeof(text));
+        d_check_real_read_quad(&q_nudged,
+                               text);
+    }
+
+    const char* q_texts[] = {
+        "1.18973149535723176508575932662800702e4932",
+        "1.18973149535723176508575932662800707e4932",
+        "1.18973149535723176508575932662800708e4932", "1e4933", "-1e4933",
+        "6.47517511943802511092443895822764655e-4966",
+        "3.23758755971901255546221947911382327e-4966",
+        "3.23758755971901255546221947911382328e-4966", "1e-4970",
+        "3.36210314311209350626267781732175260e-4932",
+        "3.36210314311209350626267781732175259e-4932",
+        "3.3621031431120935062626778173217520e-4932", "0x1p-16494",
+        "0x1p-16495", "0x1.8p-16495",
+        "0x1.fffffffffffffffffffffffffffep-16383",
+        "0x1.ffffffffffffffffffffffffffffp-16383",
+        "0x1.ffffffffffffffffffffffffffff8p-16383",
+        "0x1.ffffffffffffffffffffffffffffp16383",
+        "0x1.ffffffffffffffffffffffffffff8p16383",
+        "0x1.ffffffffffffffffffffffffffff7fffp16383",
+        "10384593717069655257060992658440193",
+        "10384593717069655257060992658440192.5",
+        "10384593717069655257060992658440193.000000000000000000000001",
+        "0.1", "1e4000", "1e-4000", "-0", "0x1.ABCDEFp-3", "0x", "1e",
+        "  +12.5e+2x", "infinity", "-INF", "nan", "nan(abc)", "", "-",
+        ".e1"
+    };
+
+    for (size_t i = 0; i < sizeof(q_texts) / sizeof(q_texts[0]); ++i)
+    {
+        d_check_real_read_quad(&q_edges,
+                               q_texts[i]);
+    }
+
+    printf("%s %ld: %016llx\n%s %ld: %016llx\n%s %ld: %016llx\n"
+           "%s %ld: %016llx\n",
+           f_random.name, f_random.count, (unsigned long long)f_random.hash,
+           f_halfway.name, f_halfway.count,
+           (unsigned long long)f_halfway.hash, f_nudged.name,
+           f_nudged.count, (unsigned long long)f_nudged.hash, f_edges.name,
+           f_edges.count, (unsigned long long)f_edges.hash);
+    printf("%s %ld: %016llx\n%s %ld: %016llx\n%s %ld: %016llx\n"
+           "%s %ld: %016llx\n",
+           q_random.name, q_random.count, (unsigned long long)q_random.hash,
+           q_halfway.name, q_halfway.count,
+           (unsigned long long)q_halfway.hash, q_nudged.name,
+           q_nudged.count, (unsigned long long)q_nudged.hash, q_edges.name,
+           q_edges.count, (unsigned long long)q_edges.hash);
 
     return;
 }
@@ -669,6 +1134,7 @@ main(void)
 
     d_check_real_printing(cases);
     d_check_real_reading(cases);
+    d_check_real_reading_narrow_and_wide(cases);
     d_check_real_remainders(cases);
     printf("== end\n");
 

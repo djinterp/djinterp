@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/stdio.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.10
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #include <stdio.h>      // corresponding header
@@ -1369,7 +1369,8 @@ d_libc_convert_real(
     }
 
     // the magnitude's digits, laid out as the conversion asks
-    struct dj_libc_decimal a = {0};
+    unsigned char          digits[D_LIBC_DECIMAL_DIGITS + D_LIBC_DECIMAL_SPARE];
+    struct dj_libc_decimal a = {digits, D_LIBC_DECIMAL_DIGITS, 0, 0, 0};
     double                 magnitude = 0.0;
 
     __builtin_memcpy(&magnitude,

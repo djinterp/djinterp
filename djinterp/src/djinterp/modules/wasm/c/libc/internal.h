@@ -15,7 +15,7 @@
 * path:      /src/djinterp/modules/wasm/c/libc/internal.h
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.18
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef DJINTERP_C_WASM_LIBC_INTERNAL_H
@@ -184,16 +184,33 @@ gt_host_strtod(
 //==============================================================================
 
 // D_LIBC_DECIMAL_DIGITS
-//   constant: real.c's decimal holds up to this many digits, enough to hold
-// any double's exactly.
+//   constant: the room of the decimal printf, strtof and strtod use: enough
+// to hold exactly any double, and any value halfway between two doubles,
+// whose digits are at most 768.
 #define D_LIBC_DECIMAL_DIGITS 800
 
+// D_LIBC_DECIMAL_WIDE
+//   constant: the room of strtold's decimal: enough to hold exactly any value
+// halfway between two long doubles of 113 bits, whose digits are at most
+// 11,564, so that a rounding of one is never cut short.
+#define D_LIBC_DECIMAL_WIDE 11600
+
+// D_LIBC_DECIMAL_SPARE
+//   constant: the bytes past its room that a decimal's storage holds, so
+// that a shift up writes the digits it adds in place: 2^28, the most one
+// shift multiplies by, has nine.
+#define D_LIBC_DECIMAL_SPARE 9
+
+// dj_libc_decimal
+//   struct: a decimal of up to room digits, held in storage its maker gives,
+// of room + D_LIBC_DECIMAL_SPARE bytes.
 struct dj_libc_decimal
 {
-    unsigned char d[D_LIBC_DECIMAL_DIGITS];  // the digits, 0 to 9
-    int           nd;                        // how many; none is 0
-    int           dp;     // the point: the value is 0.d[0]d[1]... * 10^dp
-    int           trunc;  // nonzero digits were dropped past the last
+    unsigned char* d;      // the digits, 0 to 9
+    int            room;   // the most digits it keeps
+    int            nd;     // how many; none is 0
+    int            dp;     // the point: the value is 0.d[0]d[1]... * 10^dp
+    int            trunc;  // nonzero digits were dropped past the last
 };
 
 // real.c
@@ -222,16 +239,51 @@ d_libc_decimal_round(
 );
 
 /**
+ * @brief strtof's reading of a real, exact.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _end    receives where the reading stopped; may be `NULL`.
+ * @param[out] _range  set on overflow, and when the value rounded to the
+ *                     float's precision is below the least normal float and
+ *                     the float is not exact.
+ * @return the float nearest the text's value.
+ */
+float
+d_libc_read_float(
+    const char* _text,
+    char**      _end,
+    int*        _range
+);
+
+/**
  * @brief strtod's reading of a real, exact.
  *
  * @param[in]  _text   the text.
  * @param[out] _end    receives where the reading stopped; may be `NULL`.
- * @param[out] _range  set on overflow, and when the value was below the
- *                     least normal double and is not exact.
+ * @param[out] _range  set on overflow, and when the value rounded to the
+ *                     double's precision is below the least normal double
+ *                     and the double is not exact.
  * @return the double nearest the text's value.
  */
 double
 d_libc_read_real(
+    const char* _text,
+    char**      _end,
+    int*        _range
+);
+
+/**
+ * @brief strtold's reading of a real, exact.
+ *
+ * @param[in]  _text   the text.
+ * @param[out] _end    receives where the reading stopped; may be `NULL`.
+ * @param[out] _range  set on overflow, and when the value rounded to the
+ *                     long double's precision is below the least normal long
+ *                     double and the long double is not exact.
+ * @return the long double nearest the text's value.
+ */
+long double
+d_libc_read_long(
     const char* _text,
     char**      _end,
     int*        _range
