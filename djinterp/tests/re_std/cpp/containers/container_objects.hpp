@@ -2,8 +2,8 @@
 * djinterp [re_std]                                        container_objects.hpp
 *
 *   What the suites of re_std's containers put into them: objects that are
-* counted and that may throw, allocators that know what they gave, and numbers
-* that are the same at every run.
+* counted and that may throw, allocators that know what they gave and that may
+* refuse, and numbers that are the same at every run.
 *
 *
 * requires:  C++98 <--> C++26
@@ -28,11 +28,12 @@ TABLE OF CONTENTS
 #define RE_STD_CONTAINERS_CONTAINER_OBJECTS_HPP 1
 
 // std
-#include <cstddef>  // std::size_t, std::ptrdiff_t
-#include <cstdlib>  // std::free, std::malloc
-#include <cstring>  // std::memcpy
-#include <new>      // placement new
-#include <string>   // std::string
+#include <cstddef>   // std::size_t, std::ptrdiff_t
+#include <cstdlib>   // std::free, std::malloc
+#include <cstring>   // std::memcpy
+#include <iterator>  // std::input_iterator_tag
+#include <new>       // placement new
+#include <string>    // std::string
 // djinterp
 #include "../../../../inc/djinterp/cpp/djinterp.hpp"  // framework root
 // re_std
@@ -226,6 +227,82 @@ private:
     }
 };
 
+// once
+//   class: an iterator of elements side by side that says they can be read but
+// once.
+template<typename Type>
+class once
+{
+public:
+    typedef std::input_iterator_tag iterator_category;
+    typedef Type                    value_type;
+    typedef std::ptrdiff_t          difference_type;
+    typedef const Type*             pointer;
+    typedef const Type&             reference;
+
+    explicit
+    once(
+        const Type* _at
+    )
+        : m_at(_at)
+    {}
+
+    reference
+    operator*() const
+    {
+        return *m_at;
+    }
+
+    pointer
+    operator->() const
+    {
+        return m_at;
+    }
+
+    once&
+    operator++()
+    {
+        ++m_at;
+
+        return *this;
+    }
+
+    once
+    operator++(
+        int
+    )
+    {
+        const once before(*this);
+
+        ++m_at;
+
+        return before;
+    }
+
+    friend
+    bool
+    operator==(
+        const once& _left,
+        const once& _right
+    )
+    {
+        return (_left.m_at == _right.m_at);
+    }
+
+    friend
+    bool
+    operator!=(
+        const once& _left,
+        const once& _right
+    )
+    {
+        return (_left.m_at != _right.m_at);
+    }
+
+private:
+    const Type* m_at;
+};
+
 /**
  * @brief Makes an element of a number.
  *
@@ -280,9 +357,22 @@ make_element<bool>(
 //==============================================================================
 
 // ledger
-//   struct: what all allocators with a number have given, whatever it was for.
+//   struct: what all allocators with a number have given, whatever it was for,
+// and what they still may give.
 struct ledger
 {
+    // left
+    //   function: how many rooms are given till all others are refused; less
+    // than 0 for no end.
+    static
+    int&
+    left()
+    {
+        static int count = -1;
+
+        return count;
+    }
+
     // rooms, faults
     //   function: how many rooms are out, and how many were given back to
     // another allocator.
@@ -358,6 +448,16 @@ public:
         std::size_t _count
     )
     {
+        if (ledger::left() == 0)
+        {
+            throw refusal();
+        }
+
+        if (ledger::left() > 0)
+        {
+            --ledger::left();
+        }
+
         // the number stands after the elements
         const std::size_t size = _count * sizeof(Type);
         char* const       room =
@@ -498,6 +598,59 @@ struct layered
 };
 
 #endif  // RE_STD_LANG_IS_CPP20_OR_HIGHER
+
+/**
+ * @brief Tests whether a container of numbers is as it was where it is refused
+ *        room, however often it asks for some, and good for more afterwards.
+ *
+ * @param[in] _size   how many elements it has.
+ * @param[in] _rooms  how many rooms it is given each time, too few for what it
+ *                    is to hold.
+ * @return true when it is.
+ */
+template<typename Container>
+bool
+endures(
+    std::size_t _size,
+    int         _rooms
+)
+{
+    const std::size_t more = 5000;
+    Container         list(_size,
+                           7);
+    const Container   was(list);
+
+    for (int i = 0; i < 10; ++i)
+    {
+        bool is_refused = false;
+
+        ledger::left() = _rooms;
+
+        try
+        {
+            list.insert((i % 2 == 0) ? list.begin() : list.end(),
+                        more,
+                        i);
+        }
+        catch (const refusal&)
+        {
+            is_refused = true;
+        }
+
+        ledger::left() = -1;
+
+        if ( (!is_refused) ||
+             (!(list == was)) )
+        {
+            return false;
+        }
+    }
+
+    list.push_back(8);
+
+    return ( (list.size() == _size + 1) &&
+             (list.back() == 8) );
+}
 
 
 //==============================================================================

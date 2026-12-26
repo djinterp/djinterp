@@ -360,8 +360,14 @@ its header. It names no <code>streamsize</code>, which is
 <code>memory/container_memory.hpp</code>, at every level: room, how an
 element is made and destroyed, and the head that holds an allocator and a
 pointer in the room of the pointer. <code>&lt;string&gt;</code>,
-<code>&lt;vector&gt;</code> and <code>&lt;list&gt;</code> have it; the
-next container should too.</li>
+<code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code> and
+<code>&lt;deque&gt;</code> have it; the next container should too. One
+whose elements lie side by side has
+<code>memory/container_elements.hpp</code> as well, as
+<code>&lt;vector&gt;</code> and <code>&lt;deque&gt;</code> do: it makes,
+moves and destroys them, as bytes where it may, and has the sources that
+new ones are made of. <code>vector/vector_range.hpp</code> says whether a
+range can be counted first.</li>
 <li>Fixed-width integers come from <code>cpp/cstdint/cstdint.hpp</code>.
 Only <code>c/cstdint/dstdint.h</code> includes
 <code>&lt;stdint.h&gt;</code>.</li>
@@ -793,8 +799,8 @@ C++26 only <code>std::construct_at</code> may make an element in empty
 room there, and re_std does not name it. Its <code>allocator</code> gives
 <code>new T[n]</code> there: the elements exist from the start, and an
 owner assigns to them, and assigns a <code>T()</code> where it would
-destroy one. <code>remake</code> in <code>vector_internal.hpp</code> does
-so. From C++26 on the allocator empties the array and the owner
+destroy one. <code>remake</code> in <code>container_elements.hpp</code>
+does so. From C++26 on the allocator empties the array and the owner
 constructs, as at run time; there characters and words, which are only
 written, need <code>container_begin</code> first.</li>
 <li><strong>A node in a constant expression comes from

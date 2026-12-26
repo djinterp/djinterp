@@ -44,11 +44,11 @@
 #include "../../config.hpp"                  // RE_STD_* configuration
 #include "./vector.hpp"                      // vector
 #include "./vector_bits.hpp"                 // bit_iterator, bits_copy ...
-#include "./vector_internal.hpp"             // vector_room
 #include "../iterator/distance.hpp"          // distance
 #include "../iterator/iterator_traits.hpp"   // iterator_traits, the tags
 #include "../iterator/reverse_iterator.hpp"  // reverse_iterator
 #include "../memory/addressof.hpp"           // addressof
+#include "../memory/container_elements.hpp"  // container_room
 #include "../memory/container_memory.hpp"    // container_memory, _head
 #include "../type_traits/type_identity.hpp"  // type_identity
 
@@ -92,7 +92,7 @@ class vector<bool, Allocator>
 #endif
 
     typedef internal::container_memory<words_allocator> memory;
-    typedef internal::vector_room<words_allocator>      room;
+    typedef internal::container_room<words_allocator>   room;
     typedef internal::bits_word                         word;
 
 public:
@@ -529,6 +529,8 @@ public:
         insert(begin(),
                _first,
                _last);
+
+        return;
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -564,6 +566,8 @@ public:
     {
         clear();
         append_range(re_std::forward<Range>(_range));
+
+        return;
     }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -1103,6 +1107,8 @@ public:
     {
         insert_range(end(),
                      re_std::forward<Range>(_range));
+
+        return;
     }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER

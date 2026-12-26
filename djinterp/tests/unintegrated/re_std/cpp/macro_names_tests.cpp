@@ -161,6 +161,7 @@
 #include "../../../../inc/re_std/cpp/cstddef/cstddef"
 #include "../../../../inc/re_std/cpp/cstdint/cstdint"
 #include "../../../../inc/re_std/cpp/cstdlib/cstdlib"
+#include "../../../../inc/re_std/cpp/deque/deque"
 #include "../../../../inc/re_std/cpp/expected/expected_umbrella"
 #include "../../../../inc/re_std/cpp/format/format"
 #include "../../../../inc/re_std/cpp/format/format_locale.hpp"
@@ -271,6 +272,26 @@ namespace
                  (numbers.back() == 9) );
     }
 
+    /**
+     * @brief Tests a deque, as it grows at both ends and between.
+     *
+     * @return true if it holds what was put in.
+     */
+    bool deque_right()
+    {
+        re_std::deque<int> numbers(3, 7);
+
+        numbers.push_front(9);
+        numbers.insert(numbers.begin() + 2, 500, 5);
+        numbers.erase(numbers.begin() + 1, numbers.end() - 3);
+        numbers.push_back(8);
+
+        return ( (numbers.size() == 5)   &&
+                 (numbers.front() == 9)  &&
+                 (numbers[1] == 5)       &&
+                 (numbers.back() == 8) );
+    }
+
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
     /**
@@ -297,6 +318,7 @@ int main()
     failed += report("engine", engine_right());
     failed += report("vectors", vectors_right());
     failed += report("list", list_right());
+    failed += report("deque", deque_right());
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
     failed += report("duration", duration_right());
 #endif

@@ -1,13 +1,14 @@
 /*******************************************************************************
 * djinterp [re_std]                                             vector_range.hpp
 *
-* How a vector reads a range:
+* How a vector reads a range, and a deque:
 *   whether the elements can be counted before they are copied, for then the
 * room is got at once; and what they are copied from.
 *
 * HOW TO USE
 * ----------
-*   A header of re_std's <vector> includes this one; a program has no need to.
+*   A header of re_std's <vector> or <deque> includes this one; a program has no
+* need to.
 *
 * OPTIONS
 * -------
@@ -23,7 +24,7 @@
 * path:      /inc/re_std/cpp/vector/vector_range.hpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.24
-*                                                            revised: 2026.12.24
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 
 #ifndef RE_STD_VECTOR_RANGE_HPP
@@ -35,8 +36,8 @@
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
 
 // re_std
-#include "./vector_internal.hpp"                 // vector_run
 #include "../iterator/distance.hpp"              // distance
+#include "../memory/container_elements.hpp"      // container_run
 #include "../ranges/forward_range.hpp"           // forward_range
 #include "../ranges/ranges_access.hpp"           // begin, end, size
 #include "../ranges/sized_range.hpp"             // sized_range
@@ -136,13 +137,13 @@ namespace internal
              typename Allocator,
              typename Iterator>
     RE_STD_CONSTEXPR_CPP20
-    vector_run<Iterator, Type, Allocator>
+    container_run<Iterator, Type, Allocator>
     vector_run_at(
         Iterator _at
     )
     {
-        return vector_run<Iterator, Type, Allocator>(
-            internal::vector_pass(_at));
+        return container_run<Iterator, Type, Allocator>(
+            internal::container_pass(_at));
     }
 
 }  // internal

@@ -3,8 +3,8 @@
 *
 *   re_std's <vector>: long runs of random operations beside std's own vector;
 * what becomes of the elements, which are counted, and of the vector when one of
-* them throws; allocators that stay and that follow; vector<bool> and its words;
-* and what a later language adds.
+* them throws; allocators that stay, that follow and that refuse; vector<bool>
+* and its words; and what a later language adds.
 *
 *
 * requires:  C++98 <--> C++26
@@ -15,7 +15,7 @@
 *******************************************************************************/
 // std
 #include <algorithm>  // std::reverse, std::sort
-#include <cstddef>    // std::size_t
+#include <cstddef>    // std::size_t, std::ptrdiff_t
 #include <iterator>   // std::istream_iterator
 #include <list>       // std::list
 #include <sstream>    // std::istringstream
@@ -326,7 +326,7 @@ namespace
     bool
     tests_vector_objects()
     {
-        const int before = counted::alive();
+        const std::ptrdiff_t before = counted::alive();
 
         {
             vector<counted> list;
@@ -409,9 +409,9 @@ namespace
     bool
     tests_vector_refusals()
     {
-        const int before = counted::alive();
+        const std::ptrdiff_t before = counted::alive();
 
-        for (int kind = 0; kind < 6; ++kind)
+        for (int kind = 0; kind < 8; ++kind)
         {
             for (int patience = 0; patience < 12; ++patience)
             {
@@ -425,7 +425,7 @@ namespace
                 const vector<counted> was(list);
 
                 // with room for all, and without
-                if (kind >= 3)
+                if (kind >= 4)
                 {
                     list.reserve(50);
                 }
@@ -434,13 +434,19 @@ namespace
 
                 try
                 {
-                    if (kind % 3 == 0)
+                    if (kind % 4 == 0)
                     {
                         list.push_back(more[0]);
                     }
-                    else if (kind % 3 == 1)
+                    else if (kind % 4 == 1)
                     {
                         list.insert(list.end(), more, more + 4);
+                    }
+                    else if (kind % 4 == 2)
+                    {
+                        list.insert(list.end(),
+                                    once<counted>(more),
+                                    once<counted>(more + 4));
                     }
                     else
                     {
@@ -460,7 +466,7 @@ namespace
                 }
                 else
                 {
-                    D_TEST_REQUIRE(list.size() == ((kind % 3 == 0) ? 6 : 9));
+                    D_TEST_REQUIRE(list.size() == ((kind % 4 == 0) ? 6 : 9));
                     D_TEST_REQUIRE(list[0].value == 3);
                 }
             }
@@ -474,7 +480,7 @@ namespace
     /*
     tests_vector_allocators
       Room goes back to the allocator that gave it, whether that follows its
-    elements or stays.
+    elements or stays; and what is refused some is as it was.
     */
     template<bool Follows>
     bool returns_its_rooms()
@@ -521,8 +527,14 @@ namespace
     bool
     tests_vector_allocators()
     {
+        typedef vector<int, numbered<int, false> > Numbers;
+
         D_TEST_REQUIRE(returns_its_rooms<false>());
         D_TEST_REQUIRE(returns_its_rooms<true>());
+
+        // it is refused the one room that it asks for
+        D_TEST_REQUIRE(endures<Numbers>(0, 0));
+        D_TEST_REQUIRE(endures<Numbers>(100, 0));
 
         return true;
     }

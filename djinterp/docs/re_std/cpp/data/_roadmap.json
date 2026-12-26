@@ -315,6 +315,13 @@
     "est_min_cpp": "C++98"
   },
   {
+    "priority": 0,
+    "header": "<deque>",
+    "summary": "SHIPPED 2026-12-25. deque<T, Allocator>, its comparisons with <=>, swap, erase and erase_if, from C++98; moves, lists in braces and the members that take a range from C++11; constexpr throughout from C++20, six years ahead of std. Blocks of elements and a map of them; an empty deque has neither. What it does to its elements is in memory/container_elements.hpp, which <vector> shares. pmr::deque waits for <memory_resource>.",
+    "blockers": "—",
+    "est_min_cpp": "C++98"
+  },
+  {
     "priority": 2,
     "header": "<algorithm> min, max, equal",
     "summary": "Catalogued as shipped until 2026-12-21, and not in the tree.",
@@ -418,13 +425,6 @@
     "summary": "Extended floating-point types: float16_t, float32_t, float64_t, float128_t, bfloat16_t. C++23. Some require compiler / ABI support and may be conditionally absent (_Float16, __bf16, etc.).",
     "blockers": "Compiler support for _Float16 / __bf16 / __float128.",
     "est_min_cpp": "C++23"
-  },
-  {
-    "priority": 51,
-    "header": "<deque>",
-    "summary": "deque<T, Alloc>, comparisons, erase / erase_if. Block-of-blocks layout — implementation is more involved than vector.",
-    "blockers": "<memory>, <iterator>, <initializer_list>, <compare>.",
-    "est_min_cpp": "C++98 / C++20"
   },
   {
     "priority": 53,

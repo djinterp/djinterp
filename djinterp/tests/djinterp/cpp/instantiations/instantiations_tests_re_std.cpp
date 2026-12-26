@@ -1,7 +1,7 @@
 /*******************************************************************************
 * djinterp [instantiations]                      instantiations_tests_re_std.cpp
 *
-*   133 class templates of re_std, each made whole for one set of arguments, so
+*   134 class templates of re_std, each made whole for one set of arguments, so
 * that every member of it is compiled, and linked, whether or not another
 * suite calls it.
 *
@@ -21,6 +21,7 @@
 #include "../../../../inc/re_std/cpp/chrono/duration_values.hpp"
 #include "../../../../inc/re_std/cpp/chrono/hh_mm_ss.hpp"
 #include "../../../../inc/re_std/cpp/chrono/zoned_time.hpp"
+#include "../../../../inc/re_std/cpp/deque/deque.hpp"
 #include "../../../../inc/re_std/cpp/expected/bad_expected_access.hpp"
 #include "../../../../inc/re_std/cpp/expected/expected.hpp"
 #include "../../../../inc/re_std/cpp/expected/unexpected.hpp"
@@ -168,6 +169,9 @@ template class re_std::chrono::hh_mm_ss<re_std::chrono::milliseconds>;
 
 // re_std/cpp/chrono/zoned_time.hpp
 template class re_std::chrono::zoned_time<re_std::chrono::seconds>;
+
+// re_std/cpp/deque/deque.hpp
+template class re_std::deque<int>;
 
 // re_std/cpp/expected/bad_expected_access.hpp
 template class re_std::bad_expected_access<int>;

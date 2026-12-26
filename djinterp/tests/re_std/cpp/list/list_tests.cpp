@@ -4,7 +4,7 @@
 *   re_std's <list>: long runs of random operations beside std's own list; that
 * no element ever moves; what becomes of the elements, which are counted, and of
 * the list when one of them throws, or the order it is sorted by; allocators
-* that stay and that follow; and what a later language adds.
+* that stay, that follow and that refuse; and what a later language adds.
 *
 *
 * requires:  C++98 <--> C++26
@@ -14,7 +14,7 @@
 *                                                            revised: 2026.12.25
 *******************************************************************************/
 // std
-#include <cstddef>   // std::size_t
+#include <cstddef>   // std::size_t, std::ptrdiff_t
 #include <iterator>  // std::istream_iterator
 #include <list>      // std::list, the model
 #include <sstream>   // std::istringstream
@@ -418,7 +418,7 @@ namespace
     bool
     tests_list_objects()
     {
-        const int before = counted::alive();
+        const std::ptrdiff_t before = counted::alive();
 
         {
             list<counted> one;
@@ -523,7 +523,7 @@ namespace
     bool
     tests_list_refusals()
     {
-        const int before = counted::alive();
+        const std::ptrdiff_t before = counted::alive();
 
         for (int kind = 0; kind < 6; ++kind)
         {
@@ -622,7 +622,7 @@ namespace
     /*
     tests_list_allocators
       Room goes back to the allocator that gave it, whether that follows its
-    elements or stays.
+    elements or stays; and what is refused some is as it was.
     */
     template<bool Follows>
     bool returns_its_rooms()
@@ -666,8 +666,14 @@ namespace
     bool
     tests_list_allocators()
     {
+        typedef list<int, numbered<int, false> > Numbers;
+
         D_TEST_REQUIRE(returns_its_rooms<false>());
         D_TEST_REQUIRE(returns_its_rooms<true>());
+
+        // it is refused the first room, or one after some
+        D_TEST_REQUIRE(endures<Numbers>(0, 0));
+        D_TEST_REQUIRE(endures<Numbers>(3, 100));
 
         // re_std's own takes no room in a list
         D_TEST_REQUIRE(sizeof(list<int>) ==

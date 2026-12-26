@@ -241,8 +241,9 @@ fa5de1993 with <code>&lt;random&gt;</code>,
 <code>&lt;valarray&gt;</code>, <code>&lt;charconv&gt;</code>,
 <code>&lt;string&gt;</code>, <code>&lt;format&gt;</code>,
 <code>&lt;print&gt;</code>, <code>&lt;vector&gt;</code>,
-<code>&lt;list&gt;</code> and <code>ranges::to</code> added and
-<code>&lt;chrono&gt;</code> extended, with GCC 13.3 and Clang 18.1. The numbers here and on the two generated
+<code>&lt;list&gt;</code>, <code>&lt;deque&gt;</code> and
+<code>ranges::to</code> added and <code>&lt;chrono&gt;</code> extended,
+with GCC 13.3 and Clang 18.1. The numbers here and on the two generated
 pages come from <code>scripts/re_std/measure_re_std.py</code>.</p>
 </blockquote>
 <h2 id="using-it">Using it</h2>
@@ -268,17 +269,17 @@ facility's own header always compiles.</p>
 <tbody>
 <tr class="odd">
 <td>Headers</td>
-<td>932 in 51 modules; every one compiles alone at C++98, 11, 14, 17, 20
+<td>938 in 52 modules; every one compiles alone at C++98, 11, 14, 17, 20
 and 23, and in ISO strict C++98</td>
 </tr>
 <tr class="even">
 <td>Reach</td>
-<td>379 declare something at C++98, 477 from C++11, 62 from C++20</td>
+<td>385 declare something at C++98, 477 from C++11, 62 from C++20</td>
 </tr>
 <tr class="odd">
 <td>Catalogue</td>
-<td>1200 rows in 49 headers; 1172 work, 526 of them at C++98; 114 of the
-1172 have a noted fault or difference</td>
+<td>1224 rows in 50 headers; 1195 work, 540 of them at C++98; 115 of the
+1195 have a noted fault or difference</td>
 </tr>
 <tr class="even">
 <td>Suites</td>
@@ -287,7 +288,8 @@ and 23, and in ISO strict C++98</td>
 <code>&lt;bitset&gt;</code>, <code>&lt;chrono&gt;</code>,
 <code>&lt;format&gt;</code>, <code>&lt;print&gt;</code>,
 <code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code>,
-<code>function</code>, the smart pointers, the views of <code>&lt;ranges&gt;</code> and its <code>to</code>,
+<code>&lt;deque&gt;</code>, <code>function</code>, the smart pointers,
+the views of <code>&lt;ranges&gt;</code> and its <code>to</code>,
 <code>basic_streambuf</code>,
 <code>&lt;string_view&gt;</code>, <code>optional</code>,
 <code>variant</code> and <code>expected</code>, the numeric headers, the
@@ -301,12 +303,13 @@ at every level, and <code>macro_names_tests.cpp</code> there reads every
 umbrella after Microsoft's <code>min</code> and <code>max</code>. These,
 and the suites of <code>&lt;chrono&gt;</code>,
 <code>&lt;format&gt;</code>, <code>&lt;print&gt;</code>,
-<code>&lt;vector&gt;</code> and <code>&lt;list&gt;</code>, pass on
-Windows too, built by Clang with libc++ and run under wine</td>
+<code>&lt;vector&gt;</code>, <code>&lt;list&gt;</code> and
+<code>&lt;deque&gt;</code>, pass on Windows too, built by Clang with
+libc++ and run under wine</td>
 </tr>
 <tr class="odd">
 <td>Probes</td>
-<td>688; 664 work at C++23 with GCC and with Clang</td>
+<td>702; 678 work at C++23 with GCC and with Clang</td>
 </tr>
 </tbody>
 </table>
@@ -379,8 +382,8 @@ other name is an error that says so.</li>
 holds by two iterators, or as a range. <code>vector&lt;bool&gt;</code>
 comes with the umbrella, and not with <code>vector/vector.hpp</code>
 alone.</li>
-<li>A string, a vector or a list lives in a constant expression with
-re_std's allocator, and from C++26 on with any.</li>
+<li>A string, a vector, a list or a deque lives in a constant expression
+with re_std's allocator, and from C++26 on with any.</li>
 <li><code>re_std::list</code>'s <code>remove</code>,
 <code>remove_if</code> and <code>unique</code> give how many elements
 went at every level, where std's give nothing below C++20.</li>

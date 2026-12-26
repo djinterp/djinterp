@@ -1,0 +1,40 @@
+/*******************************************************************************
+* djinterp [re_std]                                                        deque
+*
+* The umbrella of re_std's <deque>:
+*   deque<Type, Allocator>, an array that grows at both ends; its comparisons,
+* swap, erase and erase_if. All of it is there from C++98, but for what needs a
+* later language: moves, lists in braces and ranges.
+*
+* HOW TO USE
+* ----------
+*   Include this header for the whole module; each facility has a header of its
+* own.
+*
+* OPTIONS
+* -------
+*   None: nothing in this header is chosen at run time.
+*
+* CONFIGURATION
+* -------------
+*   None: no knob of its own changes it.
+*
+*
+* requires:  C++98 <--> C++26
+* path:      /inc/re_std/cpp/deque/deque
+* link(s):   TBA
+* author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.25
+*                                                            revised: 2026.12.25
+*******************************************************************************/
+
+#ifndef RE_STD_DEQUE_DEQUE
+#define RE_STD_DEQUE_DEQUE 1
+
+// re_std
+#include "./deque.hpp"          // deque
+#include "./deque_compare.hpp"  // == and <=>, or the six
+#include "./deque_erase.hpp"    // erase, erase_if
+#include "./deque_swap.hpp"     // swap
+
+
+#endif  // RE_STD_DEQUE_DEQUE

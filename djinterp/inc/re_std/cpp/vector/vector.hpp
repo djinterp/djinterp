@@ -76,13 +76,14 @@ TABLE OF CONTENTS
 
 // re_std
 #include "../../config.hpp"                  // RE_STD_* configuration
-#include "./vector_internal.hpp"             // vector_work, vector_room ...
+#include "./vector_internal.hpp"             // vector_gap
 #include "../iterator/distance.hpp"          // distance
 #include "../iterator/iterator_traits.hpp"   // iterator_traits
 #include "../iterator/pointer_iterator.hpp"  // pointer_iterator
 #include "../iterator/reverse_iterator.hpp"  // reverse_iterator
 #include "../memory/addressof.hpp"           // addressof
 #include "../memory/allocator.hpp"           // allocator
+#include "../memory/container_elements.hpp"  // container_work, _room ...
 #include "../memory/container_memory.hpp"    // container_memory, _head
 #include "../type_traits/type_identity.hpp"  // type_identity
 
@@ -127,17 +128,17 @@ template<typename Type,
          typename Allocator = allocator<Type> >
 class vector
 {
-    typedef internal::container_memory<Allocator>      memory;
-    typedef internal::vector_work<Type, Allocator>     work;
-    typedef internal::vector_room<Allocator>           room;
-    typedef internal::vector_rollback<Type, Allocator> rollback;
+    typedef internal::container_memory<Allocator>         memory;
+    typedef internal::container_work<Type, Allocator>     work;
+    typedef internal::container_room<Allocator>           room;
+    typedef internal::container_rollback<Type, Allocator> rollback;
 
     // blanks, copies, reading, moving
     //   type: what new elements are made of: of nothing, of one value, of
     // elements that lie side by side, and of the same, to be moved from.
-    typedef internal::vector_blanks<Type, Allocator>           blanks;
-    typedef internal::vector_copies<Type, Allocator>           copies;
-    typedef internal::vector_run<const Type*, Type, Allocator> reading;
+    typedef internal::container_blanks<Type, Allocator>           blanks;
+    typedef internal::container_copies<Type, Allocator>           copies;
+    typedef internal::container_run<const Type*, Type, Allocator> reading;
 
     #if RE_STD_LANG_IS_CPP11_OR_HIGHER
         static_assert(is_same<typename remove_cv<Type>::type, Type>::value,
@@ -146,7 +147,7 @@ class vector
                               Type>::value,
                       "re_std::vector: its allocator is one of its Type");
 
-        typedef internal::vector_run<move_iterator<Type*>, Type, Allocator>
+        typedef internal::container_run<move_iterator<Type*>, Type, Allocator>
             moving;
     #endif
 
@@ -585,6 +586,8 @@ public:
         m_assign_from(_first,
                       _last,
                       category());
+
+        return;
     }
 
 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -620,6 +623,8 @@ public:
     {
         m_assign_from_range(_range,
                             internal::vector_counts<Range>());
+
+        return;
     }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -1200,6 +1205,8 @@ public:
         m_insert_from_range(m_size,
                             _range,
                             internal::vector_counts<Range>());
+
+        return;
     }
 
 #endif  // RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -1532,6 +1539,46 @@ private:
     internal::container_head<Allocator, pointer> m_head;  // allocator, room
     size_type                                    m_size;  // elements there are
     size_type                                    m_room;  // there is room for
+
+    // cutting
+    //   class: takes the elements away at its end that have come after those
+    // that were there, unless they are kept.
+    class cutting
+    {
+    public:
+        RE_STD_CONSTEXPR_CPP20 explicit
+        cutting(
+            vector& _of
+        ) RE_STD_NOEXCEPT
+            : m_of(re_std::addressof(_of)),
+              m_size(_of.m_size)
+        {}
+
+        RE_STD_CONSTEXPR_CPP20
+        ~cutting()
+        {
+            if (m_of != 0)
+            {
+                m_of->m_cut(m_size);
+            }
+        }
+
+        RE_STD_CONSTEXPR_CPP20
+        void
+        keep() RE_STD_NOEXCEPT
+        {
+            m_of = 0;
+
+            return;
+        }
+
+    private:
+        cutting(const cutting&);
+        cutting& operator=(const cutting&);
+
+        vector*   m_of;
+        size_type m_size;
+    };
 
     /**
      * @brief Finds the place of an iterator.
@@ -1921,7 +1968,7 @@ private:
             static_cast<size_type>(re_std::distance(_first, _last));
 
         m_start(count,
-                internal::vector_run<Iterator, Type, Allocator>(
+                internal::container_run<Iterator, Type, Allocator>(
                     _first));
 
         return;
@@ -1972,7 +2019,7 @@ private:
             static_cast<size_type>(re_std::distance(_first, _last));
 
         m_assign(count,
-                 internal::vector_run<Iterator, Type, Allocator>(
+                 internal::container_run<Iterator, Type, Allocator>(
                      _first));
 
         return;
@@ -2032,7 +2079,7 @@ private:
 
         m_insert(_index,
                  count,
-                 internal::vector_run<Iterator, Type, Allocator>(
+                 internal::container_run<Iterator, Type, Allocator>(
                      _first));
 
         return;
@@ -2058,6 +2105,8 @@ private:
     {
         if (_index == m_size)
         {
+            cutting guard(*this);
+
             for (; _first != _last; ++_first)
             {
                 #if RE_STD_LANG_IS_CPP11_OR_HIGHER
@@ -2066,6 +2115,8 @@ private:
                     push_back(*_first);
                 #endif
             }
+
+            guard.keep();
 
             return;
         }
@@ -2161,20 +2212,20 @@ private:
 
                     m_insert(_index,
                              1,
-                             internal::vector_moved<Type, Allocator>(value));
+                             internal::container_moved<Type, Allocator>(value));
 
                     return;
                 }
             }
         #endif
 
-        internal::vector_spare<Type, Allocator> spare(
+        internal::container_spare<Type, Allocator> spare(
             m_head.memory(),
             re_std::forward<Args>(_args)...);
 
         m_insert(_index,
                  1,
-                 internal::vector_moved<Type, Allocator>(spare.value()));
+                 internal::container_moved<Type, Allocator>(spare.value()));
 
         return;
     }
@@ -2327,10 +2378,14 @@ private:
 
         if (_index == m_size)
         {
+            cutting guard(*this);
+
             for (; at != end; ++at)
             {
                 emplace_back(*at);
             }
+
+            guard.keep();
 
             return;
         }
