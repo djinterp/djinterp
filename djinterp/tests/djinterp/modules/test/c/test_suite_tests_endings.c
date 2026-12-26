@@ -11,7 +11,7 @@
 * path:      /tests/djinterp/modules/test/c/test_suite_tests_endings.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.22
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./test_suite_tests.h"  // corresponding header
 
@@ -19,6 +19,9 @@
 #include <signal.h>  // SIGABRT
 #include <stdio.h>   // printf, fprintf, fputs, fflush
 #include <stdlib.h>  // abort, exit, free
+#if !defined(_WIN32)
+    #include <unistd.h>  // close
+#endif  // !defined(_WIN32)
 
 
 // the inner tests' helpers
@@ -52,6 +55,21 @@ d_internal_tests_test_suite_end_none(void)
 {
     return 0;
 }
+
+#if !defined(_WIN32)
+// returns after closing each descriptor past the standard three, the pipe
+// its child tells the parent on among them
+static int
+d_internal_tests_test_suite_end_untold(void)
+{
+    for (int fd = 3; fd < 1024; fd++)
+    {
+        (void)close(fd);
+    }
+
+    return 0;
+}
+#endif  // !defined(_WIN32)
 
 // the inner tests
 //------------------------------------------------------------------------------
@@ -91,6 +109,16 @@ d_internal_tests_test_suite_end_holds(void)
                         d_test_text_cstr("about to abort\n"));
     D_TEST_REQUIRE_SIGNAL(D_TEST_ENDS_ANY,
                           d_internal_tests_test_suite_end_abort());
+#if !defined(_WIN32)
+    // a pipe the expression closed: the child's end alone is judged, and
+    // its stderr says why
+    D_TEST_REQUIRE_EXIT(0,
+                        d_internal_tests_test_suite_end_untold());
+    D_TEST_REQUIRE_TEXT(d_test_ending_output(D_TEST_STDERR),
+                        d_test_text_cstr("dtest: the child could not tell "
+                                         "its parent how its expression "
+                                         "went\n"));
+#endif  // !defined(_WIN32)
 
     return true;
 }
@@ -167,6 +195,8 @@ d_tests_test_suite_endings_hold
   - an exit with the code asked for, and with any code
   - an abort, as SIGABRT asked for, and as any signal
   - what the child wrote to stderr and stdout is the ending's output
+  - an expression that closes the pipe its child tells on is judged by its
+    end alone, and its child says so on stderr
 */
 bool
 d_tests_test_suite_endings_hold(void)
@@ -182,7 +212,7 @@ d_tests_test_suite_endings_hold(void)
 
     D_TEST_REQUIRE(report != NULL);
     D_TEST_EXPECT(summary.tests_failed == 0);
-    D_TEST_EXPECT(summary.checks == 6);
+    D_TEST_EXPECT(summary.checks == 8);
     free(report);
 #else
     D_TEST_SKIP("an ending check needs fork");

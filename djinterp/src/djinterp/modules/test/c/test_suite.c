@@ -32,7 +32,7 @@
 * path:      /src/djinterp/modules/test/c/test_suite.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.05
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../inc/djinterp/modules/test/c/test_suite.h"  // corresponding header
 // std
@@ -13591,6 +13591,49 @@ d_test_ending_fork(void)
 #endif  // _WIN32
 }
 
+#if !defined(_WIN32)
+/**
+ * @brief Tells the parent how the child's expression went, on the ending's
+ *        pipe: 'R' when it returned, 'T' when it threw. A write a signal
+ *        cuts short is made again. One the pipe refuses (the expression
+ *        closed its descriptor, say) is said on the child's standard error,
+ *        which the parent keeps, and the parent judges the child by its end
+ *        alone.
+ *
+ * @param[in] _said  'R' or 'T'.
+ */
+static
+void
+d_internal_test_ending_tell(char _said)
+{
+    static const char untold[] =
+        "dtest: the child could not tell its parent how its expression "
+        "went\n";
+    ssize_t           wrote    = -1;
+
+    // through signals
+    while ( ( (wrote = write(dj_internal_test_ending.tell,
+                             &_said,
+                             1u)) < 0 ) &&
+            (errno == EINTR) )
+    {
+    }
+
+    // refused: said where the parent reads the child's output
+    if (wrote != 1)
+    {
+        while ( ( (wrote = write(2,
+                                 untold,
+                                 sizeof(untold) - 1u)) < 0 ) &&
+                (errno == EINTR) )
+        {
+        }
+    }
+
+    return;
+}
+#endif  // !_WIN32
+
 /*
 d_test_ending_returned
   The child says it returned, then leaves without the parent's exit handlers
@@ -13600,12 +13643,8 @@ bool
 d_test_ending_returned(void)
 {
 #if !defined(_WIN32)
-    const char returned = 'R';
-
     (void)fflush(NULL);
-    (void)write(dj_internal_test_ending.tell,
-                &returned,
-                1u);
+    d_internal_test_ending_tell('R');
     _exit(0);
 #endif  // !_WIN32
 
@@ -13620,12 +13659,8 @@ bool
 d_test_ending_threw(void)
 {
 #if !defined(_WIN32)
-    const char threw = 'T';
-
     (void)fflush(NULL);
-    (void)write(dj_internal_test_ending.tell,
-                &threw,
-                1u);
+    d_internal_test_ending_tell('T');
     _exit(0);
 #endif  // !_WIN32
 
