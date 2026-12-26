@@ -1568,3 +1568,495 @@ d_libc_read_long(
 
     return x;
 }
+
+
+//==============================================================================
+// 3.  BINARY128'S HELPERS
+//==============================================================================
+
+// wasm32 has no long double in its machine: clang calls these for what a
+// program does with one, and a freestanding link has no compiler-rt to give
+// them. The comparisons and the conversions between float, double and long
+// double are here, as compiler-rt defines them; arithmetic on a long double is
+// not.
+
+/**
+ * @brief A long double's bits, the low half first, as wasm32 lays it.
+ *
+ * @param[in]  _x   the long double.
+ * @param[out] _hi  receives the high half.
+ * @param[out] _lo  receives the low half.
+ */
+static
+void
+d_libc_quad_bits(
+    long double _x,
+    uint64_t*   _hi,
+    uint64_t*   _lo
+)
+{
+    uint64_t halves[2] = {0u, 0u};
+
+    __builtin_memcpy(halves,
+                     &_x,
+                     sizeof(halves));
+    *_lo = halves[0];
+    *_hi = halves[1];
+
+    return;
+}
+
+/**
+ * @brief A long double from its bits.
+ *
+ * @param[in] _bits  the bits.
+ * @return the long double.
+ */
+static
+long double
+d_libc_quad_from(
+    struct dj_libc_wide _bits
+)
+{
+    const uint64_t halves[2] = {_bits.lo, _bits.hi};
+    long double    x         = 0.0L;
+
+    __builtin_memcpy(&x,
+                     halves,
+                     sizeof(x));
+
+    return x;
+}
+
+/**
+ * @brief Says whether a long double's bits are a NaN's.
+ *
+ * @param[in] _hi  the high half.
+ * @param[in] _lo  the low half.
+ * @return nonzero when they are.
+ */
+static
+int
+d_libc_quad_nan(
+    uint64_t _hi,
+    uint64_t _lo
+)
+{
+    const uint64_t magnitude = _hi & ~((uint64_t)1 << 63);
+
+    return ( (magnitude > ((uint64_t)0x7fff << 48)) ||
+             ( (magnitude == ((uint64_t)0x7fff << 48)) &&
+               (_lo != 0u) ) );
+}
+
+/**
+ * @brief Compares two long doubles as compiler-rt's helpers do.
+ *
+ * @param[in] _a          one.
+ * @param[in] _b          the other.
+ * @param[in] _unordered  what a NaN on either side gives.
+ * @return -1, 0 or 1 as _a is less than, equal to or greater than _b; the
+ *         two zeros are equal.
+ */
+static
+int
+d_libc_quad_compare(
+    long double _a,
+    long double _b,
+    int         _unordered
+)
+{
+    uint64_t ahi = 0u;
+    uint64_t alo = 0u;
+    uint64_t bhi = 0u;
+    uint64_t blo = 0u;
+
+    d_libc_quad_bits(_a,
+                     &ahi,
+                     &alo);
+    d_libc_quad_bits(_b,
+                     &bhi,
+                     &blo);
+
+    if ( (d_libc_quad_nan(ahi,
+                          alo)) ||
+         (d_libc_quad_nan(bhi,
+                          blo)) )
+    {
+        return _unordered;
+    }
+
+    const uint64_t sign = (uint64_t)1 << 63;
+
+    // +0 and -0
+    if ( (((ahi | bhi) & ~sign) == 0u) &&
+         ((alo | blo) == 0u) )
+    {
+        return 0;
+    }
+
+    if (((ahi ^ bhi) & sign) != 0u)
+    {
+        return ((ahi & sign) != 0u) ? -1 : 1;
+    }
+
+    // the same sign: the bits order the magnitudes, the other way when
+    // negative
+    const struct dj_libc_wide a     = {ahi & ~sign, alo};
+    const struct dj_libc_wide b     = {bhi & ~sign, blo};
+    const int                 order = d_libc_wide_less(a,
+                                                       b)
+                                          ? -1
+                                          : d_libc_wide_equal(a,
+                                                              b) ? 0 : 1;
+
+    return ((ahi & sign) != 0u) ? -order : order;
+}
+
+/**
+ * @brief A long double from a significand and a power of two, exactly.
+ *
+ * @param[in] _negative  nonzero for a negative value.
+ * @param[in] _mant      the significand, below 2^113; 0 for a zero.
+ * @param[in] _exp       the power of two.
+ * @return _mant * 2^_exp, which a float's or a double's always is exactly.
+ */
+static
+long double
+d_libc_quad_exact(
+    int      _negative,
+    uint64_t _mant,
+    int      _exp
+)
+{
+    const struct dj_libc_wide mant  = {0u, _mant};
+    int                       range = 0;
+    struct dj_libc_wide       bits  = d_libc_compose(mant,
+                                                     _exp,
+                                                     0,
+                                                     &g_quad,
+                                                     &range);
+
+    bits.hi |= _negative ? ((uint64_t)1 << 63) : 0u;
+
+    return d_libc_quad_from(bits);
+}
+
+/**
+ * @brief A long double's value in another format, rounded half to even.
+ *
+ * @param[in]  _x     the long double.
+ * @param[in]  _f     the format: a float's or a double's.
+ * @param[out] _bits  receives the bits, the sign at the format's sign bit.
+ *
+ * Infinities stay so; a NaN stays one, quiet, its payload's top bits kept.
+ */
+static
+void
+d_libc_quad_round(
+    long double                  _x,
+    const struct dj_libc_format* _f,
+    struct dj_libc_wide*         _bits
+)
+{
+    uint64_t hi = 0u;
+    uint64_t lo = 0u;
+
+    d_libc_quad_bits(_x,
+                     &hi,
+                     &lo);
+
+    const int           negative = ((hi >> 63) != 0u);
+    const int           field    = (int)((hi >> 48) & 0x7fffu);
+    struct dj_libc_wide mant     = {hi & (((uint64_t)1 << 48) - 1u), lo};
+    int                 range    = 0;
+
+    if (field == 0x7fff)
+    {
+        const struct dj_libc_wide inf = d_libc_infinity(_f);
+
+        *_bits = inf;
+
+        // a NaN: the payload's top bits, and the quiet bit
+        if ( (mant.hi != 0u) ||
+             (mant.lo != 0u) )
+        {
+            const struct dj_libc_wide payload = d_libc_wide_shr(mant,
+                                                                113 - _f->p);
+            const struct dj_libc_wide quiet   = d_libc_wide_pow2(_f->p - 2);
+
+            _bits->hi |= payload.hi | quiet.hi;
+            _bits->lo |= payload.lo | quiet.lo;
+        }
+    }
+    else
+    {
+        mant.hi |= (field == 0) ? 0u : ((uint64_t)1 << 48);
+        *_bits   = d_libc_compose(mant,
+                                  (field == 0) ? -16494 : field - 16495,
+                                  0,
+                                  _f,
+                                  &range);
+    }
+
+    if (negative)
+    {
+        const struct dj_libc_wide sign = d_libc_wide_pow2(_f->sign);
+
+        _bits->hi |= sign.hi;
+        _bits->lo |= sign.lo;
+    }
+
+    return;
+}
+
+int         __eqtf2(long double _a, long double _b);
+int         __netf2(long double _a, long double _b);
+int         __lttf2(long double _a, long double _b);
+int         __letf2(long double _a, long double _b);
+int         __gttf2(long double _a, long double _b);
+int         __getf2(long double _a, long double _b);
+int         __unordtf2(long double _a, long double _b);
+long double __extendsftf2(float _x);
+long double __extenddftf2(double _x);
+float       __trunctfsf2(long double _x);
+double      __trunctfdf2(long double _x);
+
+/*
+__eqtf2
+  0 when equal; else nonzero, NaNs among them.
+*/
+int
+__eqtf2(
+    long double _a,
+    long double _b
+)
+{
+    return d_libc_quad_compare(_a,
+                               _b,
+                               1);
+}
+
+/*
+__netf2
+  Nonzero when not equal, NaNs among them.
+*/
+int
+__netf2(
+    long double _a,
+    long double _b
+)
+{
+    return d_libc_quad_compare(_a,
+                               _b,
+                               1);
+}
+
+/*
+__lttf2
+  Below 0 when less; a NaN gives 1.
+*/
+int
+__lttf2(
+    long double _a,
+    long double _b
+)
+{
+    return d_libc_quad_compare(_a,
+                               _b,
+                               1);
+}
+
+/*
+__letf2
+  0 or below when less or equal; a NaN gives 1.
+*/
+int
+__letf2(
+    long double _a,
+    long double _b
+)
+{
+    return d_libc_quad_compare(_a,
+                               _b,
+                               1);
+}
+
+/*
+__gttf2
+  Above 0 when greater; a NaN gives -1.
+*/
+int
+__gttf2(
+    long double _a,
+    long double _b
+)
+{
+    return d_libc_quad_compare(_a,
+                               _b,
+                               -1);
+}
+
+/*
+__getf2
+  0 or above when greater or equal; a NaN gives -1.
+*/
+int
+__getf2(
+    long double _a,
+    long double _b
+)
+{
+    return d_libc_quad_compare(_a,
+                               _b,
+                               -1);
+}
+
+/*
+__unordtf2
+  Nonzero when either is a NaN.
+*/
+int
+__unordtf2(
+    long double _a,
+    long double _b
+)
+{
+    uint64_t ahi = 0u;
+    uint64_t alo = 0u;
+    uint64_t bhi = 0u;
+    uint64_t blo = 0u;
+
+    d_libc_quad_bits(_a,
+                     &ahi,
+                     &alo);
+    d_libc_quad_bits(_b,
+                     &bhi,
+                     &blo);
+
+    return ( (d_libc_quad_nan(ahi,
+                              alo)) ||
+             (d_libc_quad_nan(bhi,
+                              blo)) );
+}
+
+/*
+__extendsftf2
+  A float as a long double, exactly; a NaN quiet, its payload kept.
+*/
+long double
+__extendsftf2(
+    float _x
+)
+{
+    uint32_t bits = 0u;
+
+    __builtin_memcpy(&bits,
+                     &_x,
+                     sizeof(bits));
+
+    const int      negative = ((bits >> 31) != 0u);
+    const int      field    = (int)((bits >> 23) & 0xffu);
+    const uint64_t frac     = bits & 0x7fffffu;
+
+    if (field == 0xff)
+    {
+        const struct dj_libc_wide payload = d_libc_wide_shl(
+            (struct dj_libc_wide){0u, frac}, 89);
+        struct dj_libc_wide       out     = d_libc_infinity(&g_quad);
+
+        out.hi |= payload.hi | ((frac != 0u) ? ((uint64_t)1 << 47) : 0u);
+        out.lo |= payload.lo;
+        out.hi |= negative ? ((uint64_t)1 << 63) : 0u;
+
+        return d_libc_quad_from(out);
+    }
+
+    return d_libc_quad_exact(negative,
+                             (field == 0) ? frac : (frac | 0x800000u),
+                             (field == 0) ? -149 : field - 150);
+}
+
+/*
+__extenddftf2
+  A double as a long double, exactly; a NaN quiet, its payload kept.
+*/
+long double
+__extenddftf2(
+    double _x
+)
+{
+    uint64_t bits = 0u;
+
+    __builtin_memcpy(&bits,
+                     &_x,
+                     sizeof(bits));
+
+    const int      negative = ((bits >> 63) != 0u);
+    const int      field    = (int)((bits >> 52) & 0x7ffu);
+    const uint64_t frac     = bits & (((uint64_t)1 << 52) - 1u);
+
+    if (field == 0x7ff)
+    {
+        const struct dj_libc_wide payload = d_libc_wide_shl(
+            (struct dj_libc_wide){0u, frac}, 60);
+        struct dj_libc_wide       out     = d_libc_infinity(&g_quad);
+
+        out.hi |= payload.hi | ((frac != 0u) ? ((uint64_t)1 << 47) : 0u);
+        out.lo |= payload.lo;
+        out.hi |= negative ? ((uint64_t)1 << 63) : 0u;
+
+        return d_libc_quad_from(out);
+    }
+
+    return d_libc_quad_exact(negative,
+                             (field == 0) ? frac
+                                          : (frac | ((uint64_t)1 << 52)),
+                             (field == 0) ? -1074 : field - 1075);
+}
+
+/*
+__trunctfsf2
+  A long double as a float, rounded half to even.
+*/
+float
+__trunctfsf2(
+    long double _x
+)
+{
+    struct dj_libc_wide bits = {0u, 0u};
+    uint32_t            word = 0u;
+    float               x    = 0.0f;
+
+    d_libc_quad_round(_x,
+                      &g_float,
+                      &bits);
+    word = (uint32_t)bits.lo;
+    __builtin_memcpy(&x,
+                     &word,
+                     sizeof(x));
+
+    return x;
+}
+
+/*
+__trunctfdf2
+  A long double as a double, rounded half to even.
+*/
+double
+__trunctfdf2(
+    long double _x
+)
+{
+    struct dj_libc_wide bits = {0u, 0u};
+    double              x    = 0.0;
+
+    d_libc_quad_round(_x,
+                      &g_double,
+                      &bits);
+    __builtin_memcpy(&x,
+                     &bits.lo,
+                     sizeof(x));
+
+    return x;
+}

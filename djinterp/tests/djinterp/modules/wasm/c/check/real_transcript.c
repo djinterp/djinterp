@@ -15,6 +15,9 @@
 * edges of overflow and underflow, with errno.
 *   strtof and strtold the same way, a float's and binary128's halfway points
 * among them, nudged past their readers' rooms (800 and 11,600 digits).
+*   A long double's comparisons and conversions to and from a double and a
+* float, which wasm32 gets from the library's helpers: random values, NaNs,
+* infinities, zeros, and values near a double's and a float's edges.
 * wasm32's long double is binary128; where the native one is not, the native
 * build reads binary128 with glibc's strtof128.
 *   fmod: random pairs, often of near exponents, and its domain errors.
@@ -1039,6 +1042,154 @@ d_check_real_reading_narrow_and_wide(
 }
 
 /**
+ * @brief Draws a binary128 value's bits: random, often a NaN, an infinity, a
+ *        zero, or near a double's or a float's edges.
+ *
+ * @param[out] _halves  receives the bits, low half first.
+ */
+static
+void
+d_check_real_draw_quad(
+    uint64_t _halves[2]
+)
+{
+    const uint64_t pick = d_check_real_below(10);
+
+    _halves[0] = d_check_real_next();
+    _halves[1] = d_check_real_next();
+
+    if (pick == 0u)
+    {
+        // an infinity, or a NaN
+        _halves[1] |= (uint64_t)0x7fff << 48;
+        _halves[0]  = (d_check_real_below(2) == 0u) ? 0u : _halves[0];
+        _halves[1] &= (_halves[0] == 0u) ? ~(((uint64_t)1 << 48) - 1u)
+                                         : ~(uint64_t)0;
+    }
+    else if (pick == 1u)
+    {
+        // a zero, signed
+        _halves[0]  = 0u;
+        _halves[1] &= (uint64_t)1 << 63;
+    }
+    else if (pick < 6u)
+    {
+        // an exponent a double's or a float's range ends near
+        static const int ends[] = { 1023, -1022, -1074, 127, -126, -149 };
+        const int        e      = ends[d_check_real_below(6)] +
+                                  (int)d_check_real_below(9) - 4;
+
+        _halves[1] = (_halves[1] & (((uint64_t)1 << 48) - 1u)) |
+                     ((uint64_t)(e + 16383) << 48) |
+                     (_halves[1] & ((uint64_t)1 << 63));
+    }
+
+    return;
+}
+
+/**
+ * @brief The cases of a long double's comparisons and conversions, which
+ *        wasm32 gets from the library's helpers and the native build from
+ *        its compiler's.
+ *
+ * @param[in] _cases  how many random cases.
+ *
+ * Pairs compared six ways and as unordered; a long double made a double and a
+ * float; a double and a float made a long double.
+ */
+static
+void
+d_check_real_quad_helpers(
+    long _cases
+)
+{
+    struct dj_check_real_kind compare = { "long compare", 0,
+                                          0xcbf29ce484222325ull };
+    struct dj_check_real_kind narrow  = { "long to double and float", 0,
+                                          0xcbf29ce484222325ull };
+    struct dj_check_real_kind widen   = { "double and float to long", 0,
+                                          0xcbf29ce484222325ull };
+    char                      line[200];
+
+    printf("== a long double's helpers\n");
+
+    for (long i = 0; i < _cases; ++i)
+    {
+        uint64_t      ah[2];  // filled before it is read
+        uint64_t      bh[2];  // filled before it is read
+        dj_check_quad a;      // filled before it is read
+        dj_check_quad b;      // filled before it is read
+
+        d_check_real_draw_quad(ah);
+
+        // often the same, or the same but for the sign or the last bit
+        if (d_check_real_below(4) == 0u)
+        {
+            bh[0] = ah[0] ^ d_check_real_below(2);
+            bh[1] = ah[1] ^ (d_check_real_below(2) << 63);
+        }
+        else
+        {
+            d_check_real_draw_quad(bh);
+        }
+
+        memcpy(&a, ah, sizeof(a));
+        memcpy(&b, bh, sizeof(b));
+        snprintf(line, sizeof(line),
+                 "%016llx%016llx %016llx%016llx %d%d%d%d%d%d%d",
+                 (unsigned long long)ah[1], (unsigned long long)ah[0],
+                 (unsigned long long)bh[1], (unsigned long long)bh[0],
+                 a < b, a <= b, a == b, a != b, a > b, a >= b,
+                 (a != a) || (b != b));
+        d_check_real_record(&compare,
+                            line);
+
+        const double   d  = (double)a;
+        const float    f  = (float)a;
+        uint64_t       db = 0u;
+        uint32_t       fb = 0u;
+
+        memcpy(&db, &d, sizeof(db));
+        memcpy(&fb, &f, sizeof(fb));
+        snprintf(line, sizeof(line), "%016llx%016llx %016llx %08lx",
+                 (unsigned long long)ah[1], (unsigned long long)ah[0],
+                 (unsigned long long)db, (unsigned long)fb);
+        d_check_real_record(&narrow,
+                            line);
+
+        const uint64_t xb = d_check_real_next();
+        const uint32_t yb = (uint32_t)d_check_real_next();
+        double         x  = 0.0;
+        float          y  = 0.0f;
+        uint64_t       wx[2];  // filled before it is read
+        uint64_t       wy[2];  // filled before it is read
+
+        memcpy(&x, &xb, sizeof(x));
+        memcpy(&y, &yb, sizeof(y));
+
+        const dj_check_quad qx = (dj_check_quad)x;
+        const dj_check_quad qy = (dj_check_quad)y;
+
+        memcpy(wx, &qx, sizeof(wx));
+        memcpy(wy, &qy, sizeof(wy));
+        snprintf(line, sizeof(line),
+                 "%016llx %016llx%016llx %08lx %016llx%016llx",
+                 (unsigned long long)xb, (unsigned long long)wx[1],
+                 (unsigned long long)wx[0], (unsigned long)yb,
+                 (unsigned long long)wy[1], (unsigned long long)wy[0]);
+        d_check_real_record(&widen,
+                            line);
+    }
+
+    printf("%s %ld: %016llx\n%s %ld: %016llx\n%s %ld: %016llx\n",
+           compare.name, compare.count, (unsigned long long)compare.hash,
+           narrow.name, narrow.count, (unsigned long long)narrow.hash,
+           widen.name, widen.count, (unsigned long long)widen.hash);
+
+    return;
+}
+
+/**
  * @brief The fmod cases: random finite pairs, then its domain errors.
  *
  * @param[in] _cases  how many random cases.
@@ -1135,6 +1286,7 @@ main(void)
     d_check_real_printing(cases);
     d_check_real_reading(cases);
     d_check_real_reading_narrow_and_wide(cases);
+    d_check_real_quad_helpers(cases);
     d_check_real_remainders(cases);
     printf("== end\n");
 
