@@ -13,7 +13,7 @@
 * path:      /src/djinterp/modules/net/c/tcp/tcp.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.09.28
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../../inc/djinterp/modules/net/c/tcp/tcp.h"  // corresponding header
 // std
@@ -48,27 +48,39 @@
 #endif  // D_INTERNAL_TCP_BACKEND
 
 
+// the three below keep one order for every thread: closing marks the socket
+// and then reads the count of accepts, and an accept counts itself and then
+// reads the socket, so that one of the two sees the other
+
 // D_INTERNAL_TCP_LOAD
 //   macro (internal): reads a listener's field that another thread may be
-// writing.
-// D_INTERNAL_TCP_STORE
-//   macro (internal): writes one that another thread may be reading.
-// D_INTERNAL_TCP_ADD
-//   macro (internal): adds to one that other threads add to.
-//   In one order for every thread: closing marks the socket and then reads the
-// count of accepts, and an accept counts itself and then reads the socket, so
-// that one of the two sees the other.
+// writing. A macro, so that it reads a field of any type the builtin takes:
+// the socket and the count of accepts are two.
 #if ( defined(__GNUC__) || defined(__clang__) )
     #define D_INTERNAL_TCP_LOAD(field)                                        \
         __atomic_load_n(&(field), __ATOMIC_SEQ_CST)
+#else
+    #define D_INTERNAL_TCP_LOAD(field) (field)
+#endif
+
+// D_INTERNAL_TCP_STORE
+//   macro (internal): writes a listener's field that another thread may be
+// reading. A macro, so that it writes a field of any type the builtin takes.
+#if ( defined(__GNUC__) || defined(__clang__) )
     #define D_INTERNAL_TCP_STORE(field, value)                                \
         __atomic_store_n(&(field), (value), __ATOMIC_SEQ_CST)
+#else
+    #define D_INTERNAL_TCP_STORE(field, value) ((void)((field) = (value)))
+#endif
+
+// D_INTERNAL_TCP_ADD
+//   macro (internal): adds to a listener's field that other threads add to.
+// A macro, so that it adds to a field of any type the builtin takes.
+#if ( defined(__GNUC__) || defined(__clang__) )
     #define D_INTERNAL_TCP_ADD(field, value)                                  \
         ((void)__atomic_add_fetch(&(field), (value), __ATOMIC_SEQ_CST))
 #else
-    #define D_INTERNAL_TCP_LOAD(field)         (field)
-    #define D_INTERNAL_TCP_STORE(field, value) ((void)((field) = (value)))
-    #define D_INTERNAL_TCP_ADD(field, value)   ((void)((field) += (value)))
+    #define D_INTERNAL_TCP_ADD(field, value) ((void)((field) += (value)))
 #endif
 
 #if (D_INTERNAL_TCP_BACKEND == D_ENV_TCP_BACKEND_BSD)
@@ -591,7 +603,10 @@ d_internal_os_wake_wait(
 )
 {
     // the rounds of a millisecond before the wait is given up
-    enum { ROUNDS = 1000 };
+    enum
+    {
+        ROUNDS = 1000
+    };
 
     for (int round = 0;
          ( (round < ROUNDS) &&
@@ -3452,13 +3467,15 @@ d_tcp_accept_wait(
                    : (_wait_ms > (long)INT_MAX) ? INT_MAX
                                                 : (int)_wait_ms;
 
-    D_INTERNAL_TCP_ADD(_listener->accepting, 1);
+    D_INTERNAL_TCP_ADD(_listener->accepting,
+                       1);
 
     const enum dj_net_error answer = d_tcp_accept_rounds(_listener,
                                                          _connection,
                                                          wait);
 
-    D_INTERNAL_TCP_ADD(_listener->accepting, -1);
+    D_INTERNAL_TCP_ADD(_listener->accepting,
+                       -1);
 
     return answer;
 }
@@ -3534,7 +3551,8 @@ d_tcp_listener_close(
 
     const dj_tcp_socket listening = _listener->socket;
 
-    D_INTERNAL_TCP_STORE(_listener->socket, D_TCP_SOCKET_INVALID);
+    D_INTERNAL_TCP_STORE(_listener->socket,
+                         D_TCP_SOCKET_INVALID);
     d_internal_os_wake_signal(_listener);
     (void)shutdown(d_internal_os_handle(listening),
                    d_internal_os_shutdown_how(D_NET_SHUTDOWN_BOTH));
