@@ -12,7 +12,7 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_reader.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
@@ -413,6 +413,87 @@ d_tests_ak_reader_regions(void)
 }
 
 /*
+d_tests_ak_reader_prefix
+  Tests the end of a tar against a member whose name field is empty.
+  Tests the following:
+  - a directory whose whole path is in ustar's prefix, as Python writes one of
+    100 to 155 characters, is a member, and the members after it are read:
+    its record begins with a zero byte, as the end's do
+  - a record of zero bytes alone is the end, with whatever is after it
+*/
+static
+void
+d_tests_ak_reader_prefix(void)
+{
+    static struct dj_tests_ak_tar t;
+    size_t                        count = 0u;
+    unsigned long                 sum   = 0u;
+
+    d_tests_ak_open("reader_prefix",
+                    "a name wholly in the prefix is no end of the archive");
+    t.size = 0u;
+    d_tests_ak_put(&t,
+                   "a",
+                   '0',
+                   "abc",
+                   3u);
+
+    unsigned char* const header = t.bytes + t.size;
+
+    d_tests_ak_put(&t,
+                   "",
+                   '5',
+                   "",
+                   0u);
+    memset(header + 345,
+           'p',
+           120u);
+
+    // the checksum again, its six digits and a zero, now with the prefix
+    memset(header + 148,
+           ' ',
+           8u);
+
+    for (size_t i = 0; i < 512u; ++i)
+    {
+        sum += header[i];
+    }
+
+    for (size_t i = 0; i < 6u; ++i)
+    {
+        header[148 + 5 - i] = (unsigned char)('0' + ((sum >> (3u * i)) & 7u));
+    }
+
+    header[154] = 0u;
+    d_tests_ak_put(&t,
+                   "b",
+                   '0',
+                   "def",
+                   3u);
+    d_tests_ak_end(&t);
+    D_TESTS_AK_CHECK( (d_tests_ak_reads(&t,
+                                        "b",
+                                        "def",
+                                        &count) == 1) &&
+                      (count == 3u) );
+
+    // one zero record, then a member: the end is the end
+    t.size -= 512u;
+    d_tests_ak_put(&t,
+                   "c",
+                   '0',
+                   "ghi",
+                   3u);
+    D_TESTS_AK_CHECK( (d_tests_ak_reads(&t,
+                                        "b",
+                                        "def",
+                                        &count) == 1) &&
+                      (count == 3u) );
+
+    return;
+}
+
+/*
 d_tests_ak_reader
   The section: the tar reader on hand-built archives.
 */
@@ -422,6 +503,7 @@ d_tests_ak_reader(void)
     d_tests_ak_reader_extensions();
     d_tests_ak_reader_damage();
     d_tests_ak_reader_regions();
+    d_tests_ak_reader_prefix();
 
     return;
 }

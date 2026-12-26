@@ -47,7 +47,7 @@
 * path:      /src/djinterp/c/util/archive/archive_common.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.07.30
-*                                                            revised: 2026.12.22
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"  // corresponding header
 // std
@@ -119,6 +119,9 @@ TABLE OF CONTENTS
 // D_INTERNAL_ZIP_EOCD_SIZE
 //   constant: the end of central directory record's, 22 bytes.
 #define D_INTERNAL_ZIP_EOCD_SIZE    22u
+// D_INTERNAL_ZIP_LOCATOR_SIZE
+//   constant: ZIP64's end of central directory locator's, 20 bytes.
+#define D_INTERNAL_ZIP_LOCATOR_SIZE 20u
 
 
 //==============================================================================
@@ -3198,6 +3201,31 @@ d_internal_tar_begin_member(
 }
 
 /**
+ * @brief Whether _size bytes are all zero; true of none.
+ *
+ * @param[in] _p     the bytes.
+ * @param[in] _size  how many.
+ * @return 1 or 0.
+ */
+static
+int
+d_internal_all_zero(
+    const unsigned char* _p,
+    size_t               _size
+)
+{
+    for (size_t i = 0; i < _size; ++i)
+    {
+        if (_p[i] != 0u)
+        {
+            return 0;
+        }
+    }
+
+    return 1;
+}
+
+/**
  * @brief Act on a complete 512-byte record: the end marker, an extension (pax
  *        'x', pax global 'g', GNU long name 'L' or long link 'K'), or a member.
  *
@@ -3216,8 +3244,12 @@ d_internal_tar_on_header(
 {
     const unsigned char* h = _r->block;
 
-    // two zero records end the archive; one is enough to recognise it.
-    if (h[0] == 0u)
+    // two zero records end the archive; one is enough to recognise it. A
+    // record of a zero byte alone is not it: a directory whose whole path is
+    // in the prefix has no name, and members after it
+    if ( (h[0] == 0u) &&
+         (d_internal_all_zero(h,
+                              D_INTERNAL_TAR_BLOCK)) )
     {
         _r->state = D_INTERNAL_TAR_END;
 
@@ -3653,31 +3685,6 @@ d_internal_tar_reader_write(
                         _size);
 
     return (r->status == D_PACK_STATUS_OK) ? _size : 0u;
-}
-
-/**
- * @brief Whether _size bytes are all zero; true of none.
- *
- * @param[in] _p     the bytes.
- * @param[in] _size  how many.
- * @return 1 or 0.
- */
-static
-int
-d_internal_all_zero(
-    const unsigned char* _p,
-    size_t               _size
-)
-{
-    for (size_t i = 0; i < _size; ++i)
-    {
-        if (_p[i] != 0u)
-        {
-            return 0;
-        }
-    }
-
-    return 1;
 }
 
 /**
@@ -4647,6 +4654,9 @@ d_internal_zip_create(
  * bounded by the maximum comment length (65535) plus the record itself, which
  * is what stops a corrupt file turning the search into a walk of the whole
  * archive.
+ *   A comment may hold the record's signature, and is met first; so the record
+ * wanted is the one whose own comment ends where the archive does. Where none
+ * does, as when bytes were added after the archive, it is the last signature.
  */
 static
 int
@@ -4668,22 +4678,38 @@ d_internal_zip_find_eocd(
         limit = _in_size;
     }
 
+    int found = 0;
+
     for (size_t i = D_INTERNAL_ZIP_EOCD_SIZE; i <= limit; ++i)
     {
         const unsigned char* p = _in + (_in_size - i);
 
-        if ( (p[0] == 'P')    &&
-             (p[1] == 'K')    &&
-             (p[2] == 0x05u)  &&
-             (p[3] == 0x06u) )
+        // anything but the signature
+        if ( (p[0] != 'P')    ||
+             (p[1] != 'K')    ||
+             (p[2] != 0x05u)  ||
+             (p[3] != 0x06u) )
+        {
+            continue;
+        }
+
+        // a record whose comment ends the archive is the one
+        if ((size_t)d_load_le16(p + 20) == (i - D_INTERNAL_ZIP_EOCD_SIZE))
         {
             *_out_off = _in_size - i;
 
             return 1;
         }
+
+        // the last of the others stands in for it
+        if (!found)
+        {
+            *_out_off = _in_size - i;
+            found     = 1;
+        }
     }
 
-    return 0;
+    return found;
 }
 
 // dj_internal_zip_record
@@ -4710,7 +4736,9 @@ struct dj_internal_zip_record
  * @param[in]  _in_size    how many.
  * @param[out] _out_total  receives the record count.
  * @param[out] _out_pos    receives the directory's offset.
- * @return D_PACK_STATUS_OK, or D_PACK_STATUS_CORRUPT_INPUT.
+ * @return D_PACK_STATUS_OK, D_PACK_STATUS_CORRUPT_INPUT, or, for an archive
+ *         whose count or offset is in ZIP64's records, which this reader has
+ *         not, D_PACK_STATUS_UNSUPPORTED.
  */
 static
 enum dj_pack_status
@@ -4732,6 +4760,18 @@ d_internal_zip_directory(
 
     *_out_total = (size_t)d_load_le16(_p + eocd + 10);
     *_out_pos   = (size_t)d_load_le32(_p + eocd + 16);
+
+    // a full field stands for one of ZIP64's, whose locator is just before:
+    // 65535 members of more, read as all of them, would be the wrong archive
+    if ( ( (*_out_total == 0xFFFFu) ||
+           (*_out_pos == (size_t)0xFFFFFFFFu) )  &&
+         (eocd >= D_INTERNAL_ZIP_LOCATOR_SIZE)   &&
+         (memcmp(_p + (eocd - D_INTERNAL_ZIP_LOCATOR_SIZE),
+                 "PK\006\007",
+                 4) == 0) )
+    {
+        return D_PACK_STATUS_UNSUPPORTED;
+    }
 
     return (*_out_pos > _in_size) ? D_PACK_STATUS_CORRUPT_INPUT
                                   : D_PACK_STATUS_OK;

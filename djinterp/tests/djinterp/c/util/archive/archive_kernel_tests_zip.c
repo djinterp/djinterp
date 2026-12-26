@@ -13,12 +13,12 @@
 * path:      /tests/djinterp/c/util/archive/archive_kernel_tests_zip.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.11.11
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "./archive_kernel_tests.h"  // corresponding header
 // std
 #include <stdlib.h>  // calloc, free
-#include <string.h>  // memcmp, memset
+#include <string.h>  // memcmp, memcpy, memmove, memset
 // djinterp
 #include "../../../../../inc/djinterp/c/util/archive/archive_common.h"    // dj_archive_entry
 #include "../../../../../inc/djinterp/c/util/compress/compress_common.h"  // dj_pack_status
@@ -329,6 +329,145 @@ d_tests_ak_zip_limits(void)
 }
 
 /*
+d_tests_ak_zip_end
+  Tests how the ZIP reader finds an archive's end.
+  Tests the following:
+  - a comment that holds the end record's own signature, and an empty
+    directory after it, is a comment: the members are read
+  - bytes after the archive are passed over
+  - a member count of 65535 with ZIP64's locator before the end record is
+    D_PACK_STATUS_UNSUPPORTED, by measure and by extract_entry, and not an
+    archive of 65535 members; without the locator it is taken as it stands
+*/
+static
+void
+d_tests_ak_zip_end(void)
+{
+    static const char         comment[34] = "PK\005\006";
+    struct dj_archive_entry   members[2];  // filled before it is read
+    struct dj_archive_entry*  got    = NULL;
+    struct dj_archive_layout  layout = {0};
+    struct dj_archive_options opt;     // filled before it is read
+    enum dj_pack_status       status;  // filled before it is read
+    size_t                    size = 0u;
+    size_t                    n    = 0u;
+    unsigned char             one[8] = {0};
+
+    d_tests_ak_open("zip_end",
+                    "the end record told from its comment, and from ZIP64's");
+    members[0] = d_tests_ak_file("a",
+                                 "one",
+                                 3u);
+    members[1] = d_tests_ak_file("b",
+                                 "two",
+                                 3u);
+    d_archive_options_init(&opt);
+    opt.comment.data   = comment;
+    opt.comment.length = sizeof(comment);
+
+    unsigned char* zip = d_tests_ak_create(D_FORMAT_ID_ZIP,
+                                           members,
+                                           2u,
+                                           &opt,
+                                           &size,
+                                           &status);
+
+    D_TESTS_AK_CHECK( (zip != NULL) &&
+                      (size > (22u + sizeof(comment))) );
+
+    if (zip == NULL)
+    {
+        return;
+    }
+
+    D_TESTS_AK_CHECK( (d_tests_ak_read(D_FORMAT_ID_ZIP,
+                                       zip,
+                                       size,
+                                       &got,
+                                       &layout,
+                                       &status)) &&
+                      (layout.entry_count == 2u) );
+    free(got);
+    free(zip);
+
+    // no comment, but room for a locator, and for bytes past the end
+    d_archive_options_init(&opt);
+    zip = d_tests_ak_create(D_FORMAT_ID_ZIP,
+                            members,
+                            2u,
+                            &opt,
+                            &size,
+                            &status);
+    D_TESTS_AK_CHECK(zip != NULL);
+
+    unsigned char* const longer = (unsigned char*)calloc(size + 64u,
+                                                         1u);
+
+    // nothing more to test without the archive, or room for it
+    if ( (zip == NULL) ||
+         (longer == NULL) )
+    {
+        free(zip);
+        free(longer);
+
+        return;
+    }
+
+    memcpy(longer,
+           zip,
+           size);
+    got = NULL;
+    D_TESTS_AK_CHECK( (d_tests_ak_read(D_FORMAT_ID_ZIP,
+                                       longer,
+                                       size + 5u,
+                                       &got,
+                                       &layout,
+                                       &status)) &&
+                      (layout.entry_count == 2u) );
+    free(got);
+
+    // the end record moved up by a locator's 20 bytes, its counts full
+    memmove(longer + (size - 22u) + 20u,
+            zip + (size - 22u),
+            22u);
+    memset(longer + (size - 22u),
+           0,
+           20u);
+    memcpy(longer + (size - 22u),
+           "PK\006\007",
+           4u);
+    memset(longer + (size - 22u) + 20u + 8u,
+           0xFF,
+           4u);
+    D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_ZIP,
+                                       longer,
+                                       size + 20u,
+                                       NULL,
+                                       &layout) ==
+                     D_PACK_STATUS_UNSUPPORTED);
+    D_TESTS_AK_CHECK(d_archive_extract_entry(D_FORMAT_ID_ZIP,
+                                             longer,
+                                             size + 20u,
+                                             members[0].name,
+                                             NULL,
+                                             one,
+                                             sizeof(one),
+                                             &n) ==
+                     D_PACK_STATUS_UNSUPPORTED);
+    longer[size - 22u] = 0u;
+    D_TESTS_AK_CHECK(d_archive_measure(D_FORMAT_ID_ZIP,
+                                       longer,
+                                       size + 20u,
+                                       NULL,
+                                       &layout) ==
+                     D_PACK_STATUS_CORRUPT_INPUT);
+    free(longer);
+    free(zip);
+
+    return;
+}
+
+/*
 d_tests_ak_zip
   The section: the ZIP reader's checks and the writer's limits.
 */
@@ -338,6 +477,7 @@ d_tests_ak_zip(void)
     d_tests_ak_zip_damage();
     d_tests_ak_zip_methods();
     d_tests_ak_zip_limits();
+    d_tests_ak_zip_end();
 
     return;
 }
