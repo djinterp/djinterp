@@ -86,7 +86,8 @@ TABLE OF CONTENTS
 // std
 #include <cstddef>      // std::size_t
 #include <iterator>     // std::begin, std::end
-#include <type_traits>  // std::decay, std::true_type, std::enable_if
+#include <type_traits>  // std::decay, std::true_type, std::enable_if,
+                        // std::is_integral, std::make_unsigned
 #include <utility>      // std::forward, std::declval, std::move
 #include <vector>       // std::vector
 // djinterp
@@ -310,6 +311,48 @@ NS_INTERNAL
         mutable bool   m_done;
     };
 
+    // range_after
+    //   function: where a range goes on from _current, which _step leads
+    // towards _end: to _current + _step, or to _end where that would pass
+    // it. So a range up to its type's own end does not wrap round and go on.
+    // An integer's distances are taken unsigned, where they always fit.
+    template<typename Int>
+    D_CONSTEXPR Int
+    range_after(
+        Int _current,
+        Int _end,
+        Int _step,
+        std::true_type
+    )
+    {
+        using size_type = typename std::make_unsigned<Int>::type;
+
+        return ( (_step > Int(0))
+                     ? (static_cast<size_type>(_step) >=
+                        static_cast<size_type>(
+                            static_cast<size_type>(_end) -
+                            static_cast<size_type>(_current)))
+                     : (static_cast<size_type>(
+                            size_type(0) - static_cast<size_type>(_step)) >=
+                        static_cast<size_type>(
+                            static_cast<size_type>(_current) -
+                            static_cast<size_type>(_end))) )
+                   ? _end
+                   : static_cast<Int>(_current + _step);
+    }
+
+    template<typename Number>
+    D_CONSTEXPR Number
+    range_after(
+        Number _current,
+        Number,
+        Number _step,
+        std::false_type
+    )
+    {
+        return static_cast<Number>(_current + _step);
+    }
+
     // DRangeHelper
     //   helper: numeric range from _start (inclusive) to _end
     // (exclusive) with optional step. Direction is determined by the
@@ -345,7 +388,10 @@ NS_INTERNAL
             }
 
             Int v = m_current;
-            m_current = static_cast<Int>(m_current + m_step);
+            m_current = range_after(m_current,
+                                    m_end,
+                                    m_step,
+                                    std::is_integral<Int>());
 
             return make_step(v);
         }

@@ -17,6 +17,7 @@
 *******************************************************************************/
 
 // std
+#include <limits>  // std::numeric_limits
 #include <string>  // std::string
 #include <utility>  // std::pair, std::make_pair
 #include <vector>  // std::vector
@@ -34,8 +35,9 @@ test_producer_generators
   - iterate emits seed, step(seed), step(step(seed)), ... in order
   - unfold emits values until its step signals exhaustion, threading state
   - range: ascending, the default-step overload, descending (negative step),
-    an empty range (start == end), a zero step (immediate exhaustion), and a
-    range whose direction can never close the gap
+    an empty range (start == end), a zero step (immediate exhaustion), a
+    range whose direction can never close the gap, ranges up to their type's
+    own ends, which end there, and one of doubles
   - iota matches range with an implicit step of one
   - repeat emits the same value indefinitely (bounded by take_n)
   - repeat_n emits exactly n copies, and repeat_n(v, 0) emits nothing
@@ -129,6 +131,33 @@ bool test_producer_generators()
         std::vector<int> got = range(10, 0, 1).collect();
 
         D_PRODUCER_CHECK(got.empty());
+    }
+
+    // ---- a step past the type's own end ends the range ----
+    {
+        std::vector<unsigned char> bytes =
+            range<unsigned char>(0, 255, 2).collect();
+        std::vector<signed char>   down  =
+            range<signed char>(-100, -128, -9).collect();
+        std::vector<int>           last  =
+            range(std::numeric_limits<int>::max() - 4,
+                  std::numeric_limits<int>::max(),
+                  3).collect();
+
+        D_PRODUCER_CHECK(bytes.size() == 128);
+        D_PRODUCER_CHECK(bytes.back() == 254);
+        D_PRODUCER_CHECK(down.size() == 4);
+        D_PRODUCER_CHECK(down.back() == -127);
+        D_PRODUCER_CHECK(last.size() == 2);
+        D_PRODUCER_CHECK(last.back() == std::numeric_limits<int>::max() - 1);
+    }
+
+    // ---- a range of numbers that are not whole: 0, 0.5, 1 ----
+    {
+        std::vector<double> got = range(0.0, 1.25, 0.5).collect();
+
+        D_PRODUCER_CHECK(got.size() == 3);
+        D_PRODUCER_CHECK(got[2] == 1.0);
     }
 
     // ---- iota matches range default step ----

@@ -23,6 +23,8 @@
 // djinterp
 #include "./producer_tests.hpp"  // the suite's declarations
 #include "../../../../inc/djinterp/c/functional/producer.h"  // the C kernel
+// re_std
+#include "../../../../inc/re_std/c/cstdint/dstdint.h"  // intmax_t, INTMAX_*
 
 
 NS_DJINTERP
@@ -53,7 +55,8 @@ namespace
     };
 
     // ranges: ascending, descending, a step that overshoots, an empty one,
-    // and a step pointed away from the end
+    // a step pointed away from the end, and steps that pass an intmax_t's own
+    // ends, the longest there is among them (iota takes each row too, by 1)
     const producer_parity_range k_producer_ranges[] =
     {
         {   0,   5,  1 },
@@ -62,6 +65,10 @@ namespace
         {   3,   3,  1 },
         {   0,  -7, -2 },
         {  10,   0,  3 },
+        { INTMAX_MAX - 4, INTMAX_MAX, 3 },
+        { INTMAX_MIN + 4, INTMAX_MIN, -3 },
+        { INTMAX_MAX - 4, INTMAX_MAX, INTMAX_MAX },
+        { INTMAX_MAX, INTMAX_MIN, INTMAX_MIN },
     };
 
 }   // namespace
@@ -71,7 +78,7 @@ test_parity_c_kernel
   Each producer built and drained on both faces.
   Tests the following:
   - range: every row (ascending, descending, overshooting, empty, pointed
-    away) yields the same values
+    away, up to an intmax_t's ends) yields the same values
   - iota: the same as range with a step of 1
   - repeat_n: the value n times, n = 0 included
   - from_array against from_container: the same elements in order

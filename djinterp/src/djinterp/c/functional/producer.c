@@ -8,7 +8,7 @@
 * path:      /src/djinterp/c/functional/producer.c
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.10.04
-*                                                            revised: 2026.12.21
+*                                                            revised: 2026.12.25
 *******************************************************************************/
 #include "../../../../inc/djinterp/c/functional/producer.h"  // corresponding header
 
@@ -118,7 +118,20 @@ d_internal_producer_next_range(
 
     *out = state->current;
 
-    state->current = state->current + state->step;
+    // what is left, and the step's size, unsigned, where both always fit
+    const uintmax_t left = (state->step > 0)
+                               ? ((uintmax_t)state->end -
+                                  (uintmax_t)state->current)
+                               : ((uintmax_t)state->current -
+                                  (uintmax_t)state->end);
+    const uintmax_t size = (state->step > 0)
+                               ? (uintmax_t)state->step
+                               : ((uintmax_t)0 - (uintmax_t)state->step);
+
+    // a step that would pass the end stops at it, so that a range up to an
+    // intmax_t's own end does not wrap round and go on
+    state->current = (size >= left) ? state->end
+                                    : (state->current + state->step);
 
     return true;
 }
