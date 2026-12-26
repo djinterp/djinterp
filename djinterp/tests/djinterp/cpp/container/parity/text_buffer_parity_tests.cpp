@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/parity/text_buffer_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // std
@@ -202,8 +202,10 @@ namespace
     )
     {
         return (_expected == NONE)
-               ? ( (_status == NO) && (_where == 0u) )
-               : ( (_status == OK) && (_where == _expected) );
+               ? ( (d_container_code(_status) == NO) &&
+                   (_where == 0u) )
+               : ( (d_container_code(_status) == OK) &&
+                   (_where == _expected) );
     }
 
     // same_text
@@ -218,7 +220,9 @@ namespace
                  ( (_text.empty()) ||
                    (_text == std::string(_c->data, _c->count)) )   &&
                  ( (!_c->data) || (_c->data[_c->count] == '\0') )  &&
-                 (d_text_buffer_is_empty(_c) == (_text.empty() ? OK : NO)) );
+                 (d_container_code(
+                      d_text_buffer_is_empty(
+                          _c)) == (_text.empty() ? OK : NO)) );
     }
 
     // same_answers
@@ -255,7 +259,8 @@ namespace
         // 2.  parts of it
         char* part = D_NULLPTR;
 
-        status = d_text_buffer_get_range_string(_c, from, to, &part);
+        status = d_container_code(
+                     d_text_buffer_get_range_string(_c, from, to, &part));
 
         const bool a_range = ( (start != NONE)  &&
                                (end != NONE)    &&
@@ -295,7 +300,8 @@ namespace
             return "copy_to_buffer_n";
         }
 
-        status = d_text_buffer_copy_to_buffer(_c, copied, room);
+        status = d_container_code(
+                     d_text_buffer_copy_to_buffer(_c, copied, room));
 
         if ( (status != ((_text.size() < room) ? OK : RANGE)) ||
              ( (status == OK) &&
@@ -340,7 +346,8 @@ namespace
                 return "find_last_string";
             }
 
-            if (d_text_buffer_contains_string(_c, word.c_str()) !=
+            if (d_container_code(
+                    d_text_buffer_contains_string(_c, word.c_str())) !=
                 ((_text.find(word) != NONE) ? OK : NO))
             {
                 return "contains_string";
@@ -357,7 +364,7 @@ namespace
             return "find_string_from";
         }
 
-        if ( (d_text_buffer_contains_char(_c, letter) !=
+        if ( (d_container_code(d_text_buffer_contains_char(_c, letter)) !=
               ((_text.find(letter) != NONE) ? OK : NO))     ||
              (d_text_buffer_count_char(_c, letter) !=
               occurrences(_text, std::string(1u, letter)))  ||
@@ -372,9 +379,9 @@ namespace
                               (_text.compare(_text.size() - word.size(),
                                              word.size(), word) == 0) );
 
-        if ( (d_text_buffer_starts_with(_c, word.c_str()) !=
+        if ( (d_container_code(d_text_buffer_starts_with(_c, word.c_str())) !=
               (starts ? OK : NO)) ||
-             (d_text_buffer_ends_with(_c, word.c_str()) !=
+             (d_container_code(d_text_buffer_ends_with(_c, word.c_str())) !=
               (ends ? OK : NO)) )
         {
             return "starts_with or ends_with";
@@ -402,13 +409,16 @@ namespace
         {
             what = "compare_n";
         }
-        else if (d_text_buffer_equals(_c, c_other) != ((order == 0) ? OK : NO))
+        else if (d_container_code(
+                     d_text_buffer_equals(
+                         _c, c_other)) != ((order == 0) ? OK : NO))
         {
             what = "equals";
         }
         else if ( (sign(d_text_buffer_compare_string(_c, word.c_str())) !=
                    sign(_text.compare(word))) ||
-                  (d_text_buffer_equals_string(_c, word.c_str()) !=
+                  (d_container_code(
+                       d_text_buffer_equals_string(_c, word.c_str())) !=
                    ((_text == word) ? OK : NO)) )
         {
             what = "compare_string or equals_string";
@@ -465,34 +475,43 @@ namespace
                 _cpp.append(bytes.data(), bytes.size());
 
                 return { "append_buffer",
-                         d_text_buffer_append_buffer(_c, bytes.data(),
-                                                     bytes.size()), OK };
+                         d_container_code(
+                             d_text_buffer_append_buffer(
+                                 _c, bytes.data(), bytes.size())), OK };
             case 1:
                 _text += word;
                 _cpp.append(word.c_str());
 
                 return { "append_string",
-                         d_text_buffer_append_string(_c, word.c_str()), OK };
+                         d_container_code(
+                             d_text_buffer_append_string(
+                                 _c, word.c_str())), OK };
             case 2:
                 _text += letter;
                 _cpp.push_back(letter);
 
                 return { "append_char",
-                         d_text_buffer_append_char(_c, letter), OK };
+                         d_container_code(
+                             d_text_buffer_append_char(_c, letter)), OK };
             case 3:
                 _text.append(count, letter);
                 _cpp.append(letter, count);
 
                 return { "append_chars",
-                         d_text_buffer_append_chars(_c, letter, count), OK };
+                         d_container_code(
+                             d_text_buffer_append_chars(
+                                 _c, letter, count)), OK };
             case 4:
                 _text += "<" + word + ":" + std::to_string(count) + ">";
                 _cpp.appendf("<%s:%d>", word.c_str(), static_cast<int>(count));
 
                 return { "append_formatted",
-                         d_text_buffer_append_formatted(
-                             _c, "<%s:%d>", word.c_str(),
-                             static_cast<int>(count)), OK };
+                         d_container_code(
+                             d_text_buffer_append_formatted(
+                                 _c,
+                                 "<%s:%d>",
+                                 word.c_str(),
+                                 static_cast<int>(count))), OK };
             default:
                 // the text after itself, while it is short
                 if (_text.size() < 40u)
@@ -503,7 +522,8 @@ namespace
                     _cpp.append(_cpp.view());
 
                     return { "append_buffer_obj, of itself",
-                             d_text_buffer_append_buffer_obj(_c, _c), OK };
+                             d_container_code(
+                                 d_text_buffer_append_buffer_obj(_c, _c)), OK };
                 }
 
                 _text.clear();
@@ -574,18 +594,22 @@ namespace
                 _text.insert(0u, added);
 
                 return { "prepend_buffer",
-                         d_text_buffer_prepend_buffer(c, source,
-                                                      added.size()), OK };
+                         d_container_code(
+                             d_text_buffer_prepend_buffer(
+                                 c, source, added.size())), OK };
             case 1:
                 _text.insert(0u, word);
 
                 return { "prepend_string",
-                         d_text_buffer_prepend_string(c, word.c_str()), OK };
+                         d_container_code(
+                             d_text_buffer_prepend_string(
+                                 c, word.c_str())), OK };
             case 2:
                 _text.insert(0u, 1u, letter);
 
                 return { "prepend_char",
-                         d_text_buffer_prepend_char(c, letter), OK };
+                         d_container_code(
+                             d_text_buffer_prepend_char(c, letter)), OK };
             case 3:
                 if (start != NONE)
                 {
@@ -594,8 +618,9 @@ namespace
 
                 // nothing put nowhere is no error
                 return { "insert_buffer",
-                         d_text_buffer_insert_buffer(c, from, source,
-                                                     added.size()),
+                         d_container_code(
+                             d_text_buffer_insert_buffer(
+                                 c, from, source, added.size())),
                          ( (start != NONE) || (added.empty()) ) ? OK : RANGE };
             case 4:
                 if (start != NONE)
@@ -604,7 +629,8 @@ namespace
                 }
 
                 return { "insert_char",
-                         d_text_buffer_insert_char(c, from, letter),
+                         d_container_code(
+                             d_text_buffer_insert_char(c, from, letter)),
                          (start != NONE) ? OK : RANGE };
             case 5:
                 if (within)
@@ -612,7 +638,8 @@ namespace
                     _text.erase(start, 1u);
                 }
 
-                return { "remove_char", d_text_buffer_remove_char(c, from),
+                return { "remove_char", d_container_code(
+                                            d_text_buffer_remove_char(c, from)),
                          within ? OK : RANGE };
             case 6:
                 if (range)
@@ -621,7 +648,8 @@ namespace
                 }
 
                 return { "remove_range",
-                         d_text_buffer_remove_range(c, from, to),
+                         d_container_code(
+                             d_text_buffer_remove_range(c, from, to)),
                          range ? OK : RANGE };
             case 7:
                 if (range)
@@ -630,8 +658,9 @@ namespace
                 }
 
                 return { "replace_range",
-                         d_text_buffer_replace_range(c, from, to,
-                                                     word.c_str()),
+                         d_container_code(
+                             d_text_buffer_replace_range(
+                                 c, from, to, word.c_str())),
                          range ? OK : RANGE };
             case 8:
                 for (char& at : _text)
@@ -640,7 +669,8 @@ namespace
                 }
 
                 return { "replace_char",
-                         d_text_buffer_replace_char(c, letter, 'z'), OK };
+                         d_container_code(
+                             d_text_buffer_replace_char(c, letter, 'z')), OK };
             case 9: case 10:
                 if (!old.empty())
                 {
@@ -653,50 +683,62 @@ namespace
                 }
 
                 return { "replace_string",
-                         d_text_buffer_replace_string(c, old.c_str(),
-                                                      word.c_str()), OK };
+                         d_container_code(
+                             d_text_buffer_replace_string(
+                                 c, old.c_str(), word.c_str())), OK };
             case 11:
                 if (within)
                 {
                     _text[start] = letter;
                 }
 
-                return { "set_char", d_text_buffer_set_char(c, from, letter),
+                return { "set_char", d_container_code(
+                                         d_text_buffer_set_char(
+                                             c, from, letter)),
                          within ? OK : RANGE };
             case 12:
                 _text = bytes;
 
                 return { "set_buffer",
-                         d_text_buffer_set_buffer(c, bytes.data(),
-                                                  bytes.size()), OK };
+                         d_container_code(
+                             d_text_buffer_set_buffer(
+                                 c, bytes.data(), bytes.size())), OK };
             case 13:
                 _text = "[" + word + "]";
 
                 return { "set_formatted",
-                         d_text_buffer_set_formatted(c, "[%s]", word.c_str()),
+                         d_container_code(
+                             d_text_buffer_set_formatted(
+                                 c, "[%s]", word.c_str())),
                          OK };
             case 14:
                 _text.erase(0u, amount);
 
                 return { "consume_front",
-                         d_text_buffer_consume_front(c, amount), taken };
+                         d_container_code(
+                             d_text_buffer_consume_front(c, amount)), taken };
             case 15:
                 _text.erase(size - std::min(size, amount));
 
                 return { "consume_back",
-                         d_text_buffer_consume_back(c, amount), taken };
+                         d_container_code(
+                             d_text_buffer_consume_back(c, amount)), taken };
             case 16:
                 trim(true, false, is_space);
 
-                return { "trim_front", d_text_buffer_trim_front(c), OK };
+                return { "trim_front", d_container_code(
+                                           d_text_buffer_trim_front(c)), OK };
             case 17:
                 trim(false, true, is_space);
 
-                return { "trim_back", d_text_buffer_trim_back(c), OK };
+                return { "trim_back", d_container_code(
+                                          d_text_buffer_trim_back(c)), OK };
             case 18:
                 trim(true, true, is_space);
 
-                return { "trim_whitespace", d_text_buffer_trim_whitespace(c),
+                return { "trim_whitespace", d_container_code(
+                                                d_text_buffer_trim_whitespace(
+                                                    c)),
                          OK };
             case 19:
                 trim(true, true,
@@ -706,7 +748,8 @@ namespace
                      });
 
                 return { "trim_chars",
-                         d_text_buffer_trim_chars(c, word.c_str()), OK };
+                         d_container_code(
+                             d_text_buffer_trim_chars(c, word.c_str())), OK };
             case 20:
                 if (size < amount * 3u)
                 {
@@ -714,7 +757,9 @@ namespace
                 }
 
                 return { "pad_left",
-                         d_text_buffer_pad_left(c, amount * 3u, letter), OK };
+                         d_container_code(
+                             d_text_buffer_pad_left(
+                                 c, amount * 3u, letter)), OK };
             case 21:
                 if (size < amount * 3u)
                 {
@@ -722,11 +767,14 @@ namespace
                 }
 
                 return { "pad_right",
-                         d_text_buffer_pad_right(c, amount * 3u, letter), OK };
+                         d_container_code(
+                             d_text_buffer_pad_right(
+                                 c, amount * 3u, letter)), OK };
             case 22:
                 std::reverse(_text.begin(), _text.end());
 
-                return { "reverse", d_text_buffer_reverse(c), OK };
+                return { "reverse", d_container_code(
+                                        d_text_buffer_reverse(c)), OK };
             case 23:
             {
                 const bool up = (_random.below(2u) == 0u);
@@ -744,8 +792,8 @@ namespace
                 }
 
                 return { "to_upper or to_lower",
-                         up ? d_text_buffer_to_upper(c)
-                            : d_text_buffer_to_lower(c), OK };
+                         up ? d_container_code(d_text_buffer_to_upper(c))
+                            : d_container_code(d_text_buffer_to_lower(c)), OK };
             }
             default:
             {
@@ -753,8 +801,9 @@ namespace
                 struct dj_text_buffer* copy   = D_NULLPTR;
                 const bool             whole  = (_random.below(2u) == 0u);
                 const int              status = (whole)
-                    ? d_text_buffer_new_copy(c, &copy)
-                    : d_text_buffer_new_copy_range(c, from, to, &copy);
+                    ? d_container_code(d_text_buffer_new_copy(c, &copy))
+                    : d_container_code(
+                          d_text_buffer_new_copy_range(c, from, to, &copy));
 
                 if (copy)
                 {
@@ -791,7 +840,7 @@ namespace
         bool                   ok     = true;
 
         // every second one starts with no storage at all
-        if (d_text_buffer_new((_seed % 2u) * 8u, &c) != OK)
+        if (d_container_code(d_text_buffer_new((_seed % 2u) * 8u, &c)) != OK)
         {
             return false;
         }
@@ -904,7 +953,8 @@ tests_text_buffer_parity_chunks()
         struct dj_text_buffer* c      = D_NULLPTR;
         std::string            text;
 
-        D_TEST_REQUIRE(d_text_buffer_new((seed % 3u) * 4u, &c) == OK);
+        D_TEST_REQUIRE(d_container_code(
+                           d_text_buffer_new((seed % 3u) * 4u, &c)) == OK);
 
         for (unsigned step = 0; step < 60u; ++step)
         {
@@ -918,47 +968,57 @@ tests_text_buffer_parity_chunks()
             {
                 case 0: case 1:
                     text  += bytes;
-                    status = d_text_buffer_append_buffer_chunked(
-                        c, bytes.data(), bytes.size(), room);
+                    status = d_container_code(
+                                 d_text_buffer_append_buffer_chunked(
+                                     c, bytes.data(), bytes.size(), room));
                     break;
                 case 2:
                     text  += word;
-                    status = d_text_buffer_append_string_chunked(
-                        c, word.c_str(), room);
+                    status = d_container_code(
+                                 d_text_buffer_append_string_chunked(
+                                     c, word.c_str(), room));
                     break;
                 case 3:
                     text  += letter;
-                    status = d_text_buffer_append_char_chunked(c, letter, room);
+                    status = d_container_code(
+                                 d_text_buffer_append_char_chunked(
+                                     c, letter, room));
                     break;
                 case 4:
                     text  += "<" + word + ">";
-                    status = d_text_buffer_append_formatted_chunked(
-                        c, room, "<%s>", word.c_str());
+                    status = d_container_code(
+                                 d_text_buffer_append_formatted_chunked(
+                                     c, room, "<%s>", word.c_str()));
                     break;
                 case 5:
                     text  += bytes;
-                    status = d_text_buffer_append_buffer(c, bytes.data(),
-                                                         bytes.size());
+                    status = d_container_code(
+                                 d_text_buffer_append_buffer(
+                                     c, bytes.data(), bytes.size()));
                     break;
                 case 6:
                     text  += letter;
-                    status = d_text_buffer_append_char(c, letter);
+                    status = d_container_code(
+                                 d_text_buffer_append_char(c, letter));
                     break;
                 case 7:
                     text.append(room, letter);
-                    status = d_text_buffer_append_chars(c, letter, room);
+                    status = d_container_code(
+                                 d_text_buffer_append_chars(c, letter, room));
                     break;
                 case 8:
                     text  += "[" + word + "]";
-                    status = d_text_buffer_append_formatted(c, "[%s]",
-                                                            word.c_str());
+                    status = d_container_code(
+                                 d_text_buffer_append_formatted(
+                                     c, "[%s]", word.c_str()));
                     break;
                 case 9:
                     // the whole of it twice, while it is short
                     if (text.size() < 60u)
                     {
                         text  += std::string(text);
-                        status = d_text_buffer_append_buffer_obj(c, c);
+                        status = d_container_code(
+                                     d_text_buffer_append_buffer_obj(c, c));
                     }
                     break;
                 case 10:
@@ -968,15 +1028,19 @@ tests_text_buffer_parity_chunks()
 
                     if (random.below(2u) == 0u)
                     {
-                        status = d_text_buffer_new_copy(c, &other);
-                        D_TEST_REQUIRE(d_text_buffer_has_chunks(other) ==
-                                       d_text_buffer_has_chunks(c));
+                        status = d_container_code(
+                                     d_text_buffer_new_copy(c, &other));
+                        D_TEST_REQUIRE(d_container_code(
+                                           d_text_buffer_has_chunks(other)) ==
+                                       d_container_code(
+                                           d_text_buffer_has_chunks(c)));
                     }
                     else
                     {
                         d_text_buffer_new_from_string(word.c_str(), &other);
                         text   = word + text;
-                        status = d_text_buffer_append_buffer_obj(other, c);
+                        status = d_container_code(
+                                     d_text_buffer_append_buffer_obj(other, c));
                     }
 
                     d_text_buffer_free(c);
@@ -984,7 +1048,7 @@ tests_text_buffer_parity_chunks()
                     break;
                 }
                 case 11:
-                    status = d_text_buffer_consolidate(c);
+                    status = d_container_code(d_text_buffer_consolidate(c));
                     D_TEST_REQUIRE(same_text(c, text));
                     break;
                 case 12:
@@ -999,17 +1063,21 @@ tests_text_buffer_parity_chunks()
                     {
                         case 0:
                             text   = word;
-                            status = d_text_buffer_set_string(c, word.c_str());
+                            status = d_container_code(
+                                         d_text_buffer_set_string(
+                                             c, word.c_str()));
                             break;
                         case 1:
                             text   = bytes;
-                            status = d_text_buffer_set_buffer(
-                                c, bytes.data(), bytes.size());
+                            status = d_container_code(
+                                         d_text_buffer_set_buffer(
+                                             c, bytes.data(), bytes.size()));
                             break;
                         case 2:
                             text   = "{" + word + "}";
-                            status = d_text_buffer_set_formatted(
-                                c, "{%s}", word.c_str());
+                            status = d_container_code(
+                                         d_text_buffer_set_formatted(
+                                             c, "{%s}", word.c_str()));
                             break;
                         default:
                             break;
@@ -1021,9 +1089,9 @@ tests_text_buffer_parity_chunks()
             D_TEST_REQUIRE(d_text_buffer_total_length(c) == text.size());
         }
 
-        D_TEST_REQUIRE(d_text_buffer_consolidate(c) == OK);
+        D_TEST_REQUIRE(d_container_code(d_text_buffer_consolidate(c)) == OK);
         D_TEST_REQUIRE(same_text(c, text));
-        D_TEST_REQUIRE(d_text_buffer_has_chunks(c) == NO);
+        D_TEST_REQUIRE(d_container_code(d_text_buffer_has_chunks(c)) == NO);
 
         d_text_buffer_free(c);
     }
@@ -1051,19 +1119,21 @@ tests_text_buffer_parity_sizes()
     const std::size_t      room  = cpp.capacity() - 3u;
     const std::size_t      wrote = cpp.append('x', NONE);
 
-    D_TEST_REQUIRE(d_text_buffer_new_from_string("abc", &c) == OK);
-    D_TEST_REQUIRE(d_text_buffer_append_chars(c, 'x', NONE) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_text_buffer_new_from_string("abc", &c)) == OK);
+    D_TEST_REQUIRE(d_container_code(d_text_buffer_append_chars(c, 'x', NONE)) ==
                    D_CONTAINER_STATUS_NO_MEMORY);
-    D_TEST_REQUIRE(d_text_buffer_append_chars(c, 'x', NONE - 3u) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_text_buffer_append_chars(c, 'x', NONE - 3u)) ==
                    D_CONTAINER_STATUS_NO_MEMORY);
-    D_TEST_REQUIRE(d_text_buffer_pad_left(c, NONE, 'x') ==
+    D_TEST_REQUIRE(d_container_code(d_text_buffer_pad_left(c, NONE, 'x')) ==
                    D_CONTAINER_STATUS_NO_MEMORY);
-    D_TEST_REQUIRE(d_text_buffer_pad_right(c, NONE, 'x') ==
+    D_TEST_REQUIRE(d_container_code(d_text_buffer_pad_right(c, NONE, 'x')) ==
                    D_CONTAINER_STATUS_NO_MEMORY);
-    D_TEST_REQUIRE(d_text_buffer_reserve(c, NONE) ==
+    D_TEST_REQUIRE(d_container_code(d_text_buffer_reserve(c, NONE)) ==
                    D_CONTAINER_STATUS_NO_MEMORY);
     D_TEST_REQUIRE(same_text(c, "abc"));
-    D_TEST_REQUIRE(d_text_buffer_new_fill(NONE, 'x', &huge) ==
+    D_TEST_REQUIRE(d_container_code(d_text_buffer_new_fill(NONE, 'x', &huge)) ==
                    D_CONTAINER_STATUS_NO_MEMORY);
     D_TEST_REQUIRE(huge == D_NULLPTR);
     D_TEST_REQUIRE(wrote == room);

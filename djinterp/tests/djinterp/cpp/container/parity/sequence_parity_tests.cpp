@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/parity/sequence_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // std
@@ -246,7 +246,8 @@ namespace
         struct dj_vector* c      = D_NULLPTR;
         bool              ok     = true;
 
-        if (d_vector_new(sizeof(Type), random.below(4u), &c) != OK)
+        if (d_container_code(
+                d_vector_new(sizeof(Type), random.below(4u), &c)) != OK)
         {
             return false;
         }
@@ -309,27 +310,30 @@ namespace
             {
                 case 0: case 1:
                     call   = "push_back";
-                    status = d_vector_push_back(c, source);
+                    status = d_container_code(d_vector_push_back(c, source));
                     cpp.push_back(added);
                     break;
                 case 2:
                     call   = "push_front";
-                    status = d_vector_push_front(c, source);
+                    status = d_container_code(d_vector_push_front(c, source));
                     cpp.insert(cpp.begin(), added);
                     break;
                 case 3:
                     call   = "append_element";
-                    status = d_vector_append_element(c, source);
+                    status = d_container_code(
+                                 d_vector_append_element(c, source));
                     cpp.push_back(added);
                     break;
                 case 4:
                     call   = "prepend_element";
-                    status = d_vector_prepend_element(c, source);
+                    status = d_container_code(
+                                 d_vector_prepend_element(c, source));
                     cpp.insert(cpp.begin(), added);
                     break;
                 case 5: case 6:
                     call     = "insert_element";
-                    status   = d_vector_insert_element(c, from, source);
+                    status   = d_container_code(
+                                   d_vector_insert_element(c, from, source));
                     expected = (start == NOWHERE) ? RANGE : OK;
 
                     if (expected == OK)
@@ -339,8 +343,9 @@ namespace
                     break;
                 case 7: case 8:
                     call     = "insert_elements";
-                    status   = d_vector_insert_elements(c, from, sources,
-                                                        all.size());
+                    status   = d_container_code(
+                                   d_vector_insert_elements(
+                                       c, from, sources, all.size()));
                     expected = ( (start == NOWHERE) && (!all.empty()) ) ? RANGE
                                                                         : OK;
 
@@ -351,12 +356,16 @@ namespace
                     break;
                 case 9:
                     call   = "append_elements";
-                    status = d_vector_append_elements(c, sources, all.size());
+                    status = d_container_code(
+                                 d_vector_append_elements(
+                                     c, sources, all.size()));
                     cpp.insert(cpp.end(), all.begin(), all.end());
                     break;
                 case 10:
                     call   = "prepend_elements";
-                    status = d_vector_prepend_elements(c, sources, all.size());
+                    status = d_container_code(
+                                 d_vector_prepend_elements(
+                                     c, sources, all.size()));
                     cpp.insert(cpp.begin(), all.begin(), all.end());
                     break;
                 case 11:
@@ -364,7 +373,7 @@ namespace
                     const std::vector<Type> whole = cpp;
 
                     call   = "append_vector, of itself";
-                    status = d_vector_append_vector(c, c);
+                    status = d_container_code(d_vector_append_vector(c, c));
                     cpp.insert(cpp.end(), whole.begin(), whole.end());
                     break;
                 }
@@ -373,7 +382,7 @@ namespace
                     const std::vector<Type> whole = cpp;
 
                     call   = "prepend_vector, of itself";
-                    status = d_vector_prepend_vector(c, c);
+                    status = d_container_code(d_vector_prepend_vector(c, c));
                     cpp.insert(cpp.begin(), whole.begin(), whole.end());
                     break;
                 }
@@ -383,8 +392,10 @@ namespace
                     Type       out  = value;
 
                     call     = (back) ? "pop_back" : "pop_front";
-                    status   = (back) ? d_vector_pop_back(c, &out)
-                                      : d_vector_pop_front(c, &out);
+                    status   = (back) ? d_container_code(
+                                            d_vector_pop_back(c, &out))
+                                      : d_container_code(
+                                            d_vector_pop_front(c, &out));
                     expected = (cpp.empty()) ? EMPTY : OK;
 
                     if (!cpp.empty())
@@ -396,7 +407,7 @@ namespace
                 }
                 case 14: case 15:
                     call     = "erase";
-                    status   = d_vector_erase(c, from);
+                    status   = d_container_code(d_vector_erase(c, from));
                     expected = (has) ? OK : RANGE;
 
                     if (has)
@@ -406,7 +417,8 @@ namespace
                     break;
                 case 16:
                     call     = "erase_through";
-                    status   = d_vector_erase_through(c, from, to);
+                    status   = d_container_code(
+                                   d_vector_erase_through(c, from, to));
                     expected = ( (both) && (start <= end) ) ? OK : RANGE;
 
                     if (expected == OK)
@@ -416,7 +428,7 @@ namespace
                     break;
                 case 17:
                     call     = "set";
-                    status   = d_vector_set(c, from, source);
+                    status   = d_container_code(d_vector_set(c, from, source));
                     expected = (has) ? OK : RANGE;
 
                     if (has)
@@ -426,7 +438,7 @@ namespace
                     break;
                 case 18:
                     call     = "swap";
-                    status   = d_vector_swap(c, from, to);
+                    status   = d_container_code(d_vector_swap(c, from, to));
                     expected = (both) ? OK : RANGE;
 
                     if (both)
@@ -441,20 +453,21 @@ namespace
                     if (random.below(2u) == 0u)
                     {
                         call   = "resize";
-                        status = d_vector_resize(c, wanted);
+                        status = d_container_code(d_vector_resize(c, wanted));
                         cpp.resize(wanted, make<Type>(0u));
                     }
                     else
                     {
                         call   = "resize_fill";
-                        status = d_vector_resize_fill(c, wanted, source);
+                        status = d_container_code(
+                                     d_vector_resize_fill(c, wanted, source));
                         cpp.resize(wanted, added);
                     }
                     break;
                 }
                 case 20:
                     call   = "reverse";
-                    status = d_vector_reverse(c);
+                    status = d_container_code(d_vector_reverse(c));
                     std::reverse(cpp.begin(), cpp.end());
                     break;
                 case 21:
@@ -467,7 +480,7 @@ namespace
                     struct dj_vector* copy = D_NULLPTR;
 
                     call   = "new_copy";
-                    status = d_vector_new_copy(c, &copy);
+                    status = d_container_code(d_vector_new_copy(c, &copy));
                     d_vector_free(c);
                     c = copy;
                     break;
@@ -478,16 +491,18 @@ namespace
                     switch (random.below(4u))
                     {
                         case 0:
-                            status = d_vector_reserve(c, size + 3u);
+                            status = d_container_code(
+                                         d_vector_reserve(c, size + 3u));
                             break;
                         case 1:
-                            status = d_vector_shrink_to_fit(c);
+                            status = d_container_code(
+                                         d_vector_shrink_to_fit(c));
                             break;
                         case 2:
-                            status = d_vector_maybe_shrink(c);
+                            status = d_container_code(d_vector_maybe_shrink(c));
                             break;
                         default:
-                            status = d_vector_grow(c);
+                            status = d_container_code(d_vector_grow(c));
                             break;
                     }
                     break;
@@ -505,29 +520,33 @@ namespace
             const auto  now     = place(from, cpp.size());
             const bool  is      = ( (now != NOWHERE) && (now < cpp.size()) );
 
-            status = d_vector_at(c, from, &element);
-            ok     = (ok)                                                 &&
-                     (status == ((is) ? OK : RANGE))                      &&
+            status = d_container_code(d_vector_at(c, from, &element));
+            ok     = (ok)                                              &&
+                     (status == ((is) ? OK : RANGE))                   &&
                      ( (!is) ||
                        (*static_cast<const Type*>(element) == cpp[now]) );
 
-            status = d_vector_find(c, &value, order<Type>, &where);
-            ok     = (ok)                                                 &&
-                     (status == ((first == cpp.end()) ? NO : OK))         &&
+            status = d_container_code(
+                         d_vector_find(c, &value, order<Type>, &where));
+            ok     = (ok)                                              &&
+                     (status == ((first == cpp.end()) ? NO : OK))      &&
                      ( (status != OK) ||
                        (where == static_cast<std::size_t>(
                                      first - cpp.begin())) );
 
-            status = d_vector_find_last(c, &value, order<Type>, &where);
-            ok     = (ok)                                                 &&
-                     (status == ((last == cpp.rend()) ? NO : OK))         &&
+            status = d_container_code(
+                         d_vector_find_last(c, &value, order<Type>, &where));
+            ok     = (ok)                                              &&
+                     (status == ((last == cpp.rend()) ? NO : OK))      &&
                      ( (status != OK) ||
                        (where == static_cast<std::size_t>(
-                                     (cpp.rend() - last) - 1)) )          &&
+                                     (cpp.rend() - last) - 1)) )       &&
                      (d_vector_count_value(c, &value, order<Type>) ==
                       static_cast<std::size_t>(
-                          std::count(cpp.begin(), cpp.end(), value)))     &&
-                     (d_vector_is_empty(c) == ((cpp.empty()) ? OK : NO))  &&
+                          std::count(cpp.begin(), cpp.end(), value)))  &&
+                     (d_container_code(
+                          d_vector_is_empty(
+                              c)) == ((cpp.empty()) ? OK : NO))        &&
                      (d_vector_capacity(c) >= cpp.size());
 
             if (!ok)
@@ -562,7 +581,7 @@ namespace
         struct dj_ptr_vector* c      = D_NULLPTR;
         bool                  ok     = true;
 
-        if (d_ptr_vector_new(random.below(4u), &c) != OK)
+        if (d_container_code(d_ptr_vector_new(random.below(4u), &c)) != OK)
         {
             return false;
         }
@@ -621,17 +640,19 @@ namespace
             {
                 case 0: case 1:
                     call   = "push_back";
-                    status = d_ptr_vector_push_back(c, value);
+                    status = d_container_code(d_ptr_vector_push_back(c, value));
                     cpp.push_back(value);
                     break;
                 case 2:
                     call   = "push_front";
-                    status = d_ptr_vector_push_front(c, value);
+                    status = d_container_code(
+                                 d_ptr_vector_push_front(c, value));
                     cpp.insert(cpp.begin(), value);
                     break;
                 case 3:
                     call     = "insert";
-                    status   = d_ptr_vector_insert(c, from, value);
+                    status   = d_container_code(
+                                   d_ptr_vector_insert(c, from, value));
                     expected = (start == NOWHERE) ? RANGE : OK;
 
                     if (expected == OK)
@@ -641,8 +662,9 @@ namespace
                     break;
                 case 4: case 5:
                     call     = "insert_range";
-                    status   = d_ptr_vector_insert_range(c, from, sources,
-                                                         all.size());
+                    status   = d_container_code(
+                                   d_ptr_vector_insert_range(
+                                       c, from, sources, all.size()));
                     expected = ( (start == NOWHERE) && (!all.empty()) ) ? RANGE
                                                                         : OK;
 
@@ -653,12 +675,14 @@ namespace
                     break;
                 case 6:
                     call   = "append";
-                    status = d_ptr_vector_append(c, sources, all.size());
+                    status = d_container_code(
+                                 d_ptr_vector_append(c, sources, all.size()));
                     cpp.insert(cpp.end(), all.begin(), all.end());
                     break;
                 case 7:
                     call   = "prepend";
-                    status = d_ptr_vector_prepend(c, sources, all.size());
+                    status = d_container_code(
+                                 d_ptr_vector_prepend(c, sources, all.size()));
                     cpp.insert(cpp.begin(), all.begin(), all.end());
                     break;
                 case 8:
@@ -668,8 +692,10 @@ namespace
 
                     call   = (after) ? "append_vector, of itself"
                                      : "prepend_vector, of itself";
-                    status = (after) ? d_ptr_vector_append_vector(c, c)
-                                     : d_ptr_vector_prepend_vector(c, c);
+                    status = (after) ? d_container_code(
+                                           d_ptr_vector_append_vector(c, c))
+                                     : d_container_code(
+                                           d_ptr_vector_prepend_vector(c, c));
                     cpp.insert((after) ? cpp.end() : cpp.begin(),
                                whole.begin(), whole.end());
                     break;
@@ -680,8 +706,10 @@ namespace
                     void*      out  = D_NULLPTR;
 
                     call     = (back) ? "pop_back" : "pop_front";
-                    status   = (back) ? d_ptr_vector_pop_back(c, &out)
-                                      : d_ptr_vector_pop_front(c, &out);
+                    status   = (back) ? d_container_code(
+                                            d_ptr_vector_pop_back(c, &out))
+                                      : d_container_code(
+                                            d_ptr_vector_pop_front(c, &out));
                     expected = (cpp.empty()) ? EMPTY : OK;
 
                     if (!cpp.empty())
@@ -696,7 +724,8 @@ namespace
                     void* out = D_NULLPTR;
 
                     call     = "remove";
-                    status   = d_ptr_vector_remove(c, from, &out);
+                    status   = d_container_code(
+                                   d_ptr_vector_remove(c, from, &out));
                     expected = (has) ? OK : RANGE;
 
                     if (has)
@@ -708,7 +737,8 @@ namespace
                 }
                 case 13:
                     call     = "erase_through";
-                    status   = d_ptr_vector_erase_through(c, from, to);
+                    status   = d_container_code(
+                                   d_ptr_vector_erase_through(c, from, to));
                     expected = ( (both) && (start <= end) ) ? OK : RANGE;
 
                     if (expected == OK)
@@ -718,7 +748,7 @@ namespace
                     break;
                 case 14:
                     call     = "swap";
-                    status   = d_ptr_vector_swap(c, from, to);
+                    status   = d_container_code(d_ptr_vector_swap(c, from, to));
                     expected = (both) ? OK : RANGE;
 
                     if (both)
@@ -733,14 +763,15 @@ namespace
 
                     call   = (fill) ? "resize_fill" : "resize";
                     status = (fill)
-                             ? d_ptr_vector_resize_fill(c, wanted, value)
-                             : d_ptr_vector_resize(c, wanted);
+                             ? d_container_code(
+                                   d_ptr_vector_resize_fill(c, wanted, value))
+                             : d_container_code(d_ptr_vector_resize(c, wanted));
                     cpp.resize(wanted, (fill) ? value : D_NULLPTR);
                     break;
                 }
                 case 16:
                     call   = "reverse";
-                    status = d_ptr_vector_reverse(c);
+                    status = d_container_code(d_ptr_vector_reverse(c));
                     std::reverse(cpp.begin(), cpp.end());
                     break;
                 default:
@@ -748,10 +779,10 @@ namespace
                     struct dj_ptr_vector* copy = D_NULLPTR;
 
                     call   = "new_copy";
-                    status = d_ptr_vector_new_copy(c, &copy);
+                    status = d_container_code(d_ptr_vector_new_copy(c, &copy));
                     d_ptr_vector_free(c);
                     c      = copy;
-                    status = d_ptr_vector_shrink_to_fit(c);
+                    status = d_container_code(d_ptr_vector_shrink_to_fit(c));
                     break;
                 }
             }
@@ -763,7 +794,7 @@ namespace
             std::size_t where = 0;
             const auto  first = std::find(cpp.begin(), cpp.end(), value);
 
-            status = d_ptr_vector_find_ptr(c, value, &where);
+            status = d_container_code(d_ptr_vector_find_ptr(c, value, &where));
 
             if ( (status != ((first == cpp.end()) ? NO : OK)) ||
                  ( (status == OK) &&
@@ -799,7 +830,8 @@ namespace
         struct dj_array*  c      = D_NULLPTR;
         bool              ok     = true;
 
-        if (d_array_new_from_arr(width, cpp.data(), cpp.size(), &c) != OK)
+        if (d_container_code(
+                d_array_new_from_arr(width, cpp.data(), cpp.size(), &c)) != OK)
         {
             return false;
         }
@@ -845,7 +877,8 @@ namespace
 
             if (size > 60u)
             {
-                ok = (d_array_resize_amount(c, width, -50) == OK);
+                ok = (d_container_code(
+                          d_array_resize_amount(c, width, -50)) == OK);
                 cpp.resize(size - 50u, value);
                 continue;
             }
@@ -858,7 +891,8 @@ namespace
                     const double by = (random.below(2u) == 0u) ? 0.5 : 1.5;
 
                     call   = "resize_factor";
-                    status = d_array_resize_factor(c, width, by);
+                    status = d_container_code(
+                                 d_array_resize_factor(c, width, by));
                     cpp.resize(c->count, make<Type>(0u));
                     ok     = ( (static_cast<double>(c->count) + 1.0 >
                                 static_cast<double>(size) * by)  &&
@@ -868,7 +902,8 @@ namespace
                 }
                 case 0:
                     call   = "append_element";
-                    status = d_array_append_element(c, width, source);
+                    status = d_container_code(
+                                 d_array_append_element(c, width, source));
                     cpp.push_back(added);
                     break;
                 case 1:
@@ -878,13 +913,15 @@ namespace
                     }
 
                     call   = "append_elements";
-                    status = d_array_append_elements(c, width, sources,
-                                                     all.size());
+                    status = d_container_code(
+                                 d_array_append_elements(
+                                     c, width, sources, all.size()));
                     cpp.insert(cpp.end(), all.begin(), all.end());
                     break;
                 case 2:
                     call   = "prepend_element";
-                    status = d_array_prepend_element(c, width, source);
+                    status = d_container_code(
+                                 d_array_prepend_element(c, width, source));
                     cpp.insert(cpp.begin(), added);
                     break;
                 case 3:
@@ -894,13 +931,16 @@ namespace
                     }
 
                     call   = "prepend_elements";
-                    status = d_array_prepend_elements(c, width, sources,
-                                                      all.size());
+                    status = d_container_code(
+                                 d_array_prepend_elements(
+                                     c, width, sources, all.size()));
                     cpp.insert(cpp.begin(), all.begin(), all.end());
                     break;
                 case 4: case 5:
                     call     = "insert_element";
-                    status   = d_array_insert_element(c, width, source, from);
+                    status   = d_container_code(
+                                   d_array_insert_element(
+                                       c, width, source, from));
                     expected = (start == NOWHERE) ? RANGE : OK;
 
                     if (expected == OK)
@@ -915,8 +955,9 @@ namespace
                     }
 
                     call     = "insert_elements";
-                    status   = d_array_insert_elements(c, width, sources,
-                                                       all.size(), from);
+                    status   = d_container_code(
+                                   d_array_insert_elements(
+                                       c, width, sources, all.size(), from));
                     expected = (start == NOWHERE) ? RANGE : OK;
 
                     if (expected == OK)
@@ -934,7 +975,8 @@ namespace
                     }
 
                     call     = "insert_array, of itself";
-                    status   = d_array_insert_array(c, width, c, from);
+                    status   = d_container_code(
+                                   d_array_insert_array(c, width, c, from));
                     expected = (start == NOWHERE) ? RANGE : OK;
 
                     if (expected == OK)
@@ -945,17 +987,19 @@ namespace
                 }
                 case 9:
                     call   = "reverse";
-                    status = d_array_reverse(c, width);
+                    status = d_container_code(d_array_reverse(c, width));
                     std::reverse(cpp.begin(), cpp.end());
                     break;
                 case 10:
                     call   = "shift_left_circular";
-                    status = d_array_shift_left_circular(c, width, much);
+                    status = d_container_code(
+                                 d_array_shift_left_circular(c, width, much));
                     std::rotate(cpp.begin(), at(much), cpp.end());
                     break;
                 case 11:
                     call   = "shift_right_circular";
-                    status = d_array_shift_right_circular(c, width, much);
+                    status = d_container_code(
+                                 d_array_shift_right_circular(c, width, much));
                     std::rotate(cpp.begin(), at(size - much), cpp.end());
                     break;
                 case 12: case 13:
@@ -967,8 +1011,11 @@ namespace
                     const std::vector<Type> was  = cpp;
 
                     call     = (left) ? "shift_left" : "shift_right";
-                    status   = (left) ? d_array_shift_left(c, width, much)
-                                      : d_array_shift_right(c, width, much);
+                    status   = (left) ? d_container_code(
+                                            d_array_shift_left(c, width, much))
+                                      : d_container_code(
+                                            d_array_shift_right(
+                                                c, width, much));
                     expected = ( (much > 0u) && (much == size) ) ? RANGE : OK;
 
                     if (expected == OK)
@@ -988,8 +1035,9 @@ namespace
                     break;
                 case 15:
                     call     = "resize_amount";
-                    status   = d_array_resize_amount(
-                        c, width, static_cast<ssize_t>(from));
+                    status   = d_container_code(
+                                   d_array_resize_amount(
+                                       c, width, static_cast<ssize_t>(from)));
                     expected = ( (from < 0) &&
                                  (static_cast<std::size_t>(-from) > size) )
                                    ? RANGE
@@ -1011,9 +1059,12 @@ namespace
                     call     = (back) ? "new_copy_through_reverse"
                                       : "new_copy_through";
                     status   = (back)
-                        ? d_array_new_copy_through_reverse(c, width, from, to,
-                                                           &part)
-                        : d_array_new_copy_through(c, width, from, to, &part);
+                        ? d_container_code(
+                              d_array_new_copy_through_reverse(
+                                  c, width, from, to, &part))
+                        : d_container_code(
+                              d_array_new_copy_through(
+                                  c, width, from, to, &part));
                     expected = ( (both) && (start <= end) ) ? OK : RANGE;
 
                     if (expected == OK)
@@ -1041,8 +1092,10 @@ namespace
 
                     call     = (back) ? "new_slice_reverse" : "new_slice";
                     status   = (back)
-                        ? d_array_new_slice_reverse(c, width, from, &part)
-                        : d_array_new_slice(c, width, from, &part);
+                        ? d_container_code(
+                              d_array_new_slice_reverse(c, width, from, &part))
+                        : d_container_code(
+                              d_array_new_slice(c, width, from, &part));
                     expected = (start == NOWHERE) ? RANGE : OK;
 
                     if (expected == OK)
@@ -1071,7 +1124,7 @@ namespace
             std::size_t where = 0;
             const auto  first = std::find(cpp.begin(), cpp.end(), value);
 
-            status = d_array_find(c, width, &value, &where);
+            status = d_container_code(d_array_find(c, width, &value, &where));
 
             if ( (status != ((first == cpp.end()) ? NO : OK)) ||
                  ( (status == OK) &&
@@ -1106,7 +1159,7 @@ namespace
         struct dj_ptr_array* c      = D_NULLPTR;
         bool                 ok     = true;
 
-        if (d_ptr_array_new(0u, &c) != OK)
+        if (d_container_code(d_ptr_array_new(0u, &c)) != OK)
         {
             return false;
         }
@@ -1157,17 +1210,20 @@ namespace
             {
                 case 0:
                     call   = "append_element";
-                    status = d_ptr_array_append_element(c, value);
+                    status = d_container_code(
+                                 d_ptr_array_append_element(c, value));
                     cpp.push_back(value);
                     break;
                 case 1:
                     call   = "prepend_element";
-                    status = d_ptr_array_prepend_element(c, value);
+                    status = d_container_code(
+                                 d_ptr_array_prepend_element(c, value));
                     cpp.insert(cpp.begin(), value);
                     break;
                 case 2:
                     call     = "insert_element";
-                    status   = d_ptr_array_insert_element(c, value, from);
+                    status   = d_container_code(
+                                   d_ptr_array_insert_element(c, value, from));
                     expected = (start == NOWHERE) ? RANGE : OK;
 
                     if (expected == OK)
@@ -1177,20 +1233,23 @@ namespace
                     break;
                 case 3:
                     call   = "append_elements";
-                    status = d_ptr_array_append_elements(c, sources,
-                                                         all.size());
+                    status = d_container_code(
+                                 d_ptr_array_append_elements(
+                                     c, sources, all.size()));
                     cpp.insert(cpp.end(), all.begin(), all.end());
                     break;
                 case 4:
                     call   = "prepend_elements";
-                    status = d_ptr_array_prepend_elements(c, sources,
-                                                          all.size());
+                    status = d_container_code(
+                                 d_ptr_array_prepend_elements(
+                                     c, sources, all.size()));
                     cpp.insert(cpp.begin(), all.begin(), all.end());
                     break;
                 case 5:
                     call     = "insert_elements";
-                    status   = d_ptr_array_insert_elements(c, sources,
-                                                           all.size(), from);
+                    status   = d_container_code(
+                                   d_ptr_array_insert_elements(
+                                       c, sources, all.size(), from));
                     expected = ( (start == NOWHERE) && (!all.empty()) ) ? RANGE
                                                                         : OK;
 
@@ -1214,10 +1273,12 @@ namespace
 
                     call     = "itself appended, prepended or inserted";
                     status   = (which == 0u)
-                        ? d_ptr_array_append_array(c, c)
+                        ? d_container_code(d_ptr_array_append_array(c, c))
                         : ((which == 1u)
-                               ? d_ptr_array_prepend_array(c, c)
-                               : d_ptr_array_insert_array(c, c, from));
+                               ? d_container_code(
+                                     d_ptr_array_prepend_array(c, c))
+                               : d_container_code(
+                                     d_ptr_array_insert_array(c, c, from)));
                     expected = (into == NOWHERE) ? RANGE : OK;
 
                     if (expected == OK)
@@ -1228,13 +1289,14 @@ namespace
                 }
                 case 7:
                     call   = "reverse";
-                    status = d_ptr_array_reverse(c);
+                    status = d_container_code(d_ptr_array_reverse(c));
                     std::reverse(cpp.begin(), cpp.end());
                     break;
                 case 8:
                     call     = "resize_amount";
-                    status   = d_ptr_array_resize_amount(
-                        c, static_cast<ssize_t>(from));
+                    status   = d_container_code(
+                                   d_ptr_array_resize_amount(
+                                       c, static_cast<ssize_t>(from)));
                     expected = ( (from < 0) &&
                                  (static_cast<std::size_t>(-from) > size) )
                                    ? RANGE
@@ -1254,7 +1316,7 @@ namespace
                                         (random.below(2u) == 0u) ) ? 0.5 : 1.5;
 
                     call   = "resize_factor";
-                    status = d_ptr_array_resize_factor(c, by);
+                    status = d_container_code(d_ptr_array_resize_factor(c, by));
                     cpp.resize(c->count, D_NULLPTR);
                     ok     = ( (static_cast<double>(c->count) + 1.0 >
                                 static_cast<double>(size) * by)  &&
@@ -1267,8 +1329,9 @@ namespace
                     struct dj_ptr_array* part = D_NULLPTR;
 
                     call     = "new_slice_through";
-                    status   = d_ptr_array_new_slice_through(c, from, to,
-                                                             &part);
+                    status   = d_container_code(
+                                   d_ptr_array_new_slice_through(
+                                       c, from, to, &part));
                     expected = ( (both) && (start <= end) ) ? OK : RANGE;
 
                     if (expected == OK)
@@ -1288,7 +1351,7 @@ namespace
                     struct dj_ptr_array* copy = D_NULLPTR;
 
                     call   = "new_copy";
-                    status = d_ptr_array_new_copy(c, &copy);
+                    status = d_container_code(d_ptr_array_new_copy(c, &copy));
                     d_ptr_array_free(c);
                     c = copy;
                     break;
@@ -1302,7 +1365,7 @@ namespace
             std::size_t where = 0;
             const auto  first = std::find(cpp.begin(), cpp.end(), value);
 
-            status = d_ptr_array_find(c, value, &where);
+            status = d_container_code(d_ptr_array_find(c, value, &where));
 
             if ( (status != ((first == cpp.end()) ? NO : OK)) ||
                  ( (status == OK) &&
@@ -1338,7 +1401,8 @@ namespace
         struct dj_circular_array* c      = D_NULLPTR;
         bool                      ok     = true;
 
-        if (d_circular_array_new(room, sizeof(Type), &c) != OK)
+        if (d_container_code(
+                d_circular_array_new(room, sizeof(Type), &c)) != OK)
         {
             return false;
         }
@@ -1367,7 +1431,8 @@ namespace
             {
                 case 0: case 1:
                     call     = "push_back";
-                    status   = d_circular_array_push_back(c, &value);
+                    status   = d_container_code(
+                                   d_circular_array_push_back(c, &value));
                     expected = (full) ? FULL : OK;
 
                     if (!full)
@@ -1377,7 +1442,8 @@ namespace
                     break;
                 case 2:
                     call     = "push_front";
-                    status   = d_circular_array_push_front(c, &value);
+                    status   = d_container_code(
+                                   d_circular_array_push_front(c, &value));
                     expected = (full) ? FULL : OK;
 
                     if (!full)
@@ -1387,8 +1453,9 @@ namespace
                     break;
                 case 3:
                     call     = "push_all";
-                    status   = d_circular_array_push_all(c, some.data(),
-                                                         some.size());
+                    status   = d_container_code(
+                                   d_circular_array_push_all(
+                                       c, some.data(), some.size()));
                     expected = (size + some.size() > room) ? FULL : OK;
 
                     if (expected == OK)
@@ -1398,8 +1465,9 @@ namespace
                     break;
                 case 4:
                     call     = "push_all_front";
-                    status   = d_circular_array_push_all_front(c, some.data(),
-                                                               some.size());
+                    status   = d_container_code(
+                                   d_circular_array_push_all_front(
+                                       c, some.data(), some.size()));
                     expected = (size + some.size() > room) ? FULL : OK;
 
                     if (expected == OK)
@@ -1410,7 +1478,8 @@ namespace
                 case 5:
                     // the oldest is dropped
                     call     = "push_overwrite";
-                    status   = d_circular_array_push_overwrite(c, &value);
+                    status   = d_container_code(
+                                   d_circular_array_push_overwrite(c, &value));
                     expected = (full) ? D_CONTAINER_STATUS_OVERWRITTEN : OK;
                     cpp.push_back(value);
 
@@ -1422,8 +1491,9 @@ namespace
                 case 6:
                     // the newest is dropped
                     call     = "push_front_overwrite";
-                    status   = d_circular_array_push_front_overwrite(c,
-                                                                     &value);
+                    status   = d_container_code(
+                                   d_circular_array_push_front_overwrite(
+                                       c, &value));
                     expected = (full) ? D_CONTAINER_STATUS_OVERWRITTEN : OK;
                     cpp.push_front(value);
 
@@ -1434,8 +1504,9 @@ namespace
                     break;
                 case 7:
                     call     = "push_all_overwrite";
-                    status   = d_circular_array_push_all_overwrite(
-                        c, some.data(), some.size());
+                    status   = d_container_code(
+                                   d_circular_array_push_all_overwrite(
+                                       c, some.data(), some.size()));
                     expected = (size + some.size() > room)
                                    ? D_CONTAINER_STATUS_OVERWRITTEN
                                    : OK;
@@ -1455,10 +1526,14 @@ namespace
 
                     call     = (back) ? "pop_back" : "pop_front";
                     status   = (to_a)
-                        ? ((back) ? d_circular_array_pop_back_to(c, &out)
-                                  : d_circular_array_pop_front_to(c, &out))
-                        : ((back) ? d_circular_array_pop_back(c, &gone)
-                                  : d_circular_array_pop_front(c, &gone));
+                        ? ((back) ? d_container_code(
+                                        d_circular_array_pop_back_to(c, &out))
+                                  : d_container_code(
+                                        d_circular_array_pop_front_to(c, &out)))
+                        : ((back) ? d_container_code(
+                                        d_circular_array_pop_back(c, &gone))
+                                  : d_container_code(
+                                        d_circular_array_pop_front(c, &gone)));
                     expected = (cpp.empty()) ? EMPTY : OK;
 
                     if (!cpp.empty())
@@ -1482,7 +1557,8 @@ namespace
                 }
                 case 10:
                     call     = "set";
-                    status   = d_circular_array_set(c, from, &value);
+                    status   = d_container_code(
+                                   d_circular_array_set(c, from, &value));
                     expected = (has) ? OK : RANGE;
 
                     if (has)
@@ -1492,7 +1568,8 @@ namespace
                     break;
                 case 11:
                     call     = "swap";
-                    status   = d_circular_array_swap(c, from, to);
+                    status   = d_container_code(
+                                   d_circular_array_swap(c, from, to));
                     expected = (both) ? OK : RANGE;
 
                     if (both)
@@ -1507,8 +1584,11 @@ namespace
                     const std::size_t much = random.below(2u * room);
 
                     call   = (left) ? "rotate_left" : "rotate_right";
-                    status = (left) ? d_circular_array_rotate_left(c, much)
-                                    : d_circular_array_rotate_right(c, much);
+                    status = (left) ? d_container_code(
+                                          d_circular_array_rotate_left(c, much))
+                                    : d_container_code(
+                                          d_circular_array_rotate_right(
+                                              c, much));
 
                     if (size > 0u)
                     {
@@ -1525,7 +1605,7 @@ namespace
                 }
                 case 13:
                     call   = "reverse";
-                    status = d_circular_array_reverse(c);
+                    status = d_container_code(d_circular_array_reverse(c));
                     std::reverse(cpp.begin(), cpp.end());
                     break;
                 case 14:
@@ -1535,7 +1615,7 @@ namespace
                     break;
                 case 15:
                     call   = "linearize";
-                    status = d_circular_array_linearize(c);
+                    status = d_container_code(d_circular_array_linearize(c));
                     ok     = ( (c->head == 0u) || (cpp.empty()) );
                     break;
                 case 16:
@@ -1543,7 +1623,8 @@ namespace
                     struct dj_circular_array* copy = D_NULLPTR;
 
                     call   = "new_copy";
-                    status = d_circular_array_new_copy(c, &copy);
+                    status = d_container_code(
+                                 d_circular_array_new_copy(c, &copy));
                     d_circular_array_free(c);
                     c = copy;
                     break;
@@ -1552,14 +1633,15 @@ namespace
                     if (random.below(4u) == 0u)
                     {
                         call   = "clear";
-                        status = d_circular_array_clear(c);
+                        status = d_container_code(d_circular_array_clear(c));
                         cpp.clear();
                     }
                     else if (random.below(6u) == 0u)
                     {
                         // all its room, not only the elements there are
                         call   = "fill";
-                        status = d_circular_array_fill(c, &value);
+                        status = d_container_code(
+                                     d_circular_array_fill(c, &value));
                         cpp.assign(room, value);
                     }
                     break;
@@ -1575,13 +1657,17 @@ namespace
             {
                 void* element = D_NULLPTR;
 
-                same = ( (d_circular_array_get(c, static_cast<dj_index>(i),
-                                               &element) == OK)  &&
+                same = ( (d_container_code(
+                              d_circular_array_get(
+                                  c,
+                                  static_cast<dj_index>(i),
+                                  &element)) == OK)  &&
                          (*static_cast<const Type*>(element) == cpp[i]) );
             }
 
-            same = (same)                                                &&
-                   (d_circular_array_to_linear_array(c, &linear) == OK)  &&
+            same = (same)                                                     &&
+                   (d_container_code(
+                        d_circular_array_to_linear_array(c, &linear)) == OK)  &&
                    (same_elements<Type>(linear, cpp.size(), cpp));
             std::free(linear);
 
@@ -1592,19 +1678,21 @@ namespace
             const auto  first = std::find(cpp.begin(), cpp.end(), value);
             const auto  last  = std::find(cpp.rbegin(), cpp.rend(), value);
 
-            status = d_circular_array_find(c, &value, order<Type>, &where);
-            ok     = (ok)                                                &&
-                     (status == ((first == cpp.end()) ? NO : OK))        &&
+            status = d_container_code(
+                         d_circular_array_find(c, &value, order<Type>, &where));
+            ok     = (ok)                                                     &&
+                     (status == ((first == cpp.end()) ? NO : OK))             &&
                      ( (status != OK) ||
                        (where == static_cast<std::size_t>(
                                      first - cpp.begin())) );
-            status = d_circular_array_find_last(c, &value, order<Type>,
-                                                &where);
-            ok     = (ok)                                                &&
-                     (status == ((last == cpp.rend()) ? NO : OK))        &&
+            status = d_container_code(
+                         d_circular_array_find_last(
+                             c, &value, order<Type>, &where));
+            ok     = (ok)                                                     &&
+                     (status == ((last == cpp.rend()) ? NO : OK))             &&
                      ( (status != OK) ||
                        (where == static_cast<std::size_t>(
-                                     (cpp.rend() - last) - 1)) )         &&
+                                     (cpp.rend() - last) - 1)) )              &&
                      (d_circular_array_count_value(c, &value,
                                                    order<Type>) ==
                       static_cast<std::size_t>(
@@ -1655,20 +1743,24 @@ namespace
         };
 
         const bool ok =
-            ( (d_array_new_from_args(
-                   size, 2u, &array, _first_arg, _second_arg) ==
+            ( (d_container_code(
+                   d_array_new_from_args(
+                       size, 2u, &array, _first_arg, _second_arg)) ==
                D_CONTAINER_STATUS_OK)                  &&
               same(array->count, array->elements)      &&
-              (d_array_s_new_from_args(
-                   size, 2u, &array_s, _first_arg, _second_arg) ==
+              (d_container_code(
+                   d_array_s_new_from_args(
+                       size, 2u, &array_s, _first_arg, _second_arg)) ==
                D_CONTAINER_STATUS_OK)                  &&
               same(array_s->count, array_s->elements)  &&
-              (d_vector_new_from_args(
-                   size, 2u, &vector, _first_arg, _second_arg) ==
+              (d_container_code(
+                   d_vector_new_from_args(
+                       size, 2u, &vector, _first_arg, _second_arg)) ==
                D_CONTAINER_STATUS_OK)                  &&
               same(vector->count, vector->elements)    &&
-              (d_circular_array_new_from_args(
-                   3u, size, 2u, &circular, _first_arg, _second_arg) ==
+              (d_container_code(
+                   d_circular_array_new_from_args(
+                       3u, size, 2u, &circular, _first_arg, _second_arg)) ==
                D_CONTAINER_STATUS_OK)                  &&
               same(circular->count, circular->elements) );
 
@@ -1733,8 +1825,9 @@ tests_sequence_parity_buffer_common()
         {
             case 0:
                 call   = "append_data";
-                status = d_buffer_common_append_data(
-                    c, &count, ROOM, sizeof(int), from, much);
+                status = d_container_code(
+                             d_buffer_common_append_data(
+                                 c, &count, ROOM, sizeof(int), from, much));
 
                 if (expected == OK)
                 {
@@ -1743,8 +1836,9 @@ tests_sequence_parity_buffer_common()
                 break;
             case 1:
                 call   = "prepend_data";
-                status = d_buffer_common_prepend_data(
-                    c, &count, ROOM, sizeof(int), from, much);
+                status = d_container_code(
+                             d_buffer_common_prepend_data(
+                                 c, &count, ROOM, sizeof(int), from, much));
 
                 if (expected == OK)
                 {
@@ -1753,9 +1847,15 @@ tests_sequence_parity_buffer_common()
                 break;
             case 2:
                 call     = "insert_data";
-                status   = d_buffer_common_insert_data(
-                    c, &count, ROOM, sizeof(int), from, much,
-                    static_cast<dj_index>(at));
+                status   = d_container_code(
+                               d_buffer_common_insert_data(
+                                   c,
+                                   &count,
+                                   ROOM,
+                                   sizeof(int),
+                                   from,
+                                   much,
+                                   static_cast<dj_index>(at)));
                 expected = (at > size) ? RANGE : expected;
 
                 if (expected == OK)
@@ -1768,9 +1868,14 @@ tests_sequence_parity_buffer_common()
                 const int one = (much > 0u) ? *from : 3;
 
                 call     = "insert_element";
-                status   = d_buffer_common_insert_element(
-                    c, &count, ROOM, sizeof(int), (much > 0u) ? from : &one,
-                    static_cast<dj_index>(at));
+                status   = d_container_code(
+                               d_buffer_common_insert_element(
+                                   c,
+                                   &count,
+                                   ROOM,
+                                   sizeof(int),
+                                   (much > 0u) ? from : &one,
+                                   static_cast<dj_index>(at)));
                 expected = (at > size) ? RANGE : ((size == ROOM) ? FULL : OK);
 
                 if (expected == OK)
@@ -1781,8 +1886,12 @@ tests_sequence_parity_buffer_common()
             }
             default:
                 call     = "remove_element";
-                status   = d_buffer_common_remove_element(
-                    c, &count, sizeof(int), static_cast<dj_index>(at));
+                status   = d_container_code(
+                               d_buffer_common_remove_element(
+                                   c,
+                                   &count,
+                                   sizeof(int),
+                                   static_cast<dj_index>(at)));
                 expected = (at < size) ? OK : RANGE;
 
                 if (at < size)

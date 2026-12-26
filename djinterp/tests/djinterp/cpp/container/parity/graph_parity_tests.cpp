@@ -17,7 +17,7 @@
 * path:      /tests/djinterp/cpp/container/parity/graph_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // std
@@ -282,7 +282,8 @@ namespace
         ) override
         {
             struct dj_graph_vertex_id id;
-            const int status = d_graph_add_vertex(m_graph, &_value, &id);
+            const int status = d_container_code(
+                                   d_graph_add_vertex(m_graph, &_value, &id));
 
             _out = from_c(id);
 
@@ -294,7 +295,8 @@ namespace
             DHandle _vertex
         ) override
         {
-            return d_graph_remove_vertex(m_graph, c_vertex(_vertex));
+            return d_container_code(
+                       d_graph_remove_vertex(m_graph, c_vertex(_vertex)));
         }
 
         int
@@ -306,11 +308,13 @@ namespace
         ) override
         {
             struct dj_graph_edge_id id;
-            const int status = d_graph_add_edge(m_graph,
-                                                c_vertex(_from),
-                                                c_vertex(_to),
-                                                &_weight,
-                                                &id);
+            const int status = d_container_code(
+                                   d_graph_add_edge(
+                                       m_graph,
+                                       c_vertex(_from),
+                                       c_vertex(_to),
+                                       &_weight,
+                                       &id));
 
             _out = from_c(id);
 
@@ -322,7 +326,8 @@ namespace
             DHandle _edge
         ) override
         {
-            return d_graph_remove_edge(m_graph, c_edge(_edge));
+            return d_container_code(
+                       d_graph_remove_edge(m_graph, c_edge(_edge)));
         }
 
         int
@@ -332,8 +337,12 @@ namespace
             DHandle _to
         ) override
         {
-            return d_graph_reconnect_edge(m_graph, c_edge(_edge),
-                                          c_vertex(_from), c_vertex(_to));
+            return d_container_code(
+                       d_graph_reconnect_edge(
+                           m_graph,
+                           c_edge(_edge),
+                           c_vertex(_from),
+                           c_vertex(_to)));
         }
 
         int
@@ -341,7 +350,8 @@ namespace
             DHandle _edge
         ) override
         {
-            return d_graph_reverse_edge(m_graph, c_edge(_edge));
+            return d_container_code(
+                       d_graph_reverse_edge(m_graph, c_edge(_edge)));
         }
 
         void
@@ -379,7 +389,8 @@ namespace
         {
             struct dj_graph* other = D_NULLPTR;
 
-            if (d_graph_new_copy(m_graph, &other) == D_CONTAINER_STATUS_OK)
+            if (d_container_code(
+                    d_graph_new_copy(m_graph, &other)) == D_CONTAINER_STATUS_OK)
             {
                 d_graph_free(m_graph);
                 m_graph = other;
@@ -402,27 +413,35 @@ namespace
             _out.push_back(static_cast<double>(d_graph_edge_count(m_graph)));
             _out.push_back(static_cast<double>(d_graph_vertex_bound(m_graph)));
             _out.push_back(static_cast<double>(d_graph_edge_bound(m_graph)));
-            _out.push_back(d_graph_is_empty(m_graph) == D_CONTAINER_STATUS_OK);
+            _out.push_back(d_container_code(
+                               d_graph_is_empty(
+                                   m_graph)) == D_CONTAINER_STATUS_OK);
 
-            for (int status = d_graph_vertex_first(m_graph, &vertex);
+            for (int status = d_container_code(
+                                  d_graph_vertex_first(m_graph, &vertex));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_graph_vertex_next(m_graph, vertex, &vertex))
+                 status = d_container_code(
+                              d_graph_vertex_next(m_graph, vertex, &vertex)))
             {
                 d_graph_vertex_get(m_graph, vertex, &value);
                 put(_out, from_c(vertex));
                 _out.push_back(value);
             }
 
-            for (int status = d_graph_vertex_last(m_graph, &vertex);
+            for (int status = d_container_code(
+                                  d_graph_vertex_last(m_graph, &vertex));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_graph_vertex_prev(m_graph, vertex, &vertex))
+                 status = d_container_code(
+                              d_graph_vertex_prev(m_graph, vertex, &vertex)))
             {
                 put(_out, from_c(vertex));
             }
 
-            for (int status = d_graph_edge_first(m_graph, &edge);
+            for (int status = d_container_code(
+                                  d_graph_edge_first(m_graph, &edge));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_graph_edge_next(m_graph, edge, &edge))
+                 status = d_container_code(
+                              d_graph_edge_next(m_graph, edge, &edge)))
             {
                 struct dj_graph_vertex_id from;
                 struct dj_graph_vertex_id to;
@@ -435,9 +454,11 @@ namespace
                 _out.push_back(weight);
             }
 
-            for (int status = d_graph_edge_last(m_graph, &edge);
+            for (int status = d_container_code(
+                                  d_graph_edge_last(m_graph, &edge));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_graph_edge_prev(m_graph, edge, &edge))
+                 status = d_container_code(
+                              d_graph_edge_prev(m_graph, edge, &edge)))
             {
                 put(_out, from_c(edge));
             }
@@ -455,7 +476,8 @@ namespace
             struct dj_graph_edge_id         edge;
             size_t                          degree = 0u;
 
-            _out.push_back(d_graph_contains_vertex(m_graph, vertex) ==
+            _out.push_back(d_container_code(
+                               d_graph_contains_vertex(m_graph, vertex)) ==
                            D_CONTAINER_STATUS_OK);
             d_graph_out_degree(m_graph, vertex, &degree);
             _out.push_back(static_cast<double>(degree));
@@ -464,18 +486,22 @@ namespace
             d_graph_degree(m_graph, vertex, &degree);
             _out.push_back(static_cast<double>(degree));
 
-            for (int status = d_graph_out_first(m_graph, vertex, &edge);
+            for (int status = d_container_code(
+                                  d_graph_out_first(m_graph, vertex, &edge));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_graph_out_next(m_graph, vertex, edge, &edge))
+                 status = d_container_code(
+                              d_graph_out_next(m_graph, vertex, edge, &edge)))
             {
                 put(_out, from_c(edge));
             }
 
             _out.push_back(-1);
 
-            for (int status = d_graph_in_first(m_graph, vertex, &edge);
+            for (int status = d_container_code(
+                                  d_graph_in_first(m_graph, vertex, &edge));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_graph_in_next(m_graph, vertex, edge, &edge))
+                 status = d_container_code(
+                              d_graph_in_next(m_graph, vertex, edge, &edge)))
             {
                 put(_out, from_c(edge));
             }
@@ -492,7 +518,8 @@ namespace
         {
             struct dj_graph_vertex_id other;
 
-            _out.push_back(d_graph_contains_edge(m_graph, c_edge(_edge)) ==
+            _out.push_back(d_container_code(
+                               d_graph_contains_edge(m_graph, c_edge(_edge))) ==
                            D_CONTAINER_STATUS_OK);
             d_graph_edge_opposite(m_graph, c_edge(_edge), c_vertex(_vertex),
                                   &other);
@@ -516,16 +543,20 @@ namespace
             struct dj_graph_edge_id edge;
             size_t                  count = 0u;
 
-            _out.push_back(d_graph_has_edge(m_graph,
-                                            c_vertex(_from),
-                                            c_vertex(_to)) ==
+            _out.push_back(d_container_code(
+                               d_graph_has_edge(
+                                   m_graph, c_vertex(_from), c_vertex(_to))) ==
                            D_CONTAINER_STATUS_OK);
             d_graph_count_edges(m_graph, c_vertex(_from), c_vertex(_to),
                                 &count);
             _out.push_back(static_cast<double>(count));
 
-            if (d_graph_find_edge(m_graph, c_vertex(_from), c_vertex(_to),
-                                  &edge) == D_CONTAINER_STATUS_OK)
+            if (d_container_code(
+                    d_graph_find_edge(
+                        m_graph,
+                        c_vertex(_from),
+                        c_vertex(_to),
+                        &edge)) == D_CONTAINER_STATUS_OK)
             {
                 put(_out, from_c(edge));
             }
@@ -554,16 +585,25 @@ namespace
 
             if (_all)
             {
-                status = (_breadth) ? d_graph_bfs_all(m_graph, way, &visitor)
-                                    : d_graph_dfs_all(m_graph, way, &visitor);
+                status = (_breadth) ? d_container_code(
+                                          d_graph_bfs_all(
+                                              m_graph, way, &visitor))
+                                    : d_container_code(
+                                          d_graph_dfs_all(
+                                              m_graph, way, &visitor));
             }
             else
             {
                 status = (_breadth)
-                             ? d_graph_bfs(m_graph, c_vertex(_from), way,
-                                           &visitor)
-                             : d_graph_dfs(m_graph, c_vertex(_from), way,
-                                           &visitor);
+                             ? d_container_code(
+                                   d_graph_bfs(
+                                       m_graph, c_vertex(_from), way, &visitor))
+                             : d_container_code(
+                                   d_graph_dfs(
+                                       m_graph,
+                                       c_vertex(_from),
+                                       way,
+                                       &visitor));
             }
 
             _out.push_back(status);
@@ -585,11 +625,20 @@ namespace
                    reached(d_graph_vertex_count(m_graph) + 1u);
             size_t count = 0u;
 
-            _out.push_back(d_graph_is_reachable(m_graph, c_vertex(_from),
-                                                c_vertex(_to), way));
-            _out.push_back(d_graph_reachable(m_graph, c_vertex(_from), way,
-                                             &reached[0], reached.size(),
-                                             &count));
+            _out.push_back(d_container_code(
+                               d_graph_is_reachable(
+                                   m_graph,
+                                   c_vertex(_from),
+                                   c_vertex(_to),
+                                   way)));
+            _out.push_back(d_container_code(
+                               d_graph_reachable(
+                                   m_graph,
+                                   c_vertex(_from),
+                                   way,
+                                   &reached[0],
+                                   reached.size(),
+                                   &count)));
             put_all(reached, count, _out);
 
             return;
@@ -606,10 +655,11 @@ namespace
                    cycle(d_graph_vertex_count(m_graph) + 1u);
             size_t count = 0u;
 
-            _out.push_back(d_graph_topological_sort(m_graph, &order[0],
-                                                    order.size(), &count));
+            _out.push_back(d_container_code(
+                               d_graph_topological_sort(
+                                   m_graph, &order[0], order.size(), &count)));
             put_all(order, count, _out);
-            _out.push_back(d_graph_is_acyclic(m_graph) ==
+            _out.push_back(d_container_code(d_graph_is_acyclic(m_graph)) ==
                            D_CONTAINER_STATUS_OK);
             d_graph_find_cycle(m_graph, &cycle[0], cycle.size(), &count);
             put_all(cycle, count, _out);
@@ -642,9 +692,11 @@ namespace
             _out.push_back(static_cast<double>(
                 d_graph_partition_count(partition)));
 
-            for (int status = d_graph_vertex_first(m_graph, &vertex);
+            for (int status = d_container_code(
+                                  d_graph_vertex_first(m_graph, &vertex));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_graph_vertex_next(m_graph, vertex, &vertex))
+                 status = d_container_code(
+                              d_graph_vertex_next(m_graph, vertex, &vertex)))
             {
                 d_graph_partition_of(partition, vertex, &count);
                 _out.push_back(static_cast<double>(count));
@@ -686,24 +738,39 @@ namespace
             switch (_method)
             {
                 case 0:
-                    status = d_graph_paths_bfs(m_graph, c_vertex(_from), way,
-                                               &paths);
+                    status = d_container_code(
+                                 d_graph_paths_bfs(
+                                     m_graph, c_vertex(_from), way, &paths));
                     break;
                 case 1:
-                    status = d_graph_paths_dijkstra(m_graph, c_vertex(_from),
-                                                    way,
-                                                    &d_graph_weight_double,
-                                                    D_NULLPTR, &paths);
+                    status = d_container_code(
+                                 d_graph_paths_dijkstra(
+                                     m_graph,
+                                     c_vertex(_from),
+                                     way,
+                                     &d_graph_weight_double,
+                                     D_NULLPTR,
+                                     &paths));
                     break;
                 case 2:
-                    status = d_graph_paths_bellman_ford(
-                        m_graph, c_vertex(_from), way, &d_graph_weight_double,
-                        D_NULLPTR, &paths);
+                    status = d_container_code(
+                                 d_graph_paths_bellman_ford(
+                                     m_graph,
+                                     c_vertex(_from),
+                                     way,
+                                     &d_graph_weight_double,
+                                     D_NULLPTR,
+                                     &paths));
                     break;
                 default:
-                    status = d_graph_paths_dag(m_graph, c_vertex(_from), way,
-                                               &d_graph_weight_double,
-                                               D_NULLPTR, &paths);
+                    status = d_container_code(
+                                 d_graph_paths_dag(
+                                     m_graph,
+                                     c_vertex(_from),
+                                     way,
+                                     &d_graph_weight_double,
+                                     D_NULLPTR,
+                                     &paths));
                     break;
             }
 
@@ -714,14 +781,16 @@ namespace
                 return;
             }
 
-            for (status = d_graph_vertex_first(m_graph, &vertex);
+            for (status = d_container_code(
+                              d_graph_vertex_first(m_graph, &vertex));
                  status == D_CONTAINER_STATUS_OK;
-                 status = d_graph_vertex_next(m_graph, vertex, &vertex))
+                 status = d_container_code(
+                              d_graph_vertex_next(m_graph, vertex, &vertex)))
             {
                 double distance = 0.0;
                 size_t hops     = 0u;
 
-                if (d_graph_paths_reached(paths, vertex) !=
+                if (d_container_code(d_graph_paths_reached(paths, vertex)) !=
                     D_CONTAINER_STATUS_OK)
                 {
                     _out.push_back(-1);
@@ -1635,7 +1704,7 @@ tests_graph_parity_refused()
         d_graph_options_init(&options);
         options.flags = flags;
 
-        const int status = d_graph_new(&options, &graph);
+        const int status = d_container_code(d_graph_new(&options, &graph));
 
         D_TEST_REQUIRE((status == D_CONTAINER_STATUS_OK) ==
                        (cpp_graph::normalize_flags(flags) == flags));

@@ -16,7 +16,7 @@
 * path:      /tests/djinterp/cpp/container/parity/map_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // std
@@ -208,11 +208,12 @@ namespace
                 (alias == _aliases.end()) ? name : alias->second);
             void*              found = D_NULLPTR;
             const bool         has   =
-                (d_registry_get(_c, name.c_str(), &found) ==
+                (d_container_code(d_registry_get(_c, name.c_str(), &found)) ==
                  D_CONTAINER_STATUS_OK);
 
             if ( (has != (value != D_NULLPTR))  ||
-                 (has != (d_registry_contains(_c, name.c_str()) ==
+                 (has != (d_container_code(
+                              d_registry_contains(_c, name.c_str())) ==
                           D_CONTAINER_STATUS_OK)) )
             {
                 what = "whether a name is there";
@@ -276,7 +277,8 @@ namespace
         bool                                      frozen = false;
         bool                                      ok     = true;
 
-        if (d_registry_new(sizeof(row), &c) != D_CONTAINER_STATUS_OK)
+        if (d_container_code(
+                d_registry_new(sizeof(row), &c)) != D_CONTAINER_STATUS_OK)
         {
             return false;
         }
@@ -334,7 +336,7 @@ namespace
             {
                 case 0: case 1: case 2: case 3: case 4:
                     after    = "add";
-                    status   = d_registry_add(c, &given);
+                    status   = d_container_code(d_registry_add(c, &given));
                     expected = (frozen) ? D_CONTAINER_STATUS_FROZEN
                                         : ((taken)
                                                ? D_CONTAINER_STATUS_DUPLICATE
@@ -347,7 +349,8 @@ namespace
                     break;
                 case 5:
                     after    = "set";
-                    status   = d_registry_set(c, name.c_str(), &given);
+                    status   = d_container_code(
+                                   d_registry_set(c, name.c_str(), &given));
                     expected = (frozen) ? D_CONTAINER_STATUS_FROZEN
                                         : ((taken) ? D_CONTAINER_STATUS_OK
                                                    : D_CONTAINER_STATUS_NO);
@@ -360,7 +363,8 @@ namespace
                 case 6: case 7:
                     // a name that isn't there is told of first, frozen or not
                     after    = "remove";
-                    status   = d_registry_remove(c, name.c_str());
+                    status   = d_container_code(
+                                   d_registry_remove(c, name.c_str()));
                     expected = (!taken) ? D_CONTAINER_STATUS_NO
                                         : ((frozen) ? D_CONTAINER_STATUS_FROZEN
                                                     : D_CONTAINER_STATUS_OK);
@@ -379,8 +383,9 @@ namespace
                                        (aliases.count(other) != 0u) );
 
                     after    = "add_alias";
-                    status   = d_registry_add_alias(c, other.c_str(),
-                                                    name.c_str());
+                    status   = d_container_code(
+                                   d_registry_add_alias(
+                                       c, other.c_str(), name.c_str()));
                     expected = (frozen)
                                    ? D_CONTAINER_STATUS_FROZEN
                                    : ((!has) ? D_CONTAINER_STATUS_NO
@@ -396,7 +401,8 @@ namespace
                 }
                 case 11:
                     after    = "remove_alias";
-                    status   = d_registry_remove_alias(c, name.c_str());
+                    status   = d_container_code(
+                                   d_registry_remove_alias(c, name.c_str()));
                     expected = (frozen)
                                    ? D_CONTAINER_STATUS_FROZEN
                                    : ((!taken)
@@ -420,11 +426,12 @@ namespace
 
                     after  = (all) ? "a batch, all or nothing"
                                    : "a batch, one at a time";
-                    status = d_registry_add_rows_with(
-                        c, batch, 2u,
-                        (all) ? D_CONTAINER_BATCH_ATOMIC
-                              : D_CONTAINER_BATCH_PARTIAL,
-                        &added);
+                    status = d_container_code(
+                                 d_registry_add_rows_with(
+                                     c, batch, 2u,
+                                     (all) ? D_CONTAINER_BATCH_ATOMIC
+                                           : D_CONTAINER_BATCH_PARTIAL,
+                                     &added));
 
                     // the rows go in until one is there already
                     while ( (!frozen)                           &&
@@ -467,7 +474,7 @@ namespace
 
                     // frozen if the first was
                     after  = "a copy";
-                    status = d_registry_new_copy(c, &copy);
+                    status = d_container_code(d_registry_new_copy(c, &copy));
                     d_registry_free(c);
                     c = copy;
                     break;
@@ -547,7 +554,7 @@ namespace
         Map                     cpp;
         bool                    ok  = true;
 
-        if (d_min_enum_map_new(&c) != D_CONTAINER_STATUS_OK)
+        if (d_container_code(d_min_enum_map_new(&c)) != D_CONTAINER_STATUS_OK)
         {
             return false;
         }
@@ -563,13 +570,15 @@ namespace
             {
                 case 0: case 1: case 2:
                     after = "put";
-                    ok    = (d_min_enum_map_put(c, key, &VALUES[value]) ==
+                    ok    = (d_container_code(
+                                 d_min_enum_map_put(c, key, &VALUES[value])) ==
                              D_CONTAINER_STATUS_OK);
                     cpp.insert_or_assign(cpp_k, value);
                     break;
                 case 3: case 4:
                 {
-                    const bool had = (d_min_enum_map_remove(c, key) ==
+                    const bool had = (d_container_code(
+                                          d_min_enum_map_remove(c, key)) ==
                                       D_CONTAINER_STATUS_OK);
 
                     after = "remove";
@@ -607,7 +616,8 @@ namespace
                         }
                     }
 
-                    ok = (d_min_enum_map_merge(c, other, overwrite) ==
+                    ok = (d_container_code(
+                              d_min_enum_map_merge(c, other, overwrite)) ==
                           D_CONTAINER_STATUS_OK);
                     d_min_enum_map_free(other);
                     break;
@@ -617,7 +627,8 @@ namespace
                     struct dj_min_enum_map* copy = D_NULLPTR;
 
                     after = "a copy";
-                    ok    = (d_min_enum_map_new_copy(c, &copy) ==
+                    ok    = (d_container_code(
+                                 d_min_enum_map_new_copy(c, &copy)) ==
                              D_CONTAINER_STATUS_OK);
                     d_min_enum_map_free(c);
                     c = copy;
@@ -647,13 +658,14 @@ namespace
             for (int k = 0; k < COLOURS; ++k)
             {
                 void*      found = D_NULLPTR;
-                const bool has   = (d_min_enum_map_get(c, k, &found) ==
+                const bool has   = (d_container_code(
+                                        d_min_enum_map_get(c, k, &found)) ==
                                     D_CONTAINER_STATUS_OK);
                 const auto at    = cpp.find(static_cast<DColour>(k));
 
                 ok = (ok)                              &&
                      (has == (at != cpp.cend()))       &&
-                     (has == (d_min_enum_map_contains(c, k) ==
+                     (has == (d_container_code(d_min_enum_map_contains(c, k)) ==
                               D_CONTAINER_STATUS_OK))  &&
                      ( (!has) ||
                        (*static_cast<const int*>(found) == at->second) );

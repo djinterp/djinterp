@@ -15,7 +15,7 @@
 * path:      /tests/djinterp/cpp/container/parity/file_tree_model_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // std
@@ -309,17 +309,25 @@ namespace
         const bool                dir    = (_node.type ==
                                             D_FILE_NODE_TYPE_DIR);
 
-        bool ok = ( (d_file_tree_get_node(_c, _path.c_str(), &at) == OK)  &&
-                    (d_file_tree_depth(at) == _depth)                     &&
-                    (d_file_tree_node_path(_c, at, &path) == OK)          &&
-                    (_path == d_string_cstr(path))                        &&
-                    (d_file_tree_node_name(at, &name) == OK)              &&
-                    (_node.name == d_string_cstr(name))                   &&
-                    (d_file_tree_contains(_c, _path.c_str()) == OK)       &&
-                    (d_file_tree_is_dir(_c, _path.c_str()) ==
-                     (dir ? OK : NO))                                     &&
-                    (d_file_tree_is_file(_c, _path.c_str()) ==
-                     ((_node.type == D_FILE_NODE_TYPE_FILE) ? OK : NO))   &&
+        bool ok = ( (d_container_code(
+                         d_file_tree_get_node(
+                             _c, _path.c_str(), &at)) == OK)             &&
+                    (d_file_tree_depth(at) == _depth)                    &&
+                    (d_container_code(
+                         d_file_tree_node_path(
+                             _c, at, &path)) == OK)                      &&
+                    (_path == d_string_cstr(path))                       &&
+                    (d_container_code(
+                         d_file_tree_node_name(
+                             at, &name)) == OK)                          &&
+                    (_node.name == d_string_cstr(name))                  &&
+                    (d_container_code(
+                         d_file_tree_contains(
+                             _c, _path.c_str())) == OK)                  &&
+                    (d_container_code(d_file_tree_is_dir(_c, _path.c_str())) ==
+                     (dir ? OK : NO))                                    &&
+                    (d_container_code(d_file_tree_is_file(_c, _path.c_str())) ==
+                     ((_node.type == D_FILE_NODE_TYPE_FILE) ? OK : NO))  &&
                     (d_file_tree_child_count(_c, _path.c_str()) ==
                      _node.children.size()) );
 
@@ -331,12 +339,15 @@ namespace
             struct dj_file_tree_node* by_name = D_NULLPTR;
             struct dj_file_tree_node* by_rank = D_NULLPTR;
 
-            ok = ( (d_file_tree_get_child_by_name(at, child.name.c_str(),
-                                                  &by_name) == OK)   &&
-                   (d_file_tree_get_child(at, i, &by_rank) == OK)    &&
-                   (by_name == by_rank)                              &&
-                   (d_file_tree_get_parent(by_name, &parent) == OK)  &&
-                   (parent == at)                                    &&
+            ok = ( (d_container_code(
+                        d_file_tree_get_child_by_name(
+                            at, child.name.c_str(), &by_name)) == OK)     &&
+                   (d_container_code(
+                        d_file_tree_get_child(at, i, &by_rank)) == OK)    &&
+                   (by_name == by_rank)                                   &&
+                   (d_container_code(
+                        d_file_tree_get_parent(by_name, &parent)) == OK)  &&
+                   (parent == at)                                         &&
                    (same_paths(_c, child,
                                (_path.empty())
                                    ? child.name
@@ -369,7 +380,7 @@ namespace
                  (after[0] == after[1])                   &&
                  (across == levels(_model))               &&
                  (d_file_tree_size(_c) == _model.size())  &&
-                 (d_file_tree_is_empty(_c) ==
+                 (d_container_code(d_file_tree_is_empty(_c)) ==
                   ((_model.children.empty()) ? OK : NO))  &&
                  (same_paths(_c, _model, "", 0u)) );
     }
@@ -420,7 +431,8 @@ namespace
                                            {} };
         bool                 ok        = true;
 
-        if (d_file_tree_new_with_separator("root", separator, &c) != OK)
+        if (d_container_code(
+                d_file_tree_new_with_separator("root", separator, &c)) != OK)
         {
             return false;
         }
@@ -547,7 +559,8 @@ namespace
                     }
 
                     call = "new_copy";
-                    a    = (d_file_tree_new_copy(c, &copy) == OK) ? 0 : -1;
+                    a    = (d_container_code(
+                                d_file_tree_new_copy(c, &copy)) == OK) ? 0 : -1;
                     d_file_tree_free(c);
                     c = copy;
                     break;
@@ -697,24 +710,36 @@ tests_file_tree_model_nothing()
     const struct dj_string*         name = D_NULLPTR;
     walked                          seen;
 
-    D_TEST_REQUIRE(d_file_tree_new(D_NULLPTR, &tree) != OK);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_new(D_NULLPTR, &tree)) != OK);
     D_TEST_REQUIRE(tree == D_NULLPTR);
-    D_TEST_REQUIRE(d_file_tree_new("root", D_NULLPTR) == NONE);
-    D_TEST_REQUIRE(d_file_tree_new_copy(no, &tree) == NONE);
-    D_TEST_REQUIRE(d_file_tree_new_from_path(D_NULLPTR, true, &tree) == NONE);
-    D_TEST_REQUIRE(d_file_tree_node_new_file(D_NULLPTR, &node) == NONE);
-    D_TEST_REQUIRE(d_file_tree_node_new_dir(D_NULLPTR, &node) == NONE);
-    D_TEST_REQUIRE(d_file_tree_node_new_symlink("a", D_NULLPTR, &node) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_new("root", D_NULLPTR)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_new_copy(no, &tree)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_new_from_path(
+                           D_NULLPTR, true, &tree)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_node_new_file(D_NULLPTR, &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_node_new_dir(D_NULLPTR, &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_node_new_symlink("a", D_NULLPTR, &node)) ==
                    NONE);
     D_TEST_REQUIRE(node == D_NULLPTR);
-    D_TEST_REQUIRE(d_file_tree_get_root(no, &node) == NONE);
-    D_TEST_REQUIRE(d_file_tree_get_node(no, "a", &node) == NONE);
-    D_TEST_REQUIRE(d_file_tree_get_parent(D_NULLPTR, &node) == NONE);
-    D_TEST_REQUIRE(d_file_tree_get_child(D_NULLPTR, 0u, &node) == NONE);
-    D_TEST_REQUIRE(d_file_tree_get_child_by_name(D_NULLPTR, "a", &node) ==
+    D_TEST_REQUIRE(d_container_code(d_file_tree_get_root(no, &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_get_node(no, "a", &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_get_parent(D_NULLPTR, &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_get_child(D_NULLPTR, 0u, &node)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_get_child_by_name(D_NULLPTR, "a", &node)) ==
                    NONE);
-    D_TEST_REQUIRE(d_file_tree_node_path(no, D_NULLPTR, &path) == NONE);
-    D_TEST_REQUIRE(d_file_tree_node_name(D_NULLPTR, &name) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_node_path(no, D_NULLPTR, &path)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_node_name(D_NULLPTR, &name)) == NONE);
     D_TEST_REQUIRE(d_file_tree_add_file(no, "a") == -1);
     D_TEST_REQUIRE(d_file_tree_add_dir(no, "a") == -1);
     D_TEST_REQUIRE(d_file_tree_add_symlink(no, "a", "b") == -1);
@@ -724,8 +749,8 @@ tests_file_tree_model_nothing()
     D_TEST_REQUIRE(d_file_tree_size(no) == 0u);
     D_TEST_REQUIRE(d_file_tree_child_count(no, "a") == 0u);
     D_TEST_REQUIRE(d_file_tree_depth(D_NULLPTR) == 0u);
-    D_TEST_REQUIRE(d_file_tree_is_empty(no) == NONE);
-    D_TEST_REQUIRE(d_file_tree_contains(no, "a") == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_is_empty(no)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_file_tree_contains(no, "a")) == NONE);
 
     d_file_tree_traverse_preorder(no, visit, &seen);
     d_file_tree_traverse_postorder(no, visit, &seen);
@@ -737,16 +762,20 @@ tests_file_tree_model_nothing()
     D_TEST_REQUIRE(seen.empty());
 
     // a node made by itself, and past the children there are
-    D_TEST_REQUIRE(d_file_tree_node_new_dir_with_capacity("d", 0u, &node) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_node_new_dir_with_capacity(
+                           "d", 0u, &node)) ==
                    OK);
 
     struct dj_file_tree_node* child = D_NULLPTR;
 
-    D_TEST_REQUIRE(d_file_tree_get_child(node, 0u, &child) ==
+    D_TEST_REQUIRE(d_container_code(d_file_tree_get_child(node, 0u, &child)) ==
                    D_CONTAINER_STATUS_INDEX_RANGE);
     D_TEST_REQUIRE(child == D_NULLPTR);
     d_file_tree_node_free(node);
-    D_TEST_REQUIRE(d_file_tree_node_new_symlink("l", "there", &node) == OK);
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_node_new_symlink(
+                           "l", "there", &node)) == OK);
     D_TEST_REQUIRE(node->type == D_FILE_NODE_TYPE_SYMLINK);
     d_file_tree_node_free(node);
 
@@ -792,22 +821,26 @@ tests_file_tree_model_disk()
         struct dj_file_tree*      tree = D_NULLPTR;
         struct dj_file_tree_node* node = D_NULLPTR;
 
-        D_TEST_REQUIRE(d_file_tree_new_from_path(root.string().c_str(),
-                                                 recursive, &tree) == OK);
+        D_TEST_REQUIRE(d_container_code(
+                           d_file_tree_new_from_path(
+                               root.string().c_str(), recursive, &tree)) == OK);
         by_name(tree->root);
         D_TEST_REQUIRE(same_tree(tree, *on_disk(root, recursive, 0u)));
-        D_TEST_REQUIRE(d_file_tree_get_node(tree, "readme", &node) == OK);
+        D_TEST_REQUIRE(d_container_code(
+                           d_file_tree_get_node(tree, "readme", &node)) == OK);
         D_TEST_REQUIRE(node->file_size == re_std::uint64_t{ 18u });
         d_file_tree_free(tree);
     }
 
     struct dj_file_tree* tree = D_NULLPTR;
 
-    D_TEST_REQUIRE(d_file_tree_new_from_path(
-                       (root / "readme").string().c_str(), true, &tree) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_new_from_path(
+                           (root / "readme").string().c_str(), true, &tree)) ==
                    D_CONTAINER_STATUS_INVALID_ARGUMENT);
-    D_TEST_REQUIRE(d_file_tree_new_from_path(
-                       (root / "nowhere").string().c_str(), true, &tree) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_file_tree_new_from_path(
+                           (root / "nowhere").string().c_str(), true, &tree)) ==
                    D_CONTAINER_STATUS_INVALID_ARGUMENT);
     D_TEST_REQUIRE(tree == D_NULLPTR);
 

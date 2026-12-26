@@ -14,7 +14,7 @@
 * path:      /tests/djinterp/cpp/container/parity/circular_array_mtx_parity_tests.cpp
 * link(s):   TBA
 * author(s): Samuel 'teer' Neal-Blim                         created: 2026.12.23
-*                                                            revised: 2026.12.23
+*                                                            revised: 2026.12.26
 *******************************************************************************/
 
 // std
@@ -135,23 +135,28 @@ namespace
                      d_circular_array_available_space(plain))      &&
                     (d_circular_array_mtx_element_size(locked) ==
                      d_circular_array_element_size(plain))         &&
-                    (d_circular_array_mtx_is_empty(locked) ==
-                     d_circular_array_is_empty(plain))             &&
-                    (d_circular_array_mtx_is_full(locked) ==
-                     d_circular_array_is_full(plain)) );
+                    (d_container_code(d_circular_array_mtx_is_empty(locked)) ==
+                     d_container_code(
+                         d_circular_array_is_empty(plain)))        &&
+                    (d_container_code(d_circular_array_mtx_is_full(locked)) ==
+                     d_container_code(d_circular_array_is_full(plain))) );
 
         // 2.  all the elements, three ways
-        ok = (ok)                                                          &&
-             (d_circular_array_mtx_to_linear_array(locked, &a) ==
-              d_circular_array_to_linear_array(plain, &b))                 &&
+        ok = (ok)                                                    &&
+             (d_container_code(
+                  d_circular_array_mtx_to_linear_array(locked, &a)) ==
+              d_container_code(
+                  d_circular_array_to_linear_array(
+                      plain, &b)))                                   &&
              ( (count == 0u) ||
                (std::memcmp(a, b, count * sizeof(int)) == 0) );
 
         std::vector<int> copied(count + 1u, -1);
 
-        ok = (ok)                                                          &&
-             (d_circular_array_mtx_copy_to(locked, copied.data(),
-                                           copied.size()) == OK)           &&
+        ok = (ok)                                                    &&
+             (d_container_code(
+                  d_circular_array_mtx_copy_to(
+                      locked, copied.data(), copied.size())) == OK)  &&
              ( (count == 0u) ||
                (std::memcmp(copied.data(), b, count * sizeof(int)) == 0) );
 
@@ -165,8 +170,8 @@ namespace
 
         const std::vector<int> back(seen.rbegin(), seen.rend());
 
-        ok = (ok)                                                          &&
-             (forth == back)                                               &&
+        ok = (ok)                                                    &&
+             (forth == back)                                         &&
              (forth == std::vector<int>(copied.begin(), copied.end() - 1));
 
         std::free(a);
@@ -180,32 +185,42 @@ namespace
             ok = (ok) && (_locked == _plain) &&
                  ( (_plain != OK) || (out == *static_cast<int*>(at)) );
         };
-        int        got  = d_circular_array_mtx_get(locked, index, &out);
+        int        got  = d_container_code(
+                              d_circular_array_mtx_get(locked, index, &out));
 
-        same(got, d_circular_array_get(plain, index, &at));
-        got = d_circular_array_mtx_front(locked, &out);
-        same(got, d_circular_array_front(plain, &at));
-        got = d_circular_array_mtx_back(locked, &out);
-        same(got, d_circular_array_back(plain, &at));
-        got = d_circular_array_mtx_peek(locked, &out);
-        same(got, d_circular_array_peek(plain, &at));
-        got = d_circular_array_mtx_peek_back(locked, &out);
-        same(got, d_circular_array_peek_back(plain, &at));
+        same(got, d_container_code(d_circular_array_get(plain, index, &at)));
+        got = d_container_code(d_circular_array_mtx_front(locked, &out));
+        same(got, d_container_code(d_circular_array_front(plain, &at)));
+        got = d_container_code(d_circular_array_mtx_back(locked, &out));
+        same(got, d_container_code(d_circular_array_back(plain, &at)));
+        got = d_container_code(d_circular_array_mtx_peek(locked, &out));
+        same(got, d_container_code(d_circular_array_peek(plain, &at)));
+        got = d_container_code(d_circular_array_mtx_peek_back(locked, &out));
+        same(got, d_container_code(d_circular_array_peek_back(plain, &at)));
 
         // 4.  what is in it, and where
         std::size_t where_a = 0;
         std::size_t where_b = 0;
 
-        ok = (ok)                                                          &&
-             (d_circular_array_mtx_contains(locked, &value, order) ==
-              d_circular_array_contains(plain, &value, order))             &&
-             (d_circular_array_mtx_find(locked, &value, order, &where_a) ==
-              d_circular_array_find(plain, &value, order, &where_b))       &&
-             (where_a == where_b)                                          &&
-             (d_circular_array_mtx_find_last(locked, &value, order,
-                                             &where_a) ==
-              d_circular_array_find_last(plain, &value, order, &where_b))  &&
-             (where_a == where_b)                                          &&
+        ok = (ok)                                                    &&
+             (d_container_code(
+                  d_circular_array_mtx_contains(locked, &value, order)) ==
+              d_container_code(
+                  d_circular_array_contains(
+                      plain, &value, order)))                        &&
+             (d_container_code(
+                  d_circular_array_mtx_find(locked, &value, order, &where_a)) ==
+              d_container_code(
+                  d_circular_array_find(
+                      plain, &value, order, &where_b)))              &&
+             (where_a == where_b)                                    &&
+             (d_container_code(
+                  d_circular_array_mtx_find_last(
+                      locked, &value, order, &where_a)) ==
+              d_container_code(
+                  d_circular_array_find_last(
+                      plain, &value, order, &where_b)))              &&
+             (where_a == where_b)                                    &&
              (d_circular_array_mtx_count_value(locked, &value, order) ==
               d_circular_array_count_value(plain, &value, order));
 
@@ -233,9 +248,11 @@ namespace
         rings             both  = { D_NULLPTR, D_NULLPTR };
         bool              ok    = true;
 
-        if ( (d_circular_array_mtx_new(room, sizeof(int), &both.locked) !=
+        if ( (d_container_code(
+                  d_circular_array_mtx_new(room, sizeof(int), &both.locked)) !=
               OK) ||
-             (d_circular_array_new(room, sizeof(int), &both.plain) != OK) )
+             (d_container_code(
+                  d_circular_array_new(room, sizeof(int), &both.plain)) != OK) )
         {
             return false;
         }
@@ -260,92 +277,115 @@ namespace
             switch (which)
             {
                 case 0:
-                    a = d_circular_array_mtx_push(x, &value);
-                    b = d_circular_array_push(y, &value);
+                    a = d_container_code(d_circular_array_mtx_push(x, &value));
+                    b = d_container_code(d_circular_array_push(y, &value));
                     break;
                 case 1:
-                    a = d_circular_array_mtx_push_back(x, &value);
-                    b = d_circular_array_push_back(y, &value);
+                    a = d_container_code(
+                            d_circular_array_mtx_push_back(x, &value));
+                    b = d_container_code(d_circular_array_push_back(y, &value));
                     break;
                 case 2:
-                    a = d_circular_array_mtx_push_front(x, &value);
-                    b = d_circular_array_push_front(y, &value);
+                    a = d_container_code(
+                            d_circular_array_mtx_push_front(x, &value));
+                    b = d_container_code(
+                            d_circular_array_push_front(y, &value));
                     break;
                 case 3:
-                    a = d_circular_array_mtx_push_all(x, some.data(),
-                                                      some.size());
-                    b = d_circular_array_push_all(y, some.data(), some.size());
+                    a = d_container_code(
+                            d_circular_array_mtx_push_all(
+                                x, some.data(), some.size()));
+                    b = d_container_code(
+                            d_circular_array_push_all(
+                                y, some.data(), some.size()));
                     break;
                 case 4:
-                    a = d_circular_array_mtx_push_all_front(x, some.data(),
-                                                            some.size());
-                    b = d_circular_array_push_all_front(y, some.data(),
-                                                        some.size());
+                    a = d_container_code(
+                            d_circular_array_mtx_push_all_front(
+                                x, some.data(), some.size()));
+                    b = d_container_code(
+                            d_circular_array_push_all_front(
+                                y, some.data(), some.size()));
                     break;
                 case 5:
-                    a = d_circular_array_mtx_push_overwrite(x, &value);
-                    b = d_circular_array_push_overwrite(y, &value);
+                    a = d_container_code(
+                            d_circular_array_mtx_push_overwrite(x, &value));
+                    b = d_container_code(
+                            d_circular_array_push_overwrite(y, &value));
                     break;
                 case 6:
-                    a = d_circular_array_mtx_push_front_overwrite(x, &value);
-                    b = d_circular_array_push_front_overwrite(y, &value);
+                    a = d_container_code(
+                            d_circular_array_mtx_push_front_overwrite(
+                                x, &value));
+                    b = d_container_code(
+                            d_circular_array_push_front_overwrite(y, &value));
                     break;
                 case 7:
-                    a = d_circular_array_mtx_push_all_overwrite(
-                        x, some.data(), some.size());
-                    b = d_circular_array_push_all_overwrite(y, some.data(),
-                                                            some.size());
+                    a = d_container_code(
+                            d_circular_array_mtx_push_all_overwrite(
+                                x, some.data(), some.size()));
+                    b = d_container_code(
+                            d_circular_array_push_all_overwrite(
+                                y, some.data(), some.size()));
                     break;
                 case 8:
-                    a = d_circular_array_mtx_pop_to(x, &p);
-                    b = d_circular_array_pop_to(y, &q);
+                    a = d_container_code(d_circular_array_mtx_pop_to(x, &p));
+                    b = d_container_code(d_circular_array_pop_to(y, &q));
                     break;
                 case 9:
-                    a = d_circular_array_mtx_pop_front_to(x, &p);
-                    b = d_circular_array_pop_front_to(y, &q);
+                    a = d_container_code(
+                            d_circular_array_mtx_pop_front_to(x, &p));
+                    b = d_container_code(d_circular_array_pop_front_to(y, &q));
                     break;
                 case 10:
-                    a = d_circular_array_mtx_pop_back_to(x, &p);
-                    b = d_circular_array_pop_back_to(y, &q);
+                    a = d_container_code(
+                            d_circular_array_mtx_pop_back_to(x, &p));
+                    b = d_container_code(d_circular_array_pop_back_to(y, &q));
                     break;
                 case 11:
-                    a = d_circular_array_mtx_set(x, from, &value);
-                    b = d_circular_array_set(y, from, &value);
+                    a = d_container_code(
+                            d_circular_array_mtx_set(x, from, &value));
+                    b = d_container_code(d_circular_array_set(y, from, &value));
                     break;
                 case 12:
-                    a = d_circular_array_mtx_swap(x, from, to);
-                    b = d_circular_array_swap(y, from, to);
+                    a = d_container_code(
+                            d_circular_array_mtx_swap(x, from, to));
+                    b = d_container_code(d_circular_array_swap(y, from, to));
                     break;
                 case 13:
-                    a = d_circular_array_mtx_rotate_left(x, much);
-                    b = d_circular_array_rotate_left(y, much);
+                    a = d_container_code(
+                            d_circular_array_mtx_rotate_left(x, much));
+                    b = d_container_code(d_circular_array_rotate_left(y, much));
                     break;
                 case 14:
-                    a = d_circular_array_mtx_rotate_right(x, much);
-                    b = d_circular_array_rotate_right(y, much);
+                    a = d_container_code(
+                            d_circular_array_mtx_rotate_right(x, much));
+                    b = d_container_code(
+                            d_circular_array_rotate_right(y, much));
                     break;
                 case 15:
-                    a = d_circular_array_mtx_reverse(x);
-                    b = d_circular_array_reverse(y);
+                    a = d_container_code(d_circular_array_mtx_reverse(x));
+                    b = d_container_code(d_circular_array_reverse(y));
                     break;
                 case 16:
                     d_circular_array_mtx_sort(x, order);
                     d_circular_array_sort(y, order);
                     break;
                 case 17:
-                    a = d_circular_array_mtx_linearize(x);
-                    b = d_circular_array_linearize(y);
+                    a = d_container_code(d_circular_array_mtx_linearize(x));
+                    b = d_container_code(d_circular_array_linearize(y));
                     break;
                 case 18:
                     if ((random() % 3u) == 0u)
                     {
-                        a = d_circular_array_mtx_fill(x, &value);
-                        b = d_circular_array_fill(y, &value);
+                        a = d_container_code(
+                                d_circular_array_mtx_fill(x, &value));
+                        b = d_container_code(d_circular_array_fill(y, &value));
                     }
                     else if ((random() % 2u) == 0u)
                     {
-                        a = d_circular_array_mtx_clear(x);
-                        b = d_circular_array_clear(y);
+                        a = d_container_code(d_circular_array_mtx_clear(x));
+                        b = d_container_code(d_circular_array_clear(y));
                     }
                     break;
                 case 19:
@@ -362,13 +402,17 @@ namespace
                     }
 
                     a = (sized)
-                        ? d_circular_array_mtx_new_copy_resized(x, size,
-                                                                &copy.locked)
-                        : d_circular_array_mtx_new_copy(x, &copy.locked);
+                        ? d_container_code(
+                              d_circular_array_mtx_new_copy_resized(
+                                  x, size, &copy.locked))
+                        : d_container_code(
+                              d_circular_array_mtx_new_copy(x, &copy.locked));
                     b = (sized)
-                        ? d_circular_array_new_copy_resized(y, size,
-                                                            &copy.plain)
-                        : d_circular_array_new_copy(y, &copy.plain);
+                        ? d_container_code(
+                              d_circular_array_new_copy_resized(
+                                  y, size, &copy.plain))
+                        : d_container_code(
+                              d_circular_array_new_copy(y, &copy.plain));
                     drop(both);
                     both = copy;
                     break;
@@ -380,17 +424,27 @@ namespace
                     const bool fill = ((random() % 2u) == 0u);
 
                     a = (fill)
-                        ? d_circular_array_mtx_new_fill(room, sizeof(int),
-                                                        &value, &made.locked)
-                        : d_circular_array_mtx_new_from_arr(
-                              room + 2u, sizeof(int), some.data(),
-                              some.size(), &made.locked);
+                        ? d_container_code(
+                              d_circular_array_mtx_new_fill(
+                                  room, sizeof(int), &value, &made.locked))
+                        : d_container_code(
+                              d_circular_array_mtx_new_from_arr(
+                                  room + 2u,
+                                  sizeof(int),
+                                  some.data(),
+                                  some.size(),
+                                  &made.locked));
                     b = (fill)
-                        ? d_circular_array_new_fill(room, sizeof(int), &value,
-                                                    &made.plain)
-                        : d_circular_array_new_from_arr(
-                              room + 2u, sizeof(int), some.data(),
-                              some.size(), &made.plain);
+                        ? d_container_code(
+                              d_circular_array_new_fill(
+                                  room, sizeof(int), &value, &made.plain))
+                        : d_container_code(
+                              d_circular_array_new_from_arr(
+                                  room + 2u,
+                                  sizeof(int),
+                                  some.data(),
+                                  some.size(),
+                                  &made.plain));
                     drop(both);
                     both = made;
                     break;
@@ -467,46 +521,79 @@ tests_circular_array_mtx_parity_null()
     struct dj_circular_array_mtx* const no = D_NULLPTR;
     struct dj_circular_array_mtx*       out = D_NULLPTR;
 
-    D_TEST_REQUIRE(d_circular_array_mtx_new(4u, sizeof(int), D_NULLPTR) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_new(4u, sizeof(int), D_NULLPTR)) ==
                    NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_new(0u, sizeof(int), &out) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_new(0u, sizeof(int), &out)) ==
                    D_CONTAINER_STATUS_INVALID_ARGUMENT);
     D_TEST_REQUIRE(out == D_NULLPTR);
-    D_TEST_REQUIRE(d_circular_array_mtx_new_copy(no, &out) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_new_copy_resized(no, 4u, &out) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_new_copy(no, &out)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_new_copy_resized(no, 4u, &out)) ==
                    NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_get(no, 0, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_set(no, 0, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_front(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_back(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_peek(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_peek_back(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_push(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_push_front(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_push_back(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_push_all(no, &value, 1u) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_push_all_front(no, &value, 1u) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_get(no, 0, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_set(no, 0, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_front(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_back(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_peek(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_peek_back(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_push(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_push_front(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_push_back(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_push_all(no, &value, 1u)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_push_all_front(no, &value, 1u)) ==
                    NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_push_overwrite(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_push_front_overwrite(no, &value) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_push_overwrite(
+                           no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_push_front_overwrite(no, &value)) ==
                    NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_push_all_overwrite(no, &value, 1u) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_push_all_overwrite(
+                           no, &value, 1u)) ==
                    NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_pop_to(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_pop_front_to(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_pop_back_to(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_clear(no) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_fill(no, &value) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_rotate_left(no, 1u) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_rotate_right(no, 1u) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_reverse(no) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_swap(no, 0, 1) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_linearize(no) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_to_linear_array(no, &all) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_copy_to(no, &value, 1u) == NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_find(no, &value, order, &where) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_pop_to(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_pop_front_to(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_pop_back_to(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_circular_array_mtx_clear(no)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_fill(no, &value)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_rotate_left(no, 1u)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_rotate_right(no, 1u)) == NONE);
+    D_TEST_REQUIRE(d_container_code(d_circular_array_mtx_reverse(no)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_swap(no, 0, 1)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_linearize(no)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_to_linear_array(no, &all)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_copy_to(no, &value, 1u)) == NONE);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_find(no, &value, order, &where)) ==
                    NONE);
-    D_TEST_REQUIRE(d_circular_array_mtx_find_last(no, &value, order, &where) ==
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_find_last(
+                           no, &value, order, &where)) ==
                    NONE);
     D_TEST_REQUIRE(d_circular_array_mtx_count_value(no, &value, order) == 0u);
     D_TEST_REQUIRE(d_circular_array_mtx_count(no) == 0u);
@@ -523,32 +610,39 @@ tests_circular_array_mtx_parity_null()
     D_TEST_REQUIRE(seen.empty());
 
     // the rest of the ways to make one
-    D_TEST_REQUIRE(d_circular_array_mtx_new_from_args(
-                       4u, sizeof(int), 2u, &out, 1, 2) == OK);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_new_from_args(
+                           4u, sizeof(int), 2u, &out, 1, 2)) == OK);
     D_TEST_REQUIRE(d_circular_array_mtx_count(out) == 2u);
-    D_TEST_REQUIRE(d_circular_array_mtx_get(out, -1, &value) == OK);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_get(out, -1, &value)) == OK);
     D_TEST_REQUIRE(value == 2);
     d_circular_array_mtx_free(out);
 
     // an element narrower than an int comes through `...` as one
     short narrow = 0;
 
-    D_TEST_REQUIRE(d_circular_array_mtx_new_from_args(
-                       4u, sizeof(short), 2u, &out, 0x1234, -2) == OK);
-    D_TEST_REQUIRE(d_circular_array_mtx_get(out, 0, &narrow) == OK);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_new_from_args(
+                           4u, sizeof(short), 2u, &out, 0x1234, -2)) == OK);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_get(out, 0, &narrow)) == OK);
     D_TEST_REQUIRE(narrow == 0x1234);
-    D_TEST_REQUIRE(d_circular_array_mtx_get(out, 1, &narrow) == OK);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_get(out, 1, &narrow)) == OK);
     D_TEST_REQUIRE(narrow == -2);
     d_circular_array_mtx_free(out);
 
-    D_TEST_REQUIRE(d_circular_array_mtx_new_default_capacity(sizeof(void*),
-                                                             &out) == OK);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_new_default_capacity(
+                           sizeof(void*), &out)) == OK);
 
     for (int i = 0; i < 3; ++i)
     {
         void* block = std::malloc(4u);
 
-        D_TEST_REQUIRE(d_circular_array_mtx_push(out, &block) == OK);
+        D_TEST_REQUIRE(d_container_code(
+                           d_circular_array_mtx_push(out, &block)) == OK);
     }
 
     freed = 0;
@@ -579,7 +673,8 @@ tests_circular_array_mtx_parity_threads()
     std::vector<int>              taken[2];
     std::vector<std::thread>      threads;
 
-    D_TEST_REQUIRE(d_circular_array_mtx_new(8u, sizeof(int), &ring) == OK);
+    D_TEST_REQUIRE(d_container_code(
+                       d_circular_array_mtx_new(8u, sizeof(int), &ring)) == OK);
 
     for (int giver = 0; giver < GIVERS; ++giver)
     {
@@ -590,7 +685,9 @@ tests_circular_array_mtx_parity_threads()
                 {
                     const int number = (giver * EACH) + i;
 
-                    while (d_circular_array_mtx_push_back(ring, &number) != OK)
+                    while (d_container_code(
+                               d_circular_array_mtx_push_back(
+                                   ring, &number)) != OK)
                     {
                         std::this_thread::yield();
                     }
@@ -607,7 +704,9 @@ tests_circular_array_mtx_parity_threads()
 
                 while (left.load() > 0)
                 {
-                    if (d_circular_array_mtx_pop_front_to(ring, &number) == OK)
+                    if (d_container_code(
+                            d_circular_array_mtx_pop_front_to(
+                                ring, &number)) == OK)
                     {
                         mine.push_back(number);
                         --left;
@@ -629,7 +728,8 @@ tests_circular_array_mtx_parity_threads()
 
                 // both calls look at a whole ring: it is held for each
                 if ( (d_circular_array_mtx_count(ring) > 8u) ||
-                     (d_circular_array_mtx_copy_to(ring, all, 8u) != OK) )
+                     (d_container_code(
+                          d_circular_array_mtx_copy_to(ring, all, 8u)) != OK) )
                 {
                     sound = false;
                 }
@@ -665,7 +765,7 @@ tests_circular_array_mtx_parity_threads()
     }
 
     D_TEST_REQUIRE(sound.load());
-    D_TEST_REQUIRE(d_circular_array_mtx_is_empty(ring) == OK);
+    D_TEST_REQUIRE(d_container_code(d_circular_array_mtx_is_empty(ring)) == OK);
     d_circular_array_mtx_free(ring);
 
     return true;
